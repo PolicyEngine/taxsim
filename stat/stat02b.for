@@ -180,10 +180,10 @@ c
    51 continue
       goto 80
    52 continue
-      call nlaw(data,law)
-      stax=comnew(1)
-      xitded=comnew(24)
-      taxinc=comnew(27)
+c     call nlaw(data,law)
+c     stax=comnew(1)
+c     xitded=comnew(24)
+c     taxinc=comnew(27)
       goto 80
    53 continue
    54 continue

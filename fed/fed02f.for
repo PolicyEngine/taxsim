@@ -2607,7 +2607,7 @@ c
          endif
          if ((agi.gt.amaxa(ieic,nearn)+20.or.
      &        earned.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
-c         stop 144
+         stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
          if(data(93).lt.0) earncr = 0.

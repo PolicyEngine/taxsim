@@ -2268,6 +2268,7 @@ c
          earnkd = data(11)+max(0.,data(17)-data(124))
          if (data(105).eq.1.)zbr = max(zbrmin,min(zbr,earnkd))
       endif
+      zbr = zbr + data(249)
 c
 c  Itemized Deductions
 c
@@ -2293,6 +2294,7 @@ c
       xmp = data(07)+data(08)
       amex = trunc(xmp*2000.*xndx/1.038,50.)
       if (lawyr.ge.1997) amex = xmp*(2650.+50.*(lawyr-1997))
+      amex = amex+data(250)
       if (data(105).eq.1.) amex = 0.
 c
 c     Exemption phaseout
@@ -2768,7 +2770,7 @@ c
 c  if rate eq .15, then taxin9 is below the 15% bracket
 c
       ltgtax = 0.
-      if (rate.eq..15) then
+      if (itab.eq.2.or.itab.eq.8.or.itab.eq.14) then
          brack15 = xnd*toptab(itab)
          if (taxinc.le.brack15/sepret) ltgtax = .1*min(taxinc,ltg)
          if (taxinc.gt.brack15/sepret)

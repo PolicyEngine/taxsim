@@ -1003,9 +1003,11 @@ c For taxpayers who take standard deductions before 1998
 c For taxpayers who itemize deductions or take stded after 1997
         if(law.eq.1999) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab99,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab99,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -1024,9 +1026,11 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2000) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab00,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab00,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -1046,9 +1050,11 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2001) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab01,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab01,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -2464,9 +2470,11 @@ c since 1996 only personal exemption credit exists, no exemptions
           endif
       else if(law.eq.1997.or.law.eq.1998) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab98,taxi85,7,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab98,taxi86,7,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -2484,9 +2492,11 @@ c since 1996 only personal exemption credit exists, no exemptions
          endif
       else if(law.eq.1999) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab99,taxi85,8,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab99,taxi86,8,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -2504,9 +2514,11 @@ c since 1996 only personal exemption credit exists, no exemptions
          endif
       else if(law.ge.2000) then
          if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look(tab00,taxi85,7,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab00,taxi86,7,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
@@ -2659,6 +2671,7 @@ c  Taxable Income
       else if(law.ge.2001) then
         call look(tab01,taxinc,3,n,statax,1.0d0,0.0d0,rt,data)
       endif
+      if(data(100).eq.-1)write(*,*)'statax1',statax
       if(data(2).eq.2) then
         agih = data(85) + (agi-data(11))/2.
         agiw = agi-agih
@@ -2671,7 +2684,8 @@ c  Taxable Income
           xitdw=0.
           if(xitded.gt.0.and.agi.gt.0) then
             xitdh= xitded*agih/agi
-            xitdw= xitded*agiw/agi
+c            xitdw= xitded*agiw/agi
+            xitdw = xitded - xitdh
           endif
           dedh=stdedh
           dedw=stdedw
@@ -2700,6 +2714,8 @@ c  Taxable Income
           statax=taxh+taxw
         endif
       endif
+      if(data(100).eq.-1)write(*,*)'s2 ',statax,taxh,taxw,taxyh,taxyw
+     & ,exemph,exempw,dedh,dedw,agi,agih,agiw
 c  Credits
       credit = 0.
 c  Credit for D.C. campaign contributions through 1988
@@ -4153,9 +4169,11 @@ c   ignore additional deduc. for separate returns w/ dep. spouse y=0.
 c Taxable Income
       taxinc=max(0.0d0,agi-deduc)
       if(stded.ge.xitded) then
-          if(data(85)*data(86).gt.0) then
-           taxi85=max(0.0d0,agi*data(85)/(data(85)+data(86))-.5*stded)
-           taxi86=max(0.0d0,agi*data(86)/(data(85)+data(86))-.5*stded)
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           dalw85 = max(0.0d0,min(agi-data(86),stded))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-data(86)-dalw85)
+           taxi86=max(0.0d0,data(86)-dalw86)
            call look2(tab,taxi85,5,n,stat85,1.0d00,0.0d0,rt)
            call look2(tab,taxi86,5,n,stat86,1.0d00,0.0d0,rt)
            statax=stat85+stat86

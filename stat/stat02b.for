@@ -12,8 +12,8 @@ c
 524   format(' For State Tax year must be in  range [1977..2002]',i12)
 500   continue
       id=abs(data(6))
-      if(id.lt.1.or.id.gt.55)
-     & write(*,*) 'State ID must be in range [1..55]'
+      if(id.lt.0.or.id.gt.55)
+     & write(*,*) 'State ID must be in range [0..55]'
       agi=0.
       exemp =0.
       stded =0.
@@ -4861,7 +4861,7 @@ c New in 2000
       end
 c  MASSACHUSETTS
 c  State 22
-c  Updated through 2002
+c  Updated through 2003
       subroutine matax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -4871,23 +4871,23 @@ c  Updated through 2002
       integer mst
       double precision blind, bus, ch, fica, rnt, scred, s, ntscr
       double precision ntsr, licrr,loss1,loss2
-      dimension xmps(1977:2002),xmplim(1977:2002),surtax(1977:2002)
-      dimension sec(1977:2002),xmpd(1977:2002), xmpo(1977:2002)
+      dimension xmps(1977:2003),xmplim(1977:2003),surtax(1977:2003)
+      dimension sec(1977:2003),xmpd(1977:2003), xmpo(1977:2003)
       dimension gnx(1977:2002),sslim(1977:2002)
-      dimension tab89(1977:2003),add(1995:2002),txph(1994:2002)
+      dimension tab89(1977:2003),add(1995:2002),txph(1994:2003)
       double precision nts(1977:2002,2),
      &licrh(1995:2002),licrm(1995:2002)
-      data txph/2*3400.,4520.,4065.,7385.,3*6800.,5100./
+      data txph/2*3400.,4520.,4065.,7385.,3*6800.,2*5100./
       data licrh/19250.,21210.,20414.,26224.,3*25200.,22225./
       data add/1000.,1330.,1195.,2175.,3*2000.,1750./
       data licrm/21000.,23536.,22505.,30030.,3*28700.,24850./
-      data xmps/5*2000.,14*2200.,2925.,2630.,4780.,3*4400.,3300./
-      data xmpd/600., 9*700.,16*1000./
-      data xmpo/600., 25*700./
-      data sec/600.,700.,3*800.,5*1000.,16*0./
+      data xmps/5*2000.,14*2200.,2925.,2630.,4780.,3*4400.,2*3300./
+      data xmpd/600., 9*700.,17*1000./
+      data xmpo/600., 26*700./
+      data sec/600.,700.,3*800.,5*1000.,17*0./
       data xmplim/4400., 4500., 3*4600., 4800., 13*4400.,5850.,5260.,
-     &            9560.,3*8800.,6600./
-      data surtax/9*1.075,17*1./
+     &            9560.,3*8800.,2*6600./
+      data surtax/9*1.075,18*1./
       data gnx/3*0., .2, .4, .6, 14*.5,6*0./
       data sslim/5*1.e20, 2170.8, 20*2000./
       data nts/ 7*3000., 3600., 4400.,  6000., 16*8000.,

@@ -3802,7 +3802,7 @@ c
      &-taxin9))+.25*data(115)
       endif
 ccccccc
-      call schd97(data,taxinc,brac15,xl32,taxltg)
+      call schd97(lawyr,data,taxinc,brac15,xl32,taxltg)
       faster = xl32*sepret
       acc = 0.
       itab = ibeg(nfile)
@@ -4081,7 +4081,7 @@ c
       endif
 c
 ccccccc
-      call schd97(data,taxinc,brac15,xl32,taxltg)
+      call schd97(lawyr,data,taxinc,brac15,xl32,taxltg)
       faster = xl32*sepret
       acc = 0.
       itab = ibeg(nfile)
@@ -5250,7 +5250,7 @@ c almr2 - higher rate
 c
       end
 c
-      subroutine schd97(data,taxinc,brac15,xl32,taxltg)
+      subroutine schd97(lawyr,data,taxinc,brac15,xl32,taxltg)
       implicit double precision (A-H,O-Z)
 c This code reflects lines from SchD Tax Computation  using Maximum
 c Capital Gains Rates
@@ -5277,20 +5277,29 @@ c linwe 28: non-ltgain taxablr income
 c lines 36-50 for gain taxable income
       xl36 = max(0.0d0,xl29 - xl28)
 c 10% tax
-      tax10 = .1*xl36
+      if(lawyr.le.2002) tax10 = .1*xl36
+      if(lawyr.eq.2003) tax10 = (.1/3+.05*2/3)*xl36
+      if(lawyr.gt.2003.and.law.le.2007) tax10 = .05*xl36
+      if(lawyr.gt.2007) tax10 = 0.
       xl38 = min(taxinc,xl27)
       xl40 = xl38 - xl36
 c 20% tax
-      schd20 = .2*xl40
+      if(lawyr.le.2002) schd20 = .2*xl40
+      if(lawyr.eq.2003) schd20 = (.2/3+.15*2/3)*xl40
+      if(lawyr.gt.2003) schd20 = .15*xl40
       xl42 = min(data(115),xl22)
       xl43 = xl22 + xl32
       xl45 = max(0.0d0,xl43 - taxinc)
       xl46 = max(0.0d0,xl42 - xl45)
 c 25% tax
-      schd25 = .25*xl46
+      if(lawyr.le.2002) schd25 = .25*xl46
+      if(lawyr.eq.2003) schd25 = (.25/3+.2*2/3)*xl46
+      if(lawyr.gt.2003) schd25 = .2*xl46
       xl50 = taxinc - (xl32 + xl36 + xl40 + xl46)
 c 28% tax
-      schd28 = .28*xl50
+      if(lawyr.le.2002) schd28 = .28*xl50
+      if(lawyr.eq.2003) schd28 = (.28/3+.2*2/3)*xl50
+      if(lawyr.gt.2003) schd28 = .2*xl50
       taxltg = tax10 + schd20 + schd25 + schd28
       return
       end

@@ -321,7 +321,6 @@ c  Adjustments to income 1960-79
          if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
       endif
       adjust=ira+data(25)+data(26)+data(27)+keogh+data(30)+twoded
-     &       +data(43)
       if(lawyr.ge.1977) adjust = adjust+data(62)
 c   AGI
       agi = ti-adjust
@@ -542,7 +541,7 @@ c  Preference Income
       endif
 c  Maximum tax on earned income, data94 is personal service income
       etax = -1.
-      if (lawyr.le.1979.and.lawyr.ge.1965) then
+      if (lawyr.le.1979.and.lawyr.ge.1971) then
         earny= data(11)+max(0.0d0,.3*(data(17)+data(75)+
      &      data(76)+data(77)+data(79)))
         psinc = earny+data(20)+data(72)
@@ -586,7 +585,8 @@ c  Maximum tax on earned income, data94 is personal service income
         if (lawyr.eq.1977.or.lawyr.eq.1978) call rtax77(partax,z,
      &    nfile1,sepret,eti)
         if (lawyr.eq.1979) call rtax79(partax,z,nfile1,sepret,eti)
-        etax = regtax - partax + .5*etop +eacc
+        if(lawyr.ge.1972) etax = regtax - partax + .5*etop +eacc
+        if(lawyr.eq.1971) etax = regtax - partax + .6*etop +eacc
       endif
  444  continue
 c   Income Averaging 1960-79
@@ -814,8 +814,7 @@ c Credit for contributions to candidates for public office
          candid = 0.
       endif
 c Investment Credit
-      invest = 0.
-      if (lawyr.le.1962) invest =data(33)
+      invest =data(33)
 c Foreign Tax Credit
       forgn = 0.
       if (lawyr.gt.1962) forgn = data(34)
@@ -917,10 +916,15 @@ c        amax = 10000.
 c  Minimum tax 1970-79
       almtax = 0.
       addmin = 0.
-      offset = .5*(tax+data(39)+data(40)+data(42) - credit)
-      if (offset.lt.10000./sepret) offset= 10000./sepret
       credm  = chcr + candid + elder + data(38)
-      addmin = max(0.0d0,(data(81)-offset)*.15-credm)
+      if(lawyr.le.1975) then
+       offset = 30000./data(3)+tax+data(39)+data(40)+data(42)-credit
+       addmin = max(0.0d0,(data(81)-offset)*.10-credm)
+      else
+       offset = .5*(tax+data(39)+data(40)+data(42) - credit)
+       if (offset.lt.10000./sepret) offset= 10000./sepret
+       addmin = max(0.0d0,(data(81)-offset)*.15-credm)
+      endif
       ralm=0
       palm=0
       if (lawyr.ge.1979) then
@@ -986,6 +990,7 @@ c
       integer nfile,lawyr,datayr,sepret
       logical in
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,capgn,capded,schede,c09,retlim,
      1iralim,ira,kghlim,keogh,c15,dislim,adjust,drugs,hins,edical,
@@ -1796,10 +1801,11 @@ c
       common /pgpgr/pgp10,pgpup,pgpmp,pgpctc,pgpdiv,pgpamt
       common /xndxac/ xndxa(1981:2013)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common /chldd/ chdmsf,excmsf,msfamt,nxpamt,ndeamt
       common /ndpb/ jgtrra,ndp2,ndp3,nders
       common /newshr/
-     &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,com09,retlim,
+     &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,coeff,retlim,
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
      2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
      3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,exphs,exclnt,
@@ -1888,7 +1894,7 @@ c          1     2     3     4     5     6     7     8     9    10
      & .0765,.0765,.0765,.0765,13*.0765,
      1 .1400,.1400,.1400,.1400,.1670,.1760,.1850,.2600,.3400,.3400,
      1 .3400,.3400,.3400,.3400,13*.3400,
-     2 .1400,.1400,.1400,.1400,.1703,.1840,.1850,.3000,.3600,.4000,
+     2 .1400,.1400,.1400,.1400,.1703,.1840,.1950,.3000,.3600,.4000,
      2 .4000,.4000,.4000,.4000,13*.4000/
       data rtless/
 c          1     2     3     4     5     6     7     8     9    10
@@ -2005,7 +2011,6 @@ c
      &         data(20)+data(21)+data(23)+data(24)+data(68)+data(70)+
      &         data(73)+data(74)+data(75)-data(76)+data(77)+
      &         data(79)+data(91)
-      com85 = earned+capinc
 c
 c  Marital status
 c  Function Filing: the format is Filing(MSTAT,V1,V2,V3,V4)
@@ -2448,7 +2453,7 @@ c
         if(egtrra.eq.1.0d0) then
          call tax01
      &   (lawyr,taxin3,sepret,nfile,regrat,tax11,data,brac15,
-     &                  regtax,taxng,taxltg,glong)
+     &                  regtax,taxng,taxltg,ltg)
         else
          call tax97
      &   (taxin3,sepret,nfile,regrat,tax11,data,lawyr,brac15,
@@ -2607,7 +2612,7 @@ c
          endif
          if ((agi.gt.amaxa(ieic,nearn)+20.or.
      &        earned.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
-         stop 144
+c        stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
          if(data(93).lt.0) earncr = 0.
@@ -2814,33 +2819,40 @@ c     if(lawyr.ge.2001) amtpi2=amtpi**(lawyr-2001)
       if(lawyr.ge.2005) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)*
      & amtpi2
-         exclm = filing(2,33750.,45000.,33750.,22500.)*amtpi2
-         excls = filing(1,33750.,45000.,33750.,22500.)*amtpi2
-         excld = filing(4,33750.,45000.,33750.,22500.)*amtpi2
+         exclm = 45000*amtpi2
+         excls = 33750*amtpi2
+         excld = 22500*amtpi2
       else if(lawyr.ge.2001.and.lawyr.le.2004) then
          excl = filing(mstat,35750.,49000.,35750.,24500.)*
      & amtpi2
-         exclm = filing(2,35750.,49000.,35750.,24500.)*amtpi2
-         excls = filing(1,35750.,49000.,35750.,24500.)*amtpi2
-         excld = filing(4,35750.,49000.,35750.,24500.)*amtpi2
+         exclm = 49000*amtpi2
+         excls = 35750*amtpi2
+         excld = 24500*amtpi2
       else if(lawyr.ge.1993.and.lawyr.le.2000) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)*amtpi2
-         exclm = filing(2,33750.,45000.,33750.,22500.)*amtpi2
-         excls = filing(1,33750.,45000.,33750.,22500.)*amtpi2
-         excld = filing(4,33750.,45000.,33750.,22500.)*amtpi2
+         exclm = 45000*amtpi2
+         excls = 33750*amtpi2
+         excld = 22500*amtpi2
       else
          excl = filing(mstat,30000.,40000.,30000.,20000.)*amtpi2
-         exclm = filing(2,30000.,40000.,30000.,20000.)*amtpi2
-         excls = filing(1,30000.,40000.,30000.,20000.)*amtpi2
-         excld = filing(4,30000.,40000.,30000.,20000.)*amtpi2
+         exclm = 40000*amtpi2
+         excls = 30000*amtpi2
+         excld = 20000*amtpi2
       endif
 c HDP
       if(jgtrra.eq.1.and.lawyr.ge.2003.and.
      &        (lawyr.le.2004.or.nders.eq.1)) then
         excl = filing(mstat,40250.,58000.,40250.,29000.)*amtpi2
-        exclm = filing(2,40250.,58000.,40250.,29000.)*amtpi2
-        excls = filing(1,40250.,58000.,40250.,29000.)*amtpi2
-        excld = filing(4,40250.,58000.,40250.,29000.)*amtpi2
+        exclm = 58000*amtpi2
+        excls = 40250*amtpi2
+        excld = 29000*amtpi2
+      endif
+c EGTRRA
+      if(egtrra.eq.0.and.lawyr.ge.2003.and.lawyr.le.2004) then
+        excl = filing(mstat,40250.,58000.,40250.,29000.)*amtpi2
+        exclm = 45000*amtpi2
+        excls = 33750*amtpi2
+        excld = 22500*amtpi2
       endif
 
 c AMT Hold-Harmless Relief (The President's Growth Package)
@@ -3316,6 +3328,7 @@ c
       implicit double precision (A-H,O-Z)
       common /tab84/  toptab(49),tmrtab(49),acctab(50),ibeg(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       integer sepret
       faster = taxinc*sepret
       itab = ibeg(nfile)
@@ -3337,6 +3350,7 @@ c
       dimension data(255)
       common /tab87/  toptab(18),tmrtab(18),acctab(19),ibeg(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       double precision cgflag
       integer sepret
       itab = ibeg(nfile)
@@ -3383,6 +3397,7 @@ c
       implicit double precision (A-H,O-Z)
       common /tab88/   toptab(9),tmrtab(9),acctab(10),ibeg(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       integer sepret
       faster = taxinc*sepret
       itab = ibeg(nfile)
@@ -3404,6 +3419,7 @@ c
       dimension data(255)
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common /newshr/ comnew(255)
       integer sepret
       itab = ibeg(nfile)
@@ -3464,6 +3480,7 @@ c
       dimension data(255)
       common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common /newshr/ comnew(255)
       integer sepret
       acc = 0.
@@ -3550,6 +3567,7 @@ c
       common /tab95/ top95(18),tmr95(18),ibeg95(3)
       common /tab96/ top96(18),tmr96(18),ibeg96(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common /newshr/ comnew(255)
       integer sepret
       acc = 0.
@@ -3649,7 +3667,9 @@ c
       common /tab99/ top99(18),tmr99(18),ibeg99(3)
       common /tab00/ top00(18),tmr00(18),ibeg00(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common/newshr/comnew(255)
+      common /xndxac/ xndxa(1981:2013)
       integer sepret
       acc = 0.
       cglong = 0.
@@ -3675,11 +3695,11 @@ c
          do 32 i=1,18
          toptab(i) = top99(i)
 32       tmrtab(i) = tmr99(i)
-      elseif (lawyr.eq.2000) then
+      elseif (lawyr.eq.2000.or.egtrra.ne.1) then
          do 41 i=1,3
 41       ibeg(i) = ibeg00(i)
          do 42 i=1,18
-         toptab(i) = top00(i)
+         toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
       endif
       itab = ibeg(nfile)
@@ -3756,6 +3776,7 @@ c
       common /tab08/ top08(21),tmr08(21),ibeg08(3)
       common /tab11/ top11(18),tmr11(18),ibeg11(3)
       common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       common/newshr/comnew(255)
       dimension ibeg(3),toptab(21),tmrtab(21)
       integer sepret
@@ -5046,6 +5067,7 @@ c
       block data amptpi
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+     &,x
       data xndx/0.0d0/
       data amtpi/1.0d0/
       data almnpx/0.0d0/
@@ -5054,6 +5076,7 @@ c
       data almzbr/1.0d0/
       data almst/0.0d0/
       data almbex/0.0d0/
+      data x/1.0d0/
 c
       end
 c

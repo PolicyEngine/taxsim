@@ -1,3 +1,4 @@
+c modifications to tax01 and trash for taxbyrate calculation
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
 c   Modified 9/01/2004                    National Bureau of Economic Research
@@ -291,7 +292,7 @@ c  ti - total income after exclusions
       earny = data(11)+max(0.0d0,data(17))
       unearn = ti-earny
 c  Adjustments to income 1960-79
-      bus=data(17)+data(75)+data(79)
+      bus=data(17)+data(75)+data(79)+data(21)
       retlim=max(0.0d0,.15*bus)
       kghlim=min(retlim,7500.0d0)*data(7)
       keogh=min(data(28),kghlim)
@@ -1101,7 +1102,8 @@ c
       if (in(lawyr,1982,1983)) kghmax = 15000.
       if (lawyr.ge.1984) kghmax = 30000.
 c     bus = data(17)+data(75)+data(79)
-      bus = data(17)+max(0.0d0,data(75))+max(0.0d0,data(79))
+      bus = data(17)+max(0.0d0,data(75))+max(0.0d0,data(79))+
+     &max(0.d0,data(21))
       retlim = max(0.0d0,.15*bus)
       kghlim = min(retlim,kghmax)*data(7)
       keogh = min(data(28),kghlim)
@@ -2084,7 +2086,7 @@ c
 c
 c     Keoughs & ira
 c
-      retlim = max(0.0d0,.15*(data(17)+data(76)))
+      retlim = max(0.0d0,.15*(data(17)+data(76)+data(21)))
       kghmax = 30000.*data(7)
       keogh = min(retlim,kghmax,data(28))
       ira = 0.
@@ -4105,11 +4107,22 @@ ccccccc
 1000  itab = itab+1
       if (faster.le.toptab(itab)) goto 2000
       rate = tmrtab(itab)
-      acc = acc+rate*(toptab(itab)-toptab(itab-1))
+      aib =          (toptab(itab)-toptab(itab-1))
+      acc = acc + rate*aib
+      i103 = data(103)
+      irate = int(100*rate+.5)
+      i100 = int(data(100))
+      if(data(100).lt.2) write(23,*)i103,data(1),aib,irate,' 1 ',i100
+     & ,itab,toptab(itab)
       goto 1000
 2000  continue
       rate = tmrtab(itab)
-      taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+      aib   = (faster-toptab(itab-1))/sepret
+      taxng =  acc+rate*aib
+      if(data(100).lt.2) then 
+         write(23,*) i103, data(1), aib,   irate, ' 2 ',i100,itab,faster
+         write(23,*) i103, data(1), taxin9,irate, ' 4 ',i100,itab,faster
+      endif
       if(taxng.le.0) rate=0.
 ccccccc
 c
@@ -5309,5 +5322,13 @@ c 25% tax
 c 28% tax
       schd28 = .28*xl50
       taxltg = tax10 + schd20 + schd25 + schd28
+      if(data(100).lt.2.) then
+        i100=data(100)
+        i103 = data(103)
+        write(23,*)i103  ,data(1), 10*tax10, ' 10 3',i100,' 0 0'
+        write(23,*)i103  ,data(1),  5*schd20,' 20 3',i100,' 0 0'
+        write(23,*)i103  ,data(1),  4*schd25,' 25 3',i100,' 0 0'
+        write(23,*)i103  ,data(1),schd28/.28,' 28 3',i100,' 0 0'
+      endif
       return
       end

@@ -1937,7 +1937,7 @@ c
      7addprf,rate,chr,statax,fica, com76,pretax,untax,ssagi,excess,
      8chicred,disab,amex,ssa,income, earned,capinc,edcr1,edcr2,getchi,
      9geted,childs,addcrd,chi1,chi2, alminy2,misc,busint,persin,xmoving,
-     &casu,comadd(154)
+     &casu,almrat,almbak,c104,phaseout,com106 ,alminc,prealm,comadd(147)
 c
       dimension data(255),zbrack(7),zbr87(7),xndxa(1987:2000)
       dimension pinta(1987:1991),dstded(1987:2000)
@@ -2239,7 +2239,6 @@ c
          if (lawyr.ge.1992) zbrmin = 600.
          earnkd = data(11)+max(0.,data(17)-data(124))
          if (data(105).eq.1.)zbr = max(zbrmin,min(zbr,earnkd))
-      zbr = zbr + data(249)*zbrack(mstat)/zbrack(1)
       endif
 c
       if (lawyr.ge.1997) blind = data(09)+data(10)
@@ -2292,7 +2291,6 @@ c
       xmp = data(07)+data(08)
       amex = trunc(xmp*2000.*xndx/1.038,50.)
       if (lawyr.ge.1997) amex = xmp*(2650.+50.*(lawyr-1997))
-      amex = amex + data(250)*xmp
       if (data(105).eq.1.) amex = 0.
 c
 c     Exemption phaseout
@@ -2563,9 +2561,10 @@ c
          almbak = 0.
       endif
       if(cded.eq.1) then
-        addprf = data(50)+data(51)+misc+data(66)+min(.25*agix,edical)
+        addprf = data(50)+data(51)+misc+min(.025*agix,edical)-
+     &data(22)+data(81)
       else
-        addprf = zbr
+        addprf = zbr-data(22)+data(81)
       endif
       pref = max(0.,addprf-zbr)
       alminy = max(0.,taxin3 + amex + dedphs + data(116) -.9*data(116)

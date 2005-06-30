@@ -9,7 +9,7 @@ c
       k=lawyr-1976
       law=lawyr
       if(lawyr.lt.1977.or.lawyr.gt.2003)write(*,524)lawyr
-524   format(' For State Tax year must be in  range [1977..2002]',i12)
+524   format(' For State Tax year must be in  range [1977..2003]',i12)
 500   continue
       id=abs(data(6))
       if(id.lt.1.or.id.gt.51)
@@ -27,6 +27,10 @@ c
       rt=0.
       hy=data(159)
       rent=data(160)
+      data85 = data(85)
+      data86 = data(86)
+      data(85) = max(data(85),data(86))
+      data(86) = min(data(85),data(86))
       comnew(74)=0.
       if (id.lt.1.or.id.gt.51) return
       go to (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
@@ -180,6 +184,8 @@ c
    51 continue
    80 continue
       comnew(74)=stax
+      data(85) = data85
+      data(86) = data86
       return
       end
 c  Subroutines from Statutil
@@ -2941,11 +2947,13 @@ c          rtexc=min(data(9)*rtmax(law),rter+comnew(65)-comnew(37))
 c  Social Security Benefits (taxable portion)
       if(law.ge.1984)agi=agi-comnew(79)
 c  EXEMPTIONS
-      if(law.le.1986.or.law.ge.1994.and.law.le.1997) then
+      if(law.le.1986) then
        exemp=data(7)*1500.+(data(8)+old)*xmp(law)
        if(law.le.1986.and.nfile.eq.3.and.data(8).gt.0) exemp=exemp+800.
       else if(law.ge.1987.and.law.le.1993.) then
-       exemp=xmp(law)*(data(7)+data(8)+old)
+       exemp=xmp(law)*(data(7)+data(8))
+      else if(law.ge.1994.and.law.le.1997) then
+       exemp=data(7)*1500.+data(8)*xmp(law)
       else if(law.ge.1998.and.law.le.2002) then
        exemp=xmp(law)*(data(7)+data(8))
       else if(law.ge.2003) then
@@ -3502,9 +3510,9 @@ c Illinois does not tax retirement plans
 c Social Security benefits are not taxable in Illinois
       agi = agi - comnew(79)
 c Exemptions
-      if(law.le.1997) then
+      if(law.le.1989) then
         exemp=comnew(68)*xmp(law)
-      elseif(law.ge.1998) then
+      else
         exemp = xmp(law)*(comnew(68)+data(105)) +
      &                  1000.*(data(9)+data(10))
       endif
@@ -3722,17 +3730,9 @@ c Effective for tax years beginning 1998 , the pension/retirement
 c income exclusion has increased to up to $5000 for individuals
 c and to up to $10000 for married taxpayers who file a joint return
       if(law.ge.1998.and.data(9).gt.0) then
-        if(data(2).eq.2) then
-             agi = agi - min(10000.0d0,data(20))
-        else
-             agi = agi - min( 5000.0d0,data(20))
-        endif
+             agi = agi - min(data(7)*5000.0d0,data(20))
       else if (law.le.1997.and.law.ge.1995.and.data(9).gt.0) then
-        if(data(2).eq.2) then
-             agi = agi - max(6000.0d0,data(20))
-        else
-             agi = agi - max(3000.0d0,data(20))
-        endif
+             agi = agi - max(3000.0d0*data(7),data(20))
       endif
 c Standard Deduct
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
@@ -5009,8 +5009,9 @@ c New in 2000
      &(3250.-max((comnew(2)-41000/data(3))/(1000/(325*data(3))),0.0d0)))
       endif
       chcr = chr*comnew(53)
+      statax = max(0.0d0,statax-chcr)
       statax = statax-refcr
-      credit = earncr + ptcr + refcr
+      credit = earncr + ptcr + refcr + chcr
       return
       end
 c  MASSACHUSETTS
@@ -8643,8 +8644,6 @@ c joint and separate
       if(famded.gt.0)
      & call look(famtab,famded,4,n,famtax,1.0d00,0.0d0,frt,data)
       statax = statax + famtax
-      if(data(100).eq.11111.and.data(20).eq.2800) write(*,*)
-     &'famtax, statax ',famtax,statax
 c Maximum Tax on personal service income  ONLY for 1978-1986
       save = 0.
       if(law.ge.1978.and.law.le.1986) then
@@ -9710,9 +9709,11 @@ c      endif
 c Social Security Benefits are not taxable
       if(law.ge.1985)agi=agi-comnew(79)
 c Private Pension/Retirement exclusion
-      if(data(9).gt.0.and.agi.le.25000.*data(9))
-     &agi = max(agi-min(2200.0d0,data(20)+data(72)),0.0d0)
-c    &agi = max(agi-min(2200.*data(9),data(20)+data(72)),0.0d0)
+      if(data(9).gt.0.and.agi.le.25000.*data(9)) then
+        if(law.le.1998) penexc = 2200.
+        if(law.gt.1998) penexc = 3300.
+        agi = max(agi-min(penexc,data(20)+data(72)),0.0d0)
+      endif
 c Exemptions
       if(law.le.1981) then
           exemp=(data(7)+data(8)+data(9)+data(10))*750.
@@ -10767,10 +10768,12 @@ c Deductions
       if(law.le.1986) then
         stded=twn(.15*agi,1300./data(3),2000/data(3))*
      &   (xif(law.gt.1980,-comnew(26)) + 1.)
-      else if(comnew(26).eq.1) then
-        stded=0
       else
-        stded=comnew(3)
+         if(comnew(26).eq.1) then
+            stded=0
+         else
+            stded=comnew(3)
+         endif
       endif
       deduc=max(xitded,stded)
 c Exemptions
@@ -11211,7 +11214,7 @@ c for separate returns , filed combined
         taxyw=max(0.0d0,agiw-dedw-exempw)
         call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt)
         call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt)
-        statax=taxh+taxw
+        statax=min(statax,taxh+taxw)
        endif
       endif
 c CREDITS!!!

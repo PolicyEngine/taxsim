@@ -8490,7 +8490,7 @@ c     Standard Deduction ----------------
         endif
       endif
 c     Standard deductions for dependents
-      if(law.ge.1987.and.data(103).ge.1987.and.data(105).eq.1) then
+      if(law.ge.1987.and.data(105).eq.1) then
         if(law.le.1995) stded=2800.
         if(law.eq.1996) stded=2900.
         if(law.ge.1997) stded=3000.
@@ -10793,7 +10793,7 @@ c   Updated through 2004
 c Algorithm mirors structure on actual tax form
       agi=comnew(2)
 c Deductions
-      xitded=comnew(24)*comnew(26)
+      xitded=max(0.0d0,comnew(24)*comnew(26)-data(50))
       if(law.le.1986) then
         stded=twn(.15*agi,1300./data(3),2000/data(3))*
      &   (xif(law.gt.1980,-comnew(26)) + 1.)
@@ -11389,8 +11389,7 @@ c --
 c Exemptions
       exemp = comnew(68)*xmp(law)
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)
-      if(data(103).ge.1987.and.law.ge.1987.and.data(105).eq.1)
-     &exemp=500.
+      if(law.ge.1987.and.data(105).eq.1)exemp=500.
 c Taxable Income
       taxinc = max(0.0d0,agi - deduc - exemp)
 c Low Income Earned Income Exclusion - NEW in 1997

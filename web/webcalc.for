@@ -1,4 +1,5 @@
-      program gruber
+     
+      program webcalc6
       implicit double precision(a-h,o-z)
       parameter(nx=22)
       dimension data(255),x(nx)
@@ -8,24 +9,16 @@ c      common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
       common/calc/s(12)
       common/comold/d(255)
       common/newshr/comnew(255)
+      data data/255*0.d0/
       open(unit=16,file='/tmp/fort.15',status='unknown')
-      do 100 i=1,255
-100   data(i)=0.
       data(3) = 1
       data(96) = -1
 1     continue
       read(*,*,end=999) mtr,idtl,(x(i),i=1,nx)
       data(100) = x(1)
       data(70) = 0.
-      if(x(2).ge.19601977) then
-         lawyr = int(x(2)/10000)
-         lawsta = x(2) - lawyr*10000.
-      else
-         lawyr = x(2)
-         lawsta = lawyr
-      endif
-      data(101) = lawyr
-      data(103) = lawyr
+      data(101) = x(2)
+      data(103) = x(2)
       data(7)   = 1
       if(x(4).eq.2) data(7) = 2
       data(2) = x(4)
@@ -50,7 +43,7 @@ c 0402 means 4 exemptions, 2 under 17.
       data(11)  = data(85) + data(86)
       data(200) = 1.
       data(201) = 0.
-      if(data(11).ne.0) then
+      if(data(11).ne.0) then 
         data(201)=data(86)/data(11)
         data(200) = x(7)/data(11)
       endif
@@ -66,6 +59,7 @@ c 0402 means 4 exemptions, 2 under 17.
       data(82)  = x(18)
       data(159) = data(11) + data(12) + data(19) + data(20)
      &          + data(41) + data(82) + data(91)
+      lawyr     = x(2)
       if(x(19).ne.0) data(208) = x(19)
       data(56)  = x(20)
       data(68)  = x(21)
@@ -95,7 +89,7 @@ c -1 is a special state code meaning do all states
          is=x(3)
          if=is
       endif
-
+      
       datamtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -109,7 +103,7 @@ c -1 is a special state code meaning do all states
          data(159) = data159
          data(6) = istate
          if(data(100).eq.-1) write(*,*) ' base calculation '
-         call tcalc (data,lawyr,lawsta)
+         call tcalc (data,lawyr)
          do 110 i=1,255
             d(i) = comnew(i)
 110      continue
@@ -126,7 +120,7 @@ c -1 is a special state code meaning do all states
          frate = 0.
          srate = 0.
          do 39 sign=1,-1,-2
-           if(mtr .ne.0) then
+           if(mtr .ne.0) then 
               if(idtl.eq.5) then
                 fdiff = sign*1.
               else
@@ -145,7 +139,7 @@ c -1 is a special state code meaning do all states
             endif
             data(11) = data(85) + data(86)
             if(data(100).eq.-1)write(*,*) ' Increment income item '
-            call tcalc2(data,lawyr,lawsta)
+            call tcalc2(data,lawyr)
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
@@ -156,12 +150,11 @@ c -1 is a special state code meaning do all states
             if(data(100).eq.-2) write(*,*) snew,sold,fdiff,
      & (int(s(i)),i=1,12)
             ftan  = comnew(72)
-            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91
+            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
          endif
 39    continue
 91    continue
-      call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data,
-     & lawyr,lawsta)
+      call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
 30    continue
       goto 1
 999   continue
@@ -225,7 +218,7 @@ c -1 is a special state code meaning do all states
          write(*,*) 'Request for marginal rate on a code'
          goto 8
       endif
-
+      
       if(data(208).gt.data(8)) then
          write(*,*) 'More children under 17 than total children',data(8)
      & ,data(208)
@@ -245,13 +238,17 @@ c -1 is a special state code meaning do all states
          write(*,*) 'SOI codes are used, not Census codes.'
          goto 8
       endif
+      if(x(3).ne.0.and.(x(2).gt.2004.or.x(2).lt.1977)) then
+         write(*,*) 'State tax calculator available 1977 - 2004 only'
+         return
+      endif
       do 10 i=4,nx
          if(i.eq.10.or.i.eq.21.or.i.eq.22) goto 10
          if(x(i).lt.0) goto 9
 10    continue
       return
 
-9     write(*,*) 'Inappropriate negative value:', x(i)
+9     write(*,*) 'Inappropriate negative value:', x(i)            
       write(*,*) 'Only other income or ST/LT gains may be negative'
       write(*,*) 'Perhaps items missing/out of sequence?'
       write(*,*) 'Item number                 :',i
@@ -263,80 +260,47 @@ c -1 is a special state code meaning do all states
 2     format(    a31,2f11.2 )
       end
 
-      subroutine tcalc(data,lawyr,lawsta)
+      subroutine tcalc(data,lawyr)
       implicit double precision(a-h,o-z)
       dimension data(255)
       common/newshr/comnew(255)
 
 c Compulsory itemization
       data(4) = -1
-      call tcalc2(data,lawyr,lawsta)
+      call tcalc2(data,lawyr)
       taxitm = comnew(1) + comnew(74)
       if(data(100).eq.-1)write(*,*)'taxitm=',taxitm,comnew(1),comnew(74)
 
 c Compulsory standard deduction
       data(4) = -2
-      call tcalc2(data,lawyr,lawsta)
+      call tcalc2(data,lawyr)
       taxstd = comnew(1) + comnew(74)
       if(data(100).eq.-1)write(*,*)'taxstd=',taxstd,comnew(1),comnew(74)
 
 c If itemization is better, use it
       if(taxitm.lt.taxstd) then
          data(04) = -1
-         call tcalc2(data,lawyr,lawsta)
+         call tcalc2(data,lawyr)
          if(data(100).eq.-1)write(*,*)'use taxitm',comnew(1),comnew(74)
       endif
       return
       end
 
-      subroutine tcalc2(data,lawyr,lawsta)
+      subroutine tcalc2(data,lawyr)
       implicit double precision(a-h,o-z)
       common/calc/st(12)
-      dimension data(255),data2(255)
-      dimension cpi(1976:2004)
+      dimension data(255)
       common/newshr/comnew(255)
-      data cpi/ 56.9, 60.6, 65.2, 72.6, 82.4, 90.9, 96.5, 99.6,103.9,
-     &         107.6,109.6,113.6,118.3,124. ,130.7,136.2,140.3,144.5,
-     &         148.2,152.4,156.9,160.5,163. ,166.6,172.2,177.1,179.9,
-     &         184. ,188.9/
-      deflat = cpi(lawsta)/cpi(lawyr)
       data(50)=0.
       call nlaw(data,lawyr)
-        do 11 j=1,10
-           data2(j)=data(j)
-           data2(j+100) = data(j+100)
-11      continue
-        do 12 j = 11,99
-           data2(j) = data(j)*deflat
-           data2(j+100) = data(j+100)*deflat
-12      continue
       do 10 i=1,3
         call nlaw(data,lawyr)
-        if(data(100).eq.-2)write(*,*)i,comnew(1),comnew(2),comnew(24)
         comnew(74) = 0.
-        if (lawsta.gt.2002) lawsta = 2004
-        c26 = comnew(26)
-        do 30 j=1,100
-30      comnew(j) = comnew(j)*deflat
-        comnew(26) = c26
-        if(data(6).ne.0) then
-        if(data(100).eq.-2)write(*,*)'call stax,d50 ',data(50)
-            call statax(data2,lawsta,comnew)
-            if(data(100).eq.-2)write(*,*) 'state tax=',comnew(74)
-        do 13 is=1,12
-           st(is)=st(is)/deflat
-13      continue
-        endif
-        data(50)=comnew(74)/deflat
-        data2(50) = comnew(74)
-      if(data(100).eq.-2)write(*,*) 'deflated =',data(50)
+        lawsta = lawyr
+        if(data(6).ne.0) call statax(data,lawsta,comnew)
+        data(50)=comnew(74)
 10    continue
-      stax = data(50)
-      if(lawyr.ne.lawsta) call nlaw(data,lawyr)
-      i=4
-      if(data(100).eq.-2)write(*,*)i,comnew(1),comnew(2),comnew(24)
       call sstax(data,lawyr)
-      comnew(74)=stax
       if(data(100).eq.-1)write(*,1)(data(i),i=1,160),(comnew(i),i=
      & 1,160)
 1     format(16(10f8.2/)///16(10f8.2/)///)
@@ -345,8 +309,7 @@ c If itemization is better, use it
       return
       end
 
-      subroutine out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data,
-     & lawyr,lawsta)
+      subroutine out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
       implicit double precision(a-h,o-z)
       dimension data(255),x(18)
       character*20 names(0:55)
@@ -379,15 +342,14 @@ c If itemization is better, use it
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
-     &   d(76), d(51), d(81), d(93), d(53),
+     &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
      &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(*,*) d(1)
       elseif(idtl.eq.5) then
-       write(*,*)  'Basic Output in  ',lawyr,' nominal dollars:'
+       write(*,*)  'Basic Output:               '
         write(*,3) '   1. Record ID:                ',  int(x(1))
-        write(*,3) '   2. Year for federal tax:     ',  lawyr
-        write(*,3) '   2. Year for state tax:       ',  lawsta
+        write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
      &  names(int(data(6)))
         write(*,2) '   4. Federal IIT Liability:    ',  fold
@@ -397,7 +359,7 @@ c If itemization is better, use it
           write(*,*) 'Marginal Rates wrt  Earner'
         elseif(mtr.eq.86) then
           write(*,*) 'Marginal Rates wrt Secondary Earner'
-        elseif(mtr.eq.11) then
+        elseif(mtr.eq.11) then 
           write(*,*) 'Marginal Rates wrt Weighted Average Earnings'
         elseif(mtr.eq.17) then
           write(*,*) 'Marginal Rates wrt Other Income'
@@ -460,7 +422,7 @@ c If itemization is better, use it
           write(*,2) '  40. Total Credits             ',t(11),s(11)
           write(*,2) '  41. Bracket Rate              ',t(12),s(12)
         endif
-
+        
         write(*,*)
         write(*,*) 'Detailed Analytic Calculation of',
      & ' the Marginal Rate on Taxpayer Earned Income:'

@@ -994,17 +994,18 @@ c For taxpayers who take standard deductions before 1998
 c For taxpayers who itemize deductions or take stded after 1997
         if(law.eq.1999) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
+          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
+           std = stded/2
+           dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),std))
+           dalw86 = stded -dalw85
+           taxi85=max(0.0d0,agi-min(data(86),data(85))-dalw85)
+           taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
+           call look(tab99,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
+           call look(tab99,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
+           statax=stat85+stat86
+          else
            call look(tab99,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
-            std = stded/2
-            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),std))
-            dalw86 = stded -dalw85
-            taxi85=max(0.0d0,agi-min(data(86),data(85))-dalw85)
-            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
-            call look(tab99,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
-            call look(tab99,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-            statax=min(statax,stat85+stat86)
-           endif
+          endif
          else
           call look(tab99,taxinc,6,n,statax,1.0d00,-data(2),rt,
      &data)
@@ -1017,8 +1018,6 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2000) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab00,taxinc,6,n,statax,1.0d00,0.0d0,rt,
-     &data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
            dalw86 = stded -dalw85
@@ -1026,7 +1025,10 @@ c For taxpayers who itemize deductions or take stded after 1997
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look(tab00,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab00,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=min(statax,stat85+stat86)
+           statax=stat85+stat86
+          else
+           call look(tab00,taxinc,6,n,statax,1.0d00,0.0d0,rt,
+     &data)
           endif
          else
           call look(tab00,taxinc,6,n,statax,1.0d00,-data(2),rt,
@@ -1040,8 +1042,6 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2001) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab01,taxinc,6,n,statax,1.0d00,0.0d0,rt,
-     &data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
            dalw86 = stded -dalw85
@@ -1049,7 +1049,10 @@ c For taxpayers who itemize deductions or take stded after 1997
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look(tab01,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab01,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=min(stat85+stat86,statax)
+           statax=stat85+stat86
+          else
+          call look(tab01,taxinc,6,n,statax,1.0d00,0.0d0,rt,
+     &data)
           endif
          else
           call look(tab01,taxinc,6,n,statax,1.0d00,-data(2),rt,
@@ -1063,8 +1066,6 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2002) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab02,taxinc,6,n,statax,1.0d00,0.0d0,rt,
-     &data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
            dalw86 = stded -dalw85
@@ -1072,7 +1073,10 @@ c For taxpayers who itemize deductions or take stded after 1997
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look(tab02,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab02,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=min(statax,stat85+stat86)
+           statax=stat85+stat86
+          else
+          call look(tab02,taxinc,6,n,statax,1.0d00,0.0d0,rt,
+     &data)
           endif
          else
           call look(tab02,taxinc,6,n,statax,1.0d00,-data(2),rt,
@@ -1086,8 +1090,6 @@ c For taxpayers who itemize deductions or take stded after 1997
          endif
         elseif(law.eq.2003) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab03,taxinc,6,n,statax,1.0d00,0.0d0,rt,
-     &data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
            dalw86 = stded -dalw85
@@ -1095,7 +1097,10 @@ c For taxpayers who itemize deductions or take stded after 1997
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look(tab03,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab03,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=min(statax,stat85+stat86)
+           statax=stat85+stat86
+          else
+          call look(tab03,taxinc,6,n,statax,1.0d00,0.0d0,rt,
+     &data)
           endif
          else
           call look(tab03,taxinc,6,n,statax,1.0d00,-data(2),rt,
@@ -1105,29 +1110,6 @@ c For taxpayers who itemize deductions or take stded after 1997
              agiw = agi-agih
              if(agiw*agih.eq.0)
      &       call look2(tab03,taxinc,6,n,statax,1.0d00,0.0d0,rt)
-          endif
-         endif
-        elseif(law.eq.2004) then
-         if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab04,taxinc,6,n,statax,1.0d00,0.0d0,rt,
-     &data)
-          if(data(85)*data(86).gt.0.and.data(2).eq.2) then
-           dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
-           dalw86 = stded -dalw85
-           taxi85=max(0.0d0,agi-min(data(86),data(85))-dalw85)
-           taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
-           call look(tab04,taxi85,6,n,stat85,1.0d00,0.0d0,rt,data)
-           call look(tab04,taxi86,6,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=stat85+stat86
-          endif
-         else
-          call look(tab04,taxinc,6,n,statax,1.0d00,-data(2),rt,
-     &data)
-          if(data(2).eq.2) then
-             agih = max(data(85),data(86)) + (agi-data(11))/2.
-             agiw = agi-agih
-             if(agiw*agih.eq.0)
-     &       call look2(tab04,taxinc,6,n,statax,1.0d00,0.0d0,rt)
           endif
          endif
         else
@@ -1141,7 +1123,7 @@ c For taxpayers who itemize deductions or take stded after 1997
           endif
         endif
       endif
-c For 2003+, the act imposes a 3% income tax surcharge
+c For tax years beginning in 2003 , the act imposes a 3% income tax surcharge
       if(law.ge.2003) statax = 1.03*statax
 c 1998 - 2002 Working Taxpayer Credit
       work = 0.
@@ -1153,7 +1135,7 @@ c 1998 - 2002 Working Taxpayer Credit
            winc86 = min(data(85),data(86))
            if(winc85.gt.400.) work85 = min(50.0d0,.00125*winc85)
            if(winc86.gt.400.) work86 = min(50.0d0,.00125*winc86)
-              work = work85+work86
+           work = work85+work86
         else
            winc = data(11)+data(21)+data(17)
            if(winc.gt.400.) work = min(50.0d0,.00125*winc)
@@ -2567,7 +2549,6 @@ c since 1996 only personal exemption credit exists, no exemptions
           endif
       else if(law.eq.1997.or.law.eq.1998) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab98,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            std = stded/2
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),std))
@@ -2576,7 +2557,9 @@ c since 1996 only personal exemption credit exists, no exemptions
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look(tab98,taxi85,7,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab98,taxi86,7,n,stat86,1.0d00,0.0d0,rt,data)
-           statax=min(statax,stat85+stat86)
+           statax=stat85+stat86
+          else
+           call look(tab98,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
           endif
          else
           call look(tab98,taxinc,7,n,statax,1.0d00,-data(2),rt,data)
@@ -2589,7 +2572,6 @@ c since 1996 only personal exemption credit exists, no exemptions
          endif
       else if(law.eq.1999) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab99,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            std = stded/2
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),std))
@@ -2599,6 +2581,8 @@ c since 1996 only personal exemption credit exists, no exemptions
            call look(tab99,taxi85,8,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab99,taxi86,8,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
+          else
+           call look(tab99,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
           endif
          else
            call look(tab99,taxinc,8,n,statax,1.0d00,-data(2),rt,data)
@@ -2611,7 +2595,6 @@ c since 1996 only personal exemption credit exists, no exemptions
          endif
       else if(law.ge.2000) then
          if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab00,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            dalw85 = max(0.0d0,min(agi-min(data(86),data(85)),stded))
            dalw86 = stded -dalw85
@@ -2620,6 +2603,8 @@ c since 1996 only personal exemption credit exists, no exemptions
            call look(tab00,taxi85,7,n,stat85,1.0d00,0.0d0,rt,data)
            call look(tab00,taxi86,7,n,stat86,1.0d00,0.0d0,rt,data)
            statax=stat85+stat86
+          else
+           call look(tab00,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
           endif
          else
           call look(tab00,taxinc,7,n,statax,1.0d00,-data(2),rt,data)
@@ -4298,7 +4283,6 @@ c   ignore additional deduc. for separate returns w/ dep. spouse y=0.
 c Taxable Income
       taxinc=max(0.0d0,agi-deduc)
       if(stded.ge.xitded.and.data(4).ne.-1) then
-          call look(tab,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
           if(data(85)*data(86).gt.0.and.data(2).eq.2) then
            std = stded
            if(law.ge.1997) std = stded/2
@@ -4308,7 +4292,9 @@ c Taxable Income
            taxi86=max(0.0d0,min(data(86),data(85))-dalw86)
            call look2(tab,taxi85,5,n,stat85,1.0d00,0.0d0,rt)
            call look2(tab,taxi86,5,n,stat86,1.0d00,0.0d0,rt)
-           statax=min(statax,stat85+stat86)
+           statax=stat85+stat86
+          else
+           call look(tab,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
           endif
       else
           call look(tab,taxinc,5,n,statax,1.0d00,-data(2),rt,data)
@@ -5510,7 +5496,6 @@ c  Updated through 2004
       integer deps
       dimension p1r(2,23),aif2(1989:2004)
       dimension wfc0(1999:2004,2),wfc1(1999:2004,4),wfc2(1999:2004,4)
-      dimension wfcj(2002:2004,0:2)
       dimension rwfc0(1999:2004),rwfc1(1999:2004,3),rwfc2(1999:2004,3)
       dimension fc0(1999:2004),fc1(1999:2004,2),fc2(1999:2004,2)
       dimension p1o(2,20),p1(2,16),p2(2,31),p2eld(2,19),p3(2,5),p2o(2,8)
@@ -5553,9 +5538,6 @@ c  Updated through 2004
      &          3100.,7440.,11470.,15190.,18600.,21700./
       data wfc0 /  4540., 4620., 4760.,2*4960.,5110.,
      &             5660., 5770., 5950.,6150.,6240.,6390./
-      data wfcj /  7210., 7240., 7390.,
-     &            17130.,17320.,17690.,
-     &            20120.,20360.,20800./
       data wfc1 /  6790., 6920., 7140., 7370.,7490.,7660.,
      &            11850.,12060.,12460.,12870.,13080.,13370.,
      &            13210.,13450.,13870.,14320.,14560.,14880.,
@@ -6123,7 +6105,10 @@ c the Minnesota Working Family Credit
 c Taxpayer with no children
          if(data(8).eq.0) then
           wfc00=wfc0(law,2)
-          if(data(2).eq.2.0d0.and.law.ge.2002) wfc00 = wfcj(law,0)
+          if(data(2).eq.2.0d0) then
+             if(law.eq.2002) wfc00 = 7210.
+             if(law.eq.2003) wfc00 = 7240.
+          endif
           do 98 i = 1,2
              workcr(i) = 0.
              if (base(i).le.wfc0(law,1)) workcr(i) = rwfc0(law)*base(i)
@@ -6143,7 +6128,10 @@ c Taxpayer with no children
 c Taxpayer with one child
          if(data(8).eq.1) then
           wfc11 = wfc1(law,4)
-          if(data(2).eq.2.0d0.and.law.ge.2002) wfc11 = wfcj(law,1)
+          if(data(2).eq.2.0d0) then
+             if(law.eq.2002) wfc11 = 17130.
+             if(law.eq.2003) wfc11 = 17320.
+          endif
           do 99 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc1(law,1)) workcr(i)=rwfc1(law,1)*base(i)
@@ -6166,7 +6154,10 @@ c Taxpayer with one child
 c Taxpayer with two or more children
          if(data(8).ge.2) then
           wfc22 = wfc2(law,4)
-          if(data(2).eq.2.0d0.and.law.ge.2002) wfc22 = wfcj(law,2)
+          if(data(2).eq.2.0d0) then
+             if(law.eq.2002) wfc22 = 20120.
+             if(law.eq.2003) wfc22 = 20360.
+          endif
           do 100 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc2(law,1))
@@ -6720,7 +6711,7 @@ c for separate returns , filed combined
             call look2(tab83,taxyh,3,n,taxh,1.0d00,0.0d0,rt)
             call look2(tab83,taxyw,3,n,taxw,1.0d00,0.0d0,rt)
          endif
-         statax = min(statax,taxh+taxw)
+         statax = taxh+taxw
       endif
 100   continue
       return
@@ -6877,7 +6868,7 @@ c for separate returns , filed combined
           taxyw = taxinc*agiw/agi
           call look2(motab,taxyh,10,n,taxh,1.0d00,0.0d0,rt)
           call look2(motab,taxyw,10,n,taxw,1.0d00,0.0d0,rt)
-          statax= min(statax,taxh+taxw)
+          statax= taxh+taxw
         endif
       endif
 c Property tax credit
@@ -7105,7 +7096,7 @@ c for separate returns , filed combined
         taxyw=max(0.0d0,agiw-dedw-exempw)
         call look2(tab,taxyh,10,n,taxh,aif(law),0.0d0,rt)
         call look2(tab,taxyw,10,n,taxw,aif(law),0.0d0,rt)
-        statax=min(statax,taxh+taxw)
+        statax=taxh+taxw
        endif
       endif
       statax=statax*surtax(law)
@@ -7444,10 +7435,8 @@ c  zero bracket amt
         if(law.ge.1993) then
             diff=max(0.0d0,comnew(2)-100000.*aif92(law)/sep)
             stded=max(0.0d0,comnew(3)-.1*diff)
-            if(data(2).eq.2.or.data(2).eq.5) then
-               if(law.eq.2003) stded=max(0.0d0,7950-.1*diff)
-               if(law.eq.2004) stded=max(0.0d0,8140-.1*diff)
-            endif
+            if(law.eq.2003.and.(data(2).eq.2.or.data(2).eq.5))
+     &   stded=max(0.0d0,7950-.1*diff)
         endif
         if(law.eq.1987)stded=stded-10.
 c  exemps
@@ -7675,8 +7664,8 @@ c   different rates apply for commutrs to penn or ny
       dimension data(255), comnew(255), rat94s(5), rat94m(6)
       dimension rat95s(5), rat95m(6), rat96s(5), rat96m(6)
       dimension dedmin(1996:2003),procen(1996:2003),amount(1996:2003)
-      dimension eicrt(2000:2004)
-      data eicrt/.1,.15,.175,2*.2/
+      dimension eicrt(2000:2003)
+      data eicrt/.1,.15,.175,.2/
       data rat94s/1.9,2.375,4.75,6.175,6.65/
       data rat94m/1.9,2.375,3.325,4.75,6.175,6.65/
       data rat95s/1.7,2.125,4.25,6.013,6.58/
@@ -8072,30 +8061,30 @@ c rates for 95-97  for single and head of households are the same
      &            6000.,  75., 110., 145., 220., 315., 410,
      &            6500.,  55.,  90., 125., 180., 275., 370.,
      &            7000.,  35.,  70., 105., 140., 235., 330.,
-     &7500.,15.,50.,85.,120.,195.,290., 8000.,10.,20.,50.,80.,130.,220.,
+     &7501.,15.,50.,85.,120.,195.,290., 8000.,10.,20.,50.,80.,130.,220.,
      &8500.,10.,20.,30., 60., 90.,180., 9000.,10.,20.,30.,40., 70.,140.,
      &9500.,10.,20.,30., 40., 60.,100.,10000.,10.,20.,30.,40., 50., 80.,
      &11500.,10.,20.,30.,40., 50., 60.,14000., 5.,10.,15.,20., 25., 30.,
      &            1.e20,   0.,   0.,   0.,   0.,   0.,   0./
-      data low98/  500., 120., 160., 200., 240., 280., 320.,
-     &            1000., 135., 195., 250., 310., 350., 415.,
-     &            1500., 135., 195., 250., 310., 350., 435.,
-     &            3500., 135., 195., 250., 310., 350., 450.,
-     &            4500., 135., 195., 250., 310., 355., 450.,
-     &            5000., 125., 190., 240., 305., 355., 450.,
-     &            5500., 115., 175., 230., 295., 355., 430.,
-     &            6000., 105., 155., 210., 260., 315., 410.,
-     &            7000.,  90., 130., 170., 220., 275., 370.,
-     &            8000.,  80., 115., 145., 180., 225., 295.,
-     &            9000.,  70., 105., 135., 170., 195., 240.,
-     &           10000.,  65.,  95., 115., 145., 175., 205.,
-     &11000.,60.,80.,100.,130.,155.,185.,12000.,55.,70.,90.,110.,
-     & 135.,160.,14001.,50.,65.,85.,100.,115.,140.,15000.,45.,60.,
+      data low98/  501., 120., 160., 200., 240., 280., 320.,
+     &            1001., 135., 195., 250., 310., 350., 415.,
+     &            1501., 135., 195., 250., 310., 350., 435.,
+     &            3501., 135., 195., 250., 310., 350., 450.,
+     &            4501., 135., 195., 250., 310., 355., 450.,
+     &            5001., 125., 190., 240., 305., 355., 450.,
+     &            5501., 115., 175., 230., 295., 355., 430.,
+     &            6001., 105., 155., 210., 260., 315., 410.,
+     &            7001.,  90., 130., 170., 220., 275., 370.,
+     &            8001.,  80., 115., 145., 180., 225., 295.,
+     &            9001.,  70., 105., 135., 170., 195., 240.,
+     &           10001.,  65.,  95., 115., 145., 175., 205.,
+     &11001.,60.,80.,100.,130.,155.,185.,12001.,55.,70.,90.,110.,
+     & 135.,160.,14001.,50.,65.,85.,100.,115.,140.,15001.,45.,60.,
      &  75., 90.,  105., 120.,
-     &16000.,40.,55.,70.,85.,95.,110.,17000.,35.,50.,65.,80.,85.,105.,
-     &18000.,30.,45.,60.,70.,80.,95.,19000.,25.,35.,50.,60.,70.,80.,
-     &20000.,20.,30.,40.,50.,60.,65.,21000.,15.,25.,30.,40.,50.,55.,
-     &22000.,10.,20.,25.,35.,40.,45.,1.e20, 0., 0., 0., 0., 0., 0./
+     &16001.,40.,55.,70.,85.,95.,110.,17001.,35.,50.,65.,80.,85.,105.,
+     &18001.,30.,45.,60.,70.,80.,95.,19001.,25.,35.,50.,60.,70.,80.,
+     &20001.,20.,30.,40.,50.,60.,65.,21001.,15.,25.,30.,40.,50.,55.,
+     &22001.,10.,20.,25.,35.,40.,45.,1.e20, 0., 0., 0., 0., 0., 0./
       data l77/38*0./
       data l81/42*0./
       data l94/46*0./
@@ -8139,14 +8128,14 @@ c Deduction for persons age 65 and older or blind
        if(law.ge.1981.and.law.le.1984) then
         elded=6000*data(9)
        else if(law.eq.1985.or.law.eq.1986) then
-        if(mstat.eq.2)elded=tablki(eldp85,7,agi,data)*data(9)
-        if(mstat.eq.1)elded=tablki(elds85,7,agi,data)*data(9)
-        if(mstat.eq.3)elded=tablki(eldm85,7,agi,data)*data(9)
+        if(mstat.eq.2)elded=tablk(eldp85,7,agi,data)*data(9)
+        if(mstat.eq.1)elded=tablk(elds85,7,agi,data)*data(9)
+        if(mstat.eq.3)elded=tablk(eldm85,7,agi,data)*data(9)
        else if(law.ge.1987) then
         nold=min(data(10)+data(9),data(7))
-        if(mstat.eq.2)elded=tablki(eldp87,9,agi,data)*nold
-        if(mstat.eq.1)elded=tablki(elds87,9,agi,data)*nold
-        if(mstat.eq.3)elded=tablki(eldm87,9,agi,data)*nold
+        if(mstat.eq.2)elded=tablk(eldp87,9,agi,data)*nold
+        if(mstat.eq.1)elded=tablk(elds87,9,agi,data)*nold
+        if(mstat.eq.3)elded=tablk(eldm87,9,agi,data)*nold
        endif
       endif
 c itemized Deductions
@@ -8263,7 +8252,7 @@ c before 1980
           l77(1,i)=low77(0,i)
           l77(2,i)=low77(ncred,i)
 15      continue
-        ycred = tablki(l77,19,data(159),data)
+        ycred = tablk(l77,19,data(159),data)
 c 1981 - 1993
       else if(law.ge.1981.and.law.le.1993) then
         do 25 i=1,21
@@ -8277,14 +8266,14 @@ c 1994 -1997
           l94(1,i) = low94(0,i)
           l94(2,i) = low94(ncred,i)
 35      continue
-        ycred = tablki(l94,23,data(159),data)
+        ycred = tablk(l94,23,data(159),data)
 c 1998+
       else
         do 45 i=1,24
           l98(1,i) = low98(0,i)
           l98(2,i) = low98(ncred,i)
 45      continue
-        ycred = tablki(l98,24,data(159),data)
+        ycred = tablk(l98,24,data(159),data)
       endif
 c  low income food and medical crdt
       xtra = 0.
@@ -8490,7 +8479,7 @@ c     Standard Deduction ----------------
         endif
       endif
 c     Standard deductions for dependents
-      if(law.ge.1987.and.data(105).eq.1) then
+      if(law.ge.1987.and.data(103).ge.1987.and.data(105).eq.1) then
         if(law.le.1995) stded=2800.
         if(law.eq.1996) stded=2900.
         if(law.ge.1997) stded=3000.
@@ -9659,7 +9648,6 @@ c         method 2
         else if(law.ge.2001) then
           call look(tab01,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
         endif
-
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
         call ohjoin(data,statax,comnew,law)
@@ -9906,7 +9894,6 @@ c  Updated through 2004
       dimension data(255),comnew(255), aif92(1991:2005)
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3)
-      dimension tabs04(2,5),tabm04(2,4)
       dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)
       dimension tab94m(2),tab94s(2)
       dimension tab96m(2),tab96s(2),tab97m(2),tab97s(2)
@@ -9934,10 +9921,6 @@ c  Updated through 2004
      & 6000., 7.6,  8000., 8.7,  10000., 9.8,  1.e20,  10.8/
       data tabs82/   500., 4.2,   1000., 5.3,  2000., 6.5,
      & 3000., 7.6,  4000., 8.7,   5000., 9.8,  1.e20,  10.8/
-      data tabs04/  2000., 5. ,   3000., 5.7,  6000., 7.0,
-     & 7000., 7.9,  1.e20, 9./
-      data tabm04/  5000., 5. ,   6000., 6.5, 13000., 7.0,
-     & 1.e20, 9./
       data tabm87/  4200.,  5.,  10300.,  7.,  1.e20,   9./
       data tabs87/  2000.,  5.,   5000.,  7.,  1.e20,   9./
       data tab94m/  3900.,  10600./
@@ -10100,7 +10083,7 @@ c
             tabm(1,i)=tab00m(i)
 100         tabs(1,i)=tab00s(i)
          endif
-         if(law.ge.2001.and.law.le.2003) then
+         if(law.ge.2001) then
            do 101 i=1,2
             tabm(1,i)=tab01m(i)
 101         tabs(1,i)=tab01s(i)
@@ -10121,16 +10104,11 @@ c
      &    call look(tabm87,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
          if(sing.eq.1)
      &    call look(tabs87,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.1994.and.law.le.2003) then
+      else if(law.ge.1994) then
          if(sing.eq.0)
      &    call look(tabm,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
          if(sing.eq.1)
      &    call look(tabs,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2004) then
-         if(sing.eq.0)
-     &    call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-         if(sing.eq.1)
-     &    call look(tabs04,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
       endif
       altax=0.
       if(law.le.1986) then
@@ -10793,7 +10771,7 @@ c   Updated through 2004
 c Algorithm mirors structure on actual tax form
       agi=comnew(2)
 c Deductions
-      xitded=max(0.0d0,comnew(24)*comnew(26)-data(50))
+      xitded=comnew(24)*comnew(26)
       if(law.le.1986) then
         stded=twn(.15*agi,1300./data(3),2000/data(3))*
      &   (xif(law.gt.1980,-comnew(26)) + 1.)
@@ -11245,7 +11223,7 @@ c for separate returns , filed combined
         taxyw=max(0.0d0,agiw-dedw-exempw)
         call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt)
         call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt)
-        statax=min(statax,taxh+taxw)
+        statax=taxh+taxw
        endif
       endif
 c CREDITS!!!
@@ -11389,7 +11367,8 @@ c --
 c Exemptions
       exemp = comnew(68)*xmp(law)
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)
-      if(law.ge.1987.and.data(105).eq.1)exemp=500.
+      if(data(103).ge.1987.and.law.ge.1987.and.data(105).eq.1)
+     &exemp=500.
 c Taxable Income
       taxinc = max(0.0d0,agi - deduc - exemp)
 c Low Income Earned Income Exclusion - NEW in 1997

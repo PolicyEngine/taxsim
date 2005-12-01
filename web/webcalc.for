@@ -61,7 +61,7 @@ c 0402 means 4 exemptions, 2 under 17.
      &          + data(41) + data(82) + data(91)
       lawyr     = x(2)
       if(x(19).ne.0) data(208) = x(19)
-      data(56)  = x(20)
+      data(W56)  = x(20)
       data(68)  = x(21)
       data(70)  = x(22)
 
@@ -165,7 +165,7 @@ c -1 is a special state code meaning do all states
       implicit double precision(a-h,o-z)
       dimension x(nx),data(255)
       if(idtl.eq.5) then
-        write(*,*) 'NBER TAXSIM Model v6.0',mtr
+        write(*,*) 'NBER TAXSIM Model v6.2',mtr
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
         elseif(mtr.eq.17) then
@@ -178,6 +178,8 @@ c -1 is a special state code meaning do all states
           write(*,*) 'Marginal rate wrt Mortgage Interest Paid.'
         elseif(mtr.eq.56) then
           write(*,*) 'Marginal rate wrt Other deductions.'
+        elseif(mtr.eq.91) then
+          write(*,*) 'Marginal rate wrt Social Security Benefit'
         else
           write(*,*) 'Marginal rate not requested.'
         endif
@@ -365,6 +367,8 @@ c If itemization is better, use it
           write(*,*) 'Marginal Rates wrt Other Income'
         elseif(mtr.eq.70) then
           write(*,*) 'Marginal Rates wrt Long-term Gains.'
+        elseif(mtr.eq.91) then
+          write(*,*) 'Marginal Rates wrt Social Security Benefit'
         else
           write(*,*) 'No marginal rates requested'
         endif

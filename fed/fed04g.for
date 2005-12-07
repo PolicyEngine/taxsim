@@ -1869,7 +1869,7 @@ c
       dimension edphls(1998:2013),edphhs(1998:2013)
       dimension edphlm(1998:2013),edphhm(1998:2013)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
-      double precision life,hope,newcr,modagi
+      double precision life,hope,newcr,modagi,nongan
       integer datayr,sepret
       logical in
 c
@@ -2510,6 +2510,16 @@ c rded- additional rate because of itemized deduction phaseout
          rded=.5*.8*rgrate
          pded2=1
       endif
+      if(lawyr.eq.2006.or.lawyr.eq.2007) then
+        rded = .66*rded
+        rexem = .66*rexem
+      else if(lawyr.eq.2008.or.lawyr.eq.2009) then
+        rded = .33*rded
+        rexem = .33*rexem
+      else if(lawyr.eq.2010) then
+        rded = 0.
+        rexem = 0.
+      endif
 c rcasu -additional rate because of casualty and theft losses
       rcasu = 0.
       pcasu = 0.
@@ -2646,7 +2656,8 @@ c        stop 144
          if(data(93).lt.0) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
-           disqy =  max(0.0d0,capgn)+divnet+data(14)+max(0.0d0,schede)
+           disqy =  max(0.0d0,capgn)+divnet+data(14)+max(0.0d0,schede)+
+     & data(19)
            if(lawyr.le.2004) dylim = dy(lawyr)
            if(lawyr.gt.2004) dylim = dy(2004)*xndx/xndxa(2004)
            if(disqy.gt.dylim) earncr = 0.

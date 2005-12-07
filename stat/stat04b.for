@@ -23,6 +23,7 @@ c
       chcr  =0.
       gcred =0.
       credit=0.
+      earncr=0.
       stax=0.
       rt=0.
       hy=data(159)

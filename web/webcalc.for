@@ -61,7 +61,7 @@ c 0402 means 4 exemptions, 2 under 17.
      &          + data(41) + data(82) + data(91)
       lawyr     = x(2)
       if(x(19).ne.0) data(208) = x(19)
-      data(W56)  = x(20)
+      data(56)  = x(20)
       data(68)  = x(21)
       data(70)  = x(22)
 
@@ -165,7 +165,7 @@ c -1 is a special state code meaning do all states
       implicit double precision(a-h,o-z)
       dimension x(nx),data(255)
       if(idtl.eq.5) then
-        write(*,*) 'NBER TAXSIM Model v6.2',mtr
+        write(*,*) 'NBER TAXSIM Model v6.3',mtr
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
         elseif(mtr.eq.17) then
@@ -178,8 +178,6 @@ c -1 is a special state code meaning do all states
           write(*,*) 'Marginal rate wrt Mortgage Interest Paid.'
         elseif(mtr.eq.56) then
           write(*,*) 'Marginal rate wrt Other deductions.'
-        elseif(mtr.eq.91) then
-          write(*,*) 'Marginal rate wrt Social Security Benefit'
         else
           write(*,*) 'Marginal rate not requested.'
         endif
@@ -347,6 +345,14 @@ c If itemization is better, use it
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
      &   (s(i ),i=1,12)
+      elseif(idtl.eq.3) then
+         write(*,201) int(x(1)),int(data(101)),int(data(6)),fold,
+     &   sold,fica,frate,srate,ficar,
+     &   d( 2), d(78), d(79), d( 3) ,d(83),
+     &   d(39), d(34), d(24), d(29), d(28),
+     &   d(76), d(51), d(81), d(93), d(53), 
+     &   d(59), d(69), d(70), d( 1), d(75),
+     &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(*,*) d(1)
       elseif(idtl.eq.5) then
        write(*,*)  'Basic Output:               '
@@ -367,8 +373,6 @@ c If itemization is better, use it
           write(*,*) 'Marginal Rates wrt Other Income'
         elseif(mtr.eq.70) then
           write(*,*) 'Marginal Rates wrt Long-term Gains.'
-        elseif(mtr.eq.91) then
-          write(*,*) 'Marginal Rates wrt Social Security Benefit'
         else
           write(*,*) 'No marginal rates requested'
         endif
@@ -428,8 +432,10 @@ c If itemization is better, use it
         endif
         
         write(*,*)
-        write(*,*) 'Detailed Analytic Calculation of',
-     & ' the Marginal Rate on Taxpayer Earned Income:'
+        write(*,*) 'Decomposition of the Marginal Rate'
+        write(*,*) '   (taxpayer earned income)'
+        write(*,2)
+        write(*,*) 'Regular Income Tax'
         write(*,2) '  Bracket rate from X,Y or Z',  d(66)
         write(*,2) '  Deduction Phaseout:       ',  d(102)
         write(*,2) '  Exemption Phaseout:       ',  d(104)
@@ -437,7 +443,6 @@ c If itemization is better, use it
         write(*,2) '  Child Tax Credit:         ',  d(114)
         write(*,2) '  Child Care Credit:        ',  d(116)
         write(*,2) '  Earned Income Credit:     ',  d(118)
-        write(*,2) '  AMT Phaseout:             ',  d(120)
         write(*,2) '  Surtax on 15% bracket:    ',  d(130)
         write(*,2) '  Exemption Surtax:         ',  d(132)
         write(*,2) '  Unemployment Insurance:   ',  d(134)
@@ -445,12 +450,24 @@ c If itemization is better, use it
         write(*,2) '  Elderly Credit:           ',  d(136)
         write(*,2) '  General Tax Credit:       ',  d(142)
         write(*,2) '  Percentage Std Deduction  ',  d(138)
-        write(*,2) '  Total Income Tax:         ',  d( 72)
+        write(*,2)
+        write(*,*) 'Alternative Minimum Income Tax  '
+        write(*,2) '  AMT Bracket Rate          ', d(99)*100
+        write(*,2) '  AMT Phaseout              ', d(99)*100*(d(9)-1.)
+        write(*,2)
+        if(d(119).eq.0) then 
+        write(*,*) 'Only Regular Tax Relevant'
+        else
+        write(*,*) 'Only AMT Rate Relevant'
+        endif
+        write(*,2) '  Total Marginal Rate:      ', d( 72)
         write(*,2) '  FICA (t,s):               ',  d148,d149
       endif
+
 2     format( 3x,a31,f11.2,1x,f11.2)
 3     format( 3x,a31,i8)
 5     format( 3x,a31,i7,8x,a20)
 200   format(i8,i5,i3,2(1x,f11.2),1x,f10.2,3(1x,f6.2),34(1x,f11.2))
+201   format(3i12,7f12.2/4(10f12.2/)/)
       return
       end

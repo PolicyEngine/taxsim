@@ -1868,7 +1868,7 @@ c
       dimension edphls(1998:2013),edphhs(1998:2013)
       dimension edphlm(1998:2013),edphhm(1998:2013)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
-      double precision life,hope,newcr,modagi,nongan
+      double precision life,hope,newcr,modagi
       integer datayr,sepret
       logical in
 c
@@ -2057,7 +2057,6 @@ c
          if(glong.gt.0..and.gshort.ge.0.) ltg = glong
          if(glong.gt.0..and.gshort.lt.0.) ltg = fullcg
       endif
-      write(9,*) 'ltg glong',ltg,glong
 c HDP
       if(lawyr.ge.2003.and.(lawyr.le.2008.or.nders.eq.1)) then
             divnet = .33*data(12)
@@ -2326,8 +2325,8 @@ c
       cded = 0.
       yad = agi
       excess = 0.
-c      if(data(4).eq.-1) zbr = 0.
-c      if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if(data(4).eq.-1) zbr = 0.
+      if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr

@@ -48,6 +48,9 @@ c 0402 means 4 exemptions, 2 under 17.
         data(200) = x(7)/data(11)
       endif
       data(12)  = x(9) + .001
+      data(176) = data(12)
+      data(177) = 0.
+      data(176) = data(12)
       data(19)  = x(10)
       data(20)  = x(11)
       data(91)  = x(12)
@@ -400,6 +403,10 @@ c If itemization is better, use it
         write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
         write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
+        if(data(101).eq.2000.)
+     &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
+        if(data(101).eq.2001)
+     &  write(*,21) '      (Includes 2001 Rate Reduction Credit)'
         write(*,2) '  20. Exemption Surtax 88-96    ',  d(76),c(76)
         write(*,2) '  21. General Tax Credit 75-78  ',  d(51),c(51)
         if(ctc17.eq.0) then
@@ -465,6 +472,7 @@ c If itemization is better, use it
       endif
 
 2     format( 3x,a31,f11.2,1x,f11.2)
+21    format( 3x,a43)
 3     format( 3x,a31,i8)
 5     format( 3x,a31,i7,8x,a20)
 200   format(i8,i5,i3,2(1x,f11.2),1x,f10.2,3(1x,f6.2),34(1x,f11.2))

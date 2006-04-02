@@ -2656,7 +2656,6 @@ c        stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
          if(data(93).lt.0) earncr = 0.
-         if(data(105).eq.1.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
            disqy =  max(0.0d0,capgn)+divnet+data(14)+max(0.0d0,schede)+

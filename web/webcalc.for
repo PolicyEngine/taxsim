@@ -48,9 +48,6 @@ c 0402 means 4 exemptions, 2 under 17.
         data(200) = x(7)/data(11)
       endif
       data(12)  = x(9) + .001
-      data(176) = data(12)
-      data(177) = 0.
-      data(176) = data(12)
       data(19)  = x(10)
       data(20)  = x(11)
       data(91)  = x(12)
@@ -241,8 +238,12 @@ c -1 is a special state code meaning do all states
          write(*,*) 'SOI codes are used, not Census codes.'
          goto 8
       endif
-      if(x(3).ne.0.and.(x(2).gt.2004.or.x(2).lt.1977)) then
-         write(*,*) 'State tax calculator available 1977 - 2004 only'
+      if(x(2).lt.1960.or.x(2).gt.2013) then
+          write(*,*) 'Federal tax calculator available 1960 - 2013 only'
+          return
+      endif
+      if(x(3).ne.0.and.(x(2).gt.2005.or.x(2).lt.1977)) then
+         write(*,*) 'State tax calculator available 1977 - 2005 only'
          return
       endif
       do 10 i=4,nx

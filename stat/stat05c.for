@@ -8,8 +8,8 @@ c
       dimension data(255),comnew(255)
       k=lawyr-1976
       law=lawyr
-      if(lawyr.lt.1977.or.lawyr.gt.2005)write(*,524)lawyr
-524   format(' For State Tax year must be in  range [1977..2005]',i12)
+      if(lawyr.lt.1977.or.lawyr.gt.2006)write(*,524)lawyr
+524   format(' For State Tax year must be in  range [1977..2006]',i12)
 500   continue
       id=abs(data(6))
       if(id.lt.0.or.id.gt.51)
@@ -4445,7 +4445,7 @@ c Family Size Credit  2005+
       else if(law.eq.2005) then
         famcr = 0.
         perc = 0.
-        count = min(data(7)+data(8),4)
+        count = min(data(7)+data(8),4.0d0)
         if(count.eq.1) perc=tablk(fam051,11,agi,data)
         if(count.eq.2) perc=tablk(fam052,11,agi,data)
         if(count.eq.3) perc=tablk(fam053,11,agi,data)

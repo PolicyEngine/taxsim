@@ -1026,8 +1026,8 @@ c
       double precision jobs,invest,uxemp1(7),uxemp2(7)
       integer nfile,lawyr,datayr,sepret
       logical in
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,capgn,capded,schede,c09,retlim,
      1iralim,ira,kghlim,keogh,c15,dislim,adjust,drugs,hins,edical,
@@ -1844,8 +1844,8 @@ c
       subroutine law87(data,lawyr)
       implicit double precision (A-H,O-Z)
       common /xndxac/ xndxa(1981:2013)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /alm/ almsp,almr1,almr2
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,coeff,retlim,
@@ -2062,7 +2062,7 @@ c
       endif
       if(lawyr.ge.1997) ltg = ltg + data(18)
 c HDP
-      if(lawyr.ge.2003.and.(lawyr.le.2008.or.nders.eq.1)) then
+      if(lawyr.ge.2003.and.(lawyr.le.2008.or.enders.eq.1)) then
         if(data(176)+data(177).gt.0) then
             divnet = data(177)
             ltg = ltg + data(176)
@@ -2111,7 +2111,7 @@ c
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
-      if(lawyr.ge.2008.and.(lawyr.le.2010.or.nders.eq.1)) iramax = 5000.
+      if(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1))iramax = 5000.
       if (data(2).eq.2.) iramax = husmax + wifmax
       ira = min(iramax,data(29))
 c
@@ -2280,11 +2280,11 @@ c Deductions phase-out indicator
          phase = phasa/sepret
          dlim1 = .03*max(0.0d0,agi-phase)
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
-         if(lawyr.le.2005.or.(lawyr.ge.2011.and.nders.eq.1))
+         if(lawyr.le.2005.or.(lawyr.ge.2011.and.enders.eq.1))
      &    dedphs = min(dlim1,dlim2)
          if(lawyr.eq.2006.or.lawyr.eq.2007)dedphs=.66*min(dlim1,dlim2)
          if(lawyr.eq.2008.or.lawyr.eq.2009)dedphs=.33*min(dlim1,dlim2)
-         if(lawyr.eq.2010.or.(nders.eq.1.and.lawyr.ge.2011)) dedphs = 0
+         if(lawyr.eq.2010.or.(enders.eq.1.and.lawyr.ge.2011)) dedphs = 0
          deduc1 = deduc1 - dedphs
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1
          if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
@@ -2296,7 +2296,7 @@ c
       if(lawyr.le.2006) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
 c
-       if(jgtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
+       if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
          if(lawyr.eq.2004) zbr= 8100./sepret+bbrack(nfile,lawyr)*blind
        endif
@@ -2305,9 +2305,9 @@ c
        if    (nfile.eq.2.and.data(3).eq.1) then
           if(lawyr.ge.2007.and.lawyr.le.2010) then
              zbr0=zbrack(1,2006)*2+bbrack(nfile,2006)*blind
-          elseif(nders.eq.1.and.lawyr.ge.2011) then
+          elseif(enders.eq.1.and.lawyr.ge.2011) then
              zbr0=zbrack(1,2006)*2+bbrack(nfile,2006)*blind
-          elseif(lawyr.ge.2011.and.nders.ne.1) then
+          elseif(lawyr.ge.2011.and.enders.ne.1) then
              zbr0=zbrack(1,2006)*1.67+bbrack(nfile,2006)*blind
           endif
        else
@@ -2373,13 +2373,13 @@ c Exemptions Phase-out Indicator
      &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)*xndx
      &   /xndxa(2006)
          if (agi.gt.exmphl) then
-          if(lawyr.le.2005.or.(lawyr.ge.2011.and.nders.ne.1)) ratio=.02*
+          if(lawyr.le.2005.or.(lawyr.ge.2011.and.enders.ne.1))ratio=.02*
      &     max(0.0d0,agi-exmphl)/(2500/sepret)
           if(lawyr.eq.2006.or.lawyr.eq.2007) ratio=.66*
      &                       .02*max(0.0d0,agi-exmphl)/(2500/sepret)
           if(lawyr.eq.2008.or.lawyr.eq.2009) ratio=.33*
      &                        .02*max(0.0d0,agi-exmphl)/(2500/sepret)
-          if(lawyr.eq.2010.or.(nders.eq.1.and.lawyr.ge.2011)) ratio=0.
+          if(lawyr.eq.2010.or.(enders.eq.1.and.lawyr.ge.2011)) ratio=0.
           amex = max(0.0d0,(1.-ratio)*amex)
          endif
       endif
@@ -2713,12 +2713,13 @@ c            if(rand(data(100)).le.17./22.) ideps=data(8)
 c Accelerated Increase in Child Tax Credit
            chcmax=chmax(lawyr)
 c
-           if(jgtrra.ne.0.0d0) then
+           if(gjtrra.ne.0.0d0) then
               if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
            endif
 c
            precrd = chcmax*ideps
          endif
+         write(20,*) lawyr,egtrra,gjtrra,chcmax,precrd
          cphase = 110000./sepret
          if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
 c
@@ -2873,7 +2874,7 @@ c
          excl = filing(mstat,30000.,40000.,30000.,20000.)
       endif
 c
-      if(jgtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
+      if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)
 c
       phase = filing(mstat,112500.,150000.,112500.,75000.)
@@ -3080,7 +3081,7 @@ c  of 10 percent of earned income in excess of $10,000
 c
 
       chcr1 = 0.
-      if (lawyr.ge.2001.and.(lawyr.le.2010.or.nders.eq.1)) then
+      if (lawyr.ge.2001.and.(lawyr.le.2010.or.enders.eq.1)) then
         tenpct = max(0.0d0,0.1*(earned-10000.*xndx/xndxa(2001)))
         if(lawyr.ge.2004)
      & tenpct = max(0.0d0,0.15*(earned-10000.*xndx/xndxa(2001)))
@@ -3329,8 +3330,8 @@ c
       subroutine tax84(taxinc,sepret,nfile,rate,tax)
       implicit double precision (A-H,O-Z)
       common /tab84/  toptab(49),tmrtab(49),acctab(50),ibeg(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       integer sepret
       faster = taxinc*sepret
       itab = ibeg(nfile)
@@ -3351,8 +3352,8 @@ c
       implicit double precision (A-H,O-Z)
       dimension data(255)
       common /tab87/  toptab(18),tmrtab(18),acctab(19),ibeg(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       double precision cgflag
       integer sepret
       itab = ibeg(nfile)
@@ -3398,8 +3399,8 @@ c
       subroutine tax88(taxinc,sepret,nfile,rate,tax)
       implicit double precision (A-H,O-Z)
       common /tab88/   toptab(9),tmrtab(9),acctab(10),ibeg(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       integer sepret
       faster = taxinc*sepret
       itab = ibeg(nfile)
@@ -3420,8 +3421,8 @@ c
       implicit double precision (A-H,O-Z)
       dimension data(255)
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /newshr/ comnew(255)
       integer sepret
       itab = ibeg(nfile)
@@ -3481,8 +3482,8 @@ c
       implicit double precision (A-H,O-Z)
       dimension data(255)
       common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /newshr/ comnew(255)
       integer sepret
       acc = 0.
@@ -3568,8 +3569,8 @@ c
       common /tab94/ top94(18),tmr94(18),ibeg94(3)
       common /tab95/ top95(18),tmr95(18),ibeg95(3)
       common /tab96/ top96(18),tmr96(18),ibeg96(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /newshr/ comnew(255)
       integer sepret
       acc = 0.
@@ -3669,8 +3670,8 @@ c
       common /tab98/ top98(18),tmr98(18),ibeg98(3)
       common /tab99/ top99(18),tmr99(18),ibeg99(3)
       common /tab00/ top00(18),tmr00(18),ibeg00(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common/newshr/comnew(255)
       common /xndxac/ xndxa(1981:2013)
       integer sepret
@@ -3780,8 +3781,10 @@ c
       common /tab08/ top08(21),tmr08(21),ibeg08(3)
       common /tab08a/ top08a(21),tmr08a(21),ibeg08a(3)
       common /tab11/ top11(18),tmr11(18),ibeg11(3)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /wilh04/ topw04(21),tmrw04(21),ibw04(3)
+      common /wilh05/ topw05(21),tmrw05(21),ibw05(3)
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common/newshr/comnew(255)
       dimension ibeg(3),toptab(21),tmrtab(21)
       integer sepret
@@ -3802,30 +3805,34 @@ c
          tmrtab(i) = tmr01(i)
 12       continue
       else if(lawyr.eq.2002.or.
-     &  (jgtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))) then
+     &  (gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))) then
          do 21 i=1,3
 21       ibeg(i) = ibeg02(i)
          do 22 i=1,21
          toptab(i) = top02(i)*bl2002
 22       tmrtab(i) = tmr02(i)
-      else if(lawyr.eq.2003.and.jgtrra.eq.0.0d0) then
+      else if(lawyr.eq.2003.and.gjtrra.eq.0.0d0) then
          do 31 i=1,3
 31       ibeg(i) = ibeg03(i)
          do 32 i=1,21
          toptab(i) = top03(i)
 32       tmrtab(i) = tmr03(i)
-      elseif(lawyr.eq.2004.and.jgtrra.eq.0.0d0) then
+      elseif(lawyr.eq.2004.and.gjtrra.eq.0.0d0) then
          do 41 i=1,3
 41       ibeg(i) = ibeg04(i)
          do 42 i=1,21
          toptab(i) = top04(i)
-42       tmrtab(i) = tmr04(i)
+         tmrtab(i) = tmr04(i)
+         if(wilhlc.ne.0) tmrtab(i) = tmrw04(i)
+42       continue
       elseif(lawyr.eq.2005) then
          do 51 i=1,3
 51       ibeg(i) = ibeg05(i)
          do 52 i=1,21
          toptab(i) = top05(i)
-52       tmrtab(i) = tmr05(i)
+         tmrtab(i) = tmr05(i)
+         if(wilhlc.ne.0) tmrtab(i) = tmrw05(i)
+52       continue
       elseif(lawyr.eq.2006) then
          do 61 i=1,3
 61       ibeg(i) = ibeg06(i)
@@ -3838,13 +3845,13 @@ c
          do 72 i=1,21
          toptab(i) = top07(i)
 72       tmrtab(i) = tmr07(i)
-      elseif(lawyr.ge.2008.and.(lawyr.le.2010.or.nders.eq.1)) then
+      elseif(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1)) then
          do 81 i=1,3
 81       ibeg(i) = ibeg08(i)
          do 82 i=1,21
          toptab(i) = top08(i)
 82       tmrtab(i) = tmr08(i)
-      elseif(lawyr.ge.2011.and.nders.ne.1) then
+      elseif(lawyr.ge.2011.and.enders.ne.1) then
          do 91 i=1,3
 91       ibeg(i) = ibeg11(i)
          do 92 i=1,18
@@ -3854,11 +3861,11 @@ c
 c 15% rate bracket for joint returns as percentage of 15% for singles
       if(lawyr.eq.2006) toptab(3) = 1.87* toptab(17)
       if(lawyr.eq.2007) toptab(3) = 1.93* toptab(17)
-      if(lawyr.ge.2008.and.(lawyr.le.2010.or.nders.eq.1))
+      if(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1))
      & toptab(3) = 2.* toptab(17)
-      if(lawyr.ge.2011.and.nders.ne.1) toptab(2) = 1.67 * toptab(14)
+      if(lawyr.ge.2011.and.enders.ne.1) toptab(2) = 1.67 * toptab(14)
 c
-      if(lawyr.ge.2006.and.(lawyr.le.2010.or.nders.eq.1)) then
+      if(lawyr.ge.2006.and.(lawyr.le.2010.or.enders.eq.1)) then
         toptab(4) = toptab(4)*bl2003
         toptab(5) = toptab(5)*bl2003
         toptab(6) = toptab(6)*bl2003
@@ -3870,7 +3877,7 @@ c
         toptab(20) = toptab(20)*bl2003
       endif
 c 10% bracket is eliminated after 2010
-      if(lawyr.ge.2011.and.nders.ne.1) then
+      if(lawyr.ge.2011.and.enders.ne.1) then
         toptab(3) = toptab(3)*bl2003
         toptab(4) = toptab(4)*bl2003
         toptab(5) = toptab(5)*bl2003
@@ -3880,17 +3887,17 @@ c 10% bracket is eliminated after 2010
         toptab(17) = toptab(17)*bl2003
         toptab(18) = toptab(18)*bl2003
       endif
-      if(lawyr.ge.2006.and.(lawyr.le.2010.or.nders.eq.1)) then
+      if(lawyr.ge.2006.and.(lawyr.le.2010.or.enders.eq.1)) then
         toptab(3) = toptab(3)*bl2005
         toptab(10) = toptab(10)*bl2005
         toptab(17) = toptab(17)*bl2005
       endif
-      if(lawyr.ge.2011.and.nders.ne.1) then
+      if(lawyr.ge.2011.and.enders.ne.1) then
         toptab(2) = toptab(2)*bl2005
         toptab(9) = toptab(9)*bl2005
         toptab(16) = toptab(16)*bl2005
       endif
-      if(lawyr.ge.2009.and.(lawyr.le.2010.or.nders.eq.1)) then
+      if(lawyr.ge.2009.and.(lawyr.le.2010.or.enders.eq.1)) then
         toptab(2) = toptab(2)*bl2008
         toptab(9) = toptab(9)*bl2008
         toptab(16) = toptab(16)*bl2008
@@ -4899,6 +4906,40 @@ c
 c
       end
 c
+c  tax brackets 2004(Mark Wilhelm)
+c
+      block data bl04
+      implicit double precision (A-H,O-Z)
+      common /wilh04/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,14300.,58100.,117250.,178650.,319100.,1.e29,
+     2 0.,10200.,38900.,100500.,162700.,319100.,1.e29,
+     3 0., 7150.,29050., 70350.,146750.,319100.,1.e29/
+      data tmrtab /
+     1 0.,.10,.15,.26,.29,.34,.376,
+     2 0.,.10,.15,.26,.29,.34,.376,
+     3 0.,.10,.15,.26,.29,.34,.376/
+c
+      end
+c
+c  tax brackets 2005(Mark Wilhelm)
+c
+      block data bl05
+      implicit double precision (A-H,O-Z)
+      common /wilh05/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,14600.,59400.,119950.,182800.,326450.,1.e29,
+     2 0.,10450.,39800.,102800.,166450.,326450.,1.e29,
+     3 0., 7300.,29700., 71950.,150150.,326450.,1.e29/
+      data tmrtab /
+     1 0.,.10,.15,.26,.29,.34,.376,
+     2 0.,.10,.15,.26,.29,.34,.376,
+     3 0.,.10,.15,.26,.29,.34,.376/
+c
+      end
+c
 c  tax brackets 2005
 c
       block data bloc05
@@ -5048,8 +5089,8 @@ c  initialization amtpi
 c
       block data amptpi
       implicit double precision (A-H,O-Z)
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,nders,
-     &jgtrra,ratmul,cgmul,amtmul,tipra
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       data xndx/0.0d0/
       data amtpi/1.0d0/
       data almnpx/0.0d0/
@@ -5058,13 +5099,15 @@ c
       data almzbr/1.0d0/
       data almst/0.0d0/
 c  initialization The President Tax Cut 2003
-c nders - continue jgtrra
-      data nders/0/
-      data jgtrra/0.0d0/
+c enders - continue gjtrra
+      data enders/0.0d0/
+      data gjtrra/0.0d0/
       data ratmul/1.0d0/
       data  cgmul/1.0d0/
       data amtmul/1.0d0/
       data tipra/0.0d0/
+c wilhlc for Mark Wilhelm
+      data wilhlc/0.0d0/
       end
 c
 c  parameter initialization for AMT

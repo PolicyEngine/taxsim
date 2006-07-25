@@ -1861,7 +1861,7 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,c133,c134,c135,c136,c137,c138,c139,c140,
+     &pxmp,rxmp,c133,c134,c135,c136,taxng,sch10,sch20,sch25,
      &c141,c142,paddcr,raddcr,at28,comadd(110)
 c
       dimension data(255),dy(1997:2013)
@@ -2489,7 +2489,7 @@ c
         if(egtrra.eq.1.0d0) then
          call tax01
      &   (lawyr,taxin3,sepret,nfile,regrat,tax11,data,brac15,
-     &                  regtax,taxng,taxltg,ltg)
+     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25)
         else
          call tax97
      &   (taxin3,sepret,nfile,regrat,tax11,data,lawyr,brac15,
@@ -2719,7 +2719,6 @@ c
 c
            precrd = chcmax*ideps
          endif
-         write(20,*) lawyr,egtrra,gjtrra,chcmax,precrd
          cphase = 110000./sepret
          if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
 c
@@ -3767,7 +3766,7 @@ c      TRA2001
 c   ****************************************************************************
 c
       subroutine tax01 (lawyr,taxinc,sepret,nfile,rate,tax,data,brac15,
-     &                  regtax,taxng,taxltg,ltg)
+     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25)
       implicit double precision (A-H,O-Z)
       double precision ltg
       dimension data(255)
@@ -3920,10 +3919,30 @@ c
       bp = toptab(itab-1)
       if(taxinc.le.0) regrat = 0.
       if(regtax.le.0) regtax = 0.
+c brac15 difinition
+      if(data(2).eq.1) then
+          brac15=toptab(17)
+          if(lawyr.ge.2011) brac15=toptab(16)
+      else if(data(2).eq.4.or.data(2).eq.7) then
+          brac15=toptab(10)
+          if(lawyr.ge.2011) brac15=toptab(9)
+      else
+          brac15=toptab(3)/sepret
+          if(lawyr.ge.2011) brac15=toptab(2)/sepret
+      endif
 c
       acc = 0.
       itab = ibeg(nfile)
+c non-gain taxable income
       faster = taxin9*sepret
+      if(data(115).gt.0) then
+        if(taxinc.gt.ltg) then
+           faster = max(0.0d0,taxinc-ltg)*sepret
+        else
+           faster = min(brac15,taxin9)*sepret
+        endif
+      endif
+c
 10    itab = itab+1
       if (faster.le.toptab(itab)) goto 200
       rate = tmrtab(itab)*ratmul
@@ -3941,19 +3960,12 @@ c
 c  if rate eq .15, then taxin9 is below the 15% bracket
 c
       taxltg = 0.
+      sch10 = 0
+      sch20 = 0
+      sch25 = 0
       r10 = 0.
       r20 = 0.
       if(taxinc.gt.0.and.cglong.gt.0) then
-       if(data(2).eq.1) then
-          brac15=toptab(17)
-          if(lawyr.ge.2011) brac15=toptab(16)
-       else if(data(2).eq.4.or.data(2).eq.7) then
-          brac15=toptab(10)
-          if(lawyr.ge.2011) brac15=toptab(9)
-       else
-          brac15=toptab(3)/sepret
-          if(lawyr.ge.2011) brac15=toptab(2)/sepret
-       endif
        cgrat1 = .1*cgmul
        cgrate = .2*cgmul
 c
@@ -3966,10 +3978,13 @@ c the Tax Increase Prevention and reconciliation Act of 2005
            cgrate = .15*cgmul
        endif
 c
-        taxltg=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))+
-     & cgrate*max(0.0d0,
-     &(min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))+
-     &.25*data(115)
+        sch10=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))
+        sch20= cgrate*max(0.0d0,
+     & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
+        if(data(115).gt.0) then
+           sch25=.25*max(0.0d0,data(115)-faster-ltg+taxinc)
+        endif
+        taxltg=sch10+sch20+sch25
         if (min(taxinc,brac15).gt.taxin9) then
            if(taxinc.lt.brac15.and.taxin9.eq.0) r10 = .1
            if(taxinc.gt.brac15.and.taxin9.gt.0) r10 = -.1

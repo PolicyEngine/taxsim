@@ -5228,6 +5228,8 @@ c Calculate C INCOME - long term capital gain income since 1997
       comnew(69)=0.
 c Deductions
 c Amount paid to Soc. Sec , Medicare
+      data85=data(85)
+      data86=data(86)
       if(data(85).gt.0.and.data(86).gt.0) then
          temp86  = min(data(86),data(85))
          data(86) = 0.
@@ -5241,6 +5243,8 @@ c Amount paid to Soc. Sec , Medicare
       else
          fica=min(socsec(data,law),sslim(law))
       endif
+      data(85)=data85
+      data(86)=data86
 c assumes dependents are less than 12 years old
       if(data(8).gt.0.and.law.le.1996) ch=600.
       if(data(8).gt.0.and.law.ge.1997.and.law.le.2000) ch=1200.

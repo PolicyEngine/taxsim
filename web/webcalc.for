@@ -64,7 +64,7 @@ c 0402 means 4 exemptions, 2 under 17.
       data(56)  = x(20)
       data(68)  = x(21)
       data(70)  = x(22)
-      data(61)  = x(3)
+
       call check(idtl,mtr,x,nx,data)
 
 c FICA tax and rate
@@ -89,8 +89,7 @@ c -1 is a special state code meaning do all states
          is=x(3)
          if=is
       endif
-      is = 0
-      if = 0
+      
       datamtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -234,8 +233,9 @@ c -1 is a special state code meaning do all states
          write(*,*) 'Should be 0,1 or 2 aged taxpayers:',x(3)
          goto 8
       endif
-      if(x(3).lt.-0) then
-         write(*,*) 'Casulty losses must be positive'
+      if(x(3).gt.55..or.x(3).lt.-1) then
+         write(*,*) 'State code must be within  [-1,55].'
+         write(*,*) 'SOI codes are used, not Census codes.'
          goto 8
       endif
       if(x(2).lt.1960.or.x(2).gt.2013) then

@@ -143,8 +143,8 @@ c -1 is a special state code meaning do all states
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-            frate =100*sign*(fnew - fold)/fdiff
-            srate =100*sign*(snew - sold)/fdiff
+            frate =100*     (fnew - fold)/fdiff
+            srate =100*     (snew - sold)/fdiff
             if(data(100).eq.-1)write(*,*) 'frate,fnew,fold,fdiff',
      & frate,fnew,fold,fdiff
             if(data(100).eq.-2) write(*,*) snew,sold,fdiff,

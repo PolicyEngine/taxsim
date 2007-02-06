@@ -1864,11 +1864,12 @@ c
      &pxmp,rxmp,c133,c134,c135,c136,taxng,sch10,sch20,sch25,
      &c141,c142,paddcr,raddcr,at28,comadd(110)
 c
-      dimension data(255),dy(1997:2013)
-      dimension zbrack(3,1987:2006), bbrack(3,1987:2006)
+      dimension data(255),dy(1997:2013),ealim(2001:2013),
+     & eapct(2001:2013)
+      dimension zbrack(3,1987:2007), bbrack(3,1987:2007)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
-      dimension edphls(1998:2013),edphhs(1998:2013)
+      dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
       dimension edphlm(1998:2013),edphhm(1998:2013)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
       double precision life,hope,newcr,modagi
@@ -1892,39 +1893,41 @@ c
 c
       data crmax/
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
-     &   332., 341., 347., 353., 364.,376.,382.,390.,9*399.,
+     &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,7*428.,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
-     1  2210.,2271.,2312.,2353., 2428.,2506.,2547.,2604.,9*2662.,
+     1  2210.,2271.,2312.,2353., 2428.,2506.,2547.,2604.,2662.,2747.,
+     1 7*2853.,
      2   851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
-     2  3656.,3756.,3816.,3888., 4008.,4140.,4204.,4300.,9*4400.,
+     2  3656.,3756.,3816.,3888., 4008.,4140.,4204.,4300.,4400.,4536.,
+     2 7*4716.,
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
-     &332., 341., 347., 353., 364.,376.,382.,390.,399.,3*299.115,
-     &5*222.615,
+     &332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
+     &299.115,5*222.615,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
-     1 2210.,2271.,2312.,2353.,2428.,2506.,2547.,2604.,2662.,3*2346.,
-     &5*2186.2238,
+     1 2210.,2271.,2312.,2353.,2428.,2506.,2547.,2604.,2662.,2747.,
+     1 2853.,2346.,5*2186.2238,
      2  851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
-     2  3656.,3756.,3816.,3888.,4008.,4140.,4204.,4300.,4400.,3*3929.,
-     &5*3718.8/
+     2  3656.,3756.,3816.,3888.,4008.,4140.,4204.,4300.,4400.,4536.,
+     2 4716.,3929.,5*3718.8/
       data amax/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
      & 11750.,12120.,7*12590.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,29201.,29666.,30338.,
-     1 31030.,8*32001.,
+     1 31030.,32001.,7*33241.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
-     2 35263.,8*36348.,
+     2 35263.,36348.,7*37783.,
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
-     & 13750.,8*14120.,
+     & 13750.,14120.,7*14590.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
-     1 33030.,8*34001.,
+     1 33030.,34001.,7*35241.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
-     2 37263.,8*38348./
+     2 37263.,38348.,7*39783./
       data ymax/
 c           1      2      3      4      5      6      7      8
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
@@ -1962,11 +1965,14 @@ c          1     2     3     4     5     6     7     8     9    10
      3 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
      3 .2106,.2106,.2106,.2106,13*.2106/
 c
+      data ealim/1.,1.035,1.05,1.075,1.1,1.13,7*1.175/
+      data eapct/3*.1,10*.15/
+c
       data zbrmin/4*500.,550.,5*600.,650.,3*700.,3*750.,2*800.,8*850./
       data exem /
      & 1900.,1950.,2000.,2050.,2150.,2300.,2350.,2450.,
      & 2500.,2550.,2650.,2700.,2750.,2800.,2900.,3000.,3050.,
-     & 3100.,3200.,8*3300./
+     & 3100.,3200.,3300.,7*3400./
 c
       data pinta    /.65,.40,.20,.10,.00/
       data dstded   /4*500.,550.,3*600.,3*650.,3*700.,3*750.,2*800.,
@@ -1974,8 +1980,8 @@ c
 c
       data phas  /100000.,105250.,108450.,111800.,114700.,117950.,
      &            121200.,124500.,126600.,128950.,132950.,137300.,
-     &            139500.,142700.,145950.,8*150500./
-      data chmax /400.,2*500.,2*600.,3*1000.,4*700.,800.,3*500./
+     &            139500.,142700.,145950.,150500.,7*156400./
+      data chmax /400.,2*500.,2*600.,5*1000.,2*700.,800.,3*500./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
      &         2800.,7*2900./
       data zbrack/ 3000., 5000., 4400., 3000., 5000., 4400.,
@@ -1987,22 +1993,24 @@ c
      &             4300., 7200., 6350., 4400., 7350., 6450.,
      &             4550., 7600., 6650., 4700., 7850., 6900.,
      &             4750., 9500., 7000., 4850., 9700., 7150.,
-     &             5000.,10000., 7300., 5150.,10300., 7550./
-      data bbrack /750., 600., 750., 750., 600., 750., 750.,600., 750.,
-     &             800., 650., 800., 850., 650., 850., 900.,700., 900.,
-     &             900., 700., 900., 950., 750., 950., 950.,750., 950.,
-     &            1000., 800.,1000.,1000., 800.,1000.,1050.,850.,1050.,
-     &            1050., 850.,1050.,1100., 850.,1100.,1100.,900.,1100.,
-     &            1150., 900.,1150.,1150., 950.,1150.,1200.,950.,1200.,
-     &            1250.,1000.,1250.,1250.,1000.,1250./
+     &             5000.,10000., 7300., 5150.,10300., 7550.,
+     &             5350.,10700., 7850./
+      data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
+     &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
+     &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
+     &            1000., 800.,1000.,1000., 800.,1000.,1050., 850.,1050.,
+     &            1050., 850.,1050.,1100., 850.,1100.,1100., 900.,1100.,
+     &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
+     &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300./
 
-      data edphls /4*40000.,2*41000.,42000.,9*43000./
-      data edphhs /4*50000.,2*51000.,52000.,9*53000./
-      data edphlm /4*80000.,  82000., 83000., 85000.,9* 87000./
-      data edphhm /4*100000.,102000.,103000.,105000.,9*107000./
+      data edphls /4*40000.,2*41000.,42000.,43000.,8*45000./
+      data edphhs /4*50000.,2*51000.,52000.,53000.,8*55000./
+      data edphlm /4*80000.,  82000., 83000., 85000., 87000.,8* 90000./
+      data edphhm /4*100000.,102000.,103000.,105000.,107000.,8*110000./
+      data hopelm/8*1000.,8*1100./
       gencr = 0.
       xndx = xndxa(lawyr)
-      if(lawyr.le.2006) then
+      if(lawyr.le.2007) then
         exema  = exem(lawyr)
         do 998 i=0,2
         do 998 j=1,2
@@ -2011,21 +2019,23 @@ c
          amaxa (i,j) = amax (lawyr,i,j)
 998     continue
         zbrmia = zbrmin(lawyr)
+        hplm = hopelm(lawyr)
         if(lawyr.ge.1991) phasa  = phas(lawyr)
         dstdea = dstded(lawyr)
         if(lawyr.ge.1997) dylim = dy(lawyr)
       else
-        exema  = exem(2006)*xndx/xndxa(2006)
+        exema  = exem(2007)*xndx/xndxa(2007)
         do 999 i=0,2
         do 999 j=1,2
-         crmaxa(i,j) = crmax(2006,i,j)*xndx/xndxa(2006)
-         ymaxa (i,j) = ymax (2006,i,j)*xndx/xndxa(2006)
-         amaxa (i,j) = amax (2006,i,j)*xndx/xndxa(2006)
+         crmaxa(i,j) = crmax(2007,i,j)*xndx/xndxa(2007)
+         ymaxa (i,j) = ymax (2007,i,j)*xndx/xndxa(2007)
+         amaxa (i,j) = amax (2007,i,j)*xndx/xndxa(2007)
 999     continue
-        zbrmia = zbrmin(2006)*xndx/xndxa(2006)
-        phasa  = phas(2006)*xndx/xndxa(2006)
-        dstdea = dstded(2006)*xndx/xndxa(2006)
-        dylim = dy(2006)*xndx/xndxa(2006)
+        zbrmia = zbrmin(2007)*xndx/xndxa(2007)
+        hplm = hopelm(2007)*xndx/xndxa(2007)
+        phasa  = phas(2007)*xndx/xndxa(2007)
+        dstdea = dstded(2007)*xndx/xndxa(2007)
+        dylim = dy(2007)*xndx/xndxa(2007)
       endif
       sepret = data(03)
       capded = 0.
@@ -2282,8 +2292,8 @@ c Deductions phase-out indicator
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
          if(lawyr.le.2005.or.(lawyr.ge.2011.and.enders.eq.1))
      &    dedphs = min(dlim1,dlim2)
-         if(lawyr.eq.2006.or.lawyr.eq.2007)dedphs=.66*min(dlim1,dlim2)
-         if(lawyr.eq.2008.or.lawyr.eq.2009)dedphs=.33*min(dlim1,dlim2)
+         if(lawyr.eq.2006.or.lawyr.eq.2007)dedphs=2*min(dlim1,dlim2)/3.
+         if(lawyr.eq.2008.or.lawyr.eq.2009)dedphs=min(dlim1,dlim2)/3.
          if(lawyr.eq.2010.or.(enders.eq.1.and.lawyr.ge.2011)) dedphs = 0
          deduc1 = deduc1 - dedphs
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1
@@ -2293,7 +2303,7 @@ c Deductions phase-out indicator
       deduc = max(0.0d0,deduc1+deduc2)
 c
       blind = data(09)+data(10)
-      if(lawyr.le.2006) then
+      if(lawyr.le.2007) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
 c
        if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
@@ -2303,17 +2313,17 @@ c
 c
       else
        if    (nfile.eq.2.and.data(3).eq.1) then
-          if(lawyr.ge.2007.and.lawyr.le.2010) then
-             zbr0=zbrack(1,2006)*2+bbrack(nfile,2006)*blind
+          if(lawyr.ge.2008.and.lawyr.le.2010) then
+             zbr0=zbrack(1,2007)*2+bbrack(nfile,2007)*blind
           elseif(enders.eq.1.and.lawyr.ge.2011) then
-             zbr0=zbrack(1,2006)*2+bbrack(nfile,2006)*blind
+             zbr0=zbrack(1,2007)*2+bbrack(nfile,2007)*blind
           elseif(lawyr.ge.2011.and.enders.ne.1) then
-             zbr0=zbrack(1,2006)*1.67+bbrack(nfile,2006)*blind
+             zbr0=zbrack(1,2007)*1.67+bbrack(nfile,2007)*blind
           endif
        else
-          zbr0=zbrack(nfile,2006)/sepret+bbrack(nfile,2006)*blind
+          zbr0=zbrack(nfile,2007)/sepret+bbrack(nfile,2007)*blind
        endif
-       zbr=zbr0*xndx/xndxa(2006)
+       zbr=zbr0*xndx/xndxa(2007)
       endif
 c
 c   Zero bracket amount, includes calculations for dependent returns
@@ -2352,7 +2362,7 @@ c Exemptions Phase-out Indicator
            ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))
            amex = max(amex*(1.-ratio),0.0d0)
          endif
-      elseif (lawyr.ge.1997) then
+      elseif (lawyr.ge.1997)then
          if (lawyr.le.1998)
      &      exmphl = filing(mstat,124500.,186800.,155650.,93400.)
          if (lawyr.eq.1999)
@@ -2369,18 +2379,25 @@ c Exemptions Phase-out Indicator
      &      exmphl = filing(mstat,142700.,214050.,178350.,107025.)
          if (lawyr.eq.2005)
      &      exmphl = filing(mstat,145950.,218950.,182450.,109475.)
-         if (lawyr.ge.2006)
-     &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)*xndx
-     &   /xndxa(2006)
+         if (lawyr.eq.2006)
+     &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)
+         if(lawyr.ge.2007.and.lawyr.le.2009)
+     &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)*xndx
+     &   /xndxa(2007)
          if (agi.gt.exmphl) then
-          if(lawyr.le.2005.or.(lawyr.ge.2011.and.enders.ne.1))ratio=.02*
-     &     max(0.0d0,agi-exmphl)/(2500/sepret)
-          if(lawyr.eq.2006.or.lawyr.eq.2007) ratio=.66*
-     &                       .02*max(0.0d0,agi-exmphl)/(2500/sepret)
-          if(lawyr.eq.2008.or.lawyr.eq.2009) ratio=.33*
-     &                        .02*max(0.0d0,agi-exmphl)/(2500/sepret)
-          if(lawyr.eq.2010.or.(enders.eq.1.and.lawyr.ge.2011)) ratio=0.
-          amex = max(0.0d0,(1.-ratio)*amex)
+          if(lawyr.eq.2010.or.(enders.eq.1.and.lawyr.ge.2011)) then
+             ratio=0.
+          else
+             ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500/sepret))
+          endif
+          amphs =  ratio * amex
+          if(lawyr.le.2005.or.lawyr.ge.2011) then
+            amex =  amex - amphs
+          else if(lawyr.eq.2006.or.lawyr.eq.2007) then
+            amex = max(amex/3.,amex - amphs)
+          else if(lawyr.eq.2008.or.lawyr.eq.2009) then
+            amex = max(2*amex/3.,amex - amphs)
+          endif
          endif
       endif
       exphs=exema*xmp-amex
@@ -2754,10 +2771,12 @@ c
          else
            life = .2*data(144)
            if(data(110).gt.0) then
-             if(data(143)/data(110).le.1000.) then
+             if(data(143)/data(110).le.hplm) then
                 hope = data(143)
              else
-                hope = (data(143)+1000*data(110))/2.
+                colc = min(2*hplm*data(110),data(143))
+                cold = min(hplm*data(110),colc)
+                hope = .5*(colc + cold)
              endif
            endif
            edcred = hope+life
@@ -2922,7 +2941,7 @@ c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)
       alminc = max(0.0d0,alminy-exclnt)
-c
+
       if (lawyr.ge.1997) then
          if(alminc-ltg.gt.almsp/sepret) then
             almrat = almr2
@@ -3073,9 +3092,8 @@ c
 
       chcr1 = 0.
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.enders.eq.1)) then
-        tenpct = max(0.0d0,0.1*(earned-10000.*xndx/xndxa(2001)))
-        if(lawyr.ge.2004)
-     & tenpct = max(0.0d0,0.15*(earned-10000.*xndx/xndxa(2001)))
+        tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earned-10000.*ealim(lawyr)*xndx/xndxa(2007)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
@@ -3854,13 +3872,11 @@ c
 92       tmrtab(i) = tmr11(i)
       endif
 c 15% rate bracket for joint returns as percentage of 15% for singles
-      if(lawyr.eq.2006) toptab(3) = 1.87* toptab(17)
-      if(lawyr.eq.2007) toptab(3) = 1.93* toptab(17)
       if(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1))
      & toptab(3) = 2.* toptab(17)
       if(lawyr.ge.2011.and.enders.ne.1) toptab(2) = 1.67 * toptab(14)
 c
-      if(lawyr.ge.2006.and.(lawyr.le.2010.or.enders.eq.1)) then
+      if(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1)) then
         toptab(4) = toptab(4)*bl2003
         toptab(5) = toptab(5)*bl2003
         toptab(6) = toptab(6)*bl2003
@@ -3882,7 +3898,7 @@ c 10% bracket is eliminated after 2010
         toptab(17) = toptab(17)*bl2003
         toptab(18) = toptab(18)*bl2003
       endif
-      if(lawyr.ge.2006.and.(lawyr.le.2010.or.enders.eq.1)) then
+      if(lawyr.ge.2008.and.(lawyr.le.2010.or.enders.eq.1)) then
         toptab(3) = toptab(3)*bl2005
         toptab(10) = toptab(10)*bl2005
         toptab(17) = toptab(17)*bl2005
@@ -4992,9 +5008,9 @@ c
       common /tab07/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,15200.,61800.,124800.,190200.,339600.,1.e29,
-     2 0.,10800.,41250.,106650.,172650.,339600.,1.e29,
-     3 0., 7600.,30900., 74650.,155750.,339600.,1.e29/
+     1 0.,15650.,63700.,128500.,195850.,349700.,1.e29,
+     2 0.,11200.,42650.,110100.,178350.,349700.,1.e29,
+     3 0., 7825.,31850., 77100.,160850.,349700.,1.e29/
       data tmrtab /
      1 0.,.10,.15,.25,.28,.33,.35,
      2 0.,.10,.15,.25,.28,.33,.35,

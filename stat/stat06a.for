@@ -3548,7 +3548,7 @@ c   grant for elderly's property taxes allowed?
 c Taxpayers who claimed EITC in federal return may claim 5% since 2000
       earncr = 0
       if(law.ge.2000.and.law.le.2002)
-     & earncr = min(.05*comnew(59),statax-pcred)
+     & earncr = max(0.0d0,min(.05*comnew(59),statax-pcred))
       if(law.ge.2003) earncr = .05*comnew(59)
       statax = statax - earncr
       credit = pcred + gcred + earncr
@@ -9491,8 +9491,7 @@ c elderly have bigger deductions.
         if(data(160).gt.0) pcred = min(.5*pcred,pmax)
       endif
 c Schedule B - to be completed by renters
-      if(.25*rent.gt.1350.)pcred=0.
-      statax = statax - pcred
+      if(.25*data(160).gt.350.)pcred=0.
 c New York State earned income credit - refundable
       earncr = 0.
       if(law.ge.1994.and.law.le.1995)
@@ -9511,7 +9510,7 @@ c Empire State child credit - refundable
       if(law.ge.2006)eschcr=min(100*data(8),.33*(comnew(93)+comnew(81)))
 c
       statax = max(0.0d0,statax - hcred)
-      statax = statax - earncr - edcred - eschcr
+      statax = statax - earncr - edcred - eschcr - pcred
 c Total Credits
       credit = encred+hcred+pcred+earncr+chcr+edcred+eschcr
 c     Other New York State Taxes (for expl,line41 of IT-201 for 1997)

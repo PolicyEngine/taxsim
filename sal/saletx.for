@@ -1,8 +1,10 @@
       function saletx(data,lawyr)
 c from http://www.nber.org/~taxsim/salestax
+c for years past LASTYR, use LASTYR and deflate data 
       implicit double precision(a-h,o-z)
       parameter(LASTYR=2006)
       common/newshr/comnew(255)
+      common/xndxac/xndxa(1981:2013)
       dimension data(255)
        dimension x(1:3,1:51,2004:LASTYR)
        data x/
@@ -57,15 +59,30 @@ c from http://www.nber.org/~taxsim/salestax
      & 0.811,.5487,.1817,-0.279,.6248,.1088, 0.511,.5418,.1984,
      &-1.319,.6764,.0411, 0.339,.5378,.1816,-0.161,.6180,.1045,
      & 0.739,.5453,.1825,-0.502,.6266,.0949,-0.164,.5804,.1510/
-      hy = comnew(2)+data(91)-data(79)+data(41)
-      is = data(6)
       saletx = 0.
-      if(lawyr.lt.2002.or.lawyr.gt.LASTYR) then
+      is = data(6)
+      iy = lawyr
+      if(is.eq.0..or.iy.lt.2004) return
+      if(iy.lt.2002..or.iy.gt.2013) then
          write(*,*) lawyr, ' out of range for sales tax calculator'
          stop 119
       endif
-      if(is.eq.0.) return
-      saletx = exp(x(1,is,lawyr)+x(2,is,lawyr)*log(hy)+
-     &              x(3,is,lawyr)*log(data(8)+data(7)))
+      if(iy.gt.lastyr) then
+         iy = lastyr
+      else
+         iy = lawyr
+      endif
+      hy = comnew(2)+data(91)-data(79)+data(41)
+      dhy = (xndxa(iy)/xndxa(lawyr))*hy
+      is = data(6)
+      if(hy.gt.0.and.data(7)+data(8).gt.0.) then
+        saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+
+     &                x(3,is,iy)*log(data(8)+data(7)))
+        saletx = saletx*xndxa(lawyr)/xndxa(iy)
+       else
+        saletx = 0.
+       endif
+c       write(*,*) "saletx,xndxa(lawyr),xndxa(iy),iy,data(7),dhy"
+c       write(*,*)  saletx,xndxa(lawyr),xndxa(iy),iy,data(7),dhy
       return
       end

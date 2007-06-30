@@ -963,7 +963,7 @@ c Effective date 1-1-99
       pnsion=data(20)+data(72)
       pendis=pnsion+comnew(82)
       agi=comnew(2)+capgn+divs-intinc-data(22)+data(26)-
-     & comnew(78)-data(20)-data(72)
+     & comnew(78)-data(20)-data(72)-comnew(79)
       if(law.eq.1982) then
         agi=agi+max((comnew(12)-1500.-xif(data(2).eq.2,875.0d0)),0.0d0)
         agi=agi+max((comnew(14)-7500.),0.0d0)
@@ -1943,9 +1943,11 @@ c 1999-2001 Colorado Child Tax Credit
      & child = 200.*data(8)
       if(law.eq.2000.and.comnew(2).le.64000.and.comnew(52).gt.0)
      & child = 300.*data(8)
-      if(law.eq.2001.and.comnew(2).le.64000.
-     &   and.comnew(81)+comnew(93).gt.0)
-     &  child = min(comnew(81)+comnew(93),300.*data(8))
+c 2001 child credit only for children under age 5
+c we assume that children are older than 5 y.o.
+c     if(law.eq.2001.and.comnew(2).le.64000.
+c    &   and.comnew(81)+comnew(93).gt.0)
+c    &  child = min(comnew(81)+comnew(93),300.*data(8))
 c ---------------------------------------------------------
 c Earned Income Credit 1999-2001
       earncr = 0.
@@ -2934,7 +2936,7 @@ c          rtexc=min(data(9)*rtmax(law),rter+comnew(65)-comnew(37))
         agi=agi-rtexc
       endif
 c  Social Security Benefits (taxable portion)
-      if(law.ge.1984)agi=agi-comnew(79)
+      if(law.ge.1988)agi=agi-comnew(79)
 c  EXEMPTIONS
       if(law.le.1986) then
        exemp=data(7)*1500.+(data(8)+old)*xmp(law)
@@ -4407,9 +4409,11 @@ c elderly and blind get 2 credits for each condition (Personal Credits)
         credit=chcrd+lowcrd
         statax=max(statax-credit,0.0d0)
         credit = credit + gcred
-c Family Size Credit  2005+
+c Family Size Credit  and Personal tax credit 2005+
       else if(law.ge.2005) then
         famcr = 0.
+        percrd = 20.*(data(7)+data(8))
+        statax = max(0.0d0,statax - percrd)
         perc = 0.
         count = min(data(7)+data(8),4.0d0)
         if(count.eq.1) perc=tablk(fam051,11,agi/aiff1(law),data)
@@ -4418,7 +4422,7 @@ c Family Size Credit  2005+
         if(count.eq.4) perc=tablk(fam054,11,agi/aiff4(law),data)
         famcr = statax * perc
         chcrd=comnew(53)*.2
-        credit = credit + famcr + chcrd
+        credit = credit + famcr + chcrd + percrd
         statax = max(0.0d0,statax - famcr - chcrd)
       endif
       return
@@ -4934,6 +4938,7 @@ c or after January 1,2000
       earncr = 0.
       if(law.ge.2000.and.law.le.2002) earncr = .05*comnew(59)
       if(law.ge.2003.and.law.le.2005) earncr = .0492*comnew(59)
+      if(law.ge.2006) earncr = .05*comnew(59)
 c  Credit for elderly
       eldcr=0.
       if(law.ge.1978)eldcr=.2*comnew(54)
@@ -5592,8 +5597,9 @@ c extra exemption for the unemployed
         ump=0.
         if(data(82).ge.comnew(2)*.5)ump=1.
         exemp=((num-old)*xmp(law,1))+((old+ump)*xmp(law,2))
-        if(law.eq.1998) exemp = exemp + data(8)*300.
-        if(law.ge.1999) exemp = exemp + data(8)*600.
+        if(law.ge.2000) exemp = exemp + data(8)*600.
+        if(law.eq.1998.or.law.eq.1999)
+     &  exemp = exemp + data(8)*300.
       endif
 c  Computation of Taxable Income and Tax
       taxinc=max(agi-exemp,0.0d0)
@@ -5650,7 +5656,7 @@ c fuel credits are unevenly adjusted 1985-2005
        else if(law.ge.2006) then
 c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1.)*cin2(law)
-         fuel=max(0.0d0,(fc-.035*data(159)))
+         fuel=max(0.0d0,(fc-.035*data(159)))*.76
        endif
 c Alternate Credit
        if(law.ge.1984) then
@@ -5662,6 +5668,7 @@ c Alternate Credit
          endif
          if(data(159).le.altmax(num,law)) then
            fuel  = max(fuel,.7 * max(0.0d0,flmax(law)-.11*data(159)))
+           fuel = .76*fuel
          endif
        endif
        credit=solar+fuel+pcred
@@ -8067,7 +8074,7 @@ c some credits can not exceed state tax, other can
       amt=arate(law)*(comnew(70)+data(42))
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
-c 2006 a Nebraska Earned Income Credit - rufundable
+c 2006 a Nebraska Earned Income Credit - refundable
       earncr = 0
       if(law.ge.2006) earncr = .08*comnew(59)
       statax=statax-chcr-earncr
@@ -8197,11 +8204,13 @@ c rate for years 1994 and on
  6      tabm91(2,i)=rat96m(i)
       endif
 c AGI
-      subrac=comnew(78)+comnew(79)+data(62)
+      subrac=comnew(78)+data(62)
 c     agi=data(11)+data(12)+data(14)+data(17)+data(18)+data(19)+
 c    & data(21)+data(23)+data(24)+comnew(5)+comnew(8)-
 c    & xif(law.ge.1992,subrac)
       agi=comnew(2)-xif(law.ge.1992,subrac)
+c Social Security Benefits are not taxable in NJ
+      agi=agi-comnew(79)
       if(data(9).gt.0.or.data(10).gt.0) then
 c pnsion and retirement income exclusion
        pnsion=data(20)+data(72)
@@ -8413,7 +8422,7 @@ c  Updated through 2006
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
       dimension data(255), comnew(255)
-      dimension food(1977:1989)
+      dimension food(1977:1989),exlow(2006:2006,2)
       double precision low77(0:6,19),low81(0:6,21),low94(0:6,23),
      & low98(0:6,24),l77(2,19), l81(2,21) , l94(2,23), l98(2,24),
      & med,medexp
@@ -8431,6 +8440,7 @@ c  Updated through 2006
       dimension tab05m(2,4), tab05s(2,5), tab05h(2,4)
       dimension tab06m(2,5), tab06s(2,6)
       dimension foods(2,4) , foodm(2,4),chlim(1981:2006)
+      data exlow/27110.,40667./
       data tab77m/  2000., 0.8,  4000., 1.0,  6000., 1.4,  8000., 1.8,
      &10000., 2.2, 12000., 2.6, 14000., 3.0, 16000., 3.5, 20000., 4.0,
      &24000., 4.5, 28000., 5.0, 32000., 5.5, 36000., 6.0, 40000., 6.5,
@@ -8636,6 +8646,8 @@ c     AGI
       if(mst.eq.3.or.mst.eq.6)mstat=2
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7)mstat=3
       agi = comnew(2)
+c Social Security Benefits are not taxable in NM 1984-1989
+      if(law.ge.1984.and.law.le.1989) agi = agi + comnew(79)
 c Net Capital gains deduction
       if(comnew(6).gt.0) then
         if(law.ge.1999.and.law.le.2002)agi=agi-min(comnew(6),1000.0d0)
@@ -8678,6 +8690,17 @@ c Exemptions
         exemp=comnew(83)
       else
         exemp=xmp(law)*comnew(68)
+      endif
+c since 2006 low- and middle-income tax exemption (additional)
+      if(law.ge.2006) then
+        if(data(2).eq.1.0d0)agilow = exlow(law,1)
+        if(data(2).ne.1.0d0)agilow = exlow(law,2)/data(3)
+        if(comnew(2).le.agilow) then
+           phase = filing(mst,16000.,24000.,24000.,12000.)
+           perc  = filing(mst,.15,.1,.1,.2)
+           exemp = exemp +
+     &     comnew(68)*max(0.0d0,2500. - perc*max(0.0d0,comnew(2)-phase))
+        endif
       endif
 c Medical Care Expenses - New in 2000
       med = 0.
@@ -9506,8 +9529,9 @@ c College Tuition Credit
         if(tuit.ge.5000.) edcred = .04* edcred
       endif
 c Empire State child credit - refundable
+c(new in 2006)
       eschcr = 0
-      if(law.ge.2006)eschcr=min(100*data(8),.33*(comnew(93)+comnew(81)))
+      if(law.ge.2006)eschcr=max(100*data(8),.33*(comnew(93)+comnew(81)))
 c
       statax = max(0.0d0,statax - hcred)
       statax = statax - earncr - edcred - eschcr - pcred
@@ -10367,7 +10391,7 @@ c      endif
       if(law.ge.1978)agi=agi-min(100.*data(7),data(65))
       if(law.ge.1981.and.law.le.1986)agi=agi-comnew(81)
 c Social Security Benefits are not taxable
-      if(law.ge.1985)agi=agi-comnew(79)
+      if(law.ge.1996)agi=agi-comnew(79)
 c Private Pension/Retirement exclusion
       if(data(9).gt.0.and.agi.le.25000.*data(9)) then
         if(law.le.1998) penexc = 2200.*data(9)
@@ -10550,7 +10574,7 @@ c  Updated through 2006
       dimension data(255),comnew(255), aif92(1991:2006),child(1989:2006)
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3)
-      dimension tabs04(2,5),tabm04(2,4)
+      dimension tabs04(2,5),tabm04(2,4),tabm05(2,6),tabm06(2,6)
       dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)
       dimension tab94m(2),tab94s(2)
       dimension tab96m(2),tab96s(2),tab97m(2),tab97s(2)
@@ -10585,6 +10609,10 @@ c  Updated through 2006
      & 7000., 7.9,  1.e20, 9./
       data tabm04/  5000., 5. ,   6000., 6.5, 13000., 7.0,
      & 1.e20, 9./
+      data tabm05/  1000., 4.8,   5000., 5. ,   6000., 6.3, 13000., 7.0,
+     & 14000., 8.3 ,1 .e20, 9./
+      data tabm06/  1000., 4.8,   5000., 5. ,   6000., 5.9, 13000., 7.0,
+     & 14000., 7.5 ,1 .e20, 9./
       data tabm87/  4200.,  5.,  10300.,  7.,  1.e20,   9./
       data tabs87/  2000.,  5.,   5000.,  7.,  1.e20,   9./
       data tab94m/  3900.,  10600./
@@ -10778,9 +10806,14 @@ c
          if(sing.eq.1)
      &    call look(tabs,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
       else if(law.ge.2004) then
-c XYZ Schedules are slightly different for 2004,2005,2006. I ignore it(Inna).
-         if(sing.eq.0)
-     &    call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+         if(sing.eq.0) then
+             if(law.eq.2004)
+     &        call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+             if(law.eq.2005)
+     &        call look(tabm05,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+             if(law.eq.2006)
+     &        call look(tabm06,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+         endif
          if(sing.eq.1)
      &    call look(tabs04,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
       endif
@@ -10835,7 +10868,7 @@ c XYZ Schedules are slightly different for 2004,2005,2006. I ignore it(Inna).
 c Exemption Credit
       gcred = 0.
       if(law.ge.1983) gcred = xcred(law)*comnew(68)
-c Earned Income Credit   (non-refundable)
+c Earned Income Credit   (non-refundable, since 2006 is refundable)
       earncr = 0.
       if (law.ge.1997) earncr = .05*comnew(59)
 c Working Family Child Care Credit(refundable)
@@ -10851,10 +10884,16 @@ c Working Family Child Care Credit(refundable)
         famcr = data(64) * tablk(fam,7,comnew(2),data)
        endif
       endif
+      if(law.le.2005) then
       credit=polit+ecred+chcr+altcr+gcred+rcred+earncr
+      else
+      credit=polit+ecred+chcr+altcr+gcred+rcred
+      endif
       statax=max(0.0d0,statax-credit)
       statax=statax-famcr
+      if(law.ge.2006) statax = statax - earncr
       credit = credit + famcr
+      if(law.ge.2006) credit = credit + earncr
       if(statax.gt.0) statax=statax*surtax(law)
       return
       end
@@ -11980,16 +12019,6 @@ c Taxpayer's and spouse AGI have proportions .696:.304
           statax = statax - min(259.0d0,statax - stat1-stat2)
        endif
       endif
-c Credit for low income individuals since 2000(non-refundable)
-      if(law.ge.2000) then
-        crlow = 0.
-        if(agi.le.cli(law)+(data(8)+data(7)-1)*cli1(law))
-     & crlow = 300.* (data(8)+data(7))
-        if(law.ge.2006)  crlow = max(.2*comnew(59),crlow)
-        crlow = min(statax,crlow)
-        credit = credit + crlow
-        statax = statax - crlow
-      endif
 c All credits are non-refundable
 c -- Old Age Credit  was repealed in 1990
       ocred = 0.
@@ -12003,6 +12032,16 @@ c -- Energy credit for 1983-1986
       encred = 0.
       if(law.ge.1983.and.law.le.1986) then
         encred = min(data(38)*.6,1000.0d0)
+      endif
+c Credit for low income individuals since 2000
+      if(law.ge.2000) then
+        crlow = 0.
+        if(agi.le.cli(law)+(data(8)+data(7)-1)*cli1(law))
+     & crlow = 300.* (data(8)+data(7))
+        if(law.ge.2006)  crlow = max(.2*comnew(59),crlow)
+        crlow = min(statax,crlow)
+        credit = credit + crlow
+        statax = statax - crlow
       endif
       statax = max(statax-ocred -encred,0.0d0)
       credit = credit+ocred+encred
@@ -12440,8 +12479,8 @@ c State Income Tax Refund
       if(law.ge.1980)agi=agi-data(22)
 c Two-earner deduction in Federal AGI - an addition for Wisconsin AGI
       if(law.ge.1982.and.law.le.1986)agi=agi+comnew(32)
-c Social Security benefits in AGI are not taxable for 1984
-      if(law.ge.1984.and.data(91).gt.0)
+c Social Security benefits in AGI are not taxable for 1984,1985
+      if(law.ge.1986.and.data(91).gt.0)
      &        agi = agi - max(0.0d0,comnew(79)-data(91)/2)
       mst=data(2)
       mar=sorm(mst,1.0d0,2.0d0)

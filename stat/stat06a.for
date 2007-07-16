@@ -10391,7 +10391,7 @@ c      endif
       if(law.ge.1978)agi=agi-min(100.*data(7),data(65))
       if(law.ge.1981.and.law.le.1986)agi=agi-comnew(81)
 c Social Security Benefits are not taxable
-      if(law.ge.1996)agi=agi-comnew(79)
+      if(law.ge.1985)agi=agi-comnew(79)
 c Private Pension/Retirement exclusion
       if(data(9).gt.0.and.agi.le.25000.*data(9)) then
         if(law.le.1998) penexc = 2200.*data(9)

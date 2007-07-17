@@ -1,7 +1,7 @@
 c   ****************************************************************************
 c
 c   FEDERAL TAX LAW  1960 to 2000
-c   Modified 9/12/2000
+c   Modified 4/26/2000
 c   National Bureau of Economic Research
 c
 c   Todo:  limit minimum tax on capital gains to 28% for years after 1986
@@ -44,9 +44,8 @@ c
 c
 c    ******************************************************************
 c      Payroll Tax Calculator for tax Years 1960 to 1999
-c      Share of husband/wives wages gotten from data(201)
-c      Payroll tax value returned by comnew(75)
 c      Employer contributions are fully borne by employee
+c      flag=1: spousal wage shares are given by the "caller subroutine"
 c      1984 WILL BE FIXED AT A LATER DATE
 c      Self Employment tax as an adjustment to AGI has to be
 c         fixed for 1994, 1996, 1997, and 1999
@@ -127,6 +126,8 @@ c
      9  .02900, .02900, .02900, .02900, .02900,
      9  .02900, .02900, .02900, .02900, .02900/
 c
+c   difference1
+c     if (flag.ne.1.) call impute2(data,lawyr,share)
       share = data(201)
       share1 = 1.-share
       share2 = share
@@ -211,431 +212,6 @@ c
       return
       end
 c
-c  TWO EARNER IMPUTATION for 1979 TO 1999 -- Must be called externally
-c    Lower earner's share returned by data(201)
-c    Based on Total Earnings rather than AGI
-c    Imputes SHARE OF EARNINGS going to primary and secondary earners
-c    based on SCF data for tax years 1982, 1985, 1988, 1991 and 1994
-c    note that 1995 SCF refers to Tax Year 1994 information
-c    For interpolating in years for which SCF data is not available,
-c    Gross Income is aged using nominal personal income per capita.
-c    Capital income / gross income determines which sub-array to use
-c    Set one of 3 columns = 0 capital income
-c    Set two of 3 columns = 1-33% capital income share of total income
-c    Set three of 3 columns = 34-100% capital income
-c    Column1(in each set of 3) = zero secondary earnings
-c    Column2(in each set of 3) = secondary earnings 1-25% of total
-c    Column3(in each set of 3) = secondary earnings 26-50% of total
-c    9 income classes in all years
-c    (See fed0699 for older version of this imputation which uses the
-c     1995 Bob Carroll W2 data, impute2.for for AGI stratified version)
-c
-      subroutine impute2(data,lawyr)
-      common /newshr/ comnew(255)
-      dimension data(255),yndx(1960:1999)
-      dimension yclass(9)
-      dimension cap82(3,3,9),cap85(3,3,9),cap88(3,3,9)
-      dimension cap91(3,3,9),cap94(3,3,9)
-      dimension x(3,3,9)
-      logical in
-      real income
-c
-c     Index of per capita nominal income (1995=1.000)
-c
-       data yndx /
-c         0     1     2     3     4     5     6     7     8     9
-     6 0.099,0.101,0.106,0.110,0.116,0.124,0.133,0.142,0.154,0.167,
-     7 0.177,0.188,0.204,0.226,0.246,0.265,0.290,0.318,0.355,0.396,
-     8 0.436,0.484,0.508,0.535,0.589,0.625,0.655,0.692,0.739,0.787,
-     9 0.831,0.851,0.892,0.920,0.957,1.000,1.049,1.097,1.141,1.188/
-c
-      data yclass/ 25000., 50000.,75000.,100000.,150000.,200000,
-     &            300000.,500000.,1.e20/
-c
-      data cap94 /
-     &  73.17, 12.74, 14.09, 68.83, 15.12, 16.05, 95.01,  2.17,  2.82,
-     &  36.52, 11.41, 52.07, 37.08, 12.42, 50.51, 56.07, 21.92, 22.01,
-     &  18.22, 16.92, 64.86, 17.82, 28.01, 54.17, 59.66, 14.15, 26.19,
-     &  14.25, 16.50, 69.25,  6.28, 33.89, 59.84, 29.63, 28.19, 42.19,
-     &  13.06, 16.96, 69.98, 21.90, 29.70, 48.41, 22.03, 42.09, 35.88,
-     &  13.60, 18.06, 68.34, 48.51, 19.00, 32.49, 26.83, 54.04, 19.13,
-     &  33.05, 34.75, 32.20, 65.71, 23.38, 10.91, 42.65, 48.03,  9.32,
-     &  56.32, 25.76, 17.92, 36.77, 48.86, 14.37, 86.43, 11.42,  2.16,
-     &  57.16, 35.88,  6.96, 73.79, 19.95,  6.26, 59.69, 35.99,  4.32/
-      data cap91 /
-     &  83.61,  6.30, 10.09, 82.52, 14.45,  3.04, 94.92,  2.23,  2.85,
-     &  22.86, 16.30, 60.84, 42.73, 19.38, 37.89, 61.86, 26.36, 11.77,
-     &  15.31, 22.98, 61.71, 27.72, 23.87, 48.41, 62.23, 19.65, 18.12,
-     &  14.23, 25.52, 60.25, 18.23, 23.39, 58.38, 28.93, 39.14, 31.93,
-     &  14.14, 19.15, 66.71, 27.03, 27.17, 45.81, 28.91, 21.27, 49.82,
-     &  22.38, 27.88, 49.74, 52.74, 17.26, 30.00, 21.96, 47.70, 30.34,
-     &  34.02, 35.76, 30.23, 56.31, 22.81, 20.88, 58.26, 24.25, 17.49,
-     &  36.17, 48.06, 15.78, 28.62, 69.36,  2.02, 59.23, 40.59,  0.18,
-     &  59.79, 33.89,  6.32, 56.10, 41.39,  2.51, 53.82, 43.20,  2.99/
-      data cap88 /
-     &  68.65, 20.87, 10.48, 69.87, 12.18, 17.95, 78.59,  8.95, 12.46,
-     &  30.68, 22.83, 46.49, 37.04, 32.88, 30.07, 42.68, 44.00, 13.31,
-     &  18.93, 17.74, 63.33, 20.59, 31.79, 47.62, 36.28, 29.86, 33.86,
-     &  14.85, 12.68, 72.47, 18.89, 24.30, 56.81, 38.47, 23.74, 37.79,
-     &  20.20, 25.08, 54.72, 22.66, 22.04, 55.30, 37.02,  9.68, 53.30,
-     &  20.38, 33.97, 45.65, 30.77, 45.49, 23.74, 48.69, 20.66, 30.65,
-     &  48.01, 42.52,  9.47, 59.45, 34.48,  6.06, 87.66,  9.92,  2.42,
-     &  25.90, 54.33, 19.77, 50.54, 44.02,  5.44, 78.37, 20.58,  1.04,
-     &  81.83, 15.15,  3.02, 35.67, 64.25,  0.08, 29.85, 64.03,  6.12/
-      data cap85 /
-     &  85.35,  4.67,  9.98, 83.60,  0.79, 15.61, 94.52,  2.09,  3.39,
-     &  32.79, 14.65, 52.57, 43.10, 22.52, 34.38, 57.93, 12.05, 30.02,
-     &  29.62, 20.91, 49.48, 33.22, 28.66, 38.12, 75.29, 12.68, 12.03,
-     &  13.80, 18.16, 68.04, 20.68, 31.26, 48.06, 57.65, 21.02, 21.33,
-     &  15.46, 24.04, 60.50,  9.93, 49.04, 41.03, 58.70, 27.13, 14.17,
-     &  26.14, 23.48, 50.38, 32.69, 20.27, 47.04, 60.62, 27.11, 12.27,
-     &  40.38, 30.07, 29.55, 48.58, 34.21, 17.21, 86.67, 13.33,  0.00,
-     &  58.48, 36.56,  4.96, 37.51, 53.96,  8.53, 84.75,  8.57,  6.68,
-c  temporary patch using more reasonable numbers for line below
-c    &  18.66, 23.45, 57.89, 50.51, 49.49,  0.00, 84.29, 15.71,  0.00/
-     &  66.52, 29.40,  4.07, 55.81, 41.23,  2.96, 55.02, 40.60,  4.38/
-      data cap82 /
-     &  77.74,  9.68, 12.58, 83.84,  7.38,  8.79, 96.02,  1.39,  2.58,
-     &  35.71, 13.49, 50.80, 58.96, 17.99, 23.05, 63.91, 18.70, 17.38,
-     &  18.09, 27.82, 54.09, 32.74, 25.03, 42.23, 46.90, 22.02, 31.08,
-     &  14.90, 14.88, 70.22, 30.90, 18.72, 50.38, 32.22,  7.28, 60.50,
-     &  12.82, 27.13, 60.05, 26.67, 18.83, 54.50, 32.35, 49.75, 17.90,
-     &  14.37,  0.56, 85.06, 35.42, 17.41, 47.16, 69.94,  6.70, 23.37,
-     &  74.31, 22.08,  3.60, 70.58, 19.92,  9.51, 27.33, 63.15,  9.52,
-     &  35.42, 33.76, 30.83, 79.92, 16.71,  3.37, 35.78, 61.60,  2.62,
-     &  67.32, 32.68,  0.00, 57.69, 39.33,  2.98, 76.73, 19.19,  4.08/
-c
-      if (lawyr.lt.1979.or.lawyr.gt.1999) return
-c
-c  for non-joint filers, share is set to zero at the end of the routine
-c  determine correct array to use and divide cell contents by 100
-c
-      if (in(lawyr,1979,1983)) then
-         iyear = 1982
-         do 1 i=1,3
-         do 1 j=1,3
-         do 1 k=1,9
-1        x(i,j,k) = cap82(i,j,k)/100
-      elseif (in(lawyr,1984,1986)) then
-         iyear = 1985
-         do 2 i=1,3
-         do 2 j=1,3
-         do 2 k=1,9
-2        x(i,j,k) = cap85(i,j,k)/100
-      elseif (in(lawyr,1987,1989)) then
-         iyear = 1988
-         do 3 i=1,3
-         do 3 j=1,3
-         do 3 k=1,9
-3        x(i,j,k) = cap88(i,j,k)/100
-      elseif (in(lawyr,1990,1992)) then
-         iyear = 1991
-         do 4 i=1,3
-         do 4 j=1,3
-         do 4 k=1,9
-4        x(i,j,k) = cap91(i,j,k)/100
-      else
-         iyear = 1994
-         do 5 i=1,3
-         do 5 j=1,3
-         do 5 k=1,9
-5        x(i,j,k) = cap94(i,j,k)/100
-      endif
-c
-c  Income terms used in imputation modules (see taxsim.ndx)
-c
-      earned = data(11)+max(0.,data(17))
-      capinc = data(12)+data(14)+min(0.,data(17))+data(18)+data(19)+
-     &         data(20)+data(21)+data(23)+data(24)+data(68)+data(70)+
-     &         data(73)+data(74)+data(75)-data(76)+data(77)-data(78)+
-     &         data(79)-data(80)+data(82)+data(91)
-      income = earned+capinc
-      ratio = 0.
-      if (income.gt.0..and.capinc.gt.0.) ratio = min(1.,capinc/income)
-      kratio = 1
-      if (ratio.gt.0.) kratio = 2
-      if (ratio.gt..3333) kratio = 3
-c
-c  determine earned income class
-c
-      xincome = earned*yndx(lawyr)/yndx(iyear)
-      do 10 icat = 1,9
-      if(xincome.lt.yclass(icat)) goto 20
-10    continue
-20    continue
-c
-c  determine spousal shares
-c
-      random = ran2(-int(abs(data(100)+1e6)))
-      if(random.lt.x(1,kratio,icat)) then
-         share = 0.
-      elseif(random.lt.x(1,kratio,icat)+x(2,kratio,icat)) then
-         share = .25*random
-      else
-         share = .25+.25*random
-      endif
-c
-      if (data(2).ne.2.) share = 0.
-      data(201) = share
-c
-      return
-      end
-c
-c  HOPE AND LIFETIME LEARNING CREDIT IMPUTATION: based on CPS95
-c   FIX:  currently set to adjust total number of coeds to correct 1999 levels
-c         We need to add lawyr as an argument, and adjust for other years.
-c   This module is called internally, imputing HOPE and LIFE credits
-c   without regard to phaseouts or refundability, determined by NLAW.
-c
-c   Each student is allowed only one of the two credits
-c   Phasesout ranges indexed: $40-50,000 single, $80-100,000 joint
-c   Hope credit is indexed.  Both HOPE and LIFE are nonrefundable.
-c
-c   1995 Enrollment  Total: 14.26m  Private: 3.17m  Public: 11.09m
-c   College attendance imputed using CPS95
-c   -  we impute age first according to income, then college attendance
-c   -  we assume all 18-19 year olds are in year 1 or 2 of college and
-c      20 year olds have a 50% chance of being in year 1 or 2.  Implies
-c      a 35% chance those in the 18-24 year group are in year 1 or 2.
-c   -  if you are 25 or older, you are never a dependent
-c   -  if a dependent is in college, the taxpayer is not in college
-c   -  income defined to be consistent with CPS and SCF income
-c
-      subroutine educate(data,hope,life)
-      dimension data(255),coedd(3,5,9),coedx(3,5,9),a(4,5)
-      real life,lifex,lifec,lifei,lifeo,income
-      common /newshr/ comnew(255)
-      common /educ/
-     &coeds,coed,coedi,coedo,hopex, hopec,hopei,lifex,lifec,lifei,
-     1lifeo,pop,child,a1824,a2529, a3034,a35,depadult,adults,type,
-     2yclass,check
-c
-c  College attendance by income and family size
-c  Dependent college students
-c  Students   x   Income Class   x    Family Type
-c  see fed2000_save.for for more readable coed matrices
-c
-       data coedd /
-     & 100.,0,0,100.,0,0,100.,0,0,100.,0,0,100.,0,0,
-     & 95.334,4.666,0,91.102,8.898,0,86.774,13.226,0,
-     & 87.113,12.887,0,86.281,13.719,0,94.456,4.860,0.684,
-     & 86.649,10.907,2.444,78.080,18.791,3.129,100.,0,0,
-     & 84.256,9.666,6.078,94.639,4.082,1.280,
-     & 80.756,14.257,4.987,79.366,20.634,0,
-     & 76.714,3.102,20.184,75.790,24.210,0,100.,0,0,
-     & 100.,0,0,100.,0,0,100.,0,0,100.,0,0,95.318,4.682,0,
-     & 91.999,8.001,0,87.026,12.974,0,88.581,11.419,0,
-     & 81.131,18.869,0,93.651,5.293,1.055,
-     & 91.627,7.229,1.144,85.863,11.959,2.179,
-     & 82.351,14.401,3.248,82.246,14.506,3.249,
-     & 90.823,6.663,2.514,90.129,7.968,1.903,
-     & 84.339,10.766,4.895,76.464,19.199,4.337,
-     & 76.646,17.803,5.551,92.828,5.941,1.231,
-     & 90.056,7.836,2.108,84.428,11.422,4.149,
-     & 74.275,13.783,11.942,71.939,12.775,15.286/
-c
-c  Indepentent (taxpayer) college students, under 24
-c  Students   x   Income Class   x    Family Type
-c
-       data coedx /
-     & 95.797,4.203,0,99.483,0.517,0,99.628,0.372,0,
-     & 99.698,0.302,0,100.,0,0,96.187,3.813,0,
-     & 99.885,0.115,0,100.,0,0,100.,0,0,100.,0,0,
-     & 98.851,1.149,0,100.,0,0,100.,0,0,100.,0,0,
-     & 100.,0,0,99.046,0.954,0,100.,0,0,100.,0,0,
-     & 100.,0,0,100.,0,0,98.414,1.196,0.390,
-     & 98.848,1.063,0.089,99.505,0.495,0,
-     & 99.735,0.265,0,100.,0,0,97.097,2.550,0.353,
-     & 98.633,1.344,0.023,99.584,0.416,0,99.853,0.147,0,
-     & 100.,0,0,98.798,1.202,0,99.481,0.519,0,
-     & 100.,0,0,99.656,0.344,0,99.790,0.210,0,
-     & 99.656,0.344,0,100.,0,0,99.754,0.246,0,
-     & 100.,0,0,100.,0,0,99.917,0.083,0,100.,0,0,
-     & 100.,0,0,100.,0,0,100.,0,0/
-c
-c  Older college students:  Age by Income Class Matrix for Taxpayers
-c
-      data a /
-     1 11.795, 11.929, 10.292, 65.983,
-     2  3.908, 11.759, 13.666, 70.667,
-     3  1.183,  7.931, 13.150, 77.737,
-     4  0.342,  5.111, 12.036, 82.512,
-     5  0.359,  2.982,  9.104, 87.555/
-c
-c  Initialize Variables
-c
-      hopec = 0.
-      hopei = 0.
-      lifec = 0.
-      lifei = 0.
-      lifeo = 0.
-c
-c  Determine family type (k), income class (j) and dependent coeds (i)
-c  We may want to  use deps (above) once the imputation debugged
-c
-      k = 1
-      if (data(7).eq.1.and.data(8).eq.1.) k = 2
-      if (data(7).eq.1.and.data(8).eq.2.) k = 3
-      if (data(7).eq.1.and.data(8).ge.3.) k = 4
-      if (data(7).eq.2.and.data(8).eq.0.) k = 5
-      if (data(7).eq.2.and.data(8).eq.1.) k = 6
-      if (data(7).eq.2.and.data(8).eq.2.) k = 7
-      if (data(7).eq.2.and.data(8).eq.3.) k = 8
-      if (data(7).eq.2.and.data(8).ge.4.) k = 9
-      type = real(k)
-c
-c  Income terms used in imputation modules (see taxsim.ndx)
-c
-      earned = data(11)+max(0.,data(17))+data(82)
-      capinc = data(12)+data(14)+min(0.,data(17))+data(18)+data(19)+
-     &         data(20)+data(21)+data(23)+data(24)+data(68)+data(70)+
-     &         data(73)+data(74)+data(75)-data(76)+data(77)-data(78)+
-     &         data(79)-data(80)+data(91)
-      income = earned+capinc
-c difference2 added by DRF to avoid discontinuous marginal tax rates
-      income = data(15)
-      j = 1
-      if (income.ge.25000.)  j = 2
-      if (income.ge.50000.)  j = 3
-      if (income.ge.75000.)  j = 4
-      if (income.ge.100000.) j = 5
-      yclass = real(j)
-c
-c  First Impute Dependent Coeds
-c
-      random = 100.*ran2(-int(abs(data(100)+2e6)))
-      if (random.le.coedd(1,j,k)) then
-         coed = 0.
-      elseif (random.le.coedd(1,j,k)+coedd(2,j,k)) then
-         coed = 1.
-      else
-         coed = 2.
-      endif
-c
-c  All students are given the mean spending level.
-c    Mean tuition less grants:     Public        Private
-c    Dependent students         76% - $1641   24% - $7259
-c    Independent students       80% - $562    20% - $3473
-c  35% under24 are assumed to be first year students (details above)
-c  HOPE: first $1000 plus 50% of next $1000 per student
-c  LIFE: 20% of first $5000 or $10,000 after 2002
-c
-      if (coed.ge.1.) then
-         random = ran2(-int(abs(data(100)+3e6)))
-         if (random.le.0.266) hopec = 1321.
-         if (random.gt.0.266.and.random.le.0.350) hopec = 1500.
-         if (random.gt.0.350.and.random.le.0.844) lifec = 1641.
-         if (random.gt.0.844) lifec = 7259.
-      endif
-      if (coed.eq.2.) then
-         random = ran2(-int(abs(data(100)+4e6)))
-         if (random.le.0.266) hopec = hopec+1321.
-         if (random.gt.0.266.and.random.le.0.350) hopec = hopec+1500.
-         if (random.gt.0.350.and.random.le.0.844) lifec = lifec+1641.
-         if (random.gt.0.844) lifec = lifec+7259.
-      endif
-c
-c  Impute Independent Coeds
-c
-      random = 100.*ran2(-int(abs(data(100)+5e6)))
-      if (random.le.coedx(1,j,k)) then
-         coedi = 0.
-      elseif (random.le.coedx(1,j,k)+coedx(2,j,k)) then
-         coedi = 1.
-      else
-         coedi = 2.
-      endif
-c
-      if (coedi.ge.1.) then
-         random = ran2(-int(abs(data(100)+6e6)))
-         if (random.le.0.280) hopei = 562.
-         if (random.gt.0.280.and.random.le.0.350) hopei = 1500.
-         if (random.gt.0.350.and.random.le.0.870) lifei = 562.
-         if (random.gt.0.870) lifei = 3473.
-      endif
-      if (coedi.eq.2.) then
-         random = ran2(-int(abs(data(100)+7e6)))
-         if (random.le.0.280) hopei = hopei+562.
-         if (random.gt.0.280.and.random.le.0.350) hopei = hopei+1500.
-         if (random.gt.0.350.and.random.le.0.870) lifei = lifei+562.
-         if (random.gt.0.870) lifei = lifei+3473.
-      endif
-c
-c  Impute older coeds
-c  Determine the Age of Taxpayers based on Income
-c  Ignore over65s -- TaxSim data does not currently support this.
-c
-c                  AGE1824  AGE2529  AGE3034   OVER34
-c
-c      LT 25k       11.795   11.929   10.292   65.983
-c      25-50k        3.908   11.759   13.666   70.667
-c      50-75k        1.183    7.931   13.150   77.737
-c      75-100k       0.342    5.111   12.036   82.512
-c      100k+         0.359    2.982    9.104   87.555
-c
-      adult = data(7)
-      a1824 = 0.
-      a2529 = 0.
-      a3034 = 0.
-      a35   = 0.
-      random = 100*ran2(-int(abs(data(100)+8e6)))
-      if (random.le.a(1,j)) then
-         a1824 = adult
-      elseif (random.le.a(1,j)+a(2,j)) then
-         a2529 = adult
-      elseif (random.le.a(1,j)+a(2,j)+a(3,j)) then
-         a3034 = adult
-      else
-         a35   = adult
-      endif
-c
-c       AGE    Enrollment Population    Rate
-c       0-18      (done in  previous module)
-c       25-29     2.120     19.010     11.2%
-c       30-34     1.236     21.860      5.7%
-c       35+       2.747    128.210      2.1%
-c
-      coedo = 0.
-      random = ran2(-int(abs(data(100)+9e6)))
-      if (a2529.ge.1..and.random.lt..112) coedo = 1.
-      if (a3034.ge.1..and.random.lt..057) coedo = 1.
-      if (a35.ge.1..and.random.lt..021.and.random.gt.0.) coedo = 1.
-c
-      random = ran2(-int(abs(data(100)+10e6)))
-      if (a2529.eq.2..and.random.lt..112) coedo = coedo+1.
-      if (a3034.eq.2..and.random.lt..057) coedo = coedo+1.
-      if (a35.eq.2..and.random.lt..021) coedo = coedo+1.
-c
-      random = ran2(-int(abs(data(100)+11e6)))
-      if (coedo.ge.1..and.random.le..80) lifeo = 562.
-      if (coedo.ge.1..and.random.gt..80) lifeo = 3473.
-c
-      random = ran2(-int(abs(data(100)+12e6)))
-      if (coedo.eq.2..and.random.le..80) lifeo = lifeo+562.
-      if (coedo.eq.2..and.random.gt..80) lifeo = lifeo+3473.
-c
-c  Parents of college students do not go to college and we make sure
-c  we do not double count independent 18-24 year olds.
-c
-      if (coed.ge.1.) then
-         coedo = 0.
-         lifeo = 0.
-      endif
-c
-c  Population and Education Totals.  Allowable education credits
-c  determined in the law based on AGI phaseouts and tax liability.
-c
-      pop = data(7)+data(8)
-      adults = a1824+a2529+a3034+a35
-      coeds = coed+coedi+coedo
-      hope = hopec+hopei
-      life = min (1000.,.2*(lifec+lifei+lifeo))
-      hopex = hope
-      lifex = life
-c
-      return
-      end
-c
 c    ******************************************************************
 c              1960 to 1979 Law   (1979 law is not used)
 c    ******************************************************************
@@ -647,12 +223,12 @@ c
       common /newshr/
      &tax,agi,zbr,divnet,fullcg, capgn,capded,schede,com09,retlim,
      1iralim,ira,kghlim,keogh,com15, dislim,adjust,drugs,hins,edical,
-     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,com30,
-     3dedint,twoded,almpay,prfded,exded, pref,earny,psinc,com39,com40,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,small,
+     3dedint,twoded,almpay,com34,exded, pref,earny,psinc,com39,com40,
      4eacc,eti,etax,avrinc,acgtax,  acgsav,avrtax,calt,cacg,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
-     6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
-     7com71,rate,com73,statax,fica, com76,pretax,untax,ssagi,excess,
+     6reducy,offset,addmin,addtax,ti,rgrate,yad,exemps,alminy,almtax,
+     7com71,rate,com73,statax,fica, xchild,pretax,untax,ssagi,excess,
      8chicred,disab,amex,ssa,income, earned,capinc,comadd(168)
 c
 c  Marital status and sepret
@@ -670,7 +246,7 @@ c
 c
 c   Taxable income
 c
-      div = data(12)
+      div=data(12)
       if(div.gt.0.)then
         if(lawyr.le.1962) then
            divexc = 50.
@@ -688,7 +264,7 @@ c
 c
 c  capgn- taxable capital gains and losses.  Schedule D.
 c
-      capded = 0.
+      capded=0.
       caprat = .6
       if(lawyr.lt.1978) caprat = .5
       if(lawyr.eq.1978) caprat = .167 * .6 + .833 * .5
@@ -808,9 +384,8 @@ c
       deduc=edical+polcon+char+data(50)+data(51)+data(52)+
      &data(53)+data(54)+data(55)+dedint+
      &cas+data(63)+data(66)
-      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+data(62)
       if(lawyr.le.1975) deduc = deduc+data(64)
-c   ZBR for [1977,1979]
+c  zbr for [1977,1979]
       if(lawyr.eq.1978.or.lawyr.eq.1977) then
         zbr = 2200.
         if(nfile.eq.2) zbr = 3200./sepret
@@ -820,7 +395,7 @@ c   ZBR for [1977,1979]
         if(nfile.eq.2) zbr = 3400./sepret
       endif
 c
-c   Exemptions for 1960-1976
+c      Exemptions
 c
       exemps=data(7)+data(8)+data(9)+data(10)
       if((lawyr.le.1978).and.(lawyr.ge.1972)) then
@@ -834,6 +409,9 @@ c
       else
         amex=1000.*exemps
       endif
+c
+c   Standard deductions for 1960-1976
+c
       if (lawyr.eq.1976) then
         if(nfile.eq.2) then
           stded=max(min(2800./sepret,.16*agix),2100./sepret)
@@ -860,8 +438,6 @@ c
 c
 c  deduc calculated to be the greater of total allowed
 c  itemized deductions or the standard deduction
-c  data(4) fixes the itemizer status of the individual for marginal
-c  tax rate calculations if the value is -1 or -2
 c
       cded = 0.
       excess = 0.
@@ -884,7 +460,7 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
         taxy = agi - excess - amex + add105
         if(taxy.lt.0) zbr = zbr + taxy
         taxy = max(0.,taxy)
-        taxinc = max(0., agi - excess - zbr - amex)
+        taxinc = max(0., agi - excess -zbr -amex)
       else
         yad = agi - deduc
         if (deduc .gt. stded) then
@@ -896,7 +472,7 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
         endif
         taxinc = max(0.,agi-deduc-amex)
       endif
-c
+
       if(lawyr.le.1970.and.sepret.eq.2) then
          nfile1 = 1
       else
@@ -1088,9 +664,7 @@ c             = 4 average tax
           calt  = 4.
       endif
       tax = altax
-c
 c Tax Surcharge
-c
       if(lawyr.eq.1968) tax = 1.075 * tax
       if(lawyr.eq.1969) tax = 1.1   * tax
       if(lawyr.eq.1970) tax = 1.025 * tax
@@ -1108,7 +682,6 @@ c   $30 personal exemption credit for 1975
      &                       min(180./data(3),.02*(taxinc-2200.)))
         endif
       endif
-c
 c  Credits
 c
 c  Child care credit   chr = 20% for 1976-1979
@@ -1185,11 +758,9 @@ c Residential Energy Credit
       else
           energy =data(38)
       endif
-c
       credit = chcr+candid+elder+gencr+win+energy+invest+
-     &         forgn+jobs+data(40)
+     &                                        forgn+jobs+data(40)
       credit = max(0.,min(credit,tax))
-c
       tax    = max(0.,tax-credit)
       taxaft = tax
 c
@@ -1214,7 +785,7 @@ c
          earncr =  min(crmax,rtbase*earned)
          if (agi.gt.ymax) earncr = max(0.,earncr-rtless*(agi-ymax))
          if (data(3).eq.2.or.data(8).eq.0.or.data(105).eq.1.or.
-     &       agi.gt.amax.or.earned.gt.amax) earncr = 0.
+     &                   agi.gt.amax.or.earned.gt.amax) earncr = 0.
       if(data(93).lt.0) earncr = 0.
       endif
 c
@@ -1236,13 +807,13 @@ c
             if(almtax.gt.tax.and.almtax.gt.0.)
      &         tax = almtax - min(data(34),almtax)
       endif
-      if (lawyr.ge.1969.and.lawyr.le.1978) tax = tax + addmin
+      if (lawyr.ge.1969.and.lawyr.le.1978) tax = tax +addmin
       almtax = max(0.,tax - taxaft)
       almpay = 0.
       if (almtax.gt.0.) almpay = 1.
 c
-c  taxsoi is the SOI definition of Total Tax, it does not include the
-c  refundable portion of the EITC
+c  taxsoi is the SOI definition of Total Tax, it does not include the refunded
+c  portion of the EITC
 c
       eitc = earncr
       if (tax.lt.eitc) then
@@ -1349,9 +920,9 @@ c
       return
       end
 c
-c    ***************************************************************************
+c    *********************************************************************
 c             1979 to 1986 Law
-c    ***************************************************************************
+c    *********************************************************************
 c
       subroutine oldlaw(data,lawyr)
       dimension data(255)
@@ -1363,12 +934,12 @@ c
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,com09,retlim,
      1iralim,ira,kghlim,keogh,com15, dislim,adjust,drugs,hins,edical,
-     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,com30,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,small,
      3dedint,twoded,almpay,prfded,exded, pref,earny,psinc,com39,com40,
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,cacg,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
-     6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
-     7com71,rate,com73,statax,fica, com76,pretax,untax,ssagi,excess,
+     6reducy,offset,addmin,addtax,ti,rgrate,yad,exemps,alminy,almtax,
+     7com71,rate,com73,com74,fica, xchild,pretax,untax,ssagi,excess,
      8chicred,disab,amex,ssa,income, earned,capinc,comadd(168)
 c
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./
@@ -1734,8 +1305,8 @@ c     4*(atax1-atax2) is tax on excess spread over 4 years
 462   avrtax = -1.
 464   continue
 c
-c   Combine alternative taxes -- amended 2/27/98 by Dan Feenberg
-c   Select the lowest among the following 5 alternative taxes
+c     Combine alternative taxes -- amended 2/27/98 by Dan Feenberg
+c     This section selects the lowest among the following 5 alternative taxes
 c        calt = 0 regtax                                  comnew(28)
 c        calt = 1 alternative tax on gains     (acgtax)   comnew(45)
 c        calt = 2 maximum tax on earned income (etax)     comnew(43)
@@ -1767,6 +1338,13 @@ c
          calt = 4
       endif
       taxbc = altax
+c
+c     Credits:  general tax credit
+c
+      gencr = 0.
+c      gencr = max(35.*exemps,min(180.,.02*taxinc))
+c      if (sepret.eq.2.) gencr = 35.*exemps
+c      if (lawyr.ge.1979) gencr = 0.
 c
 c     Child care credit
 c
@@ -1902,8 +1480,8 @@ c        if (lawyr.ge.1984.and.data(94).gt.1.) altagi = data(95)
       almpay = 0
       if(almtax.gt.0) almpay = 1
 c
-c  taxsoi is the SOI definition of Total Tax, it does not include the
-c  refundable portion of the EITC
+c  taxsoi is the SOI definition of Total Tax, it does not include the refunded
+c  portion of the EITC
 c
       tax = tax + data(46)
       eitc = earncr
@@ -1917,27 +1495,27 @@ c
       return
       end
 c
-c ******************************************************************************
-c ******************************************************************************
+c *****************************************************************************
+c *****************************************************************************
 c   Tax years 1986-2000, includes changes in the Tax Reform Acts of
 c   1986 and 97.  For 2000 brackets, we use projections from Commerce
 c   Clearing House (CCH)
-c ******************************************************************************
-c ******************************************************************************
+c *****************************************************************************
+c *****************************************************************************
 c
       subroutine tra86(data,lawyr)
       common /psubr/ xndx, apars(49)
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,com09,retlim,
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
-     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
-     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,com39,exclnet,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,small,
+     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,com39,com40,
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,cacg,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
-     7addprf,rate,chr,statax,fica, com76,pretax,untax,ssagi,excess,
-     8chicred,disab,amex,ssa,income, earned,capinc,edcr1,edcr2,getchi,
-     9geted,childs,addcrd,chi1,chi2, alminy2,misc,busint,persin,xmoving,
+     7addprf,rate,chr,statax,fica, xchild,pretax,untax,ssagi,excess,
+     8chicred,disab,amex,ssa,income, earned,capinc,edu1,edu2,getchi,
+     9geted,childs,addcrd,chi1,chi2,alminy2,misc,busint,persin,xmoving,
      &casu,comadd(154)
 c
       dimension data(255),zbrack(7),zbr87(7),xndxa(1987:2000)
@@ -1947,13 +1525,13 @@ c
       integer nfile,datayr,lawyr
       logical in
 c
-c    ***************************************************************************
+c    *********************************************************************
 c     EITC   Earned Income Tax Credit Parameters
 c       crmax :  maximum eitc (adjusted for inflation)
 c       ymax  :  beginning of eitc phaseout   (2000 levels are 1999 levels
 c       rtbase:  phasein rate = rtbase         adjusted by assumed inflation
 c       rtless:  phaseout rate = rtless        of 2 percent)
-c    ***************************************************************************
+c    *********************************************************************
 c     (&=zero dependents,  1=one dependent,  2=two plus dependents)
 c
       dimension  crmax(1987:2000,0:2),   ymax(1987:2000,0:2)
@@ -2003,8 +1581,8 @@ c
       data zbrack   /3000.,5000.,2500.,4400.,5000.,2500.,4400./
       data zbr87    /2540.,3760.,1880.,2540.,3760.,1880.,2540./
 c
-c  Inflation Indexing Parameters: estimates based on ratio of bracket
-c  amounts.  For 2000, 2001 and later, we use 2.0% indexing factor.
+c  Inflation Indexing Parameters, estimates based on ratio of bracket amounts
+c  for 2000, 2001 and later years, we use 2.0% as the indexing factor
 c
       data xndxa /
      & 1.0000,1.0000,1.0414,1.0908,1.1435,1.2043,1.2406,1.2785,
@@ -2021,7 +1599,7 @@ c     if (lawyr.ge.2001) xndx = xndxa(2000)*x2000
 c
 c  Income terms used in imputation modules (see taxsim.ndx)
 c
-      earned = data(11)+max(0.,data(17))
+      earned = data(11)+max(0.,data(17))+data(82)
       capinc = data(12)+data(14)+min(0.,data(17))+data(18)+data(19)+
      &         data(20)+data(21)+data(23)+data(24)+data(68)+data(70)+
      &         data(73)+data(74)+data(75)-data(76)+data(77)+
@@ -2049,7 +1627,7 @@ c   and holding period of 18 months after Jun97; ignore collectibles
 c
       gshort = data(68)
       glong = data(70)
-c     if (in(datayr,1981,1989)) glong = data(70)+data(90)
+c      if (in(datayr,1981,1989)) glong = data(70)+data(90)
       if (lawyr.eq.1997) then
          gshort = gshort+.3333*data(70)
          glong = .6667*data(70)
@@ -2063,11 +1641,25 @@ c     if (in(datayr,1981,1989)) glong = data(70)+data(90)
       capgn = fullcg
       capgn = max(capgn,-3000./sepret)
 c
-c  Schedule E is given without rent income or loss here
-c  Rent will be added later
+c  Passive loss limitations apply only to rental losses
+c  Non-rental losses are considered allowable if reported by the SOI
+c  Pensions in AGI:  data(20)+data(72)   Total pensions:  data(139), not used
 c
-      schede = data(74)+data(75)+data(76)+data(77)+data(78)+
-     & data(79)
+      rent = data(73)
+c
+c     Rental loss phaseout
+c
+      if(rent.lt.0) then
+         phase1 = 100000./sepret
+         phase2 = 150000./sepret
+         rent = max(-25000./sepret,rent)
+         if (agi.ge.phase2) rent = 0.
+         if (agi.lt.phase2.and.agi.ge.phase1)
+     *               rent = rent*(1-(phase2-agi)/(50000./sepret))
+      endif
+      schede = rent+data(74)+data(75)+data(76)+data(77)+data(78)
+        if(data(100).ge.59266.and.data(100).le.59268)
+     &write(11,*)'rent,schede',rent,schede,data(100),data(73)
       divnet = data(12)
       untax = data(82)
       ti = capgn+data(11)+divnet+data(14)+data(20)+
@@ -2116,33 +1708,14 @@ c
              xlin9 = max(0.,ymod-ssexcl)
              xlin11 = max(0.,xlin9 -
      &       filing(mstat,9000.,12000.,9000.,0.))
-             xlin13 = .5 *
-     &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
+             xlin13 = .5 * min(xlin9,xlin11)
              xlin14 = min(xlin13, .5*ssa)
              ssagi = min(.85*ssa, xlin14 + .85*xlin11)
          endif
          agi = agi+ssagi
       endif
 c
-c  Passive loss limitations apply only to rental losses
-c  Non-rental losses are considered allowable if reported by the SOI
-c  Pensions in AGI:  data(20)+data(72)   Total pensions:  data(139), not used
-c
-      rent = data(73)
-c
-c     Rental loss phaseout
-c
-      if(rent.lt.0) then
-         phase1 = 100000./sepret
-         phase2 = 150000./sepret
-         rent = max(-25000./sepret,rent)
-         if (agi.ge.phase2) rent = 0.
-         if (agi.lt.phase2.and.agi.ge.phase1)
-     *               rent = rent*(1-(phase2-agi)/(50000./sepret))
-      endif
-      ti = ti + rent
-      agi = agi + rent
-      schede = schede + rent
+765   format (3f7.0,f10.0,3f7.0,f12.0,2f7.0)
 c
 c     Phaseout of ira
 c
@@ -2152,8 +1725,8 @@ c
          ira = ira*(1.-(agi-phase)/(range))
          if (ira.lt.0.) ira = 0.
       endif
-      agi = agi-ira
-      adjust = adjust+ira
+      agi = agi-data(29)
+      adjust = adjust+data(29)
       agix = max(0.,agi)
 c
 c     Deductions
@@ -2195,17 +1768,10 @@ c
       dedint = min(xid,busint)
       xmoving = data(26)
       if (lawyr.ge.1994) xmoving = 0
-      deduc1 = char+data(50)+data(51)+data(54)+data(56)+misc+busint+
-     &         persin+data(66)+xmoving
-c      write(9,*) 'char',char,'data50',data(50),'data51',data(51),
-c     &'data54',data(54)
-c     &,'data56',data(56),'misc',misc,'busint',busint,
-c     &'persin',persin,'data(66)',data(66),'xmoving',xmoving
+      deduc1 = char+data(50)+data(51)+data(56)+misc+busint+persin+
+     &            data(66)+xmoving
       dedint = data(56)+busint+persin
       deduc2 = casu+edical+data(53)
-c deducp - total amount of item. deductions before phaseout.
-c Needed for state tax calculator
-      deducp = deduc1+deduc2
 c
 c     Deduction phaseout  100,000   105,250   108,450   111,800
 c                          1.1435     1.183    1.2406    1.2785
@@ -2224,7 +1790,6 @@ c        if (lawyr.ge.2001) phase = x2000*(128950./sepret)
          deduc1 = deduc1 - dedphs
       endif
       deduc = deduc1+deduc2
-c      write(9,*) 'deduc',deduc
 c
       blind = data(09)+data(10)
       blind = 750.*blind*xndx
@@ -2268,7 +1833,6 @@ c
          earnkd = data(11)+max(0.,data(17)-data(124))
          if (data(105).eq.1.)zbr = max(zbrmin,min(zbr,earnkd))
       endif
-      zbr = zbr + data(249)
 c
 c  Itemized Deductions
 c
@@ -2293,8 +1857,7 @@ c     since this seems to be a long established pattern
 c
       xmp = data(07)+data(08)
       amex = trunc(xmp*2000.*xndx/1.038,50.)
-      if (lawyr.ge.1997) amex = xmp*(2650.+50.*(lawyr-1997))
-      amex = amex+data(250)
+      if (lawyr.ge.1997) amex = xmp*2650.+50.*(lawyr-1997)
       if (data(105).eq.1.) amex = 0.
 c
 c     Exemption phaseout
@@ -2409,8 +1972,7 @@ c
       rgrate = rate+rsave+rxmp
       erate = rate
       addtax=0.
-c
-c Credits
+c credits
 c
 c Foreign Tax Credit
       for = data(34)
@@ -2447,6 +2009,8 @@ c    AGI and EARNED are limited by amax for eligibility of EIC
 c
       earncr = 0.
       ieic = min(data(8),2.)
+c difference7 if (datayr.ge.1995) ieic = min(ieic,int(data(106)))
+c     if(datayr.ge.1995)
       ieic = min(ieic,int(data(8)-data(107)-data(108)))
       earned = data(11)+max(0.,data(17))
       earncr =  min(crmax(lawyr,ieic),rtbase(lawyr,ieic)*earned)
@@ -2457,6 +2021,7 @@ c
      &           or.earned.gt.amax(lawyr,ieic))  earncr = 0.
       if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
       if(data(93).lt.0) earncr = 0.
+c  Child Tax Credit & Educational Tax Credits
 c
 c  New credits from TRA97
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
@@ -2475,6 +2040,7 @@ c
       edcred = 0.
       if (lawyr.ge.1998) then
          line10 = max(0.,tax-chcr-elder)
+c child tax credit  starting 1998
          ctcred = 0.
          addcrd = 0.
          ideps = int(data(8))
@@ -2496,9 +2062,7 @@ c
             addcrd = min(line5,line8)
          endif
          chicred = ctcred+addcrd
-c
-c   education credit gotten from imputed value -- data(161)
-c
+c education credit - -  data(161)
          phase1 = 40000.*data(7)
          phase2 = 50000.*data(7)
          if (agi.gt.phase2.or.data(03).eq.2.) then
@@ -2509,6 +2073,7 @@ c
             edcred = data(161)
          endif
       endif
+c
 c
 c  Stacking Credits: old credits first, child and education credits last
 c
@@ -2547,15 +2112,7 @@ c
       endif
       phase = filing(mstat,112500.,150000.,112500.,75000.)
 c
-      if(lawyr.ge.1994) then
-         if(agi.gt.175000./sepret) then
-            almrat = .28
-            almbak = 3500./sepret
-         else
-            almrat = .26
-            almbak = 0.
-         endif
-      elseif(lawyr.eq.1993) then
+      if(lawyr.eq.1993) then
          almrat=.26
          almbak = 0.
       elseif(lawyr.eq.1991.or.lawyr.eq.1992) then
@@ -2567,35 +2124,75 @@ c
       endif
       if(cded.eq.1) then
         addprf = data(50)+data(51)+misc+data(66)+min(.25*agix,edical)
+     &   - dedphs
+        addprf = max(addprf,zbr)
       else
         addprf = zbr
       endif
-      pref = max(0.,addprf-zbr)
-      alminy = max(0.,taxin3 + amex + dedphs + data(116) -.9*data(116)
-     &         + addprf)
-      phaseout = .25*max(0.,alminy-phase)
+      alminy = taxin3+ amex + data(116) -.9*data(116) + addprf
+      alminy2 = alminy
+      if (lawyr.ge.1997) alminy2 = max(0.,alminy-ltg)
+      phaseout = .25*max(0.,alminy2-phase)
       exclnet = max(0.,excl-phaseout)
-      alminc = max(0.,alminy-exclnet)
+      if(lawyr.ge.1994) then
+         if(alminy2-exclnet.gt.175000./sepret) then
+            almrat = .28
+            almbak = 3500./sepret
+         else
+            almrat = .26
+            almbak = 0.
+         endif
+      endif
+      prealm = max(0.,almrat*(alminy2-exclnet)-almbak)
 c
-c  Starting in 1997, tax capital gains for purposes of the minimum tax
-c  at no more than 20%.  We ignore the 10% rate due to complexity and
-c  low probability that anyone will benefit from this rate
+c  Starting in 1997, we tax capital gains for purposes of the minimum tax at
+c  a maximum rate of 20% (10% for gains in the 15% regular tax bracket)
 c
-      if (lawyr.le.1996) then
-         prealm = max(0.,almrat*alminc-almbak)
-      elseif (lawyr.ge.1997) then
-         if (ltg.gt.alminc) prealm = .2*alminc-almbak
-         if (ltg.le.alminc) prealm = almrat*(alminc-ltg)-almbak+
-     &       .2*ltg
-         prealm = max(0.,prealm)
+      if (lawyr.ge.1997) then
+         xnd = 1.
+         if (lawyr.eq.1998) xnd = 1.0275
+         if (lawyr.eq.1999) xnd = 1.045
+         if (lawyr.gt.1999) xnd = 1.045*1.03**(lawyr-1999)
+         brack15 = xnd*filing(mstat,24650.,41200.,33050.,20100.)
+         if (ltg.lt.alminy) then
+            if (alminy2.ge.exclnet.and.alminy2.le.brack15)
+     &         prealm = prealm+.2*max(0.,alminy-brack15)+
+     &         0.1*max(0.,brack15-alminy2)
+            if (alminy2.ge.brack15.and.brack15.ge.exclnet)
+     &         prealm = prealm+.2*ltg
+            if (brack15.ge.exclnet.and.exclnet.ge.alminy2)
+     &         prealm = prealm+.2*max(0.,(alminy-brack15))+
+     &         max(0.,.1*(brack15-exclnet))
+            if (exclnet.ge.brack15.and.brack15.ge.alminy2)
+     &         prealm = prealm+.2*max(0.,(alminy-exclnet))
+            if (alminy2.ge.exclnet.and.exclnet.ge.brack15)
+     &         prealm = prealm+.2*max(0.,ltg)
+            if (exclnet.gt.alminy2.and.alminy2.ge.brack15)
+     &         prealm = prealm+.2*max(0.,(alminy-exclnet))
+         else
+            if (alminy.ge.brack15.and.brack15.ge.exclnet)
+     &         prealm = prealm+.2*max(0.,alminy-brack15)+
+     &         0.1*max(0.,brack15-exclnet)
+            if (alminy.ge.exclnet.and.exclnet.ge.brack15)
+     &         prealm = prealm+.2*max(0.,alminy-exclnet)
+            if (brack15.ge.alminy.and.alminy.ge.exclnet)
+     &         prealm = prealm+.1*max(0.,(alminy-exclnet))
+            if (exclnet.ge.alminy.and.alminy.ge.brack15)
+     &         prealm = prealm
+            if (brack15.ge.exclnet.and.exclnet.ge.alminy)
+     &         prealm = prealm
+            if (exclnet.gt.brack15.and.brack15.ge.alminy)
+     &         prealm = prealm
+         endif
       endif
       almtax = max(0.,prealm-tax)
-      almpay = 0.
-      if (almtax.gt.0.) almpay = 1.
       tax = tax+almtax
 c
-c  taxsoi is the SOI definition of Total Tax, it does not include the
-c  refundable portion of the EITC
+      almpay = 0.
+      if (almtax.gt.0.) almpay = 1.
+c
+c  taxsoi is the SOI definition of Total Tax, it does not include the refunded
+c  portion of the EITC
 c  data46 is computed other taxes, a residual
 c
       tax = tax+data(46)
@@ -2610,10 +2207,10 @@ c
 c
       return
       end
-c
-c   ****************************************************************************
+
+c   *********************************************************************
 c    Clinton tax increases for tax year 1993
-c   ****************************************************************************
+c   *********************************************************************
 c
       subroutine tax93
      &(taxinc,sepret,nfile,rate,tax,data,tax36,surtax,short)
@@ -2628,7 +2225,7 @@ c
       top28 = toptab(itab+2)
       taxin2=taxinc
       if(data(70).gt.0..and.cglong.gt.0..and.
-     &    taxin2*sepret.gt.top28) then
+     &          taxin2*sepret.gt.top28) then
         taxin3 = max(taxin2-cglong,bot28)
 c       faster = (taxin3-cglong)*sepret
         faster = (taxin3)*sepret
@@ -2676,9 +2273,9 @@ c       faster = (taxin3-cglong)*sepret
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c    Clinton tax increases for years beginning in 1994
-c   ****************************************************************************
+c   *********************************************************************
 c
       subroutine tax94
      &(taxinc,sepret,nfile,rate,tax,data,tax36,surtax,short)
@@ -2694,7 +2291,7 @@ c
       top28 = toptab(itab+2)
       taxin2=taxinc/blowup
       if(data(70).gt.0..and.cglong.gt.0..and.
-     &   taxin2*sepret.gt.top28) then
+     &               taxin2*sepret.gt.top28) then
         taxin3 = max(taxin2-cglong,bot28)
 c       faster = (taxin3-cglong)*sepret
         faster = (taxin3)*sepret
@@ -2741,9 +2338,9 @@ c       faster = (taxin3-cglong)*sepret
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c      TRA97
-c   ****************************************************************************
+c   *********************************************************************
 c
       subroutine tax97 (taxinc,sepret,nfile,rate,tax,ltg,lawyr)
       common /tab97/ ibeg(3),toptab(18),tmrtab(18)
@@ -2770,7 +2367,7 @@ c
 c  if rate eq .15, then taxin9 is below the 15% bracket
 c
       ltgtax = 0.
-      if (itab.eq.2.or.itab.eq.8.or.itab.eq.14) then
+      if (rate.eq..15) then
          brack15 = xnd*toptab(itab)
          if (taxinc.le.brack15/sepret) ltgtax = .1*min(taxinc,ltg)
          if (taxinc.gt.brack15/sepret)
@@ -2783,9 +2380,9 @@ c
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c    Estate Tax Imputation = comnew(201)
-c   ****************************************************************************
+c   *********************************************************************
 c      combined estate and gift taxes imputed to capital income over
 c      $30,000  only for those 65 and over
 c      1985=6.422, 1986=6.658, 1987=7.493, 1988=7.594, 1989=8.745
@@ -2826,7 +2423,7 @@ c   *******************************************************************
 c
 c      based on the Feldstein/Jung algorithm
 c      AT THIS TIME, tested only 1985 and 1991
-c      x1 to x4 have been recalculated by Dan Feenberg from 1985-1994
+c      x1 to x4 have been recalculated by Dan Feenberg from 1985 to 1994
 c      x1 (not used) reduction in dividends caused by CIT, per $ of dvds
 c      x2 (not used) reduction in retained earnings per dollar of dvds
 c      x3  additional corporate tax liability per $ of real int inc
@@ -2884,7 +2481,7 @@ c
       x3 = x(3,lawyr)
       x4 = x(4,lawyr)
 c
-c  Retax is picked up from the CEX (data160) for non-itemizers
+c  Retax is picked up from the CEX (data160) for non-itemizers when available
 c
       retax = data(51)
       deduc = data(48)+data(49)+data(50)+data(51)+data(52)+
@@ -2900,9 +2497,9 @@ c
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c    Functions
-c   ****************************************************************************
+c   *********************************************************************
 c
 c  twn returns upper bound, lower bound or actual value ("a")
 c  if actual value falls between the two bounds
@@ -2987,9 +2584,9 @@ c
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c    Miscellaneous Subroutines
-c   ****************************************************************************
+c   *********************************************************************
 c
 c   This subroutine is necessary since V94, the table generator, uses
 c   it to call nlaw, the federal law routine.
@@ -3016,9 +2613,9 @@ c
       return
       end
 c
-c   ****************************************************************************
+c   *********************************************************************
 c     TAX TABLES AND TAX TABLE COMPUTATIONS
-c   ****************************************************************************
+c   *********************************************************************
 c
 c     Tax table lookup for 1977 and 1978
 c

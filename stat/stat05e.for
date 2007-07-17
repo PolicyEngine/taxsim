@@ -2700,8 +2700,8 @@ c  Taxable Income
           stdedw=stded/2.
           xitdh= xitded*agih/agi
           xitdw= xitded-xitdh
-          call dcstax(law,agih,agiw,stdedh,stdedw,exemph,exempw,taxst)
-          call dcstax(law,agih,agiw,xitdh,xitdw,exemph,exempw,taxit)
+      call dcstax(law,agih,agiw,stdedh,stdedw,exemph,exempw,taxst,data)
+      call dcstax(law,agih,agiw,xitdh,xitdw,exemph,exempw,taxit,data)
           statax = min(taxit,taxst)
         endif
       endif
@@ -2790,10 +2790,10 @@ c  Property tax credit is a refund
       statax = statax - pcred
       return
       end
-      subroutine dcstax(law,agih,agiw,dedh,dedw,exemph,exempw,tax)
+      subroutine dcstax(law,agih,agiw,dedh,dedw,exemph,exempw,tax,data)
       implicit double precision (A-H,O-Z)
       dimension tab77(2,10), tab87(2,3), tab88(2,3),
-     &tab00(2,3),tab01(2,3)
+     &tab00(2,3),tab01(2,3),tab05(2,3),data(255)
       data tab77 /  1000., 2.,  2000., 3.,  3000., 4.,  4000.,  5.,
      &  5000., 6., 10000., 7., 13000., 8., 17000., 9., 25000., 10.,
      &  1.e20, 11./
@@ -2801,6 +2801,7 @@ c  Property tax credit is a refund
       data tab88/  10000., 6., 20000., 8., 1.e20, 9.5/
       data tab00/  10000., 5., 20000.,7.5, 1.e20, 9.5/
       data tab01/  10000., 5., 30000.,7.5, 1.e20, 9.3/
+      data tab05/  10000., 5., 30000.,7.5, 1.e20, 9.0/
       taxyh=max(0.0d0,agih-dedh-exemph)
       taxyw=max(0.0d0,agiw-dedw-exempw)
       if(law.le.1986) then
@@ -2815,9 +2816,12 @@ c  Property tax credit is a refund
       else if(law.eq.2000) then
             call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
-      else if(law.ge.2001) then
+      else if(law.ge.2001.and.law.le.2004) then
             call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
+      else if(law.ge.2005) then
+            call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
+            call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
       endif
       tax=taxh+taxw
       return

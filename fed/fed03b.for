@@ -1820,7 +1820,7 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,c133,c134,c135,c136,c137,c138,c139,c140,
-     &c141,c142,paddcr,raddcr,comadd(111)
+     &c141,c142,paddcr,raddcr,at28,comadd(110)
 c
       dimension data(255),dy(1997:2013)
       dimension zbrack(3,1987:2004), bbrack(3,1987:2004)
@@ -2525,7 +2525,7 @@ c Child care credit
         child = min(data(64),3000.*min(data(8),2.0d0))
       endif
       if(data(2).eq.2)
-     &child = min(child,data(85),data(86))
+     &child = max(0.0d0,min(child,data(85),data(86)))
       chr = 0.
       if(lawyr.le.2002.or.lawyr.ge.2011) then
        chr = .01*max(20.0d0,30.-max((agi- 9000.)/2000.,0.0d0))
@@ -3791,6 +3791,7 @@ c
       common/newshr/comnew(255)
       dimension ibeg(3),toptab(21),tmrtab(21)
       integer sepret
+      at28 = 0.
       x2003 = 1.6
       x2005 = 1.66
       x2008 = 1.788
@@ -3961,10 +3962,12 @@ c
 10    itab = itab+1
       if (faster.le.toptab(itab)) goto 200
       rate = tmrtab(itab)
+      if(rate.eq..28) at28 = (faster-toptab(itab-1))/sepret
       acc = acc+rate*(toptab(itab)-toptab(itab-1))
       goto 10
 200   continue
       rate = tmrtab(itab)
+      if(rate.eq..28) at28 = (faster-toptab(itab-1))/sepret
       taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
       bpng = toptab(itab)
       if(taxin9.le.0) rate = 0.
@@ -4030,6 +4033,7 @@ c
       rate =rate +r10+r20
       comnew(96) =regtax-tax
       comnew(90) = bp
+      comnew(145) = at28
 c
       return
       end
@@ -4162,14 +4166,9 @@ c  if actual value falls between the two bounds
 c
       double precision function twn(a,amin,amax)
       implicit double precision(A-H,O-Z)
-      common/dindiv/data(255)
-      if (amin.gt.amax) then
-                        write(6,100) amin,amax
-100   format(' Error in TWN',3G12.5)
-      write(6,100) 'record ',data(100),' state ',data(6),' year ',
-     & data(101),data(103)
-       stop 436
-      endif
+      common /dindiv/ data(255)
+      if (amin.gt.amax) write(6,100) a,amin,amax,data(100),data(6)
+100   format(' Error in TWN',5G12.5)
       twn = max(amin,min(amax,a))
       return
       end

@@ -226,7 +226,7 @@ c -1 is a special state code meaning do all states
       endif
 
       if(data(8).gt.15.or.data(208).gt.15) then
-         write(*,*) 'Too many dependents:',data(8),data(208)
+         write(*,*) 'More than 15 dependents:',data(8),data(208)
          goto 8
       endif
       if(x(6).gt.2..or.x(6).lt.0) then

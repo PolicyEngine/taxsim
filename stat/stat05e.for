@@ -3866,7 +3866,7 @@ c
       common/temp/ct
       dimension tabs(2,8), tabm(2,8), tabs88(2,2), tabj88(2,2)
       dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),
-     &tabs97(2,3),tabs98(2,3),aif(1991:2005)
+     &tabs97(2,3),tabs98(2,3),aif(1991:2004)
       dimension socmax(1977:1997),selfmx(1977:1997)
       dimension data(255),comnew(255),xmp(1977:2005),child(2,11)
       dimension ftabm(2,4), ftabs(2,5), hom98(2,24)
@@ -3878,7 +3878,7 @@ c
      &           23000.,.12,24000.,.08,25000.,.04,1.e20 , 0./
       data aif  /   1.,      1.0525,  1.0845,    1.118, 1.147,
      &              1.1795,  1.212 ,    1.245 ,   1.266 ,   1.2895,
-     &              1.3295,  1.373 ,1.395,1.427,1.4595/
+     &              1.3295,  1.373 ,1.395,1.427/
       data tabs /    2000., 2.0,   3000., 3.5,  5000., 4., 7000., 5.,
      & 10000., 6.5, 20000., 7.5,  25000., 8.5,  1.e20, 9. /
       data tabm /    4000., 2.0,   6000., 3.5, 10000., 4., 14000., 5.,
@@ -4831,14 +4831,6 @@ c before 1978, heads of household are taxed at the single rate
         else
           call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
         endif
-      else if(law.eq.2005) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
       endif
 c Low-Income Tax Credit for 1997 and on--------------
       if(law.ge.1997.and.taxinc.le.2000.) statax=0.
@@ -5228,8 +5220,6 @@ c Calculate C INCOME - long term capital gain income since 1997
       comnew(69)=0.
 c Deductions
 c Amount paid to Soc. Sec , Medicare
-      data85=data(85)
-      data86=data(86)
       if(data(85).gt.0.and.data(86).gt.0) then
          temp86  = min(data(86),data(85))
          data(86) = 0.
@@ -5243,8 +5233,6 @@ c Amount paid to Soc. Sec , Medicare
       else
          fica=min(socsec(data,law),sslim(law))
       endif
-      data(85)=data85
-      data(86)=data86
 c assumes dependents are less than 12 years old
       if(data(8).gt.0.and.law.le.1996) ch=600.
       if(data(8).gt.0.and.law.ge.1997.and.law.le.2000) ch=1200.
@@ -9923,50 +9911,50 @@ c  Updated through 2005
       data sale/15000.,30000.,20000.,15000.,12000.,15000.,20000.,
      &          20000.,2*50000.,30000.,12000.,30000.,50000./
       data tabs77/ 1000., .5, 2500., 1., 3750., 2., 5000., 3.,
-     &             6250., 4.,  7500., 5., 1.e20, 6./
+     & 6250., 4.,  7500., 5., 1.e20, 6./
       data tabh77/ 1500., .5, 3750., 1., 5625., 2., 7500., 3.,
-     &             9375., 4., 11250., 5., 1.e20, 6./
+     & 9375., 4., 11250., 5., 1.e20, 6./
       data tabm77/ 2000., .5, 5000., 1., 7500., 2., 10000., 3.,
-     &            12500., 4.,15000., 5., 1.e20, 6./
+     & 12500., 4.,15000., 5., 1.e20, 6./
       data tss90/ 1000., .5, 2500., 1., 3750., 2., 4900., 3.,
-     &            6200., 4.,  7700., 5., 10000., 6., 1.e20, 7./
+     & 6200., 4.,  7700., 5., 10000., 6., 1.e20, 7./
       data tmm90/ 2000., .5, 5000., 1., 7500., 2., 9800., 3.,
-     &           12200., 4.,15000., 5., 21000., 6., 1.e20, 7./
+     & 12200., 4.,15000., 5., 21000., 6., 1.e20, 7./
       data tss99/ 1000., .5, 2500., 1., 3750., 2., 4900., 3.,
-     &            6200., 4.,  7700., 5., 10000., 6., 1.e20, 6.75/
+     & 6200., 4.,  7700., 5., 10000., 6., 1.e20, 6.75/
       data tss03/ 1000., .5, 2000., 1.,  3000., 1.5, 4000., 2.2,
-     &            5000., 3.1,6000.,  4., 7000., 4.7, 8000., 5.3,
-     &           10000., 6. ,1.e20, 7./
+     & 5000., 3.1,6000.,  4.,7000., 4.7, 8000., 5.3,10000., 6. ,
+     & 1.e20, 7./
       data tss05/ 1000., .5, 2500., 1.,  3750., 2.0, 4900., 3.0,
-     &            6200., 4., 7700., 5., 10000., 6. , 1.e20, 6.65/
+     & 6200., 4.0,7700.,5.0,10000., 6. , 1.e20, 6.65/
       data tmm99/ 2000., .5, 5000., 1., 7500., 2., 9800., 3.,
-     &           12200., 4.,15000., 5., 21000., 6., 1.e20, 6.75/
+     & 12200., 4.,15000., 5., 21000., 6., 1.e20, 6.75/
       data tmm03/ 2000., .5, 5000., 1., 7000., 2., 8000., 2.4,
-     &            9000., 3.,10000., 3.2,12000.,4.,16000., 5. ,
-     &           21000., 6.,22000., 6.9, 1.e20, 7./
+     & 9000., 3.,10000., 3.2,12000.,4.,16000., 5.,21000., 6.,
+     &22000.,6.9, 1.e20, 7./
       data tmm05/ 2000., .5, 5000., 1., 7500., 2., 9800., 3.0,
-     &           12200., 4.,15000., 5.,21000., 6., 1.e20, 6.65/
-      data tabs79/  1000., .5, 2500., 1., 3750., 2., 5000.,3., 6250.,4.,
-     &              7500., 5., 9250., 6.,11250., 7.,13250.,8.,15250.,9.,
-     &             17500.,10.,21000.,11.,27000.,12.,33000.,13.,
-     &             39000.,14.,43000.,15.,49000.,16., 1.e20,17./
+     & 12200.,4.,15000., 5.,21000., 6., 1.e20, 6.65/
+      data tabs79/  1000.,.5,2500.,1.0d00,3750.,2.,  5000.,3.,
+     &   6250.,4.,  7500.,5.,9250.,6.,11250.,7.,13250.,8.,
+     &  15250.,9., 17500.,10.,21000.,11.,27000.,12.,
+     &  33000.,13.,39000.,14.,43000.,15.,49000.,16.,
+     &  1.e20,17./
       data tabm79/  2000.,  .5,  5000.,  1.,  7500.,  2.,  9000.,  3.,
-     &            10500.,   4., 12000.,  5., 13500.,  6., 15000.,  7.,
-     &            17000.,   8., 23000.,  9., 29000., 10., 38000., 11.,
-     &            48000.,  12., 58000., 13., 69000., 14., 81000., 15.,
-     &            94000.,  16.,  1.e20, 17./
-      data tabs88/  1000., .5, 2500., 1., 3750., 2., 5000.,  3.,
-     &              6250., 4., 7500., 5., 9250., 6.,11250.,  7.,
-     &             13250., 8.,15250., 9., 1.e20, 10./
-      data tabm88/  2000., .5,  5000.,  1.,  7500.,  2.,  9000.,  3.,
-     &             10500., 4., 12000.,  5., 13500.,  6., 15000.,  7.,
-     &             17000., 8., 23000.,  9.,  1.e20, 10./
-      data tabs90/  1000., .5,  2500.,  1.,  3750.,  2.,  4900.,  3.,
-     &              6100., 4.,  7500.,  5.,  9000.,  6., 10500.,  7.,
-     &             12500.,  8.,16000.,  9.,  1.e20, 10./
-      data tabm90/  2000., .5,  5000.,  1.,  7500.,  2.,  8900.,  3.,
-     &             10400., 4., 12000.,  5., 13250.,  6., 15000.,  7.,
-     &             18000., 8., 24000.,  9.,  1.e20, 10./
+     &  10500., 4.,12000.,  5., 13500.,  6., 15000.,  7., 17000.,  8.,
+     &  23000., 9.,29000., 10., 38000., 11., 48000., 12., 58000., 13.,
+     &  69000.,14.,81000., 15., 94000., 16.,  1.e20, 17./
+      data tabs88/  1000.,  .5,  2500.,  1.,  3750.,  2.,  5000.,  3.,
+     &  6250., 4.,  7500.,  5.,  9250.,  6., 11250.,  7., 13250.,  8.,
+     & 15250., 9.,  1.e20, 10./
+      data tabm88/  2000.,  .5,  5000.,  1.,  7500.,  2.,  9000.,  3.,
+     & 10500., 4., 12000.,  5., 13500.,  6., 15000.,  7., 17000.,  8.,
+     & 23000., 9.,  1.e20, 10./
+      data tabs90/  1000.,  .5,  2500.,  1.,  3750.,  2.,  4900.,  3.,
+     &  6100., 4.,  7500.,  5.,  9000.,  6., 10500.,  7., 12500.,  8.,
+     & 16000., 9.,  1.e20, 10./
+      data tabm90/  2000.,  .5,  5000.,  1.,  7500.,  2.,  8900.,  3.,
+     & 10400., 4., 12000.,  5., 13250.,  6., 15000.,  7., 18000.,  8.,
+     & 24000., 9.,  1.e20, 10./
       data ymax/3*6600., 4*7200., 5*8500., 8*10000.,9*12000./
       rt=0.
 c     AGI
@@ -10566,31 +10554,31 @@ c   Updated through 2005
       data aif/ 1., 1.016, 1.0385, 1.063/
       data ptr/ 2*150., 5*175.,13*200.,9*250./
       data rate/4*.19,.1924,.219,.2675,.255,.2315,.2221,.2346,4*.2296,
-     &         6*.275,.27  ,.265,.26/
+     & 6*.275, .27, .265, .26/
       data tabs77/  1000., .03,  1500., .04,  2000., .05,
-     &              2500., .06,  8000., .07,  1.e20, 0./
+     & 2500., .06,  8000., .07, 1.e20, 0./
       data tabm77/  1500., .03,  2000., .04,  2500., .05,
-     &              8000., .06,  1.e20, 0./
+     &  8000., .06, 1.e20, 0./
       data tabs84/  1200., .03,  2000., .04,  2500., .05,  3000., .06,
-     &             11000., .07,  1.e20, 0./
+     & 11000., .07, 1.e20, 0./
       data tabm84/  2000., .03,  2500., .04,  3000., .05, 12500., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabs88/  4000., .03,  6000., .04,  8000., .05, 12500., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabm88/  4000., .03,  6000., .04, 11000., .05, 12500., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabs97/  4000., .03,  6000., .04,  8000., .05, 18000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabm97/  4000., .03,  6000., .04, 11000., .05, 18000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabs98/  6000., .03,  9000., .04, 12000., .05, 25000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabm98/  6000., .03,  9000., .04, 15000., .05, 25000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabs99/  6000., .03,  9000., .04, 12000., .05, 30000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tabm99/  6000., .03,  9000., .04, 15000., .05, 30000., .06,
-     &              1.e20, 0./
+     & 1.e20, 0./
       data tab01s/  27050.,3.825,  65550.,7.140, 136750.,7.905,
      &             297350.,9.180,  1.e20,10.098/
       data tab01h/  36250.,3.825,  93650.,7.140, 151650.,7.905,
@@ -10732,20 +10720,20 @@ c   Updated through 2005
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)
       dimension aif(1977:2000), gas(1977:1981),tab95(2,6)
       dimension tab90(2,6),tab01(2,10)
-      dimension pnsion(1977:2005),pns65(1993:2005),char(1977:1984)
+      dimension pnsion(1977:2004),pns65(1993:2004),char(1977:1984)
       double precision irales,keoles
       data aif92/1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
-     &           1.266 , 1.2895, 1.3295,1.373, 1.395 , 1.427, 1.4595/
-      data tab/     2000., 2.,  4000., 3., 6000.,4.,
-     &              8000., 5., 10000., 6., 1.e20,7./
-      data tab85s/ 1600., 2. , 2600., 2.5, 3600., 3., 4600., 3.6,
-     &             5600., 4. , 6600., 4.6, 7600., 5., 8600., 5.5,
-     &             9600., 6.0,10600., 6.4, 1.e20, 7./
-      data tab85j/  2000., 2.,  4000., 3. , 6000., 4., 8000., 5.,
-     &             10000., 6., 12000., 6.6, 1.e20, 7./
+     & 1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
+     &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595/
+      data tab/     2000., 2.,  4000., 3.,  6000.,4.,
+     &  8000., 5., 10000., 6.,  1.e20, 7./
+      data tab85s/  1600., 2. ,  2600., 2.5, 3600., 3.0,  4600., 3.6,
+     & 5600., 4. ,  6600., 4.6,  7600., 5.0, 8600., 5.5,  9600., 6.0,
+     &10600., 6.4,  1.e20, 7./
+      data tab85j/  2000., 2. ,  4000., 3.,  6000., 4.,  8000., 5.,
+     & 10000., 6., 12000., 6.6,  1.e20, 7./
       data tab87/   4000., 3.,  6000., 4.,  8000., 5., 10000., 6.,
-     &              1.e20, 7./
+     &  1.e20, 7./
       data tab90/  2030.,2.75,  4060., 3.,  6090., 4., 8120., 5.,
      &            10150.,6.  ,  1.e20, 7./
       data tab95/  2000.,2.5,  4000., 3.,  6000., 4., 8000., 5.,
@@ -10753,8 +10741,8 @@ c   Updated through 2005
       data tab01/  2000.,2.5 ,  3000., 2.8, 4000., 3. ,  5000., 3.2,
      &             6000.,4.  ,  7000., 4.1, 9000., 4.8, 11000., 5.7,
      &            13000.,6.55,  1.e20, 7./
-      data pnsion/6*0., 2*1200., 2100., 20*3000./
-      data pns65 /13*10000./
+      data pnsion/6*0., 2*1200., 2100., 19*3000./
+      data pns65 /12*10000./
       data char/6*.3,.2,.1/
       data aif/7*1.,1.009,6*1.,5*1.111,1.125,1.14,3*1.155/
       data gas/3*78,91,101/
@@ -10801,10 +10789,10 @@ c    retirement exclusions before the age of 65.
          endif
       endif
 c Age 65 and older deduction since 1997
-      if(data(9).gt.0) then
-         if (law.ge.1997.and.law.le.1998) retded=11500*data(9)
-         if (law.ge.1999) retded = 15000.* data(9)
-      endif
+      if (law.ge.1997.and.law.le.1998.and.data(9).gt.0)
+     & retded=11500*data(9)
+      if (law.ge.1999.and.data(9).gt.0)
+     &retded = 15000.* data(9)
       agi = agi - retded
 c Social Security amount if taxed by Federal
       if(law.ge.1984) agi=agi-comnew(79)
@@ -10894,11 +10882,11 @@ c a federal law change not adopted by South Carolina
         else if(law.ge.1987.and.law.le.1989) then
            call look(tab87,taxinc,5,n,statax,aif(law),0.0d0,rt,data)
         else if(law.eq.1990) then
-           call look(tab90,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+           call look(tab90,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1991.and.law.le.2000) then
            call look(tab95,taxinc,6,n,statax,aif(law),0.0d0,rt,data)
         else if(law.ge.2001) then
-           call look(tab01,taxinc,10,n,statax,1.0d0,0.0d0,rt,data)
+           call look(tab01,taxinc,10,n,statax,1.0d00,0.0d0,rt,data)
         endif
 c CREDITS !!!
 c Child and dependent care Credit
@@ -10961,15 +10949,9 @@ c     Calculating Taxinc
      &       (data(2).eq.2.and.data(9).gt.0.and.data(159).le.10000).or.
      &       (data(10).gt.0).or.(taxinc.le.(25*data(7))))statax=0.
       else if(law.ge.1986) then
+          taxinc=max(0.0d0,data(12)+data(14)-(1250*data(7)))
           exemp = 1250*data(7)
-          taxinc=max(0.0d0,data(12)+data(14)-exemp)
-c if int/div income is received jointly by a blind person and a sighted spouse,
-c only one-half(1/2) of the jointly received income will be exempt from tax.
-c The sighted person is entitled to only a $1,250 exemption on a jointly return
-          if(data(2).eq.2.and.data(10).eq.1) then
-            exemp = 1250
-            taxinc=max(0.0d0,(data(12)+data(14))/2-exemp)
-          endif
+          if(data(2).eq.2.and.data(10).eq.1)taxinc=taxinc*.5
           statax=taxinc*.06
           if(law.le.1999) then
            if((data(2).ne.2.and.data(9).gt.0.and.data(159).lt.9000).or.
@@ -10981,7 +10963,6 @@ c The sighted person is entitled to only a $1,250 exemption on a jointly return
      &        statax=0.
           endif
           if(data(10).gt.0.)then
-c A person who is legally blind is completely exempt from the tax
             if(data(2).ne.2) statax=0.
             if(data(2).eq.2.and.data(10).eq.2)statax=0.
           endif
@@ -11003,37 +10984,35 @@ c   Updated through 2005
       dimension pnsion(1977:2005,2),percen(1977:2005)
       dimension exem(1995:2005)
       data aif92/1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
-     &           1.266 , 1.2895, 1.3295,1.373, 1.395 , 1.427, 1.4595/
-      data tabs /    750., 2.25, 1500., 3.25, 2250., 4.25, 3000., 5.25,
-     &              3750., 6.25, 4500., 7.25, 1.e20, 7.75 /
-      data tab82/    750., 2.75,  1500., 3.75,  2250., 4.75,
-     &              3000., 5.75,  3750., 6.75,  1.e20, 7.75/
-      data tabm/    1500., 2.75,  3000., 3.75,  4500., 4.75,
-     &              6000., 5.75,  7500., 6.75,  1.e20, 7.75/
+     & 1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
+     &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595/
+      data tabs /     750.,  2.25,  1500.,  3.25,  2250., 4.25,
+     & 3000., 5.25,  3750.,  6.25,  4500.,  7.25,  1.e20, 7.75 /
+      data tab82/    750.,  2.75,  1500.,  3.75,  2250., 4.75,
+     & 3000., 5.75,  3750.,  6.75,  1.e20,  7.75/
+      data tabm/    1500.,  2.75,  3000.,  3.75,  4500., 4.75,
+     & 6000., 5.75,  7500.,  6.75,  1.e20,  7.75/
       data tab88/    750., 2.55, 1500., 3.5, 2250., 4.4, 3000., 5.35,
-     &              3750., 6.25, 1.e20, 7.2/
-      data tabm88/  1500., 2.55, 3000., 3.5,4500., 4.4, 6000., 5.35,
-     &              7500., 6.25, 1.e20, 7.2/
+     & 3750., 6.25, 1.e20, 7.2/
+      data tabm88/  1500.,2.55,3000.,3.5,4500., 4.4, 6000., 5.35,
+     & 7500., 6.25, 1.e20, 7.2/
       data tab96/    750., 2.55, 1500., 3.5, 2250., 4.4, 3000., 5.35,
-     &              3750., 6.  , 1.e20, 7./
-      data tabm96/  1500.,2.55, 3000.,3.5,4500., 4.4, 6000., 5.35,
-     &              7500.,  6., 1.e20, 7./
+     & 3750., 6., 1.e20, 7./
+      data tabm96/  1500.,2.55,3000.,3.5,4500., 4.4, 6000., 5.35,
+     & 7500., 6., 1.e20, 7./
       data tab97/    750., 2.3, 1500., 3.3, 2250., 4.2, 3000., 5.2,
-     &              3750.,  6., 1.e20, 7./
-      data tabm97/  1500.,2.3, 3000., 3.3,4500., 4.2, 6000., 5.2,
-     &              7500., 6., 1.e20, 7./
+     & 3750., 6., 1.e20, 7./
+      data tabm97/  1500.,2.3,3000.,3.3,4500., 4.2, 6000., 5.2,
+     & 7500., 6., 1.e20, 7./
       data tab01/    863., 2.3, 1726., 3.3, 2588., 4.2, 3450., 5.2,
-     &              4313.,  6., 1.e20, 7./
+     & 4313., 6., 1.e20, 7./
       data tabm01/  1726.,2.3,  3450., 3.3, 5176., 4.2, 6900., 5.2,
-     &              8626., 6.,  1.e20, 7./
+     & 8626., 6., 1.e20, 7./
       data pnsion/10*4800.,2500.,18*4800.,10*6000.,3600.,6000.,17*7500./
       data percen/10*1., 0., .33,17*.5/
       data exem/1875.,1913.,1988.,2025.,2063.,2100.,2175.,2250.,2288.,
-     &          2325.,2400./
+     &2325.,2400./
       rt=0.
-      sep = data(3)
-      mst = data(2)
 c Algorithm mirors structure on actual tax form
       agi=comnew(2)
 c Deductions
@@ -11050,6 +11029,8 @@ c Deductions
       endif
       deduc=max(xitded,stded)
 c Exemptions
+      sep=data(3)
+      mst = data(2)
       if(law.lt.1987) then
         exemp = 750*comnew(68)
       else if(law.ge.1987.and.law.le.1994) then
@@ -11129,29 +11110,29 @@ c State Tax Declaration Phaseout
       taxinc=max(0.0d0,agi-retded-stref-fedtax-exemp-deduc+tx)
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) then
         if(law.lt.1988) then
-          call look(tabm,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabm,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1988.and.law.le.1995) then
-          call look(tabm88,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabm88,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.eq.1996) then
-          call look(tabm96,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabm96,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1997.and.law.le.2000) then
-          call look(tabm97,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabm97,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else
-          call look(tabm01,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabm01,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         endif
       else
         if(law.lt.1982) then
-          call look(tabs,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tabs,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1982.and.law.le.1987) then
-          call look(tab82,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tab82,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1988.and.law.le.1995) then
-          call look(tab88,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tab88,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.eq.1996) then
-          call look(tab96,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tab96,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.ge.1997.and.law.le.2000) then
-          call look(tab97,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tab97,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         else
-          call look(tab01,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+          call look(tab01,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         endif
       endif
 c  Non-refudable Credits

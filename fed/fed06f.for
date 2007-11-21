@@ -2115,6 +2115,13 @@ c HDP
         divq = .67*data(12)
         divo = .33*data(12)
       endif
+c------------------------------
+c Mark Wilhelm special amounts
+      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+         divq = 0.
+         divo = data(12)
+      endif
+c------------------------------
       if(lawyr.ge.2003.and.(lawyr.le.2008.or.extnd(1).eq.1)) then
         if(ltg.ge.0.0d0) then
           ltg = ltg + divq
@@ -2350,6 +2357,26 @@ c
       blind = data(09)+data(10)
       if(lawyr.le.2007) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
+c-------------------------------------
+c Mark Wilhelm special amounts
+       if(wilhlc.ne.0.and.lawyr.eq.2004.) then
+             if(data(2).eq.1) then
+                zbr = 4750.
+             else if (data(2).eq.4.or.data(2).eq.7) then
+                zbr = 7000.
+             else
+                zbr = 4750.*1.67/data(3)
+             endif
+       else if(wilhlc.ne.0.and.lawyr.eq.2005) then
+             if(data(2).eq.1) then
+                zbr = 4850.
+             else if (data(2).eq.4.or.data(2).eq.7) then
+                zbr = 7150.
+             else
+                zbr = 4850.*1.67/data(3)
+             endif
+       endif
+c------------------------------------------
 c
        if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
@@ -2781,6 +2808,12 @@ c
            if(gjtrra.ne.0.0d0) then
               if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
            endif
+c-------------------------------
+c Mark Wilhelm special numbers
+           if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+              chcmax = 600.
+           endif
+c-------------------------------
 c
            precrd = chcmax*ideps
          endif
@@ -2935,6 +2968,12 @@ c
       else
          excl = filing(mstat,30000.,40000.,30000.,20000.)
       endif
+c-----------------------
+c Mark Wilhelm special amounts
+      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+         excl = filing(mstat,357500.,49000.,35750.,24500.)
+      endif
+c-----------------------
 c
       if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)
@@ -4080,6 +4119,16 @@ c the Tax Increase Prevention and reconciliation Act of 2005
            cgrate = .15*cgmul
        endif
 c
+c-----------------------
+c Mark Wilhelm special amounts
+      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+       cgrat1 = .1
+       cgrate = .2
+      endif
+c--------------------------
+
+
+
         sch10=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))
         sch20= cgrate*max(0.0d0,
      & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
@@ -5033,13 +5082,13 @@ c
       common /wilh04/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,14300.,58100.,117250.,178650.,319100.,1.e29,
-     2 0.,10200.,38900.,100500.,162700.,319100.,1.e29,
-     3 0., 7150.,29050., 70350.,146750.,319100.,1.e29/
+     1 0.,12000.,47428.,114650.,174700.,311950.,1.e29,
+     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
+     3 0., 6000.,28400., 68800.,143500.,311950.,1.e29/
       data tmrtab /
-     1 0.,.10,.15,.26,.29,.34,.376,
-     2 0.,.10,.15,.26,.29,.34,.376,
-     3 0.,.10,.15,.26,.29,.34,.376/
+     1 0.,.10,.15,.27,.30,.35,.386,
+     2 0.,.10,.15,.27,.30,.35,.386,
+     3 0.,.10,.15,.27,.30,.35,.386/
 c
       end
 c
@@ -5050,9 +5099,9 @@ c
       common /wilh05/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,14600.,59400.,119950.,182800.,326450.,1.e29,
-     2 0.,10450.,39800.,102800.,166450.,326450.,1.e29,
-     3 0., 7300.,29700., 71950.,150150.,326450.,1.e29/
+     1 0.,12000.,48514.,117250.,178650.,319100.,1.e29,
+     2 0.,10000.,38900.,100500.,162700.,319100.,1.e29,
+     3 0., 6000.,29050., 70350.,146750.,319100.,1.e29/
       data tmrtab /
      1 0.,.10,.15,.26,.29,.34,.376,
      2 0.,.10,.15,.26,.29,.34,.376,

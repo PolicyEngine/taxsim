@@ -1,44 +1,41 @@
      
-      program webcalc8
+      program webcalc6
       implicit double precision(a-h,o-z)
       parameter(nx=22)
       dimension data(255),x(nx)
       common/state/t(12)
-c      common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+c     common /psubr/ xndx, amtpi,almnpx,ctc17,egtrra,almzbr,almst,almbex
+      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc
       common /dindiv/ data
       common/calc/s(12)
       common/comold/d(255)
-      common/nrecc/nrec
       common/newshr/comnew(255)
-      character*80 line
       data data/255*0.d0/
       open(unit=16,file='/tmp/fort.15',status='unknown')
       data(3) = 1
       data(96) = -1
 1     continue
-      do 4 i=1,nx
-         x(i) = 0.
-      idtl = -9999
-      mtr  = -9999
-      x(3) = -9999
-4     continue
-      read(*,210) line
-210   format(a80)
-      write(*,210) line
-      read(*,*,end=999) (x(i),i=1,nx)
-      write(*,*) x
-      if(x(3).eq.-9999) then 
-         mtr = x(1)
-         idtl = x(2)
-         goto 1
-      endif
-      write(*,*) mtr,idtl
-      nrec=nrec+1
-      if(x(1).eq.-2) write(*,*) nrec,x
+      read(*,*,end=999) mtr,idtl,(x(i),i=1,nx)
+       if(x(2).eq.254) goto 999
       data(100) = x(1)
       data(70) = 0.
-      data(101) = x(2)
-      data(103) = x(2)
+      data(101) = int(x(2))
+      data(103) = data(101)
+      egtrra = 1
+      gjtrra = 0
+      wilhlc = 0
+      dif = x(2) - data(101)
+      if(x(2).ne.data(101)) then 
+        if(data(101).le.2002) egtrra = 0
+        if(data(101).ge.2003) wilhlc = 1
+        if(data(101).ge.2003) gjtrra = 1 
+      endif
+      if(idtl.eq.5.) then
+        if(egtrra.eq.0) write(*,*) "EGTRRA Suppressed"
+        if(wilhlc.eq.1) write(*,*) "Prior law Brackets"
+        if(gjtrra.eq.1) write(*,*) "GJTRRA Suppressed"
+      endif
       data(7)   = 1
       if(x(4).eq.2) data(7) = 2
       data(2) = x(4)
@@ -79,7 +76,7 @@ c 0402 means 4 exemptions, 2 under 17.
       data(82)  = x(18)
       data(159) = data(11) + data(12) + data(19) + data(20)
      &          + data(41) + data(82) + data(91)
-      lawyr     = x(2)
+      lawyr     = x(2) +.6
       if(x(19).ne.0) data(208) = x(19)
       data(56)  = x(20)
       data(68)  = x(21)
@@ -119,7 +116,7 @@ c -1 is a special state code meaning do all states
          data(mtr) = datamtr
          data(11) = data85 + data86
          data(85) = data85
-         data(86) = data86      
+         data(86) = data86
          data(159) = data159
          data(6) = istate
          if(data(100).eq.-1) write(*,*) ' base calculation '
@@ -163,8 +160,8 @@ c -1 is a special state code meaning do all states
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-            frate =100*     (fnew - fold)/fdiff
-            srate =100*     (snew - sold)/fdiff
+            frate =100*sign*(fnew - fold)/fdiff
+            srate =100*sign*(snew - sold)/fdiff
             if(data(100).eq.-1)write(*,*) 'frate,fnew,fold,fdiff',
      & frate,fnew,fold,fdiff
             if(data(100).eq.-2) write(*,*) snew,sold,fdiff,
@@ -184,10 +181,9 @@ c -1 is a special state code meaning do all states
       subroutine check(idtl,mtr,x,nx,data)
       implicit double precision(a-h,o-z)
       dimension x(nx),data(255)
-      common/nrecc/nrec
       if(idtl.eq.5) then
-        write(*,*) 'NBER TAXSIM Model v8.0',mtr
-        if(mtr.eq.85) then
+        write(*,*) 'NBER TAXSIM Special for Hungerman/Wilhelm',mtr
+       if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
         elseif(mtr.eq.17) then
           write(*,*) 'Marginal tax rate wrt non-wage income.'
@@ -247,7 +243,7 @@ c -1 is a special state code meaning do all states
       endif
 
       if(data(8).gt.15.or.data(208).gt.15) then
-         write(*,*) 'More than 15 dependents:',data(8),data(208)
+         write(*,*) 'Too many dependents:',data(8),data(208)
          goto 8
       endif
       if(x(6).gt.2..or.x(6).lt.0) then
@@ -259,12 +255,8 @@ c -1 is a special state code meaning do all states
          write(*,*) 'SOI codes are used, not Census codes.'
          goto 8
       endif
-      if(x(2).lt.1960.or.x(2).gt.2013) then
-          write(*,*) 'Federal tax calculator available 1960 - 2013 only'
-          return
-      endif
-      if(x(3).ne.0.and.(x(2).gt.2006.or.x(2).lt.1977)) then
-         write(*,*) 'State tax calculator available 1977 - 2006 only'
+      if(x(3).ne.0.and.(x(2).gt.2004.or.x(2).lt.1977)) then
+         write(*,*) 'State tax calculator available 1977 - 2004 only'
          return
       endif
       do 10 i=4,nx
@@ -278,10 +270,8 @@ c -1 is a special state code meaning do all states
       write(*,*) 'Perhaps items missing/out of sequence?'
       write(*,*) 'Item number                 :',i
 8     write(*,*) 'Record ID                   :',x(1)
-      write(*,*) 'Logical Record Number       :',nrec
       write(*,*) 'Law Year                    :',x(2)
       write(*,*) 'State id                    :',x(3)
-      write(*,*) 'Data record, as converted   :',x
       write(*,*) 'Abandoning processing        '
       stop 1
 2     format(    a31,2f11.2 )
@@ -325,7 +315,7 @@ c If itemization is better, use it
         comnew(74) = 0.
         lawsta = lawyr
         if(data(6).ne.0) call statax(data,lawsta,comnew)
-        data(50)=max(saletx(data,lawyr),comnew(74))
+        data(50)=comnew(74)
 10    continue
       call sstax(data,lawyr)
       if(data(100).eq.-1)write(*,1)(data(i),i=1,160),(comnew(i),i=
@@ -372,17 +362,10 @@ c If itemization is better, use it
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
      &   (s(i ),i=1,12)
-      elseif(idtl.eq.3) then
-         write(*,201) int(x(1)),int(data(101)),int(data(6)),fold,
-     &   sold,fica,frate,srate,ficar,
-     &   d( 2), d(78), d(79), d( 3) ,d(83),
-     &   d(39), d(34), d(24), d(29), d(28),
-     &   d(76), d(51), d(81), d(93), d(53), 
-     &   d(59), d(69), d(70), d( 1), d(75),
-     &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(*,*) d(1)
       elseif(idtl.eq.5) then
        write(*,*)  'Basic Output:               '
+       if(gjtrra.eq.1) write(*,*) 'JGTRRA Supressed' 
         write(*,3) '   1. Record ID:                ',  int(x(1))
         write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
@@ -427,10 +410,6 @@ c If itemization is better, use it
         write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
         write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
-        if(data(101).eq.2000.)
-     &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-        if(data(101).eq.2001)
-     &  write(*,21) '      (Includes 2001 Rate Reduction Credit)'
         write(*,2) '  20. Exemption Surtax 88-96    ',  d(76),c(76)
         write(*,2) '  21. General Tax Credit 75-78  ',  d(51),c(51)
         if(ctc17.eq.0) then
@@ -460,14 +439,11 @@ c If itemization is better, use it
           write(*,2) '  39. EIC                       ',t(10),s(10)
           write(*,2) '  40. Total Credits             ',t(11),s(11)
           write(*,2) '  41. Bracket Rate              ',t(12),s(12)
-          write(*,2) '      State Tax after Credits   ',d(74),c(74)
         endif
         
         write(*,*)
-        write(*,*) 'Decomposition of the Marginal Rate'
-        write(*,*) '   (taxpayer earned income)'
-        write(*,2)
-        write(*,*) 'Regular Income Tax'
+        write(*,*) 'Detailed Analytic Calculation of',
+     & ' the Marginal Rate on Taxpayer Earned Income:'
         write(*,2) '  Bracket rate from X,Y or Z',  d(66)
         write(*,2) '  Deduction Phaseout:       ',  d(102)
         write(*,2) '  Exemption Phaseout:       ',  d(104)
@@ -475,6 +451,7 @@ c If itemization is better, use it
         write(*,2) '  Child Tax Credit:         ',  d(114)
         write(*,2) '  Child Care Credit:        ',  d(116)
         write(*,2) '  Earned Income Credit:     ',  d(118)
+        write(*,2) '  AMT Phaseout:             ',  d(120)
         write(*,2) '  Surtax on 15% bracket:    ',  d(130)
         write(*,2) '  Exemption Surtax:         ',  d(132)
         write(*,2) '  Unemployment Insurance:   ',  d(134)
@@ -482,25 +459,12 @@ c If itemization is better, use it
         write(*,2) '  Elderly Credit:           ',  d(136)
         write(*,2) '  General Tax Credit:       ',  d(142)
         write(*,2) '  Percentage Std Deduction  ',  d(138)
-        write(*,2)
-        write(*,*) 'Alternative Minimum Income Tax  '
-        write(*,2) '  AMT Bracket Rate          ', d(99)*100
-        write(*,2) '  AMT Phaseout              ', d(99)*100*(d(9)-1.)
-        write(*,2)
-        if(d(119).eq.0) then 
-        write(*,*) 'Only Regular Tax Relevant'
-        else
-        write(*,*) 'Only AMT Rate Relevant'
-        endif
-        write(*,2) '  Total Marginal Rate:      ', d( 72)
+        write(*,2) '  Total Income Tax:         ',  d( 72)
         write(*,2) '  FICA (t,s):               ',  d148,d149
       endif
-
 2     format( 3x,a31,f11.2,1x,f11.2)
-21    format( 3x,a43)
 3     format( 3x,a31,i8)
 5     format( 3x,a31,i7,8x,a20)
 200   format(i8,i5,i3,2(1x,f11.2),1x,f10.2,3(1x,f6.2),34(1x,f11.2))
-201   format(3i12,7f12.2/4(10f12.2/)/)
       return
       end

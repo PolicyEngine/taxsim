@@ -432,7 +432,7 @@ c  tax rate calculations if the value is -1 or -2
           excess = deduc - zbr
         endif
         add105 = 0.
-        if (data(105).gt.0..and.unearn.ge.1000.) then
+        if (data(105).eq.1..and.unearn.ge.1000.) then
 c subtract ira so that when ira is limited by earnings, tax be smooth
            tmp105 = earny - ira
            if (cded.eq.1.) tmp105 = max(tmp105,deduc)
@@ -932,7 +932,7 @@ c        amax = 10000.
          if(earncr.lt.crmax) ncr=1
          if (agi.gt.ymax.or.earned.gt.ymax)
      &  earncr = max(0.0d0,earncr-rtless*(max(earned,agi)-ymax))
-         if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
+         if (data(3).eq.2.or.data(8).eq.0.or.data(105).eq.1) earncr=0.
          if(data(93).lt.0) earncr = 0.
          if(earncr.gt.0..and.earncr.lt.crmax)then
             reic=-rtbase
@@ -1271,7 +1271,7 @@ c
 c  depended limitations
 c
       add105 = 0.
-      if (data(105).gt.0..and.unearn.ge.1000.) then
+      if (data(105).eq.1..and.unearn.ge.1000.) then
          tmp105 = earny - ira
          if (cded.eq.1.) tmp105 = max(tmp105,deduc)
          add105 = max(0.0d0,zbr-tmp105)
@@ -1699,7 +1699,7 @@ c
           earagi = max(0.0d0,crmax-rtless*(agi-ymax))
           earncr = min(earncr,earagi)
         endif
-        if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
+        if (data(3).eq.2.or.data(8).eq.0.or.data(105).eq.1) earncr=0.
         if(data(93).lt.0) earncr = 0.
         if(earncr.gt.0..and.earncr.lt.crmax)then
           reic=-rtbase
@@ -1887,7 +1887,7 @@ c
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
      8chcred,disab,amex,ssa,tax2, earned,com87,tamt1,tamt2,bp,
-     9dagidw,addcrd,chcr1,c94,c95,tenpct,misc,alminc,almrat,regrat,
+     9dagidw,addcrd,chcr1,f6251,crlost,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
@@ -2015,7 +2015,7 @@ c
       data chmax /400.,2*500.,2*600.,5*1000.,2*700.,800.,3*500./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
      &         2800.,7*2900./
-      data zbrack/ 2540., 3760., 2540., 3000., 5000., 4400.,
+      data zbrack/ 3000., 5000., 4400., 3000., 5000., 4400.,
      &             3100., 5200., 4550., 3250., 5450., 4750.,
      &             3400., 5700., 5000., 3600., 6000., 5250.,
      &             3700., 6200., 5450., 3800., 6350., 5600.,
@@ -2115,13 +2115,6 @@ c HDP
         divq = .67*data(12)
         divo = .33*data(12)
       endif
-c------------------------------
-c Mark Wilhelm special amounts
-      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
-         divq = 0.
-         divo = data(12)
-      endif
-c------------------------------
       if(lawyr.ge.2003.and.(lawyr.le.2008.or.extnd(1).eq.1)) then
         if(ltg.ge.0.0d0) then
           ltg = ltg + divq
@@ -2357,26 +2350,6 @@ c
       blind = data(09)+data(10)
       if(lawyr.le.2007) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
-c-------------------------------------
-c Mark Wilhelm special amounts
-       if(wilhlc.ne.0.and.lawyr.eq.2004.) then
-             if(data(2).eq.1) then
-                zbr = 4750.
-             else if (data(2).eq.4.or.data(2).eq.7) then
-                zbr = 7000.
-             else
-                zbr = 4750.*1.67/data(3)
-             endif
-       else if(wilhlc.ne.0.and.lawyr.eq.2005) then
-             if(data(2).eq.1) then
-                zbr = 4850.
-             else if (data(2).eq.4.or.data(2).eq.7) then
-                zbr = 7150.
-             else
-                zbr = 4850.*1.67/data(3)
-             endif
-       endif
-c------------------------------------------
 c
        if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
@@ -2403,7 +2376,7 @@ c
       earnkd = data(11)+max(0.0d0,data(17)-data(124))
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.
       if(lawyr.ge.2006) earnkd = earnkd+300.
-      if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+      if (data(105).eq.1.)zbr = min(zbr,max(zbrmia,earnkd))
 c
 c  Itemized Deductions
 c
@@ -2423,7 +2396,7 @@ c        edical = 0.
 c No exemption for dependent returns
       xmp = data(07)+data(08)
       amex = exema*xmp
-      if (data(105).gt.0.) amex = 0.
+      if (data(105).eq.1.) amex = 0.
 c Exemption phaseout
 c Exemptions Phase-out Indicator
       ratio = 0.
@@ -2477,7 +2450,7 @@ c Exemptions Phase-out Indicator
       pexem = 0.
       if(amex.gt.0.and.exphs.gt.0) pexem=1.
 c taxable income
-      if (data(105).eq.0.) then
+      if (data(105).ne.1.) then
         taxin1 = yad-amex-zbr
       else
         if (lawyr.le.1997) then
@@ -2754,7 +2727,7 @@ c        stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
          if(data(93).lt.0) earncr = 0.
-         if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
+         if(data(105).eq.1.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
           disqy =  max(0.0d0,capgn)+divall+data(14)+max(0.0d0,schede)+
@@ -2808,12 +2781,6 @@ c
            if(gjtrra.ne.0.0d0) then
               if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
            endif
-c-------------------------------
-c Mark Wilhelm special numbers
-           if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
-              chcmax = 600.
-           endif
-c-------------------------------
 c
            precrd = chcmax*ideps
          endif
@@ -2968,12 +2935,6 @@ c
       else
          excl = filing(mstat,30000.,40000.,30000.,20000.)
       endif
-c-----------------------
-c Mark Wilhelm special amounts
-      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
-         excl = filing(mstat,357500.,49000.,35750.,24500.)
-      endif
-c-----------------------
 c
       if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)
@@ -3036,13 +2997,12 @@ c Alternative tax net operating loss deduction
 c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)
-      if(lawyr.ge.1998.and.data(105).gt.0.0d0)
+      if(lawyr.ge.1998.and.data(105).eq.1.0d0)
      &     exclnt = min(exclnt,exds+earned)
       alminc = max(0.0d0,alminy-exclnt)
 
       if (lawyr.ge.1997) then
-         cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
-         if(alminc-cglong.gt.almsp/sepret) then
+         if(alminc-ltg.gt.almsp/sepret) then
             almrat = almr2
             almbak = (almr2-almr1)*almsp/sepret
             if(lawyr.ge.2001) then
@@ -3077,6 +3037,7 @@ c
       if (lawyr.le.1996) then
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
+         cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
          xl36d = max(0.0d0,
      &      min(taxinc,brac15)-max(0.0d0,taxinc-cglong))
          xl38al= max(0.0d0,min(alminc,cglong,xl36d))
@@ -3166,6 +3127,8 @@ c Phase-out indicator for Almtax
         ralm = ralm + ralm10 + ralm20
         if(lawyr.ge.1998) then
           if(tamt.eq.0) ralm= rcht + rchild + rold
+          if(f6251.eq.0.and.crlost.gt.0.and.tamt.gt.0)
+     &       ralm = rgrate
          endif
         endif
         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
@@ -4044,7 +4007,7 @@ c added 10/01/2007
 c
       acc = 0.
 c
-      cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+      cglong = max(0.0d0,ltg-data(138)-data(115)+data(184))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       itab = ibeg(nfile)
@@ -4119,16 +4082,6 @@ c the Tax Increase Prevention and reconciliation Act of 2005
            cgrate = .15*cgmul
        endif
 c
-c-----------------------
-c Mark Wilhelm special amounts
-      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
-       cgrat1 = .1
-       cgrate = .2
-      endif
-c--------------------------
-
-
-
         sch10=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))
         sch20= cgrate*max(0.0d0,
      & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
@@ -5082,13 +5035,13 @@ c
       common /wilh04/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,12000.,47428.,114650.,174700.,311950.,1.e29,
-     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
-     3 0., 6000.,28400., 68800.,143500.,311950.,1.e29/
+     1 0.,14300.,58100.,117250.,178650.,319100.,1.e29,
+     2 0.,10200.,38900.,100500.,162700.,319100.,1.e29,
+     3 0., 7150.,29050., 70350.,146750.,319100.,1.e29/
       data tmrtab /
-     1 0.,.10,.15,.27,.30,.35,.386,
-     2 0.,.10,.15,.27,.30,.35,.386,
-     3 0.,.10,.15,.27,.30,.35,.386/
+     1 0.,.10,.15,.26,.29,.34,.376,
+     2 0.,.10,.15,.26,.29,.34,.376,
+     3 0.,.10,.15,.26,.29,.34,.376/
 c
       end
 c
@@ -5099,9 +5052,9 @@ c
       common /wilh05/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,12000.,48514.,117250.,178650.,319100.,1.e29,
-     2 0.,10000.,38900.,100500.,162700.,319100.,1.e29,
-     3 0., 6000.,29050., 70350.,146750.,319100.,1.e29/
+     1 0.,14600.,59400.,119950.,182800.,326450.,1.e29,
+     2 0.,10450.,39800.,102800.,166450.,326450.,1.e29,
+     3 0., 7300.,29700., 71950.,150150.,326450.,1.e29/
       data tmrtab /
      1 0.,.10,.15,.26,.29,.34,.376,
      2 0.,.10,.15,.26,.29,.34,.376,

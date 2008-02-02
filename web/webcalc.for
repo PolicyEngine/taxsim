@@ -5,8 +5,10 @@
       common/state/t(12)
       common /dindiv/ data
       common/calc/s(12)
+      common/eicpar/rtbase,crmaxa,rtless,ymaxa,favg,savg
       common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:12),almfan,ssaind
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:12),almfan,ssaind,
+     &surtax1,surtax2
       common/comold/d(255)
       common/nrecc/nrec
       common/newshr/comnew(255)
@@ -24,15 +26,14 @@ c      open(unit=10,file='/tmp/txpydata.raw',status='unknown')
          x(i) = 0.
 4     continue
       read(*,*,end=999) (x(i),i=1,nx)
-c     write(*,*) x
       if(x(2).eq.256) then
-           write(*,*) 'TAXSIM OK (Version 8.2 20071005- Wilhelm)'
+           write(*,*) 'TAXSIM OK (Version 8.2 20071005)'
            stop
       endif
       if(x(2).eq.254) goto 999
       if(x(5).eq.999) goto 999
       if(x(2).lt.255) then
-         if(x(1).ne.8.and.x(2).lt.1000) then
+         if(x(1).ne.8) then
            write(*,*) 'Dan Feenberg is sorry, but version 7 of '
            write(*,*) 'taxsim is no longer supported via stata.'
            write(*,*) 'Please get version 8 from '
@@ -43,30 +44,21 @@ c     write(*,*) x
            stop
          endif 
          mtr = x(2)
-         idtl = x(3)
+         idtl = x(3) 
          ssaind = x(4)
+c mods for Hoynes-Eissa
+         rtbase = x(5)
+         crmaxa = x(6)
+         rtless = x(7)
+         ymaxa  = x(8)
          goto 1
       endif
       nrec=nrec+1
       if(x(1).eq.-2) write(*,*) nrec,x
-      lawyr = x(2)
-      egtrra = 1
-      wilhlc = 0
-      gjtrra = 0
-      if(lawyr.ne.x(2)) then
-        if(data(101).le.2002) egtrra = 0
-        if(data(101).ge.2003) wilhlc = 1
-        if(data(101).ge.2003) gjtrra = 1 
-      endif
-      if(idtl.eq.5.) then
-        if(egtrra.eq.0) write(*,*) "EGTRRA Suppressed"
-        if(wilhlc.eq.1) write(*,*) "Prior law Brackets"
-        if(gjtrra.eq.1) write(*,*) "GJTRRA Suppressed"
-      endif
       data(100) = x(1)
       data(70) = 0.
-      data(101) = lawyr
-      data(103) = lawyr
+      data(101) = x(2)
+      data(103) = x(2)
       data(7)   = 1
       if(x(4).eq.2) data(7) = 2
       data(2) = x(4)
@@ -112,7 +104,9 @@ c 0402 means 4 exemptions, 2 under 17.
       data(56)  = x(20)
       data(68)  = x(21)
       data(70)  = x(22)
+
       call check(idtl,mtr,x,nx,data)
+
 c FICA tax and rate
       call sstax(data,lawyr)
       fica =  comnew(75)
@@ -138,6 +132,7 @@ c -1 is a special state code meaning do all states
          is=x(3)
          if=is
       endif
+      
       datamtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -202,6 +197,17 @@ c -1 is a special state code meaning do all states
          endif
 39    continue
 91    continue
+      data(11) = 0.
+      data(85) = 0.
+      data(86) = 0.
+      call tcalc2(data,lawyr)
+      if(data11.ne.0) then 
+        favg = 100*(fold - comnew( 1))/data11
+        savg = 100*(sold - comnew(74))/data11
+      else
+        favg = frate
+        savg = srate
+      endif
       call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
 30    continue
       goto 1
@@ -374,6 +380,7 @@ c If itemization is better, use it
       common/calc/s(12)
       common/state/t(12)
       common/comold/d(255)
+      common/eicpar/rtbase,crmaxa,rtless,ymaxa,favg,savg
       data names/' ',
      & 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California',
      & 'Colorado', 'Connecticut', 'Delaware', 'DC', 'Florida',
@@ -391,29 +398,35 @@ c If itemization is better, use it
       t(12) = t(12)*100.
       d148=d(148)*100
       d149=d(149)*100
-      lawyr = data(101) 
+      lawyr = data(101)
       if(idtl.eq.0) then
       write(*,200) int(x(1)),lawyr,int(data(6)),fold,
      &   sold ,fica ,frate,srate,ficar
       elseif(idtl.eq.2) then
-         write(*,200) int(x(1)),lawyr,int(data(6)),fold,
+         write(*,200) int(x(1)),int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
-     &   (s(i ),i=1,12)
+     &   (s(i ),i=1,12),favg,savg
       elseif(idtl.eq.3) then
-         write(*,201) int(x(1)),lawyr,int(data(6)),fold,
+         write(*,201) int(x(1)),int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
-     &   (s(i ),i=1,12)
+     &   (s(i ),i=1,12),favg,savg
         if(data(100).eq.-1) write(*,*) "d(1)",d(1)
       elseif(idtl.eq.5) then
-       write(*,*)  'Basic Output:               '
+        write(*,*) ' EIC Parameters'
+        write(*,2) '      Credit Rate               ',rtless
+        write(*,2) '      Credit Max                ',crmaxa
+        write(*,2) '      Phaseout Rate             ',rtless
+        write(*,2) '      Start of Phaseout Range   ',ymaxa
+        write(*,*) 
+        write(*,*)  'Basic Output:               '
         write(*,3) '   1. Record ID:                ',  int(x(1))
         write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
@@ -421,6 +434,7 @@ c If itemization is better, use it
         write(*,2) '   4. Federal IIT Liability:    ',  fold
         write(*,2) '   5. State IIT Liability:      ',  sold
         write(*,2) '   6. SS Payroll Tax Liability: ',  fica
+        
         if(mtr.eq.85) then
           write(*,*) 'Marginal Rates wrt  Earner'
         elseif(mtr.eq.86) then
@@ -458,9 +472,9 @@ c If itemization is better, use it
         write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
         write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
-        if(lawyr.eq.2000.)
+        if(data(101).eq.2000.)
      &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-        if(lawyr.eq.2001)
+        if(data(101).eq.2001)
      &  write(*,21) '      (Includes 2001 Rate Reduction Credit)'
         write(*,2) '  20. Exemption Surtax 88-96    ',  d(76),c(76)
         write(*,2) '  21. General Tax Credit 75-78  ',  d(51),c(51)
@@ -495,7 +509,11 @@ c If itemization is better, use it
           write(*,2) '  41. Bracket Rate              ',t(12),s(12)
           write(*,2) '      State Tax after Credits   ',d(74),c(74)
         endif
-        
+          write(*,*)
+          write(*,*) ' Average Rates for Hoynes-Eissa'
+          write(*,2) '  43. Federal Avg Rate on Wages ',favg
+          write(*,2) '  44. State Avg Rate on Wages   ',savg
+          write(*,*) 
         write(*,*)
         write(*,*) 'Decomposition of the Marginal Rate'
         write(*,*) '   (taxpayer earned income)'

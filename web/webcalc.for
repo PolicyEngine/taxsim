@@ -3,12 +3,10 @@
       parameter(nx=22)
       dimension data(255),x(nx)
       common/state/t(12)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /dindiv/ data
       common/calc/s(12)
-      common/eicpar/rtbase,crmaxa,rtless,ymaxa,favg,savg
-      common /psubr/ xndx,amtpi,almnpx,ctc17,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:12),almfan,ssaind,
-     &surtax1,surtax2
       common/comold/d(255)
       common/nrecc/nrec
       common/newshr/comnew(255)
@@ -21,11 +19,16 @@ c      open(unit=10,file='/tmp/txpydata.raw',status='unknown')
       mtr = 85
       idtl = 0
       ssaind = 0
+      extnd(13) = 0
 1     continue
       do 4 i=1,nx
          x(i) = 0.
 4     continue
-      read(*,*,end=999) (x(i),i=1,nx)
+c      read(*,'(a72)') line	
+c      write(*,*) ":",line(1:72),":"
+c      if(.true.) stop
+       read(*,*,end=999) (x(i),i=1,nx)
+c     write(*,*) x
       if(x(2).eq.256) then
            write(*,*) 'TAXSIM OK (Version 8.2 20071005)'
            stop
@@ -44,13 +47,16 @@ c      open(unit=10,file='/tmp/txpydata.raw',status='unknown')
            stop
          endif 
          mtr = x(2)
-         idtl = x(3) 
-         ssaind = x(4)
-c mods for Hoynes-Eissa
-         rtbase = x(5)
-         crmaxa = x(6)
-         rtless = x(7)
-         ymaxa  = x(8)
+         idtl = x(3)
+         iparm1=x(4)
+         iparm2=x(5)
+         if(iparm1.eq.1)then
+            egtrra = 0
+            gjtrra = 0
+         endif
+         if(iparm2.eq.1) extnd(29) = 1
+c         write(*,*) 'parameters ',mtr,idtl,iparm1,iparm2
+c     & ,(extnd(ii),ii=1,27)
          goto 1
       endif
       nrec=nrec+1
@@ -197,17 +203,6 @@ c -1 is a special state code meaning do all states
          endif
 39    continue
 91    continue
-      data(11) = 0.
-      data(85) = 0.
-      data(86) = 0.
-      call tcalc2(data,lawyr)
-      if(data11.ne.0) then 
-        favg = 100*(fold - comnew( 1))/data11
-        savg = 100*(sold - comnew(74))/data11
-      else
-        favg = frate
-        savg = srate
-      endif
       call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
 30    continue
       goto 1
@@ -380,7 +375,6 @@ c If itemization is better, use it
       common/calc/s(12)
       common/state/t(12)
       common/comold/d(255)
-      common/eicpar/rtbase,crmaxa,rtless,ymaxa,favg,savg
       data names/' ',
      & 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California',
      & 'Colorado', 'Connecticut', 'Delaware', 'DC', 'Florida',
@@ -409,7 +403,7 @@ c If itemization is better, use it
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
-     &   (s(i ),i=1,12),favg,savg
+     &   (s(i ),i=1,12)
       elseif(idtl.eq.3) then
          write(*,201) int(x(1)),int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
@@ -417,16 +411,10 @@ c If itemization is better, use it
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d( 1), d(75),
-     &   (s(i ),i=1,12),favg,savg
+     &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(*,*) "d(1)",d(1)
       elseif(idtl.eq.5) then
-        write(*,*) ' EIC Parameters'
-        write(*,2) '      Credit Rate               ',rtless
-        write(*,2) '      Credit Max                ',crmaxa
-        write(*,2) '      Phaseout Rate             ',rtless
-        write(*,2) '      Start of Phaseout Range   ',ymaxa
-        write(*,*) 
-        write(*,*)  'Basic Output:               '
+       write(*,*)  'Basic Output:               '
         write(*,3) '   1. Record ID:                ',  int(x(1))
         write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
@@ -434,7 +422,6 @@ c If itemization is better, use it
         write(*,2) '   4. Federal IIT Liability:    ',  fold
         write(*,2) '   5. State IIT Liability:      ',  sold
         write(*,2) '   6. SS Payroll Tax Liability: ',  fica
-        
         if(mtr.eq.85) then
           write(*,*) 'Marginal Rates wrt  Earner'
         elseif(mtr.eq.86) then
@@ -509,11 +496,7 @@ c If itemization is better, use it
           write(*,2) '  41. Bracket Rate              ',t(12),s(12)
           write(*,2) '      State Tax after Credits   ',d(74),c(74)
         endif
-          write(*,*)
-          write(*,*) ' Average Rates for Hoynes-Eissa'
-          write(*,2) '  43. Federal Avg Rate on Wages ',favg
-          write(*,2) '  44. State Avg Rate on Wages   ',savg
-          write(*,*) 
+        
         write(*,*)
         write(*,*) 'Decomposition of the Marginal Rate'
         write(*,*) '   (taxpayer earned income)'

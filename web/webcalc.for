@@ -12,7 +12,7 @@
       common/newshr/comnew(255)
       character*80 line
       data data/255*0.d0/
-      open(unit=16,file='/tmp/fort.15',status='unknown')
+c     open(unit=16,file='/tmp/fort.15',status='unknown')
       data(3) = 1
       data(96) = -1
 c      open(unit=10,file='/tmp/txpydata.raw',status='unknown')
@@ -48,15 +48,28 @@ c     write(*,*) x
          endif 
          mtr = x(2)
          idtl = x(3)
-         iparm1=x(4)
-         iparm2=x(5)
-         if(iparm1.eq.1)then
+         iparm1= x(4)
+         iparm2 = x(5)
+         if(iparm2.eq.2) then
             egtrra = 0
-            gjtrra = 0
+            gjtrra = 1
          endif
-         if(iparm2.eq.1) extnd(29) = 1
-c         write(*,*) 'parameters ',mtr,idtl,iparm1,iparm2
-c     & ,(extnd(ii),ii=1,27)
+         if(iparm1.eq.1) extnd(13) = 1
+         if(iparm2.eq.22)extnd(22) = 1
+         if(iparm2.eq.23)extnd(23) = 1
+         if(iparm2.eq.24)extnd(24) = 1
+         if(iparm2.eq.25)extnd(25) = 1
+         if(iparm2.eq.26)extnd(26) = 1
+         if(iparm2.eq.27)extnd(27) = 1
+         if(iparm2.eq.30)extnd(30) = 1
+         if(iparm2.eq.31)extnd(31) = 1
+         if(iparm2.eq.32)extnd(32) = 1
+         if(iparm2.eq.33)extnd(33) = 1
+         if(iparm2.eq.34)extnd(34) = 1
+         if(iparm2.eq.35)extnd(35) = 1
+         if(iparm2.eq.36)extnd(36) = 1
+         if(x(1).eq.-2) write(*,*) 'parameters ',mtr,idtl,
+     &      (ii,extnd(ii),ii=1,31)
          goto 1
       endif
       nrec=nrec+1

@@ -225,12 +225,12 @@ c
      &tax  ,agi,zbr,divall,fullcg, capgn,capded,schede,com09,retlim,
      1iralim,ira,kghlim,keogh,com15, dislim,adjust,drugs,hins,edical,
      2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
-     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,com39,com40,
+     3dedint,twoded,almpay,dedphs,exded, pref,earned,psinc,com39,com40,
      4eacc,eti,etax,avrinc,acgtax,  acgsav,avrtax,calt,com49,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7com71,rate,com73,statax,fica, com76,pretax,untax,ssagi,excess,
-     8chcred,disab,amex,ssa,com85, earned,capinc,c88,c89,bp,
+     8chcred,disab,amex,ssa,com85, c86,capinc,c88,c89,bp,
      9 c91, c92, c93, c94, c95, c96, c97, c98,almrat,regrat,
      &c101,c102,c103,c104,c105,c106,pira,rira,pdical,rdical,
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,
@@ -294,8 +294,8 @@ c  ti - total income after exclusions
       ti=divall+capgn+schede+data(11)+ints+data(17)+
      &(1.-caprat)*data(18)+
      &data(19)+data(20)+data(21)+data(22)+data(23)+data(24)
-      earny = data(11)+max(0.0d0,data(17))
-      unearn = ti-earny
+      earned = data(11)+max(0.0d0,data(17))
+      unearn = ti-earned
 c  Adjustments to income 1960-79
       bus=data(17)+data(75)+data(79)+data(21)
       retlim=max(0.0d0,.15*bus)
@@ -434,7 +434,7 @@ c  tax rate calculations if the value is -1 or -2
         add105 = 0.
         if (data(105).gt.0..and.unearn.ge.1000.) then
 c subtract ira so that when ira is limited by earnings, tax be smooth
-           tmp105 = earny - ira
+           tmp105 = earned - ira
            if (cded.eq.1.) tmp105 = max(tmp105,deduc)
            add105 = max(0.0d0,zbr-tmp105)
         endif
@@ -579,9 +579,9 @@ c  Preference Income
 c  Maximum tax on earned income, data94 is personal service income
       etax = -1.
       if (lawyr.le.1979.and.lawyr.ge.1971) then
-        earny= data(11)+max(0.0d0,.3*(data(17)+data(75)+
-     &      data(76)+data(77)+data(79)))
-        psinc = earny+data(20)+data(72)+data(94)
+        psinc = data(11)+max(0.0d0,.3*(data(17)+data(75)+
+     &          data(76)+data(77)+data(79)))+
+     &          data(20)+data(72)+data(94)
         if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
         if (sepret.eq.2) go to 444
         if (agi.ne.0.) go to 4422
@@ -921,8 +921,6 @@ c     amax = 8000.
          rtless = .125
 c        amax = 10000.
       endif
-      earned = data(11)+max(0.0d0,data(17))
-      earny = earned
       earncr = 0.
       peic=0
       reic=0.
@@ -1037,12 +1035,12 @@ c
      &tax,agi,zbr,divall,fullcg,capgn,capded,schede,c09,retlim,
      1iralim,ira,kghlim,keogh,c15,dislim,adjust,drugs,hins,edical,
      2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
-     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,com39,com40,
+     3dedint,twoded,almpay,dedphs,exded, pref,earned,psinc,com39,com40,
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,com49,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7c71,rate,com73,statax,fica, c76,pretax,untax,ssagi,excess,
-     8chcred,disab,amex,ssa,com85, earned,capinc,c88,c89,bp,
+     8chcred,disab,amex,ssa,c85, c86,capinc,c88,c89,bp,
      9 c91, c92, c93, c94, c95, c96, c97,c98,almrat,regrat,
      &c101,c102,c103,c104,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,
@@ -1155,10 +1153,10 @@ c
       ti = divall+schede+data(11)+ints+data(17)+((1.-caprat)*
      &            data(18))+data(19)+data(20)+data(21)+data(22)+
      &            data(23)+data(24)+data(72)
-      earny =  data(11)+max(0.0d0,data(17))
+      earned =  data(11)+max(0.0d0,data(17))
 c
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))
-      unearn = ti-earny+capgn
+      unearn = ti-earned+capgn
       agi = ti-adjust+capgn
 c
 c     Unemployment compensation
@@ -1273,7 +1271,7 @@ c  depended limitations
 c
       add105 = 0.
       if (data(105).gt.0..and.unearn.ge.1000.) then
-         tmp105 = earny - ira
+         tmp105 = earned - ira
          if (cded.eq.1.) tmp105 = max(tmp105,deduc)
          add105 = max(0.0d0,zbr-tmp105)
       endif
@@ -1434,10 +1432,9 @@ c
 c     Maximum tax on earned income
 c
       etax = -1.
-      earny = data(11)+max(0.0d0,data(17))
       if (lawyr.le.1981) then
-         earny = earny + max(0.0d0,data(75))
-         psinc = earny+data(20)+data(72)-data(138)
+         psinc = earned + max(0.0d0,data(75))+
+     &           data(20)+data(72)-data(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
          if (sepret.eq.2.) goto 444
          if (agi.ne.0.) goto 4422
@@ -1692,7 +1689,6 @@ c
          rtless = .1222
          amax = 11000.
         endif
-        earned = data(11)+max(0.0d0,data(17))
         if(agi.gt.0) earncr =  min(crmax,rtbase*earned)
         ncr=0
         if(earncr.lt.crmax) ncr=1
@@ -1881,12 +1877,12 @@ c
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
      2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
-     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,exphs,exclnt,
+     3dedint,twoded,almpay,dedphs,exded, pref,earned,psinc,exphs,exclnt,
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,excl,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
-     8chcred,disab,amex,ssa,tax2, earned,rent,tamt1,tamt2,bp,
+     8chcred,disab,amex,ssa,tax2, c86,rent,tamt1,tamt2,bp,
      9dagidw,addcrd,chcr1,c94,c95,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
@@ -1897,7 +1893,7 @@ c
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
      & eapct(2001:2013),exclds(1998:2013)
-      dimension zbrack(3,1987:2007), bbrack(3,1987:2007)
+      dimension zbrack(3,1987:2008), bbrack(3,1987:2008)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
       dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
@@ -1919,43 +1915,45 @@ c
       dimension  crmax(1987:2013,0:2,1:2),   ymax(1987:2013,0:2,1:2)
       dimension  crmaxa(0:2,1:2),   ymaxa(0:2,1:2)
       dimension rtbase(1987:2013,0:2), rtless(1987:2013,0:2)
+      dimension rtb(1987:2013,0:2), rtl(1987:2013,0:2)
       dimension amax(1987:2013,0:2,1:2)
       dimension amaxa(0:2,1:2)
 c
       data crmax/
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
-     &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,7*428.,
+     &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
+     & 6*438.,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
      1  2210.,2271.,2312.,2353., 2428.,2506.,2547.,2604.,2662.,2747.,
-     1 7*2853.,
+     1  2853.,6*2917.,
      2   851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
      2  3656.,3756.,3816.,3888., 4008.,4140.,4204.,4300.,4400.,4536.,
-     2 7*4716.,
+     2  4716.,6*4824.,
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
-     &332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
-     &299.115,5*222.615,
+     &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
+     &   438.,5*438,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
-     1 2210.,2271.,2312.,2353.,2428.,2506.,2547.,2604.,2662.,2747.,
-     1 2853.,2346.,5*2186.2238,
+     1  2210.,2271.,2312.,2353.,2428.,2506.,2547.,2604.,2662.,2747.,
+     1  2853.,2917.,5*2917.,
      2  851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
-     2  3656.,3756.,3816.,3888.,4008.,4140.,4204.,4300.,4400.,4536.,
-     2 4716.,3929.,5*3718.8/
+     2 3656.,3756.,3816.,3888.,4008.,4140.,4204.,4300.,4400.,4536.,
+     2 4716.,4824.,5*4824./
       data amax/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
-     & 11750.,12120.,7*12590.,
+     & 11750.,12120.,12590.,6*12880.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,29201.,29666.,30338.,
-     1 31030.,32001.,7*33241.,
+     1 31030.,32001.,33241.,6*33995.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
      2 35263.,36348.,37783.,6*38646.,
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
-     & 13750.,14120.,7*14590.,
+     & 13750.,14120.,14590.,6*15880.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
-     1 33030.,34001.,7*35241.,
+     1 33030.,34001.,35241.,6*36995.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
      2 37263.,38348.,39783.,6*41646./
@@ -1963,22 +1961,22 @@ c
 c           1      2      3      4      5      6      7      8
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 6050.,
-     & 6240., 6390., 6550., 6750.,7*6750.,
+     & 6240., 6390., 6550., 6750., 7000.,6*7160.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111300.,11650.,11950.,12300.,12500.,12700.,13090.,13520.,
-     113730.,14040.,14400.,14850.,7*14850.,
+     113730.,14040.,14400.,14850.,15390.,6*15740.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211300.,11650.,11950.,12300.,12500.,12700.,13090.,13520.,
-     213730.,14040.,14400.,14850.,7*14850.,
+     213730.,14040.,14400.,14850.,15390.,6*15740.,
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 7050.,
-     & 7240., 7390., 8550., 2*8750., 3*9750.,3*7240.,
+     & 7240., 7390., 8550., 8750., 9000.,3*10160.,3*7240.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     114730.,15040.,16400.,2*16850.,3*17850.,3*14730.,
+     114730.,15040.,16400.,16850.,17390.,3*18740.,3*14730.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     214730.,15040.,16400.,2*16850.,3*17850.,3*14730./
+     214730.,15040.,16400.,16850.,17390.,3*18740.,3*14730./
       data rtbase/
 c          1     2     3     4     5     6     7     8     9    10
      & .0000,.0000,.0000,.0000,.0000,.0000,.0000,.0765,.0765,.0765,
@@ -1996,14 +1994,14 @@ c          1     2     3     4     5     6     7     8     9    10
      3 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
      3 .2106,.2106,.2106,.2106,13*.2106/
 c
-      data ealim/1.,1.035,1.05,1.075,1.1,1.13,7*1.175/
+      data ealim/1.,1.035,1.05,1.075,1.1,1.13,1.175,6*1.205/
       data eapct/3*.1,10*.15/
 c
       data zbrmin/4*500.,550.,5*600.,650.,3*700.,3*750.,2*800.,8*850./
       data exem /
      & 1900.,1950.,2000.,2050.,2150.,2300.,2350.,2450.,
      & 2500.,2550.,2650.,2700.,2750.,2800.,2900.,3000.,3050.,
-     & 3100.,3200.,3300.,7*3400./
+     & 3100.,3200.,3300.,3400.,6*3500./
 c
       data pinta    /.65,.40,.20,.10,.00/
       data dstded   /4*500.,550.,3*600.,3*650.,3*700.,3*750.,2*800.,
@@ -2011,7 +2009,7 @@ c
 c
       data phas  /100000.,105250.,108450.,111800.,114700.,117950.,
      &            121200.,124500.,126600.,128950.,132950.,137300.,
-     &            139500.,142700.,145950.,150500.,7*156400./
+     &            139500.,142700.,145950.,150500.,156400.,6*159950./
       data chmax /400.,2*500.,2*600.,8*1000.,3*500./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
      &         2800.,2900.,6*2950./
@@ -2025,32 +2023,31 @@ c
      &             4550., 7600., 6650., 4700., 7850., 6900.,
      &             4750., 9500., 7000., 4850., 9700., 7150.,
      &             5000.,10000., 7300., 5150.,10300., 7550.,
-     &             5350.,10700., 7850./
+     &             5350.,10700., 7850., 5450.,10900., 8000./
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
      &            1000., 800.,1000.,1000., 800.,1000.,1050., 850.,1050.,
      &            1050., 850.,1050.,1100., 850.,1100.,1100., 900.,1100.,
      &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
-     &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300./
+     &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
+     &            1350.,1050.,1350./
 
-      data edphls /4*40000.,2*41000.,42000.,43000.,8*45000./
-      data edphhs /4*50000.,2*51000.,52000.,53000.,8*55000./
-      data edphlm /4*80000.,  82000., 83000., 85000., 87000.,8* 90000./
-      data edphhm /4*100000.,102000.,103000.,105000.,107000.,8*110000./
-      data hopelm/8*1000.,8*1100./
+      data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
+     & 6*48000./
+      data edphhs /4*50000.,2*51000.,52000.,53000.,55000.,57000.,
+     & 6*58000./
+      data edphlm /4*80000.,  82000., 83000., 85000., 87000.,90000.,
+     &94000.,6*96000./
+      data edphhm /4*100000.,102000.,103000.,105000.,107000.,110000.,
+     &114000.,6*116000./
+      data hopelm/8*1000.,2*1100.,6*1200./
       data exclds /5000.,5100.,5200.,5350.,5500.,5600.,5750.,5850.,
      &6050.,7*6250./
       gencr = 0.
       xndx = xndxa(lawyr)
-      if(lawyr.le.2007) then
+      if(lawyr.le.2008) then
         exema  = exem(lawyr)
-        do 998 i=0,2
-        do 998 j=1,2
-         crmaxa(i,j) = crmax(lawyr,i,j)
-         ymaxa (i,j) = ymax (lawyr,i,j)
-         amaxa (i,j) = amax (lawyr,i,j)
-998     continue
         zbrmia = zbrmin(lawyr)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
         if(lawyr.ge.1991) phasa  = phas(lawyr)
@@ -2058,19 +2055,188 @@ c
         if(lawyr.ge.1997) dylim = dy(lawyr)
         if(lawyr.ge.1998) exds = exclds(lawyr)
       else
-        exema  = exem(2007)*xndx/xndxa(2007)
-        do 999 i=0,2
-        do 999 j=1,2
-         crmaxa(i,j) = crmax(2007,i,j)*xndx/xndxa(2007)
-         ymaxa (i,j) = ymax (2007,i,j)*xndx/xndxa(2007)
-         amaxa (i,j) = amax (2007,i,j)*xndx/xndxa(2007)
-999     continue
-        zbrmia = zbrmin(2007)*xndx/xndxa(2007)
-        hplm = hopelm(2007)*xndx/xndxa(2007)
-        phasa  = phas(2007)*xndx/xndxa(2007)
-        dstdea = dstded(2007)*xndx/xndxa(2007)
-        dylim = dy(2007)*xndx/xndxa(2007)
+        exema  = exem(2008)*xndx/xndxa(2008)
+        zbrmia = zbrmin(2008)*xndx/xndxa(2008)
+        hplm = hopelm(2008)*xndx/xndxa(2008)
+        phasa  = phas(2008)*xndx/xndxa(2008)
+        dstdea = dstded(2008)*xndx/xndxa(2008)
+        dylim = dy(2008)*xndx/xndxa(2008)
         exds = exclds(2007)*xndx/xndxa(2007)
+      endif
+c normal numbers for EITC
+      if(lawyr.le.2007) then
+         do 998 i=0,2
+         do 998 j=1,2
+          crmaxa(i,j) = crmax(lawyr,i,j)
+          ymaxa (i,j) = ymax (lawyr,i,j)
+          amaxa (i,j) = amax (lawyr,i,j)
+          rtb(lawyr,i) = rtbase(lawyr,i)
+          rtl(lawyr,i) = rtless(lawyr,i)
+998      continue
+      else
+         do 999 i=0,2
+         do 999 j=1,2
+          crmaxa(i,j) = crmax(2007,i,j)*xndx/xndxa(2007)
+          ymaxa (i,j) = ymax (2007,i,j)*xndx/xndxa(2007)
+          amaxa (i,j) = amax (2007,i,j)*xndx/xndxa(2007)
+          rtb(lawyr,i) = rtbase(lawyr,i)
+          rtl(lawyr,i) = rtless(lawyr,i)
+999      continue
+      endif
+
+c extnd for Hillary Hoynes
+      if(extnd(22).ne.0.0d0) then
+        do 100 j = 1,2
+         crmaxa(0,j) = 780.*xndx/xndxa(2004)
+         ymaxa(0,j) = 9728.*xndx/xndxa(2004)
+100     continue
+        rtb(lawyr,0) = .153
+        rtl(lawyr,0) = .153
+      endif
+      if(extnd(23).ne.0.0d0) then
+        do 101 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+101     continue
+        rtl(lawyr,1) = .0533
+        rtl(lawyr,2) = .0702
+      endif
+      if(extnd(24).ne.0.0d0) then
+        do 102 j = 1,2
+         crmaxa(1,j) = 1811.*xndx/xndxa(2004)
+         crmaxa(2,j) = 2988.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+102     continue
+        rtb(lawyr,1) = .24
+        rtb(lawyr,2) = .28
+        rtl(lawyr,1) = .0533
+        rtl(lawyr,2) = .0702
+      endif
+      if(extnd(25).ne.0.0d0) then
+        do 103 j = 1,2
+         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
+         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+103     continue
+        rtb(lawyr,1) = .46
+        rtb(lawyr,2) = .54
+      endif
+      if(extnd(26).ne.0.0d0) then
+        do 104 j = 1,2
+         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
+         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+104     continue
+        rtb(lawyr,1) = .46
+        rtb(lawyr,2) = .54
+        rtl(lawyr,1) = .4794
+        rtl(lawyr,2) = .6318
+      endif
+      if(extnd(27).ne.0.0d0) then
+        do 105 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+105     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .4794
+        rtl(lawyr,2) = .6318
+      endif
+      if(extnd(30).ne.0.0d0) then
+        do 106 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+106     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1098
+        rtl(lawyr,2) = .1606
+      endif
+      if(extnd(31).ne.0.0d0) then
+        do 107 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+107     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .2098
+        rtl(lawyr,2) = .2606
+      endif
+      if(extnd(32).ne.0.0d0) then
+c MR1
+        do 108 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+108     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1698
+        rtl(lawyr,2) = .2206
+      endif
+      if(extnd(33).ne.0.0d0) then
+c MR2
+        do 109 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+109     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1498
+        rtl(lawyr,2) = .2006
+      endif
+      if(extnd(34).ne.0.0d0) then
+c MR3
+        do 110 j = 1,2
+         crmaxa(1,j) = 2528.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4193.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+110     continue
+        rtb(lawyr,1) = .33
+        rtb(lawyr,2) = .39
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
+      endif
+      if(extnd(35).ne.0.0d0) then
+c MR4
+        do 111 j = 1,2
+         crmaxa(1,j) = 2681.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4408.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+111     continue
+        rtb(lawyr,1) = .35
+        rtb(lawyr,2) = .41
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
+      endif
+      if(extnd(36).ne.0.0d0) then
+c MR5
+        do 112 j = 1,2
+         crmaxa(1,j) = 2638.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4340.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+112     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .4
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
       endif
       sepret = data(03)
       capded = 0.
@@ -2078,7 +2244,6 @@ c
 c
 c  Income terms used in imputation modules (see taxsim.ndx)
 c
-      earned = data(11)+max(0.0d0,data(17))
 c
 c  Long Term CAPITAL GAINS
 c   1987-1996 gains treated as ordinary income, 28% top rate
@@ -2157,10 +2322,9 @@ c  next 2 c lines is for heritage
       keogh = min(retlim,kghmax,data(28))
       ira = 0.
 c
-      earny = data(11)+max(0.0d0,data(17))
-      earned = data(11)+data(17)
+      earned = data(11)+max(0.0d0,data(17))
       wife =min(data(119),data(120))
-      husb =max(data(119),data(120),earned-wife)
+      husb =max(data(119),data(120),data(11)+data(17)-wife)
       husmax = min(husb,2000.0d0)
       wifmax = min(wife,2000.0d0)
       if (wifmax.lt.250.) wifmax = 250.
@@ -2455,9 +2619,11 @@ c Exemptions Phase-out Indicator
      &      exmphl = filing(mstat,145950.,218950.,182450.,109475.)
          if (lawyr.eq.2006)
      &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)
-         if(lawyr.ge.2007.and.(lawyr.le.2009.or.extnd(5).ne.1))
-     &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)*xndx
-     &   /xndxa(2007)
+         if(lawyr.eq.2007)
+     &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)
+         if(lawyr.ge.2008.and.(lawyr.le.2009.or.extnd(5).ne.1))
+     &      exmphl = filing(mstat,159950.,239950.,199950.,119975.)*xndx
+     &   /xndxa(2008)
          if (agi.gt.exmphl) then
           if(lawyr.eq.2010.or.(extnd(5).eq.1.and.lawyr.ge.2011)) then
              ratio=0.
@@ -2484,12 +2650,15 @@ c taxable income
         taxin1 = yad-amex-zbr
       else
         if (lawyr.le.1997) then
-           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earny)))
+           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))
         elseif (in(lawyr,1998,2000)) then
-         taxin1 = agi-max(deduc,min(zbr,max(dstdea,earny+250.)))
+         taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+250.)))
+        elseif (in(lawyr,2001,2005)) then
+           depstd = dstdea
+           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))
         else
            depstd = dstdea
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earny+250.)))
+           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))
         endif
       endif
       taxinc = max(0.0d0,taxin1)
@@ -2703,70 +2872,6 @@ c    after 1999, income limits are indexed by 3% but rates are left unchanged
 c    data106 is children at home, data107 is children away from home
 c    AGI and EARNED are limited by amax for eligibility of EIC
 c
-      if(extnd(22).ne.0.0d0) then
-        do 100 j = 1,2
-         crmaxa(0,j) = 780.*xndx/xndxa(2004)
-         ymaxa(0,j) = 9728.*xndx/xndxa(2004)
-100     continue
-        rtbase(lawyr,0) = .153
-        rtless(lawyr,0) = .153
-      endif
-      if(extnd(23).ne.0.0d0) then
-        do 101 j = 1,2
-         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
-         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
-         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
-         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
-101     continue
-        rtless(lawyr,1) = .0533
-        rtless(lawyr,2) = .0702
-      endif
-      if(extnd(24).ne.0.0d0) then
-        do 102 j = 1,2
-         crmaxa(1,j) = 1811.*xndx/xndxa(2004)
-         crmaxa(2,j) = 2988.*xndx/xndxa(2004)
-         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
-         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
-102     continue
-        rtbase(lawyr,1) = .24
-        rtbase(lawyr,2) = .28
-        rtless(lawyr,1) = .0533
-        rtless(lawyr,2) = .0702
-      endif
-      if(extnd(25).ne.0.0d0) then
-        do 103 j = 1,2
-         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
-         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
-         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
-         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
-103     continue
-        rtbase(lawyr,1) = .46
-        rtbase(lawyr,2) = .54
-      endif
-      if(extnd(26).ne.0.0d0) then
-        do 104 j = 1,2
-         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
-         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
-         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
-         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
-104     continue
-        rtbase(lawyr,1) = .46
-        rtbase(lawyr,2) = .54
-        rtless(lawyr,1) = .4794
-        rtless(lawyr,2) = .6318
-      endif
-      if(extnd(27).ne.0.0d0) then
-        do 105 j = 1,2
-         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
-         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
-         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
-         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
-105     continue
-        rtbase(lawyr,1) = .34
-        rtbase(lawyr,2) = .40
-        rtless(lawyr,1) = .4794
-        rtless(lawyr,2) = .6318
-      endif
       earncr = 0.
       nearn=0
 c Indicator for EIC Phase-out
@@ -2778,33 +2883,33 @@ c Indicator for EIC Phase-out
       if (data(7).eq.1.and.data(3).eq.1) nearn=1
       if (data(2).eq.2) nearn=2
       modagi = agi
-      earned = data(11)+max(0.0d0,data(17))
       if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
       if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
       if(lawyr.eq.1997.and.data(17).lt.0.and.lawyr.le.2002)
      & modagi = modagi - .5*data(17)
       if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
      & modagi = modagi - .75*data(17)
+      if(modagi.lt.0) modagi = 0.
       if ((nearn.eq.1.or.nearn.eq.2).and.modagi.ge.0.)then
-         if(lawyr.ge.1991.and.lawyr.le.1993)
-     & earned = data(11)+max(0.0d0,data(17)-.5*data(43))
+c Earned Income for EITC purposes
+      earny = data(11)+max(0.0d0,data(17)-.5*data(43))
 c
-         earncr=min(rtbase(lawyr,ieic)*earned,crmaxa(ieic,nearn))
+         earncr=min(rtb(lawyr,ieic)*earny,crmaxa(ieic,nearn))
          if(earncr.lt.crmaxa(ieic,nearn).
-     &     and.max(modagi,earned).lt.ymaxa(ieic,nearn)) then
+     &     and.max(modagi,earny).lt.ymaxa(ieic,nearn)) then
            peic = 1.
-           reic = -rtbase(lawyr,ieic)*dagidw
+           reic = -rtb(lawyr,ieic)*dagidw
          endif
 c
          if (modagi.gt.ymaxa(ieic,nearn).or.
-     &           earned.gt.ymaxa(ieic,nearn)) then
-            eicpo =  rtless(lawyr,ieic)*max(0.0d0,
-     &                max(modagi,earned)- ymaxa(ieic,nearn))
+     &           earny.gt.ymaxa(ieic,nearn)) then
+            eicpo =  rtl(lawyr,ieic)*max(0.0d0,
+     &                max(modagi,earny)- ymaxa(ieic,nearn))
             earncr= min(earncr,max(0.0d0,crmaxa(ieic,nearn)- eicpo))
 
             if(earncr.gt.0) then
               peic = 1.
-              reic = rtless(lawyr,ieic)*dagidw
+              reic = rtl(lawyr,ieic)*dagidw
             endif
          endif
          reic=reic*100
@@ -2813,12 +2918,13 @@ c
           earncr = 0.
          else
            if (modagi.gt.ymaxa(ieic,nearn)+
-     &        crmaxa(ieic,nearn)/rtless(lawyr,ieic).
-     &         or.earned.gt.ymaxa(ieic,nearn)+
-     &        crmaxa(ieic,nearn)/rtless(lawyr,ieic))  earncr = 0.
+     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic).
+     &         or.earny.gt.ymaxa(ieic,nearn)+
+     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic))  earncr = 0.
          endif
+
          if ((modagi.gt.amaxa(ieic,nearn)+20.or.
-     &        earned.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
+     &        earny.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
 c        stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
@@ -2826,17 +2932,16 @@ c        stop 144
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
-          disqy =  max(0.0d0,capgn)+divall+data(14)+max(0.0d0,schede)+
-     & data(19)
+          disqy =  max(0.0d0,capgn)+divall+data(14)
            if(disqy.gt.dylim) earncr = 0.
          endif
-c EITC only for people under the age of 65
-         if(data(9).gt.0) earncr = 0.
+c EITC only for people under the age of 65 through 1998
+         if(data(9).gt.0.and.lawyr.le.1998) earncr = 0.
 c if reported eitc is 0
          if(data(203).eq.3) earncr = 0
+         if(extnd(13).ne.0.0d0) earncr = 0.
          if(earncr.eq.0) reic = 0.
       endif
-      if(extnd(13).ne.0.0d0) earncr = 0.
 c
 c  New credits from TRA97
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
@@ -2967,7 +3072,7 @@ c Phase-out Indicator for SS Benefits
       rssa=0.
       if(pssa.eq.1) then
          if(lawyr.ge.1994) then
-            if(reic.ne.rtbase(lawyr,ieic).and.peic.eq.1) then
+            if(reic.ne.rtb(lawyr,ieic).and.peic.eq.1) then
                if(pssa1.eq.1)  then
                   rssa= .85*rgrate
                else if(pssa2.eq.1) then
@@ -2999,7 +3104,7 @@ c Phase-out Indicator for ira
        if(agira.gt.filing(mstat,25000.,40000.,25000.,20000.)*xndx.
      &  and.data(29).gt.0.and.ira.gt.0) then
          pira = 1
-         if(reic.ne.-rtbase(lawyr,ieic)) then
+         if(reic.ne.-rtb(lawyr,ieic)) then
              rira= min(iramax,data(29))/range*rgrate
          else
              rira = min(iramax,data(29))/range*(rgrate-reic)+reic
@@ -3262,8 +3367,8 @@ c
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.extnd(6).eq.1)) then
         tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*ealim(lawyr)))
-        if(lawyr.gt.2007) tenpct = max(0.0d0,
-     &  eapct(lawyr)*(earned-10000.*ealim(lawyr)*xndx/xndxa(2007)))
+        if(lawyr.gt.2008) tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earned-10000.*ealim(lawyr)*xndx/xndxa(2008)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
@@ -5246,9 +5351,9 @@ c
       common /tab08/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,15770.,64200.,129500.,197500.,352500.,1.e29,
-     2 0.,11300.,43000.,111000.,179750.,352500.,1.e29,
-     3 0., 7885.,32100., 77700.,162120.,352500.,1.e29/
+     1 0.,16050.,65100.,131450.,200300.,357700.,1.e29,
+     2 0.,11450.,43650.,112650.,182400.,357700.,1.e29,
+     3 0., 8025.,32550., 78850.,164550.,357700.,1.e29/
       data tmrtab /
      1 0.,.10,.15,.25,.28,.33,.35,
      2 0.,.10,.15,.25,.28,.33,.35,

@@ -2080,6 +2080,7 @@ c HDP
         else
             divnet = .33*data(12)
             ltg = ltg + .67*data(12)
+            write(*,*) 'divnet,ltg',divnet,ltg
         endif
       endif
 c  Marital status

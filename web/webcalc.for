@@ -3,32 +3,28 @@
       parameter(nx=22)
       dimension data(255),x(nx)
       common/state/t(12)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /dindiv/ data
       common/calc/s(12)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/comold/d(255)
       common/nrecc/nrec
       common/newshr/comnew(255)
       character*80 line
       data data/255*0.d0/
-c     open(unit=16,file='/tmp/fort.15',status='unknown')
+      open(unit=16,file='/tmp/fort.15',status='unknown')
       data(3) = 1
       data(96) = -1
 c      open(unit=10,file='/tmp/txpydata.raw',status='unknown')
       mtr = 85
       idtl = 0
       ssaind = 0
-      extnd(13) = 0
 1     continue
       do 4 i=1,nx
          x(i) = 0.
 4     continue
-c      read(*,'(a72)') line	
-c      write(*,*) ":",line(1:72),":"
-c      if(.true.) stop
-       read(*,*,end=999) (x(i),i=1,nx)
-c     write(*,*) x
+      read(*,*,end=999) (x(i),i=1,nx)
+c      write(*,*) x
       if(x(2).eq.256) then
            write(*,*) 'TAXSIM OK (Version 8.2 20071005)'
            stop
@@ -48,28 +44,7 @@ c     write(*,*) x
          endif 
          mtr = x(2)
          idtl = x(3)
-         iparm1= x(4)
-         iparm2 = x(5)
-         if(iparm2.eq.2) then
-            egtrra = 0
-            gjtrra = 1
-         endif
-         if(iparm1.eq.1) extnd(13) = 1
-         if(iparm2.eq.22)extnd(22) = 1
-         if(iparm2.eq.23)extnd(23) = 1
-         if(iparm2.eq.24)extnd(24) = 1
-         if(iparm2.eq.25)extnd(25) = 1
-         if(iparm2.eq.26)extnd(26) = 1
-         if(iparm2.eq.27)extnd(27) = 1
-         if(iparm2.eq.30)extnd(30) = 1
-         if(iparm2.eq.31)extnd(31) = 1
-         if(iparm2.eq.32)extnd(32) = 1
-         if(iparm2.eq.33)extnd(33) = 1
-         if(iparm2.eq.34)extnd(34) = 1
-         if(iparm2.eq.35)extnd(35) = 1
-         if(iparm2.eq.36)extnd(36) = 1
-         if(x(1).eq.-2) write(*,*) 'parameters ',mtr,idtl,
-     &      (ii,extnd(ii),ii=1,31)
+         ssaind = x(4)
          goto 1
       endif
       nrec=nrec+1
@@ -78,6 +53,16 @@ c     write(*,*) x
       data(70) = 0.
       data(101) = x(2)
       data(103) = x(2)
+      if(x(3).ge.200) then
+        x(3) = x(3) - 200
+        extnd(99) = 2
+      elseif(x(3).ge.100) then
+        x(3)=x(3) - 100
+        extnd(99) = 1
+      else
+        extnd(99) = 0
+      endif
+
       data(7)   = 1
       if(x(4).eq.2) data(7) = 2
       data(2) = x(4)
@@ -333,6 +318,9 @@ c -1 is a special state code meaning do all states
       implicit double precision(a-h,o-z)
       dimension data(255)
       common/newshr/comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+
 
 c Compulsory itemization
       data(4) = -1
@@ -347,7 +335,8 @@ c Compulsory standard deduction
       if(data(100).eq.-1)write(*,*)'taxstd=',taxstd,comnew(1),comnew(74)
 
 c If itemization is better, use it
-      if(taxitm.lt.taxstd) then
+      if((taxitm.lt.taxstd.and.extnd(99).ne.2).or.extnd(99).eq.1) then
+c      if(taxitm.lt.taxstd) then
          data(04) = -1
          call tcalc2(data,lawyr)
          if(data(100).eq.-1)write(*,*)'use taxitm',comnew(1),comnew(74)

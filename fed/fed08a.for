@@ -237,7 +237,7 @@ c
      &c121,c122,c123,c124,c125,c126,c127,c128,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,c153,taxaft,comadd(101)
+     &c151,c152,c153,taxaft,taxnoa,comadd(100)
 c  Marital status and sepret
       mstat=data(2)
       sepret=1
@@ -869,6 +869,8 @@ c Residential Energy Credit
       credit = chcr+candid+elder+gencr+win+energy+invest+
      &         forgn+jobs+data(40)
       if(credit.ge.tax) rate=0.
+      crdnoa = credit
+      if(taxbc.le.crdnoa) crdnoa = taxbc
       credit = max(0.0d0,min(credit,tax))
       tax    = max(0.0d0,tax-credit)
       taxaft = tax
@@ -1012,6 +1014,7 @@ c  refundable portion of the EITC
          if (tax.le.0.) eitc = 0.
       endif
       taxsoi = taxaft - eitc
+      taxnoa = taxbc - crdnoa - earncr
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
@@ -1047,7 +1050,7 @@ c
      &c121,c122,c123,c124,c125,c126,pdisab,rdisab,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,
      &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,comadd(103)
+     &c151,c152,c153,c154,taxnoa,comadd(100)
 c
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./
@@ -1649,6 +1652,8 @@ c
       else
          credit = chcr+elder+data(34)+energy+candid+data(40)+invest+jobs
       endif
+      crdnoa = credit
+      if(taxbc.le.crdnoa) crdnoa = taxbc
 c  Marginal rate for elderly credit
       pold=0.
       rold=0.
@@ -1854,6 +1859,7 @@ c
          if (tax.le.0.) eitc = 0.
       endif
       taxsoi = taxaft - eitc
+      taxnoa = taxbc - crdnoa - earncr
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate

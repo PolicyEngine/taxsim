@@ -3520,8 +3520,7 @@ c Illinois agi does not include federal div or cap gns exclusions
       agi=comnew(2)+divexc(data,comnew,law)+comnew(7)
 c Illinois does not tax retirement plans
       penson=data(20)+data(72)
-c     if(law.ge.1982)agi=agi-penson
-      agi=agi-penson
+      if(law.ge.1982)agi=agi-penson
       if(law.ge.1986)agi=agi-data(22)
 c Social Security benefits are not taxable in Illinois
       agi = agi - comnew(79)
@@ -6652,7 +6651,7 @@ c tablk(p201...) is treshold percentage  for homeowners 2001+
 c copay - percent paid by claimant
          copay = tablk(p2o,8,hhy/aif2(law),data)
          thres = min(ptxo,thrate*hhy/100)
-         pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay/100.))
+         pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay))
 c pcredo - property tax refund for owners
         endif
         pcred = pcredo + pcredr

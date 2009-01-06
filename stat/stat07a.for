@@ -3043,6 +3043,8 @@ c  EXEMPTIONS
       else if(law.ge.2003) then
        exemp=xmp(law)*data(7)+data(8)*3000.
       endif
+      if(data(100).eq.-1)write(*,*)'agi',rtexc,rtmax(law),law,
+     & rter,comnew(65),comnew(37)
 c STANDARD DEDUCTIONS
       if(law.le.1982) then
         stded=twn(.15*agi,1300./data(3),2000./data(3))
@@ -3119,6 +3121,8 @@ c Low-Income Credit exists through 1986 and since 1992
       credit=chcr+solar
       statax=max(0.0d0, statax-credit) - ycred
       credit = credit + ycred
+      if(data(100).eq.-1)write(*,*)'gatax',statax,credit,ycred,chcr,
+     & taxinc,xitded,agi
       return
       end
 c
@@ -7503,7 +7507,7 @@ c         if(magi.le.slim)scred=min(1000.*data(7),data(20)+data(72))
           if(magi.le.slim)scred=min(1000.0d0,data(20)+data(72))
         else
           if(magi - slim.le.6000.*data(7))
-     &       scred=min(6000.,data(20)+data(72))
+     &       scred=min(6000.0d0,data(20)+data(72))
         endif
         exemp=exemp+scred
       endif
@@ -9492,10 +9496,10 @@ c          xitded = xitded-reduce
 c      endif
 c Itemized deduction adjustment
       adjust = 0.
+      if(data(2).eq.1.or.data(3).eq.2) phasit=100000.
+      if(data(2).eq.4.or.data(2).eq.7) phasit=150000.
+      if(data(2).eq.2.or.data(2).eq.5) phasit=200000.
       if(agi.gt.100000.and.agi.le.475000) then
-         if(data(2).eq.1.or.data(3).eq.2) phasit=100000.
-         if(data(2).eq.4.or.data(2).eq.7) phasit=150000.
-         if(data(2).eq.2.or.data(2).eq.5) phasit=200000.
          if(agi.gt.phasit) then
             procen=min(50000.0d0,agi-phasit)/50000.
             adjust = .25*xitded*procen
@@ -10054,8 +10058,8 @@ c  information in these, assign arbitrary fraction.
          yw = agi - yh
 c  interest exclusion
           if(law.ge.1980.and.law.le.1982) then
-            yh=max(0.0d0,yh-min(100.0d0,data(14)*h))
-            yw=max(0.0d0,yw-min(100.0d0,data(14)*w))
+            yh=max(0.0d0,yh-min(100.0d0,data(14)/2))
+            yw=max(0.0d0,yw-min(100.0d0,data(14)/2))
           endif
 c  have to figure deductions and exemptions separately
           xh=.5*xitded
@@ -10169,7 +10173,8 @@ c        if(comnew(2).gt.comnew(109))exemp = exemp*(1 - comnew(108))
 c        exemp = comnew(68)*xexemp(law,2)*(1-comnew(108))
            endif
         endif
-c deduc - additions to a federal taxable income because of difference in ded and exp
+c deduc - additions to a federal taxable income
+c because of difference in ded and exp
         deduc = deduc+exemp
 c next line is for taxsim exemption amount
         exemp = comnew(83) - exemp
@@ -10512,7 +10517,7 @@ C New for 2007 -- Marriage Credit -- non-refundable
              taxin4 = max(taxinc - taxin3,0.0d0)
              call look(tab01s,taxin4,5,n,tax4,aif(law),0.0d0,rt4,data)
              crdmar = max(0.0d0,tax2 - tax3 -tax4)
-             crdmar = min(300.0d0,300)
+             crdmar = min(300.0d0,crdmar)
              statax = max(0.0d0,statax - crdmar)
           endif
         endif
@@ -10684,7 +10689,7 @@ c   method 1
         dedy=350*(data(7)+data(8))
         y=max(0.0d0,y-dedy)
         call look(tab,y,8,n,stax1,1.0d00,0.0d0,rt,data)
-        dedy=int(dedy*txrate)
+c       dedy=int(dedy*txrate)
         if(law.eq.1983)stax1 = stax1-regcr
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)
 c         this is calculated after credits are subtracted
@@ -11506,6 +11511,7 @@ c   Updated through 2007
      &stndm(2003:2007),oldm(2003:2007),stndh(2003:2007),stndd(2003:2007)
       dimension eicpr(2003:2007),phase(3,2003:2007),excl(3,2003:2007)
       dimension brack(3,2003:2007)
+      double precision ltg
       data phase/
      3     112500.,150000.,112500.,
      4     112500.,150000.,112500.,
@@ -13091,6 +13097,8 @@ c Social Security benefits in AGI are not taxable for 1984,1985
       mar=sorm(mst,1.0d0,2.0d0)
       sep=data(3)
 c Standard Deduction
+      if(law.le.1978)depadd=tablk(dept77,7,agi,data)
+      if(law.ge.1979)depadd=tablk(dept79,9,agi,data)
       if(law.le.1978) then
 c for years before 1978
           stded=twn(.15*agi,0.0d0,2000.0d0)+depadd
@@ -13237,6 +13245,7 @@ c for married separately
         endif
       endif
 c  low income allowance only before 1986
+      lowinc=0.
       nold=data(9)
       idep=data(8)+2.
       if(law.le.1978)depadd=tablk(dept77,7,agi,data)
@@ -13251,7 +13260,7 @@ c  low income allowance only before 1986
         else if(mar.eq.2.and.nold.eq.1) then
           lowinc=witab(m177,tb2,5,21,agi,idep,depadd)
         else if(mar.eq.2.and.nold.eq.2) then
-          lowinc=witab(m277,tb2,9,26,agi,idep,depadd)
+          lowinc=witab(m277,tb2,9,17,agi,idep,depadd)
         endif
       else if(law.ge.1979.and.law.le.1985) then
         if(mar.eq.1.and.nold.eq.0) then
@@ -13265,8 +13274,6 @@ c  low income allowance only before 1986
         else if(mar.eq.2.and.nold.eq.2) then
           lowinc=witab(m279,tb2,3,19,agi,idep,depadd)
         endif
-      else if(law.ge.1986) then
-        lowinc=0.
       endif
       stded=max(stded,lowinc)
 c    Itemized Deductions

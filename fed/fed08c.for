@@ -113,6 +113,7 @@ c
      &  .02900, .02900, .02900, 11*.02900/
 c
       share = data(201)
+      if(data(86).eq.0.) share = 1.
       share1 = share
       share2 = 1.-share
       wages = data(11)
@@ -142,6 +143,7 @@ c
       r1h=0.
       r2o=0.
       r2h=0.
+      if(data(100).eq.-9)write(*,*)'w ',wage1 ,smax,earn1
       if (wage1.ge.smax) then
          oasw1 = owrate*smax
          oas1 = oasw1
@@ -150,12 +152,14 @@ c
          oasb1 = obrate*(smax-wage1)
          oas1 = oasw1+oasb1
          if(wage1.lt.smax) r1o = owrate
+         if(data(100).eq.-9)write(*,*) 'a ',r1o,owrate
       else
          oasw1 = owrate*wage1
          oasb1 = obrate*bus1
          oas1 = oasw1+oasb1
          r1o = owrate
       endif
+         if(data(100).eq.-9)write(*,*) 'b ',r1o,owrate
       if (wage1.ge.hmax) then
          hiw1 = hwrate*hmax
          hi1 = hiw1
@@ -170,6 +174,7 @@ c
          hi1 = hiw1+hib1
          r1h = hwrate
       endif
+         if(data(100).eq.-9)write(*,*) 'c ',r1o,owrate
 c
       if (wage2.ge.smax) then
          oasw2 = owrate*smax
@@ -216,6 +221,7 @@ c
       fica2 = oas2+hi2+sur2
       fica = oas+hi
       comnew(75)  = fica
+      if(data(100).eq.-9)write(*,*) 'r ',r1o,r1h
       comnew(148)  = r1o+r1h
       comnew(149)  = r2o+r2h
       comnew(150)  = comnew(148)*share1+comnew(149)*share2

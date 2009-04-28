@@ -2595,6 +2595,11 @@ c
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.
       if(lawyr.ge.2006) earnkd = earnkd+300.
       if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+      if(extnd(39).gt.0.) then
+        zbr = extnd(39)
+        if(data(2).eq.2.or.data(2).eq.5) zbr = 2*extnd(39) 
+        if(data(2).eq.4.or.data(2).eq.7) zbr = 1.5*extnd(39)
+      endif
 c
 c  Itemized Deductions
 c

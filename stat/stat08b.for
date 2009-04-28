@@ -2862,13 +2862,13 @@ c  government employee pnsion exclusion
       endif
 c  Standard Deduction
       if(law.le.1981) then
-        stded=twn(.1*agi,0.0d0,1000./data(3))
+        stded = data(7)* twn(.1*agi,0.0d0,1000./data(3))
       else if(law.ge.1982.and.law.le.1986) then
-        stded=1000./data(3)
+        stded = data(7)* 1000./data(3)
       else if((law.ge.1987.and.law.le.2005).or.law.ge.2008) then
-        stded=2000./data(3)
+        stded = data(7)* 2000./data(3)
       else if(law.eq.2006.or.law.eq.2007) then
-        stded=2500./data(3)
+        stded = data(7)* 2500./data(3)
       endif
 c  Itemized Deductions
       xitded = 0.
@@ -9102,6 +9102,7 @@ c  Updated through 2008
       dimension tab04m(2,5), tab04s(2,6), tab04h(2,5)
       dimension tab05m(2,4), tab05s(2,5), tab05h(2,4)
       dimension tab06m(2,5), tab06s(2,6)
+      dimension tab08m(2,5), tab08s(2,6)
       dimension foods(2,4) , foodm(2,4),chlim(1981:2008)
       data exlow/27110.,40667.,
      7           36667.,55000.,
@@ -9167,6 +9168,8 @@ c rates for 95-97  for single and head of households are the same
      &              1.e20, 5.7/
       data tab06s/  1000., 1.6, 5000., 1.7,  6000., 2.4, 11000., 3.2,
      &             16000., 4.7, 1.e20, 5.3/
+      data tab08s/  1000., 1.6, 5000., 1.7,  6000., 2.4, 11000., 3.2,
+     &             16000., 4.7, 1.e20, 4.9/
       data tab98h/  7000., 1.7,  8000., 3.1, 14000., 3.2, 20000., 4.7,
      &             33000., 6. , 56000., 7.1, 83000., 7.9, 1.e20,  8.2/
       data tab03h/  7000., 1.7,  14000., 3.2, 20000., 4.7,
@@ -9183,6 +9186,8 @@ c rates for 95-97  for single and head of households are the same
       data tab05m/ 8000.,1.7,16000.,3.2,24000.,4.7,  1.e20,5.7/
       data tab06m/ 1000.,1.6, 8000.,1.7,16000.,3.2,24000.,4.7,
      &   1.e20,5.3/
+       data tab08m/ 1000.,1.6, 8000.,1.7,16000.,3.2,24000.,4.7,
+     &   1.e20,4.9/
       data eldm85/    30000., 6000., 33000., 5000., 36000., 4000.,
      & 39000., 3000., 42000., 2000., 45000., 1000.,  1.e20,    0./
       data elds85/    18000., 6000., 19500., 5000., 21000., 4000.,
@@ -9470,10 +9475,18 @@ c married
         endif
       else if (law.ge.2006) then
         if(mst.eq.1) then
-           call look(tab06s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+	   if(law.eq.2006.or.law.eq.2007) then
+             call look(tab06s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+           else if(law.eq.2008) then
+	     call look(tab08s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+           endif
         else
            taxy = taxinc*data(3)
-           call look(tab06m,taxy,5,n,statax,1.0d00,0.0d0,rt,data)
+	   if(law.eq.2006.or.law.eq.2007) then
+             call look(tab06m,taxy,5,n,statax,1.0d00,0.0d0,rt,data)
+           else if(law.eq.2008) then
+             call look(tab08m,taxy,5,n,statax,1.0d00,0.0d0,rt,data) 
+           endif   
            statax = statax/data(3)
         endif
       endif
@@ -9965,7 +9978,7 @@ c     The state maximum tax rates were reduced year by year
      &     statax = statax +397. *(agi-100000.)/50000.
           if(mri.eq.2.and.taxinc.gt.125000)
      &     statax = statax +563. *(agi-100000.)/50000.
-         endif
+          endif
         else if(agi.gt.150000.) then
          if(law.le.2002) then
           statax = taxinc *rt
@@ -9997,7 +10010,7 @@ c
             excess = taxinc * rt - statax
             ratio = min(50000.0d0,agi-100000)/50000
             statax = statax + ratio * excess
-         else if(agi.gt.150000) then
+	 else if(agi.gt.150000) then
             statax = taxinc * rt
          endif
       endif
@@ -10463,7 +10476,8 @@ c        if(comnew(2).gt.comnew(109))exemp = exemp*(1 - comnew(108))
            if(comnew(2).lt.exmphl) then
              exemp = comnew(68)*xexemp(law,1)
            else
-             exemp = comnew(68)*xexemp(law,2)*comnew(83)/exem(law)
+             exemp = xexemp(law,2)*comnew(83)/exem(law)
+c        exemp = comnew(68)*xexemp(law,2)*comnew(83)/exem(law)
 c        exemp = comnew(68)*xexemp(law,2)*(1-comnew(108))
            endif
         endif
@@ -10481,6 +10495,7 @@ c  is required to enter negative amount
         endif
         taxinc = max(0.0d0,fedinc + deduc - data(22)-comnew(79)
      &   - min(data(20)+data(72),data(9)*2000.))
+     
         if(law.le.1990) then
          if(mst.eq.2.or.mst.eq.5) then
            call look(tabm89,taxinc,2,n,statax,1.0d00,-data(2),rt,data)
@@ -10827,8 +10842,8 @@ c a net short-term capital loss
         exemp=0
 c 2007 + Marriage Credit -- non-refundable
         if(law.ge.2007.and.mst.eq.2) then
-          if(taxinc.le.timax(law).and.data(86)*data(85).gt.0.and.
-     &       min(data(86),data(85)).le.earmax(law)) then
+          if(taxinc.gt.timax(law).and.data(86)*data(85).gt.0.and.
+     &       min(data(86),data(85)).gt.earmax(law)) then
              taxin3 = max(0.0d0,min(data(85),data(86))-ded(law))
              call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,data)
              taxin4 = max(taxinc - taxin3,0.0d0)

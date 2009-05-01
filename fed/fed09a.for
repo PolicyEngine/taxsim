@@ -2544,10 +2544,12 @@ c if extnd(8) ne 0 turns off deduction phase out
       deduc = max(0.0d0,deduc1+deduc2)
 c
       blind = data(09)+data(10)
-      if(lawyr.le.2008) then
+      if(lawyr.le.2009) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
+       c141 = zbrack(1,lawyr)
 c if you paid real estate taxes in 2008
        if(lawyr.eq.2008) zbr = zbr + min(data(51),data(7)*500.)
+       
 c-------------------------------------
 c Mark Wilhelm special amounts
        if(wilhlc.ne.0.and.lawyr.eq.2004.) then
@@ -2575,19 +2577,21 @@ c
        endif
 c
       else
+       c141 = zbrack(1,2009) *xndx/xndxa(2009)
        if    (nfile.eq.2.and.data(3).eq.1) then
-          if(lawyr.ge.2009.and.lawyr.le.2010) then
-             zbr0=zbrack(1,2008)*2+bbrack(nfile,2008)*blind
+          if(lawyr.eq.2010) then
+             zbr0=zbrack(1,2009)*2+bbrack(nfile,2009)*blind
           elseif(extnd(4).eq.1.and.lawyr.ge.2011) then
-             zbr0=zbrack(1,2008)*2+bbrack(nfile,2008)*blind
+             zbr0=zbrack(1,2009)*2+bbrack(nfile,2009)*blind
           elseif(lawyr.ge.2011.and.extnd(4).ne.1) then
-             zbr0=zbrack(1,2008)*1.67+bbrack(nfile,2008)*blind
+             zbr0=zbrack(1,2009)*1.67+bbrack(nfile,2009)*blind
           endif
        else
-          zbr0=zbrack(nfile,2008)/sepret+bbrack(nfile,2008)*blind
+          zbr0=zbrack(nfile,2009)/sepret+bbrack(nfile,2009)*blind
        endif
-       zbr=zbr0*xndx/xndxa(2008)
+       zbr=zbr0*xndx/xndxa(2009)
       endif
+       
 c
 c   Zero bracket amount, includes calculations for dependent returns
 c
@@ -2595,11 +2599,15 @@ c
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.
       if(lawyr.ge.2006) earnkd = earnkd+300.
       if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+c
       if(extnd(39).gt.0.) then
-        zbr = extnd(39)
-        if(data(2).eq.2.or.data(2).eq.5) zbr = 2*extnd(39) 
-        if(data(2).eq.4.or.data(2).eq.7) zbr = 1.5*extnd(39)
-      endif
+       if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)
+       if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)
+       if(mstat.eq.4.or.mstat.eq.7) zbr = zbr + 1.5*extnd(39)
+       if(extnd(41).gt.0.and.extnd(41)-extnd(40).gt.0) 
+     & zbr = zbr*(1-twn((agi-extnd(40))/(extnd(41)-extnd(40)),0,1))
+      endif 
+c 
 c
 c  Itemized Deductions
 c

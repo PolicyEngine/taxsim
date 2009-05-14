@@ -2591,7 +2591,6 @@ c
        endif
        zbr=zbr0*xndx/xndxa(2009)
       endif
-       
 c
 c   Zero bracket amount, includes calculations for dependent returns
 c
@@ -2604,9 +2603,9 @@ c
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)
        if(mstat.eq.4.or.mstat.eq.7) zbr = zbr + 1.5*extnd(39)
-       if(extnd(41).gt.0.and.extnd(41)-extnd(40).gt.0) 
-     & zbr = zbr*(1-twn((agi-extnd(40))/(extnd(41)-extnd(40)),0,1))
-      endif 
+      endif
+      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) then
+     & zbr=zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
 c 
 c
 c  Itemized Deductions
@@ -2876,7 +2875,7 @@ c
       if(lawyr.ge.2009) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)
       else if(lawyr.eq.2008) then
-         excl = filing(mstat,46200.,69950.,36200.,34975.)
+         excl = filing(mstat,46200.,69950.,46200.,34975.)
       else if(lawyr.eq.2007) then
          excl = filing(mstat,44350.,66250.,44350.,33125.)
       else if(lawyr.eq.2006) then
@@ -2927,7 +2926,7 @@ c
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
           alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)
-        endif
+	endif
         if(almst.eq.1.0d0) alminy = alminy - data(50)
       else
         if(lawyr.le.1990) then
@@ -2970,7 +2969,6 @@ c Exclusion Phase-out
       if(lawyr.ge.1998.and.data(105).gt.0.0d0)
      &     exclnt = min(exclnt,exds+earned)
       alminc = max(0.0d0,alminy-exclnt)
-
       if (lawyr.ge.1997) then
          cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
          if(alminc-cglong.gt.almsp/sepret) then
@@ -3013,7 +3011,7 @@ c
          xl38al= max(0.0d0,min(alminc,cglong,xl36d))
          xl42al= max(0.0d0,min(cglong,alminc)-xl38al)
          tamt1= max(0.0d0,almrat*(alminc-cglong)-almbak)
-
+ 
          cgrat1 = .1*amtmul
          cgrate = .2*amtmul
 c
@@ -4196,13 +4194,21 @@ c dems08
            tmrtab(6+7*j) = .36
 841        tmrtab(7+7*j) = .396
          endif
+	 if(extnd(40).gt.0) then
+           do 842 j= 0,2
+842        tmrtab(2+7*j) = tmrtab(2+7*j) + extnd(40)
+         endif
+	 if(extnd(41).gt.0) then
+           do 843 j= 0,2
+843        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
+         endif
       elseif(lawyr.eq.2010) then
          do 85 i=1,3
 85       ibeg(i) = ibeg10(i)
          do 86 i=1,21
          toptab(i) = top10(i)
 86       tmrtab(i) = tmr10(i)
-         if(extnd(38).ne.0) then
+         if(extnd(38).gt.0) then
 c Marty's effect for 2010
            do 861 j= 0,2
 861        tmrtab(7+7*j) = extnd(38)
@@ -4210,14 +4216,22 @@ c Marty's effect for 2010
            toptab(13) = 200000.
            toptab(20) = 200000.
          endif
+	 if(extnd(40).gt.0) then
+           do 862 j= 0,2
+862        tmrtab(2+7*j) = tmrtab(2+7*j) + extnd(40)
+         endif
+	 if(extnd(41).gt.0) then
+           do 863 j= 0,2
+863        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
+         endif
       elseif(lawyr.eq.2011) then
-          if(extnd(9).eq.1) then
+          if(extnd(9).gt.0) then
             do 91 i=1,3
 91          ibeg(i) = ibeg10(i)
             do 92 i=1,21
             toptab(i) = top10(i)*x2011/x2010
 92          tmrtab(i) = tmr10(i)
-          elseif(extnd(9).ne.1) then
+          elseif(extnd(9).lt.1) then
             do 93 i=1,3
 93          ibeg(i) = ibeg11(i)
             do 94 i=1,18

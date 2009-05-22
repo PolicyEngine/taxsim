@@ -133,9 +133,9 @@ c
       obrate = strate(lawyr)-shrate(lawyr)
       hwrate = 2.*hrate(lawyr)
       hbrate = shrate(lawyr)
-      if(lawyr.ge.1960.and.lawyr.le.2007) smax = ssmax(lawyr)
-      if(lawyr.gt.2007.and.lawyr.le.2013)
-     & smax = ssmax(lawyr)*xndxa(lawyr)/xndxa(2007)
+      if(lawyr.ge.1960.and.lawyr.le.2009) smax = ssmax(lawyr)
+      if(lawyr.gt.2009.and.lawyr.le.2013)
+     & smax = ssmax(lawyr)*xndxa(lawyr)/xndxa(2009)
       hmax = himax(lawyr)
 c
       r1o=0.
@@ -2086,7 +2086,7 @@ c
         exds = exclds(2009)*xndx/xndxa(2009)
       endif
 c normal numbers for EITC
-      if(lawyr.le.2007) then
+      if(lawyr.le.2009) then
          do 998 i=0,2
          do 998 j=1,2
           crmaxa(i,j) = crmax(lawyr,i,j)
@@ -2098,9 +2098,9 @@ c normal numbers for EITC
       else
          do 999 i=0,2
          do 999 j=1,2
-          crmaxa(i,j) = crmax(2007,i,j)*xndx/xndxa(2007)
-          ymaxa (i,j) = ymax (2007,i,j)*xndx/xndxa(2007)
-          amaxa (i,j) = amax (2007,i,j)*xndx/xndxa(2007)
+          crmaxa(i,j) = crmax(2009,i,j)*xndx/xndxa(2009)
+          ymaxa (i,j) = ymax (2009,i,j)*xndx/xndxa(2009)
+          amaxa (i,j) = amax (2009,i,j)*xndx/xndxa(2009)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
 999      continue
@@ -2659,9 +2659,10 @@ c Exemptions Phase-out Indicator
      &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)
          if(lawyr.eq.2007)
      &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)
-         if(lawyr.ge.2008.and.(lawyr.le.2009.or.extnd(5).ne.1))
-     &      exmphl = filing(mstat,159950.,239950.,199950.,119975.)*xndx
-     &   /xndxa(2008)
+         if(lawyr.eq.2008)
+     &      exmphl = filing(mstat,159950.,239950.,199950.,119975.)
+         if(lawyr.eq.2009)
+     &      exmphl = filing(mstat,166800.,250000.,108500.,125000.)
          if (agi.gt.exmphl) then
           if(lawyr.eq.2010.or.(extnd(5).eq.1.and.lawyr.ge.2011)) then
              ratio=0.
@@ -3128,13 +3129,14 @@ c
            peic = 1.
            reic = -rtb(lawyr,ieic)*dagidw
          endif
+	
 c
          if (modagi.gt.ymaxa(ieic,nearn).or.
      &           earny.gt.ymaxa(ieic,nearn)) then
             eicpo =  rtl(lawyr,ieic)*max(0.0d0,
      &                max(modagi,earny)- ymaxa(ieic,nearn))
             earncr= min(earncr,max(0.0d0,crmaxa(ieic,nearn)- eicpo))
-
+	    
             if(earncr.gt.0) then
               peic = 1.
               reic = rtl(lawyr,ieic)*dagidw
@@ -3407,8 +3409,8 @@ c
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.extnd(6).eq.1)) then
         tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*ealim(lawyr)))
-        if(lawyr.gt.2008) tenpct = max(0.0d0,
-     &  eapct(lawyr)*(earned-10000.*ealim(lawyr)*xndx/xndxa(2008)))
+        if(lawyr.gt.2009) tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earned-10000.*ealim(lawyr)*xndx/xndxa(2009)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))

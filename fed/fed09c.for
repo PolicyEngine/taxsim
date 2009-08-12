@@ -266,7 +266,7 @@ c   Taxable income
       divexc = 50.
       if(data(2).eq.2) divexc = 2*divexc
       if(lawyr.gt.1964) divexc = 2*divexc
-      if(data(176)+data(177).gt.0) then
+      if(data(103).ge.2003) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
       else
         divall = max(0.0d0,data(12)-divexc)
@@ -338,7 +338,7 @@ c     kghlim=min(retlim,7500.0d0)*data(7)
          if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
       endif
       adjust=ira+data(25)+data(26)+data(27)+keogh+data(30)+twoded
-      if(lawyr.ge.1977) adjust = adjust+data(62)
+      if(lawyr.ge.1977) adjust = adjust + data(62)
 c   AGI
       agi = ti-adjust
       agix = max(0.0d0,agi)
@@ -382,7 +382,8 @@ c  political contributions
       deduc=edical+polcon+char+data(50)+data(51)+data(52)+
      &data(53)+data(54)+data(55)+dedint+
      &cas+data(63)+data(66)
-      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+data(62)
+c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+data(62)
+      if(lawyr.le.1976) deduc = deduc+data(62)
       if(lawyr.le.1975) deduc = deduc+data(64)
 c zbr for [1977,1979]
       if(lawyr.eq.1978.or.lawyr.eq.1977) then
@@ -1090,7 +1091,7 @@ c
          divexc = 100.
          if (data(2).eq.2.) divexc = 200.
       endif
-      if(data(176)+data(177).gt.0) then
+      if(data(103).ge.2003) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
         if (lawyr.eq.1981) then
            divall = max(0.0d0,data(176)+data(177)+ints-divexc)

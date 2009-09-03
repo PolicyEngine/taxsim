@@ -4101,15 +4101,20 @@ c indexing is contingent on a general fund surplus.
 c     AGI
 c     agi=comnew(2)-data(22)
       agi=comnew(2)
-c Iowa doen't tax Social Security benefits in the same manner as the IRS
+c Iowa doesn't tax Social Security benefits in the same manner as IRS
       if(comnew(79).gt.0) then
         agi = agi - comnew(79)
-        exc = max(0.0d0,agi)
-        pha = 0.
-        if(sep.eq.1) pha = 25000.
-        if(mst.eq.2) pha = 32000.
-        ssb = .68*.5*min(exc,max(0.0d0,1.5*exc - pha))
-        agi = agi + ssb
+c Iowa will fully exempt ssb beginning 2014
+        if(law.lt.2014) then
+         exc = max(0.0d0,agi)
+         pha = 0.
+         if(sep.eq.1) pha = 25000.
+         if(mst.eq.2) pha = 32000.
+         ssb = .5*min(data(91),max(0.0d0,exc - pha))
+c New in 2007 -- Social Security Phase-out
+         if(law.ge.2007)ssb = .68 *.5*min(data(91),max(0.0d0,exc - pha))
+         agi = agi + ssb
+        endif 
       endif
 c federal tax refunds are included in agi, but are not in the program
       if(law.le.1987)agi = agi-xjobs(data,law)
@@ -4344,7 +4349,7 @@ c AGI
       agi = comnew(2)-data(22)
       if(law.le.1987)agi=agi-xjobs(data,law)
 c New in 2007 -- Social Security Benefits are not taxable
-      if(law.eq.2007) agi = agi - comnew(79)
+      if(law.eq.2007.and.comnew(2).le.50000) agi = agi - comnew(79)
       if(law.eq.2008.and.comnew(2).le.75000) agi = agi - comnew(79)
 c Standard Deduction
       if(law.le.1987) then
@@ -4842,7 +4847,7 @@ c      real tab83(2,3)
       data tab77/ 7500., 2.,50000., 4.,1.e20, 6./
       data tab80/10000., 2.,50000., 4.,1.e20, 6./
       data tab83s/ 5000.,2., 6000.,3.3,45000.,4.,46000.,5.3,1.e20, 6./
-      data tab83m/11000.,2.,12000.,3.7,91000.,4.,92000.,5.8,1.e20, 6./
+      data tab83m/10500.,2.,11500.,3.3,90500.,4.,91500.,5.3,1.e20, 6./
       data tab03m/16000., 2.,41000.,4.,1.e20, 6./
       data tab03s/ 8000., 2.,20000.,4.,1.e20, 6./
       data tab03h/ 3750., 2.,17000., 4.,1.e20, 6./
@@ -4883,13 +4888,8 @@ c Excess federal Itemized deductions
 c Exemptions
       txp = data(7)
       if(mst.eq.4.or.mst.eq.7) txp = data(7)+1
-c Taxable income for LA   
-      if(law.le.2002) then
-        taxinc = max(0.0d0,agi-max(0.0d0,comnew(1))-stxmp(law,txp))
-      else
-        taxinc = max(0.0d0,agi-stxmp(law,txp))
-      endif
-c Tax calculation 
+      taxinc = max(0.0d0,agi-stxmp(law,txp))
+c tax calculation 
       if(law.ge.1977.and.law.le.1979) then
            call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
       else if(law.ge.1980.and.law.le.1982) then
@@ -6716,7 +6716,9 @@ c     lower capital gains deduction
       if(law.ge.1979.and.law.le.1982)agi=agi + (.1*comnew(7))
       if(law.ge.1979.and.law.le.1986)agi=agi-comnew(78)
       if(law.ge.1982.and.law.le.1985)agi=agi+comnew(32)
-      if(law.eq.1984)agi=agi-comnew(79)
+c Looks like MN applies the state income tax to Social Security benefits
+c that are taxable at the federal level. 
+c      if(law.eq.1984)agi=agi-comnew(79)
 c     pnsion exclusion
       if(law.le.1986) then
          taxpen=data(20)+data(72)
@@ -6771,8 +6773,8 @@ c       income limits
 c   Since 1987 line 1 in Minnesota Form M-1 is Federal Taxable Income.
 c   Our code repeats calculations with Federal AGI in Federal Form ,and
 c   Minnesota taxinc is the same if it had been calculated from Fed. taxinc
-      exemps=0.
-      if(law.ge.1987) exemps=comnew(83)
+      exemp=0.
+      if(law.ge.1987) exemp=comnew(83)
 c deductions. percentage standard deduction or itemized.
       txp=data(7)
       sep=data(3)
@@ -6803,7 +6805,7 @@ c     Itemized Deductions
        xitded=comnew(24)*comnew(26)
       endif
       deduc=max(stded,xitded)
-      taxinc=max(0.0d0,agi-deduc-exemps)
+      taxinc=max(0.0d0,agi-deduc-exemp)
       if(law.ge.1987) then
         old=data(9)+data(10)
         mst=data(2)
@@ -6841,7 +6843,7 @@ c       calculate credit value of political contributions deduction; can
 c       take either deduction or credit
         xitded=xitded+min(data(65),100.*txp)
         deduc=max(stded,xitded)
-        taxinc=max(0.0d0,agi-deduc-exemps)
+        taxinc=max(0.0d0,agi-deduc-exemp)
 c       calculate tax with political deduction
         call mnrate(mst,taxinc,fedtax,law,poltax,prt,data)
 c       credit value is difference between tax w/ & w/out the deduction
@@ -6854,7 +6856,7 @@ c
         else if(polcr2.ge.polcr1) then
           xitded=xitded-min(data(65),100.*txp)
           deduc=max(stded,xitded)
-          taxinc=max(0.0d0,agi-deduc-exemps)
+          taxinc=max(0.0d0,agi-deduc-exemp)
           call mnrate(mst,taxinc,fedtax,law,statax,rt,data)
           polcr=min(.5*data(65),plmax(law)*txp)
         endif
@@ -7016,9 +7018,9 @@ c Marriage Credit Worksheet
          endif
         else if(earn.ge.ei(law)) then
 c
-         a=max(0.0d0, earn - exemps - stded/2.)
+         a=max(0.0d0, earn - exemp - stded/2.)
          call mnrate(1,a,fedtax,law,x1,rt,data)
-         b=max(0.0d0,taxinc - earn - exemps - stded/2.)
+         b=max(0.0d0,taxinc - earn - exemp - stded/2.)
          call mnrate(1,b,fedtax,law,x2,rt,data)
          crmar=min(crmax(law),max(0.0d0,statax-(x1+x2)))
         endif
@@ -7810,6 +7812,8 @@ c Since 2007-- Social Security Exemption
       if(law.ge.2007.and.comnew(79).gt.0) then
         exemp = exemp + perc(law)*comnew(79)
       endif
+c Missouri will fully exempt benefits beginning in tax year 2012
+      if(law.ge.2012) agi = agi - comnew(79)
 c Standard Deduction
       stded=comnew(3)
 c Itemized Deductions
@@ -10722,7 +10726,7 @@ c EITC starting 2008
 c  NORTH DAKOTA
 c  State 35
 c
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine ndtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -10733,6 +10737,7 @@ c
       dimension data(255),comnew(255)
       dimension tab77(2,7), tab79(2,6), tab83(2,8), tab87(2,8)
       dimension tab01s(2,5), tab01h(2,5), tab01m(2,5)
+      dimension tab09s(2,5), tab09h(2,5), tab09m(2,5)
       dimension xmp(1977:1986), alt(1981:2000),aif(2001:2008)
       dimension crmax(2007:2008),earmax(2007:2008),timax(2007:2008),
      &ded(2007:2008)
@@ -10761,6 +10766,12 @@ c
      &            297350., 5.04,  1.e20,  5.54/
       data tab01m/ 45200., 2.1, 109250.,  3.92,166500., 4.34,
      &            297350., 5.04,  1.e20,  5.54/
+      data tab09s/ 33950., 1.84, 82250.,  3.44,171550., 3.81,
+     &            372950., 4.42,  1.e20,  4.86/
+      data tab09h/ 45500., 1.84,117450.,  3.44,190200., 3.81,
+     &            372950., 4.42,  1.e20,  4.86/
+      data tab09m/ 56750., 1.84,137050.,  3.44,208850., 3.81,
+     &            372950., 4.42,  1.e20,  4.86/
       txp = data(7)
       mst = data(2)
       rt=0.
@@ -10898,22 +10909,32 @@ c 30% of the excess of net long-term capital gain over
 c a net short-term capital loss
         capded=max(0.0d0,data(70))
         taxinc = max(0.0d0,comnew(29)-.3*capded)
-	
-        if(mst.eq.1) then
+	if(law.le.2008) then
+         if(mst.eq.1) then
            call look(tab01s,taxinc,5,n,tax2,aif(law),0.0d0,rt2,data)
-        else if(mst.eq.4.or.mst.eq.7) then
+         else if(mst.eq.4.or.mst.eq.7) then
            call look(tab01h,taxinc,5,n,tax2,aif(law),0.0d0,rt2,data)
-        else
+         else
           tax1 = taxinc *data(3)
           call look(tab01m,tax1,5,n,stat1,aif(law),0.0d0,rt2,data)
           tax2=stat1/data(3)
-        endif
+         endif
+        else if(law.ge.2009) then
+         if(mst.eq.1) then
+           call look(tab09s,taxinc,5,n,tax2,1.0d0,0.0d0,rt2,data)
+         else if(mst.eq.4.or.mst.eq.7) then
+           call look(tab09h,taxinc,5,n,tax2,1.0d0,0.0d0,rt2,data)
+         else
+          tax1 = taxinc *data(3)
+          call look(tab09m,tax1,5,n,stat1,1.0d0,0.0d0,rt2,data)
+          tax2=stat1/data(3)
+         endif  
+        endif  
         if(tax2.lt.statax) then
           statax = tax2
           rt = rt2
         endif
-	
-        exemp=0
+	exemp=0
 c 2007 + Marriage Credit -- non-refundable
         if(law.ge.2007.and.mst.eq.2) then
           if(taxinc.gt.timax(law).and.min(data(86),data(85)).
@@ -11269,7 +11290,7 @@ c          agi=agi-twn(data(14),0.0d0,100*data(7))
 c      endif
       if(law.ge.1978)agi=agi-min(100.*data(7),data(65))
       if(law.ge.1981.and.law.le.1986)agi=agi-comnew(81)
-c Social Security Benefits are not taxable
+c Social Security Benefits are not taxable Oklahoma
       if(law.ge.1985)agi=agi-comnew(79)
 c Private Pension/Retirement exclusion
       penexc = 0.
@@ -11613,7 +11634,7 @@ c code follows different federal laws
         untax=min(.5*max(agi-unx,0.0d0),data(82))
         agi=agi+comnew(78)-untax
       endif
-c Social Security Benefits are not taxable
+c Social Security Benefits are not taxable in Oregon
       if(law.ge.1984) agi=agi-comnew(79)
       agi=max(agi,0.0d0)
 c federal tax deduction
@@ -12606,7 +12627,7 @@ c Retirement income deduction
          retded = 0.
          nold = data(9)
          divren = data(12)+data(14)+data(73)
-         retinc = data(20)+data(72)+data(92)+divren*min(1.0d0,data(9))
+         retinc = data(20)+data(72)+comnew(79)+divren*min(1.0d0,data(9))
          if(law.ge.1988) then
             if(mst.eq.1.or.mst.eq.5) then
                phase = 25000.
@@ -12631,7 +12652,7 @@ c a case when one spouse is 65 and older and another without
 c qualifying income
          else
             divren = data(12)+data(14)+data(73)
-            retinc = data(20)+data(72)+data(92)+
+            retinc = data(20)+data(72)+comnew(79)+
      &       divren*min(1.0d0,data(9))
             if(nold.eq.0) then
                retded=twn(retinc,0.0d0,data(7)*pnsion(law,1))
@@ -12951,7 +12972,7 @@ c Additional deduction of r200 for "blind" exemption
       if(law.eq.1987) agi = agi-oldded(law)*data(10)
 c Two-earner deduction is an addition to Federal AGI
       if(law.ge.1982.and.law.le.1986)agi = agi+comnew(32)
-c Social security benefits in AGI
+c Social security benefits in AGI - are not taxable in Virginia
       if(law.ge.1984) agi = agi-comnew(79)
 c Who must file
       if(law.ge.1979.and.law.le.1986) then
@@ -13266,19 +13287,36 @@ c 2earner deduc
       if(law.ge.1982.and.law.le.1986)agi = agi+comnew(32)
 c State Income Tax Refund
       if(law.ge.1984)agi = agi-data(22)
-c ssagi
-      if(law.ge.1984.and.law.le.1987)agi = agi-comnew(79)
-c surviving Spouse deduction
-      if(law.ge.1981.and.mst.eq.5) agi = agi-twn(agi,0.0d0,8000.0d0)
+c ssagi are exempt from state income tax 1984-1986 years only
+      if(law.ge.1984.and.law.le.1986)agi = agi-comnew(79)
 c Senior citizen or disability deduction
       oldded = 0.
-      if(data(9).gt.0.or.data(79).gt.0) then
-       if(mst.eq.2) then
-        oldded = min(8000.,data(85)+.5*comnew(79)) + 
-     &	min(8000.,data(86)+.5*comnew(79))
-       else
-        oldded = min(data(11)+comnew(79),8000.0d0)
-       endif
+      nold = data(9)
+      if(nold.eq.1) then
+         oldded = min(agi,8000.0d0)
+c Married couple and only one person is elderly
+	 if(mst.eq.2) then
+           agimod  = agi - data(11) 
+           agih = .5*agimod + data(85)
+           oldded = min(agih,8000.0d0) 
+	 endif
+      else if (nold.eq.2) then
+         agimod  = agi - data(11) 
+         agih = .5*agimod + data(85)
+	 agiw = .5*agimod + data(86)
+         oldded = min(agih,8000.0d0)+min(agiw,8000.0d0) 
+      endif 
+c disable people 
+      if(nold.eq.0.and.comnew(79).gt.0.and.
+     & (law.le.1983.and.law.ge.1987)) then
+        if(mst.ne.2) then
+          oldded = min(agi,8000.0d0)
+        else
+          agimod = agi - data(11) - comnew(79)
+          agih = .5*agimod + data(85) + .5*comnew(79)
+          agiw = .5*agimod + data(86) + .5*comnew(79)
+	  oldded = min(agih,8000.0d0)+min(agiw,8000.0d0) 
+        endif
       endif
       agi = max(0.0d0,agi - oldded)
 c The standard deduction as well as all itemized deductions have

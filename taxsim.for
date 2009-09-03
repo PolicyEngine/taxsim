@@ -13038,8 +13038,8 @@ c       income limits
 c   Since 1987 line 1 in Minnesota Form M-1 is Federal Taxable Income.
 c   Our code repeats calculations with Federal AGI in Federal Form ,and
 c   Minnesota taxinc is the same if it had been calculated from Fed. taxinc
-      exemps=0.
-      if(law.ge.1987) exemps=comnew(83)
+      exemp=0.
+      if(law.ge.1987) exemp=comnew(83)
 c deductions. percentage standard deduction or itemized.
       txp=data(7)
       sep=data(3)
@@ -13070,7 +13070,7 @@ c     Itemized Deductions
        xitded=comnew(24)*comnew(26)
       endif
       deduc=max(stded,xitded)
-      taxinc=max(0.0d0,agi-deduc-exemps)
+      taxinc=max(0.0d0,agi-deduc-exemp)
       if(law.ge.1987) then
         old=data(9)+data(10)
         mst=data(2)
@@ -13108,7 +13108,7 @@ c       calculate credit value of political contributions deduction; can
 c       take either deduction or credit
         xitded=xitded+min(data(65),100.*txp)
         deduc=max(stded,xitded)
-        taxinc=max(0.0d0,agi-deduc-exemps)
+        taxinc=max(0.0d0,agi-deduc-exemp)
 c       calculate tax with political deduction
         call mnrate(mst,taxinc,fedtax,law,poltax,prt,data)
 c       credit value is difference between tax w/ & w/out the deduction
@@ -13121,7 +13121,7 @@ c
         else if(polcr2.ge.polcr1) then
           xitded=xitded-min(data(65),100.*txp)
           deduc=max(stded,xitded)
-          taxinc=max(0.0d0,agi-deduc-exemps)
+          taxinc=max(0.0d0,agi-deduc-exemp)
           call mnrate(mst,taxinc,fedtax,law,statax,rt,data)
           polcr=min(.5*data(65),plmax(law)*txp)
         endif
@@ -13283,9 +13283,9 @@ c Marriage Credit Worksheet
          endif
         else if(earn.ge.ei(law)) then
 c
-         a=max(0.0d0, earn - exemps - stded/2.)
+         a=max(0.0d0, earn - exemp - stded/2.)
          call mnrate(1,a,fedtax,law,x1,rt,data)
-         b=max(0.0d0,taxinc - earn - exemps - stded/2.)
+         b=max(0.0d0,taxinc - earn - exemp - stded/2.)
          call mnrate(1,b,fedtax,law,x2,rt,data)
          crmar=min(crmax(law),max(0.0d0,statax-(x1+x2)))
         endif

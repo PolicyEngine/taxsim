@@ -19,8 +19,8 @@ c           +max(0.,data79)+data82+data91;
       character*8 date
       character*10 time,zone
       integer values(8),sgn
+      open(32,file='/tmp/taxsim.out',status='unknown')
       nrec = 0
-      open(unit=41,file='/tmp/taxsim',status='unknown')     
       call date_and_time(date,time,zone,values)
       if(date(1:6).gt.'200911') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
@@ -44,7 +44,6 @@ c           +max(0.,data79)+data82+data91;
          x(i) = 0.
 4     continue
       read(*,*,end=999,err=998) (x(i),i=1,nx)
-c      write(41,*) ':',x,':'
       if(x(2).eq.256) then
            write(0,*) 'TAXSIM OK (Version 9.0 20090421) ',date
            stop
@@ -171,7 +170,7 @@ c -1 is a special state code meaning do all states
          data(86) = data86      
          data(159) = data159
          data(6) = istate
-         if(data(100).eq.-1) write(0,*) ' base calculation '
+c        if(data(100).eq.-1) write(0,*) ' base calculation '
          call tcalc (data,lawyr)
          do 110 i=1,255
             d(i) = comnew(i)
@@ -183,8 +182,8 @@ c -1 is a special state code meaning do all states
          fold = comnew(1)
          agiold = comnew(2)
          sold = comnew(74)
-c         if(data(100).eq.-1)
-c    &     write(0,1300) (data(i),i=1,160),(comnew(i),i=1,160)
+          if(data(100).eq.-1)
+     &     write(32,1300) (data(i),i=1,160),(comnew(i),i=1,160)
 1300     format(16(10f10.2/)//(16(10f10.2/)//))
          frate = 0.
          srate = 0.
@@ -214,10 +213,10 @@ c    &     write(0,1300) (data(i),i=1,160),(comnew(i),i=1,160)
             snew  = comnew(74)
             frate =100*     (fnew - fold)/fdiff
             srate =100*     (snew - sold)/fdiff
-            if(data(100).eq.-1)write(0,*) 'frate,fnew,fold,fdiff',
-     & frate,fnew,fold,fdiff
-            if(data(100).eq.-2) write(0,*) snew,sold,fdiff,
-     & (int(s(i)),i=1,12)
+c           if(data(100).eq.-1)write(0,*) 'frate,fnew,fold,fdiff',
+c    & frate,fnew,fold,fdiff
+c           if(data(100).eq.-2) write(0,*) snew,sold,fdiff,
+c    & (int(s(i)),i=1,12)
             ftan  = comnew(72)
             if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
          endif
@@ -289,7 +288,7 @@ c    &     write(0,1300) (data(i),i=1,160),(comnew(i),i=1,160)
         write(6,2) '  22. Long Term Gains       ',  x(22)
         write(6,*) ' '
       endif
-      if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
+c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       if(idtl.lt.0.or.idtl.gt.5) then
          write(0,*) 'Debug Flag out of bounds   : ',idtl
          write(0,*) '(should not occur)'
@@ -357,19 +356,19 @@ c Compulsory itemization
       data(4) = -1
       call tcalc2(data,lawyr)
       taxitm = comnew(1) + comnew(74)
-      if(data(100).eq.-1)write(0,*)'taxitm=',taxitm,comnew(1),comnew(74)
+c     if(data(100).eq.-1)write(0,*)'taxitm=',taxitm,comnew(1),comnew(74)
 
 c Compulsory standard deduction
       data(4) = -2
       call tcalc2(data,lawyr)
       taxstd = comnew(1) + comnew(74)
-      if(data(100).eq.-1)write(0,*)'taxstd=',taxstd,comnew(1),comnew(74)
+c     if(data(100).eq.-1)write(0,*)'taxstd=',taxstd,comnew(1),comnew(74)
 
 c If itemization is better, use it
       if(taxitm.lt.taxstd) then
          data(04) = -1
          call tcalc2(data,lawyr)
-         if(data(100).eq.-1)write(0,*)'use taxitm',comnew(1),comnew(74)
+c        if(data(100).eq.-1)write(0,*)'use taxitm',comnew(1),comnew(74)
       endif
       return
       end
@@ -381,6 +380,10 @@ c If itemization is better, use it
       common/newshr/comnew(255)
       data(50)=0.
       call nlaw(data,lawyr)
+      if(data(100).eq.-1) then
+        write(32,100) (data(i),i=1,170),(comnew(i),i=1,180)
+      endif
+100   format(17(10f8.2/)/18(10f8.2/)////)
       do 10 i=1,3
       if(data(100).eq.-1) write(0,*) ' iteration ',i
         call nlaw(data,lawyr)
@@ -695,7 +698,7 @@ c
      9  .02900, .02900, .02900, .02900, .02900,
      &  .02900, .02900, .02900, 11*.02900/
 c
-      share = data(201)
+      share = data(200)
       share1 = share
       share2 = 1.-share
       wages = data(11)
@@ -2490,13 +2493,13 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,c133,c134,c135,c136,taxng,sch10,sch20,sch25,
-     &c141,c142,paddcr,raddcr,at28,c146,c147,c148,c149,c150,
+     &pxmp,rxmp,paddcr,raddcr,c135,c136,taxng,sch10,sch20,sch25,
+     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
      & eapct(2001:2013),exclds(1998:2013)
-      dimension zbrack(3,1987:2009), bbrack(3,1987:2009)
+      dimension zbrack(3,1987:2010), bbrack(3,1987:2010)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
       dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
@@ -2528,10 +2531,10 @@ c
      &   438., 5*457.,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
      1  2210.,2271.,2312.,2353., 2428.,2506.,2547.,2604.,2662.,2747.,
-     1  2853.,2917.,5*3043.,
+     1  2853.,2917.,3043.,4*3050.,
      2   851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
      2  3656.,3756.,3816.,3888., 4008.,4140.,4204.,4300.,4400.,4536.,
-     2  4716.,4824.,5*5028.,
+     2  4716.,4824.,5028.,4*5036.,
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
      &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
      &   438.,5*457,
@@ -2544,13 +2547,13 @@ c
       data amax/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
-     & 11750.,12120.,12590.,12880.,5*13440.,
+     & 11750.,12120.,12590.,12880.,13440.,4*13460.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25750.,26473.,26928.,27413.,28281.,29201.,29666.,30338.,
-     1 31030.,32001.,33241.,33995.,5*35463.,
+     1 31030.,32001.,33241.,33995.,35463.,4*35535.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30580.,31152.,32121.,33178.,33692.,34458.,
-     2 35263.,36348.,37783.,38646.,5*40295.,
+     2 35263.,36348.,37783.,38646.,40295.,4*40363.,
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
      & 13750.,14120.,14590.,6*15880.,
@@ -2564,13 +2567,13 @@ c
 c           1      2      3      4      5      6      7      8
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 6050.,
-     & 6240., 6390., 6530., 6740., 7000.,7160.,5*7470.,
+     & 6240., 6390., 6550., 6740., 7000.,7160.,7470.,4*7480,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111290.,11610.,11930.,12260.,12460.,12690.,13090.,13520.,
-     113730.,14040.,14370.,14810.,15390.,15740.,5*16420.,
+     113730.,14040.,14370.,14810.,15390.,15740.,16420.,4*16450.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211290.,11610.,11930.,12260.,12460.,12690.,13090.,13520.,
-     213730.,14040.,14370.,14810.,15390.,15740.,5*16420.,
+     213730.,14040.,14370.,14810.,15390.,15740.,16420.,4*16450.,
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 7050.,
      & 7240., 7390., 8550., 8750., 9000.,3*10160.,3*7240.,
@@ -2629,7 +2632,7 @@ c
      &             4750., 9500., 7000., 4850., 9700., 7150.,
      &             5000.,10000., 7300., 5150.,10300., 7550.,
      &             5350.,10700., 7850., 5450.,10900., 8000.,
-     &             5700.,11400., 8350./
+     &             5700.,11400., 8350., 5700.,11400., 8400./
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
@@ -2637,7 +2640,7 @@ c
      &            1050., 850.,1050.,1100., 850.,1100.,1100., 900.,1100.,
      &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
      &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
-     &            1350.,1050.,1350.,1400.,1100.,1400./
+     &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1400.,1400./
 
       data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
      & 6*48000./
@@ -2652,7 +2655,7 @@ c
      &6050.,6250.,6400., 5*6700/
       gencr = 0.
       xndx = xndxa(lawyr)
-      if(lawyr.le.2009) then
+      if(lawyr.le.2010) then
         exema  = exem(lawyr)
         zbrmia = zbrmin(lawyr)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
@@ -2661,13 +2664,13 @@ c
         if(lawyr.ge.1997) dylim = dy(lawyr)
         if(lawyr.ge.1998) exds = exclds(lawyr)
       else
-        exema  = exem(2009)*xndx/xndxa(2009)
-        zbrmia = zbrmin(2009)*xndx/xndxa(2009)
-        hplm = hopelm(2009)*xndx/xndxa(2009)
-        phasa  = phas(2009)*xndx/xndxa(2009)
-        dstdea = dstded(2009)*xndx/xndxa(2009)
-        dylim = dy(2009)*xndx/xndxa(2009)
-        exds = exclds(2009)*xndx/xndxa(2009)
+        exema  = exem(2010)*xndx/xndxa(2010)
+        zbrmia = zbrmin(2010)*xndx/xndxa(2010)
+        hplm = hopelm(2010)*xndx/xndxa(2010)
+        phasa  = phas(2010)*xndx/xndxa(2010)
+        dstdea = dstded(2010)*xndx/xndxa(2010)
+        dylim = dy(2010)*xndx/xndxa(2010)
+        exds = exclds(2010)*xndx/xndxa(2010)
       endif
 c normal numbers for EITC
       if(lawyr.le.2009) then
@@ -3749,7 +3752,10 @@ c EITC parameters
 	 am = amaxa(ieic,nearn)
 c ARRA 2009 and 2010 only 
          if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0) then 
-             if(data(8)-data(107)-data(108).gt.2) crm = 5657.
+             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2009) 
+     &       crm = 5657.
+             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2010) 
+     &       crm = 5666.
 	     if(data(2).eq.2) then
 	       if(ieic.eq.0) then
 	         ym = 12470.
@@ -4827,6 +4833,18 @@ c
          tmrtab(i) = tmr05(i)
          if(iwil.ne.0) tmrtab(i) = tmrw05(i)
 52       continue
+         if(extnd(47).gt.0) then
+           do 521 j= 0,2
+           tmrtab(4+7*j) = .28
+	   tmrtab(5+7*j) = .31
+           tmrtab(6+7*j) = .36
+521        tmrtab(7+7*j) = .396
+         endif 
+         if(extnd(45).gt.0) then
+           do 522 j= 0,2
+           tmrtab(6+7*j) = extnd(45)
+522        tmrtab(7+7*j) = extnd(45)
+         endif
       elseif(lawyr.eq.2006) then
          do 61 i=1,3
 61       ibeg(i) = ibeg06(i)
@@ -4865,6 +4883,11 @@ c dems08
            do 843 j= 0,2
 843        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
          endif
+         if(extnd(45).gt.0) then
+           do 844 j= 0,2
+           tmrtab(6+7*j) = extnd(45)
+844        tmrtab(7+7*j) = extnd(45)
+         endif
       elseif(lawyr.eq.2010) then
          do 85 i=1,3
 85       ibeg(i) = ibeg10(i)
@@ -4887,6 +4910,11 @@ c Marty's effect for 2010
            do 863 j= 0,2
 863        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
          endif
+	 if(extnd(45).gt.0) then
+           do 864 j= 0,2
+           tmrtab(6+7*j) = extnd(45)
+864        tmrtab(7+7*j) = extnd(45)
+         endif
       elseif(lawyr.eq.2011) then
           if(extnd(9).gt.0) then
             do 91 i=1,3
@@ -4901,6 +4929,13 @@ c Marty's effect for 2010
             toptab(i) = top11(i)
 94          tmrtab(i) = tmr11(i)
           endif
+c extnd(45) - the toppest rate is 28% in 2011
+	  if(extnd(45).gt.0) then
+           do 944 j= 0,2
+             tmrtab(4+6*j) = extnd(45)         
+             tmrtab(5+6*j) = extnd(45)
+944          tmrtab(6+6*j) = extnd(45)
+         endif
       elseif(lawyr.eq.2012) then
           if(extnd(9).eq.1) then
             do 95 i=1,3
@@ -4914,6 +4949,13 @@ c Marty's effect for 2010
             do 98 i=1,18
             toptab(i) = top11(i)*x2012/x2011
 98          tmrtab(i) = tmr11(i)
+          endif
+c extnd(45) - the toppest rate is 28% in 2012
+	  if(extnd(45).gt.0) then
+           do 984 j= 0,2
+             tmrtab(4+6*j) = extnd(45)         
+             tmrtab(5+6*j) = extnd(45)
+984          tmrtab(6+6*j) = extnd(45)
           endif
       elseif(lawyr.eq.2013) then
           if(extnd(9).eq.1) then
@@ -4929,6 +4971,27 @@ c Marty's effect for 2010
             toptab(i) = top11(i)*x2013/x2011
 902         tmrtab(i) = tmr11(i)
           endif
+cextd(45) - the toppest rate is 28% in 2013
+	  if(extnd(45).gt.0) then
+           do 904 j= 0,2
+            tmrtab(4+6*j) = extnd(45)         
+            tmrtab(5+6*j) = extnd(45)
+904         tmrtab(6+6*j) = extnd(45)
+          endif
+      endif
+      if(extnd(46).gt.0) then
+        if(lawyr.ge.2011) then
+c extnd(46) adds a little to the 3 top bracket rates 2011+
+           do 905 j= 0,2
+c             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
+c             tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
+905          tmrtab(6+6*j) = tmrtab(6+6*j) + extnd(46)
+        else
+c extnd(46) adds a little to the 2 top bracket rates 2001-2010
+           do 906 j= 0,2
+c             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
+906          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
+        endif
       endif
 c 15% rate bracket for joint returns as percentage of 15% for singles
 
@@ -5038,6 +5101,11 @@ c Mark Wilhelm special amounts
      & max(0.0d0,min(taxinc,brac15)-taxin9)))
        endif
        taxltg=sch10+sch20+sch25
+       if(extnd(48).gt.0.and.lawyr.eq.2005) then
+c extnd48 changes the top rate a little for the year 2005
+          do 999 j= 0,2
+999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
+       endif
        if(lawyr.ge.2004) then 
 c line-by-line calculations for the year 2004        
           xl15 = min(brac15,taxinc)
@@ -5062,12 +5130,10 @@ c non-gain taxable income for 2004
 1000      itab = itab+1
           if (faster.le.toptab(itab)) goto 201
           rate = tmrtab(itab)*ratmul
-          if(rate.eq..28) at28 = (faster-toptab(itab-1))/sepret
           acc = acc+rate*(toptab(itab)-toptab(itab-1))
           goto 1000
 201       continue
           rate = tmrtab(itab)*ratmul
-          if(rate.eq..28) at28 = (faster-toptab(itab-1))/sepret
           taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
           bpng = toptab(itab-1)
           if(faster.le.0) rate = 0.
@@ -5100,11 +5166,10 @@ c
          tax = taxng+taxltg
          bp = bpng
       endif
+      comnew(145) = rate
       rate =rate +r10+r20
       comnew(96) =regtax-tax
       comnew(90) = bp
-      comnew(145) = at28
-c
       return
       end
 c
@@ -6138,9 +6203,9 @@ c
       common /tab10/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,16600.,67450.,136100.,207400.,370350.,1.e29,
-     2 0.,11850.,45150.,116600.,188875.,370350.,1.e29,
-     3 0., 8300.,33725., 81650.,170350.,370350.,1.e29/
+     1 0.,16750.,68000.,137300.,209250.,373650.,1.e29,
+     2 0.,11950.,45550.,117650.,190550.,373650.,1.e29,
+     3 0., 8375.,34000., 82400.,171850.,373650.,1.e29/
       data tmrtab /
      1 0.,.10,.15,.25,.28,.33,.35,
      2 0.,.10,.15,.25,.28,.33,.35,

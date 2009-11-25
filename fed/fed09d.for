@@ -6,6 +6,8 @@ c
       subroutine nlaw(data,lawyr)
       implicit double precision (A-H,O-Z)
       common /newshr/ comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255)
       integer lawyr
       do 1 i=1,255
@@ -21,10 +23,14 @@ c
      &data(100)
       data(3) = 1.
       if(data(2).eq.3.or.data(2).eq.6) data(3) = 2.
+      i = extnd(49)
+      datai = data(i)
+      if(i.gt.0) data(i) = 0.
       if (lawyr.le.1978) call law60(data,lawyr)
       if (lawyr.ge.1979.and.lawyr.le.1986) call law79(data,lawyr)
       if (lawyr.ge.1987.and.lawyr.le.2013) call law87(data,lawyr)
       if(comnew(29).eq.0.) comnew(100)=0.
+      if(i.gt.0) data(i) = datai
 c
       return
       end

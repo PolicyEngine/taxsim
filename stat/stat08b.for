@@ -2570,7 +2570,7 @@ c     Updated through 2008
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
 c      dimension tab99(8,2),tab00(7,2),tab98(7,2)
-      dimension tab99(7,2),tab00(6,2),tab98(6,2)
+      dimension tab99(7,2),tab00(6,2),tab98(6,2),tab09(7,2)
       dimension tab(2,17),tab77(17),tab79(17),tab80(17)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)
       dimension data(255),comnew(255),xmp(1977:2008,3),ded(1977:1986),
@@ -2604,6 +2604,8 @@ c    & 1.e20, 5.95/
      & 18000., 5.2, 23000., 5.6, 58000., 5.95,1.e20, 6.4/
       data tab00 /   3000., 2.2,  8000., 3.9,18000., 4.8,
      & 23000., 5.2, 58000., 5.55, 1.e20, 5.95/
+      data tab09 /   2000., 2.2,  5000., 3.9,10000., 4.8,
+     & 20000., 5.2, 25000., 5.55,60000., 5.55,1.e20, 6.95/
       data tab77/1.6,2.2,3.3,4.4,5.5,6.6,7.7,3*8.8,9.3,9.9,
      &           12.1,13.2,15.4,16.5,19.8/
       data tab79/1.5,2.1,3.15,4.3,5.35,6.4,7.45,8.4,8.5,8.6,
@@ -2753,11 +2755,18 @@ c for all income levels
              call look(tab99,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
              statax = min(statax,stath+statw)
            endif
-      else if(law.ge.2000) then
+      else if(law.ge.2000.and.law.le.2008) then
           call look(tab00,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
           if(mst.eq.2.and.agi.gt.0) then
             call look(tab00,taxinh,6,n,stath,1.0d0,0.0d0,rt,data)
             call look(tab00,taxinw,6,n,statw,1.0d0,0.0d0,rt,data)
+            statax = min(statax,stath+statw)
+          endif
+      else if(law.ge.2009) then
+          call look(tab09,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
+          if(mst.eq.2.and.agi.gt.0) then
+            call look(tab09,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
+            call look(tab09,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
             statax = min(statax,stath+statw)
           endif
       endif
@@ -2876,14 +2885,15 @@ c  government employee pnsion exclusion
       endif
 c  Standard Deduction
       if(law.le.1981) then
-        stded = data(7)* twn(.1*agi,0.0d0,1000./data(3))
+        stded = twn(.1*agi,0.0d0,1000./data(3))
       else if(law.ge.1982.and.law.le.1986) then
-        stded = data(7)* 1000./data(3)
-      else if((law.ge.1987.and.law.le.2005).or.law.ge.2008) then
-        stded = data(7)* 2000./data(3)
-	if(law.eq.2008) stded = stded + min(data(51),500.0d0)*data(7)
+        stded = 1000./data(3)
+      else if(law.ge.1987.and.law.le.2005) then
+        stded = 2000./data(3)
       else if(law.eq.2006.or.law.eq.2007) then
-        stded = data(7)* 2500./data(3)
+        stded = 2500./data(3)
+      else if (law.eq.2008) then
+        stded = 4000./data(3)
       endif
 c  Itemized Deductions
       xitded = 0.
@@ -2938,6 +2948,7 @@ c  Taxable Income
           statax = min(taxit,taxst)
         endif
       endif
+c      if(law.eq.2007)write(9,*) 'taxinc statax',taxinc,statax
 c  Credits
       credit = 0.
 c  Credit for D.C. campaign contributions through 1988
@@ -3266,6 +3277,7 @@ c   Updated through 2008
       dimension htab01(2,9),stab01(2,9)
       dimension htab02(2,9),stab02(2,9)
       dimension htab07(2,9),stab07(2,9)
+      dimension htab09(2,12),stab09(2,12)
       dimension food(1977:1998)
       dimension food08(2,8)
       double precision lowcr
@@ -3300,6 +3312,10 @@ c   separate tax rates for single&married and heads of households
       data stab07/     2400.,  1.40,  4800.,  3.20,   9600.,  5.50,
      & 14400.,  6.40, 19200.,  6.80, 24000.,  7.20,  36000.,  7.60,
      & 48000.,  7.90,  1.e20,  8.25/
+      data stab09/     2400.,  1.40,  4800.,  3.20,   9600.,  5.50,
+     & 14400.,  6.40, 19200.,  6.80, 24000.,  7.20,  36000.,  7.60,
+     & 48000.,  7.90,150000.,  8.25,175000.,  9.00, 200000., 10.00,
+     &  1.e20, 11./
       data htab77/      500.,  2.25,  1000.,  2.75,   1500.,  3.90,
      &  2000.,  4.10,  3000.,  5.50,  5000.,  6.60,  10000.,  7.90,
      & 20000.,  9.15, 30000., 10.05, 40000., 10.50,  60000., 10.75,
@@ -3325,6 +3341,10 @@ c   separate tax rates for single&married and heads of households
       data htab07/     3600.,  1.40,  7200.,  3.20,  14400.,  5.50,
      & 21600.,  6.40, 28800.,  6.80, 36000.,  7.20,  54000.,  7.60,
      & 72000.,  7.90, 1.e20,   8.25/
+      data htab09/     3600.,  1.40,  7200.,  3.20,  14400.,  5.50,
+     & 21600.,  6.40, 28800.,  6.80, 36000.,  7.20,  45000.,  7.60,
+     & 72000.,  7.90,225000.,  8.25,262500.,  9.00, 300000., 10.00,
+     &  1.e20, 11./
 c    arrays for changing excise tax exemption amounts
       data ex77/ 5000.,   40.,  6000.,  32.,   7000.,   28.,
      &  8000.,  26.,   9000.,   22., 10000.,   20.,  11000.,   17.,
@@ -3414,8 +3434,10 @@ c For years before 1987 std(law,mst) is the zero bracket amount
               call look(htab01,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
              elseif(law.ge.2002.and.law.le.2006) then
               call look(htab02,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-             elseif(law.ge.2007) then
+             elseif(law.ge.2007.and.law.le.2008) then
               call look(htab07,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
+             elseif(law.ge.2009) then
+              call look(htab09,taxinc,12,n,statax,1.0d00,0.0d0,rt,data)
              endif
         elseif(mst.ne.4.and.mst.ne.7) then
              taxy = taxinc
@@ -3434,8 +3456,10 @@ c For years before 1987 std(law,mst) is the zero bracket amount
               call look(stab01,taxy,9,n,statax,1.0d00,0.0d0,rt,data)
              elseif(law.ge.2002.and.law.le.2006) then
               call look(stab02,taxy,9,n,statax,1.0d00,0.0d0,rt,data)
-             elseif(law.ge.2007) then
+             elseif(law.ge.2007.and.law.le.2008) then
               call look(stab07,taxy,9,n,statax,1.0d00,0.0d0,rt,data)
+             elseif(law.ge.2009) then
+              call look(stab09,taxy,12,n,statax,1.0d00,0.0d0,rt,data)
              endif
              if(mst.eq.2)statax=statax*2.
         endif
@@ -5014,6 +5038,7 @@ c     real yindx(3), fed(7), aif(1977:1993)
       dimension tabm06(2,4), tabs06(2,4), tabh06(2,4)
       dimension tabm07(2,4), tabs07(2,4), tabh07(2,4)     
       dimension tabm08(2,4), tabs08(2,4), tabh08(2,4)
+      dimension tabm09(2,4), tabs09(2,4), tabh09(2,4)
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax
       integer sep
 c Standard Deductions for married couples 2003+
@@ -5119,6 +5144,10 @@ c 2008
       data tabm08/ 9750., 2., 19450., 4.5, 38900., 7., 1.e20, 8.5/
       data tabs08/ 4850., 2.,  9700., 4.5, 19450., 7., 1.e20, 8.5/
       data tabh08/ 7300., 2., 14550., 4.5, 29200., 7., 1.e20, 8.5/
+c 2009
+      data tabm09/10100., 2., 20100., 4.5, 40300., 7., 1.e20, 8.5/
+      data tabs09/ 5050., 2., 10050., 4.5, 20150., 7., 1.e20, 8.5/
+      data tabh09/ 7600., 2., 15100., 4.5, 30200., 7., 1.e20, 8.5/
 c
       data mxmp/ 40000., 55., 50000., 65., 1.e20, 30./
       data sxmp/ 20000., 55., 25000., 65., 1.e20, 30./
@@ -5346,6 +5375,14 @@ c before 1978, heads of household are taxed at the single rate
         else
           call look(tabm08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
         endif
+      else if(law.eq.2009) then
+        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
+          call look(tabs09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+        else if(mst.eq.4.or.mst.eq.7) then
+          call look(tabh09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+        else
+          call look(tabm09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+        endif
       endif
 c Low-Income Tax Credit for 1997 and on--------------
       if(law.ge.1997.and.taxinc.le.2000.) statax=0.
@@ -5466,10 +5503,10 @@ c   Updated through 2008
       data tab01/1000.,2.,2000.,3.,3000.,4.,1.e20,4.8/
       data tab02/1000.,2.,2000.,3.,3000.,4.,1.e20,4.75/
 c New Rates for 2008+
-      data tab08s/1000.,2.,2000.,3.,3000.,4.,150000.,4.75,
-     &300000.,5.,500000.,5.25,1000000.,5.5,1.e20,6.25/
-      data tab08m/1000.,2.,2000.,3.,3000.,4.,200000.,4.75,
-     &350000.,5.,500000.,5.25,1000000.,5.5,1.e20,6.25/
+      data tab08s/1000.,2.,2000.,3.,3000.,4.,15.e4,4.75,
+     &3.e5,5.,5.e5,5.25,1.e6,5.5,1.e20,6.25/
+      data tab08m/1000.,2.,2000.,3.,3000.,4.,2.e5,4.75,
+     &35.e4,5.,5.e5,5.25,1.e6,5.5,1.e20,6.25/
 c
       data tab / 1000., 2., 2000., 3., 3000., 4., 1.e20,5. /
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
@@ -5841,7 +5878,7 @@ c Blind and Dependent Exemptions
       if(law.ne.1989.or.law.ne.2001) taxbin= max(0.0d0,binc-bded-exemp)
       if(law.eq.2001) taxbin= max(0.0d0,
      &binc-bded-exemp-data(58)-data(59))
-c SPECIFIC ORDER in which deductions/exemptions must be taken
+c Specific order in which deductions/exemptions must be taken
       if(law.le.1989) then
        loss1=0.
        loss2=0.
@@ -5927,8 +5964,7 @@ c     no tax status determination and sales tax credit
        else if(s.eq.2) then
         if(agi.le.nts(law,2)) then
           ntscr=pretax
-        else if((agi.le.21000..and.agi.gt.nts(law,2)).and.
-     &     (pretax.ge..1*(agi-nts(law,2)))) then
+        else if(agi.le.21000..and.agi.gt.nts(law,2)) then
            txcr=max(pretax-((agi-nts(law,2))*.1),0.0d0)
         endif
        endif
@@ -5936,25 +5972,23 @@ c     no tax status determination and sales tax credit
        if(s.eq.1) then
           if(agi.le.nts(law,1))then
              ntscr=pretax
-          else if((agi.gt.nts(law,1).and.agi.le.14000.).and.
-     &       (pretax.ge..1*(agi-nts(law,1)))) then
-             txcr=pretax - .1*(agi - nts(law,1))
+          else if(agi.gt.nts(law,1).and.agi.le.14000.) then
+	     txcr=max(0.0d0,pretax - .1*(agi - nts(law,1)))
           endif
        else if(s.eq.2) then
           numdep = data(8)
           if(mst.eq.7.or.mst.eq.4) then
-            ntsr  = nts  (law,2)
-            licrr = licrh(law)
-          elseif (mst.eq.2) then
-            ntsr  = nts  (law,2) + add(law)*data(7)
-            licrr = licrm(law)
-          endif
+            ntsr  = nts  (law,2) 
+            licrr = licrh(law) 
+	  elseif (mst.eq.2) then
+            ntsr  = nts  (law,2) + add(law)
+	    licrr = licrm(law)
+	  endif
           if (agi.le.ntsr + numdep * 1000.) then
              ntscr = pretax
-          else if(agi.gt.ntsr.and.
-     &       agi.le.(licrr + numdep * 1750.).and.
-     &       pretax.gt..1*(agi-ntsr - numdep * 1000.)) then
-             txcr=pretax-0.1*(agi-ntsr-1000.*numdep)
+          else if(agi.gt.ntsr+numdep*1000.and.
+     &	  agi.le.licrr+numdep*1750.)then
+             txcr=max(0.0d0,pretax-0.1*(agi - ntsr - numdep*1000))
           endif
        endif
       else
@@ -5970,7 +6004,7 @@ c 2001 State Earned Income Credit 15% of federal
         if(law.ge.1997.and.law.le.2000) earncr = .1*comnew(59)
         if(law.ge.2001) earncr = .15*comnew(59)
          statax = statax - earncr
-         credit = credit + earncr
+	 credit = credit + earncr
       endif
       return
       end
@@ -6136,24 +6170,25 @@ c fuel credits are unevenly adjusted 1985-2005
       else if(law.ge.2006) then
 c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1.)*cin2(law)
-         if(law.eq.2006)fuel=max(0.0d0,(fc-.035*data(159)))*.76
+	 if(law.eq.2006)fuel=max(0.0d0,(fc-.035*data(159)))*.76
          if(law.eq.2007)fuel=max(0.0d0,(fc-.035*data(159)))*.53
 	 if(law.eq.2008)fuel=max(0.0d0,(fc-.035*data(159)))*.5
       endif
 c Alternate Credit
-      if(law.ge.1984) then
-         num = 2
-         if(amex.ge.3) then
-           num = 3
-         else if(amex.le.1) then
-          num = 1
-         endif
-         if(data(159).le.altmax(num,law)) then
-           fuel  = max(fuel,.7 * max(0.0d0,flmax(law)-.11*data(159)))
-           if(law.le.2006) fuel = .76*fuel
-           if(law.ge.2007) fuel = .53*fuel
-         endif
-      endif
+c      if(law.ge.1984) then
+c         num = 2
+c         if(amex.ge.3) then
+c           num = 3
+c         else if(amex.le.1) then
+c          num = 1
+c         endif
+c         if(data(159).le.altmax(num,law)) then
+c           fuel  = max(fuel,.7 * max(0.0d0,flmax(law)-.11*data(159)))
+c         endif
+c      endif
+       if(law.le.2006) fuel = .76*fuel
+       if(law.eq.2007) fuel = .53*fuel
+       if(law.eq.2008) fuel = .65*fuel
 c Earned income credit since 2008
       earncr = 0.
       if(law.eq.2008) earncr = .1*comnew(59)
@@ -9631,7 +9666,8 @@ c  with a Modified AGI of $16k or less
       endif
 c Since 2007 -- Working families tax credit
       earncr = 0.
-      if(law.ge.2007) earncr = .08*comnew(59)
+      if(law.eq.2007) earncr = .08*comnew(59)
+      if(law.eq.2008) earncr = .1 *comnew(59)
       credit = ycred + xtra + chcr + pcred + earncr
       statax=statax-credit
       return
@@ -10726,7 +10762,7 @@ c EITC starting 2008
 c  NORTH DAKOTA
 c  State 35
 c
-c  Updated through 2009
+c  Updated through 2008
 c
       subroutine ndtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -10965,7 +11001,7 @@ c
       dimension data(255),comnew(255),tab(2,8),tab77(2,6)
       dimension tab83(8,8),sentab(2,6),tab93(2,9),tab96(2,9),tab97(2,9)
      &,tab98(2,9),tab99(2,9),tab00(2,9),tab01(2,9),tab05(2,9),tab06(2,9)
-     & ,tab07(2,9),tab08(2,9)
+     & ,tab07(2,9),tab08(2,9),tab09(2,9)
      &,xmp(1977:2008),cred(2005:2008)
       data xmp / 19* 650., 750., 850., 950., 1050.,1100.,1150.,1200.,
      & 1250.,1300.,1350.,1400.,1450.,1500./
@@ -11015,6 +11051,9 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
       data tab08/ 5000., .618,10000.,1.236,15000., 2.473, 20000.,3.091,
      &           40000.,3.708,80000.,4.327,100000.,4.945,200000.,5.741,
      &           1.e20, 6.240/
+      data tab09/ 5000., .587,10000.,1.174,15000., 2.348, 20000.,2.935,
+     &           40000.,3.521,80000.,4.109,100000.,4.695,200000.,5.451,
+     &           1.e20, 5.925/
       data sentab/500., 0., 1500., 25., 3000., 50., 5000., 80.,
      & 8000., 130., 1.e20, 200./
       rt=0.
@@ -11161,6 +11200,8 @@ c         method 2
           call look(tab07,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.eq.2008) then
           call look(tab08,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
+        else if(law.eq.2009) then
+          call look(tab09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
         endif
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
@@ -12801,6 +12842,10 @@ c
      &            307050., 9.  , 1.e20 , 9.5/
       data tab02h/ 37450., 3.6 , 96700.,7.2 ,156600., 8.5 ,
      &            307050., 9.  , 1.e20 , 9.5/
+c The Vermont legislature reduced each of the income tax rates in 
+c the 2009 session, retroactive to January 1,2009
+c rates:    3.55%,7%,8.25%,8.9%,9.4%
+c brackets:  0.,33950.,82250.,171550.,372950.
       data rate/2*.25,3*.23,.24,2*.26,2*.265,.258,.23,2*.25,3*.28,6*.25,
      &.24 /
       data ntab/ 6*6, 2*7, 9, 5, 19*4,3*3/
@@ -13121,7 +13166,8 @@ c CREDITS!!!
       credit = 0.
 c Spouse Tax Adjustment since 2000
 c Taxpayer's and spouse AGI have proportions .696:.304
-      if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then
+      if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2.
+     & and.data(85)*data(86).gt.0) then
        noldw = min(1.0d0,data(9))
        nbliw = min(1.0d0,data(10))
 c       wife = max(0.0d0,.304*agi-xmp(law)-800*(noldw+nbliw))
@@ -13161,9 +13207,9 @@ c Credit for low income individuals since 2000
         if(agi.le.cli(law)+(data(8)+data(7)-1)*cli1(law))
      & crlow = 300.* (data(8)+data(7))
         if(law.ge.2006)  crlow = max(.2*comnew(59),crlow)
-        crlow = min(statax,crlow)
+	crlow = min(statax,crlow)	 
         credit = credit + crlow
-        statax = statax - crlow
+	statax = statax - crlow
       endif
       statax = max(statax-ocred -encred,0.0d0)
       credit = credit+ocred+encred
@@ -13438,6 +13484,7 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension tab06s(2,4), tab06j(2,4)
       dimension tab07s(2,6), tab07j(2,6)
       dimension tab08s(2,5), tab08j(2,5)
+      dimension tab09s(2,5), tab09j(2,5)
       dimension reach(1986:2008), teach(1986:2008), rmax(1986:2008)
       dimension aifst(2000:2008),alms(1987:2008),almm(1987:2008)
 c Standard deduction table
@@ -13491,6 +13538,10 @@ c
       data tab08s/1000.,4.4,10000.,4.6,19000.,6.15,145460.,6.5,
      & 1.e20,6.75/
       data tab08j/1000.,4.4,13000.,4.6,27000.,6.15,193950.,6.5,
+     & 1.e20,6.75/
+      data tab09s/10220.,4.6,20440.,6.15,153280.,6.5,225000.,6.75,
+     & 1.e20,7.75/
+      data tab09j/13300.,4.6,27000.,6.15,199300.,6.5,292500.,6.75,
      & 1.e20,6.75/
 c
       data dept77/5000., 800., 6000., 700., 7000., 600., 8000., 500.,
@@ -14017,6 +14068,14 @@ c  joint filing not allowed pre-86
         else
          taxy = taxinc/data(3)
          call look(tab08j,taxy,5,n,statax,1.0d0,0.0d0,rt,data)
+         statax = statax*data(3)
+        endif
+      else if(law.eq.2009) then
+        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+         call look(tab09s,taxinc,5,n,statax,1.0d0,0.0d0,rt,data)
+        else
+         taxy = taxinc/data(3)
+         call look(tab09j,taxy,5,n,statax,1.0d0,0.0d0,rt,data)
          statax = statax*data(3)
         endif
       endif

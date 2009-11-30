@@ -1994,13 +1994,13 @@ c arrays for Tax Table B since 1995 :Personal Tax Credit Percentages
      & 20501.,.3 ,21001.,.25,21501.,.2 ,25001.,.15,25501.,.14,
      & 26001.,.13,26501.,.12,27001.,.11,48001.,.1 ,48501.,.09,
      & 49001.,.08,49501.,.07,50001.,.06,50501.,.05,51001.,.04,
-     & 51501.,.03,52001.,.02,52500.,.01,52501.,.0 /
+     & 51501.,.03,52001.,.02,52501.,.01,52501.,.0 /
       data B95hed/24001.,.75,24501.,.70,25001.,.65,25501.,0.60,
      & 26001.,.55,26501.,.50,27001.,.45,27501.,.4 ,34001.,.35,
      & 34501.,.3 ,35001.,.25,35501.,.2 ,44001.,.15,44501.,.14,
      & 45001.,.13,45501.,.12,46001.,.11,74001.,.1 ,74501.,.09,
      & 75001.,.08,75501.,.07,76001.,.06,76501.,.05,77001.,.04,
-     & 77501.,.03,78001.,.02,78500.,.01,78501.,.0 /
+     & 77501.,.03,78001.,.02,78501.,.01,78501.,.0 /
       data B95joi/30001.,.75,30501.,.70,31001.,.65,31501.,0.60,
      & 32001.,.55,32501.,.50,33001.,.45,33501.,.4 ,40001.,.35,
      & 40501.,.3 ,41001.,.25,41501.,.2 ,50001.,.15,50501.,.14,
@@ -2111,42 +2111,42 @@ c  single exemption 1991
              if(agi.le.24000.) exemp=12000.
              if(agi.ge.35001.) exemp=0.
              if(agi.ge.24001.and.agi.le.35000.) then
-                nagi=int((agi-24001.)/1000.)
+                nagi=int((agi-24000.)/1000.)
                 exemp=12000.-(nagi*1000.)
              endif
           else if(law.eq.2000.and.data(2).eq.1) then
              if(agi.le.24500.) exemp=12250.
              if(agi.ge.36501.) exemp=0.
              if(agi.ge.24501.and.agi.le.36500.) then
-                nagi=int((agi-24501.)/1000.)+1
+                nagi=int((agi-24500.)/1000.)+1
                 exemp=12250.-(nagi*1000.)
              endif
           else if(law.eq.2001.and.data(2).eq.1) then
              if(agi.le.25500.) exemp=12750.
              if(agi.ge.37501.) exemp=0.
              if(agi.ge.25501.and.agi.le.37500.) then
-                nagi=int((agi-25501.)/1000.)+1
+                nagi=int((agi-25500.)/1000.)+1
                 exemp=12750.-(nagi*1000.)
              endif
           else if(law.eq.2002.and.data(2).eq.1) then
              if(agi.le.25000.) exemp=12500.
              if(agi.ge.37001.) exemp=0.
              if(agi.ge.25001.and.agi.le.37000.) then
-                nagi=int((agi-25001.)/1000.)+1
+                nagi=int((agi-25000.)/1000.)+1
                 exemp=12500.-(nagi*1000.)
              endif
           else if(law.ge.2003.and.data(2).eq.1) then
              if(agi.le.25250.) exemp=12625.
              if(agi.ge.37251.) exemp=0.
              if(agi.ge.25251.and.agi.le.37250.) then
-                nagi=int((agi-25251.)/1000.)+1
+                nagi=int((agi-25250.)/1000.)+1
                 exemp=12625.-(nagi*1000.)
              endif
           else if(law.ge.2000.and.data(3).eq.2) then
              if(agi.le.24000.) exemp=12000.
              if(agi.ge.35001.) exemp=0.
              if(agi.ge.24001.and.agi.le.35000.) then
-                nagi=int((agi-24001.)/1000.)+1
+                nagi=int((agi-24000.)/1000.)+1
                 exemp=12000.-(nagi*1000.)
              endif
           endif
@@ -2155,7 +2155,7 @@ c head of household exemption 1991
           if(agi.le.38000.) exemp=19000.
           if(agi.ge.56001.) exemp=0.
           if(agi.ge.38001..and.agi.le.56000.) then
-             nagi=int((agi-38001.)/1000.)+1
+             nagi=int((agi-38000.)/1000.)+1
              exemp=19000.-(nagi*1000)
           endif
 c  married filing jointly or widower exemption 1991
@@ -2163,7 +2163,7 @@ c  married filing jointly or widower exemption 1991
           if(agi.le.48000.) exemp=24000.
           if(agi.ge.71001.) exemp=0.
           if(agi.ge.48001..and.agi.le.71000.) then
-             nagi=int((agi-48001.)/1000.)+1
+             nagi=int((agi-48000.)/1000.)+1
              exemp=24000.-(nagi*1000.)
           endif
         endif
@@ -3520,7 +3520,8 @@ c Illinois agi does not include federal div or cap gns exclusions
       agi=comnew(2)+divexc(data,comnew,law)+comnew(7)
 c Illinois does not tax retirement plans
       penson=data(20)+data(72)
-      if(law.ge.1982)agi=agi-penson
+c     if(law.ge.1982)agi=agi-penson
+      agi=agi-penson
       if(law.ge.1986)agi=agi-data(22)
 c Social Security benefits are not taxable in Illinois
       agi = agi - comnew(79)
@@ -4589,7 +4590,7 @@ c  Updated through 2006
       dimension data(255), comnew(255), std(7)
       dimension xmp(1977:2006), hylim(1977:1994,2), child(1977:2006)
 c     real yindx(3), fed(7), aif(1977:1993)
-      dimension tabs77(2,8), tabm77(2,8)
+      dimension tabs77(2,8), tabm77(2,8), stdm(2003:2006)
       dimension tabs78(2,8), tabm78(2,8), tabh78(2,8)
       dimension tabs79(2,8), tabm79(2,8), tabh79(2,8)
       dimension tabs83(2,8), tabm83(2,8), tabh83(2,8)
@@ -4607,6 +4608,8 @@ c     real yindx(3), fed(7), aif(1977:1993)
       dimension tabm05(2,4), tabs05(2,4), tabh05(2,4)
       dimension tabm06(2,4), tabs06(2,4), tabh06(2,4)
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3)
+c Standard Deductions for married couples 2003+
+      data stdm/7950.,8150.,8300.,8600./
 c 1977 year
       data tabs77/     2000., 1.,  4000., 2.,  6000., 4., 8000., 6.,
      &  10000., 7., 15000., 8., 25000., 9.,  1.e20, 10. /
@@ -4751,11 +4754,8 @@ c in 1988, the standard deduction becomes a credit
         stded=0.
       else
         stded=comnew(3)
-        if(comnew(26).eq.0.and.(data(2).eq.2.or.data(3).eq.2)) then
-           if(law.eq.2003) stded = 7950./data(3)
-           if(law.eq.2004) stded = 8150./data(3)
-           if(law.eq.2005) stded = 8300./data(3)
-        endif
+        if(comnew(26).eq.0.and.law.ge.2003.and.
+     &    (data(2).eq.2.or.data(3).eq.2)) stded = stdm(law)/data(3)
       endif
 c  no income taxes from ANY jurisdiction are allowed as itemized deds
 c  eventually decided not to subtract data(55)
@@ -5672,6 +5672,8 @@ c Alternate Credit
          endif
        endif
        credit=solar+fuel+pcred
+c       write(6,*) 'd2 solar fuel pcred',
+c     &data(2),solar,fuel,pcred
 c changed for new accounting of refundable credits; solar was the
 c only regularly non-refundable credit
        statax=max(0.0d0,regtax-solar)-pcred-fuel
@@ -8074,7 +8076,7 @@ c some credits can not exceed state tax, other can
       amt=arate(law)*(comnew(70)+data(42))
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
-c 2006 a Nebraska Earned Income Credit - refundable
+c 2006 a Nebraska Earned Income Credit - rufundable
       earncr = 0
       if(law.ge.2006) earncr = .08*comnew(59)
       statax=statax-chcr-earncr
@@ -10166,6 +10168,10 @@ c     Exemptions; no deductions
       endif
 c Taxable Income
       taxinc = max(0.0d0,agi-exemp)
+c Low Income Tax Credit 2006 : taxpayers
+c whose Ohio taxable income is less than or equal  $10000 owe no tax
+      statax = 0.
+      if(law.ge.2006.and.taxinc.le.10000) return
       credit = 0.
 c Credits from Schedule B
       regcr=0.
@@ -10322,7 +10328,7 @@ c  Updated through 2006
       double precision fedtax, five
       dimension tabs79(2,18),tabm79(2,18),tabs77(2,7),tabh77(2,7)
      &,tabm77(2,7),tss90(2,8),tmm90(2,8),tss99(2,8),tmm99(2,8),
-     & ymax(1977:2005), tabs88(2,11), tabm88(2,11),tss03(2,10),
+     & ymax(1977:2006), tabs88(2,11), tabm88(2,11),tss03(2,10),
      & tabs90(2,11), tabm90(2,11),sale(1999:2006,2),tmm03(2,11)
       dimension tss05(2,8),tmm05(2,8)
       dimension tss06(2,8),tmm06(2,8)
@@ -10377,7 +10383,7 @@ c  Updated through 2006
       data tabm90/  2000., .5,  5000.,  1.,  7500.,  2.,  8900.,  3.,
      &             10400., 4., 12000.,  5., 13250.,  6., 15000.,  7.,
      &             18000., 8., 24000.,  9.,  1.e20, 10./
-      data ymax/3*6600., 4*7200., 5*8500., 8*10000.,9*12000./
+      data ymax/3*6600., 4*7200., 5*8500., 8*10000.,10*12000./
       rt=0.
 c     AGI
       agi=comnew(2)+divexc(data,comnew,law)

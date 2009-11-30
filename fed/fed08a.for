@@ -237,7 +237,7 @@ c
      &c121,c122,c123,c124,c125,c126,c127,c128,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,c153,taxaft,taxnoa,comadd(100)
+     &c151,c152,c153,taxaft,comadd(101)
 c  Marital status and sepret
       mstat=data(2)
       sepret=1
@@ -869,8 +869,6 @@ c Residential Energy Credit
       credit = chcr+candid+elder+gencr+win+energy+invest+
      &         forgn+jobs+data(40)
       if(credit.ge.tax) rate=0.
-      crdnoa = credit
-      if(taxbc.le.crdnoa) crdnoa = taxbc
       credit = max(0.0d0,min(credit,tax))
       tax    = max(0.0d0,tax-credit)
       taxaft = tax
@@ -1014,7 +1012,6 @@ c  refundable portion of the EITC
          if (tax.le.0.) eitc = 0.
       endif
       taxsoi = taxaft - eitc
-      taxnoa = taxbc - crdnoa - earncr
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
@@ -1050,7 +1047,7 @@ c
      &c121,c122,c123,c124,c125,c126,pdisab,rdisab,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,
      &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,c153,c154,taxnoa,comadd(100)
+     &c151,c152,comadd(103)
 c
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./
@@ -1423,7 +1420,7 @@ c
             exded = max(0.0d0,deduc-edical-data(61)-.60*agi)
             if (exded.gt.agi*.4) exded = agi*.4
             pref = capded+data(18)+data(81)+data(82)+data(83)+
-     &             data(84)+data(11)+data(87)+exded
+     &             data(84)+data(85)+data(86)+data(87)+exded
          else
             prfded = max(0.0d0,deduc-edical-data(61)-data(50))
             prfddy = max(0.0d0,agi-edical-data(61)-data(50))
@@ -1652,8 +1649,6 @@ c
       else
          credit = chcr+elder+data(34)+energy+candid+data(40)+invest+jobs
       endif
-      crdnoa = credit
-      if(taxbc.le.crdnoa) crdnoa = taxbc
 c  Marginal rate for elderly credit
       pold=0.
       rold=0.
@@ -1859,7 +1854,6 @@ c
          if (tax.le.0.) eitc = 0.
       endif
       taxsoi = taxaft - eitc
-      taxnoa = taxbc - crdnoa - earncr
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
@@ -1879,7 +1873,6 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /alm/ almsp,almr1,almr2
-      common /ssmaxa/ ssmax(1960:2013)
       common /newshr/
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
@@ -2356,7 +2349,8 @@ c
       else
          amov = data(26)
       endif
-      adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)
+      adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)+
+     & data(156)
       if(lawyr.ge.1990) adjust = adjust+.5*data(43)
       agi = ti-adjust
 c
@@ -2380,19 +2374,6 @@ c
          agi = agi + rent
          schede = schede + rent
       endif
-c
-c     Phaseout of ira
-c
-      phase = filing(mstat,25000.,40000.,25000.,20000.)*xndx
-      range = 10000.
-      agira=agi
-      if (agi.gt.phase) then
-         agira=agi
-         ira = ira*(1.-(agi-phase)/(range))
-         if (ira.lt.0.) ira = 0.
-      endif
-      agi = agi-ira
-      adjust = adjust+ira
 c
 c     Ssa in agi
 c
@@ -2442,6 +2423,19 @@ c           endif
         endif
       endif
       if(lawyr.le.1993) pssa2=pssa
+c
+c     Phaseout of ira
+c
+      phase = filing(mstat,25000.,40000.,25000.,20000.)*xndx
+      range = 10000.
+      agira=agi
+      if (agi.gt.phase) then
+         agira=agi
+         ira = ira*(1.-(agi-phase)/(range))
+         if (ira.lt.0.) ira = 0.
+      endif
+      agi = agi-ira
+      adjust = adjust+ira
       agix = max(0.0d0,agi)
       dagidw = 1.+pssa1*.85+pssa2*.5+pssa3*1.35+pdisab
      &+prent*abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)
@@ -2829,6 +2823,297 @@ c Marginal rate for disability
      &ddeddw=(pdical*.075+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw
       addtax=0.
+c Credits
+c
+c Child care credit
+      if(lawyr.le.2002.or.(lawyr.ge.2011.and.extnd(11).eq.0)) then
+        child = min(data(64),2400.*min(data(8),2.0d0))
+      else
+        child = min(data(64),3000.*min(data(8),2.0d0))
+      endif
+      if(data(2).eq.2)
+     &child = max(0.0d0,min(child,data(85),data(86)))
+      chr = 0.
+      if(lawyr.le.2002.or.lawyr.ge.2011) then
+       chr = .01*max(20.0d0,30.-max((agi- 9000.)/2000.,0.0d0))
+      else
+       chr = .01*max(20.0d0,35.-max((agi- 14000.)/2000.,0.0d0))
+      endif
+      chcr = chr*child
+c Indicator for Child Care Credit Phaseout
+      pchild = 0.
+      rchild=0.
+      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0) pchild = 1.
+      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
+c Elder credit
+      elder = data(32)
+      exagi = agi-10000./sepret
+c     if (nfile.ne.2) exagi = agi-5000.
+      if (exagi.lt.0.) exagi = 0.
+      eldlim = 2500.*2.
+      if (nfile.ne.2) goto 504
+      eldlim = 3750.*2.
+      if (data(9).eq.1.) eldlim = 2500.*2.
+      if (sepret.eq.2.) eldlim = 1875.*2.
+504   eldlim = 0.15*(eldlim-0.5*exagi)
+      eldlim = max(eldlim,0.0d0)
+c Phase out indicator for elderly credit
+      pold=0.
+      rold=0.
+      if(exagi.gt.0.and.eldlim.gt.0.and.elder.gt.eldlim) pold=1.
+      if (elder.gt.eldlim) elder = eldlim
+      if(pold.eq.1) rold=.5*.15*100*dagidw
+c
+c    EARNED INCOME TAX CREDIT
+c    crmaxa = credit max      ymaxa = beginning of phaseout range
+c    rtbase = credit rate    rtless = phaseout rate
+c    ieic = 0, 1, or 2 dependents.
+c    after 1999, income limits are indexed by 3% but rates are left unchanged
+c    data106 is children at home, data107 is children away from home
+c    AGI and EARNED are limited by amax for eligibility of EIC
+c
+      earncr = 0.
+      nearn=0
+c Indicator for EIC Phase-out
+      peic = 0.
+      reic = 0
+      eic = min(data(8),2.0d0)
+      ieic = int(max(0.0d0,min(eic,data(8)-data(107)-data(108))))
+      if(lawyr.ge.1994.and.data(203).gt.0) ieic = min(2.0d0,data(203))
+      if (data(7).eq.1.and.data(3).eq.1) nearn=1
+      if (data(2).eq.2) nearn=2
+      modagi = agi
+      if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
+      if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
+      if(lawyr.eq.1997.and.data(17).lt.0.and.lawyr.le.2002)
+     & modagi = modagi - .5*data(17)
+      if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
+     & modagi = modagi - .75*data(17)
+      if(modagi.lt.0) modagi = 0.
+      if ((nearn.eq.1.or.nearn.eq.2).and.modagi.ge.0.)then
+c Earned Income for EITC purposes
+      earny = data(11)+max(0.0d0,data(17)-.5*data(43))
+c
+         earncr=min(rtb(lawyr,ieic)*earny,crmaxa(ieic,nearn))
+         if(earncr.lt.crmaxa(ieic,nearn).
+     &     and.max(modagi,earny).lt.ymaxa(ieic,nearn)) then
+           peic = 1.
+           reic = -rtb(lawyr,ieic)*dagidw
+         endif
+c
+         if (modagi.gt.ymaxa(ieic,nearn).or.
+     &           earny.gt.ymaxa(ieic,nearn)) then
+            eicpo =  rtl(lawyr,ieic)*max(0.0d0,
+     &                max(modagi,earny)- ymaxa(ieic,nearn))
+            earncr= min(earncr,max(0.0d0,crmaxa(ieic,nearn)- eicpo))
+
+            if(earncr.gt.0) then
+              peic = 1.
+              reic = rtl(lawyr,ieic)*dagidw
+            endif
+         endif
+         reic=reic*100
+c
+         if (lawyr.le.1993.and.ieic.eq.0) then
+          earncr = 0.
+         else
+           if (modagi.gt.ymaxa(ieic,nearn)+
+     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic).
+     &         or.earny.gt.ymaxa(ieic,nearn)+
+     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic))  earncr = 0.
+         endif
+
+         if ((modagi.gt.amaxa(ieic,nearn)+20.or.
+     &        earny.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
+c        stop 144
+         endif
+         if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
+         if(data(93).lt.0) earncr = 0.
+         if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
+c Disqualified Income for years 1997+
+         if(lawyr.ge.1997) then
+          disqy =  max(0.0d0,capgn)+divall+data(14)
+           if(disqy.gt.dylim) earncr = 0.
+         endif
+c EITC only for people under the age of 65 through 1998
+         if(data(9).gt.0.and.lawyr.le.1998) earncr = 0.
+c if reported eitc is 0
+         if(data(203).eq.3) earncr = 0
+         if(extnd(13).ne.0.0d0) earncr = 0.
+         if(earncr.eq.0) reic = 0.
+      endif
+c
+c  New credits from TRA97
+c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
+c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999
+c      children under 17 are imputed based on figures from the SOI and
+c      and the Statistical Abstract of the US
+c   chpute = under 17 year old dependents
+c   Education credit
+c      educred incorporates non-refundability and stacking rules
+c      (older credits applied first, child tax & education credits last)
+c   Nonrefundability limits are apportioned evenly between Child and
+c      Education credits whenever stacking becomes an issue.
+c
+      chcred = 0.
+      edcred = 0.
+c Phase-out indicator for Child Tax Credit
+      pcht = 0.
+      rcht = 0.
+      addcrd = 0.
+      ctcred = 0.
+      paddcr = 0.
+      if (lawyr.ge.1998) then
+         xlin10 = max(0.0d0,taxbc-chcr-elder)
+         ideps=data(208)
+         if(egtrra.eq.0) then
+           precrd = 500*ideps
+         else
+c Accelerated Increase in Child Tax Credit
+           chcmax=chmax(lawyr)
+c maximum child tax credit is $800 for each kid after 2010
+           if(extnd(7).eq.1.and.lawyr.ge.2010) chcmax = 800.
+c
+           if(gjtrra.ne.0.0d0) then
+              if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
+           endif
+c-------------------------------
+c Mark Wilhelm special numbers
+           if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+              chcmax = 600.
+           endif
+c-------------------------------
+c
+           precrd = chcmax*ideps
+         endif
+         cphase = 110000./sepret
+         if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
+c
+         if (agi.gt.cphase) then
+            excess = agi-cphase
+            reduc = (excess/1000.)*50.
+            precrd = max(0.0d0,precrd-reduc)
+            if(precrd.gt.0.and.precrd.lt.xlin10) then
+              pcht = 1.
+              rcht = 100*50/1000.
+            endif
+         endif
+         ctcred = min(precrd,xlin10)
+c Additional Child Tax Credit
+         if(lawyr.ne.1998) cssmax = 72600.
+         if(lawyr.eq.1998) cssmax = 68400.
+         ssmtax = .0765*min(cssmax,earned)
+         if (ideps.gt.2.) then
+            if (lawyr.ge.1998.and.lawyr.le.2000) then
+              xline5 = max(0.0d0,ssmtax-earncr)
+              xline8 = max(0.0d0,precrd-ctcred)
+              addcrd = min(xline5,xline8)
+            endif
+         endif
+         chcred = ctcred
+         if(extnd(15).ne.0.0d0) chcred = 0.
+c
+c education credit gotten from imputed value for 1998- data(161)
+c
+         life = 0.
+         hope = 0.
+         if(lawyr.le.1998)  then
+           edcred = data(161)
+         else
+           life = .2*data(144)
+           if(data(110).gt.0) then
+             if(data(143)/data(110).le.hplm) then
+                hope = data(143)
+             else
+                colc = min(2*hplm*data(110),data(143))
+                cold = min(hplm*data(110),colc)
+                hope = .5*(colc + cold)
+             endif
+           endif
+           edcred = hope+life
+         endif
+         phase1 = 40000.*data(7)
+         phase2 = 50000.*data(7)
+         if(lawyr.ge.2002) then
+           if(data(2).eq.2) then
+            phase1 = edphlm(lawyr)
+            phase2 = edphhm(lawyr)
+           else
+            phase1 = edphls(lawyr)
+            phase2 = edphhs(lawyr)
+           endif
+         endif
+         if (agi.ge.phase2.or.data(03).eq.2.) edcred = 0.
+         if (agi.gt.phase1.and.agi.lt.phase2.and.data(03).ne.2)
+     & edcred = edcred*(phase2-agi)/(10000.*data(07))
+      endif
+c
+c  Stacking Credits: old credits first, child and education credits last
+c
+      newcr = edcred+chcred
+      oldcr = chcr+elder+data(33)+data(35)+data(37)+data(40)
+      totcr = newcr+oldcr
+c
+      if (taxbc.lt.oldcr) then
+         chcred = 0.
+         edcred = 0.
+         hope = 0.
+         life = 0.
+      endif
+      if (taxbc.ge.oldcr.and.taxbc.lt.totcr) then
+         split = (taxbc-oldcr)/newcr
+         chcred = split*chcred
+         edcred = split*edcred
+         hope = split*hope
+         life = split*life
+      endif
+      credit = oldcr+chcred+edcred
+c Phase-out Indicator for SS Benefits
+      rssa=0.
+      if(pssa.eq.1) then
+         if(lawyr.ge.1994) then
+            if(reic.ne.rtb(lawyr,ieic).and.peic.eq.1) then
+               if(pssa1.eq.1)  then
+                  rssa= .85*rgrate
+               else if(pssa2.eq.1) then
+                  rssa=.5*rgrate
+               else if(pssa3.eq.1) then
+                  rssa=1.35*rgrate
+               endif
+            else
+               if(pssa1.eq.1) then
+                  rssa= .85*(rgrate-reic)+reic
+               else if(pssa2.eq.1) then
+                  rssa=.5*(rgrate-reic)+reic
+               else if(pssa3.eq.1) then
+                  rssa=1.35*(rgrate-reic)+reic
+               endif
+            endif
+         else
+           rssa=.5*rgrate
+         endif
+      endif
+c Phase-out Indicator for Rental Loss
+       rrent=0.
+       if(prent.eq.1.)
+     & rrent= abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)*
+     & (rgrate-reic)+reic
+c Phase-out Indicator for ira
+       pira = 0
+       rira=0.
+       if(agira.gt.filing(mstat,25000.,40000.,25000.,20000.)*xndx.
+     &  and.data(29).gt.0.and.ira.gt.0) then
+         pira = 1
+         if(reic.ne.-rtb(lawyr,ieic)) then
+             rira= min(iramax,data(29))/range*rgrate
+         else
+             rira = min(iramax,data(29))/range*(rgrate-reic)+reic
+         endif
+       endif
+c
+       rate=rssa+rira+rrent+reic+rchild+rcht+rold+rdisab
+     &+rgrate+rdical+(rsave+rxmp)*100+rded+rexem
+     &-rchar+rcasu+rmisc
 c
 c Alternative Minimum Tax
 c TRA2001 provides for an additional $2000 in pers against the AMT
@@ -3003,8 +3288,7 @@ c
       if(lawyr.le.1997) then
         almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
       else
-c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
-        pcusereg = min(taxbc,chcr+edcred+elder)
+        pcusereg = min(taxbc,chcr+edcred+chcred+elder)
         if(lawyr.le.2006) then
           almtax = max(0.0d0,tamt-amtftc - pcusereg -
      &        max(0.0d0,taxbc - pcusereg - data(34)))
@@ -3015,298 +3299,6 @@ c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
       endif
       almpay = 0.
       if (almtax.gt.0.) almpay = 1.
-      if(lawyr.le.1999)taxbca = taxbc
-      if(lawyr.ge.2000)taxbca = taxbc + almtax
-c Credits
-c
-c Child care credit
-      if(lawyr.le.2002.or.(lawyr.ge.2011.and.extnd(11).eq.0)) then
-        child = min(data(64),2400.*min(data(8),2.0d0))
-      else
-        child = min(data(64),3000.*min(data(8),2.0d0))
-      endif
-      if(data(2).eq.2)
-     &child = max(0.0d0,min(child,data(85),data(86)))
-      chr = 0.
-      if(lawyr.le.2002.or.lawyr.ge.2011) then
-       chr = .01*max(20.0d0,30.-max((agi- 9000.)/2000.,0.0d0))
-      else
-       chr = .01*max(20.0d0,35.-max((agi- 14000.)/2000.,0.0d0))
-      endif
-      chcr = chr*child
-c Indicator for Child Care Credit Phaseout
-      pchild = 0.
-      rchild=0.
-      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0) pchild = 1.
-      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
-c Elder credit
-      elder = data(32)
-      exagi = agi-10000./sepret
-c     if (nfile.ne.2) exagi = agi-5000.
-      if (exagi.lt.0.) exagi = 0.
-      eldlim = 2500.*2.
-      if (nfile.ne.2) goto 504
-      eldlim = 3750.*2.
-      if (data(9).eq.1.) eldlim = 2500.*2.
-      if (sepret.eq.2.) eldlim = 1875.*2.
-504   eldlim = 0.15*(eldlim-0.5*exagi)
-      eldlim = max(eldlim,0.0d0)
-c Phase out indicator for elderly credit
-      pold=0.
-      rold=0.
-      if(exagi.gt.0.and.eldlim.gt.0.and.elder.gt.eldlim) pold=1.
-      if (elder.gt.eldlim) elder = eldlim
-      if(pold.eq.1) rold=.5*.15*100*dagidw
-c
-c    EARNED INCOME TAX CREDIT
-c    crmaxa = credit max      ymaxa = beginning of phaseout range
-c    rtbase = credit rate    rtless = phaseout rate
-c    ieic = 0, 1, or 2 dependents.
-c    after 1999, income limits are indexed by 3% but rates are left unchanged
-c    data106 is children at home, data107 is children away from home
-c    AGI and EARNED are limited by amax for eligibility of EIC
-c
-      earncr = 0.
-      nearn=0
-c Indicator for EIC Phase-out
-      peic = 0.
-      reic = 0
-      eic = min(data(8),2.0d0)
-      ieic = int(max(0.0d0,min(eic,data(8)-data(107)-data(108))))
-      if(lawyr.ge.1994.and.data(203).gt.0) ieic = min(2.0d0,data(203))
-      if (data(7).eq.1.and.data(3).eq.1) nearn=1
-      if (data(2).eq.2) nearn=2
-      modagi = agi
-      if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
-      if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
-      if(lawyr.eq.1997.and.data(17).lt.0.and.lawyr.le.2002)
-     & modagi = modagi - .5*data(17)
-      if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
-     & modagi = modagi - .75*data(17)
-      if(modagi.lt.0) modagi = 0.
-      if ((nearn.eq.1.or.nearn.eq.2).and.modagi.ge.0.)then
-c Earned Income for EITC purposes
-      earny = data(11)+max(0.0d0,data(17)-.5*data(43))
-c
-         earncr=min(rtb(lawyr,ieic)*earny,crmaxa(ieic,nearn))
-         if(earncr.lt.crmaxa(ieic,nearn).
-     &     and.max(modagi,earny).lt.ymaxa(ieic,nearn)) then
-           peic = 1.
-           reic = -rtb(lawyr,ieic)*dagidw
-         endif
-c
-         if (modagi.gt.ymaxa(ieic,nearn).or.
-     &           earny.gt.ymaxa(ieic,nearn)) then
-            eicpo =  rtl(lawyr,ieic)*max(0.0d0,
-     &                max(modagi,earny)- ymaxa(ieic,nearn))
-            earncr= min(earncr,max(0.0d0,crmaxa(ieic,nearn)- eicpo))
-
-            if(earncr.gt.0) then
-              peic = 1.
-              reic = rtl(lawyr,ieic)*dagidw
-            endif
-         endif
-         reic=reic*100
-c
-         if (lawyr.le.1993.and.ieic.eq.0) then
-          earncr = 0.
-         else
-           if (modagi.gt.ymaxa(ieic,nearn)+
-     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic).
-     &         or.earny.gt.ymaxa(ieic,nearn)+
-     &        crmaxa(ieic,nearn)/rtl(lawyr,ieic))  earncr = 0.
-         endif
-
-         if ((modagi.gt.amaxa(ieic,nearn)+20.or.
-     &        earny.gt.amaxa(ieic,nearn)+20).and.earncr.gt.10) then
-c        stop 144
-         endif
-         if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
-         if(data(93).lt.0) earncr = 0.
-         if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
-c Disqualified Income for years 1997+
-         if(lawyr.ge.1997) then
-          disqy =  max(0.0d0,capgn)+divall+data(14)
-           if(disqy.gt.dylim) earncr = 0.
-         endif
-c EITC only for people under the age of 65 through 1998
-         if(data(9).gt.0.and.lawyr.le.1998) earncr = 0.
-c if reported eitc is 0
-         if(data(203).eq.3) earncr = 0
-         if(extnd(13).ne.0.0d0) earncr = 0.
-         if(earncr.eq.0) reic = 0.
-      endif
-c
-c  New credits from TRA97
-c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
-c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999
-c      children under 17 are imputed based on figures from the SOI and
-c      and the Statistical Abstract of the US
-c   chpute = under 17 year old dependents
-c   Education credit
-c      educred incorporates non-refundability and stacking rules
-c      (older credits applied first, child tax & education credits last)
-c   Nonrefundability limits are apportioned evenly between Child and
-c      Education credits whenever stacking becomes an issue.
-c
-      chcred = 0.
-      edcred = 0.
-c Phase-out indicator for Child Tax Credit
-      pcht = 0.
-      rcht = 0.
-      addcrd = 0.
-      ctcred = 0.
-      paddcr = 0.
-      if (lawyr.ge.1998) then
-         xlin10 = max(0.0d0,taxbca-chcr-elder)
-         ideps=data(208)
-         if(egtrra.eq.0) then
-           precrd = 500*ideps
-         else
-c Accelerated Increase in Child Tax Credit
-           chcmax=chmax(lawyr)
-c maximum child tax credit is $800 for each kid after 2010
-           if(extnd(7).eq.1.and.lawyr.ge.2010) chcmax = 800.
-c
-           if(gjtrra.ne.0.0d0) then
-              if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
-           endif
-c-------------------------------
-c Mark Wilhelm special numbers
-           if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
-              chcmax = 600.
-           endif
-c-------------------------------
-c
-           precrd = chcmax*ideps
-         endif
-         cphase = 110000./sepret
-         if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
-c
-         if (agi.gt.cphase) then
-            excess = agi-cphase
-            reduc = (excess/1000.)*50.
-            precrd = max(0.0d0,precrd-reduc)
-            if(precrd.gt.0.and.precrd.lt.xlin10) then
-              pcht = 1.
-              rcht = 100*50/1000.
-            endif
-         endif
-         ctcred = min(precrd,xlin10)
-c Additional Child Tax Credit
-         cssmax = ssmax(lawyr)
-         ssmtax = .0765*min(cssmax,earned)
-         if (ideps.gt.2.) then
-            if (lawyr.ge.1998.and.lawyr.le.2000) then
-              xline5 = max(0.0d0,ssmtax-earncr)
-              xline8 = max(0.0d0,precrd-ctcred)
-              addcrd = min(xline5,xline8)
-            endif
-         endif
-         chcred = ctcred
-         if(extnd(15).ne.0.0d0) chcred = 0.
-c
-c education credit gotten from imputed value for 1998- data(161)
-c
-         life = 0.
-         hope = 0.
-         if(lawyr.le.1998)  then
-           edcred = data(161)
-         else
-           life = .2*data(144)
-           if(data(110).gt.0) then
-             if(data(143)/data(110).le.hplm) then
-                hope = data(143)
-             else
-                colc = min(2*hplm*data(110),data(143))
-                cold = min(hplm*data(110),colc)
-                hope = .5*(colc + cold)
-             endif
-           endif
-           edcred = hope+life
-         endif
-         phase1 = 40000.*data(7)
-         phase2 = 50000.*data(7)
-         if(lawyr.ge.2002) then
-           if(data(2).eq.2) then
-            phase1 = edphlm(lawyr)
-            phase2 = edphhm(lawyr)
-           else
-            phase1 = edphls(lawyr)
-            phase2 = edphhs(lawyr)
-           endif
-         endif
-         if (agi.ge.phase2.or.data(03).eq.2.) edcred = 0.
-         if (agi.gt.phase1.and.agi.lt.phase2.and.data(03).ne.2)
-     & edcred = edcred*(phase2-agi)/(10000.*data(07))
-      endif
-c
-c  Stacking Credits: old credits first, child and education credits last
-c
-      newcr = edcred+chcred
-      oldcr = chcr+elder+data(33)+data(35)+data(37)+data(40)
-      totcr = newcr+oldcr
-c
-      if (taxbca.lt.oldcr) then
-         chcred = 0.
-         edcred = 0.
-         hope = 0.
-         life = 0.
-      endif
-      if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
-         split = (taxbca-oldcr)/newcr
-         chcred = split*chcred
-         edcred = split*edcred
-         hope = split*hope
-         life = split*life
-      endif
-      credit = oldcr+chcred+edcred
-c Phase-out Indicator for SS Benefits
-      rssa=0.
-      if(pssa.eq.1) then
-         if(lawyr.ge.1994) then
-            if(reic.ne.rtb(lawyr,ieic).and.peic.eq.1) then
-               if(pssa1.eq.1)  then
-                  rssa= .85*rgrate
-               else if(pssa2.eq.1) then
-                  rssa=.5*rgrate
-               else if(pssa3.eq.1) then
-                  rssa=1.35*rgrate
-               endif
-            else
-               if(pssa1.eq.1) then
-                  rssa= .85*(rgrate-reic)+reic
-               else if(pssa2.eq.1) then
-                  rssa=.5*(rgrate-reic)+reic
-               else if(pssa3.eq.1) then
-                  rssa=1.35*(rgrate-reic)+reic
-               endif
-            endif
-         else
-           rssa=.5*rgrate
-         endif
-      endif
-c Phase-out Indicator for Rental Loss
-       rrent=0.
-       if(prent.eq.1.)
-     & rrent= abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)*
-     & (rgrate-reic)+reic
-c Phase-out Indicator for ira
-       pira = 0
-       rira=0.
-       if(agira.gt.filing(mstat,25000.,40000.,25000.,20000.)*xndx.
-     &  and.data(29).gt.0.and.ira.gt.0) then
-         pira = 1
-         if(reic.ne.-rtb(lawyr,ieic)) then
-             rira= min(iramax,data(29))/range*rgrate
-         else
-             rira = min(iramax,data(29))/range*(rgrate-reic)+reic
-         endif
-       endif
-c
-       rate=rssa+rira+rrent+reic+rchild+rcht+rold+rdisab
-     &+rgrate+rdical+(rsave+rxmp)*100+rded+rexem
-     &-rchar+rcasu+rmisc
 c Phase-out indicator for Almtax
       palm = 0.
       ralm = 0.
@@ -3331,7 +3323,7 @@ c Phase-out indicator for Almtax
             endif
           endif
          endif
-         if(taxbca.lt.credit) ralm=ralm-
+         if(taxbc.lt.credit) ralm=ralm-
      &   rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
          if(lawyr.ge.1997) then
           ralm10 = 0.
@@ -3358,7 +3350,9 @@ c Phase-out indicator for Almtax
         endif
         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
         rate=rate + ralm + reic - rcht
-        if(lawyr.ge.1998.and.taxbca.gt.0) then
+        if((lawyr.ge.1998.and.lawyr.le.2003.and.
+     &   taxbc.gt.0).or.(lawyr.gt.2003.and.
+     &   taxbc.gt.0)) then
             rate = ralm+reic
             if(tamt1.eq.0.and.xl36d.eq.xl38al.and.ltg.gt.alminc.
      &         and.xl42al.gt.0) rate = rate*(1-pchar2*.3)
@@ -3404,10 +3398,16 @@ c Credit if no AMT
       endif
       taxnoa = taxbc - crdnoa - earncr - addcrd - chcr1
 c
-      if(taxbca.le.credit)  then
-        credit = taxbca
+      if(lawyr.le.1999.and.taxbc.le.credit)  then
+        credit = taxbc
         rate=reic+raddcr+ralm
-        if(pssa.eq.1.and.peic.eq.1.and.agi.gt.earned) rate = 1.5*rate
+        if(pssa.eq.1.and.peic.eq.1.and.agi.gt.earned)
+     &    rate = 1.5*rate
+      elseif(lawyr.ge.2000.and.taxbc+almtax.le.credit) then
+        credit = taxbc +almtax
+        rate=reic+raddcr
+        if(pssa.eq.1.and.peic.eq.1.and.agi.gt.earned)
+     &    rate = 1.5*rate
       endif
 
 
@@ -3415,7 +3415,8 @@ c
       tax = taxaft-earncr-chcr1-addcrd
 
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid (Only 2006)
-      if(lawyr.eq.2006.and.exemps.gt.0)tax=tax-10*(min(exemps,4.0d0)+2.)
+      if(lawyr.eq.2006.and.exemps.gt.0)
+     &tax=tax-10*(min(exemps,4.0d0)+2.)
 c Marty asked "No Taxes" 02/20/2008
       if(extnd(28).ne.0.0d0) tax = 0.
 

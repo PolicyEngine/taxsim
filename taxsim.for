@@ -592,6 +592,8 @@ c
       subroutine nlaw(data,lawyr)
       implicit double precision (A-H,O-Z)
       common /newshr/ comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255)
       integer lawyr
       do 1 i=1,255
@@ -607,10 +609,16 @@ c
      &data(100)
       data(3) = 1.
       if(data(2).eq.3.or.data(2).eq.6) data(3) = 2.
+      i = extnd(49)
+      if(i.gt.0) then
+        datai = data(i)
+        data(i) = 0.
+      endif
       if (lawyr.le.1978) call law60(data,lawyr)
       if (lawyr.ge.1979.and.lawyr.le.1986) call law79(data,lawyr)
       if (lawyr.ge.1987.and.lawyr.le.2013) call law87(data,lawyr)
       if(comnew(29).eq.0.) comnew(100)=0.
+      if(i.gt.0) data(i) = datai
 c
       return
       end
@@ -2914,7 +2922,7 @@ c
 c
 c  Schedule E is given without rent income or loss here
 c
-      schede = data(74)+data(75)+data(76)+data(77)+data(78)
+      schede = data(74)+data(75)+data(76)+data(77)+data(78)+data(79)
       rent = data(73)
       if(rent.ge.0) schede = schede+rent
       untax = data(82)
@@ -3214,8 +3222,8 @@ c
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)
        if(mstat.eq.4.or.mstat.eq.7) zbr = zbr + 1.5*extnd(39)
       endif
-      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) then
-     & zbr=zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
+      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
+     & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
 c 
 c
 c  Itemized Deductions
@@ -3653,13 +3661,13 @@ c
         almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
       else
 c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
-        pcusereg = min(taxbc,chcr+edcred+elder)
+        pcuser = min(taxbc,chcr+edcred+elder)
         if(lawyr.le.2006) then
-          almtax = max(0.0d0,tamt-amtftc - pcusereg -
-     &        max(0.0d0,taxbc - pcusereg - data(34)))
+          almtax = max(0.0d0,tamt-amtftc - pcuser -
+     &        max(0.0d0,taxbc - pcuser - data(34)))
         else
           almtax = max(0.0d0,tamt-amtftc -
-     &        max(0.0d0,taxbc - pcusereg - data(34)))
+     &        max(0.0d0,taxbc - pcuser - data(34)))
         endif
       endif
       almpay = 0.

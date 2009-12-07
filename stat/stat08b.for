@@ -4913,6 +4913,7 @@ c Exemptions
       txp = data(7)
       if(mst.eq.4.or.mst.eq.7) txp = data(7)+1
       taxinc = max(0.0d0,agi-stxmp(law,txp))
+c       if(law.eq.2008) write(9,*) 'taxinc',taxinc
 c tax calculation 
       if(law.ge.1977.and.law.le.1979) then
            call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
@@ -4959,6 +4960,7 @@ c 2003+ , hoh
           endif
          endif
       endif
+c       if(law.eq.2008) write(9,*) 'taxbc',statax
 c Credits
 c credit for child education
       edcr=0.
@@ -5002,6 +5004,7 @@ c Earned income credit   refundable since 2008
       earncr = 0.
       if(law.ge.2008) earncr = 0.035 * comnew(59)
       credit = credit + earncr
+c      if(law.eq.2008) write(9,*) 'earncr',earncr,'statax',statax
       statax = statax - earncr
 c1     format(1x,10f8.0)
       return
@@ -6166,7 +6169,7 @@ c Standard Credit
       else if(law.ge.1985.and.law.le.2005) then
 c fuel credits are unevenly adjusted 1985-2005
          fc=fuelc2(nexemp,law)+xemp*cin2(law)
-         fuel=max(0.0d0,(fc-.035*data(159)))
+	 fuel=max(0.0d0,(fc-.035*data(159)))
       else if(law.ge.2006) then
 c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1.)*cin2(law)
@@ -10352,10 +10355,17 @@ c(new in 2006)
      &  ((data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7).
      &  and.comnew(2).lt.75000))
      & eschcr=max(100*data(8),.33*(comnew(93)+comnew(81)))
+      if(law.eq.2008)
+     & write(9,*) 'statax eschcr c93 c81',statax,eschcr,
+     &comnew(93),comnew(81)
        endif 
 c
       statax = max(0.0d0,statax - hcred)
+      if(law.eq.2008)
+     & write(9,*) 'statax hcred',statax,hcred
       statax = statax - earncr - edcred - eschcr - pcred
+      if(law.eq.2008)
+     & write(9,*) 'statax earncr ',statax,earncr
 c Total Credits
       credit = encred+hcred+pcred+earncr+chcr+edcred+eschcr
 c     Other New York State Taxes (for expl,line41 of IT-201 for 1997)

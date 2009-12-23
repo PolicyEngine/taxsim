@@ -22,7 +22,7 @@ c           +max(0.,data79)+data82+data91;
       open(32,file='/tmp/taxsim.out',status='unknown')
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201006') then
+      if(date(1:6).gt.'201011') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'

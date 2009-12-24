@@ -24,8 +24,10 @@ c
       data(3) = 1.
       if(data(2).eq.3.or.data(2).eq.6) data(3) = 2.
       i = extnd(49)
-      datai = data(i)
-      if(i.gt.0) data(i) = 0.
+      if(i.gt.0) then
+        datai = data(i)
+        data(i) = 0.
+      endif
       if (lawyr.le.1978) call law60(data,lawyr)
       if (lawyr.ge.1979.and.lawyr.le.1986) call law79(data,lawyr)
       if (lawyr.ge.1987.and.lawyr.le.2013) call law87(data,lawyr)
@@ -611,7 +613,7 @@ c  Maximum tax on earned income, data94 is personal service income
         eratio = 1.0
         go to 4424
  4422   eratio = min((psinc-data(138))/agi,1.0d0)
-        if (eratio.le.0..or.agi.le.0.) go to 444
+        if (agi.le.0.) go to 444
  4424   if(lawyr.le.1976) then
             eti = taxinc*eratio - (max(0.0d0,pref-30000.))
         else
@@ -975,7 +977,12 @@ c        amax = 10000.
 c  Minimum tax 1970-79
       almtax = 0.
       addmin = 0.
-      credm  = chcr + candid + elder + data(38)
+      if(taxbc.le.chcr + candid + elder) then
+         credm = chcr + candid + elder - taxbc
+      else
+         credm = 0.
+      endif
+c      credm  = chcr + candid + elder + data(38)
       if(lawyr.le.1975) then
        offset = 30000./data(3)+
      &      tax+data(39)+data(40)+data(42)+data(80)-credit
@@ -1713,13 +1720,13 @@ c
          rtless = .1222
          amax = 11000.
         endif
-        if(agi.gt.0) earncr =  min(crmax,rtbase*earned)
+        if(agi.ge.0.and.max(agi,earned).le.amax) then
+	   earncr =  min(crmax,rtbase*earned)
+           if(max(agi,earned).gt.ymax)
+     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))	   
+        endif
         ncr=0
         if(earncr.lt.crmax) ncr=1
-        if (agi.gt.ymax) then
-          earagi = max(0.0d0,crmax-rtless*(agi-ymax))
-          earncr = min(earncr,earagi)
-        endif
         if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
         if(data(93).lt.0) earncr = 0.
         if(earncr.gt.0..and.earncr.lt.crmax)then
@@ -2334,7 +2341,7 @@ c
 c
 c  Schedule E is given without rent income or loss here
 c
-      schede = data(74)+data(75)+data(76)+data(77)+data(78)
+      schede = data(74)+data(75)+data(76)+data(77)+data(78)+data(79)
       rent = data(73)
       if(rent.ge.0) schede = schede+rent
       untax = data(82)
@@ -2634,8 +2641,8 @@ c
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)
        if(mstat.eq.4.or.mstat.eq.7) zbr = zbr + 1.5*extnd(39)
       endif
-      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) then
-     & zbr=zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
+      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
+     & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
 c 
 c
 c  Itemized Deductions
@@ -3073,13 +3080,13 @@ c
         almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
       else
 c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
-        pcusereg = min(taxbc,chcr+edcred+elder)
+        pcuser = min(taxbc,chcr+edcred+elder)
         if(lawyr.le.2006) then
-          almtax = max(0.0d0,tamt-amtftc - pcusereg -
-     &        max(0.0d0,taxbc - pcusereg - data(34)))
+          almtax = max(0.0d0,tamt-amtftc - pcuser -
+     &        max(0.0d0,taxbc - pcuser - data(34)))
         else
           almtax = max(0.0d0,tamt-amtftc -
-     &        max(0.0d0,taxbc - pcusereg - data(34)))
+     &        max(0.0d0,taxbc - pcuser - data(34)))
         endif
       endif
       almpay = 0.
@@ -3100,9 +3107,9 @@ c Phase out
      &wpaycr = wpaycr - wpaycr *(agi  - 75000*data(7))/(20000*data(7))
 c Child care credit
       if(lawyr.le.2002.or.(lawyr.ge.2011.and.extnd(11).eq.0)) then
-        child = min(data(64),2400.*min(data(8),2.0d0))
+        child = min(data(84),2400.*min(data(8),2.0d0))
       else
-        child = min(data(64),3000.*min(data(8),2.0d0))
+        child = min(data(84),3000.*min(data(8),2.0d0))
       endif
       if(data(2).eq.2)
      &child = max(0.0d0,min(child,data(85),data(86)))
@@ -3218,7 +3225,7 @@ c        stop 144
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
           disqy =  max(0.0d0,capgn)+divall+data(14)
-           if(disqy.gt.dylim) earncr = 0.
+           if(disqy.gt.dylim) earncr = max(0.0d0,earncr-(disqy-dylim))
          endif
 c EITC only for people under the age of 65 through 1998
          if(data(9).gt.0.and.lawyr.le.1998) earncr = 0.
@@ -3271,7 +3278,7 @@ c-------------------------------
 c
            precrd = chcmax*ideps
          endif
-         cphase = 110000./sepret
+	 cphase = 110000./sepret
          if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
 c
          if (agi.gt.cphase) then
@@ -3491,14 +3498,14 @@ c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
 c  of 10 percent of earned income in excess of $10,000
 c
-
+      
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
 c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0)
      & 	earlim = .3  
         tenpct = max(0.0d0,eapct(lawyr)*(earned-10000.*earlim))
-        if(lawyr.gt.2009) tenpct = max(0.0d0,
+	if(lawyr.gt.2009) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2009)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
@@ -4099,7 +4106,7 @@ c
       common /xndxac/ xndxa(1981:2013)
       integer sepret
       acc = 0.
-      cglong = max(0.0d0,ltg-data(115))
+      cglong = max(0.0d0,ltg-data(115)-data(138))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       if (lawyr.eq.1997) then
@@ -4127,8 +4134,7 @@ c
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
       endif
-      if (data(70).gt.0.)
-     & cglong = max(0.0d0,min(data(70),data(68)+data(70))-data(138))
+    
 
       if(data(2).eq.1) then
            brac15=toptab(14)

@@ -1198,8 +1198,8 @@ c  Maximum tax on earned income, data94 is personal service income
         if (agi.ne.0.) go to 4422
         eratio = 1.0
         go to 4424
- 4422   eratio = min((psinc-data(138))/agi,1.0d0)
-        if (eratio.le.0..or.agi.le.0.) go to 444
+ 4422   eratio = min(max(psinc-data(138),0.0d0)/agi,1.0d0)
+        if (agi.le.0.) go to 444
  4424   if(lawyr.le.1976) then
             eti = taxinc*eratio - (max(0.0d0,pref-30000.))
         else
@@ -1544,7 +1544,7 @@ c        amax = 10000.
          if (agi.gt.ymax.or.earned.gt.ymax)
      &  earncr = max(0.0d0,earncr-rtless*(max(earned,agi)-ymax))
          if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
-         if(data(93).lt.0) earncr = 0.
+         if(data(202).lt.0) earncr = 0.
          if(earncr.gt.0..and.earncr.lt.crmax)then
             reic=-rtbase
             peic=1.
@@ -1563,7 +1563,12 @@ c        amax = 10000.
 c  Minimum tax 1970-79
       almtax = 0.
       addmin = 0.
-      credm  = chcr + candid + elder + data(38)
+      if(taxbc.le.chcr + candid + elder) then
+         credm = chcr + candid + elder - taxbc
+      else
+         credm = 0.
+      endif
+c      credm  = chcr + candid + elder + data(38)
       if(lawyr.le.1975) then
        offset = 30000./data(3)+
      &      tax+data(39)+data(40)+data(42)+data(80)-credit
@@ -1710,7 +1715,7 @@ c
       clslim = 2000./sepret
       if (lawyr.ge.1978) clslim =  3000./sepret
       fullcg = data(68)+data(70)
-      if(datayr.gt.1986.and.datayr.lt.1989) fullcg=fullcg+data(90)
+c      if(datayr.gt.1986.and.datayr.lt.1989) fullcg=fullcg+data(90)
       capgn = fullcg
       if (fullcg.gt.0.) then
          capded = caprat*min(max(0.0d0,data(70)),fullcg)
@@ -1880,26 +1885,18 @@ c     if(data(4).eq.-2) deduc = 0.
         endif
       endif
       dedphs = 0.
-c
-c  depended limitations
-c
+c  dependent limitations
       add105 = 0.
-      if (data(105).gt.0..and.unearn.ge.1000.) then
+      if (data(105).gt.0..and.unearn.ge.1000..and.cded.gt.0.) then
          tmp105 = earned - ira
-         if (cded.gt.0.) tmp105 = max(tmp105,deduc)
+         tmp105 = max(tmp105,deduc)
          add105 = max(0.0d0,zbr-tmp105)
       endif
-c
       exemps = data(7)+data(8)+data(9)+data(10)
       amex = 750.*exemps
       if (lawyr.ge.1979) amex = 1000.*exemps*xndx
       taxy = agi-excess-amex-charni+add105
       taxinc = agi-excess-amex-zbr-charni+add105
-      pzbr=0
-c     if(taxy.lt.0) then
-c        zbr = max(0.0d0,zbr + taxy)
-c        pzbr=1
-c     endif
       if (taxy.lt.0.) taxy = 0.
       if (taxinc.lt.0.) taxinc = 0.
 c Don't itemize unless this is a benefit
@@ -1909,15 +1906,11 @@ c Don't itemize unless this is a benefit
          char = charni
          excess=0.
       endif
-c
 c     Regular tax
-c
       if (lawyr.le.1978) call tax77(taxy,sepret,nfile,regrat,regtax)
       if (in(lawyr,1979,1981))
      &   call tax79(taxy,sepret,nfile,regrat,regtax)
-c
 c Rate Reduction Credit for 1981
-c
       if (lawyr.eq.1981) regtax = .9875*regtax
       if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)
       if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)
@@ -1989,9 +1982,7 @@ c Disability marginal rate
       endif
       rate = rgrate+rira+runemp+rssa+rdical-rchar+rdisab
       addtax=0.
-c
 c     Alternative computation of tax (for capital gains)
-c
       acgtax = -1.
       if (fullcg.gt.0..and.lawyr.le.1978) then
          cg1 = taxinc-capded
@@ -2018,9 +2009,7 @@ c
         cgtx2 = .2*min(data(70),data(68)+data(70))
         acgtax = cgtx1+cgtx2
       endif
-c
 c     Preference income
-c
       pref = 0.
       prfded = 0.
       prfddy = 0.
@@ -2038,9 +2027,7 @@ c
             pref = data(164)
          endif
       endif
-c
 c     Maximum tax on earned income
-c
       etax = -1.
       if (lawyr.le.1981) then
          psinc = earned + max(0.0d0,data(75))+
@@ -2080,9 +2067,7 @@ c4422     eratio = min((psinc-data(138))/agi,1.0d0)
          if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))
      &      call tax79(eti,sepret,nfile,z,partax)
-c
 c Rate Reduction Credit for 1981
-c
          if (lawyr.eq.1981) partax = .9875*partax
          if (lawyr.eq.1982) call tax82(eti,sepret,nfile,z,partax)
          if (lawyr.eq.1983) call tax83(eti,sepret,nfile,z,partax)
@@ -2092,9 +2077,7 @@ c            etax = max(0.0d0,regtax-partax)+eacc + .5*etop
              etax = regtax-partax+eacc + .5*etop
          else
              call tax79(taxy,sepret,nfile,regrat,rtax1)
-c
 c Rate Reduction Credit for 1981
-c
              if (lawyr.eq.1981) rtax1 = .9875*rtax1
              etax = .9875*(max(0.0d0,rtax1-partax)+eacc)+.5*etop
          endif
@@ -2123,14 +2106,10 @@ c     4*(atax1-atax2) is tax on excess spread over 4 years
       endif
       if (in(lawyr,1979,1981)) then
          call tax79(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
-c
 c Rate Reduction Credit for 1981
-c
          if (lawyr.eq.1981) atax1 = .9875*atax1
          call tax79(0.3*data(96),sepret,nfile,arate2,atax2)
-c
 c Rate Reduction Credit for 1981
-c
          if (lawyr.eq.1981) atax2 = .9875*atax2
       endif
       if (lawyr.eq.1982) then
@@ -2198,10 +2177,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax
          if(pira.eq.1) rate=retax+rira
       endif
-
-c
 c     Child care credit
-c
       if(lawyr.le.1981) then
         chmax=2000*min(2.0d0,data(8))
       else
@@ -2224,9 +2200,7 @@ c Indicator for Child Care Credit Phaseout
          rchild=-30.
        endif
       endif
-c
 c     Limits for elderly
-c
       exagi = agi-10000./sepret
       if (nfile.ne.2) exagi = agi-7500.
       if (exagi.lt.0.) exagi = 0.
@@ -2240,17 +2214,13 @@ c
       eldlim = 0.15*(eldlim-0.5*exagi)
       if (eldlim.lt.0.) eldlim = 0.
       elder = min(eldlim,data(32))
-c
 c     Polical campaign credit
-c
       canlim = 25.
       if (lawyr.ge.1979) canlim = 50.
       if (data(02).eq.2.) canlim = 2.*canlim
       candid = min(canlim,data(35)/2.)
       if (polcon.eq.0.) candid = min(canlim,(data(65)+data(35))/2.)
-c
       invest = data(33)
-
       jobs = data(37)
       energy = data(38)
       if (lawyr.le.1983) then
@@ -2275,9 +2245,7 @@ c  Marginal rate for elderly credit
       credit = min(credit,taxbc)
       tax = taxbc-credit
       taxaft = tax
-c
 c     Earned income credit
-c
       earncr = 0.
       peic=0
       reic=0.
@@ -2301,15 +2269,15 @@ c
          rtless = .1222
          amax = 11000.
         endif
-        if(agi.gt.0) earncr =  min(crmax,rtbase*earned)
+        if(max(agi,earned).le.amax) then
+	   earncr =  min(crmax,rtbase*earned)
+           if(max(agi,earned).gt.ymax)
+     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))	   
+        endif
         ncr=0
         if(earncr.lt.crmax) ncr=1
-        if (agi.gt.ymax) then
-          earagi = max(0.0d0,crmax-rtless*(agi-ymax))
-          earncr = min(earncr,earagi)
-        endif
         if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
-        if(data(93).lt.0) earncr = 0.
+        if(data(202).lt.0) earncr = 0.
         if(earncr.gt.0..and.earncr.lt.crmax)then
           reic=-rtbase
           peic=1.
@@ -2329,16 +2297,19 @@ c
          rate=reic
         endif
       endif
-c
 c     Alternative Minimum tax
-c
       almtax = 0.
       almrat = 0.
       addmin = 0.
       if (lawyr.le.1981) then
          offset = .5*(tax+data(39)+data(40)+data(42))
          if (offset.lt.10000./sepret) offset = 10000./sepret
-         credm = chcr+candid+elder+data(38)
+         if(taxbc.le.chcr + candid + elder + data(38)) then
+            credm = chcr + candid + elder +data(38)- taxbc
+         else
+            credm = 0.
+         endif
+c        credm  = chcr + candid + elder + data(38)
          if(data(155).gt.0)addmin = max(0.0d0,(data(81)-offset)*
      &    .15-credm)
          if (lawyr.ge.1979) then
@@ -2377,7 +2348,12 @@ c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat
       if (lawyr.eq.1982) then
          offset = .5*(tax+data(39)+data(40)+data(42))
          if (offset.lt.10000./sepret) offset = 10000./sepret
-         credm = chcr+candid+elder+data(38)
+	 if(taxbc.le.chcr + candid + elder + data(38)) then
+            credm = chcr + candid + elder +data(38)- taxbc
+         else
+            credm = 0.
+         endif
+c         credm = chcr+candid+elder+data(38)
          if(data(155).gt.0) then
           addmin = max(0.0d0,(data(81)-offset)*.15)
           addmin = max(0.0d0,addmin - min(.15*data(116),addmin))
@@ -2456,10 +2432,8 @@ c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat
       endif
       if(palm.gt.0.and.pira.gt.0) rate=reic
       if(palm.gt.0.and.punemp.gt.0.and.agi.gt.0.) rate=1.5*ralm
-c
 c  taxsoi is the SOI definition of Total Tax, it does not include the
 c  refundable portion of the EITC
-c
       eitc = earncr
       if (tax.lt.eitc) then
          if (tax.gt.0.) eitc = tax
@@ -2472,7 +2446,6 @@ c
       if(palm.gt.0) ralm = ralm - rgrate
       return
       end
-c
 c ******************************************************************************
 c ******************************************************************************
 c   Tax years 1986-2013, includes changes in the Tax Reform Acts of
@@ -2497,7 +2470,7 @@ c
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
      8chcred,disab,amex,ssa,tax2, c86,rent,tamt1,tamt2,bp,
-     9dagidw,c92,chcr1,c94,c95,tenpct,misc,alminc,almrat,regrat,
+     9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
@@ -3491,11 +3464,10 @@ c  no regular tax, only amt
 c
       amtpi2=amtpi**(lawyr-2001.0d0)
       almtax = 0.
-      if(lawyr.ge.2009) then
+      if(lawyr.ge.2010) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)
-c ARRA 2009 -- AMT patch
-         if(lawyr.eq.2009.and.extnd(44).eq.0) 
-     &   excl = filing(mstat,46700.,70950.,46700.,35475.)
+      else if(lawyr.eq.2009) then 
+        excl = filing(mstat,46700.,70950.,46700.,35475.)
       else if(lawyr.eq.2008) then
          excl = filing(mstat,46200.,69950.,46200.,34975.)
       else if(lawyr.eq.2007) then
@@ -3675,17 +3647,6 @@ c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
       if(lawyr.le.1999)taxbca = taxbc
       if(lawyr.ge.2000)taxbca = taxbc + almtax
 c Credits
-c 2009 & 2010 "Making Work Pay" credit
-      wpaycr = 0.
-c ARRA for 2009
-      if(lawyr.eq.2009.and.earned.gt.0.and.extnd(44).eq.0.and.
-     & agi.lt.95000*data(7)) wpaycr = min(400.*data(7),.062*earned)  
-c ARRA for 2010
-      if(lawyr.eq.2010.and.earned.gt.0.and.extnd(44).eq.0.and.
-     & agi.lt.95000*data(7)) wpaycr = min(240.*data(7),.062*earned)  
-c Phase out
-      if(agi.gt.75000*data(7).and.wpaycr.gt.0)
-     &wpaycr = wpaycr - wpaycr *(agi  - 75000*data(7))/(20000*data(7))
 c Child care credit
       if(lawyr.le.2002.or.(lawyr.ge.2011.and.extnd(11).eq.0)) then
         child = min(data(64),2400.*min(data(8),2.0d0))
@@ -3801,12 +3762,16 @@ c Earned Income for EITC purposes
 c        stop 144
          endif
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
-         if(data(93).lt.0) earncr = 0.
+         if(data(202).lt.0) earncr = 0.
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
           disqy =  max(0.0d0,capgn)+divall+data(14)
-           if(disqy.gt.dylim) earncr = 0.
+	  dyeic = 0.
+          if(disqy.gt.dylim) then
+	     earncr = max(0.0d0,earncr-(disqy-dylim))
+             dyeic = 1.
+          endif
          endif
 c EITC only for people under the age of 65 through 1998
          if(data(9).gt.0.and.lawyr.le.1998) earncr = 0.
@@ -3859,7 +3824,7 @@ c-------------------------------
 c
            precrd = chcmax*ideps
          endif
-         cphase = 110000./sepret
+	 cphase = 110000./sepret
          if (nfile.eq.1.or.nfile.eq.3) cphase = 75000.
 c
          if (agi.gt.cphase) then
@@ -3969,9 +3934,9 @@ c tax after old ref + child + life credits
            edcred = split*edcred
 	   hope = split*hope
            life = split*life
-         endif
+	 endif
       endif
-      credit = oldcr+chcred+edcred+wpaycr
+      credit = oldcr+chcred+edcred
 c Phase-out Indicator for SS Benefits
       rssa=0.
       if(pssa.eq.1) then
@@ -4079,14 +4044,14 @@ c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
 c  of 10 percent of earned income in excess of $10,000
 c
-
+      
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
 c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0)
      & 	earlim = .3  
         tenpct = max(0.0d0,eapct(lawyr)*(earned-10000.*earlim))
-        if(lawyr.gt.2009) tenpct = max(0.0d0,
+	if(lawyr.gt.2009) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2009)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
@@ -4106,6 +4071,17 @@ c ARRA 2009 - Expended Child Tax Credit
          rate=rate+raddcr
         endif
       endif
+c 2009 Making Work Pay and Government Retiree Credits
+c(refundable line 63 of 2009 Form 1040)
+      wpaycr = 0.
+      if((lawyr.eq.2009.or.lawyr.eq.2010).and.
+     &data(105).lt.1.and.earned.gt.0.and.agi.lt.95000*data(7)) then
+         if(lawyr.eq.2009) crwpay = 400.
+	 if(lawyr.eq.2010) crwpay = 240.
+         wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) - 
+     &	 .02*max(0.0d0,agi-data(7)*75000))
+	 if(data(91).gt.0) wpaycr = max(0.0d0,wpaycr - data(7)*250) 
+      endif
       credit = credit+data(34)
 c Credit if no AMT
       crdnoa =credit
@@ -4113,7 +4089,7 @@ c Credit if no AMT
       if(extnd(15).ne.0.0d0) then
         chcr1 = 0.
       endif
-      taxnoa = taxbc - crdnoa - earncr - chcr1
+      taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
 c
       if(taxbca.le.credit)  then
         credit = taxbca
@@ -4123,7 +4099,7 @@ c
 
 
       taxaft = taxbc+almtax-credit
-      tax = taxaft-earncr-chcr1-hoperf
+      tax = taxaft-earncr-chcr1-hoperf-wpaycr
 
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid (Only 2006)
       if(lawyr.eq.2006.and.exemps.gt.0)tax=tax-10*(min(exemps,4.0d0)+2.)
@@ -4687,7 +4663,7 @@ c
       common /xndxac/ xndxa(1981:2013)
       integer sepret
       acc = 0.
-      cglong = max(0.0d0,ltg-data(115))
+      cglong = max(0.0d0,ltg-data(115)-data(138))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       if (lawyr.eq.1997) then
@@ -4715,8 +4691,7 @@ c
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
       endif
-      if (data(70).gt.0.)
-     & cglong = max(0.0d0,min(data(70),data(68)+data(70))-data(138))
+    
 
       if(data(2).eq.1) then
            brac15=toptab(14)
@@ -5103,7 +5078,7 @@ c Mark Wilhelm special amounts
        sch20= cgrate*max(0.0d0,
      & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
        if(data(115).gt.0) then
-           sch25=.25*max(0.0d0,data(115)-faster-ltg+taxinc)
+           sch25=.25*max(0.0d0,data(115)-faster-cglong+taxinc)
            sch20= cgrate*max(0.0d0,
      &(min(taxinc,cglong-data(115))-
      & max(0.0d0,min(taxinc,brac15)-taxin9)))
@@ -5118,14 +5093,14 @@ c extnd48 changes the top rate a little for the year 2005
 c line-by-line calculations for the year 2004        
           xl15 = min(brac15,taxinc)
           xl16 = min(taxin9,xl15) 
-          xl18 = max(xl16,taxinc-ltg)
+          xl18 = max(xl16,taxinc-cglong)
           xl19 = xl15 - xl16
           sch10 = cgrat1*xl19
           xl21 = min(taxinc,cglong)
 	  xl23 = max(0.0d0,xl21 - xl19)
           sch20 = cgrate*xl23
 	  xl25 = min(cglong,data(115))
-	  xl28 = max(0.0d0,ltg + xl18 - taxinc)
+	  xl28 = max(0.0d0,cglong + xl18 - taxinc)
           xl29 = max(0.0d0,xl25 - xl28)
           sch25 = .25*xl29
           xl32 = taxinc - xl18 - xl19 - xl23 - xl29

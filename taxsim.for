@@ -182,8 +182,8 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
          fold = comnew(1)
          agiold = comnew(2)
          sold = comnew(74)
-          if(data(100).eq.-1)
-     &     write(32,1300) (data(i),i=1,160),(comnew(i),i=1,160)
+c         if(data(100).eq.-1)
+c    &     write(32,1300) (data(i),i=1,160),(comnew(i),i=1,160)
 1300     format(16(10f10.2/)//(16(10f10.2/)//))
          frate = 0.
          srate = 0.
@@ -328,7 +328,8 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
       do 10 i=4,nx
-         if(i.eq.10.or.i.eq.21.or.i.eq.22) goto 10
+         if(i.eq.7.or.i.eq.8.or.
+     &      i.eq.10.or.i.eq.21.or.i.eq.22) goto 10
          if(x(i).lt.0) goto 9
 10    continue
       return
@@ -378,16 +379,19 @@ c        if(data(100).eq.-1)write(0,*)'use taxitm',comnew(1),comnew(74)
       common/calc/st(12)
       dimension data(255)
       common/newshr/comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data(50)=0.
       call nlaw(data,lawyr)
-      if(data(100).eq.-1) then
-        write(32,100) (data(i),i=1,170),(comnew(i),i=1,180)
+      if(extnd(50).eq.1.) then
+        call statax(data,lawyr,comnew)
+        goto 11
       endif
 100   format(17(10f8.2/)/18(10f8.2/)////)
       do 10 i=1,3
       if(data(100).eq.-1) write(0,*) ' iteration ',i
         call nlaw(data,lawyr)
-       if(data(100).eq.-1) write(0,*) 'back from nlaw '
+       if(data(100).eq.-1) write(0,*) 'back from nlaw ',comnew(24)
         comnew(74) = 0.
         lawsta = lawyr
         do 20 ii=1,12
@@ -400,6 +404,7 @@ c        if(data(100).eq.-1)write(0,*)'use taxitm',comnew(1),comnew(74)
           data(50)=max(saletx(data,lawyr),comnew(74))
         endif
 10    continue
+11    continue
       call sstax(data,lawyr)
       if(data(100).eq.-1)write(0,1)(data(i),i=1,160),(comnew(i),i=
      & 1,160)

@@ -4326,7 +4326,7 @@ c Marty's effect for 2010
             toptab(i) = top11(i)
 94          tmrtab(i) = tmr11(i)
           endif
-c extnd(45) - the toppest rate is 28% in 2011
+c extnd(45) - the top rate is 28% in 2011
 	  if(extnd(45).gt.0) then
            do 944 j= 0,2
              tmrtab(4+6*j) = extnd(45)         
@@ -4377,16 +4377,16 @@ cextd(45) - the toppest rate is 28% in 2013
           endif
       endif
       if(extnd(46).gt.0) then
-        if(lawyr.ge.2011) then
+        if(lawyr.ge.2011.and.extnd(9).lt.1.) then
 c extnd(46) adds a little to the 3 top bracket rates 2011+
            do 905 j= 0,2
-c             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
-c             tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
+             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
+             tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
 905          tmrtab(6+6*j) = tmrtab(6+6*j) + extnd(46)
         else
 c extnd(46) adds a little to the 2 top bracket rates 2001-2010
            do 906 j= 0,2
-c             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
+             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
 906          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
         endif
       endif

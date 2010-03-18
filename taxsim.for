@@ -19,10 +19,10 @@ c           +max(0.,data79)+data82+data91;
       character*8 date
       character*10 time,zone
       integer values(8),sgn
-      open(32,file='/tmp/taxsim.out',status='unknown')
+      open(unit=21,file='/tmp/taxsim.out',status='unknown')
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201011') then
+      if(date(1:6).gt.'201012') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -75,7 +75,8 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          extnd(iext1) = x(5)
          iext2 = x(6)
          extnd(iext2) = x(7)
-         if(x(4)+x(6).ne.0.and.idtl.eq.5) then
+c        if(x(4)+x(6).ne.0.and.idtl.eq.5) then
+         if(x(4)+x(6).ne.0)               then
          write(0,*)"MODIFIED LAW. See list of options at"
          write(0,*)
      &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
@@ -129,7 +130,6 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       data(56)  = x(20)
       data(68)  = x(21)
       data(70)  = x(22)
-
       call check(idtl,mtr,x,nx,data)
 
 c FICA tax and rate
@@ -182,8 +182,6 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
          fold = comnew(1)
          agiold = comnew(2)
          sold = comnew(74)
-c         if(data(100).eq.-1)
-c    &     write(32,1300) (data(i),i=1,160),(comnew(i),i=1,160)
 1300     format(16(10f10.2/)//(16(10f10.2/)//))
          frate = 0.
          srate = 0.
@@ -207,7 +205,7 @@ c    &     write(32,1300) (data(i),i=1,160),(comnew(i),i=1,160)
             endif
             data(11) = data(85) + data(86)
             if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
-            call tcalc2(data,lawyr)
+            call tcalc(data,lawyr)
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
@@ -351,25 +349,30 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       subroutine tcalc(data,lawyr)
       implicit double precision(a-h,o-z)
       dimension data(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/newshr/comnew(255)
 
 c Compulsory itemization
-      data(4) = -1
-      call tcalc2(data,lawyr)
-      taxitm = comnew(1) + comnew(74)
-c     if(data(100).eq.-1)write(0,*)'taxitm=',taxitm,comnew(1),comnew(74)
+      if(extnd(51).eq.0.or.extnd(51).eq.1) then
+        data(4) = -1
+        call tcalc2(data,lawyr)
+        taxitm = comnew(1) + comnew(74)
+      endif
 
 c Compulsory standard deduction
-      data(4) = -2
-      call tcalc2(data,lawyr)
-      taxstd = comnew(1) + comnew(74)
-c     if(data(100).eq.-1)write(0,*)'taxstd=',taxstd,comnew(1),comnew(74)
+      if(extnd(51).eq.0.or.extnd(51).eq.2) then
+        data(4) = -2
+        call tcalc2(data,lawyr)
+        taxstd = comnew(1) + comnew(74)
+      endif
 
 c If itemization is better, use it
-      if(taxitm.lt.taxstd) then
-         data(04) = -1
-         call tcalc2(data,lawyr)
-c        if(data(100).eq.-1)write(0,*)'use taxitm',comnew(1),comnew(74)
+      if(extnd(51).eq.0) then
+        if(taxitm.lt.taxstd.or.extnd(51).eq.1) then
+           data(04) = -1
+           call tcalc2(data,lawyr)
+        endif
       endif
       return
       end
@@ -853,6 +856,8 @@ c
      &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,comadd(100)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c  Marital status and sepret
       mstat=data(2)
       sepret=1
@@ -4917,7 +4922,7 @@ c Marty's effect for 2010
             toptab(i) = top11(i)
 94          tmrtab(i) = tmr11(i)
           endif
-c extnd(45) - the toppest rate is 28% in 2011
+c extnd(45) - the top rate is 28% in 2011
 	  if(extnd(45).gt.0) then
            do 944 j= 0,2
              tmrtab(4+6*j) = extnd(45)         
@@ -4968,16 +4973,16 @@ cextd(45) - the toppest rate is 28% in 2013
           endif
       endif
       if(extnd(46).gt.0) then
-        if(lawyr.ge.2011) then
+        if(lawyr.ge.2011.and.extnd(9).lt.1.) then
 c extnd(46) adds a little to the 3 top bracket rates 2011+
            do 905 j= 0,2
-c             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
-c             tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
+             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
+             tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
 905          tmrtab(6+6*j) = tmrtab(6+6*j) + extnd(46)
         else
 c extnd(46) adds a little to the 2 top bracket rates 2001-2010
            do 906 j= 0,2
-c             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
+             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
 906          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
         endif
       endif

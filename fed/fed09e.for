@@ -262,8 +262,6 @@ c
      &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,comadd(100)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c  Marital status and sepret
       mstat=data(2)
       sepret=1

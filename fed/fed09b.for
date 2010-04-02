@@ -1111,7 +1111,7 @@ c
       clslim = 2000./sepret
       if (lawyr.ge.1978) clslim =  3000./sepret
       fullcg = data(68)+data(70)
-      if(datayr.gt.1986.and.datayr.lt.1989) fullcg=fullcg+data(90)
+c      if(datayr.gt.1986.and.datayr.lt.1989) fullcg=fullcg+data(90)
       capgn = fullcg
       if (fullcg.gt.0.) then
          capded = caprat*min(max(0.0d0,data(70)),fullcg)
@@ -3011,7 +3011,8 @@ c
      &      min(taxinc,brac15)-max(0.0d0,taxinc-cglong))
          xl38al= max(0.0d0,min(alminc,cglong,xl36d))
          xl42al= max(0.0d0,min(cglong,alminc)-xl38al)
-         tamt1= max(0.0d0,almrat*(alminc-cglong)-almbak)
+         tamt1= max(0.0d0,
+     &	 almrat*max(0.0d0,alminc-cglong-data(115))-almbak)
  
          cgrat1 = .1*amtmul
          cgrate = .2*amtmul
@@ -3026,8 +3027,8 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
          endif
 c
          tamt2= cgrat1*xl38al + cgrate*xl42al
-         if(data(115).gt.0) tamt2= cgrat1*xl38al +
-     & cgrate*max(0.0d0,xl42al - data(115)) + .25*data(115)
+         if(data(115).gt.0) tamt2 = tamt2 + .25*max(0.0d0,
+     &  alminc-max(0.0d0,alminc-cglong-data(115))-xl38al-xl42al) 
          tamt = tamt1+tamt2
       endif
       if(lawyr.le.1993) then

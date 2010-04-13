@@ -8,8 +8,8 @@ c
       dimension data(255),comnew(255)
       k=lawyr-1976
       law=lawyr
-      if(lawyr.lt.1977.or.lawyr.gt.2006)write(*,524)lawyr
-524   format(' For State Tax year must be in  range [1977..2006]',i12)
+      if(lawyr.lt.1977.or.lawyr.gt.2005)write(*,524)lawyr
+524   format(' For State Tax year must be in  range [1977..2005]',i12)
 500   continue
       id=abs(data(6))
       if(id.lt.0.or.id.gt.51)
@@ -3799,8 +3799,6 @@ c y levels for other and single filers which exempt them from taxes
      &         2*4000.,8*5000.,5*7500.,11500.,13*13500./
 c only income brackets and a pnsion exclusion are indexed pre-1987.
 c indexing is contingent on a general fund surplus.
-      xlin3 = 0.
-      xlin5 = 0.
       rt = 0.
       mst = data(2)
       nfile = int(filing(mst,1.,2.,3.,2.))
@@ -4447,7 +4445,7 @@ c Family Size Credit  2005+
       else if(law.eq.2005) then
         famcr = 0.
         perc = 0.
-        count = min(data(7)+data(8),4.0d0)
+        count = min(data(7)+data(8),4)
         if(count.eq.1) perc=tablk(fam051,11,agi,data)
         if(count.eq.2) perc=tablk(fam052,11,agi,data)
         if(count.eq.3) perc=tablk(fam053,11,agi,data)
@@ -6347,11 +6345,11 @@ c child care credit: refundable
           cost=comnew(53)
         endif
         cost=min(cost,cmax(law,deps))
-        over=max(0.0d0,hy-cded(law))
+        over=max(0.0d0,comnew(2)-cded(law))
         if(law.le.1982) then
           chcr=max(0.0d0,cost-(.05*over))
         else if(law.ge.1983) then
-          chcr=max(0.0d0,cost-(.052*deps*over))
+          chcr=max(0.0d0,cost-(.0514285*deps*over))
         endif
        endif
       endif
@@ -9220,9 +9218,9 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       dimension tabm94(2,3),tabs94(2,3),tabh94(2,3),ch95(4)
       data ctc95 /8*60.,75.,2*100./
       data child / 4*2000.,5*2200.,16*2400./
-      data tabm94/25000.,.09,40000.,.08,1.e20,.07/
-      data tabs94/15000.,.09,24000.,.08,1.e20,.07/
-      data tabh94/20000.,.09,32000.,.08,1.e20,.07/
+      data tabm94/25000.,.22,40000.,.195,1.e20,.17/
+      data tabs94/15000.,.22,24000.,.195,1.e20,.17/
+      data tabh94/20000.,.22,32000.,.195,1.e20,.17/
       data ch95/60000.,80000.,100000.,50000./
       data tab77 /2000.,3.,4000.,4.,6000.,5.,10000.,6.,1.e20,7. /
       data tabs89/12750., 6., 1.e20, 7./
@@ -9480,24 +9478,24 @@ c child care credit
       else if(law.ge.1985.and.law.le.1989) then
         chcr=.07*min(ch*child(law),data(64))
       else if(law.ge.1990) then
-c for 1990 onward for kids under 7 years old % is higher than for kids over 7
-c Assume kids are over 7 years old
+c Assume for 1990 onward that one half of child expenses is for kids
+c under 7 years old  and another half for kids over 7
         if(law.ge.1990.and.law.le.1993) then
-           chcr = min(ch*child(law),data(64))*.1
+           chcr = min(ch*child(law),(.07+.1)*.5*data(64))
         else
 c Credit for Child and Dependent Care Expenses  for 1994 onward
 c for head of household
            if(mstat.eq.4.or.mstat.eq.7) then
-             chcr = min(ch*child(law),data(64))*
-     &            tablk(tabh94,3,comnew(2),data)
+             chcr = min(ch*child(law),
+     &                tablki(tabh94,3,comnew(2),data)*.5*data(64))
 c for single
            else if(mstat.eq.1) then
-             chcr = min(ch*child(law),data(64))*
-     &                tablk(tabs94,3,comnew(2),data)
+             chcr = min(ch*child(law),
+     &                tablki(tabs94,3,comnew(2),data)*.5*data(64))
 c for married jointly and separately
            else
-             chcr = min(ch*child(law),data(64))*
-     &              tablk(tabm94,3,comnew(2)*data(3),data)
+             chcr = min(ch*child(law),
+     &              tablki(tabm94,3,comnew(2)*data(3),data)*.5*data(64))
            endif
         endif
       endif
@@ -10184,7 +10182,7 @@ c  Updated through 2005
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
-      dimension data(255),comnew(255), aif92(1991:2005),child(1989:2005)
+      dimension data(255),comnew(255), aif92(1991:2005)
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3)
       dimension tabs04(2,5),tabm04(2,4)
@@ -10200,7 +10198,6 @@ c  Updated through 2005
       dimension stand(1:7), stand02(1:7),aifst(2002:2005)
       dimension unex(1:7), care(2,1:7)
       dimension fam97(8,6),aifam(1997:2005),fam(2,7)
-      data child/ 14*2400.,3*3000./
       data aifst/ 1., 1.02, 1.05, 1.08/
       data wfei/2*6000.,6150.,6300.,6550.,6500.,6600.,6750.,6900./
       data wfdiv/2200.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700./
@@ -10448,7 +10445,7 @@ c
            if(comnew(53).gt.0) then
               y=max(0.0d0,comnew(29))
               chcr=tablk(care,7,y,data)*
-     &     min(comnew(37),min(data(64),min(2.0d0,data(8))*child(law)))
+     &         min(comnew(37),min(data(64),min(2.0d0,data(8))*2400.))
            endif
          endif
       endif
@@ -10467,15 +10464,15 @@ c
         polit=min(data(35),50.*data(7))
       endif
       altcr=min(data(38),1000.0d0)
-c Exemption Credit
       gcred = 0.
       if(law.ge.1983) gcred = xcred(law)*comnew(68)
-c Earned Income Credit   (non-refundable)
+c Earned Income Credit
       earncr = 0.
       if (law.ge.1997) earncr = .05*comnew(59)
-c Working Family Child Care Credit(refundable)
+c Working Family Child Care Credit
       famcr = 0.
-      if(law.ge.1997.and.data(3).eq.1) then
+      if(law.ge.1997.and.data(3).eq.1.
+     &       and.data(12)+data(14)+comnew(6).lt.2400.) then
        numhh = max(1.0d0,min(8.0d0,comnew(68)))
        if(comnew(37).ge.wfei(law).and.
      &       data(12)+data(14)+comnew(6).lt.wfdiv(law)) then
@@ -10486,10 +10483,9 @@ c Working Family Child Care Credit(refundable)
         famcr = data(64) * tablk(fam,7,comnew(2),data)
        endif
       endif
-      credit=polit+ecred+chcr+altcr+gcred+rcred+earncr
-      statax=max(0.0d0,statax-credit)
-      statax=statax-famcr
-      credit = credit + famcr
+      credit=twn((polit+ecred+chcr+altcr+gcred+rcred+earncr+famcr),
+     & 0.0d0,statax)
+      statax=statax-credit
       if(statax.gt.0) statax=statax*surtax(law)
       return
       end

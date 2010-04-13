@@ -2519,7 +2519,7 @@ c
       xmov = data(26)
       if (lawyr.ge.1994) xmov = 0
       sttax = data(50)
-      if(lawyr.ge.2004) sttax = max(sttax,data(52))
+      if(lawyr.ge.2004.and.lawyr.le.2009) sttax = max(sttax,data(52))
       deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
      &         persin+data(66)+xmov
       dedint = data(56)+busint+persin
@@ -2935,7 +2935,7 @@ c
           alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
         else
           addprf = data(50)+data(51)+misc+min(.025*agix,edical)-
-     &     data(22)+data(81)
+     &       data(22)+data(81)
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
           alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)

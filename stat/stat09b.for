@@ -588,8 +588,6 @@ c     XITDED
       if(law.ge.1982) xitded=xitded+socsec(data,law)+data(43)+data(44)
      &+data(51)+data(54)
       if(law.le.1981)xitded=xitded-max(0.0d0,comnew(23)-ag*.15)
-      if(law.le.1987)xitded=xitded-data(26)
-      if(ided.eq.-2) xitded = 0.
 c   accounts for deduction of fed inc tax
 c   tax based on withholding; don't count for credits
       if(law.le.1999)fedtax=max(comnew(52)-comnew(58),0.0d0)
@@ -1093,7 +1091,7 @@ c     AGI
       alimon=data(62)-data(23)
       pnsion=data(20)+data(72)
       pendis=pnsion+comnew(82)
-      agi=comnew(2)+capgn+divs-intinc-data(22)+data(26)-
+      agi=comnew(2)-comnew(6)+capgn+divs-intinc-data(22)+data(26)-
      & comnew(78)-data(20)-data(72)-comnew(79)
       if(law.eq.1982) then
         agi=agi+max((comnew(12)-1500.-xif(mst.eq.2,875.0d0)),0.0d0)
@@ -2646,7 +2644,7 @@ c Credit for property taxes paid is subject to limitations since 1997
           if(law.eq.2000) phse = 53500.
           if(law.ge.2001.and.law.le.2003) phse = 54500.
           if(law.ge.2004.and.law.le.2006) phse = 55000.
-          if(law.ge.2007) phse = 55500.
+          if(law.eq.2007) phse = 55500.
 	  if(law.ge.2008) phse = 56500.
         endif
         pct = 0.
@@ -2855,7 +2853,7 @@ c for all income levels
         dedw = max(.5*stded,xitdw)
         taxinh=max(0.0d0,agih-dedh-.5*exemp)
         taxinw=max(0.0d0,agiw-dedw-.5*exemp)
-        if(law.ge.1997) then
+        if(law.ge.1997.and.law.le.2008) then
           taxinh=max(0.0d0,taxinh- 2000.)
           taxinw=max(0.0d0,taxinw -2000.)
         endif
@@ -3021,7 +3019,7 @@ c  Standard Deduction
       else if(law.eq.2006.or.law.eq.2007) then
         stded = 2500./data(3)
       else if(law.eq.2008.or.law.eq.2009) then
-        stded = 4000./data(3)
+        stded = 4000./data(3) + min(data(51),data(7)*500.)
       endif
 c  Itemized Deductions
       xitded = 0.
@@ -13150,7 +13148,8 @@ c Taxpayer tax credit -- nonrefundable
          else
             ded = sng(law)*data(7)
          endif
-         credit = max(0.0d0,.06*(exemp + deduc) - .013*(taxinc - ded))
+         credit = max(0.0d0,.06*(exemp + deduc) - 
+     &	 .013*max(0.d0,taxinc - ded))
          statax = max(0.0d0,statax - credit)
       endif
       return

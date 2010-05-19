@@ -55,7 +55,7 @@ c    *******************************************************************
       common /newshr/ comnew(255)
       common /ssa/
      &fica,fica1,fica2,oas,oas1, oas2,oasw1,oasw2,oasb1,oasb2,
-     1share1,share2,hi,hi1,hi2, hiw1,hiw2,hib1,hib2,earn,
+     1c11,c12,hi,hi1,hi2, hiw1,hiw2,hib1,hib2,earn,
      2earn1,earn2,smax,hmax,wages, wage1,wage2,owrate,obrate,hwrate,
      3hbrate
 
@@ -120,19 +120,29 @@ c
      9  .02900, .02900, .02900, .02900, .02900,
      &  .02900, .02900, .02900, 11*.02900/
 c
-      share = data(200)
-      share1 = share
-      share2 = 1.-share
+      mst = data(2)
       wages = data(11)
-      wage1 = wages*share1
-      wage2 = wages*share2
       if(lawyr.le.1989) then
         bus = max(0.0d0,data(17))
       else
         bus = .9235*max(0.0d0,data(17))
       endif
-      bus1 = bus*share1
-      bus2 = bus*share2
+      if(mst.ne.2) then
+        wage1 = wages
+	wage2 = 0.
+	bus1 = bus
+        bus2 = 0.
+      else
+        wage1 = data(85)
+        wage2 = data(86)
+        if(data(85).lt.data(86)) then
+	  bus2 = bus
+	  bus1 = 0.
+        else
+	  bus1 = bus 
+	  bus2 = 0.
+        endif
+      endif 
       earn = bus+wages
       earn1 = wage1+bus1
       earn2 = wage2+bus2
@@ -230,8 +240,9 @@ c
       comnew(75)  = fica
       comnew(148)  = r1o+r1h
       comnew(149)  = r2o+r2h
-      comnew(150)  = comnew(148)*share1+comnew(149)*share2
-c
+      comnew(150) = 0
+      if(earn.gt.0)  
+     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn
       return
       end
 c
@@ -2578,7 +2589,6 @@ c Mark Wilhelm special amounts
              endif
        endif
 c  ------------------------------------------
-c
        if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
          if(lawyr.eq.2004) zbr= 8100./sepret+bbrack(nfile,lawyr)*blind
@@ -2614,6 +2624,7 @@ c
       endif
       if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
      & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
+      
 c
 c
 c  Itemized Deductions
@@ -4154,6 +4165,49 @@ c
      & .2*(min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15/sepret)
      &-taxin9))+.25*data(115)
       endif
+c calculations line-by-line Schedule D for the year 1999
+      if(ltg.gt.0) then
+         xlin20 = ltg
+         xlin21 = data(138)
+         xlin22 = max(0.0d0,xlin20-xlin21)
+         xlin23 = max(0.0d0,data(68)+data(117))
+         xlin24 = min(data(117),xlin23)
+         xlin25 = data(115)
+         xlin26 = xlin25 + xlin24
+         xlin27 = max(0.0d0,xlin22-xlin26)
+         xlin28 = max(0.0d0,taxinc-xlin27)
+         xlin29 = min(brac15,taxinc)
+         xlin30 = min(xlin28,xlin29)
+         xlin31 = max(0.0d0,taxinc-xlin22)
+         xlin32 = max(xlin30,xlin31)
+         acc = 0.
+         itab = ibeg(nfile)
+         faster = xlin32*sepret
+1000     itab = itab+1
+         if (faster.le.toptab(itab)) goto 2000
+         rate = tmrtab(itab)
+         acc = acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 1000
+2000     continue
+         rate = tmrtab(itab)
+         taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+         if(taxng.le.0) rate=0.
+         bpng = toptab(itab-1)
+         xlin36 = max(0.0d0,xlin29-xlin28)
+         schd10 = .1*xlin36
+         xlin38 = min(taxinc,xlin27)
+         xlin40 = xlin38 - xlin36
+         schd20 = .2*xlin40
+         xlin42 = min(xlin22,xlin25)
+         xlin43 = xlin22 + xlin32
+         xlin45 = max(0.0d0,xlin43-taxinc)
+         xlin46 = max(0.0d0,xlin42-xlin45)
+         schd25 = .25*xlin46
+         xlin49 = xlin32+xlin36+xlin40+xlin46
+         xlin50 = taxinc-xlin49
+         schd28 = .28*xlin50
+         taxltg = schd10 + schd20 + schd25 + schd28
+      endif
       if(regtax.lt.taxng+taxltg) then
          tax = regtax
       else
@@ -4429,7 +4483,7 @@ c
       bp = toptab(itab-1)
       if(taxinc.le.0) regrat = 0.
       if(regtax.le.0) regtax = 0.
-c brac15 difinition
+c brac15 definition
       if(data(2).eq.1) then
           brac15=toptab(17)
           if(lawyr.ge.2011.and.extnd(9).ne.1) brac15=toptab(14)

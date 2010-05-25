@@ -99,9 +99,12 @@ c        if(x(4)+x(6).ne.0.and.idtl.eq.5) then
       if(x(4).eq.8.) then
         data(2) = 1
         data(105) = 1
+      elseif(x(4).eq.5) then
+        data(2) = 5
       else
         data(105) = 0
       endif
+      if(x(4).eq.6) data(2) = 6.
       data(9)   = x(6)
       data(85) = x(7)
       data(86) = x(8)
@@ -220,6 +223,8 @@ c    & (int(s(i)),i=1,12)
          endif
 39    continue
 91    continue
+      srate = twn(srate,-99.d0,999.d0)
+      frate = twn(frate,-99.d0,999.d0)
       call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
 30    continue
       goto 1
@@ -262,7 +267,7 @@ c    & (int(s(i)),i=1,12)
         endif
         write(6,*)
         write(6,*) 'Input Data:                   '
-        write(6,2) '   1. Record ID:            ',  x(1)
+        write(6,3) '   1. Record ID:            ',  x(1)
         write(6,2) '   2. Tax Year:             ',  x(2)
         write(6,2) '   3. State Code:           ',  x(3)
         write(6,2) '   4. Marital Status:       ',  x(4)
@@ -330,6 +335,10 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
      &      i.eq.10.or.i.eq.21.or.i.eq.22) goto 10
          if(x(i).lt.0) goto 9
 10    continue
+      if(x(4).gt.8.or.x(4).eq.4             .or.x(4).eq.7) then
+         write(0,*) 'Marital Status (variable 4) not valid'
+         goto 8
+      endif
       return
 
 9     write(0,*) 'Inappropriate negative value:', x(i)            
@@ -341,9 +350,10 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       write(0,*) 'Law Year                    :',x(2)
       write(0,*) 'State id                    :',x(3)
       write(0,*) 'Data record, as converted   :',x
-      write(0,*) 'Abandoning processing        '
+      write(0,*) 'Abandoning processing'
       stop 1
 2     format(    a31,2f11.2 )
+3     format(    a31,2f13.0 )
       end
 
       subroutine tcalc(data,lawyr)
@@ -447,28 +457,28 @@ c If itemization is better, use it
       d149=d(149)*100
       lawyr = data(101)
       if(idtl.eq.0) then
-      write(*,200) int(x(1)),lawyr,int(data(6)),fold,
+      write(*,200)     x(1) ,lawyr,int(data(6)),fold,
      &   sold ,fica ,frate,srate,ficar
       elseif(idtl.eq.2) then
-         write(*,200) int(x(1)),int(data(101)),int(data(6)),fold,
+         write(*,200)     x(1) ,int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
-     &   d(59), d(69), d(70), d( 1), d(75),
+     &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
       elseif(idtl.eq.3) then
-         write(*,201) int(x(1)),int(data(101)),int(data(6)),fold,
+         write(*,201)     x(1) ,int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
      &   d(76), d(51), d(81), d(93), d(53), 
-     &   d(59), d(69), d(70), d( 1), d(75),
+     &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(0,*) "d(1)",d(1)
       elseif(idtl.eq.5) then
        write(*,*)  'Basic Output:               '
-        write(*,3) '   1. Record ID:                ',  int(x(1))
+        write(*,6) '   1. Record ID:                ',      x(1)
         write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
      &  names(int(data(6)))
@@ -530,7 +540,7 @@ c If itemization is better, use it
         write(*,2) '  27. AMT                       ',  d(70),c(70)
         if(lawyr.eq.2006)
      &  write(*,2) ' Note Telephone Tax Refund Credit for 2006 only'
-        write(*,2) '  28. Income Tax After Credits  ',  d( 1),c( 1)
+        write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
         write(*,2) '  29. FICA                      ',  d(75),c(75)
         if(data(6).ne.0) then
           write(*,2)
@@ -585,11 +595,12 @@ c If itemization is better, use it
       endif
 
 2     format( 3x,a31,f11.2,1x,f11.2)
+6     format( 3x,a29,f14.0)
 21    format( 3x,a43)
-3     format( 3x,a31,i8)
-5     format( 3x,a31,i7,8x,a20)
-200   format(i8,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
-201   format(3i12,7f13.2/4(10f13.2/)/)
+3     format( 3x,a31,i11)
+5     format( 3x,a31,i11,8x,a20)
+200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
+201   format(f14.0,2i12,7f13.2/4(10f13.2/)/)
       return
       end
 c   ****************************************************************************
@@ -2282,7 +2293,7 @@ c     Earned income credit
         if(max(agi,earned).le.amax) then
 	   earncr =  min(crmax,rtbase*earned)
            if(max(agi,earned).gt.ymax)
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))	   
+     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))	
         endif
         ncr=0
         if(earncr.lt.crmax) ncr=1
@@ -2340,7 +2351,7 @@ c        credm  = chcr + candid + elder + data(38)
            rach=0.
            raed=0.
            raira=0.
-           if(cded.lt.1.and.taxinc.eq.0.and.pzbr.eq.0.
+           if(cded.lt.1.and.taxinc.eq.0.
      & and.((asset.gt.0.and.asset.lt.data(59)+data(60)).or.
      & data(58).gt..5*agi.and.agi.gt.0)) rach=-.5*almrat
            if(pdical.eq.1.and.cded.lt.1.and.taxinc.eq.0) then
@@ -2386,7 +2397,7 @@ c         credm = chcr+candid+elder+data(38)
          if(exded.gt.0.and.prfddy.gt.0) pexded = 1.
          almrat=almr*(1-pexc*(pchar*.5-pdical*.03)
      &         +pexded*(pchar*.5-.6*(1+pdical*.03)))
-         if(zbr.gt.0)  almrat=almrat-almr*pzbr*(1+pdical*.03)
+         if(zbr.gt.0)  almrat=almrat-almr*(1+pdical*.03)
       endif
       if (lawyr.ge.1983) then
          if(data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7) then
@@ -2404,7 +2415,7 @@ c         credm = chcr+candid+elder+data(38)
          alminy = agi-prfded+pref
          almtax = .2*max(0.0d0,alminy-offset)
          if(almtax.gt.0) almrat=.2d0
-         if(cded.lt.1.and.pzbr.eq.1.and.zbr.gt.0) almrat = 0.
+         if(cded.lt.1.and.zbr.gt.0) almrat = 0.
          if ((almtax-data(34)).gt.tax.and.almtax.gt.0.) then
             tax = almtax -min(almtax,data(34))
          endif
@@ -2418,11 +2429,11 @@ c         credm = chcr+candid+elder+data(38)
         if(punemp+pssa.le.0.and.pira.gt.0.and.pchar+pdical.le.0..and.
      &   cded.gt.0) ralm=0.
         rate=ralm+reic
-        if(zbr.gt.0.and.pzbr.eq.1.and.lawyr.lt.1982)then
+        if(zbr.gt.0.and.lawyr.lt.1982)then
               rate=0.
               if(peic.eq.1) rate=reic
         endif
-        if(pzbr.eq.1.and.zbr.eq.0)rate=ralm+reic
+        if(zbr.eq.0)rate=ralm+reic
         if(cded.gt.0.and.char.gt.0.and.agi.gt.0.and.lawyr.ne.1982)then
          if(data(58).gt..5*agi)  rate=.5*rate
          if(data(58).lt..5*agi.and.
@@ -2490,7 +2501,7 @@ c
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
      & eapct(2001:2013),exclds(1998:2013)
-      dimension zbrack(3,1987:2010), bbrack(3,1987:2010)
+      dimension zbrack(3,1987:2011), bbrack(3,1987:2011)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
       dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
@@ -2519,61 +2530,61 @@ c
       data crmax/
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
      &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
-     &   438., 5*457.,
+     &   438., 2*457.,3*463.,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
      1  2210.,2271.,2312.,2353., 2428.,2506.,2547.,2604.,2662.,2747.,
-     1  2853.,2917.,3043.,4*3050.,
+     1  2853.,2917.,3043.,3050.,3*3089.,
      2   851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
      2  3656.,3756.,3816.,3888., 4008.,4140.,4204.,4300.,4400.,4536.,
-     2  4716.,4824.,5028.,4*5036.,
+     2  4716.,4824.,5028.,5036.,3*5100.,
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
      &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
-     &   438.,5*457,
+     &   438.,2*457,3*463.,
      1   851., 874., 910., 953.,1192.,1324.,1434.,2038.,2094.,2152.,
      1  2210.,2271.,2312.,2353.,2428.,2506.,2547.,2604.,2662.,2747.,
-     1  2853.,2917.,5*3043.,
+     1  2853.,2917.,3043.,3050.,3*3089.,
      2  851., 874., 910., 953.,1235.,1384.,1511.,2528.,3110.,3556.,
      2 3656.,3756.,3816.,3888.,4008.,4140.,4204.,4300.,4400.,4536.,
-     2 4716.,4824.,5*5028./
+     2 4716.,4824.,5028.,5036.,3*5100./
       data amax/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
-     & 11750.,12120.,12590.,12880.,13440.,4*13460.,
+     & 11750.,12120.,12590.,12880.,13440.,13460.,3*13630.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25750.,26473.,26928.,27413.,28281.,29201.,29666.,30338.,
-     1 31030.,32001.,33241.,33995.,35463.,4*35535.,
+     1 31030.,32001.,33241.,33995.,35463.,35535.,3*35990.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30580.,31152.,32121.,33178.,33692.,34458.,
-     2 35263.,36348.,37783.,38646.,40295.,4*40363.,
+     2 35263.,36348.,37783.,38646.,40295.,40363.,3*40880.,
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
-     & 13750.,14120.,14590.,6*15880.,
+     & 13750.,14120.,14590.,15880.,18450.,18470.,3*13630.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
-     1 33030.,34001.,35241.,6*36995.,
+     1 33030.,34001.,35241.,36995.,40500,40545.,3*35990.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
-     2 37263.,38348.,39783.,6*41646./
+     2 37263.,38348.,39783.,41646.,45250.,45473.,3*40880./
       data ymax/
 c           1      2      3      4      5      6      7      8
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 6050.,
-     & 6240., 6390., 6550., 6740., 7000.,7160.,7470.,4*7480,
+     & 6240., 6390., 6550., 6740., 7000.,7160.,7470.,7480,3*7850.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111290.,11610.,11930.,12260.,12460.,12690.,13090.,13520.,
-     113730.,14040.,14370.,14810.,15390.,15740.,16420.,4*16450.,
+     113730.,14040.,14370.,14810.,15390.,15740.,16420.,16450.,3*16660.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211290.,11610.,11930.,12260.,12460.,12690.,13090.,13520.,
-     213730.,14040.,14370.,14810.,15390.,15740.,16420.,4*16450.,
+     213730.,14040.,14370.,14810.,15390.,15740.,16420.,16450.,3*16660.,
      &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 7050.,
-     & 7240., 7390., 8550., 8750., 9000.,3*10160.,3*7240.,
+     & 7240., 7390., 8550., 8750., 9000.,10160.,12470.,12490.,3*7850.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     114730.,15040.,16400.,16850.,17390.,3*18740.,3*14730.,
+     114730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,3*16660.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     214730.,15040.,16400.,16850.,17390.,3*18740.,3*14730./
+     214730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,3*16660./
       data rtbase/
 c          1     2     3     4     5     6     7     8     9    10
      & .0000,.0000,.0000,.0000,.0000,.0000,.0000,.0765,.0765,.0765,
@@ -2591,7 +2602,7 @@ c          1     2     3     4     5     6     7     8     9    10
      3 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
      3 .2106,.2106,.2106,.2106,13*.2106/
 c
-      data ealim/1.,1.035,1.05,1.075,1.1,1.13,1.175,6*.85/
+      data ealim/1.,1.035,1.05,1.075,1.1,1.13,1.175,.85,5*.3/
       data eapct/3*.1,10*.15/
 c
       data zbrmin/4*500.,550.,5*600.,650.,3*700.,3*750.,2*800.,3*850.,
@@ -2599,16 +2610,16 @@ c
       data exem /
      & 1900.,1950.,2000.,2050.,2150.,2300.,2350.,2450.,
      & 2500.,2550.,2650.,2700.,2750.,2800.,2900.,3000.,3050.,
-     & 3100.,3200.,3300.,3400.,3500.,5*3650./
+     & 3100.,3200.,3300.,3400.,3500.,3650.,4*3750./
 c
       data pinta    /.65,.40,.20,.10,.00/
       data dstded   /4*500.,550.,3*600.,3*650.,3*700.,3*750.,2*800.,
-     &3*850.,5*950./
+     &3*850.,900.,4*950./
 c
       data phas  /100000.,105250.,108450.,111800.,114700.,117950.,
      &            121200.,124500.,126600.,128950.,132950.,137300.,
      &            139500.,142700.,145950.,150500.,156400.,159950.,
-     &         5* 166800./
+     &         2* 166800.,3*171000./
       data chmax /400.,2*500.,2*600.,8*1000.,3*500./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
      &         2800.,2900.,2950.,5*3100./
@@ -2623,7 +2634,8 @@ c
      &             4750., 9500., 7000., 4850., 9700., 7150.,
      &             5000.,10000., 7300., 5150.,10300., 7550.,
      &             5350.,10700., 7850., 5450.,10900., 8000.,
-     &             5700.,11400., 8350., 5700.,11400., 8400./
+     &             5700.,11400., 8350., 5700.,11400., 8400.,
+     &             5800., 9750., 8600./
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
@@ -2631,22 +2643,23 @@ c
      &            1050., 850.,1050.,1100., 850.,1100.,1100., 900.,1100.,
      &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
      &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
-     &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1400.,1400./
+     &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1100.,1400.,
+     &            1450.,1050.,1450. /
 
       data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
-     & 6*48000./
+     & 48000.,2*90000.,3*51000./
       data edphhs /4*50000.,2*51000.,52000.,53000.,55000.,57000.,
-     & 6*58000./
+     & 58000.,2*100000.,3*61000./
       data edphlm /4*80000.,  82000., 83000., 85000., 87000.,90000.,
-     &94000.,6*96000./
+     &94000.,96000.,2*180000.,3*102000./
       data edphhm /4*100000.,102000.,103000.,105000.,107000.,110000.,
-     &114000.,6*116000./
-      data hopelm/8*1000.,2*1100.,6*1200./
+     &114000.,116000.,2*200000.,3*122000./
+      data hopelm/8*1000.,2*1100.,1200.,2*2500.,3*1800./
       data exclds /5000.,5100.,5200.,5350.,5500.,5600.,5750.,5850.,
-     &6050.,6250.,6400., 5*6700/
+     &6050.,6250.,6400., 5*6700./
       gencr = 0.
       xndx = xndxa(lawyr)
-      if(lawyr.le.2010) then
+      if(lawyr.le.2011) then
         exema  = exem(lawyr)
         zbrmia = zbrmin(lawyr)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
@@ -2655,16 +2668,16 @@ c
         if(lawyr.ge.1997) dylim = dy(lawyr)
         if(lawyr.ge.1998) exds = exclds(lawyr)
       else
-        exema  = exem(2010)*xndx/xndxa(2010)
-        zbrmia = zbrmin(2010)*xndx/xndxa(2010)
-        hplm = hopelm(2010)*xndx/xndxa(2010)
-        phasa  = phas(2010)*xndx/xndxa(2010)
-        dstdea = dstded(2010)*xndx/xndxa(2010)
-        dylim = dy(2010)*xndx/xndxa(2010)
-        exds = exclds(2010)*xndx/xndxa(2010)
+        exema  = exem(2011)*xndx/xndxa(2011)
+        zbrmia = zbrmin(2011)*xndx/xndxa(2011)
+        hplm = hopelm(2011)*xndx/xndxa(2011)
+        phasa  = phas(2011)*xndx/xndxa(2011)
+        dstdea = dstded(2011)*xndx/xndxa(2011)
+        dylim = dy(2011)*xndx/xndxa(2011)
+        exds = exclds(2011)*xndx/xndxa(2011)
       endif
 c normal numbers for EITC
-      if(lawyr.le.2009) then
+      if(lawyr.le.2011) then
          do 998 i=0,2
          do 998 j=1,2
           crmaxa(i,j) = crmax(lawyr,i,j)
@@ -2676,14 +2689,13 @@ c normal numbers for EITC
       else
          do 999 i=0,2
          do 999 j=1,2
-          crmaxa(i,j) = crmax(2009,i,j)*xndx/xndxa(2009)
-          ymaxa (i,j) = ymax (2009,i,j)*xndx/xndxa(2009)
-          amaxa (i,j) = amax (2009,i,j)*xndx/xndxa(2009)
+          crmaxa(i,j) = crmax(2011,i,j)*xndx/xndxa(2011)
+          ymaxa (i,j) = ymax (2011,i,j)*xndx/xndxa(2011)
+          amaxa (i,j) = amax (2011,i,j)*xndx/xndxa(2011)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
 999      continue
       endif
-
 c extnd for Hillary Hoynes
       if(extnd(22).ne.0.0d0) then
         do 100 j = 1,2
@@ -2911,10 +2923,10 @@ c
       untax = data(82)
 c Unemployment compensation exclusion -- ARRA 2009
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
-     & untax = max(0.0d0,untax -2400.) 
+     & untax = max(0.0d0,untax -2400.)
       ti = capgn+data(11)+divall+data(14)+data(20)+
-     &            data(22)+data(23)+data(72)+schede+data(17)+data(18)+
-     &            data(21)+data(24)+data(19)+untax
+     & data(22)+data(23)+data(72)+schede+data(17)+data(18)+
+     & data(21)+data(24)+data(19)+untax
 c
 c     Keoughs & ira
 c
@@ -2932,7 +2944,7 @@ c
       if(lawyr.ge.2008.and.(lawyr.le.2010.or.extnd(2).eq.1))
      & iramax = 5000.
 c for joint returns
-      if(data(2).eq.2) then 
+      if(data(2).eq.2) then
         if(lawyr.le.1996) then
           wife =min(data(119),data(120))
           husb =max(data(119),data(120),data(11)+data(17)-wife)
@@ -2940,7 +2952,7 @@ c for joint returns
           wifmax = min(wife,iramax)
           if (wifmax.lt.250.) wifmax = 250.
           iramax = husmax + wifmax
-        else 
+        else
 	  iramax = data(7)*iramax
 	endif
       endif	
@@ -2998,7 +3010,7 @@ c
       if(lawyr.eq.2005) phase=filing(mstat,60000.,80000.,60000.,60000.)
       if(lawyr.eq.2006) phase=filing(mstat,60000.,85000.,60000.,85000.)
       if(lawyr.eq.2007) phase=filing(mstat,62000.,103000.,62000.,62000.)
-      if(lawyr.eq.2008) phase=filing(mstat,63000.,105000.,63000.,63000.)      
+      if(lawyr.eq.2008) phase=filing(mstat,63000.,105000.,63000.,63000.)
       if(lawyr.eq.2009) phase=filing(mstat,65000.,105000.,65000.,65000.)
       range = 10000.
       agira=agi
@@ -3148,10 +3160,10 @@ c
       if(lawyr.le.2009) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
        c141 = zbrack(1,lawyr)
-c if you paid real estate taxes in 2008
-       if(lawyr.eq.2008) zbr = zbr + min(data(51),data(7)*500.)
-       
-c-------------------------------------
+c if you paid real estate taxes in 2008 or in 2009
+       if(lawyr.eq.2008.or.lawyr.eq.2009)
+     &  zbr = zbr + min(data(51),data(7)*500.)
+c -------------------------------
 c Mark Wilhelm special amounts
        if(wilhlc.ne.0.and.lawyr.eq.2004.) then
              if(data(2).eq.1) then
@@ -3170,7 +3182,7 @@ c Mark Wilhelm special amounts
                 zbr = 4850.*1.67/data(3)
              endif
        endif
-c------------------------------------------
+c  ------------------------------------------
 c
        if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
@@ -3207,7 +3219,7 @@ c
       endif
       if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
      & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
-c 
+c
 c
 c  Itemized Deductions
 c
@@ -3262,8 +3274,10 @@ c Exemptions Phase-out Indicator
      &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)
          if(lawyr.eq.2008)
      &      exmphl = filing(mstat,159950.,239950.,199950.,119975.)
-         if(lawyr.eq.2009)
-     &      exmphl = filing(mstat,166800.,250000.,108500.,125000.)
+         if(lawyr.eq.2009.or.lawyr.eq.2010)
+     &      exmphl = filing(mstat,166800.,250200.,208500.,125000.)
+         if(lawyr.ge.2011)
+     &      exmphl = filing(mstat,171000.,256700.,213900.,128350.)
          if (agi.gt.exmphl) then
           if(lawyr.eq.2010.or.(extnd(5).eq.1.and.lawyr.ge.2011)) then
              ratio=0.
@@ -3476,7 +3490,7 @@ c
       almtax = 0.
       if(lawyr.ge.2010) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)
-      else if(lawyr.eq.2009) then 
+      else if(lawyr.eq.2009) then
         excl = filing(mstat,46700.,70950.,46700.,35475.)
       else if(lawyr.eq.2008) then
          excl = filing(mstat,46200.,69950.,46200.,34975.)
@@ -3526,7 +3540,7 @@ c
           alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
         else
           addprf = data(50)+data(51)+misc+min(.025*agix,edical)-
-     &     data(22)+data(81)
+     &       data(22)+data(81)
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
           alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)
@@ -3616,7 +3630,7 @@ c
          xl42al= max(0.0d0,min(cglong,alminc)-xl38al)
          tamt1= max(0.0d0,
      &	 almrat*max(0.0d0,alminc-cglong-data(115))-almbak)
- 
+
          cgrat1 = .1*amtmul
          cgrate = .2*amtmul
 c
@@ -3631,7 +3645,7 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
 c
          tamt2= cgrat1*xl38al + cgrate*xl42al
          if(data(115).gt.0) tamt2 = tamt2 + .25*max(0.0d0,
-     &  alminc-max(0.0d0,alminc-cglong-data(115))-xl38al-xl42al) 
+     &  alminc-max(0.0d0,alminc-cglong-data(115))-xl38al-xl42al)
          tamt = tamt1+tamt2
       endif
       if(lawyr.le.1993) then
@@ -3729,17 +3743,17 @@ c EITC parameters
          ym = ymaxa(ieic,nearn)
 	 crm = crmaxa(ieic,nearn)
 	 am = amaxa(ieic,nearn)
-c ARRA 2009 and 2010 only 
-         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0) then 
-             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2009) 
+c ARRA 2009 and 2010 only
+         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0) then
+             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2009)
      &       crm = 5657.
-             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2010) 
+             if(data(8)-data(107)-data(108).gt.2.and.lawyr.eq.2010)
      &       crm = 5666.
 	     if(data(2).eq.2) then
 	       if(ieic.eq.0) then
 	         ym = 12470.
 		 am = 18440.
-               else  
+               else
 	         ym = 21420.
 		 if(ieic.eq.1) am = 40463.
 		 if(int(data(8)-data(107)-data(108)).eq.2) am = 45295.
@@ -3851,7 +3865,7 @@ c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,earned)
          if (ideps.gt.2.) then
-            if (lawyr.ge.1998.and.lawyr.le.2000) then
+            if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2011) then
               xline5 = max(0.0d0,ssmtax-earncr)
               xline8 = max(0.0d0,precrd-ctcred)
               chcr1 = min(xline5,xline8)
@@ -3877,10 +3891,10 @@ c
                 hope = .5*(colc + cold)
              endif
            endif
-c ARRA 2009 - American Opportunity Credit 
+c ARRA 2009 - American Opportunity Credit
            if((lawyr.eq.2009.or.lawyr.eq.2010).and.extnd(44).eq.0) then
              hope = min(data(143),2000.0d0)+
-     &	     .25*min(max(data(143)-2000.,0d0),2000.0d0) 
+     &	     .25*min(max(data(143)-2000.,0d0),2000.0d0)
            endif
            edcred = hope+life
          endif
@@ -3895,7 +3909,7 @@ c ARRA 2009 - American Opportunity Credit
             phase2 = edphhs(lawyr)
            endif
          endif
-c ARRA 2009 -phaseouts for American Opportunity Credit 
+c ARRA 2009 -phaseouts for American Opportunity Credit
          if((lawyr.eq.2009.or.lawyr.eq.2010).and.extnd(44).eq.0) then
             if(int(data(2)).eq.2) then
               phase1 = 160000.
@@ -3904,7 +3918,7 @@ c ARRA 2009 -phaseouts for American Opportunity Credit
 	      phase1 = 80000.
 	      phase2 = 90000.
             endif
-         endif 
+         endif
          if (agi.ge.phase2.or.data(03).eq.2.) edcred = 0.
          if (agi.gt.phase1.and.agi.lt.phase2.and.int(data(03)).ne.2)
      & edcred = edcred*(phase2-agi)/(10000.*data(07))
@@ -3916,11 +3930,11 @@ c
       oldcr = chcr+elder+data(33)+data(35)+data(37)+data(40)
       totcr = newcr+oldcr
 c
-      hoperf = 0.  
+      hoperf = 0.
       if (taxbca.lt.oldcr) then
 c ARRA 2009 American Opprtunity Credit (refundable part)
          if((lawyr.eq.2009.or.lawyr.eq.2010).and.
-     &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope  
+     &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope
 	 chcred = 0.
          edcred = 0.
          hope = 0.
@@ -3930,10 +3944,10 @@ c ARRA 2009 American Opprtunity Credit (refundable part)
 c ARRA 2009 American Opprtunity Credit (refundable part)
          if((lawyr.eq.2009.or.lawyr.eq.2010).and.
      &  	 int(extnd(44)).eq.0.and.hope.gt.0) then
-c tax after old ref + child + life credits 
+c tax after old ref + child + life credits
            taxtmp = taxbca - oldcr - chcred - life
-           if(taxold.le.0.0d0)then 
-	      hoperf = .4*hope  
+           if(taxold.le.0.0d0)then
+	      hoperf = .4*hope
            else
               hoperf = .4*(hope-(taxbca-taxtmp))
 	      hope = taxbca - taxtmp
@@ -4054,12 +4068,12 @@ c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
 c  of 10 percent of earned income in excess of $10,000
 c
-      
+
       if (lawyr.ge.2001.and.(lawyr.le.2010.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
 c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0)
-     & 	earlim = .3  
+     & 	earlim = .3
         tenpct = max(0.0d0,eapct(lawyr)*(earned-10000.*earlim))
 	if(lawyr.gt.2009) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2009)))
@@ -4073,7 +4087,7 @@ c ARRA 2009 - Expended Child Tax Credit
           if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))
      &    raddcr = raddcr+5.
          else if(chcr1.eq.tenpct) then
-          raddcr = eapct(lawyr)*100 
+          raddcr = eapct(lawyr)*100
          else if(chcr1.eq.ssmtax-earncr) then
           raddcr = -7.65 - reic
          endif
@@ -4086,11 +4100,10 @@ c(refundable line 63 of 2009 Form 1040)
       wpaycr = 0.
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.
      &data(105).lt.1.and.earned.gt.0.and.agi.lt.95000*data(7)) then
-         if(lawyr.eq.2009) crwpay = 400.
-	 if(lawyr.eq.2010) crwpay = 240.
-         wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) - 
+         crwpay = 400.
+	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
-	 if(data(91).gt.0) wpaycr = max(0.0d0,wpaycr - data(7)*250) 
+	 if(data(91).gt.0) wpaycr = max(0.0d0,wpaycr - data(7)*250)
       endif
       credit = credit+data(34)
 c Credit if no AMT
@@ -4701,7 +4714,7 @@ c
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
       endif
-    
+
 
       if(data(2).eq.1) then
            brac15=toptab(14)
@@ -4832,7 +4845,7 @@ c
 	   tmrtab(5+7*j) = .31
            tmrtab(6+7*j) = .36
 521        tmrtab(7+7*j) = .396
-         endif 
+         endif
          if(extnd(45).gt.0) then
            do 522 j= 0,2
            tmrtab(6+7*j) = extnd(45)
@@ -4891,7 +4904,7 @@ c dems08
 c Marty's effect for 2010
            do 861 j= 0,2
 861        tmrtab(7+7*j) = extnd(38)
-           toptab(6) = 250000. 
+           toptab(6) = 250000.
            toptab(13) = 200000.
            toptab(20) = 200000.
          endif
@@ -4925,7 +4938,7 @@ c Marty's effect for 2010
 c extnd(45) - the top rate is 28% in 2011
 	  if(extnd(45).gt.0) then
            do 944 j= 0,2
-             tmrtab(4+6*j) = extnd(45)         
+             tmrtab(4+6*j) = extnd(45)
              tmrtab(5+6*j) = extnd(45)
 944          tmrtab(6+6*j) = extnd(45)
          endif
@@ -4943,10 +4956,10 @@ c extnd(45) - the top rate is 28% in 2011
             toptab(i) = top11(i)*x2012/x2011
 98          tmrtab(i) = tmr11(i)
           endif
-c extnd(45) - the toppest rate is 28% in 2012
+c extnd(45) - the top rate is 28% in 2012
 	  if(extnd(45).gt.0) then
            do 984 j= 0,2
-             tmrtab(4+6*j) = extnd(45)         
+             tmrtab(4+6*j) = extnd(45)
              tmrtab(5+6*j) = extnd(45)
 984          tmrtab(6+6*j) = extnd(45)
           endif
@@ -4964,10 +4977,10 @@ c extnd(45) - the toppest rate is 28% in 2012
             toptab(i) = top11(i)*x2013/x2011
 902         tmrtab(i) = tmr11(i)
           endif
-cextd(45) - the toppest rate is 28% in 2013
+cextd(45) - the top rate is 28% in 2013
 	  if(extnd(45).gt.0) then
            do 904 j= 0,2
-            tmrtab(4+6*j) = extnd(45)         
+            tmrtab(4+6*j) = extnd(45)
             tmrtab(5+6*j) = extnd(45)
 904         tmrtab(6+6*j) = extnd(45)
           endif
@@ -4976,7 +4989,7 @@ cextd(45) - the toppest rate is 28% in 2013
         if(lawyr.ge.2011.and.extnd(9).lt.1.) then
 c extnd(46) adds a little to the 3 top bracket rates 2011+
            do 905 j= 0,2
-             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)           
+             tmrtab(4+6*j) = tmrtab(4+6*j) + extnd(46)
              tmrtab(5+6*j) = tmrtab(5+6*j) + extnd(46)
 905          tmrtab(6+6*j) = tmrtab(6+6*j) + extnd(46)
         else
@@ -5099,10 +5112,10 @@ c extnd48 changes the top rate a little for the year 2005
           do 999 j= 0,2
 999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
        endif
-       if(lawyr.ge.2004) then 
-c line-by-line calculations for the year 2004        
+       if(lawyr.ge.2004) then
+c line-by-line calculations for the year 2004
           xl15 = min(brac15,taxinc)
-          xl16 = min(taxin9,xl15) 
+          xl16 = min(taxin9,xl15)
           xl18 = max(xl16,taxinc-cglong)
           xl19 = xl15 - xl16
           sch10 = cgrat1*xl19
@@ -6187,7 +6200,7 @@ c
 c
       end
 c
-c 
+c
 c
 c  tax brackets 2010
 c
@@ -6213,9 +6226,9 @@ c
       common /tab11/ toptab(18),tmrtab(18),ibeg(3)
       data ibeg /13,1,7/
       data toptab /
-     1 0.,69100.,139425.,212500.,379425.,1.e29,
-     2 0.,46275.,119450.,193500.,379425.,1.e29,
-     3 0.,34500., 83650.,174525.,379425.,1.e29/
+     1 0.,58200.,140600.,214250.,382650.,1.e29,
+     2 0.,46650.,120500.,195150.,382650.,1.e29,
+     3 0.,34850., 84350.,176000.,382650.,1.e29/
       data tmrtab /
      1 0.,.15,.28,.31,.36,.396,
      1 0.,.15,.28,.31,.36,.396,
@@ -6321,6 +6334,55 @@ c almr2 - higher rate
 c
       end
 c
+      subroutine fslaw(data,lawyr)
+      implicit double precision(a-h,o-z)
+      parameter(lastat=2008)
+      dimension data(255),ds(255),coms(255)
+      common/newshr/comnew(255)
+      common /xndxac/ xndxa(1981:2013)
+
+      if(data(6).lt.1.or.lawyr.lt.1977) then
+         call nlaw(data,lawyr)
+	 return
+      endif
+
+      if(lawyr.le.lastat) then
+        call nlaw(data,lawyr)
+        call statax(data,lawyr,comnew)
+	data(50) = comnew(74)
+	call nlaw(data,lawyr)
+	call statax(data,lawyr,comnew)
+	return
+      else
+        flate = xndxa(lawyr)/xndxa(lastat)
+        do 10 i=1,10
+          ds(i) = data(i)
+          ds(i+100) = data(i+100)
+          ds(i+200) = data(i+200)
+10      continue
+        do 20 i=11,99
+          ds(i) = data(i)/flate
+          ds(i+100) = data(i+100)/flate
+20      continue
+        ds(100) = data(100)
+        call nlaw(data,lastat)
+        do 30 i=1,98
+            if(i.ne.26.and.i.ne.65.and.i.ne.72.and.i.ne.73)
+     &      coms(i) = comnew(i)/flate
+30      continue
+        call statax(ds,lastat,coms)
+        data(50) = coms(74)*flate 
+        call nlaw(data,lastat)
+        do 31 i=1,98
+            if(i.ne.26.and.i.ne.65.and.i.ne.72.and.i.ne.73)
+     &      coms(i) = comnew(i)/flate
+31      continue 
+        ds(50) = coms(74)*flate
+        call statax(ds,lastat,coms)
+	comnew(74) = coms(74)*flate
+      endif
+      return
+      end
 c
 c  main subroutine statax
 c
@@ -6345,15 +6407,14 @@ c
       comnew(74)=0.
 c      k=lawyr-1976
       law=lawyr
-c     if(lawyr.lt.1977.or.lawyr.gt.2008)write(*,524)lawyr
-      if(lawyr.lt.1977.or.lawyr.gt.2008)return
-c524   format(' For State Tax year must be in  range [1977..2008]',i12)
+c     if(lawyr.lt.1977.or.lawyr.gt.2010)write(0,524)lawyr
+c524   format(' For State Tax year must be in  range [1977..2009]',i12)
 c500   continue
       id=abs(data(6))
-      if(id.lt.0.or.id.gt.51)
-     & write(*,*) 'State ID must be in range [0..51]'
-      if(id.le.0) return
-      if(lawyr.lt.1977.or.lawyr.gt.2008) return
+      if(id.lt.0.or.id.gt.55)
+     & write(0,*) 'State ID must be in range [0..51]'
+      if(id.le.0.or.id.gt.51) return
+      if(lawyr.lt.1977.or.lawyr.gt.2009) return
       if (id.lt.1.or.id.gt.51) return
       go to (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
      @  21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,
@@ -6578,7 +6639,7 @@ c     ntab=25
          h=1
          call look2(table,yh,ntab,n,taxh,aif,1.0d0,rt,data)
          if(taxw+taxh.gt.statax.and.d209.eq.2)
-     & write(*,*) 'should not file jointly',data(6),data(100),data(101)
+     & write(0,*) 'should not file jointly',data(6),data(100),data(101)
          statax=min(statax,taxw+taxh)
       endif
       return
@@ -6595,7 +6656,7 @@ c data2=marital status if joint filing is allowed,otherwise 0.
       d2 = data2
 
 c This line is in here to avoid unused variable errors
-c      if(d2.eq.543)write(*,*) n,'unused var'
+c      if(d2.eq.543)write(0,*) n,'unused var'
 
       ajnt=1.
       if(d2.eq.2.or.d2.eq.5)ajnt=2
@@ -6609,7 +6670,7 @@ c      if(d2.eq.543)write(*,*) n,'unused var'
       do 10 i=2,ntab
        if(table(1,i).lt.table(1,i-1).or.table(2,i).lt..1) then
         if(table(2,i).gt.0)
-     &  write(*,2)table(1,i),table(1,i-1),table(2,i),
+     &  write(0,2)table(1,i),table(1,i-1),table(2,i),
      &  data(101),data(6),data(100)
        endif
        yleft=y1-table(1,i-1)
@@ -6625,7 +6686,7 @@ c1     format(1x,8f8.2)
 c     calculating marginal tax rate
       rt=rate
 c      if(ct.eq.1) then
-c        write(*,*)
+c        write(0,*)
 c      endif
       return
       end
@@ -7593,8 +7654,8 @@ c the low income tax table.
           if(agi.lt.10526) then
             statax = 0.
           else if(agi.gt.10526.and.agi.le.13800) then
-            statax = 32. + (agi-10526)*.083
-          endif
+            statax = 32. + (agi-10526)*.068
+	  endif
          endif
         else if(mst.eq.2.or.mst.eq.5) then
          if(law.le.1997) then
@@ -7646,13 +7707,13 @@ c the low income tax table.
              if(agi.le.17749.) then
                 statax = 0.
              else if(agi.gt.17749..and.agi.le.21900) then
-                statax = 73. + (agi-17749.)*.131
+                statax = 73. + (agi-17749.)*.113
              endif
            else if(data(8).ge.2) then
              if(agi.le.21362.) then
                 statax = 0.
              else if(agi.gt.21362..and.agi.le.27400) then
-                statax = 107. + (agi-21362.)*.141
+                statax = 107. + (agi-21362.)*.1235
              endif
            endif
          endif
@@ -7691,7 +7752,7 @@ c the low income tax table.
            if(agi.le.14963.) then
               statax = 0.
            else if(agi.gt.14963..and.agi.le.19300) then
-              statax = 66. + (agi-14963.)*.119
+              statax = 66. + (agi-14963.)*.104
            endif
          endif
         endif
@@ -8220,7 +8281,7 @@ c interest and dividend income exclusions
 c pnsion exclusions
         if(data(9).gt.0) agi=agi-
      & twn(data(20)+data(72)+comnew(79),0.0d0,data(2)*pnsion(law))
-        fedded=max(comnew(1)-comnew(59),0.0d0)
+        fedded=max(comnew(52) - comnew(58) - comnew(59),0.0d0)
         taxmax=fedded
         if(agi.gt.0.and.comnew(2).gt.0) then
           fedded=twn(fedded*(agi/comnew(2)),0.0d0,taxmax)
@@ -8485,7 +8546,7 @@ c2     format(6(1x,a8))
       end
 c  CONNECTICUT
 c  State 7
-c  Updated through 2008
+c  Updated through 2009
 c  until 1991 Connecticut just had tax on cap gains,interest & dividends.
 c  In 1991 Connecticut enacted a flat rate income tax
       subroutine cttax(data,comnew,statax,law)
@@ -8952,7 +9013,7 @@ c
       statax=0.
       do 10 i=1,n
       rt=tab(2,i)
-      if(rt.ge..15)write(*,*)'TAX RATE ERROR IN CTTAX'
+      if(rt.ge..15)write(0,*)'TAX RATE ERROR IN CTTAX'
       if(agi .le. tab(1,i)) goto 20
 10    continue
       i=n
@@ -9005,8 +9066,8 @@ c    & 1.e20, 5.95/
      & 18000., 5.2, 23000., 5.6, 58000., 5.95,1.e20, 6.4/
       data tab00 /   3000., 2.2,  8000., 3.9,18000., 4.8,
      & 23000., 5.2, 58000., 5.55, 1.e20, 5.95/
-      data tab09 /   2000., 2.2,  5000., 3.9,10000., 4.8,
-     & 20000., 5.2, 25000., 5.55,60000., 5.55,1.e20, 6.95/
+      data tab09 /   2000., 0.,  5000., 2.2,10000., 3.9,
+     & 20000., 4.8, 25000., 5.2,60000., 5.55,1.e20, 5.95/
       data tab77/1.6,2.2,3.3,4.4,5.5,6.6,7.7,3*8.8,9.3,9.9,
      &           12.1,13.2,15.4,16.5,19.8/
       data tab79/1.5,2.1,3.15,4.3,5.35,6.4,7.45,8.4,8.5,8.6,
@@ -9120,7 +9181,7 @@ c since 1996 only personal exemption credit exists, no exemptions
       taxinc = max(0.0d0,agi - deduc - exemp)
 c According to the Tax Table, taxes for taxable income 0-$2000 are 0
 c for all income levels
-      if(law.ge.1997) taxinc = max(0.0d0,taxinc - 2000.)
+      if(law.ge.1997.and.law.le.2008) taxinc = max(0.0d0,taxinc - 2000)
       if(mst.eq.2.and.agi.gt.0) then
         agih = max(data(85),data(86))+.5*(agi - data(11))
         agiw = agi-agih
@@ -9165,7 +9226,7 @@ c for all income levels
           endif
       else if(law.ge.2009) then
           call look(tab09,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
-          if(mst.eq.2.and.agi.gt.0) then
+	  if(mst.eq.2.and.agi.gt.0) then
             call look(tab09,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
             call look(tab09,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
             statax = min(statax,stath+statw)
@@ -9199,10 +9260,10 @@ c  Status: Updated through 2008
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
-      dimension prop1(2,7), prop2(2,5), xtra(1987:2008)
-      dimension ylowj(0:4,1987:2008),xmp(1977:2008)
-      dimension ylows(0:2,1987:2008), ylowh(0:2,1987:2008)
-      dimension data(255),comnew(255),aif92(1992:2008)
+      dimension prop1(2,7), prop2(2,5), xtra(1987:2009)
+      dimension ylowj(0:4,1987:2009),xmp(1977:2009)
+      dimension ylows(0:2,1987:2009), ylowh(0:2,1987:2009)
+      dimension data(255),comnew(255),aif92(1992:2009)
       dimension tab77(2,10), tab87(2,3), tab88(2,3),
      &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3)
       integer dx2
@@ -9218,8 +9279,8 @@ c  Status: Updated through 2008
       data tab07/  10000., 4. , 40000.,6., 1.e20, 8.5/      
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995/
-      data xmp/10*750.,885.,1025.,1160.,1270.,15*1370.,2*1500.,1675./
+     &           1.505 , 1.564 , 1.5995,1.668/
+      data xmp/10*750.,885.,1025.,1160.,1270.,15*1370.,2*1500.,2*1675./
       data prop1 / 3000., .015, 5000., .02, 7000., .025, 10000.,
      &  .03, 15000., .035, 20000., .04, 1.e20, 1. /
       data prop2 / 5000., .01, 10000., .015 , 15000., .02, 20000.,
@@ -9243,7 +9304,8 @@ c low income credit numbers for 1998 are only guessed
      &           626.,  596.,   569.,  543.,  513.,
      &           550.,  515.,   480.,  447.,  424.,
      &           520.,  493.,   466.,  439.,  412.,
-     &           435.,  397.,   373.,  347.,  323./
+     &           435.,  397.,   373.,  347.,  323.,
+     &           481.,  447.,   412.,  386.,  363./
       data ylows/93.3, 112.8, 104.7,  116., 101.,  83.,
      &           116., 92.0,   68.0,  122.,  95.,  65.,
      &           131., 101.,   68.0,  152., 125.,  95.,
@@ -9254,7 +9316,8 @@ c low income credit numbers for 1998 are only guessed
      &           204., 191.,  176.0,  204., 191., 176.,
      &           221., 211.,  199.0,  221., 211., 199.,
      &           241., 236.,  229.0,  201., 190., 179.,
-     &           183., 182.,  174.0,  131., 119., 105./
+     &           183., 182.,  174.0,  131., 119., 105.,
+     &           148., 137.,  126./
       data ylowh/40.2, 143.7, 135.6,  140., 122., 107.,
      &           134., 110.0,  86.0,  137., 107.,  80.,
      &           146., 113.0,  83.0,  170., 140., 113.,
@@ -9265,10 +9328,11 @@ c low income credit numbers for 1998 are only guessed
      &           241., 226.0, 214.0,  241., 226., 214.,
      &           266., 254.0, 244.0,  266., 254., 244.,
      &           289., 281.0, 276.0,  242., 231., 219.,
-     &           230., 222.0, 214.0,  167., 153., 141./
+     &           230., 222.0, 214.0,  167., 153., 141.,
+     &           187., 176.0, 165.0/
 c     ylowrt for 1989 should be 51
       data xtra/ 60.9, 54., 51.,45.,48., 57., 57., 63.,
-     &69.,72.,78.,85.,86.,84.,2*77.,2*85.,93.,81.,114.,119./
+     &69.,72.,78.,85.,86.,84.,2*77.,2*85.,93.,81.,114.,2*119./
       rt=0.
       mst = data(2)
 C  AGI
@@ -9292,7 +9356,7 @@ c  Standard Deduction
         stded = 2000./data(3)
       else if(law.eq.2006.or.law.eq.2007) then
         stded = 2500./data(3)
-      else if (law.eq.2008) then
+      else if(law.eq.2008.or.law.eq.2009) then
         stded = 4000./data(3)
       endif
 c  Itemized Deductions
@@ -9348,7 +9412,6 @@ c  Taxable Income
           statax = min(taxit,taxst)
         endif
       endif
-c      if(law.eq.2007)write(9,*) 'taxinc statax',taxinc,statax
 c  Credits
       credit = 0.
 c  Credit for D.C. campaign contributions through 1988
@@ -9487,7 +9550,7 @@ c  Property tax credit is a refund
       else if(law.eq.2007) then
             call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
-      else if(law.eq.2008) then
+      else if(law.eq.2008.or.law.eq.2009) then
             call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
       endif
@@ -9496,7 +9559,7 @@ c  Property tax credit is a refund
       end
 c  Georgia
 c  State 11
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine gatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -9504,7 +9567,7 @@ c
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:2010)
-      dimension xmp(1977:2008)
+      dimension xmp(1977:2009)
       double precision lic(5,2)
       data lic/6000.,8000.,10000.,15000.,20000.,
      &           26.,  20.,   14.,    8.,    5./
@@ -9520,7 +9583,7 @@ c Retirement exclusion
       data rtmax/ 5*0., 4*2000., 3*4000.,4*8000.,10000.,11000.,4*12000.,
      &13000.,13500.,14000.,14500.,3*15000.,25000.,30000.,3*35000./
 c exemptions for dependents, age and blindness,& + for hohs w/ deps
-      data xmp/ 10*700., 7*1500., 2000.,3*2500.,11*2700./
+      data xmp/ 10*700., 7*1500., 2000.,3*2500.,12*2700./
       rt=0.
       mst =data(2)
       sepret=data(3)
@@ -9638,7 +9701,7 @@ c Child Care Credit is no longer allowable in 1987
         chmax=twn(data(8)*2000.,2000.0d0,4000.0d0)
         chexp=min(data(64),chmax,(max(data(11)+data(17),0.0d0)))
         chcr=chexp*.02
-        if(chcr.gt.80.)write(*,*)'Ga child care credit out of range.'
+        if(chcr.gt.80.)write(0,*)'Ga child care credit out of range.'
       endif
 c Low-Income Credit exists through 1986 and since 1992
       ycred=0.
@@ -9665,7 +9728,7 @@ c Low-Income Credit exists through 1986 and since 1992
 c
 c   HAWAII
 c   State 12
-c   Updated through 2008
+c   Updated through 2009
       subroutine hitax(data,comnew, statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -9682,8 +9745,8 @@ c   Updated through 2008
       dimension food08(2,8)
       double precision lowcr
 c    all are Ok,  except hh(pre 1987) -I kept the old value in
-      dimension data(255), comnew(255), std(1977:2008,7),
-     &   xmp(1977:2008),gencrd(1977:1995),rtab(1977:2008)
+      dimension data(255), comnew(255), std(1977:2009,7),
+     &   xmp(1977:2009),gencrd(1977:1995),rtab(1977:2009)
       data food08/5000.,85.,10000.,75.,15000.,65.,20000.,55.,30000.,45.,
      &40000.,35.,50000.,25.,1.e20, 0./
 c   separate tax rates for single&married and heads of households
@@ -9760,16 +9823,16 @@ c    arrays for changing excise tax exemption amounts
 c Standard deduction for each marital status
 c each line is for each marital status and all years
       data std/
-     1            5*1000., 5* 800., 2*1000.,18*1500.,2*2000.,
-     2           10*1000.,          2*1700.,18*1900.,2*4000.,
-     3           10* 500.,          2* 850.,18* 950.,2*2000.,
-     4            5*1000., 5* 800., 2*1500.,18*1650.,2*2920.,
-     5           10*1000.,          2*1700.,18*1900.,2*4000.,
-     6           10* 500.,          2* 850.,18* 950.,2*2000.,
-     7            5*1000., 5* 800., 2*1500.,18*1650.,2*2920./
-      data xmp/3*750.,5*1000.,24*1040./
+     1            5*1000., 5* 800., 2*1000.,18*1500.,3*2000.,
+     2           10*1000.,          2*1700.,18*1900.,3*4000.,
+     3           10* 500.,          2* 850.,18* 950.,3*2000.,
+     4            5*1000., 5* 800., 2*1500.,18*1650.,3*2920.,
+     5           10*1000.,          2*1700.,18*1900.,3*4000.,
+     6           10* 500.,          2* 850.,18* 950.,3*2000.,
+     7            5*1000., 5* 800., 2*1500.,18*1650.,3*2920./
+      data xmp/3*750.,5*1000.,25*1040./
       data gencrd/4*0.,100.,25.,6*1.,125.,60.,5*1./
-      data rtab/4*20.,28*50./
+      data rtab/4*20.,29*50./
       data food/10*0.,3*45.,5*55.,4*27./
       rt=0.
 c     AGI
@@ -9891,8 +9954,10 @@ c The Hawaii capital gains tax on real estate is 7.25%
               call look(htab01,taxyng,9,n,statng,1.0d00,0.0d0,rt,data)
              elseif(law.ge.2002.and.law.le.2006) then
               call look(htab02,taxyng,9,n,statng,1.0d00,0.0d0,rt,data)
-             elseif(law.ge.2007) then
+             elseif(law.ge.2007.and.law.le.2008) then
               call look(htab07,taxyng,9,n,statng,1.0d00,0.0d0,rt,data)
+             elseif(law.ge.2009) then
+              call look(htab09,taxyng,12,n,statng,1.0d00,0.0d0,rt,data)
              endif
            elseif(mst.ne.4.and.mst.ne.7) then
              taxy = taxyng
@@ -9911,8 +9976,10 @@ c The Hawaii capital gains tax on real estate is 7.25%
               call look(stab01,taxy,9,n,statng,1.0d00,0.0d0,rt,data)
              elseif(law.ge.2002.and.law.le.2006) then
               call look(stab02,taxy,9,n,statng,1.0d00,0.0d0,rt,data)
-             elseif(law.ge.2007) then
+             elseif(law.ge.2007.and.law.le.2008) then
               call look(stab07,taxy,9,n,statng,1.0d00,0.0d0,rt,data)
+             elseif(law.ge.2009) then
+              call look(stab09,taxy,12,n,statng,1.0d00,0.0d0,rt,data)
              endif
              if(mst.eq.2)statng=statng*2.
            endif
@@ -10005,7 +10072,7 @@ c1     format(1x,10f8.0)
 c
 c  IDAHO
 c  State 13
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine idtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -10013,8 +10080,8 @@ c
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(100),xmp(1977:2009)
       dimension tabs77(2,6),tabs87(2,8),tabm77(2,6),tabm87(2,8),
-     &ageded(1993:2008,2), dedj(1993:2008),deds(1993:2008),
-     &dedh(1993:2008),dedw(1999:2008),
+     &ageded(1993:2009,2), dedj(1993:2009),deds(1993:2009),
+     &dedh(1993:2009),dedw(1999:2009),
      &tabs00(2,8),tabm00(2,8),tabs01(2,8),tabm01(2,8),
      &tabs02(2,8),tabm02(2,8),tabs03(2,8),tabm03(2,8),
      &tabs05(2,9),tabm05(2,11),tabs06(2,9),tabm06(2,10)
@@ -10026,17 +10093,18 @@ c
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
      &           1.505 , 1.564 , 1.5995,1.668/
       data ageded/900.,2*950.,2*1000.,2*1050.,2*1100.,2*1150.,1200.,
-     &           2*1250., 1300.,1350.,
-     &        700.,2*750.,2*800.,3*850.,2*900.,2*950.,2*1000.,2*1050./
+     &           2*1250., 1300.,1350.,1400.,
+     &        700.,2*750.,2*800.,3*850.,2*900.,2*950.,2*1000.,2*1050.,
+     &       1100./
 c --- standard deductions for most people for 1993-2004
       data dedj/6200.,6350.,6550.,6700.,6900.,7100.,7350.,8800.,9100.,
-     &          9400.,9500.,9700.,10000.,10300.,10700.,10900./
+     &          9400.,9500.,9700.,10000.,10300.,10700.,10900.,11400./
       data deds/3700.,3800.,3900.,4000.,4150.,4250.,4300.,4400.,4550.,
-     &          4700.,4750.,4850.,5000.,5150.,5350.,5450./
+     &          4700.,4750.,4850.,5000.,5150.,5350.,5450.,5700./
       data dedh/5450.,5600.,5750.,5900.,6050.,6250.,6350.,6450.,6650.,
-     &          6900.,7000.,7150.,7300.,7550.,7850.,8000./
+     &          6900.,7000.,7150.,7300.,7550.,7850.,8000.,8350./
       data dedw/                                    7200.,7350.,7600.,
-     &          7850.,9500.,9700.,10000.,10300.,10700.,10900./
+     &          7850.,9500.,9700.,10000.,10300.,10700.,10900.,11400./
 c  ------------
       data tabs77 /1000., 2., 2000., 4., 3000., 4.5, 4000., 5.5, 5000.,
      &  6.5, 1.e20, 7.5 /
@@ -10149,7 +10217,7 @@ c Standard deduction equals fed standard deduction most years
         else
            stded=dedw(law)/sep
         endif
-	if(law.eq.2008) stded = stded + min(500.*data(7),data(51))
+	if(law.ge.2008) stded = stded + min(500.*data(7),data(51))
       endif
 c nblage- number of age and blind exemptions
       if(nblage.ge.1.and.law.eq.1987) then
@@ -10281,16 +10349,16 @@ c
 c   ILLINOIS
 c   State 14
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine iltax(data,comnew, statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension rate(1977:2008),xmp(1977:2008)
+      dimension rate(1977:2009),xmp(1977:2009)
 c A flat rate , currently 3%
-      data rate/6*.025,.03,.0275,4*.025,.0275,19*.03/
-      data xmp/21*1000.,1300.,1650.,9*2000./
+      data rate/6*.025,.03,.0275,4*.025,.0275,20*.03/
+      data xmp/21*1000.,1300.,1650.,10*2000./
       rt=rate(law)
 c AGI
 c Illinois agi does not include federal div or cap gns exclusions
@@ -10329,7 +10397,7 @@ c Since 2000 Education Expense Credit - non-refundable
       if(law.ge.2000)
      &edcred = min(500.0d0,.25*max(0.0d0,data(143)+data(144) - 250.))
       statax = max(0.0d0,statax-edcred)
-c   grant for elderly's property taxes allowed?
+c grant for elderly's property taxes allowed?
 c Taxpayers who claimed EITC in federal return may claim 5% since 2000
       earncr = 0
       if(law.ge.2000.and.law.le.2002)
@@ -10343,18 +10411,18 @@ c
 c  INDIANA
 c  State 15
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine intax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),eld1(2,4), eld2(2,4)
-      dimension ptab(2,8),rate(1977:2008)
+      dimension ptab(2,8),rate(1977:2009)
       data eld1/ 1000., 65.,3000., 35.,10000., 25.,1.e20,0./
       data eld2/ 1000.,100.,3000., 50.,10000., 40.,1.e20,0./
       data ptab/ 500., .75, 1000., .7, 1500., .5, 2000., .4, 2500.,
      &      .3, 3000., .25, 4000., .2, 5000., .1 /
-      data rate/3*.02,3*.019,4*.03,.032,21*.034/
+      data rate/3*.02,3*.019,4*.03,.032,22*.034/
       rt = rate(law)
       mst = data(2)
 c AGI
@@ -10363,6 +10431,22 @@ c Social Security Benefits are not taxable in Indiana
       agi = agi - comnew(79)
       if(law.eq.1981) agi=agi+divexc(data,comnew,law)-min(data(12),100.*
      & data(7))
+c 2009 you must add back the unemployment compensation
+c not included on your federal tax return
+      if(law.eq.2009.and.data(82).gt.0.0d0) 
+     & agi = agi + min(data(82),data(7)*2400.0d0) 
+c Nontaxable portion of unemployment compensation
+      if(data(82).gt.0.0d0) then 
+         untax = 12000.
+	 if(mst.eq.2) untax = 18000.
+	 if(law.le.2008) then
+           agi = agi - (data(82) - 
+     &	   min(data(82),.5*max(0.0d0,data(82)-untax)))
+         else
+           agi = agi - (data(82) -
+     &	   .5* max(0.0d0,comnew(2)+data(82)-comnew(78)-untax))  
+         endif 
+      endif
 c Rent deduction up to $1500
       dedr = 0.
       if(law.ge.1979.and.law.le.1998) then
@@ -10451,7 +10535,8 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
 c 2003 - Indiana's earned income has changed.
       if(law.ge.2003.and.law.le.2008.and.comnew(59).ge.9.0d0)
      & earncr =  .06*comnew(59)
-      if(law.ge.2009.and.comnew(59).ge.9.0d0) earncr =  .09*comnew(59)
+c 2009 - Indiana's earned income has changed.
+      if(law.ge.2009.and.comnew(59).ge.6.0d0) earncr =  .09*comnew(59)
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable crdt
       statax=statax - credit
@@ -10465,30 +10550,30 @@ c
 c  IOWA
 c  State 16
 c
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine iatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension tab(2,13),tab87(2,9),tab98(2,9),
-     &chcr90(2,8),chcr93(2,6),eicr(1977:2008,2)
-      dimension aif(1977:2009),xmp(1977:2008)
-      dimension alt1(7),alt2(7),rat(1985:2008)
-      dimension data(255),comnew(255),stnd(1977:2009,3)
-     &,exy(1977:2008,2)
-      dimension aif92(1992:2008)
+     &chcr90(2,8),chcr93(2,6),eicr(1977:2009,2)
+      dimension aif(1977:2010),xmp(1977:2009)
+      dimension alt1(7),alt2(7),rat(1985:2009)
+      dimension data(255),comnew(255),stnd(1977:2010,3)
+     &,exy(1977:2009,2)
+      dimension aif92(1992:2009)
       integer sep
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564,1.5995/
+     &           1.505 , 1.564 , 1.5995,1.668/
       data alt1 /   26000.,  35000.,  17500.,2*26000.,
      &              17500.,  26000. /
       data alt2 /  112500., 150000.,  75000.,2*112500.,
      &              75000., 112500. /
-      data rat /   0.09,12*0.075, 0.068, 10*.067 /
-      data eicr /   13*1.e20, 20264.,  21250.,  22370.,23050.,15*1.e20,
-     &              13*0.   ,      .05,     .06,   15*.065,2*.07/
+      data rat /   0.09,12*0.075, 0.068, 11*.067 /
+      data eicr /   13*1.e20, 20264.,  21250.,  22370.,23050.,16*1.e20,
+     &              13*0.   ,      .05,     .06,   15*.065,3*.07/
       data tab /   1000.,  .5,  2000., 1.25,  3000., 2.75,  4000., 3.5,
      & 7000., 5.,  9000.,  6., 15000.,   7., 20000.,   8., 25000.,  9.,
      &30000.,10., 40000., 11., 75000.,  12.,  1.e20,  13. /
@@ -10503,20 +10588,20 @@ c in 1998 tax rate was reduced on 10%
      &              40000., .40, 45000., .30, 50000., .20,  1.e20,  .10/
       data chcr93/  10000., .75, 20000., .65, 25000., .55,  35000., .50,
      &              40000., .40, 1.e20,   0./
-      data xmp/2*10.,11.,12.,13.,14.,12*15.,14*40./
+      data xmp/2*10.,11.,12.,13.,14.,12*15.,15*40./
       data aif/1.,1.0d00,8*1.023,2*1.,1.016,1.038,4*1.06,1.068,1.089,
      & 1.112,1.136,1.148,1.162,1.185,1.211,1.224,1.242,1.269,1.3,1.343,
-     & 1.379,1.407/
-      data stnd/ 2*.1,    8*.15,  23*1.,
+     & 1.379,1.407,1.428/
+      data stnd/ 2*.1,    8*.15,  24*1.,
      &     2*1000., 8*1200., 3*1230., 1260., 1280.,1310.,1330.,1340.,
      &     1360.,1380.,1410.,1440.,1460.,1470.,1500.,1540.,1550.,1580.,
-     &     1610.,1650.,1700.,1750.,1780.,
+     &     1610.,1650.,1700.,1750.,1780.,1810.,
      &     2*1000., 8*3000., 3*3030., 3100., 3160.,3220.,3270.,3310.,
      &     3350.,3400.,3480.,3550.,3590.,3630.,3700.,3780.,3830.,3880.,
-     &     3970.,4060.,4200.,4310.,4390./
+     &     3970.,4060.,4200.,4310.,4390.,4460./
 c y levels for other and single filers which exempt them from taxes
-      data exy/2*4000.,13*5000.,7500.,16*9000.,
-     &         2*4000.,8*5000.,5*7500.,11500.,16*13500./
+      data exy/2*4000.,13*5000.,7500.,17*9000.,
+     &         2*4000.,8*5000.,5*7500.,11500.,17*13500./
 c only income brackets and a pnsion exclusion are indexed pre-1987.
 c indexing is contingent on a general fund surplus.
       xlin3 = 0.
@@ -10560,6 +10645,11 @@ c and to up to $10000 for married taxpayers who file a joint return
              agi = agi - min(data(7)*5000.0d0,data(20))
       else if (law.le.1997.and.law.ge.1995.and.data(9).gt.0) then
              agi = agi - max(3000.0d0*data(7),data(20))
+      endif
+c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of 
+c unemployment compensation
+      if(law.eq.2009.and.data(82).gt.0) then
+         agi = agi + min(data(82),data(7)*2400)  
       endif
 c Standard Deduct
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
@@ -10723,7 +10813,7 @@ c low income have 0 tax 1992 and after
       end
 c  KANSAS
 c  State 17
-c  Updated through 2008
+c  Updated through 2009
       subroutine kstax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -10731,13 +10821,13 @@ c  Updated through 2008
       common/temp/ct
       dimension tabs(2,8), tabm(2,8), tabs88(2,2), tabj88(2,2)
       dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),
-     &tabs97(2,3),tabs98(2,3),aif(1991:2008),eicr(1998:2008)
+     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:2009)
       dimension socmax(1977:1997),selfmx(1977:1997)
-      dimension data(255),comnew(255),xmp(1977:2008),child(2,11)
+      dimension data(255),comnew(255),xmp(1977:2009),child(2,11)
       dimension ftabm(2,4), ftabs(2,5), hom98(2,24)
       double precision fedded,fedtax
 c EIC rate 1998+
-      data eicr/  4*.1, 5*.15, 2*.17/
+      data eicr/  4*.1, 5*.15, 3*.17/
       data hom98/ 3000., 1., 4000.,.88, 5000.,.84, 6000.,.8, 7000.,.76,
      &            8000.,.72, 9000.,.68,10000.,.64,11000.,.6,12000.,.56,
      &           13000.,.52,14000.,.48,15000.,.44,16000.,.4,17000.,.36,
@@ -10746,7 +10836,7 @@ c EIC rate 1998+
       data aif  /   1.,      1.0525,  1.0845,    1.118, 1.147,
      &              1.1795,  1.212 ,    1.245 ,   1.266 ,   1.2895,
      &              1.3295,  1.373 ,1.395,1.427,1.4595, 1.505, 1.564,
-     &              1.5995/
+     &              1.5995,  1.668 /
       data tabs /    2000., 2.0,   3000., 3.5,  5000., 4., 7000., 5.,
      & 10000., 6.5, 20000., 7.5,  25000., 8.5,  1.e20, 9. /
       data tabm /    4000., 2.0,   6000., 3.5, 10000., 4., 14000., 5.,
@@ -10762,7 +10852,7 @@ c EIC rate 1998+
       data ftabm/   20000., 4.75, 35000., 5.0, 45000., 8.5, 1.e20,8.75/
       data ftabs/    2000., 4.75, 10000., 5.6, 20000., 5.75,
      &              30000., 8.5,   1.e20, 8.75/
-      data xmp/  2*750., 9*1000., 1950., 9*2000.,11*2250./
+      data xmp/  2*750., 9*1000., 1950., 9*2000.,12*2250./
       data child/   5000., 1.0,  6000., .9,  7000., .8,  8000., .7,
      &  9000., .6, 10000.,  .5, 11000., .4, 12000., .3, 13000., .2,
      & 14000., .1,  1.e20,  .0/
@@ -11032,6 +11122,9 @@ c Kansas food sales tax refund
       else if(law.eq.2008.and.data(8)+data(9)+data(10).gt.0.) then
        if(agi.le.15150)                 fd=80.*exemps
        if(agi.gt.15150.and.agi.le.30300)fd=39.*exemps
+      else if(law.eq.2009.and.data(8)+data(9)+data(10).gt.0.) then
+       if(agi.le.15950)                 fd=84.*exemps
+       if(agi.gt.15950.and.agi.le.31900)fd=41.*exemps
       endif
 c Earned Income Credit  - new in 1998
 c Kansas allows a State Earned Income Credit based on
@@ -11044,7 +11137,7 @@ c a percentage of the federal EIC
       end
 c  KENTUCKY
 c  State 18
-c  Updated 2008
+c  Updated 2009
       subroutine kytax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -11052,8 +11145,8 @@ c  Updated 2008
       dimension data(255),comnew(255)
       double precision lowcrd
       integer count
-      dimension tab(2,5),ch(1982:1986,2),ded(1977:2008),
-     & retire(1995:2008,2),tab05(2,6)
+      dimension tab(2,5),ch(1982:1986,2),ded(1977:2009),
+     & retire(1995:2009,2),tab05(2,6)
       dimension fam051(2,11),fam052(2,11), fam053(2,11), fam054(2,11)
 c Beginning with 1995 , part of most types of pension and
 c retirement income is excluded from tax by Kentucky.
@@ -11069,26 +11162,26 @@ c     2001               100           $37500
 c     2002               100           $38775
 c     2003               100           $39400
 c     2004               100           $40200
-c     2005-2008          100           $41110
-      dimension aif92(1992:2008),aiff1(2005:2008),aiff2(2005:2008),
-     &aiff3(2005:2008),aiff4(2005:2008)
+c     2005-2009          100           $41110
+      dimension aif92(1992:2009),aiff1(2005:2009),aiff2(2005:2009),
+     &aiff3(2005:2009),aiff4(2005:2009)
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564,1.5995/
-      data aiff1/1.,1.024,1.067,1.087/
-      data aiff2/1.,1.029,1.067,1.091/
-      data aiff3/1.,1.0317,1.067,1.0938/
-      data aiff4/1.,1.0336,1.067,1.0996/
+     &           1.505 , 1.564 , 1.5995,1.668/
+      data aiff1/1.,1.024,1.067,1.087,1.132/
+      data aiff2/1.,1.029,1.067,1.091,1.136/
+      data aiff3/1.,1.0317,1.067,1.0938,1.138/
+      data aiff4/1.,1.0336,1.067,1.0996,1.13953/
       data tab/3000.,2.,4000.,3.,5000.,4.,8000.,5.,1.e20,6./
       data tab05/3000.,2.,4000.,3.,5000.,4.,8000.,5.,75000.,5.8,
      & 1.e20,6./
       data retire/ 6250., 12500., 18750., 35000.,35700., 36414.,37500.,
-     &                            38775., 39400.,40200., 4*41110.,
-     &               .25,     .5,    .75, 11*1./
+     &                            38775., 39400.,40200., 5*41110.,
+     &               .25,     .5,    .75, 12*1./
 c contains rates and limits for non-itemizer charitable deduction
       data ch/3*.25,2*.5,  2*50.,75.,2*1.e20/
       data ded/ 20* 650., 900., 1200., 1500., 1700., 1750., 1800.,1830.,
-     &             1870.,1910., 1970., 2050., 2100./
+     &             1870.,1910., 1970., 2050., 2100., 2190./
       data fam051 / 9570., 1., 9953., .9,10336., .8,10718., .7,
      &             11101., .6,11484., .5,11867., .4,12154., .3,
      &             12441., .2,12728., .1, 1e+20,0./
@@ -11114,6 +11207,8 @@ c self-employed health ins deduction is an addition to federal agi
       if(law.eq.1990) subtra=subtra+comnew(1)
       if(law.le.1989) agi=comnew(2)-fedtax-xif(law.eq.1985,excli)
       if(law.ge.1990) agi=comnew(2)+addit-subtra
+c 2009 KY has not adopted federal $2400 for unemployment
+      if(law.eq.2009) agi = agi - comnew(78) + data(82) 
       if(law.ge.1984) agi=agi-comnew(79)
 c fed also has $100 dividend exclusion before 1986; ky keeps after 86
       agi=agi+divexc(data,comnew,law)
@@ -11263,14 +11358,14 @@ c Family Size Credit  and Personal tax credit 2005+
       end
 c     LOUISIANA
 c     state 19
-c     Updated through 2008
+c     Updated through 2009
 c
       subroutine latax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(100),tab77(2,3)
-      dimension tab80(2,3),stxmp(1977:2008,2),xmpd(1977:2008)
+      dimension tab80(2,3),stxmp(1977:2009,2),xmpd(1977:2009)
 c      real tab83(2,3)
       dimension tab83s(2,5), tab83m(2,5),tab03m(2,3),tab03s(2,3),
      &tab03h(2,3),tab02h(2,3)
@@ -11284,9 +11379,9 @@ c      real tab83(2,3)
       data tab03h/ 3750., 2.,17000., 4.,1.e20, 6./
       data tab02h/ 2000., 2.75,41000., 4.,1.e20, 6./
 c Louisiana combines standard deduction and exemptions
-      data stxmp/3*3500.,3* 6000.,26*4500.,
-     &           3*6000.,3*12000.,26*9000./
-      data xmpd/3*400.,29*1000./
+      data stxmp/3*3500.,3* 6000.,27*4500.,
+     &           3*6000.,3*12000.,27*9000./
+      data xmpd/3*400.,30*1000./
       rt=0.
       mst=data(2)
       sep = data(3)
@@ -11303,7 +11398,7 @@ c Annual retirement income exemption for taxpayers 65 and over.
       if(ided.eq.-2.and.law.eq.1999) comnew(26)=0.
 c Excess federal Itemized deductions
       if(comnew(26).gt.0.) then
-        if(law.ge.1980.and.law.le.1999) then
+        if((law.ge.1980.and.law.le.1999).or.law.ge.2009) then
               agi=agi-max(0.0d0,comnew(24)-comnew(3))
         else if(law.ge.2000.and.law.le.2001) then
               agi=agi-.5*max(0.0d0,comnew(24)-comnew(3))
@@ -11419,7 +11514,7 @@ c1     format(1x,10f8.0)
 c  MAINE
 c  State 20
 c
-c  Updated through 2008  
+c  Updated through 2009  
       subroutine metax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -11427,9 +11522,9 @@ c  Updated through 2008
       common/temp/count
       integer txp
       dimension data(255), comnew(255), std(7)
-      dimension xmp(1977:2008), hylim(1977:1994,2), child(1977:2008)
+      dimension xmp(1977:2009), hylim(1977:1994,2), child(1977:2009)
 c     real yindx(3), fed(7), aif(1977:1993)
-      dimension tabs77(2,8), tabm77(2,8), stdm(2003:2008)
+      dimension tabs77(2,8), tabm77(2,8), stdm(2003:2009)
       dimension tabs78(2,8), tabm78(2,8), tabh78(2,8)
       dimension tabs79(2,8), tabm79(2,8), tabh79(2,8)
       dimension tabs83(2,8), tabm83(2,8), tabh83(2,8)
@@ -11452,7 +11547,7 @@ c     real yindx(3), fed(7), aif(1977:1993)
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax
       integer sep
 c Standard Deductions for married couples 2003+
-      data stdm/7950.,8150.,8300.,8600.,8900.,9100./
+      data stdm/7950.,8150.,8300.,8600.,8900.,9100.,9500./
 c 1977 year
       data tabs77/     2000., 1.,  4000., 2.,  6000., 4., 8000., 6.,
      &  10000., 7., 15000., 8., 25000., 9.,  1.e20, 10. /
@@ -11564,12 +11659,12 @@ c
       data hxmp/ 30000., 55., 37500., 65., 1.e20, 30./
       data std/60., 100., 50., 88., 100., 50., 88./
       data xmp / 1000.,1200.,9*1000.,0.,4*2000.,4*2100.,2150.,2400.,
-     &2750.,9*2850./
+     &2750.,10*2850./
 c
 c     *** missing values for 85, 86 and 89: guessed
       data hylim/4500., 3*5000., 5600., 3*6200.,3*7400.,7*0.,
      &           5000., 3*6000., 6700., 3*7400.,3*9200.,7*0./
-      data child/ 9*.15, .16, .20, 15*.25 ,3*.215,3*.25/
+      data child/ 9*.15, .16, .20, 15*.25 ,3*.215,4*.25/
 c zero bracket amount for itemized deductions; 1988 law
       rt=0.
 c AGI
@@ -11815,9 +11910,10 @@ c  Credits
 c The Maine EITC is nonrefundable and applies to tax years beginning on
 c or after January 1,2000
       earncr = 0.
-      if(law.ge.2000.and.law.le.2002) earncr = .05*comnew(59)
+      if((law.ge.2000.and.law.le.2002).or.(law.ge.2006.and.law.le.2008))
+     & earncr = .05*comnew(59)
       if(law.ge.2003.and.law.le.2005) earncr = .0492*comnew(59)
-      if(law.ge.2006) earncr = .05*comnew(59)
+      if(law.ge.2009) earncr = .04*comnew(59)
 c  Credit for elderly
       eldcr=0.
       if(law.ge.1978)eldcr=.2*comnew(54)
@@ -11893,18 +11989,18 @@ c
 c   MARYLAND
 c   State 21
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine mdtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension aif92(1992:2008),tabm92(2,5),tabs92(2,5),eicr(1998:2008)
-     &,tab95(2,4),tab98(2,4),pov1(1997:2008),pov2(1997:2008)
+      dimension aif92(1992:2009),tabm92(2,5),tabs92(2,5),eicr(1998:2009)
+     &,tab95(2,4),tab98(2,4),pov1(1997:2009),pov2(1997:2009)
      &,tab99(2,4),tab01(2,4),tab02(2,4),tab08s(2,8),tab08m(2,8)
-      dimension tab(2,4),pex(1977:2008),xmp(1977:2008)
+      dimension tab(2,4),pex(1977:2009),xmp(1977:2009)
       integer sep
-      data eicr/2* .1, .15,2* .16, .18, 4*.2,.25/
+      data eicr/2* .1, .15,2* .16, .18, 4*.2,.25,.5/
       data tabm92/1000.,2.,2000.,3.,3000.,4.,150000.,5.,1.e20,6./
       data tabs92/1000.,2.,2000.,3.,3000.,4.,100000.,5.,1.e20,6./
       data tab95/1000.,2.,2000.,3.,3000.,4.,1.e20,5./
@@ -11921,19 +12017,19 @@ c
       data tab / 1000., 2., 2000., 3., 3000., 4., 1.e20,5. /
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564, 1.5995/
+     &           1.505 , 1.564, 1.5995,1.668/
 c pnsion exclusion
       data pex/ 3200., 5200., 5700., 6400.,   7400., 8700.,
      &        3*8500., 8600., 9100., 9500.,  10100.,10800.,11800.,
      &         12300.,13100.,13600.,13800.,  14400.,15000.,15900.,
      &         16100.,16500.,17300.,18500.,  19900.,20700.,21500.,
-     &         22600.,23600.,24000./
+     &         22600.,23600.,24000.,24500./
       data xmp/10*800., 2*1000., 2*1100.,7*1200.,1750.,2*1850.,2100.,
-     &6*2400.,3200./
+     &6*2400.,2*3200./
       data pov1/7890.,8050.,8240.,8350.,8590.,8860.,8980.,9310.,9570.,
-     &9800.,10210.,10400./
+     &9800.,10210.,10400.,10830./
       data pov2/2720.,2800.,2820.,2900.,3020.,3080.,3140.,3180.,3260.,
-     &3400.,3480.,3600./
+     &3400.,3480.,3600.,3740./
       mst = data(2)
       txp = data(7)
       sep = data(3)
@@ -12015,7 +12111,7 @@ c Tax Calcuation
       if(law.ge.1990)then
         blage = (data(9)+data(10))*1000
         exemp = blage +(data(7)+data(8))*xmp(law)
-        if(law.eq.2008.and.data(105).lt.1.) then
+        if(law.ge.2008.and.data(105).lt.1.) then
 c 2008 Singles and separate exemptions phaseouts
           if(mst.eq.1.or.sep.eq.2) then
            if(comnew(2).gt.100000.and.comnew(2).le.125000.0d0)
@@ -12056,7 +12152,7 @@ c 2008 Married and Head of Household exemptions phaseouts
           call look(tab01,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
       else if(law.ge.2002.and.law.le.2007) then
           call look(tab02,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2008) then
+      else if(law.ge.2008) then
           if(mst.eq.1.or.sep.eq.2.or.data(105).gt.0) then
             call look(tab08s,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
           else
@@ -12216,6 +12312,7 @@ c
         binc=b1inc+b2inc
       else if(law.ge.1990) then
         binc = b1inc+b2inc+ comnew(8)+ comnew(78)
+	if(law.eq.2009) binc = binc - comnew(78) + data(82)
         edical=comnew(20)
       endif
 c Applicable to tax years beginning on or after January 1,1999,
@@ -12422,33 +12519,33 @@ c 2001 State Earned Income Credit 15% of federal
 c  MICHIGAN
 c  State 23
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine mitax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(100)
-      dimension proptb(2,5),fuelc1(6),rate(1977:2008),cin(1977:1984)
-      dimension xmp(1977:2008,2),pallow(1977:2008),fuelc2(6,1985:2005)
-      dimension flmax(1984:2008),altmax(3,1984:2008)
-      dimension cin2(1985:2008),pended(1994:2008),fuelc3(2006:2008)
-      dimension oldded(1994:2008)
+      dimension proptb(2,5),fuelc1(6),rate(1977:2009),cin(1977:1984)
+      dimension xmp(1977:2009,2),pallow(1977:2009),fuelc2(6,1985:2005)
+      dimension flmax(1984:2009),altmax(3,1984:2009)
+      dimension cin2(1985:2009),pended(1994:2009),fuelc3(2006:2009)
+      dimension oldded(1994:2009)
       data pended/13125.,30945.,31920.,32880.,
      &33630.,34170.,34920.,36090.,37110.,37710.,38550.,39570.,40920.,
-     &42240.,43440./
+     &42240.,43440.,45120./
       data oldded/250.,1032.,1064.,3500.,7500.,7620.,7785.,8048.,
-     &8273.,8408.,8595.,8828.,9128.,9420.,9690./
+     &8273.,8408.,8595.,8828.,9128.,9420.,9690.,10058./
       data rate/5*.046,.051,.0635,.0585,.0533,8*.046,.0447,
-     &          5*.044,2*.042,0.041,.040,.0395,2*.039,.0401,0.0435/
+     &          5*.044,2*.042,0.041,.040,.0395,2*.039,.0401,2*0.0435/
       data xmp/10*1500.,1600.,1800.,2000.,5*2100.,2*2400.,2500.,2*2800.,
-     &         2*2900.,3000.,2*3100.,3200.,3300.,3400.,3500.,
+     &         2*2900.,3000.,2*3100.,3200.,3300.,3400.,3500.,3600.,
      &         10*0.,1400.,1200.,1000.,10*900.,1800.,3*1900.,2*2000.,
-     &         2100.,2*2200./
-      data pallow/5*1.e20, 65000., 68500., 70950., 24*73650./
+     &         2100.,2*2200.,2300./
+      data pallow/5*1.e20, 65000., 68500., 70950., 25*73650./
       data proptb / 3000., 0., 4000.,.01,5000.,.02,6000.,.03,
      &  1.e20,.035/
-      data fuelc3 / 378.,394.,401./
+      data fuelc3 / 378.,394.,401.,418./
       data fuelc1 / 200., 240., 280., 310., 340., 370./
       data fuelc2/ 272., 326., 379., 421., 480., 550.,
      &272.,326.,379.,425.,497.,570., 272., 326., 379., 433., 506., 579.,
@@ -12470,15 +12567,16 @@ c  Updated through 2008
      &10011.,12873.,12873., 10350.,13209.,13209., 10703.,13573.,13573.,
      &10922.,14345.,14346., 10922.,14345.,14346., 10922.,14345.,14346.,
      &10922.,14345.,14346., 12066.,16230.,20282., 12263.,16502.,20282.,
-     &12590.,16942.,21298./
+     &12590.,16942.,21298., 12590.,16942.,21298./
       data flmax/1200.,1184.,1211.,1207.,1190.,1234.,1264.,1264.,1289.,
      &           1312.,1312.,1312.,1400.,1403.,1404.,1416.,1453.,1493.,
-     &           1578.,1687.,1843.,2028.,2*2231.,2351./
+     &           1578.,1687.,1843.,2028.,2*2231.,2351.,2430./
 c     inflation factor for fuel credit; uneven in later years
       data cin/0.,2*1.,1.13,1.16,1.27,2*1.36 /
 c     alternate inflation factor for some backets, fuel credit
       data cin2/70.,73.,74.,76.,79.,83.,86.,92.,95.,96.,99.,102.,105.,
-     &         108.,111.,112.,116.,119.,121.,122.,126.,131.,134.,139./
+     &         108.,111.,112.,116.,119.,121.,122.,126.,131.,134.,139.,
+     &         144./
       mst=data(2)
       nfile = int(filing(mst,1.,2.,3.,2.))
       rt=rate(law)
@@ -12582,7 +12680,7 @@ c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1.)*cin2(law)
 	 if(law.eq.2006)fuel=max(0.0d0,(fc-.035*data(159)))*.76
          if(law.eq.2007)fuel=max(0.0d0,(fc-.035*data(159)))*.53
-	 if(law.eq.2008)fuel=max(0.0d0,(fc-.035*data(159)))*.5
+         if(law.ge.2008)fuel=max(0.0d0,(fc-.035*data(159)))*.5
       endif
 c Alternate Credit
 c      if(law.ge.1984) then
@@ -12614,7 +12712,7 @@ c50     continue
 c  MINNESOTA
 c  State 24
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine mntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -12623,27 +12721,27 @@ c  Updated through 2008
       common/temp/count
       integer deps
 c for MN almtax
-      dimension phase(3),excl(2001:2008,3),perc(2001:2008)
+      dimension phase(3),excl(2001:2009,3),perc(2001:2009)
       dimension aif01(2001:2008),p101(2,17),p201(2,23)
 c Arrays for marriage credit
-      dimension cel(6,2003:2007),ei(2003:2008),crmax(2003:2008),
-     &cel08(7,2008:2008)
-      dimension p1r(2,23),p2r(2,10),aif2(1989:2008),owner(1989:2008)
-      dimension wfc0(1999:2008,2),wfc1(1999:2008,4),wfc2(1999:2008,4)
-      dimension wfcj(2002:2008,0:2)
-      dimension rwfc0(1999:2008),rwfc1(1999:2008,3),rwfc2(1999:2008,3)
-      dimension fc0(1999:2008),fc1(1999:2008,2),fc2(1999:2008,2)
+      dimension cel(6,2003:2007),ei(2003:2009),crmax(2003:2009),
+     &cel08(7,2008:2009)
+      dimension p1r(2,23),p2r(2,10),aif2(1989:2008),owner(1989:2009)
+      dimension wfc0(1999:2009,2),wfc1(1999:2009,4),wfc2(1999:2009,4)
+      dimension wfcj(2002:2009,0:2)
+      dimension rwfc0(1999:2009),rwfc1(1999:2009,3),rwfc2(1999:2009,3)
+      dimension fc0(1999:2009),fc1(1999:2009,2),fc2(1999:2009,2)
       dimension p1o(2,20),p1(2,16),p2(2,31),p2eld(2,19),p3(2,5),p2o(2,8)
       dimension p85x(2,11),p85y(2,31),p83(2,34)
      &,p82(2,27),p821(2,21),p822(2,21),p771(2,21),p772(2,21)
       dimension p87x1(2,17),p87x2(2,17),p87y(2,26)
       dimension p88x(2,33),p88y(2,26)
-      dimension cred(1977:1986),plmax(1977:1986),cded(1977:2008)
-      dimension stnd(1988:2008,5),base(2),workcr(2)
-      dimension dep(0:5,1994:2008),oldep(0:5,1994:2008)
-      dimension stdaif(1977:1986), cmax(1977:2008,2), seless(1977:2008)
-      dimension pnsion (1977:1986,2),semax(1977:2008)
-      dimension eld88(4,3),ylow(6,4),cymax(1977:2008,2),eld94(4,3)
+      dimension cred(1977:1986),plmax(1977:1986),cded(1977:2009)
+      dimension stnd(1988:2009,5),base(2),workcr(2)
+      dimension dep(0:5,1994:2009),oldep(0:5,1994:2009)
+      dimension stdaif(1977:1986), cmax(1977:2009,2), seless(1977:2009)
+      dimension pnsion (1977:1986,2),semax(1977:2009)
+      dimension eld88(4,3),ylow(6,4),cymax(1977:2009,2),eld94(4,3)
       double precision m25(2,11),m100(2,36),m25680(2,12),m10203(2,35)
      &,irales,keoles,m26480(2,12),m10520(2,36),m28000(2,9),m40000(2,13)
      &,m60000(2,13),m80000(2,10),m10000(2,16),m12000(2,21),maxcrd
@@ -12655,16 +12753,18 @@ c Arrays for marriage credit
      &,m107(2,13),m207(2,13),m307(2,13),m407(2,11),m507(2,15),m607(2,23)
      &,m108(2,12),m208(2,13),m308(2,13),m408(2,11),m508(2,17),m608(2,23)
      &,m708(2,23)
+     &,m109(2,12),m209(2,15),m309(2,15),m409(2,10),m509(2,17),m609(2,23)
+     &,m709(2,25)
       integer txp
-      data perc/0., .013, 3* 0.01,3*0./
+      data perc/0., .013, 3* 0.01,4*0./
       data phase/112500.,150000.,112500./
-c                 2001  2002   2003   2004   2005   2006  2007   2008
+c        2001  2002   2003   2004   2005   2006  2007   2008   2009
       data excl /
-     1          30000.,30000.,30000.,30000.,30000.,45000.,46760.,47830.,
-     2          40000.,40000.,40000.,40000.,40000.,60000.,62340.,63770.,
-     3          30000.,30000.,30000.,30000.,30000.,45000.,46760.,47830./
-      data crmax/290.,296.,303.,313.,325.,332./
-      data ei/2*73000.,75000.,78000.,81000.,82000./
+     1 30000.,30000.,30000.,30000.,30000.,45000.,46760.,47830.,49860.,
+     2 40000.,40000.,40000.,40000.,40000.,60000.,62340.,63770.,66490.,
+     3 30000.,30000.,30000.,30000.,30000.,45000.,46760.,47830.,49960./
+      data crmax/290.,296.,303.,313.,325.,332.,347./
+      data ei/2*73000.,75000.,78000.,81000.,82000.,86000./
       data cel/
      3     28000., 40000., 60000., 80000., 100000., 120000.,
      4     29000., 40000., 60000., 80000., 100000., 120000.,
@@ -12672,7 +12772,8 @@ c                 2001  2002   2003   2004   2005   2006  2007   2008
      6     31000., 50000., 70000., 90000., 110000., 130000.,
      7     32000., 52000., 72000., 92000., 112000., 132000./
       data cel08/
-     8     32000., 52000., 72000., 92000., 112000., 132000., 152000./
+     8     32000., 52000., 72000., 92000., 112000., 132000., 152000.,
+     9     34000., 54000., 74000., 94000., 114000., 134000., 154000./
       data dep / 0.,3430.,6615., 9555.,12250.,14700.,
      &           0.,3500.,6750., 9750.,12500.,15000.,
      &           0.,3570.,6885., 9945.,12750.,15300.,
@@ -12687,7 +12788,8 @@ c                 2001  2002   2003   2004   2005   2006  2007   2008
      &           0.,4480.,8640.,12480.,16000.,19200.,
      &           0.,4620.,8910.,12870.,16500.,19800.,
      &           0.,4760.,9180.,13260.,17000.,20400.,
-     &           0.,4900.,9450.,13650.,17500.,21000./
+     &           0.,4900.,9450.,13650.,17500.,21000.,
+     &           0.,5110.,9855.,14235.,18250.,21900./
       data oldep / 0.,5880., 9065.,12005.,14700.,17150.,
      &          2500.,6000., 9250.,12250.,15000.,17500.,
      &          2550.,6120., 9435.,12495.,15300.,17850.,
@@ -12702,48 +12804,51 @@ c                 2001  2002   2003   2004   2005   2006  2007   2008
      &          3200.,7680.,11840.,15680.,19200.,22400.,
      &          3300.,7920.,12210.,16170.,19800.,23100.,
      &          3400.,8160.,12580.,16660.,20400.,23800.,
-     &          3500.,8400.,12950.,17150.,21000.,24500./
+     &          3500.,8400.,12950.,17150.,21000.,24500.,
+     &          3650.,8760.,13505.,17855.,21900.,25550./
 c  y e a r      1999   2000   2001  2002  2003  2004  2005  2006  2007
       data wfc0/4540., 4620., 4760.,4960.,4960.,5110.,5230.,5390.,5600.,
-     8          5730.,
+     8          5730., 5980.,
      &          5660., 5770., 5950.,6150.,6240.,6390.,6530.,6740.,7000.,
-     8          7160./
-c  y e a r         2002   2003   2004   2005   2006   2007  2008
-      data wfcj /  7210., 7240., 7390., 8530., 8740., 9000.,10160.,
-     &            17130.,17320.,17690.,19070.,19600.,20290.,21710.,
-     &            20120.,20360.,20800.,22250.,22880.,23700.,25190./
+     8          7160., 7460./
+c  y e a r       2002   2003   2004   2005   2006   2007  2008   2009
+      data wfcj /7210., 7240., 7390., 8530., 8740., 9000.,10160.,10590.,
+     &          17130.,17320.,17690.,19070.,19600.,20290.,21710.,22640.,
+     &          20120.,20360.,20800.,22250.,22880.,23700.,25190.,26270./
 
 c  y e a r         1999   2000   2001   2002   2003   2004   2005
       data wfc1 /  6790., 6920., 7140., 7370., 7490., 7660., 7830.,
-     a             8080., 8390., 8580.,
+     a             8080., 8390., 8580., 8950.,
      &            11850.,12060.,12460.,12870.,13080.,13370.,13680.,
-     b            14100.,14650.,14990.,
+     b            14100.,14650.,14990.,15630.,
      &            13210.,13450.,13870.,14320.,14560.,14880.,15230.,
-     c            15700.,16310.,16690.,
+     c            15700.,16310.,16690.,17400.,
      &            14810.,15080.,15550.,16060.,16320.,16690.,17070.,
-     d            17600.,18290.,18710./
+     d            17600.,18290.,18710.,19510./
       data wfc2 /  9550., 9720.,10020.,10350.,10520.,10760.,11000.,
-     a            11350.,11790.,12060.,
+     a            11350.,11790.,12060.,12570.,
      &            14590.,14860.,15320.,15830.,16100.,16440.,16820.,
-     b            17350.,18020.,18440.,
+     b            17350.,18020.,18440.,19220.,
      &            16500.,16800.,17320.,17890.,18190.,18590.,19020.,
-     c            19610.,20380.,20840.,
+     c            19610.,20380.,20840.,21730.,
      &            17570.,17890., 18450.,19050.,19360.,19800.,20250.,
-     d            20880.,21700.,22190./
-      data rwfc0 /  .011475, 9*.019125/
-      data rwfc1 /  .0745,  9*.085 ,
-     &              .085 ,  9*.085 ,
-     &              .0513,  9*.0573/
-      data rwfc2 /  .088, 9*.1,
-     &                .2, 9*.2,
-     &             .0938, 9*.103/
-      data fc0 /  52., 88., 91.,94.,96.,98.,100.,103.,107.,110./
+     d            20880.,21700.,22190.,23140./
+      data rwfc0 /  .011475, 10*.019125/
+      data rwfc1 /  .0745,  10*.085 ,
+     &              .085 ,  10*.085 ,
+     &              .0513,  10*.0573/
+      data rwfc2 /  .088, 10*.1,
+     &                .2, 10*.2,
+     &             .0938, 10*.103/
+      data fc0 /  52., 88., 91.,94.,96.,98.,100.,103.,107.,110.,114./
       data fc1 /  505., 588.,607.,626.,637.,651.,665.,687.,713.,729.,
-     &            620., 706.,727.,750.,762.,779.,797.,823.,854.,874./
-      data fc2 /  840., 972., 1002.,1035.,1052.,1076.,1100.,1135.,1179.,
-     8           1206.,
-     &           1222., 1360.,1402.,1447.,1472.,1506.,1540.,1587.,1651.,
-     8           1686./
+     &            761., 
+     &            620., 706.,727.,750.,762.,779.,797.,823.,854.,874.,
+     &            911./
+      data fc2 /  840., 972.,1002.,1035.,1052.,1076.,1100.,1135.,1179.,
+     8           1206.,1257.,
+     &           1222.,1360.,1402.,1447.,1472.,1506.,1540.,1587.,1651.,
+     8           1686.,1759./
       data m25 /14000.,  0.,15000.,  9.,16000.,27.,17000., 44.,
      &          18000., 62.,19000., 79.,20000.,97.,21000.,114.,
      &          22000.,132.,23000.,149., 1.e20,162./
@@ -12968,19 +13073,53 @@ c 2008
      &          64000.,192.,66000.,208.,68000.,224.,70000.,240.,
      &          72000.,256.,74000.,272.,76000.,288.,78000.,304.,
      &          80000.,320.,82000.,332.,1.e20,0./
+c 2009
+      data m109/20000.,  0.,22000., 20.,24000., 54.,26000., 88.,
+     &          28000.,122.,30000.,183.,32000.,168.,34000.,134.,
+     &          36000.,100.,38000., 66.,40000., 32.,1.e20,0./
+      data m209/20000.,  0.,22000., 20.,24000., 54.,26000., 88.,
+     &          28000.,122.,30000.,156.,32000.,190.,34000.,208.,
+     &          50000.,202.,54000.,168.,56000.,134.,58000.,100.,
+     &          60000., 66.,62000., 32.,1.e20,0./
+      data m309/20000.,  0.,22000., 20.,24000., 54.,26000., 88.,
+     &          28000.,122.,30000.,156.,32000.,190.,34000.,208.,
+     &          70000.,202.,72000.,168.,74000.,134.,76000.,100.,
+     &          78000., 66.,80000., 32.,1.e20,0./
+      data m409/26000.,  0.,28000., 28.,30000., 78.,32000.,128.,
+     &          34000.,162.,36000.,178.,38000.,194.,40000.,208.,
+     &          84000.,200.,1.e20,0./
+      data m509/32000.,  0.,34000.,  2.,36000., 18.,38000., 34.,
+     &          40000., 50.,42000., 66.,44000., 82.,46000., 98.,
+     &          48000.,114.,50000.,130.,52000.,146.,54000.,162.,
+     &          56000.,178.,58000.,194.,60000.,208.,84000.,200.,
+     &          1.e20,0./
+      data m609/40000.,  0.,42000.,  3.,44000., 19.,46000., 35.,
+     &          48000., 51.,50000., 67.,52000., 83.,54000., 99.,
+     &          56000.,115.,58000.,131.,60000.,147.,62000.,163.,
+     &          64000.,179.,66000.,195.,68000.,211.,70000.,227.,
+     &          72000.,243.,74000.,259.,76000.,275.,78000.,291.,
+     &          80000.,304.,84000.,296.,1.e20,0./
+      data m709/40000.,  0.,42000.,  3.,44000., 19.,46000., 35.,
+     &          48000., 51.,50000., 67.,52000., 83.,54000., 99.,
+     &          56000.,115.,58000.,131.,60000.,147.,62000.,163.,
+     &          64000.,179.,66000.,195.,68000.,211.,70000.,227.,
+     &          72000.,243.,74000.,259.,76000.,275.,78000.,291.,
+     &          80000.,307.,82000.,323.,84000.,339.,86000.,347.,
+     &          1.e20,0./
+c
       data stnd/3000.,3100.,3250.,3400.,3600.,3700.,3800.,3900.,
      &          4000.,4150.,4250.,4300.,4350.,4550.,4700.,4750.,4850.,
-     &          5000.,5150.,5350.,5450.,
+     &          5000.,5150.,5350.,5450.,5700.,
      &          5000.,5200.,5450.,5700.,6000.,6200.,6350.,6550.,
      &          6700.,6900.,7100.,7200.,7250.,7600.,7850.,9500.,9700.,
-     &         10000.,10300.,10700.,10900.,
+     &         10000.,10300.,10700.,10900.,11400.,
      &          4400.,4550.,4750.,5000.,5250.,5450.,5600.,5750.,
      &          5900.,6050.,6250.,6350.,6350.,6650.,6900.,7000.,7150.,
-     &          7300.,7550.,7850.,8000.,
+     &          7300.,7550.,7850.,8000.,8350.,
      &2*750.,800.,850.,2*900.,2*950.,2*1000.,3*1050.,1100.,2*1150.,1200.
-     &,2*1250.,1300.,1350.,
+     &,2*1250.,1300.,1350.,1400.,
      &2*600.,2*650.,2*700.,2*750.,2*800.,3*850.,2*900.,2*950.,2*1000.,
-     &2*1050./
+     &2*1050.,1100./
       data ylow  /4400.,5200.,6000.,6700.,  7300., 7800.,
      &            4800.,5800.,6900.,7800.,  8400., 8900.,
      &            5500.,7000.,8000.,8900.,  9600.,10000.,
@@ -12993,8 +13132,8 @@ c 2008
       data eld94/42000., 38500., 33700., 21000.,
      &           12000., 12000.,  9600.,  6000.,
      &           18000., 14500., 14500.,  9000./
-      data seless/ 2*.75, 2*.76, 2*1., 3*.75, .6,22*1./
-      data semax/  1.e20, 358.43, 445.18, 503.5, 28*1.e20/
+      data seless/ 2*.75, 2*.76, 2*1., 3*.75, .6,23*1./
+      data semax/  1.e20, 358.43, 445.18, 503.5, 29*1.e20/
       data cred  /  21.,  40.,  55.,  60.,  66.,  67.,  68.,  70.,  70.,
      &              73./
       data plmax /  25.,  25.,  50.,  50.,  50.,  50.,  50.,  50.,  50.,
@@ -13002,15 +13141,15 @@ c 2008
       data cded/4*12000., 2*15000., 14000., 5*10000., 5*13351.,
      &            15640.,   16050., 16500.,   16960., 17420.,17720.,
      &            18040.,   18600., 19210.,   19520., 19960.,20420.,
-     &            21060.,   21880., 22380. /
+     &            21060.,   21880., 22380.,    23330./
       data cymax/ 4*18000., 2*23000., 6*24000.,4*27000.,28830.,29290.,
      &  29700., 30150., 30610., 31070., 31370., 31690., 32250.,32860.,
-     &  33170., 33610., 34070.,34710.,35530.,36030.,
+     &  33170., 33610., 34070.,34710.,35530.,36030.,36980.,
      &            4*15000., 2*31000., 6*24000.,4*27000.,28830.,29290.,
      &  29700., 30150., 30610., 31070., 31370., 31690., 32250.,32860.,
-     &  33170., 33610., 34070.,34710.,35530.,36030./
-      data cmax/ 4*150., 2*400., 480., 25*720.,
-     &           4*300., 2*800., 960., 25*1440./
+     &  33170., 33610., 34070.,34710.,35530.,36030.,36980./
+      data cmax/ 4*150., 2*400., 480., 26*720.,
+     &           4*300., 2*800., 960., 26*1440./
       data stdaif/4*1.,1.103, 1.125, 1.135, 1.15, 1.2, 1.25/
       data p1r/ 4000., 1. , 5000., 1.1, 7000.,1.2, 9000.,1.3,
      &          11000., 1.4,13000., 1.5,14000.,1.6,15000.,1.7,
@@ -13041,7 +13180,7 @@ c 2008
      &          24000., 2.6,30000., 2.7,35000., 2.8,40000.,3.0,
      &          45000., 3.2,50000., 3.5,65000.,4./
 
-      data owner/12*60000.,8*65000./
+      data owner/12*60000.,9*65000./
       data aif01/1.,1.02,1.04,1.06,1.09,1.133,1.17,1.2106/
       data aif2/5*1.,1.03,1.06,1.09,1.12,1.14,1.16,1.195,1.23,1.26,
      &1.2857,1.31,1.35,1.4,1.43,1.49/
@@ -13155,6 +13294,8 @@ c
 c
 c     AGI
       agi = comnew(2)-data(22)
+c 2009 unemployment compensation is taxed in full
+      if(law.eq.2009) agi = agi - comnew(78) + data(82) 
       if(law.le.1982)agi=agi-data(33)
       if(law.le.1984)agi=agi-xjobs(data,law)
 c     lower capital gains deduction
@@ -13446,19 +13587,26 @@ c Marriage Credit Worksheet
           endif
          else if(law.ge.2008) then
           if(taxinc.ge.cel08(1,law).and.taxinc.lt.cel08(2,law)) then
-            crmar = tablk(m108,12,earn,data)
+            if(law.eq.2008)crmar = tablk(m108,12,earn,data)
+	    if(law.eq.2009)crmar = tablk(m109,12,earn,data)
           else if(taxinc.ge.cel08(2,law).and.taxinc.lt.cel08(3,law))then
-            crmar = tablk(m208,13,earn,data)
+            if(law.eq.2008)crmar = tablk(m208,13,earn,data)
+	    if(law.eq.2009)crmar = tablk(m209,15,earn,data)
           else if(taxinc.ge.cel08(3,law).and.taxinc.lt.cel08(4,law))then
-            crmar = tablk(m308,13,earn,data)
+            if(law.eq.2008)crmar = tablk(m308,13,earn,data)
+	    if(law.eq.2009)crmar = tablk(m309,15,earn,data)
           else if(taxinc.ge.cel08(4,law).and.taxinc.lt.cel08(5,law))then
-            crmar = tablk(m408,11,earn,data)
+            if(law.eq.2008)crmar = tablk(m408,11,earn,data)
+	    if(law.eq.2009)crmar = tablk(m409,10,earn,data)
           else if(taxinc.ge.cel08(5,law).and.taxinc.lt.cel08(6,law))then
-            crmar = tablk(m508,17,earn,data)
+            if(law.eq.2008)crmar = tablk(m508,17,earn,data)
+	    if(law.eq.2009)crmar = tablk(m509,17,earn,data)
           else if(taxinc.ge.cel08(6,law).and.taxinc.lt.cel08(7,law))then
-            crmar = tablk(m608,23,earn,data)
+            if(law.eq.2008)crmar = tablk(m608,23,earn,data)
+	    if(law.eq.2009)crmar = tablk(m609,23,earn,data)
           else if(taxinc.ge.cel08(7,law)) then
-            crmar = tablk(m708,23,earn,data)
+            if(law.eq.2008)crmar = tablk(m708,23,earn,data)
+	    if(law.eq.2009)crmar = tablk(m709,25,earn,data)
           endif
          endif
         else if(earn.ge.ei(law)) then
@@ -13646,7 +13794,7 @@ c This could be in 1993 but I don't have instructions for 1993
              hhy = max(0.0d0,hy - dep(kid,law))
           endif
         endif
-c 	write(*,*) 'hhy',hhy
+c 	write(0,*) 'hhy',hhy
         if(ptxr.gt.0.and.hhy.le.35000*aif2(law)) then
 c refr -max refund for renters
          if(hhy.lt.28000.0d0*aif2(law)) then
@@ -13666,7 +13814,7 @@ c tablk(p1r,...) is treshold percentage  for renters
          pcredr = min(refr,max(0.0d0,ptxr - thres)*(1.-copay/100))
 c pcredr - property tax refund for renters
         else if(ptxo.gt.0..and.hhy.le.owner(law)*aif2(law)) then
-c         write(*,*) 'I am here'
+c         write(0,*) 'I am here'
 c refo -max refund for homeowners
          if(law.le.2000) then
            if(hhy.le.58000.0d0*aif2(law)) then
@@ -13684,20 +13832,20 @@ c tablk(p1o,...) is treshold percentage  for homeowners 1989-2000
            thrate = tablk(p1o,20,hhy/aif2(law),data)
          else
            refo=tablk(p101,17,hhy/aif2(law),data)*aif2(law)
-c    write(*,*) 'refo aif2 tablk hhy',refo,aif2(law),
+c    write(0,*) 'refo aif2 tablk hhy',refo,aif2(law),
 c    &tablk(p101,17,hhy/aif2(law),data),hhy/aif2(law)
 c tablk(p201...) is treshold percentage  for homeowners 2001+
            thrate = tablk(p201,23,hhy/aif2(law),data)
-c	    write(*,*) 'thrate',thrate
+c	    write(0,*) 'thrate',thrate
          endif
 c copay - percent paid by claimant
          copay = tablk(p2o,8,hhy/aif2(law),data)
          thres = min(ptxo,thrate*hhy/100)
-c  write(*,*) 'ptxo',ptxo,'refo',refo
+c  write(0,*) 'ptxo',ptxo,'refo',refo
          pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay))
 	 pcredo = max(0.0d0,pcredo)
 c pcredo - property tax refund for owners
-c         write(*,*) 'copay thres pcredo',copay,thres,pcredo
+c         write(0,*) 'copay thres pcredo',copay,thres,pcredo
         endif
         pcred = pcredo + pcredr
       else if(law.le.1988) then
@@ -13897,20 +14045,20 @@ c MN has a new refundable credit - an Education credit since 1999.
       subroutine mnrate(mst,taxinc,fedtax,law,statax,rate,data)
       implicit double precision (A-H,O-Z)
       dimension data(255)
-      dimension surtax(1977:2008)
+      dimension surtax(1977:1983)
       dimension tab87s(2,4), tab87j(2,4), tab87h(2,4)
       dimension tab88s(2,4), tab88j(2,4), tab88h(2,4)
       dimension tab91s(2,3), tab91j(2,3), tab91h(2,3)
       dimension tab99s(2,3), tab99j(2,3), tab99h(2,3),tab99(2,3)
       dimension tab00s(2,3), tab00j(2,3), tab00h(2,3),tab00(2,3)
-      dimension aif00(2000:2008)
+      dimension aif00(2000:2009)
       dimension tabs(2,3), tabj(2,3), tabh(2,3)
       dimension tab77(2,13), aif(1977:1998)
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)
       integer filer
-      data surtax/ 5* 1., 1.07,  1.1, 25*  1./
+      data surtax/ 5* 1., 1.07,  1.1/
       data aif00/ 1., 1.032,  1.065,  1.082,1.106,1.132,1.167,1.213,
-     &  1.2407/
+     &  1.2407, 1.2936/
       data aif   /   1.0,  1.0,  1.1011,  1.196, 1.306, 1.332, 1.342,
      &  1.379,  1.0, 1.037, 5*1.0, 1.051, 1.085, 1.1180485,1.1471183,
      &  1.1797269, 1.2123356,1.2379562/
@@ -14050,31 +14198,31 @@ c
      &  call look(tab00,taxinc,3,n,statax,aif00(law),0.0d0,rt,data)
         rate=rt
       endif
-      statax=statax*surtax(law)
+      if(law.le.1983) statax=statax*surtax(law)
       return
       end
 c  MISSISSIPPI
 c  state 25
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine mstax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255)
-      dimension xmp(1977:2008,2),old(1977:2008),dep(1977:2008)
-      dimension aif92(1991:2008)
+      dimension xmp(1977:2009,2),old(1977:2009),dep(1977:2009)
+      dimension aif92(1991:2009)
       dimension tab77(2,2),tab83(2,3)
       integer sep
       data aif92/ 1.,
      & 1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.5640, 1.5995/
-      data xmp/2*4500.,2*5250.,28*6000.,
-     &         2*6500.,2*8000.,17*9500.,10000.,11000.,9*12000./
-      data old/2*750., 30*1500./
-      data dep/2*750., 30*1500./
+     &           1.505 , 1.5640, 1.5995,1.668/
+      data xmp/2*4500.,2*5250.,29*6000.,
+     &         2*6500.,2*8000.,17*9500.,10000.,11000.,10*12000./
+      data old/2*750., 31*1500./
+      data dep/2*750., 31*1500./
       data tab77/5000., 3., 1.e20, 4./
       data tab83/5000., 3.,10000., 4.,1.e20, 5./
       rt=0.
@@ -14176,35 +14324,35 @@ c for separate returns , filed combined
 c  MISSOURI
 c  State 26
 c
-c  Status: Updated through 2008
+c  Status: Updated through 2009
       subroutine motax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255), comnew(255)
-      dimension aif92(1991:2008)
-      dimension ymax(1977:2008),pmax(1977:2008),ss(1977:2008),
-     & addm (1977:2008),perc(2007:2012)
+      dimension aif92(1991:2009)
+      dimension ymax(1977:2009),pmax(1977:2009),ss(1977:2009),
+     & addm (1977:2009),perc(2007:2012)
       double precision motab (2,10),magi
       integer sep
       data perc/.2,.35,.5,.65,.8,1./
       data aif92/ 1.,
      & 1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.5640, 1.5995/
+     &           1.505 , 1.5640, 1.5995,1.668/
       data motab /  1000., 1.5,  2000., 2. ,  3000., 2.5,  4000., 3.,
      &  5000., 3.5, 6000., 4.,   7000., 4.5,  8000., 5.,   9000., 5.5,
      &  1.e20, 6./
       data ss/  965., 1071., 1404., 1588., 1975., 2170., 2391., 2533.,
      &  2791., 3003., 3132., 3380., 3605., 3925., 5123., 3411.,3571.,
      &  3757., 3794., 3887., 4055., 4241., 4501., 4724., 4985.,5264.,
-     &  5394., 5450., 5580., 5840., 6000., 6324./
-      data addm/ 12*500.,   20*2000./
+     &  5394., 5450., 5580., 5840., 6000., 6324., 6621.6/
+      data addm/ 12*500.,   21*2000./
       data ymax/ 5*8500., 2*10000., 11000.,  11500.,
      &   12000.,  12500.,   13000., 13500.,  14000.,
-     &   14500.,  6*15000.,10*25000.,27500./
-      data pmax/  8*500.,  24*750./
+     &   14500.,  6*15000.,10*25000.,2*27500./
+      data pmax/  8*500.,  25*750./
       mst=data(2)
       sep=data(3)
       rt=0.
@@ -14343,7 +14491,7 @@ c married people have preferences
       elseif(law.ge.1998.and.law.le.2007) then
         number = 40
         base = 13000.
-      else if(law.eq.2008) then
+      else if(law.ge.2008) then
         number = 45
         base = 14300.
       endif
@@ -14381,21 +14529,21 @@ c  changed for new accounting of prop tax
       end
 c  MONTANA
 c  State 27
-c  Updated through 2008
+c  Updated through 2009
       subroutine mttax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255),ptab(2,12)
-      dimension aif(1977:2004),xmp(1977:2008),surtax(1977:2008),ccr(3)
-      dimension tab(2,10),st(1977:2008)
+      dimension aif(1977:2004),xmp(1977:2009),surtax(1977:2009),ccr(3)
+      dimension tab(2,10),st(1977:2009)
       dimension tabs(9,1990:2004)
       dimension tab05(2,7)
-      dimension aif92(1991:2008),tabred(2,12),aif05(2005:2008)
-      double precision minst(1996:2008)
+      dimension aif92(1991:2009),tabred(2,12),aif05(2005:2009)
+      double precision minst(1996:2009)
       integer sep
-      data aif05/1.,1.044,1.088,1.1223/
+      data aif05/1.,1.044,1.088,1.1223,1.108/
       data tabred /2000.,0.  , 3000.,.006, 4000.,.016, 5000.,.024,
      &             6000.,.028, 7000.,.032, 8000.,.035, 9000.,.039,
      &            10000.,.042,11000.,.045,12000.,.048, 1.e20,.05/
@@ -14404,7 +14552,7 @@ c  Updated through 2008
       data aif92/ 1.,
      & 1.0525, 1.0845,1.118, 1.147, 1.1795, 1.212, 1.245,
      & 1.266 , 1.2895,1.3295,1.373,1.395,1.427,1.4595,
-     & 1.505 , 1.564 ,1.5995/
+     & 1.505 , 1.564 ,1.5995,1.668/
       data tab / 1000., 2., 2000., 3., 4000., 4., 6000., 5., 8000.,
      & 6., 10000., 7., 14000., 8., 20000., 9., 35000., 10., 1.e20, 11./
       data tabs/
@@ -14425,18 +14573,19 @@ c  Updated through 2008
      &2300.,4600.,9200.,13800.,18400.,22900.,32100.,45900.,80300./
       data xmp/650.,650.,1050.,1250.,752.,940.,960. ,1000.,1040.,1060.,
      &1100.,1140.,1200.,1260.,1320.,1360.,1400.,1430.,1480.,1520.,1550.,
-     &1580.,1610.,1670.,1720.,1740.,1780.,1840.,1900.,1980.,2040.,2140./
+     &1580.,1610.,1670.,1720.,1740.,1780.,1840.,1900.,1980.,2040.,2140.,
+     &2110./
       data st/2*500., 2*1000., 1640., 1760., 1800., 1880., 1950., 1990.,
      &        2060., 2140., 2250.,2360.,2470.,2540.,2620.,2690.,
      &        2770., 2840., 2910.,2960., 3020.,3130.,3230.,3260.,3330.,
-     &        3440.,3560.,3710.,3810.,4010./
+     &        3440.,3560.,3710.,3810.,4010.,3950./
       data minst/2*1260., 1310., 1340.,1390.,1430.,1450.,1480.,1530.,
-     & 1580.,1650.,1690., 1780./
+     & 1580.,1650.,1690., 1780.,1750./
       data ptab/2000.,0.,3000.,.006,4000.,.016,5000.,.024,6000.,.028,
      &          7000.,.032, 8000.,.035,9000.,.039,10000.,.042,
      &         11000.,.045,12000.,.048,1.e20,.05/
       data aif/4*1.,1.1,1.17,1.2,1.25,2*1.3,1.37,1.43,1.5,15*1./
-      data surtax/4*1.1, 6*1.,2*1.1, 1*1.,1.05,1.0d00,1.023,1.047,15*1./
+      data surtax/4*1.1, 6*1.,2*1.1, 1*1.,1.05,1.0d00,1.023,1.047,16*1./
       data ccr/2400.,3600.,4800./
 c
 c indexing covers brackets,exemptions and standard deduction.
@@ -14513,7 +14662,7 @@ c     Itemized Deduction
 c 2005+ - Federal Income Tax Deduction Limitation
         if(law.ne.2008)
      &   xitded=xitded+min(5000.*data(7),max(0.0d0,comnew(1)))
-c 2008 is different because of Stimulus Package
+c 2008 is different because of Federal Economic Stimulus Package
        if(law.eq.2008)
      &   xitded=xitded+min(5000.*data(7),
      &    max(0.0d0,comnew(1)-600*data(7)-300*data(8)))
@@ -14684,14 +14833,14 @@ c property tax credit is refundable
 c  State 28
 c  NEBRASKA
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine netax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(100)
-      dimension rate(1977:2008),cred(1977:2008)
-      dimension xmp(1987:2008),arate(1977:2008)
+      dimension rate(1977:2009),cred(1977:2009)
+      dimension xmp(1987:2009),arate(1977:2009)
       dimension tabs(2,4), tabm(2,4), tabh(2,4), tabj(2,4)
       dimension tab89s(2,4), tab89m(2,4), tab89h(2,4), tab89j(2,4)
       dimension tab90s(2,4), tab90m(2,4), tab90h(2,4), tab90j(2,4)
@@ -14719,14 +14868,15 @@ c
       dimension sab06j(4),sab06h(4),sab06s(4)
       dimension sab07j(4),sab07h(4),sab07s(4)
       dimension sab08j(4),sab08h(4),sab08s(4)
-      dimension aif92(1992:2008)
+      dimension sab09j(4),sab09h(4),sab09s(4)
+      dimension aif92(1992:2009)
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995/
-      data rate /.18,.16,.18,2*.15,.18,.20,.19,.20,.19,22*0./
-      data arate/10*0., 3*.2205,.2401,2*.259,16*.296/
+     &           1.505 , 1.564 , 1.5995,1.668/
+      data rate /.18,.16,.18,2*.15,.18,.20,.19,.20,.19,23*0./
+      data arate/10*0., 3*.2205,.2401,2*.259,17*.296/
       data cred/3*20.,3*28.,21.,9*0.,65.,2*69.,72.,86.,88.,89.,91.,94.,
-     & 97.,99.,101.,103.,106.,111.,113./
+     & 97.,99.,101.,103.,106.,111.,113.,118./
 c     the fractions below are multiplied by a primary rate, contained
 c       in the adj array
 c     tab - for years 1988-1992
@@ -14836,7 +14986,11 @@ c
       data sab08s/159950.,  183950.,  334950.,429950./
       data sab08j/159950.,  207950.,  509950.,699950./
       data sab08h/159950.,  204950.,  439950.,559950./
-      data xmp/ 1100., 1130., 1180.,1230., 1290., 1360.,16*0. /
+c
+      data sab09s/166800.,  190800.,  341800.,436800./
+      data sab09j/166800.,  214800.,  516800.,706800./
+      data sab09h/166800.,  211800.,  446800.,566800./
+      data xmp/ 1100., 1130., 1180.,1230., 1290., 1360.,17*0. /
 c---------------------------------------
       sabs(2,1) = 0.
       sabj(2,1) = 0.
@@ -14984,6 +15138,13 @@ c---------------------------------------
           sabh(1,j)=sab08h(j)
  2008   continue
       endif
+      if(law.eq.2009) then
+        do 2009 j=1,4
+          sabs(1,j)=sab09s(j)
+          sabj(1,j)=sab09j(j)
+          sabh(1,j)=sab09h(j)
+ 2009   continue
+      endif
 c-----------------------------------------------
       credit=0.
       mst = data(2)
@@ -15017,7 +15178,7 @@ c 2003-2006 diff in fed std and NE std
            if(mst.eq.1.and.law.eq.2006)stded=max(0.0d0,5130-.1*diff)
         endif
         if(law.eq.1987)stded=stded-10.
-	if(law.eq.2008.and.data(51).gt.0) stded = 
+	if(law.ge.2008.and.data(51).gt.0) stded = 
      &  	stded - min(data(51),data(7)*500)
 c  exemps
         deduc=max(xitded,stded)
@@ -15268,7 +15429,7 @@ c     of tax table). 1990 rate is 6.41%
 c   NEW HAMPSHIRE
 c   State 30
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine nhtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -15295,7 +15456,7 @@ c   Updated through 2008
 c  NEW JERSEY
 c  State 31
 c
-c  Updated though 2008
+c  Updated though 2009
       subroutine njtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -15303,10 +15464,11 @@ c  Updated though 2008
 c   different rates apply for commutrs to penn or ny
       dimension tab(2,3),tabown(2,3),tabs91(2,5),tabm91(2,6)
      &,tabs04(2,6),tabm04(2,7)
+     &,tabs09(2,8),tabm09(2,9)
       dimension excl99(7),excl00(7),excl01(7),excl02(7),excl03(7)
       dimension data(255), comnew(255), rat94s(5), rat94m(6)
       dimension rat95s(5), rat95m(6), rat96s(5), rat96m(6)
-      dimension dedmin(1996:2008),procen(1996:2008),amount(1996:2008)
+      dimension dedmin(1996:2009),procen(1996:2009),amount(1996:2009)
       dimension eicrt(2000:2009)
       data eicrt/.1,.15,.175,5*.2,.225,.25/
       data rat94s/1.9,2.375,4.75,6.175,6.65/
@@ -15324,15 +15486,21 @@ c   different rates apply for commutrs to penn or ny
      &            150000., 6.5, 1.e20, 7./
       data tabm04/ 20000., 1.4  , 50000., 1.75,70000.,2.45, 80000.,3.5,
      &            150000., 5.525,500000., 6.37, 1.e20, 8.97/
+c 2009 -- one-year increase 
+      data tabs09/ 20000., 1.4, 35000., 1.75,40000., 3.5, 75000., 5.525,
+     &         400000., 6.37,500000., 8.  ,1000000.,10.25, 1.e20, 10.75/
+      data tabm09/ 20000., 1.4  , 50000., 1.75,70000.,2.45, 80000.,3.5,
+     &         150000.,5.525,400000., 6.37, 500000., 8.,1000000.,10.25,
+     &         1.e20, 10.75/ 
       data tabown/20000.,3250.,50000.,2600.,1.e20,1857./
       data excl99/7500., 10000., 5000., 2*7500., 5000., 7500./
       data excl00/9375., 12500., 6250., 2*9375., 6250., 9375./
       data excl01/11250., 15000., 7500., 2*11250., 7500., 11250./
       data excl02/13125., 17500., 8750., 2*13125., 8750., 13125./
       data excl03/15000., 20000.,10000., 2*15000.,10000., 15000./
-      data dedmin/2500.,5625.,11*10000./
-      data procen/.5,.75,11*1./
-      data amount/25.,37.5,11*50./
+      data dedmin/2500.,5625.,12*10000./
+      data procen/.5,.75,12*1./
+      data amount/25.,37.5,12*50./
       rt=0.
       mst=data(2)
       sep=data(3)
@@ -15461,11 +15629,19 @@ c  State Tax  Calculation
           call look(tabs91,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
         endif
       else if(law.ge.2004) then
-        if(mst.eq.2.or.mst.eq.4)then
-          call look(tabm04,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabs04,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-        endif
+       if(law.ne.2009) then
+          if(mst.eq.2.or.mst.eq.4)then
+             call look(tabm04,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
+          else
+             call look(tabs04,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+          endif
+       else if (law.eq.2009) then
+          if(mst.eq.2.or.mst.eq.4)then
+             call look(tabm09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
+          else
+             call look(tabs09,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+          endif
+       endif
       endif
 1000  rebate = 0.
       pcred=0.
@@ -15546,21 +15722,30 @@ c
       if(law.ge.1996) then
         pded =min(dedmin(law),procen(law)*ptax)
         exemp=(data(7)+data(9)+data(10))*1000.+data(8)*1500.
-      edical=max(0.0d0,(data(47)+data(48)+data(49)-.02*max(0.0d0,agi)))
+        edical=max(0.0d0,
+     &	(data(47)+data(48)+data(49)-.02*max(0.0d0,agi)))
         taxinc=max(0.0d0,agi-exemp-edical)
         taxpr = max(0.0d0,taxinc - pded)
 	if(law.le.2003) then
-         if(mst.eq.4.or.mst.eq.2)then
-          call look(tabm91,taxpr,6,n,statpr,1.0d00,0.0d0,rt,data)
-         else
-          call look(tabs91,taxpr,5,n,statpr,1.0d00,0.0d0,rt,data)
-         endif
+          if(mst.eq.4.or.mst.eq.2)then
+            call look(tabm91,taxpr,6,n,statpr,1.0d00,0.0d0,rt,data)
+          else
+            call look(tabs91,taxpr,5,n,statpr,1.0d00,0.0d0,rt,data)
+          endif
         else if(law.ge.2004) then
-         if(mst.eq.2.or.mst.eq.4)then
-          call look(tabm04,taxpr,7,n,statpr,1.0d00,0.0d0,rt,data)
-         else
-          call look(tabs04,taxpr,6,n,statpr,1.0d00,0.0d0,rt,data)
-         endif
+          if(law.ne.2009) then
+             if(mst.eq.2.or.mst.eq.4)then
+               call look(tabm04,taxpr,7,n,statpr,1.0d00,0.0d0,rt,data)
+             else
+               call look(tabs04,taxpr,6,n,statpr,1.0d00,0.0d0,rt,data)
+             endif
+          else if(law.eq.2009) then
+             if(mst.eq.2.or.mst.eq.4)then
+               call look(tabm09,taxpr,9,n,statpr,1.0d00,0.0d0,rt,data)
+             else
+               call look(tabs09,taxpr,8,n,statpr,1.0d00,0.0d0,rt,data)
+             endif
+          endif 
         endif 
         if((statax-statpr).ge.amount(law)/data(3)) then
            taxinc = max(0.0d0,taxinc - pded)
@@ -15593,14 +15778,14 @@ c  statax < 0. means you have got a rebate in 1990 - 1995
 c  NEW MEXICO
 c  State 32
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine nmtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
       dimension data(255), comnew(255)
-      dimension food(1977:1989),exlow(2,2006:2008)
+      dimension food(1977:1989),exlow(2,2006:2009)
       double precision low77(0:6,19),low81(0:6,21),low94(0:6,23),
      & low98(0:6,24),l77(2,19), l81(2,21) , l94(2,23), l98(2,24),
      & med,medexp
@@ -15618,10 +15803,11 @@ c  Updated through 2008
       dimension tab05m(2,4), tab05s(2,5), tab05h(2,4)
       dimension tab06m(2,5), tab06s(2,6)
       dimension tab08m(2,5), tab08s(2,6)
-      dimension foods(2,4) , foodm(2,4),chlim(1981:2008)
+      dimension foods(2,4) , foodm(2,4),chlim(1981:2009)
       data exlow/27110.,40667.,
      7           36667.,55000.,
-     8           36667.,55000./
+     8           36667.,55000.,
+     9           36667.,55000./
       data tab77m/  2000., 0.8,  4000., 1.0,  6000., 1.4,  8000., 1.8,
      &10000., 2.2, 12000., 2.6, 14000., 3.0, 16000., 3.5, 20000., 4.0,
      &24000., 4.5, 28000., 5.0, 32000., 5.5, 36000., 6.0, 40000., 6.5,
@@ -15810,7 +15996,8 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
       data foodm/9000.,52.5,14000.,38.,16000.,14.,1.e20,0./
       data amed/4*5.,9*7.5,5*0/
       data adf/4*1.,.7441,.6641,4*.867,8*1./
-      data chlim/9*13936.,15808.,5*17680.,18200.,20137.,11*21424./
+      data chlim/9*13936.,15808.,5*17680.,18200.,20137.,10*21424.,
+     & 27248.,30160./
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -15992,14 +16179,14 @@ c married
         if(mst.eq.1) then
 	   if(law.eq.2006.or.law.eq.2007) then
              call look(tab06s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-           else if(law.eq.2008) then
+           else if(law.ge.2008) then
 	     call look(tab08s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
            endif
         else
            taxy = taxinc*data(3)
 	   if(law.eq.2006.or.law.eq.2007) then
              call look(tab06m,taxy,5,n,statax,1.0d00,0.0d0,rt,data)
-           else if(law.eq.2008) then
+           else if(law.ge.2008) then
              call look(tab08m,taxy,5,n,statax,1.0d00,0.0d0,rt,data) 
            endif   
            statax = statax/data(3)
@@ -16079,21 +16266,21 @@ c  with a Modified AGI of $16k or less
 c Since 2007 -- Working families tax credit
       earncr = 0.
       if(law.eq.2007) earncr = .08*comnew(59)
-      if(law.eq.2008) earncr = .1 *comnew(59)
+      if(law.ge.2008) earncr = .1 *comnew(59)
       credit = ycred + xtra + chcr + pcred + earncr
       statax=statax-credit
       return
       end
 c   NEW YORK
 c   state 33
-c   Updated through 2008
+c   Updated through 2009
       subroutine nytax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/rates/mrate
       double precision mrate,famded, lowfam(2,9)
-      dimension data(255),comnew(255),aif92(1991:2008)
+      dimension data(255),comnew(255),aif92(1991:2009)
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)
 c tax rates for NY State Tax
       dimension tab(2,15), tab86(2,13),chld96(2,12),earate(1994:2008)
@@ -16106,23 +16293,24 @@ c tax rates for NY State Tax
       dimension tab03m(2,6), tab03s(2,6), tab03h(2,6)
       dimension tab04m(2,7), tab04s(2,7), tab04h(2,7)
       dimension tab06m(2,5), tab06s(2,5), tab06h(2,5)
+      dimension tab09m(2,7), tab09s(2,7), tab09h(2,7)
       dimension pmxt78(2,4), emax78(2,4), ptab78(2,4), etab78(2,4)
       dimension emax81(2,3), ptab81(2,4), etab81(2,5), ptab82(2,5)
-      dimension ed(2001:2008), perc(2001:2008)
+      dimension ed(2001:2009), perc(2001:2009)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),
      & max86(2,6),old(2,18),young(2,18)
       dimension stdr(1977:1984),stdmax(1977:1984)
-      dimension stdm(1977:2008),stds(1977:2008),stdh(1977:2008)
-      dimension xded(7),xmp(1977:2008)
+      dimension stdm(1977:2009),stds(1977:2009),stdh(1977:2009)
+      dimension xded(7),xmp(1977:2009)
       dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)
       integer sep
-      data perc/ .25,.50,.75,5*1./
-      data ed/ 50.,100.,150.,5*200./
+      data perc/ .25,.50,.75,6*1./
+      data ed/ 50.,100.,150.,6*200./
       data earate/ .075, .1, 4 * .2, .225, .25, .275, 6*.3/
       data aif92/ 1.,
      & 1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995/
+     &           1.505 , 1.564 , 1.5995,1.668/
       data lowfam/    31000.,    0., 32000.,  500., 33000., 1000.,
      & 34000., 1500., 35000., 2000., 36000., 2500., 37000.,    0.,
      & 38000.,  0.,  1.e20,  1.e20/
@@ -16196,6 +16384,12 @@ c tax rates for NY State Tax
      &           1.e20,  6.85/
       data tab06h/  11000.,  4., 15000., 4.5, 17000.,5.25, 30000., 5.9,
      &           1.e20,  6.85/
+      data tab09m/  16000.,  4., 22000., 4.5, 26000.,5.25, 40000., 5.9,
+     &           300000.,  6.85,500000.,7.86, 1.e20, 8.97/
+      data tab09s/   8000.,  4., 11000., 4.5, 13000.,5.25, 20000., 5.9,
+     &           200000.,  6.85,500000.,7.86, 1.e20, 8.97/
+      data tab09h/  11000.,  4., 15000., 4.5, 17000.,5.25, 30000., 5.9,
+     &           250000.,  6.85,500000.,7.86, 1.e20, 8.97/
       data famtab/   1000.,  2.,  3000.,  3.,  4000.,  4.,  1.e20,9999./
       data htab1/5000.,65., 6000.,50., 7000.,40.,25000.,35.,  1.e20,0./
       data htabs/5000.,75., 6000.,60., 7000.,50.,20000.,45., 25000.,40.,
@@ -16212,13 +16406,13 @@ c  not
      &            23000., 3.5,  1.e20, 4.25/
       data max86/ 16000.,  0., 18500.,   .5, 21000., 1.5, 23500., 2.5,
      &           26000., 3.5,  1.e20,  4./
-      data xmp/2*650.,700.,2*750.,3*800.,2*850.,900.,21*1000./
+      data xmp/2*650.,700.,2*750.,3*800.,2*850.,900.,22*1000./
       data stdr/.15,3*.16,4*.17/
       data stdm/1500.,3*1900.,4*2000.,2750.,3000.,5300.,8500.,6*9500.,
-     &10800.,12350.,4*13000.,13400.,14200.,3*14600.,3*15000./
+     &10800.,12350.,4*13000.,13400.,14200.,3*14600.,4*15000./
       data stds/1000.,3*1400.,4*1500.,2500.,2600.,3600.,5000.,6*6000.,
-     & 6600.,7400.,12*7500./
-      data stdh/10*0., 4600., 6000., 6*7000.,8150.,10000.,12*10500./
+     & 6600.,7400.,13*7500./
+      data stdh/10*0., 4600., 6000., 6*7000.,8150.,10000.,13*10500./
       data stdmax/2000.,3*2400.,4*2500./
       data pmxt78/  5400.,  20.,  7200., 15., 12000., 10.,  1.e20, 0./
       data emax78/7200., 200., 10000., 40., 12000., 15.,  1.e20, 0./
@@ -16357,7 +16551,7 @@ c     based on combined income of separate filers
             famded=tablki(hifam2,9,agi,data)
           endif
         endif
-        if(famded.gt.4000)write(*,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
+        if(famded.gt.4000)write(0,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
         taxinc=max(0.0d0,taxinc-famded)
       endif
 c
@@ -16473,13 +16667,20 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab04h,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.3)
      &  call look(tab04m,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2006) then
+      else if(law.ge.2006.and.law.le.2008) then
        if(mri.eq.1)
      &  call look(tab06s,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.2)
      &  call look(tab06h,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.3)
      &  call look(tab06m,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
+      else if(law.ge.2009) then
+       if(mri.eq.1)
+     &  call look(tab09s,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
+       if(mri.eq.2)
+     &  call look(tab09h,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
+       if(mri.eq.3)
+     &  call look(tab09m,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
       endif
       if(law.ge.1989.and.law.le.2005) then
         if(agi.gt.100000.and.agi.le.150000) then
@@ -16783,7 +16984,7 @@ c    ded - specific deduction
 c  NORTH CAROLINA
 c  State 34
 c
-c  Updated through 2008
+c  Updated through 20093/16/2010
       subroutine nctax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -16794,9 +16995,9 @@ c  Updated through 2008
       dimension tabs01(2,4), tabh01(2,4), tabm01(2,4)
       dimension tabs07(2,4), tabh07(2,4), tabm07(2,4)
       dimension tabs08(2,3), tabh08(2,3), tabm08(2,3)
-      dimension xemp(1990:1994),xexemp(1995:2008,2),child(1981:2008)
+      dimension xemp(1990:1994),xexemp(1995:2009,2),child(1981:2009)
       dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993)
-      dimension ctc95(1995:2008),exem(1987:2013)
+      dimension ctc95(1995:2009),exem(1987:2013)
       double precision hcred,wcred,lcred
 c arrays tab..94 are for the child credit ,
 c rates are the result of the sum rates for kids over 7 years old and
@@ -16807,8 +17008,8 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
      & 1900.,1950.,2000.,2050.,2150.,2300.,2350.,2450.,
      & 2500.,2550.,2650.,2700.,2750.,2800.,2900.,3000.,3050.,
      & 3100.,3200.,3300.,3400.,6*3500./
-      data ctc95 /8*60.,75.,5*100./
-      data child / 4*2000.,5*2200.,16*2400.,3*3000./
+      data ctc95 /8*60.,75.,6*100./
+      data child / 4*2000.,5*2200.,16*2400.,4*3000./
       data tabm94/25000.,.09,40000.,.08,1.e20,.07/
       data tabs94/15000.,.09,24000.,.08,1.e20,.07/
       data tabh94/20000.,.09,32000.,.08,1.e20,.07/
@@ -16834,9 +17035,9 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       data xmpc/ 3*600.,700.,8*800., 5*0./
       data xemp/ 50., 150., 300., 350.,450./
       data xexemp/ 250., 50.,150.,200.,250.,300.,400., 500., 550., 600.,
-     &             700., 800.,900.,1000.,
+     &             700., 800.,900.,1000.,1150.,
      &             500.,550.,650.,700.,750.,800.,900.,1000.,1100.,1200.,
-     &            1200.,1300.,1400.,1500./
+     &            1200.,1300.,1400.,1500.,1650./
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -17069,7 +17270,21 @@ c    &fedinc=comnew(2)-(comnew(3)-min(data(51),500*data(7)))-comnew(83)
          endif
         endif
       endif
-c CREDITS
+c income tax surtax -- 2009
+      if(law.eq.2009) then     
+        if(mst.eq.1) then
+          if(taxinc.gt.60000.and.taxinc.le.150000) statax = 1.02*statax
+          if(taxinc.gt.150000) statax = 1.03*statax
+        else if(mst.eq.4.or.mst.eq.7) then
+          if(taxinc.gt.80000.and.taxinc.le.200000) statax = 1.02*statax
+          if(taxinc.gt.200000) statax = 1.03*statax
+        else
+          if(taxinc.gt.100000/sep.and.taxinc.le.250000/sep) 
+     &	  statax = 1.02*statax
+          if(taxinc.gt.250000/sep) statax = 1.03*statax
+        endif
+      endif
+c Credits
       credit = 0.
       lcred = 0.
       hcred = 0.
@@ -17172,7 +17387,7 @@ c EITC starting 2008
 c  NORTH DAKOTA
 c  State 35
 c
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine ndtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -17185,13 +17400,13 @@ c
       dimension tab01s(2,5), tab01h(2,5), tab01m(2,5)
       dimension tab09s(2,5), tab09h(2,5), tab09m(2,5)
       dimension xmp(1977:1986), alt(1981:2000),aif(2001:2008)
-      dimension crmax(2007:2008),earmax(2007:2008),timax(2007:2008),
-     &ded(2007:2008)
+      dimension crmax(2007:2009),earmax(2007:2009),timax(2007:2009),
+     &ded(2007:2009)
       double precision inter,medexp
-      data crmax/ 300., 305./
-      data earmax/ 30154., 30854./
-      data timax/ 53254., 54454./
-      data ded/ 8750., 8950./
+      data crmax/ 300., 305., 280./
+      data earmax/ 30154., 30854., 32212./
+      data timax/ 53254., 54454., 56812./
+      data ded/ 8750., 8950., 9350./
       data aif/ 1., 1.033,1.05,1.073,1.098,1.133,1.177,1.203/
       data alt/ 2*.075, 4*.105, 14*.14/
       data xmp/4*750., 4*1000., 1040., 1080./
@@ -17264,6 +17479,9 @@ c          if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) agi =agi-300.
         endif
         agi=agi-data(22)-min(data(14),300.*txp)
       endif
+c new in 2009 -- 30% of qualified dividends is an exclusion
+      if(law.eq.2009) agi = agi - .3*data(176)
+c
       agi=agi+data(50)
       pcn=1.
       fded = 0.
@@ -17400,7 +17618,7 @@ c 2007 + Marriage Credit -- non-refundable
 c  OHIO
 c  State 36
 c
-c  Updated through 2008
+c  Updated through 2009
 c
       subroutine ohtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -17412,10 +17630,10 @@ c
       dimension tab83(8,8),sentab(2,6),tab93(2,9),tab96(2,9),tab97(2,9)
      &,tab98(2,9),tab99(2,9),tab00(2,9),tab01(2,9),tab05(2,9),tab06(2,9)
      & ,tab07(2,9),tab08(2,9),tab09(2,9)
-     &,xmp(1977:2008),cred(2005:2008)
+     &,xmp(1977:2009),cred(2005:2009)
       data xmp / 19* 650., 750., 850., 950., 1050.,1100.,1150.,1200.,
-     & 1250.,1300.,1350.,1400.,1450.,1500./
-      data cred /107.,102.,98.,93./
+     & 1250.,1300.,1350.,1400.,1450.,1500.,1550./
+      data cred /107.,102.,98.,2*93./
       data tab77 /5000., .5, 10000.,  1., 15000.,  2.,
      &  20000.,  2.5, 40000.,  3., 1.e20, 3.5/
 c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
@@ -17609,10 +17827,10 @@ c         method 2
           call look(tab06,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
         else if(law.eq.2007) then
           call look(tab07,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-        else if(law.eq.2008) then
+        else if(law.ge.2008) then
           call look(tab08,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-        else if(law.eq.2009) then
-          call look(tab09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
+c        else if(law.eq.2009) then
+c          call look(tab09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
         endif
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
@@ -17648,25 +17866,29 @@ c       gcred = jcred
 c  OKLAHOMA
 c  State 37
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine oktax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/x/ct
       common/times/z,p,txrate,h
-      dimension data(255),comnew(255)
+      dimension data(255),comnew(255),ded(2,2007:2009)
       double precision fedtax, five
       dimension tabs79(2,18),tabm79(2,18),tabs77(2,7),tabh77(2,7)
      &,tabm77(2,7),tss90(2,8),tmm90(2,8),tss99(2,8),tmm99(2,8),
-     & ymax(1977:2008), tabs88(2,11), tabm88(2,11),tss03(2,10),
-     & tabs90(2,11), tabm90(2,11),sale(1999:2008,2),tmm03(2,11)
+     & ymax(1977:2009), tabs88(2,11), tabm88(2,11),tss03(2,10),
+     & tabs90(2,11), tabm90(2,11),sale(1999:2009,2),tmm03(2,11)
       dimension tss05(2,8),tmm05(2,8)
       dimension tss06(2,8),tmm06(2,8)
       dimension tss07(2,9),tmm07(2,10)
       dimension tss08(2,9),tmm08(2,10)
-      data sale/15000.,30000.,20000.,15000.,12000.,15000.,4*20000.,
-     &          20000.,2*50000.,30000.,12000.,30000.,4*50000./
+      data ded/
+     7         4125., 2750.,    
+     8         4875., 3250.,
+     9         6325., 4250./
+      data sale/15000.,30000.,20000.,15000.,12000.,15000.,5*20000.,
+     &          20000.,2*50000.,30000.,12000.,30000.,5*50000./
       data tabs77/ 1000., .5, 2500., 1., 3750., 2., 5000., 3.,
      &             6250., 4.,  7500., 5., 1.e20, 6./
       data tabh77/ 1500., .5, 3750., 1., 5625., 2., 7500., 3.,
@@ -17728,7 +17950,7 @@ c  Updated through 2008
       data tabm90/  2000., .5,  5000.,  1.,  7500.,  2.,  8900.,  3.,
      &             10400., 4., 12000.,  5., 13250.,  6., 15000.,  7.,
      &             18000., 8., 24000.,  9.,  1.e20, 10./
-      data ymax/3*6600., 4*7200., 5*8500., 8*10000.,12*12000./
+      data ymax/3*6600., 4*7200., 5*8500., 8*10000.,13*12000./
       mst = data(2)
       rt=0.
 c     AGI
@@ -17766,6 +17988,8 @@ c Private Pension/Retirement exclusion
       endif
 c 2005+ capital gain deduction
       if(law.ge.2005) agi = agi - max(0.0d0,comnew(6))
+c 2009 unemployment compensation is taxed in full
+      if(law.eq.2009) agi = agi - comnew(78) + data(82) 
 c Exemptions
       if(law.le.1981) then
           exemp=(data(7)+data(8)+data(9)+data(10))*750.
@@ -17802,17 +18026,11 @@ c     Deductions
         else
           stded = 3000.
         endif
-      elseif(law.eq.2007) then
+      elseif(law.ge.2007) then
         if(mst.eq.4.or.mst.eq.7) then
-          stded = 4125.
+          stded = ded(1,law)
         else
-          stded = 2750.*data(7)
-        endif
-      elseif(law.eq.2008) then
-        if(mst.eq.4.or.mst.eq.7) then
-          stded = 4875.
-        else
-          stded = 3250.*data(7)
+          stded = ded(2,law)*data(7)
         endif
       endif
       xitded=0.
@@ -17973,13 +18191,13 @@ c  Sales tax credit for those who have agi<12000.
 c  OREGON
 c  State 38
 c
-c  Updated through 2008
+c  Updated through 2009
       subroutine ortax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
-      dimension data(255),comnew(255), aif92(1991:2008),child(1989:2008)
+      dimension data(255),comnew(255), aif92(1991:2009),child(1989:2009)
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3)
       dimension tabs04(2,5),tabm04(2,4),tabm05(2,6),tabm06(2,6),
@@ -17990,26 +18208,26 @@ c  Updated through 2008
       dimension tab98m(2),tab98s(2),tab99m(2),tab99s(2)
       dimension tab01m(2),tab01s(2)
       dimension tabs(2,3),tabm(2,3)
-      dimension wfei(1997:2008),wfdiv(1997:2008)
-      dimension xmp(1977:1982),fed(1977:2008),xcred(1983:2008),
-     &xcrmin(2007:2008)
-      dimension surtax(1977:2008),old(1:7)
-      dimension stand(1:7), stand02(1:7),aifst(2002:2008)
+      dimension wfei(1997:2009),wfdiv(1997:2009)
+      dimension xmp(1977:1982),fed(1977:2009),xcred(1983:2009),
+     &xcrmin(2007:2009)
+      dimension surtax(1977:2009),old(1:7)
+      dimension stand(1:7), stand02(1:7),aifst(2002:2009)
       dimension unex(1:7), care(2,1:7)
-      dimension fam97(8,6),aifam(1997:2008),fam(2,7)
+      dimension fam97(8,6),aifam(1997:2009),fam(2,7)
       integer sep,qual,sing
-      data child/ 14*2400.,6*3000./
-      data aifst/ 1., 1.02, 1.05, 1.08,1.122,1.1128,1.137/
+      data child/ 14*2400.,7*3000./
+      data aifst/ 1., 1.02, 1.05, 1.08,1.122,1.1128,1.137,1.186/
       data wfei/2*6000.,6150.,6300.,6550.,6500.,6600.,6750.,6900.,7100.,
-     &2*7550./
+     &2*7550.,7850./
       data wfdiv/2200.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
-     &2800.,2*2950./
+     &2800.,2*2950.,3100./
       data aif92/
      & 1.    , 1.0525, 1.0845, 1.118 , 1.147 , 1.1795, 1.212 ,
      & 1.245 , 1.266 , 1.2895, 1.3295, 1.373 , 1.395 , 1.427 ,
-     & 1.4595, 1.505 , 1.564 , 1.5995 /
+     & 1.4595, 1.505 , 1.564 , 1.5995,1.668 /
       data aifam/ 1., 1.025, 1.044, 1.06, 1.45, 1.5, 1.52, 1.57, 1.62,
-     &1.654,  1.7215, 1.755/
+     &1.654,  1.7215, 1.755, 1.827/
       data tabm77/  1000.,  4.,   2000.,  5.,  4000.,  6.,
      & 6000.,  7.,  8000.,  8.,  10000.,  9.,  1.e20,  10./
       data tabs77/   500.,  4.,   1000.,  5.,  2000.,  6.,
@@ -18063,12 +18281,12 @@ c        1      2      3      4      5      6      7     8
      & 12000., 2.5, 1.e20,  3./
       data xmp /2*750.,4*1000./
       data fed /2*5000.,8*7000.,15*3000.,3250.,3500.,4000.,4500.,5000.,
-     &5500.,5600./
+     &5500.,5600.,5850./
       data xcred/4*85., 86., 89., 94., 98.,104.,109.,113.,116.,
      &120.,124.,128.,132.,134.,139.,142.,145.,147.,151.,154.,159.,165.,
-     &169./
-      data xcrmin/ 55., 56./
-      data surtax/8*1.,.923,1.0d00,.834,1.,3*.902,17*1./
+     &169.,176./
+      data xcrmin/ 55., 56., 58./
+      data surtax/8*1.,.923,1.0d00,.834,1.,3*.902,18*1./
       data unex/20000., 25000., 3*20000., 0., 20000./
       data stand/1800., 3000., 1500., 2640., 3000., 1500., 2640./
       data stand02/1640., 3280., 1640., 2640., 3280., 1640., 2640./
@@ -18241,7 +18459,7 @@ c
      &        call look(tabm06,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
              if(law.eq.2007)
      &        call look(tabm07,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2008)
+             if(law.ge.2008)
      &        call look(tabm08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
          endif
          if(sing.eq.1) then
@@ -18249,7 +18467,7 @@ c
      &        call look(tabs04,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
            if(law.eq.2007)
      &        call look(tabs07,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-           if(law.eq.2008)
+           if(law.ge.2008)
      &        call look(tabs08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
          endif
       endif
@@ -18352,16 +18570,16 @@ c Working Family Child Care Credit(refundable)
       end
 c   PENNSYLVANIA
 c   State 39
-c   Updated through 2008
+c   Updated through 2009
 c
       subroutine patax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension rate(1977:2008)
+      dimension rate(1977:2009)
       data rate/.02,5*.022,.0245,.024,.0235,.0216,4*.021,.026,.0295,
-     &         11*.028,5*.0307/
+     &         11*.028,6*.0307/
       rt=rate(law)
       mst = data(2)
       nkid = data(8)
@@ -18449,52 +18667,56 @@ c Joint claim for tax forgiveness
 c   RHODE ISLAND
 c   State 40
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine ritax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),rate(1977:2000),aif(2002:2008)
+      dimension data(255),comnew(255),rate(1977:2000),aif(2002:2009)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)
       dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)
       dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)
-      dimension ptr(1977:2008),stnds(2003:2008),olds(2003:2008),
-     &stndm(2003:2008),oldm(2003:2008),stndh(2003:2008),stndd(2003:2008)
-      dimension eicpr(2003:2008),phase(3,2003:2008),excl(3,2003:2008)
-      dimension brack(3,2003:2008)
+      dimension ptr(1977:2009),stnds(2003:2009),olds(2003:2009),
+     &stndm(2003:2009),oldm(2003:2009),stndh(2003:2009),stndd(2003:2009)
+      dimension eicpr(2003:2009),phase(3,2003:2009),excl(3,2003:2009)
+      dimension brack(3,2003:2009),flrate(2006:2009)
       double precision ltg
+      data flrate/.08,.075,.07,.065/
       data phase/
      3     112500.,150000.,112500.,
      4     112500.,150000.,112500.,
      5     115050.,153450.,115050.,
      6     118850.,158200.,118850.,
      7     123250.,164350.,123250.,
-     8     126100.,168150.,126100. /
+     8     126100.,168150.,126100.,
+     9     131450.,175300.,131450. /
       data brack/
      3      28400., 47450., 38050.,
      4      29050., 48500., 38900.,
      5      29700., 49650., 39800.,
      6      30650., 51200., 41050.,
      7      31850., 53150., 42650.,
-     8      32550., 54400., 43650. /
+     8      32550., 54400., 43650.,
+     9      33950., 56700., 45500./
       data excl /
      3     35750.,49000.,35750.,
      4     35750.,49000.,35750.,
      5     36550.,50100.,36550.,
      6     37700.,51650.,37700.,
      7     39150.,53700.,39150.,
-     8     40050.,54900.,40050./
-      data eicpr/2*.05,.1,3*.15/
-      data stnds/4750.,4850.,5000.,5150.,5350.,5450./
-      data stndh/7000.,7150.,7300.,7550.,7850.,8000./
-      data stndm/7950.,8150.,8300.,8600.,8900.,9100./
-      data stndd/ 750., 800., 800.,2*850.,900./
-      data olds /1150.,1200.,2*1250.,1300.,1350./
-      data oldm / 950., 950.,2*1000.,2*1050./
-      data aif/ 1., 1.016, 1.0385, 1.063, 1.0966, 1.138, 1.165/
-      data ptr/ 2*150., 5*175.,13*200.,9*250.,3*300./
+     8     40050.,54900.,40050.,
+     9     41750.,57250.,41750./
+      data eicpr/2*.05,.1,4*.15/
+      data stnds/4750.,4850.,5000.,5150.,5350.,5450.,5700./
+      data stndh/7000.,7150.,7300.,7550.,7850.,8000.,8350./
+      data stndm/7950.,8150.,8300.,8600.,8900.,9100.,9500./
+      data stndd/ 750., 800., 800.,2*850.,900.,950./
+      data olds /1150.,1200.,2*1250.,1300.,1350.,1400./
+      data oldm / 950., 950.,2*1000.,2*1050.,1100./
+      data aif/ 1., 1.016,1.0385,1.063,1.0966,1.138,1.165,1.21467/
+      data ptr/ 2*150., 5*175.,13*200.,9*250.,4*300./
       data rate/4*.19,.1924,.219,.2675,.255,.2315,.2221,.2346,4*.2296,
      &         6*.275,.27  ,.265,.26/
       data tabs77/  1000., .03,  1500., .04,  2000., .05,
@@ -18537,6 +18759,8 @@ c   Updated through 2008
       nfile=filing(mst,1.,2.,3.,2.)
       sep = data(3)
       agi=comnew(2)
+c 2009 unemployment compensation is taxed in full
+      if(law.eq.2009) agi = agi - comnew(78) + data(82) 
       earncr = 0.
       ltg = max(0.0d0,comnew(6))
       if(law.le.2000) then
@@ -18646,9 +18870,7 @@ c Number of lines based on Form RI-6251 for the year 2003
       statax=statax+altax
 c since 2006 RI Alternative Flat Tax
       if(law.ge.2006) then
-        if(law.eq.2006) fltax = .08*comnew(2)
-	if(law.eq.2007) fltax = .075*comnew(2)
-	if(law.eq.2008) fltax = .07*comnew(2)
+        fltax = flrate(law)*max(0.0d0,comnew(2))
 	statax = min(statax,fltax)
       endif
 c Credits
@@ -18716,23 +18938,24 @@ c  Since 2003, non-ref + refundable part of earncr
       end
 c   SOUTH CAROLINA
 c   State 41
-c   Updated through 2008
+c   Updated through 2009
       subroutine sctax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),aif92(1991:2008)
+      dimension data(255),comnew(255),aif92(1991:2009)
       dimension tab(2,6),tab85s(2,11),tab85j(2,7)
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)
       dimension aif(1977:2000), gas(1977:1981),tab95(2,6)
+     &,tab09(2,8)
       dimension tab90(2,6),tab01(2,10),tab06(2,10),tab07(2,9),tab08(2,9)
-      dimension pnsion(1977:2008),pns65(1993:2008),char(1977:1984)
+      dimension pnsion(1977:2009),pns65(1993:2009),char(1977:1984)
       double precision irales,keoles
       integer sep
       data aif92/1.,
      &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373, 1.395 , 1.427, 1.4595,
-     &           1.505 , 1.564 , 1.5995 /
+     &           1.505 , 1.564 , 1.5995,1.668 /
       data tab/     2000., 2.,  4000., 3., 6000.,4.,
      &              8000., 5., 10000., 6., 1.e20,7./
       data tab85s/ 1600., 2. , 2600., 2.5, 3600., 3., 4600., 3.6,
@@ -18758,8 +18981,10 @@ c   Updated through 2008
       data tab08/  2700.,0.  , 5000., 3.  ,  6000., 3.7, 7000., 4. ,
      &             9000., 4.4,11000., 5.15, 13000.,6.  ,15000.,6.8 ,
      &              1.e20, 7./
-      data pnsion/6*0., 2*1200., 2100., 23*3000./
-      data pns65 /16*10000./
+      data tab09/  2750.,0.  , 5000., 3.  ,  6000., 3.5, 7000., 4.1,
+     &             9000., 4.4,11000., 5.05, 13000., 6.7, 1.e20, 7./
+      data pnsion/6*0., 2*1200., 2100., 24*3000./
+      data pns65 /17*10000./
       data char/6*.3,.2,.1/
       data aif/7*1.,1.009,6*1.,5*1.111,1.125,1.14,3*1.155/
       data gas/3*78,91,101/
@@ -18787,6 +19012,8 @@ c     AGI
 	agi=agi-xjobs(data,law)
       endif
       agi=agi-data(22)
+c 2009 unemployment compensation is taxed in full
+      if(law.eq.2009) agi = agi - comnew(78) + data(82) 
       if(law.ge.1979)agi=agi-disab(data,comnew,law)
 c retirement exclusion
       retded = 0.
@@ -18890,7 +19117,7 @@ c a federal law change not adopted by South Carolina
           add =  min(comnew(3),max(comnew(2)-comnew(83),0d0))
           add =  max(0.0d0,add-7950)/sep
         endif
-	if(law.eq.2008.and.data(51).gt.0)add = min(500*data(7),data(51))
+	if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))
         taxinc=max(0.0d0,agi + tx - dedgan + add)
 	if(law.eq.1985.or.law.eq.1986) then
           if(mst.eq.1) then
@@ -18914,6 +19141,8 @@ c a federal law change not adopted by South Carolina
            call look(tab07,taxinc,9,n,statax,1.0d0,0.0d0,rt,data)
         else if(law.eq.2008) then
            call look(tab08,taxinc,9,n,statax,1.0d0,0.0d0,rt,data)
+        else if(law.eq.2009) then
+           call look(tab09,taxinc,8,n,statax,1.0d0,0.0d0,rt,data)
         endif
 c CREDITS !!!
 c Child and dependent care Credit
@@ -18959,7 +19188,7 @@ c      would not have a carryover this year
       end
 c  TENNESSEE
 c  State 43
-c  Updated through 2008
+c  Updated through 2009
 c  we assume all dividends from out of state.
       subroutine tntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -18967,7 +19196,7 @@ c  we assume all dividends from out of state.
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
 c This line is in here to avoid unused variable error
-c      if(comnew(2).lt.-65435.876)write(*,*) 'unused var'
+c      if(comnew(2).lt.-65435.876)write(0,*) 'unused var'
       rt=.06
       mst = data(2)
 c     Calculating Taxinc
@@ -19007,24 +19236,24 @@ c A person who is legally blind is completely exempt from the tax
       end
 c   UTAH
 c   State 45
-c   Updated through 2008
+c   Updated through 2009
       subroutine uttax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),aif92(1991:2008)
+      dimension data(255),comnew(255),aif92(1991:2009)
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)
       dimension tab01(2,6),tabm01(2,6)
       dimension tab06(2,6),tabm06(2,6),
-     &sng(2008:2008),hoh(2008:2008)
+     &sng(2008:2009),hoh(2008:2009)
       dimension pnsion(1977:2007,2),percen(1977:2007)
-      data sng /12000./
-      data hoh /18000./
+      data sng /12000.,12511./
+      data hoh /18000.,18767./
       data aif92/1.,
      &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373, 1.395 , 1.427, 1.4595,
-     &           1.505 , 1.564 , 1.5995 /
+     &           1.505 , 1.564 , 1.5995,1.668 /
       data tabs /    750., 2.25, 1500., 3.25, 2250., 4.25, 3000., 5.25,
      &              3750., 6.25, 4500., 7.25, 1.e20, 7.75 /
       data tab82/    750., 2.75,  1500., 3.75,  2250., 4.75,
@@ -19223,7 +19452,7 @@ c Taxpayer tax credit -- nonrefundable
 c
 c  VERMONT
 c  State 46
-c  Updated through 2008
+c  Updated through 2009
 c  sales and use tax credit not implemented
 c
       subroutine vttax(data,comnew,statax,law)
@@ -19232,13 +19461,13 @@ c
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),crlw82(11,2),crlw77(11,2)
       double precision lowcr
-      dimension yl(1986:2008),young(2000:2008),aif(2002:2008)
-      dimension tab77(2,7),rate(1977:2000),ntab(1977:2008),tab85(2,9)
-      dimension tab87(2,4), tab86(2,5), phone(1986:2008), tab91(2,3)
+      dimension yl(1986:2009),young(2000:2009),aif(2002:2009)
+      dimension tab77(2,7),rate(1977:2000),ntab(1977:2009),tab85(2,9)
+      dimension tab87(2,4), tab86(2,5), phone(1986:2009), tab91(2,3)
       dimension tab95(2,4), tab01s(2,5), tab01h(2,5),tab01m(2,5)
       dimension tab98(2,4), tab02s(2,5), tab02h(2,5),tab02m(2,5)
       dimension tab06(2,3)
-      data aif / 1.,1.016,1.04,1.063,1.0966,1.139534883,1.1645796/
+      data aif / 1.,1.016,1.04,1.063,1.0966,1.139534883,1.1645796,1.215/
       data tab77 / 4000., .04, 8000., .045, 12000., .05, 16000.,
      &    .055, 20000., .06,25000., .07, 1.e20,0./
       data tab85/ 4000., .035, 8000., .04, 12000., .045, 16000.,
@@ -19268,14 +19497,14 @@ c rates:    3.55%,7%,8.25%,8.9%,9.4%
 c brackets:  0.,33950.,82250.,171550.,372950.
       data rate/2*.25,3*.23,.24,2*.26,2*.265,.258,.23,2*.25,3*.28,6*.25,
      &.24 /
-      data ntab/ 6*6, 2*7, 9, 5, 19*4,3*3/
-      data phone/ 72., 2*86.4,9*108.,4*126.,156.,4*162.,2*156./
+      data ntab/ 6*6, 2*7, 9, 5, 19*4,4*3/
+      data phone/ 72., 2*86.4,9*108.,4*126.,156.,4*162.,3*156./
       data tab91/3400.,28.,13100,31., 1.e20,34./
       data yl/ 4*13000.,14735.,2*15096.,16500.,17200.,17553.,18130.,
      &           18568.,18988.,19408.,19688.,20318.,20895.,21210.,21858,
-     &           22453.,23100.,23958.,24500./
+     &           22453.,23100.,23958.,24500.,25498./
       data young/16875.,17415.,17910.,18180.,18735.,19245.,19800.,
-     &           20535.,21000./
+     &           20535.,21000.,21855./
       data crlw82/ 52., 1.,  68., .9,  84., .8, 99., .7, 115., .6,
      &           130., .5, 145., .4, 162., .3,178., .2, 195., .1,
      &           1.e20, 0./
@@ -19403,29 +19632,31 @@ c earned income credit
       end
 c  VIRGINIA
 c  State 47
-c  Updated through 2008
+c  Updated through 2009
       subroutine vatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      double precision tab(2,4), most(1977:2008), socmax(1977:1994)
+      double precision tab(2,4), most(1977:2009), socmax(1977:1994)
 c most(law) has to be updated every year
-      dimension aif92(1991:2008)
-      dimension oldded(1977:1987), xmp(1977:2008)
-      dimension cli(2000:2008),cli1(2000:2008)
+      dimension aif92(1991:2009)
+      dimension oldded(1977:1987), xmp(1977:2009)
+      dimension cli(2000:2009),cli1(2000:2009)
       data tab /  3000.,  2., 5000.,  3., 0.,  5.,  1.e20,  5.75 /
-      data most/ 10*12000., 14000., 15000., 16000., 19*17000./
+      data most/ 10*12000., 14000., 15000., 16000., 20*17000./
       data socmax/4952., 5518., 6640., 6864., 8124., 9035., 8508.,
      &     8436., 8926., 9120., 9468., 10056., 10788.,5*11100./
       data oldded/10*400., 200./
-      data cli /8350.,8590.,8860.,8980.,9310.,9570.,9800.,10210.,10400./
-      data cli1/2900.,3020.,3080.,3140.,3180.,3260.,3400.,3480.,3600./
-      data xmp/   10*600., 700., 17*800.,3*900.,930./
+      data cli /8350.,8590.,8860.,8980.,9310.,9570.,9800.,10210.,10400.,
+     & 10830./
+      data cli1/2900.,3020.,3080.,3140.,3180.,3260.,3400.,3480.,3600.,
+     & 3740./
+      data xmp/   10*600., 700., 17*800.,3*900.,2*930./
       data aif92/1.,
      &  1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &  1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &          1.505 , 1.564 ,1.5995/
+     &          1.505 , 1.564 ,1.5995,1.668/
       rt = 0.
       statax = 0.
       mst = data(2)
@@ -19638,7 +19869,7 @@ c Credit for low income individuals since 2000
 c   WEST VIRGINIA
 c   State 49
 c
-c   Updated through 2008
+c   Updated through 2009
 c
       subroutine wvtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -19649,11 +19880,15 @@ c      dimension altmin(1977:1998)
       dimension tab77(2,24),tab83h(2,24),tab83(2,24)
       dimension tab84(2,17),tab84h(2,18)
       dimension tab87(2,5)
-      dimension xmp(1977:2008),surtax(1983:1985)
+      dimension xmp(1977:2009),surtax(1983:1985)
+      dimension aif(2008:2009)
       dimension fam1(2,11),fam2(2,11),fam3(2,11),fam4(2,11)
       dimension fam5(2,11),fam6(2,11),fam7(2,11),fam8(2,11)
       dimension f081(2,11),f082(2,11),f083(2,11),f084(2,11)
       dimension f085(2,11),f086(2,11),f087(2,11),f088(2,11)
+      dimension f091(2,11),f092(2,11),f093(2,11),f094(2,11)
+      dimension f095(2,11),f096(2,11),f097(2,11),f098(2,11)
+      double precision maxagi
 c 2007 Family Tax Credit Tables
       data fam1/10210., .5,10510., .45,10810., .4,11110., .35,
      &          11410., .3,11710., .25,12010., .2,12310., .15,
@@ -19704,6 +19939,31 @@ c 2008 Family Tax Credit Tables
       data f088/35600., 1.,35900., .90,36200., .8,36500., .70,
      &          36800., .6,37100., .50,37400., .4,37700., .30,
      &          38000., .2,38300., .10,1.e20,  0./
+c 2009 Family Tax Credit Tables
+      data f091/10830., 1.,11130., .90,11430., .8,11730., .70,
+     &          12030., .6,12330., .50,12630., .4,12930., .30,
+     &          13230., .2,13530., .10,1.e20,  0./
+      data f092/14570., 1.,14870., .90,15170., .8,15470., .70,
+     &          15770., .6,16070., .50,16370., .4,16670., .30,
+     &          16970., .2,17270., .10,1.e20,  0./
+      data f093/18310., 1.,18610., .90,18910., .8,19210., .70,
+     &          19510., .6,19810., .50,20110., .4,20410., .30,
+     &          20710., .2,21010., .10,1.e20,  0./
+      data f094/22050., 1.,22350., .90,22650., .8,22950., .70,
+     &          23250., .6,23550., .50,23850., .4,24150., .30,
+     &          24450., .2,24750., .10,1.e20,  0./
+      data f095/25790., 1.,26090., .09,26390., .8,26690., .70,
+     &          26990., .6,27290., .50,27590., .4,27890., .30,
+     &          28190., .2,28490., .10,1.e20,  0./
+      data f096/29530., 1.,29830., .90,30130., .8,30430., .70,
+     &          30730., .6,31030., .50,31330., .4,31630., .30,
+     &          31930., .2,32230., .10,1.e20,  0./
+      data f097/33270., 1.,33570., .90,33870., .8,34170., .70,
+     &          34470., .6,34770., .50,35070., .4,35370., .30,
+     &          35670., .2,35970., .10,1.e20,  0./
+      data f098/37010., 1.,37310., .90,37610., .8,37910., .70,
+     &          38210., .6,38510., .50,38810., .4,39110., .30,
+     &          39410., .2,39710., .10,1.e20,  0./
       data tab77/        2000.,  2.1,   4000.,  2.3,  6000.,  2.8,
      2    8000.,  3.2,  10000.,  3.5,  12000.,  4.,
      3   14000.,  4.6,  16000.,  4.9,  18000.,  5.3,
@@ -19742,9 +20002,10 @@ c 2008 Family Tax Credit Tables
      &  60000., 11.6,    70000., 11.7,    1.e20, 13.0/
       data tab87/        10000.,  3.0,   25000.,  4.0,
      &  40000.,  4.5,    60000.,  6.0,   1.e20,   6.5/
-      data xmp   /6*600.,700.,3*800.,22*2000./
+      data xmp   /6*600.,700.,3*800.,23*2000./
       data surtax/ 1.09, 1.12, 1.06/
 c      data altmin/6*0., .1875, 15*.25/
+      data aif/1.,1.04/
       mst = data(2)
       rt = 0.
 c     AGI
@@ -19863,11 +20124,27 @@ c Family Tax Credit is a new credit in 2007
          if(nexemp.eq.6)  perc = tablk(f086,11,agi/data(3),data)
          if(nexemp.eq.7)  perc = tablk(f087,11,agi/data(3),data)
          if(nexemp.ge.8)  perc = tablk(f088,11,agi/data(3),data)
+        else if(law.eq.2009) then
+         if(nexemp.eq.1)  perc = tablk(f091,11,agi/data(3),data)
+         if(nexemp.eq.2)  perc = tablk(f092,11,agi/data(3),data)
+         if(nexemp.eq.3)  perc = tablk(f093,11,agi/data(3),data)
+         if(nexemp.eq.4)  perc = tablk(f094,11,agi/data(3),data)
+         if(nexemp.eq.5)  perc = tablk(f095,11,agi/data(3),data)
+         if(nexemp.eq.6)  perc = tablk(f096,11,agi/data(3),data)
+         if(nexemp.eq.7)  perc = tablk(f097,11,agi/data(3),data)
+         if(nexemp.ge.8)  perc = tablk(f098,11,agi/data(3),data)
         endif
         famcrd = perc * statax
-c New in 2008 Homesead Excess Property tax credit (refundable)
-        if(law.eq.2008.and.comnew(2).lt.15600+5400*(nexemp -1))
+c 2008+  Homestead Excess Property tax credit (refundable)
+        if(law.ge.2008) then
+	  if(mst.eq.2) then
+	     maxagi = aif(law)*(21000.+5400.*data(8))
+          else 
+	     maxagi = aif(law)*(15600.+5400.*data(8))
+	  endif  
+	  if(comnew(2).lt.maxagi)
      &      hcred = min(1000.0d0,max(0.0d0,data(51) - .04*hy))
+        endif
         statax = statax - famcrd - hcred
         credit = credit + famcrd + hcred
       endif
@@ -19876,7 +20153,7 @@ c New in 2008 Homesead Excess Property tax credit (refundable)
 c  WISCONSIN
 c  State 50
 c
-c   Updated through 2008
+c   Updated through 2009
       subroutine witax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -19889,8 +20166,8 @@ c       and the /year/
       dimension s079(3,10),s179(3,14)
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc
       dimension dept77(2,7), dept79(2,9), aif(1980:1985)
-      double precision ltg(1977:2008),iratax
-      dimension ex(2000:2008),exold(2000:2008),aif01(2001:2004)
+      double precision ltg(1977:2009),iratax
+      dimension ex(2000:2009),exold(2000:2009),aif01(2001:2004)
 c     real farmreg(2,9), farmsep(2,9)
       dimension tabj87(2,3),tabp87(2,3),tabs87(2,3)
       dimension tabj98(2,3),tabp98(2,3),tabs98(2,3)
@@ -19905,13 +20182,14 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension tab07s(2,6), tab07j(2,6)
       dimension tab08s(2,5), tab08j(2,5)
       dimension tab09s(2,5), tab09j(2,5)
-      dimension reach(1986:2008), teach(1986:2008), rmax(1986:2008)
-      dimension aifst(2000:2008),alms(1987:2008),almm(1987:2008)
+      dimension reach(1986:2009), teach(1986:2009), rmax(1986:2009)
+      dimension aifst(2000:2009),alms(1987:2009),almm(1987:2009)
 c Standard deduction table
-      data aifst/1.,1.03,1.062,1.082,1.104,1.134,1.175,1.22,1.2444/
+      data aifst/1.,1.03,1.062,1.082,1.104,1.134,1.175,1.22,1.2444,
+     & 1.3111/
       data aif01/1.,1.0677,1.0867,1.1105/
-      data ex/600.,8*700./
-      data exold/200.,8*250./
+      data ex/600.,9*700./
+      data exold/200.,9*250./
       data tab77/1000.,  3.1,  2000.,  3.4,  3000.,  3.6,  4000.,  4.8,
      &           5000.,  5.4,  6000.,  5.9,  7000.,  6.5,  8000.,  7.6,
      &           9000.,  8.2, 10000.,  8.8, 11000.,  9.3, 12000.,  9.9,
@@ -20119,10 +20397,10 @@ c
      &         12000., 3400., 3500.,
      &          1.e20, 3400., 3400./
       data aif/ 1.1, 1.2, 4*1.3 /
-      data ltg/.5, 4*.6, .4, .2, 3*0., 22*-.6/
-      data rmax/   158., 138., 170., 9*200.,350.,0.,9*300./
-      data teach/ .785, .69, .85, 9*1.,1.4,0.,9*3./
-      data reach/1.58, 1.38, 1.7, 9*2.,2.8,0.,9*2.4/
+      data ltg/.5, 4*.6, .4, .2, 3*0., 22*-.6,-.7/
+      data rmax/   158., 138., 170., 9*200.,350.,0.,10*300./
+      data teach/ .785, .69, .85, 9*1.,1.4,0.,10*3./
+      data reach/1.58, 1.38, 1.7, 9*2.,2.8,0.,10*2.4/
 c     data farmreg/ 55000.,  1.e20,  75000., 22000., 100000., 17500.,
 c    &             150000., 15000., 200000., 12500., 250000., 10000.,
 c    &             300000.,  7500., 400000.,  5000.,   1.e20,     0./
@@ -20133,8 +20411,8 @@ c     data requ/  9*3200., 14*5200.,
 c    &            9*5200., 7200., 5*7560., 8*8900.,
 c    &            9*1000., 500., 11*510.,2*524./
       data tb2/ 52*0./
-      data alms /9*30000.,6*33750.,3*35750.,40250.,3*33750./
-      data almm /9*40000.,6*45000.,3*49000.,58000.,3*45000./
+      data alms /9*30000.,6*33750.,3*35750.,40250.,4*33750./
+      data almm /9*40000.,6*45000.,3*49000.,58000.,4*45000./
       mst=data(2)
       mar=sorm(mst,1.0d0,2.0d0)
       sep=data(3)
@@ -20884,6 +21162,7 @@ c for years past LASTYR, use LASTYR and deflate data
       saletx = 0.
       is = data(6)
       iy = lawyr
+      if(is.gt.51) return
       if(is.eq.0..or.iy.lt.2004) return
       if(iy.lt.2004..or.iy.gt.2013) then
          write(*,*) lawyr, ' out of range for sales tax calculator'

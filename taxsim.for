@@ -3168,7 +3168,7 @@ c if extnd(8) ne 0 turns off deduction phase out
       deduc = max(0.0d0,deduc1+deduc2)
 c
       blind = data(09)+data(10)
-      if(lawyr.le.2009) then
+      if(lawyr.le.2010) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
        c141 = zbrack(1,lawyr)
 c if you paid real estate taxes in 2008 or in 2009
@@ -3200,19 +3200,17 @@ c  ------------------------------------------
        endif
 c
       else
-       c141 = zbrack(1,2009) *xndx/xndxa(2009)
-       if    (nfile.eq.2.and.data(3).eq.1) then
-          if(lawyr.eq.2010) then
-             zbr0=zbrack(1,2009)*2+bbrack(nfile,2009)*blind
-          elseif(extnd(4).eq.1.and.lawyr.ge.2011) then
-             zbr0=zbrack(1,2009)*2+bbrack(nfile,2009)*blind
+       c141 = zbrack(1,2010) *xndx/xndxa(2010)
+       if(nfile.eq.2.and.data(3).eq.1) then
+          if(extnd(4).eq.1.and.lawyr.ge.2011) then
+             zbr0=zbrack(1,2010)*2+bbrack(nfile,2010)*blind
           elseif(lawyr.ge.2011.and.extnd(4).ne.1) then
-             zbr0=zbrack(1,2009)*1.67+bbrack(nfile,2009)*blind
+             zbr0=zbrack(1,2010)*1.67+bbrack(nfile,2010)*blind
           endif
        else
-          zbr0=zbrack(nfile,2009)/sepret+bbrack(nfile,2009)*blind
+          zbr0=zbrack(nfile,2010)/sepret+bbrack(nfile,2010)*blind
        endif
-       zbr=zbr0*xndx/xndxa(2009)
+       zbr=zbr0*xndx/xndxa(2010)
       endif
 c
 c   Zero bracket amount, includes calculations for dependent returns
@@ -4086,8 +4084,8 @@ c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0)
      & 	earlim = .3
         tenpct = max(0.0d0,eapct(lawyr)*(earned-10000.*earlim))
-	if(lawyr.gt.2009) tenpct = max(0.0d0,
-     &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2009)))
+	if(lawyr.gt.2010) tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2010)))
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))

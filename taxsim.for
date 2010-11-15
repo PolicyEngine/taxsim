@@ -75,8 +75,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          extnd(iext1) = x(5)
          iext2 = x(6)
          extnd(iext2) = x(7)
-c        if(x(4)+x(6).ne.0.and.idtl.eq.5) then
-         if(x(4)+x(6).ne.0)               then
+         if(x(4)+x(6).ne.0) then
          write(0,*)"MODIFIED LAW. See list of options at"
          write(0,*)
      &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
@@ -161,6 +160,7 @@ c -1 is a special state code meaning do all states
          if=is
       endif
       
+      if(extnd(52).ne.0) diff=extnd(52)
       datamtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -197,7 +197,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
               if(idtl.eq.5) then
                 fdiff = sgn*1.
               else
-                fdiff = sgn*.1
+                fdiff = sgn*diff
               endif
             data(mtr) = datamtr + fdiff
             data(159) = data159 + fdiff

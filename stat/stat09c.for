@@ -2376,79 +2376,29 @@ c  single exemption 1991
       if(law.ge.1991) then
         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)then
           if(law.le.1999) then
-             if(agi.le.24000.) exemp=12000.
-             if(agi.gt.35000.) exemp=0.
-             if(agi.gt.24000.and.agi.le.35000.) then
-                nagi=int((agi-24000.)/1000.)
-                exemp=12000.-(nagi*1000.)
-             endif
+             exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           else if(law.eq.2000.and.mst.eq.1) then
-             if(agi.le.24500.) exemp=12250.
-             if(agi.gt.36500.) exemp=0.
-             if(agi.gt.24500.and.agi.le.36500.) then
-                nagi=int((agi-24500.)/1000.)+1
-                exemp=12250.-(nagi*1000.)
-             endif
+	     exemp=twn(12250-(agi-24500),0.0d0,12250.0d0)
           else if(law.eq.2001.and.mst.eq.1) then
-             if(agi.le.25500.) exemp=12750.
-             if(agi.gt.37500.) exemp=0.
-             if(agi.gt.25500.and.agi.le.37500.) then
-                nagi=int((agi-25500.)/1000.)+1
-                exemp=12750.-(nagi*1000.)
-             endif
+             exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
           else if(law.eq.2002.and.mst.eq.1) then
-             if(agi.le.25000.) exemp=12500.
-             if(agi.gt.37000.) exemp=0.
-             if(agi.gt.25000.and.agi.le.37000.) then
-                nagi=int((agi-25000.)/1000.)+1
-                exemp=12500.-(nagi*1000.)
-             endif
+             exemp=twn(12500-(agi-25000),0.0d0,12500.0d0)
           else if(law.ge.2003.and.law.le.2006.and.mst.eq.1) then
-             if(agi.le.25250.) exemp=12625.
-             if(agi.gt.37250.) exemp=0.
-             if(agi.gt.25250.and.agi.le.37250.) then
-                nagi=int((agi-25250.)/1000.)+1
-                exemp=12625.-(nagi*1000.)
-             endif
+             exemp=twn(12625-(agi-25250),0.0d0,12625.0d0)
           else if(law.eq.2007.and.mst.eq.1) then
-             if(agi.le.25500.) exemp=12750.
-             if(agi.gt.37500.) exemp=0.
-             if(agi.gt.25500.and.agi.le.37500.) then
-                nagi=int((agi-25500.)/1000.)+1
-                exemp=12750.-(nagi*1000.)
-             endif
+             exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
 c Singles 2008
           else if(law.ge.2008.and.mst.eq.1) then
-             if(agi.le.26000.) exemp=13000.
-             if(agi.gt.38000.) exemp=0.
-             if(agi.gt.26000.and.agi.le.38000.) then
-                nagi=int((agi-26000.)/1000.)+1
-                exemp=13000.-(nagi*1000.)
-             endif
-          else if(law.ge.2000.and.sep.eq.2) then
-             if(agi.le.24000.) exemp=12000.
-             if(agi.gt.35000.) exemp=0.
-             if(agi.gt.24000.and.agi.le.35000.) then
-                nagi=int((agi-24000.)/1000.)+1
-                exemp=12000.-(nagi*1000.)
-             endif
+             exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
+	  else if(law.ge.2000.and.sep.eq.2) then
+            exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           endif
 c head of household exemption 1991
         elseif(mst.eq.4.or.mst.eq.7)then
-          if(agi.le.38000.) exemp=19000.
-          if(agi.gt.56000.) exemp=0.
-          if(agi.gt.38000..and.agi.le.56000.) then
-             nagi=int((agi-38000.)/1000.)+1
-             exemp=19000.-(nagi*1000)
-          endif
+          exemp=twn(19000-(agi-38000),0.0d0,19000.0d0)
 c  married filing jointly or widower exemption 1991
         else
-          if(agi.le.48000.) exemp=24000.
-          if(agi.gt.71000.) exemp=0.
-          if(agi.gt.48000..and.agi.le.71000.) then
-             nagi=int((agi-48000.)/1000.)
-             exemp=24000.-(nagi*1000.)
-          endif
+	  exemp=twn(24000-(agi-48000),0.0d0,24000.0d0)
         endif
       endif
 c The scheduled increases will resume beginning with the 2012 taxable year
@@ -8351,7 +8301,7 @@ c  social security benefits are taxed on a different agi base
       ssb = data(91)
       if(law.ge.1984.and.ssb.gt.0) then
         ssbase = .5*ssb + comnew(65)
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+	if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
               ssexcl=25000.
 	      xlin10 = 9000.
         else
@@ -8369,7 +8319,7 @@ c  social security benefits are taxed on a different agi base
 	ssagi = min(xlin16,.85*ssb)
       endif
       agi=agi+(ssagi-comnew(79))
-c     Standard Deduction
+c Standard Deduction
 c indexed to inflation, but not in the same way as the brackets
       txp = data(7)
       if(mst.eq.4.or.mst.eq.7) txp = 2

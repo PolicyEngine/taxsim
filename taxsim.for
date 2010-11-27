@@ -19,7 +19,7 @@ c           +max(0.,data79)+data82+data91;
       character*8 date
       character*10 time,zone
       integer values(8),sgn
-      open(unit=21,file='/tmp/taxsim.out',status='unknown')
+c     open(unit=21,file='/tmp/taxsim.out',status='unknown')
       nrec = 0
       call date_and_time(date,time,zone,values)
       if(date(1:6).gt.'201106') then

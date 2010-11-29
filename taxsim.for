@@ -6393,6 +6393,7 @@ c almr2 - higher rate
 c
       end
 c
+
       subroutine fslaw(data,lawyr)
       implicit double precision(a-h,o-z)
       parameter(lastat=2008)
@@ -8729,6 +8730,7 @@ c  arrays for conn cap gains,interest,& dividends
      &         77999., .055,81999., .06, 85999., .0675, 89999., .075,
      &         99999.,.0875,  1.e20, .095/
 
+      if(data(100).eq.-1)write(0,*)'in cttax ' 
       rt  = 0.
       mst = data(2)
       sep = data(3)
@@ -8764,85 +8766,37 @@ c
         endif
       endif
 c Exemptions
+      if(data(100).eq.-1) write(0,*) 'agi,law,mst',agi,law,mst
       if(law.le.1990)exemp=(data(7)+data(9)+data(10))*100.
 c exemptions after 1991 based on agi and marital status
 c  single exemption 1991
       if(law.ge.1991) then
         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)then
           if(law.le.1999) then
-             if(agi.le.24000.) exemp=12000.
-             if(agi.ge.35001.) exemp=0.
-             if(agi.ge.24001.and.agi.le.35000.) then
-                nagi=int((agi-24000.)/1000.)
-                exemp=12000.-(nagi*1000.)
-             endif
+             exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           else if(law.eq.2000.and.mst.eq.1) then
-             if(agi.le.24500.) exemp=12250.
-             if(agi.ge.36501.) exemp=0.
-             if(agi.ge.24501.and.agi.le.36500.) then
-                nagi=int((agi-24500.)/1000.)+1
-                exemp=12250.-(nagi*1000.)
-             endif
+	     exemp=twn(12250-(agi-24500),0.0d0,12250.0d0)
           else if(law.eq.2001.and.mst.eq.1) then
-             if(agi.le.25500.) exemp=12750.
-             if(agi.ge.37501.) exemp=0.
-             if(agi.ge.25501.and.agi.le.37500.) then
-                nagi=int((agi-25500.)/1000.)+1
-                exemp=12750.-(nagi*1000.)
-             endif
+             exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
           else if(law.eq.2002.and.mst.eq.1) then
-             if(agi.le.25000.) exemp=12500.
-             if(agi.ge.37001.) exemp=0.
-             if(agi.ge.25001.and.agi.le.37000.) then
-                nagi=int((agi-25000.)/1000.)+1
-                exemp=12500.-(nagi*1000.)
-             endif
+             exemp=twn(12500-(agi-25000),0.0d0,12500.0d0)
           else if(law.ge.2003.and.law.le.2006.and.mst.eq.1) then
-             if(agi.le.25250.) exemp=12625.
-             if(agi.ge.37251.) exemp=0.
-             if(agi.ge.25251.and.agi.le.37250.) then
-                nagi=int((agi-25250.)/1000.)+1
-                exemp=12625.-(nagi*1000.)
-             endif
+             exemp=twn(12625-(agi-25250),0.0d0,12625.0d0)
           else if(law.eq.2007.and.mst.eq.1) then
-             if(agi.le.25500.) exemp=12750.
-             if(agi.ge.37501.) exemp=0.
-             if(agi.ge.25501.and.agi.le.37500.) then
-                nagi=int((agi-25500.)/1000.)+1
-                exemp=12750.-(nagi*1000.)
-             endif
+             exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
 c Singles 2008
           else if(law.ge.2008.and.mst.eq.1) then
-             if(agi.le.26000.) exemp=13000.
-             if(agi.ge.38001.) exemp=0.
-             if(agi.ge.26001.and.agi.le.38000.) then
-                nagi=int((agi-26000.)/1000.)+1
-                exemp=13000.-(nagi*1000.)
-             endif
-          else if(law.ge.2000.and.sep.eq.2) then
-             if(agi.le.24000.) exemp=12000.
-             if(agi.ge.35001.) exemp=0.
-             if(agi.ge.24001.and.agi.le.35000.) then
-                nagi=int((agi-24000.)/1000.)+1
-                exemp=12000.-(nagi*1000.)
-             endif
+             exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
+             if(data(100).eq.-1) write(0,*)'agi,exemp',agi,exemp
+	  else if(law.ge.2000.and.sep.eq.2) then
+            exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           endif
 c head of household exemption 1991
         elseif(mst.eq.4.or.mst.eq.7)then
-          if(agi.le.38000.) exemp=19000.
-          if(agi.ge.56001.) exemp=0.
-          if(agi.ge.38001..and.agi.le.56000.) then
-             nagi=int((agi-38000.)/1000.)+1
-             exemp=19000.-(nagi*1000)
-          endif
+          exemp=twn(19000-(agi-38000),0.0d0,19000.0d0)
 c  married filing jointly or widower exemption 1991
         else
-          if(agi.le.48000.) exemp=24000.
-          if(agi.ge.71001.) exemp=0.
-          if(agi.ge.48001..and.agi.le.71000.) then
-             nagi=int((agi-48000.)/1000.)
-             exemp=24000.-(nagi*1000.)
-          endif
+	  exemp=twn(24000-(agi-48000),0.0d0,24000.0d0)
         endif
       endif
 c The scheduled increases will resume beginning with the 2012 taxable year
@@ -14721,11 +14675,13 @@ c For aged people there is an exclision up to $800 of interest income
      &   min(data(14),800.*data(9))
 c Exempt Retirement Income
 c The 1991 legislature changed the taxability of all retirement income
+       retexc = min(3600.0d0,data(20)+data(72))
        if(comnew(2).lt.30000.and.data(9).gt.0.and.law.ge.1991) then
-          agi = agi - min(3600.0d0,data(20)+data(72))
+           agi = max(0.0d0,agi - retexc)
        elseif (comnew(2).ge.30000..and.comnew(2).lt.30000.+1800*data(7)
      & .and.data(9).gt.0.and.law.ge.1991) then
-          agi = agi - max(0.0d0,3600.-2.*(comnew(2) - 30000.))
+           retexc = max(0.0d0,retexc-2.*(comnew(2) - 30000.))
+           agi = max(0.0d0,agi - retexc)
        endif
 c Unemployment benefits are not taxable to Montana.
       if(law.ge.1984)agi = agi-data(82)
@@ -14743,7 +14699,7 @@ c  social security benefits are taxed on a different agi base
       ssb = data(91)
       if(law.ge.1984.and.ssb.gt.0) then
         ssbase = .5*ssb + comnew(65)
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+	if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
               ssexcl=25000.
 	      xlin10 = 9000.
         else
@@ -14761,7 +14717,7 @@ c  social security benefits are taxed on a different agi base
 	ssagi = min(xlin16,.85*ssb)
       endif
       agi=agi+(ssagi-comnew(79))
-c     Standard Deduction
+c Standard Deduction
 c indexed to inflation, but not in the same way as the brackets
       txp = data(7)
       if(mst.eq.4.or.mst.eq.7) txp = 2
@@ -19993,8 +19949,8 @@ c Calculation of State Tax
       tab(1,3) = most(law)
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
       if(mst.eq.2) then
-           agih = max(data(85),data(86)) + (agi-data(11))/2.
-           agiw = agi-agih
+           agih = .696*agi
+           agiw = agi-agih	   
       endif
       if(mst.eq.2.and.law.le.1999.and.agi.gt.0) then
 c for separate returns , filed combined
@@ -20022,28 +19978,24 @@ c for separate returns , filed combined
       endif
 c CREDITS!!!
       credit = 0.
+      twocrd = 0.
 c Spouse Tax Adjustment since 2000
 c Taxpayer's and spouse AGI have proportions .696:.304
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then
-       noldw = min(1.0d0,data(9))
-       nbliw = min(1.0d0,data(10))
-       wife = max(0.0d0,agiw-xmp(law)-800*(noldw+nbliw))
-       taxy = taxinc/2
-       taxy1 = min(taxy,wife)
-       husb = taxinc - wife
-       taxy1 = min(taxy,wife)
-       taxy2 = max(taxy,husb)
-       if(wife.gt.17000.and.taxinc.gt.34000) then
-           statax = statax - 259.
-           credit = 259.
-       else
-          call look(tab,taxy1,4,n,stat1,1.0d00,0.0d0,rt,data)
-          call look(tab,taxy2,4,n,stat2,1.0d00,0.0d0,rt,data)
-          credit = min(259.0d0,statax - stat1-stat2)
-          statax = statax - min(259.0d0,statax - stat1-stat2)
-       endif
+         noldw = min(1.0d0,data(9))
+         nbliw = min(1.0d0,data(10))
+         wife = max(0.0d0,agiw-xmp(law)-800*(noldw+nbliw))
+	 husb = taxinc - wife
+         taxy23 = min(wife,husb)
+	 taxy24 = max(0.0d0,taxinc - taxy23)
+         taxy25 = taxinc/2
+	 taxy26 = min(taxy23,taxy25)
+	 call look(tab,taxy26,4,n,stat26,1.0d00,0.0d0,rt,data)
+         taxy27 = max(taxy24,taxy25)
+	 call look(tab,taxy27,4,n,stat27,1.0d00,0.0d0,rt,data)
+         twocrd = min(259.0d0,statax - stat26 - stat27)
+         statax = statax - twocrd
       endif
-c All credits are non-refundable
 c -- Old Age Credit  was repealed in 1990
       ocred = 0.
       if(law.le.1989) then
@@ -20057,18 +20009,17 @@ c -- Energy credit for 1983-1986
       if(law.ge.1983.and.law.le.1986) then
         encred = min(data(38)*.6,1000.0d0)
       endif
+      crlow = 0.
 c Credit for low income individuals since 2000
       if(law.ge.2000) then
-        crlow = 0.
         if(agi.le.cli(law)+(data(8)+data(7)-1)*cli1(law))
      & crlow = 300.* (data(8)+data(7))
         if(law.ge.2006)  crlow = max(.2*comnew(59),crlow)
 	crlow = min(statax,crlow)	 
-        credit = credit + crlow
-	statax = statax - crlow
+        statax = statax - crlow
       endif
-      statax = max(statax-ocred -encred,0.0d0)
-      credit = credit+ocred+encred
+      statax = max(statax - ocred - encred,0.0d0)
+      credit = ocred + encred + twocrd + crlow
       return
       end
 c   WEST VIRGINIA

@@ -160,6 +160,7 @@ c -1 is a special state code meaning do all states
          if=is
       endif
       
+      diff = .01
       if(extnd(52).ne.0) diff=extnd(52)
       datamtr = data(mtr)
       data85 = data(85)

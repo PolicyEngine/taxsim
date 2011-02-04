@@ -2335,7 +2335,6 @@ c  arrays for conn cap gains,interest,& dividends
      &         77999., .055,81999., .06, 85999., .0675, 89999., .075,
      &         99999.,.0875,  1.e20, .095/
 
-      if(data(100).eq.-1)write(0,*)'in cttax ' 
       rt  = 0.
       mst = data(2)
       sep = data(3)
@@ -2371,7 +2370,6 @@ c
         endif
       endif
 c Exemptions
-      if(data(100).eq.-1) write(0,*) 'agi,law,mst',agi,law,mst
       if(law.le.1990)exemp=(data(7)+data(9)+data(10))*100.
 c exemptions after 1991 based on agi and marital status
 c  single exemption 1991
@@ -2392,7 +2390,6 @@ c  single exemption 1991
 c Singles 2008
           else if(law.ge.2008.and.mst.eq.1) then
              exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
-             if(data(100).eq.-1) write(0,*)'agi,exemp',agi,exemp
 	  else if(law.ge.2000.and.sep.eq.2) then
             exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           endif

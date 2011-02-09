@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
-c   Modified 12/28/2010                    National Bureau of Economic Research
+c   Modified 02/09/2011                    National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -18,11 +18,12 @@ c
      & be in range [1960 .. 2013]'
         stop 666
       endif
-      if (data(2).lt.1..or.data(2).gt.7.)
-     &write(*,*) 'Marital Status must be in range [1..7] Record ID',
-     &data(100)
+      mst = data(2)
+      if (mst.lt.1.or.mst.gt.7)
+     &write(*,*) 'Marital Status must be in range [1..7] ',
+     &' Year',data(103),' Value',mst,' Record ID',data(100)
       data(3) = 1.
-      if(data(2).eq.3.or.data(2).eq.6) data(3) = 2.
+      if(mst.eq.3.or.mst.eq.6) data(3) = 2.
       i = extnd(49)
       if(i.gt.0) then
         datai = data(i)

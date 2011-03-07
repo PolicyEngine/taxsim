@@ -11353,15 +11353,9 @@ c 2007 + Marriage Credit -- non-refundable
           if(taxinc.gt.timax(law).and.min(data(86),data(85)).
      &	  gt.earmax(law)) then
              taxin3 = max(0.0d0,min(data(85),data(86))-ded(law))
-	     if(law.le.2008)
-     &  call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,data)
-             if (law.ge.2009)
-     &  call look(tab09s,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,data)
+             call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,data)
              taxin4 = max(taxinc - taxin3,0.0d0)
-	     if(law.le.2008)
-     &  call look(tab01s,taxin4,5,n,tax4,aif(law),0.0d0,rt4,data)
-             if(law.ge.2009)
-     &  call look(tab09s,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,data)
+             call look(tab01s,taxin4,5,n,tax4,aif(law),0.0d0,rt4,data)
              crdmar = max(0.0d0,tax2 - tax3 -tax4)
              crdmar = min(crmax(law),crdmar)
              statax = max(0.0d0,statax - crdmar)
@@ -11794,14 +11788,15 @@ c     Deductions
           stded = ded(2,law)*data(7)
         endif
       endif
-      xitded = comnew(24)
+      xitded=comnew(30)
+      if(law.ge.1992.and.comnew(24).gt.0) xitded = comnew(24)
       perc1 = 1.
       perc2 = 1.
 c New in 2006: a second tax table has been eliminated
       if(law.le.2005) then
         deduc=max(xitded,stded)
         taxya=max(0.0d0,agi-perc1*(deduc+exemp))
-        if(comnew(2).gt.0) perc2 = min(1.0d0,max(0.0d0,agi/comnew(2)))
+   	if(comnew(2).gt.0) perc2 = min(1.0d0,max(0.0d0,agi/comnew(2)))
         taxyb=max(0.0d0,taxya-perc2*fedtax)
 	if(law.le.1978) then
           taxinc=taxyb

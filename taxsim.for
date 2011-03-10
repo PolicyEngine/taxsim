@@ -17826,9 +17826,9 @@ c          if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) agi =agi-300.
         agi=agi-data(22)-min(data(14),300.*txp)
       endif
 c new in 2009 -- 30% of qualified dividends is an exclusion
-      if(law.eq.2009) agi = agi - .3*data(176)
+      if(law.ge.2009.and.law.le.2012) agi = agi - .3*data(176)
 c
-      agi=agi+data(50)
+c     agi=agi+data(50)
       pcn=1.
       fded = 0.
 c      fded=(max(0.0d0,comnew(1)+data(34)-data(44))) * pcn

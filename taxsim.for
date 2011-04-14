@@ -631,7 +631,7 @@ c If itemization is better, use it
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
-c   Modified 12/28/2010                    National Bureau of Economic Research
+c   Modified 02/09/2011                    National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -649,11 +649,12 @@ c
      & be in range [1960 .. 2013]'
         stop 666
       endif
-      if (data(2).lt.1..or.data(2).gt.7.)
-     &write(*,*) 'Marital Status must be in range [1..7] Record ID',
-     &data(100)
+      mst = data(2)
+      if (mst.lt.1.or.mst.gt.7)
+     &write(*,*) 'Marital Status must be in range [1..7] ',
+     &' Year',data(103),' Value',mst,' Record ID',data(100)
       data(3) = 1.
-      if(data(2).eq.3.or.data(2).eq.6) data(3) = 2.
+      if(mst.eq.3.or.mst.eq.6) data(3) = 2.
       i = extnd(49)
       if(i.gt.0) then
         datai = data(i)
@@ -714,7 +715,7 @@ c
      8  .07050, .07150, .07150, .07510, .07510,
      9  .07650, .07650, .07650, .07650, .07650,
      9  .07650, .07650, .07650, .07650, .07650,
-     &  .07650, .07650, .07650, 11*.07650 /
+     &  .07650, .07650, .07650, 8*.07650,.05650,2*.07650 /
       data hrate/
      6  .00000, .00000, .00000, .00000, .00000,
      6  .00000, .00350, .00500, .00600, .00600,
@@ -739,7 +740,7 @@ c
      8 .11800, .12300, .12300, .13020, .13020,
      9 .15300, .15300, .15300, .15300, .15300,
      9 .15300, .15300, .15300, .15300, .15300,
-     & .15300, .15300, .15300, 11*.15300/
+     & .15300, .15300, .15300, 8*.15300,.13300,2*.15300/
       data shrate/
      6  .00000, .00000, .00000, .00000, .00000,
      6  .00000, .00350, .00500, .00600, .00600,
@@ -770,10 +771,10 @@ c
 	  bus2 = bus
 	  bus1 = 0.
         else
-	  bus1 = bus 
+	  bus1 = bus
 	  bus2 = 0.
         endif
-      endif 
+      endif
       earn = bus+wages
       earn1 = wage1+bus1
       earn2 = wage2+bus2
@@ -872,7 +873,7 @@ c
       comnew(148)  = r1o+r1h
       comnew(149)  = r2o+r2h
       comnew(150) = 0
-      if(earn.gt.0)  
+      if(earn.gt.0)
      & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn
       return
       end
@@ -2235,7 +2236,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax
          if(pira.eq.1) rate=retax+rira
       endif
-c     Child care credit
+c Child care credit
       if(lawyr.le.1981) then
         chmax=2000*min(2.0d0,data(8))
       else
@@ -2507,7 +2508,7 @@ c  refundable portion of the EITC
 c ******************************************************************************
 c ******************************************************************************
 c   Tax years 1986-2013, includes changes in the Tax Reform Acts of
-c   1986 and 97. (updated 05/30/07)
+c   1986 and 97. (updated 02/10/11)
 c ******************************************************************************
 c ******************************************************************************
 c
@@ -2538,7 +2539,7 @@ c
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
      & eapct(2001:2013),exclds(1998:2013)
-      dimension zbrack(3,1987:2011), bbrack(3,1987:2011)
+      dimension zbrack(3,1987:2012), bbrack(3,1987:2012)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
       dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
@@ -2563,6 +2564,7 @@ c
       dimension rtb(1987:2013,0:2), rtl(1987:2013,0:2)
       dimension amax(1987:2013,0:2,1:2)
       dimension amaxa(0:2,1:2)
+c
       data crmax/
      &     0.,   0.,   0.,   0.,   0.,   0.,   0., 306., 314., 323.,
      &   332., 341., 347., 353., 364.,376.,382.,390.,399.,412.,428.,
@@ -2594,16 +2596,15 @@ c
      2 35263.,36348.,37783.,38646.,40295.,40363.,3*41044.,
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
-     & 13750.,14120.,14590.,15880.,18440.,18470.,3*13740.,
+     & 13750.,14120.,14590.,15880.,18440.,18470.,2*18740,13740.,
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
-     1 33030.,34001.,35241.,36995.,40463.,40545.,3*36132.,
+     1 33030.,34001.,35241.,36995.,40463.,40545.,2*41132,36132.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
-     2 37263.,38348.,39783.,41646.,45295.,45373.,3*41044./
-      data ymax/
+     2 37263.,38348.,39783.,41646.,45295.,45373.,2*46044,41044./
 c           1      2      3      4      5      6      7      8
-     &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
+      data ymax/ 7*0.,5000.,
      & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 6050.,
      & 6240., 6390., 6550., 6740., 7000.,7160.,7470.,7480,3*7590.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
@@ -2612,15 +2613,17 @@ c           1      2      3      4      5      6      7      8
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211290.,11610.,11930.,12260.,12460.,12690.,13090.,13520.,
      213730.,14040.,14370.,14810.,15390.,15740.,16420.,16450.,3*16690.,
-     &    0.,    0.,    0.,    0.,    0.,    0.,    0., 5000.,
-     & 5150., 5300., 5450., 5600., 5700., 5800., 5950., 7050.,
-     & 7240., 7390., 8550., 8750., 9000.,10160.,12470.,12490.,3*7590.,
+     &  7*0., 5000., 5150., 5300., 5450., 5600., 5700., 5800., 5950.,
+     & 7050., 7240., 7390., 8550., 8750., 9000.,10160.,12470.,12490.,
+     &2*12590.,7590.,
      1 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      111300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     114730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,3*16690,
+     114730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,2*21690,
+     116690.,
      2 6920., 9840.,10240.,10730.,11250.,11840.,12200.,11000.,
      211300.,11650.,11950.,12300.,12500.,12700.,13090.,14520.,
-     214730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,3*16690./
+     214730.,15040.,16400.,16850.,17390.,18740.,21420.,21460.,2*21690.,
+     216690./
       data rtbase/
 c          1     2     3     4     5     6     7     8     9    10
      & .0000,.0000,.0000,.0000,.0000,.0000,.0000,.0765,.0765,.0765,
@@ -2656,7 +2659,7 @@ c
      &            121200.,124500.,126600.,128950.,132950.,137300.,
      &            139500.,142700.,145950.,150500.,156400.,159950.,
      &         2* 166800.,3*169550./
-      data chmax /400.,2*500.,2*600.,8*1000.,3*500./
+      data chmax /400.,2*500.,2*600.,10*1000.,1*500./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
      &         2800.,2900.,2950.,2*3100.,3*3150./
       data zbrack/ 2540., 3760., 2540., 3000., 5000., 4400.,
@@ -2671,7 +2674,7 @@ c
      &             5000.,10000., 7300., 5150.,10300., 7550.,
      &             5350.,10700., 7850., 5450.,10900., 8000.,
      &             5700.,11400., 8350., 5700.,11400., 8400.,
-     &             5800., 9650., 8600./
+     &             5800.,11600., 8600., 5800.,11600., 8600./
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
@@ -2680,7 +2683,7 @@ c
      &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
      &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
      &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1100.,1400.,
-     &            1450.,1050.,1450. /
+     &            1450.,1050.,1450.,1450.,1050.,1450./
       data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
      & 48000.,2*90000.,3*51000./
       data edphhs /4*50000.,2*51000.,52000.,53000.,55000.,57000.,
@@ -2694,7 +2697,7 @@ c
      &6050.,6250.,6400., 5*6700./
       gencr = 0.
       xndx = xndxa(lawyr)
-      if(lawyr.le.2011) then
+      if(lawyr.le.2012) then
         exema  = exem(lawyr)
         zbrmia = zbrmin(lawyr)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
@@ -2703,19 +2706,14 @@ c
         if(lawyr.ge.1997) dylim = dy(lawyr)
         if(lawyr.ge.1998) exds = exclds(lawyr)
       else
-        exema  = exem(2011)*xndx/xndxa(2011)
-        zbrmia = zbrmin(2011)*xndx/xndxa(2011)
-        hplm = hopelm(2011)*xndx/xndxa(2011)
-        phasa  = phas(2011)*xndx/xndxa(2011)
-        dstdea = dstded(2011)*xndx/xndxa(2011)
-        dylim = dy(2011)*xndx/xndxa(2011)
-        exds = exclds(2011)*xndx/xndxa(2011)
+        exema  = exem(2012)*xndx/xndxa(2012)
+        zbrmia = zbrmin(2012)*xndx/xndxa(2012)
+        hplm = hopelm(2012)*xndx/xndxa(2012)
+        phasa  = phas(2012)*xndx/xndxa(2012)
+        dstdea = dstded(2012)*xndx/xndxa(2012)
+        dylim = dy(2012)*xndx/xndxa(2012)
+        exds = exclds(2012)*xndx/xndxa(2012)
       endif
-c D. Basic standard deduction
-c The provision increases the basic standard deduction for a married couple filing a joint return to twice the basic stded for an unmarried
-c individual filing a single return for 2 years(through 2012)
-      if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012).and.
-     & data(2).eq.2) zbrmia = 11600*xndx/xndxa(2011)
 c normal numbers for EITC
       if(lawyr.le.2011) then
          do 998 i=0,2
@@ -2723,10 +2721,6 @@ c normal numbers for EITC
           crmaxa(i,j) = crmax(lawyr,i,j)
           ymaxa (i,j) = ymax (lawyr,i,j)
           amaxa (i,j) = amax (lawyr,i,j)
-	  if(extnd(51).gt.0.and.lawyr.eq.2011.and.data(2).eq.2) then
-	     ymaxa (i,j) = ymax (2010,i,j)*xndx/xndxa(2010)
-             amaxa (i,j) = amax (2010,i,j)*xndx/xndxa(2010)
-          endif
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
 998      continue
@@ -2736,12 +2730,6 @@ c normal numbers for EITC
           crmaxa(i,j) = crmax(2011,i,j)*xndx/xndxa(2011)
           ymaxa (i,j) = ymax (2011,i,j)*xndx/xndxa(2011)
           amaxa (i,j) = amax (2011,i,j)*xndx/xndxa(2011)
-c D. The provision extends EGTRRA for 2 years (through 2012): increases in the beginning and ending points of the credit phase-out
-c   for married taxpayers by $5,000.
-	  if(extnd(51).gt.0.and.lawyr.eq.2012.and.data(2).eq.2) then
-	     ymaxa (i,j) = ymax (2010,i,j)*xndx/xndxa(2010)
-             amaxa (i,j) = amax (2010,i,j)*xndx/xndxa(2010)
-          endif
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
 999      continue
@@ -2947,7 +2935,7 @@ c------------------------------
          divq = 0.
          divo = data(12)
       endif
-      if(lawyr.ge.2003.and.(lawyr.le.2010.or.extnd(1).eq.1)) then
+      if(lawyr.ge.2003.and.(lawyr.le.2012.or.extnd(1).eq.1)) then
         if(ltg.ge.0.0d0) then
           ltg = ltg + divq
         else
@@ -3174,7 +3162,7 @@ c
       xmov = data(26)
       if (lawyr.ge.1994) xmov = 0
       sttax = data(50)
-      if(lawyr.ge.2004.and.lawyr.le.2009) sttax = max(sttax,data(52))
+      if(lawyr.ge.2004.and.lawyr.le.2011) sttax = max(sttax,data(52))
       deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
      &         persin+data(66)+xmov
       dedint = data(56)+busint+persin
@@ -3191,13 +3179,11 @@ c Deductions phase-out indicator
          phase = phasa/sepret
          dlim1 = .03*max(0.0d0,agi-phase)
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
-         if(lawyr.le.2005.or.(lawyr.ge.2011.and.extnd(3).ne.1))
+         if(lawyr.le.2005.or.(lawyr.ge.2013.and.extnd(3).ne.1))
      &    dedphs = min(dlim1,dlim2)
          if(lawyr.eq.2006.or.lawyr.eq.2007)dedphs=2*min(dlim1,dlim2)/3.
          if(lawyr.eq.2008.or.lawyr.eq.2009)dedphs=min(dlim1,dlim2)/3.
-         if(lawyr.eq.2010.or.(extnd(3).eq.1.and.lawyr.ge.2011).or.
-     &	 (extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)))dedphs=0
-c  B. Under the provision, the overall limitation on itemized deductions and the personal exemption phase-put do not apply through 2012.
+         if(lawyr.ge.2010.and.lawyr.le.2012) dedphs = 0
 c if extnd(8) ne 0 turns off deduction phase out
          if(extnd(8).ne.0) dedphs = 0.
          deduc1 = deduc1 - dedphs
@@ -3208,17 +3194,8 @@ c if extnd(8) ne 0 turns off deduction phase out
       deduc = max(0.0d0,deduc1+deduc2)
 c
       blind = data(09)+data(10)
-      if(lawyr.le.2011) then
+      if(lawyr.le.2012) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
-       if(extnd(51).gt.0.and.lawyr.ge.2011) then
-         if(data(2).eq.1) then
-	    zbr = 5800 + 1450*blind
-         else if(data(2).eq.4.or.data(2).eq.7) then
-	    zbr = 8600 + 1450*blind
-         else
-	    zbr = 11600/sepret + blind * 1050
-         endif
-       endif
        c141 = zbrack(1,lawyr)
 c if you paid real estate taxes in 2008 or in 2009
        if(lawyr.eq.2008.or.lawyr.eq.2009)
@@ -3249,17 +3226,17 @@ c  ------------------------------------------
        endif
 c
       else
-       c141 = zbrack(1,2010) *xndx/xndxa(2010)
+       c141 = zbrack(1,2012) *xndx/xndxa(2012)
        if(nfile.eq.2.and.data(3).eq.1) then
-          if(extnd(4).eq.1.and.lawyr.ge.2011) then
-             zbr0=zbrack(1,2010)*2+bbrack(nfile,2010)*blind
-          elseif(lawyr.ge.2011.and.extnd(4).ne.1.and.extnd(51).lt.1)then
-             zbr0=zbrack(1,2010)*1.67+bbrack(nfile,2010)*blind
+          if(extnd(4).eq.1.and.lawyr.ge.2013) then
+             zbr0=zbrack(1,2012)*2+bbrack(nfile,2012)*blind
+          elseif(lawyr.ge.2013.and.extnd(4).ne.1) then
+             zbr0=zbrack(1,2012)*1.67+bbrack(nfile,2012)*blind
           endif
        else
-          zbr0=zbrack(nfile,2010)/sepret+bbrack(nfile,2010)*blind
+          zbr0=zbrack(nfile,2012)/sepret+bbrack(nfile,2012)*blind
        endif
-       zbr=zbr0*xndx/xndxa(2010)
+       zbr=zbr0*xndx/xndxa(2012)
       endif
 c
 c   Zero bracket amount, includes calculations for dependent returns
@@ -3276,7 +3253,7 @@ c
       endif
       if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
      & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
-      
+
 c
 c
 c  Itemized Deductions
@@ -3290,6 +3267,15 @@ c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
          cded = 1.
          yad = yad-deduc+zbr
          excess = deduc-zbr
+      else if(data(4).eq.-3) then
+c Always take deductions as max(item,zbr) if data(4)=-3
+        ded = max(deduc,zbr)
+	if(ded.ne.zbr) then
+	   cded = 1
+        else
+           cded = 0
+        endif
+	yad = agi - ded + zbr
       else
 c        edical = 0.
          deduc = 0.
@@ -3337,8 +3323,7 @@ c Exemptions Phase-out Indicator
          if(lawyr.ge.2011)
      &      exmphl = filing(mstat,169550.,254350.,211950.,127300.)
          if (agi.gt.exmphl) then
-          if(lawyr.eq.2010.or.(extnd(5).eq.1.and.lawyr.ge.2011).or.
-     &    (extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012))) then
+          if(lawyr.ge.2010.and.lawyr.le.2012) then
              ratio=0.
           else
              ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500/sepret))
@@ -3376,7 +3361,6 @@ c taxable income
         endif
       endif
       taxinc = max(0.0d0,taxin1)
- 
 c Don't itemize unless this is a benefit
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.
      &             data(4).eq.-2)then
@@ -3384,9 +3368,7 @@ c Don't itemize unless this is a benefit
          deduc= 0.
          edical = 0.
       endif
-c
 c  surtax on 15% rate savings, only for 1988-90
-c
 c  difference4
       rsave = 0.
       psave = 0.
@@ -3475,6 +3457,7 @@ c
       endif
 c
       taxbc = max(0.0d0,tax11+tax2+tax3)
+      if(lawyr.ge.2000) taxbc = taxbc + data(46)
       if(taxin1.lt.0) regrat=0.
       rgrate = regrat*100
 c rexem- additional rate because of exemptions phaseout
@@ -3548,34 +3531,34 @@ c  no regular tax, only amt
 c
       amtpi2=amtpi**(lawyr-2001.0d0)
       almtax = 0.
-      if(lawyr.ge.2010.and.extnd(51).lt.1) then
-         excl = filing(mstat,33750.,45000.,33750.,22500.)*
-     &  xndx/xndxa(2000)
-      else if(lawyr.eq.2011.and.extnd(51).gt.0) then 
-        excl = filing(mstat,48450.,74450.,48450.,37225.)
-      else if(lawyr.eq.2010.and.extnd(51).gt.0) then
+      if(lawyr.ge.2012) then
+        excl = filing(mstat,33750.,45000.,33750.,22500.)
+     &    *xndx/xndxa(2000)
+      else if(lawyr.eq.2011) then
+         excl = filing(mstat,48450.,74450.,48450.,37225.)
+      else if(lawyr.eq.2010) then
         excl = filing(mstat,47450.,72450.,47450.,36225.)
       else if(lawyr.eq.2009) then
         excl = filing(mstat,46700.,70950.,46700.,35475.)
       else if(lawyr.eq.2008) then
-        excl = filing(mstat,46200.,69950.,46200.,34975.)
+         excl = filing(mstat,46200.,69950.,46200.,34975.)
       else if(lawyr.eq.2007) then
-        excl = filing(mstat,44350.,66250.,44350.,33125.)
+         excl = filing(mstat,44350.,66250.,44350.,33125.)
       else if(lawyr.eq.2006) then
-        excl = filing(mstat,42500.,62550.,42500.,31275.)
+         excl = filing(mstat,42500.,62550.,42500.,31275.)
       else if((lawyr.ge.2003.and.lawyr.le.2005.).and.
      &         extnd(29).eq.0.0d0) then
-        excl = filing(mstat,40250.,58000.,40250.,29000.)
+         excl = filing(mstat,40250.,58000.,40250.,29000.)
 c Gruber extnd(29)
       else if((lawyr.ge.2003.and.lawyr.le.2005.).and.
      &         extnd(29).ne.0.0d0) then
-        excl = filing(mstat,35750.,49000.,35750.,24500.)
+         excl = filing(mstat,35750.,49000.,35750.,24500.)
       else if(lawyr.ge.2001.and.lawyr.le.2002) then
-        excl = filing(mstat,35750.,49000.,35750.,24500.)
+         excl = filing(mstat,35750.,49000.,35750.,24500.)
       else if(lawyr.ge.1993.and.lawyr.le.2000) then
-        excl = filing(mstat,33750.,45000.,33750.,22500.)
+         excl = filing(mstat,33750.,45000.,33750.,22500.)
       else
-        excl = filing(mstat,30000.,40000.,30000.,20000.)
+         excl = filing(mstat,30000.,40000.,30000.,20000.)
       endif
 c---------------------------------
 c AMT Patch starts in 2001
@@ -3610,7 +3593,7 @@ c         if(lawyr.gt.2005) addprf = addprf - misc
          if(data(4).ne.3) then
           addprf = zbr + amex + data(81) - data(22)
           alminy = max(0.0d0,agi - zbr - amex + data(116) + addprf)
-         else  
+         else
           addprf = data(81) + amex
           alminy = max(0.0d0,
      &    agi - data(153)  - amex + data(116)  + addprf)
@@ -3695,17 +3678,13 @@ c
 c
          if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and Reconciliation Act of 2005
-         if(tipra.eq.1) lawend = 2010
+         if(tipra.eq.1) lawend = 2012
          if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
            cgrat1 = .05*amtmul
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*amtmul
          endif
-	 if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)) then
-	   cgrat1 = 0.
-	   cgrate = .15*amtmul
-         endif
-         tamt2= cgrat1*xl38al + cgrate*xl42al
+	 tamt2= cgrat1*xl38al + cgrate*xl42al
          if(data(115).gt.0) tamt2 = tamt2 + .25*max(0.0d0,
      &  alminc-max(0.0d0,alminc-cglong-data(115))-xl38al-xl42al)
          tamt = tamt1+tamt2
@@ -3715,19 +3694,20 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
       else
          amtftc = data(163)
       endif
-      if(lawyr.le.1997) then
-        almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
-      else
-c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
-        pcuser = min(taxbc,chcr+edcred+elder)
-        if(lawyr.le.2006) then
-          almtax = max(0.0d0,tamt-amtftc - pcuser -
-     &        max(0.0d0,taxbc - pcuser - data(34)))
-        else
-          almtax = max(0.0d0,tamt-amtftc -
-     &        max(0.0d0,taxbc - pcuser - data(34)))
-        endif
-      endif
+c      if(lawyr.le.1997) then
+c        almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
+c      else
+cc       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
+c        pcuser = min(taxbc,chcr+edcred+elder)
+c        if(lawyr.le.2006) then
+c          almtax = max(0.0d0,tamt-amtftc - pcuser -
+c     &        max(0.0d0,taxbc - pcuser - data(34)))
+c        else
+c          almtax = max(0.0d0,tamt-amtftc -
+c     &        max(0.0d0,taxbc - pcuser - data(34)))
+c        endif
+c      endif
+      almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
       if(extnd(50).gt.0) almtax = 0.
       almpay = 0.
       if (almtax.gt.0.) almpay = 1.
@@ -3735,25 +3715,19 @@ c       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
       if(lawyr.ge.2000)taxbca = taxbc + almtax
 c Credits
 c Child care credit
-      if(lawyr.le.2002.or.(lawyr.ge.2011.and.extnd(11).eq.0)) then
+      if(lawyr.le.2002.or.(lawyr.ge.2013.and.extnd(11).eq.0)) then
         child = min(data(64),2400.*min(data(8),2.0d0))
       else
         child = min(data(64),3000.*min(data(8),2.0d0))
       endif
-c E. Expansion of dependent care tax credit
-c The provision extends the dependent care tax credit EGTRRA expansion for 2 years (through 2012)
-      if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012))
-     & child = min(data(64),3000.*min(data(8),2.0d0))
       if(data(2).eq.2)
      &child = max(0.0d0,min(child,data(85),data(86)))
       chr = 0.
-      if(lawyr.le.2002.or.lawyr.ge.2011) then
+      if(lawyr.le.2002.or.lawyr.ge.2013) then
        chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))
       else
        chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))
       endif
-      if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012))
-     & chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))
       chcr = chr*child
 c Indicator for Child Care Credit Phaseout
       pchild = 0.
@@ -3812,13 +3786,13 @@ c EITC parameters
          ym = ymaxa(ieic,nearn)
 	 crm = crmaxa(ieic,nearn)
 	 am = amaxa(ieic,nearn)
-c ARRA 2009 and 2010 and extnd(51) for 2011-2012 
-         if((lawyr.ge.2009.and.lawyr.le.2010).or.
-     &      (extnd(51).gt.0.and.lawyr.ge.2011.and.lawyr.le.2012)) then	  
+c ARRA 2009-2012
+         if(lawyr.ge.2009.and.lawyr.le.2012) then
              if(data(8)-data(107)-data(108).gt.2) then
 	       if(lawyr.eq.2009) crm = 5657.
                if(lawyr.eq.2010) crm = 5666.
 	       if(lawyr.ge.2011) crm = 5751.*xndx/xndxa(2011)
+	       rtbs   = .45
 	     endif
 	     if(data(2).eq.2) then
 	       if(ieic.eq.0) then
@@ -3893,7 +3867,8 @@ c Disqualified Income for years 1997+
           endif
          endif
 c Childless people over 65 y.o. are not eligible for the EITC
-	 if(data(9).gt.0.and.ieic.eq.0) earncr = 0.
+c (if joint -- both should be aged )
+	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
 c if reported eitc is 0
          if(data(203).eq.3) earncr = 0
          if(extnd(13).ne.0.0d0) earncr = 0.
@@ -3939,11 +3914,6 @@ c Mark Wilhelm special numbers
            if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
               chcmax = 600.
            endif
-c-------------------------------
-cC. The provision extends the $1,000 child tax credit. The provision extends the earned income formula for determining the refundable child credit,
-c with the EI threshold of $3,000(also, the provision stops indexation for inflation of the $3,000 earnings threshold) for 2 years(through 2012).
-           if((lawyr.eq.2011.or.lawyr.eq.2012).and.extnd(51).gt.0) 
-     &	   chcmax = 1000.
            precrd = chcmax*ideps
          endif
 	 cphase = 110000./sepret
@@ -3963,8 +3933,7 @@ c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,earned)
          if (ideps.gt.2.) then
-            if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2013.
-     &  or.(lawyr.ge.2011.and.lawyr.le.2012.and.extnd(51).lt.1)) then
+            if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2013) then
               xline5 = max(0.0d0,ssmtax-earncr)
               xline8 = max(0.0d0,precrd-ctcred)
               chcr1 = min(xline5,xline8)
@@ -3977,9 +3946,9 @@ c education credit gotten from imputed value for 1998- data(161)
 c
          life = 0.
          hope = 0.
-         if(lawyr.le.1998)  then
+         if(lawyr.eq.1998)  then
            edcred = data(161)
-         else
+         else if(lawyr.ge.1999) then
            life = .2*data(144)
            if(data(110).gt.0) then
              if(data(143)/data(110).le.hplm) then
@@ -3991,12 +3960,7 @@ c
              endif
            endif
 c ARRA 2009 - American Opportunity Credit
-           if((lawyr.eq.2009.or.lawyr.eq.2010).and.extnd(44).eq.0)then
-             hope = min(data(143),2000.0d0)+
-     &	     .25*min(max(data(143)-2000.,0d0),2000.0d0)
-           endif
-c I. The provision extends for two years (through 2012) the American Opportunity Tax Credit
-           if((lawyr.eq.2011.or.lawyr.eq.2012).and.extnd(51).gt.0)then
+           if((lawyr.ge.2009.and.lawyr.le.2012).and.extnd(44).eq.0)then
              hope = min(data(143),2000.0d0)+
      &	     .25*min(max(data(143)-2000.,0d0),2000.0d0)
            endif
@@ -4037,10 +4001,8 @@ c
       hoperf = 0.
       if (taxbca.lt.oldcr) then
 c ARRA 2009 American Opprtunity Credit (refundable part)
-         if((lawyr.eq.2009.or.lawyr.eq.2010).and.
+         if((lawyr.eq.2009.or.lawyr.eq.2012).and.
      &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope
-         if((lawyr.eq.2009.or.lawyr.eq.2010).and.
-     &    extnd(51).gt.0.and.hope.gt.0) hoperf = .4*hope
 	 chcred = 0.
          edcred = 0.
          hope = 0.
@@ -4177,14 +4139,13 @@ c
       if (lawyr.ge.2001.and.(lawyr.le.2012.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
 c ARRA 2009 - Expended Child Tax Credit
-        if((lawyr.ge.2009.and.lawyr.le.2010).and.extnd(44).eq.0)
+        if((lawyr.ge.2009.and.lawyr.le.2012).and.extnd(44).eq.0)
      & 	earlim = .3
-        if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012))
-     &	earlim = .3
         tenpct = max(0.0d0,eapct(lawyr)*(earned-10000.*earlim))
 	if(lawyr.gt.2010) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earned-10000.*earlim*xndx/xndxa(2010)))
         chcr1 = min(precrd-chcred,tenpct)
+	
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
         if(chcr1.gt.0) then
@@ -4248,8 +4209,32 @@ c      taxsoi = taxaft - eitc + rrcred
       pretax = max(regtax,almtax,(tax+credit+eitc+chcr1))
       crdnon=credit
       taxnon=max(0.0d0,taxbc+almtax-crdnon)
-c
+      if(extnd(53).eq.data(100)) call printdc(data)
       if(palm.gt.0) ralm = ralm - rgrate
+      return
+      end
+      subroutine printdc(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      common/calc/st(12)
+      save krec
+      data krec/0/
+      krec = krec + 1
+      write(15,200) (i,i=1,10)
+      do 10 i=0,18
+          write(15,100) i,(int(d(i*10+j)),j=1,10),i*10
+10    continue
+      write(15,'(////)')
+      write(15,200) (i,i=1,10)
+      do 20 i=0,18
+          write(15,100)i,(int(c(i*10+j)),j=1,10),i*10
+20    continue
+      write(15,300) (int(st(i)),i=1,12)
+      if(krec.ge.10) stop 10
+100   format(i4,10i8,i4,'-')
+200   format(4x,10i8/)
+300   format('  st',12i8,31(/))
       return
       end
 c
@@ -4940,8 +4925,8 @@ c
       common /tab08/ top08(21),tmr08(21),ibeg08(3)
       common /tab09/ top09(21),tmr09(21),ibeg09(3)
       common /tab10/ top10(21),tmr10(21),ibeg10(3)
-      common /ext11/ tp11(21),tr11(21),ib11(3)
-      common /tab11/ top11(18),tmr11(18),ibeg11(3)
+      common /tab11/ top11(21),tmr11(21),ibeg11(3)
+      common /tab13/ top13(18),tmr13(18),ibeg13(3)
       common /wilh04/ topw04(21),tmrw04(21),ibw04(3)
       common /wilh05/ topw05(21),tmrw05(21),ibw05(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -5073,42 +5058,24 @@ c Marty's effect for 2010
 864        tmrtab(7+7*j) = extnd(45)
          endif
       elseif(lawyr.eq.2011) then
-c A. The provision extends the 10%,15%,25%,28%,33% and 35% individual income tax rates for 2 years(through 2012)
-          if(extnd(9).gt.0.or.extnd(51).gt.0) then
-            do 91 i=1,3
-91          ibeg(i) = ib11(i)
-            do 92 i=1,21
-            toptab(i) = tp11(i)
-92          tmrtab(i) = tr11(i)
-          elseif(extnd(9).lt.1) then
-            do 93 i=1,3
-93          ibeg(i) = ibeg11(i)
-            do 94 i=1,18
-            toptab(i) = top11(i)
-94          tmrtab(i) = tmr11(i)
-          endif
+          do 91 i=1,3
+91        ibeg(i) = ibeg11(i)
+          do 92 i=1,21
+          toptab(i) = top11(i)
+92        tmrtab(i) = tmr11(i)
 c extnd(45) - the top rate is 28% in 2011
 	  if(extnd(45).gt.0) then
            do 944 j= 0,2
              tmrtab(4+6*j) = extnd(45)
              tmrtab(5+6*j) = extnd(45)
 944          tmrtab(6+6*j) = extnd(45)
-         endif
-      elseif(lawyr.eq.2012) then
-c A. The provision extends the 10%,15%,25%,28%,33% and 35% individual income tax rates for 2 years(through 2012)
-          if(extnd(9).gt.0.or.extnd(51).gt.0) then
-            do 95 i=1,3
-95          ibeg(i) = ib11(i)
-            do 96 i=1,21
-            toptab(i) = tp11(i)*x2012/x2011
-96          tmrtab(i) = tr11(i)
-          elseif(extnd(9).lt.1) then
-            do 97 i=1,3
-97          ibeg(i) = ibeg11(i)
-            do 98 i=1,18
-            toptab(i) = top11(i)*x2012/x2011
-98          tmrtab(i) = tmr11(i)
           endif
+      elseif(lawyr.eq.2012) then
+          do 95 i=1,3
+95        ibeg(i) = ibeg11(i)
+          do 96 i=1,21
+          toptab(i) = top11(i)*x2012/x2011
+96        tmrtab(i) = tmr11(i)
 c extnd(45) - the top rate is 28% in 2012
 	  if(extnd(45).gt.0) then
            do 984 j= 0,2
@@ -5117,18 +5084,19 @@ c extnd(45) - the top rate is 28% in 2012
 984          tmrtab(6+6*j) = extnd(45)
           endif
       elseif(lawyr.eq.2013) then
-          if(extnd(9).gt.0) then
+          if(extnd(9).eq.1) then
             do 99 i=1,3
 99          ibeg(i) = ibeg11(i)
             do 900 i=1,21
-            toptab(i) = tp11(i)*x2013/x2011
-900         tmrtab(i) = tr11(i)
-          elseif(extnd(9).lt.1) then
-            do 901 i=1,3
-901         ibeg(i) = ibeg11(i)
-            do 902 i=1,18
             toptab(i) = top11(i)*x2013/x2011
-902         tmrtab(i) = tmr11(i)
+900         tmrtab(i) = tmr11(i)
+          elseif(extnd(9).eq.0) then
+            do 901 i=1,3
+901         ibeg(i) = ibeg13(i)
+            do 902 i=1,18
+            toptab(i) = top13(i)*x2013/x2011
+902         tmrtab(i) = tmr13(i)
+            if(lawyr.ge.2013) toptab(2) = 1.67 * toptab(14)
           endif
 cextd(45) - the top rate is 28% in 2013
 	  if(extnd(45).gt.0) then
@@ -5156,9 +5124,8 @@ c 15% rate bracket for joint returns as percentage of 15% for singles
 
       if(lawyr.ge.2008.and.(lawyr.le.2010.or.extnd(9).eq.1))
      &toptab(3) = 2.* toptab(17)
-      if(lawyr.ge.2011.and.extnd(9).ne.1)
+      if(lawyr.ge.2013.and.extnd(9).ne.1)
      & toptab(2) = 1.67 * toptab(14)
-
 c added 10/01/2007
       last1 = ibeg(1) + ibeg(3) - ibeg(2) - 1
       last2 = last1 - 1
@@ -5190,22 +5157,13 @@ c
 c brac15 definition
       if(data(2).eq.1) then
           brac15=toptab(17)
-          if(lawyr.ge.2011.and.extnd(9).ne.1) brac15=toptab(14)
-	  if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)) then
-             brac15=toptab(17)
-          endif
+          if(lawyr.ge.2013.and.extnd(9).ne.1) brac15=toptab(14)
       else if(data(2).eq.4.or.data(2).eq.7) then
           brac15=toptab(10)
-          if(lawyr.ge.2011.and.extnd(9).ne.1) brac15=toptab(8)
-	  if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)) then
-             brac15=toptab(10)
-          endif
+          if(lawyr.ge.2013.and.extnd(9).ne.1) brac15=toptab(8)
       else
           brac15=toptab(3)/sepret
-          if(lawyr.ge.2011.and.extnd(9).ne.1) brac15=toptab(2)/sepret
-	  if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)) then
-             brac15=toptab(3)/sepret
-          endif
+          if(lawyr.ge.2013.and.extnd(9).ne.1) brac15=toptab(2)/sepret
       endif
 c
       acc = 0.
@@ -5233,7 +5191,6 @@ c
       bpng = toptab(itab-1)
       if(taxin9.le.0) rate = 0.
       if(taxng.le.0) taxng = 0.
-
 c  if rate eq .15, then taxin9 is below the 15% bracket
 c
       taxltg = 0.
@@ -5248,17 +5205,11 @@ c
 c
        if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and reconciliation Act of 2005
-       if(tipra.eq.1) lawend = 2010
+       if(tipra.eq.1) lawend = 2012
        if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
            cgrat1 = .05*cgmul
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*cgmul
-       endif
-c H. Under the provision, the regular and minimum tax rates for qualified dividend income and capital gain in effect before 2011
-c are extended for two aqdditional years(through 2012)     
-       if(extnd(51).gt.0.and.(lawyr.eq.2011.or.lawyr.eq.2012)) then
-         cgrat1 = 0.
-	 cgrate = .15*cgmul
        endif
 c Mark Wilhelm special amounts
        if(iwil.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
@@ -5341,7 +5292,7 @@ c
          bp = bpng
       endif
       comnew(145) = rate
-      rate =rate +r10+r20
+      rate = max(rate,max(r10,r20))
       comnew(96) =regtax-tax
       comnew(90) = bp
       return
@@ -6389,9 +6340,9 @@ c
 c
 c  tax brackets 2011
 c
-      block data blext11
+      block data bloc11
       implicit double precision (A-H,O-Z)
-      common /ext11/ toptab(21),tmrtab(21),ibeg(3)
+      common /tab11/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
      1 0.,17000.,69000.,139350.,212300.,379150.,1.e29,
@@ -6405,11 +6356,11 @@ c
       end
 
 c
-c  tax brackets 2011
+c  tax brackets 2013
 c
-      block data bloc11
+      block data bloc13
       implicit double precision (A-H,O-Z)
-      common /tab11/ toptab(18),tmrtab(18),ibeg(3)
+      common /tab13/ toptab(18),tmrtab(18),ibeg(3)
       data ibeg /13,1,7/
       data toptab /
      1 0.,57700.,139500.,212600.,379650.,1.e29,

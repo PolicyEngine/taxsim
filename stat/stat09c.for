@@ -13854,13 +13854,18 @@ c State Tax Calculation
         taxy=taxinc*data(3)
         call look(tab87,taxy,5,n,stat,1.0d00,0.0d0,rt,data)
         statax = stat/data(3)
+        if(                  data(100).eq.15350)
+     & write(21,*) 'statax=',statax
       endif
 c-- Surtax  --
       if(taxinc.gt.10000.*data(7).and.(law.ge.1983.and.law.le.1985))
      &                    statax=surtax(law)*statax
+        if(                  data(100).eq.15350)
+     & write(21,*) 'surtax=',surtax
       credit=0.
       hcred =0.
       famcrd =0.
+      perc=0.
 c Family Tax Credit is a new credit in 2007
       nexemp = comnew(68)
       if(statax.gt.0.and.law.ge.2007) then
@@ -13905,6 +13910,8 @@ c 2008+  Homestead Excess Property tax credit (refundable)
         endif
         statax = statax - famcrd - hcred
         credit = credit + famcrd + hcred
+        if(                  data(100).eq.15350)
+     & write(21,*) 'credit=',credit,famcrd,hcred,nexemp,data(3),perc
       endif
       return
       end

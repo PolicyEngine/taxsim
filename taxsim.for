@@ -22,7 +22,7 @@ c           +max(0.,data79)+data82+data91;
 c     open(unit=21,file='/tmp/taxsim.out',status='unknown')
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201106') then
+      if(date(1:6).gt.'201206') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -120,6 +120,10 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       data(20)  = x(11)
       data(91)  = x(12)
       data(93)  = x(13)
+      if(extnd(54).eq.1) then
+        data(93) = 0.
+        data(58)=x(13)
+      endif
       data(160) = x(14)
       data(51)  = x(15)
       data(66)  = x(16)
@@ -787,9 +791,7 @@ c
       obrate = strate(lawyr)-shrate(lawyr)
       hwrate = 2.*hrate(lawyr)
       hbrate = shrate(lawyr)
-      if(lawyr.ge.1960.and.lawyr.le.2009) smax = ssmax(lawyr)
-      if(lawyr.gt.2009.and.lawyr.le.2013)
-     & smax = ssmax(lawyr)*xndxa(lawyr)/xndxa(2009)
+      smax = ssmax(lawyr)
       hmax = himax(lawyr)
 c
       r1o=0.
@@ -803,7 +805,6 @@ c
          oasw1 = owrate*wage1
          oasb1 = obrate*(smax-wage1)
          oas1 = oasw1+oasb1
-         if(wage1.lt.smax) r1o = owrate
       else
          oasw1 = owrate*wage1
          oasb1 = obrate*bus1
@@ -817,7 +818,6 @@ c
          hiw1 = hwrate*wage1
          hib1 = hbrate*(hmax-wage1)
          hi1 = hiw1+hib1
-         if(wage1.lt.hmax) r1h = hwrate
       else
          hiw1 = hwrate*wage1
          hib1 = hbrate*bus1
@@ -832,7 +832,6 @@ c
          oasw2 = owrate*wage2
          oasb2 = obrate*(smax-wage2)
          oas2 = oasw2+oasb2
-         if(wage2.lt.smax) r2o = owrate
       else
          oasw2 = owrate*wage2
          oasb2 = obrate*bus2
@@ -846,7 +845,6 @@ c
          hiw2 = hwrate*wage2
          hib2 = hbrate*(hmax-wage2)
          hi2 = hiw2+hib2
-         if(wage2.lt.hmax) r2h = hwrate
       else
          hiw2 = hwrate*wage2
          hib2 = hbrate*bus2
@@ -3790,49 +3788,21 @@ c EITC parameters
          ym = ymaxa(ieic,nearn)
 	 crm = crmaxa(ieic,nearn)
 	 am = amaxa(ieic,nearn)
-c ARRA 2009-2012
-         if(lawyr.ge.2009.and.lawyr.le.2012) then
-             if(data(8)-data(107)-data(108).gt.2) then
-	       if(lawyr.eq.2009) crm = 5657.
-               if(lawyr.eq.2010) crm = 5666.
-	       if(lawyr.ge.2011) crm = 5751.*xndx/xndxa(2011)
-	       rtbs    = .45
-	     endif
-	     if(data(2).eq.2) then
-	       if(ieic.eq.0) then
-c                if(lawyr.eq.2009) then
-c	           ym = 13440.
-c		   am = 18440.
-c                endif
-c		 if(lawyr.eq.2010) then
-c	           ym = 13460.
-c		   am = 18470.
-c                 endif
-		 if(lawyr.ge.2011) then
-                   ym = 13660.*xndx/xndxa(2011)
-		   am = 18740.*xndx/xndxa(2011)
-		 endif
-               else
-	         if(lawyr.eq.2009) ym = 21420.
+c ARRA 2009-2012(April 2011) for 3+ dependents in return
+         if((lawyr.ge.2009.and.lawyr.le.2012).and.
+     &	 (data(8)-data(107)-data(108).gt.2)) then
+	    if(lawyr.eq.2009) crm = 5657.
+            if(lawyr.eq.2010) crm = 5666.
+	    if(lawyr.ge.2011) crm = 5751.*xndx/xndxa(2011)
+	    rtbs    = .45
+	    if(data(2).eq.2) then
+                 if(lawyr.eq.2009) ym = 21420.
 		 if(lawyr.eq.2010) ym = 21460.
 		 if(lawyr.ge.2011) ym = 21690.*xndx/xndxa(2011)
-		 if(ieic.eq.1) then
-c		    if(lawyr.eq.2009) am = 40463.
-c		    if(lawyr.eq.2010) am = 40545.
-		    if(lawyr.ge.2011) am = 41132.*xndx/xndxa(2011)
-		 endif
-		 if(int(data(8)-data(107)-data(108)).eq.2) then
-c		    if(lawyr.eq.2009) am = 45295.
-c		    if(lawyr.eq.2010) am = 45373.
-		    if(lawyr.ge.2011) am = 46044.*xndx/xndxa(2011)
-                 endif
-		 if(int(data(8)-data(107)-data(108)).gt.2) then
- 		    if(lawyr.eq.2009) am = 48279.
-		    if(lawyr.eq.2010) am = 48362.
-		    if(lawyr.ge.2011) am = 49078.*xndx/xndxa(2011)
-                 endif
-	       endif
-             endif
+                 if(lawyr.eq.2009) am = 48279.
+		 if(lawyr.eq.2010) am = 48362.
+		 if(lawyr.ge.2011) am = 49078.*xndx/xndxa(2011)
+            endif
          endif
 c Earned Income for EITC purposes
          earny = data(11)+max(0.0d0,data(17)-.5*data(43))
@@ -4141,12 +4111,12 @@ c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
 c  of 10 percent of earned income in excess of $10,000
 c
+      earnch = max(0.0d0,earned)
       if (lawyr.ge.2001.and.(lawyr.le.2012.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
 c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2012).and.extnd(44).eq.0)
      & 	earlim = .3
-        earnch = max(0.0d0,earned)
         tenpct = max(0.0d0,eapct(lawyr)*(earnch - 10000.*earlim))
 	if(lawyr.gt.2010) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earnch - 10000.*earlim*xndx/xndxa(2010)))
@@ -4177,7 +4147,7 @@ c(refundable line 63 of 2009 Form 1040)
          crwpay = 400.
 	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
-	 if(data(91).gt.0) 
+	 if(data(91).gt.0.and.earnch.eq.0.) 
      & wpaycr = max(0.0d0,wpaycr - min(data(91),data(7)*250))
       endif
       credit = credit+data(34)
@@ -4236,7 +4206,7 @@ c      taxsoi = taxaft - eitc + rrcred
           write(15,100)i,(int(c(i*10+j)),j=1,10),i*10
 20    continue
       write(15,300) (int(st(i)),i=1,12)
-      if(krec.ge.10) stop 10
+c      if(krec.ge.10) stop 10
 100   format(i4,10i8,i4,'-')
 200   format(4x,10i8/)
 300   format('  st',12i8,31(/))
@@ -6433,8 +6403,8 @@ c
      9  51300.,  53400.,  55500.,  57600.,  60600.,
      9  61200.,  62700.,  65400.,  68400.,  72600.,
      &  76200.,  80400.,  84900.,  87000.,  87900.,
-     &  90000.,  94200.,  97500.,  99400., 102400.,
-     & 105000., 107620., 110300., 113050./
+     &  90000.,  94200.,  97000., 102000., 106800.,
+     & 106800., 106800., 115800., 115800./
       end
 c
 c

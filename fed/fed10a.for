@@ -3170,7 +3170,8 @@ c ARRA 2009-2012(April 2011) for 3+ dependents in return
             endif
          endif
 c Earned Income for EITC purposes
-         earny = data(11)+max(0.0d0,data(17)-.5*data(43))
+         earny = data(11) + max(0.0d0,data(17)) + 
+     &           max(0.0d0,data(21))-.5*data(43)
 	 earncr=min(rtbs*earny,crm)
 	 if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then
            peic = 1.
@@ -3199,7 +3200,8 @@ c        stop 144
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
-          disqy =  max(0.0d0,capgn)+divall+data(14)
+          disqy =  max(0.0d0,capgn)+divall+data(14)+max(0.0d0,data(73))
+     &	  +max(0.0d0,data(74))
 	  dyeic = 0.
           if(disqy.gt.dylim) then
 	     earncr = max(0.0d0,earncr-(disqy-dylim))
@@ -3549,7 +3551,7 @@ c      taxsoi = taxaft - eitc + rrcred
       pretax = max(regtax,almtax,(tax+credit+eitc+chcr1))
       crdnon=credit
       taxnon=max(0.0d0,taxbc+almtax-crdnon)
-      if(extnd(53).eq.data(100)) call printdc(data)
+      if(extnd(53).eq.data(100).and.data(100).ne.0) call printdc(data)
       if(palm.gt.0) ralm = ralm - rgrate
       return
       end
@@ -4767,14 +4769,9 @@ c
       double precision function twn(a,amin,amax)
       implicit double precision(A-H,O-Z)
       common /dindiv/ data(255)
-      if (amin.gt.amax) then
-        write(6,100) a,amin,amax,data(100),data(6)
-        write(15,1) (data(i),i=1,170)
-      stop
-      endif
-      twn = max(amin,min(amax,a))
+      if (amin.gt.amax) write(6,100) a,amin,amax,data(100),data(6)
 100   format(' Error in TWN',5G12.5)
-1     format(17(10f8.0/)///)
+      twn = max(amin,min(amax,a))
       return
       end
 c

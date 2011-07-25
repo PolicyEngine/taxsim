@@ -3200,8 +3200,10 @@ c        stop 144
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
-          disqy =  max(0.0d0,capgn)+divall+data(14)+max(0.0d0,data(73))
-     &	  +max(0.0d0,data(74))
+          disqy =  max(0.0d0,capgn)+divall+data(14)+data(41)+
+     &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
+     &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
+     &	  max(0.0d0,data(79))
 	  dyeic = 0.
           if(disqy.gt.dylim) then
 	     earncr = max(0.0d0,earncr-(disqy-dylim))

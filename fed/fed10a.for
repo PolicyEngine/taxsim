@@ -3354,7 +3354,7 @@ c ARRA 2009 American Opprtunity Credit (refundable part)
       endif
       if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
 c ARRA 2009 American Opportunity Credit (refundable part)
-         if((lawyr.eq.2009.or.lawyr.eq.2010).and.
+         if((lawyr.eq.2009.or.lawyr.eq.2012).and.
      &  	 int(extnd(44)).eq.0.and.hope.gt.0) then
 c tax after old ref + child + life credits
            taxtmp = taxbca - oldcr - chcred - life

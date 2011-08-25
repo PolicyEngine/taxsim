@@ -194,6 +194,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
          fold = comnew(1)
          agiold = comnew(2)
          sold = comnew(74)
+         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
 1300     format(16(10f10.2/)//(16(10f10.2/)//))
          frate = 0.
          srate = 0.
@@ -221,6 +222,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
+         if(data(100).eq.-1)write(0,*)'fnew ',fnew,snew,comnew(2)
             frate =100*     (fnew - fold)/fdiff
             srate =100*     (snew - sold)/fdiff
 c           if(data(100).eq.-1)write(0,*) 'frate,fnew,fold,fdiff',
@@ -406,6 +408,7 @@ c Compulsory standard deduction
         taxstd = comnew(1) + comnew(74)
       endif
 
+      if(data(100).eq.-1)write(0,*)'taxitm,std',taxitm,taxstd
 c If itemization is better, use it
       if(extnd(51).eq.0) then
         if(taxitm.lt.taxstd.or.extnd(51).eq.1) then
@@ -3805,7 +3808,8 @@ c ARRA 2009-2012(April 2011) for 3+ dependents in return
             endif
          endif
 c Earned Income for EITC purposes
-         earny = data(11)+max(0.0d0,data(17)-.5*data(43))
+         earny = data(11) + max(0.0d0,data(17)) + 
+     &           max(0.0d0,data(21))-.5*data(43)
 	 earncr=min(rtbs*earny,crm)
 	 if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then
            peic = 1.
@@ -3834,7 +3838,10 @@ c        stop 144
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
-          disqy =  max(0.0d0,capgn)+divall+data(14)
+          disqy =  max(0.0d0,capgn)+divall+data(14)+data(41)+
+     &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
+     &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
+     &	  max(0.0d0,data(79))
 	  dyeic = 0.
           if(disqy.gt.dylim) then
 	     earncr = max(0.0d0,earncr-(disqy-dylim))
@@ -3985,11 +3992,11 @@ c ARRA 2009 American Opprtunity Credit (refundable part)
       endif
       if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
 c ARRA 2009 American Opportunity Credit (refundable part)
-         if((lawyr.eq.2009.or.lawyr.eq.2010).and.
+         if((lawyr.eq.2009.or.lawyr.eq.2012).and.
      &  	 int(extnd(44)).eq.0.and.hope.gt.0) then
 c tax after old ref + child + life credits
            taxtmp = taxbca - oldcr - chcred - life
-           if(taxold.le.0.0d0)then
+           if(taxtmp.le.0.0d0)then
 	      hoperf = .4*hope
            else
               hoperf = .4*(hope-(taxbca-taxtmp))
@@ -4143,9 +4150,9 @@ c 2009-2010 Making Work Pay and Government Retiree Credits
 c(refundable line 63 of 2009 Form 1040)
       wpaycr = 0.
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.
-     &data(105).lt.1.and.earned.gt.0.and.agi.lt.95000*data(7)) then
+     &data(105).lt.1.and.earny.gt.0.and.agi.lt.95000*data(7)) then
          crwpay = 400.
-	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) -
+	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earny) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
 	 if(data(91).gt.0.and.earnch.eq.0.) 
      & wpaycr = max(0.0d0,wpaycr - min(data(91),data(7)*250))
@@ -4184,7 +4191,7 @@ c      taxsoi = taxaft - eitc + rrcred
       pretax = max(regtax,almtax,(tax+credit+eitc+chcr1))
       crdnon=credit
       taxnon=max(0.0d0,taxbc+almtax-crdnon)
-      if(extnd(53).eq.data(100)) call printdc(data)
+      if(extnd(53).eq.data(100).and.data(100).ne.0) call printdc(data)
       if(palm.gt.0) ralm = ralm - rgrate
       return
       end
@@ -6446,7 +6453,7 @@ c almr2 - higher rate
 c
       end
 c
-       subroutine fslaw(data,lawyr)
+                           subroutine fslaw(data,lawyr)
       implicit double precision(a-h,o-z)
       parameter(lastat=2008)
       dimension data(255),ds(255),coms(255)
@@ -8506,7 +8513,6 @@ c  surtax
         endif
       else if(law.ge.1987) then
          taxinc = max(0.0d0,comnew(29)-data(22))
-	 write(0,*) '1 taxinc',taxinc
 c additions to federal taxable income: state income tax claimed as
 c a deduction on Schedule A , federal form 1040
 c (if a person did itemized deductions on his federal  return, he must add back
@@ -8516,7 +8522,6 @@ c federal itemized deduction.)
 c subractions to federal taxable income: pnsion exclusions
         penexc=twn(data(20)+data(72)+comnew(79),0.0d0,pnsion(law)*txp)
         if(data(9).gt.0) taxinc=max(0.0d0,taxinc-penexc)
-	write(0,*) 'taxinc penexc',taxinc,penexc
 c 2000-2001 interest, dividend and capital gain subtraction
         if(law.ge.2000.and.law.le.2001)
      &          taxinc=max(0.0d0,taxinc-min(subtr(law)*data(7),
@@ -10820,7 +10825,7 @@ c indexing is contingent on a general fund surplus.
       sep = data(3)
       nfile = int(filing(mst,1.,2.,3.,2.))
 c     AGI
-      agi=comnew(2)
+      agi=comnew(2)-data(22)
 c Iowa doesn't tax Social Security benefits in the same manner as IRS
       if(comnew(79).gt.0) then
         agi = agi - comnew(79)
@@ -10837,7 +10842,6 @@ c New in 2007 -- Social Security Phase-out
 	 addph = comnew(79) - ssb
         endif 
       endif
-      agi=agi-data(22)
 c federal tax refunds are included in agi, but are not in the program
       if(law.le.1987)agi = agi-xjobs(data,law)
       if(law.ge.1982.and.law.le.1984)agi = agi+comnew(32)
@@ -10853,13 +10857,16 @@ c income exclusion has increased to up to $5000 for individuals
 c and to up to $10000 for married taxpayers who file a joint return
       penexc = 0. 
       if(data(9).gt.0.and.law.ge.1998) penexc = 
-     & min(data(7)*pen(law),data(20)+data(72))
+     & min(data(9)*pen(law),data(20)+data(72))
       agi = agi - penexc
 c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of 
 c unemployment compensation
       if(law.eq.2009.and.data(82).gt.0) then
          agi = agi + min(data(82),data(7)*2400)  
       endif
+c Federal tax is a deduction
+      fedded = max(0.0d0,comnew(1))
+      xlin35 = agi - fedded +data(43)   
 c Standard Deduct
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
         stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
@@ -10884,8 +10891,6 @@ c Deductions
       ided = data(4)
       if(ided.eq.-2) xitded = 0
       deduc = max(stded,xitded)
-c Federal tax is a deduction
-      fedded = max(0.0d0,comnew(1))
 c Taxable Income
       taxinc = max(0.0d0,agi-deduc+data(43)-fedded)
 c Tax Calculation
@@ -14738,7 +14743,8 @@ c Exemptions
       endif
 c Since 2007-- Social Security Exemption
       if(law.ge.2007.and.law.le.2011.and.comnew(79).gt.0) then
-         exemp = exemp + perc(law)*comnew(79)
+         ssaxmp = perc(law)*comnew(79)
+         exemp = exemp + ssaxmp
       endif
 c Missouri will fully exempt benefits beginning in tax year 2012
       if(law.ge.2012) exemp = exemp + comnew(79)
@@ -14911,7 +14917,7 @@ c  Updated through 2010
       data tab05 /2300.,1.  , 4100., 2. , 6200., 3. , 8400., 4. ,
      &           10800.,5.  ,13900., 6. , 1.e20, 6.9/
       data aif92/ 1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
+     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,  
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
      &           1.505 , 1.564 , 1.5995,1.668,1.6955/
       data tab / 1000., 2., 2000., 3., 4000., 4., 6000., 5., 8000.,
@@ -14960,23 +14966,26 @@ c Reductions of Income
 c State refund
       agi = agi-data(22)
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)
-c      if(law.ge.1987.and.law.le.2002) agi = agi-.4*max(0.0d0,comnew(6))
+      if(law.ge.1987.and.law.le.2002) agi = agi-.4*max(0.0d0,comnew(6))
 c Adjustments decreasing income
 c each taxpayer can deduct up to r360 of annuity, pension and so on.
       if(law.ge.1981.and.law.le.1986)agi=agi-min(360.0d0,data(72))
 c For aged people there is an exclision up to $800 of interest income
-      if(law.ge.1981.and.data(9).gt.0)agi=agi-
-     &   min(data(14),800.*data(9))
+      excint = 0.
+      if(law.ge.1981.and.data(9).gt.0) excint=min(data(14),800.*data(7))
+      agi = agi - excint
 c Exempt Retirement Income
 c The 1991 legislature changed the taxability of all retirement income
-       retexc = min(3600.0d0,data(20)+data(72))
-       if(comnew(2).lt.30000.and.data(9).gt.0.and.law.ge.1991) then
+      retexc = 0.
+      retmax = min(3600.0d0,data(20)+data(72))
+      if(comnew(2).lt.30000.and.data(9).gt.0.and.law.ge.1991) then
+           retexc = retmax
            agi = max(0.0d0,agi - retexc)
-       elseif (comnew(2).ge.30000..and.comnew(2).lt.30000.+1800*data(7)
+      elseif (comnew(2).ge.30000..and.comnew(2).lt.30000.+1800*data(7)
      & .and.data(9).gt.0.and.law.ge.1991) then
-           retexc = max(0.0d0,retexc-2.*(comnew(2) - 30000.))
+           retexc = max(0.0d0,retmax-2.*(comnew(2) - 30000.))
            agi = max(0.0d0,agi - retexc)
-       endif
+      endif
 c Unemployment benefits are not taxable to Montana.
       if(law.ge.1984)agi = agi-data(82)
 c Additions to Income
@@ -17420,7 +17429,7 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       data tabm94/25000.,.09,40000.,.08,1.e20,.07/
       data tabs94/15000.,.09,24000.,.08,1.e20,.07/
       data tabh94/20000.,.09,32000.,.08,1.e20,.07/
-      data ch95/60000.,80000.,100000.,50000./
+      data ch95/60000.,100000.,80000.,50000./
       data tab77 /2000.,3.,4000.,4.,6000.,5.,10000.,6.,1.e20,7. /
       data tabs89/12750., 6., 1.e20, 7./
       data tabh89/17000., 6., 1.e20, 7./
@@ -17787,8 +17796,8 @@ c This credit was repealed in 1992
         credit = credit + ecred
       endif
 c  Tax Credit for children since 1995
+      chld = 0.
       if(law.ge.1995) then
-        chld = 0.
         ind = int(filing(mst,1.,2.,3.,4.))
         if(comnew(2).lt.ch95(ind)) chld = data(8)*ctc95(law)
         statax = max(0.0d0,statax-chld)
@@ -18122,8 +18131,8 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
       data sentab/500., 0., 1500., 25., 3000., 50., 5000., 80.,
      & 8000., 130., 1.e20, 200./
       rt=0.
-c     AGI
-c     state y tx refunds and disability are always subtracted from agi
+c AGI
+c state y tx refunds and disability are always subtracted from agi
       agi=comnew(2)-data(22)-comnew(82)
       if(law.le.1982.and.data(9).gt.0) then
         agi=agi-min(data(20)+data(72),4000.0d0)
@@ -18287,7 +18296,15 @@ c
 c     in order to receive two-earner joint deduction, each spouse
 c      must have earned income of at least r500.
       mst = data(2)
-      if(data(85).gt.500.and.data(86).gt.500.and.mst.eq.2.
+c      xlina = comnew(2)-data(12)-data(14)-
+c     &    max(0.0d0,comnew(8))-max(0.0d0,comnew(6))
+c      xlinb = data(22) + comnew(79)
+c      xlind = xlina - xlinb
+      xlind = data(11)+data(23)+data(17)+data(20)+data(72)+
+     & data(21)+comnew(78)-comnew(17)
+      hagi = data(85) + .5*(xlind-data(11))
+      wagi = xlind - hagi
+      if(hagi.gt.500.and.wagi.gt.500.and.mst.eq.2.
      &                   and.comnew(37).gt.1000) then
        if(law.lt.1983)jcred=max(0.0d0,tablk(crtab,3,taxinc,data)*statax)
        if(law.eq.1983)jcred=max(0.0d0,tablk(crt83,6,taxinc,data)*statax)
@@ -18596,13 +18613,15 @@ c Child Care Credit   2008+(child care/child tax credit)
       chcr=0.
       if(law.le.2007) then
         chcr=.2*perc2*min(comnew(53),max(0.0d0,comnew(52)-data(34)))
-      else if(law.ge.2008.and.comnew(2).le.100000) then
+      else if(law.ge.2008.and.comnew(2).le.100000.and.
+     &       comnew(2).gt.0)then
+        perc = agi/comnew(2) 
 c chcare the credit for child care expenses allowed by the IRS
         chcare = min(comnew(53),max(0.0d0,comnew(52)-data(34)))
 c chtax the child tax credit allowed by the IRS 
         chtax = min(comnew(81)+comnew(93),
      &	max(0.0d0,comnew(52)-data(34)-comnew(53))+comnew(93))
-        chcr = max(.2*chcare,.05*chtax)
+        chcr = max(.2*chcare,.05*chtax)*perc
       endif
 c Solar Energy Credit
 c what about solar energy credit?
@@ -19920,7 +19939,7 @@ c Taxpayer tax credit -- nonrefundable
 	      phase = 32000./sep
            endif
            phsout = max(0.0d0,agi - phase)*.025
-	   retcrd = crdmax - phsout
+	   retcrd = max(0.0d0,crdmax - phsout)
   	 endif
          credit = credtx + retcrd
          statax = max(0.0d0,statax - credit)

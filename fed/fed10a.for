@@ -703,22 +703,22 @@ c             = 4 average tax
       altax  = regtax
       calt   = 0.
       acgsav = 0.
-      if(acgtax.gt.0.) then
+      if(acgtax.gt.0.or.extnd(55).eq.1) then
         acgsav  =  max(0.0d0,regtax-acgtax)
         altax = regtax-acgsav
         calt    = 1.
       endif
-      if (etax.gt.0.) then
+      if (etax.gt.0.or.extnd(55).eq.2) then
         if (etax.lt.altax) then
             altax = etax
             calt  = 2.
         endif
-        if (etax.lt.regtax.and.acgsav.gt.0.) then
+        if ((etax.lt.regtax.and.acgsav.gt.0).or.extnd(55).eq.3) then
             altax = etax - acgsav
             calt  = 3.
         endif
       endif
-      if ( avrtax.gt.-1.and.avrtax.lt.altax) then
+      if ((avrtax.gt.-1.and.avrtax.lt.altax).or.extnd(55).eq.4) then
           altax = avrtax
           calt  = 4.
       endif
@@ -1269,7 +1269,7 @@ c
       if (lawyr.le.1978) zbr = 2200.
       if (lawyr.le.1978.and.nfile.eq.2) zbr = 3200./sepret
 c
-c     Non-itemizer dedution for charitable contributions
+c     Non-itemizer deduction for charitable contributions
 c     1979-1981   no above the line contributions allowed
 c     1982-1983   25% up to first $100 ($50 if sepret)
 c     1984        25% up to first $300 ($150 if sepret)
@@ -1566,23 +1566,23 @@ c
       altax = regtax
       calt = 0.
       acgsav = 0.
-      if(acgtax.gt.0.) then
+      if(acgtax.gt.0.or.extnd(55).eq.1) then
 c        acgsav = max(0.0d0,regtax-acgtax)
 c        altax = regtax - acgsav
          altax = min(acgtax,altax)
          calt = 1
       endif
-      if(etax.gt.0.) then
+      if(etax.gt.0.or.extnd(55).eq.2) then
         if(etax.lt.altax) then
            altax = etax
            calt = 2
         endif
-        if(etax.lt.regtax.and.acgsav.gt.0) then
+        if((etax.lt.regtax.and.acgsav.gt.0).or.extnd(55).eq.3) then
            altax = etax - acgsav
            calt = 3
         endif
       endif
-      if(avrtax.gt.-1..and.avrtax.lt.altax) then
+      if((avrtax.gt.-1..and.avrtax.lt.altax).or.extnd(55).eq.4) then
          altax = avrtax
          calt = 4
       endif
@@ -1901,7 +1901,7 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,paddcr,raddcr,c135,c136,taxng,sch10,sch20,sch25,
-     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
+     &pdedy,c142,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
@@ -2555,6 +2555,7 @@ c if extnd(8) ne 0 turns off deduction phase out
          if(extnd(8).ne.0) dedphs = 0.
          deduc1 = deduc1 - dedphs
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1
+	 if(dedphs.gt.0.and.dedphs.lt.dlim2) pdedy = 1
          if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
      &    and.dedphs.gt.0) pded=1
       endif
@@ -3512,9 +3513,9 @@ c 2009-2010 Making Work Pay and Government Retiree Credits
 c(refundable line 63 of 2009 Form 1040)
       wpaycr = 0.
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.
-     &data(105).lt.1.and.earned.gt.0.and.agi.lt.95000*data(7)) then
+     &data(105).lt.1.and.earny.gt.0.and.agi.lt.95000*data(7)) then
          crwpay = 400.
-	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earned) -
+	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earny) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
 	 if(data(91).gt.0.and.earnch.eq.0.) 
      & wpaycr = max(0.0d0,wpaycr - min(data(91),data(7)*250))

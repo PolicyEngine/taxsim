@@ -112,13 +112,17 @@ c
      9  .02900, .02900, .02900, .02900, .02900,
      &  .02900, .02900, .02900, 11*.02900/
 c
-      share = data(201)
+      share = data(200)
       share1 = share
       share2 = 1.-share
       wages = data(11)
       wage1 = wages*share1
       wage2 = wages*share2
-      bus = max(0.0d0,data(17))
+      if(lawyr.le.1989) then
+        bus = max(0.0d0,data(17))
+      else
+        bus = .9235*max(0.0d0,data(17))
+      endif
       bus1 = bus*share1
       bus2 = bus*share2
       earn = bus+wages
@@ -2010,7 +2014,7 @@ c          1     2     3     4     5     6     7     8     9    10
      3 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
      3 .2106,.2106,.2106,.2106,13*.2106/
 c
-      data ealim/1.,1.035,1.05,1.075,1.1,1.13,1.175,6*0.85/
+      data ealim/1.,1.035,1.05,1.075,1.1,1.13,1.175,6*.85/
       data eapct/3*.1,10*.15/
 c
       data zbrmin/4*500.,550.,5*600.,650.,3*700.,3*750.,2*800.,3*850.,
@@ -2896,8 +2900,8 @@ c
       if(lawyr.ge.2009) then
          excl = filing(mstat,33750.,45000.,33750.,22500.)
 c ARRA 2009 -- AMT patch
-	 if(lawyr.eq.2009.and.extnd(44).eq.0) 
-     & excl = filing(mstat,46700.,70950.,46700.,35475.)
+         if(lawyr.eq.2009.and.extnd(44).eq.0) 
+     &   excl = filing(mstat,46700.,70950.,46700.,35475.)
       else if(lawyr.eq.2008) then
          excl = filing(mstat,46200.,69950.,46200.,34975.)
       else if(lawyr.eq.2007) then

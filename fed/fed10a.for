@@ -1901,7 +1901,7 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,paddcr,raddcr,c135,c136,taxng,sch10,sch20,sch25,
-     &pdedy,c142,c143,c144,c145,c146,c147,c148,c149,c150,
+     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
@@ -2555,7 +2555,6 @@ c if extnd(8) ne 0 turns off deduction phase out
          if(extnd(8).ne.0) dedphs = 0.
          deduc1 = deduc1 - dedphs
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1
-	 if(dedphs.gt.0.and.dedphs.lt.dlim2) pdedy = 1
          if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
      &    and.dedphs.gt.0) pded=1
       endif

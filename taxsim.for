@@ -126,7 +126,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       endif
       data(160) = x(14)
       data(51)  = x(15)
-      data(66)  = x(16)
+      data(54)  = x(16)
       data(64)  = x(17)
       data(82)  = x(18)
       data(159) = data(11) + data(12) + data(19) + data(20)
@@ -3638,13 +3638,13 @@ c
       phase = filing(mstat,112500.,150000.,112500.,75000.)
       if(cded.gt.0) then
         if(lawyr.lt.1990) then
-          addprf = data(50) + data(51) + misc + edical -
+          addprf = data(50) + data(51) + misc + edical + data(54) -
      &    data(22) +  data(81) + amex
           if(lawyr.le.1987) addprf = addprf + .4*data(121)
           alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
         else
-          addprf = data(50)+data(51)+misc+min(.025*agix,edical)-
-     &       data(22)+data(81)
+          addprf = data(50)+data(51)+misc+min(.025*agix,edical)+data(54)
+     &	  - data(22)+data(81)
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
           alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)

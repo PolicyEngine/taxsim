@@ -2003,7 +2003,7 @@ c Don't itemize unless this is a benefit...
          excess=0.
       endif
 c     Regular tax
-      if (lawyr.le.1978) call tax77(taxy,sepret,nfile,regrat,regtax)
+      if (lawyr.le.1978) call tax77(taxinc,sepret,nfile,regrat,regtax)
       if (in(lawyr,1979,1981))
      &   call tax79(taxy,sepret,nfile,regrat,regtax) 
 c Rate Reduction Credit for 1981
@@ -2037,7 +2037,7 @@ c IRA marginal rate
          rira = -rgrate
       endif
 c marginal rate on agi changes
-      ragi=rate
+      ragi=rgrate
 c Medical deduction marginal rate
       pdical=0.
       rdical=0.
@@ -2371,7 +2371,7 @@ c     Earned income credit
         ncr=0
         if(earncr.lt.crmax) ncr=1
         if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
-        if(data(202).lt.0) earncr = 0.
+        if(data(202).lt.0.or.data(197).lt.0.) earncr = 0.
         if(earncr.le.0) earncr = 0.
         if(earncr.gt.0..and.earncr.lt.crmax)then
           reic=-rtbase
@@ -2569,7 +2569,7 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,paddcr,raddcr,c135,c136,taxng,sch10,sch20,sch25,
+     &pxmp,rxmp,paddcr,raddcr,divq,divo,taxng,sch10,sch20,sch25,
      &pdedy,c142,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
@@ -3677,7 +3677,6 @@ c         if(lawyr.gt.2005) addprf = addprf - misc
 c Alternative tax net operating loss deduction
       if(data(116).gt.0) then
        if(lawyr.le.1993.and.lawyr.ne.1989.and.lawyr.ne.1988) then
-
             alminy = alminy - min(.9*alminy,data(116))
        else if (lawyr.eq.1989.or.lawyr.eq.1988) then
             alminy = max(0.0d0,alminy - data(166))
@@ -3692,7 +3691,10 @@ c Exclusion Phase-out
      &     exclnt = min(exclnt,exds+earned)
       alminc = max(0.0d0,alminy-exclnt)
       if (lawyr.ge.1997) then
-         cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+c       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+	 g1250 = 0.
+	 if(data(115).gt.0) g1250 = data(115)
+         cglong = max(0.0d0,ltg - g1250)
          if(alminc-cglong.gt.almsp/sepret) then
             almrat = almr2
             almbak = (almr2-almr1)*almsp/sepret
@@ -3728,16 +3730,20 @@ c
       if (lawyr.le.1996) then
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
-         xl36d = max(0.0d0,
-     &      min(taxinc,brac15)-max(0.0d0,taxinc-cglong))
-         xl38al= max(0.0d0,min(alminc,cglong,xl36d))
-         xl42al= max(0.0d0,min(cglong,alminc)-xl38al)
-         tamt1= max(0.0d0,
-     &	 almrat*max(0.0d0,alminc-cglong-data(115))-almbak)
-
+      	 xl37 = ltg - data(115)
+	 xl38 = data(115)
+	 xl39 = ltg
+	 xl40 = min(alminc,ltg)
+	 xl41 = alminc - xl40
+      	 amtnon = xl41
+	 if(amtnon.le.175000) then
+	   tamt1 = almr1*amtnon
+         else
+	   tamt1 = almr2*amtnon - almbak
+         endif
+c rates on capital gains in amt taxable income
          cgrat1 = .1*amtmul
          cgrate = .2*amtmul
-c
          if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and Reconciliation Act of 2005
          if(tipra.eq.1) lawend = 2012
@@ -3746,29 +3752,29 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*amtmul
          endif
-	 tamt2= cgrat1*xl38al + cgrate*xl42al
-         if(data(115).gt.0) tamt2 = tamt2 + .25*max(0.0d0,
-     &  alminc-max(0.0d0,alminc-cglong-data(115))-xl38al-xl42al)
-         tamt = tamt1+tamt2
+	 xl43 = brac15
+c line14 from sch D worksheet
+	  xl9d = ltg - data(176)
+          xl10d = ltg
+	  xl11d = max(0.0d0,data(115))
+	  xl12d = min(xl11d,xl9d)
+	  xl13d = xl10d - xl12d
+	  xl14d = max(0.0d0,taxinc - xl13d)
+	 xl44 =  xl14d
+         xl45 = max(0.0d0,xl43 - xl44)
+	 xl46 = min(xl37,alminc)
+	 xl47 = min(xl45,xl46)
+         amtr5 = cgrat1*xl47
+         amtr15 = cgrate*(xl46 - min(xl45,xl46))
+         amtr25 = .25*(min(ltg,alminc) - xl46)
+	 tamt2 = amtr5 + amtr15 + amtr25
+	 tamt = tamt1 + tamt2
       endif
       if(lawyr.le.1993) then
          amtftc = data(34)
       else
          amtftc = data(163)
       endif
-c      if(lawyr.le.1997) then
-c        almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
-c      else
-cc       pcusereg = min(taxbc,chcr+edcred+chcred+elder)
-c        pcuser = min(taxbc,chcr+edcred+elder)
-c        if(lawyr.le.2006) then
-c          almtax = max(0.0d0,tamt-amtftc - pcuser -
-c     &        max(0.0d0,taxbc - pcuser - data(34)))
-c        else
-c          almtax = max(0.0d0,tamt-amtftc -
-c     &        max(0.0d0,taxbc - pcuser - data(34)))
-c        endif
-c      endif
       almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
       if(extnd(50).gt.0) almtax = 0.
       almpay = 0.
@@ -3883,7 +3889,7 @@ c        stop 144
          endif
  	 if(earncr.le.0) earncr = 0.
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
-         if(data(202).lt.0) earncr = 0.
+         if(data(202).lt.0.or.data(197).lt.0.) earncr = 0.
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
@@ -5162,9 +5168,7 @@ c added 10/01/2007
       tmrtab(ibeg(1)-2)  = tmrtab(ibeg(1)-2) + extnd(19)
       tmrtab(ibeg(3)-1)  = tmrtab(ibeg(3)-1) + extnd(18)
       tmrtab(ibeg(3)-2)  = tmrtab(ibeg(3)-2) + extnd(19)
-c
       acc = 0.
-c
       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
@@ -5226,10 +5230,9 @@ c
       sch25 = 0
       r10 = 0.
       r20 = 0.
-      if(taxinc.gt.0.and.cglong.gt.0) then
+      if(taxinc.gt.0.and.ltg.gt.0) then
        cgrat1 = .1*cgmul
        cgrate = .2*cgmul
-c
        if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and reconciliation Act of 2005
        if(tipra.eq.1) lawend = 2012
@@ -5260,16 +5263,25 @@ c extnd48 changes the top rate a little for the year 2005
        endif
        if(lawyr.ge.2004) then
 c line-by-line calculations for the year 2004
+          xl6 = data(176)
+	  xl9 = ltg - xl6
+          xl10 = ltg
+	  xl11 = max(0.0d0,data(115))
+	  xl12 = min(xl11,xl9)
+	  xl13 = xl10 - xl12
+	  xl14 = max(0.0d0,taxinc - xl13)
           xl15 = min(brac15,taxinc)
-          xl16 = min(taxin9,xl15)
-          xl18 = max(xl16,taxinc-cglong)
+          xl16 = min(xl14,xl15)
+	  xl17 = max(0.0d0,taxinc-ltg)
+          xl18 = max(xl16,xl17)
           xl19 = xl15 - xl16
           sch10 = cgrat1*xl19
-          xl21 = min(taxinc,cglong)
+          xl21 = min(taxinc,xl13)
 	  xl23 = max(0.0d0,xl21 - xl19)
           sch20 = cgrate*xl23
-	  xl25 = min(cglong,data(115))
-	  xl28 = max(0.0d0,cglong + xl18 - taxinc)
+	  xl25 = min(ltg-data(176),data(115))
+	  xl26 = ltg + xl18
+	  xl28 = max(0.0d0,xl26 - taxinc)
           xl29 = max(0.0d0,xl25 - xl28)
           sch25 = .25*xl29
           xl32 = taxinc - xl18 - xl19 - xl23 - xl29
@@ -5311,7 +5323,6 @@ c non-gain taxable income for 2004
             endif
        endif
       endif
-c
       if(regtax.lt.taxng+taxltg) then
          tax = regtax
       else

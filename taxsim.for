@@ -39,6 +39,7 @@ c           +max(0.,data79)+data82+data91;
       mtr = 85
       idtl = 0
       ssaind = 0
+      swap6870 = 0
       do 5 i=1,5      
        call getarg(i,arg)
        if(arg.eq.'full')        then 
@@ -59,6 +60,8 @@ c           +max(0.,data79)+data82+data91;
           mtr = 56
         elseif(arg.eq.'bother') then
           mtr=0
+        elseif(arg.eq.'swap') then
+          swap6870 = 1
         elseif(arg.eq.'plan') then
           call getarg(i+1,arg)
           read(arg,*) iext1
@@ -178,8 +181,13 @@ c x(2) is a flag identifying the first, control record if too small to be a year
         data(178) = 0.
       endif
       data(56)  = x(20)
-      data(68)  = x(21)
-      data(70)  = x(22)
+      if(swap6870.eq.0) then
+        data(68)  = x(21)
+        data(70)  = x(22)
+      else
+        data(68)  = x(22)
+        data(70)  = x(21)
+      endif
       call check(idtl,mtr,x,nx,data)
 
 c FICA tax and rate

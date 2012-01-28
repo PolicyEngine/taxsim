@@ -1,0 +1,704 @@
+cdata159 = data11 + data12 + data14 + max(0.,data17)+
+c           max(0.,data20 + data72)+max(0.,data21)+max(0.,data22)
+c           + data23+data25+max(0.,data68)+max(0.,data70)
+c           + max(0,data73)+max(0,data74)+max(0,data77)
+c           +max(0.,data79)+data82+data91;
+
+      program webcalc9
+      implicit double precision(a-h,o-z)
+      parameter(nx=22)
+      dimension data(255),x(nx)
+      character*64 arg,fname
+      character*16 args(8)
+      common/state/t(12)
+      common /dindiv/ data
+      common/calc/s(12)
+      common/comold/d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/nrecc/nrec
+      common/newshr/comnew(255)
+      character*8 date
+      character*10 time,zone
+      integer values(8),sgn
+      nrec = 0
+      call date_and_time(date,time,zone,values)
+      if(date(1:6).gt.'201212') then
+         write(0,*) 'This taxsim binary is out of date and has expired.'
+         write(0,*) 'A more recent version should be available from ',
+     &  'feenberg@nber.org'
+         stop   0611
+      endif  
+      
+      do 40 i=1,255
+        d(i) =0.
+        data(i) = 0.
+        comnew(i) = 0.
+40    continue 
+      data(3) = 1
+      data(96) = -1
+      fname = ' '
+      mtr = 85
+      idtl = 0
+      ssaind = 0
+      swap6870 = 0
+      call getarg(1,arg)
+      open(unit=41,file=trim(arg)//'.arg',status='unknown')
+      read(41,*,end=499,err=499) args
+499   continue
+      do 5 i=1,7
+       arg = args(i)      
+       if arg.eq. ' ') call getarg(i,arg)
+       if(arg.eq.'full')        then 
+          idtl=2
+        elseif(arg.eq.'detail') then
+          idtl=5
+        elseif(arg.eq.'other')  then
+          mtr=17
+        elseif(arg.eq.'wage')   then 
+          mtr = 11
+        elseif(arg.eq.'taxpayer') then
+          mtr=85
+        elseif(arg.eq.'spouse') then 
+          mtr=86
+        elseif(arg.eq.'long')   then 
+          mtr = 70
+        elseif(arg.eq.'mortgage') then
+          mtr = 56
+        elseif(arg.eq.'bother') then
+          mtr=0
+        elseif(arg.eq.'swap') then
+          swap6870 = 1
+        elseif(arg.eq.'plan') then
+          call getarg(i+1,arg)
+          read(arg,*) iext1
+          call getarg(i+2,arg)
+          read(arg,*) iext2
+          extnd(iext1) = iext2
+          write(0,*) 'Plan',iext1,iext2
+        else
+          if(arg.ne.' ') then
+            fname = arg
+          endif
+        endif
+5     continue
+      if(fname.ne.' ') then 
+        open(5,file=fname,status='old')
+        open(0,file=trim(fname)//'.msg',status='unknown')
+      endif
+
+      write(*,*) '         '
+1     continue
+      do 4 i=1,nx
+         x(i) = 0.
+4     continue
+      read(5,*,end=999,err=998) (x(i),i=1,nx)
+      if(x(2).eq.256) then
+           write(0,*) 'TAXSIM OK (Version 9.0 20120119) ',date
+           stop
+      endif
+      if(x(2).eq.254) goto 999
+      if(x(5).eq.999) goto 999
+c x(2) is a flag identifying the first, control record if too small to be a year
+      if(x(2).lt.255) then
+         if(x(1).le.7) then
+           write(0,*) 'Dan Feenberg is sorry, but version 7 of '
+           write(0,*) 'taxsim is no longer supported via stata.'
+           write(0,*) 'Please get version 9 from '
+           write(0,*) 'http://www.nber.org/stata'
+           write(0,*) 'Webcalc.cgi is asking for version ', x(1)
+           write(0,*) 'but this is version 9. of webcalc.for'
+           write(0,*) x
+           stop
+         endif 
+         mtr = x(2)
+         idtl = x(3)
+         if(x(4).lt.0.or.x(4).gt.100.or.x(6).lt.0.or.x(6).gt.100) then
+           write(0,*) "TAXSIM: Option selection invalid", x(4),x(6)
+           write(0,*) "Options must be within 0 - 100 or blank"
+           write(0,*)
+     &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
+           stop
+         endif
+         iext1 = x(4)
+         extnd(iext1) = x(5)
+         iext2 = x(6)
+         extnd(iext2) = x(7)
+         if(x(4)+x(6).ne.0) then
+         write(0,*)"MODIFIED LAW. See list of options at"
+         write(0,*)
+     &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
+         if(iext1.gt.0) write(0,*)"Option ",iext1,'=',extnd(iext1)
+         if(iext2.gt.0) write(0,*)"Option ",iext2,'=',extnd(iext2)
+         endif
+         goto 1
+      endif
+      nrec=nrec+1
+      if(x(1).eq.-2) write(0,*) nrec,x
+      data(100) = x(1)
+      data(70) = 0.
+      data(101) = x(2)
+      data(103) = x(2)
+      data(7)   = 1
+      data(8) = x(5)
+      if(x(4).eq.2) data(7) = 2
+      data(2) = x(4)
+      if(x(4).eq.3..or.x(4).eq.4.) data(2) = 4.
+      if(x(4).eq.8.) then
+        data(2) = 1
+        data(105) = 1
+      elseif(x(4).eq.5) then
+        data(2) = 5
+      else
+        data(105) = 0
+      endif
+      if(x(4).eq.6) data(2) = 6.
+      data(9)   = x(6)
+      data(85) = x(7)
+      data(86) = x(8)
+      data(11)  = data(85) + data(86)
+      data(200) = 1.
+      data(201) = 0.
+      if(data(11).ne.0) then 
+        data(201)=data(86)/data(11)
+        data(200) = x(7)/data(11)
+      endif
+      data(12)  = x(9) + .001
+      data(176) = data(12)
+      data(19)  = x(10)
+      data(20)  = x(11)
+      data(91)  = x(12)
+      data(93)  = x(13)
+      if(extnd(54).eq.1) then
+        data(93) = 0.
+        data(58)=x(13)
+      endif
+      data(160) = x(14)
+      data(51)  = x(15)
+      data(54)  = x(16)
+      data(64)  = x(17)
+      data(82)  = x(18)
+      data(159) = data(11) + data(12) + data(19) + data(20)
+     &          + data(93) + data(82) + data(91)
+      lawyr     = x(2)
+      data(208) = int(x(19))
+      if(data(64).gt.0) then 
+        data(178) = int(10*(x(19)-int(x(19))+.01))
+      else
+        data(178) = 0.
+      endif
+      data(56)  = x(20)
+      if(swap6870.eq.0) then
+        data(68)  = x(21)
+        data(70)  = x(22)
+      else
+        data(68)  = x(22)
+        data(70)  = x(21)
+      endif
+      call check(idtl,mtr,x,nx,data)
+
+c FICA tax and rate
+      call sstax(data,lawyr)
+      fica =  comnew(75)
+
+      if(mtr.eq.85) then
+         ficar = comnew(148)
+      elseif(mtr.eq.86) then
+         ficar = comnew(149)
+      elseif(mtr.eq.11) then
+         ficar = comnew(150)
+      else
+         ficar = 0.
+      endif
+      ficar = ficar*100
+c -1 is a special state code meaning do all states
+      if(x(3).eq.-1) then
+         is=1
+         if=51
+      elseif(x(3).eq.-3) then
+         is=1
+         if=10
+      else
+         is=x(3)
+         if=is
+      endif
+      
+      diff = .01
+      if(extnd(52).ne.0) diff=extnd(52)
+      datamtr = data(mtr)
+      data85 = data(85)
+      data86 = data(86)
+      data159 = data(159)
+      data11 = data(11)
+      do 30 istate=is,if
+         data(mtr) = datamtr
+         data(11) = data85 + data86
+         data(85) = data85
+         data(86) = data86      
+         data(159) = data159
+         data(6) = istate
+c        if(data(100).eq.-1) write(0,*) ' base calculation '
+         call tcalc (data,lawyr)
+         do 110 i=1,255
+            d(i) = comnew(i)
+110      continue
+         if(data(100).eq.-1) then
+            write(0,*) ' d='
+            write(0,'(17(10f10.2/)//)') (d(i),i=1,170)
+         endif
+         s(1) = data159
+         do 120 i=1,12
+            t(i) = s(i)
+120      continue
+         fold = comnew(1)
+         agiold = comnew(2)
+         sold = comnew(74)
+         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
+1300     format(16(10f10.2/)//(16(10f10.2/)//))
+         frate = 0.
+         srate = 0.
+         do 39 sgn=1,-1,-2
+           if(mtr .ne.0) then 
+              if(idtl.eq.5) then
+                fdiff = sgn*1.
+              else
+                fdiff = sgn*diff
+              endif
+            data(mtr) = datamtr + fdiff
+            data(159) = data159 + fdiff
+            if(mtr.eq.11) then
+               if(data11.ne.0) then
+                  data(85) = data85 + fdiff*(data85/data11)
+                  data(86) = data86 + fdiff*(data86/data11)
+               else
+                  data(85) = fdiff/2.
+                  data(86) = fdiff/2.
+               endif
+            endif
+            data(11) = data(85) + data(86)
+            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
+            call tcalc(data,lawyr)
+            s(1) = data(159)
+            fnew  = comnew(1)
+            snew  = comnew(74)
+         if(data(100).eq.-1)write(0,*)'fnew ',fnew,snew,comnew(2)
+            frate =100*     (fnew - fold)/fdiff
+            srate =100*     (snew - sold)/fdiff
+c           if(data(100).eq.-1)write(0,*) 'frate,fnew,fold,fdiff',
+c    & frate,fnew,fold,fdiff
+c           if(data(100).eq.-2) write(0,*) snew,sold,fdiff,
+c    & (int(s(i)),i=1,12)
+            ftan  = comnew(72)
+            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
+         endif
+39    continue
+91    continue
+      srate = twn(srate,-99.d0,999.d0)
+      frate = twn(frate,-99.d0,999.d0)
+      call out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
+30    continue
+      goto 1
+998   continue
+      write(0,*) 
+      write(0,*) "TAXSIM: I/O conversion error on input for record ", 
+     &            nrec+1
+      write(0,*) " Last successful read had record id ",data(100),
+     & " state ", data(6), " for year ",data(101)
+999   continue
+      if(nrec.eq.0) then 
+        write(0,*) "TAXSIM: No records read. See:"
+        write(0,*) "  http://www.nber.org/taxsim/ftp-problem.html"
+        write(0,*) "for a likely explanation"
+      endif
+      stop
+      end
+
+      subroutine check(idtl,mtr,x,nx,data)
+      implicit double precision(a-h,o-z)
+      dimension x(nx),data(255)
+      common/nrecc/nrec
+      if(idtl.eq.5) then
+        write(6,*) 'NBER TAXSIM Model v9.6',mtr
+         iext1 = x(4)
+        if(mtr.eq.85) then
+          write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
+        elseif(mtr.eq.17) then
+          write(6,*) 'Marginal tax rate wrt non-wage income.'
+        elseif(mtr.eq.86) then
+          write(6,*) 'Marginal tax rate wrt spouse earning.'
+        elseif(mtr.eq.70) then
+          write(6,*) 'Marginal rate wrt long-term gains.'
+        elseif(mtr.eq.56) then
+          write(6,*) 'Marginal rate wrt Mortgage Interest Paid.'
+        elseif(mtr.eq.56) then
+          write(6,*) 'Marginal rate wrt Other deductions.'
+        else
+          write(6,*) 'Marginal rate not requested.'
+        endif
+        write(6,*)
+        write(6,*) 'Input Data:                   '
+        write(6,3) '   1. Record ID:            ',  x(1)
+        write(6,2) '   2. Tax Year:             ',  x(2)
+        write(6,2) '   3. State Code:           ',  x(3)
+        write(6,2) '   4. Marital Status:       ',  x(4)
+        write(6,2) '   5. Dependent Exemptions: ',  x(5)
+        write(6,2) '   6. Age Exemptions:       ',  x(6)
+        write(6,2) '   7. Wages (Primary):      ',  x(7)
+        write(6,2) '   8. Wages (Spouse):       ',  x(8)
+        write(6,2) '   9. Dividend Income:      ',  x(9)
+        write(6,2) '  10. Other Property:       ',  x(10)
+        write(6,2) '  11. Taxable Pensions:     ',  x(11)
+        write(6,2) '  12. Gross Social Security:',  x(12)
+        write(6,2) '  13. Non-taxable Transfers:',  x(13)
+        write(6,2) '  14. Rent Paid:            ',  x(14)
+        write(6,2) '  15. Property Taxes Paid:  ',  x(15)
+        write(6,2) '  16. Other Itemized Deds:  ',  x(16)
+        write(6,2) '  17. Child Care Expenses:  ',  x(17)
+        write(6,2) '  18. UI Compensation:      ',  x(18)
+        write(6,2) '  19. Children under 17     ',  x(19)
+        write(6,2) '  20. Mortgage Interest     ',  x(20)
+        write(6,2) '  21. Short Term Gains      ',  x(21)
+        write(6,2) '  22. Long Term Gains       ',  x(22)
+        write(6,*) ' '
+      endif
+c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
+      if(idtl.lt.0.or.idtl.gt.5) then
+         write(0,*) 'Debug Flag out of bounds   : ',idtl
+         write(0,*) '(should not occur)'
+         goto 8
+      endif
+
+      if((mtr.lt.11.or.mtr.gt.99).and.mtr.ne.0) then
+         write(0,*) 'Request for marginal rate on a code'
+         goto 8
+      endif
+      
+      if(data(208).gt.data(8)) then
+         write(0,*) 'More children under 17 than total dependents',
+     &  data(8),data(208)
+         goto 8
+      endif
+
+      if(data(178).ge.data(208)+1) then
+         write(0,*) 'More children under 13 than children under 17',
+     & data(178),data(208)
+         goto 8
+      endif
+
+      if(data(8).gt.15.or.data(208).gt.15) then
+         write(0,*) 'More than 15 dependents:',data(8),data(208)
+         goto 8
+      endif
+
+      if(data(8).ne.int(data(8))) then
+         write(0,*) 'Must have integer number of dependents:',data(8)
+         goto 8
+      endif
+
+      if(x(6).ne.0.and.x(6).ne.1.and.x(6).ne.2) then
+         write(0,*) 'Should be 0,1 or 2 aged taxpayers:',x(6)
+         goto 8
+      endif
+
+      if(x(3).gt.55..or.x(3).lt.-3) then
+         write(0,*) 'State code must be within  [-3,55].',x(3)
+         write(0,*) 'SOI codes are used, not Census codes.'
+         goto 8
+      endif
+
+      if(x(3).ne.int(x(3))) then
+         write(0,*) 'State code must be integer.',x(3)
+         goto 8
+      endif
+
+      if(x(2).lt.1960.or.x(2).gt.2013) then
+          write(0,*) 'Federal tax calculator available 1960 - 2013 only'
+          goto 8
+      endif
+
+      if(x(2).ne.int(x(2))) then
+          write(0,*) 'Tax law year must be integer.',x(2)
+          goto 8
+      endif
+
+      if(x(3).ne.0.and.(x(2).gt.2010.or.x(2).lt.1977)) then
+         write(0,*) 'State tax calculator available 1977 - 2010 only'
+         goto 8
+      endif
+      do 10 i=4,nx
+         if(i.eq.7.or.i.eq.8.or.
+     &      i.eq.10.or.i.eq.21.or.i.eq.22) goto 10
+         if(x(i).lt.0) goto 9
+10    continue
+
+      if(x(4).gt.8.or.x(4).eq.4             .or.x(4).eq.7) then
+         write(0,*) 'Marital Status (variable 4) not valid'
+         goto 8
+      endif
+      return
+
+9     write(0,*) 'Inappropriate negative value:', x(i)            
+      write(0,*) 'Only other income or ST/LT gains may be negative'
+      write(0,*) 'Perhaps items missing/out of sequence?'
+      write(0,*) 'Item number in error        :',i
+8     write(0,*) 'Record ID                   :',x(1)
+      write(0,*) 'Logical Record Number       :',nrec
+      write(0,*) 'Law Year                    :',x(2)
+      write(0,*) 'State id                    :',x(3)
+      write(0,*) 'Data record, as converted   :',x
+      write(0,*) 'Abandoning processing'
+      stop 1
+2     format(    a31,2f11.2 )
+3     format(    a31,2f13.0 )
+      end
+
+      subroutine tcalc(data,lawyr)
+      implicit double precision(a-h,o-z)
+      dimension data(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/newshr/comnew(255)
+
+c Compulsory itemization
+      if(extnd(51).eq.0.or.extnd(51).eq.1) then
+        data(4) = -1
+        call tcalc2(data,lawyr)
+        taxitm = comnew(1) + comnew(74)
+      endif
+
+c Compulsory standard deduction
+      if(extnd(51).eq.0.or.extnd(51).eq.2) then
+        data(4) = -2
+        call tcalc2(data,lawyr)
+        taxstd = comnew(1) + comnew(74)
+      endif
+
+      if(data(100).eq.-1)write(0,*)'taxitm,std',taxitm,taxstd
+c If itemization is better, use it
+      if(extnd(51).eq.0) then
+        if(taxitm.lt.taxstd.or.extnd(51).eq.1) then
+           data(04) = -1
+           call tcalc2(data,lawyr)
+        endif
+      endif
+      return
+      end
+
+      subroutine tcalc2(data,lawyr)
+      implicit double precision(a-h,o-z)
+      common/calc/st(12)
+      dimension data(255)
+      common/newshr/comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data(50)=0.
+      call nlaw(data,lawyr)
+      if(extnd(50).eq.1.) then
+        call statax(data,lawyr,comnew)
+        goto 11
+      endif
+100   format(17(10f8.2/)/18(10f8.2/)////)
+      do 10 i=1,3
+      if(data(100).eq.-1) write(0,*) ' iteration ',i
+        call nlaw(data,lawyr)
+       if(data(100).eq.-1) write(0,*) 'back from nlaw ',comnew(24)
+        comnew(74) = 0.
+        lawsta = lawyr
+        do 20 ii=1,12
+        st(ii) = 0.
+20      continue
+        if(data(6).ne.0) then 
+         if(data(100).eq.-1) write(0,*) 'before statax ',data(6)
+          call statax(data,lawsta,comnew)
+         if(data(100).eq.-1) write(0,*) 'back from statax',comnew(74)
+          data(50)=max(saletx(data,lawyr),comnew(74))
+        endif
+10    continue
+11    continue
+      if(data(100).eq.-1) write(0,*) 'c66 = ',comnew(66)
+      call sstax(data,lawyr)
+      if(data(100).eq.-1)write(0,1)(data(i),i=1,160),(comnew(i),i=
+     & 1,160)
+1     format(16(10f10.2/)///16(10f10.2/)///)
+      if(data(100).eq.-1)write(0,*) 'sales tax allowed ',st
+      return
+      end
+
+      subroutine out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
+      implicit double precision(a-h,o-z)
+      dimension data(255),x(18)
+      character*20 names(0:55)
+      common/newshr/c(255)
+      common/calc/s(12)
+      common/state/t(12)
+      common/comold/d(255)
+      data names/' ',
+     & 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California',
+     & 'Colorado', 'Connecticut', 'Delaware', 'DC', 'Florida',
+     & 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa',
+     & 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland',
+     & 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
+     & 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire',
+     & 'New Jersey', 'New Mexico', 'New York', 'North Carolina',
+     & 'NorthDakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania',
+     & 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee',
+     & 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington',
+     & 'West Virginia', 'Wisconsin', 'Wyoming',4*' '/	
+      if(data(6).ne.0) then
+      s(12) = s(12)* 100.
+      t(12) = t(12)*100.
+      else
+      s(12) = 0.
+      t(12) = 0.
+      endif
+      d148=d(148)*100
+      d149=d(149)*100
+      lawyr = data(101)
+      if(idtl.eq.0) then
+      write(*,200)     x(1) ,lawyr,int(data(6)),fold,
+     &   sold ,fica ,frate,srate,ficar
+      elseif(idtl.eq.2) then
+         write(*,200)     x(1) ,int(data(101)),int(data(6)),fold,
+     &   sold,fica,frate,srate,ficar,
+     &   d( 2), d(78), d(79), d( 3) ,d(83),
+     &   d(39), d(34), d(24), d(29), d(28),
+     &   d(76), d(51), d(81), d(93), d(53), 
+     &   d(59), d(69), d(70), d(52), d(75),
+     &   (s(i ),i=1,12)
+      elseif(idtl.eq.3) then
+         write(*,201)     x(1) ,int(data(101)),int(data(6)),fold,
+     &   sold,fica,frate,srate,ficar,
+     &   d( 2), d(78), d(79), d( 3) ,d(83),
+     &   d(39), d(34), d(24), d(29), d(28),
+     &   d(76), d(51), d(81), d(93), d(53), 
+     &   d(59), d(69), d(70), d(52), d(75),
+     &   (s(i ),i=1,12)
+        if(data(100).eq.-1) write(0,*) "d(1)",d(1)
+      elseif(idtl.eq.5) then
+       write(*,*)  'Basic Output:               '
+        write(*,6) '   1. Record ID:                ',      x(1)
+        write(*,3) '   2. Year:                     ',  int(x(2))
+        write(*,5) '   3. State (SOI code):         ',  int(data(6)),
+     &  names(int(data(6)))
+        write(*,2) '   4. Federal IIT Liability:    ',  fold
+        write(*,2) '   5. State IIT Liability:      ',  sold
+        write(*,2) '   6. SS Payroll Tax Liability: ',  fica
+        if(mtr.eq.85) then
+          write(*,*) 'Marginal Rates wrt  Earner'
+        elseif(mtr.eq.86) then
+          write(*,*) 'Marginal Rates wrt Secondary Earner'
+        elseif(mtr.eq.11) then 
+          write(*,*) 'Marginal Rates wrt Weighted Average Earnings'
+        elseif(mtr.eq.17) then
+          write(*,*) 'Marginal Rates wrt Other Income'
+        elseif(mtr.eq.70) then
+          write(*,*) 'Marginal Rates wrt Long-term Gains.'
+        else
+          write(*,*) 'No marginal rates requested'
+        endif
+        write(*,2) '   7. Federal Marginal Rate:    ',  frate
+        write(*,2) '   8. State Marginal Rate:      ',  srate
+        if(mtr.eq.11) then
+           write(*,2) '   9. Weighted Payroll Tax Rate:',  ficar
+        elseif(mtr.eq.85) then
+           write(*,2) '   9. Taxpayer SS Rate:         ',  d148
+        elseif(mtr.eq.86) then
+           write(*,2) '   9. Spouse SS Rate:           ',  d149
+        else
+           write(*,2) '   9. No SS Tax on Other Income:',  0.
+        endif
+        write(*,2) ' '
+        write(*,*) 'Federal Tax Calculation:              Base        +
+     &$1'
+        write(*,2) '  10. Federal AGI               ',  d(2),c( 2)
+        write(*,2) '  11. UI in AGI 79+             ',  d(78),c(78)
+        write(*,2) '  12. Social Security in AGI 84+',  d(79),c(79)
+        write(*,2) '  13. Zero Bracket Amount       ',  d( 3),c( 3)
+        write(*,2) '  14. Personal Exemptions       ',  d(83),c(83)
+        write(*,2) '  15. Exemption Phaseout 91+    ',  d(39),c(39)
+        write(*,2) '  16. Deduction Phaseout 91+    ',  d(34),c(34)
+        write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
+        write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
+        write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
+        if(data(101).eq.2000.)
+     &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
+        if(data(101).eq.2001)
+     &  write(*,21) '      (Includes 2001 Rate Reduction Credit)'
+        write(*,2) '  20. Exemption Surtax 88-96    ',  d(76),c(76)
+        write(*,2) '  21. General Tax Credit 75-78  ',  d(51),c(51)
+        if(int(data(208)).eq.0) then
+        write(*,2) '  22. Child Tax Credit*17/22 98+',  d(81),c(81)
+        else
+        write(*,2) '  22. Child Tax Credit          ',  d(81),c(81)
+        endif
+        write(*,2) '  23  Refundable Part           ',  d(93),c(93)
+        write(*,2) '  24. Child Care Credit 76+     ',  d(53),c(53)
+        write(*,2) '  25. Earned Income Credit 75+  ',  d(59),c(59)
+        write(*,2) '  26. Alternative Min Income:   ',  d(69),c(69)
+        write(*,2) '  27. AMT                       ',  d(70),c(70)
+        if(lawyr.eq.2006.and.d(86)+c(86).gt.0)
+     &  write(*,2) '      Telephone Tax Refund      ',  d(86),c(86)
+        write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
+        write(*,2) '  29. FICA                      ',  d(75),c(75)
+        if(data(6).ne.0) then
+          write(*,2)
+          write(*,*) 'State Tax Calculation:      '
+          write(*,2) '  30. Household Income          ',t(1), s(1)
+          write(*,2) '  31. Imputed Rent              ',t(2),s(2)
+          write(*,2) '  32. AGI                       ',t(3),s(3)
+          write(*,2) '  33. Exemptions                ',t(4),s(4)
+          write(*,2) '  34. Standard Deduction        ',t(5),s(5)
+          write(*,2) '  35. Itemized Deductions       ',t(6),s(6)
+          write(*,2) '  36. Taxable Income            ',t(7),s(7)
+          write(*,2) '  37. Property Tax Credit       ',t(8),s(8)
+          write(*,2) '  38. Child Care Credit         ',t(9),s(9)
+          write(*,2) '  39. EIC                       ',t(10),s(10)
+          write(*,2) '  40. Total Credits             ',t(11),s(11)
+          write(*,2) '  41. Bracket Rate              ',t(12),s(12)
+          write(*,2) '      State Tax after Credits   ',d(74),c(74)
+        endif
+        
+        write(*,*)
+        write(*,*) 'Decomposition of the Marginal Rate'
+        write(*,*) '   (taxpayer earned income)'
+        write(*,2)
+        write(*,*) 'Regular Income Tax'
+        write(*,2) '  Bracket rate from X,Y or Z',  d(66)
+        write(*,2) '  Deduction Phaseout:       ',  d(102)
+        write(*,2) '  Exemption Phaseout:       ',  d(104)
+        write(*,2) '  Social Security Phasein:  ',  d(106)
+        write(*,2) '  Child Tax Credit:         ',  d(114)
+        write(*,2) '  Child Care Credit:        ',  d(116)
+        write(*,2) '  Refundable Part of CTC:   ',  d(144)
+        write(*,2) '  Earned Income Credit:     ',  d(118)
+        write(*,2) '  Surtax on 15% bracket:    ',  d(130)
+        write(*,2) '  Exemption Surtax:         ',  d(132)
+        write(*,2) '  Unemployment Insurance:   ',  d(134)
+        write(*,2) '  Max Tax on Earned Income: ',  d(140)
+        write(*,2) '  Elderly Credit:           ',  d(136)
+        write(*,2) '  General Tax Credit:       ',  d(142)
+        write(*,2) '  Percentage Std Deduction  ',  d(138)
+        write(*,2)
+        write(*,*) 'Alternative Minimum Income Tax  '
+        write(*,2) '  AMT Bracket Rate          ', d(99)*100
+        write(*,2) '  AMT Phaseout              ', d(99)*100*(d(9)-1.)
+        write(*,2)
+        if(d(119).eq.0) then 
+        write(*,*) 'Only Regular Tax Relevant'
+        else
+        write(*,*) 'Only AMT Rate Relevant'
+        endif
+        write(*,2) '  Total Marginal Rate:      ', d( 72)
+        write(*,2) '  FICA (t,s):               ',  d148,d149
+      endif
+
+2     format( 3x,a31,f11.2,1x,f11.2)
+6     format( 3x,a29,f14.0)
+21    format( 3x,a43)
+3     format( 3x,a31,i11)
+5     format( 3x,a31,i11,8x,a20)
+c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
+200   format(f0.0,1x,2(i0,1x),40(f0.2,1x))
+201   format(f14.0,2i12,7f13.2/4(10f13.2/)/)
+      return
+      end

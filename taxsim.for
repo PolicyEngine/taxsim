@@ -5315,9 +5315,6 @@ c line-by-line 2003 sch D calculations
 	  xl6 = data(176)
           xl9 = max(0.0d0,comnew(6))  
 	  xl10 = ltg
-	  write(*,*) 'xl6',xl6
-  	  write(*,*) 'xl9',xl9
-	  write(*,*) 'xl10',xl10
           xl11 = max(0.0d0,data(115))          
           xl12 = min(xl9,xl11)
 	  xl13 = xl10 - xl12
@@ -5349,7 +5346,6 @@ c line-by-line 2003 sch D calculations
           xl46 = xl1 - xl18 - xl19 - xl31 - xl43
 	  sch28 = .28*xl46
 	  taxltg = sch5+sch10+sch15+sch20+sch25+sch28
-  	  write(*,*) sch5,sch10,sch15,sch20,sch25,sch28
 c non-gain taxable income for 2003
   	  faster = xl18*sepret
           acc = 0.
@@ -7888,6 +7884,8 @@ c For taxpayers who take itemized deductions before 1998
 	   statax = min(statax,stath+statw)
          endif
       endif
+      if(law.ge.2008.and.law.le.2010.and.data(2).eq.4) write(*,*) 
+     &'taxbc',statax,law
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax
 c 1998 - 2002 Working Taxpayer Credit
@@ -7977,7 +7975,7 @@ c the low income tax table.
            if(agi.le.14500) then
               statax = 0.
            else if(agi.le.15500..and.agi.gt.14500) then
-              statax = .785*(agi-14500)
+              statax = .0785*(agi-14500)
            else if(agi.le.16000..and.agi.gt.15500) then
               statax = 78.5+(agi-15500)*.015
            else if(agi.le.16200..and.agi.gt.16000) then
@@ -7988,7 +7986,7 @@ c the low income tax table.
              if(agi.le.16200) then
                 statax = 0.
 	     else if(agi.le.17200.and.agi.gt.16200) then
-                statax = .66*(agi-16200)
+                statax = .066*(agi-16200)
              else if(agi.gt.17200.and.agi.le.21400) then
                 statax = 66. + (agi-17200.)*.1121412857
              endif
@@ -7996,7 +7994,7 @@ c the low income tax table.
 	     if(agi.le.19700.) then
                 statax = 0.
 	     else if(agi.le.20700.and.agi.gt.19700) then
-                statax = .97*(agi-19700)
+                statax = .097*(agi-19700)
              else if(agi.gt.20700..and.agi.le.26700) then
                 statax = 97. + (agi-20700)*.123333
 	     endif
@@ -8006,7 +8004,7 @@ c the low income tax table.
              if(agi.le.16716.) then
                 statax = 0.
 	     else if(agi.le.17716.and.agi.gt.16716) then
-              statax = .74*(agi-16716)
+              statax = .074*(agi-16716)
              else if(agi.gt.17716.and.agi.le.22000) then
                 statax = 74. + (agi-17716)*.112745098
              endif
@@ -8014,7 +8012,7 @@ c the low income tax table.
              if(agi.le.20321.) then
                 statax = 0.
              else if(agi.le.21321.and.agi.gt.20321) then
-                statax = 1.07*(agi-20321)
+                statax = .107*(agi-20321)
 	     else if(agi.gt.21321..and.agi.le.27400) then
                 statax = 107. + (agi-21321)*.124198
              endif
@@ -8024,7 +8022,7 @@ c the low income tax table.
              if(agi.le.16749.) then
                 statax = 0.
              else if(agi.le.17749.and.agi.gt.16749) then
-                statax = .73*(agi-16749)
+                statax = .073*(agi-16749)
              else if(agi.gt.17749..and.agi.le.21900) then
                 statax = 73. + (agi-17749.)*.113
              endif
@@ -8032,7 +8030,7 @@ c the low income tax table.
              if(agi.le.20362.) then
                 statax = 0.
              else if(agi.le.21362.and.agi.gt.20362) then
-                statax = 1.07*(agi-20362)
+                statax = .107*(agi-20362)
              else if(agi.gt.21362..and.agi.le.27400) then
                 statax = 107. + (agi-21362.)*.1235
              endif
@@ -8042,7 +8040,7 @@ c the low income tax table.
              if(agi.le.17011.) then
                 statax = 0.
              else if(agi.le.18011.and.agi.gt.17011) then
-              statax = .76*(agi-17011)
+              statax = .076*(agi-17011)
              else if(agi.gt.18011..and.agi.le.22400) then
                 statax = 76. + (agi-18011.)*.11255
              endif
@@ -8061,7 +8059,7 @@ c the low income tax table.
            if(agi.le.6200.) then
            statax=0.
 	   else if(agi.le.7200.and.agi.gt.6200) then
-           statax = .42*(agi-6200)
+           statax = .042*(agi-6200)
            else if(agi.le.11600..and.agi.gt.7200) then
            statax=42.+max(0.0d0,agi-7400)*.0119
            else if(agi.le.16200..and.agi.gt.11600) then
@@ -8071,7 +8069,7 @@ c the low income tax table.
            if(agi.le.11100.) then
               statax = 0.
            else if(agi.le.12100.and.agi.gt.11100) then
-              statax = .41*(agi-11100)
+              statax = .041*(agi-11100)
            else if(agi.le.13000..and.agi.gt.12100) then
               statax = 41.+(agi-12100)*.01
            else if(agi.le.15200.and.agi.gt.13000) then
@@ -8083,7 +8081,7 @@ c the low income tax table.
            if(agi.le.13500.) then
               statax = 0.
 	   else if(agi.le.14500.and.agi.gt.13500) then
-              statax = .59*(agi-13500)
+              statax = .059*(agi-13500)
 	   else if(agi.gt.14500..and.agi.le.19000) then
               statax = 59. + (agi-14500.)*.102666
            endif
@@ -8091,7 +8089,7 @@ c the low income tax table.
            if(agi.le.13935.) then
               statax = 0.
            else if(agi.le.14935.and.agi.gt.13935) then
-              statax = .67*(agi-13935)
+              statax = .067*(agi-13935)
            else if(agi.gt.14935..and.agi.le.19400) then
               statax = 67. + (agi-14935.)*.103471
            endif
@@ -8099,7 +8097,7 @@ c the low income tax table.
            if(agi.le.13963.) then
               statax = 0.
            else if(agi.le.14963.and.agi.gt.13963) then
-              statax = .66*(agi-13963)
+              statax = .066*(agi-13963)
            else if(agi.gt.14963..and.agi.le.19300) then
               statax = 66. + (agi-14963.)*.104
            endif
@@ -8107,13 +8105,15 @@ c the low income tax table.
            if(agi.le.14184.) then
               statax = 0.
 	   else if(agi.le.15184.and.agi.gt.14184) then
-              statax = .67*(agi-14184)
+              statax = .067*(agi-14184)
            else if(agi.gt.15184..and.agi.le.19600) then
               statax = 67. + (agi-15184)*.1046
            endif
          endif
         endif
       endif
+      if(law.ge.2008.and.law.le.2010.and.data(2).eq.4) write(*,*) 
+     &'lowtax',statax,law
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,comnew(6)))
@@ -10705,7 +10705,6 @@ c  Grocery credit
      &+data(9)*20.
 	 if(taxinc.gt.1000)grcred=(data(7)+data(8))*gr(law)+data(9)*20.
       endif
-c     
       itc=min(data(33),.5*statax)
       polc=0.
       if(law.ge.1979)polc=min(.5*data(65),5.*data(7))
@@ -13206,10 +13205,10 @@ c Arrays for marriage credit
       dimension cel(6,2003:2007),ei(2003:2010),crmax(2003:2010),
      &cel08(7,2008:2010)
       dimension p1r(2,23),p2r(2,10),aif2(1989:2010),owner(1989:2010)
-      dimension wfc0(1999:2010,2),wfc1(1999:2010,4),wfc2(1999:2010,4)
-      dimension wfcj(2002:2010,0:2)
-      dimension rwfc0(1999:2010),rwfc1(1999:2010,3),rwfc2(1999:2010,3)
-      dimension fc0(1999:2010),fc1(1999:2010,2),fc2(1999:2010,2)
+      dimension wfc0(1999:2011,2),wfc1(1999:2011,4),wfc2(1999:2011,4)
+      dimension wfcj(2002:2011,0:2)
+      dimension rwfc0(1999:2011),rwfc1(1999:2011,3),rwfc2(1999:2011,3)
+      dimension fc0(1999:2011),fc1(1999:2011,2),fc2(1999:2011,2)
       dimension p1o(2,20),p1(2,16),p2(2,31),p2eld(2,19),p3(2,5),p2o(2,8)
       dimension p85x(2,11),p85y(2,31),p83(2,34)
      &,p82(2,27),p821(2,21),p822(2,21),p771(2,21),p772(2,21)
@@ -13297,51 +13296,51 @@ c        2001  2002   2003   2004   2005   2006  2007   2008   2009
      &          3650.,8760.,13505.,17855.,21900.,25550./
 c  y e a r      1999   2000   2001  2002  2003  2004  2005  2006  2007
       data wfc0/4540., 4620., 4760.,4960.,4960.,5110.,5230.,5390.,5600.,
-     8          5730., 5980., 5990.,
+     8          5730., 5980., 5990.,6080.,
      &          5660., 5770., 5950.,6150.,6240.,6390.,6530.,6740.,7000.,
-     8          7160., 7460., 7480./
+     8          7160., 7460., 7480.,7590./
 c  y e a r       2002   2003   2004   2005   2006   2007  2008   2009 
       data wfcj /7210., 7240., 7390., 8530., 8740., 9000.,10160.,10590.,
-     &          10610., 
+     &          10610.,12670., 
      &          17130.,17320.,17690.,19070.,19600.,20290.,21710.,22640.,
-     &          22670., 
+     &          22670.,24910., 
      &          20120.,20360.,20800.,22250.,22880.,23700.,25190.,26270.,
-     &          26310. /
+     &          26310.,28610./
 
 c  y e a r         1999   2000   2001   2002   2003   2004   2005
       data wfc1 /  6790., 6920., 7140., 7370., 7490., 7660., 7830.,
-     a             8080., 8390., 8580., 8950., 8970., 
+     a             8080., 8390., 8580., 8950., 8970., 9100.,
      &            11850.,12060.,12460.,12870.,13080.,13370.,13680.,
-     b            14100.,14650.,14990.,15630.,15650., 
+     b            14100.,14650.,14990.,15630.,15650.,15890.,
      &            13210.,13450.,13870.,14320.,14560.,14880.,15230.,
-     c            15700.,16310.,16690.,17400.,17430.,
+     c            15700.,16310.,16690.,17400.,17430.,17690.,
      &            14810.,15080.,15550.,16060.,16320.,16690.,17070.,
-     d            17600.,18290.,18710.,19510.,19540./
+     d            17600.,18290.,18710.,19510.,2*19540./
       data wfc2 /  9550., 9720.,10020.,10350.,10520.,10760.,11000.,
-     a            11350.,11790.,12060.,12570.,12600.,
+     a            11350.,11790.,12060.,12570.,12600.,12780.,
      &            14590.,14860.,15320.,15830.,16100.,16440.,16820.,
-     b            17350.,18020.,18440.,19220.,19260.,
+     b            17350.,18020.,18440.,19220.,19260.,19540.,
      &            16500.,16800.,17320.,17890.,18190.,18590.,19020.,
-     c            19610.,20380.,20840.,21730.,21770.,
+     c            19610.,20380.,20840.,21730.,21770.,22090.,
      &            17570.,17890., 18450.,19050.,19360.,19800.,20250.,
-     d            20880.,21700.,22190.,23140.,23180./
-      data rwfc0 /  .011475, 11*.019125/
-      data rwfc1 /  .0745,  11*.085 ,
-     &              .085 ,  11*.085 ,
-     &              .0513,  11*.0573/
-      data rwfc2 /  .088, 11*.1,
-     &                .2, 11*.2,
-     &             .0938, 11*.103/
+     d            20880.,21700.,22190.,23140.,23180.,23530./
+      data rwfc0 /  .011475, 12*.019125/
+      data rwfc1 /  .0745,  12*.085 ,
+     &              .085 ,  12*.085 ,
+     &              .0513,  12*.0573/
+      data rwfc2 /  .088, 12*.1,
+     &                .2, 12*.2,
+     &             .0938, 12*.103/
       data fc0 /  52., 88., 91.,94.,96.,98.,100.,103.,107.,110.,114.,
-     &         115./
+     &         115.,116./
       data fc1 /  505., 588.,607.,626.,637.,651.,665.,687.,713.,729.,
-     &            761., 762.,
+     &            761., 762.,774.,
      &            620., 706.,727.,750.,762.,779.,797.,823.,854.,874.,
-     &            911., 914./
+     &            911., 914.,927./
       data fc2 /  840., 972.,1002.,1035.,1052.,1076.,1100.,1135.,1179.,
-     8           1206.,1257.,1260.,
+     8           1206.,1257.,1260.,1278.,
      &           1222.,1360.,1402.,1447.,1472.,1506.,1540.,1587.,1651.,
-     8           1686.,1759.,1762./
+     8           1686.,1759.,1762.,1788./
       data m25 /14000.,  0.,15000.,  9.,16000.,27.,17000., 44.,
      &          18000., 62.,19000., 79.,20000.,97.,21000.,114.,
      &          22000.,132.,23000.,149., 1.e20,162./
@@ -14148,7 +14147,6 @@ c Marriage Credit Worksheet
           endif
          endif
         else if(earn.ge.ei(law)) then
-c
          a=max(0.0d0, earn - exemp - stded/2.)
          call mnrate(1,a,fedtax,law,x1,rt,data)
          b=max(0.0d0,taxinc - earn - exemp - stded/2.)
@@ -14228,7 +14226,7 @@ c Taxpayer with no children
              workcr(i) = 0.
              if (base(i).le.wfc0(law,1)) workcr(i) = rwfc0(law)*base(i)
              if(base(i).le.wfc00) then
-                 workcr(i) = fc0(law)
+                 workcr(i) = min(wfc00,fc0(law))
              else
                  workcr(i) = max(0.0d0,fc0(law) - rwfc0(law)
      &            * (base(i)-wfc00))
@@ -14248,7 +14246,7 @@ c Taxpayer with one child
              workcr(i) = 0.
              if (base(i).lt.wfc1(law,1)) workcr(i)=rwfc1(law,1)*base(i)
              if(base(i).lt.wfc1(law,2).and.base(i).ge.wfc1(law,1))
-     &   workcr(i) = fc1(law,1)
+     &   workcr(i) = min(wfc11,fc1(law,1))
              if(base(i).lt.wfc1(law,3).and.base(i).ge.wfc1(law,2))
      &   workcr(i) =rwfc1(law,2)* (base(i)-wfc1(law,2))+ fc1(law,1)
              if(base(i).lt.wfc11.and.base(i).ge.wfc1(law,3))
@@ -14272,7 +14270,7 @@ c Taxpayer with two or more children
              if (base(i).lt.wfc2(law,1))
      &   workcr(i)=rwfc2(law,1)*base(i)
              if(base(i).lt.wfc2(law,2).and.base(i).ge.wfc2(law,1))
-     &   workcr(i) = fc2(law,1)
+     &   workcr(i) = min(wfc22,fc2(law,1))
              if(base(i).lt.wfc2(law,3).and.base(i).ge.wfc2(law,2))
      &   workcr(i) =rwfc2(law,2)*
      &         (base(i)-wfc2(law,2))+fc2(law,1)

@@ -235,7 +235,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
          do 110 i=1,255
             d(i) = comnew(i)
 110      continue
-         if(data(100).eq.-1) then
+         if(data(100).le.-1) then
             write(0,*) ' d='
             write(0,'(17(10f10.2/)//)') (d(i),i=1,170)
          endif
@@ -246,7 +246,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
          fold = comnew(1)
          agiold = comnew(2)
          sold = comnew(74)
-         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
+c         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
 1300     format(16(10f10.2/)//(16(10f10.2/)//))
          frate = 0.
          srate = 0.
@@ -269,17 +269,17 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
                endif
             endif
             data(11) = data(85) + data(86)
-            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
+c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
             call tcalc(data,lawyr)
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-         if(data(100).eq.-1)write(0,*)'fnew ',fnew,snew,comnew(2)
+c         if(data(100).eq.-1)write(0,*)'fnew ',fnew,snew,comnew(2)
             frate =100*     (fnew - fold)/fdiff
             srate =100*     (snew - sold)/fdiff
-c           if(data(100).eq.-1)write(0,*) 'frate,fnew,fold,fdiff',
+c           if(data(100).le.-2)write(0,*) 'frate,fnew,fold,fdiff',
 c    & frate,fnew,fold,fdiff
-c           if(data(100).eq.-2) write(0,*) snew,sold,fdiff,
+c           if(data(100).le.-2) write(0,*) snew,sold,fdiff,
 c    & (int(s(i)),i=1,12)
             ftan  = comnew(72)
             if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
@@ -501,16 +501,16 @@ c If itemization is better, use it
         st(ii) = 0.
 20      continue
         if(data(6).ne.0) then 
-         if(data(100).eq.-1) write(0,*) 'before statax ',data(6)
+         if(data(100).le.-2) write(0,*) 'before statax ',data(6)
           call statax(data,lawsta,comnew)
-         if(data(100).eq.-1) write(0,*) 'back from statax',comnew(74)
+         if(data(100).le.-2) write(0,*) 'back from statax',comnew(74)
           data(50)=max(saletx(data,lawyr),comnew(74))
         endif
 10    continue
 11    continue
-      if(data(100).eq.-1) write(0,*) 'c66 = ',comnew(66)
+      if(data(100).le.-2) write(0,*) 'c66 = ',comnew(66)
       call sstax(data,lawyr)
-      if(data(100).eq.-1)write(0,1)(data(i),i=1,160),(comnew(i),i=
+      if(data(100).le.-2)write(0,1)(data(i),i=1,160),(comnew(i),i=
      & 1,160)
 1     format(16(10f10.2/)///16(10f10.2/)///)
       if(data(100).eq.-1)write(0,*) 'sales tax allowed ',st
@@ -717,7 +717,7 @@ c
       endif
       mst = data(2)
       if (mst.lt.1.or.mst.gt.7)
-     &write(*,*) 'Marital Status must be in range [1..7] ',
+     &write(0,*) 'Marital Status must be in range [1..7] ',
      &' Year',data(103),' Value',mst,' Record ID',data(100)
       data(3) = 1.
       if(mst.eq.3.or.mst.eq.6) data(3) = 2.
@@ -7884,8 +7884,6 @@ c For taxpayers who take itemized deductions before 1998
 	   statax = min(statax,stath+statw)
          endif
       endif
-      if(law.ge.2008.and.law.le.2010.and.data(2).eq.4) write(*,*) 
-     &'taxbc',statax,law
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax
 c 1998 - 2002 Working Taxpayer Credit
@@ -8112,8 +8110,6 @@ c the low income tax table.
          endif
         endif
       endif
-      if(law.ge.2008.and.law.le.2010.and.data(2).eq.4) write(*,*) 
-     &'lowtax',statax,law
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,comnew(6)))

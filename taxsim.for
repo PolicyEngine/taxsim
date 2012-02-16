@@ -2791,7 +2791,7 @@ c
      &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
      &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
      &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1100.,1400.,
-     &            1450.,1050.,1450.,1450.,1050.,1450.,1450.,1050.,1450./
+     &            1450.,1150.,1450.,1450.,1150.,1450.,1450.,1150.,1450./
       data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
      & 48000.,2*90000.,3*48000./
       data edphhs /4*50000.,2*51000.,52000.,53000.,55000.,57000.,
@@ -3778,6 +3778,7 @@ c
       if (lawyr.le.1996) then
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
+        if(ltg.gt.1) then
       	 xl37 = ltg - min(data(115),capgn)
 	 xl38 = data(115)
 	 xl39 = min(xl37+xl38,ltg)
@@ -3817,6 +3818,15 @@ c line14 from sch D worksheet
          amtr25 = .25*(min(ltg,alminc) - xl46)
 	 tamt2 = amtr5 + amtr15 + amtr25
 	 tamt = tamt1 + tamt2
+        else
+         if(alminc.le.175000) then
+	   tamt1 = almr1*alminc
+         else
+	   tamt1 = almr2*alminc - almbak
+         endif
+         tamt2 = 0.
+	 tamt = tamt1 + tamt2
+        endif
       endif
       if(lawyr.le.1993) then  
          amtftc = data(34)
@@ -4022,6 +4032,7 @@ c
 c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,max(0.0d0,earned))
+	 if(lawyr.eq.2011) ssmtax = .0565*min(cssmax,max(0.0d0,earned))
          if (ideps.gt.2.) then
             if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2013) then
               xline5 = max(0.0d0,ssmtax-earncr)
@@ -4233,8 +4244,8 @@ c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2012).and.extnd(44).eq.0)
      & 	earlim = .3
         tenpct = max(0.0d0,eapct(lawyr)*(earnch - 10000.*earlim))
-	if(lawyr.gt.2010) tenpct = max(0.0d0,
-     &  eapct(lawyr)*(earnch - 10000.*earlim*xndx/xndxa(2010)))
+	if(lawyr.gt.2011) tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earnch - 10000.*earlim*xndx/xndxa(2011)))
         chcr1 = min(precrd-chcred,tenpct)
 	
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
@@ -4278,7 +4289,7 @@ c
         credit = taxbca
         rate=reic+raddcr+ralm
         if(pssa.eq.1.and.peic.eq.1.and.agi.gt.earned) rate = 1.5*rate
-      endif
+      endif 
       taxaft = taxbc+almtax-credit
       tax = taxaft - earncr - chcr1 - hoperf - wpaycr
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid 

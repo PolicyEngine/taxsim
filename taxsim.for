@@ -3779,7 +3779,7 @@ c
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
         if(ltg.gt.1) then
-      	 xl37 = ltg - min(data(115),capgn)
+      	 xl37 = ltg - max(0.0d0,min(data(115),capgn))
 	 xl38 = data(115)
 	 xl39 = min(xl37+xl38,ltg)
 	 xl40 = min(alminc,xl39)

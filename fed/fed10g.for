@@ -2390,7 +2390,7 @@ c
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
-      if(lawyr.ge.2008.and.(lawyr.le.2010.or.extnd(2).eq.1))
+      if(lawyr.ge.2008.and.(lawyr.le.2012.or.extnd(2).eq.1))
      & iramax = 5000.
 c for joint returns
       if(data(2).eq.2) then

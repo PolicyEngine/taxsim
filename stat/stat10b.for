@@ -1432,8 +1432,8 @@ c the low income tax table.
              if(agi.le.20676.) then
                 statax = 0.
              else if(agi.le.21676.and.agi.gt.20676) then
-              statax = 1.08*(agi-20676)
-             else if(agi.gt.21676..and.agi.le.27800) then
+              statax = .108*(agi-20676)
+             else if(agi.gt.21676.and.agi.le.27800) then
                 statax = 108. + (agi-21676)*.124755
              endif
            endif
@@ -3232,9 +3232,9 @@ c Taxpayer may not claim both the Low Income Credit and the EITC.
       statax = min(stat1,stat2)
       if(statax.eq.stat1) then
          credit = credit + ycr + pcred
-      else if (statax.eq.stat2) then
+       else if (statax.eq.stat2) then
          credit = credit + earncr + pcred
-      endif
+       endif
 c  Property tax credit is a refund
       statax = statax - pcred
       return

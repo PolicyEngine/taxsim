@@ -161,7 +161,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       data(19)  = x(10)
       data(20)  = x(11)
       data(91)  = x(12)
-      data(93)  = x(13)
+      data(41)  = x(13)
       if(extnd(54).eq.1) then
         data(93) = 0.
         data(58)=x(13)
@@ -172,7 +172,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       data(64)  = x(17)
       data(82)  = x(18)
       data(159) = data(11) + data(12) + data(19) + data(20)
-     &          + data(93) + data(82) + data(91)
+     &          + data(93) + data(82) + data(91) + data(41)
       lawyr     = x(2)
       data(208) = int(x(19))
       if(data(64).gt.0) then 
@@ -3014,14 +3014,14 @@ c
       gshort = data(68)
       glong = data(70)
       fullcg = gshort+glong
+      if(lawyr.ge.1997) fullcg = fullcg + data(18)
       capgn = fullcg
       capgn = max(capgn,-3000.0d0/sepret)
       ltg = 0.
       if(lawyr.ge.1997.and.fullcg.gt.0.) then
-         if(glong.gt.0..and.gshort.ge.0.) ltg = glong
-         if(glong.gt.0..and.gshort.lt.0.) ltg = fullcg
+         if(glong+data(18).gt.0..and.gshort.ge.0.) ltg = glong+data(18)
+         if(glong+data(18).gt.0..and.gshort.lt.0.) ltg = fullcg
       endif
-      if(lawyr.ge.1997) ltg = ltg + data(18)
 c HDP
       if(data(176)+data(177).gt.0) then
         divall = data(176)+data(177)
@@ -3071,7 +3071,7 @@ c Unemployment compensation exclusion -- ARRA 2009
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
      & untax = max(0.0d0,untax -2400.)
       ti = capgn+data(11)+divall+data(14)+data(20)+
-     & data(22)+data(23)+data(72)+schede+data(17)+data(18)+
+     & data(22)+data(23)+data(72)+schede+data(17)+
      & data(21)+data(24)+data(19)+untax
 c
 c     Keoughs & ira
@@ -3087,7 +3087,7 @@ c
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
-      if(lawyr.ge.2008.and.(lawyr.le.2010.or.extnd(2).eq.1))
+      if(lawyr.ge.2008.and.(lawyr.le.2012.or.extnd(2).eq.1))
      & iramax = 5000.
 c for joint returns
       if(data(2).eq.2) then
@@ -3158,6 +3158,9 @@ c
       if(lawyr.eq.2007) phase=filing(mstat,62000.,103000.,62000.,62000.)
       if(lawyr.eq.2008) phase=filing(mstat,63000.,105000.,63000.,63000.)
       if(lawyr.eq.2009) phase=filing(mstat,65000.,105000.,65000.,65000.)
+      if(lawyr.eq.2010) phase=filing(mstat,66000.,109000.,66000.,66000.)
+      if(lawyr.eq.2011) phase=filing(mstat,66000.,110000.,66000.,66000.)
+      if(lawyr.ge.2012) phase=filing(mstat,68000.,112000.,68000.,68000.)
       range = 10000.
       agira=agi
       if (agi.gt.phase) then
@@ -3954,7 +3957,7 @@ c Disqualified Income for years 1997+
           disqy =  max(0.0d0,capgn)+divall+data(14)+data(41)+
      &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
      &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
-     &	  max(0.0d0,data(79))
+     &	  max(0.0d0,data(79))+max(0.0d0,data(19))
 	  dyeic = 0.
           if(disqy.gt.dylim) then
 c extnd(56) turns off the smoothing of the EIC with respect to property income

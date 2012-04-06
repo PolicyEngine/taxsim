@@ -504,7 +504,7 @@ c If itemization is better, use it
          if(data(100).le.-2) write(0,*) 'before statax ',data(6)
           call statax(data,lawsta,comnew)
          if(data(100).le.-2) write(0,*) 'back from statax',comnew(74)
-          data(50)=max(saletx(data,lawyr),comnew(74))
+          data(50)=max(saletx(data,lawyr),comnew(74),0.)
         endif
 10    continue
 11    continue
@@ -22130,7 +22130,7 @@ c for years past LASTYR, use LASTYR and deflate data
       else
          iy = lawyr
       endif
-      hy = comnew(2)+data(91)-data(79)+data(41)
+      hy = comnew(2)+data(91)-comnew(79)+data(41)
       dhy = (xndxa(iy)/xndxa(lawyr))*hy
       is = data(6)
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then

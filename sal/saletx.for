@@ -62,6 +62,7 @@ c for years past LASTYR, use LASTYR and deflate data
       saletx = 0.
       is = data(6)
       iy = lawyr
+      if(is.gt.51) return
       if(is.eq.0..or.iy.lt.2004) return
       if(iy.lt.2004..or.iy.gt.2013) then
          write(*,*) lawyr, ' out of range for sales tax calculator'
@@ -72,7 +73,7 @@ c for years past LASTYR, use LASTYR and deflate data
       else
          iy = lawyr
       endif
-      hy = comnew(2)+data(91)-data(79)+data(41)
+      hy = comnew(2)+data(91)-comnew(79)+data(41)
       dhy = (xndxa(iy)/xndxa(lawyr))*hy
       is = data(6)
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then

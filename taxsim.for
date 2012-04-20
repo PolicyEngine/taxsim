@@ -258,7 +258,7 @@ c         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
                 fdiff = sgn*diff
               endif
             data(mtr) = datamtr + fdiff
-            data(159) = data159 + fdiff
+            if(mtr.lt.47.or.mtr.gt.63)data(159) = data159 + fdiff
             if(mtr.eq.11) then
                if(data11.ne.0) then
                   data(85) = data85 + fdiff*(data85/data11)
@@ -623,6 +623,9 @@ c If itemization is better, use it
         write(*,2) '  22. Child Tax Credit*17/22 98+',  d(81),c(81)
         else
         write(*,2) '  22. Child Tax Credit          ',  d(81),c(81)
+        endif
+        if(lawyr.eq.2009.or.lawyr.eq.2010) then 
+        write(*,2) '      Make Work Pay Crdt 2009-10',  d(94),c(94)
         endif
         write(*,2) '  23  Refundable Part           ',  d(93),c(93)
         write(*,2) '  24. Child Care Credit 76+     ',  d(53),c(53)
@@ -13216,6 +13219,7 @@ c reduction of credit for hy over a certain amount
         if(data(159).gt.all) then
           over=(max(data(159)-all,0.0d0))/1000.
 	  pcred=max(0.0d0,(pcred-.1*pcred*over))
+        if(data(100).eq.-3)write(0,*)'pcred4 ',pcred,over
         endif
         pcred=min(pcred,1200.0d0)
       endif

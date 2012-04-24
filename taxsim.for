@@ -274,13 +274,12 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-c         if(data(100).eq.-1)write(0,*)'fnew ',fnew,snew,comnew(2)
             frate =100*     (fnew - fold)/fdiff
             srate =100*     (snew - sold)/fdiff
-c           if(data(100).le.-2)write(0,*) 'frate,fnew,fold,fdiff',
-c    & frate,fnew,fold,fdiff
-c           if(data(100).le.-2) write(0,*) snew,sold,fdiff,
-c    & (int(s(i)),i=1,12)
+            if(data(100).le.-2)write(0,*) 'frate,fnew,fold,fdiff',
+     & frate,fnew,fold,fdiff
+            if(data(100).le.-2) write(0,*) snew,sold,fdiff,
+     & (int(s(i)),i=1,12)
             ftan  = comnew(72)
             if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
          endif
@@ -6646,11 +6645,11 @@ c
 c
       subroutine fslaw(data,lawyr)
       implicit double precision(a-h,o-z)
-      parameter(lastat=2008)
+      parameter(lastat=2011)
       dimension data(255),ds(255),coms(255)
       common/newshr/comnew(255)
       common /xndxac/ xndxa(1981:2013)
-
+c DO NOT FORGET TO UPDATE parameter(lastat=2011) EVERY YEAR
       if(data(6).lt.1.or.lawyr.lt.1977) then
          call nlaw(data,lawyr)
 	 return
@@ -7959,53 +7958,43 @@ c the low income tax table.
       if(sep.eq.1.and.law.ge.1991)then
         if(mst.eq.1.and.agi.le.11400.) then
          if(law.le.1997) then
-          if(agi.le.4500) statax=0.
-	  if(agi.gt.4500.and.agi.le.5500)statax = .026*(agi-4500)
+          if(agi.le.5500) statax=0.
           if(agi.gt.5500.and.agi.le.8400)statax = 26 + (agi-5500)*.01
           if(agi.gt.8400.)statax = 106 + (agi-8400)*.02
          else if(law.ge.1998.and.law.le.2006) then
-          if(agi.le.6800) statax = 0.
-	  if(agi.gt.6800.and.agi.le.7800) statax = .021*(agi-6800)
+          if(agi.le.7800) statax = 0.
           if(agi.gt.7800.and.agi.le.11400)statax = 21. + (agi-7800)*.034
        	 else if(law.eq.2007) then
-          if(agi.le.9200) statax = 0.
-	  if(agi.gt.9200.and.agi.le.10200) statax = .029*(agi-9200)  
+          if(agi.le.10200) statax = 0.
           if(agi.gt.10200.and.agi.le.13500)statax = 29.+
      &	  (agi-10200)*.073939394
       	 else if(law.eq.2008) then
-          if(agi.le.9506) statax = 0.
-	  if(agi.gt.9506.and.agi.le.10506) statax = .033*(agi-9506)  
+          if(agi.le.10506) statax = 0.
           if(agi.gt.10506.and.agi.le.13900)statax = 33. + 
      &	  (agi-10506)*.07424867          
 	 else if(law.eq.2009) then
-          if(agi.le.9526) statax = 0.
-	  if(agi.gt.9526.and.agi.le.10526) statax = .032*(agi-9526)  
+          if(agi.le.10526) statax = 0.
           if(agi.gt.10526.and.agi.le.13800)statax = 32. + 
      &	  (agi-10526)*.068
 	 else if(law.eq.2010) then
-          if(agi.le.9681) statax = 0.
-	  if(agi.gt.9681.and.agi.le.10681) statax = .033*(agi-9681)  
+          if(agi.le.10681) statax = 0.
           if(agi.gt.10681.and.agi.le.14000)statax = 33. + 
      &	  (agi-10681)*.075
          else if(law.eq.2011) then
-          if(agi.le.9940) statax = 0.
-	  if(agi.gt.9940.and.agi.le.10940) statax = .035*(agi-9940)  
+          if(agi.le.10940) statax = 0.
           if(agi.gt.10940.and.agi.le.14400)statax = 35. + 
      &	  (agi-10940)*.075
          endif         
         else if(mst.eq.2.or.mst.eq.5) then
          if(law.le.1997) then
-          if(agi.le.9000) statax = 0.
-          if(agi.gt.9000.and.agi.le.10000) statax = .071*(agi-9000)
+          if(agi.le.10000) statax = 0.
           if(agi.gt.10000.and.agi.le.13000)statax = 71. + 
      &	  (agi-10000)*.01467
           if(agi.gt.13000.and.agi.le.16200)statax = 230. + 
      &	  (agi-13000)*.03
          else if(law.ge.1998.and.law.le.2006) then
-           if(agi.le.14500) then
+           if(agi.le.15500) then
               statax = 0.
-           else if(agi.le.15500..and.agi.gt.14500) then
-              statax = .0785*(agi-14500)
            else if(agi.le.16000..and.agi.gt.15500) then
               statax = 78.5+(agi-15500)*.015
            else if(agi.le.16200..and.agi.gt.16000) then
@@ -8013,90 +8002,70 @@ c the low income tax table.
            endif
          else if(law.eq.2007) then
            if(data(8).le.1) then
-             if(agi.le.16200) then
+             if(agi.le.17200) then
                 statax = 0.
-	     else if(agi.le.17200.and.agi.gt.16200) then
-                statax = .066*(agi-16200)
              else if(agi.gt.17200.and.agi.le.21400) then
                 statax = 66. + (agi-17200.)*.1121412857
              endif
            else if(data(8).ge.2) then
-	     if(agi.le.19700.) then
+	     if(agi.le.20700.) then
                 statax = 0.
-	     else if(agi.le.20700.and.agi.gt.19700) then
-                statax = .097*(agi-19700)
              else if(agi.gt.20700..and.agi.le.26700) then
                 statax = 97. + (agi-20700)*.123333
 	     endif
            endif
          else if(law.eq.2008) then
            if(data(8).le.1) then
-             if(agi.le.16716.) then
+             if(agi.le.17716.) then
                 statax = 0.
-	     else if(agi.le.17716.and.agi.gt.16716) then
-              statax = .074*(agi-16716)
              else if(agi.gt.17716.and.agi.le.22000) then
                 statax = 74. + (agi-17716)*.112745098
              endif
            else if(data(8).ge.2) then
-             if(agi.le.20321.) then
+             if(agi.le.21321.) then
                 statax = 0.
-             else if(agi.le.21321.and.agi.gt.20321) then
-                statax = .107*(agi-20321)
 	     else if(agi.gt.21321..and.agi.le.27400) then
                 statax = 107. + (agi-21321)*.124198
              endif
            endif
 	 else if(law.eq.2009) then
            if(data(8).le.1) then
-             if(agi.le.16749.) then
+             if(agi.le.17749.) then
                 statax = 0.
-             else if(agi.le.17749.and.agi.gt.16749) then
-                statax = .073*(agi-16749)
              else if(agi.gt.17749..and.agi.le.21900) then
                 statax = 73. + (agi-17749.)*.113
              endif
            else if(data(8).ge.2) then
-             if(agi.le.20362.) then
+             if(agi.le.21362.) then
                 statax = 0.
-             else if(agi.le.21362.and.agi.gt.20362) then
-                statax = .107*(agi-20362)
              else if(agi.gt.21362..and.agi.le.27400) then
                 statax = 107. + (agi-21362.)*.1235
              endif
            endif
 	 else if(law.eq.2010) then
            if(data(8).le.1) then
-             if(agi.le.17011.) then
+             if(agi.le.18011.) then
                 statax = 0.
-             else if(agi.le.18011.and.agi.gt.17011) then
-              statax = .076*(agi-17011)
              else if(agi.gt.18011..and.agi.le.22400) then
                 statax = 76. + (agi-18011.)*.11255
              endif
            else if(data(8).ge.2) then
-             if(agi.le.20676.) then
+             if(agi.le.21676.) then
                 statax = 0.
-             else if(agi.le.21676.and.agi.gt.20676) then
-              statax = .108*(agi-20676)
              else if(agi.gt.21676.and.agi.le.27800) then
                 statax = 108. + (agi-21676)*.124755
              endif
            endif
 	 else if(law.eq.2011) then
            if(data(8).le.1) then
-             if(agi.le.17448.) then
+             if(agi.le.18448.) then
                 statax = 0.
-             else if(agi.le.18448.and.agi.gt.17448) then
-              statax = .078*(agi-17488)
              else if(agi.gt.18448.and.agi.le.22400) then
                 statax = 78. + (agi-18448.)*.1137
              endif
            else if(data(8).ge.2) then
-             if(agi.le.21202) then
+             if(agi.le.22202) then
                 statax = 0.
-             else if(agi.le.22202.and.agi.gt.21202) then
-              statax = 0.112*(agi-21202)
              else if(agi.gt.22202.and.agi.le.27800) then
                 statax = 112. + (agi-22202)*.1243
              endif
@@ -8104,20 +8073,16 @@ c the low income tax table.
          endif
         else if(mst.eq.4.or.mst.eq.7) then
          if(law.le.1997) then
-           if(agi.le.6200.) then
-           statax=0.
-	   else if(agi.le.7200.and.agi.gt.6200) then
-           statax = .042*(agi-6200)
+           if(agi.le.7200.) then
+             statax=0.
            else if(agi.le.11600..and.agi.gt.7200) then
-           statax=42.+max(0.0d0,agi-7400)*.0119
+             statax=42.+max(0.0d0,agi-7400)*.0119
            else if(agi.le.16200..and.agi.gt.11600) then
-           statax=189.+(agi-11600)*.03
+             statax=189.+(agi-11600)*.03
            endif
          else if (law.ge.1998.and.law.le.2006) then
-           if(agi.le.11100.) then
+           if(agi.le.12100.) then
               statax = 0.
-           else if(agi.le.12100.and.agi.gt.11100) then
-              statax = .041*(agi-11100)
            else if(agi.le.13000..and.agi.gt.12100) then
               statax = 41.+(agi-12100)*.01
            else if(agi.le.15200.and.agi.gt.13000) then
@@ -8126,42 +8091,32 @@ c the low income tax table.
                statax = 200.5+(agi-15200)*.025
            endif
 	 else if (law.eq.2007) then
-           if(agi.le.13500.) then
+           if(agi.le.14500.) then
               statax = 0.
-	   else if(agi.le.14500.and.agi.gt.13500) then
-              statax = .059*(agi-13500)
 	   else if(agi.gt.14500..and.agi.le.19000) then
               statax = 59. + (agi-14500.)*.102666
            endif
 	 else if (law.eq.2008) then
-           if(agi.le.13935.) then
+           if(agi.le.14935.) then
               statax = 0.
-           else if(agi.le.14935.and.agi.gt.13935) then
-              statax = .067*(agi-13935)
            else if(agi.gt.14935..and.agi.le.19400) then
               statax = 67. + (agi-14935.)*.103471
            endif
 	 else if (law.eq.2009) then
-           if(agi.le.13963.) then
+           if(agi.le.14963.) then
               statax = 0.
-           else if(agi.le.14963.and.agi.gt.13963) then
-              statax = .066*(agi-13963)
            else if(agi.gt.14963..and.agi.le.19300) then
               statax = 66. + (agi-14963.)*.104
            endif
 	 else if (law.eq.2010) then
-           if(agi.le.14184.) then
+           if(agi.le.15184) then
               statax = 0.
-	   else if(agi.le.15184.and.agi.gt.14184) then
-              statax = .067*(agi-14184)
            else if(agi.gt.15184..and.agi.le.19600) then
               statax = 67. + (agi-15184)*.1046
            endif
 	 else if (law.eq.2011) then
-           if(agi.le.17539.) then
+           if(agi.le.18539.) then
               statax = 0.
-	   else if(agi.le.18539.and.agi.gt.17539) then
-              statax = .097*(agi-17539)
            else if(agi.gt.18539..and.agi.le.22900) then
               statax = 97. + (agi-18540)*.1365
            endif
@@ -13219,9 +13174,8 @@ c reduction of credit for hy over a certain amount
         if(data(159).gt.all) then
           over=(max(data(159)-all,0.0d0))/1000.
 	  pcred=max(0.0d0,(pcred-.1*pcred*over))
-        if(data(100).eq.-3)write(0,*)'pcred4 ',pcred,over
         endif
-        pcred=min(pcred,1200.0d0)
+	pcred=min(pcred,1200.0d0)
       endif
 c fuel credit - Home Heating Credit Claim
       fuel = 0.
@@ -21115,6 +21069,7 @@ c   Updated through 2010
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+      real inrst
       dimension data(255),comnew(255)
 c     tab names denote /S ingle or M arried/,/# of people over 65/,
 c       and the /year/

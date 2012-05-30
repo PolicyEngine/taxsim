@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
-c   Modified 10/03/2011  extnd(56)          National Bureau of Economic Research
+c   Modified 10/03/2011  extnd(57)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -1921,11 +1921,11 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,paddcr,raddcr,divq,divo,taxng,sch10,sch20,sch25,
-     &pdedy,c142,c143,c144,c145,c146,c147,c148,c149,c150,
+     &pdedy,bppamt,bppeic,crdlost,pedu,redu,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
       dimension data(255),dy(1997:2013),ealim(2001:2013),
-     & eapct(2001:2013),exclds(1998:2013)
+     & eapct(2001:2013),exclds(1998:2013) 
       dimension zbrack(3,1987:2013), bbrack(3,1987:2013)
       dimension pinta(1987:1991),dstded(1987:2013),exem(1987:2013)
       dimension phas(1991:2013),chmax(1998:2013),zbrmin(1987:2013)
@@ -2447,28 +2447,28 @@ c
 c
 c     Phaseout of ira
 c
-      phase = filing(mstat,25000.,40000.,25000.,20000.)*xndx
-      if(lawyr.eq.1997) phase=filing(mstat,35000.,50000.,35000.,35000.)
-      if(lawyr.eq.1998) phase=filing(mstat,40000.,60000.,40000.,40000.)
-      if(lawyr.eq.1999) phase=filing(mstat,41000.,61000.,41000.,41000.)
-      if(lawyr.eq.2000) phase=filing(mstat,42000.,62000.,42000.,42000.)
-      if(lawyr.eq.2001) phase=filing(mstat,43000.,63000.,43000.,43000.)
-      if(lawyr.eq.2002) phase=filing(mstat,44000.,64000.,44000.,44000.)
-      if(lawyr.eq.2003) phase=filing(mstat,50000.,70000.,50000.,50000.)
-      if(lawyr.eq.2004) phase=filing(mstat,55000.,75000.,55000.,55000.)
-      if(lawyr.eq.2005) phase=filing(mstat,60000.,80000.,60000.,60000.)
-      if(lawyr.eq.2006) phase=filing(mstat,60000.,85000.,60000.,85000.)
-      if(lawyr.eq.2007) phase=filing(mstat,62000.,103000.,62000.,62000.)
-      if(lawyr.eq.2008) phase=filing(mstat,63000.,105000.,63000.,63000.)
-      if(lawyr.eq.2009) phase=filing(mstat,65000.,105000.,65000.,65000.)
-      if(lawyr.eq.2010) phase=filing(mstat,66000.,109000.,66000.,66000.)
-      if(lawyr.eq.2011) phase=filing(mstat,66000.,110000.,66000.,66000.)
-      if(lawyr.ge.2012) phase=filing(mstat,68000.,112000.,68000.,68000.)
+      phaira = filing(mstat,25000.,40000.,25000.,20000.)*xndx
+      if(lawyr.eq.1997) phaira=filing(mstat,35000.,50000.,35000.,35000.)
+      if(lawyr.eq.1998) phaira=filing(mstat,40000.,60000.,40000.,40000.)
+      if(lawyr.eq.1999) phaira=filing(mstat,41000.,61000.,41000.,41000.)
+      if(lawyr.eq.2000) phaira=filing(mstat,42000.,62000.,42000.,42000.)
+      if(lawyr.eq.2001) phaira=filing(mstat,43000.,63000.,43000.,43000.)
+      if(lawyr.eq.2002) phaira=filing(mstat,44000.,64000.,44000.,44000.)
+      if(lawyr.eq.2003) phaira=filing(mstat,50000.,70000.,50000.,50000.)
+      if(lawyr.eq.2004) phaira=filing(mstat,55000.,75000.,55000.,55000.)
+      if(lawyr.eq.2005) phaira=filing(mstat,60000.,80000.,60000.,60000.)
+      if(lawyr.eq.2006) phaira=filing(mstat,60000.,85000.,60000.,85000.)
+      if(lawyr.eq.2007)phaira=filing(mstat,62000.,103000.,62000.,62000.)
+      if(lawyr.eq.2008)phaira=filing(mstat,63000.,105000.,63000.,63000.)
+      if(lawyr.eq.2009)phaira=filing(mstat,65000.,105000.,65000.,65000.)
+      if(lawyr.eq.2010)phaira=filing(mstat,66000.,109000.,66000.,66000.)
+      if(lawyr.eq.2011)phaira=filing(mstat,66000.,110000.,66000.,66000.)
+      if(lawyr.ge.2012)phaira=filing(mstat,68000.,112000.,68000.,68000.)
       range = 10000.
       agira=agi
-      if (agi.gt.phase) then
+      if (agi.gt.phaira) then
          agira=agi
-         ira = ira*(1.-(agi-phase)/(range))
+         ira = ira*(1.-(agi-phaira)/(range))
          if (ira.lt.0.) ira = 0.
       endif
       agi = agi-ira
@@ -2585,19 +2585,27 @@ c deducp - total amount of item. deductions before phaseout.
 c Needed for state tax calculator
       deducp = deduc1+deduc2
 c Deductions phase-out indicator
-      pded = 0
-      dedphs = 0
-      dlim1=0
-      dlim2=0
+      pded = 0.
+      dedphs = 0.
+      dlim1 = 0.
+      dlim2 = 0.
       if (lawyr.ge.1991) then
          phase = phasa/sepret
          dlim1 = .03*max(0.0d0,agi-phase)
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
-         if(lawyr.le.2005.or.(lawyr.ge.2013.and.extnd(3).ne.1))
-     &    dedphs = min(dlim1,dlim2)
-         if(lawyr.eq.2006.or.lawyr.eq.2007)dedphs=2*min(dlim1,dlim2)/3.
-         if(lawyr.eq.2008.or.lawyr.eq.2009)dedphs=min(dlim1,dlim2)/3.
-         if(lawyr.ge.2010.and.lawyr.le.2012) dedphs = 0
+         if(lawyr.eq.2006.or.lawyr.eq.2007)then
+	    dlim1 = 2*dlim1/3
+	    dlim2 = 2*dlim2/3
+         endif
+         if(lawyr.eq.2008.or.lawyr.eq.2009) then
+	    dlim1 = dlim1/3
+	    dlim2 = dlim2/3
+         endif
+         if(lawyr.ge.2010.and.lawyr.le.2012) then
+	    dlim1 = 0.
+	    dlim2 = 0.
+         endif 
+         dedphs = min(dlim1,dlim2)
 c if extnd(8) ne 0 turns off deduction phase out
          if(extnd(8).ne.0) dedphs = 0.
          deduc1 = deduc1 - dedphs
@@ -2760,7 +2768,8 @@ c Exemptions Phase-out Indicator
 c a flag to turn off the personal exemption
       if(extnd(14).ne.0.0d0) amex = 0.
       pexem = 0.
-      if(amex.gt.0.and.exphs.gt.0) pexem=1.
+      if(amex.gt.0.and.exphs.gt.0.and.agi-exmphl.le.122500/sepret) 
+     & pexem=1.
 c taxable income
       if (data(105).eq.0.) then
         taxin1 = yad-amex-zbr
@@ -3042,7 +3051,7 @@ c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)
       if(lawyr.ge.1998.and.data(105).gt.0.0d0)
-     &     exclnt = min(exclnt,exds+earned)
+     &     exclnt = max(0.0d0,min(exclnt,exds+earned))
       alminc = max(0.0d0,alminy-exclnt)
       if (lawyr.ge.1997) then
 c       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
@@ -3145,6 +3154,15 @@ c line14 from sch D worksheet
       if (almtax.gt.0.) almpay = 1.
       if(lawyr.le.1999)taxbca = taxbc
       if(lawyr.ge.2000)taxbca = taxbc + almtax
+      bpamt = 0.
+      if(almtax.gt.0) then
+         if(alminc.le.175000.) then 
+	    bpamt = alminc
+         else
+	    bpamt = alminc - 175000
+         endif
+      endif
+      bppamt = taxinc - (alminc - bpamt)
 c Credits
 c Child care credit
       ncccr = 0
@@ -3170,8 +3188,16 @@ c Child care credit
 c Indicator for Child Care Credit Phaseout
       pchild = 0.
       rchild=0.
-      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0) pchild = 1.
+      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0.and.
+     & (lawyr.le.2002.or.lawyr.ge.2013)) pchild = 1.
+      if(chr.gt..2.and.chr.lt..35.and.chcr.gt.0.and.
+     & (lawyr.gt.2002.and.lawyr.lt.2013)) pchild = 1.
       if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
+      if(extnd(57).gt.0) then
+         chcr = extnd(57)*child
+	 pchild = 0.
+	 rchild = 0
+      endif 
 c Elder credit
       elder = data(32)
       exagi = agi-10000./sepret
@@ -3205,6 +3231,8 @@ c Indicator for EIC Phase-out
       peic = 0.
       reic = 0
       dep = 2.
+      am = 0.
+      ym = 0. 
       if(lawyr.ge.2009.and.lawyr.le.2012) dep = 3.
       eic = min(data(8),dep)
       ieic = int(max(0.0d0,min(eic,data(8)-data(107)-data(108))))
@@ -3214,12 +3242,10 @@ c Indicator for EIC Phase-out
       modagi = agi
       if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
       if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
-      if(lawyr.eq.1997.and.data(17).lt.0.and.lawyr.le.2002)
-     & modagi = modagi - .5*data(17)
+      if(lawyr.eq.1997.and.data(17).lt.0) modagi = modagi - .5*data(17)
       if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
      & modagi = modagi - .75*data(17)
-      if(modagi.lt.0) modagi = 0.
-      if (nearn.gt.0.and.modagi.ge.0.)then
+      if (nearn.gt.0) then
 c EITC parameters
          rtbs = rtb(lawyr,ieic)
 	 rtlw = rtl(lawyr,ieic)
@@ -3278,8 +3304,24 @@ c (if joint -- both should be aged )
 c if reported eitc is 0
          if(data(203).eq.3) earncr = 0
          if(extnd(13).ne.0.0d0) earncr = 0.
-         if(earncr.eq.0) reic = 0.
+         if(data(93).eq.0.and.earny.gt.0) then
+c data93 is EIC claimed by the taxpayer
+	    earncr = 0.
+	    reic = 0.
+	    peic = 0.
+         endif
       endif
+      bpeic = max(0.0d0,earny-am)
+      if(earncr.gt.0) then
+          if(earny.gt.0.and.earny.le.crm/rtbs) then
+	     bpeic = earny
+	  else if(earny.gt.crm/rtbs.and.earny.le.ym) then     
+	     bpeic = earny - crm/rtbs
+	  else if(earny.gt.ym.and.earny.le.am) then     
+	     bpeic = earny - ym
+          endif
+      endif	
+      bppeic = taxinc - (earny - bpeic)
 c
 c  New credits from TRA97
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
@@ -3347,6 +3389,9 @@ c Additional Child Tax Credit
               chcr1 = min(xline5,xline8)
             endif
          endif
+	 if(chcr1.gt.0) then
+           if(chcr1.eq.xline8) raddcr = rgrate
+	 endif
          chcred = ctcred
          if(extnd(15).ne.0.0d0) chcred = 0.
 c
@@ -3396,8 +3441,13 @@ c ARRA 2009 -phaseouts for American Opportunity Credit
             endif
          endif
          if (agi.ge.phase2.or.data(03).eq.2.) edcred = 0.
-         if (agi.gt.phase1.and.agi.lt.phase2.and.int(data(03)).ne.2)
-     & edcred = edcred*(phase2-agi)/(10000.*data(07))
+	 pedu = 0.
+	 redu = 0.
+         if (agi.gt.phase1.and.agi.lt.phase2.and.int(data(03)).ne.2)then
+	     pedu = 1.
+	     redu = 100*edcred/(10000.*data(07))
+             edcred = edcred*(phase2-agi)/(10000.*data(07))
+         endif
       endif
 c
 c  Stacking Credits: old credits first, child and education credits last
@@ -3407,9 +3457,9 @@ c
       totcr = newcr+oldcr
 c
       hoperf = 0.
-      if (taxbca.lt.oldcr) then
+      if (taxbca.lt.chcr+elder+edcred+data(34)) then
 c ARRA 2009 American Opprtunity Credit (refundable part)
-         if((lawyr.eq.2009.or.lawyr.eq.2012).and.
+         if((lawyr.ge.2009.or.lawyr.le.2012).and.
      &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope
 	 chcred = 0.
          edcred = 0.
@@ -3418,25 +3468,31 @@ c ARRA 2009 American Opprtunity Credit (refundable part)
       endif
       if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
 c ARRA 2009 American Opportunity Credit (refundable part)
-         if((lawyr.eq.2009.or.lawyr.eq.2012).and.
+         if((lawyr.ge.2009.or.lawyr.le.2012).and.
      &  	 int(extnd(44)).eq.0.and.hope.gt.0) then
 c tax after old ref + child + life credits
            taxtmp = taxbca - oldcr - chcred - life
            if(taxtmp.le.0.0d0)then
 	      hoperf = .4*hope
            else
-              hoperf = .4*(hope-(taxbca-taxtmp))
+              hoperf = .4*max(0.0d0,hope-(taxbca-taxtmp))
 	      hope = taxbca - taxtmp
            endif
+	   if(lawyr.le.2008) hoperf = 0.
          else
            split = (taxbca-oldcr)/newcr
-           chcred = split*chcred
-           edcred = split*edcred
-	   hope = split*hope
-           life = split*life
+c           chcred = split*chcred
+c           edcred = split*edcred
+c	   hope = split*hope
+c           life = split*life
 	 endif
       endif
       credit = oldcr+chcred+edcred
+      if(lawyr.ge.2000) then
+        crdlost = max(0.0d0,credit - taxbc - almtax)
+      else
+        crdlost = max(0.0d0,chcr + elder + precrd - taxbc)
+      endif 
 c Phase-out Indicator for SS Benefits
       rssa=0.
       if(pssa.eq.1) then
@@ -3470,10 +3526,9 @@ c Phase-out Indicator for Rental Loss
 c Phase-out Indicator for ira
        pira = 0
        rira=0.
-       if(agira.gt.filing(mstat,25000.,40000.,25000.,20000.)*xndx.
-     &  and.data(29).gt.0.and.ira.gt.0) then
+       if(agira.gt.phaira.and.data(29).gt.0.and.ira.gt.0) then
          pira = 1
-         if(reic.ne.-rtb(lawyr,ieic)) then
+         if(reic.ne.rtb(lawyr,ieic)) then
              rira= min(iramax,data(29))/range*rgrate
          else
              rira = min(iramax,data(29))/range*(rgrate-reic)+reic
@@ -3482,15 +3537,15 @@ c Phase-out Indicator for ira
 c
        rate=rssa+rira+rrent+reic+rchild+rcht+rold+rdisab
      &+rgrate+rdical+(rsave+rxmp)*100+rded+rexem
-     &-rchar+rcasu+rmisc
+     &-rchar+rcasu+rmisc+redu
 c Phase-out indicator for Almtax
       palm = 0.
       ralm = 0.
       if(almtax.gt.0.and.alminc.gt.0.and.exclnt.gt.0.
-     & and.phaout.gt.0)  palm=1.
+     & and.phaout.gt.0) palm=1.
       coeff=1.
       if(palm.gt.0) coeff=1.25
-      if(almtax.gt.0) then
+      if(almtax.gt.0.and.data(105).ne.1) then
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.
          ralm=coeff*almrat*100*dagidw
          if(cded.gt.0) then
@@ -3533,12 +3588,7 @@ c Phase-out indicator for Almtax
          endif
         endif
         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
-        rate=rate + ralm + reic - rcht
-        if(lawyr.ge.1998.and.taxbca.gt.0) then
-            rate = ralm+reic
-            if(tamt1.eq.0.and.xl36d.eq.xl38al.and.ltg.gt.alminc.
-     &         and.xl42al.gt.0) rate = rate*(1-pchar2*.3)
-        endif
+        rate = ralm + reic + rcht
       endif
 c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
@@ -3554,17 +3604,18 @@ c ARRA 2009 - Expended Child Tax Credit
 	if(lawyr.gt.2011) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earnch - 10000.*earlim*xndx/xndxa(2011)))
         chcr1 = min(precrd-chcred,tenpct)
-	
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
+        raddcr = 0.
         if(chcr1.gt.0) then
          if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then
-          raddcr= rgrate
-          if(chcred.eq.xlin10)  raddcr = rgrate + rchild
+          raddcr = rgrate
+	  if(lawyr.ge.2000.and.almtax.gt.0.and.ralm.gt.0) raddcr = ralm
+          if(chcred.eq.xlin10)  raddcr = raddcr + rchild
           if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))
-     &    raddcr = raddcr+5.
+     &    raddcr = raddcr + 5.
          else if(chcr1.eq.tenpct) then
-          raddcr = eapct(lawyr)*100
+          raddcr = - eapct(lawyr)*100
          else if(chcr1.eq.ssmtax-earncr) then
           raddcr = -7.65 - reic
          endif
@@ -3591,13 +3642,22 @@ c Credit if no AMT
         chcr1 = 0.
       endif
       taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
-c
-      if(taxbca.le.credit)  then
-        credit = taxbca
-        rate=reic+raddcr+ralm
-        if(pssa.eq.1.and.peic.eq.1.and.agi.gt.earned) rate = 1.5*rate
+      if(lawyr.ge.2000) then
+         taxaft = max(0.0d0,taxbc+almtax-credit)
+      else
+         taxaft = max(0.0d0,taxbc-credit)
       endif 
-      taxaft = taxbc+almtax-credit
+      if(crdlost.gt.0.or.
+     & (lawyr.le.1999.and.precrd.gt.0.and.
+     &   precrd+chcr+elder+edcred+data(34).ge.taxbc).or.
+     & (lawyr.ge.2000.and.precrd.gt.0.and.
+     &   precrd+chcr+elder+edcred+data(34).ge.taxbca)) then
+         if(lawyr.ge.2000) credit = taxbca
+         if(lawyr.lt.2000) credit = taxbc
+         if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw
+         if(lawyr.ge.2000) rate = reic + raddcr + rdical
+	 if(lawyr.lt.2000) rate = reic + raddcr + ralm
+      endif 
       tax = taxaft - earncr - chcr1 - hoperf - wpaycr
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid 
       telcr = 0.
@@ -3618,7 +3678,6 @@ c      taxsoi = taxaft - eitc + rrcred
       crdnon=credit
       taxnon=max(0.0d0,taxbc+almtax-crdnon)
       if(extnd(53).eq.data(100).and.data(100).ne.0) call printdc(data)
-      if(palm.gt.0) ralm = ralm - rgrate
       return
       end
       subroutine printdc(d)
@@ -4539,6 +4598,7 @@ c added 10/01/2007
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       itab = ibeg(nfile)
+      itab0 = itab+1
       faster = taxinc*sepret
 101   itab = itab+1
       if (faster.le.toptab(itab)) goto 100
@@ -4549,8 +4609,9 @@ c
       regrat = tmrtab(itab)*ratmul
       regtax = (acc+regrat*(faster-toptab(itab-1)))/sepret
       bp = toptab(itab-1)
-      if(taxinc.le.0) regrat = 0.
-      if(regtax.le.0) regtax = 0.
+      if(taxinc.eq.0.0d0) regrat = tmrtab(itab0)*ratmul
+c      if(taxinc.le.0) regrat = 0.
+      if(regtax.le.0.0d0) regtax = 0.
 c brac15 definition
       if(data(2).eq.1) then
           brac15=toptab(17)
@@ -4632,12 +4693,12 @@ c line-by-line 2003 sch D calculations
           xl1 = taxinc
 	  xl6 = data(176)
           xl9 = max(0.0d0,comnew(6))  
-	  xl10 = ltg
+ 	  xl10 = ltg
           xl11 = max(0.0d0,data(115))          
           xl12 = min(xl9,xl11)
 	  xl13 = xl10 - xl12
 	  xl14 = max(0.0d0,xl1 - xl13)
-	  xl15 = brac15
+	  xl15 = min(taxinc,brac15)
           xl16 = min(xl14,xl15)
 	  xl17 = max(0.0d0,xl1 - xl10)
 	  xl18 = max(xl16,xl17)

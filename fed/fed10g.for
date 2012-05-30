@@ -84,7 +84,7 @@ c
      8  .07050, .07150, .07150, .07510, .07510,
      9  .07650, .07650, .07650, .07650, .07650,
      9  .07650, .07650, .07650, .07650, .07650,
-     &  .07650, .07650, .07650, 8*.07650,2*.06650,.07650 /
+     &  .07650, .07650, .07650, 8*.07650,.05650,2*.07650 /
       data hrate/
      6  .00000, .00000, .00000, .00000, .00000,
      6  .00000, .00350, .00500, .00600, .00600,
@@ -109,7 +109,7 @@ c
      8 .11800, .12300, .12300, .13020, .13020,
      9 .15300, .15300, .15300, .15300, .15300,
      9 .15300, .15300, .15300, .15300, .15300,
-     & .15300, .15300, .15300, 8*.15300,2*.14300,.15300/
+     & .15300, .15300, .15300, 8*.15300,.13300,2*.15300/
       data shrate/
      6  .00000, .00000, .00000, .00000, .00000,
      6  .00000, .00350, .00500, .00600, .00600,
@@ -2390,7 +2390,7 @@ c
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
-      if(lawyr.ge.2008.and.(lawyr.le.2012.or.extnd(2).eq.1))
+      if(lawyr.ge.2008.and.(lawyr.le.2010.or.extnd(2).eq.1))
      & iramax = 5000.
 c for joint returns
       if(data(2).eq.2) then
@@ -3335,8 +3335,7 @@ c
 c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,max(0.0d0,earned))
-	 if(lawyr.eq.2011.or.lawyr.eq.2012) 
-     &   	 ssmtax = .0565*min(cssmax,max(0.0d0,earned))
+	 if(lawyr.eq.2011) ssmtax = .0565*min(cssmax,max(0.0d0,earned))
          if (ideps.gt.2.) then
             if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2013) then
               xline5 = max(0.0d0,ssmtax-earncr)

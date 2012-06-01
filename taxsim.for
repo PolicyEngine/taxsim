@@ -2056,11 +2056,15 @@ c     Regular tax
       if (lawyr.le.1978) call tax77(taxinc,sepret,nfile,regrat,regtax)
       if (in(lawyr,1979,1981))
      &   call tax79(taxy,sepret,nfile,regrat,regtax) 
-c Rate Reduction Credit for 1981
-      if (lawyr.eq.1981) regtax = .9875*regtax
       if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)
       if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)
       if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)
+c Rate Reduction Credit for 1981
+      if (lawyr.eq.1981) then
+         regtax1 = regtax
+         regtax = .9875*regtax
+         rgrate = .9875*regrat
+      endif
       tax = regtax
       rgrate = regrat*100
 c SS benefits marginal rate
@@ -2193,31 +2197,41 @@ c     Maximum tax on earned income
          psinc = earned + max(0.0d0,data(75))+
      &           data(20)+data(72)-data(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
+c	 write(0,*) 'line3',psinc
          if (sepret.eq.2.) goto 444
          if (agi.ne.0.) goto 4422
          eratio = 1.0
          goto 4424
 4422     eratio = min(psinc/agi,1.0d0)
          if (eratio.le.0..or.agi.le.0.) goto 444
-4424     if(lawyr.lt.1979) then
+4424     if(lawyr.ge.1979) then
             eti = taxy*eratio-pref
-            etinc = eti - zbr
          else
 	    eti = taxinc*eratio-pref
-	    etinc = eti
          endif
+c	 write(0,*) 'line8',pref
 	 etop = eti - ebot
          if (etop.le.0.) go to 444
-         if (lawyr.le.1978) call tax77(etinc,sepret,nfile,z,partax)
+         if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))
-     &      call tax79(etinc,sepret,nfile,z,partax)
-c         if (lawyr.eq.1982) call tax82(etinc,sepret,nfile,z,partax)
-c         if (lawyr.eq.1983) call tax83(etinc,sepret,nfile,z,partax)
-c         if (lawyr.ge.1984) call tax84(etinc,sepret,nfile,z,partax)
-	 etax = regtax-partax+eacc + .5*etop
-	 if (lawyr.eq.1981) then
-           etax= .9875*(regtax/.09875 - partax + eacc)+.5*etop 
+     &      call tax79(eti,sepret,nfile,z,partax)
+c          write(0,*) 'line9',eti
+c          write(0,*) 'line12',.5*etop
+c          write(0,*) 'line13',regtax
+c          write(0,*) 'line14',partax
+c         if (lawyr.eq.1982) call tax82(eti,sepret,nfile,z,partax)
+c         if (lawyr.eq.1983) call tax83(eti,sepret,nfile,z,partax)
+c         if (lawyr.ge.1984) call tax84(eti,sepret,nfile,z,partax)
+         if(lawyr.eq.1981) then
+           etax = .9875*(regtax1-partax+eacc) + .5*etop
+         else
+	   etax = regtax-partax+eacc + .5*etop
          endif
+c	 write(0,*) 'line15',regtax-partax
+c	 write(0,*) 'line16',eacc
+c 	 write(0,*) 'line17',regtax-partax+eacc
+c  	 write(0,*) 'line18',.0125*(regtax-partax+eacc)
+c	 write(0,*) 'line19',.9875*(regtax-partax+eacc)
          if(capgn.gt.0.and.lawyr.gt.1981) then
            etax = max(0.0d0,.5*(min(cg1,eti)-ebot))+
      &            cgtx2+.9875*(eacc+max(0.0d0,cgtx1-partax))
@@ -3026,8 +3040,8 @@ c
       endif
 c HDP
       if(data(176)+data(177).gt.0) then
-        divall = data(176)+data(177)
-        divq = data(176)
+        divall = data(12)
+        divq = data(12) - data(177)
         divo = data(177)
       else
         divall = data(12)
@@ -4299,7 +4313,7 @@ c
 c ARRA 2009 - Expended Child Tax Credit
         if((lawyr.ge.2009.and.lawyr.le.2012).and.extnd(44).eq.0)
      & 	earlim = .3
-        tenpct = max(0.0d0,eapct(lawyr)*(earnch - 10000.*earlim))
+        tenpct = max(0.0d0,eapct(lawyr)*(earnch - 10000*earlim))
 	if(lawyr.gt.2011) tenpct = max(0.0d0,
      &  eapct(lawyr)*(earnch - 10000.*earlim*xndx/xndxa(2011)))
         chcr1 = min(precrd-chcred,tenpct)

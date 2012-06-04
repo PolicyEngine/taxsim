@@ -223,6 +223,7 @@ c -1 is a special state code meaning do all states
       data86 = data(86)
       data159 = data(159)
       data11 = data(11)
+      data(93) = 1.
       do 30 istate=is,if
          data(mtr) = datamtr
          data(11) = data85 + data86

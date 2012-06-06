@@ -492,9 +492,10 @@ c If itemization is better, use it
       endif
 100   format(17(10f8.2/)/18(10f8.2/)////)
       do 10 i=1,3
-      if(data(100).eq.-1) write(0,*) ' iteration ',i
+      if(data(100).le.-1) write(0,*) ' iteration ',i
         call nlaw(data,lawyr)
-       if(data(100).eq.-1) write(0,*) 'back from nlaw ',comnew(24)
+       if(data(100).le.-1) write(0,*) 'back from nlaw ',comnew(1),
+     & comnew(24)
         comnew(74) = 0.
         lawsta = lawyr
         do 20 ii=1,12
@@ -506,6 +507,8 @@ c If itemization is better, use it
          if(data(100).le.-2) write(0,*) 'back from statax',comnew(74)
           data(50)=max(saletx(data,lawyr),comnew(74),0.)
         endif
+      if(data(100).le.-3)write(0,1)(data(j),j=1,160),(comnew(j),j=
+     & 1,160)
 10    continue
 11    continue
       if(data(100).le.-2) write(0,*) 'c66 = ',comnew(66)
@@ -1556,8 +1559,8 @@ c  Child care credit   chr = 20% for 1976-1979
       chwage = 0.
       chmax = 0.
       ncccr = 0
-      if(data(178).gt.0) then
-         ncccr = min(data(178),2.0d0)
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
       else
          ncccr = min(data(8),2.0d0)
       endif
@@ -1957,9 +1960,7 @@ c     Medical
       if (lawyr.ge.1983) edical = drugs+data(47)+data(49)-.05*agix
       if (edical.lt.0.) edical = 0.
       if (lawyr.le.1982) edical = edical+hins
-c
-c     Charity
-c
+c Charity
       unchar = 0.
       cash = data(58)
       asset = data(59)+data(60)
@@ -1977,11 +1978,9 @@ c
          endif
       endif
       char = cash+asset
-c
       polcon = min(100.0d0,data(65))
       if (data(02).eq.2.) polcon =min(200.0d0,data(65))
       if (lawyr.ge.1979) polcon = 0.
-c
       deduc = edical+polcon+data(50)+data(51)+data(52)+
      &            data(53)+data(54)+data(55)+data(56)+data(57)+
      &            data(61)+data(63)+data(66)
@@ -1990,13 +1989,12 @@ c
       if (nfile.eq.2) zbr = (3400.*xndx)/sepret
       if (lawyr.le.1978) zbr = 2200.
       if (lawyr.le.1978.and.nfile.eq.2) zbr = 3200./sepret
-c
-c     Non-itemizer deduction for charitable contributions
-c     1979-1981   no above the line contributions allowed
-c     1982-1983   25% up to first $100 ($50 if sepret)
-c     1984        25% up to first $300 ($150 if sepret)
-c     1985        50% with no limit
-c     1986        100%
+c Non-itemizer deduction for charitable contributions
+c 1979-1981   no above the line contributions allowed
+c 1982-1983   25% up to first $100 ($50 if sepret)
+c 1984        25% up to first $300 ($150 if sepret)
+c 1985        50% with no limit
+c 1986        100%
 c  Difference3
 c
       cded = 0.
@@ -2331,8 +2329,8 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       endif
 c Child care credit
       ncccr = 0
-      if(data(178).gt.0) then
-         ncccr = min(data(178),2.0d0)
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
       else
          ncccr = min(data(8),2.0d0)
       endif
@@ -2699,7 +2697,7 @@ c
      1 25078.,25750.,26473.,26928.,27413.,28281.,29201.,29666.,30338.,
      1 31030.,32001.,33241.,33995.,35463.,35535.,3*36132.,
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
-     2 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
+     2 28495.,29290.,30095.,30590.,31152.,32121.,33178 .,33692.,34458.,
      2 35263.,36348.,37783.,38646.,40295.,40363.,3*41044.,
      3 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      3 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
@@ -3880,8 +3878,8 @@ c line14 from sch D worksheet
 c Credits
 c Child care credit
       ncccr = 0
-      if(data(178).gt.0) then
-         ncccr = min(data(178),2.0d0)
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
       else
          ncccr = min(data(8),2.0d0)
       endif
@@ -4057,6 +4055,8 @@ c Phase-out indicator for Child Tax Credit
       chcr1 = 0.
       ctcred = 0.
       paddcr = 0.
+      life = 0.
+      hope = 0.
       if (lawyr.ge.1998) then
          xlin10 = max(0.0d0,taxbca-chcr-elder)
          ideps=data(208)
@@ -4111,8 +4111,6 @@ c Additional Child Tax Credit
 c
 c education credit gotten from imputed value for 1998- data(161)
 c
-         life = 0.
-         hope = 0.
          if(lawyr.eq.1998)  then
            edcred = data(161)
          else if(lawyr.ge.1999) then
@@ -4173,7 +4171,7 @@ c
       hoperf = 0.
       if (taxbca.lt.chcr+elder+edcred+data(34)) then
 c ARRA 2009 American Opprtunity Credit (refundable part)
-         if((lawyr.ge.2009.or.lawyr.le.2012).and.
+         if((lawyr.ge.2009.and.lawyr.le.2012).and.
      &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope
 	 chcred = 0.
          edcred = 0.
@@ -4182,7 +4180,7 @@ c ARRA 2009 American Opprtunity Credit (refundable part)
       endif
       if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
 c ARRA 2009 American Opportunity Credit (refundable part)
-         if((lawyr.ge.2009.or.lawyr.le.2012).and.
+         if((lawyr.ge.2009.and.lawyr.le.2012).and.
      &  	 int(extnd(44)).eq.0.and.hope.gt.0) then
 c tax after old ref + child + life credits
            taxtmp = taxbca - oldcr - chcred - life
@@ -4345,7 +4343,8 @@ c(refundable line 63 of 2009 Form 1040)
          crwpay = 400.
 	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earny) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
-	 if(data(91).gt.0.and.earnch.eq.0.) 
+c	 if(data(91).gt.0.and.earnch.eq.0.) 
+	 if(data(91).gt.0)
      & wpaycr = max(0.0d0,wpaycr - min(data(91),data(7)*250))
       endif
       credit = credit+data(34)

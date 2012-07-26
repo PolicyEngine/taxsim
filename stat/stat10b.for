@@ -243,7 +243,7 @@ c
      *      /      .0585,.0605,.0613,.0613,
      *       .0665,.0670,.0670,.0700,.0705,
      *       .0715,.0715,.0751,.0751,21*.0765,
-     *       .0565, 2*.0765/
+     *       2*.0565, .0765/
       data ceil
      *     /        16500., 17700., 22900., 25900.,
      *      29700., 32400., 35700., 37800., 39600.,
@@ -526,11 +526,9 @@ c      agi=max(0.0d0,comnew(2))
       if(data(51).lt.1.or.data(160).gt.0.) renter=1.
       return
       end
-c   ALABAMA
-c     
-c
-c   Updated through 2011
-c
+c  ALABAMA
+c  State 1   
+c  Updated through 2011
       subroutine altax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
 c     common/opts/intnet
@@ -548,8 +546,16 @@ c AGI
 c no dividend exclusion 
 c Unemployment income is exempt from state taxes
 c state tax refund is not taxable
-      agi=comnew(2)+divexc(data,comnew,law)-comnew(78)+
-     & .5*(data(43)+data(44))-data(22)
+      agi=comnew(2)+divexc(data,comnew,law)-comnew(78)-data(22)
+      if(law.eq.2011.or.law.eq.2012) then
+         if(data(43).le.14204.) then
+           agi = agi + .5751*(data(43)+data(44))
+          else
+	   agi = agi + .5*(data(43)+data(44)) + 1067
+	  endif
+      else
+         agi = agi + .5*(data(43)+data(44))
+      endif     
 c The Capital Gains are treated similar to Federal Taxes,
 c except that all gains are taxable and all losses are deduct. in the year incurred
 c      agi=agi+(max(0.0d0,comnew(5))-max(0.0d0,comnew(6)))
@@ -595,7 +601,6 @@ c     XITDED
          xitded=xitded+max(0.0d0,data(49)-.04*ag)
       endif
       if(law.ge.1982) xitded=xitded+socsec(data,law)+data(51)+data(54)
-     & -data(43)-data(44)
       if(law.le.1981)xitded=xitded-max(0.0d0,comnew(23)-ag*.15)
 c   accounts for deduction of fed inc tax
 c   tax based on withholding; don't count for credits
@@ -3658,12 +3663,22 @@ c For tax years beginning after 1986, the zero bracket amount
 c has been replaced by the standard deduction
       xitded = comnew(30)
       phas92=100000./data(3)
-        if(agi.gt.phas92.and.law.ge.1991) then
-          reduce = min(.8*xitded,.03*(agi-phas92))
-          if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3.
-	  if(law.ge.2008.and.law.le.2009) reduce = reduce/3.
-	  if(law.eq.2010) reduce = 0.
-          xitded = xitded-reduce
+      if(agi.gt.phas92.and.law.ge.1991) then
+       reduce = min(.8*xitded,.03*(agi-phas92))
+       if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3.
+       if(law.ge.2008.and.law.le.2009) reduce = reduce/3.
+       if(law.eq.2010.or.law.eq.2011) reduce = 0.
+       xitded = xitded-reduce
+       if(law.eq.2011) then
+         if((mst.eq.1.or.mst.eq.3.or.mst.eq.6).and.
+     &	       comnew(2).ge.100000.) then
+             xitded = min(25000.0d0,xitded)
+         else if((mst.eq.4.or.mst.eq.7).and.comnew(2).ge.150000.) then
+	     xitded = min(37500.0d0,xitded)
+         else if((mst.eq.5.or.mst.eq.2).and.comnew(2).ge.200000.) then
+	     xitded = min(50000.0d0,xitded)
+         endif
+       endif
       endif
       if(law.le.1986.and.law.ge.1982) then
            xitded=max(0.0d0,max(0.0d0,comnew(30)-std(law,mst)))
@@ -4646,12 +4661,12 @@ c Taxpayers may be eligible for Federal EITC, but not eligible for IOWA
       if(law.le.1989) statax = max(0.0d0, statax-child-earncr)
       if(law.ge.1990.and.law.le.2006)
      &  statax = max(0.0d0,statax-earncr)-child
-c Starting 2007 EIC  is refundable at 7% of the Federal EIC
-      if(law.ge.2007) statax = statax - earncr - child
 c Tax reducing income for single taxpayers
       if(mst.eq.1) then
            statax = max(min(agi-exy(law,1),statax),0.0d0)
       endif
+c Starting 2007 EIC  is refundable at 7% of the Federal EIC
+      if(law.ge.2007) statax = statax - earncr - child
 c low income have 0 tax 1992 and after
       if(law.eq.1992)then
         if(mst.eq.1.and.comnew(2).le.7500..and.statax.gt.0)
@@ -6304,6 +6319,7 @@ c Blind and Dependent Exemptions
 c Massachusettes AGI
       agi=ainc + binc + max(0.0d0,cinc-excxmp)
       if(law.ne.1989.or.law.ne.2001) taxbin= max(0.0d0,binc-bded-exemp)
+c      write(0,*) 'binc bded exemp',binc,bded,exemp
       if(law.eq.2001) taxbin= max(0.0d0,
      &binc-bded-exemp-data(58)-data(59))
 c Specific order in which deductions/exemptions must be taken
@@ -8464,12 +8480,20 @@ c         if(magi.le.slim)scred=min(1000.*data(7),data(20)+data(72))
 c Standard Deduction
       stded=comnew(3)
 c Itemized Deductions
-      septx=.5*data(43)
       if(comnew(26).gt.0.) then
 c Fica is a deduction for MO
         xitded=comnew(30)+min(socsec(data,law),ss(law)*data(7))-data(50)
 c Self-employment tax
+       septx=.5*data(43)
        if(law.eq.1993)septx=min(11058.*data(7),data(43))
+       if(law.eq.2011.or.law.eq.2012) then
+c 2011&2012 has 5.65% instead of 7.65%
+	  if(data(43).le.14204.) then
+           septx = .5751*data(43)
+          else
+	   septx = .5*data(43) + 1067
+	  endif
+       endif 
        xitded = xitded - septx
 c State Tax Declaration Phaseout
        stax= data(50)
@@ -10189,7 +10213,7 @@ c Deduction for persons age 65 and older or blind
        endif
       endif
 c itemized Deductions
-      xitded=comnew(24)
+      xitded=comnew(24)-data(50)
 c Standard Deduction
       if(law.le.1985.or.law.ge.1991) then
         stded=comnew(3)
@@ -11105,7 +11129,7 @@ c(new in 2006)
      &  ((data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7).
      &  and.comnew(2).lt.75000))
      & eschcr=max(100*data(8),.33*(comnew(93)+comnew(81)))
-      endif 
+      endif  
       statax = statax - earncr - edcred - eschcr - pcred
 c Total Credits
       credit = encred+hcred+pcred+earncr+chcr+edcred+eschcr
@@ -13724,13 +13748,15 @@ c
       dimension data(255),comnew(255),crlw82(11,2),crlw77(11,2)
       double precision lowcr
       dimension yl(1986:2011),young(2000:2011),aif(2002:2008)
-      dimension tab77(2,7),rate(1977:2000),ntab(1977:2010),tab85(2,9)
+      dimension tab77(2,7),rate(1977:2000),ntab(1977:2011),tab85(2,9)
       dimension tab87(2,4), tab86(2,5), phone(1986:2011), tab91(2,3)
       dimension tab95(2,4), tab01s(2,5), tab01h(2,5),tab01m(2,5)
       dimension tab98(2,4), tab02s(2,5), tab02h(2,5),tab02m(2,5)
      &,tab09s(2,5), tab09h(2,5),tab09m(2,5)
      &,tab10s(2,5), tab10h(2,5),tab10m(2,5)
+      dimension aif10(2010:2011) 
       dimension tab06(2,3)
+      data aif10/1.,1.015/
       data aif / 1.,1.016,1.04,1.063,1.0966,1.139534883,1.1645796/
       data tab77 / 4000., .04, 8000., .045, 12000., .05, 16000.,
      &    .055, 20000., .06,25000., .07, 1.e20,0./
@@ -13773,7 +13799,7 @@ c rates:    3.55%,7%,8.25%,8.9%,9.4%
 c brackets:  0.,33950.,82250.,171550.,372950.
       data rate/2*.25,3*.23,.24,2*.26,2*.265,.258,.23,2*.25,3*.28,6*.25,
      &.24 /
-      data ntab/ 6*6, 2*7, 9, 5, 19*4,5*3/
+      data ntab/ 6*6, 2*7, 9, 5, 19*4,6*3/
       data phone/ 72., 2*86.4,9*108.,4*126.,156.,4*162.,5*156./
       data tab91/3400.,28.,13100,31., 1.e20,34./
       data yl/ 4*13000.,14735.,2*15096.,16500.,17200.,17553.,18130.,
@@ -13799,8 +13825,12 @@ c
      &  taxinc = max(0.0d0,taxinc - .4*max(0.0d0,comnew(6)))
 c The capital gains exclusion allowed for tax year 2008 is the smaller of
 c 40% of the gain or40% of the Federal taxable income
-       if(law.ge.2008)   taxinc = 
+       if(law.eq.2008.or.law.eq.2009)  taxinc = 
      &  max(0.0d0,taxinc - .4*min(max(0.0d0,comnew(6)),comnew(29)))
+       if(law.eq.2010) taxinc =  max(0.0d0,taxinc -
+     &    min(.4*comnew(29),min(2500.0d0,max(0.0d0,comnew(6)))))
+       if(law.eq.2011) taxinc =  max(0.0d0,taxinc -
+     &    min(.4*comnew(29),min(5000.0d0,max(0.0d0,comnew(6)))))
       endif
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then
          statax = taxinc*rate(law)
@@ -13839,12 +13869,12 @@ c 40% of the gain or40% of the Federal taxable income
 	endif
       else if(law.ge.2010) then
         if(mst.eq.1) then
-          call look(tab10s,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
+          call look(tab10s,taxinc,5,n,statax,aif10(law),0.0d0,rt,data)
         else if(mst.eq.4.or.mst.eq.7) then
-          call look(tab10h,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
+          call look(tab10h,taxinc,5,n,statax,aif10(law),0.0d0,rt,data)
         else
           taxy = taxinc*data(3)
-	  call look(tab10m,taxy,4,5,stat,1.0d00,0.0d0,rt,data)
+	  call look(tab10m,taxy,4,5,stat,aif10(law),0.0d0,rt,data)
           statax = stat/data(3)
 	endif
       endif

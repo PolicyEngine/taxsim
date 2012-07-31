@@ -1474,7 +1474,7 @@ c     Preference income
             pref = max(0.0d0,data(164))
          endif
       endif
-c     Maximum tax on earned income
+c Maximum tax on earned income
       etax = -1.
       if (lawyr.le.1981) then
 	 if(mstat.eq.1) then
@@ -1511,7 +1511,7 @@ c	 write(0,*) 'line8',pref
          if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))
      &      call tax79(eti,sepret,nfile,z,partax)
-c          write(0,*) 'line9',eti
+c          write(0,*) 'line9',eti,'line10',ebot,'line11',etop
 c          write(0,*) 'line12',.5*etop
 c          write(0,*) 'line13',regtax
 c          write(0,*) 'line14',partax

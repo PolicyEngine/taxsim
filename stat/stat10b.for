@@ -732,8 +732,8 @@ c    Updated through 2011
       dimension tab99s(2,5) , tab99h(2,5)
       dimension tab06s(2,5) , tab06h(2,5)
       dimension tab07s(2,5) , tab07h(2,5)
-      dimension ex(1995:2010),fag98m(4),fag98h(5)
-      dimension aif(1977:2010),rtab(1977:1994),rfrac(1977:1994)
+      dimension ex(1995:2011),fag98m(4),fag98h(5)
+      dimension aif(1977:2011),rtab(1977:1994),rfrac(1977:1994)
       dimension brkif(1977:1994), ptab(2,22),std(1990:2011)
       dimension aif92(1992:2011)
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
@@ -793,11 +793,11 @@ c    Updated through 2011
       data fag98h/     20000.,  20135., 23800., 25200., 26575./
       data rtab/50.,83.,92.,107.,120.,130.,132.,4*100.,85.,6*70./
       data aif/1.0, 1.101, 1.226, 1.422, 1.589, 1.729, 1.759, 1.834,
-     &       1.941, 1.996, 2.045, 2.125, 2.229, 21*1./
+     &       1.941, 1.996, 2.045, 2.125, 2.229, 22*1./
       data rfrac/7*.1,11*.05/
       data brkif/6*1., 1.1017, 1.061, 1.123, 1.155, 1.183, 1.229, 1.29,
      &           5*1./
-      data ex/ 3*30.,13*40./
+      data ex/ 3*30.,14*40./
       data std/5*3500.,6*3600.,4*4050.,4125.,4247.,4373.,4521.,2*4677.,
      &4703./
 c Tax Law is the same for 1995 and 1996
@@ -1153,12 +1153,12 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2010
         agiw = agi-agih
 	xitdh = xitded*agih/agi
         xitdw = xitded-xitdh
-c        dedh = max(.5*stded,xitdh)
-c        dedw = max(.5*stded,xitdw)
-        stdh = stded*agih/agi
-	stdw = stded - stded*agih/agi
-        dedh = max(stdh,xitdh)
-        dedw = max(stdw,xitdw)
+        dedh = max(.5*stded,xitdh)
+        dedw = max(.5*stded,xitdw)
+c        stdh = stded*agih/agi
+c        stdw = stded - stded*agih/agi
+c        dedh = max(stdh,xitdh)
+c        dedw = max(stdw,xitdw)
         taxinh=max(0.0d0,agih-dedh)
         taxinw=max(0.0d0,agiw-dedw)
       endif
@@ -1640,6 +1640,7 @@ c
      & +xif(law.ge.1995,50.0d0)))
       endif
       if(law.le.1986) then
+c AGI
         totinc=data(11)+data(14)+data(12)+data(73)+data(74)+data(75)+
      &   data(77)-data(78)+data(21)+data(20)+data(23)+data(24)+
      &   xif(law.le.1982,data(71))+data(79)-data(80)+data(17)
@@ -1659,8 +1660,6 @@ c
         keogh=min(data(28),kghlim)
         adj=data(25)+data(26)+data(27)+data(30)+data(62)+ira+keogh+
      &   xif(law.ge.1979,data(22)+comnew(78))
-        xitded=max(comnew(3),comnew(30))-data(50)-xif(law.ge.1982,stded)
-        deduc=max(stded,xitded)
         cg=data(68)+.65*(data(70)+xif(law.ge.1983,data(71)))-data(67)-
      &   data(69)
         if(cg.lt.0.) then
@@ -1674,11 +1673,26 @@ c
         endif
         totinc = totinc + cg
         agi = max(totinc - adj,0.0d0)
-        if(stded.lt.xitded) then
+c  Deductions
+c        xitded=max(comnew(3),comnew(30))-data(50)
+        xitded = comnew(24)-data(50)
+	deduc=max(stded,xitded)
+        if(stded.gt.xitded) then
           char = data(58) + data(59) + data(60)
-	  charni = min(char,.2d0*agi)
-	  deduc = deduc - comnew(23) + charni
+	  charni = 0.
+	  if(law.eq.1986) then
+	    charni = min(char,.2d0*agi)
+          else if(law.eq.1985) then
+            charni = min(.5*char,.2d0*agi)
+          else if(law.eq.1984) then
+	    charni = .25*min(300.0d0/data(3),char)
+          else if(law.eq.1982.or.law.eq.1983) then
+	    charni = .25*min(100.0d0/data(3),char)
+          endif
+	  deduc = stded + charni
         endif
+        deduc = deduc - xif(law.ge.1982,stded)
+c Taxable Income
         taxinc = max(agi - deduc,0.0d0)
       else
         agi = comnew(2)
@@ -2260,9 +2274,9 @@ c Colorado Child Care Credit since 1996 refundable
       endif
 c 1999-2001 Colorado Child Tax Credit
       child = 0.
-      if(law.eq.1999.and.comnew(2).le.60000.and.comnew(52).gt.0)
+      if(law.eq.1999.and.comnew(2).le.60000.and.comnew(1).gt.0)
      & child = 200.*data(8)
-      if(law.eq.2000.and.comnew(2).le.64000.and.comnew(52).gt.0)
+      if(law.eq.2000.and.comnew(2).le.64000.and.comnew(1).gt.0)
      & child = 300.*data(8)
 c 2001 child credit only for children under age 5
 c we assume that children are older than 5 y.o.
@@ -2763,8 +2777,8 @@ c      dimension tab99(8,2),tab00(7,2),tab98(7,2)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)
       dimension data(255),comnew(255),xmp(1977:2011,3),ded(1977:1986),
      & xcoef(1991:1997), aif92(1992:2011),chlim(1999:2011),
-     & pns(1977:2010)
-      data pns/22*3000.,5000.,11*12500./
+     & pns(1977:2011)
+      data pns/22*3000.,5000.,12*12500./
       data chlim/4*720.,9*1050./
       data aif92/1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
      &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
@@ -3869,7 +3883,7 @@ c Refundable Food/Excise Credit in 2008
         fedagi = max(0.0d0,comnew(2))
         exc = (data(8)+data(7))*
      &	tablk(food08,8,fedagi,data)
-      endif
+      endif 
       credit = gencr+rcred+exc+foodcr+child+lowcr
       statax=statax-credit
 c1     format(1x,10f8.0)
@@ -4237,10 +4251,31 @@ c
 c  Updated through 2011
       subroutine intax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
+      real modagi
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),eld1(2,4), eld2(2,4)
       dimension ptab(2,8),rate(1977:2011)
+      dimension  crmax(2011:2011,0:2), ymax(2011:2011,0:2)
+      dimension rtbase(2011:2011,0:2), rtless(2011:2011,0:2)
+c EITC parameters 2011+
+      data crmax/
+     &    42.,
+     1   279., 
+     2   460./
+      data ymax/
+     &  7600.,
+     1 16700., 
+     2 16750./
+        data rtbase/
+     &  .006666,
+     1  .0304285, 
+     2  .0358571/
+      data rtless/
+     &  .00688,
+     1  .0144, 
+     2  .019/
+c
       data eld1/ 1000., 65.,3000., 35.,10000., 25.,1.e20,0./
       data eld2/ 1000.,100.,3000., 50.,10000., 40.,1.e20,0./
       data ptab/ 500., .75, 1000., .7, 1500., .5, 2000., .4, 2500.,
@@ -4360,13 +4395,31 @@ c 2003 - Indiana's earned income has changed.
      & earncr =  .06*comnew(59)
 c 2009 - Indiana's earned income has changed.
       if(law.ge.2009.and.comnew(59).ge.6.0d0) then
-         data8 = data(8)
-         if(data8.gt.2) then
-	   data(8) = 2
-	   call nlaw(data,law)
-           data(8) = data8
-         endif
+	 if(law.eq.2009.or.law.eq.2010) then
+	   d8 = data(8)
+           if(d8.gt.2) then
+	     data(8) = 2
+	     call nlaw(data,law)
+             data(8) = d8
+           endif
+         endif 
          earncr =  .09*comnew(59)
+c Earned income credit change 2011
+         if(law.ge.2011) then
+            ieic = min(2.0d0,data(8))              
+	    crm = crmax(law,ieic)
+	    ym = ymax(law,ieic)
+	    rtbs = rtbase(law,ieic)
+   	    rtlw = rtless(law,ieic)
+	    earny = comnew(37)
+	    modagi = max(0.0d0,agi)
+	    eic11 = min(rtbs*earny,crm)
+            if (modagi.gt.ym.or.earny.gt.ym) then
+              eicpo =  rtlw*max(0.0d0,max(modagi,earny)- ym)
+	      eic11= min(eic11,max(0.0d0,crm - eicpo))
+            endif
+            earncr=min(earncr,eic11)
+         endif
       endif
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable crdt
@@ -5001,7 +5054,7 @@ c  Updated 2011
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      double precision lowcrd
+      double precision lowcrd,modagi
       integer count
       dimension tab(2,5),ch(1982:1986,2),ded(1977:2011),
      & retire(1995:2011,2),tab05(2,6)
@@ -5177,10 +5230,11 @@ c Family Size Credit  and Personal tax credit 2005+
              famcr = 0.
              perc = 0.
              num = min(data(7)+data(8)+data(9),4.0d0)
-             if(num.eq.1) perc=tablk(fam051,11,agi/aiff1(law),data)
-             if(num.eq.2) perc=tablk(fam052,11,agi/aiff2(law),data)
-             if(num.eq.3) perc=tablk(fam053,11,agi/aiff3(law),data)
-             if(num.eq.4) perc=tablk(fam054,11,agi/aiff4(law),data)
+             modagi = max(agi,comnew(2)) 
+             if(num.eq.1) perc=tablk(fam051,11,modagi/aiff1(law),data)
+             if(num.eq.2) perc=tablk(fam052,11,modagi/aiff2(law),data)
+             if(num.eq.3) perc=tablk(fam053,11,modagi/aiff3(law),data)
+             if(num.eq.4) perc=tablk(fam054,11,modagi/aiff4(law),data)
 	     famcr = statax * perc
              chcrd=comnew(53)*.2
              credit = credit + famcr + chcrd + gcred
@@ -6317,7 +6371,8 @@ c Blind and Dependent Exemptions
       excxmp = 0.
       if(binc-bded.lt.exemp) excxmp = exemp - max(0.0d0,binc-bded)
 c Massachusettes AGI
-      agi=ainc + binc + max(0.0d0,cinc-excxmp)
+c      agi=ainc + binc + max(0.0d0,cinc-excxmp)
+      agi=ainc + binc + cinc
       if(law.ne.1989.or.law.ne.2001) taxbin= max(0.0d0,binc-bded-exemp)
 c      write(0,*) 'binc bded exemp',binc,bded,exemp
       if(law.eq.2001) taxbin= max(0.0d0,
@@ -6396,7 +6451,7 @@ c can receive credits: No Tax Status or Limited Income Credit
           s=2
         endif
       endif
-c     no tax status determination and sales tax credit
+c no tax status determination and sales tax credit
       if(law.ge.1984.and.law.le.1994) then
        if(s.eq.1) then
         if(agi.le.nts(law,1)) then
@@ -7420,6 +7475,66 @@ c     Itemized Deductions
       endif
       deduc=max(stded,xitded)
       taxinc=max(0.0d0,agi-deduc-exemp)
+c ** 2011 only  *****
+c Form M1 -- line 2 state income tax addition
+      if(law.eq.2011) then
+       if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
+        stdmn = 9650.
+        add = min(data(50),max(0.0d0,comnew(24) - 
+     &	(stdmn + 1150*(data(9)+data(10))/sep)))
+       else if(mst.eq.1) then
+        stdmn = 5850.
+        add = min(data(50),
+     &  max(0.0d0,comnew(24) - (stdmn + 1450*(data(9)+data(10)))))
+       else
+        stdmn = 8500. 
+        add = min(data(50),
+     &  max(0.0d0,comnew(24) - (stdmn + 1450*(data(9)+data(10)))))
+       endif 
+       taxinc = agi-deduc-exemp + add 
+c Schedule M1M -- adiitions to taxable income -- 2011 only
+c line 1 of 2011 Schedule M1M
+       if(comnew(26).eq.0) then
+         if(mst.eq.2.or.mst.eq.3.or.mst.eq.6)
+     &     taxinc = taxinc + 1950/sep
+       endif
+C line 2 of 2011 Schedule M1M -- worksheet line-by-line
+       ph2011 = 169550/sep
+       if(comnew(26).eq.1.and.comnew(2).gt.ph2011) then
+        xl2 = comnew(20) + max(0.0d0,data(61) - .1*comnew(2))
+        xl4 = .8*max(0.0d0,comnew(24) - xl2)
+        xl8 = .03*max(0.0d0,comnew(2) - 169550/sep)
+        xl9 = min(xl4,xl8)
+        xl10 = add
+        xl11 = xl10 + xl9
+        xl14 = max(0.0d0, comnew(24) - stdmn)
+        if(xl11.le.xl14) then
+          xl15 = xl9
+        else
+          xl15 = max(0.0d0,xl14-xl10)
+        endif 
+        taxinc = taxinc + xl15
+       endif 
+c line 3 of 2011 Schedule M1M
+       if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
+         phamex = 1.5*ph2011
+       else if(mst.eq.1) then
+         phamex = ph2011
+       else
+         phamex = 1.25*ph2011
+       endif
+       if(comnew(2).gt.phamex) then
+	if(comnew(2) - phamex.le.122500/sep) then
+          xxxl7 = .02*(comnew(2) - phamex)/(2500/sep)
+	  addxmp = xxxl7*comnew(83)
+	else
+	  addxmp = comnew(83)
+        endif
+        taxinc = taxinc + addxmp   
+       endif
+       taxinc = max(0.0d0, taxinc)
+      endif
+c** the end of 2011 taxinc additions *********
       if(law.ge.1987) then
         old=data(9)+data(10)
         mst=data(2)
@@ -8284,7 +8399,16 @@ c  Updated through 2011
       data tab83/5000., 3.,10000., 4.,1.e20, 5./
       rt=0.
 c AGI
-      agi=comnew(2)+divexc(data,comnew,law)+.5*data(43)
+      halfse =.5*data(43)
+      if(law.eq.2011.or.law.eq.2012) then
+c 2011 has 5.65% instead of 7.65%
+	  if(data(43).le.14204.) then
+           halfse = .5751*data(43)
+          else
+	   halfse = .5*data(43) + 1067
+	  endif
+      endif 
+      agi=comnew(2)+divexc(data,comnew,law)+ halfse
       retiry=data(20)+data(72)
       if(law.le.1978) retiry=retiry+comnew(84)
       if(law.le.1989) then
@@ -8617,7 +8741,7 @@ c  Updated through 2011
       dimension aif92(1991:2011),tabred(2,12),aif05(2005:2011)
       double precision minst(1996:2011)
       integer sep
-      data aif05/1.,1.044,1.088,1.1223,1.108,1.125,1.174/
+      data aif05/1.,1.044,1.088,1.1223,1.108,1.125,1.122/
       data tabred /2000.,0.  , 3000.,.006, 4000.,.016, 5000.,.024,
      &             6000.,.028, 7000.,.032, 8000.,.035, 9000.,.039,
      &            10000.,.042,11000.,.045,12000.,.048, 1.e20,.05/
@@ -8844,6 +8968,7 @@ c         xitdw= xitded*agiw/agi
          dedw=xitdw
         endif
         exempw=xmp(law)
+	if(data(9).eq.1) exempw=2*xmp(law)
         exemph=exemp-exempw
 c        if(agi.gt.0) then
 c         exemph=exemp*agih/agi
@@ -8851,10 +8976,10 @@ c         exempw=exemp*agiw/agi
 c        endif
         taxyh=max(0.0d0,agih-dedh-exemph)
         taxyw=max(0.0d0,agiw-dedw-exempw)
-	if(law.le.2004) then
+        if(law.le.2004) then
          call look2(tab,taxyh,10,n,taxh,aif(law),0.0d0,rt,data)
          call look2(tab,taxyw,10,n,taxw,aif(law),0.0d0,rt,data)
-        else
+        else 
          call look2(tab05,taxyh,7,n,taxh,aif05(law),0.0d0,rt,data)
          call look2(tab05,taxyw,7,n,taxw,aif05(law),0.0d0,rt,data)
         endif
@@ -10984,13 +11109,14 @@ c for 1988 +
 c CREDITS
 c     household credit: not refundable.
       hcred=0.
+      fedagi = comnew(2)
       if(data(105).ne.1) then
         if(law.ge.1978.and.law.le.1985) then
-         hcred=(tablki(htab1,5,agi,data)+xif(law.ge.1982,5.0d0))/sep
+         hcred=(tablki(htab1,5,fedagi,data)+xif(law.ge.1982,5.0d0))/sep
         else if(law.ge.1986) then
-          if(mst.eq.1)hcred = tablki(htabs,7,agi,data)
-          if(mst.ne.1)hcred = (tablki(htabm,9,agi,data)+
-     &   (comnew(68)-1)*tablki(htabd,4,agi,data))/sep
+          if(mst.eq.1)hcred = tablki(htabs,7,fedagi,data)
+          if(mst.ne.1)hcred = (tablki(htabm,9,fedagi,data)+
+     &   (comnew(68)-1)*tablki(htabd,4,fedagi,data))/sep
          endif
       endif
       statax = max(0.0d0,statax - hcred)
@@ -15299,8 +15425,10 @@ c the number of qualifying children = 3 and more
                 if (mst.eq.3.or.mst.eq.6.or.data(105).gt.0.0d0)earncr=0.
             elseif(law.eq.1995) then
                     earncr=.50*comnew(59)
-            else
+            elseif(law.ge.1996.and.law.le.2010) then
                     earncr=.43*comnew(59)
+            else
+                    earncr=.34*comnew(59)
             endif
          endif
       endif

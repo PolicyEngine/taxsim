@@ -429,6 +429,8 @@ c zbr for [1977,1979]
       endif
 c Exemptions for 1960-1976
       exemps=data(7)+data(8)+data(9)+data(10)
+      if(data(2).eq.6.and.(lawyr.ge.1969.and.lawyr.le.1971)) 
+     & exemps = exemps + 1
       if((lawyr.le.1978).and.(lawyr.ge.1972)) then
         amex=750.*exemps
       else if(lawyr.eq.1971) then
@@ -1071,6 +1073,8 @@ c  refundable portion of the EITC
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
+      if(data(100).eq.14482.and.data(103).eq.1971) write(0,*) 
+     &exemps,tax
       return
       end
 c    ***************************************************************************
@@ -1318,6 +1322,7 @@ c     if(data(4).eq.-2) deduc = 0.
      &    then
            cded = 1.
            deduc = deduc + char
+	   deducp = deduc
            excess = deduc - zbr
            charni = 0.
         else
@@ -4659,7 +4664,7 @@ c line-by-line 2003 sch D calculations
 	  xl6 = data(176)
           xl9 = max(0.0d0,comnew(6))  
  	  xl10 = ltg
-          xl11 = max(0.0d0,data(115))          
+          xl11 = max(0.0d0,data(115)+data(117))          
           xl12 = min(xl9,xl11)
 	  xl13 = xl10 - xl12
 	  xl14 = max(0.0d0,xl1 - xl13)
@@ -4711,7 +4716,7 @@ c line-by-line calculations for the year 2004
           xl6 = data(176)
 	  xl9 = ltg - xl6
           xl10 = ltg
-	  xl11 = max(0.0d0,data(115))
+	  xl11 = max(0.0d0,data(115)+data(117))
 	  xl12 = min(xl11,xl9)
 	  xl13 = xl10 - xl12
 	  xl14 = max(0.0d0,taxinc - xl13)

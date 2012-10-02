@@ -592,8 +592,13 @@ c New Standard Deduction since 2007
       endif
 c     XITDED
       ag=max(0.0d0,agi) 
-      xitded = data(56)+data(57)+comnew(23)+data(61)
-     &+max(0.0d0,data(63)-.02*ag)+data(66)
+      if(law.le.1982) then
+        xitded = data(56)+data(57)+comnew(23)+data(61)
+     &  +max(0.0d0,data(63)-.02*ag)+data(66)
+      else
+        xitded = data(56)+data(57)+comnew(23)+max(0.0d0,data(61)-.1*ag)
+     &  +max(0.0d0,data(63)-.02*ag)+data(66)
+      endif
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,data(48)-.01*ag)+
      &       data(49)+min(150.0d0,data(47))-.03*ag)
@@ -1511,7 +1516,7 @@ c Child Care Credit
 c   CALIFORNIA
 c   State 5
 c 
-c   Updated to 2010
+c   Updated to 2011
       subroutine catax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -2274,12 +2279,12 @@ c Colorado Child Care Credit since 1996 refundable
       endif
 c 1999-2001 Colorado Child Tax Credit
       child = 0.
-      if(law.eq.1999.and.comnew(2).le.60000.and.comnew(1).gt.0)
-     & child = 200.*data(8)
-      if(law.eq.2000.and.comnew(2).le.64000.and.comnew(1).gt.0)
-     & child = 300.*data(8)
-c 2001 child credit only for children under age 5
+c child credit only for children under age 5
 c we assume that children are older than 5 y.o.
+c      if(law.eq.1999.and.comnew(2).le.60000.and.comnew(1).gt.0)
+c     & child = 200.*data(8)
+c      if(law.eq.2000.and.comnew(2).le.64000.and.comnew(1).gt.0)
+c     & child = 300.*data(8)
 c     if(law.eq.2001.and.comnew(2).le.64000.
 c    &   and.comnew(81)+comnew(93).gt.0)
 c    &  child = min(comnew(81)+comnew(93),300.*data(8))
@@ -4557,9 +4562,9 @@ c Itemized Deduct
       phas92=100000./data(3)
       if(law.ge.1992) phas92=100000.*aif92(law)/data(3)
       if(agi.gt.phas92.and.law.ge.1991.and.comnew(26).gt.0.) then
-          xlin3=comnew(24)-comnew(20)-data(57)-data(61)
-          xlin5=comnew(30)-comnew(20)-data(57)-data(61)
-          if(xlin5.gt.0)xitded = comnew(24)-data(50)*xlin3/xlin5
+       xlin3=comnew(24)-comnew(20)-data(57)-max(0.0d0,data(61)-.1*agi)
+       xlin5=comnew(30)-comnew(20)-data(57)-max(0.0d0,data(61)-.1*agi)
+       if(xlin5.gt.0)xitded = comnew(24)-data(50)*xlin3/xlin5
       endif
       if(law.le.1985)xitded = xitded+min(.05*data(65),100.*data(7))
 c Deductions
@@ -4854,7 +4859,9 @@ c you must take the stanard deduction on your Kansas return.
           if(comnew(2).le.100000.*aif(law)/data(3)) then
              xitded=(comnew(24)-data(50))
           else
-             fline3 = max(comnew(24)-comnew(20)-data(61),0.0d0)
+	     ag = max(0.0d0,agi)
+             fline3 = max(0.0d0,
+     &  comnew(24)-comnew(20)-max(data(61)-.1*ag,0.0d0))
              if(fline3.gt.0.) then
                fline9 = min(.03*max(comnew(2)-100000.*aif(law),0.0d0),
      &           .8 *fline3)
@@ -8627,9 +8634,10 @@ c State Tax Declaration Phaseout
         xlin11=data(53)
         xlin12=data(56)+data(53)+data(57)
         xlin16=data(58)+data(59)+data(60)
-        xlin17=data(61)
+	ag = max(0.0d0,comnew(2))
+        xlin17=max(0.0d0,data(61)-.1*ag)
         xlin18=data(26)
-        xlin24=max(data(27)+data(63)-.02*comnew(2),0.0d0)
+        xlin24=max(data(27)+data(63)-.02*ag,0.0d0)
         xlin25=data(66)
         xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+
      &   xlin25
@@ -11358,11 +11366,14 @@ c      before 1989, no joint filing allowed
 c      itemized deductions somewhat different from federal deductions
       if(law.le.1988) then
 c no carryover contributions allowed
-        char = min((data(58)+data(59)),.15*max(0.0d0,agi))
+        ag = max(0.0d0,agi) 
+        char = min((data(58)+data(59)),.15*ag)
         proper=data(51)+data(53)+data(56)
         health=data(47)+data(48)+data(49)
-        xitded=char+proper+data(57)+data(61)+
-     &          data(62)+data(63)+max(health-.05*max(0.0d0,agi),0.0d0)
+	casu = data(61)
+	if(law.ge.1983) casu = max(0.0d0,data(61)-.1*ag)
+        xitded=char+proper+data(57)+casu+
+     &          data(62)+data(63)+max(health-.05*ag,0.0d0)
        if(law.le.1978) then
         xitded=xitded+min(data(64),4800.0d0)
        else if(law.eq.1979.or.law.eq.1980) then
@@ -12705,14 +12716,15 @@ c State Tax Declaration Phaseout
         tx = max(data(52),data(50))
       endif
       if(law.ge.1991) then
-        xlin4=max(0.0d0,data(49)-.075*comnew(2))
+        ag = max(0.0d0,comnew(2))
+        xlin4=max(0.0d0,data(49)-.075*ag)
         xlin8=tx+data(51)+data(46)
         xlin11=data(53)
         xlin12=data(56)+data(53)+data(57)
         xlin16=data(58)+data(59)+data(60)
-        xlin17=data(61)
+        xlin17=max(0.0d0,data(61)-.1*ag)
         xlin18=data(26)
-        xlin24=max(data(27)+data(63)-.02*comnew(2),0.0d0)
+        xlin24=max(data(27)+data(63)-.02*ag,0.0d0)
         xlin25=data(66)
         xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+
      &   xlin25
@@ -13468,10 +13480,6 @@ c assume 10,000 miles driven per taxpayer
         contr=data(58)+data(59)
         clim=char(law)*ag
         if(contr.gt.clim)xitded=xitded-(contr-clim)
-c no exclusion from casualty loss
-        if(data(61).gt.0)xitded=xitded+100.
-        if(law.ge.1982)xitded=xitded+
-     & max(0.0d0,(data(61)-ag*.1))-data(61)
         chcr=min(data(64),((min(data(8),3.0d0)*1200.)+1200.))
         chcr=max(chcr-max(0.0d0,.5*(agi-18000.)),0.0d0)
         xitded=xitded+chcr
@@ -13756,14 +13764,15 @@ c State Tax Declaration Phaseout
          tx=0
          if(xitded.gt.stded) then
             if(law.ge.1993) then
-               xlin4=max(0.0d0,data(49)-.075*comnew(2))
+	       ag=max(0.0d0,comnew(2)) 
+               xlin4=max(0.0d0,data(49)-.075*ag)
                xlin8=data(50)+data(51)+data(46)
                xlin11=data(53)
                xlin12=data(56)+data(53)+data(57)
                xlin16=data(58)+data(59)+data(60)
-               xlin17=data(61)
+               xlin17=max(0.0d0,data(61)-.1*ag)
                xlin18=data(26)
-               xlin24=max(data(27)+data(63)-.02*comnew(2),0.0d0)
+               xlin24=max(data(27)+data(63)-.02*ag,0.0d0)
                xlin25=data(66)
                xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+
      &          xlin25
@@ -14205,22 +14214,23 @@ c Itemized Deducitons
       sep=data(3)
       xitded = (comnew(24)-data(50))*comnew(26)
 c     if(law.le.1978)xitded = xitded+(comnew(76)*comnew(26))
+      ag = max(0.0d0,comnew(2))
       if(law.ge.1991) then
-       if(comnew(2).ge.(100000.*aif92(law)/sep))then
-        xlin4 = max(0.0d0,data(49)-.075*comnew(2))
+       if(ag.ge.(100000.*aif92(law)/sep))then
+        xlin4 = max(0.0d0,data(49)-.075*ag)
         xlin8 = data(50)+data(51)+data(46)
         xlin11 = data(53)
         xlin12 = data(56)+data(53)+data(57)
         xlin16 = data(58)+data(59)+data(60)
-        xlin17 = data(61)
+        xlin17 = max(0.0d0,data(61)-.1*ag)
         xlin18 = data(26)
-        xlin24 = max(data(27)+data(63)-.02*comnew(2),0.0d0)
+        xlin24 = max(data(27)+data(63)-.02*ag,0.0d0)
         xlin25 = data(66)
         xtot = xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+
      &   xlin25
         xdiff = xtot-xlin4-xlin11-xlin17
         if(xdiff.gt.0.) then
-          xdiff2 = comnew(2)-(100000*aif92(law)/sep)
+          xdiff2 = ag-(100000*aif92(law)/sep)
           if(xdiff2.gt.0.) then
             xconst = min(.8*xdiff,.03*xdiff2)
             xlin26 = xtot-xconst
@@ -14255,12 +14265,12 @@ c Calculation of State Tax
       tab(1,3) = most(law)
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
       if(mst.eq.2) then
-           agih = .696*agi
-           agiw = agi-agih	   
+        agimod  = agi - data(11) 
+        agiw = .5*agimod + data(86)
+	agih = agi-agiw
       endif
-      if(mst.eq.2.and.law.le.1999.and.agi.gt.0) then
+      if(mst.eq.2.and.law.le.1999.and.agiw.gt.0) then
 c for separate returns , filed combined
-       if(agiw.gt.0)  then
         xitdh=0.
         xitdw=0.
         if(xitded.gt.0) then
@@ -14284,7 +14294,6 @@ c        taxyh=max(0.0d0,agih-dedh-exemph)
         call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt,data)
         call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt,data)
         statax=min(statax,taxh+taxw)
-       endif
       endif
 c CREDITS!!!
       credit = 0.

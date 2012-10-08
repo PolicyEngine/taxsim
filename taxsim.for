@@ -121,8 +121,8 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          write(0,*)"MODIFIED LAW. See list of options at"
          write(0,*)
      &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
-         if(iext1.gt.0) write(0,*)"Option ",iext1,'=',extnd(iext1)
-         if(iext2.gt.0) write(0,*)"Option ",iext2,'=',extnd(iext2)
+         if(iext1.gt.0) write(0,*)"Option ",iext1,' ',extnd(iext1)
+         if(iext2.gt.0) write(0,*)"Option ",iext2,' ',extnd(iext2)
          endif
          goto 1
       endif
@@ -192,7 +192,6 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       endif
       data(56)  = x(20)
       if(extnd(58).eq.1) then 
-         write(*,*) 'Interpret Field 20 as Casulty Loss' 
          data(61) = x(20)
          data(56) = 0.
       endif

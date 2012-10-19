@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
-c   Modified 08/13/2012  extnd(59)          National Bureau of Economic Research
+c   Modified 10/19/2012  extnd(61)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -1108,7 +1108,7 @@ c
      9 c91, c92, c93, c94, c95, c96, c97,c98,almrat,regrat,
      &c101,c102,c103,c104,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,
-     &c121,c122,c123,c124,c125,c126,pdisab,rdisab,c129,c130,
+     &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,
      &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
      &c151,c152,c153,c154,taxnoa,comadd(100)
@@ -1249,9 +1249,9 @@ c
          ssagi = min(.5*ssa,.5*ssbase)
          agi = agi+ssagi
       endif
-c     Itemized deductions
+c Itemized deductions
       agix = max(0.0d0,agi)
-c     Medical
+c Medical
       drugs = data(48)-.01*agix
       if (drugs.lt.0.) drugs = 0.
       hins = .5*data(47)
@@ -1278,12 +1278,16 @@ c Charity
          endif
       endif
       char = cash+asset
+c Political Contributions
       polcon = min(100.0d0,data(65))
       if (data(02).eq.2.) polcon =min(200.0d0,data(65))
       if (lawyr.ge.1979) polcon = 0.
+c Casualty or Theft Losses
+      casu = max(0.0d0,data(61)-100.)
+      if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)
       deduc = edical+polcon+data(50)+data(51)+data(52)+
      &            data(53)+data(54)+data(55)+data(56)+data(57)+
-     &            data(61)+data(63)+data(66)
+     &            casu+data(63)+data(66)
       if (lawyr.le.1981) deduc = deduc+char
       zbr = 2300.*xndx
       if (nfile.eq.2) zbr = (3400.*xndx)/sepret
@@ -1430,7 +1434,12 @@ c Disability marginal rate
          pdisab=1.
          rdisab=rgrate
       endif
-      rate = rgrate+rira+runemp+rssa+rdical-rchar+rdisab
+c Casualty marginal rate
+      pcasu = 0.
+      rcasu = 0.
+      if(lawyr.ge.1983.and.data(61)-100.gt..1*agix) pcasu = 1.
+      if(pcasu.eq.1.) rcasu = .1*rgrate
+      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab
       addtax=0.
 c     Alternative computation of tax (for capital gains)
       acgtax = -1.
@@ -1497,7 +1506,6 @@ c Maximum tax on earned income
          psinc = earned + max(0.0d0,data(75))+
      &           data(20)+data(72)-data(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
-c	 write(0,*) 'line3',psinc
          if (sepret.eq.2.) goto 444
          if (agi.ne.0.) goto 4422
          eratio = 1.0
@@ -1509,29 +1517,16 @@ c	 write(0,*) 'line3',psinc
          else
 	    eti = taxinc*eratio-pref
          endif
-c	 write(0,*) 'line8',pref
 	 etop = eti - ebot
          if (etop.le.0.) go to 444
          if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))
      &      call tax79(eti,sepret,nfile,z,partax)
-c          write(0,*) 'line9',eti,'line10',ebot,'line11',etop
-c          write(0,*) 'line12',.5*etop
-c          write(0,*) 'line13',regtax
-c          write(0,*) 'line14',partax
-c         if (lawyr.eq.1982) call tax82(eti,sepret,nfile,z,partax)
-c         if (lawyr.eq.1983) call tax83(eti,sepret,nfile,z,partax)
-c         if (lawyr.ge.1984) call tax84(eti,sepret,nfile,z,partax)
          if(lawyr.eq.1981) then
            etax = .9875*(regtax1-partax+eacc) + .5*etop
          else
 	   etax = regtax-partax+eacc + .5*etop
          endif
-c	 write(0,*) 'line15',regtax-partax
-c	 write(0,*) 'line16',eacc
-c 	 write(0,*) 'line17',regtax-partax+eacc
-c  	 write(0,*) 'line18',.0125*(regtax-partax+eacc)
-c	 write(0,*) 'line19',.9875*(regtax-partax+eacc)
          if(capgn.gt.0.and.lawyr.gt.1981) then
            etax = max(0.0d0,.5*(min(cg1,eti)-ebot))+
      &            cgtx2+.9875*(eacc+max(0.0d0,cgtx1-partax))
@@ -1939,7 +1934,7 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,paddcr,raddcr,divq,divo,taxng,sch10,sch20,sch25,
+     &pxmp,rxmp,paddcr,raddcr,pold,rold,taxng,sch10,sch20,sch25,
      &pdedy,bppamt,bppeic,crdlost,pedu,redu,c147,c148,c149,c150,
      &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
 c
@@ -2443,24 +2438,20 @@ c           endif
       endif
       pssa1=0.
       pssa2=0.
-      pssa3=0.
       if(pssa.eq.1.and.lawyr.ge.1994) then
        if(xlin9.gt.filing(mstat,9000.,12000.,9000.,0.))then
           pssa1=1
        else if(xlin9.lt.filing(mstat,9000.,12000.,9000.,0.).and.
      &   xlin13.lt..5*ssa) then
-                 pssa2=1.
-        else if(xlin14.gt.0.and.xlin11.gt.0) then
-                pssa3=1
+          pssa2=1.
         endif
       endif
       if(lawyr.le.1993) pssa2=pssa
       agix = max(0.0d0,agi)
-      dagidw = 1.+pssa1*.85+pssa2*.5+pssa3*1.35+pdisab
-     &+prent*abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)
-c
-c     Deductions
-c
+      dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab
+     &+ prent*abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)
+c Itemized Deductions
+c Charitable contributions
       pchar=0.
       pchar1=0.
       pchar2=0.
@@ -2484,18 +2475,19 @@ c
       endif
       pchar=pchar1+pchar2
       char = cash + asset
-      misc = max(0.0d0,data(63))
+c Miscelleneous deduction
+      misc = data(63)
       misc = max(0.0d0,misc-.02*agix)
       pmisc=0
       if(misc.gt.0) pmisc=1
+c Medical Deduction
       edical = data(47)+data(48)+data(49)
       edical = max(0.0d0,edical-.075*agix)
-      casu = data(61)
+c Casuaty or Theft Losses
+      casu = max(0.0d0,data(61)-100.)
       casu = max(0.0d0,casu-.1*agix)
       if(lawyr.eq.2009) casu = max(0.0d0,casu-max(500.0d0,.1*agix))
-c
-c     Interest deduction
-c
+c Interest deduction
       persin = min(data(57),2000.0d0)
       if (datayr.ge.1987) persin=data(121)
       if (lawyr.ge.1987.and.lawyr.lt.1991) then
@@ -2548,8 +2540,8 @@ c if extnd(8) ne 0 turns off deduction phase out
      &    and.dedphs.gt.0) pded=1
       endif
       deduc = max(0.0d0,deduc1+deduc2)
-c
-      blind = data(09)+data(10)
+       if(extnd(61).ne.0)deduc = min(extnd(61),deduc)
+       blind = data(09)+data(10)
       if(lawyr.le.2013) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
        c141 = zbrack(1,lawyr)
@@ -2639,9 +2631,7 @@ c        edical = 0.
 c No exemption for dependent returns
       xmp = data(07)+data(08)
       amex = exema*xmp
-      if (data(105).gt.0.) amex = 0.
 c Exemption phaseout
-c Exemptions Phase-out Indicator
       ratio = 0.
       exmphl = 0.
       if (in(lawyr,1991,1996)) then
@@ -2694,12 +2684,15 @@ c Exemptions Phase-out Indicator
           else if(lawyr.eq.2008.or.lawyr.eq.2009) then
             amphs =  ratio * amex * 1/3
           endif
-          amex =  amex - amphs
+c a flag to turn off the personal exemptions phaseout
+          if(extnd(14).eq.2.0d0) amphs = 0.
+          amex = amex - amphs
          endif
       endif
+      if (data(105).gt.0.) amex = 0.
       exphs=exema*xmp-amex
 c a flag to turn off the personal exemption
-      if(extnd(14).ne.0.0d0) amex = 0.
+      if(extnd(14).eq.1.0d0) amex = 0.
       pexem = 0.
       if(amex.gt.0.and.exphs.gt.0.and.agi-exmphl.le.122500/sepret) 
      & pexem=1.
@@ -2853,7 +2846,7 @@ c rded- additional rate because of itemized deduction phaseout
 c rcasu -additional rate because of casualty and theft losses
       rcasu = 0.
       pcasu = 0.
-      if(data(61).gt..1*agix.and.cded.gt.0) pcasu = 1
+      if(data(61)-100.gt..1*agix.and.cded.gt.0) pcasu = 1
       if(pcasu.eq.1)  rcasu = .1*rgrate*dagidw
 c rdical -additional rate because of medical expenses amount
       rdical = 0.
@@ -3401,7 +3394,7 @@ c
       totcr = newcr+oldcr
 c
       hoperf = 0.
-      if (taxbca.lt.chcr+elder+edcred+data(34)) then
+      if (taxbca.lt.chcr+elder+data(34)) then
 c ARRA 2009 American Opprtunity Credit (refundable part)
          if((lawyr.ge.2009.and.lawyr.le.2012).and.
      &    int(extnd(44)).eq.0.and.hope.gt.0) hoperf = .4*hope
@@ -3446,16 +3439,12 @@ c Phase-out Indicator for SS Benefits
                   rssa= .85*rgrate
                else if(pssa2.eq.1) then
                   rssa=.5*rgrate
-               else if(pssa3.eq.1) then
-                  rssa=1.35*rgrate
                endif
             else
                if(pssa1.eq.1) then
                   rssa= .85*(rgrate-reic)+reic
                else if(pssa2.eq.1) then
                   rssa=.5*(rgrate-reic)+reic
-               else if(pssa3.eq.1) then
-                  rssa=1.35*(rgrate-reic)+reic
                endif
             endif
          else
@@ -3490,18 +3479,16 @@ c
 c Phase-out indicator for Almtax
       palm = 0.
       ralm = 0.
-      coeff=1.
-      if(almtax.gt.0.and.alminc.gt.0.and.exclnt.gt.0.
-     & and.phaout.gt.0) coeff=1.25
       if(almtax.gt.0.and.data(105).ne.1) then
+         coeff=1.
+         if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.
          ralm=coeff*almrat*100*dagidw
          if(cded.gt.0) then
           ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw)
           if(lawyr.gt.1993.or.lawyr.lt.1989)
-     &    ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw-
-     &    (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)
-
+     & ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw-
+     & (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)
           if(pdical.eq.1) then
             if(.025*agix.lt.edical) then
              ralm=ralm+coeff*.025*dagidw*100*almrat
@@ -3511,44 +3498,24 @@ c Phase-out indicator for Almtax
           endif
          endif
          if(taxbca.lt.credit) ralm=ralm-
-     &   rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
-         if(lawyr.ge.1997) then
-          ralm10 = 0.
-          ralm20 = 0.
-	  cgrat1 = 10*cgmul
-	  cgrate = 20*cgmul
-          if(lawyr.ge.2003.and.lawyr.le.2013) then
-	     cgrat1 = 5*cgmul
-	     if(lawyr.ge.2008) cgrat1 = 0.
-	     cgrate = 15*cgmul
-	  endif
-	  if(xl38al.gt.0.and.xl38al.lt.ltg) then
-            if(xl38al.eq.alminc) ralm10 = cgrat1
-            if(xl38al.eq.xl36d) then
-               if(taxinc.lt.brac15.and.taxinc.lt.ltg) ralm10=cgrat1
-               if(taxinc.gt.brac15.and.taxinc.gt.ltg) ralm10=cgrat1
+     & rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
+         if(lawyr.ge.1997.and.ltg.gt.alminc+100.) then
+	    if(amtr25.gt.0) then 
+	       ralm = .25*coeff*100*dagidw
+            else if(amtr15.gt.0.and.amtr25.eq.0) then
+	       ralm = cgrate*coeff*100*dagidw
+	    else if(amtr5.gt.0.and.amtr15.eq.0.and.amtr25.eq.0) then
+	       ralm = cgrat1*coeff*100*dagidw 
             endif
-          endif
-          if(xl42al.gt.0) then
-            if(alminc.lt.ltg) then
-              ralm20 = cgrate*coeff
-              if(ralm10.lt.0) ralm20=  2*ralm20
-            else
-              ralm20 = -cgrate               
-            endif
-          endif
-          ralm = ralm + ralm10 + ralm20
-          if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold
-        endif
-        if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
-	ralm = ralm - rrate
-	if(ralm.gt.0) palm = 1.
-        rate = ralm + reic + rcht + rrate
+	 endif
+         if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold
+         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
+	 ralm = ralm - rrate
+	 if(ralm.gt.0) palm = 1.
+         rate = ralm + reic + rcht + rrate
       endif
-c
 c  Starting in 2001, the Child Tax Credit is refundable to the extent
 c  of 10 percent of earned income in excess of $10,000
-c
       earnch = max(0.0d0,earned)
       if (lawyr.ge.2001.and.(lawyr.le.2012.or.extnd(6).eq.1)) then
         earlim = ealim(lawyr)
@@ -3569,7 +3536,7 @@ c     & 	earlim = 3000.
           if(chcred.eq.xlin10)  raddcr = raddcr + rchild
           if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))
      &    raddcr = raddcr + 5.
-         else if(chcr1.eq.tenpct) then
+         else if(chcr1.lt.precrd-chcred) then
           raddcr = - eapct(lawyr)*100
          else if(chcr1.eq.ssmtax-earncr) then
           raddcr = -7.65 - reic
@@ -4556,18 +4523,30 @@ c added 10/01/2007
       tmrtab(ibeg(1)-2)  = tmrtab(ibeg(1)-2) + extnd(19)
       tmrtab(ibeg(3)-1)  = tmrtab(ibeg(3)-1) + extnd(18)
       tmrtab(ibeg(3)-2)  = tmrtab(ibeg(3)-2) + extnd(19)
+      if(lawyr.le.2012) then
+	  nmax = 21
+        else
+	  nmax = 18
+        endif
 c extnd(59) - Marty wants to simulate the effect of a 20% reduction in the bracket 
-c rates. No change in capital gains or AMT. 08/22/2012
+c rates. No change in capital gains or AMT. 
       if(extnd(59).gt.0) then
-        do 359 i = 1,21
+        do 359 i = 1,nmax
         tmrtab(i) = (1-extnd(59))*tmrtab(i)
 359     continue
+      endif 
+c extnd(60) - Marty wants to subtract a fixed number of 
+c percentage points from the tax rate
+      if(extnd(60).gt.0) then
+        do 360 i = 1,nmax
+        tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60))
+360     continue
       endif 
       acc = 0.
       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
-      itab = ibeg(nfile)
+      itab = ibeg(nfile)  
       itab0 = itab+1
       faster = taxinc*sepret
 101   itab = itab+1
@@ -4713,24 +4692,37 @@ c non-gain taxable income for 2003
        endif
        if(lawyr.ge.2004) then
 c line-by-line calculations for the year 2004
-          xl6 = data(176)
-	  xl9 = ltg - xl6
-          xl10 = ltg
+          if(data(138).gt.1.0d0) then
+            xl2 = data(176)
+            xl3 = data(138)
+            xl4 = max(0.0d0,data(176)-data(138))+
+     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+	    xl5 = max(0.0d0,xl3 - xl4)
+            xl6 = max(0.0d0,xl2 - xl5)
+	    xl7 = min(data(70),data(70)+data(68))
+            xl8 = min(xl3,xl4)
+	    xl9 = max(0.0d0,xl7-xl8)
+	    xl10 = xl6 + xl9
+          else  
+            xl6 = data(176)
+	    xl9 = ltg - xl6
+            xl10 = ltg
+          endif
 	  xl11 = max(0.0d0,data(115)+data(117))
 	  xl12 = min(xl11,xl9)
 	  xl13 = xl10 - xl12
 	  xl14 = max(0.0d0,taxinc - xl13)
           xl15 = min(brac15,taxinc)
           xl16 = min(xl14,xl15)
-	  xl17 = max(0.0d0,taxinc-ltg)
+	  xl17 = max(0.0d0,taxinc-xl10)
           xl18 = max(xl16,xl17)
           xl19 = xl15 - xl16
           sch10 = cgrat1*xl19
           xl21 = min(taxinc,xl13)
 	  xl23 = max(0.0d0,xl21 - xl19)
           sch20 = cgrate*xl23
-	  xl25 = min(ltg-data(176),data(115))
-	  xl26 = ltg + xl18
+	  xl25 = min(xl9,data(115))
+	  xl26 = xl10 + xl18
 	  xl28 = max(0.0d0,xl26 - taxinc)
           xl29 = max(0.0d0,xl25 - xl28)
           sch25 = .25*xl29

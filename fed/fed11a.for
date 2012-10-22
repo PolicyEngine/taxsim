@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2013
-c   Modified 10/19/2012  extnd(61)          National Bureau of Economic Research
+c   Modified 10/19/2012  extnd(62)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -2540,7 +2540,8 @@ c if extnd(8) ne 0 turns off deduction phase out
      &    and.dedphs.gt.0) pded=1
       endif
       deduc = max(0.0d0,deduc1+deduc2)
-       if(extnd(61).ne.0)deduc = min(extnd(61),deduc)
+c MSF want a limit for itemized deductions
+       if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
        blind = data(09)+data(10)
       if(lawyr.le.2013) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
@@ -2713,6 +2714,8 @@ c taxable income
         endif
       endif
       taxinc = max(0.0d0,taxin1)
+c MSF wants to an amount to taxable income
+      if(extnd(62).ne.0) taxinc = taxinc + extnd(62)
 c Don't itemize unless this is a benefit
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.
      &             data(4).eq.-2)then
@@ -4525,23 +4528,19 @@ c added 10/01/2007
       tmrtab(ibeg(3)-2)  = tmrtab(ibeg(3)-2) + extnd(19)
       if(lawyr.le.2012) then
 	  nmax = 21
-        else
+      else
 	  nmax = 18
-        endif
+      endif
 c extnd(59) - Marty wants to simulate the effect of a 20% reduction in the bracket 
-c rates. No change in capital gains or AMT. 
-      if(extnd(59).gt.0) then
-        do 359 i = 1,nmax
-        tmrtab(i) = (1-extnd(59))*tmrtab(i)
-359     continue
-      endif 
+c rates(No change in capital gains or AMT)
+       do 359 i = 1,nmax
+          tmrtab(i) = (1-extnd(59))*tmrtab(i)
+359    continue
 c extnd(60) - Marty wants to subtract a fixed number of 
 c percentage points from the tax rate
-      if(extnd(60).gt.0) then
-        do 360 i = 1,nmax
-        tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60))
-360     continue
-      endif 
+      do 360 i = 1,nmax
+          tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60))
+360   continue
       acc = 0.
       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
       taxin9 = max(0.0d0,taxinc-cglong)

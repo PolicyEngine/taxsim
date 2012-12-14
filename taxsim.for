@@ -95,8 +95,15 @@ c           +max(0.,data79)+data82+data91;
 c x(2) is a flag identifying the first, control record if too small to be a year
       if(x(2).lt.255) then
          if(x(1).le.7) then
-           write(0,*) 'Dan Feenberg is sorry, but version 7 of '
-           write(0,*) 'taxsim is no longer supported via stata.'
+           write(0,*) 'One of 2 possible user errors:'
+
+           write(0,*) 'If you are using the webpage to upload a file,'
+           write(0,*) 'the second variable in each record must be'
+           write(0,*) 'the tax year - a number >=1960.'
+           write(0,*) 
+           write(0,*) 'If you are using Stata for taxsim, '
+           write(0,*) 'you may have requested version 7 of '
+           write(0,*) 'which taxsim is no longer supported.'
            write(0,*) 'Please get version 9 from '
            write(0,*) 'http://www.nber.org/stata'
            write(0,*) 'Webcalc.cgi is asking for version ', x(1)
@@ -160,6 +167,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       data(85) = x(7)
       data(86) = x(8)
       data(11)  = data(85) + data(86)
+      data(24) = 0.
       data(200) = 1.
       data(201) = 0.
       if(data(11).ne.0) then 

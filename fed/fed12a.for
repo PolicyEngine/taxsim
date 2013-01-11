@@ -1,0 +1,6171 @@
+c   ****************************************************************************
+c   FEDERAL TAX LAW  1960 to 2013
+c   Modified 10/19/2012  extnd(66)          National Bureau of Economic Research
+c   ****************************************************************************
+c
+      subroutine nlaw(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      common /newshr/ comnew(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension data(255)
+      integer lawyr
+      do 1 i=1,255
+1     comnew(i)=0.
+c
+      if (lawyr.lt.1960.or.lawyr.gt.2013) then
+         write (*,*) 'For Federal Tax the value of LAWYR ',lawyr,'  must
+     & be in range [1960 .. 2013]'
+        stop 666
+      endif
+      mst = data(2)
+      if (mst.lt.1.or.mst.gt.7)
+     &write(0,*) 'Marital Status must be in range [1..7] ',
+     &' Year',data(103),' Value',mst,' Record ID',data(100)
+      data(3) = 1.
+      if(mst.eq.3.or.mst.eq.6) data(3) = 2.
+      i = extnd(49)
+      if(i.gt.0) then
+        datai = data(i)
+        data(i) = 0.
+      endif
+      if (lawyr.le.1976) call law60(data,lawyr)
+      if (lawyr.ge.1977.and.lawyr.le.1986) call law79(data,lawyr)
+      if (lawyr.ge.1987.and.lawyr.le.2013) call law87(data,lawyr)
+      if(comnew(29).eq.0.) comnew(100)=0.
+      if(i.gt.0) data(i) = datai
+c
+      return
+      end
+c
+c    ******************************************************************
+c      Payroll Tax Calculator for tax Years 1960 to 2013
+c      Share of husband/wives wages gotten from data(201)
+c      Payroll tax value returned by comnew(75)
+c      Employer contributions are fully borne by employee
+c    *******************************************************************
+      subroutine sstax(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      dimension himax(1960:2013),trate(1960:2013)
+      dimension hrate(1960:2013),strate(1960:2013),shrate(1960:2013)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xndxac/ xndxa(1981:2013)
+      common /ssmaxa/ ssmax(1960:2013)
+      common /newshr/ comnew(255)
+      common /ssa/
+     &fica,fica1,fica2,oas,oas1, oas2,oasw1,oasw2,oasb1,oasb2,
+     1c11,c12,hi,hi1,hi2, hiw1,hiw2,hib1,hib2,earn,
+     2earn1,earn2,smax,hmax,wages, wage1,wage2,owrate,obrate,hwrate,
+     3hbrate
+
+      data himax/
+     6   4800.,   4800.,   4800.,   4800.,   4800.,
+     6   4800.,   6600.,   6600.,   7800.,   7800.,
+     7   7800.,   7800.,   9000.,  10800.,  13200.,
+     7  14100.,  15300.,  16500.,  17700.,  22900.,
+     8  25900.,  29700.,  32400.,  35700.,  37800.,
+     8  39600.,  42000.,  43800.,  45000.,  48000.,
+     9  51300., 125000., 130200., 135000.,   9e10 ,
+     9   9e10 ,   9e10 ,   9e10 ,   9e10 ,   9e10 ,
+     &   9e10 ,   9e10 ,   9e10 , 11* 9e10/
+c
+c  trate is the total tax rate (OASDI plus HI)
+c  hrate is the HI rate
+c  note that in 1984, employer contribution was only 6.7%
+c
+      data trate/
+     6  .03000, .03000, .03125, .03625, .03625,
+     6  .03625, .04200, .04400, .04400, .04800,
+     7  .04800, .05200, .05200, .05850, .05850,
+     7  .05850, .05850, .05850, .06050, .06130,
+     8  .06130, .06650, .06700, .06700, .07000,
+     8  .07050, .07150, .07150, .07510, .07510,
+     9  .07650, .07650, .07650, .07650, .07650,
+     9  .07650, .07650, .07650, .07650, .07650,
+     &  .07650, .07650, .07650, 8*.07650,2*.06650,.07650 /
+      data hrate/
+     6  .00000, .00000, .00000, .00000, .00000,
+     6  .00000, .00350, .00500, .00600, .00600,
+     7  .00600, .00600, .00600, .01000, .00900,
+     7  .00900, .00900, .00900, .01000, .01050,
+     8  .01050, .01300, .01300, .01300, .01300,
+     8  .01350, .01450, .01450, .01450, .01450,
+     9  .01450, .01450, .01450, .01450, .01450,
+     9  .01450, .01450, .01450, .01450, .01450,
+     &  .01450, .01450, .01450, 11*.01450/
+c
+c  Self Employment rates, strate is total tax rate, shrate is HI rate
+c  in 1984-1989, there was a non-refundable credit?
+c  2.7%(1984), 2.3%(1985) and 2.0%(1986-9)
+c
+      data strate/
+     6 .04500, .04500, .04700, .05400, .05400,
+     6 .05400, .06150, .06400, .06400, .06900,
+     7 .06900, .07500, .07500, .08000, .07900,
+     7 .07900, .07900, .07900, .08100, .08100,
+     8 .08100, .09300, .09350, .09350, .11300,
+     8 .11800, .12300, .12300, .13020, .13020,
+     9 .15300, .15300, .15300, .15300, .15300,
+     9 .15300, .15300, .15300, .15300, .15300,
+     & .15300, .15300, .15300, 8*.15300,2*.14300,.15300/
+      data shrate/
+     6  .00000, .00000, .00000, .00000, .00000,
+     6  .00000, .00350, .00500, .00600, .00600,
+     7  .00600, .00600, .00600, .01000, .00900,
+     7  .00900, .00900, .00900, .01000, .01050,
+     8  .01050, .01300, .01300, .01300, .02600,
+     8  .02700, .02900, .02900, .02900, .02900,
+     9  .02900, .02900, .02900, .02900, .02900,
+     9  .02900, .02900, .02900, .02900, .02900,
+     &  .02900, .02900, .02900, 11*.02900/
+c
+      mst = data(2)
+      wages = data(11)
+      if(lawyr.le.1989) then
+        bus = max(0.0d0,data(17))
+      else
+        bus = .9235*max(0.0d0,data(17))
+      endif
+      if(mst.ne.2) then
+        wage1 = wages
+	wage2 = 0.
+	bus1 = bus
+        bus2 = 0.
+      else
+        wage1 = data(85)
+        wage2 = data(86)
+        if(data(85).lt.data(86)) then
+	  bus2 = bus
+	  bus1 = 0.
+        else
+	  bus1 = bus
+	  bus2 = 0.
+        endif
+      endif
+      earn = bus+wages
+      earn1 = wage1+bus1
+      earn2 = wage2+bus2
+c
+      oas1 = 0.
+      oas2 = 0.
+      hi1 = 0.
+      hi2 = 0.
+      owrate = 2.*(trate(lawyr)-hrate(lawyr))
+      obrate = strate(lawyr)-shrate(lawyr)
+      hwrate = 2.*hrate(lawyr)
+      hbrate = shrate(lawyr)
+      smax = ssmax(lawyr)
+      hmax = himax(lawyr)
+c
+      r1o=0.
+      r1h=0.
+      r2o=0.
+      r2h=0.
+      if (wage1.ge.smax) then
+         oasw1 = owrate*smax
+         oas1 = oasw1
+      elseif (earn1.ge.smax) then
+         oasw1 = owrate*wage1
+         oasb1 = obrate*(smax-wage1)
+         oas1 = oasw1+oasb1
+      else
+         oasw1 = owrate*wage1
+         oasb1 = obrate*bus1
+         oas1 = oasw1+oasb1
+         r1o = owrate
+      endif
+      if (wage1.ge.hmax) then
+         hiw1 = hwrate*hmax
+         hi1 = hiw1
+      elseif (earn1.ge.hmax) then
+         hiw1 = hwrate*wage1
+         hib1 = hbrate*(hmax-wage1)
+         hi1 = hiw1+hib1
+      else
+         hiw1 = hwrate*wage1
+         hib1 = hbrate*bus1
+	 r1h = hwrate
+         hi1 = hiw1+hib1
+      endif
+c
+      if (wage2.ge.smax) then
+         oasw2 = owrate*smax
+         oas2 = oasw2
+      elseif (earn2.ge.smax) then
+         oasw2 = owrate*wage2
+         oasb2 = obrate*(smax-wage2)
+         oas2 = oasw2+oasb2
+      else
+         oasw2 = owrate*wage2
+         oasb2 = obrate*bus2
+         oas2 = oasw2+oasb2
+         r2o = owrate
+      endif
+      if (wage2.ge.hmax) then
+         hiw2 = hwrate*hmax
+         hi2 = hiw2
+      elseif (earn2.ge.hmax) then
+         hiw2 = hwrate*wage2
+         hib2 = hbrate*(hmax-wage2)
+         hi2 = hiw2+hib2
+      else
+         hiw2 = hwrate*wage2
+         hib2 = hbrate*bus2
+         r2h = hwrate
+         hi2 = hiw2+hib2
+      endif
+c
+      oas = oas1+oas2
+      hi  = hi1+hi2
+c Additional Medicare Tax .9% on earned income 
+      if(lawyr.eq.2013) then
+        thres = 200000.
+	if(mst.eq.2.or.data(3).eq.2) thres = 250000./data(3)
+        aadmtx =  .009*max(0.d0,wages+bus-thres)
+ 	hi = hi + addmtx
+      endif
+      sur1 = 0.
+      sur2 = 0.
+      brk = extnd(37)
+      if(brk.gt.0) then
+         sur1 = owrate*max(0.0d0,earn1-brk)
+         sur2 = owrate*max(0.0d0,earn2-brk)
+         fica = fica + sur1 + sur2
+         if(sur1.gt.0) r1o = owrate
+         if(sur2.gt.0) r2o = owrate
+      endif
+      fica1 = oas1+hi1+sur1
+      fica2 = oas2+hi2+sur2
+      fica = oas+hi
+      if(fica.le.0) fica = 0.
+      comnew(75)  = fica
+      comnew(148)  = r1o+r1h
+      comnew(149)  = r2o+r2h
+      comnew(150) = 0
+      if(earn.gt.0)
+     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn
+      return
+      end
+c
+c    ******************************************************************
+c              1960 to 1979 Law   (1979 law is not used)
+c    ******************************************************************
+c
+      subroutine law60(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      dimension ebs(1971:1979),ebm(1971:1979),ebh(1971:1979),
+     & ebsep(1971:1979)
+      dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),
+     & easep(1971:1979)
+      integer sepret, lawyr
+      double precision kghlim,ira,keogh,ints,iralim,iramax
+      double precision invest
+      common /newshr/
+     &tax  ,agi,zbr,divall,fullcg, capgn,capded,schede,com09,retlim,
+     1iralim,ira,kghlim,keogh,com15, dislim,adjust,drugs,hins,edical,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
+     3dedint,twoded,almpay,dedphs,exded, pref,earned,psinc,com39,com40,
+     4eacc,eti,etax,avrinc,acgtax,  acgsav,avrtax,calt,com49,altax,
+     5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
+     6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
+     7com71,rate,com73,statax,fica, com76,pretax,untax,ssagi,excess,
+     8chcred,disab,amex,ssa,com85, c86,capinc,c88,c89,bp,
+     9 c91, c92, c93, c94, c95, c96, c97, c98,almrat,regrat,
+     &c101,c102,c103,c104,c105,c106,pira,rira,pdical,rdical,
+     &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,
+     &c121,c122,c123,c124,c125,c126,c127,c128,c129,c130,
+     &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
+     &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
+     &c151,c152,c153,taxaft,taxnoa,comadd(100)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data ebs/6*38000.,2*40200.,41500./
+      data ebm/6*52000.,2*55200.,60000./
+      data ebh/6*38000.,2*40200.,44700./
+      data ebsep/8*26000.,28300./  
+      data eas/8*13290.,13392./
+      data eam/8*18060.,19678./
+      data eah/8*12240.,13961./
+      data easep/8*9030.,9839./  
+c  Marital status and sepret
+      mstat=data(2)
+      sepret=1
+      nfile=2
+      if(mstat.eq.1) then
+        nfile=1
+      elseif((mstat.eq.3).or.(mstat.eq.6)) then
+        sepret=2
+      elseif(mstat.eq.4.or.mstat.eq.7) then
+        nfile=3
+      endif
+c   Taxable income
+      div = data(12)
+      divexc = 50.
+      if(data(2).eq.2) divexc = 2*divexc
+      if(lawyr.gt.1964) divexc = 2*divexc
+      if(data(103).ge.2003) then
+        divall = max(0.0d0,data(176)+data(177)-divexc)
+      else
+        divall = max(0.0d0,data(12)-divexc)
+      endif
+      ints=data(14)
+c  capgn- taxable capital gains and losses.  Schedule D.
+      capded = 0.
+      caprat = .6
+      if(lawyr.lt.1978) caprat = .5
+      if(lawyr.eq.1978) caprat = .167 * .6 + .833 * .5
+      if(lawyr.ge.1978) clslim = -3000./sepret
+      if(lawyr.eq.1977) clslim = -2000./sepret
+      if(lawyr.le.1976.and.lawyr.ge.1971) clslim = -1000./sepret
+      if(lawyr.le.1970) clslim = -1000.
+      fullcg=data(68)+data(70)
+      capgn = fullcg
+      if(fullcg.gt.0.) then
+        if(data(70).gt.0.) then
+          capded=caprat*data(70)
+          if(data(68).lt.0.)
+     &       capded= max(0.0d0,fullcg*caprat)
+          capgn=fullcg-capded
+        endif
+      else
+        if(lawyr.le.1976) then
+           capgn =max(clslim,fullcg)
+        else
+          if(data(70).lt.0.) capgn = 0.5*fullcg
+          if((data(68).lt.0).and.(data(70).lt.0.))
+     &       capgn=.5*data(70)+data(68)
+          capgn = max(clslim,capgn)
+        endif
+      endif
+c schedule e income
+      schede=data(72)+data(73)+data(74)+data(75)+data(77)+data(79)
+c  ti - total income after exclusions
+      ti=divall+capgn+schede+data(11)+ints+data(17)+
+     &(1.-caprat)*data(18)+
+     &data(19)+data(20)+data(21)+data(22)+data(23)+data(24)
+      earned = data(11)+max(0.0d0,data(17))
+      unearn = ti-earned
+c  Adjustments to income 1960-79
+      bus=data(17)+data(75)+data(79)+data(21)
+      retlim=max(0.0d0,.15*bus)
+c     kghlim=min(retlim,7500.0d0)*data(7)
+      kghlim=7500*data(7)
+      keogh=min(data(28),kghlim)
+      ira=0.
+      busnet=0.
+      iramax=0.
+      iralim=0.
+      if(lawyr.ge.1975) then
+        iramax=3000./sepret
+        busnet=max(0.0d0,bus-keogh)
+        iralim=min(data(11)+busnet,iramax)
+        ira=min(data(29),iralim)
+      endif
+      preagi = divall+capgn+schede+data(11)+ints+data(17)+(1.-caprat)*
+     & data(18)+ data(19)+data(20)+data(21)+data(22)+data(23)+data(24)-
+     &           (ira+data(26)+data(27)+keogh+data(30)-data(62))
+      exagi  = max(0.0d0,preagi - 15000.)
+      untax = 0.
+      dislim = max(0.0d0,5200. - exagi)
+      disab  = min(dislim,data(25))
+      twoded = 0.
+      if (data(2).eq.2..and.lawyr.ge.1982) then
+         wife     =  min(data(85),data(86))
+         twoded   =  min(3000.0d0,.1*wife)
+         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
+      endif
+      adjust=ira+data(25)+data(26)+data(27)+keogh+data(30)+twoded
+      if(lawyr.ge.1977) adjust = adjust + data(62)
+c   AGI
+      agi = ti-adjust
+      agix = max(0.0d0,agi)
+c   Schedule A
+c medical deductions
+      drugs = max(0.0d0,data(48)-.01*agix)
+      hins = min(150.0d0,.5*data(47))
+      edical = max(0.0d0,drugs+data(49)-.03*agix)
+      if (lawyr.ge.1977)
+     &edical = max(0.0d0,drugs+data(49)-.03*agix+data(47)-hins)
+      edical=edical+hins
+c charity
+      unchar = 0.
+      cash = data(58)
+      asset=data(59)+data(60)
+      if(agi.lt.0) then
+        cash = 0.
+        asset = 0.
+      else
+        if(cash.gt..5*agi) then
+          cash = 0.5*agi
+          asset = 0.
+        else
+          unchar = 0.5*agi-cash
+          asset = min(asset,0.5*agi,unchar)
+          asset = max(0.0d0,asset)
+        endif
+      endif
+      char = cash+asset
+c  casualty or theft loss
+      cas = data(61)
+c  political contributions
+      if (lawyr.le.1974) then
+          polcon = min(50.0d0,data(65))
+          if(data(2).eq.2) polcon =  min(100.0d0,data(65))
+      else
+          polcon = min(100.0d0,data(65))
+          if(data(2).eq.2) polcon =  min(200.0d0,data(65))
+      endif
+      dedint = data(56)+data(57)
+      deduc=edical+polcon+char+data(50)+data(51)+data(52)+
+     &data(53)+data(54)+data(55)+dedint+
+     &cas+data(63)+data(66)
+c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+data(62)
+      if(lawyr.le.1976) deduc = deduc+data(62)
+      if(lawyr.le.1975) deduc = deduc+data(64)
+c zbr for [1977,1979]
+      if(lawyr.eq.1978.or.lawyr.eq.1977) then
+        zbr = 2200.
+        if(nfile.eq.2) zbr = 3200./sepret
+      endif
+      if (lawyr.eq.1979) then
+        zbr = 2300.
+        if(nfile.eq.2) zbr = 3400./sepret
+      endif
+c Exemptions for 1960-1976
+      exemps=data(7)+data(8)+data(9)+data(10)
+      if(data(2).eq.6.and.(lawyr.ge.1969.and.lawyr.le.1971)) 
+     & exemps = exemps + 1
+      if((lawyr.le.1978).and.(lawyr.ge.1972)) then
+        amex=750.*exemps
+      else if(lawyr.eq.1971) then
+        amex=675.*exemps
+      else if(lawyr.eq.1970) then
+        amex=625.*exemps
+      else if(lawyr.le.1969) then
+        amex=600.*exemps
+      else
+        amex=1000.*exemps
+      endif
+      if (lawyr.eq.1976) then
+        if(nfile.eq.2) then
+          zbr=max(min(2800.0d0/sepret,.16d0*agix),2100.0d0/sepret)
+        else
+          zbr=max(min(2400.0d0,.16*agix),1700.0d0)
+        endif
+      elseif (lawyr.eq.1975) then
+        if(nfile.eq.2)then
+          zbr=max(min(2600.0d0/sepret,.16*agix),1900.0d0/sepret)
+        else
+          zbr=max(min(2300.0d0,.16*agix),1600.0d0)
+        endif
+      elseif((lawyr.le.1974).and.(lawyr.ge.1972)) then
+        zbr=max(min(2000.0d0/sepret,.15*agix),1300.0d0/sepret)
+      elseif (lawyr.eq.1971) then
+        zbr=max(min(1500.0d0/sepret,.13*agix),1050.0d0/sepret)
+      elseif (lawyr.le.1970.and.lawyr.ge.1964) then
+        zbr=max(min(1000.0d0/sepret,.1*agix),min(1000.0d0/sepret,
+     &     200./sepret+100.*exemps))
+      elseif (lawyr.le.1963) then
+        zbr=min(1000.0d0/sepret,.1*agix)
+      endif
+c  deduc calculated to be the greater of total allowed
+c  itemized deductions or the standard deduction
+c  data(4) fixes the itemizer status of the individual for marginal
+c  tax rate calculations if the value is -1 or -2
+      cded = 0.
+      excess = 0.
+c      if(data(4).eq.-1.) zbr = 0.
+c      if(data(4).eq.-2.) deduc = 0.
+      taxy=0.
+      pzbr=0
+      if (lawyr.ge.1977) then
+        if (deduc.gt.zbr) then
+          cded=1.
+          excess = deduc - zbr
+        endif
+        add105 = 0.
+        if (data(105).gt.0..and.unearn.ge.1000.) then
+c subtract ira so that when ira is limited by earnings, tax be smooth
+           tmp105 = earned - ira
+           if (cded.gt.0.) tmp105 = max(tmp105,deduc)
+           add105 = max(0.0d0,zbr-tmp105)
+        endif
+        yad = agi - deduc + zbr
+        taxy = agi - excess - amex + add105
+        if(taxy.lt.0) zbr = max(0.0d0,zbr + taxy)
+        if(taxy.lt.0.and.zbr.gt.0) pzbr=1
+        taxy = max(0.0d0,taxy)
+        taxinc = max(0.0d0, agi - excess - zbr - amex)
+      else
+        yad = agi - deduc
+        if (deduc.gt.zbr) then
+          cded = 1.
+          taxinc = max(0.0d0,agi-deduc-amex)
+        else
+          deduc=0.
+          cded=0.
+          taxinc = max(0.0d0,agi-zbr-amex)
+        endif
+      endif
+c
+      deducp = deduc
+      dedphs = 0.
+      if(lawyr.le.1970.and.sepret.eq.2) then
+         nfile1 = 1
+      else
+         nfile1 = nfile
+      endif
+c Don't itemize unless this is a benefit
+      if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.le.0) then
+         cded = 0.
+         deduc= 0.
+         excess =0.
+      endif
+c  Tax table calls
+      if (lawyr .le. 1963)
+     &    call tax62(regtax,regrat,nfile1,taxinc)
+      if (lawyr.eq.1964)
+     &    call tax64(regtax,regrat,nfile1,taxinc)
+      if (lawyr.ge.1965.and.lawyr.le.1970)
+     &    call tax70(regtax,regrat,nfile1,taxinc)
+      if (lawyr.ge.1971.and.lawyr.le.1976)
+     &    call tax74(regtax,regrat,nfile1,sepret,taxinc)
+      if(lawyr.eq.1977.or.lawyr.eq.1978)
+     &    call rtax77(regtax,regrat,nfile1,sepret,taxy)
+      if(lawyr.eq.1979)
+     &    call rtax79(regtax,regrat,nfile1,sepret,taxy)
+      if(taxinc.eq.0) regrat=0.
+      rgrate   =  regrat*100
+c   Alternative computation of tax (for capital gains)
+      acgtax = -1.
+      garb=0.
+      garb1=0.
+      garb2=0.
+      if (fullcg.gt.0..and.lawyr.le.1978) then
+        cg1 = max(taxinc - capded,0.0d0)
+        if (lawyr.eq.1977.or.lawyr.eq.1978) then
+            cg1 = max(taxy - capded,0.0d0)
+            call rtax77(cgtx1,garb1,nfile1,sepret,cg1)
+        else if(lawyr.ge.1971.and.lawyr.le.1976) then
+            call tax74   (cgtx1,garb1,nfile1,sepret,cg1)
+        else if(lawyr.ge.1965.and.lawyr.le.1970) then
+            call tax70   (cgtx1,garb1,nfile1,cg1)
+        else if(lawyr.eq.1964) then
+            call tax64   (cgtx1,garb1,nfile1,cg1)
+        else
+            call tax62   (cgtx1,garb1,nfile1,cg1)
+        endif
+        cgtx2 = .5*capded
+        cgtx3 = 0.
+        if(min(data(70),data(68)+data(70)).gt.50000/data(3)) then
+         if(lawyr.eq.1970) then
+c year 1970
+          call tax70(xl32,garb,nfile1,max(taxinc,capded))
+          call tax70(xl33,garb,nfile1,
+     &         max(taxinc - capded + 25000/data(3),0.0d0))
+          cgtx2 = min(max(0.0d0,xl32 - xl33),
+     &               .295*max(0.0d0,
+     &                  min(data(70),data(68)+data(70))-50000/data(3)))
+          call tax70(cgtx1,garb1,nfile1,cg1)
+          cgtx3 =  .25*50000/data(3)
+         else if (lawyr.eq.1971) then
+c year 1971
+          call tax74(xl32,garb,nfile1,sepret,max(taxinc,capded))
+          call tax74(xl33,garb,nfile1,sepret,
+     &         max(taxinc - capded + 25000/data(3),0.0d0))
+          cgtx2 = min(max(0.0d0,xl32 - xl33),
+     &               .325*max(0.0d0,
+     &                  min(data(70),data(68)+data(70))-50000/data(3)))
+          call tax74(cgtx1,garb1,nfile1,sepret,cg1)
+          cgtx3 =  .25*50000/data(3)
+         else if (lawyr.ge.1972.and.lawyr.le.1975) then
+c year 1972-1975
+          call tax74(xl32,garb,nfile1,sepret,max(taxinc,capded))
+          call tax74(xl33,garb,nfile1,sepret,
+     &         max(taxinc - capded + 25000/data(3),0.0d0))
+          cgtx2 = max(0.0d0,xl32 - xl33)
+          call tax74(cgtx1,garb1,nfile1,sepret,cg1)
+          cgtx3 =  .25*50000/data(3)
+         endif
+        endif
+        if(lawyr.ge.1976.and.lawyr.le.1978) then
+c years 1976-1978
+         if(lawyr.ge.1977) then
+c years 1977-1978
+           if (capded * 2..le.50000./sepret) go to 424
+           call rtax77(cgtx31,garb,nfile1,sepret,taxinc)
+           call rtax77(cgtx32,garb2,nfile1,sepret,cg1+25000./sepret)
+c  Computation of cgtx3 in Alternative Tax  1975 (Sch.D)
+         else
+c years 1976
+c Refund half tax on sale of principal residence
+           subd = data(71)
+           cg3  = max(taxinc,capded)
+           if (subd.le.50000./sepret) go to 424
+           subd = 50000./sepret
+           call tax74   (cgtx31,garb,nfile1,sepret,cg3)
+           call tax74   (cgtx32,garb2,nfile1,sepret,cg1+subd*0.5)
+         endif
+         cgtx2 = max(12500.0d0/sepret,cgtx2)
+         cgtx3  = max(0.0d0,cgtx31 - cgtx32)
+        endif
+ 424    acgtax = cgtx1 + cgtx2 + cgtx3
+      endif
+c  Preference Income
+      pref = 0.
+      if (lawyr.le.1978) then
+        exded  = deduc - edical - data(62)-.6*agi
+        if (exded.gt.agi*.4) exded = agi *.4
+        if (exded.lt.0..or.cded.lt.1.) exded = 0.
+        pref = capded + data(18)+data(81)+data(82)-data(83)+
+     &         data(84)-data(87)+exded+data(95)
+      endif
+      pref = max(0.0d0,pref)
+      if (lawyr.eq.1979) then
+        prfded = 0.
+        prfddy = 0.
+        prfded = deduc - edical - data(61) - data(50)
+        prfddy = agi -   edical - data(61) - data(50)
+        prfddy = max(0.0d0,prfddy)
+        exded  = prfded - .6*prfddy
+        if (exded.lt.0..or.cded.lt.1.) exded = 0.
+      endif
+c  Maximum tax on earned income, data94 is personal service income
+      etax = -1.
+      if (lawyr.le.1979.and.lawyr.ge.1971) then
+      	if(mstat.eq.1) then
+	   ebot = ebs(lawyr)
+	   eacc = eas(lawyr)
+	else if(mstat.eq.2.or.mstat.eq.5) then
+	   ebot = ebm(lawyr)
+	   eacc = eam(lawyr)
+      	else if(mstat.eq.4.or.mstat.eq.7) then
+	   ebot = ebh(lawyr)
+	   eacc = eah(lawyr)
+        else
+	   ebot = ebsep(lawyr)
+	   eacc = easep(lawyr)
+        endif
+        psinc = earned + max(0.0d0,data(75))+
+     &           data(20)+data(72)-data(138)
+        if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
+        if (sepret.eq.2) go to 444
+        if (agi.ne.0.) go to 4422
+        eratio = 1.0
+        go to 4424
+ 4422   eratio = min(psinc/agi,1.0d0)
+        if (agi.le.0.) go to 444
+        if (eratio.le.0..or.agi.le.0.) goto 444
+ 4424   if(lawyr.le.1976) then
+            eti = taxinc*eratio - (max(0.0d0,pref-30000.))
+	    etinc = eti
+        else if(lawyr.ge.1977.and.lawyr.le.1978) then
+	    eti = taxy*eratio-pref
+            etinc = eti - zbr
+        else
+	    eti = taxinc*eratio-pref
+	    etinc = eti
+        endif
+        etop = eti - ebot
+        if (etop.le.0.) go to 444
+        if (lawyr.ge.1971.or.lawyr.le.1976) 
+     &	call tax74(partax,z,nfile1,sepret,etinc)
+        if (lawyr.eq.1977.or.lawyr.eq.1978) 
+     &	call tax77(etinc,sepret,nfile,z,partax)
+        if (lawyr.eq.1979) call tax79(etinc,sepret,nfile,z,partax)
+        if(lawyr.ge.1972) etax = regtax - partax + .5*etop +eacc
+        if(lawyr.eq.1971) etax = regtax - partax + .6*etop +eacc
+      endif
+ 444  continue
+c   Income Averaging 1960-79
+      if (lawyr.lt.1965)  go to 462
+      if (data(96).lt.0.) go to 462
+      avrinc = taxinc - .3*data(96)
+      if (avrinc.lt.3000.) go to 462
+c    Income Averaging  1965 - 1970 only
+      if (lawyr.ge.1965.and.lawyr.le.1970) then
+        call tax70(atax1,arate1,nfile1,.3*data(96)+.2*avrinc)
+        call tax70(atax2,arate2,nfile1,.3*data(96))
+      endif
+c  Income Averaging 1971 - 1976 only
+      if (lawyr.ge.1971.and.lawyr.le.1976) then
+        call tax74(atax1,arate1,nfile1,sepret,.3*data(96)+.2*avrinc)
+        call tax74(atax2,arate2,nfile1,sepret,.3*data(96))
+      endif
+c  Income Averaging 1977 - 1978 only
+      if (lawyr.ge.1977.and.lawyr.le.1978) then
+        call rtax77(atax1,arate1,nfile1,sepret,.3*data(96)+.2*avrinc)
+        call rtax77(atax2,arate2,nfile1,sepret,.3*data(96))
+      endif
+c  Income Averaging 1979 only
+      if (lawyr.eq.1979) then
+        call rtax79(atax1,arate1,nfile1,sepret,.3*data(96)+.2*avrinc)
+        call rtax79(atax2,arate2,nfile1,sepret,.3*data(96))
+      endif
+c
+      avrtax = 4.*(atax1 - atax2) + atax1
+      go to 464
+ 462  avrtax = -1.
+ 464  continue
+c  Combine alternative tax
+c        calt = 0 regtax
+c             = 1 alternative tax on gains
+c             = 2 maximum tax
+c             = 3 (1) and (2)
+c             = 4 average tax
+      altax  = regtax
+      calt   = 0.
+      acgsav = 0.
+      if(acgtax.gt.0) then
+        acgsav  =  max(0.0d0,regtax-acgtax)
+        altax = regtax-acgsav
+        calt    = 1.
+      endif
+      if (etax.gt.0) then
+        if (etax.lt.altax) then
+            altax = etax
+            calt  = 2.
+        endif
+        if (etax.lt.regtax.and.acgsav.gt.0) then
+            altax = etax - acgsav
+            calt  = 3.
+        endif
+      endif
+      if (avrtax.gt.-1.and.avrtax.lt.altax) then
+          altax = avrtax
+          calt  = 4.
+      endif
+      tax = altax
+c IRA marginal rate
+      rira=0.
+      pira=0.
+      if(ira.gt.0.and.data(11)+busnet.lt.iramax.and.
+     &data(29).gt.iralim) then
+         pira=1.
+         rira = -rgrate
+      endif
+c Charitable contributions marginal rate
+      rchar=0.
+      pchar=0.
+      if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then
+        if(data(58).gt..5*agi) then
+         rchar=.5*rgrate
+         pchar=1.
+        else
+         if(.5*agi.lt.data(59)+data(60).or.
+     &    (unchar.lt.data(59)+data(60).and.unchar.gt.0.))then
+          rchar=.5*rgrate
+          pchar=1.
+         endif
+        endif
+      endif
+c Marginal rate for zbr for years before 1976
+      rzbr=0
+      if(cded.lt.1.and.calt.ne.2.and.pira.eq.0) then
+       if (lawyr.eq.1976.and.
+     &     ((nfile.eq.2.and.2800./sepret.gt..16*agix.and.
+     &   .16*agix.gt.2100./sepret).or.(nfile.ne.2.and.
+     &   2400.gt..16*agix.and..16*agix.gt.1700))) then
+            pzbr=1
+            rzbr=rgrate*.16
+       elseif (lawyr.eq.1975.and.
+     &     ((nfile.eq.2.and.2600./sepret.gt..16*agix.and.
+     &   .16*agix.gt.1900./sepret).or.(nfile.ne.2.and.
+     &   2300.gt..16*agix.and..16*agix.gt.1600))) then
+            pzbr=1
+            rzbr=rgrate*.16
+       elseif(lawyr.le.1974.and.lawyr.ge.1972.and.
+     &         2000./sepret.gt..15*agix.and.
+     &   .15*agix.gt.1300./sepret) then
+            pzbr=1
+            rzbr=rgrate*.15
+       elseif (lawyr.eq.1971.and.
+     &         1500./sepret.gt..13*agix.and.
+     &   .13*agix.gt.1050./sepret) then
+            pzbr=1
+            rzbr=rgrate*.13
+       elseif (lawyr.le.1970.and.lawyr.ge.1964.and.
+     &         1000./sepret.gt..1*agix.and.
+     &   .1*agix.gt.min(1000.0d0/sepret,200./sepret+100.*exemps)) then
+            pzbr=1
+            rzbr=rgrate*.1
+       elseif (lawyr.le.1962.and.1000./sepret.gt..1*agix) then
+            pzbr=1
+            rzbr=rgrate*.1
+       endif
+      endif
+c Medical deduction marginal rate
+      pdical=0.
+      rdical=0.
+      if(cded.gt.0.) then
+       if(edical-hins.gt.0) then
+        pdical=1.
+        if(rate.gt.0.) then
+         rdical=.03*rgrate
+         if(data(48).gt..01*agix) rdical=.04*rgrate
+        endif
+       endif
+      endif
+      rate=rgrate+rira+rdical-rchar-rzbr
+      if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.
+     & and.pira.eq.0) then
+         rate=garb1*100*(1+pdical*.03-pchar*.5)
+         if(data(103).ge.1977)
+     &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-pchar*.5)
+      endif
+c Marginal Tax Rate on Maximum Tax on Earned Income
+      petax=0
+      retax=0.
+      if((calt.eq.2.or.calt.eq.3).and.agi.gt.0) then
+         petax=1.
+c        f= (taxinc+psinc)/agi -taxinc*psinc/(agi*agi)
+c        retax=(f*(regrat-z+.5)+(1-f)*regrat)*100
+c        retax=100*(regrat-z+.5+(agi-psinc)*(agi-taxinc)*(z-.5)/
+c    &(agi*agi))
+         rpref=0.
+         if(lawyr.le.1978.and.exded.gt.0) then
+           rpref=-.6
+           if(edical.gt.0) rpref=-.57
+           if(exded.gt..4*agi) rpref=.4
+         endif
+         retax=100*(regrat-z+.5+(z-.5)*((agi-psinc)*(agi-taxinc)/
+     &(agi*agi)+rpref))
+c        if(lawyr.eq.1979.and.regrat.eq.z) retax=100*(regrat-z+.5)
+         if(calt.eq.3)
+     &  retax=retax-100*max(0.0d0,regrat-garb1)
+         if(pira.eq.0) rate=retax*(1+pdical*.03-pchar*.5)
+         if(pira.eq.1) rate=retax+rira
+      endif
+c Tax Surcharge
+      if(lawyr.eq.1968) then
+         tax = 1.075 * tax
+         rate = 1.075 *rate
+      else if(lawyr.eq.1969) then
+        tax = 1.1   * tax
+        rate = 1.1  * rate
+      else if(lawyr.eq.1970) then
+        tax = 1.025 * tax
+        rate = 1.025 *rate
+      endif
+      taxbc = tax
+c   General tax credit 1976-1978 or
+c   $30 personal exemption credit for 1975
+      gencr = 0.
+      if(lawyr.eq.1975) then
+        gencr = 30.*exemps
+      else if(lawyr.ge.1976.and.lawyr.le.1978) then
+        gencr = max (35.*exemps, min(180.0d0,.02*taxinc))
+      endif
+c  Credits
+c  Child care credit   chr = 20% for 1976-1979
+      chcr = 0.
+      chwage = 0.
+      chmax = 0.
+      ncccr = 0
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
+      else
+         ncccr = min(data(8),2.0d0)
+      endif
+      if (lawyr.ge.1976) then
+          if (ncccr.eq.1) chmax = 2000.
+          if (ncccr.eq.2) chmax = 4000.
+          chwage = max(0.0d0,data(11)+data(17))
+	  if(chwage.le.0) chwage = 0.
+          child = min(chmax,chwage,data(64))
+          chr = 0.2
+          chcr = child * chr
+      endif
+c   Limits for elderly
+      exagi=0.
+      eldlim = 0.
+      if (lawyr.ge.1976) then
+        exagi = agi - 10000./sepret
+        if (nfile.eq.2) exagi = agi - 7500.
+        if (exagi.lt.0) exagi = 0.
+            eldlim = 2500.
+        if ((nfile .eq. 2).and.(data(09).gt.1).and.(sepret.eq.1))
+     &       eldlim = 3750.
+        if ((nfile .eq. 2).and.(data(09).eq.1).and.(sepret.eq.2))
+     &       eldlim = 1875.
+        eldlim = .15*(eldlim - .5*exagi)
+        if (eldlim.lt.0) eldlim = 0.
+        elder = min(data(32),eldlim)
+      else
+        elder = data(32)
+      endif
+c Credit for contributions to candidates for public office
+      if (lawyr.ge.1972) then
+         canlim =25.
+         if(lawyr.eq.1979) canlim = 50.
+         if (data(02).eq.2.) canlim = 2*canlim
+         candid = min(canlim,data(35)/2)
+      else
+         candid = 0.
+      endif
+c Investment Credit
+      invest =data(33)
+c Foreign Tax Credit
+      forgn = 0.
+      if (lawyr.gt.1962) forgn = data(34)
+c Win Credit
+      win = 0.
+      if (lawyr.gt.1971)  win =data(36)
+c Retirement income credit or Jobs Credit
+      if (lawyr.eq.1960.or.lawyr.eq.1969.or.lawyr.eq.1976) then
+         jobs = 0.
+      else
+         jobs =data(37)
+      endif
+c Residential Energy Credit
+      energy = 0.
+      if (lawyr.gt.1974) energy =data(38)
+      credit = chcr+candid+elder+gencr+win+energy+invest+
+     &         forgn+jobs+data(40)
+      if(credit.ge.tax) rate=0.
+      crdnoa = credit
+      if(taxbc.le.crdnoa) crdnoa = taxbc
+      credit = max(0.0d0,min(credit,tax))
+      tax    = max(0.0d0,tax-credit)
+      taxaft = tax
+c Marginal Tax Rate for Child Care Credit
+      pchild = 0.
+      rchild = 0.
+      if(chcr.gt.0.and.chwage.lt.chmax.and.chwage.lt.data(64).
+     & and.tax.gt.0)  then
+         pchild=1
+         rchild=20.
+      endif
+c  Marginal rate for elderly credit
+      pold=0.
+      rold=0.
+      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.data(32).
+     &   and.exagi.gt.0) then
+        pold=1.
+        rold=.15*.5*100
+        if(pira.eq.1) rold=0.
+      endif
+c Marginal rate for General Tax Credit
+      pgen=0
+      rgen=0
+      if (lawyr.ge.1976.and.lawyr.le.1978.and.tax.gt.0) then
+        if(data(2).eq.2.or.data(2).eq.5) then
+            if(.02*(taxinc-3200.).lt.180.and.gencr.gt.35.*exemps) then
+               pgen=1
+               rgen=.02*100*(1.-pchar*.5)
+            endif
+        else
+            if(.02*(taxinc-2200.).lt.180/data(3).and.gencr.gt.
+     &  35*exemps) then
+               pgen=1
+               rgen=.02*100*(1.-pchar*.5)
+            endif
+        endif
+      endif
+      rate=rate+rold-rgen-rchild
+c  Earned Income Tax Credit
+      earncr = 0.
+      crmax = 400.
+      ymax = 4000.
+      rtbase = .1
+      rtless = .1
+c     amax = 8000.
+      if(lawyr.eq.1979) then
+         crmax = 500.
+         ymax = 6000.
+         rtbase = .1
+         rtless = .125
+c        amax = 10000.
+      endif
+      peic=0
+      reic=0.
+      if(lawyr.ge.1975) then
+         earncr = min(crmax,rtbase*earned)
+         ncr=0
+         if(earncr.lt.crmax) ncr=1
+         if (agi.gt.ymax.or.earned.gt.ymax)
+     &  earncr = max(0.0d0,earncr-rtless*(max(earned,agi)-ymax))
+         if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
+         if(data(202).lt.0) earncr = 0.
+	 if(earncr.le.0) earncr = 0.
+         if(earncr.gt.0..and.earncr.lt.crmax)then
+            reic=-rtbase
+            peic=1.
+            if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then
+              if(ncr.eq.1)reic=-rtbase+rtless
+              if(ncr.eq.0)reic=rtless
+              if(agi.gt.earned) then
+                if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*punemp)
+                if(ncr.eq.0)reic=rtless*(1+.5*punemp)
+              endif
+            endif
+         endif
+         reic=reic*100
+      endif
+      rate=rate+reic
+c  Minimum tax 1970-79
+      almtax = 0.
+      addmin = 0.
+      if(taxbc.le.chcr + candid + elder) then
+         credm = chcr + candid + elder - taxbc
+      else
+         credm = 0.
+      endif
+c      credm  = chcr + candid + elder + data(38)
+      if(lawyr.le.1975) then
+       offset = 30000./data(3)+
+     &      tax+data(39)+data(40)+data(42)+data(80)-credit
+       addmin = max(0.0d0,(data(81)+ capgn - offset)*.10-credm-gencr)
+      else
+       offset = .5*(tax+data(39)+data(40)+data(42) - credit)
+       if (offset.lt.10000./sepret) offset= 10000./sepret
+       if(lawyr.le.1978) then
+         addmin = max(0.0d0,(data(81) + capgn - offset)*.15 - credm)
+       else
+c Capital Gains are preferance items for the AMT since 1979
+         addmin = max(0.0d0,(data(81) - offset)*.15 - credm)
+       endif
+      endif
+      ralm=0.
+      palm=0.
+      if (lawyr.ge.1979) then
+            alminy = agi-amex-excess-zbr+capded+(1.-caprat)*
+     &                  data(18)+data(116)
+            almtax = .1*(max(alminy-20000./sepret,0.0d0))+
+     &               .1*(max(alminy-60000./sepret,0.0d0))+
+     &               .05*(max(alminy-100000./sepret,0.0d0))
+           almtax = max(0.0d0,almtax-data(39)-addmin-tax)
+           almtax = max(0.0d0,almtax - data(34))
+           if(almtax.gt.0) palm=1.
+           tax = tax+almtax+addmin
+           almrat=0.0d0
+           if(almtax.gt.0..and.alminy.gt.20000/sepret) almrat=.1d0
+           if(almtax.gt.0..and.alminy.gt.60000/sepret) almrat=.2d0
+           if(almtax.gt.0..and.alminy.gt.100000/sepret) almrat=.25d0
+           ralm=almrat*100
+           if(pira.eq.1) ralm=0
+           if(taxy.eq.0.and.excess.gt.0.and.zbr.gt.0) ralm=0.
+           if(pdical.eq.1) then
+               rdical=.03*almrat
+               if(data(48).gt..01*agix) rdical=.04*almrat
+           endif
+           if(palm.gt.0.and.(rate.eq.0.or.addmin.eq.0.or.
+     & (addmin.gt.0.and.offset.eq.10000/sepret)))  rate=ralm+reic
+           if(palm.gt.0.and.addmin.gt.0.and.offset.gt.10000/sepret)
+     &rate=ralm+100*rdical
+           if(palm.gt.0.and.pchar.gt.0) rate=.5*ralm
+           if(pzbr.gt.0.and.palm.gt.0) rate=reic
+      endif
+      if (lawyr.ge.1969.and.lawyr.le.1978) tax = tax + addmin
+      if (lawyr.ge.1969.and.lawyr.le.1979.and.addmin.gt.0.
+     & and.almtax.lt.1) then
+        if(offset.gt.10000/sepret) rate=rate-rate*.5*.15
+        if(chcr.gt.0) rate=rate-rchild
+      endif
+c     almtax = max(0.0d0,tax - taxaft)
+      almpay = 0.
+      if (almtax.gt.0.) almpay = 1.
+c  taxsoi is the SOI definition of Total Tax, it does not include the
+c  refundable portion of the EITC
+      eitc = earncr
+      if (tax.lt.eitc) then
+         if (tax.gt.0.) eitc = tax
+         if (tax.le.0.) eitc = 0.
+      endif
+      taxsoi = taxaft - eitc
+      taxnoa = taxbc - crdnoa - earncr
+      tax = tax - earncr
+      pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
+      if(palm.gt.0) ralm = ralm - rgrate
+      if(data(100).eq.14482.and.data(103).eq.1971) write(0,*) 
+     &exemps,tax
+      return
+      end
+c    ***************************************************************************
+c             1979 to 1986 Law
+c    ***************************************************************************
+c
+      subroutine law79(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim
+      double precision jobs,invest,uxemp1(7),uxemp2(7)
+      integer nfile,lawyr,datayr,sepret
+      dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),
+     & ebsep(1977:1981)
+      dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),
+     & easep(1977:1981)
+      logical in
+      common /xndxac/ xndxa(1981:2013)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /newshr/
+     &tax,agi,zbr,divall,fullcg,capgn,capded,schede,c09,retlim,
+     1iralim,ira,kghlim,keogh,c15,dislim,adjust,drugs,hins,edical,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
+     3dedint,twoded,almpay,dedphs,exded, pref,earned,psinc,com39,com40,
+     4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,com49,altax,
+     5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
+     6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
+     7c71,rate,com73,statax,fica, c76,pretax,untax,ssagi,excess,
+     8chcred,disab,amex,ssa,c85, c86,capinc,c88,c89,bp,
+     9 c91, c92, c93, c94, c95, c96, c97,c98,almrat,regrat,
+     &c101,c102,c103,c104,pssa,rssa,pira,rira,pdical,rdical,
+     &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,
+     &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,
+     &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,
+     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
+     &c151,c152,c153,c154,taxnoa,comadd(100)
+      data uxemp1   /20000.,25000.,3*20000.,0.,20000./
+      data uxemp2   /12000.,18000.,3*12000.,0.,12000./
+      data ebs/2*40200.,3*41500./
+      data ebm/2*55200.,3*60000./
+      data ebh/2*40200.,3*44700./
+      data ebsep/2*26000.,3*28300./  
+      data eas/2*13290.,3*13392./
+      data eam/2*18060.,3*19678./
+      data eah/2*12240.,3*13961./
+      data easep/2*9030.,3*9839./  
+      gencr = 0.
+      xndx = 1.
+      if (lawyr.eq.1985) xndx = 1.04
+      if (lawyr.eq.1986) xndx = 1.08
+      if (lawyr.eq.1987) xndx = 1.10
+      if (lawyr.eq.1988) xndx = 1.14
+      if (lawyr.eq.1989) xndx = 1.24
+      datayr = int(data(103))
+      mstat = data(02)
+      sepret = data(03)
+      nfile = int(filing(mstat,1.,2.,3.,2.))
+c
+      ints = data(14)
+      if (lawyr.eq.1981) then
+         divexc = 200.
+         if (data(02).eq.2.) divexc = 400.
+      else if(lawyr.eq.1979) then
+         divexc = data(13)
+      else
+         divexc = 100.
+         if (data(2).eq.2.) divexc = 200.
+      endif
+      if(data(103).ge.2003) then
+        divall = max(0.0d0,data(176)+data(177)-divexc)
+        if (lawyr.eq.1981) then
+           divall = max(0.0d0,data(176)+data(177)+ints-divexc)
+           ints = 0.
+        endif
+      else
+        divall = max(0.0d0,data(12)-divexc)
+        if (lawyr.eq.1981) then
+           divall = max(0.0d0,data(12)+ints-divexc)
+           ints = 0.
+        endif
+      endif
+c
+c     Capital gains
+c
+      caprat = .6d0
+      if (lawyr.le.1977) caprat = .5d0
+      clslim = 2000./sepret
+      if (lawyr.ge.1978) clslim =  3000./sepret
+      fullcg = data(68)+data(70)
+c      if(datayr.gt.1986.and.datayr.lt.1989) fullcg=fullcg+data(90)
+      capgn = fullcg
+      if (fullcg.gt.0.) then
+         capded = caprat*min(max(0.0d0,data(70)),fullcg)
+         capgn = fullcg-capded
+      else
+         if (data(68).ge.0.) capgn = .5*fullcg
+         if (data(70).ge.0.) capgn = fullcg
+         if (data(68).lt.0..and.data(70).lt.0.)
+     &      capgn = data(68)+.5*data(70)
+         capgn = max(-clslim,capgn)
+         capded = 0.
+      endif
+c
+c     Adjustments
+c
+      kghmax = 7500.
+      if (in(lawyr,1982,1983)) kghmax = 15000.
+      if (lawyr.ge.1984) kghmax = 30000.
+c     bus = data(17)+data(75)+data(79)
+      bus = data(17)+max(0.0d0,data(75))+max(0.0d0,data(79))+
+     &max(0.d0,data(21))
+      retlim = max(0.0d0,.15*bus)
+      kghlim = min(retlim,kghmax)*data(7)
+      keogh = min(data(28),kghlim)
+      iramax = 3000./sepret
+      if (lawyr.ge.1981) iramax = 4000./sepret
+      if (nfile.ne.2) iramax = iramax/2.
+      busnet = max(0.0d0,bus-keogh)
+      iralim = min(data(11)+busnet,iramax)
+      ira = min(data(29),iralim)
+c
+      schede = data(73)+data(74)+data(75)+data(76)+
+     &         data(77)+data(78)+data(79)
+      preagi = divall+capgn+schede+data(11)+ints+data(17)+data(18)+
+     &            data(19)+data(20)+data(21)+data(22)+data(23)+
+     &            data(24)-(ira+data(26)+data(27)+keogh+data(30)-
+     &            data(62))+data(72)
+      disab = data(25)
+      exagi = preagi-15000.
+      if (exagi.lt.0.) exagi = 0.
+      dislim = 5200.-exagi
+      if (dislim.lt.0.) dislim = 0.
+      if (disab.gt.dislim) disab = dislim
+c
+      twoded = 0.
+      if (lawyr.ge.1982.and.data(02).eq.2.) then
+         wife = max(0.0d0,min(data(85),data(86)))
+         twoded = min(3000.0d0,.1*wife)
+         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
+      endif
+      adjust = disab+ira+data(26)+data(27)+keogh+data(30)+data(62)+
+     &      twoded
+c
+      ti = divall+schede+data(11)+ints+data(17)+((1.-caprat)*
+     &            data(18))+data(19)+data(20)+data(21)+data(22)+
+     &            data(23)+data(24)+data(72)
+      earned =  max(0.0d0,data(11)+data(17)+data(21))
+      if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))
+      unearn = ti-earned+capgn
+      agi = ti-adjust+capgn
+c
+c     Unemployment compensation
+c
+      uxemp = uxemp1(mstat)
+      if (lawyr.ge.1982) uxemp = uxemp2(mstat)
+      untax = min(.5*max(data(82)+agi-uxemp,0.0d0),data(82))
+      if (lawyr.le.1978) untax = 0.
+      agi = agi+untax
+c
+c     Ssa in agi
+c
+      ssagi = 0.
+      ssa = max(0.0d0,data(91))
+      ssbase = 0.
+      if (lawyr.ge.1984.and.ssa.gt.0.) then
+         ssbase = agi+.5*ssa+twoded
+         ssexcl = filing(mstat,25000.,32000.,25000.,0.)
+         if(extnd(17).ne.0.0d0) ssexcl =
+     &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)
+         ssbase = max(0.0d0,ssbase-ssexcl)
+         ssagi = min(.5*ssa,.5*ssbase)
+         agi = agi+ssagi
+      endif
+c Itemized deductions
+      agix = max(0.0d0,agi)
+c Medical
+      drugs = data(48)-.01*agix
+      if (drugs.lt.0.) drugs = 0.
+      hins = .5*data(47)
+      if (hins.gt.150.) hins = 150.
+      if (lawyr.le.1982) edical = drugs+data(47)-hins+data(49)-.03*agix
+      if (lawyr.ge.1983) edical = drugs+data(47)+data(49)-.05*agix
+      if (edical.lt.0.) edical = 0.
+      if (lawyr.le.1982) edical = edical+hins
+c Charity
+      unchar = 0.
+      cash = data(58)
+      asset = data(59)+data(60)
+      if (agi.lt.0.) then
+         cash = 0.
+         asset = 0.
+      else
+         if (cash.gt..5*agi) then
+            cash = .5*agi
+            asset = 0.
+         else
+            unchar = .5*agi - cash
+            asset = min(asset,.5*agi,unchar)
+            asset = max(0.0d0,asset)
+         endif
+      endif
+      char = cash+asset
+c Political Contributions
+      polcon = min(100.0d0,data(65))
+      if (data(02).eq.2.) polcon =min(200.0d0,data(65))
+      if (lawyr.ge.1979) polcon = 0.
+c Casualty or Theft Losses
+      casu = max(0.0d0,data(61)-100.)
+      if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)
+      deduc = edical+polcon+data(50)+data(51)+data(52)+
+     &            data(53)+data(54)+data(55)+data(56)+data(57)+
+     &            casu+data(63)+data(66)
+      if (lawyr.le.1981) deduc = deduc+char
+      zbr = 2300.*xndx
+      if (nfile.eq.2) zbr = (3400.*xndx)/sepret
+      if (lawyr.le.1978) zbr = 2200.
+      if (lawyr.le.1978.and.nfile.eq.2) zbr = 3200./sepret
+c Non-itemizer deduction for charitable contributions
+c 1979-1981   no above the line contributions allowed
+c 1982-1983   25% up to first $100 ($50 if sepret)
+c 1984        25% up to first $300 ($150 if sepret)
+c 1985        50% with no limit
+c 1986        100%
+c  Difference3
+c
+      cded = 0.
+      excess = 0.
+      charni = 0.
+      if (in(lawyr,1982,1983))
+     &    charni = .25*min(100.0d0/sepret,char)
+      if (lawyr.eq.1984)
+     &    charni = .25*min(300.0d0/sepret,char)
+      if (lawyr.eq.1985) charni = .5*char
+      if(extnd(55).gt.0) charni = 0.
+      if (lawyr.eq.1986) charni = char
+c     if(data(4).eq.-1) zbr = 0.
+c     if(data(4).eq.-2) deduc = 0.
+      deducp = deduc
+      if (lawyr.le.1981) then
+        if (deduc.gt.zbr) then
+          cded = 1.
+          excess = deduc-zbr
+        else
+          deduc = 0.
+        endif
+      else
+        if((deduc+char.gt.zbr+charni.and.data(4).ge.0).or.data(4).eq.-1)
+     &    then
+           cded = 1.
+           deduc = deduc + char
+	   deducp = deduc
+           excess = deduc - zbr
+           charni = 0.
+        else
+          char = charni
+          deduc = 0.
+        endif
+      endif
+      dedphs = 0.
+c  dependent limitations
+      add105 = 0.
+      if (data(105).gt.0..and.unearn.ge.1000..and.cded.gt.0.) then
+         tmp105 = earned - ira
+         tmp105 = max(tmp105,deduc)
+         add105 = max(0.0d0,zbr-tmp105)
+      endif
+      exemps = data(7)+data(8)+data(9)+data(10)
+      amex = 750.*exemps
+      if (lawyr.ge.1979) amex = 1000.*exemps*xndx
+      taxy = agi-excess-amex-charni+add105
+      taxinc = agi-excess-amex-zbr-charni+add105
+      if (taxy.lt.0.) taxy = 0.
+      if (taxinc.lt.0.) taxinc = 0.
+c Don't itemize unless this is a benefit...
+      if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr-charni.le.0) then
+         cded = 0
+         deduc= 0
+         char = charni
+         excess=0.
+      endif
+c     Regular tax
+      if (lawyr.le.1978) call tax77(taxinc,sepret,nfile,regrat,regtax)
+      if (in(lawyr,1979,1981))
+     &   call tax79(taxy,sepret,nfile,regrat,regtax) 
+      if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)
+      if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)
+      if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)
+c Rate Reduction Credit for 1981
+      if (lawyr.eq.1981) then
+         regtax1 = regtax
+         regtax = .9875*regtax
+         rgrate = .9875*regrat
+      endif
+      tax = regtax
+      rgrate = regrat*100
+c SS benefits marginal rate
+      pssa=0.
+      rssa=0.
+      if(ssagi.gt.0.and.ssa.gt.ssbase.and.
+     &agi+.5*ssa+twoded.gt.filing(mstat,25000.,32000.,25000.,0.)) then
+        pssa=1.
+        rssa=.5*rgrate
+      endif
+c Unemployment compensation marginal rate
+      runemp=0.
+      punemp=0.
+      if(untax.gt.0.and.untax.lt.data(82))then
+       punemp=1.
+       runemp=.5*rgrate
+      endif
+c IRA marginal rate
+      rira=0.
+      pira=0.
+      if(ira.gt.0.and.data(11)+busnet.lt.iramax.and.
+     &data(29).ge.iralim) then
+         pira=1.
+         rira = -rgrate
+      endif
+c marginal rate on agi changes
+      ragi=rgrate
+c Medical deduction marginal rate
+      pdical=0.
+      rdical=0.
+      if(lawyr.le.1982.and.edical-hins.gt.0.) then
+        pdical=1.
+        if(rgrate.gt.0.and.cded.gt.0.and.pira.eq.0) then
+         rdical=.03*rgrate
+         if(data(48).gt..01*agix) rdical=.04*rgrate
+        endif
+      elseif(lawyr.ge.1983.and.edical.gt.0.) then
+        pdical=1.
+        if(rgrate.gt.0.and.cded.gt.0.and.pira.eq.0) then
+         rdical=.05*rgrate
+         if(data(48).gt..01*agix) rdical=.06*rgrate
+        endif
+      endif
+c Charitable contributions marginal rate
+      rchar=0.
+      pchar=0.
+      if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then
+        if(data(58).gt..5*agi) then
+         rchar=.5*rgrate
+         pchar=1.
+        else
+         if(.5*agi.lt.data(59)+data(60).or.
+     &    (unchar.lt.data(59)+data(60).and.unchar.gt.0.))then
+          rchar=.5*rgrate
+          pchar=1.
+         endif
+        endif
+      endif
+c Disability marginal rate
+      pdisab=0.
+      rdisab=0.
+      if(disab.gt.0.and.disab.lt.data(25).and.exagi.gt.0)then
+         pdisab=1.
+         rdisab=rgrate
+      endif
+c Casualty marginal rate
+      pcasu = 0.
+      rcasu = 0.
+      if(lawyr.ge.1983.and.data(61)-100.gt..1*agix) pcasu = 1.
+      if(pcasu.eq.1.) rcasu = .1*rgrate
+      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab
+      addtax=0.
+c     Alternative computation of tax (for capital gains)
+      acgtax = -1.
+      if (fullcg.gt.0..and.lawyr.le.1978) then
+         cg1 = taxinc-capded
+         if (cg1.lt.0.) cg1 = 0.
+         call tax77(cg1,sepret,nfile,garb1,cgtx1)
+         cgtx2 = 0.5*capded
+         cgtx3 = 0.
+         if (capded*2.0.le.50000./sepret) goto 424
+         subd = data(71)
+         if (subd.lt.50000./sepret) subd = 50000./sepret
+         if (subd.ge.capded*2.) goto 424
+         cgtx2 = 0.25*subd
+         cg3 = taxinc
+         if (capded.gt.taxinc) cg3 = capded
+         call tax77(cg3,sepret,nfile,garb,cgtx31)
+         call tax77(cg1+subd*0.5,sepret,nfile,garb2,cgtx32)
+         cgtx3 = cgtx31-cgtx32
+424      acgtax = cgtx1+cgtx2+cgtx3
+      endif
+      if(lawyr.eq.1981.and.min(data(70),data(68)+data(70)).gt.0) then
+        cg1 = max(0.0d0,taxy - .4*min(data(70),data(68)+data(70)))
+        call tax79(cg1,sepret,nfile,garb,cgtx1)
+        cgtx1 = .9875*cgtx1
+        cgtx2 = .2*min(data(70),data(68)+data(70))
+        acgtax = cgtx1+cgtx2
+      endif
+c     Preference income
+      pref = 0.
+      prfded = 0.
+      prfddy = 0.
+      exded = 0.
+      if (cded.gt.0.) then
+         if (lawyr.le.1978) then
+            exded = max(0.0d0,deduc-edical-data(61)-.60*agi)
+            if (exded.gt.agi*.4) exded = agi*.4
+            pref = capded+data(18)+data(81)+data(82)+data(83)+
+     &             data(84)+data(11)+data(87)+exded
+            pref = max(0.0d0,pref)
+         else
+            prfded = max(0.0d0,deduc-edical-data(61)-data(50))
+            prfddy = max(0.0d0,agi-edical-data(61)-data(50))
+            exded = max(0.0d0,prfded-0.6*prfddy)
+            pref = max(0.0d0,data(164))
+         endif
+      endif
+c Maximum tax on earned income
+      etax = -1.
+      if (lawyr.le.1981) then
+	 if(mstat.eq.1) then
+	   ebot = ebs(lawyr)
+	   eacc = eas(lawyr)
+	 else if(mstat.eq.2.or.mstat.eq.5) then
+	   ebot = ebm(lawyr)
+	   eacc = eam(lawyr)
+      	 else if(mstat.eq.4.or.mstat.eq.7) then
+	   ebot = ebh(lawyr)
+	   eacc = eah(lawyr)
+         else
+	   ebot = ebsep(lawyr)
+	   eacc = easep(lawyr)
+         endif
+         psinc = earned + max(0.0d0,data(75))+
+     &           data(20)+data(72)-data(138)
+         if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
+         if (sepret.eq.2.) goto 444
+         if (agi.ne.0.) goto 4422
+         eratio = 1.0
+         goto 4424
+4422     eratio = min(psinc/agi,1.0d0)
+         if (eratio.le.0..or.agi.le.0.) goto 444
+4424     if(lawyr.ge.1979) then
+            eti = taxy*eratio-pref
+         else
+	    eti = taxinc*eratio-pref
+         endif
+	 etop = eti - ebot
+         if (etop.le.0.) go to 444
+         if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)
+         if (in(lawyr,1979,1981))
+     &      call tax79(eti,sepret,nfile,z,partax)
+         if(lawyr.eq.1981) then
+           etax = .9875*(regtax1-partax+eacc) + .5*etop
+         else
+	   etax = regtax-partax+eacc + .5*etop
+         endif
+         if(capgn.gt.0.and.lawyr.gt.1981) then
+           etax = max(0.0d0,.5*(min(cg1,eti)-ebot))+
+     &            cgtx2+.9875*(eacc+max(0.0d0,cgtx1-partax))
+         endif
+      endif
+444   continue
+c
+c     Income averageing
+c     Data(96): sum of taxinc for base period (4 years previous to 1984)
+c     .3 is equal to 120%/4
+c     .3*data(96) is 120% of average income in base period
+c     avrinc      is excess of this period income over base
+c     atax1       is tax on base plus .2 of excess for this year
+c     atax2       is tax on base income
+c     4*(atax1-atax2) is tax on excess spread over 4 years
+      if (data(96).lt.0.) goto 462
+      avrinc = taxinc-0.3*data(96)
+      if (lawyr.ge.1979) avrinc = taxy-0.3*data(96)
+      if (avrinc.le.3000.) goto 462
+      if (lawyr.le.1978) then
+         call tax77(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
+         call tax77(0.3*data(96),sepret,nfile,arate2,atax2)
+      endif
+      if (in(lawyr,1979,1981)) then
+         call tax79(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
+c Rate Reduction Credit for 1981
+         if (lawyr.eq.1981) atax1 = .9875*atax1
+         call tax79(0.3*data(96),sepret,nfile,arate2,atax2)
+c Rate Reduction Credit for 1981
+         if (lawyr.eq.1981) atax2 = .9875*atax2
+      endif
+      if (lawyr.eq.1982) then
+         call tax82(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
+         call tax82(0.3*data(96),sepret,nfile,arate2,atax2)
+      endif
+      if (lawyr.eq.1983) then
+         call tax83(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
+         call tax83(0.3*data(96),sepret,nfile,arate2,atax2)
+      endif
+      if (lawyr.ge.1984) then
+         call tax84(0.3*data(96)+0.2*avrinc,sepret,nfile,arate1,atax1)
+         call tax84(0.3*data(96),sepret,nfile,arate2,atax2)
+      endif
+      avrtax = 4.*(atax1-atax2)+atax1
+      goto 464
+462   avrtax = -1.
+464   continue
+c
+c   Combine alternative taxes -- amended 2/27/98 by Dan Feenberg
+c   Select the lowest among the following 5 alternative taxes
+c        calt = 0 regtax                                  comnew(28)
+c        calt = 1 alternative tax on gains     (acgtax)   comnew(45)
+c        calt = 2 maximum tax on earned income (etax)     comnew(43)
+c        calt = 3 (1) and (2)                  (altax3)   comnew(46)
+c        calt = 4 average tax                  (avrtax)   comnew(47)
+c        calt (combined alternative taxes indicator)      comnew(48)
+c        altax (combined alternative taxes)               comnew(50)
+c
+      altax = regtax
+      calt = 0.
+      acgsav = 0.
+      if(acgtax.gt.0) then
+c        acgsav = max(0.0d0,regtax-acgtax)
+c        altax = regtax - acgsav
+         altax = min(acgtax,altax)
+         calt = 1
+      endif
+      if(etax.gt.0) then
+        if(etax.lt.altax) then
+           altax = etax
+           calt = 2
+        endif
+        if(etax.lt.regtax.and.acgsav.gt.0) then
+           altax = etax - acgsav
+           calt = 3
+        endif
+      endif
+      if(avrtax.gt.-1..and.avrtax.lt.altax) then
+         altax = avrtax
+         calt = 4
+      endif
+      taxbc = altax
+      if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.
+     & and.pira.eq.0) rate=garb*100*(1+pdical*.03-pchar*.5+punemp*.5)
+c Marginal Tax Rate on Maximum Tax on Earned Income
+      petax=0
+      retax=0.
+      if((calt.eq.2.or.calt.eq.3).and.agi.gt.0) then
+         petax=1.
+         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/
+     &(agi*agi))
+         if(calt.eq.3)
+     &  retax=retax-100*max(0.0d0,regrat-garb1)
+         if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax
+         if(pira.eq.1) rate=retax+rira
+      endif
+c Child care credit
+      ncccr = 0
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
+      else
+         ncccr = min(data(8),2.0d0)
+      endif
+      if(lawyr.le.1981) then
+        chmax=2000.*ncccr
+      else
+        chmax=2400.*ncccr
+      endif
+      chwage = max(0.0d0,data(11)+data(17))
+      if(chwage.le.0) chwage = 0.
+      child = min(chmax,chwage,data(64))
+      chr = 0.2
+      if(lawyr.ge.1982) chr =max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))
+      chcr = child*chr
+c Indicator for Child Care Credit Phaseout
+      pchild = 0.
+      rchild=0.
+      if(child.gt.0) pchild = 1.
+      if(chr.gt..2.and.chr.lt..3.and.pchild.eq.1) rchild=child/2000.
+      if(chwage.lt.chmax.and.chwage.lt.data(64).and.pchild.eq.1) then
+       if(chr.lt..3) then
+         rchild=-(rchild+20.)
+       else
+         rchild=-30.
+       endif
+      endif
+c Limits for elderly
+      exagi = agi-10000./sepret
+      if (nfile.ne.2) exagi = agi-7500.
+      if (exagi.lt.0.) exagi = 0.
+      eldlim = 2500.
+      if (nfile.eq.2) then
+         eldlim = 3750.
+         if (data(09).eq.1.) eldlim = 2500.
+         if (sepret.eq.2.) eldlim = 1875.
+      endif
+      if (lawyr.ge.1984) eldlim = 2.*eldlim
+      eldlim = 0.15*(eldlim-0.5*exagi)
+      if (eldlim.lt.0.) eldlim = 0.
+      elder = min(eldlim,data(32))
+c     Polical campaign credit
+      canlim = 25.
+      if (lawyr.ge.1979) canlim = 50.
+      if (data(02).eq.2.) canlim = 2.*canlim
+      candid = min(canlim,data(35)/2.)
+      if (polcon.eq.0.) candid = min(canlim,(data(65)+data(35))/2.)
+      invest = data(33)
+      jobs = data(37)
+      energy = data(38)
+      if (lawyr.le.1983) then
+         credit = chcr+candid+elder+data(36)+energy+invest+
+     &            data(34)+jobs+data(40)
+      else
+         credit = chcr+elder+data(34)+energy+candid+data(40)+invest+jobs
+      endif
+      crdnoa = credit
+      if(taxbc.le.crdnoa) crdnoa = taxbc
+c  Marginal rate for elderly credit
+      pold=0.
+      rold=0.
+      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.data(32).
+     & and.rate.gt.0) then
+        pold=1.
+        rold=.15*.5*100
+        if(pdisab.gt.0) rold=2*.15*.5*100
+      endif
+      rate=rate+rold+rchild
+      if(taxbc.le.credit) rate=0.
+      credit = min(credit,taxbc)
+      tax = taxbc-credit
+      taxaft = tax
+c     Earned income credit
+      earncr = 0.
+      peic=0
+      reic=0.
+      if(lawyr.ge.1975) then
+        if (lawyr.le.1978) then
+         crmax = 400.
+         ymax = 4000.
+         rtbase = .1
+         rtless = .1
+         amax = 8000.
+        else if (lawyr.ge.1979.and.lawyr.le.1984) then
+         crmax = 500.
+         ymax = 6000.
+         rtbase = .1
+         rtless = .125
+         amax = 10000.
+        else if (lawyr.ge.1985) then
+         crmax = 550.
+         ymax = 6500.
+         rtbase = .11
+         rtless = .1222
+         amax = 11000.
+        endif
+        if(max(agi,earned).le.amax) then
+	   earncr =  min(crmax,rtbase*earned)
+           if(max(agi,earned).gt.ymax)
+     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))	
+        endif
+        ncr=0
+        if(earncr.lt.crmax) ncr=1
+        if (data(3).eq.2.or.data(8).eq.0.or.data(105).gt.0) earncr=0.
+        if(data(202).lt.0.or.data(197).lt.0.) earncr = 0.
+        if(earncr.le.0) earncr = 0.
+        if(earncr.gt.0..and.earncr.lt.crmax)then
+          reic=-rtbase
+          peic=1.
+          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then
+           if(ncr.eq.1)reic=-rtbase+rtless
+           if(ncr.eq.0)reic=rtless
+           if(agi.gt.earned) then
+            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)
+            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)
+           endif
+          endif
+        endif
+        reic=reic*100
+        if(credit.lt.taxbc) then
+         rate=rate+reic
+        else
+         rate=reic
+        endif
+      endif
+c     Alternative Minimum tax
+      almtax = 0.
+      almrat = 0.
+      addmin = 0.
+      if (lawyr.le.1981) then
+         offset = .5*(tax+data(39)+data(40)+data(42))
+         if (offset.lt.10000./sepret) offset = 10000./sepret
+         if(taxbc.le.chcr + candid + elder + data(38)) then
+            credm = chcr + candid + elder +data(38)- taxbc
+         else
+            credm = 0.
+         endif
+c        credm  = chcr + candid + elder + data(38)
+         if(data(155).gt.0)addmin = max(0.0d0,(data(81)-offset)*
+     &    .15-credm)
+         if (lawyr.ge.1979) then
+           alminy = agi-amex-excess-zbr+capded+(1.-caprat)*
+     &                  data(18)+data(116)
+           almtax = .1*(max(alminy-20000./sepret,0.0d0))+
+     &              .1*(max(alminy-60000./sepret,0.0d0))+
+     &              .05*(max(alminy-100000./sepret,0.0d0))
+
+           almtax = max(0.0d0,almtax-data(39)-addmin-tax)
+           almtax = max(0.0d0,almtax - data(34))
+           tax = tax+almtax+addmin
+           if(almtax.gt.0) then
+              if(alminy.gt.20000/sepret) almrat=.1d0
+              if(alminy.gt.60000/sepret) almrat=.2d0
+              if(alminy.gt.100000/sepret) almrat=.25d0
+           endif
+           rach=0.
+           raed=0.
+           raira=0.
+           if(cded.lt.1.and.taxinc.eq.0.
+     & and.((asset.gt.0.and.asset.lt.data(59)+data(60)).or.
+     & data(58).gt..5*agi.and.agi.gt.0)) rach=-.5*almrat
+           if(pdical.eq.1.and.cded.lt.1.and.taxinc.eq.0) then
+              raed=.03*almrat
+              if(data(48).gt..01*agix) raed=.04*almrat
+           endif
+c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat
+           almrat=almrat+rach+raed+raira
+         else
+           tax = tax+addmin
+         endif
+         if(addmin.gt.0.and.data(81).gt.offset.and.
+     &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)
+      endif
+      if (lawyr.eq.1982) then
+         offset = .5*(tax+data(39)+data(40)+data(42))
+         if (offset.lt.10000./sepret) offset = 10000./sepret
+	 if(taxbc.le.chcr + candid + elder + data(38)) then
+            credm = chcr + candid + elder +data(38)- taxbc
+         else
+            credm = 0.
+         endif
+c         credm = chcr+candid+elder+data(38)
+         if(data(155).gt.0) then
+          addmin = max(0.0d0,(data(81)-offset)*.15)
+          addmin = max(0.0d0,addmin - min(.15*data(116),addmin))
+          addmin = max(0.0d0,addmin-credm)
+          if(addmin.gt.0.and.data(81).gt.offset.and.
+     &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)
+         endif
+         tax = tax+addmin
+         alminy = agi - excess - zbr - amex + capded + exded
+         almtax = .1*(max(alminy-20000./sepret,0.0d0))+
+     &            .1*(max(alminy-60000./sepret,0.0d0))
+         almtax=max(0.0d0,almtax-taxaft-addmin-data(39))
+         tax=tax+almtax
+         almr=0.
+         if(almtax.gt.0..and.alminy.gt.20000/sepret) almr=.1
+         if(almtax.gt.0..and.alminy.gt.60000/sepret) almr=.2
+         pexc = 0.
+         if(excess.gt.0) pexc = 1.
+         pexded=0.
+         if(exded.gt.0.and.prfddy.gt.0) pexded = 1.
+         almrat=almr*(1-pexc*(pchar*.5-pdical*.03)
+     &         +pexded*(pchar*.5-.6*(1+pdical*.03)))
+         if(zbr.gt.0)  almrat=almrat-almr*(1+pdical*.03)
+      endif
+      if (lawyr.ge.1983) then
+         if(data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7) then
+          offset = 30000.
+         else
+          offset = 40000./sepret
+         endif
+         if(cded.gt.0) then
+           prfded = max(0.0d0,edical-.05*agix)+char+data(61)+data(116)
+         else
+           prfded = data(116)
+           if(lawyr.eq.1986) prfded = charni+data(116)
+         endif
+         pref = capded+data(81)+(1.-caprat)*max(0.0d0,data(18))
+         if(fullcg.lt.0) pref = fullcg-capgn+data(81)+
+     & (1.-caprat)*max(0.0d0,data(18))
+         alminy = max(0.0d0,agi-prfded+pref)
+         almtax = .2*max(0.0d0,alminy-offset)
+         if(almtax.gt.0) almrat=.2d0
+         if(cded.lt.1.and.zbr.gt.0) almrat = 0.
+         if ((almtax-data(34)).gt.tax.and.almtax.gt.0.) then
+            tax = almtax -min(almtax,data(34))
+         endif
+      endif
+      if(lawyr.ge.1983) almtax = max(0.0d0,tax-taxaft)
+      palm=0
+      ralm=0.
+      if(almtax.gt.0) palm= 1
+      if(palm.gt.0.) then
+        ralm=almrat*(1+.5*pssa)*100
+        if(punemp+pssa.le.0.and.pira.gt.0.and.pchar+pdical.le.0..and.
+     &   cded.gt.0) ralm=0.
+        rate=ralm+reic
+        if(zbr.gt.0.and.lawyr.lt.1982)then
+              rate=0.
+              if(peic.eq.1) rate=reic
+        endif
+        if(zbr.eq.0)rate=ralm+reic
+        if(cded.gt.0.and.char.gt.0.and.agi.gt.0.and.lawyr.ne.1982)then
+         if(data(58).gt..5*agi)  rate=.5*rate
+         if(data(58).lt..5*agi.and.
+     &      (.5*agi.lt.data(59)+data(60).or.
+     &        (unchar.lt.data(59)+data(60).and.unchar.gt.0.)))
+     &     rate=.5*rate
+        endif
+      endif
+      if(palm.gt.0.and.cded.gt.0..and.pdical.gt.0.and.agi.gt.0.) then
+          if(lawyr.ge.1983) then
+             if(data(48).lt..01*agix) rate=rate*(1+.05)
+             if(data(48).gt..01*agix) rate=rate*(1+.06)
+          else
+             if(data(48).lt..01*agix) rate=rate*(1+.03)
+             if(data(48).gt..01*agix) rate=rate*(1+.04)
+          endif
+      endif
+      if(palm.gt.0.and.pira.gt.0) rate=reic
+      if(palm.gt.0.and.punemp.gt.0.and.agi.gt.0.) rate=1.5*ralm
+c  taxsoi is the SOI definition of Total Tax, it does not include the
+c  refundable portion of the EITC
+      eitc = earncr
+      if (tax.lt.eitc) then
+         if (tax.gt.0.) eitc = tax
+         if (tax.le.0.) eitc = 0.
+      endif
+      taxsoi = taxaft - eitc
+      taxnoa = taxbc - crdnoa - earncr
+      tax = tax - earncr
+      pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
+      if(palm.gt.0) ralm = ralm - rgrate
+      return
+      end
+c ******************************************************************************
+c ******************************************************************************
+c   Tax years 1986-2013, includes changes in the Tax Reform Acts of
+c   1986 and 97. (updated 02/10/11)
+c ******************************************************************************
+c ******************************************************************************
+c
+      subroutine law87(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      common /xndxac/ xndxa(1981:2013)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /alm/ almsp,almr1,almr2
+      common /ssmaxa/ ssmax(1960:2013)
+      common /user/ zbrack(3,1987:2013),exem(1987:2013),
+     &    crmax(1987:2013,0:3,1:2),ymax(1987:2013,0:3,1:2),
+     1    rtbase(1987:2013,0:3), rtless(1987:2013,0:3),
+     2    chmax(1998:2013),ealim(2001:2013),cphas(7)
+      common /newshr/
+     &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,
+     1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
+     2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,
+     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,exphs,exclnt,
+     4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,excl,altax,
+     5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
+     6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
+     7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
+     8chcred,disab,amex,ssa,tax2, telcr,rent,tamt1,tamt2,bp,
+     9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,
+     &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
+     &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
+     &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
+     &pxmp,rxmp,paddcr,raddcr,pold,rold,taxng,sch10,sch20,sch25,
+     &pdedy,bppamt,bppeic,crdlost,pedu,redu,xitamt,c148,c149,c150,
+     &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
+c
+      dimension data(255),dy(1997:2013),
+     & eapct(2001:2013),exclds(1998:2013) 
+      dimension bbrack(3,1987:2013)
+      dimension pinta(1987:1991),dstded(1987:2013)
+      dimension phas(1991:2013),zbrmin(1987:2013)
+      dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
+      dimension edphlm(1998:2013),edphhm(1998:2013)
+      double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
+      double precision life,hope,newcr,modagi
+      integer datayr,sepret
+      logical in
+c
+c    ***************************************************************************
+c     EITC   Earned Income Tax Credit Parameters
+c       crmax :  maximum eitc (adjusted for inflation)
+c       ymax  :  beginning of eitc phaseout   (2001 levels are 2000 levels
+c       rtbase:  phasein rate = rtbase         adjusted by assumed inflation
+c       rtless:  phaseout rate = rtless        of 2 percent)
+c    ***************************************************************************
+c     (&=zero dependents,  1=one dependent,  2=two plus dependents)
+c
+      dimension  crmaxa(0:3,1:2),   ymaxa(0:3,1:2)
+      dimension rtb(1987:2013,0:3), rtl(1987:2013,0:3)
+      dimension amax(1987:2013,0:3,1:2)
+      dimension amaxa(0:3,1:2)
+c
+      data amax/
+     &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
+     &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
+     & 11750.,12120.,12590.,12880.,13440.,13460.,3*13740.,
+     1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
+     1 25078.,25750.,26473.,26928.,27413.,28281.,29201.,29666.,30338.,
+     1 31030.,32001.,33241.,33995.,35463.,35535.,3*36132.,
+     2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
+     2 28495.,29290.,30095.,30590.,31152.,32121.,33178 .,33692.,34458.,
+     2 35263.,36348.,37783.,38646.,40295.,40363.,3*41044.,
+     3 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
+     3 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
+     3 35263.,36348.,37783.,38646.,43279.,43352.,2*43998.,41044.,
+     &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
+     & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
+     & 13750.,14120.,14590.,15880.,18440.,18470.,2*18740,13740.,
+     1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
+     1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
+     1 33030.,34001.,35241.,36995.,40463.,40545.,2*41132,36132.,
+     2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
+     2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
+     2 37263.,38348.,39783.,41646.,45295.,45373.,2*46044,41044.,
+     3 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
+     3 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
+     3 37263.,38348.,39783.,41646.,48279.,48352.,2*48998,41044./
+      data eapct/3*.1,10*.15/
+c
+      data zbrmin/4*500.,550.,5*600.,650.,3*700.,3*750.,2*800.,2*850.,
+     & 900.,5*950. /
+c
+      data pinta    /.65,.40,.20,.10,.00/
+      data dstded   /4*500.,550.,3*600.,3*650.,3*700.,3*750.,2*800.,
+     &3*850.,900.,3*950.,1000./
+c
+      data phas  /100000.,105250.,108450.,111800.,114700.,117950.,
+     &            121200.,124500.,126600.,128950.,132950.,137300.,
+     &            139500.,142700.,145950.,150500.,156400.,159950.,
+     &         2* 166800.,2*169550.,172250./
+      data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
+     &         2800.,2900.,2950.,2*3100.,3*3150./
+      data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
+     &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
+     &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
+     &            1000., 800.,1000.,1000., 800.,1000.,1050., 850.,1050.,
+     &            1050., 850.,1050.,1100., 850.,1100.,1100., 900.,1100.,
+     &            1150., 900.,1150.,1150., 950.,1150.,1200., 950.,1200.,
+     &            1250.,1000.,1250.,1250.,1000.,1250.,1300.,1050.,1300.,
+     &            1350.,1050.,1350.,1400.,1100.,1400.,1400.,1100.,1400.,
+     &            1450.,1150.,1450.,1450.,1150.,1450.,1500.,1200.,1500./
+      data edphls /4*40000.,2*41000.,42000.,43000.,45000.,47000.,
+     & 48000.,2*90000.,51000.,52000.,53000./
+      data edphhs /4*50000.,2*51000.,52000.,53000.,55000.,57000.,
+     & 58000.,2*100000.,61000.,62000.,63000./
+      data edphlm /4*80000.,  82000., 83000., 85000., 87000.,90000.,
+     &94000.,96000.,2*180000.,102000.,105000.,107000./
+      data edphhm /4*100000.,102000.,103000.,105000.,107000.,110000.,
+     &114000.,116000.,2*200000.,122000.,125000.,127000./
+      data hopelm/8*1000.,2*1100.,1200.,2*2500.,3*2000./
+      data exclds /5000.,5100.,5200.,5350.,5500.,5600.,5750.,5850.,
+     &6050.,6250.,6400., 5*6700./
+      gencr = 0.
+      xndx = xndxa(lawyr)
+      if(lawyr.le.2013) then
+        exema  = exem(lawyr)
+        zbrmia = zbrmin(lawyr)
+        if(lawyr.ge.1998) hplm = hopelm(lawyr)
+        if(lawyr.ge.1991) phasa  = phas(lawyr)
+        dstdea = dstded(lawyr)
+        if(lawyr.ge.1997) dylim = dy(lawyr)
+        if(lawyr.ge.1998) exds = exclds(lawyr)
+      else
+        exema  = exem(2013)*xndx/xndxa(2013)
+        zbrmia = zbrmin(2013)*xndx/xndxa(2013)
+        hplm = hopelm(2013)*xndx/xndxa(2013)
+        phasa  = phas(2013)*xndx/xndxa(2013)
+        dstdea = dstded(2013)*xndx/xndxa(2013)
+        dylim = dy(2013)*xndx/xndxa(2013)
+        exds = exclds(2013)*xndx/xndxa(2013)
+      endif
+c normal numbers for EITC
+      if(lawyr.le.2013) then
+         do 998 i=0,3
+         do 998 j=1,2
+          crmaxa(i,j) = crmax(lawyr,i,j)
+          ymaxa (i,j) = ymax (lawyr,i,j)
+          amaxa (i,j) = amax (lawyr,i,j)
+          rtb(lawyr,i) = rtbase(lawyr,i)
+          rtl(lawyr,i) = rtless(lawyr,i)
+998      continue
+      else
+         do 999 i=0,3
+         do 999 j=1,2
+          crmaxa(i,j) = crmax(2013,i,j)*xndx/xndxa(2013)
+          ymaxa (i,j) = ymax (2013,i,j)*xndx/xndxa(2013)
+          amaxa (i,j) = amax (2013,i,j)*xndx/xndxa(2013)
+          rtb(lawyr,i) = rtbase(lawyr,i)
+          rtl(lawyr,i) = rtless(lawyr,i)
+999      continue
+      endif
+c extnd for Hillary Hoynes
+      if(extnd(22).ne.0.0d0) then
+        do 100 j = 1,2
+         crmaxa(0,j) = 780.*xndx/xndxa(2004)
+         ymaxa(0,j) = 9728.*xndx/xndxa(2004)
+100     continue
+        rtb(lawyr,0) = .153
+        rtl(lawyr,0) = .153
+      endif
+      if(extnd(23).ne.0.0d0) then
+        do 101 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+101     continue
+        rtl(lawyr,1) = .0533
+        rtl(lawyr,2) = .0702
+      endif
+      if(extnd(24).ne.0.0d0) then
+        do 102 j = 1,2
+         crmaxa(1,j) = 1811.*xndx/xndxa(2004)
+         crmaxa(2,j) = 2988.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+102     continue
+        rtb(lawyr,1) = .24
+        rtb(lawyr,2) = .28
+        rtl(lawyr,1) = .0533
+        rtl(lawyr,2) = .0702
+      endif
+      if(extnd(25).ne.0.0d0) then
+        do 103 j = 1,2
+         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
+         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+103     continue
+        rtb(lawyr,1) = .46
+        rtb(lawyr,2) = .54
+      endif
+      if(extnd(26).ne.0.0d0) then
+        do 104 j = 1,2
+         crmaxa(1,j) = 3487.*xndx/xndxa(2004)
+         crmaxa(2,j) = 5754.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+104     continue
+        rtb(lawyr,1) = .46
+        rtb(lawyr,2) = .54
+        rtl(lawyr,1) = .4794
+        rtl(lawyr,2) = .6318
+      endif
+      if(extnd(27).ne.0.0d0) then
+        do 105 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+105     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .4794
+        rtl(lawyr,2) = .6318
+      endif
+      if(extnd(30).ne.0.0d0) then
+        do 106 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+106     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1098
+        rtl(lawyr,2) = .1606
+      endif
+      if(extnd(31).ne.0.0d0) then
+        do 107 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+107     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .2098
+        rtl(lawyr,2) = .2606
+      endif
+      if(extnd(32).ne.0.0d0) then
+c MR1
+        do 108 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+108     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1698
+        rtl(lawyr,2) = .2206
+      endif
+      if(extnd(33).ne.0.0d0) then
+c MR2
+        do 109 j = 1,2
+         crmaxa(1,j) = 2604.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4300.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+109     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .40
+        rtl(lawyr,1) = .1498
+        rtl(lawyr,2) = .2006
+      endif
+      if(extnd(34).ne.0.0d0) then
+c MR3
+        do 110 j = 1,2
+         crmaxa(1,j) = 2528.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4193.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+110     continue
+        rtb(lawyr,1) = .33
+        rtb(lawyr,2) = .39
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
+      endif
+      if(extnd(35).ne.0.0d0) then
+c MR4
+        do 111 j = 1,2
+         crmaxa(1,j) = 2681.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4408.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+111     continue
+        rtb(lawyr,1) = .35
+        rtb(lawyr,2) = .41
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
+      endif
+      if(extnd(36).ne.0.0d0) then
+c MR5
+        do 112 j = 1,2
+         crmaxa(1,j) = 2638.*xndx/xndxa(2004)
+         crmaxa(2,j) = 4340.*xndx/xndxa(2004)
+         ymaxa(1,j) =  14040.*xndx/xndxa(2004)
+         ymaxa(2,j) =  14040.*xndx/xndxa(2004)
+112     continue
+        rtb(lawyr,1) = .34
+        rtb(lawyr,2) = .4
+        rtl(lawyr,1) = .1598
+        rtl(lawyr,2) = .2106
+      endif
+      sepret = data(03)
+      capded = 0.
+      datayr = int(data(103))
+c
+c  Income terms used in imputation modules (see taxsim.ndx)
+c
+c
+c  Long Term CAPITAL GAINS
+c   1987-1996 gains treated as ordinary income, 28% top rate
+c   1997-2000 20% maximum rate after 5/3/97 (10% for 15% bracket)
+c   Beginning 2001, 18% maximum rate (8% for 15% bracket) for assets
+c   held 5 years or more
+c   For 1997, 1/3 of LTG changed to short to reflect transition year
+c   and holding period of 18 months after Jun97; ignore collectibles
+c
+      gshort = data(68)
+      glong = data(70)
+      fullcg = gshort+glong
+      if(lawyr.ge.1997) fullcg = fullcg + data(18)
+      capgn = fullcg
+      capgn = max(capgn,-3000.0d0/sepret)
+      ltg = 0.
+      if(lawyr.ge.1997.and.fullcg.gt.0.) then
+         if(glong+data(18).gt.0..and.gshort.ge.0.) ltg = glong+data(18)
+         if(glong+data(18).gt.0..and.gshort.lt.0.) ltg = fullcg
+      endif
+c HDP
+      if(data(176)+data(177).gt.0) then
+        divall = data(12)
+        divq = data(12) - data(177)
+        divo = data(177)
+      else
+        divall = data(12)
+        divq = .67*data(12)
+        divo = .33*data(12)
+      endif
+c------------------------------
+c Mark Wilhelm special amounts
+      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+         divq = 0.
+         divo = data(12)
+      endif
+c------------------------------
+      if(extnd(21).ne.0.0d0) then
+         divq = 0.
+         divo = data(12)
+      endif
+      if(lawyr.ge.2003.and.extnd(1).eq.1) then
+        if(ltg.ge.0.0d0) then
+          ltg = ltg + divq
+        else
+          ltg = divq
+        endif
+      endif
+c  Marital status
+c  Function Filing: the format is Filing(MSTAT,V1,V2,V3,V4)
+c  Where MSTAT is data(02)
+c       V1    is the value of Filing if single
+c       V2    is the value of Filing if filing jointly
+c       V3    is the value of Filing if head of household
+c       V4    is the value of Filing if filing separately
+c
+      mstat = data(02)
+      nfile = int(filing(mstat,1.,2.,3.,2.))
+c
+c  Schedule E is given without rent income or loss here
+c
+      schede = data(74)+data(75)+data(76)+data(77)+data(78)+data(79)
+      rent = data(73)
+      if(rent.ge.0) schede = schede+rent
+      untax = data(82)
+c Unemployment compensation exclusion -- ARRA 2009
+      if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
+     & untax = max(0.0d0,untax -2400.)
+      ti = capgn+data(11)+divall+data(14)+data(20)+
+     & data(22)+data(23)+data(72)+schede+data(17)+
+     & data(21)+data(24)+data(19)+untax
+c
+c     Keoughs & ira
+c
+c  next 2 c lines is for heritage
+      retlim = max(0.0d0,.15*(data(17)+data(76)+data(21))) +
+     & .15*max(data(145)-data(114),0.0d0)
+      kghmax = 30000.*data(7)
+      keogh = min(retlim,kghmax,data(28))
+      ira = 0.
+c     earned = data(11)+max(0.0d0,data(17))
+      earned = max(0.0d0,data(11)+data(17)+data(21))
+      iramax = 2000.
+      if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
+      if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
+      if(lawyr.ge.2008.and.(lawyr.le.2012.or.extnd(2).eq.1))
+     & iramax = 5000.
+c for joint returns
+      if(data(2).eq.2) then
+        if(lawyr.le.1996) then
+          wife =min(data(119),data(120))
+          husb =max(data(119),data(120),data(11)+data(17)-wife)
+          husmax = min(husb,iramax)
+          wifmax = min(wife,iramax)
+          if (wifmax.lt.250.) wifmax = 250.
+          iramax = husmax + wifmax
+        else
+	  iramax = data(7)*iramax
+	endif
+      endif	
+      ira = min(iramax,data(29))
+c
+c     Other adjustments
+c
+      exagi = max(0.0d0,ti-15000.)
+      dislim = 5200.-exagi
+      if (dislim.lt.0.) dislim = 0.
+      disab = min(data(25),dislim)
+      pdisab =0.
+      if(disab.lt.data(25).and.dislim.gt.0) pdisab=1.
+      if(lawyr.lt.1994) then
+         amov = 0.
+      else
+         amov = data(26)
+      endif
+      adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)
+      if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012) 
+     & adjust = adjust+.5*data(43)
+      if(lawyr.eq.2011.or.lawyr.eq.2012) then
+c 2011 has 5.65% instead of 7.65%
+	  if(data(43).le.14204.) then
+           adjust = adjust + .5751*data(43)
+          else
+	   adjust = adjust + .5*data(43) + 1067
+	  endif
+      endif 
+      agi = ti-adjust
+c
+c  Passive loss limitations apply only to rental losses
+c  Non-rental losses are considered allowable if reported by the SOI
+c  Pensions in AGI:  data(20)+data(72)   Total pensions:  data(139), not used
+c
+c     Rental loss phaseout
+c
+      prent=0.
+      if(rent.lt.0) then
+         phase1 = 100000./sepret
+         phase2 = 150000./sepret
+         rent = max(-25000.0d0/sepret,rent)
+         if (agi.ge.phase2) rent = 0.
+         if (agi.lt.phase2.and.agi.ge.phase1) then
+            rent = rent*(phase2-agi)/(50000./sepret)
+            prent=1
+         endif
+	 if(extnd(58).gt.0) prent = 0
+         ti = ti + rent
+         agi = agi + rent
+         schede = schede + rent
+      endif
+c
+c     Phaseout of ira
+c
+      phaira = filing(mstat,25000.,40000.,25000.,20000.)*xndx
+      if(lawyr.eq.1997) phaira=filing(mstat,35000.,50000.,35000.,35000.)
+      if(lawyr.eq.1998) phaira=filing(mstat,40000.,60000.,40000.,40000.)
+      if(lawyr.eq.1999) phaira=filing(mstat,41000.,61000.,41000.,41000.)
+      if(lawyr.eq.2000) phaira=filing(mstat,42000.,62000.,42000.,42000.)
+      if(lawyr.eq.2001) phaira=filing(mstat,43000.,63000.,43000.,43000.)
+      if(lawyr.eq.2002) phaira=filing(mstat,44000.,64000.,44000.,44000.)
+      if(lawyr.eq.2003) phaira=filing(mstat,50000.,70000.,50000.,50000.)
+      if(lawyr.eq.2004) phaira=filing(mstat,55000.,75000.,55000.,55000.)
+      if(lawyr.eq.2005) phaira=filing(mstat,60000.,80000.,60000.,60000.)
+      if(lawyr.eq.2006) phaira=filing(mstat,60000.,85000.,60000.,85000.)
+      if(lawyr.eq.2007)phaira=filing(mstat,62000.,103000.,62000.,62000.)
+      if(lawyr.eq.2008)phaira=filing(mstat,63000.,105000.,63000.,63000.)
+      if(lawyr.eq.2009)phaira=filing(mstat,65000.,105000.,65000.,65000.)
+      if(lawyr.eq.2010)phaira=filing(mstat,66000.,109000.,66000.,66000.)
+      if(lawyr.eq.2011)phaira=filing(mstat,66000.,110000.,66000.,66000.)
+      if(lawyr.ge.2012)phaira=filing(mstat,68000.,112000.,68000.,68000.)
+      range = 10000.
+      agira=agi
+      if (agi.gt.phaira) then
+         agira=agi
+         ira = ira*(1.-(agi-phaira)/(range))
+         if (ira.lt.0.) ira = 0.
+      endif
+      agi = agi-ira
+      adjust = adjust+ira
+c
+c     Ssa in agi
+c
+      ssa = max(0.0d0,data(91))
+      ssagi = 0.
+      pssa=0.
+      if (ssa.gt.0.) then
+         ymod = agi+data(41)+.5*ssa
+         ssexcl = filing(mstat,25000.,32000.,25000.,0.)
+         if(extnd(17).ne.0.0d0) ssexcl =
+     &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)
+         if (lawyr.le.1993) ssagi = min(ssa,max(0.0d0,ymod-ssexcl))*.5
+         if (lawyr.ge.1994) then
+             xlin9 = max(0.0d0,ymod-ssexcl)
+             xlin11 = max(0.0d0,xlin9 -
+     &       filing(mstat,9000.,12000.,9000.,0.))
+             xlin13 = .5 *
+     &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
+             xlin14 = min(xlin13, .5*ssa)
+            ssagi = min(.85*ssa, xlin14 + .85*xlin11)
+c Next formulas have economics sense
+c           ssexcl1 =  ssexcl+filing(mstat,9000.,12000.,9000.,0.)
+c           if(ymod.ge.ssexcl.and.ymod.le.ssexcl1) then
+c            ssagi = .5*(ymod-ssexcl,ssa)
+c           else if(ymod.gt.ssexcl1) then
+c            ssagi = min(.85*(ymod-ssexcl1)+.5(ssexcl1-ssexcl),.85*ssa)
+c           endif
+         endif
+         agi = agi+ssagi
+         if(lawyr.ge.1994) then
+           if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1
+         else
+           if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1
+         endif
+      endif
+      pssa1=0.
+      pssa2=0.
+      if(pssa.eq.1.and.lawyr.ge.1994) then
+       if(xlin9.gt.filing(mstat,9000.,12000.,9000.,0.))then
+          pssa1=1
+       else if(xlin9.lt.filing(mstat,9000.,12000.,9000.,0.).and.
+     &   xlin13.lt..5*ssa) then
+          pssa2=1.
+        endif
+      endif
+      if(lawyr.le.1993) pssa2=pssa
+      agix = max(0.0d0,agi)
+      dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab
+     &+ prent*abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)
+c Itemized Deductions
+c Charitable contributions
+      pchar=0.
+      pchar1=0.
+      pchar2=0.
+      cash = data(58)
+      asset = data(59)+data(60)
+      if (agi.lt.0.) then
+         cash = 0.
+         asset = 0.
+      else
+         if (cash.gt..5*agi) then
+            cash = .5*agi
+            asset = 0.
+            pchar1=1
+         else
+            unchar = .5*agi - cash
+            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
+            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+            asset = min(asset,.3*agi,unchar)
+            asset = max(0.0d0,asset)
+         endif
+      endif
+      pchar=pchar1+pchar2
+      char = cash + asset
+c Miscelleneous deduction
+      misc = data(63)
+      misc = max(0.0d0,misc-.02*agix)
+      pmisc=0
+      if(misc.gt.0) pmisc=1
+c Medical Deduction
+      edical = data(47)+data(48)+data(49)
+      if(lawyr.ge.2013.and.data(9).lt.1) then
+        edical = max(0.0d0,edical-.1*agix)
+      else
+        edical = max(0.0d0,edical-.075*agix)
+      endif 
+c Casuaty or Theft Losses
+      casu = max(0.0d0,data(61)-100.)
+      casu = max(0.0d0,casu-.1*agix)
+      if(lawyr.eq.2009) casu = max(0.0d0,casu-max(500.0d0,.1*agix))
+c Interest deduction
+      persin = min(data(57),2000.0d0)
+      if (datayr.ge.1987) persin=data(121)
+      if (lawyr.ge.1987.and.lawyr.lt.1991) then
+         persin = pinta(lawyr)*persin
+      else
+         persin = 0.
+      endif
+      busint = max(0.0d0,data(57)-persin)
+      xid = max(0.0d0,divall+data(14)+capgn)
+      dedint = min(xid,busint)
+      xmov = data(26)
+      if (lawyr.ge.1994) xmov = 0
+      sttax = data(50)
+      if(lawyr.ge.2004.and.lawyr.le.2011) sttax = max(sttax,data(52))
+      deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
+     &         persin+data(66)+xmov
+      dedint = data(56)+busint+persin
+      deduc2 = casu+edical+data(53)
+c deducp - total amount of item. deductions before phaseout.
+c Needed for state tax calculator
+      deducp = deduc1+deduc2
+c Deductions phase-out indicator
+      pded = 0.
+      dedphs = 0.
+      dlim1 = 0.
+      dlim2 = 0.
+      if (lawyr.ge.1991) then
+         phase = phasa/sepret
+	 if(lawyr.ge.2013) then
+	    phase = (xndx/xndxa(2013))*300000./sepret
+	    if(data(2).eq.1) phase = 250000.*xndx/xndxa(2013)
+            if(data(2).eq.4.or.data(2).eq.7) 
+     &	    phase = 275000.*xndx/xndxa(2013)
+	 endif   
+         dlim1 = .03*max(0.0d0,agi-phase)
+         dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
+         if(lawyr.eq.2006.or.lawyr.eq.2007)then
+	    dlim1 = 2*dlim1/3
+	    dlim2 = 2*dlim2/3
+         endif
+         if(lawyr.eq.2008.or.lawyr.eq.2009) then
+	    dlim1 = dlim1/3
+	    dlim2 = dlim2/3
+         endif
+         if(lawyr.ge.2010.and.lawyr.le.2012) then
+	    dlim1 = 0.
+	    dlim2 = 0.
+         endif 
+         dedphs = min(dlim1,dlim2)
+c if extnd(8) ne 0 turns off deduction phase out
+         if(extnd(8).ne.0) dedphs = 0.
+         deduc1 = deduc1 - dedphs
+         if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1
+	 if(dedphs.gt.0.and.dedphs.lt.dlim2) pdedy = 1
+         if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
+     &    and.dedphs.gt.0) pded=1
+      endif 
+      deduc = max(0.0d0,deduc1+deduc2)
+c MSF wants a limit for itemized deductions
+       if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
+       blind = data(09)+data(10)
+      if(lawyr.le.2013) then
+       zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
+       c141 = zbrack(1,lawyr)
+c if you paid real estate taxes in 2008 or in 2009
+       if(lawyr.eq.2008.or.lawyr.eq.2009)
+     &  zbr = zbr + min(data(51),data(7)*500.)
+c -------------------------------
+c Mark Wilhelm special amounts
+       if(wilhlc.ne.0.and.lawyr.eq.2004.) then
+             if(data(2).eq.1) then
+                zbr = 4750.
+             else if (data(2).eq.4.or.data(2).eq.7) then
+                zbr = 7000.
+             else
+                zbr = 4750.*1.67/data(3)
+             endif
+       else if(wilhlc.ne.0.and.lawyr.eq.2005) then
+             if(data(2).eq.1) then
+                zbr = 4850.
+             else if (data(2).eq.4.or.data(2).eq.7) then
+                zbr = 7150.
+             else
+                zbr = 4850.*1.67/data(3)
+             endif
+       endif
+c  ------------------------------------------
+       if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
+         if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
+         if(lawyr.eq.2004) zbr= 8100./sepret+bbrack(nfile,lawyr)*blind
+       endif
+c
+      else
+       c141 = zbrack(1,2013) *xndx/xndxa(2013)
+       if(nfile.eq.2.and.data(3).eq.1) then
+          if(extnd(4).eq.1.and.lawyr.gt.2013) then
+             zbr0=zbrack(1,2013)*2+bbrack(nfile,2013)*blind
+          elseif(lawyr.gt.2013.and.extnd(4).ne.1) then
+             zbr0=zbrack(1,2013)*1.67+bbrack(nfile,2013)*blind
+          endif
+       else
+          zbr0=zbrack(nfile,2013)/sepret+bbrack(nfile,2013)*blind
+       endif
+       zbr=zbr0*xndx/xndxa(2013)
+      endif
+c
+c   Zero bracket amount, includes calculations for dependent returns
+c
+      earnkd = data(11)+max(0.0d0,data(17)-data(124))
+      if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.
+      if(lawyr.ge.2006) earnkd = earnkd+300.
+      if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+c
+      if(extnd(39).gt.0.) then
+       if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)
+       if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)
+       if(mstat.eq.4.or.mstat.eq.7) zbr = zbr + 1.5*extnd(39)
+      endif
+      if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
+     & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
+
+c
+c
+c  Itemized Deductions
+c
+      cded = 0.
+      yad = agi
+      excess = 0.
+c     if(data(4).eq.-1) zbr = 0.
+c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
+         cded = 1.
+         yad = yad-deduc+zbr
+         excess = deduc-zbr
+      else if(data(4).eq.-3) then
+c Always take deductions as max(item,zbr) if data(4)=-3
+        ded = max(deduc,zbr)
+	if(ded.ne.zbr) then
+	   cded = 1
+        else
+           cded = 0
+        endif
+	yad = agi - ded + zbr
+      else
+c        edical = 0.
+         deduc = 0.
+      endif
+c No exemption for dependent returns
+      xmp = data(07)+data(08)
+      amex = exema*xmp
+c Exemption phaseout
+      ratio = 0.
+      exmphl = 0.
+      if (in(lawyr,1991,1996)) then
+         exmphl =
+     &     filing(mstat,100000.,150000.,125000.,75000.)*xndx/1.143
+         if (agi.gt.exmphl) then
+           ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))
+           amex = max(amex*(1.-ratio),0.0d0)
+         endif
+      elseif (lawyr.ge.1997)then
+         if (lawyr.le.1998)
+     &      exmphl = filing(mstat,124500.,186800.,155650.,93400.)
+         if (lawyr.eq.1999)
+     &      exmphl = filing(mstat,126600.,189950.,158300.,94975.)
+         if (lawyr.eq.2000)
+     &      exmphl = filing(mstat,128950.,193400.,161150.,96700.)
+         if (lawyr.eq.2001)
+     &      exmphl = filing(mstat,132950.,199450.,166200.,99725.)
+         if (lawyr.eq.2002)
+     &      exmphl = filing(mstat,137300.,206000.,171650.,103000.)
+         if (lawyr.eq.2003)
+     &      exmphl = filing(mstat,139500.,209250.,174400.,104625.)
+         if (lawyr.eq.2004)
+     &      exmphl = filing(mstat,142700.,214050.,178350.,107025.)
+         if (lawyr.eq.2005)
+     &      exmphl = filing(mstat,145950.,218950.,182450.,109475.)
+         if (lawyr.eq.2006)
+     &      exmphl = filing(mstat,150500.,225750.,188150.,112875.)
+         if(lawyr.eq.2007)
+     &      exmphl = filing(mstat,156400.,234600.,195500.,117300.)
+         if(lawyr.eq.2008)
+     &      exmphl = filing(mstat,159950.,239950.,199950.,119975.)
+         if(lawyr.eq.2009.or.lawyr.eq.2010)
+     &      exmphl = filing(mstat,166800.,250200.,208500.,125000.)
+         if(lawyr.eq.2011.or.lawyr.eq.2012)
+     &      exmphl = filing(mstat,169550.,254350.,211950.,127300.)
+         if(lawyr.eq.2013)
+     &      exmphl = filing(mstat,250000.,300000.,275000.,150000.)
+         if(lawyr.gt.2014)
+     &      exmphl = filing(mstat,250000.,300000.,275000.,150000.)*
+     &       xndx/xndxa(2013)
+c     &      exmphl = filing(mstat,172250.,258350.,215350.,129300.)
+         if (agi.gt.exmphl) then
+          if(lawyr.ge.2010.and.lawyr.le.2012) then
+             ratio=0.
+          else
+             ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500/sepret))
+          endif
+          amphs =  ratio * amex
+          if(lawyr.le.2005.or.lawyr.ge.2011) then
+            amphs =  ratio * amex
+          else if(lawyr.eq.2006.or.lawyr.eq.2007) then
+            amphs =  ratio * amex * 2/3
+          else if(lawyr.eq.2008.or.lawyr.eq.2009) then
+            amphs =  ratio * amex * 1/3
+          endif
+c a flag to turn off the personal exemptions phaseout
+          if(extnd(14).eq.2.0d0) amphs = 0.
+          amex = amex - amphs
+         endif
+      endif
+      if (data(105).gt.0.) amex = 0.
+      exphs=exema*xmp-amex
+c a flag to turn off the personal exemption
+      if(extnd(14).eq.1.0d0) amex = 0.
+      pexem = 0.
+      if(amex.gt.0.and.exphs.gt.0.and.agi-exmphl.le.122500/sepret) 
+     & pexem=1.
+c taxable income
+      if (data(105).eq.0.) then
+        taxin1 = yad-amex-zbr
+      else
+        if (lawyr.le.1997) then
+           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))
+        elseif (in(lawyr,1998,2000)) then
+         taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+250.)))
+        elseif (in(lawyr,2001,2005)) then
+           depstd = dstdea
+           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))
+        else
+           depstd = dstdea
+           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))
+        endif
+      endif
+      taxinc = max(0.0d0,taxin1)
+c MSF wants to an amount to taxable income
+      if(extnd(62).ne.0) taxinc = taxinc + extnd(62)
+c Don't itemize unless this is a benefit
+      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.
+     &             data(4).eq.-2)then
+         cded = 0.
+         deduc= 0.
+         edical = 0.
+      endif
+c  surtax on 15% rate savings, only for 1988-90
+c  difference4
+      rsave = 0.
+      psave = 0.
+      tax2 = 0.
+      saving = 0.
+      if (in(lawyr,1988,1990)) then
+         phase = filing(mstat,43150.,71900.,61650.,35950.)*xndx
+         if (taxinc.gt.phase) then
+            saving = filing(mstat,2320.5,3867.5,3107.0,3867.5)*xndx
+            tax2 = .05*(taxinc-phase)
+            rsave = .05*dagidw
+            if (tax2.gt.saving) then
+               tax2 = saving
+               rsave = 0.
+            endif
+         endif
+         if(rsave.gt.0) psave = 1.
+      endif
+c
+c     Exemption surtax, only for 1988-1996
+c
+c  difference5
+      tax3 = 0.
+      rxmp = 0.
+      pxmp = 0.
+      if (in(lawyr,1988,1996)) then
+         phase = filing(mstat,89560.,149250.,123790.,113300.)*xndx
+         if (taxinc.gt.phase) then
+            tax3 = .05*(taxinc-phase)
+            rxmp = .05*dagidw
+            if (tax3.ge.amex*.28) then
+              rxmp = 0.
+              if(pexem.eq.1)
+     &    rxmp=-.28*.02*exema*xmp/(2500./sepret)*dagidw
+            endif
+            if (tax3.gt.amex*.28) tax3 = amex*.28
+         endif
+         if(rxmp.ne.0) pxmp = 1.
+      endif
+      exemps = data(7)+data(8)
+c
+c Regular tax.  Use taxin3 to avoid changing the value of taxinc
+c during tax table calculations.
+c
+      brac15=0.
+      surtax = 0.
+      taxin3 = taxinc
+      tax11=0.
+      if (lawyr.eq.1987) then
+         call tax87(taxin3,sepret,nfile,regrat,tax11,data)
+         regtax=tax11
+      elseif   (in(lawyr,1988,1990)) then
+         call tax88(taxin3,sepret,nfile,regrat,tax11)
+         regtax=tax11
+      elseif (in(lawyr,1991,1992)) then
+         call tax91(taxin3,sepret,nfile,regrat,tax11,data,regtax)
+      elseif(lawyr.eq.1993) then
+         data68=data(68)
+         data70=data(70)
+         data(68)=0.
+         data(70)=0.
+         call tax93
+     &(taxin3,sepret,nfile,regrat,tax11,data,tax36,surtax,short,regtax)
+         data(68)=data68
+         data(70)=data70
+         call tax93
+     &(taxin3,sepret,nfile,regrat,tax11,data,tax36,surtax,short,regtax)
+      elseif(in(lawyr,1994,1996)) then
+         call tax94
+     & (taxin3,sepret,nfile,regrat,tax11,data,tax36,surtax,short,lawyr,
+     & regtax)
+      elseif(in(lawyr,1997,2000)) then
+         call tax97
+     &   (taxin3,sepret,nfile,regrat,tax11,data,lawyr,brac15,
+     &                  regtax,taxng,taxltg,ltg)
+      elseif(lawyr.ge.2001) then
+        if(egtrra.eq.1.0d0) then
+         call tax01
+     &   (lawyr,taxin3,sepret,nfile,regrat,tax11,data,brac15,
+     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25)
+        else
+         call tax97
+     &   (taxin3,sepret,nfile,regrat,tax11,data,lawyr,brac15,
+     &                  regtax,taxng,taxltg,ltg)
+        endif
+      endif
+c
+      taxbc = max(0.0d0,tax11+tax2+tax3)
+      if(lawyr.ge.2000) taxbc = taxbc + data(46)
+      if(taxin1.lt.0) regrat=0.
+      rgrate = regrat*100
+c rexem- additional rate because of exemptions phaseout
+      rexem= 0.
+      if(pexem.eq.1.) rexem =
+     &  dagidw*rgrate*.02*exema*xmp/(2500./sepret)
+c      write(0,*) 'rexem dagidw rgrate .02*exema*xmp/(2500./sepret)',
+c     &rexem, dagidw, rgrate, .02*exema*xmp/(2500./sepret)
+c rded- additional rate because of itemized deduction phaseout
+      rded = 0.
+      pded1=0
+      pded2=0
+      if(pded.eq.1.and.cded.gt.0) rded = .03*rgrate
+      if(pded.eq.1.and.cded.gt.0.and.dedphs.eq.dlim2.and.pchar2.eq.1)
+     & then
+        rded=.3*.8*rgrate
+        pded1=1
+      endif
+      if(pded.eq.1.and.cded.gt.0.and.dedphs.eq.dlim2.and.pchar1.eq.1)
+     &  then
+         rded=.5*.8*rgrate
+         pded2=1
+      endif
+      if(lawyr.eq.2006.or.lawyr.eq.2007) then
+        rded = .66*rded
+        rexem = .66*rexem
+      else if(lawyr.eq.2008.or.lawyr.eq.2009) then
+        rded = .33*rded
+        rexem = .33*rexem
+      else if(lawyr.eq.2010) then
+        rded = 0.
+        rexem = 0.
+      endif
+c rcasu -additional rate because of casualty and theft losses
+      rcasu = 0.
+      pcasu = 0.
+      if(data(61)-100.gt..1*agix.and.cded.gt.0) pcasu = 1
+      if(pcasu.eq.1)  rcasu = .1*rgrate*dagidw
+c rdical -additional rate because of medical expenses amount
+      rdical = 0.
+      pdical = 0.
+      if(data(47)+data(48)+data(49).gt.0.075*agix.and.cded.gt.0) then
+        pdical = 1
+        rdical = .075*rgrate*dagidw
+      endif
+c rchar - additional rate because of charitable contributions
+      rchar = 0.
+      if(cded.gt.0) then
+        if(pchar1.eq.1)  then
+         rchar=.5*rgrate*dagidw
+        elseif(pchar2.eq.1) then
+         rchar=.3*rgrate*dagidw
+        endif
+      endif
+c rmisc -additional rate because of miscelleneous deductions
+      rmisc=0
+      if(cded.gt.0.and.pmisc.eq.1) rmisc=.02*rgrate*dagidw
+c Marginal rate for disability
+      rdisab =0.
+      if(pdisab.eq.1)  rdisab=rgrate
+      ddeddw=0
+      if(cded.gt.0)
+     &ddeddw=(pdical*.075+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
+     &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw
+      addtax=0.
+c
+c Alternative Minimum Tax
+c TRA2001 provides for an additional $2000 in pers against the AMT
+c which we add to excl
+c
+c  no regular tax, only amt
+      if(extnd(16).gt.0.and.lawyr.ge.2000) taxbc = 0.
+      amtpi2=amtpi**(lawyr-2001.0d0)
+      almtax = 0.
+      if(lawyr.ge.2014) then
+        excl = filing(mstat,33750.,45000.,33750.,22500.)
+     &    *xndx/xndxa(2000)
+      else if(lawyr.eq.2013) then
+         excl = filing(mstat,51900.,80750.,51900.,40375.)
+      else if(lawyr.eq.2012) then
+         excl = filing(mstat,50600.,78750.,50600.,39375.)
+      else if(lawyr.eq.2011) then
+         excl = filing(mstat,48450.,74450.,48450.,37225.)
+      else if(lawyr.eq.2010) then
+        excl = filing(mstat,47450.,72450.,47450.,36225.)
+      else if(lawyr.eq.2009) then
+        excl = filing(mstat,46700.,70950.,46700.,35475.)
+      else if(lawyr.eq.2008) then
+         excl = filing(mstat,46200.,69950.,46200.,34975.)
+      else if(lawyr.eq.2007) then
+         excl = filing(mstat,44350.,66250.,44350.,33125.)
+      else if(lawyr.eq.2006) then
+         excl = filing(mstat,42500.,62550.,42500.,31275.)
+      else if((lawyr.ge.2003.and.lawyr.le.2005.).and.
+     &         extnd(29).eq.0.0d0) then
+         excl = filing(mstat,40250.,58000.,40250.,29000.)
+c Gruber extnd(29)
+      else if((lawyr.ge.2003.and.lawyr.le.2005.).and.
+     &         extnd(29).ne.0.0d0) then
+         excl = filing(mstat,35750.,49000.,35750.,24500.)
+      else if(lawyr.ge.2001.and.lawyr.le.2002) then
+         excl = filing(mstat,35750.,49000.,35750.,24500.)
+      else if(lawyr.ge.1993.and.lawyr.le.2000) then
+         excl = filing(mstat,33750.,45000.,33750.,22500.)
+      else
+         excl = filing(mstat,30000.,40000.,30000.,20000.)
+      endif
+c AMT Patch starts in 2012
+      if(extnd(12).ne.0.0d0.and.lawyr.eq.2012)
+     &  excl = filing(mstat,50600.,78750.,50600.,39375.)
+c      if(extnd(12).ne.0.0d0.and.lawyr.gt.2012)
+c     &  excl = filing(mstat,51150.,79850.,51150.,39925.)
+c     &    *xndx/xndxa(2013)
+c Mark Wilhelm special amounts
+      if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+         excl = filing(mstat,357500.,49000.,35750.,24500.)
+      endif
+      if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
+     &    excl = filing(mstat,35750.,49000.,35750.,24500.)
+      phase = filing(mstat,112500.,150000.,112500.,75000.)
+      if(lawyr.eq.2013)
+     & phase = filing(mstat,115400.,153900.,115400.,76950.) 
+      xitamt = 0.
+      if(cded.gt.0) then
+        if(lawyr.lt.1990) then
+          addprf = data(50) + data(51) + misc + edical + data(54)
+     &	   - data(22) +  data(81) + amex
+          xitamt = deducp -
+     &	  (data(50) + data(51) + misc + edical + data(54)) 
+          if(lawyr.le.1987) addprf = addprf + .4*data(121)
+          alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
+        else
+          addprf = data(50)+data(51)+misc+min(.025*agix,edical)+data(54)
+     &	   - data(22)+data(81)
+     	  xitamt = deducp - 	 
+     &    (data(50)+data(51)+misc+min(.025*agix,edical)+data(54))
+c         if(lawyr.gt.2005) addprf = addprf - misc
+          if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
+          alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)
+	endif
+        if(almst.eq.1.0d0) alminy = alminy - data(50)
+      else
+        if(lawyr.le.1990) then
+         if(data(4).ne.3) then
+          addprf = zbr + amex + data(81) - data(22)
+          alminy = max(0.0d0,agi - zbr - amex + data(116) + addprf)
+         else
+          addprf = data(81) + amex
+          alminy = max(0.0d0,
+     &    agi - data(153)  - amex + data(116)  + addprf)
+         endif
+        else
+         if(data(4).eq.3) then
+          addprf = data(81)
+          alminy = max(0.0d0,agi -data(153)+data(116) +addprf)
+         else
+          if(almzbr.eq.1) then
+            addprf = - data(22)+data(81)
+          else
+            addprf = zbr - data(22)+data(81)
+          endif
+          alminy = max(0.0d0,agi + data(116)+ addprf)
+         endif
+        endif
+      endif
+c Alternative tax net operating loss deduction
+      if(data(116).gt.0) then
+       if(lawyr.le.1993.and.lawyr.ne.1989.and.lawyr.ne.1988) then
+            alminy = alminy - min(.9*alminy,data(116))
+       else if (lawyr.eq.1989.or.lawyr.eq.1988) then
+            alminy = max(0.0d0,alminy - data(166))
+       endif
+      endif
+      if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
+      pref = max(0.0d0,addprf-zbr)
+c Exclusion Phase-out
+      phaout = .25*max(0.0d0,alminy-phase)
+      exclnt = max(0.0d0,excl-phaout)
+      if(lawyr.ge.1998.and.data(105).gt.0.0d0)
+     &     exclnt = max(0.0d0,min(exclnt,exds+earned))
+      alminc = max(0.0d0,alminy-exclnt)
+      if(lawyr.eq.2013) almsp = 179500.
+      if (lawyr.ge.1997) then
+c       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+	 g1250 = 0.
+	 if(data(115).gt.0) g1250 = data(115)
+         cglong = max(0.0d0,ltg - g1250)
+         if(alminc-cglong.gt.almsp/sepret) then
+            almrat = almr2
+            almbak = (almr2-almr1)*almsp/sepret
+            if(lawyr.ge.2001) then
+              almrat = almr2*amtmul
+              almbak = (almr2-almr1)*almsp*amtmul/sepret
+            endif
+         else
+            almrat = almr1
+            if(lawyr.ge.2001) almrat = almr1*amtmul
+            almbak = 0.
+         endif
+      else if(lawyr.ge.1993.and.lawyr.le.1996) then
+         if(alminc.gt.almsp/sepret) then
+            almrat = almr2
+            almbak = (almr2-almr1)*almsp/sepret
+         else
+            almrat = almr1
+            almbak = 0.
+         endif
+      elseif(lawyr.eq.1991.or.lawyr.eq.1992) then
+         almrat=.24d0
+         almbak = 0.
+      else
+         almrat=.21d0
+         almbak = 0.
+      endif
+c
+c  Starting in 1997, tax capital gains for purposes of the minimum tax
+c  at no more than 20%.  We ignore the 10% rate due to complexity and
+c  low probability that anyone will benefit from this rate
+c
+      if (lawyr.le.1996) then
+         tamt = almrat*alminc-almbak
+      elseif (lawyr.ge.1997) then
+        if(ltg.gt.1) then
+      	 xl37 = ltg - max(0.0d0,min(data(115),capgn))
+	 xl38 = data(115)
+	 xl39 = min(xl37+xl38,ltg)
+	 xl40 = min(alminc,xl39)
+	 xl41 = alminc - xl40
+      	 amtnon = xl41
+	 if(amtnon.le.almsp) then
+	   tamt1 = almr1*amtnon
+         else
+	   tamt1 = almr2*amtnon - almbak
+         endif
+c rates on capital gains in amt taxable income
+         cgrat1 = .1*amtmul
+         cgrate = .2*amtmul
+         if(egtrra.eq.1) lawend = 2008
+c the Tax Increase Prevention and Reconciliation Act of 2005
+         if(tipra.eq.1) lawend = 2013
+         if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
+           cgrat1 = .05*amtmul
+           if(lawyr.ge.2008) cgrat1 = 0.
+           cgrate = .15*amtmul
+         endif
+	 xl43 = brac15
+c line14 from sch D worksheet
+	  xl9d = ltg - data(176)
+          xl10d = ltg
+	  xl11d = max(0.0d0,data(115))
+	  xl12d = min(xl11d,xl9d)
+	  xl13d = xl10d - xl12d
+	  xl14d = max(0.0d0,taxinc - xl13d)
+	 xl44 =  xl14d
+         xl45 = max(0.0d0,xl43 - xl44)
+	 xl46 = min(xl37,alminc)
+	 xl47 = min(xl45,xl46)
+         amtr5 = cgrat1*xl47
+         amtr15 = cgrate*(xl46 - min(xl45,xl46))
+         amtr25 = .25*(min(ltg,alminc) - xl46)
+	 tamt2 = amtr5 + amtr15 + amtr25
+         if(lawyr.eq.2013) then
+           if(nfile.eq.1) then
+             topbrk = 400000.
+           else if(nfile.eq.3) then   
+             topbrk = 425000.
+           else
+             topbrk = 450000./sepret
+           endif
+	   addtax = 0.
+           if(amtnon.gt.topbrk) then
+             addtax = .05*ltg
+           else if (alminc.gt.topbrk) then
+	     addtax = .05*min(alminc-topbrk,ltg)
+	   endif
+	 tamt2 = tamt2 + addtax
+         endif
+	 tamt = tamt1 + tamt2
+        else
+         if(alminc.le.almsp) then
+	   tamt1 = almr1*alminc
+         else
+	   tamt1 = almr2*alminc - almbak
+         endif
+         tamt2 = 0.
+	 tamt = tamt1 + tamt2
+        endif
+      endif
+      if(lawyr.le.1993) then  
+         amtftc = data(34)
+      else
+         amtftc = data(163)
+      endif
+      almtax = max(0.0d0,tamt - amtftc - max(taxbc-data(34),0.0d0))
+      if(extnd(50).gt.0) almtax = 0.
+      almpay = 0.
+      if (almtax.gt.0.) almpay = 1.
+      if(lawyr.le.1999)taxbca = taxbc
+      if(lawyr.ge.2000)taxbca = taxbc + almtax
+      bpamt = 0.
+      if(almtax.gt.0) then
+         if(alminc.le.almsp) then 
+	    bpamt = alminc
+         else
+	    bpamt = alminc - almsp
+         endif
+      endif
+      bppamt = taxinc - (alminc - bpamt)
+c Credits
+c Child care credit
+      ncccr = 0
+      if(data(207).gt.0) then
+         ncccr = min(data(207),2.0d0)
+      else
+         ncccr = min(data(8),2.0d0)
+      endif
+c      if(lawyr.le.2002.or.(lawyr.ge.2013.and.extnd(11).eq.0)) then
+      if(lawyr.le.2002) then
+        child = min(data(64),2400.0d0*ncccr)
+      else
+        child = min(data(64),3000.0d0*ncccr)
+      endif
+      if(data(2).eq.2)
+     &child = max(0.0d0,min(child,data(85),data(86)))
+      chr = 0.
+c      if(lawyr.le.2002.or.lawyr.ge.2013) then  
+      if(lawyr.le.2002.or.lawyr.gt.2013) then
+        chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))
+      else
+        chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))
+      endif
+      chcr = chr*child
+c Indicator for Child Care Credit Phaseout
+      pchild = 0.
+      rchild=0.
+      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0.and.
+     & (lawyr.le.2002.or.lawyr.ge.2013)) pchild = 1.
+      if(chr.gt..2.and.chr.lt..35.and.chcr.gt.0.and.
+     & (lawyr.gt.2002.and.lawyr.lt.2013)) pchild = 1.
+      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
+      if(extnd(57).gt.0) then
+         chcr = extnd(57)*child
+	 pchild = 0.
+	 rchild = 0
+      endif 
+c Elder credit
+      elder = data(32)
+      exagi = agi-10000./sepret
+c     if (nfile.ne.2) exagi = agi-5000.
+      if (exagi.lt.0.) exagi = 0.
+      eldlim = 2500.*2.
+      if (nfile.ne.2) goto 504
+      eldlim = 3750.*2.
+      if (data(9).eq.1.) eldlim = 2500.*2.
+      if (sepret.eq.2.) eldlim = 1875.*2.
+504   eldlim = 0.15*(eldlim-0.5*exagi)
+      eldlim = max(eldlim,0.0d0)
+c Phase out indicator for elderly credit
+      pold=0.
+      rold=0.
+      if(exagi.gt.0.and.eldlim.gt.0.and.elder.gt.eldlim) pold=1.
+      if (elder.gt.eldlim) elder = eldlim
+      if(pold.eq.1) rold=.5*.15*100*dagidw
+c
+c    EARNED INCOME TAX CREDIT
+c    crmaxa = credit max      ymaxa = beginning of phaseout range
+c    rtbase = credit rate    rtless = phaseout rate
+c    ieic = 0, 1, or 2 dependents.
+c    after 1999, income limits are indexed by 3% but rates are left unchanged
+c    data106 is children at home, data107 is children away from home
+c    AGI and EARNED are limited by amax for eligibility of EIC
+c
+      earncr = 0.
+      nearn=0
+c Indicator for EIC Phase-out
+      peic = 0.
+      reic = 0
+      dep = 2.
+      am = 0.
+      ym = 0. 
+      if(lawyr.ge.2009) dep = 3.
+      eic = min(data(8),dep)
+      ieic = int(max(0.0d0,min(eic,data(8)-data(107)-data(108))))
+      if(lawyr.ge.1994.and.data(203).gt.0) ieic = min(dep,data(203))
+      if (data(7).eq.1.and.data(3).eq.1) nearn=1
+      if (data(2).eq.2) nearn=2
+      modagi = agi
+      if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
+      if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
+      if(lawyr.eq.1997.and.data(17).lt.0) modagi = modagi - .5*data(17)
+      if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
+     & modagi = modagi - .75*data(17)
+      if (nearn.gt.0) then
+c EITC parameters
+         rtbs = rtb(lawyr,ieic)
+	 rtlw = rtl(lawyr,ieic)
+         ym = ymaxa(ieic,nearn)
+	 crm = crmaxa(ieic,nearn)
+	 am = amaxa(ieic,nearn)
+c Earned Income for EITC purposes
+c         earny = data(11) + max(0.0d0,data(17)) + 
+c     &           max(0.0d0,data(21))-.5*data(43)
+         earny = max(0.0d0,data(11) + data(17) + data(21)-.5*data(43))
+         if(lawyr.eq.2011.or.lawyr.eq.2012) then 
+c 2011-2012 -- 5.65% instead of 7.65%
+	  if(data(43).le.14204) then
+           earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
+          else
+	   earny = max(0.0d0,data(11) + data(17) + data(21)-
+     &	   .5*data(43)-1067.)
+          endif
+         endif
+	 earncr=min(rtbs*earny,crm)
+	 if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then
+           peic = 1.
+           reic = -rtbs*dagidw
+         endif
+         if (modagi.gt.ym.or.earny.gt.ym) then
+            eicpo =  rtlw*max(0.0d0,max(modagi,earny)- ym)
+	    earncr= min(earncr,max(0.0d0,crm - eicpo))
+	    if(earncr.gt.0) then
+              peic = 1.
+              reic = rtlw*dagidw
+            endif
+         endif
+	 reic=reic*100
+         if (lawyr.le.1993.and.ieic.eq.0) then
+          earncr = 0.
+         else
+           if (modagi.gt.ym+crm/rtlw.or.earny.gt.ym+crm/rtlw)earncr=0.
+         endif
+         if ((modagi.gt.am+20.or.earny.gt.am+20).and.earncr.gt.10) then
+c        stop 144
+         endif
+ 	 if(earncr.le.0) earncr = 0.
+         if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
+         if(data(202).lt.0.or.data(197).lt.0.) earncr = 0.
+         if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
+c Disqualified Income for years 1997+
+         if(lawyr.ge.1997) then
+          disqy =  max(0.0d0,capgn)+divall+data(14)+
+     &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
+     &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
+     &	  max(0.0d0,data(79))+max(0.0d0,data(19))
+	  dyeic = 0.
+          if(disqy.gt.dylim) then
+c extnd(56) turns off the smoothing of the EIC with respect to property income
+	     if(extnd(56).gt.0) then
+	       earncr = 0.
+             else
+	       earncr = max(0.0d0,earncr-(disqy-dylim))
+             endif 
+             dyeic = 1.
+          endif
+         endif
+c Childless people over 65 y.o. are not eligible for the EITC
+c (if joint -- both should be aged )
+	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
+c if reported eitc is 0
+         if(data(203).eq.3) earncr = 0
+         if(extnd(13).ne.0.0d0) earncr = 0.
+c         if(data(93).eq.0.and.earny.gt.0) then
+c data93 is EIC claimed by the taxpayer
+c	    earncr = 0.
+c	    reic = 0.
+c	    peic = 0.
+c          endif
+      endif
+      bpeic = max(0.0d0,earny-am)
+      if(earncr.gt.0) then
+          if(earny.gt.0.and.earny.le.crm/rtbs) then
+	     bpeic = earny
+	  else if(earny.gt.crm/rtbs.and.earny.le.ym) then     
+	     bpeic = earny - crm/rtbs
+	  else if(earny.gt.ym.and.earny.le.am) then     
+	     bpeic = earny - ym
+          endif
+      endif	
+      bppeic = taxinc - (earny - bpeic)
+c
+c  New credits from TRA97
+c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
+c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999
+c      children under 17 are imputed based on figures from the SOI and
+c      and the Statistical Abstract of the US
+c   chpute = under 17 year old dependents
+c   Education credit
+c      educred incorporates non-refundability and stacking rules
+c      (older credits applied first, child tax & education credits last)
+c   Nonrefundability limits are apportioned evenly between Child and
+c      Education credits whenever stacking becomes an issue.
+c
+      chcred = 0.
+      edcred = 0.
+c Phase-out indicator for Child Tax Credit
+      pcht = 0.
+      rcht = 0.
+      chcr1 = 0.
+      ctcred = 0.
+      paddcr = 0.
+      life = 0.
+      hope = 0.
+      precrd = 0.
+      if (lawyr.ge.1998) then
+         xlin10 = max(0.0d0,taxbca-chcr-elder)
+         ideps=data(208)
+         if(egtrra.eq.0) then
+           precrd = 500*ideps
+         else
+c Accelerated Increase in Child Tax Credit
+           chcmax=chmax(lawyr)
+c maximum child tax credit is $800 for each kid after 2010
+           if(extnd(7).eq.1.and.lawyr.ge.2010) chcmax = 800.
+c
+           if(gjtrra.ne.0.0d0) then
+              if(lawyr.eq.2003.or.lawyr.eq.2004) chcmax = 600.
+           endif
+c-------------------------------
+c Mark Wilhelm special numbers
+           if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+              chcmax = 600.
+           endif
+           precrd = chcmax*ideps
+         endif
+	 cphase = cphas(mstat)
+         if (agi.gt.cphase) then
+            excess = agi-cphase
+            reduc = (excess/1000.)*50.
+            precrd = max(0.0d0,precrd-reduc)
+            if(precrd.gt.0.and.precrd.lt.xlin10) then
+              pcht = 1.
+              rcht = 100*50/1000.
+            endif
+         endif
+         ctcred = min(precrd,xlin10)
+c Additional Child Tax Credit
+         cssmax = ssmax(lawyr)
+         ssmtax = .0765*min(cssmax,max(0.0d0,earned))
+	 if(lawyr.eq.2011.or.lawyr.eq.2012) 
+     &   	 ssmtax = .0565*min(cssmax,max(0.0d0,earned))
+         if (ideps.gt.2.) then
+            if((lawyr.ge.1998.and.lawyr.le.2000).or.lawyr.ge.2013) then
+              xline5 = max(0.0d0,ssmtax-earncr)
+              xline8 = max(0.0d0,precrd-ctcred)
+              chcr1 = min(xline5,xline8)
+            endif
+         endif
+	 if(chcr1.gt.0) then
+           if(chcr1.eq.xline8) raddcr = rgrate
+	 endif
+         chcred = ctcred
+         if(extnd(15).ne.0.0d0) chcred = 0.
+c
+c education credit gotten from imputed value for 1998- data(161)
+c
+         if(lawyr.eq.1998)  then
+           edcred = data(161)
+         else if(lawyr.ge.1999) then
+           life = .2*data(144)
+           if(data(110).gt.0) then
+             if(data(143)/data(110).le.hplm) then
+                hope = data(143)
+             else
+                colc = min(2*hplm*data(110),data(143))
+                cold = min(hplm*data(110),colc)
+                hope = .5*(colc + cold)
+             endif
+           endif
+c ARRA 2009 - American Opportunity Credit
+           if(lawyr.ge.2009.and.extnd(44).eq.0) then
+             hope = min(data(143),2000.0d0)+
+     &	     .25*min(max(data(143)-2000.,0d0),2000.0d0)
+           endif
+           edcred = hope+life
+         endif
+	 phase1 = 40000.*data(7)
+         phase2 = 50000.*data(7)
+         if(lawyr.ge.2002) then
+           if(data(2).eq.2) then
+            phase1 = edphlm(lawyr)
+            phase2 = edphhm(lawyr)
+           else
+            phase1 = edphls(lawyr)
+            phase2 = edphhs(lawyr)
+           endif
+         endif
+c ARRA 2009 -phaseouts for American Opportunity Credit
+         if((lawyr.eq.2009.or.lawyr.eq.2010).and.extnd(44).eq.0) then
+            if(int(data(2)).eq.2) then
+              phase1 = 160000.
+	      phase2 = 180000.
+	    else
+	      phase1 = 80000.
+	      phase2 = 90000.
+            endif
+         endif
+         if (agi.ge.phase2.or.data(03).eq.2.) edcred = 0.
+	 pedu = 0.
+	 redu = 0.
+         if (agi.gt.phase1.and.agi.lt.phase2.and.int(data(03)).ne.2)then
+	     pedu = 1.
+	     redu = 100*edcred/(10000.*data(07))
+             edcred = edcred*(phase2-agi)/(10000.*data(07))
+         endif
+      endif
+c
+c  Stacking Credits: old credits first, child and education credits last
+c
+      newcr = edcred+chcred
+      oldcr = chcr+elder+data(33)+data(35)+data(37)+data(40)
+      totcr = newcr+oldcr
+c
+      hoperf = 0.
+      if (taxbca.lt.chcr+elder+data(34)) then
+c ARRA 2009 American Opprtunity Credit (refundable part)
+         if(lawyr.ge.2009.and.int(extnd(44)).eq.0.
+     &	 and.hope.gt.0) hoperf = .4*hope
+	 chcred = 0.
+         edcred = 0.
+         hope = 0.
+         life = 0.
+      endif
+      if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
+c ARRA 2009 American Opportunity Credit (refundable part)
+         if(lawyr.ge.2009.and.int(extnd(44)).eq.0.and.hope.gt.0) then
+c tax after old ref + child + life credits
+           taxtmp = taxbca - oldcr - chcred - life
+           if(taxtmp.le.0.0d0)then
+ 	      hoperf = .4*hope
+           else
+              hoperf = .4*max(0.0d0,hope-(taxbca-taxtmp))
+	      hope = taxbca - taxtmp
+           endif
+	   if(lawyr.le.2008) hoperf = 0.
+         else
+           split = (taxbca-oldcr)/newcr
+c           chcred = split*chcred
+c           edcred = split*edcred
+c	   hope = split*hope
+c           life = split*life
+	 endif
+      endif
+      credit = oldcr+chcred+edcred
+      if(lawyr.ge.2000) then
+        crdlost = max(0.0d0,credit - taxbc - almtax)
+      else
+        crdlost = max(0.0d0,chcr + elder + precrd - taxbc)
+      endif 
+c Phase-out Indicator for SS Benefits
+      rssa=0.
+      if(pssa.eq.1) then
+         if(lawyr.ge.1994) then
+            if(reic.ne.rtb(lawyr,ieic).and.peic.eq.1) then
+               if(pssa1.eq.1)  then
+                  rssa= .85*rgrate
+               else if(pssa2.eq.1) then
+                  rssa=.5*rgrate
+               endif
+            else
+               if(pssa1.eq.1) then
+                  rssa= .85*(rgrate-reic)+reic
+               else if(pssa2.eq.1) then
+                  rssa=.5*(rgrate-reic)+reic
+               endif
+            endif
+         else
+           rssa=.5*rgrate
+         endif
+      endif
+c Phase-out Indicator for Rental Loss
+       rrent=0.
+       if(prent.eq.1.)
+     & rrent= abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)*
+     & (rgrate-reic)+reic
+c Phase-out Indicator for ira
+       pira = 0
+       rira=0.
+       if(agira.gt.phaira.and.data(29).gt.0.and.ira.gt.0) then
+         pira = 1
+         if(reic.ne.rtb(lawyr,ieic)) then
+             rira= min(iramax,data(29))/range*rgrate
+         else
+             rira = min(iramax,data(29))/range*(rgrate-reic)+reic
+         endif
+       endif
+       if(extnd(58).gt.0) then
+         pira = 0
+         rira = 0.
+       endif 
+c
+      rrate = rssa+rira+rrent+rchild+rold+rdisab
+     &+rgrate+rdical+(rsave+rxmp)*100+rded+rexem
+     &-rchar+rcasu+rmisc+redu
+      rate = rrate + reic + rcht
+c Phase-out indicator for Almtax
+      palm = 0.
+      ralm = 0.
+      if(almtax.gt.0.and.data(105).ne.1) then
+         coeff=1.
+         if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25
+         if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.
+         ralm=coeff*almrat*100*dagidw
+         if(cded.gt.0) then
+          ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw)
+          if(lawyr.gt.1993.or.lawyr.lt.1989)
+     & ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw-
+     & (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)
+          if(pdical.eq.1) then
+            if(.025*agix.lt.edical) then
+             ralm=ralm+coeff*.025*dagidw*100*almrat
+            else
+             ralm=ralm-coeff*.075*dagidw*100*almrat
+            endif
+          endif
+         endif
+         if(taxbca.lt.credit) ralm=ralm-
+     & rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
+         if(lawyr.ge.1997.and.ltg.gt.alminc+100.) then
+	    if(amtr25.gt.0) then 
+	       ralm = .25*coeff*100*dagidw
+            else if(amtr15.gt.0.and.amtr25.eq.0) then
+	       ralm = cgrate*coeff*100*dagidw
+	    else if(amtr5.gt.0.and.amtr15.eq.0.and.amtr25.eq.0) then
+	       ralm = cgrat1*coeff*100*dagidw 
+            endif
+	 endif
+         if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold
+         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
+	 ralm = ralm - rrate
+	 if(ralm.gt.0) palm = 1.
+         rate = ralm + reic + rcht + rrate
+      endif
+c  Starting in 2001, the Child Tax Credit is refundable to the extent
+c  of 10 percent of earned income in excess of $10,000
+      earnch = max(0.0d0,earned)
+      if (lawyr.ge.2001) then
+        earlim = ealim(lawyr)
+c ARRA 2009 - Expended Child Tax Credit
+c        if(lawyr.ge.2009.and.extnd(44).eq.0)
+c     & 	earlim = 3000.
+        tenpct = max(0.0d0,eapct(lawyr)*(earnch - earlim))
+	if(lawyr.gt.2011) tenpct = max(0.0d0,
+     &  eapct(lawyr)*(earnch - earlim*xndx/xndxa(2011)))
+        chcr1 = min(precrd-chcred,tenpct)
+        if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
+     &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
+        raddcr = 0.
+        if(chcr1.gt.0) then
+         if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then
+          raddcr = rgrate
+	  if(lawyr.ge.2000.and.almtax.gt.0.and.ralm.gt.0) raddcr = ralm
+          if(chcred.eq.xlin10)  raddcr = raddcr + rchild
+          if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))
+     &    raddcr = raddcr + 5.
+         else if(chcr1.lt.precrd-chcred) then
+          raddcr = - eapct(lawyr)*100
+         else if(chcr1.eq.ssmtax-earncr) then
+          raddcr = -7.65 - reic
+	  if(lawyr.eq.2011.or.lawyr.eq.2012) raddcr = -5.65 - reic
+         endif
+         paddcr = 1
+         rate=rate+raddcr
+        endif
+      endif
+c 2009-2010 Making Work Pay and Government Retiree Credits
+c(refundable line 63 of 2009 Form 1040)
+      wpaycr = 0.
+      if((lawyr.eq.2009.or.lawyr.eq.2010).and.
+     &data(105).lt.1.and.earny.gt.0.and.agi.lt.95000*data(7)) then
+         crwpay = 400.
+	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earny) -
+     &	 .02*max(0.0d0,agi-data(7)*75000))
+         if(wpaycr.gt.0.and.agi.gt.data(7)*75000) then
+	   rsave = 2.
+	   psave = 1
+	   rate = rate + rsave
+	 endif  
+c	 if(data(91).gt.0.and.earnch.eq.0.) 
+	 if(data(91).gt.0)
+     & wpaycr = max(0.0d0,wpaycr - min(data(91),data(7)*250))
+      endif
+      credit = credit+data(34)
+c Credit if no AMT
+      crdnoa =credit
+      if(taxbc.le.crdnoa) crdnoa = taxbc
+      if(extnd(15).ne.0.0d0) then
+        chcr1 = 0.
+      endif
+      taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
+      if(lawyr.ge.2000) then
+        dicare = 0.
+c 2013 Additional Medicare tax on "unearned" Investment Icome      
+         if(lawyr.eq.2013) then
+           thres = 200000.
+           if(data(2).eq.2.or.data(3).eq.2) thres = 250000./data(3)
+           if(agi.gt.thres)
+     &     dicare = .038*max(0.0d0,data(14) + data(12) +
+     &     max(0.0d0,capgn) + max(0.0d0,schede)) 
+           taxnoa = taxnoa + dicare
+         endif
+         taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
+      else
+         taxaft = max(0.0d0,taxbc-credit)
+      endif 
+      if(crdlost.gt.0.or.
+     & (lawyr.le.1999.and.precrd.gt.0.and.
+     &   precrd+chcr+elder+edcred+data(34).ge.taxbc).or.
+     & (lawyr.ge.2000.and.precrd.gt.0.and.
+     &   precrd+chcr+elder+edcred+data(34).ge.taxbca)) then
+         if(lawyr.ge.2000) credit = taxbca
+         if(lawyr.lt.2000) credit = taxbc
+         if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw
+         if(lawyr.ge.2000) rate = reic + raddcr + rdical
+	 if(lawyr.lt.2000) rate = reic + raddcr + ralm
+      endif 
+      tax = taxaft - earncr - chcr1 - hoperf - wpaycr
+c 2006 Refundable Credit for Federal Telephone Excise Tax Paid 
+      telcr = 0.
+      if(lawyr.eq.2006.and.exemps.gt.0)telcr = 10*(min(exemps,4.0d0)+2.)
+      tax = tax - telcr
+c Marty asked "No Taxes" 02/20/2008
+      if(extnd(28).ne.0.0d0) tax = 0.
+c  taxsoi is the SOI definition of Total Tax, it does not include the
+c  refundable portion of the EITC
+c  data46 is computed other taxes, a residual
+c
+c (earncr-eitc) refundable part of Earned Income Credit
+      eitc = earncr
+      if (taxaft.le.eitc) eitc = taxaft
+      taxsoi = taxaft - eitc
+c      taxsoi = taxaft - eitc + rrcred
+      pretax = max(regtax,almtax,(tax+credit+eitc+chcr1))
+      crdnon=credit
+      taxnon=max(0.0d0,taxbc+almtax-crdnon)
+      if(extnd(53).eq.data(100).and.data(100).ne.0) call printdc(data)
+      return
+      end
+      subroutine printdc(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      common/calc/st(12)
+      save krec
+      data krec/0/
+      krec = krec + 1
+      write(15,200) (i,i=1,10)
+      do 10 i=0,18
+          write(15,100) i,(int(d(i*10+j)),j=1,10),i*10
+10    continue
+      write(15,'(////)')
+      write(15,200) (i,i=1,10)
+      do 20 i=0,18
+          write(15,100)i,(int(c(i*10+j)),j=1,10),i*10
+20    continue
+      write(15,300) (int(st(i)),i=1,12)
+c      if(krec.ge.10) stop 10
+100   format(i4,10i8,i4,'-')
+200   format(4x,10i8/)
+300   format('  st',12i8,31(/))
+      return
+      end
+c
+c   ****************************************************************************
+c     TAX TABLE COMPUTATIONS and XYZ TAX TABLES 1960 to 2001
+c   ****************************************************************************
+c
+c   Calculate regular taxes 1960-63
+c
+      subroutine tax62(tax,rate,nfile,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /tab62/ toptab(77),tmrtab(77),acctab(78),ibeg(3)
+      itab=ibeg(nfile)
+      faster=taxinc
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate = tmrtab(itab)
+      tax = acctab(itab)+(faster-toptab(itab-1))*rate
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c   Calculate regular taxes 1964
+c
+      subroutine tax64(tax,rate,nfile,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /tab64/ toptab(91),tmrtab(91),acctab(92),ibeg(3)
+      itab=ibeg(nfile)
+      faster=taxinc
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate=tmrtab(itab)
+      tax=acctab(itab)+(faster-toptab(itab-1))*rate
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c   Calculate regular taxes 1965-1970
+c
+      subroutine tax70(tax,rate,nfile,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /tab70/ toptab(86),tmrtab(86),acctab(87),ibeg(3)
+      itab=ibeg(nfile)
+      faster=taxinc
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate=tmrtab(itab)
+      tax=acctab(itab)+(faster-toptab(itab-1))*rate
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c   Calculate regular taxes 1971-1976
+c
+      subroutine tax74(tax,rate,nfile,sepret,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /tab74/ toptab(86),tmrtab(86),acctab(87),ibeg(3)
+      integer sepret
+      itab=ibeg(nfile)
+      faster=taxinc*sepret
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate=tmrtab(itab)
+      tax=(acctab(itab)+(faster-toptab(itab-1))*rate)/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c   Calculate regular taxes 1977-78
+c
+      subroutine rtax77(tax,rate,nfile,sepret,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /l6077/ toptab(89),tmrtab(89),acctab(90),ibeg(3)
+      integer sepret
+      itab=ibeg(nfile)
+      faster=taxinc*sepret
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate=tmrtab(itab)
+      tax=(acctab(itab)+(faster-toptab(itab-1))*rate)/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c   Calculate regular taxes 1979
+c
+      subroutine rtax79(tax,rate,nfile,sepret,taxinc)
+      implicit double precision (A-H,O-Z)
+      common /l6079/ toptab(52),tmrtab(52),acctab(53),ibeg(3)
+      integer sepret
+      itab=ibeg(nfile)
+      faster=taxinc*sepret
+  10  itab=itab+1
+      if(faster.le.toptab(itab)) go to 100
+      go to 10
+  100 continue
+      rate=tmrtab(itab)
+      tax=(acctab(itab)+(faster-toptab(itab-1))*rate)/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c    Second set of Tax table lookup for 1977 and 1978
+c
+      subroutine tax77 (taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab77/  ibeg(3),iend(3),toptab(83),tmrtab(83),
+     &                     acctab(83)
+      integer sepret
+      ttax = 0.
+      atab = 0.
+      btab = 0.
+      faster = taxinc*sepret
+      itab = ibeg(nfile) - 1
+10    itab = itab+1
+      atab = toptab(itab)
+      if (faster.le.atab) goto 200
+      trate = tmrtab(itab)
+      ttax = ttax+trate*(atab-btab)
+      btab = atab
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (ttax+rate*(faster-btab))/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c     Tax table lookup for 1979-1981
+c
+      subroutine tax79(taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab79/  toptab(52),tmrtab(52),acctab(53),ibeg(3)
+      integer sepret
+      faster = taxinc*sepret
+      itab = ibeg(nfile)
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (acctab(itab)+rate*(faster-toptab(itab-1)))/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c     Tax table lookup for 1982
+c
+      subroutine tax82(taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab82/  toptab(43),tmrtab(43),acctab(44),ibeg(3)
+      integer sepret
+      faster = taxinc*sepret
+      itab = ibeg(nfile)
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (acctab(itab)+rate*(faster-toptab(itab-1)))/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c     Tax table lookup for 1983
+c
+      subroutine tax83(taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab83/  toptab(46),tmrtab(46),acctab(47),ibeg(3)
+      integer sepret
+      faster = taxinc*sepret
+      itab = ibeg(nfile)
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (acctab(itab)+rate*(faster-toptab(itab-1)))/sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c     Tax table lookup for 1984-1986
+c
+      subroutine tax84(taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab84/  toptab(49),tmrtab(49),acctab(50),ibeg(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer sepret
+      faster = taxinc*sepret
+      itab = ibeg(nfile)
+10    itab = itab+1
+      if (faster.le.xndx*toptab(itab)) goto 200
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (xndx*acctab(itab)+rate*(faster-xndx*toptab(itab-1)))/
+     &            sepret
+      if(tax.le.0) rate=0.
+      return
+      end
+c
+c     Tax table lookup for 1987 incorporates 28% max rate on gains.
+c
+      subroutine tax87(taxinc,sepret,nfile,rate,tax,data)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      common /tab87/  toptab(18),tmrtab(18),acctab(19),ibeg(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision cgflag
+      integer sepret
+      itab = ibeg(nfile)
+      ttab = toptab(itab+3)/sepret
+      cglong = min(data(70),data(68)+data(70))
+      cglong = max(cglong,0.0d0)
+c
+      if (taxinc.ge.ttab.and.taxinc-cglong.le.ttab) then
+c
+c     Tax on income up to 28% bracket plus 28% of excess.
+c
+         rate = tmrtab(itab)
+         t28 = (taxinc-ttab)
+         tax = acctab(itab+4)/sepret+.28*t28
+         if(t28.gt.0.and.rate.eq.0) rate=.28
+      else
+c
+c     Tax on non-cg income plus 28% of cg income.
+c
+         if (taxinc.lt.ttab) then
+            faster = taxinc*sepret
+            cgflag = 0.
+         else
+            faster = (taxinc-cglong)*sepret
+            cgflag = 1.
+         endif
+10       itab = itab+1
+         if (faster .le. toptab(itab)) goto 200
+         goto 10
+200      continue
+         rate = tmrtab(itab)
+         tax = (acctab(itab)+rate*(faster-toptab(itab-1)))/
+     &               sepret
+         if (tax.le.0.) rate = 0.
+         tax = tax+.28*cglong*cgflag
+         if(cglong.gt.0.and.rate.eq.0) rate=.28
+      endif
+      return
+      end
+c
+c     Tax table lookup for 1988 to 1990
+c
+      subroutine tax88(taxinc,sepret,nfile,rate,tax)
+      implicit double precision (A-H,O-Z)
+      common /tab88/   toptab(9),tmrtab(9),acctab(10),ibeg(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer sepret
+      faster = taxinc*sepret
+      itab = ibeg(nfile)
+10    itab = itab+1
+      if (faster.le.xndx*toptab(itab)) goto 200
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      tax = (xndx*acctab(itab)+rate*(faster-xndx*toptab(itab-1)))/
+     &            sepret
+      if (tax.le.0.) rate = 0.
+      return
+      end
+c
+c     Tax table lookup for 1991 incorporates 28% max rate on gains.
+c
+      subroutine tax91(taxinc,sepret,nfile,rate,tax,data,regtax)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /newshr/ comnew(255)
+      integer sepret
+      itab = ibeg(nfile)
+      bot28 = toptab(itab+1)/sepret
+      top28 = toptab(itab+2)/sepret
+      acc = 0
+c
+c index to 1991 levels
+c
+      pcglg=0
+      blowup = xndx/1.124
+      cglong = min(data(70),data(68)+data(70))/blowup
+      taxin2 = taxinc/blowup
+      taxin3 = taxin2
+      faster = taxin3*sepret
+101   itab = itab+1
+      if (faster .le. toptab(itab)) goto 100
+      acc = acc+tmrtab(itab)*(toptab(itab)-toptab(itab-1))
+      goto 101
+100   continue
+      rate = tmrtab(itab)
+      regtax = (acc+rate*(faster-toptab(itab-1)))/sepret
+      regtax = regtax*blowup
+      if (regtax.le.0.) rate = 0.
+      acc=0.
+      itab = ibeg(nfile)
+      if(data(70).gt.0..and.cglong.gt.0..
+     &               and.taxin2.gt.top28) then
+        taxin3 = max(taxin2-cglong,bot28)
+        faster = taxin3*sepret
+        pcglg=1
+10      itab = itab+1
+        if (faster .le. toptab(itab)) goto 200
+        acc = acc+tmrtab(itab)*(toptab(itab)-toptab(itab-1))
+        goto 10
+200     continue
+        rate = tmrtab(itab)
+        tax = (acc+rate*(faster-toptab(itab-1)))/sepret
+        excess = taxin2 - taxin3
+        tax = tax+.28*excess
+        if(excess.gt.0.and.pcglg.gt.0.and.taxin2-cglong.lt.bot28)
+     &  rate=.28
+        tax = tax*blowup
+        if (tax.le.0.) rate = 0.
+      else
+        tax=regtax
+      endif
+      return
+      end
+c
+c   ****************************************************************************
+c    Clinton tax increases for tax year 1993
+c   ****************************************************************************
+c
+      subroutine tax93
+     &(taxinc,sepret,nfile,regrat,tax,data,tax36,surtax,short,regtax)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /newshr/ comnew(255)
+      integer sepret
+      acc = 0.
+      cglong = min(data(70),data(68)+data(70))
+      itab = ibeg(nfile)
+      bot28 = toptab(itab+1)
+      top28 = toptab(itab+2)
+      taxin2=taxinc
+      pcglg=0.
+      taxin3 = taxin2
+      faster = taxin3*sepret
+101   itab = itab+1
+      if (faster .le. toptab(itab)) goto 100
+         rate=tmrtab(itab)
+         acc=acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 101
+100      continue
+      regrat = tmrtab(itab)
+      regtax = (acc+regrat*(faster-toptab(itab-1)))/sepret
+c
+      acc=0.
+      itab = ibeg(nfile)
+      if(data(70).gt.0..and.cglong.gt.0..and.
+     &    taxin2*sepret.gt.top28) then
+        taxin3 = max(taxin2-cglong,bot28)
+        faster = (taxin3)*sepret
+        pcglg=1.
+10      itab = itab+1
+        if (faster .le. toptab(itab)) goto 200
+        rate=tmrtab(itab)
+        acc=acc+rate*(toptab(itab)-toptab(itab-1))
+        goto 10
+200     continue
+        rate = tmrtab(itab)
+        taxncg = (acc+rate*(faster-toptab(itab-1)))/sepret
+        excess = taxin2 - taxin3
+        tax = taxncg+.28*excess
+        if(excess.gt.0.and.pcglg.gt.0.and.taxin2-cglong.lt.bot28)
+     &  rate=.28
+        if (tax.le.0.) rate = 0.
+      else
+        tax=regtax
+      endif
+      tax36 = 0.
+      surtax = 0.
+      itab = ibeg(nfile)
+      itab = itab+1
+      taxnbk = (faster-toptab(itab-1))/sepret
+      if(mod(itab,6).eq.4.or.mod(itab,6).eq.5) then
+         short = (toptab(itab)-faster)/sepret
+      else
+         short = 0.
+      endif
+      along=toptab(itab)-faster
+      if(data(70).gt.0..and.cglong.gt.0..and.taxin2.gt.top28) then
+         if(along.eq.0) along=34000
+      endif
+      tax36=0.
+      surtax=0.
+      if(mod(itab,6).eq.5) then
+         tax36 = .05*taxnbk
+         surtax = 0.
+      elseif(mod(itab,6).eq.0) then
+         tax36 = .05*(faster-toptab(itab-2))/sepret
+         surtax = .036*taxnbk
+      else
+         tax36=0.
+         surtax=0.
+      endif
+      if (tax.le.0.) rate = 0.
+      return
+      end
+c
+c   ****************************************************************************
+c    Clinton tax increases for years beginning in 1994
+c   ****************************************************************************
+c
+      subroutine tax94
+     &(taxinc,sepret,nfile,rate,tax,data,tax36,surtax,short,lawyr,
+     & regtax)
+      implicit double precision (A-H,O-Z)
+      dimension data(255), ibeg(3),toptab(18),tmrtab(18)
+      common /tab94/ top94(18),tmr94(18),ibeg94(3)
+      common /tab95/ top95(18),tmr95(18),ibeg95(3)
+      common /tab96/ top96(18),tmr96(18),ibeg96(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /newshr/ comnew(255)
+      integer sepret
+      acc = 0.
+      cglong = 0.
+      if (data(70).gt.0.)
+     &    cglong = max(0.0d0,min(data(70),data(68)+data(70)))
+c
+      if (lawyr.eq.1994) then
+         do 11 i=1,3
+11       ibeg(i) = ibeg94(i)
+         do 12 i=1,18
+         toptab(i) = top94(i)
+12       tmrtab(i) = tmr94(i)
+      elseif (lawyr.eq.1995) then
+         do 21 i=1,3
+21       ibeg(i) = ibeg95(i)
+         do 22 i=1,18
+         toptab(i) = top95(i)
+22       tmrtab(i) = tmr95(i)
+      elseif (lawyr.eq.1996) then
+         do 31 i=1,3
+31       ibeg(i) = ibeg96(i)
+         do 32 i=1,18
+         toptab(i) = top96(i)
+32       tmrtab(i) = tmr96(i)
+      endif
+c
+      itab = ibeg(nfile)
+      bot28 = toptab(itab+1)
+      top28 = toptab(itab+2)
+      taxin3 = 0
+      excess = 0.
+      faster =taxinc*sepret
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      rate=tmrtab(itab)
+      acc=acc+rate*(toptab(itab)-toptab(itab-1))
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      regtax = (acc+rate*(faster-toptab(itab-1)))/sepret
+      regrat = rate
+      tax = regtax
+      acc = 0.
+      if(cglong.gt.0) then
+         itab = ibeg(nfile)
+         bot28 = toptab(itab+1)
+         top28 = toptab(itab+2)
+         taxin3 =max(bot28/sepret,taxinc-cglong)
+         faster = taxin3*sepret
+         excess=max(0.0d0,taxinc - taxin3)
+101      itab = itab+1
+         if (faster.le.toptab(itab)) goto 2001
+         rate=tmrtab(itab)
+         acc=acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 101
+2001     continue
+         rate = tmrtab(itab)
+         if((acc+rate*(faster-toptab(itab-1)))/sepret+.28*excess.lt.
+     & regtax) then
+          tax=(acc+rate*(faster-toptab(itab-1)))/sepret+.28*excess
+          if(bot28/sepret.gt.taxinc-cglong) rate=0.28
+         endif
+      endif
+      tax36 = 0.
+      surtax = 0.
+      short = 0.
+      taxnbk = (faster-toptab(itab-1))/sepret
+      if(mod(itab,6).eq.4.or.mod(itab,6).eq.5) then
+         short = (toptab(itab)-faster)/sepret
+      endif
+      along=toptab(itab)-faster
+      if(data(70).gt.0.and.cglong.gt.0.and.taxinc*sepret.gt.top28) then
+         if(along.eq.0) along=34000
+      endif
+      if(mod(itab,6).eq.5) then
+         tax36 = .05*taxnbk
+         surtax = 0.
+      elseif(mod(itab,6).eq.0) then
+         tax36 = .05*(faster-toptab(itab-2))/sepret
+         surtax = .0360*taxnbk
+      endif
+c      if (tax.le.0.) rate = 0.
+      return
+      end
+c
+c   ****************************************************************************
+c      TRA97
+c   ****************************************************************************
+c
+      subroutine tax97 (taxinc,sepret,nfile,rate,tax,data,lawyr,brac15,
+     &                  regtax,taxng,taxltg,ltg)
+      implicit double precision (A-H,O-Z)
+      double precision ltg
+      dimension data(255), ibeg(3),toptab(18),tmrtab(18)
+      common /tab97/ top97(18),tmr97(18),ibeg97(3)
+      common /tab98/ top98(18),tmr98(18),ibeg98(3)
+      common /tab99/ top99(18),tmr99(18),ibeg99(3)
+      common /tab00/ top00(18),tmr00(18),ibeg00(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/newshr/comnew(255)
+      common /xndxac/ xndxa(1981:2013)
+      integer sepret
+      acc = 0.
+      cglong = max(0.0d0,ltg-data(115)-data(138))
+      taxin9 = max(0.0d0,taxinc-cglong)
+c
+      if (lawyr.eq.1997) then
+         do 11 i=1,3
+11       ibeg(i) = ibeg97(i)
+         do 12 i=1,18
+         toptab(i) = top97(i)
+12       tmrtab(i) = tmr97(i)
+      elseif (lawyr.eq.1998) then
+         do 21 i=1,3
+21       ibeg(i) = ibeg98(i)
+         do 22 i=1,18
+         toptab(i) = top98(i)
+22       tmrtab(i) = tmr98(i)
+      elseif (lawyr.eq.1999) then
+         do 31 i=1,3
+31       ibeg(i) = ibeg99(i)
+         do 32 i=1,18
+         toptab(i) = top99(i)
+32       tmrtab(i) = tmr99(i)
+      elseif (lawyr.eq.2000.or.egtrra.ne.1) then
+         do 41 i=1,3
+41       ibeg(i) = ibeg00(i)
+         do 42 i=1,18
+         toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
+42       tmrtab(i) = tmr00(i)
+      endif
+
+
+      if(data(2).eq.1) then
+           brac15=toptab(14)
+      else if(data(2).eq.4.or.data(2).eq.7) then
+           brac15=toptab(8)
+      else
+           brac15=toptab(2)/sepret
+      endif
+      itab = ibeg(nfile)
+      faster = taxinc*sepret
+101   itab = itab+1
+      if (faster.le.toptab(itab)) goto 100
+      rate = tmrtab(itab)
+      acc = acc+rate*(toptab(itab)-toptab(itab-1))
+      goto 101
+100   continue
+      regrat = tmrtab(itab)
+      regtax = (acc+regrat*(faster-toptab(itab-1)))/sepret
+      bp = toptab(itab-1)
+      if(regtax.le.0) regrat=0.
+c
+      acc = 0.
+      itab = ibeg(nfile)
+      faster = taxin9*sepret
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      rate = tmrtab(itab)
+      acc = acc+rate*(toptab(itab)-toptab(itab-1))
+      goto 10
+200   continue
+      rate = tmrtab(itab)
+      taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+
+      if(taxng.le.0) rate=0.
+      bpng = toptab(itab-1)
+c
+c  if rate eq .15, then taxin9 is below the 15% bracket
+c
+      taxltg = 0.
+      if(cglong.gt.0) then
+        taxltg=.1*(max(0.0d0,min(taxinc,brac15/sepret)-taxin9))+
+     & .2*(min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15/sepret)
+     &-taxin9))+.25*data(115)
+      endif
+c calculations line-by-line Schedule D for the year 1999
+      if(ltg.gt.0) then
+         xlin20 = ltg
+         xlin21 = data(138)
+         xlin22 = max(0.0d0,xlin20-xlin21)
+         xlin23 = max(0.0d0,data(68)+data(117))
+         xlin24 = min(data(117),xlin23)
+         xlin25 = data(115)
+         xlin26 = xlin25 + xlin24
+         xlin27 = max(0.0d0,xlin22-xlin26)
+         xlin28 = max(0.0d0,taxinc-xlin27)
+         xlin29 = min(brac15,taxinc)
+         xlin30 = min(xlin28,xlin29)
+         xlin31 = max(0.0d0,taxinc-xlin22)
+         xlin32 = max(xlin30,xlin31)
+         acc = 0.
+         itab = ibeg(nfile)
+         faster = xlin32*sepret
+1000     itab = itab+1
+         if (faster.le.toptab(itab)) goto 2000
+         rate = tmrtab(itab)
+         acc = acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 1000
+2000     continue
+         rate = tmrtab(itab)
+         taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+         if(taxng.le.0) rate=0.
+         bpng = toptab(itab-1)
+         xlin36 = max(0.0d0,xlin29-xlin28)
+         schd10 = .1*xlin36
+         xlin38 = min(taxinc,xlin27)
+         xlin40 = xlin38 - xlin36
+         schd20 = .2*xlin40
+         xlin42 = min(xlin22,xlin25)
+         xlin43 = xlin22 + xlin32
+         xlin45 = max(0.0d0,xlin43-taxinc)
+         xlin46 = max(0.0d0,xlin42-xlin45)
+         schd25 = .25*xlin46
+         xlin49 = xlin32+xlin36+xlin40+xlin46
+         xlin50 = taxinc-xlin49
+         schd28 = .28*xlin50
+         taxltg = schd10 + schd20 + schd25 + schd28
+      endif
+      if(regtax.lt.taxng+taxltg) then
+         tax = regtax
+      else
+         tax = taxng+taxltg
+         bp = bpng
+      endif
+c     comnew(96) =regtax-tax
+      comnew(90) = bp
+c
+      return
+      end
+c
+c   ****************************************************************************
+c      TRA2001
+c   ****************************************************************************
+c
+      subroutine tax01 (lawyr,taxinc,sepret,nfile,rate,tax,data,brac15,
+     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25)
+      implicit double precision (A-H,O-Z)
+      double precision ltg
+      dimension data(255)
+      common /tab01/ top01(21),tmr01(21),ibeg01(3)
+      common /tab02/ top02(21),tmr02(21),ibeg02(3)
+      common /tab03/ top03(21),tmr03(21),ibeg03(3)
+      common /tab04/ top04(21),tmr04(21),ibeg04(3)
+      common /tab05/ top05(21),tmr05(21),ibeg05(3)
+      common /tab06/ top06(21),tmr06(21),ibeg06(3)
+      common /tab07/ top07(21),tmr07(21),ibeg07(3)
+      common /tab08/ top08(21),tmr08(21),ibeg08(3)
+      common /tab09/ top09(21),tmr09(21),ibeg09(3)
+      common /tab10/ top10(21),tmr10(21),ibeg10(3)
+      common /tab11/ top11(21),tmr11(21),ibeg11(3)
+      common /tab12/ top12(21),tmr12(21),ibeg12(3)
+      common /tab13/ top13(24),tmr13(24),ibeg13(3)
+      common /wilh04/ topw04(21),tmrw04(21),ibw04(3)
+      common /wilh05/ topw05(21),tmrw05(21),ibw05(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /newshr/comnew(255)
+      common /cgrt/ cgrat1,cgrate 
+      dimension ibeg(3),toptab(24),tmrtab(24)
+      integer sepret
+      iwil = wilhlc
+      at28 = 0.
+      x2010 = 1.878
+      x2011 = 1.925
+      x2012 = 1.973
+      x2013 = 2.0223
+      if(lawyr.eq.2001) then
+         do 11 i=1,3
+11       ibeg(i) = ibeg01(i)
+         do 12 i=1,21
+         toptab(i) = top01(i)
+         tmrtab(i) = tmr01(i)
+12       continue
+      else if(lawyr.eq.2002) then
+         do 21 i=1,3
+21       ibeg(i) = ibeg02(i)
+         do 22 i=1,21
+         toptab(i) = top02(i)
+22       tmrtab(i) = tmr02(i)
+      else if(lawyr.eq.2003) then
+         do 31 i=1,3
+31       ibeg(i) = ibeg03(i)
+         do 32 i=1,21
+         toptab(i) = top03(i)
+32       tmrtab(i) = tmr03(i)
+      elseif(lawyr.eq.2004) then
+         do 41 i=1,3
+41       ibeg(i) = ibeg04(i)
+         do 42 i=1,21
+         toptab(i) = top04(i)
+         tmrtab(i) = tmr04(i)
+         if(iwil.ne.0) tmrtab(i) = tmrw04(i)
+42       continue
+      elseif(lawyr.eq.2005) then
+         do 51 i=1,3
+51       ibeg(i) = ibeg05(i)
+         do 52 i=1,21
+         toptab(i) = top05(i)
+         tmrtab(i) = tmr05(i)
+         if(iwil.ne.0) tmrtab(i) = tmrw05(i)
+52       continue
+         if(extnd(47).gt.0) then
+           do 521 j= 0,2
+           tmrtab(4+7*j) = .28
+	   tmrtab(5+7*j) = .31
+           tmrtab(6+7*j) = .36
+521        tmrtab(7+7*j) = .396
+         endif
+         if(extnd(45).gt.0) then
+           do 522 j= 1,21
+522        tmrtab(j) = min(extnd(45),tmrtab(j))
+         endif
+      elseif(lawyr.eq.2006) then
+         do 61 i=1,3
+61       ibeg(i) = ibeg06(i)
+         do 62 i=1,21
+         toptab(i) = top06(i)
+62       tmrtab(i) = tmr06(i)
+      elseif(lawyr.eq.2007) then
+         do 71 i=1,3
+71       ibeg(i) = ibeg07(i)
+         do 72 i=1,21
+         toptab(i) = top07(i)
+72       tmrtab(i) = tmr07(i)
+      elseif(lawyr.eq.2008) then
+         do 81 i=1,3
+81       ibeg(i) = ibeg08(i)
+         do 82 i=1,21
+         toptab(i) = top08(i)
+82       tmrtab(i) = tmr08(i)
+      elseif(lawyr.eq.2009) then
+         do 83 i=1,3
+83       ibeg(i) = ibeg09(i)
+         do 84 i=1,21
+         toptab(i) = top09(i)
+84       tmrtab(i) = tmr09(i)
+         if(extnd(20).ne.0) then
+c dems08
+           do 841 j= 0,2
+           tmrtab(6+7*j) = .36
+841        tmrtab(7+7*j) = .396
+         endif
+	 if(extnd(40).gt.0) then
+           do 842 j= 0,2
+842        tmrtab(2+7*j) = tmrtab(2+7*j) + extnd(40)
+         endif
+	 if(extnd(41).gt.0) then
+           do 843 j= 0,2
+843        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
+         endif
+         if(extnd(45).gt.0) then
+           do 844 j= 1,21
+844        tmrtab(j) = min(extnd(45),tmrtab(j))
+         endif
+      elseif(lawyr.eq.2010) then
+         do 85 i=1,3
+85       ibeg(i) = ibeg10(i)
+         do 86 i=1,21
+         toptab(i) = top10(i)
+86       tmrtab(i) = tmr10(i)
+         if(extnd(38).gt.0) then
+c Marty's effect for 2010
+           do 861 j= 0,2
+861        tmrtab(7+7*j) = extnd(38)
+           toptab(6) = 250000.
+           toptab(13) = 200000.
+           toptab(20) = 200000.
+         endif
+	 if(extnd(40).gt.0) then
+           do 862 j= 0,2
+862        tmrtab(2+7*j) = tmrtab(2+7*j) + extnd(40)
+         endif
+	 if(extnd(41).gt.0) then
+           do 863 j= 0,2
+863        tmrtab(3+7*j) = tmrtab(3+7*j) + extnd(41)
+         endif
+	 if(extnd(45).gt.0) then
+           do 864 j= 1,21
+864        tmrtab(j) = min(extnd(45),tmrtab(j))
+         endif
+      elseif(lawyr.eq.2011) then
+          do 91 i=1,3
+91        ibeg(i) = ibeg11(i)
+          do 92 i=1,21
+          toptab(i) = top11(i)
+92        tmrtab(i) = tmr11(i)
+c extnd(45) - the top rate to extnd(45)
+	  if(extnd(45).gt.0) then
+           do 944 j= 1,21
+944        tmrtab(j) = min(extnd(45),tmrtab(j))
+          endif
+      elseif(lawyr.eq.2012) then
+          do 95 i=1,3
+95        ibeg(i) = ibeg12(i)
+          do 96 i=1,21
+          toptab(i) = top12(i)
+96        tmrtab(i) = tmr12(i)
+	  if(extnd(45).gt.0) then
+           do 984 j= 1,21
+984        tmrtab(j) = min(extnd(45),tmrtab(j))
+          endif
+      elseif(lawyr.eq.2013) then
+          if(extnd(9).eq.1) then
+            do 99 i=1,3
+99          ibeg(i) = ibeg12(i)
+            do 900 i=1,21
+            toptab(i) = top12(i)*x2013/x2012
+900         tmrtab(i) = tmr12(i)
+            do 950 j = 0,2
+	    tmrtab(5+7*j) = tmrtab(5+7*j) + extnd(63)
+            tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(64)
+950 	    tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(65)
+          elseif(extnd(9).eq.0) then
+c Federal Individual Income Tax Rates for 2013
+            do 901 i=1,3
+901         ibeg(i) = ibeg13(i)
+            do 902 i=1,24
+            toptab(i) = top13(i) 
+902         tmrtab(i) = tmr13(i)
+	    do 951 j = 0,2
+	    tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(63)
+            tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(64)
+951	    tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(65)
+          endif
+c extnd(45) - the top rate is extnd(45)
+	  if(extnd(45).gt.0) then
+	   n45 = 24
+	   if(extnd(9).eq.1) n45 = 21
+           do 904 j= 1,n45
+904        tmrtab(j) = min(extnd(45),tmrtab(j))
+          endif 
+      endif
+      if(extnd(46).gt.0) then
+        if(lawyr.ge.2013) then
+c extnd(46) adds a little to the 3 top bracket rates 2013+
+           do 905 j= 0,2
+             tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(46)
+             tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(46)
+905          tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(46)
+        else 
+c extnd(46) adds a little to the 2 top bracket rates 2001-2012
+           do 906 j= 0,2
+             tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
+906          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
+        endif
+      endif
+c 15% rate bracket for joint returns as percentage of 15% for singles
+c added 10/01/2007
+      last1 = ibeg(1) + ibeg(3) - ibeg(2) - 1
+      last2 = last1 - 1
+      tmrtab(last1) = tmrtab(last1) + extnd(18)
+      tmrtab(last2) = tmrtab(last2) + extnd(19)
+      tmrtab(ibeg(1)-1)  = tmrtab(ibeg(1)-1) + extnd(18)
+      tmrtab(ibeg(1)-2)  = tmrtab(ibeg(1)-2) + extnd(19)
+      tmrtab(ibeg(3)-1)  = tmrtab(ibeg(3)-1) + extnd(18)
+      tmrtab(ibeg(3)-2)  = tmrtab(ibeg(3)-2) + extnd(19)
+      if(lawyr.le.2012) then
+	  nmax = 21
+      else
+	  nmax = 24
+      endif
+c extnd(59) - Marty wants to simulate the effect of a 20% reduction in the bracket 
+c rates(No change in capital gains or AMT)
+       do 359 i = 1,nmax
+          tmrtab(i) = (1-extnd(59))*tmrtab(i)
+359    continue
+c extnd(60) - Marty wants to subtract a fixed number of 
+c percentage points from the tax rate
+      do 360 i = 1,nmax
+          tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60))
+360   continue
+      acc = 0.
+      cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+      taxin9 = max(0.0d0,taxinc-cglong)
+c
+      itab = ibeg(nfile)  
+      itab0 = itab+1
+      faster = taxinc*sepret
+101   itab = itab+1
+      if (faster.le.toptab(itab)) goto 100
+      rate = tmrtab(itab)*ratmul
+      acc = acc+rate*(toptab(itab)-toptab(itab-1))
+      goto 101
+100   continue
+      regrat = tmrtab(itab)*ratmul
+      regtax = (acc+regrat*(faster-toptab(itab-1)))/sepret
+      bp = toptab(itab-1)
+      if(taxinc.eq.0.0d0) regrat = tmrtab(itab0)*ratmul
+c      if(taxinc.le.0) regrat = 0.
+      if(regtax.le.0.0d0) regtax = 0.
+      comnew(153) = regrat*100 
+c brac15 definition
+      if(nfile.eq.1) then
+          brac15 = toptab(17)
+      else if(nfile.eq.3) then
+          brac15 = toptab(10)
+      else
+          brac15 = toptab(3)/sepret
+      endif
+c
+      acc = 0.
+      itab = ibeg(nfile)
+c non-gain taxable income
+      faster = taxin9*sepret
+c      if(data(115).gt.0) then
+c         if(taxinc.gt.cglong) then  
+c           faster = max(0.0d0,taxinc-cglong)*sepret
+c         else
+c            faster = min(brac15,taxin9)*sepret
+c        endif
+c      endif
+c
+
+10    itab = itab+1
+      if (faster.le.toptab(itab)) goto 200
+      rate = tmrtab(itab)*ratmul
+      if(rate.ge..27.and.rate.le..29) 
+     &  at28 = (faster-toptab(itab-1))/sepret
+      acc = acc+rate*(toptab(itab)-toptab(itab-1))
+      goto 10
+200   continue
+      rate = tmrtab(itab)*ratmul
+c      if(rate.ge..27.and.rate.le..29) 
+c     &  at28 = (faster-toptab(itab-1))/sepret
+      taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+      bpng = toptab(itab-1)
+      if(taxin9.le.0) rate = 0.
+      if(taxng.le.0) taxng = 0.
+c  if rate eq .15, then taxin9 is below the 15% bracket
+c
+      taxltg = 0.
+      sch10 = 0
+      sch20 = 0
+      sch25 = 0
+      r10 = 0.
+      r20 = 0.
+      if(taxinc.gt.0.and.ltg.gt.0) then
+       cgrat1 = .1*cgmul
+       cgrate = .2*cgmul
+       if(egtrra.eq.1) lawend = 2008
+c the Tax Increase Prevention and reconciliation Act of 2005
+       if(tipra.eq.1) lawend = 2013
+       if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
+           cgrat1 = .05*cgmul
+           if(lawyr.ge.2008) cgrat1 = 0.
+           cgrate = .15*cgmul
+       endif
+c Mark Wilhelm special amounts
+       if(iwil.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+        cgrat1 = .1 
+        cgrate = .2
+       endif
+       sch10=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))
+       sch20= cgrate*max(0.0d0,
+     & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
+       if(data(115).gt.0) then
+           sch25=.25*max(0.0d0,data(115)-faster-cglong+taxinc)
+           sch20= cgrate*max(0.0d0,
+     &(min(taxinc,cglong-data(115))-
+     & max(0.0d0,min(taxinc,brac15)-taxin9)))
+       endif
+       taxltg=sch10+sch20+sch25
+       if(extnd(48).gt.0.and.lawyr.eq.2005) then
+c extnd48 changes the top rate a little for the year 2005
+          do 999 j= 0,2
+999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
+       endif
+       if(lawyr.eq.2003) then
+c line-by-line 2003 sch D calculations
+          xl1 = taxinc
+	  xl6 = data(176)
+          xl9 = max(0.0d0,comnew(6))  
+ 	  xl10 = ltg
+          xl11 = max(0.0d0,data(115)+data(117))          
+          xl12 = min(xl9,xl11)
+	  xl13 = xl10 - xl12
+	  xl14 = max(0.0d0,xl1 - xl13)
+	  xl15 = min(taxinc,brac15)
+          xl16 = min(xl14,xl15)
+	  xl17 = max(0.0d0,xl1 - xl10)
+	  xl18 = max(xl16,xl17)
+	  xl19 = xl15 - xl16
+	  xl20 = xl6
+	  xl21 = min(xl19,xl20)
+          sch5 = .05*xl21
+	  xl23 = xl19 - xl21
+          sch10 = .1*xl23
+	  xl29 = min(xl1,xl13)
+	  xl31 = max(0.0d0,xl29 - xl19)
+	  xl32 = data(176)
+	  xl34 = xl32 - xl21
+	  xl35 = min(xl31,xl34)
+	  sch15 = .15*xl35
+	  xl37 = xl31 - xl35
+	  sch20 = .2*xl37
+	  xl39 = min(xl9,max(0.0d0,data(115)))
+          xl40 = xl10 + xl18
+	  xl41 = xl1
+	  xl42 = max(0.0d0,xl40 - xl41)
+	  xl43 = max(0.0d0,xl39 - xl42)
+	  sch25 = .25*xl43
+          xl46 = xl1 - xl18 - xl19 - xl31 - xl43
+	  sch28 = .28*xl46
+	  taxltg = sch5+sch10+sch15+sch20+sch25+sch28
+c non-gain taxable income for 2003
+  	  faster = xl18*sepret
+          acc = 0.
+          itab = ibeg(nfile)
+2003      itab = itab+1
+          if (faster.le.toptab(itab)) goto 203
+          rate = tmrtab(itab)*ratmul
+          acc = acc+rate*(toptab(itab)-toptab(itab-1))
+          goto 2003
+203       continue
+          rate = tmrtab(itab)*ratmul
+          taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+          bpng = toptab(itab-1)
+          if(faster.le.0) rate = 0.
+          if(taxng.le.0) taxng = 0.
+       endif
+       if(lawyr.ge.2004) then
+c line-by-line calculations for the year 2004
+          if(data(138).gt.1.0d0) then
+            xl2 = data(176)
+            xl3 = data(138)
+            xl4 = max(0.0d0,data(176)-data(138))+
+     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+	    xl5 = max(0.0d0,xl3 - xl4)
+            xl6 = max(0.0d0,xl2 - xl5)
+	    xl7 = min(data(70),data(70)+data(68))
+            xl8 = min(xl3,xl4)
+	    xl9 = max(0.0d0,xl7-xl8)
+	    xl10 = xl6 + xl9
+          else  
+            xl6 = data(176)
+	    xl9 = ltg - xl6
+            xl10 = ltg
+          endif
+	  xl11 = max(0.0d0,data(115)+data(117))
+	  xl12 = min(xl11,xl9)
+	  xl13 = xl10 - xl12
+	  xl14 = max(0.0d0,taxinc - xl13)
+          xl15 = min(brac15,taxinc)
+          xl16 = min(xl14,xl15)
+	  xl17 = max(0.0d0,taxinc-xl10)
+          xl18 = max(xl16,xl17)
+          xl19 = xl15 - xl16
+          sch10 = cgrat1*xl19
+          xl21 = min(taxinc,xl13)
+	  xl23 = max(0.0d0,xl21 - xl19)
+          sch20 = cgrate*xl23
+	  xl25 = min(xl9,data(115))
+	  xl26 = xl10 + xl18
+	  xl28 = max(0.0d0,xl26 - taxinc)
+          xl29 = max(0.0d0,xl25 - xl28)
+          sch25 = .25*xl29
+          xl32 = taxinc - xl18 - xl19 - xl23 - xl29
+	  sch28 = .28*xl32
+	  taxltg = sch10 + sch20 +sch25 + sch28
+	  faster = xl18*sepret
+          acc = 0.
+          itab = ibeg(nfile)
+c non-gain taxable income for 2004
+1000      itab = itab+1
+          if (faster.le.toptab(itab)) goto 201
+          rate = tmrtab(itab)*ratmul
+          acc = acc+rate*(toptab(itab)-toptab(itab-1))
+          goto 1000
+201       continue
+          rate = tmrtab(itab)*ratmul
+          taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+          bpng = toptab(itab-1)
+          if(faster.le.0) rate = 0.
+          if(taxng.le.0) taxng = 0.
+       endif
+       if (min(taxinc,brac15).gt.taxin9) then
+           if(taxinc.lt.brac15.and.taxin9.lt.1.) r10 = .1
+           if(taxinc.gt.brac15.and.taxin9.gt.0.) r10 = -.1
+       endif
+       if (min(taxinc,cglong).gt.max(0.0d0,
+     &              min(taxinc,brac15)-taxin9)) then
+            if(min(taxinc,brac15) - taxin9.le.0.) then
+              if(taxinc.lt.cglong) r20 = cgrate
+            else
+              if(taxinc.gt.cglong) then
+               if(taxinc.gt.brac15.and.taxin9.gt.0.) r20=cgrate
+               if(taxinc.lt.brac15.and.taxin9.le.0.) r20=-cgrate
+              else
+               if(taxinc.gt.brac15.and.taxin9.gt.0.) r20=2*cgrate
+               if(taxinc.gt.brac15.and.taxin9.lt.1.) r20=cgrate
+               if(taxinc.lt.brac15.and.taxin9.gt.0.) r20=cgrate
+              endif
+            endif
+       endif
+      endif
+      if(lawyr.eq.2013.and.cglong.gt.0) then
+        if(nfile.eq.1) then
+          topbrk = toptab(23)
+	else if(nfile.eq.3) then   
+          topbrk = toptab(15)
+        else
+          topbrk = toptab(7)/sepret
+        endif
+	addtax = 0.
+        if(taxin9.gt.topbrk) then
+	   addtax = .05*cglong
+        else if (taxinc.gt.topbrk) then
+	   addtax = .05*min(taxinc-topbrk,cglong)
+	endif
+	taxltg = taxltg + addtax
+      endif
+      if(regtax.lt.taxng+taxltg) then
+         tax = regtax 
+      else
+         tax = taxng+taxltg
+         bp = bpng
+      endif
+      rate = max(rate,max(r10,r20))
+      if(extnd(66).gt.0) then
+        tax = regtax
+	rate = regrat
+      endif 
+      comnew(96) = regtax-tax
+      comnew(90) = bp
+      comnew(152) = at28
+      return
+      end
+c
+c   ****************************************************************************
+c    Estate Tax Imputation = comnew(201)
+c   ****************************************************************************
+c      combined estate and gift taxes imputed to capital income over
+c      $30,000  only for those 65 and over
+c      1985=6.422, 1986=6.658, 1987=7.493, 1988=7.594, 1989=8.745
+c      1990=11.500, 1991=11.138, 1992=11.143, 1993=12.577, 1994=15.225
+c      NOTE this module is calibrated only for actual year data 1985-94
+c
+      subroutine estate(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      common /newshr/ comnew(255)
+      dimension data(255),factor(1985:1994)
+      double precision muni,inter
+      data factor /0.18778,0.14226,0.20178,0.19880,0.19890,
+     *             0.12190,0.11285,0.12272,0.13201,0.15536/
+c
+      if (lawyr.lt.1985.or.lawyr.gt.1994) then
+         comnew(201) = 0.
+         return
+      endif
+      inter = data(14)
+      rent = data(73)
+      royal = data(74)
+      div = data(12)
+      muni = data(41)
+      gains = data(68)+data(70)+data(18)+data(19)
+      trust = data(77)
+      part = data(75)
+      scorp = data(79)
+      capinc = div+muni+gains+trust+part+scorp+inter+rent+royal
+      egtax = 0.
+      if (capinc.ge.30000.) egtax = factor(lawyr)*(capinc-30000.)
+      if (data(9).lt.1.) egtax = 0.
+      comnew(201) = egtax
+      return
+      end
+c
+c   *******************************************************************
+c    Corporate Tax Imputation  (comnew202 is the imputed CIT)
+c   *******************************************************************
+c
+c      based on the Feldstein/Jung algorithm
+c      AT THIS TIME, tested only 1985 and 1991
+c      x1 to x4 have been recalculated by Dan Feenberg from 1985-1994
+c      x1 (not used) reduction in dividends caused by CIT, per $ of dvds
+c      x2 (not used) reduction in retained earnings per dollar of dvds
+c      x3  additional corporate tax liability per $ of double precision int inc
+c      x4  additional corporate tax liability per $ of dividends and ren
+c      expect (not used) is the avrg inflation rate over the prior 5 yrs
+c      Actual CIT in billions, Fiscal year
+c        1985=61.33, 1986=63.14, 1987=83.93, 1988=94.51, 1989=103.3
+c        1990=93.51, 1991=98.09, 1992=100.3, 1993=117.5, 1994=140.4
+c
+      subroutine cit(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      common /newshr/ comnew(255)
+      common /misc/ inreal,x1,x2
+      dimension data(255),x(4,1985:1994)
+      dimension expect(1985:1994),rint(1985:1994),pint(1985:1994)
+      double precision inreal,intnet
+c
+c  x1,x2,x3,x4 for 1985 to 1994
+c
+      data x / 0.491, 0.226, 0.127, 0.605,
+     6         0.449, 0.206, 0.150, 0.601,
+     7         0.573, 0.394, 0.171, 0.804,
+     8         0.571, 0.393, 0.167, 0.830,
+     9         0.466, 0.321, 0.149, 0.640,
+     *         0.411, 0.283, 0.146, 0.602,
+     1         0.350, 0.240, 0.602, 0.338,
+     2         0.343, 0.236, 0.117, 0.386,
+     3         0.339, 0.233, 0.121, 0.397,
+     4         0.397, 0.273, 0.130, 0.436/
+      data expect / 5.48, 3.81, 3.32, 3.50, 3.60,
+     *              3.97, 4.44, 4.31, 4.08, 3.63/
+      data rint / 6.22, 5.72, 5.89, 6.08, 6.18,
+     *              6.24, 5.97, 5.64, 5.34, 5.86/
+      data pint /12.57,13.34,13.28,13.30,13.42,
+     *             13.32,13.17,12.92,12.79,12.77/
+c
+      if (lawyr.lt.1985.or.lawyr.gt.1994) then
+         comnew(202) = 0.
+         return
+      endif
+      recrat = (rint(lawyr)-expect(lawyr))/rint(lawyr)
+      payrat = (pint(lawyr)-expect(lawyr))/pint(lawyr)
+      recint = data(14)+data(41)
+      payint = data(56)+data(57)
+      intnet = recint-payint
+c
+c   net real interest calculation ala Jun/Feldstein
+c
+      recvd = recrat*recint/(.82)
+      payed = payrat*payint/(.82)
+      inreal = recvd-payed
+c
+      div = data(12)
+      x1 = x(1,lawyr)
+      x2 = x(2,lawyr)
+      x3 = x(3,lawyr)
+      x4 = x(4,lawyr)
+c
+c  Retax is picked up from the CEX (data160) for non-itemizers
+c
+      retax = data(51)
+      deduc = data(48)+data(49)+data(50)+data(51)+data(52)+
+     *        data(53)+data(54)+data(55)+data(56)+data(57)+
+     *        data(58)+data(59)+data(60)+data(61)+data(63)+
+     *        data(65)+data(66)
+      if (deduc.lt.2000..and.data(51).lt.1.) retax = data(160)
+      tax3 = x3*div
+      tax4 = x4*(intnet+0.8407*retax)
+      citax = tax3+tax4
+      comnew(202) = citax
+c
+      return
+      end
+c
+c   ****************************************************************************
+c    Functions
+c   ****************************************************************************
+c
+c  twn returns upper bound, lower bound or actual value ("a")
+c  if actual value falls between the two bounds
+c
+      double precision function twn(a,amin,amax)
+      implicit double precision(A-H,O-Z)
+      common /dindiv/ data(255)
+      if (amin.gt.amax) write(6,100) a,amin,amax,data(100),data(6)
+100   format(' Error in TWN',5G12.5)
+      twn = max(amin,min(amax,a))
+      return
+      end
+c
+c    this function rounds down to next lowest $50
+c
+      double precision function trunc(value,modder)
+      implicit double precision(A-H,O-Z)
+      double precision value,modder
+      trunc = value-mod(value,modder)
+      return
+      end
+c
+c     This function returns appropriate values based on marital status.
+c     First variable is MARITAL STATUS [data(02]
+c     Second variable is value for filing as a SINGLE
+c     Third variable is value for filing JOINTLY
+c     Fourth variable is value for filing as HEAD of HOUSEHOLD
+c     Fifth variable is value for filing MARRIED but SEPARATELY
+c
+      double precision function filing(mstat,single,joint,hoh,separ)
+      implicit double precision (A-H,O-Z)
+      real single,joint,hoh,separ
+      integer mstat
+      filing = single
+      if (mstat.eq.2.or.mstat.eq.5) filing = joint
+      if (mstat.eq.4.or.mstat.eq.7) filing = hoh
+      if (mstat.eq.3.or.mstat.eq.6) filing = separ
+      return
+      end
+c
+c     In(lawyr,year1,year2) returns a value of .true. if the year
+c     Contained in LAWYR is between year1 and year2, INCLUSIVE.
+c     Year1 must be smaller than year2.
+c
+      logical function in(lawyr,year1,year2)
+      integer year1,year2,lawyr
+      in = .false.
+      if (lawyr.ge.year1.and.lawyr.le.year2) in = .true.
+      return
+      end
+c
+c   ****************************************************************************
+c    Miscellaneous Subroutines
+c   ****************************************************************************
+c
+c   This subroutine is necessary since V94, the table generator, uses
+c   it to call nlaw, the federal law routine.
+c
+      subroutine newtax(data,lawyr)
+      implicit double precision (A-H,O-Z)
+      dimension data(255)
+      double precision data
+      call nlaw(data,lawyr)
+      return
+      end
+c
+c   These subroutines prevent error messages in some earlier programs
+c
+      subroutine behave
+      return
+      end
+      subroutine setup
+      return
+      end
+      subroutine setage
+      return
+      end
+      subroutine lawus
+      return
+      end
+c
+c  Tax table lookups for 1993 and 1994 are done in the main subroutine
+c  Block data containing tax table information
+c  Check second block77 and block79
+c
+      block data bl62
+      implicit double precision (A-H,O-Z)
+      common /tab62/ toptab(77),tmrtab(77),acctab(78),ibeg(3)
+      data ibeg /1,26,51/
+      data toptab /0.,2000.,4000.,6000.,8000.,10000.,
+     &               12000.,14000.,16000.,18000.,20000.,
+     &               22000.,26000.,32000.,38000.,
+     &               44000.,50000.,60000.,70000.,80000.,
+     &               90000.,100000.,150000.,200000.,1.e29,
+     &        0.,4000.,8000.,12000.,16000.,20000.,24000.,
+     &               28000.,32000.,36000.,
+     &               40000.,44000.,52000.,64000.,76000.,88000.,
+     &               100000.,120000.,140000.,160000.,180000.,200000.,
+     &               300000.,400000.,1.e29,
+     &        0.,2000.,4000.,6000.,8000.,10000.,12000.,
+     &               14000.,16000.,18000.,20000.,22000.,24000.,
+     &               28000.,32000.,38000.,44000.,50000.,
+     &               60000.,70000.,80000.,90000.,
+     &               100000.,150000.,200000.,
+     &               300000.,1.e29/
+      data tmrtab  / 0.,.2,.22,.26,.3,
+     &                  .34,.38,.43,.47,.5 ,.53,
+     &              .56,.59,.62,.65,.69,.72,.75,
+     &              .78,.81,.84,.87,.89,.9 ,.91,
+     &          0.,.2 ,.22,.26,.3 ,.34,
+     &              .38,.43,.47,.5 ,.53,.56,
+     &              .59,.62,.65,.69,.72,.75,
+     &              .78,.81,.84,.87,.89,.9 ,.91,
+     &          0.,.2 ,.21,.24,.26,.3 ,
+     &              .32,.36,.39,.42,.43,.47,
+     &              .49,.52,.54,.58,
+     &              .62,.66,.68,.71,.74,.76,
+     &              .8 ,.83,.87,.9 ,.91/
+      data acctab /0.0,
+     &                0.,400., 840.,1360.,1960.,2640.,
+     &                  3400.,4260.,5200.,6200.,7260.,
+     &                  8380.,10740.,14460.,18360.,22500.,
+     &                  26820.,34320.,42120.,50220.,58620.,67320.,
+     &                  111820.,156820,1.e29,
+     &                0.,800.,1680.,2720.,3920.,5280.,6800.,
+     &                  8520.,10400.,12400.,
+     &                 14520.,16760.,21480.,28920.,36720.,45000.,
+     &                 53640.,68640.,84240.,100440.,117240.,134640.,
+     &                 223640.,313640.,1.e29,
+     &                0.,400.,820.  ,1300.,1820.,2420.,3060.,
+     &                  3780.,4560 .,5400.,6260.,7200.,8180.,
+     &                 10260.,12420.,15900.,19620.,23580.,
+     &                 30380.,37480.,44880.,52480.,
+     &                 60480.,101980.,145480.,
+     &                 235480.,1.e29/
+      end
+c
+      block data bl64
+      implicit double precision (A-H,O-Z)
+      common /tab64/ toptab(91),tmrtab(91),acctab(92),ibeg(3)
+      data ibeg /1,28,55/
+      data toptab  /0.,500.,1000.,1500.,2000.,4000.,
+     &                6000.,8000.,10000.,12000.,14000.,
+     &                16000.,18000.,20000.,22000.,26000.,32000.,
+     &                38000.,44000.,50000.,60000.,70000.,80000.,
+     &                90000.,100000.,200000.,1.e29,
+     &              0.,1000.,2000.,3000.,4000.,8000.,12000.,
+     &               16000.,20000.,24000.,28000.,32000.,36000.,
+     &               40000.,44000.,52000.,64000.,76000.,88000.,
+     &               100000.,120000.,140000.,160000.,180000.,200000.,
+     &               400000.,1.e29,
+     &              0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,
+     &               14000.,16000.,18000.,20000.,22000.,24000.,26000.,
+     &               28000.,32000.,36000.,38000.,40000.,44000.,50000.,
+     &               52000.,60000.,64000.,70000.,76000.,80000.,88000.,
+     &               90000.,100000.,120000.,140000.,160000.,180000.,
+     &               200000.,1.e29/
+      data tmrtab /0.,.16,.165,.175,.18,.2,.235,.27,.305,
+     &                 .34,.375,.41, .445,.475,.505,
+     &                .535,.56,.585,.61,.635,.66,.685,.71,
+     &                .735,.75,.765,.77,
+     &              0.,.16,.165,.175,.18,.2,.235,.27,.305,.34,
+     &                .375,.41,.445,.475,.505,.535,.56,
+     &                .585,.61,.635,.66,.685,.71,.735,.75,
+     &                .765,.77,
+     &              0.,.16,.175,.19,.22,.23,.27,.29,
+     &                .32,.34,.375,.39,.425,.435,.455,.47,
+     &                .485,.515,.53,.54,.56,.585,.595,
+     &                .61,.62,.635,.65,.66,.67,.69,.695,
+     &                .71,.725,.74,.75,.755,.77/
+
+      data acctab /0.0,
+     &                0.,80., 162.5,250.,340.,740.,
+     &                  1210.,1750.,2360.,3040.,3790.,
+     &                  4610.,5500.,6450.,7460.,9600.,
+     &                  12960.,16470.,20130.,23940.,30540.,37390.,
+     &                  44490.,51840,59340.,135840.,1.e29,
+     &                0.,160.,325.,500.,680.,1480.,2420.,
+     &                  3500.,4720.,6080.,7580.,9220.,
+     &                 11000.,12900.,14920.,19200.,25920.,32940.,
+     &                 40260.,47880.,61080.,74780.,88980.,103680.,
+     &                 118680.,271680.,1.e29,
+     &                0.,160.,335.,715.,1155.,1615.,2155.,
+     &                  2735.,3375.,4055.,4805.,5585.,6435.,
+     &                  7305.,8215.,9155.,11095.,13155.,14215.,
+     &                 15295.,17535.,21045.,22235.,
+     &                 27115.,29595.,33405.,37305.,39945.,45305.,
+     &                 46685.,53635.,67835.,82335.,97135.,112135.,
+     &                 127235.,1.e29/
+      end
+
+c
+      block data bl70
+      implicit double precision (A-H,O-Z)
+      common /tab70/ toptab(86),tmrtab(86),acctab(87),ibeg(3)
+      data ibeg /1,27,53/
+      data toptab  /0.,500.,1000.,1500.,2000.,
+     &                4000.,6000.,8000.,10000.,12000.,14000.,16000.,
+     &               18000.,20000.,22000.,
+     &               26000.,32000.,38000.,44000.,50000.,
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,
+     &          0.,1000.,2000.,3000.,4000.,8000.,12000.,16000.,20000.,
+     &               24000.,28000.,32000.,36000.,40000.,44000.,52000.,
+     &               64000.,76000.,88000.,100000.,120000.,140000.,
+     &               160000.,180000.,200000.,1.e29,
+     &          0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,14000.,
+     &                16000.,18000.,20000.,22000.,24000.,26000.,
+     &               28000.,32000.,36000.,38000.,40000.,44000.,
+     &               50000.,52000.,64000.,70000.,76000.,80000.,
+     &               88000.,100000.,120000.,140000.,160000.,180000.,
+     &               1.e29/
+      data tmrtab /0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,
+     &                .36,.39,.42,.45,.48,.5,.53,.55,
+     &                .58,.6,.62,.64,.66,.68,.69,.7,
+     &             0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,
+     &                .62,.64,.66,.68,.69,.7,
+     &             0.,.14,.16,.18,.2,.22,.25,.27,
+     &                .31,.32,.35,.36,.4,.41,.43,.45,
+     &                .46,.48,.5,.52,.53,.55,.56,.58,.59,.61,
+     &                .62,.63,.64,.66,.67,.68,.69,.7/
+
+      data acctab /0.0,
+     &                0.,70., 145.,225.,310.,690.,
+     &                  1130.,1630.,2190.,2830.,3550.,
+     &                  4330.,5170.,6070.,7030.,9030.,
+     &                 12210.,15510.,18990.,22590.,28790.,35190.,
+     &                 41790.,48590.,55490.,1.e29,
+     &                0.,140.,290.,450.,620.,1380.,2260.,
+     &                  3260.,4380.,5660.,7100.,8660.,
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,
+     &                 110980.,1.e29,
+     &                0.,140.,300.,660.,1060.,1500.,2000.,
+     &                  2540.,3160.,3800.,4500.,5220.,6020.,
+     &                  6840.,7700.,8600.,10440.,12360.,13360.,
+     &                 14400.,16520.,19820.,20940.,
+     &                 27900.,31440.,35100.,37580.,42620.,50300.,
+     &                 63500.,76900.,90500.,104300.,
+     &                 1.e29/
+      end
+c
+      block data bl74
+      implicit double precision (A-H,O-Z)
+      common /tab74/ toptab(86),tmrtab(86),acctab(87),ibeg(3)
+      data ibeg /1,27,53/
+      data toptab  /0.,500.,1000.,1500.,2000.,
+     &                4000.,6000.,8000.,10000.,12000.,14000.,16000.,
+     &               18000.,20000.,22000.,
+     &               26000.,32000.,38000.,44000.,50000.,
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,
+     &            0.,1000.,2000.,3000.,4000.,8000.,12000.,16000.,20000.,
+     &               24000.,28000.,32000.,36000.,40000.,44000.,52000.,
+     &               64000.,76000.,88000.,100000.,120000.,140000.,
+     &               160000.,180000.,200000.,1.e29,
+     &            0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,14000.,
+     &                16000.,18000.,20000.,22000.,24000.,26000.,
+     &               28000.,32000.,36000.,38000.,40000.,44000.,
+     &               50000.,52000.,64000.,70000.,76000.,80000.,
+     &               88000.,100000.,120000.,140000.,160000.,180000.,
+     &               1.e29/
+      data tmrtab /0.,.14,.15,.16,.17,.19,.21,.24,.25,.27,
+     &                 .29,.31,.34,.36,.38,.4,.45,.5,
+     &                 .55,.6,.62,.64,.66,.68,.69,.7,
+     &           0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,
+     &                .62,.64,.66,.68,.69,.7,
+     &           0.,.14,.16,.18,.19,.22,.23,.25,.27,.28,
+     &              .31,.32,.35,.36,.38,.41,.42,.45,.48,
+     &              .51,.52,.55,.56,.58,.59,.61,.62,.63,.64,
+     &              .66,.67,.68,.69,.7/
+      data acctab /0.0,
+     &                0.,70., 145.,225.,310.,690.,
+     &                  1110.,1590.,2090.,2630.,3210.,
+     &                  3830.,4510.,5230.,5990.,7590.,
+     &                 10290.,13290.,16590.,20190.,26390.,32790.,
+     &                 39390.,46190.,53090.,1.e29,
+     &                0.,140.,290.,450.,620.,1380.,2260.,
+     &                  3260.,4380.,5660.,7100.,8660.,
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,
+     &                 110980.,1.e29,
+     &                0.,140.,300.,660.,1040.,1480.,1940.,
+     &                  2440.,2980.,3540.,4160.,4800.,5500.,
+     &                  6220.,6980.,7800.,9480.,11280.,12240.,
+     &                 13260.,15340.,18640.,19760.,
+     &                 26720.,30260.,33920.,36400.,41440.,49120.,
+     &                 62320.,75720.,89320.,103120.,
+     &                 1.e29/
+c
+      end
+c
+      block data bloc77
+      implicit double precision (A-H,O-Z)
+      common /tab77/ ibeg(3),iend(3),toptab(83),tmrtab(83),acctab(83)
+      data ibeg /1,26,51/
+      data iend /25,50,83/
+      data toptab /500.,1000.,1500.,2000.,4000.,6000.,8000.,
+     &               10000.,12000.,14000.,16000.,18000.,20000.,
+     &               22000.,26000.,32000.,38000.,44000.,50000.,
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,
+     &               1000.,2000.,3000.,4000.,8000.,12000.,16000.,
+     &               20000.,24000.,28000.,32000.,36000.,40000.,
+     &               44000.,52000.,64000.,76000.,88000.,100000.,
+     &               120000.,140000.,160000.,180000.,200000.,
+     &               1.e29,1000.,2000.,4000.,6000.,8000.,10000.,
+     &               12000.,14000.,16000.,18000.,20000.,22000.,
+     &               24000.,26000.,28000.,32000.,36000.,38000.,
+     &               40000.,44000.,50000.,52000.,64000.,70000.,
+     &               76000.,80000.,88000.,100000.,120000.,
+     &               140000.,160000.,180000.,1.e29/
+      data tmrtab/0.14,0.15,0.16,0.17,0.19,0.21,0.24,0.25,0.27,0.29,
+     *0.31,0.34,0.36,0.38,0.40,0.45,0.50,0.55,0.60,0.62,0.64,0.66,0.68,
+     *0.69,0.70,
+     *0.14,0.15,0.16,0.17,0.19,0.22,0.25,0.28,0.32,0.36,0.39,0.42,0.45,
+     *0.48,0.50,0.53,0.55,0.58,0.60,0.62,0.64,0.66,0.68,0.69,0.70,
+     *0.14,0.16,0.18,0.19,0.22,0.23,0.25,0.27,0.28,0.31,0.32,0.35,0.36,
+     *0.38,0.41,0.42,0.45,0.48,0.51,0.52,0.55,0.56,0.58,0.59,0.61,0.62,
+     *0.63,0.64,0.66,0.67,0.68,0.69,0.70/
+      data acctab/0.,70.,145.,225.,310.,690.,1110.,1590.,2090.,2630.,
+     *3210.,3830.,4510.,5230.,5990.,7590.,10290.,13290.,16590.,20190.,
+     *26390.,32790.,39390.,46190.,53090.,
+     *0.,140.,290.,450.,620.,1380.,2260.,3260.,4380.,5660.,7100.,8660.,
+     *10340.,12140.,14060.,18060.,24420.,31020.,37980.,45180.,57580.,
+     *70380.,83580.,97180.,110980.,
+     *0.,140.,300.,660.,1040.,1480.,1940.,2440.,2980.,3540.,4160.,4800.,
+     *5500.,6220.,6980.,7800.,9480.,11280.,12240.,13260.,15340.,18640.,
+     *19760.,26720.,30260.,33920.,36400.,41440.,49120.,62320.,75720.,
+     *89320.,103120./
+c
+      end
+c
+      block data bloc79
+      implicit double precision (A-H,O-Z)
+      common /tab79/ toptab(52),tmrtab(52),acctab(53),ibeg(3)
+      data ibeg /35,1,18/
+      data toptab /
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,
+     2 45800.,60000.,85600.,109400.,162400.,215400.,1.e29,
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,
+     4 28800.,34100.,44700.,60600.,81800.,108300.,161300.,1.e29,
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,
+     6 23500.,28800.,34100.,41500.,55300.,81800.,108300.,1.e29/
+      data tmrtab   /
+     1 2*0.,.14,.16,.18,.21,.24,.28,.32,.37,.43,.49,.54,.59,.64,.68,.7,
+     2 2*.0,.14,.16,.18,.22,.24,.26,.31,.36,.42,.46,.54,.59,.63,.68,.70,
+     3 2*0.,.14,.16,.18,.19,.21,.24,.26,.30,.34,.39,.44,.49,.55,.63,
+     4 .68,.70/
+      data acctab   /0.0,
+     1 2*0.,294.,630.,1404.,2265.,3273.,4505.,6201.,8162.,12720.,
+     2 19678.,33502.,47544.,81464.,117504.,999.e29,
+     3 2*0.,294.,630.,1026.,1708.,2476.,3308.,4951.,6859.,9085.,13961.,
+     4 22547.,35055.,51750.,87790.,999.e29 ,
+     5 2*0.,154.,314.,692.,1072.,1555.,2059.,2605.,3565.,5367.,
+     6 7434.,9766.,13392.,20982.,37677.,55697.,999.e29/
+c
+      end
+c
+      block data bl77
+      implicit double precision (A-H,O-Z)
+      common /l6077/ toptab(89),tmrtab(89),acctab(90),ibeg(3)
+      data ibeg /1,28,55/
+      data toptab /0.,2200.,2700.,3200.,3700.,
+     &                4200.,6200.,8200.,10200.,12200.,14200.,16200.,
+     &               18200.,20200.,22200.,
+     &               24200.,28200.,34200.,40200.,46200.,
+     &               52200.,62200.,72200.,82200.,92200.,
+     &               102200,1.e29,
+     &          0.,3200.,4200.,5200.,6200.,7200.,11200.,15200.,19200.,
+     &               23200.,27200.,31200.,35200.,39200.,43200.,47200.,
+     &               55200.,67200.,79200.,91200.,103200.,123200.,
+     &               143200.,163200.,183200.,203200.,1.e29,
+     &          0.,2200.,3200.,4200.,6200.,8200.,10200.,12200.,14200.,
+     &                16200.,18200.,20200.,22200.,24200.,26200.,
+     &               28200.,30200.,34200.,38200.,40200.,
+     &               42200.,46200.,52200.,54200.,66200.,72200.,
+     &               78200.,82200.,90200.,102200.,122200.,142200.,
+     &               162200.,182200.,1.e29/
+      data tmrtab /2*0.,.14,.15,.16,.17,.19,.21,.24,.25,.27,
+     &                .29,.31,.34,.36,.38,.4,.45,.5,
+     &                .55,.6,.62,.64,.66,.68,.69,.7,
+     &              2*0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,
+     &                .62,.64,.66,.68,.69,.7,
+     &              2*0.,.14,.16,.18,.19,.22,.23,.25,.27,.28,
+     &                   .31,.32,.35,.36,.38,.41,.42,.45,.48,
+     &                  .51,.52,.55,.56,.58,.59,.61,.62,.63,.64,
+     &                  .66,.67,.68,.69,.7/
+      data acctab /0.0,
+     &               2*0.,70., 145.,225.,310.,690.,
+     &                  1110.,1590.,2090.,2630.,3210.,
+     &                  3830.,4510.,5230.,5990.,7590.,
+     &                 10290.,13290.,16590.,20190.,26390.,32790.,
+     &                 39390.,46190.,53090.,1.e29,
+     &               2*0.,140.,290.,450.,620.,1380.,2260.,
+     &                  3260.,4380.,5660.,7100.,8660.,
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,
+     &                 110980.,1.e29,
+     &               2*0.,140.,300.,660.,1040.,1480.,1940.,
+     &                  2440.,2980.,3540.,4160.,4800.,5500.,
+     &                  6220.,6980.,7800.,9480.,11280.,12240.,
+     &                 13260.,15340.,18640.,19760.,
+     &                 26720.,30260.,33920.,36400.,41440.,49120.,
+     &                 62320.,75720.,89320.,103120.,
+     &                 1.e29/
+c
+      end
+c
+      block data bl79
+      implicit double precision (A-H,O-Z)
+      common /l6079/ toptab(52),tmrtab(52),acctab(53),ibeg(3)
+      data ibeg /1,19,36/
+      data toptab /0.,2300.,3400.,4400.,6500.,8500.,
+     &                10800.,12900.,15000.,18200.,23500.,
+     &                28800.,34100.,41500.,55300.,81800.,108300.,
+     &               1.e29,
+     &             0.,3400.,5500.,7600.,11900.,16000.,20200.,
+     &               24600.,29900.,35200.,45800.,60000.,85600.,
+     &               109400.,162400.,215400.,1.e29,
+     &             0.,2300.,4400.,6500.,8700.,11800.,15000.,18200.,
+     &              23500.,28800.,34100.,44700.,
+     &               60600.,81800.,108300.,161300.,1.e29/
+      data tmrtab /2*0.,.14,.16,.18,.19,.21,.24,.26,
+     &                .30,.34,.39,.44,.49,.55,
+     &                .63,.68,.7,
+     &              2*0.,.14,.16,.18,.21,.24,.28,.32,.37,
+     &                .43,.49,.54,.59,.64,.68,.7,
+     &              2*0.,.14,.16,.18,.22,.24,.26,
+     &                .31,.36,.42,.46, .54,.59,.63,.68,.7/
+      data acctab /0.0,
+     &               2*0.,154., 314.,692.,1072.,1555.,
+     &                   2059.,2605.,3565.,5367.,7434.,
+     &                   9766.,13392.,20982.,37677.,55697., 1.e29,
+     &               2*0.,294.,630.,1404.,2265.,3273.,4505.,
+     &                   6201.,8162.,12720.,19678.,33502.,
+     &                   47544.,81464.,117504., 1.e29,
+     &               2*0.,294.,630.,1026.,1708.,2476.,3308.,
+     &                   4951.,6859.,9085.,13961.,22547.,35055.,
+     &                  51750.,87790., 1.e29/
+c
+      end
+c
+      block data bloc82
+      implicit double precision (A-H,O-Z)
+      common /tab82/  toptab(43),tmrtab(43),acctab(44),ibeg(3)
+      data ibeg /29,1,15/
+      data toptab /
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,
+     2 45800.,60000.,85600.,1.e29,
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,
+     4 28800.,34100.,44700.,60600.,1.e29,
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,
+     6 23500.,28800.,34100.,41500.,1.e29/
+      data tmrtab   /
+     1 2*0.,.12,.14,.16,.19,.22,.25,.29,.33,.39,.44,.49,.50,
+     2 2*0.,.12,.14,.16,.20,.22,.23,.28,.32,.38,.41,.49,.50,
+     3 2*0.,.12,.14,.16,.17,.19,.22,.23,.27,.31,.35,.40,.44,.50/
+      data acctab   /0.0,
+     1 2*0.,252.,546.,1234.,2013.,2937.,4037.,5574.,7323.,11457.,17705.,
+     2 30249.,999.e29,
+     3 2*0.,252.,546.,898.,1518.,2222.,2958.,4442.,6138.,8152.,12498.,
+     4 20289.,999.e29,
+     5 2*0.,132.,272.,608.,948.,1385.,1847.,2330.,3194.,4837.,6692.,
+     6 8812.,12068.,999.e29/
+c
+      end
+c
+      block data bloc83
+      implicit double precision (A-H,O-Z)
+      common /tab83/ toptab(46),tmrtab(46),acctab(47),ibeg(3)
+      data ibeg /31,1,16/
+      data toptab /
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,
+     2 45800.,60000.,85600.,109400.,.999e29,
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,
+     4 28800.,34100.,44700.,60600.,81800.,999.e29,
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,
+     6 23500.,28800.,34100.,41500.,55300.,999.e29/
+      data tmrtab /
+     1 2*0.,.11,.13,.15,.17,.19,.23,.26,.30,.35,.40,.44,.48,.5,
+     2 2*0.,.11,.13,.15,.18,.19,.21,.25,.29,.34,.37,.44,.48,.50,
+     3 2*0.,.11,.13,.15,.15,.17,.19,.21,.24,.28,.32,.36,.40,.45,.50/
+      data acctab /0.0,
+     1 2*0.,231.,504.,1149.,1846.,2644.,3656.,5034.,6624.,10334.,16014.,
+     2 27278.,38702.,999.e29,
+     3 2*0.,231.,504.,834.,1392.,2000.,2672.,3997.,5534.,7336.,11258.,
+     4 18254.,28430.,999.e29,
+     5 2*0.,121.,251.,566.,866.,1257.,1656.,2097.,2865.,4349.,6045.,
+     6 7953.,10913.,17123.,999.e29/
+c
+      end
+c
+      block data bloc84
+      implicit double precision (A-H,O-Z)
+      common /tab84/ toptab(49),tmrtab(49),acctab(50),ibeg(3)
+      data ibeg /33,1,17/
+      data toptab /
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,
+     2 45800.,60000.,85600.,109400.,162400.,1.e29,
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,
+     4 28800.,34100.,44700.,60600.,81800.,108300.,1.e29,
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,
+     6 23500.,28800.,34100.,41500.,55300.,81800.,1.e29/
+      data tmrtab   /
+     1 2*0.d0,.11d0,.12d0,.14d0,.16d0,.18,.22,.25,.28,.33,.38,.42,.45,
+     $ 0.49,0.50,
+     2 2*0.,.11,.12,.14,.17,.18,.20,.24,.28,.32,.35,.42,.45,
+     $ 0.48,0.50,
+     3 2*0.,.11,.12,.14,.15,.16,.18,.20,.23,.26,.30,.34,.38,.42,
+     $ 0.48,0.50/
+      data acctab   /0.0,
+     1 2*0.,231.,483.,1085.,1741.,2497.,3465.,4790.,6274.,9772.,15168.,
+     2 25920.,36630.,62600.,1.e29,
+     3 2*0.,231.,483.,791.,1318.,1894.,2534.,3806.,5290.,6986.,10696.,
+     4 17374.,26914.,39634.,1.e29,
+     5 2*0.,121.,241.,535.,835.,1203.,1581.,2001.,2737.,4115.,5705.,
+     6 7507.,10319.,16115.,28835.,1.e29/
+c
+      end
+c
+      block data bloc87
+      implicit double precision (A-H,O-Z)
+      common /tab87/ toptab(18),tmrtab(18),acctab(19),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,3000.,28000.,45000.,90000.,1.e29,
+     3 0.,2500.,23000.,38000.,80000.,1.e29,
+     5 0.,1800.,16800.,27000.,54000.,1.e29/
+      data tmrtab /
+     1 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0,
+     2 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0,
+     3 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0/
+      data acctab /0.0,
+     1 0.,330,4080.,8840.,24590.,1.e29,
+     3 0.,275,3350.,7550.,22250.,1.e29,
+     5 0.,198,2448.,5304.,14754.,1.e29/
+c
+      end
+c
+      block data bloc88
+      implicit double precision (A-H,O-Z)
+      common /tab88/ toptab(9),tmrtab(9),acctab(10),ibeg(3)
+      data ibeg /7,1,4/
+      data toptab /
+     1 0.,29750.,1.e29,
+     3 0.,23900.,1.e29,
+     5 0.,17850.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,
+     2 0.d0,.15d0,.28d0,
+     3 0.d0,.15d0,.28d0/
+      data acctab /0.0,
+     1 0.,4462.5,1.e29,
+     3 0.,3585.,1.e29,
+     5 0.,2677.5,1.e29/
+c
+      end
+c
+      block data bloc91
+      implicit double precision (A-H,O-Z)
+      common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
+      data ibeg /9,1,5/
+      data toptab /
+     1 0.,34000.,82150.,1.e29,
+     2 0.,27300.,70450.,1.e29,
+     3 0.,20350.,49300.,1.e29/
+      data tmrtab   /
+     1 0.,.15d0,.28d0,.31d0,
+     2 0.,.15d0,.28d0,.31d0,
+     3 0.,.15d0,.28d0,.31d0/
+      data acctab   /0.0,
+     1 0.,5100,18582,1.e29,
+     2 0.,4095.,16177,1.e29,
+     3 0.,3052.5,11158.5,1.e29/
+c
+      end
+c
+c     Tax table lookup Clinton 17 Feb 1993 plan
+c     This table is used only for 1993, because some brackets are
+c     indexed and some are not.
+c
+      block data bloc93
+      implicit double precision (A-H,O-Z)
+      common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab  /
+     1 0.,36900.,89150.,140000.,250000.,1.e29,
+     2 0.,29600.,76400.,127500.,250000.,1.e29,
+     3 0.,22100.,53500.,115000.,250000.,1.e29/
+      data tmrtab /
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/
+      data acctab /0.0,
+     1 0.,5100.,18582.,32775.,68962.,1.e29,
+     2 0.,4095.,16177.,26914.,71326.,1.e29,
+     3 0.,3052.5,11158.5,19670.,74280.,1.e29/
+c
+      end
+c
+      block data bloc94
+      implicit double precision (A-H,O-Z)
+      common /tab94/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,38000.,91850.,140000.,250000.,1.e29,
+     2 0.,30500.,78700.,127500.,250000.,1.e29,
+     3 0.,22750.,55100.,115000.,250000.,1.e29/
+      data tmrtab /
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/
+      end
+c
+      block data bloc95
+      implicit double precision (A-H,O-Z)
+      common /tab95/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,39000.,94250.,143600.,256500.,1.e29,
+     2 0.,31250.,80750.,130800.,256500.,1.e29,
+     3 0.,23350.,56550.,117950.,256500.,1.e29/
+      data tmrtab /
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/
+      end
+c
+      block data bloc96
+      implicit double precision (A-H,O-Z)
+      common /tab96/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,40100.,96900.,147700.,263750.,1.e29,
+     2 0.,32150.,83050.,134500.,263750.,1.e29,
+     3 0.,24000.,58150.,121300.,263750.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/
+      end
+c
+c  tax brackets for 1997
+c
+      block data bloc97
+      implicit double precision (A-H,O-Z)
+      common /tab97/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,41200.,99600.,151750.,271050.,1.e29,
+     2 0.,33050.,85350.,138200.,271050.,1.e29,
+     3 0.,24650.,59750.,124650.,271050.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/
+c
+      end
+c
+c  tax brackets for 1998
+c
+      block data bloc98
+      implicit double precision (A-H,O-Z)
+      common /tab98/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,42350.,102300.,155950.,278450.,1.e29,
+     2 0.,33950., 87700.,142000.,278450.,1.e29,
+     3 0.,25350., 61400.,128100.,278450.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/
+c
+      end
+c
+c  tax brackets for 1999
+c
+      block data bloc99
+      implicit double precision (A-H,O-Z)
+      common /tab99/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,43050.,104050.,158550.,283150.,1.e29,
+     2 0.,34550., 89150.,144400.,283150.,1.e29,
+     3 0.,25750., 62450.,130250.,283150.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/
+c
+      end
+c
+c  tax brackets for 2000
+c
+      block data bloc00
+      implicit double precision (A-H,O-Z)
+      common /tab00/ toptab(18),tmrtab(18),ibeg(3)
+      data ibeg /13,1,7/
+      data toptab /
+     1 0.,43850.,105950.,161450.,288350.,1.e29,
+     2 0.,35150., 90800.,147050.,288350.,1.e29,
+     3 0.,26250., 63550.,132600.,288350.,1.e29/
+      data tmrtab /
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/
+c
+      end
+c
+c  tax brackets 2001
+c
+      block data bloc01
+      implicit double precision (A-H,O-Z)
+      common /tab01/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,12000.,45200.,109250.,166500.,297350.,1.e29,
+     2 0.,10000.,36250., 93650.,151650.,297350.,1.e29,
+     3 0., 6000.,27050., 65550.,136750.,297350.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,
+     2 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,
+     3 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0/
+c
+      end
+c
+c  tax brackets 2002
+c
+      block data bloc02
+      implicit double precision (A-H,O-Z)
+      common /tab02/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,12000.,46700.,112850.,171950.,307050.,1.e29,
+     2 0.,10000.,37450., 96700.,156600.,307050.,1.e29,
+     3 0., 6000.,27950., 67700.,141250.,307050.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
+     2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
+     3 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0/
+c
+      end
+c
+c  tax brackets 2003
+c
+      block data bloc03
+      implicit double precision (A-H,O-Z)
+      common /tab03/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,14000.,56800.,114650.,174700.,311950.,1.e29,
+     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
+     3 0., 7000.,28400., 68800.,143500.,311950.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2004
+c
+      block data bloc04
+      implicit double precision (A-H,O-Z)
+      common /tab04/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,14300.,58100.,117250.,178650.,319100.,1.e29,
+     2 0.,10200.,38900.,100500.,162700.,319100.,1.e29,
+     3 0., 7150.,29050., 70350.,146750.,319100.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2004(Mark Wilhelm)
+c
+      block data bl04
+      implicit double precision (A-H,O-Z)
+      common /wilh04/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,12000.,47428.,114650.,174700.,311950.,1.e29,
+     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
+     3 0., 6000.,28400., 68800.,143500.,311950.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
+     2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
+     3 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0/
+c
+      end
+c
+c  tax brackets 2005(Mark Wilhelm)
+c
+      block data bl05
+      implicit double precision (A-H,O-Z)
+      common /wilh05/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,12000.,48514.,117250.,178650.,319100.,1.e29,
+     2 0.,10000.,38900.,100500.,162700.,319100.,1.e29,
+     3 0., 6000.,29050., 70350.,146750.,319100.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.26d0,.29d0,.34d0,.376d0,
+     2 0.d0,.10d0,.15d0,.26d0,.29d0,.34d0,.376d0,
+     3 0.d0,.10d0,.15d0,.26d0,.29d0,.34d0,.376d0/
+c
+      end
+c
+c  tax brackets 2005
+c
+      block data bloc05
+      implicit double precision (A-H,O-Z)
+      common /tab05/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,14600.,59400.,119950.,182800.,326450.,1.e29,
+     2 0.,10450.,39800.,102800.,166450.,326450.,1.e29,
+     3 0., 7300.,29700., 71950.,150150.,326450.,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2006
+c
+      block data bloc06
+      implicit double precision (A-H,O-Z)
+      common /tab06/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,15100.d0,61300.d0,123700.d0,188450.d0,336550.d0,1.e29,
+     2 0.,10750.d0,41050.d0,106000.d0,171650.d0,336550.d0,1.e29,
+     3 0., 7550.d0,30650.d0, 74200.d0,154800.d0,336550.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2007
+c
+      block data bloc07
+      implicit double precision (A-H,O-Z)
+      common /tab07/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,15650.d0,63700.d0,128500.d0,195850.d0,349700.d0,1.e29,
+     2 0.,11200.d0,42650.d0,110100.d0,178350.d0,349700.d0,1.e29,
+     3 0., 7825.d0,31850.d0, 77100.d0,160850.d0,349700.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2008
+c
+      block data bloc08
+      implicit double precision (A-H,O-Z)
+      common /tab08/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.,16050.d0,65100.d0,131450.d0,200300.d0,357700.d0,1.e29,
+     2 0.,11450.d0,43650.d0,112650.d0,182400.d0,357700.d0,1.e29,
+     3 0., 8025.d0,32550.d0, 78850.d0,164550.d0,357700.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c
+c  tax brackets 2009
+c
+      block data bloc09
+      implicit double precision (A-H,O-Z)
+      common /tab09/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.d0,16700.d0,67900.d0,137050.d0,208850.d0,372950.d0,1.e29,
+     2 0.d0,11950.d0,45500.d0,117450.d0,190200.d0,372950.d0,1.e29,
+     3 0.d0, 8350.d0,33950.d0, 82250.d0,171550.d0,372950.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c
+c
+c  tax brackets 2010
+c
+      block data bloc10
+      implicit double precision (A-H,O-Z)
+      common /tab10/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.d0,16750.d0,68000.d0,137300.d0,209250.d0,373650.d0,1.e29,
+     2 0.d0,11950.d0,45550.d0,117650.d0,190550.d0,373650.d0,1.e29,
+     3 0.d0, 8375.d0,34000.d0, 82400.d0,171850.d0,373650.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2011
+c
+      block data bloc11
+      implicit double precision (A-H,O-Z)
+      common /tab11/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.d0,17000.d0,69000.d0,139350.d0,212300.d0,379150.d0,1.e29,
+     2 0.d0,12150.d0,46250.d0,119400.d0,193350.d0,379150.d0,1.e29,
+     3 0.d0, 8500.d0,34500.d0, 83600.d0,174400.d0,379150.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2012
+c
+      block data bloc12
+      implicit double precision (A-H,O-Z)
+      common /tab12/ toptab(21),tmrtab(21),ibeg(3)
+      data ibeg /15,1,8/
+      data toptab /
+     1 0.d0,17400.d0,70700.d0,142700.d0,217450.d0,388350.d0,1.e29,
+     2 0.d0,12400.d0,47350.d0,122300.d0,198050.d0,388350.d0,1.e29,
+     3 0.d0, 8700.d0,35350.d0, 85650.d0,178650.d0,388350.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/
+c
+      end
+c
+c  tax brackets 2013
+c
+      block data bloc13
+      implicit double precision (A-H,O-Z)
+      common /tab13/ toptab(24),tmrtab(24),ibeg(3)
+      data ibeg /17,1,9/
+      data toptab /
+     1 0.d0,17850.d0,72500.d0,146400.d0,223050.d0,398350.d0,
+     1 450000.d0,1.e29,
+     2 0.d0,12750.d0,48600.d0,125450.d0,203150.d0,398350.d0,
+     2 425000.d0,1.e29,
+     3 0.d0, 8925.d0,36250.d0, 87850.d0,183250.d0,398350.d0,
+     3 400000.d0,1.e29/
+      data tmrtab /
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/
+c
+      end
+c
+c  initialization comnew
+c
+      block data comout
+      implicit double precision (A-H,O-Z)
+      common /newshr/ comnew(255)
+      data comnew/255*1.0d0/
+
+c
+      end
+c
+c
+c  initialization xndxa
+c
+      block data xndx
+      implicit double precision (A-H,O-Z)
+      common /xndxac/ xndxa(1981:2013)
+c
+c  Inflation Indexing Parameters: estimates based on ratio of bracket
+c  amounts.
+c
+c     data xndxa /
+c    & 2*1.00,1.0414,1.0908,1.1435,1.2043,1.2406,1.2785,
+c    & 1.3117,1.3471,1.3600,1.3970,1.4200,1.4456,1.5040,
+c    & 1.554,
+cc   & 1.5925,1.6326,1.6735,1.7153,1.7582,1.8022,
+cc   & 1.8472,1.8934/
+c    & 1.5789,1.6200,1.6600,1.7020,1.7440,1.7880,
+c    & 1.8320,1.8780,1.9250,1.9730,2.0223/
+        data xndxa /
+     & .7684,.8157,.8419,.8785,.9096,.9265,
+     & 2*1.00,1.0414,1.0908,1.1435,1.2043,1.2406,1.2785,
+     & 1.3117,1.3471,1.3600,1.3970,1.4200,1.4456,1.5040,
+     & 1.554,
+c    & 1.5925,1.6326,1.6735,1.7153,1.7582,1.8022,
+c    & 1.8472,1.8934/
+     & 1.5789,1.6200,1.6600,1.7020,1.7440,1.7880,
+     & 1.8320,1.8780,1.9250,1.9730,2.0223/
+      end
+c
+c
+c  initialization ssmax
+c
+      block data ssm
+      implicit double precision (A-H,O-Z)
+      common /ssmaxa/ ssmax(1960:2013)
+      data ssmax/
+     6   4800.d0,   4800.d0,   4800.d0,   4800.d0,   4800.d0,
+     6   4800.d0,   6600.d0,   6600.d0,   7800.d0,   7800.d0,
+     7   7800.d0,   7800.d0,   9000.d0,  10800.d0,  13200.d0,
+     7  14100.d0,  15300.d0,  16500.d0,  17700.d0,  22900.d0,
+     8  25900.d0,  29700.d0,  32400.d0,  35700.d0,  37800.d0,
+     8  39600.d0,  42000.d0,  43800.d0,  45000.d0,  48000.d0,
+     9  51300.d0,  53400.d0,  55500.d0,  57600.d0,  60600.d0,
+     9  61200.d0,  62700.d0,  65400.d0,  68400.d0,  72600.d0,
+     &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
+     &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
+     & 106800.d0, 106800.d0, 110100.d0, 115800.d0/
+      end
+c
+c
+c  initialization amtpi
+c
+      block data amptpi
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data xndx/0.0d0/
+      data amtpi/1.0d0/
+      data almnpx/0.0d0/
+      data egtrra/1.0d0/
+      data almzbr/1.0d0/
+      data almst/0.0d0/
+c  initialization The President Tax Cut 2003
+c enders - continue gjtrra
+      data enders/0.0d0/
+      data gjtrra/0.0d0/
+      data ratmul/1.0d0/
+      data cgmul/1.0d0/
+      data amtmul/1.0d0/
+      data tipra/1.0d0/
+c wilhlc for Mark Wilhelm
+      data wilhlc/0.0d0/
+      data extnd /101*0.0d0/
+      end
+c
+c  parameter initialization for AMT
+c
+      block data almdat
+      implicit double precision (A-H,O-Z)
+      common /alm/ almsp,almr1,almr2
+      data almsp/175000.0d0/
+c almr1 - lower rate
+      data almr1/.260d0/
+c almr2 - higher rate
+      data almr2/.280d0/
+c
+      end
+c
+      block data userbloc
+      implicit double precision(A-H,O-Z)
+      common /user/ zbrack(3,1987:2013),exem(1987:2013),
+     &crmax(1987:2013,0:3,1:2),ymax(1987:2013,0:3,1:2),
+     1rtbase(1987:2013,0:3), rtless(1987:2013,0:3),
+     2chmax(1998:2013),ealim(2001:2013),cphas(7)
+      data zbrack/ 2540.d0, 3760.d0, 2540.d0, 3000.d0, 5000.d0, 4400.d0,
+     &             3100.d0, 5200.d0, 4550.d0, 3250.d0, 5450.d0, 4750.d0,
+     &             3400.d0, 5700.d0, 5000.d0, 3600.d0, 6000.d0, 5250.d0,
+     &             3700.d0, 6200.d0, 5450.d0, 3800.d0, 6350.d0, 5600.d0,
+     &             3900.d0, 6550.d0, 5750.d0, 4000.d0, 6700.d0, 5900.d0,
+     &             4150.d0, 6900.d0, 6050.d0, 4250.d0, 7100.d0, 6250.d0,
+     &             4300.d0, 7200.d0, 6350.d0, 4400.d0, 7350.d0, 6450.d0,
+     &             4550.d0, 7600.d0, 6650.d0, 4700.d0, 7850.d0, 6900.d0,
+     &             4750.d0, 9500.d0, 7000.d0, 4850.d0, 9700.d0, 7150.d0,
+     &             5000.d0,10000.d0, 7300.d0, 5150.d0,10300.d0, 7550.d0,
+     &             5350.d0,10700.d0, 7850.d0, 5450.d0,10900.d0, 8000.d0,
+     &             5700.d0,11400.d0, 8350.d0, 5700.d0,11400.d0, 8400.d0,
+     &             5800.d0,11600.d0, 8500.d0, 5950.d0,11900.d0, 8700.d0,
+     &             6100.d0,12200.d0, 8950.d0/
+      data exem /
+     & 1900.d0,1950.d0,2000.d0,2050.d0,2150.d0,2300.d0,2350.d0,2450.d0,
+     & 2500.d0,2550.d0,2650.d0,2700.d0,2750.d0,2800.d0,2900.d0,3000.d0,
+     & 3050.d0,3100.d0,3200.d0,3300.d0,3400.d0,3500.d0,2*3650.d0,
+     & 3700.d0,3800.d0,3900.d0/
+      data crmax/
+     &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,
+     &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,
+     &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0,2*457.d0,
+     & 2*464.d0, 487.d0,
+     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
+     1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
+     12*3094.d0,3250.d0,
+     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
+     22*5112.d0,5372.d0,
+     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
+     32*5751.d0,6044.d0,
+     &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,
+     &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,
+     &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0,2*457.d0,
+     & 2*464.d0, 487.d0,
+     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
+     1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
+     12*3094.d0,3250.d0,
+     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
+     22*5112.d0,5372.d0,
+     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
+     32*5751.d0,6044./
+      data ymax/  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 
+     &  5700.d0, 5800.d0, 5950.d0, 6050.d0, 6240.d0, 6390.d0, 6550.d0,
+     &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0,2*7590.d0,7970.d0,
+     1  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     1 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     1 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     1 15740.d0,16420.d0,16460.d0,2*16690.d0,17530.d0,
+     2  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     2 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     2 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     2 15740.d0,16420.d0,16460.d0,2*16690.d0,17530.d0,
+     3  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     3 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     3 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     3 15740.d0,16420.d0,16460.d0,2*16690.d0,17530.d0,
+     &  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 5700.d0,
+     & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
+     & 9000.d0,10160.d0,12470.d0,12490.d0,2*12590.d0,13310.d0,
+     1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     113090.d0,14520.d0,14730.d0,15040.d0,16400.d0,16850.d0,17390.d0,
+     118740.d0,21420.d0,21460.d0,2*21690.d0,22870.d0,
+     2 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     211000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     213090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
+     218740.d0,21420.d0,21460.d0,2*21690.d0,22870.d0,
+     3 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     311000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     313090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
+     318740.d0,21420.d0,21460.d0,2*21790.d0,22870.d0/
+c           1      2      3      4      5      6      7      8
+      data rtbase/
+c          1     2     3     4     5     6     7     8     9    10
+     & .0000,.0000,.0000,.0000,.0000,.0000,.0000,.0765,.0765,.0765,
+     & .0765,.0765,.0765,.0765,13*.0765,
+     1 .1400,.1400,.1400,.1400,.1670,.1760,.1850,.2600,.3400,.3400,
+     1 .3400,.3400,.3400,.3400,13*.3400,
+     2 .1400,.1400,.1400,.1400,.1703,.1840,.1950,.3000,.3600,.4000,
+     2 .4000,.4000,.4000,.4000,13*.4000,
+     3 .1400,.1400,.1400,.1400,.1703,.1840,.1950,.3000,.3600,.4000,
+     3 .4000,.4000,.4000,.4000,8*.4000,4*.4500,.4000 /
+      data rtless/
+c          1     2     3     4     5     6     7     8     9    10
+     & .0000,.0000,.0000,.0000,.0000,.0000,.0000,.0765,.0765,.0765,
+     & .0765,.0765,.0765,.0765,13*.0765,
+     1 .1000,.1000,.1000,.1000,.1193,.1257,.1321,.1598,.1598,.1598,
+     1 .1598,.1598,.1598,.1598,13*.1598,
+     2 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
+     2 .2106,.2106,.2106,.2106,13*.2106,
+     3 .1000,.1000,.1000,.1000,.1236,.1314,.1393,.1768,.2022,.2106,
+     3 .2106,.2106,.2106,.2106,13*.2106/
+      data chmax /400.d0,2*500.d0,2*600.d0,11*1000.d0/
+      data ealim/10000.d0,10350.d0,10500.d0,10750.d0,11000.d0,11300.d0,
+     & 11750.d0,8500.d0,5*3000.d0/
+      data cphas /
+     &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
+      end

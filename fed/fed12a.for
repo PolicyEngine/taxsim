@@ -2010,7 +2010,7 @@ c
      &            139500.,142700.,145950.,150500.,156400.,159950.,
      &         2* 166800.,2*169550.,172250./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
-     &         2800.,2900.d0,2950.d0,2*3100.d0,2*3150.d0,3200.d0/
+     &   2800.,2900.d0,2950.d0,2*3100.d0,3150.d0,3200.d0,3300.0d0/
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
@@ -2941,12 +2941,6 @@ c Gruber extnd(29)
       else
          excl = filing(mstat,30000.,40000.,30000.,20000.)
       endif
-c AMT Patch starts in 2012
-      if(extnd(12).ne.0.0d0.and.lawyr.eq.2012)
-     &  excl = filing(mstat,50600.,78750.,50600.,39375.)
-c      if(extnd(12).ne.0.0d0.and.lawyr.gt.2012)
-c     &  excl = filing(mstat,51150.,79850.,51150.,39925.)
-c     &    *xndx/xndxa(2013)
 c Mark Wilhelm special amounts
       if(wilhlc.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
          excl = filing(mstat,357500.,49000.,35750.,24500.)
@@ -3073,8 +3067,7 @@ c rates on capital gains in amt taxable income
          cgrate = .2*amtmul
          if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and Reconciliation Act of 2005
-         if(tipra.eq.1) lawend = 2013
-         if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
+         if(lawyr.ge.2003) then
            cgrat1 = .05*amtmul
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*amtmul
@@ -3095,7 +3088,23 @@ c line14 from sch D worksheet
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
          amtr25 = .25*(min(ltg,alminc) - xl46)
 	 tamt2 = amtr5 + amtr15 + amtr25
-         if(lawyr.eq.2013) tamt2 = tamt2 + addtax
+c        if(lawyr.eq.2013) tamt2 = tamt2 + addtax
+         if(lawyr.eq.2013) then
+           if(nfile.eq.1) then
+             topbrk = 400000.
+           else if(nfile.eq.3) then   
+             topbrk = 425000.
+           else
+             topbrk = 450000./sepret
+           endif
+	   addamt = 0.
+           if(amtnon.gt.topbrk) then
+             addamt = .05*ltg
+           else if (alminc.gt.topbrk) then
+	     addamt = .05*min(alminc-topbrk,ltg)
+	   endif
+	   tamt2 = tamt2 + addamt
+         endif
 	 tamt = tamt1 + tamt2
         else
          if(alminc.le.almsp) then
@@ -3358,7 +3367,7 @@ c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,max(0.0d0,earned))
 	 if(lawyr.eq.2011.or.lawyr.eq.2012) 
-     &   	 ssmtax = .0565*min(cssmax,max(0.0d0,earned))
+     &   ssmtax = .0565*min(cssmax,max(0.0d0,earned))
          if (ideps.gt.2.) then
             if(lawyr.ge.1998.and.lawyr.le.2000) then
               xline5 = max(0.0d0,ssmtax-earncr)
@@ -3607,13 +3616,13 @@ c Credit if no AMT
       taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
       if(lawyr.ge.2000) then
         dicare = 0.
-c 2013 Additional Medicare tax on "unearned" Investment Icome      
+c 2013 Additional Medicare tax on "unearned" Investment Income      
          if(lawyr.eq.2013) then
            thres = 200000.
            if(data(2).eq.2.or.data(3).eq.2) thres = 250000./data(3)
-           if(agi.gt.thres)
-     &     dicare = .038*max(0.0d0,data(14) + data(12) +
-     &     max(0.0d0,capgn) + max(0.0d0,schede)) 
+           if(agi.gt.thres) dicare = .038*min
+     &   (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
+     &    agi-thres) 
            taxnoa = taxnoa + dicare
          endif
          taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
@@ -5703,9 +5712,9 @@ c
       common /tab02/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,12000.,46700.,112850.,171950.,307050.,1.e29,
-     2 0.,10000.,37450., 96700.,156600.,307050.,1.e29,
-     3 0., 6000.,27950., 67700.,141250.,307050.,1.e29/
+     1 0.d0,12000.d0,46700.d0,112850.d0,171950.d0,307050.d0,1.e29,
+     2 0.d0,10000.d0,37450.d0, 96700.d0,156600.d0,307050.d0,1.e29,
+     3 0.d0, 6000.d0,27950.d0, 67700.d0,141250.d0,307050.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
      2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
@@ -5720,9 +5729,9 @@ c
       common /tab03/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,14000.,56800.,114650.,174700.,311950.,1.e29,
-     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
-     3 0., 7000.,28400., 68800.,143500.,311950.,1.e29/
+     1 0.d0,14000.d0,56800.d0,114650.d0,174700.d0,311950.d0,1.e29,
+     2 0.d0,10000.d0,38050.d0, 98250.d0,159100.d0,311950.d0,1.e29,
+     3 0.d0, 7000.d0,28400.d0, 68800.d0,143500.d0,311950.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
      2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
@@ -5737,9 +5746,9 @@ c
       common /tab04/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,14300.,58100.,117250.,178650.,319100.,1.e29,
-     2 0.,10200.,38900.,100500.,162700.,319100.,1.e29,
-     3 0., 7150.,29050., 70350.,146750.,319100.,1.e29/
+     1 0.d0,14300.d0,58100.d0,117250.d0,178650.d0,319100.d0,1.e29,
+     2 0.d0,10200.d0,38900.d0,100500.d0,162700.d0,319100.d0,1.e29,
+     3 0.d0, 7150.d0,29050.d0, 70350.d0,146750.d0,319100.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
      2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
@@ -5754,9 +5763,9 @@ c
       common /wilh04/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,12000.,47428.,114650.,174700.,311950.,1.e29,
-     2 0.,10000.,38050., 98250.,159100.,311950.,1.e29,
-     3 0., 6000.,28400., 68800.,143500.,311950.,1.e29/
+     1 0.d0,12000.d0,47428.d0,114650.d0,174700.d0,311950.d0,1.e29,
+     2 0.d0,10000.d0,38050.d0, 98250.d0,159100.d0,311950.d0,1.e29,
+     3 0.d0, 6000.d0,28400.d0, 68800.d0,143500.d0,311950.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
      2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,
@@ -5771,9 +5780,9 @@ c
       common /wilh05/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,12000.,48514.,117250.,178650.,319100.,1.e29,
-     2 0.,10000.,38900.,100500.,162700.,319100.,1.e29,
-     3 0., 6000.,29050., 70350.,146750.,319100.,1.e29/
+     1 0.d0,12000.d0,48514.d0,117250.d0,178650.d0,319100.d0,1.e29,
+     2 0.d0,10000.d0,38900.d0,100500.d0,162700.d0,319100.d0,1.e29,
+     3 0.d0, 6000.d0,29050.d0, 70350.d0,146750.d0,319100.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.26d0,.29d0,.34d0,.376d0,
      2 0.d0,.10d0,.15d0,.26d0,.29d0,.34d0,.376d0,
@@ -5788,9 +5797,9 @@ c
       common /tab05/ toptab(21),tmrtab(21),ibeg(3)
       data ibeg /15,1,8/
       data toptab /
-     1 0.,14600.,59400.,119950.,182800.,326450.,1.e29,
-     2 0.,10450.,39800.,102800.,166450.,326450.,1.e29,
-     3 0., 7300.,29700., 71950.,150150.,326450.,1.e29/
+     1 0.d0,14600.d0,59400.d0,119950.d0,182800.d0,326450.d0,1.e29,
+     2 0.d0,10450.d0,39800.d0,102800.d0,166450.d0,326450.d0,1.e29,
+     3 0.d0, 7300.d0,29700.d0, 71950.d0,150150.d0,326450.d0,1.e29/
       data tmrtab /
      1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
      2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,
@@ -5961,7 +5970,7 @@ c  Inflation Indexing Parameters: estimates based on ratio of bracket
 c  amounts.
 c
 c     data xndxa /
-c    & 2*1.00,1.0414,1.0908,1.1435,1.2043,1.2406,1.2785,
+c    & 2*1.d0,1.0414d0,1.0908,1.1435,1.2043,1.2406,1.2785,
 c    & 1.3117,1.3471,1.3600,1.3970,1.4200,1.4456,1.5040,
 c    & 1.554,
 cc   & 1.5925,1.6326,1.6735,1.7153,1.7582,1.8022,
@@ -5969,14 +5978,14 @@ cc   & 1.8472,1.8934/
 c    & 1.5789,1.6200,1.6600,1.7020,1.7440,1.7880,
 c    & 1.8320,1.8780,1.9250,1.9730,2.0223/
         data xndxa /
-     & .7684,.8157,.8419,.8785,.9096,.9265,
-     & 2*1.00,1.0414,1.0908,1.1435,1.2043,1.2406,1.2785,
-     & 1.3117,1.3471,1.3600,1.3970,1.4200,1.4456,1.5040,
-     & 1.554,
+     & .7684d0,.8157d0,.8419d0,.8785d0,.9096d0,.9265d0,
+     & 2*1.d0,1.0414d0,1.0908d0,1.1435d0,1.2043d0,1.2406d0,1.2785d0,
+     & 1.3117d0,1.3471d0,1.36d0,1.397d0,1.42d0,1.4456d0,1.504d0,
+     & 1.554d0,
 c    & 1.5925,1.6326,1.6735,1.7153,1.7582,1.8022,
 c    & 1.8472,1.8934/
-     & 1.5789,1.6200,1.6600,1.7020,1.7440,1.7880,
-     & 1.8320,1.8780,1.9250,1.9730,2.0223/
+     & 1.5789d0,1.62d0,1.66d0,1.702d0,1.744d0,1.788d0,
+     & 1.832d0,1.878d0,1.925d0,1.973d0,2.0223d0/
       end
 c
 c

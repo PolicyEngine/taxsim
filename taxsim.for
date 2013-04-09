@@ -734,7 +734,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       return
       end
 c   ****************************************************************************
-c   FEDERAL TAX LAW  1960 to 2013
+c   FEDERAL TAX LAW  1960 to 2023
 c   Modified 10/19/2012  extnd(67)          National Bureau of Economic Research
 c   ****************************************************************************
 c
@@ -895,10 +895,10 @@ c
         smax = ssmax(lawyr)
         hmax = himax(lawyr)
       else
-        owrate = 2.* (trate(2013)-hrate(2013))*xndxa(lawyr)/xndxa(2013)
-        obrate = (strate(2013)-shrate(2013))*xndxa(lawyr)/xndxa(2013)
-        hwrate = 2.*hrate(2013)*xndxa(lawyr)/xndxa(2013)
-        hbrate = shrate(2013)*xndxa(lawyr)/xndxa(2013)
+        owrate = 2.* (trate(2013)-hrate(2013))
+	obrate = (strate(2013)-shrate(2013))
+        hwrate = 2.*hrate(2013)
+        hbrate = shrate(2013)
         smax = ssmax(2013)*xndxa(lawyr)/xndxa(2013)
         hmax = himax(2013)*xndxa(lawyr)/xndxa(2013)
       endif   
@@ -962,14 +962,20 @@ c
       endif
 c
       oas = oas1+oas2
-      hi  = hi1+hi2
 c Additional Medicare Tax .9% on earned income 
-      if(lawyr.eq.2013) then
-        thres = 200000.
-	if(mst.eq.2.or.data(3).eq.2) thres = 250000./data(3)
-        addmtx =  .009*max(0.d0,wages+bus-thres)
- 	hi = hi + addmtx
+      thres = 200000*xndxa(lawyr)/xndxa(2013)
+      if(mst.eq.2.or.data(3).eq.2) 
+     &	thres = (250000./data(3))*(xndxa(lawyr)/xndxa(2013))
+      if(lawyr.ge.2013.and.wages+bus.gt.thres) then
+        addmtx =  .009*(wages+bus-thres)
+	if(addmtx.gt.0) then
+	   r1h = r1h + .009
+	   r2h = r2h + .009
+           hi1 = hi1 + addmtx*(wage1 + bus1)/(wages+bus)
+           hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
+        endif 
       endif
+      hi  = hi1+hi2
       sur1 = 0.
       sur2 = 0.
       brk = extnd(37)
@@ -2808,7 +2814,7 @@ c normal numbers for EITC
          do 999 i=0,3
          do 999 j=1,2
           crmaxa(i,j) = crmax(2013,i,j)*xndx/xndxa(2013)
-          ymaxa (i,j) = ymax (lawyr,i,j)*xndx/xndxa(2013)
+          ymaxa (i,j) = ymax (lawyr,i,j)
           amaxa (i,j) = amax (2013,i,j)*xndx/xndxa(2013)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)+extnd(67)
@@ -4368,7 +4374,7 @@ c 2013 Additional Medicare tax on "unearned" Investment Income
          if(lawyr.ge.2013) then
            thres = 200000*xndx/xndxa(2013)
            if(data(2).eq.2.or.data(3).eq.2) 
-     &	   thres = 250000*xndx/xndxa(2013)/data(3)
+     &	   thres = 250000*(xndx/xndxa(2013))/data(3)
            if(agi.gt.thres) dicare = .038*min
      &   (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
      &    agi-thres) 

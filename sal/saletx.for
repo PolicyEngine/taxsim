@@ -4,7 +4,7 @@ c for years past LASTYR, use LASTYR and deflate data
       implicit double precision(a-h,o-z)
       parameter(LASTYR=2006)
       common/newshr/comnew(255)
-      common/xndxac/xndxa(1981:2013)
+      common/xndxac/xndxa(1981:2023)
       dimension data(255)
        dimension x(1:3,1:51,2004:LASTYR)
        data x/

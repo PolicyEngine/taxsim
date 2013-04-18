@@ -22,7 +22,7 @@ c           +max(0.,data79)+data82+data91;
       integer values(8),sgn
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201307') then
+      if(date(1:6).gt.'201402') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -87,7 +87,7 @@ c           +max(0.,data79)+data82+data91;
 4     continue
       read(5,*,end=999,err=998) (x(i),i=1,nx)
       if(x(2).eq.256) then
-           write(0,*) 'TAXSIM OK (Version 9.0 20120119) ',date
+           write(0,*) 'TAXSIM OK (Version 9.2 20130428) ',date
            stop
       endif
       if(x(2).eq.254) goto 999
@@ -325,9 +325,11 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
      & " state ", data(6), " for year ",data(101)
 999   continue
       if(nrec.eq.0) then 
-        write(0,*) "TAXSIM: No records read. See:"
-        write(0,*) "  http://www.nber.org/taxsim/ftp-problem.html"
-        write(0,*) "for a likely explanation"
+        write(0,*) "TAXSIM: No records read." 
+        write(0,*) "Perhaps you didn't chose a file in the"
+        write(0,*) "dialog box, or perhaps it is a firewall problem."
+        write(0,*) "See  http://www.nber.org/taxsim/ftp-problem.html"
+        write(0,*) "for an explanation"
       endif
       stop
       end
@@ -430,8 +432,8 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
 
-      if(x(2).lt.1960.or.x(2).gt.2013) then
-          write(0,*) 'Federal tax calculator available 1960 - 2013 only'
+      if(x(2).lt.1960.or.x(2).gt.2023) then
+          write(0,*) 'Federal tax calculator available 1960 - 2023 only'
           goto 8
       endif
 

@@ -325,9 +325,11 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
      & " state ", data(6), " for year ",data(101)
 999   continue
       if(nrec.eq.0) then 
-        write(0,*) "TAXSIM: No records read. See:"
-        write(0,*) "  http://www.nber.org/taxsim/ftp-problem.html"
-        write(0,*) "for a likely explanation"
+        write(0,*) "TAXSIM: No records read." 
+        write(0,*) "Perhaps you didn't chose a file in the"
+        write(0,*) "dialog box, or perhaps it is a firewall problem."
+        write(0,*) "See  http://www.nber.org/taxsim/ftp-problem.html"
+        write(0,*) "for an explanation"
       endif
       stop
       end
@@ -735,7 +737,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 10/19/2012  extnd(67)          National Bureau of Economic Research
+c   Modified 10/19/2012  extnd(68)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -3483,7 +3485,7 @@ c taxable income
       endif
       taxinc = max(0.0d0,taxin1)
 c MSF wants to add an amount to taxable income
-      if(extnd(62).ne.0) taxinc = taxinc + extnd(62)
+      if(extnd(62).ne.0) taxinc = max(0.0d0,taxinc + extnd(62))
 c Don't itemize unless this is a benefit
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.
      &             data(4).eq.-2)then
@@ -3655,7 +3657,7 @@ c  no regular tax, only amt
       amtpi2=amtpi**(lawyr-2001.0d0)
       almtax = 0.
       if(lawyr.ge.2013) then
-         excl = filing(mstat,51900.,80750.,51900.,40375.)*
+         excl = filing(mstat,51900.,80800.,51900.,40400.)*
      & xndx/xndxa(2013)
       else if(lawyr.eq.2012) then
          excl = filing(mstat,50600.,78750.,50600.,39375.)
@@ -3746,6 +3748,7 @@ c Alternative tax net operating loss deduction
        endif
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
+      if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
       pref = max(0.0d0,addprf-zbr)
 c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
@@ -3753,7 +3756,7 @@ c Exclusion Phase-out
       if(lawyr.ge.1998.and.data(105).gt.0.0d0)
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))
       alminc = max(0.0d0,alminy-exclnt)
-      if(lawyr.eq.2013) almsp = 179500.
+      if(lawyr.ge.2013) almsp = 179500.
       if (lawyr.ge.1997) then
 c       cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
 	 g1250 = 0.
@@ -3832,23 +3835,24 @@ c line14 from sch D worksheet
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
          amtr25 = .25*(min(ltg,alminc) - xl46)
 	 tamt2 = amtr5 + amtr15 + amtr25
-c        if(lawyr.eq.2013) tamt2 = tamt2 + addtax
-         if(lawyr.ge.2013) then
-           if(nfile.eq.1) then
-             topbrk = 400000*xndx/xndxa(2013)
-           else if(nfile.eq.3) then   
-             topbrk = 425000*xndx/xndxa(2013)
-           else
-             topbrk = 450000*xndx/xndxa(2013)/sepret
-           endif
-	   addamt = 0.
-           if(amtnon.gt.topbrk) then
-             addamt = .05*ltg
-           else if (alminc.gt.topbrk) then
-	     addamt = .05*min(alminc-topbrk,ltg)
-	   endif
-	   tamt2 = tamt2 + addamt
-         endif
+         if(lawyr.ge.2013) tamt2 = tamt2 + addtax
+c         if(lawyr.ge.2013) then
+c           if(nfile.eq.1) then
+c             topbrk = 400000*xndx/xndxa(2013)
+c           else if(nfile.eq.3) then   
+c             topbrk = 425000*xndx/xndxa(2013)
+c           else
+c             topbrk = 450000*xndx/xndxa(2013)/sepret
+c           endif
+c	   addamt = 0.
+c	   cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+c           if(taxinc-cglong.gt.topbrk) then
+c             addamt = .05*ltg
+c           else if (taxinc.gt.topbrk) then
+c	     addamt = .05*min(taxinc-topbrk,ltg)
+c	   endif
+c	   tamt2 = tamt2 + addamt
+c         endif
 	 tamt = tamt1 + tamt2
         else
          if(alminc.le.almsp) then

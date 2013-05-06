@@ -1951,14 +1951,15 @@ c
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
-     8chcred,disab,amex,ssa,tax2, telcr,rent,tamt1,tamt2,bp,
+     8chcred,disab,amex,ssa,tax2, telcr,capinc,tamt1,tamt2,bp,
      9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,paddcr,raddcr,pold,rold,taxng,sch10,sch20,sch25,
-     &pdedy,bppamt,bppeic,crdlost,pedu,redu,xitamt,c148,c149,c150,
-     &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
+     &pxmp,rxmp,c133,c134,pold,rold,c137,c138,c139,c140,
+     &c141,c142,paddcr,raddcr,pedu,redu,xitamt,c148,c149,c150,
+     &rent,c152,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
+     &bppamt,bppeic,crdlost,comadd(92)
 c
       dimension data(255),dy(1997:2013),
      & eapct(2001:2013),exclds(1998:2013) 
@@ -3098,7 +3099,7 @@ c line14 from sch D worksheet
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
          amtr25 = .25*(min(ltg,alminc) - xl46)
 	 tamt2 = amtr5 + amtr15 + amtr25
-         if(lawyr.eq.2013) tamt2 = tamt2 + addtax
+         if(lawyr.ge.2013) tamt2 = tamt2 + addtax
 c         if(lawyr.ge.2013) then
 c           if(nfile.eq.1) then
 c             topbrk = 400000*xndx/xndxa(2013)
@@ -3631,9 +3632,7 @@ c	 if(data(91).gt.0.and.earnch.eq.0.)
 c Credit if no AMT
       crdnoa =credit
       if(taxbc.le.crdnoa) crdnoa = taxbc
-      if(extnd(15).ne.0.0d0) then
-        chcr1 = 0.
-      endif
+      if(extnd(15).ne.0.0d0) chcr1 = 0.
       taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
       if(lawyr.ge.2000) then
         dicare = 0.
@@ -3667,7 +3666,7 @@ c 2006 Refundable Credit for Federal Telephone Excise Tax Paid
       telcr = 0.
       if(lawyr.eq.2006.and.exemps.gt.0)telcr = 10*(min(exemps,4.0d0)+2.)
       tax = tax - telcr
-c Marty asked "No Taxes" 02/20/2008
+c Marty asked "No Taxes" 
       if(extnd(28).ne.0.0d0) tax = 0.
 c  taxsoi is the SOI definition of Total Tax, it does not include the
 c  refundable portion of the EITC

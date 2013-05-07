@@ -529,7 +529,7 @@ c      agi=max(0.0d0,comnew(2))
       end
 c  ALABAMA
 c  State 1   
-c  Updated through 2011
+c  Updated through 2012 
       subroutine altax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
 c     common/opts/intnet
@@ -727,8 +727,6 @@ c   minimum tax
 c1     format(1x,10f8.0)
       return
       end
-
-c
 c     ARIZONA
 c     State 3
 c    Updated through 2012
@@ -745,14 +743,15 @@ c    Updated through 2012
       dimension tab99s(2,5) , tab99h(2,5)
       dimension tab06s(2,5) , tab06h(2,5)
       dimension tab07s(2,5) , tab07h(2,5)
-      dimension ex(1995:2011),fag98m(4),fag98h(5)
-      dimension aif(1977:2011),rtab(1977:1994),rfrac(1977:1994)
+      dimension ex(1995:2012),fag98m(4),fag98h(5)
+      dimension aif(1977:2012),rtab(1977:1994),rfrac(1977:1994)
       dimension brkif(1977:1994), ptab(2,22),std(1990:2012)
-      dimension aif92(1992:2011)
-      data aif92/1.0525d0, 1.0845d0, 1.118d0, 1.147d0, 1.1795d0, 
-     &  1.212d0, 1.245d0,  1.266d0 , 1.2895d0,1.3295d0,1.373d0,
-     &  1.395d0, 1.427d0,  1.4595d0, 1.505d0 ,1.564d0 ,1.5995d0,
-     &  1.668d0,2*1.6955d0/
+      dimension aif92(1992:2012)
+      data aif92/
+     &  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,  1.212d0,
+     &  1.245d0 , 1.266d0 , 1.2895d0, 1.3295d0, 1.373d0 ,  1.395d0,
+     &  1.427d0 , 1.4595d0, 1.505d0 , 1.564d0 , 1.5995d0,  1.668d0,
+     &2*1.6955d0, 1.7365d0/
       data proptb /  1750.0d0, 225.0d0, 1850.0d0, 215.0d0, 1950.0d0,
      &      206.0d0, 2050.0d0, 250.0d0, 2150.0d0, 185.0d0, 2250.0d0, 
      &      175.0d0, 2350.0d0, 165.0d0, 2450.0d0, 155.0d0, 2550.0d0,
@@ -821,11 +820,11 @@ c    Updated through 2012
      & 4*100.0d0,85.0d0,6*70.0d0/
       data aif/1.00d0, 1.1010d0, 1.2260d0, 1.4220d0, 1.5890d0,
      & 1.7290d0, 1.7590d0, 1.8340d0,1.9410d0, 1.9960d0, 2.0450d0,
-     &2.1250d0, 2.2290d0, 22*1.0d0/
+     &2.1250d0, 2.2290d0, 23*1.0d0/
       data rfrac/7*.10d0,11*.050d0/
       data brkif/6*1.0d0, 1.10170d0, 1.0610d0, 1.1230d0, 1.1550d0,
      & 1.1830d0, 1.2290d0, 1.290d0, 5*1.0d0/
-      data ex/ 3*30.0d0,14*40.0d0/
+      data ex/ 3*30.0d0,15*40.0d0/
       data std/5*3500.0d0,6*3600.0d0,4*4050.0d0,4125.0d0,4247.0d0,
      & 4373.0d0,4521.0d0,2*4677.0d0,4703.0d0,4833.0d0/
 c Tax Law is the same for 1995 and 1996
@@ -904,7 +903,7 @@ c itemized deduction=federal itemized deduct
      & reduce = 2*min(.8*xitded,.03*(agi-phas92))/3.
           if(law.eq.2008.or.law.eq.2009)
      & reduce = min(.8*xitded,.03*(agi-phas92))/3.
-          if(law.eq.2010)
+          if(law.ge.2010.and.law.le.2012)
      & reduce = 0
           xitded = xitded-reduce
         endif
@@ -1055,7 +1054,7 @@ c Credit For Increased Excise Taxes  2001+
       end
 c  ARKANSAS
 c  State 4
-c  Updated through 2011
+c  Updated through 2012
       subroutine artax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -1063,14 +1062,15 @@ c  Updated through 2011
       dimension data(255),comnew(255)
       dimension tab(2,6),tab99(2,6),tab00(2,6),tab01(2,6),tab02(2,6),
      &tab03(2,6),tab04(2,6),tab05(2,6),tab06(2,6),tab07(2,6),tab08(2,6),
-     &tab09(2,6),tab11(2,6)
+     &tab09(2,6),tab11(2,6),tab12(2,6)
       dimension tabst1(2,10),tabst2(2,12)
-      real aif92(1992:2011),pcr(1987:2011)
+      real aif92(1992:2012),pcr(1987:2012)
       integer sep
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,  1.2660d0 , 1.28950d0,1.32950d0,1.3730d0,
-     & 1.3950d0, 1.4270d0,  1.45950d0, 1.5050d0 ,1.5640d0 ,1.59950d0,
-     & 1.6680d0,2*1.69550d0/
+      data aif92/
+     &  1.0525d0, 1.0845d0, 1.1180d0, 1.1470d0, 1.1795d0, 1.2120d0,
+     &  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0, 1.3950d0,
+     &  1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0, 1.6680d0,
+     &2*1.6955d0, 1.7365d0/
       data tab / 3000.0d0, 1.0d0, 6000.0d0, 2.50d0, 9000.0d0, 3.50d0,
      & 15000.0d0, 4.50d0,  25000.0d0, 6.0d0, 1.e20, 7.0d0 /
       data tab99 /3100.0d0,1.0d0,6100.0d0,2.50d0,9200.0d0,3.50d0,
@@ -1097,6 +1097,8 @@ c  Updated through 2011
      & 19600.0d0, 4.50d0,32600.0d0, 6.0d0, 1.e20, 7.0d0/
       data tab11 / 4000.0d0, 1.0d0, 8000.0d0, 2.50d0,11900.0d0,3.50d0,
      & 19900.0d0, 4.50d0,33200.0d0, 6.0d0, 1.e20, 7.0d0/
+      data tab12 / 4100.0d0, 1.0d0, 8200.0d0, 2.50d0,12200.0d0,3.50d0,
+     & 20400.0d0, 4.50d0,34000.0d0, 6.0d0, 1.e20, 7.0d0/
       data tabst1 /       3000.0d0,  .90d0, 4000.0d0, 1.70d0,
      & 5000.0d0, 2.20d0 , 6000.0d0, 2.30d0, 7000.0d0, 2.50d0,
      &10000.0d0, 3.150d0,16000.0d0, 4.50d0,17000.0d0, 5.90d0,
@@ -1106,7 +1108,7 @@ c  Updated through 2011
      &10000.0d0, 3.90d0,15000.0d0, 4.50d0,16000.0d0,5.20d0,
      &24000.0d0, 6.0d0 ,25000.0d0, 6.50d0, 1.e20, 7.0d0/
 c Personal Credit   (data for years 1987-2006)
-      data pcr/18*20.0d0,21.0d0,22.0d0,5*23.0d0/
+      data pcr/18*20.0d0,21.0d0,22.0d0,6*23.0d0/
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -1171,8 +1173,14 @@ c non-itemizer charitable contribution
       phas92=100000./data(3)
       if(law.ge.1992) phas92=100000.*aif92(law)/data(3)
       if(agi.gt.phas92.and.law.ge.1991) then
+        if(law.le.2008) then
           reduce = min(.8*xitded,.03*(agi-phas92))
-c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2010
+c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
+        else if(law.eq.2009) then
+          reduce = min(.8*xitded,.01*(agi-phas92))
+        else if(law.ge.2010.and.law.le.2012) then
+	  reduce = 0.
+        endif
           xitded = xitded-reduce
       endif
       if(ided.eq.-2) xitded=0
@@ -1300,6 +1308,13 @@ c For taxpayers who take itemized deductions before 1998
            call look(tab11,taxinw,6,n,statw,1.0d0,0.0d0,rt,data)
 	   statax = min(statax,stath+statw)
          endif
+      elseif(law.eq.2012) then
+         call look(tab12,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+         if(mst.eq.2.and.agi.gt.0) then
+           call look(tab12,taxinh,6,n,stath,1.0d0,0.0d0,rt,data)
+           call look(tab12,taxinw,6,n,statw,1.0d0,0.0d0,rt,data)
+	   statax = min(statax,stath+statw)
+         endif
       endif
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax
@@ -1347,42 +1362,56 @@ c for years 1998-2002 NOTE: The standard deduction and
 c the working taxpayer credit are incorporated into
 c the low income tax table.
       if(sep.eq.1.and.law.ge.1991)then
-        if(mst.eq.1.and.agi.le.11400.) then
-         if(law.le.1997) then
+        if(mst.eq.1) then
+c 1997 and before single
+	 if(law.le.1997) then
           if(agi.le.5500) statax=0.
           if(agi.gt.5500.and.agi.le.8400)statax = 26 + (agi-5500)*.01
           if(agi.gt.8400.)statax = 106 + (agi-8400)*.02
+c 1998 - 2006 single
          else if(law.ge.1998.and.law.le.2006) then
           if(agi.le.7800) statax = 0.
           if(agi.gt.7800.and.agi.le.11400)statax = 21. + (agi-7800)*.034
+c 2007 single
        	 else if(law.eq.2007) then
           if(agi.le.10200) statax = 0.
           if(agi.gt.10200.and.agi.le.13500)statax = 29.+
      &	  (agi-10200)*.073939394
+c 2008 single
       	 else if(law.eq.2008) then
           if(agi.le.10506) statax = 0.
           if(agi.gt.10506.and.agi.le.13900)statax = 33. + 
      &	  (agi-10506)*.07424867          
+c 2009 single
 	 else if(law.eq.2009) then
           if(agi.le.10526) statax = 0.
           if(agi.gt.10526.and.agi.le.13800)statax = 32. + 
      &	  (agi-10526)*.068
+c 2010 single
 	 else if(law.eq.2010) then
           if(agi.le.10681) statax = 0.
           if(agi.gt.10681.and.agi.le.14000)statax = 33. + 
      &	  (agi-10681)*.075
+c 2011 single
          else if(law.eq.2011) then
           if(agi.le.10940) statax = 0.
           if(agi.gt.10940.and.agi.le.14400)statax = 35. + 
      &	  (agi-10940)*.075
+c 2012 single
+        else if(law.eq.2012) then
+          if(agi.le.11220) statax = 0.
+          if(agi.gt.11220.and.agi.le.14800)statax = 36. + 
+     &	  (agi-11220)*.075
          endif         
         else if(mst.eq.2.or.mst.eq.5) then
+c 1997 and before married
          if(law.le.1997) then
           if(agi.le.10000) statax = 0.
           if(agi.gt.10000.and.agi.le.13000)statax = 71. + 
      &	  (agi-10000)*.01467
           if(agi.gt.13000.and.agi.le.16200)statax = 230. + 
      &	  (agi-13000)*.03
+c 1998 - 2006 married
          else if(law.ge.1998.and.law.le.2006) then
            if(agi.le.15500) then
               statax = 0.
@@ -1391,6 +1420,7 @@ c the low income tax table.
            else if(agi.le.16200..and.agi.gt.16000) then
               statax = 114.+(agi-16000)*.02
            endif
+c 2007 married
          else if(law.eq.2007) then
            if(data(8).le.1) then
              if(agi.le.17200) then
@@ -1405,6 +1435,7 @@ c the low income tax table.
                 statax = 97. + (agi-20700)*.123333
 	     endif
            endif
+c 2008 married
          else if(law.eq.2008) then
            if(data(8).le.1) then
              if(agi.le.17716.) then
@@ -1419,6 +1450,7 @@ c the low income tax table.
                 statax = 107. + (agi-21321)*.124198
              endif
            endif
+c 2009 married
 	 else if(law.eq.2009) then
            if(data(8).le.1) then
              if(agi.le.17749.) then
@@ -1433,6 +1465,7 @@ c the low income tax table.
                 statax = 107. + (agi-21362.)*.1235
              endif
            endif
+c 2010 married
 	 else if(law.eq.2010) then
            if(data(8).le.1) then
              if(agi.le.18011.) then
@@ -1447,6 +1480,7 @@ c the low income tax table.
                 statax = 108. + (agi-21676)*.124755
              endif
            endif
+c 2011 married
 	 else if(law.eq.2011) then
            if(data(8).le.1) then
              if(agi.le.18448.) then
@@ -1461,8 +1495,24 @@ c the low income tax table.
                 statax = 112. + (agi-22202)*.1243
              endif
            endif
+c 2012 married
+  	 else if(law.eq.2012) then
+           if(data(8).le.1) then
+             if(agi.le.18992.) then
+                statax = 0.
+             else if(agi.gt.18922.and.agi.le.23600) then
+                statax = 81. + (agi-18922.)*.113
+             endif
+           else if(data(8).ge.2) then
+             if(agi.le.22773) then
+                statax = 0.
+             else if(agi.gt.22773.and.agi.le.29400) then
+                statax = 116. + (agi-22773)*.1257
+             endif
+           endif
          endif
         else if(mst.eq.4.or.mst.eq.7) then
+c 1997 and before hoh
          if(law.le.1997) then
            if(agi.le.7200.) then
              statax=0.
@@ -1471,6 +1521,7 @@ c the low income tax table.
            else if(agi.le.16200..and.agi.gt.11600) then
              statax=189.+(agi-11600)*.03
            endif
+c 1998-2006 hoh
          else if (law.ge.1998.and.law.le.2006) then
            if(agi.le.12100.) then
               statax = 0.
@@ -1481,35 +1532,63 @@ c the low income tax table.
            else if(agi.le.16100.and.agi.gt.15200) then
                statax = 200.5+(agi-15200)*.025
            endif
+c 2007 hoh
 	 else if (law.eq.2007) then
            if(agi.le.14500.) then
               statax = 0.
 	   else if(agi.gt.14500..and.agi.le.19000) then
               statax = 59. + (agi-14500.)*.102666
            endif
+c 2008 hoh
 	 else if (law.eq.2008) then
            if(agi.le.14935.) then
               statax = 0.
            else if(agi.gt.14935..and.agi.le.19400) then
               statax = 67. + (agi-14935.)*.103471
            endif
+c 2009 hoh
 	 else if (law.eq.2009) then
            if(agi.le.14963.) then
               statax = 0.
            else if(agi.gt.14963..and.agi.le.19300) then
               statax = 66. + (agi-14963.)*.104
            endif
+c 2010 hoh
 	 else if (law.eq.2010) then
            if(agi.le.15184) then
               statax = 0.
            else if(agi.gt.15184..and.agi.le.19600) then
               statax = 67. + (agi-15184)*.1046
            endif
+c 2011 hoh
 	 else if (law.eq.2011) then
-           if(agi.le.18539.) then
-              statax = 0.
-           else if(agi.gt.18539..and.agi.le.22900) then
-              statax = 97. + (agi-18540)*.1365
+	   if(data(8).le.1) then
+             if(agi.le.15552) then
+                statax = 0.
+             else if(agi.gt.15552.and.agi.le.20200) then
+                statax = 70. + (agi-15552)*.104
+             endif
+	   else
+             if(agi.le.18539.) then
+                statax = 0.
+             else if(agi.gt.18539..and.agi.le.22900) then
+                statax = 97. + (agi-18540)*.1365
+             endif
+           endif
+c 2012 hoh
+	 else if (law.eq.2012) then
+	   if(data(8).le.1) then
+             if(agi.le.15952.) then
+                statax = 0.
+             else if(agi.gt.15952.and.agi.le.20800) then
+                statax = 72. + (agi-15952)*.104
+             endif
+           else
+             if(agi.le.19016) then
+                statax = 0.
+             else if(agi.gt.19016.and.agi.le.23500) then
+                statax = 100. + (agi-19016)*.136
+             endif
            endif
          endif
         endif
@@ -1525,7 +1604,7 @@ c Total Personal Credits
         if(mst.eq.4.or.mst.eq.7) gcred=gcred+pcr(law)
       endif
 c Child Care Credit
-      dep =min(data(8),2.0d0)
+      dep = min(data(8),2.0d0)
       child = min(comnew(53),max(0.0d0,comnew(52)-data(34)))
       if(law.ge.1998) then
          chcr = max(0.0d0,.2*child)
@@ -1541,32 +1620,36 @@ c Child Care Credit
 c   CALIFORNIA
 c   State 5
 c 
-c   Updated to 2011
+c   Updated to 2012
       subroutine catax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),aif(1977:2011)
+      dimension data(255),comnew(255),aif(1977:2012)
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)
       dimension tab1s(2,11), tab1h(2,11), tab2s(2,6), tab2h(2,6)
-      dimension rtabm(1977:1992),rtabs(1977:1992), xmpaif(1977:2011)
-      dimension xmpdep(1998:2011),aiftab(1977:2011)
+      dimension rtabm(1977:1992),rtabs(1977:1992), xmpaif(1977:2012)
+      dimension xmpdep(1998:2012),aiftab(1977:2012),aifrent(1998:2012)
       double precision lowtab(2,6), ltab2(2,6)
       dimension  amtaxh(2,12), amtaxs(2,12), aiflow(1977:1994),
      & aifren(1991:1992),aif1(1994:1998),
-     & aif2(1991:1998),ak(1994:1998),aifded(1991:2011)
+     & aif2(1991:1998),ak(1994:1998),aifded(1991:2012)
       dimension tab91h(2,8), tab91s(2,8), tab4h(2,8), tab4s(2,8)
       dimension tab96h(2,6), tab96s(2,6), tab5h(2,6), tab5s(2,6),
-     &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6)
+     &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),
+     &tab12h(2,9), tab12s(2,9)
       double precision ira, iralim, iramax,keogh,kghlim,kghmax,
      &lowcr,noncr
       integer sep,hoh
+      data aifrent/   1.0d0     ,  1.026d0  ,  1.063960d0,  1.120360d0,
+     &1.137160d0,     1.162160d0,  1.19820d0,  1.231760d0,  1.290880d0,
+     &1.330880d0,     1.357440d0,  1.37648d0,  1.388880d0,2*1.426360d0/
       data aifded/   1.0d0     ,  1.0360d0  ,  1.06190d0 ,  1.074640d0,
      &1.099360d0,    1.116950d0,  1.141520d0,  1.167770d0,  1.198130d0,
      &1.242460d0,    1.308310d0,  1.327930d0,  1.357140d0,  1.399210d0,
      &1.438390d0,    1.507430d0,  1.554160d0,  1.631870d0,  1.607390d0,
-     &1.621850d0,    1.665650d0/
+     &1.621850d0,    1.665650d0,  1.69730d0 /
 c need to multiply tax brackets by infl. adj. factor
       data tab77s/2000.0d0,  1.0d0,  3500.0d0,  2.0d0,5000.0d0,3.0d0,
      & 6500.0d0,  4.0d0, 8000.0d0,  5.0d0,  9500.0d0,  6.0d0,
@@ -1634,14 +1717,25 @@ c need to multiply tax brackets by infl. adj. factor
      & 0.0d0, 8.0d0, 1.e20, 9.30d0/
       data tab11h/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0,0.0d0,6.0d0, 
      & 0.0d0, 8.0d0, 1.e20, 9.30d0/
+c 2012 CA tax rate schedule -- 9 bracket rates
+      data tab12s/ 
+     &   7455.0d0, 1.0d0 , 17676.0d0, 2.0d0 , 27897.0d0, 4.0d0 ,
+     &  38726.0d0, 6.0d0 , 48942.0d0, 8.0d0 ,250000.0d0, 9.30d0,
+     & 300000.0d0,10.3d0 ,500000.0d0,11.3d0 ,1.e20     , 12.3d0/
+      data tab12h/
+     &  14920.0d0, 1.0d0 , 35351.0d0, 2.0d0 , 45571.0d0, 4.0d0, 
+     &  56400.0d0, 6.0d0 , 66618.0d0, 8.0d0 ,340000.0d0, 9.30d0,
+     & 408000.0d0,10.3d0 ,680000.0d0,11.3d0 , 1.e20    , 12.3d0/
+c
       data rtabm/2* 37.0d0,11*137.0d0,3*120.0d0/
       data rtabs/2*37.0d0,14*60.0d0/
       data xmpdep/253.0d0,227.0d0,235.0d0,247.0d0,251.0d0,257.0d0,
-     & 265.0d0,272.0d0,285.0d0,294.0d0,309.0d0,98.0d0,99.0d0,315.0d0/
+     & 265.0d0,272.0d0,285.0d0,294.0d0,309.0d0,98.0d0,99.0d0,315.0d0,
+     & 321.0d0/
       data xmpaif/10*0.0d0, 1.020d0, 1.040d0, 1.10d0, 1.160d0, 1.20d0,
      & 1.240d0, 1.280d0, 1.30d0, 1.320d0,1.340d0,1.360d0,1.40d0,1.440d0,
      & 1.50d0,1.580d0,1.60d0,1.640d0,1.70d0,1.740d0,1.820d0,1.880d0,
-     &1.980d0,1.960d0,1.980d0,2.040d0/
+     &1.980d0,1.960d0,1.980d0,2.040d0,2.080d0/
 c     in order to get correct revenue estimates, must take account of
 c     the fact that the inflation factors vary slightly
       data aif/1.0d0, 1.0520d0, 1.10d0, 1.290d0, 1.40d0, 1.530d0,
@@ -1650,13 +1744,13 @@ c     the fact that the inflation factors vary slightly
      & 2.4870d0, 2.5270d0, 2.5830d0, 2.6420d0, 2.7110d0,
      & 2.8110d0, 2.960d0,  3.0040d0, 3.0700d0, 3.1650d0, 
      & 3.2540d0, 3.4100d0, 3.5160d0, 3.6920d0, 3.6370d0,
-     & 3.670d0,  3.7690d0/
+     & 3.670d0,  3.7690d0, 3.8410d0/
       data aiftab/ 1.0d0, 1.0520d0, 1.10d0, 1.3190d0, 1.430d0, 1.0d0, 
      & .9870d0, 1.0320d0, 1.08570d0, 1.1250d0, 1.0d0,1.0480d0,
      &1.10140d0,1.1530d0, 1.0d0,1.0360d0,1.0620d0, 1.0750d0,
      &1.09945380d0,1.0d0, 1.02180d0,1.04540d0,1.0720d0,1.1120d0,
      &1.1710d0,1.18867150d0,1.2150d0,1.2530d0,1.28740d0,1.3490d0,
-     &1.39120d0,1.460470d0,1.4390d0,1.45150d0,1.4910d0/
+     &1.39120d0,1.460470d0,1.4390d0,1.45150d0,1.4910d0,1.520d0/
       data aiflow/8*0.0d0, 1.0d0, 1.0350d0, 1.0720d0, 1.120d0,
      & 6*1.180d0/
       data aif1/3*1.0d0, 1.1250d0,1.43150d0/
@@ -1816,7 +1910,7 @@ c        endif
           tab9s(1,i)=tab96s(1,i)*aiftab(law)*ajnt
           tab9h(1,i)=tab96h(1,i)*aiftab(law)
 45      continue
-      else if(law.ge.2011) then
+      else if(law.eq.2011) then
         do 50 i=1,5
           tab11s(1,i)=tab96s(1,i)*aiftab(law)*ajnt
           tab11h(1,i)=tab96h(1,i)*aiftab(law)
@@ -1857,11 +1951,17 @@ c        endif
         else
           call look(tab9h,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
         endif
-      else if(law.ge.2011) then
+      else if(law.eq.2011) then
         if(hoh.ne.1)then
           call look(tab11s,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
         else
           call look(tab11h,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
+        endif
+      else if(law.eq.2012) then
+        if(hoh.ne.1)then
+          call look(tab12s,taxinc,9,n,statax,1.0d0,0.0d0,rt,data)
+        else
+          call look(tab12h,taxinc,9,n,statax,1.0d0,0.0d0,rt,data)
         endif
       endif
       if(law.le.1986) then
@@ -1994,11 +2094,8 @@ c alternative minimum tax
       amt=max(0.0d0,amt-statax)
       statax=statax+iratax+amt
 c rent cred independent of income or rent paid
-c
-c Due to a tax law change , renter's credit has been eliminated
-c since 1993 . A taxpayer may not claim the credit on your
-c personal income tax return
-c
+c Due to a tax law change, renter's credit was eliminated in 1993. 
+c 1998 -- a credit is back
       rcred = 0.
       if(law.le.1978.and.law.ge.1977) then
          rcred = rtabs(law)*renter(data,comnew)
@@ -2020,6 +2117,11 @@ c
          if(agi.le.40000.*aifren(law))
      &          rcred =      rtabm(law) * renter(data,comnew)
        endif
+      else if(law.ge.1998) then
+          jrent = 2
+	  if(data(2).eq.1.or.data(3).eq.2) jrent = 1
+          if(agi.le.25000*data(7)*aifrent(law)) 
+     &	  rcred = jrent*60.** renter(data,comnew)        
       endif
       statax = max(0.0d0,statax-rcred)
       statax = statax - chcr
@@ -2029,7 +2131,7 @@ c
 c  COLORADO
 c  State 6
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine cotax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -2038,7 +2140,7 @@ c  Updated through 2011
       integer ym,dm
       dimension data(255), comnew(255), crtab(2,3)
       dimension pmax(1977:1997,4),ylim(1977:1997,2),fmax(1977:1997,4),
-     & pnsion(1977:2011)
+     & pnsion(1977:2012)
       dimension tab77(2,11),aif(1977:1986),tab79(2,11),tab84(2,11)
       dimension surtax(1977:1986),subtr(2000:2001),xmar(2000:2002)
       data subtr/ 1200.0d0,1500.0d0/
@@ -2065,13 +2167,13 @@ c   max credit, income exemption for married & single, rent percent
      & 3000.0d0,2*3300.0d0, 18*5000.0d0,  3*.10d0,18*.20d0/
 c fmax contains the same for fuel tax credit
       data fmax/21*160.0d0, 4300.0d0,2*6700.0d0,18*8700.0d0,3000.0d0,
-     & 2*3300.0d0,18*5000.0d0, .040d0,20*.0640d0/
+     & 2*3300.0d0,18*5000.0d0, .04d0,20*.064d0/
 c ylim contains income limits for the property tax & fuel credit
       data ylim/8300.0d0,2*10800.0d0,18*11200.0d0,3*7300.0d0,
      & 18*7500.0d0/
       data crtab / 3000.0d0, 16.0d0, 4000.0d0, 11.0d0, 1.e20, 7.0d0 /
       data pnsion/3000.0d0,4000.0d0,3*5000.0d0,18*20000.0d0,
-     & 12*24000.0d0/
+     & 13*24000.0d0/
       mst = data(2)
       txp = data(7)
       if(law.le.1986) then
@@ -2360,7 +2462,7 @@ c2     format(6(1x,a8))
       end
 c  CONNECTICUT
 c  State 7
-c  Updated through 2011
+c  Updated through 2012
 c  until 1991 Connecticut just had tax on cap gains,interest & dividends.
 c  In 1991 Connecticut enacted a flat rate income tax
       subroutine cttax(data,comnew,statax,law)
@@ -2368,7 +2470,7 @@ c  In 1991 Connecticut enacted a flat rate income tax
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),
-     & tab89(2,14), tab91(2,14), prop(1996:2010),
+     & tab89(2,14), tab91(2,14), prop(1996:2012),
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),
      & tab97s(2,2),tab97h(2,2),tab97m(2,2),
      & tab98s(2,2),tab98h(2,2),tab98m(2,2),
@@ -2376,126 +2478,95 @@ c  In 1991 Connecticut enacted a flat rate income tax
      & tab03s(2,2),tab03h(2,2),tab03m(2,2),
      & tab09s(2,3),tab09h(2,3),tab09m(2,3),
      & tab11s(2,6),tab11h(2,6),tab11m(2,6)
-      dimension Bsin(2,5),Bhead(2,5),Bjoin(2,5)
-      dimension B95sin(2,28),B00sin(2,28),B95hed(2,28),B95joi(2,28)
-      dimension data(255),comnew(255),B01sin(2,28),B02sin(2,28),
-     &B04sin(2,28),B07sin(2,28),B08sin(2,28)
+      dimension Bsin(2,6),Bhead(2,6),Bjoin(2,6)
+      dimension B95sin(2,29),B00sin(2,29),B95hed(2,29),B95joi(2,29)
+      dimension data(255),comnew(255),B02sin(2,29),
+     &B04sin(2,29),B07sin(2,29),B08sin(2,29),B12sin(2,29)
       double precision inctax
       integer sep
 c arrays for Tax Table B through 1994 :Personal Tax Credit Percentages
-      data Bsin/15001.0d0,.750d0,20001.0d0,.350d0,25001.0d0,.150d0,
-     & 48000.0d0,.100d0,48001.0d0,0.0d0/
-      data Bhead/24001.0d0,.750d0,34001.0d0,.350d0,44001.0d0,.150d0,
-     & 74000.0d0,.100d0,74001.0d0,0.0d0/
-      data Bjoin/30001.0d0,.750d0,40001.0d0,.350d0,50001.0d0,.150d0,
-     & 96000.0d0,.100d0,96001.0d0,0.0d0/
+      data Bsin/12000.0d0,1.0d0, 15000.0d0,.75d0,20000.0d0,.35d0,
+     &          25000.0d0,.15d0, 48000.0d0,.10d0,1.e20,.0d0/
+      data Bhead/19000.0d0,1.0d0,24000.0d0,.75d0,34000.0d0,.35d0,
+     &           44000.0d0,.15d0,74000.0d0,.10d0,1.e20,.0d0/
+      data Bjoin/24000.0d0,1.0d0, 30000.0d0,.75d0,40000.0d0,.35d0,
+     &           50000.0d0,.15d0, 96000.0d0,.10d0,1.e20,.0d0/
 c arrays for Tax Table B since 1995 :Personal Tax Credit Percentages
-      data B95sin/15001.0d0,.750d0,15501.0d0,.700d0,16001.0d0,.650d0,
-     & 16501.0d0,0.600d0, 17001.0d0,.550d0,17501.0d0,.500d0,18001.0d0,
-     &.450d0,18501.0d0,.40d0 ,20001.0d0,.350d0,
-     & 20501.0d0,.30d0 ,21001.0d0,.250d0,21501.0d0,.20d0 ,25001.0d0,
-     &.150d0,25501.0d0,.140d0,
-     & 26001.0d0,.130d0,26501.0d0,.120d0,27001.0d0,.110d0,48001.0d0,
-     &.10d0 ,48501.0d0,.090d0,
-     & 49001.0d0,.080d0,49501.0d0,.070d0,50001.0d0,.060d0,50501.0d0,
-     &.050d0,51001.0d0,.040d0,
-     & 51501.0d0,.030d0,52001.0d0,.020d0,52501.0d0,.010d0,52501.0d0,
-     &0.0d0 /
-      data B95hed/24001.0d0,.750d0,24501.0d0,.700d0,25001.0d0,.650d0,
-     & 25501.0d0,0.600d0,
-     & 26001.0d0,.550d0,26501.0d0,.5d0,27001.0d0,.450d0,27501.0d0,
-     &.40d0 ,34001.0d0,.350d0,
-     & 34501.0d0,.30d0 ,35001.0d0,.250d0,35501.0d0,.20d0 ,44001.0d0,
-     &.150d0,44501.0d0,.140d0,
-     & 45001.0d0,.130d0,45501.0d0,.120d0,46001.0d0,.110d0,74001.0d0,
-     &.10d0 ,74501.0d0,.090d0,
-     & 75001.0d0,.080d0,75501.0d0,.070d0,76001.0d0,.060d0,76501.0d0,
-     &.050d0,77001.0d0,.040d0,
-     & 77501.0d0,.030d0,78001.0d0,.020d0,78501.0d0,.010d0,78501.0d0,
-     &0.0d0 /
-      data B95joi/30001.0d0,.750d0,30501.0d0,.700d0,31001.0d0,.650d0,
-     & 31501.0d0,0.600d0,32001.0d0,.550d0,32501.0d0,.500d0,33001.0d0,
-     &.450d0,33501.0d0,.40d0 ,40001.0d0,.350d0,
-     & 40501.0d0,.30d0 ,41001.0d0,.250d0,41501.0d0,.20d0 ,50001.0d0,
-     &.150d0,50501.0d0,.140d0,
-     & 51001.0d0,.130d0,51501.0d0,.120d0,52001.0d0,.110d0,96001.0d0,
-     &.10d0 ,96501.0d0,.090d0,
-     & 97001.0d0,.080d0,97501.0d0,.070d0,98001.0d0,.060d0,98501.0d0,
-     &.050d0,99001.0d0,.040d0,
-     & 99501.0d0,.030d0,100001.0d0,.020d0,100500.0d0,.010d0,100501.0d0,
-     &.0d0 /
-      data B00sin/15301.0d0,.750d0,15801.0d0,.700d0,16301.0d0,.650d0,
-     & 16801.0d0,0.600d0,
-     & 17301.0d0,.550d0,17801.0d0,.500d0,18301.0d0,.450d0,18801.0d0,
-     &.40d0 ,20401.0d0,.350d0,
-     & 20901.0d0,.30d0 ,21401.0d0,.250d0,21901.0d0,.20d0 ,25501.0d0,
-     &.150d0,26001.0d0,.140d0,
-     & 26501.0d0,.130d0,27001.0d0,.120d0,27501.0d0,.110d0,49001.0d0,
-     &.10d0 ,49501.0d0,.090d0,
-     & 50001.0d0,.080d0,50501.0d0,.070d0,51001.0d0,.060d0,51501.0d0,
-     &.050d0,52001.0d0,.040d0,
-     & 52501.0d0,.030d0,53001.0d0,.020d0,53500.0d0,.010d0,53501.0d0,
-     &.0d0 /
-      data B01sin/15901.0d0,.750d0,16401.0d0,.700d0,16901.0d0,.650d0,
-     &17401.0d0,0.600d0,
-     & 17901.0d0,.550d0,18401.0d0,.500d0,18901.0d0,.450d0,19401.0d0,
-     &.40d0 ,21301.0d0,.350d0,
-     & 21801.0d0,.30d0 ,22301.0d0,.250d0,22801.0d0,.20d0 ,26601.0d0,
-     &.150d0,27101.0d0,.140d0,
-     & 27601.0d0,.130d0,28101.0d0,.120d0,28601.0d0,.110d0,51001.0d0,
-     &.10d0 ,51501.0d0,.090d0,
-     & 52001.0d0,.080d0,52501.0d0,.070d0,53001.0d0,.060d0,53501.0d0,
-     &.050d0,54001.0d0,.040d0,
-     & 54501.0d0,.030d0,55001.0d0,.020d0,55500.0d0,.010d0,53501.0d0,
-     &.0d0 /
-      data B02sin/15601.0d0,.750d0,16101.0d0,.700d0,16601.0d0,.650d0,
-     & 17101.0d0,0.60d0,
-     & 17601.0d0,.550d0,18101.0d0,.500d0,18601.0d0,.450d0,19101.0d0,
-     &.40d0 ,20801.0d0,.350d0,
-     & 21301.0d0,.30d0 ,21801.0d0,.250d0,22301.0d0,.20d0 ,26001.0d0,
-     &.150d0,26501.0d0,.140d0,
-     & 27001.0d0,.130d0,27501.0d0,.120d0,28001.0d0,.110d0,50001.0d0,
-     &.10d0 ,50501.0d0,.090d0,
-     & 51001.0d0,.080d0,51501.0d0,.070d0,52001.0d0,.060d0,52501.0d0,
-     &.050d0,53001.0d0,.040d0,
-     & 53501.0d0,.030d0,54001.0d0,.020d0,54500.0d0,.010d0,54501.0d0,
-     &.0d0 /
-      data B04sin/15751.0d0,.750d0,16251.0d0,.70d0,16751.0d0,.650d0,
-     & 17251.0d0,0.60d0,
-     & 17751.0d0,.550d0,18251.0d0,.50d0,18751.0d0,.450d0,19251.0d0,
-     &.40d0 ,21051.0d0,.350d0,
-     & 21551.0d0,.30d0 ,22051.0d0,.250d0,22551.0d0,.20d0 ,26301.0d0,
-     &.150d0,26801.0d0,.140d0,
-     & 27301.0d0,.130d0,27801.0d0,.120d0,28301.0d0,.110d0,50501.0d0,
-     &.10d0 ,51001.0d0,.090d0,
-     & 51501.0d0,.080d0,52001.0d0,.070d0,52501.0d0,.060d0,53001.0d0,
-     &.050d0,53501.0d0,.040d0,
-     & 54001.0d0,.030d0,54501.0d0,.020d0,55500.0d0,.010d0,54501.0d0,
-     &.0d0 /
-       data B07sin/15901.0d0,.750d0,16401.0d0,.70d0,16901.0d0,.650d0,
-     & 17401.0d0,0.60d0,
-     & 17901.0d0,.550d0,18401.0d0,.50d0,18901.0d0,.450d0,19401.0d0,
-     &.40d0 ,21301.0d0,.350d0,
-     & 21801.0d0,.30d0 ,22301.0d0,.250d0,22801.0d0,.20d0 ,26601.0d0,
-     &.150d0,27101.0d0,.140d0,
-     & 27601.0d0,.130d0,28101.0d0,.120d0,28601.0d0,.110d0,51001.0d0,
-     &.10d0 ,51501.0d0,.090d0,
-     & 52001.0d0,.080d0,52501.0d0,.070d0,53001.0d0,.060d0,53501.0d0,
-     &.050d0,54001.0d0,.040d0,
-     & 54501.0d0,.030d0,55001.0d0,.020d0,55500.0d0,.010d0,55501.0d0,
-     &.0d0 /
-       data B08sin/16301.0d0,.750d0,16801.0d0,.70d0,17301.0d0,.650d0,
-     & 17801.0d0,0.60d0,
-     & 18301.0d0,.550d0,18801.0d0,.500d0,19301.0d0,.450d0,19801.0d0,
-     &.40d0 ,21701.0d0,.350d0,
-     & 22201.0d0,.30d0 ,22701.0d0,.250d0,23201.0d0,.20d0 ,27101.0d0,
-     &.150d0,27601.0d0,.140d0,
-     & 28101.0d0,.130d0,28601.0d0,.120d0,29101.0d0,.110d0,52001.0d0,
-     &.10d0 ,52501.0d0,.090d0,
-     & 53001.0d0,.080d0,53501.0d0,.070d0,54001.0d0,.060d0,54501.0d0,
-     &.050d0,55001.0d0,.040d0,
-     & 55501.0d0,.030d0,56001.0d0,.020d0,56500.0d0,.010d0,56501.0d0,
-     &.0d0 /
+      data B95sin/12000.0d0,1.0d0,
+     &  15000.0d0,.75d0,15500.0d0,.7d0 ,16000.0d0,.65d0,16500.0d0,.6d0 ,
+     &  17000.0d0,.55d0,17500.0d0,.5d0 ,18000.0d0,.45d0,18500.0d0,.4d0 ,
+     &  20000.0d0,.35d0,20500.0d0,.3d0 ,21000.0d0,.25d0,21500.0d0,.2d0 ,
+     &  25000.0d0,.15d0,25500.0d0,.14d0,26000.0d0,.13d0,26500.0d0,.12d0,
+     &  27000.0d0,.11d0,48000.0d0,.1d0 ,48500.0d0,.09d0,49000.0d0,.08d0,
+     &  49500.0d0,.07d0,50000.0d0,.06d0,50500.0d0,.05d0,51000.0d0,.04d0,
+     &  51500.0d0,.03d0,52000.0d0,.02d0,52500.0d0,.01d0,1.e20,.0d0 /
+      data B95hed/19000.0d0,1.0d0,
+     &  24000.0d0,.75d0,24500.0d0,.7d0 ,25000.0d0,.65d0,25500.0d0,.6d0,
+     &  26000.0d0,.55d0,26500.0d0,.5d0 ,27000.0d0,.45d0,27500.0d0,.4d0,
+     &  34000.0d0,.35d0,34500.0d0,.3d0 ,35000.0d0,.25d0,35500.0d0,.2d0,
+     &  44000.0d0,.15d0,44500.0d0,.14d0,45000.0d0,.13d0,45500.0d0,.12d0,
+     &  46000.0d0,.11d0,74000.0d0,.1d0 ,74500.0d0,.09d0,75000.0d0,.08d0,
+     &  75500.0d0,.07d0,76000.0d0,.06d0,76500.0d0,.05d0,77000.0d0,.04d0,
+     &  77500.0d0,.03d0,78000.0d0,.02d0,78500.0d0,.01d0,1.e20,.0d0 /
+      data B95joi/24000.0d0,1.0d0,
+     &  30000.0d0,.75d0, 30500.0d0,.7d0 ,31000.0d0,.65d0,31500.0d0,.6d0,
+     &  32000.0d0,.55d0, 32500.0d0,.5d0 ,33000.0d0,.45d0,33500.0d0,.4d0,
+     &  40000.0d0,.35d0, 40500.0d0,.3d0 ,41000.0d0,.25d0,41500.0d0,.2d0,
+     &  50000.0d0,.15d0,50500.0d0,.14d0,51000.0d0,.13d0,51500.0d0,.12d0,
+     &  52000.0d0,.11d0,96000.0d0,.1d0 ,96500.0d0,.09d0,97001.0d0,.08d0,
+     &  97500.0d0,.07d0,98000.0d0,.06d0,98500.0d0,.05d0,99000.0d0,.04d0,
+     &  99500.0d0,.03d0,100000.0d0,.02d0,100500.0d0,.01d0,1.e20,.0d0 /
+      data B00sin/12250.0d0,1.0d0,
+     &  15300.0d0,.75d0,15800.0d0,.7d0 ,16300.0d0,.65d0,16800.0d0,.6d0,
+     &  17300.0d0,.55d0,17800.0d0,.5d0 ,18300.0d0,.45d0,18800.0d0,.4d0,
+     &  20400.0d0,.35d0,20900.0d0,.3d0 ,21400.0d0,.25d0,21900.0d0,.2d0,
+     &  25500.0d0,.15d0,26000.0d0,.14d0,26500.0d0,.13d0,27000.0d0,.12d0,
+     &  27500.0d0,.11d0,49000.0d0,.1d0 ,49500.0d0,.09d0,50000.0d0,.08d0,
+     &  50500.0d0,.07d0,51000.0d0,.06d0,51500.0d0,.05d0,52000.0d0,.04d0,
+     &  52500.0d0,.03d0,53000.0d0,.02d0,53500.0d0,.01d0,1.e20,.0d0 /
+      data B02sin/12500.0d0,1.0d0,
+     &  15600.0d0,.75d0,16100.0d0,.7d0 ,16600.0d0,.65d0,17100.0d0,.6d0,
+     &  17600.0d0,.55d0,18100.0d0,.5d0 ,18600.0d0,.45d0,19100.0d0,.4d0,
+     &  20800.0d0,.35d0,21300.0d0,.3d0 ,21800.0d0,.25d0,22300.0d0,.2d0,
+     &  26000.0d0,.15d0,26500.0d0,.14d0,27000.0d0,.13d0,27500.0d0,.12d0,
+     &  28000.0d0,.11d0,50000.0d0,.1d0 ,50500.0d0,.09d0,51000.0d0,.08d0,
+     &  51500.0d0,.07d0,52000.0d0,.06d0,52500.0d0,.05d0,53000.0d0,.04d0,
+     &  53500.0d0,.03d0,54000.0d0,.02d0,54500.0d0,.01d0,1.e20,.0d0 /
+      data B04sin/12625.0d0,1.0d0,
+     &  15750.0d0,.75d0,16250.0d0,.7d0 ,16750.0d0,.65d0,17250.0d0,.6d0,
+     &  17750.0d0,.55d0,18250.0d0,.5d0 ,18750.0d0,.45d0,19250.0d0,.4d0,
+     &  21050.0d0,.35d0,21550.0d0,.3d0 ,22050.0d0,.25d0,22550.0d0,.2d0,
+     &  26300.0d0,.15d0,26800.0d0,.14d0,27300.0d0,.13d0,27800.0d0,.12d0,
+     &  28300.0d0,.11d0,50500.0d0,.1d0 ,51000.0d0,.09d0,51500.0d0,.08d0,
+     &  52000.0d0,.07d0,52500.0d0,.06d0,53000.0d0,.05d0,53500.0d0,.04d0,
+     &  54000.0d0,.03d0,54500.0d0,.02d0,55500.0d0,.01d0,1.e20,.0d0 /
+       data B07sin/12750.0d0,1.0d0,
+     &  15900.0d0,.75d0,16400.0d0,.7d0 ,16900.0d0,.65d0,17400.0d0,.6d0,
+     &  17900.0d0,.55d0,18400.0d0,.5d0 ,18900.0d0,.45d0,19400.0d0,.4d0,
+     &  21300.0d0,.35d0,21800.0d0,.3d0 ,22300.0d0,.25d0,22800.0d0,.2d0,
+     &  26600.0d0,.15d0,27100.0d0,.14d0,27600.0d0,.13d0,28100.0d0,.12d0,
+     &  28600.0d0,.11d0,51000.0d0,.1d0 ,51500.0d0,.09d0,52000.0d0,.08d0,
+     &  52500.0d0,.07d0,53000.0d0,.06d0,53500.0d0,.05d0,54000.0d0,.04d0,
+     &  54500.0d0,.03d0,55000.0d0,.02d0,55500.0d0,.01d0,1.e20,.0d0 /
+       data B08sin/13000.0d0,1.0d0,
+     & 16300.0d0,.75d0,16800.0d0,.7d0 ,17300.0d0,.65d0, 17800.0d0,.6d0,
+     & 18300.0d0,.55d0,18800.0d0,.5d0 ,19300.0d0,.45d0, 19800.0d0,.4d0,
+     & 21700.0d0,.35d0,22200.0d0,.3d0 ,22700.0d0,.25d0, 23200.0d0,.2d0,
+     & 27100.0d0,.15d0,27600.0d0,.14d0,28100.0d0,.13d0, 28600.0d0,.12d0,
+     & 29100.0d0,.11d0,52000.0d0,.1d0 ,52500.0d0,.09d0, 53000.0d0,.08d0,
+     & 53500.0d0,.07d0,54000.0d0,.06d0,54500.0d0,.05d0, 55000.0d0,.04d0,
+     & 55500.0d0,.03d0,56000.0d0,.02d0,56500.0d0,.01d0, 1.e20,.0d0 /
+       data B12sin/ 13500.0d0,1.0d0,
+     &  16900.0d0,.75d0,17400.0d0, .7d0,17900.0d0,.65d0,
+     &  18400.0d0, .6d0,18900.0d0,.55d0,19400.0d0,.50d0,
+     &  19900.0d0,.45d0,20400.0d0,.4d0 ,22500.0d0,.35d0,
+     &  23000.0d0, .3d0,23500.0d0,.25d0,24000.0d0,.20d0,
+     &  28100.0d0,.15d0,28600.0d0,.14d0,29100.0d0,.13d0,
+     &  29600.0d0,.12d0,30100.0d0,.11d0,54000.0d0,.10d0,
+     &  54500.0d0,.09d0,55000.0d0,.08d0,55500.0d0,.07d0,
+     &  56000.0d0,.06d0,56500.0d0,.05d0,57000.0d0,.04d0,
+     &  57500.0d0,.03d0,58000.0d0,.02d0,58500.0d0,.01d0,
+     &  1.e20,.0d0 /
 c  for 1996 year
       data tab96s/2250.0d0,3.0d0,1.e20,4.50d0/
       data tab96h/3500.0d0,3.0d0,1.e20,4.50d0/
@@ -2522,41 +2593,50 @@ c  for 2009-2010 year
       data tab09m/20000.0d0,3.0d0,1000000.0d0,5.0d0,1.e20,6.50d0/
 c  for 2011+ year
       data tab11s/10000.0d0,3.0d0, 50000.0d0,5.0d0,100000.0d0,5.50d0,
-     & 200000.0d0,6.0d0,250000.0d0,6.50d0,1.e20,6.70d0/
+     &           200000.0d0,6.0d0,250000.0d0,6.5d0,1.e20,6.7d0    /
       data tab11h/16000.0d0,3.0d0, 80000.0d0,5.0d0,160000.0d0,5.50d0,
-     & 320000.0d0,6.0d0,400000.0d0,6.50d0,1.e20,6.70d0/
-      data tab11m/20000.0d0,3.0d0,100000.0d0,5.0d0,200000.0d0,5.50d0,
-     & 400000.0d0,6.0d0,500000.0d0,6.50d0,1.e20,6.70d0/
+     &           320000.0d0,6.0d0,400000.0d0,6.5d0,1.e20,6.7d0    /
+      data tab11m/20000.0d0,3.0d0,100000.0d0,5.0d0,200000.0d0,5.5d0,
+     &           400000.0d0,6.0d0,500000.0d0,6.5d0,1.e20,6.7d0   /
 c maximum property tax credit allowed
-      data prop/100.0d0,215.0d0,350.0d0,425.0d0,3*500.0d0,3*350.0d0,
-     & 5*500.0d0/
+      data prop/100.0d0,  215.0d0,350.0d0,425.0d0,3*500.0d0,3*350.0d0,
+     &        5*500.0d0,2*300.0d0/
 c  arrays for conn cap gains,interest,& dividends
-      data tab/19999.0d0 ,0.0d0 ,21999.0d0,.010d0,23999.0d0,.020d0,
-     & 27999.0d0,.030d0, 29999.0d0,.040d0 ,34999.0d0,.050d0,39999.0d0,
-     &.060d0,49999.0d0,.0750d0,99999.0d0,.080d0,1.e20 ,.090d0/
-      data tab84/49999.0d0,0.0d0,59999.0d0,.060d0,69999.0d0,.080d0,
-     & 79999.0d0,.10d0,99999.0d0,.120d0, 1.e20,.130d0/
-      data tab85/49999.0d0, 0.0d0,53999.0d0,.010d0,57999.0d0,.020d0,
-     & 61999.0d0,.030d0,65999.0d0,.040d0,69999.0d0,.050d0,73999.0d0,
-     &.060d0,77999.0d0,.070d0,81999.0d0,.080d0,85999.0d0,.090d0,
-     & 89999.0d0,.100d0,99999.0d0,.120d0,1.e20,.130d0/
-      data tab86/53999.0d0, 0.0d0,57999.0d0,.010d0,61999.0d0,.020d0,
-     & 65999.0d0,.030d0,69999.0d0,.040d0,73999.0d0,.050d0,77999.0d0,
-     &.060d0,81999.0d0,.070d0,85999.0d0,.080d0,89999.0d0,.090d0,
-     &           99999.0d0,.110d0,1.e20,.120d0/
-      data tab89/53999.0d0, 0.0d0,  55999.0d0, .010d0, 57999.0d0,
-     & .020d0, 59999.0d0, .030d0,
-     & 61999.0d0,.040d0,  65999.0d0, .050d0, 69999.0d0, .060d0,
-     & 73999.0d0,.070d0,  77999.0d0, .080d0, 81999.0d0, .090d0,
-     & 85999.0d0,.100d0,  89999.0d0, .110d0, 99999.0d0,.130d0,
-     & 1.e20,  .140d0/
-      data tab91/53999.0d0,  0.0d0, 55999.0d0, .00750d0,57999.0d0,
-     & .0150d0, 59999.0d0, .020d0,
-     &61999.0d0, .02750d0,65999.0d0, .0350d0,69999.0d0, .040d0,  
-     &73999.0d0, .04750d0,
-     &77999.0d0, .0550d0,81999.0d0, .060d0, 85999.0d0, .06750d0, 
-     &89999.0d0, .0750d0,
-     &99999.0d0,.08750d0,  1.e20, .0950d0/
+      data tab/  19999.0d0, 0.0d0, 21999.0d0, .01d0 ,
+     &           23999.0d0, .02d0, 27999.0d0, .03d0 ,
+     &           29999.0d0, .04d0, 34999.0d0, .05d0 ,
+     &           39999.0d0, .06d0, 49999.0d0, .075d0,
+     &           99999.0d0, .08d0,    1.e20 , .09d0 /
+      data tab84/49999.0d0, 0.0d0, 59999.0d0, .06d0 ,
+     &           69999.0d0, .08d0, 79999.0d0, .1d0  ,
+     &           99999.0d0, .12d0,     1.e20, .13d0 /
+      data tab85/49999.0d0, 0.0d0, 53999.0d0, .01d0,
+     &           57999.0d0, .02d0, 61999.0d0, .03d0,
+     &           65999.0d0, .04d0, 69999.0d0, .05d0,
+     &           73999.0d0, .06d0, 77999.0d0, .07d0,
+     &           81999.0d0, .08d0, 85999.0d0, .09d0,
+     &           89999.0d0, .10d0, 99999.0d0, .12d0,
+     &           1.e20    , .13d0/
+      data tab86/53999.0d0, 0.0d0, 57999.0d0, .01d0,
+     &           61999.0d0, .02d0, 65999.0d0, .03d0,
+     &           69999.0d0, .04d0, 73999.0d0, .05d0,
+     &           77999.0d0, .06d0, 81999.0d0, .07d0,
+     &           85999.0d0, .08d0, 89999.0d0, .09d0,
+     &           99999.0d0, .11d0,  1.e20   , .12d0/
+      data tab89/53999.0d0, 0.0d0,  55999.0d0, .01d0,
+     &           57999.0d0, .02d0,  59999.0d0, .03d0,
+     &           61999.0d0, .04d0,  65999.0d0, .05d0,
+     &           69999.0d0, .06d0,  73999.0d0, .07d0,
+     &           77999.0d0, .08d0,  81999.0d0, .09d0,
+     &           85999.0d0, .10d0,  89999.0d0, .11d0,
+     &           99999.0d0, .13d0,  1.e20    , .14d0/
+      data tab91/53999.0d0, 0.0d0  , 55999.0d0, .0075d0,
+     &           57999.0d0, .015d0 , 59999.0d0, .020d0 ,
+     &           61999.0d0, .0275d0, 65999.0d0, .035d0 ,
+     &           69999.0d0, .04d0  , 73999.0d0, .0475d0,
+     &           77999.0d0, .055d0 , 81999.0d0, .06d0  ,
+     &           85999.0d0, .0675d0, 89999.0d0, .075d0 ,
+     &           99999.0d0, .0875d0,  1.e20   , .095d0/
       rt  = 0.
       mst = data(2)
       sep = data(3)
@@ -2611,7 +2691,11 @@ c  single exemption 1991
              exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
 c Singles 2008
           else if(law.ge.2008.and.mst.eq.1) then
-             exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
+	    if(law.le.2011) then
+               exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
+            else
+               exemp=twn(13500-(agi-27000),0.0d0,13500.0d0)
+            endif
 	  else if(law.ge.2000.and.sep.eq.2) then
             exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           endif
@@ -2725,7 +2809,7 @@ c Calculation of Tax
      &       call look(tab09h,taxinc,3,n,xtax,1.0d00,0.0d0,rt,data)
             if(mst.eq.5.or.mst.eq.2)
      &       call look(tab09m,taxinc,3,n,xtax,1.0d00,0.0d0,rt,data)
-         elseif(law.eq.2011) then
+         elseif(law.ge.2011) then
 	    if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
               call look(tab11s,taxinc,6,n,xtax,1.0d00,0.0d0,rt,data)
 c 2011 3% tax rate phase out add-back - stax
@@ -2755,31 +2839,31 @@ c credp - percentage rate---
       if(law.ge.1991) then
        if(law.ge.1991.and.law.le.1994) then
         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)
-     &    credp=tablk(Bsin,5,agi,data)
-        if(mst.eq.4.or.mst.eq.7) credp=tablk(Bhead,5,agi,data)
-        if(mst.eq.2.or.mst.eq.5) credp=tablk(Bjoin,5,agi,data)
+     &    credp=tablk(Bsin,6,agi,data)
+        if(mst.eq.4.or.mst.eq.7) credp=tablk(Bhead,6,agi,data)
+        if(mst.eq.2.or.mst.eq.5) credp=tablk(Bjoin,6,agi,data)
        elseif(law.ge.1995) then
         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
            if(law.le.1999) then
-             credp=tablk(B95sin,28,agi,data)
+             credp=tablk(B95sin,29,agi,data)
            else if(law.eq.2000) then
-             credp=tablk(B00sin,28,agi,data)
-           else if(law.eq.2001) then
-             credp=tablk(B01sin,28,agi,data)
-           else if(law.ge.2002.and.law.le.2003) then
-             credp=tablk(B02sin,28,agi,data)
+             credp=tablk(B00sin,29,agi,data)
+           else if(law.ge.2001.and.law.le.2003) then
+             credp=tablk(B02sin,29,agi,data)
 	   else if(law.ge.2004.and.law.le.2006) then
-             credp=tablk(B04sin,28,agi,data)
+             credp=tablk(B04sin,29,agi,data)
 	   else if(law.eq.2007) then
-             credp=tablk(B07sin,28,agi,data)
-	   else if(law.ge.2008) then
-             credp=tablk(B08sin,28,agi,data)
+             credp=tablk(B07sin,29,agi,data)
+	   else if(law.ge.2008.and.law.le.2011) then
+             credp=tablk(B08sin,29,agi,data)
+     	   else if(law.ge.2012) then
+             credp=tablk(B12sin,29,agi,data)
            endif
         endif
         if(mst.eq.4.or.mst.eq.7)
-     &   credp=tablk(B95hed,28,agi,data)
+     &   credp=tablk(B95hed,29,agi,data)
         if(mst.eq.2.or.mst.eq.5)
-     &   credp=tablk(B95joi,28,agi,data)
+     &   credp=tablk(B95joi,29,agi,data)
        endif
        ytax=xtax*credp
        inctax=xtax-ytax
@@ -2887,34 +2971,35 @@ c
 c     DELAWARE
 c     State 8
 c
-c     Updated through 2011
+c     Updated through 2012
       subroutine detax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
 c      dimension tab99(8,2),tab00(7,2),tab98(7,2)
-      dimension tab99(7,2),tab00(6,2),tab98(6,2),tab09(7,2)
-      dimension tab(2,17),tab77(17),tab79(17),tab80(17)
+      dimension tab99(7,2),tab00(6,2),tab98(6,2),tab09(7,2),tab12(7,2)
+      dimension tab(2,17),tab77(17),tab79(17),tab80(17),tab14(7,2)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)
-      dimension data(255),comnew(255),xmp(1977:2011,3),ded(1977:1986),
-     & xcoef(1991:1997), aif92(1992:2011),chlim(1999:2011),
-     & pns(1977:2011)
-      data pns/22*3000.0d0,5000.0d0,12*12500.0d0/
-      data chlim/4*720.0d0,9*1050.0d0/
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,  1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,
-     & 1.3950d0,1.4270d0,1.45950d0, 1.5050d0 , 1.5640d0 , 1.59950d0,
-     & 1.6680d0,2*1.69550d0/
+      dimension data(255),comnew(255),xmp(1977:2012,3),ded(1977:1986),
+     & xcoef(1991:1997), aif92(1992:2012),chlim(1999:2012),
+     & pns(1977:2012)
+      data pns/22*3000.0d0,5000.0d0,13*12500.0d0/
+      data chlim/4*720.0d0,10*1050.0d0/
+      data aif92/
+     &  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0, 1.2120d0,
+     &  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0, 1.3950d0,
+     &  1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0, 1.6680d0,
+     &2*1.6955d0, 1.7365d0/
       data xcoef/1.,1.05250d0,1.08450d0,1.1180d0,1.1470d0,1.17950d0,
      & 1.2120d0/
 c Rates change, brackets don't.  Later these rates will be substituted
 c  into the "tab" array(up to 1998).
-      data tab /     1000.0d0, 0.0d0,  2000.0d0, 0.0d0,  3000.0d0, 
-     & 0.0d0,  4000.0d0, 0.0d0,  5000.0d0, 0.0d0,   6000.0d0, 0.0d0,
-     & 8000.0d0, 0.0d0, 10000.0d0, 0.0d0, 15000.0d0, 0.0d0,
-     & 20000.0d0, 0.0d0,  25000.0d0, 0.0d0, 30000.0d0, 0.0d0,40000.0d0,
-     & 0.0d0, 50000.0d0, 0.0d0, 75000.0d0, 0.0d0, 100000.0d0, 0.0d0,
-     & 1.e20, 0.0d0/
+      data tab / 1000.0d0, 0.0d0,  2000.0d0, 0.0d0, 3000.0d0, 0.0d0,
+     &           4000.0d0, 0.0d0,  5000.0d0, 0.0d0, 6000.0d0, 0.0d0,
+     &           8000.0d0, 0.0d0, 10000.0d0, 0.0d0,15000.0d0, 0.0d0,
+     &          20000.0d0, 0.0d0, 25000.0d0, 0.0d0,30000.0d0, 0.0d0,
+     &          40000.0d0, 0.0d0, 50000.0d0, 0.0d0,75000.0d0, 0.0d0, 
+     &         100000.0d0, 0.0d0,     1.e20, 0.0d0/
 c     data tab98 /   2000., 0.,  5000., 3.1, 10000., 4.86,
 c    & 20000., 5.8, 25000., 6.2,30000., 6.44,
 c    & 1.e20, 6.9/
@@ -2924,37 +3009,59 @@ c    & 1.e20, 6.4/
 c     data tab00 /   2000., 0.,   5000., 2.2,
 c    & 10000., 3.9, 20000., 4.8, 25000., 5.2, 60000., 5.55,
 c    & 1.e20, 5.95/
+c 1977 
+      data tab77/1.6d0,2.2d0,3.3d0, 4.4d0, 5.5d0, 6.6d0, 7.7d0,
+     &         3*8.8d0,9.3d0,9.9d0,12.1d0,13.2d0,15.4d0,16.5d0, 19.8d0/
+c 1979
+      data tab79/1.5d0 , 2.1d0, 3.15d0, 4.3d0, 5.35d0, 6.4d0 ,
+     &           7.45d0, 8.4d0, 8.5d0 , 8.6d0, 9.05d0, 9.65d0,
+     &          11.55d0,12.8d0,14.45d0,15.5d0,16.65d0/
+c 1980
+      data tab80/1.4d0, 2.0d0,3.0d0,4.2d0,5.2d0, 6.2d0, 7.2d0,
+     &           8.0d0, 8.2d0,8.4d0,8.8d0,9.4d0,11.0d0,12.2d0,
+     &        3*13.5d0/
+c 1985
+      data tab85/1.3d0,1.8d0,2.6d0,3.8d0,4.7d0,5.6d0, 6.5d0,
+     &           7.2d0,7.4d0,7.6d0,7.9d0,8.5d0,9.9d0,11.0d0,
+     &        3*12.2d0/
+c 1986
+      data tab86/1.2d0,1.6d0,2.4d0,3.5d0,4.3d0,5.1d0,  5.9d0,
+     &           6.6d0,6.7d0,6.9d0,7.2d0,7.7d0,9.0d0,4*9.7d0/
+c 1987
+      data tab87/1.0d0,1.4d0,2.2d0,3.2d0,3.9d0,4.6d0,  5.4d0,
+     &           6.0d0,6.1d0,6.3d0,6.5d0,7.0d0,8.2d0,4*8.8d0/
+c 1988
+      data tab88/2*0.0d0,3.1d0,2*3.2d0,3*5.0d0,2*6.0d0,
+     &             6.6d0,7.0d0,  7.6d0,4*7.7d0/
+c 1996
+      data tab96/0.0d0,0.0d0 , 3.1d0,2*3.2d0,3*5.0d0,2*6.0d0,
+     &           6.4d0,6.66d0, 7.1d0,4*7.1d0/
+c 1998
       data tab98 /   3000.0d0, 3.10d0, 8000.0d0, 4.860d0,
      & 18000.0d0, 5.80d0, 23000.0d0, 6.20d0,28000.0d0, 6.440d0,
      & 1.e20, 6.90d0/
+c 1999
       data tab99 /   1000.0d0, 2.50d0,  3000.0d0, 2.60d0, 8000.0d0,
      & 4.30d0, 18000.0d0, 5.20d0, 23000.0d0, 5.60d0, 58000.0d0, 
      & 5.950d0,1.e20, 6.40d0/
+c 2000
       data tab00 /   3000.0d0, 2.20d0,  8000.0d0, 3.90d0,18000.0d0,
      & 4.80d0, 23000.0d0, 5.20d0, 58000.0d0, 5.550d0, 1.e20, 5.950d0/
+c 2009-2011
       data tab09 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0, 
      & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0, 
      & 5.550d0,1.e20, 6.950d0/
-      data tab77/1.60d0,2.20d0,3.30d0,4.40d0,5.50d0,6.60d0,7.70d0,
-     & 3*8.80d0,9.30d0,9.90d0,12.10d0,13.20d0,15.40d0,16.50d0,19.80d0/
-      data tab79/1.50d0,2.10d0,3.150d0,4.30d0,5.350d0,6.40d0,
-     & 7.450d0,8.40d0,8.50d0,8.60d0,9.050d0,9.650d0,11.550d0,12.80d0,
-     & 14.450d0,15.50d0,16.650d0/
-      data tab80/1.40d0,2.00d0,3.00d0,4.20d0,5.20d0,6.20d0,7.20d0,
-     & 8.00d0,8.20d0,8.40d0,8.80d0,9.40d0,11.0d0,12.20d0,3*13.50d0/
-      data tab85/1.30d0,1.80d0,2.60d0,3.80d0,4.70d0,5.60d0,6.50d0,
-     & 7.20d0,7.40d0,7.60d0,7.90d0,8.50d0,9.90d0,11.00d0,3*12.20d0/
-      data tab86/1.20d0,1.60d0,2.40d0,3.50d0,4.30d0,5.10d0,5.90d0,
-     & 6.60d0,6.70d0,6.90d0,7.20d0,7.70d0,9.00d0,4*9.70d0/
-      data tab87/1.0d0,1.40d0,2.20d0,3.20d0,3.90d0,4.60d0,5.40d0,
-     & 6.00d0,6.10d0,6.30d0,6.50d0,7.00d0,8.20d0,4*8.80d0/
-      data tab88/0.0d0,0.0d0,3.10d0,2*3.20d0,3*5.00d0,2*6.0d0,
-     & 6.60d0,7.00d0,7.60d0,4*7.70d0/
-      data tab96/0.0d0,0.0d0,3.10d0,2*3.20d0,3*5.00d0,2*6.0d0,
-     & 6.40d0,6.660d0,7.10d0,4*7.10d0/
-      data xmp/8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,16*0.0d0,
-     &                   11*1.0d0,24*0.0d0,
-     &                   10*0.0d0,2*.250d0,23*.50d0/
+c 2012-2013
+       data tab12 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0, 
+     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0, 
+     & 5.550d0,1.e20, 6.750d0/
+c 2014+ 
+       data tab14 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0, 
+     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0, 
+     & 5.550d0,1.e20, 5.950d0/
+      data xmp/8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,17*0.0d0,
+     &                   11*1.0d0,25*0.0d0,
+     &                   10*0.0d0,2*.250d0,24*.50d0/
       data ded/10*.20d0/
       do 20 i=1,17
          if(law.eq.1977.or.law.eq.1978) tab(2,i)=tab77(i)
@@ -3036,7 +3143,7 @@ c Itemized deductions
           reduce = min(.8*xitded,.03*(agi-phas92))
 	  if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3
 	  if(law.eq.2008.or.law.eq.2009) reduce = reduce/3
-	  if(law.eq.2010) reduce = 0
+	  if(law.ge.2010.and.law.le.2012) reduce = 0
           xitded = xitded-reduce
       endif
       ided = data(4)
@@ -3102,11 +3209,25 @@ c        dedw = max(.5*stded,xitdw)
             call look(tab00,taxinw,6,n,statw,1.0d0,0.0d0,rt,data)
             statax = min(statax,stath+statw)
           endif
-      else if(law.ge.2009) then
+      else if(law.ge.2009.and.law.le.2011) then
           call look(tab09,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
 	  if(mst.eq.2.and.agi.gt.0) then
             call look(tab09,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
             call look(tab09,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
+            statax = min(statax,stath+statw)
+          endif
+      else if(law.ge.2012.and.law.le.2013) then
+          call look(tab12,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
+	  if(mst.eq.2.and.agi.gt.0) then
+            call look(tab12,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
+            call look(tab12,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
+            statax = min(statax,stath+statw)
+          endif
+      else if(law.ge.2014) then
+          call look(tab14,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
+	  if(mst.eq.2.and.agi.gt.0) then
+            call look(tab14,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
+            call look(tab14,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
             statax = min(statax,stath+statw)
           endif
       endif
@@ -3132,16 +3253,16 @@ c since 2006, EITC - non-refundable
 c
 c  DISTRICT OF COLUMBIA
 c  State 9
-c  Status: Updated through 2011
+c  Status: Updated through 2012
       subroutine dctax(data,comnew, statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
-      dimension prop1(2,7), prop2(2,5), xtra(1987:2011)
-      dimension ylowj(0:4,1987:2011),xmp(1977:2011)
-      dimension ylows(0:2,1987:2011), ylowh(0:2,1987:2011)
-      dimension data(255),comnew(255),aif92(1992:2011)
+      dimension prop1(2,7), prop2(2,5), xtra(1987:2012)
+      dimension ylowj(0:4,1987:2012),xmp(1977:2012)
+      dimension ylows(0:2,1987:2012), ylowh(0:2,1987:2012)
+      dimension data(255),comnew(255),aif92(1992:2012)
       dimension tab77(2,10), tab87(2,3), tab88(2,3),
      &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3)
       integer dx2
@@ -3157,17 +3278,21 @@ c  Status: Updated through 2011
       data tab05/  10000.0d0, 5.0d0, 30000.0d0,7.50d0, 1.e20, 9.00d0/
       data tab06/  10000.0d0, 4.50d0, 40000.0d0,7.0d0, 1.e20, 8.70d0/
       data tab07/  10000.0d0, 4.0d0 , 40000.0d0,6.0d0, 1.e20, 8.50d0/      
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,
-     & 1.3950d0, 1.4270d0,1.45950d0, 1.5050d0 , 1.5640d0 , 1.59950d0,
-     & 1.6680d0,2*1.69550d0/
-      data xmp/10*750.0d0,885.0d0,1025.0d0,1160.0d0,1270.0d0,
-     & 15*1370.0d0,2*1500.0d0,4*1675.0d0/
-      data prop1 / 3000.0d0, .0150d0, 5000.0d0, .020d0, 7000.0d0, 
-     & .0250d0, 10000.0d0,
-     &  .030d0, 15000.0d0, .0350d0, 20000.0d0, .040d0, 1.e20, 1.0d0 /
-      data prop2 / 5000.0d0, .010d0, 10000.0d0, .0150d0 , 15000.0d0,
-     & .020d0, 20000.0d0,.0250d0, 1.e20, 1.0d0 /
+      data aif92/
+     &   1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0, 1.212d0,
+     &   1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0, 1.395d0,
+     &   1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0, 1.668d0,
+     & 2*1.6955d0, 1.7365d0/
+      data xmp/
+     &   10*750.0d0,  885.0d0, 1025.0d0, 1160.0d0, 1270.0d0,15*1370.0d0,
+     &   2*1500.0d0,5*1675.0d0/
+      data prop1 / 
+     &    3000.0d0, .015d0, 5000.0d0, .02d0 ,  7000.0d0, .025d0,
+     &   10000.0d0, .030d0,15000.0d0, .035d0, 20000.0d0, .040d0,
+     &       1.e20,1.0d0/
+      data prop2 / 
+     &    5000.0d0, .010d0, 10000.0d0, .015d0, 15000.0d0,.020d0,
+     &   20000.0d0, .025d0,     1.e20,1.0d0/
 c     starting points for low income credit
 c low income credit numbers for 1998 are only guessed
       data ylowj/
@@ -3192,7 +3317,8 @@ c low income credit numbers for 1998 are only guessed
      &           435.0d0,  397.0d0,   373.0d0,  347.0d0,  323.0d0,
      &           481.0d0,  447.0d0,   412.0d0,  386.0d0,  363.0d0,
      &           483.0d0,  447.0d0,   414.0d0,  385.0d0,  363.0d0,
-     &           495.0d0,  459.0d0,   426.0d0,  393.0d0,  371.0d0/
+     &           495.0d0,  459.0d0,   426.0d0,  393.0d0,  371.0d0,
+     &           531.0d0,  498.0d0,   468.0d0,  435.0d0,  405.0d0/
       data ylows/93.30d0,112.80d0,104.70d0,116.0d0,101.0d0, 83.0d0,
      & 116.0d0, 92.00d0,   68.00d0,  122.0d0,  95.0d0,  65.0d0,
      & 131.0d0, 101.0d0,   68.00d0,  152.0d0, 125.0d0,  95.0d0,
@@ -3205,7 +3331,7 @@ c low income credit numbers for 1998 are only guessed
      & 241.0d0, 236.0d0,  229.00d0,  201.0d0, 190.0d0, 179.0d0,
      & 183.0d0, 182.0d0,  174.00d0,  131.0d0, 119.0d0, 105.0d0,
      & 148.0d0, 137.0d0,  126.00d0,  147.0d0, 137.0d0, 125.0d0,
-     & 151.0d0, 141.0d0,  129.00d0/
+     & 151.0d0, 141.0d0,  129.00d0,  163.0d0, 155.0d0, 145.0d0/
       data ylowh/40.2d0,143.7d0,135.6d0,140.0d0,122.0d0,107.0d0,
      & 134.0d0, 110.00d0,  86.00d0,  137.0d0, 107.0d0,  80.0d0,
      & 146.0d0, 113.00d0,  83.00d0,  170.0d0, 140.0d0, 113.0d0,
@@ -3218,13 +3344,15 @@ c low income credit numbers for 1998 are only guessed
      & 289.0d0, 281.00d0, 276.00d0,  242.0d0, 231.0d0, 219.0d0,
      & 230.0d0, 222.00d0, 214.00d0,  167.0d0, 153.0d0, 141.0d0,
      & 187.0d0, 176.00d0, 165.00d0,  189.0d0, 177.0d0, 167.0d0,
-     & 195.0d0, 183.00d0, 173.00d0/
+     & 195.0d0, 183.00d0, 173.00d0,  207.0d0, 197.0d0, 189.0d0/
 c ylowrt for 1989 should be 51
-      data xtra/ 60.90d0, 54.0d0, 51.0d0,45.0d0,48.0d0, 57.0d0,
-     & 57.0d0, 63.0d0,69.0d0,72.0d0,78.0d0,85.0d0,86.0d0,84.0d0,
-     & 2*77.0d0,2*85.0d0,93.0d0,81.0d0,114.0d0,2*119.0d0,2*120.0d0/
+      data xtra/ 60.9d0,   54.0d0,   51.0d0,  45.0d0, 48.0d0, 57.0d0,
+     &           57.0d0,   63.0d0,   69.0d0,  72.0d0, 78.0d0, 85.0d0,
+     &           86.0d0,   84.0d0, 2*77.0d0,2*85.0d0, 93.0d0, 81.0d0,
+     &          114.0d0,2*119.0d0,2*120.0d0, 126.0d0/
       rt=0.
       mst = data(2)
+      sep = data(3)
 C  AGI
       if(law.le.1981) then
         addit=divexc(data,comnew,law)+comnew(12)+comnew(14)+data(30)
@@ -3234,22 +3362,22 @@ C  AGI
         agi=comnew(2)-data(22)
         if(law.ge.1982.and.law.le.1986) agi = agi + comnew(32)
         if(law.ge.1984)agi=agi-comnew(79)
-c  government employee pnsion exclusion
+c  government employee pension exclusion
         if(law.ge.1986) agi = agi - min(3000*data(9),data(72)+data(20))
       endif
 c  Standard Deduction
       if(law.le.1981) then
-        stded = twn(.1*agi,0.0d0,1000./data(3))
+        stded = twn(.1*agi,0.0d0,1000/sep)
       else if(law.ge.1982.and.law.le.1986) then
-        stded = 1000./data(3)
+        stded = 1000/sep
       else if(law.ge.1987.and.law.le.2005) then
-        stded = 2000./data(3)
+        stded = 2000/sep
       else if(law.eq.2006.or.law.eq.2007) then
-        stded = 2500./data(3)
+        stded = 2500/sep
       else if(law.eq.2008.or.law.eq.2009) then
-        stded = 4000./data(3) + min(data(51),data(7)*500.)
+        stded = 4000/sep + min(data(51),data(7)*500.)
       else if(law.ge.2010) then
-        stded = 4000./data(3) 
+        stded = 4000/sep 
       endif
 c  Itemized Deductions
       xitded = 0.
@@ -3354,7 +3482,7 @@ c  low income tax credit in DC since 1987
         dx2 = data(9)+data(10)
         if(mst.ne.2) dx2 = min(data(9)+data(10),2.0d0)
         if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
-          ycr = ylowj(dx2,law)/data(3)
+          ycr = ylowj(dx2,law)/sep
           ycr = ycr + xtra(law)*allow
         else if(mst.eq.1) then
 c  Low Income Credit for Single Taxpayers
@@ -3403,19 +3531,22 @@ c  Property tax credit is a refund
       end
       subroutine dcstax(law,agih,agiw,dedh,dedw,exemph,exempw,tax,data)
       implicit double precision (A-H,O-Z)
-      dimension tab77(2,10), tab87(2,3), tab88(2,3),tab08(2,3),
+      dimension tab77(2,10),tab87(2,3),tab88(2,3),tab08(2,3),tab12(2,4),
      &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),data(255)
-      data tab77 /  1000., 2.,  2000., 3.,  3000., 4.,  4000.,  5.,
-     &  5000., 6., 10000., 7., 13000., 8., 17000., 9., 25000., 10.,
-     &  1.e20, 11./
-      data tab87/  10000.0d0, 6.0d0 , 20000.0d0, 8.0d0, 1.e20, 10.0d0/
-      data tab88/  10000.0d0, 6.0d0 , 20000.0d0, 8.0d0, 1.e20, 9.50d0/
-      data tab00/  10000.0d0, 5.0d0 , 20000.0d0,7.50d0, 1.e20, 9.50d0/
-      data tab01/  10000.0d0, 5.0d0 , 30000.0d0,7.50d0, 1.e20, 9.30d0/
-      data tab05/  10000.0d0, 5.0d0 , 30000.0d0,7.50d0, 1.e20, 9.00d0/
-      data tab06/  10000.0d0, 4.50d0, 40000.0d0,7.0d0, 1.e20, 8.70d0/
-      data tab07/  10000.0d0, 4.50d0, 40000.0d0,7.0d0, 1.e20, 8.50d0/
-      data tab08/  10000.0d0, 4.0d0 , 40000.0d0,6.0d0, 1.e20, 8.50d0/
+      data tab77 /  1000.0d0, 2.0d0,  2000.0d0, 3.0d0,  3000.0d0, 4.0d0,
+     &              4000.0d0, 5.0d0,  5000.0d0, 6.0d0, 10000.0d0, 7.0d0,
+     &             13000.0d0, 8.0d0, 17000.0d0, 9.0d0, 25000.0d0,10.0d0,
+     &                 1.e20,11.0d0/
+      data tab87/  10000.0d0, 6.0d0, 20000.0d0, 8.0d0, 1.e20, 10.0d0/
+      data tab88/  10000.0d0, 6.0d0, 20000.0d0, 8.0d0, 1.e20,  9.5d0/
+      data tab00/  10000.0d0, 5.0d0, 20000.0d0, 7.5d0, 1.e20,  9.5d0/
+      data tab01/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.3d0/
+      data tab05/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.0d0/
+      data tab06/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.7d0/
+      data tab07/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.5d0/
+      data tab08/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0, 1.e20,  8.5d0/
+      data tab12/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0, 
+     &            350000.0d0, 8.5d0,     1.e20, 8.95d0/
       taxyh=max(0.0d0,agih-dedh-exemph)
       taxyw=max(0.0d0,agiw-dedw-exempw)
       if(law.le.1986) then
@@ -3442,24 +3573,27 @@ c  Property tax credit is a refund
       else if(law.eq.2007) then
             call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
-      else if(law.ge.2008) then
+      else if(law.ge.2008.and.law.le.2011) then
             call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rt,data)
             call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rt,data)
+      else if(law.ge.2012.and.law.le.2013) then
+            call look2(tab12,taxyh,4,n,taxh,1.0d0,0.0d0,rt,data)
+            call look2(tab12,taxyw,4,n,taxw,1.0d0,0.0d0,rt,data)
       endif
       tax=taxh+taxw
       return
       end
 c  Georgia
 c  State 11
-c  Updated through 2011
+c  Updated through 2012
 c
       subroutine gatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:2011)
-      dimension xmp(1977:2011)
+      dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:2012)
+      dimension xmp(1977:2012)
       double precision lic(5,2)
       data lic/6000.0d0,8000.0d0,10000.0d0,15000.0d0,20000.0d0,
      &           26.0d0,  20.0d0,   14.0d0,    8.0d0,    5.0d0/
@@ -3475,12 +3609,12 @@ c Retirement exclusion
       data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,4*8000.0d0,
      & 10000.0d0,11000.0d0,4*12000.0d0,
      & 13000.0d0,13500.0d0,14000.0d0,14500.0d0,3*15000.0d0,25000.0d0,
-     & 30000.0d0,4*35000.0d0/
+     & 30000.0d0,4*35000.0d0,65000.0d0/
 c exemptions for dependents, age and blindness,& + for hohs w/ deps
-      data xmp/10*700.0d0, 7*1500.0d0, 2000.0d0,3*2500.0d0,14*2700.0d0/
+      data xmp/10*700.0d0, 7*1500.0d0, 2000.0d0,3*2500.0d0,15*2700.0d0/
       rt=0.
       mst =data(2)
-      sepret=data(3)
+      sep=data(3)
       nfile = int(filing(mst,1.,2.,3.,2.))
 c AGI
       agi=comnew(2)
@@ -3494,7 +3628,7 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
          agi=agi+stira+stkeo
          agi=agi+comnew(32)
          if(law.eq.1982) then
-           agi=agi-twn(data(13),0.0d0,(200./data(3)))
+           agi=agi-twn(data(13),0.0d0,200/sep)
          endif
          gemp=gmp(mst)
          femp=fmp(mst)
@@ -3502,9 +3636,9 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
          fdutx=min(.5*max(data(82)+agi-femp,0.0d0),data(82))
          agi=agi+(stutx-fdutx)
          if(data(9).gt.0) then
-           if(data(71).ge.(100000/data(3))) then
+           if(data(71).ge.(100000/sep)) then
              glim=(25000/data(3))
-             flim=data(71)-(100000./data(3))
+             flim=data(71)-(100000/sep)
              agi=agi+twn(flim,0.0d0,glim)
            endif
          endif
@@ -3609,9 +3743,9 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
       if(nfile.eq.1) then
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
       else
-          taxy=taxinc*sepret
+          taxy=taxinc*sep
           call look(tabm,taxy,6,n,statax,1.0d00,1.0d0,rt,data)
-          statax=statax/sepret
+          statax=statax/sep
       endif
 c Credits
       credit=0.
@@ -3654,7 +3788,7 @@ c Low-Income Credit exists through 1986 and since 1992
 c
 c   HAWAII
 c   State 12
-c   Updated through 2011
+c   Updated through 2012
       subroutine hitax(data,comnew, statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -3671,108 +3805,135 @@ c   Updated through 2011
       dimension food08(2,8)
       double precision lowcr
 c    all are Ok,  except hh(pre 1987) -I kept the old value in
-      dimension data(255), comnew(255), std(1977:2011,7),
-     &   xmp(1977:2011),gencrd(1977:1995),rtab(1977:2011)
-      data food08/5000.0d0,85.0d0,10000.0d0,75.0d0,15000.0d0,65.0d0,
-     & 20000.0d0,55.0d0,30000.0d0,45.0d0,40000.0d0,35.0d0,50000.0d0,
-     & 25.0d0,1.e20, 0.0d0/
+      dimension data(255), comnew(255), std(1977:2012,7),
+     &   xmp(1977:2012),gencrd(1977:1995),rtab(1977:2012)
+      data hiphas /166800./
+      data food08/  5000.0d0, 85.0d0,  10000.0d0, 75.0d0,
+     &             15000.0d0, 65.0d0,  20000.0d0, 55.0d0,
+     &             30000.0d0, 45.0d0,  40000.0d0, 35.0d0,
+     &             50000.0d0, 25.0d0,      1.e20, 0.0d0/
 c   separate tax rates for single&married and heads of households
-      data stab77/      500.0d0,  2.250d0,  1000.0d0,  3.250d0,
-     &  1500.0d0,  4.5d0,  2000.0d0,  5.0d0,  3000.0d0,  6.50d0,
-     &  5000.0d0,  7.5d0,  10000.0d0, 8.50d0,14000.0d0,  9.50d0,
-     & 20000.0d0, 10.0d0,  30000.0d0,10.50d0,100000.0d0, 11.0d0,
-     &  1.e20, 11.0d0/
-      data stab87/     1000.0d0,  2.230d0,  2000.0d0,  4.250d0,
-     & 3000.0d0,  6.250d0,  5000.0d0,  7.250d0, 10000.0d0, 
-     & 8.250d0, 14000.0d0,  9.250d0,  20000.0d0,  9.750d0,
-     &  1.e20, 10.0d0/
-      data stab88/     1200.0d0,  2.250d0,  2200.0d0,  4.250d0,
-     & 3200.0d0,  6.250d0,  5200.0d0,  7.250d0, 10200.0d0,  8.250d0,
-     & 14200.0d0,  9.250d0,  20200.0d0,  9.750d0,  1.e20, 10.0d0/
-      data stab89/1500.0d0,2.0d0,2500.0d0,4.0d0,3500.0d0,6.0d0,
-     &  5500.0d0,  7.250d0, 10500.0d0,  8.0d0, 15500.0d0,  8.75d0,
-     & 20500.0d0,  9.5d0,  1.e20, 10.0d0/
-      data stab99/     2000.0d0,  1.60d0,  4000.0d0,  3.90d0,   
-     & 8000.0d0,  6.80d0, 12000.0d0,  7.20d0, 16000.0d0,  7.50d0,
-     & 20000.0d0, 7.80d0, 30000.0d0,  8.20d0, 40000.0d0,  8.50d0,
-     & 1.e20,  8.750d0/
-      data stab01/2000.0d0,1.50d0,4000.0d0,3.70d0,8000.0d0,6.40d0,
-     & 12000.0d0,6.90d0,16000.0d0,7.30d0,20000.0d0,7.60d0,
-     & 30000.0d0,7.90d0,40000.0d0,8.20d0,1.e20, 8.50d0/
-      data stab02/2000.0d0,1.40d0,4000.0d0,3.20d0,8000.0d0,5.50d0,
-     & 12000.0d0,6.40d0,16000.0d0,6.80d0,20000.0d0,7.20d0,30000.0d0,
-     & 7.60d0,40000.0d0,7.90d0,  1.e20,  8.250d0/
-      data stab07/2400.0d0,1.40d0,4800.0d0,3.20d0,9600.0d0,5.50d0,
-     & 14400.0d0,  6.40d0, 19200.0d0,  6.80d0, 24000.0d0,  7.20d0,
-     &36000.0d0,  7.60d0, 48000.0d0,  7.90d0,  1.e20,  8.250d0/
-      data stab09/2400.0d0,1.40d0,4800.0d0,3.20d0,9600.0d0,5.50d0,
-     & 14400.0d0,  6.40d0, 19200.0d0,  6.80d0, 24000.0d0,  7.20d0,
-     & 36000.0d0,  7.60d0, 48000.0d0,  7.90d0,150000.0d0,  8.250d0,
-     & 175000.0d0,  9.0d0, 200000.0d0, 10.0d0,  1.e20, 11.0d0/
-      data htab77/ 500.0d0,  2.250d0,  1000.0d0,  2.750d0,   
-     & 1500.0d0,  3.90d0, 2000.0d0,  4.10d0,  3000.0d0,  5.50d0,
-     & 5000.0d0,  6.60d0,10000.0d0,  7.90d0, 20000.0d0,  9.150d0,
-     &30000.0d0, 10.050d0, 40000.0d0, 10.50d0,  60000.0d0, 10.750d0,
-     &  1.e20, 11.0d0/
-      data htab87/     1000.0d0,  2.250d0,  2000.0d0,  3.250d0,   
-     & 3000.0d0,  5.250d0, 5000.0d0,  6.250d0, 10000.0d0,  7.25d0,
-     & 20000.0d0,  8.90d0,  40000.0d0,  9.80d0,  1.e20, 10.0d0/
-      data htab88/     1200.0d0,  2.250d0,  2200.0d0,  3.250d0,
-     & 3200.0d0,  5.250d0,  5200.0d0,  6.25d0, 10400.0d0,  7.25d0,
-     &20400.0d0,  8.900d0,  40400.0d0,  9.80d0,  1.e20, 10.0d0/
-      data htab89/     1500.0d0,  2.0d0,  2500.0d0,  3.0d0, 
-     & 3500.0d0,  4.50d0, 5500.0d0,  5.90d0, 11000.0d0,  7.250d0,
-     &21000.0d0,  8.60d0, 41000.0d0,  9.60d0,  1.e20, 10.0d0/
-      data htab99/     3000.0d0,  1.60d0,  6000.0d0,  3.90d0,
-     & 12000.0d0,  6.80d0, 18000.0d0,  7.20d0, 24000.0d0,  
-     & 7.50d0, 30000.0d0,  7.80d0,  45000.0d0,  8.20d0,
-     & 60000.0d0,  8.50d0, 1.e20,   8.750d0/
-      data htab01/     3000.0d0,  1.50d0,  6000.0d0,  3.70d0, 
-     & 12000.0d0,  6.40d0, 18000.0d0,  6.90d0, 24000.0d0,  7.30d0,
-     & 30000.0d0,  7.60d0,  45000.0d0, 7.90d0, 60000.0d0,  8.20d0,
-     & 1.e20,   8.50d0/
-      data htab02/     3000.0d0,  1.40d0,  6000.0d0,  3.20d0,
-     & 12000.0d0,  5.50d0, 18000.0d0,  6.40d0, 24000.0d0,  6.80d0,
-     & 30000.0d0,  7.20d0, 45000.0d0,  7.60d0, 60000.0d0,  7.90d0,
-     & 1.e20,   8.250d0/
-      data htab07/     3600.0d0,  1.40d0,  7200.0d0,  3.20d0,  
-     & 14400.0d0,  5.50d0, 21600.0d0,  6.40d0, 28800.0d0,  6.80d0,
-     & 36000.0d0,  7.20d0, 54000.0d0,  7.60d0, 72000.0d0,  7.90d0,
-     & 1.e20,   8.250d0/
-      data htab09/     3600.0d0,  1.40d0,  7200.0d0,  3.20d0,  
-     & 14400.0d0,  5.50d0,
-     & 21600.0d0,  6.40d0, 28800.0d0,  6.80d0, 36000.0d0,  7.20d0,
-     & 54000.0d0,  7.60d0, 72000.0d0,  7.90d0,225000.0d0,  8.250d0,
-     & 262500.0d0,  9.0d0, 300000.0d0, 10.0d0,1.e20, 11.0d0/
-c    arrays for changing excise tax exemption amounts
-      data ex77/ 5000.0d0,   40.0d0,  6000.0d0,  32.0d0,   
-     & 7000.0d0,   28.0d0, 8000.0d0,  26.0d0,   9000.0d0,   22.0d0,
-     & 10000.0d0,  20.0d0,11000.0d0,  17.0d0,  12000.0d0,   14.0d0,
-     & 13000.0d0,  11.0d0,14000.0d0,   8.0d0,  20000.0d0,    6.0d0,
-     & 1.e20,0.0d0/
-      data ex80/ 5000.0d0,   48.0d0,  6000.0d0,   39.0d0,  
-     & 7000.0d0,   34.0d0, 8000.0d0,  32.0d0,   9000.0d0,   
-     & 27.0d0, 10000.0d0,   24.0d0,  11000.0d0,   20.0d0,
-     & 12000.0d0,  17.0d0,  13000.0d0,   14.0d0, 14000.0d0,
-     & 10.0d0,  20000.0d0,    8.0d0, 1.e20,0.0d0 /
-       data ex88/     6000.0d0,55.0d0,8000.0d0, 45.0d0,  10000.0d0,
-     &  35.0d0, 12000.0d0,  25.0d0,  15000.0d0, 20.0d0,  20000.0d0,
-     &  15.0d0, 30000.0d0,  10.0d0, 1.e20,0.0d0/
+      data stab77/   500.0d0,  2.25d0, 1000.0d0, 3.25d0,
+     &              1500.0d0,  4.5d0 , 2000.0d0, 5.0d0 ,
+     &              3000.0d0,  6.5d0 , 5000.0d0, 7.5d0 ,
+     &             10000.0d0,  8.5d0 ,14000.0d0, 9.5d0 ,
+     &             20000.0d0, 10.0d0 ,30000.0d0,10.5d0 ,
+     &            100000.0d0, 11.0d0 ,    1.e20,11.0d0/
+      data stab87/  1000.0d0, 2.23d0,  2000.0d0, 4.25d0,
+     &              3000.0d0, 6.25d0,  5000.0d0, 7.25d0,
+     &             10000.0d0, 8.25d0, 14000.0d0, 9.25d0,
+     &             20000.0d0, 9.75d0,     1.e20, 10.0d0/
+      data stab88/  1200.0d0, 2.25d0,  2200.0d0, 4.25d0,
+     &              3200.0d0, 6.25d0,  5200.0d0, 7.25d0, 
+     &             10200.0d0, 8.25d0, 14200.0d0, 9.25d0,
+     &             20200.0d0, 9.75d0,     1.e20, 10.0d0/
+      data stab89/  1500.0d0, 2.0d0 ,  2500.0d0, 4.0d0 ,
+     &              3500.0d0, 6.0d0 ,  5500.0d0, 7.25d0,
+     &             10500.0d0, 8.0d0 , 15500.0d0, 8.75d0,
+     &             20500.0d0, 9.5d0 ,     1.e20,10.0d0/
+      data stab99/  2000.0d0, 1.6d0 ,  4000.0d0, 3.9d0,   
+     &              8000.0d0, 6.8d0 , 12000.0d0, 7.2d0,
+     &             16000.0d0, 7.5d0 , 20000.0d0, 7.8d0,
+     &             30000.0d0, 8.2d0 , 40000.0d0, 8.5d0,
+     &                 1.e20, 8.75d0/
+      data stab01/  2000.0d0, 1.5d0 ,  4000.0d0, 3.7d0,
+     &              8000.0d0, 6.4d0 , 12000.0d0, 6.9d0,
+     &             16000.0d0, 7.3d0 , 20000.0d0, 7.6d0,
+     &             30000.0d0, 7.9d0 , 40000.0d0, 8.2d0,
+     &                 1.e20, 8.5d0/
+      data stab02/  2000.0d0, 1.4d0 ,  4000.0d0, 3.2d0,
+     &              8000.0d0, 5.5d0 , 12000.0d0, 6.4d0,
+     &             16000.0d0, 6.8d0 , 20000.0d0, 7.2d0,
+     &             30000.0d0, 7.6d0 , 40000.0d0, 7.9d0,
+     &                 1.e20, 8.25d0/
+      data stab07/  2400.0d0, 1.4d0 ,  4800.0d0, 3.2d0,
+     &              9600.0d0, 5.5d0 , 14400.0d0, 6.4d0,
+     &             19200.0d0, 6.8d0 , 24000.0d0, 7.2d0,
+     &             36000.0d0, 7.6d0 , 48000.0d0, 7.9d0,
+     &                 1.e20, 8.25d0/
+      data stab09/  2400.0d0, 1.4d0 ,  4800.0d0, 3.2d0, 
+     &              9600.0d0, 5.5d0 , 14400.0d0, 6.4d0,
+     &             19200.0d0, 6.8d0 , 24000.0d0, 7.2d0,
+     &             36000.0d0, 7.6d0 , 48000.0d0, 7.9d0,
+     &            150000.0d0, 8.25d0,175000.0d0, 9.0d0,
+     &            200000.0d0,10.0d0,      1.e20,11.0d0/
+      data htab77/   500.0d0, 2.25d0, 1000.0d0,  2.75d0,   
+     &              1500.0d0, 3.9d0 , 2000.0d0,  4.10d0,
+     &              3000.0d0, 5.5d0 , 5000.0d0,  6.60d0,
+     &             10000.0d0, 7.9d0 ,20000.0d0,  9.15d0,
+     &             30000.0d0,10.05d0,40000.0d0, 10.50d0,
+     &             60000.0d0,10.750d0,   1.e20, 11.0d0/
+      data htab87/  1000.0d0, 2.25d0,  2000.0d0, 3.25d0,   
+     &              3000.0d0, 5.25d0,  5000.0d0, 6.25d0,
+     &             10000.0d0, 7.25d0, 20000.0d0, 8.90d0,
+     &             40000.0d0, 9.80d0,     1.e20, 10.0d0/
+      data htab88/  1200.0d0, 2.25d0,  2200.0d0, 3.25d0,
+     &              3200.0d0, 5.25d0,  5200.0d0, 6.25d0,
+     &             10400.0d0, 7.25d0, 20400.0d0, 8.90d0,
+     &             40400.0d0, 9.80d0,     1.e20,10.0d0/
+      data htab89/  1500.0d0, 2.0d0 ,  2500.0d0, 3.0d0, 
+     &              3500.0d0, 4.5d0 ,  5500.0d0, 5.9d0,
+     &             11000.0d0, 7.25d0, 21000.0d0, 8.6d0,
+     &             41000.0d0, 9.60d0,     1.e20,10.0d0/
+      data htab99/  3000.0d0, 1.6d0 ,  6000.0d0, 3.9d0,
+     &             12000.0d0, 6.8d0 , 18000.0d0, 7.2d0,
+     &             24000.0d0, 7.5d0 , 30000.0d0, 7.8d0,
+     &             45000.0d0, 8.2d0 , 60000.0d0, 8.5d0,
+     &                 1.e20, 8.75d0/
+      data htab01/  3000.0d0,  1.5d0,  6000.0d0,  3.7d0, 
+     &             12000.0d0,  6.4d0, 18000.0d0,  6.9d0,
+     &             24000.0d0,  7.3d0, 30000.0d0,  7.6d0,
+     &             45000.0d0,  7.9d0, 60000.0d0,  8.2d0,
+     &                 1.e20,  8.5d0/
+      data htab02/  3000.0d0,  1.4d0,  6000.0d0,  3.2d0,
+     &             12000.0d0,  5.5d0, 18000.0d0,  6.4d0,
+     &             24000.0d0,  6.8d0, 30000.0d0,  7.2d0,
+     &             45000.0d0,  7.6d0, 60000.0d0,  7.9d0,
+     &                 1.e20,  8.25d0/
+      data htab07/  3600.0d0,  1.4d0,  7200.0d0,  3.2d0,  
+     &             14400.0d0,  5.5d0, 21600.0d0,  6.4d0,
+     &             28800.0d0,  6.8d0, 36000.0d0,  7.2d0,
+     &             54000.0d0,  7.6d0, 72000.0d0,  7.9d0,
+     &                 1.e20,  8.25d0/
+      data htab09/  3600.0d0,  1.4d0 ,  7200.0d0,  3.2d0,  
+     &             14400.0d0,  5.5d0 , 21600.0d0,  6.4d0,
+     &             28800.0d0,  6.8d0 , 36000.0d0,  7.2d0,
+     &             54000.0d0,  7.6d0 , 72000.0d0,  7.9d0,
+     &            225000.0d0,  8.25d0,262500.0d0,  9.0d0,
+     &            300000.0d0, 10.0d0 ,     1.e20, 11.0d0/
+c arrays for changing excise tax exemption amounts
+      data ex77/    5000.0d0, 40.0d0,   6000.0d0,  32.0d0,   
+     &              7000.0d0, 28.0d0,   8000.0d0,  26.0d0,
+     &              9000.0d0, 22.0d0,  10000.0d0,  20.0d0,
+     &             11000.0d0, 17.0d0,  12000.0d0,  14.0d0,
+     &             13000.0d0, 11.0d0,  14000.0d0,   8.0d0,
+     &             20000.0d0,  6.0d0,      1.e20,   0.0d0/
+      data ex80/    5000.0d0, 48.0d0,   6000.0d0,  39.0d0,  
+     &              7000.0d0, 34.0d0,   8000.0d0,  32.0d0,
+     &              9000.0d0, 27.0d0,  10000.0d0,  24.0d0,
+     &             11000.0d0, 20.0d0,  12000.0d0,  17.0d0,
+     &             13000.0d0, 14.0d0,  14000.0d0,  10.0d0,
+     &             20000.0d0,  8.0d0,      1.e20,   0.0d0 /
+       data ex88/   6000.0d0, 55.0d0,   8000.0d0,  45.0d0,
+     &             10000.0d0, 35.0d0,  12000.0d0,  25.0d0,
+     &             15000.0d0, 20.0d0,  20000.0d0,  15.0d0,
+     &             30000.0d0, 10.0d0,      1.e20,   0.0d0/
 c Standard deduction for each marital status
 c each line is for each marital status and all years
       data std/
-     1 5*1000.0d0, 5* 800.0d0, 2*1000.0d0,18*1500.0d0,5*2000.0d0,
-     2 10*1000.0d0, 2*1700.0d0,18*1900.0d0,5*4000.0d0,
-     3 10* 500.0d0, 2* 850.0d0,18* 950.0d0,5*2000.0d0,
-     4 5*1000.0d0, 5* 800.0d0, 2*1500.0d0,18*1650.0d0,5*2920.0d0,
-     5 10*1000.0d0,          2*1700.0d0,18*1900.0d0,5*4000.0d0,
-     6 10* 500.0d0,          2* 850.0d0,18* 950.0d0,5*2000.0d0,
-     7 5*1000.0d0, 5* 800.0d0, 2*1500.0d0,18*1650.0d0,5*2920.0d0/
-      data xmp/3*750.0d0,5*1000.0d0,27*1040.0d0/
-      data gencrd/4*0.0d0,100.0d0,25.0d0,6*1.0d0,125.0d0,60.0d0,
-     & 5*1.0d0/
-      data rtab/4*20.0d0,31*50.0d0/
-      data food/10*0.0d0,3*45.0d0,5*55.0d0,4*27.0d0/
+     1   5*1000.0d0, 5* 800.0d0, 2*1000.0d0,18*1500.0d0, 6*2000.0d0,
+     2  10*1000.0d0, 2*1700.0d0,18*1900.0d0, 6*4000.0d0,
+     3  10* 500.0d0, 2* 850.0d0,18* 950.0d0, 6*2000.0d0, 
+     4   5*1000.0d0, 5* 800.0d0, 2*1500.0d0,18*1650.0d0, 6*2920.0d0,
+     5  10*1000.0d0, 2*1700.0d0,18*1900.0d0, 6*4000.0d0,
+     6  10* 500.0d0, 2* 850.0d0,18* 950.0d0,5*2000.0d0, 6*1000.0d0,
+     7   5* 800.0d0, 2*1500.0d0,18*1650.0d0,6*2920.0d0/
+      data xmp   /3* 750.0d0, 5*1000.0d0,28*1040.0d0/
+      data gencrd/4*   0.0d0,    100.0d0,     25.0d0,
+     &            6*   1.0d0,    125.0d0,     60.0d0,
+     &            5*   1.0d0/
+      data rtab/  4*   20.0d0, 32*50.0d0/
+      data food/ 10*    0.0d0,  3*45.0d0,5* 55.0d0,4*27.0d0/
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -3792,7 +3953,7 @@ c 2009+ personal exemption phaseout
 	else if(mst.eq.1) then
            phex = 119963.
         else
-           phex = 179963./sep
+           phex = 179963/sep
 	endif
         if(agi.gt.phex) then
 	  xl5 = agi - phex
@@ -3817,7 +3978,6 @@ c disability exemption is exclusive of other exemptions
         if(n10.eq.1.and.n9.eq.1)exemp=8040.
       endif
 c DEDUCTIONS
-      mst=data(2)
       stded=std(law,mst)
       if(law.eq.1980) stded=min(max(0.0d0,.1*agi),stded)
       if(law.le.1984.and.law.ge.1983) stded=stded
@@ -3827,21 +3987,21 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount
 c has been replaced by the standard deduction
       xitded = comnew(30)
-      phas92=100000./data(3)
-      if(agi.gt.phas92.and.law.ge.1991) then
+c phas92 -- limitation for the Federal AGI
+      phas92=100000*data(7)
+      if(mst.eq.4.or.mst.eq.7) phas92=150000.
+c hiphas($166,800) -- limitation for the HI AGI
+      if(comnew(2).gt.phas92.and.agi.gt.hiphas/sep.and.law.ge.1991) then
        reduce = min(.8*xitded,.03*(agi-phas92))
        if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3.
        if(law.ge.2008.and.law.le.2009) reduce = reduce/3.
-       if(law.eq.2010.or.law.eq.2011) reduce = 0.
+       if(law.eq.2010) reduce = 0.
        xitded = xitded-reduce
-       if(law.eq.2011) then
-         if((mst.eq.1.or.mst.eq.3.or.mst.eq.6).and.
-     &	       comnew(2).ge.100000.) then
-             xitded = min(25000.0d0,xitded)
-         else if((mst.eq.4.or.mst.eq.7).and.comnew(2).ge.150000.) then
+       if(law.ge.2011) then
+         if(mst.eq.4.or.mst.eq.7) then
 	     xitded = min(37500.0d0,xitded)
-         else if((mst.eq.5.or.mst.eq.2).and.comnew(2).ge.200000.) then
-	     xitded = min(50000.0d0,xitded)
+         else
+             xitded = min(25000*data(7),xitded)
          endif
        endif
       endif
@@ -4043,128 +4203,83 @@ c1     format(1x,10f8.0)
 c
 c  IDAHO
 c  State 13
-c  Updated through 2011
+c  Updated through 2012
 c
       subroutine idtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(100),xmp(1977:2011),aif09(2009:2011),
-     &gr(2008:2011)
-      dimension tabs77(2,6),tabs87(2,8),tabm77(2,6),tabm87(2,8),
-     &ageded(1993:2011,2), dedj(1993:2011),deds(1993:2011),
-     &dedh(1993:2011),dedw(1999:2011),
-     &tabs00(2,8),tabm00(2,8),tabs01(2,8),tabm01(2,8),
-     &tabs02(2,8),tabm02(2,8),tabs03(2,8),tabm03(2,8),
-     &tabs05(2,9),tabm05(2,11),tabs06(2,9),tabm06(2,10)
-     &,tabs07(2,9),tabm07(2,13),tabs08(2,11),tabm08(2,14)
-     &,tabs09(2,8),tabm09(2,8)
+      dimension data(255),comnew(100),xmp(1977:2012),gr(2008:2012)
+      dimension tab77(2,6),tab87(2,8),tab00(2,8),tab01(2,8),tab12(2,7),
+     & aif01(2001:2012),
+     & ageded(1993:2012,2), dedj(1993:2012),deds(1993:2012),
+     & dedh(1993:2012),dedw(1999:2012)
       double precision itc,lim
       integer sep
-      dimension aif92(1992:2011)
-      data gr/30.0d0,40.0d0,50.0d0,60.0d0/
-      data aif09/1.0d0,1.040d0,1.0520d0/
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,  1.2660d0 , 1.28950d0,1.32950d0,1.3730d0,
-     & 1.3950d0,1.4270d0,1.45950d0, 1.5050d0 , 1.5640d0 , 1.59950d0,
-     & 1.6680d0,2*1.69550d0/
-      data ageded/900.0d0,2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0,
-     & 2*1150.0d0,1200.0d0, 2*1250.0d0, 1300.0d0,1350.0d0,2*1400.0d0,
-     & 1450.0d0,   700.0d0, 2*750.0d0,2*800.0d0,3*850.0d0,2*900.0d0,
-     & 2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0,1150.0d0/
-c --- standard deductions for most people for 1993-2004
-      data dedj/6200.0d0,6350.0d0,6550.0d0,6700.0d0,6900.0d0,7100.0d0,
-     & 7350.0d0,8800.0d0,9100.0d0,9400.0d0,9500.0d0,9700.0d0,10000.0d0,
-     &10300.0d0,10700.0d0,10900.0d0,2*11400.0d0,11600.0d0/
-      data deds/3700.0d0,3800.0d0,3900.0d0,4000.0d0,4150.0d0,4250.0d0,
-     & 4300.0d0,4400.0d0,4550.0d0,4700.0d0,4750.0d0,4850.0d0,5000.0d0,
-     & 5150.0d0,5350.0d0,5450.0d0,2*5700.0d0,5800.0d0/
-      data dedh/5450.0d0,5600.0d0,5750.0d0,5900.0d0,6050.0d0,6250.0d0,
-     & 6350.0d0,6450.0d0,6650.0d0,6900.0d0,7000.0d0,7150.0d0,7300.0d0,
-     & 7550.0d0,7850.0d0,8000.0d0,8350.0d0,8400.0d0,8500.0d0/
-      data dedw/                                    7200.0d0,7350.0d0,
-     & 7600.0d0,7850.0d0,9500.0d0,9700.0d0,10000.0d0,10300.0d0,
-     &10700.0d0,10900.0d0,2*11400.0d0, 11600.0d0/
-c  ------------
-      data tabs77 /1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.50d0,
-     & 4000.0d0, 5.50d0, 5000.0d0, 6.50d0, 1.e20, 7.50d0 /
-      data tabm77 /2000.0d0, 2.0d0, 4000.0d0, 4.0d0, 6000.0d0, 4.50d0,
-     & 8000.0d0, 5.50d0, 10000.0d0,  6.50d0, 1.e20, 7.50d0 /
-      data tabs87 /1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.50d0,
-     & 4000.0d0, 5.50d0, 5000.0d0,
-     &  6.50d0,  7500.0d0, 7.50d0, 20000.0d0, 7.80d0, 1.e20, 8.20d0 /
-      data tabm87 /2000.0d0, 2.0d0, 4000.0d0, 4.0d0, 6000.0d0, 4.50d0,
-     & 8000.0d0, 5.50d0, 10000.0d0,  6.50d0, 15000.0d0, 7.50d0, 
-     & 40000.0d0, 7.80d0, 1.e20, 8.20d0 /
-      data tabs00 /1000.0d0, 1.90d0, 2000.0d0, 3.90d0, 3000.0d0,4.40d0,
-     & 4000.0d0,5.40d0,5000.0d0,  6.40d0,  7500.0d0, 7.40d0, 20000.0d0,
-     & 7.70d0, 1.e20, 8.10d0 /
-      data tabm00 /2000.0d0, 1.90d0, 4000.0d0, 3.90d0, 6000.0d0,4.40d0,
-     & 8000.0d0,5.40d0,10000.0d0,  6.40d0, 15000.0d0,7.40d0,40000.0d0,
-     & 7.70d0, 1.e20, 8.10d0 /
-      data tabs01 /1000.0d0, 1.60d0, 2000.0d0, 3.60d0, 3000.0d0,4.10d0,
-     & 4000.0d0,5.10d0,5000.0d0, 6.10d0,  7500.0d0, 7.10d0, 20000.0d0,
-     & 7.40d0, 1.e20, 7.80d0 /
-      data tabm01 /2000.0d0, 1.60d0, 4000.0d0, 3.60d0, 6000.0d0,4.10d0,
-     & 8000.0d0,5.10d0,10000.0d0,
-     &  6.10d0, 15000.0d0, 7.10d0, 40000.0d0, 7.40d0, 1.e20,7.80d0/
-      data tabs02 /1000.0d0,  1.60d0, 2000.0d0,3.30d0,3000.0d0,4.00d0,
-     & 4000.0d0,4.90d0,5000.0d0,  5.70d0,  7500.0d0,7.040d0, 20000.0d0,
-     & 7.360d0, 1.e20, 7.80d0 /
-      data tabm02 /2000.0d0, 1.60d0, 4000.0d0, 3.40d0,6000.0d0,4.00d0,
-     & 8000.0d0,4.80d0,10000.0d0,
-     &  5.750d0, 15000.0d0, 6.920d0,40000.0d0, 7.3840d0, 1.e20,7.80d0/
-      data tabs03 /1000.0d0,  1.60d0, 2000.0d0, 3.30d0,3000.0d0,4.00d0,
-     & 4000.0d0,4.80d0,5000.0d0,
-     &  5.60d0,  7500.0d0, 6.880d0, 20000.0d0, 7.3840d0, 1.e20,7.80d0/
-      data tabm03 /2000.0d0, 1.60d0, 4000.0d0, 3.350d0, 6000.0d0,
-     & 4.0d0, 8000.0d0,4.750d0,10000.0d0,5.70d0, 15000.0d0, 6.880d0,
-     & 40000.0d0, 7.6760d0, 1.e20, 7.80d0 /
-      data tabs05 /1000.0d0,  1.60d0, 2000.0d0, 3.20d0, 3000.0d0, 
-     & 3.90d0, 4000.0d0,4.60d0,5000.0d0,
-     &  5.50d0,  6000.0d0, 6.20d0, 9000.0d0, 7.240d0, 23000.0d0, 
-     & 7.40d0, 1.e20, 7.80d0 /
-      data tabm05 /2000.0d0, 1.60d0, 3000.0d0, 2.90d0, 5000.0d0,
-     & 3.70d0, 7000.0d0,4.20d0,
-     &  9000.0d0,5.10d0,10000.0d0,5.80d0, 11000.0d0, 6.10d0,
-     & 12000.0d0,6.50d0,18000.0d0,7.10d0,46000.0d0,7.40d0,1.e20,7.80d0/
-      data tabs06 /1000.0d0,  1.60d0, 2000.0d0, 3.20d0, 3000.0d0, 
-     & 3.90d0, 4000.0d0,4.60d0,5000.0d0, 5.30d0,  6000.0d0, 6.10d0,
-     & 9000.0d0, 7.10d0, 23000.0d0, 7.40d0, 1.e20, 7.80d0 /
-      data tabm06 /2000.0d0, 1.60d0, 3000.0d0, 2.70d0, 5000.0d0, 
-     & 3.70d0, 7000.0d0,4.20d0, 9000.0d0,4.90d0,10000.0d0,5.50d0,
-     & 11000.0d0, 6.10d0,18000.0d0,7.10d0, 46000.0d0,7.40d0,1.e20,
-     & 7.80d0 /
-      data tabs07 /1000.0d0,  1.60d0, 2000.0d0, 3.20d0, 3000.0d0, 
-     & 3.90d0, 4000.0d0,4.40d0,5000.0d0,  5.20d0,  6000.0d0, 6.10d0,
-     & 9000.0d0, 7.10d0, 25000.0d0, 7.40d0, 1.e20, 7.80d0 /
-        data tabm07 /2000.0d0, 1.60d0, 3000.0d0, 2.60d0, 5000.0d0,
-     &	3.70d0, 7000.0d0,4.10d0,
-     &  8000.0d0,4.70d0, 9000.0d0,5.10d0,10000.0d0,5.20d0, 
-     & 12000.0d0, 6.10d0, 13000.0d0, 6.80d0, 19000.0d0,7.10d0,
-     & 49000.0d0, 7.40d0, 50000.0d0, 7.60d0, 1.e20 , 7.80d0 /
-      data tabs08 /1000.0d0,  1.60d0, 2000.0d0, 3.0d0, 3000.0d0,
-     & 3.80d0, 4000.0d0,4.20d0, 5000.0d0,5.10d0,  6000.0d0, 6.0d0,
-     & 7000.0d0, 6.70d0,9000.0d0, 7.10d0,10000.0d0,7.30d0,
-     & 28000.0d0, 7.40d0, 1.e20, 7.80d0 /
-       data tabm08 /2000.0d0, 1.60d0, 3000.0d0, 2.40d0, 5000.0d0,
-     &  3.60d0, 7000.0d0,4.10d0, 8000.0d0,4.40d0,  10000.0d0,
-     &  5.10d0,11000.0d0,5.90d0,12000.0d0,6.10d0,  13000.0d0,
-     &  6.40d0,19000.0d0,7.10d0,20000.0d0,7.30d0,  50000.0d0,
-     &  7.40d0,51000.0d0,7.50d0,1.e20 , 7.80d0/
-c 2009
-       data tabs09 /1272.0d0,  1.60d0, 2544.0d0,3.60d0, 3816.0d0,
-     &  4.10d0, 5088.0d0,5.10d0,  6360.0d0, 6.10d0 ,9540.0d0,
-     &  7.10d0,25441.0d0,7.40d0, 1.e20, 7.80d0/
-       data tabm09 /2530.0d0,  1.60d0, 5062.0d0,3.60d0, 7592.0d0,
-     &  4.10d0,10123.0d0,5.10d0, 12654.0d0, 6.10d0,18980.0d0, 
-     &  7.10d0,50615.0d0,7.40d0, 1.e20,  7.80d0/
-c XMP - exemption amount
-      data xmp/3*750.0d0,5*1000.0d0,1040.0d0,1080.0d0,
-     & 2*1900.0d0,2000.0d0,2050.0d0,
-     & 2150.0d0,2300.0d0,2350.0d0,2450.0d0,2500.0d0,2550.0d0,2650.0d0,
-     & 2700.0d0,2750.0d0,2800.0d0,2900.0d0,3000.0d0,3050.0d0,3100.0d0,
-     & 3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,3700.0d0/
+      dimension aif92(1992:2012)
+c enter taxinc > $1000 value 
+      data gr/30.0d0,40.0d0,50.0d0,60.0d0,70.0d0/
+      data aif01/
+     &           2*1.0d0, 2*1.086d0  ,   1.104d0,1.159d0,2*1.198d0,
+     &           1.272d0,   1.32288d0,   1.338d0,1.38d0  /
+      data aif92/
+     &         1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,
+     &         1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
+     &         1.3730d0, 1.3950d0, 1.427d0,  1.4595d0, 1.505d0 ,
+     &         1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/
+      data ageded/
+     &       900.0d0, 2*950.0d0, 2*1000.0d0, 2*1050.0d0, 2*1100.0d0,
+     &    2*1150.0d0,  1200.0d0, 2*1250.0d0,   1300.0d0,   1350.0d0,
+     &    2*1400.0d0,2*1450.0d0,
+     &       700.0d0, 2*750.0d0,  2*800.0d0,  3*850.0d0,  2*900.0d0,
+     &     2*950.0d0,2*1000.0d0, 2*1050.0d0, 2*1100.0d0, 2*1150.0d0/
+c standard deductions 
+      data dedj/
+     &       6200.0d0,   6350.0d0,  6550.0d0,  6700.0d0,  6900.0d0, 
+     &       7100.0d0,   7350.0d0,  8800.0d0,  9100.0d0,  9400.0d0,
+     &       9500.0d0,   9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0,
+     &      10900.0d0,2*11400.0d0, 11600.0d0, 11900.0d0/
+      data deds/
+     &       3700.0d0,  3800.0d0,  3900.0d0,  4000.0d0,  4150.0d0,
+     &       4250.0d0,  4300.0d0,  4400.0d0,  4550.0d0,  4700.0d0,
+     &       4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,
+     &       5450.0d0,2*5700.0d0,  5800.0d0,  5950.0d0/
+      data dedh/
+     &       5450.0d0,  5600.0d0,  5750.0d0,  5900.0d0,  6050.0d0,
+     &       6250.0d0,  6350.0d0,  6450.0d0,  6650.0d0,  6900.0d0,
+     &       7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,
+     &       8000.0d0,  8350.0d0,  8400.0d0,  8500.0d0,  8700.0d0/
+      data dedw/
+     &       7200.0d0,  7350.0d0,  7600.0d0,  7850.0d0,  9500.0d0,
+     &       9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0, 10900.0d0,
+     &    2*11400.0d0, 11600.0d0, 11900.0d0/
+c  XYZ rate tables
+      data tab77 /
+     &       1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.5d0,
+     &       4000.0d0, 5.5d0, 5000.0d0, 6.5d0,    1.e20, 7.5d0 /
+      data tab87 /
+     &       1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.5d0,
+     &       4000.0d0, 5.5d0, 5000.0d0, 6.5d0, 7500.0d0, 7.5d0,
+     &      20000.0d0, 7.8d0,    1.e20, 8.2d0/
+      data tab00 /
+     &       1000.0d0, 1.9d0, 2000.0d0, 3.9d0, 3000.0d0, 4.4d0,
+     &       4000.0d0, 5.4d0, 5000.0d0, 6.4d0, 7500.0d0, 7.4d0,
+     &      20000.0d0, 7.7d0,    1.e20, 8.1d0/
+      data tab01 /
+     &       1000.0d0,  1.6d0, 2000.0d0, 3.6d0, 3000.0d0, 4.1d0,
+     &       4000.0d0,  5.1d0, 5000.0d0, 6.1d0, 7500.0d0, 7.1d0,
+     &      20000.0d0,  7.4d0,    1.e20, 7.8d0/
+      data tab12 /
+     &       1000.0d0,  1.6d0, 2000.0d0, 3.6d0, 3000.0d0, 4.1d0,
+     &       4000.0d0,  5.1d0, 5000.0d0, 6.1d0, 7500.0d0, 7.1d0,
+     &          1.e20,  7.4d0/
+      data xmp/
+     &        3* 750.0d0, 5*1000.0d0, 1040.0d0, 1080.0d0, 2*1900.0d0,
+     &          2000.0d0,   2050.0d0, 2150.0d0, 2300.0d0,   2350.0d0,
+     &          2450.0d0,   2500.0d0, 2550.0d0, 2650.0d0,   2700.0d0,
+     &          2750.0d0,   2800.0d0, 2900.0d0, 3000.0d0,   3050.0d0,
+     &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,
+     &        2*3650.0d0,   3700.0d0, 3800.0d0/
       mst=data(2)
       sep=data(3)
       rt=0.
@@ -4251,74 +4366,25 @@ c nblage- number of age and blind exemptions
            stded=stded+ageded(law,nmst)*nblage
       endif
       deduc=max(xitded,stded)
-c Exemptions
-      exemp =(data(7)+data(8))*xmp(law)
-      phexem=phas92
-      if(mst.eq.4.or.mst.eq.7) phexem=phas92*1.25
-      if(mst.eq.2.or.sep.eq.2) phexem=phas92*1.5/sep
-      if(comnew(2).gt.phexem)exemp = comnew(83)
+c Your Idaho exemption amount should be the same as your
+c federal exemption amount
+      exemp = comnew(83)
 c Taxable income
       taxinc=max(0.0d0,agi-deduc-exemp) 
-c Different tax scales for joint filers, and single hoh.s
-      m=0
-      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7)m=1
-      if(mst.eq.5.and.data(8).gt.0.)m=1
+c Tax before credits calculation
+      tinc = taxinc/data(7)
       if(law.le.1986) then
-        if(m.eq.1)
-     &   call look(tabm77,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs77,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+        call look(tab77,tinc,6,n,stat,1.0d00,0.0d0,rt,data)
       else if(law.ge.1987.and.law.le.1999) then
-        if(m.eq.1)
-     &   call look(tabm87,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs87,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+        call look(tab87,tinc,8,n,stat,1.0d00,0.0d0,rt,data)
       else if(law.eq.2000) then
-        if(m.eq.1)
-     &   call look(tabm00,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs00,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2001) then
-        if(m.eq.1)
-     &   call look(tabm01,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs01,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2002) then
-        if(m.eq.1)
-     &   call look(tabm02,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs02,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2003.and.law.le.2004) then
-        if(m.eq.1)
-     &   call look(tabm03,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs03,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2005) then
-        if(m.eq.1)
-     &   call look(tabm05,taxinc,11,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs05,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2006) then
-        if(m.eq.1)
-     &   call look(tabm06,taxinc,10,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs06,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2007) then
-        if(m.eq.1)  
-     &   call look(tabm07,taxinc,13,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs07,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2008) then
-        if(m.eq.1)  
-     &	 call look(tabm08,taxinc,14,n,statax,1.0d00,0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs08,taxinc,11,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2009) then
-        if(m.eq.1)  
-     &	 call look(tabm09,taxinc,8,n,statax,aif09(law),0.0d0,rt,data)
-        if(m.ne.1)
-     &   call look(tabs09,taxinc,8,n,statax,aif09(law),0.0d0,rt,data)
+        call look(tab00,tinc,8,n,stat,1.0d00,0.0d0,rt,data)
+      else if(law.ge.2001.and.law.le.2011) then
+         call look(tab01,tinc,8,n,stat,aif01(law),0.0d0,rt,data)
+      else if(law.eq.2012) then
+        call look(tab12,tinc,7,n,stat,1.0d00,0.0d0,rt,data)
       endif
+      statax = stat * data(7)
 c New voluntary donation to the American Red Cross
 c      if(law.ge.2006) statax = statax + 10*data(7)
 c  Credits
@@ -4328,10 +4394,10 @@ c  Grocery credit
 	 if(law.eq.1977)grcred=grcred-(data(9)*10.)
       else if(law.gt.2000.and.law.le.2007) then
          grcred=(data(7)+data(8))*20+data(9)*15.
-      else
-         if(taxinc.le.1000)grcred=(data(7)+data(8))*(gr(law)+20)
-     &+data(9)*20.
-	 if(taxinc.gt.1000)grcred=(data(7)+data(8))*gr(law)+data(9)*20.
+      else if(law.ge.2008) then
+         if(taxinc.le.1000)grcred = (data(7)+data(8))*(gr(law)+20)
+         if(taxinc.gt.1000)grcred = (data(7)+data(8))*gr(law)
+         grcred = grcred + data(9)*20 
       endif
       itc=min(data(33),.5*statax)
       polc=0.
@@ -4363,17 +4429,16 @@ c
 c   ILLINOIS
 c   State 14
 c
-c   Updated through 2011
+c   Updated through 2012
       subroutine iltax(data,comnew, statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension rate(1977:2011),xmp(1977:2011)
-c A flat rate , currently 3%
+      dimension rate(1977:2012),xmp(1977:2012)
       data rate/6*.0250d0,.030d0,.02750d0,4*.0250d0,.02750d0,
-     & 21*.030d0,.050d0/
-      data xmp/21*1000.0d0,1300.0d0,1650.0d0,12*2000.0d0/
+     & 21*.030d0,2*.050d0/
+      data xmp/21*1000.0d0,1300.0d0,1650.0d0,12*2000.0d0,2050.0d0/
       rt=rate(law)
 c AGI
 c Illinois agi does not include federal div or cap gns exclusions
@@ -4417,7 +4482,8 @@ c Taxpayers who claimed EITC in federal return may claim 5% since 2000
       earncr = 0
       if(law.ge.2000.and.law.le.2002)
      & earncr = max(0.0d0,min(.05*comnew(59),statax-pcred))
-      if(law.ge.2003) earncr = .05*comnew(59)
+      if(law.ge.2003.and.law.le.2011) earncr = .05*comnew(59)
+      if(law.ge.2012) earncr = .075*comnew(59)
       statax = statax - earncr
       credit = pcred + gcred + earncr + edcred
       return
@@ -4426,33 +4492,33 @@ c
 c  INDIANA
 c  State 15
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine intax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       real modagi
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),eld1(2,4), eld2(2,4)
-      dimension ptab(2,8),rate(1977:2011)
-      dimension  crmax(2011:2011,0:2), ymax(2011:2011,0:2)
-      dimension rtbase(2011:2011,0:2), rtless(2011:2011,0:2)
+      dimension ptab(2,8),rate(1977:2012)
+      dimension  crmax(2011:2012,0:2), ymax(2011:2012,0:2)
+      dimension rtbase(2011:2012,0:2), rtless(2011:2012,0:2)
 c EITC parameters 2011+
       data crmax/
-     &    42.0d0,
-     1   279.0d0, 
-     2   460.0d0/
+     &    42.0d0,  43.0d0,
+     1   279.0d0, 285.0d0,
+     2   460.0d0, 471.0d0 /
       data ymax/
-     &  7600.0d0,
-     1 16700.0d0, 
-     2 16750.0d0/
+     &  7600.0d0, 7800.0d0,
+     1 16750.0d0,17150.0d0,  
+     2 16750.0d0,17150.0d0/
         data rtbase/
-     &  .0066660d0,
-     1  .03042850d0, 
-     2  .03585710d0/
+     &  2*.0066660d0,
+     1  2*.03042850d0, 
+     2  2*.03585710d0/
       data rtless/
-     &  .006880d0,
-     1  .01440d0, 
-     2  .0190d0/
+     &  2*.006880d0,
+     1  2*.01440d0, 
+     2  2*.0190d0/
 c
       data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,
      & 25.0d0,1.e20,0.0d0/
@@ -4461,7 +4527,7 @@ c
       data ptab/ 500.0d0, .750d0, 1000.0d0, .70d0, 1500.0d0, .50d0, 
      & 2000.0d0, .40d0, 2500.0d0,.30d0, 3000.0d0, .250d0, 4000.0d0,
      &.20d0, 5000.0d0, .10d0 /
-      data rate/3*.020d0,3*.0190d0,4*.030d0,.0320d0,24*.0340d0/
+      data rate/3*.020d0,3*.0190d0,4*.030d0,.0320d0,25*.0340d0/
       rt = rate(law)
       mst = data(2)
 c AGI
@@ -4561,7 +4627,7 @@ c Elderly credits for all years
         endif
         if(law.ge.1985) then
           ecred=tablk(eld2,4,comnew(2),data)
-          if(data(9).gt.1..and.mst.eq.2)ecred=ecred + 40.
+          if(data(9).gt.1.and.mst.eq.2)ecred=ecred + 40.
         endif
       endif
 c 60    continue
@@ -4615,76 +4681,81 @@ c
 c  IOWA
 c  State 16
 c
-c  Updated through 2011
+c  Updated through 2012
 c
       subroutine iatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension tab(2,13),tab87(2,9),tab98(2,9),
-     &chcr90(2,8),chcr93(2,6),chcr06(2,7),eicr(1977:2011,2)
-      dimension aif(1977:2012),xmp(1977:2011)
-      dimension alt1(7),alt2(7),rat(1985:2011)
-      dimension data(255),comnew(255),stnd(1977:2012,3)
-     &,exy(1977:2011,2),ssbp(2007:2011),pen(1995:2011)
-      dimension aif92(1992:2011)
+     &chcr90(2,8),chcr93(2,6),chcr06(2,7),eicr(1977:2012,2)
+      dimension aif(1977:2013),xmp(1977:2012)
+      dimension alt1(7),alt2(7),rat(1985:2012)
+      dimension data(255),comnew(255),stnd(1977:2013,3)
+     &,exy(1977:2012,2),ssbp(2007:2012),pen(1995:2012)
+      dimension aif92(1992:2012)
       integer sep
-      data aif92/1.05250d0, 1.08450d0,1.1180d0, 1.1470d0,
-     & 1.17950d0, 1.2120d0, 1.2450d0, 1.2660d0 , 1.28950d0,
-     & 1.32950d0, 1.3730d0, 1.3950d0, 1.4270d0,1.45950d0,
-     & 1.5050d0 , 1.5640d0, 1.59950d0,1.6680d0,2*1.69550d0/
-      data ssbp /   2*.680d0, .570d0, .550d0, .670d0/
-      data pen /  3*3000.0d0,3*5000.0d0,11*6000.0d0/
+      data aif92/
+     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,
+     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
+     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,
+     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/
+      data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0/
+      data pen /    3*3000.0d0,3*5000.0d0,12*6000.0d0/
       data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,
      &              17500.0d0,  26000.0d0 /
       data alt2 /  112500.0d0, 150000.0d0,  75000.0d0,2*112500.0d0,
      &              75000.0d0, 112500.0d0 /
-      data rat /   0.090d0,12*0.0750d0, 0.0680d0, 13*.0670d0 /
-      data eicr /   13*1.e20, 20264.0d0,  21250.0d0,  22370.0d0,
-     & 23050.0d0,18*1.e20,
-     & 13*0.   ,      .050d0,     .060d0,   15*.0650d0,5*.070d0/
-      data tab /   1000.0d0,  .50d0,  2000.0d0, 1.250d0,  3000.0d0,
-     & 2.750d0,  4000.0d0, 3.50d0, 7000.0d0, 5.0d0,  9000.0d0,
-     & 6.0d0, 15000.0d0,   7.0d0, 20000.0d0,   8.0d0, 25000.0d0,
-     & 9.0d0, 30000.0d0,10.0d0, 40000.0d0, 11.0d0, 75000.0d0, 
-     & 12.0d0,  1.e20,  13.0d0 /
-      data tab87/  1000.0d0,  .40d0,  2000.0d0,   .80d0,  4000.0d0,
-     & 2.70d0,  9000.0d0, 5.0d0, 15000.0d0, 6.80d0, 20000.0d0,  
-     & 7.20d0, 30000.0d0, 7.550d0, 45000.0d0, 8.80d0,
-     &             1.e20, 9.980d0/
+      data rat / 0.09d0,12*0.075d0, 0.068d0, 14*.067d0 /
+      data eicr /13*1.e20, 20264.0d0 , 21250.0d0, 22370.0d0, 23050.0d0,
+     &           19*1.e20,
+     &           13*0.   ,      .05d0,  .06d0,  15*.065d0,6*.07d0/
+      data tab /  1000.0d0,   .5d0,  2000.0d0, 1.25d0, 3000.0d0, 2.75d0,
+     &            4000.0d0,  3.5d0,  7000.0d0, 5.0d0 , 9000.0d0, 6.0d0 ,
+     &           15000.0d0,  7.0d0, 20000.0d0, 8.0d0 ,25000.0d0, 9.0d0 ,
+     &           30000.0d0, 10.0d0, 40000.0d0,11.0d0 ,75000.0d0,12.0d0 ,
+     &               1.e20, 13.0d0/
+      data tab87/ 1000.0d0,  .4d0 ,  2000.0d0,  .8d0,  4000.0d0,2.7d0,
+     &            9000.0d0, 5.0d0 , 15000.0d0, 6.8d0, 20000.0d0,7.2d0,
+     &           30000.0d0, 7.55d0, 45000.0d0, 8.8d0,     1.e20,9.98d0/
 c in 1998 tax rate was reduced on 10%
-      data tab98/  1000.0d0,  .360d0,  2000.0d0,   .720d0,  4000.0d0,
-     & 2.430d0,9000.0d0,4.50d0, 15000.0d0, 6.120d0, 20000.0d0,  
-     & 6.480d0, 30000.0d0,  6.80d0,45000.0d0,7.920d0, 1.e20, 8.980d0/
-      data chcr90/  10000.0d0, .750d0, 20000.0d0, .650d0, 25000.0d0,
-     & .550d0,  35000.0d0, .500d0,
-     &              40000.0d0, .400d0, 45000.0d0, .300d0, 50000.0d0,
-     & .200d0,  1.e20,  .100d0/
-      data chcr93/  10000.0d0, .750d0, 20000.0d0, .650d0, 25000.0d0, 
-     & .550d0,  35000.0d0, .500d0,  40000.0d0, .400d0, 1.e20, 0.0d0/
-      data chcr06/  10000.0d0, .750d0, 20000.0d0, .650d0, 25000.0d0,
-     & .550d0,  35000.0d0, .500d0,  40000.0d0, .400d0, 45000.0d0,
-     & .300d0,1.e20,   0.0d0/
+      data tab98/ 1000.0d0,  .36d0, 2000.0d0, .72d0,  4000.0d0,2.43d0,
+     &            9000.0d0, 4.5d0 ,15000.0d0,6.12d0, 20000.0d0,6.48d0,
+     &           30000.0d0, 6.8d0 ,45000.0d0,7.92d0,     1.e20,8.98d0/
+      data chcr90/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,
+     &            35000.0d0, .50d0, 40000.0d0, .40d0, 45000.0d0,.30d0,
+     &            50000.0d0, .20d0,     1.e20,  .10d0/
+      data chcr93/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,
+     &            35000.0d0, .50d0, 40000.0d0, .40d0,     1.e20,.0d0/
+      data chcr06/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,
+     &            35000.0d0, .50d0, 40000.0d0, .40d0, 45000.0d0,.30d0,
+     &                1.e20, .0d0/
       data xmp/2*10.0d0,11.0d0,12.0d0,13.0d0,14.0d0,12*15.0d0,
-     & 17*40.0d0/
-      data aif/1.0d0,1.0d0,8*1.0230d0,2*1.0d0,1.0160d0,1.0380d0,
-     & 4*1.060d0,1.0680d0,1.0890d0,1.1120d0,1.1360d0,1.1480d0,
-     & 1.1620d0,1.1850d0,1.2110d0,1.2240d0,1.2420d0,1.2690d0,
-     & 1.30d0,1.3430d0,1.3790d0,1.4070d0,1.4280d0,1.4390d0,1.4690d0/
-      data stnd/ 2*.10d0,    8*.150d0,  26*1.0d0,
-     &     2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,
-     & 1310.0d0,1330.0d0,1340.0d0,   1360.0d0, 1380.0d0, 1410.0d0,
-     & 1440.0d0,1460.0d0,1470.0d0,   1500.0d0, 1540.0d0, 1550.0d0,
-     & 1580.0d0,1610.0d0,1650.0d0,   1700.0d0, 1750.0d0, 1780.0d0,
-     & 1810.0d0,1830.0d0,1860.0d0, 2*1000.0d0, 8*3000.0d0,
-     & 3*3030.0d0, 3100.0d0, 3160.0d0,3220.0d0,3270.0d0,3310.0d0,
-     &     3350.0d0,3400.0d0,3480.0d0,3550.0d0,3590.0d0,3630.0d0,
-     & 3700.0d0,3780.0d0,3830.0d0,3880.0d0,3970.0d0,4060.0d0,
-     & 4200.0d0,4310.0d0,4390.0d0,4460.0d0,4500.0d0,4590.0d0/
+     &        18*40.0d0/
+      data aif/
+     &         2*1.0d0  , 8*1.023d0, 2*1.0d0, 1.016d0, 1.038d0,
+     &         4*1.060d0,   1.068d0, 1.089d0, 1.112d0, 1.136d0,
+     &           1.148d0,   1.162d0, 1.185d0, 1.211d0, 1.224d0,
+     &           1.242d0,   1.269d0, 1.30d0 , 1.343d0, 1.379d0,
+     &           1.407d0,   1.428d0, 1.439d0, 1.469d0, 1.494d0/
+      data stnd/ 2*.10d0,    8*.150d0,  27*1.0d0,
+     s         2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,
+     i           1310.0d0,   1330.0d0,   1340.0d0, 1360.0d0, 1380.0d0,
+     n           1410.0d0,   1440.0d0,   1460.0d0, 1470.0d0, 1500.0d0,
+     g           1540.0d0,   1550.0d0,   1580.0d0, 1610.0d0, 1650.0d0,
+     l           1700.0d0,   1750.0d0,   1780.0d0, 1810.0d0, 1830.0d0,
+     e           1860.0d0,   1900.0d0,
+     m         2*1000.0d0, 8*3000.0d0, 3*3030.0d0, 3100.0d0, 3160.0d0,
+     a           3220.0d0,   3270.0d0,   3310.0d0, 3350.0d0, 3400.0d0,
+     r           3480.0d0,   3550.0d0,   3590.0d0, 3630.0d0, 3700.0d0,
+     r           3780.0d0,   3830.0d0,   3880.0d0, 3970.0d0, 4060.0d0,
+     i           4200.0d0,   4310.0d0,   4390.0d0, 4460.0d0, 4500.0d0,
+     e           4590.0d0,   4670.0d0/
 c y levels for other and single filers which exempt them from taxes
-      data exy/2*4000.0d0,13*5000.0d0,7500.0d0,19*9000.0d0,
-     &         2*4000.0d0,8*5000.0d0,5*7500.0d0,11500.0d0,
-     &        19*13500.0d0/
+      data exy/
+     &         2*4000.0d0, 13*5000.0d0,  7500.0d0, 20*9000.0d0,
+     &         2*4000.0d0,  8*5000.0d0,5*7500.0d0,   11500.0d0, 
+     &       20*13500.0d0/
 c only income brackets and a pnsion exclusion are indexed pre-1987.
 c indexing is contingent on a general fund surplus.
       xlin3 = 0.
@@ -4721,7 +4792,6 @@ c federal tax refunds are included in agi, but are not in the program
      &   100.0d0*txp)
       endif
 c Pension/retirement income exclusion starts in 1995
-c
 c Effective for tax years beginning 1998 , the pension/retirement
 c income exclusion has increased to up to $5000 for individuals
 c and to up to $10000 for married taxpayers who file a joint return
@@ -4866,12 +4936,10 @@ c child care credit is refundable for 1990+
       else if(law.ge.1990.and.law.le.1992) then
         child = comnew(53)*tablk(chcr90,8,comnew(2),data)
       else if(law.ge.1993.and.law.le.2005) then
-c Only taxpayers with less than $40,000.of net income are eligible
-c for  1993-2005
+c Only taxpayers <$40,000 of net income are eligible for  1993-2005
         child = comnew(53)*tablk(chcr93,6,comnew(2),data)
       else if(law.ge.2006) then
-c Only taxpayers with less than $45,000.of net income are eligible
-c for  2006+
+c Only taxpayers with <$45,000 of net income are eligible for 2006+
         child = comnew(53)*tablk(chcr06,7,comnew(2),data)
       endif
 c Earned Income Credit started in 1990
@@ -4879,119 +4947,131 @@ c Earned Income Credit started in 1990
       earned = comnew(37)
       if(comnew(2).lt.eicr(law,1)) earncr = eicr(law,2)*comnew(59)
 c worksheet if additional calculation required
-      if(law.eq.2009.and.mst.eq.2.and.earncr.gt.0) then 
-         if(data(8).eq.0) xlin2 = 10590.
-	 if(data(8).ge.1.and.data(8).le.2) xlin2 = 19540.
-         if(data(8).ge.3) xlin2 = 16420.
-	 xlin3 = max(0.0d0,earned - xlin2)
-         if(data(8).eq.0) xlin5 = max(0.0d0,457. - xlin3*.0765)
-	 if(data(8).eq.1) xlin5 = max(0.0d0,3043. - xlin3*.1598)
-         if(data(8).ge.2) xlin5 = max(0.0d0,5028. - xlin3*.2106)
-         earncr = .07*xlin5  
-      endif
+c      if(law.eq.2009.and.mst.eq.2.and.earncr.gt.0) then 
+c         if(data(8).eq.0) xlin2 = 10590.
+c         if(data(8).ge.1.and.data(8).le.2) xlin2 = 19540.
+c         if(data(8).ge.3) xlin2 = 16420.
+c         xlin3 = max(0.0d0,earned - xlin2)
+c         if(data(8).eq.0) xlin5 = max(0.0d0,457. - xlin3*.0765)
+c	 if(data(8).eq.1) xlin5 = max(0.0d0,3043. - xlin3*.1598)
+c         if(data(8).ge.2) xlin5 = max(0.0d0,5028. - xlin3*.2106)
+c         earncr = .07*xlin5  
+c      endif
 c Taxpayers may be eligible for Federal EITC, but not eligible for IOWA
-      if(law.eq.2010.and.mst.eq.2.and.earncr.gt.0) then
-          if(data(8).lt.1.and.
-     &	(earned.gt.16590.or.agi.gt.16590)) earncr = 0
-       	        if(data(8).eq.1.and.
-     &	(earned.gt.38665.or.agi.gt.38665)) earncr = 0
-     	        if(data(8).ge.2.and.
-     &	(earned.gt.43493.or.agi.gt.43493)) earncr = 0
-         else
-    	        if(data(8).lt.1.and.
-     &	(earned.gt.13460.or.agi.gt.13460)) earncr = 0
-       	        if(data(8).eq.1.and.
-     &	(earned.gt.35535.or.agi.gt.35535)) earncr = 0
-     	        if(data(8).ge.2.and.
-     &	(earned.gt.40363.or.agi.gt.40363)) earncr = 0
-      endif
+c      if(law.eq.2010.and.mst.eq.2.and.earncr.gt.0) then
+c          if(data(8).lt.1.and.
+c     &	(earned.gt.16590.or.agi.gt.16590)) earncr = 0
+c       	        if(data(8).eq.1.and.
+c     &	(earned.gt.38665.or.agi.gt.38665)) earncr = 0
+c     	        if(data(8).ge.2.and.
+c     &	(earned.gt.43493.or.agi.gt.43493)) earncr = 0
+c       else
+c    	        if(data(8).lt.1.and.
+c     &	(earned.gt.13460.or.agi.gt.13460)) earncr = 0
+c       	        if(data(8).eq.1.and.
+c     &	(earned.gt.35535.or.agi.gt.35535)) earncr = 0
+c     	        if(data(8).ge.2.and.
+c     &	(earned.gt.40363.or.agi.gt.40363)) earncr = 0
+c      endif
       credit = gcred+child+earncr
       if(law.le.1989) statax = max(0.0d0, statax-child-earncr)
       if(law.ge.1990.and.law.le.2006)
      &  statax = max(0.0d0,statax-earncr)-child
 c Tax reducing income for single taxpayers
-      if(mst.eq.1) then
-           statax = max(min(agi-exy(law,1),statax),0.0d0)
-      endif
+      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
 c Starting 2007 EIC  is refundable at 7% of the Federal EIC
       if(law.ge.2007) statax = statax - earncr - child
-c low income have 0 tax 1992 and after
-      if(law.eq.1992)then
-        if(mst.eq.1.and.comnew(2).le.7500..and.statax.gt.0)
-     &      statax = 0.
-        if(mst.gt.1.and.comnew(2).le.11500..and.statax.gt.0)
-     &      statax = 0.
-      else if(law.ge.1993)then
-        if(mst.eq.1.and.comnew(2).le.9000..and.statax.gt.0)
-     &      statax = 0.
-        if(mst.gt.1.and.comnew(2).le.13500..and.statax.gt.0)
-     &      statax = 0.
+c low income have 0 tax 1992+
+      if(statax.gt.0.and.law.ge.1992) then
+        if(law.eq.1992) then
+          if(mst.eq.1.and.comnew(2).le.7500) statax = 0.
+          if(mst.gt.1.and.comnew(2).le.11500) statax = 0.
+        else 
+          if(mst.eq.1.and.comnew(2).le.9000) statax = 0.
+          if(mst.gt.1.and.comnew(2).le.13500) statax = 0.
+        endif
       endif
       return
       end
 c  KANSAS
 c  State 17
-c  Updated through 2011
+c  Updated through 2012
       subroutine kstax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/ct
-      dimension tabs(2,8), tabm(2,8), tabs88(2,2), tabj88(2,2)
+      dimension tab(2,8), 
+     & tabs88(2,2), tabj88(2,2)
       dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),
-     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:2011)
+     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:2012)
       dimension socmax(1977:1997),selfmx(1977:1997)
-      dimension data(255),comnew(255),xmp(1977:2011),child(2,11)
+      dimension data(255),comnew(255),xmp(1977:2012),child(2,11)
       dimension ftabm(2,4), ftabs(2,5), hom98(2,24)
-      dimension agimax(1998:2011), food(1998:2011)
+      dimension agimax(1998:2012), food(1998:2012)
       double precision fedded,fedtax
-      data agimax/5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,
-     & 14300.0d0,14850.0d0,15150.0d0, 15950.0d0,2*17500.0d0/
-      data food/5*30.0d0,3*36.0d0,37.0d0,38.0d0,39.0d0,41.0d0,
-     & 2*45.0d0/
+      data agimax/
+     &           5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,
+     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,
+     &           2*17500.0d0,18350.0d0/
+      data food/
+     &           5*30.0d0,3*36.0d0,37.0d0,38.0d0,39.0d0,
+     &             41.0d0,2*45.0d0,47.0d0/
 c EIC rate 1998+
-      data eicr/  4*.10d0, 5*.150d0, 3*.170d0,2*.180d0/
-      data hom98/ 3000.0d0, 1.0d0, 4000.0d0,.880d0, 5000.0d0,.840d0,
-     & 6000.0d0,.80d0, 7000.0d0,.760d0,
-     & 8000.0d0,.720d0, 9000.0d0,.680d0,10000.0d0,.640d0,11000.0d0,
-     & .60d0,12000.0d0,.560d0,
-     & 13000.0d0,.520d0,14000.0d0,.480d0,15000.0d0,.440d0,16000.0d0,
-     & .40d0,17000.0d0,.360d0,
-     & 18000.0d0,.320d0,19000.0d0,.280d0,20000.0d0,.240d0,21000.0d0,
-     & .20d0,22000.0d0,.160d0,
-     & 23000.0d0,.120d0,24000.0d0,.080d0,25000.0d0,.040d0,1.e20,0.0d0/
+      data eicr/  
+     &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0/
+      data hom98/ 
+     &          3000.0d0, 1.0d0 , 4000.0d0, .88d0,  5000.0d0, .84d0,
+     &          6000.0d0,  .8d0 , 7000.0d0, .76d0,  8000.0d0, .72d0,
+     &          9000.0d0,  .68d0,10000.0d0, .64d0, 11000.0d0, .60d0,
+     &         12000.0d0,  .56d0,13000.0d0, .52d0, 14000.0d0, .48d0,
+     &         15000.0d0,  .44d0,16000.0d0, .40d0, 17000.0d0, .36d0,
+     &         18000.0d0,  .32d0,19000.0d0, .28d0, 20000.0d0, .24d0,
+     &         21000.0d0,  .20d0,22000.0d0, .16d0, 23000.0d0, .12d0,
+     &         24000.0d0,  .08d0,25000.0d0, .04d0,    1.e20, .0d0/
       data aif  /   1.0d0, 1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,
      &          1.17950d0, 1.2120d0 ,  1.2450d0, 1.2660d0, 1.28950d0,
      &          1.32950d0, 1.3730d0 ,  1.3950d0, 1.4270d0, 1.45950d0,
      &          1.5050d0, 1.5640d0,    1.59950d0,  1.6680d0 /
-      data tabs /    2000.0d0, 2.0d0,   3000.0d0, 3.50d0,  5000.0d0,
-     & 4.0d0, 7000.0d0, 5.0d0, 10000.0d0, 6.50d0, 20000.0d0, 7.50d0,
-     & 25000.0d0, 8.50d0,  1.e20, 9.0d0 /
-      data tabm /    4000.0d0, 2.0d0,   6000.0d0, 3.50d0, 10000.0d0,
-     & 4.0d0, 14000.0d0, 5.0d0, 20000.0d0, 6.50d0, 40000.0d0, 7.50d0,
-     & 50000.0d0, 8.50d0,  1.e20, 9.0d0 /
-      data tabs88/  27500.0d0, 4.80d0,   1.e20, 6.10d0/
-      data tabj88/  35000.0d0, 4.050d0,  1.e20, 5.30d0/
-      data tabs90/  27500.0d0, 4.50d0,   1.e20, 5.950d0/
-      data tabj90/  35000.0d0, 3.650d0,  1.e20, 5.150d0/
-      data tabs92/20000.0d0, 4.40d0, 30000.0d0, 7.50d0,1.e20,7.750d0/
-      data tabj92/30000.0d0, 3.50d0, 60000.0d0, 6.250d0,1.e20,6.450d0/
-      data tabs97/20000.0d0, 4.10d0, 30000.0d0, 7.50d0,1.e20,7.750d0/
-      data tabs98/15000.0d0, 3.50d0, 30000.0d0, 6.25d0,1.e20,6.450d0/
-      data ftabm/20000.0d0, 4.750d0, 35000.0d0, 5.0d0, 45000.0d0,
-     & 8.50d0, 1.e20,8.750d0/
-      data ftabs/2000.0d0,4.75d0,10000.0d0,5.60d0,20000.0d0,5.75d0,
-     &          30000.0d0,8.50d0,   1.e20, 8.750d0/
-      data xmp/  2*750.0d0, 9*1000.0d0, 1950.0d0, 9*2000.0d0,
-     & 14*2250.0d0/
+      data tab /    
+     &          2000.0d0, 2.0d0,   3000.0d0, 3.5d0,  5000.0d0, 4.0d0,
+     &          7000.0d0, 5.0d0,  10000.0d0, 6.5d0, 20000.0d0, 7.5d0,
+     &         25000.0d0, 8.5d0,      1.e20, 9.0d0 /
+      data tabs88/  
+     &            27500.0d0, 4.8d0,   1.e20, 6.1d0/
+      data tabj88/
+     &            35000.0d0, 4.05d0,  1.e20, 5.3d0/
+      data tabs90/ 
+     &            27500.0d0, 4.50d0,   1.e20, 5.95d0/
+      data tabj90/
+     &            35000.0d0, 3.65d0,  1.e20, 5.15d0/
+      data tabs92/
+     &            20000.0d0, 4.4d0, 30000.0d0, 7.5d0,  1.e20,  7.75d0/
+      data tabj92/
+     &            30000.0d0, 3.5d0, 60000.0d0, 6.25d0, 1.e20,  6.45d0/
+      data tabs97/
+     &            20000.0d0, 4.1d0, 30000.0d0, 7.50d0, 1.e20,  7.75d0/
+      data tabs98/
+     &            15000.0d0, 3.5d0, 30000.0d0, 6.25d0, 1.e20,  6.45d0/
+      data ftabm/
+     &            20000.0d0, 4.75d0, 35000.0d0,5.0d0, 45000.0d0, 8.5d0,
+     &                1.e20, 8.75d0/
+      data ftabs/
+     &             2000.0d0, 4.75d0, 10000.0d0,5.6d0, 20000.0d0,5.75d0,
+     &            30000.0d0, 8.50d0,     1.e20,8.75d0/
+      data xmp/  
+     &        2*750.0d0, 9*1000.0d0, 1950.0d0, 9*2000.0d0, 15*2250.0d0/
       data child/
-     & 5000.0d0,1.0d0,6000.0d0,.9d0,7000.0d0,.8d0,8000.0d0,.7d0,
-     & 9000.0d0,.6d0,10000.0d0,.5d0,11000.0d0,.4d0,12000.0d0,.30d0
-     &,13000.0d0,.2d0,14000.0d0, .1d0,  1.e20,  .0d0/
-      data socmax/965.25d0,1070.8d0,1403.8d0,1587.7d0,1975.05d0,
-     & 2170.8d0,2391.9d0,2532.6d0,13*1.e20/
-      data selfmx/1303.5d0,1433.7d0,1854.9d0,2097.9d0,2405.7d0,
-     & 3029.4d0,3337.95d0,4271.4d0,13*1.e20/
+     &         5000.0d0, 1.0d0,  6000.0d0, .9d0,  7000.0d0, .8d0,
+     &         8000.0d0, .7d0 ,  9000.0d0, .6d0, 10000.0d0, .5d0,
+     &        11000.0d0, .4d0 , 12000.0d0, .3d0, 13000.0d0, .2d0,
+     &        14000.0d0, .1d0 ,     1.e20, .0d0/
+      data socmax/
+     &         965.25d0, 1070.8d0, 1403.8d0, 1587.7d0, 1975.05d0,
+     &        2170.8d0 , 2391.9d0, 2532.6d0, 13*1.e20/
+      data selfmx/
+     &         1303.5d0, 1433.7d0 , 1854.9d0, 2097.9d0,  2405.7d0,
+     &         3029.4d0, 3337.95d0, 4271.4d0,  13*1.e20/
       rt=0.
       mst = data(2)
 c AGI
@@ -5086,10 +5166,9 @@ c Taxable Income
       taxinc=max(0.0d0,agi-deduc-exemp-fedded)
 c Calculation of Tax
       if (law.le.1987) then
-       if(mst.eq.2)
-     &  call look(tabm,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-       if(mst.ne.2)
-     &  call look(tabs,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+       tinc = taxinc/data(7)
+       call look(tab,tinc,8,n,stat,1.0d00,0.0d0,rt,data)
+       statax = stat * data(7)
       else if(law.eq.1988.or.law.eq.1989)then
        if(mst.ne.2)
      &  call look(tabs88,taxinc,2,n,statax,1.0d00,0.0d0,rt,data)
@@ -5255,7 +5334,7 @@ c a percentage of the federal EIC
       end
 c  KENTUCKY
 c  State 18
-c  Updated 2011
+c  Updated 2012
       subroutine kytax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -5263,8 +5342,8 @@ c  Updated 2011
       dimension data(255),comnew(255)
       double precision lowcrd,modagi
       integer count
-      dimension tab(2,5),ch(1982:1986,2),ded(1977:2011),
-     & retire(1995:2011,2),tab05(2,6)
+      dimension tab(2,5),ch(1982:1986,2),ded(1977:2012),
+     & retire(1995:2012,2),tab05(2,6)
       dimension fam051(2,11),fam052(2,11), fam053(2,11), fam054(2,11)
 c Beginning with 1995 , part of most types of pension and
 c retirement income is excluded from tax by Kentucky.
@@ -5280,51 +5359,65 @@ c     2001               100           $37500
 c     2002               100           $38775
 c     2003               100           $39400
 c     2004               100           $40200
-c     2005-2011          100           $41110
-      dimension aif92(1992:2011),aiff1(2005:2011),aiff2(2005:2011),
-     &aiff3(2005:2011),aiff4(2005:2011)
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,  1.2660d0 , 1.28950d0,1.32950d0,1.3730d0,
-     & 1.3950d0, 1.4270d0,  1.45950d0, 1.5050d0 ,1.5640d0 ,1.59950d0,
-     & 1.6680d0,2*1.69550d0/
-      data aiff1/1.0d0,1.024d0,1.067d0,1.087d0,2*1.132d0,1.138d0/
-      data aiff2/1.0d0,1.029d0,1.067d0,1.091d0,2*1.136d0,1.1465d0/
-      data aiff3/1.0d0,1.0317d0,1.067d0,1.0938d0,2*1.138d0,1.15160d0/
-      data aiff4/1.0d0,1.0336d0,1.067d0,1.0996d0,2*1.13953d0,1.155d0/
-      data tab/3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,8000.0d0,
-     & 5.0d0,1.e20,6.0d0/
-      data tab05/3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,8000.0d0,
-     & 5.0d0,75000.0d0,5.80d0, 1.e20,6.0d0/
-      data retire/ 6250.0d0, 12500.0d0, 18750.0d0, 35000.0d0,35700.0d0,
-     & 36414.0d0,37500.0d0,  38775.0d0, 39400.0d0, 40200.0d0,
-     & 7*41110.0d0,
-     &               .250d0,     .50d0,    .750d0, 14*1.0d0/
+c     2005-2012          100           $41110
+      dimension aif92(1992:2012),aiff1(2005:2012),aiff2(2005:2012),
+     &aiff3(2005:2012),aiff4(2005:2012)
+      data aif92/
+     &           1.0525d0, 1.0845d0, 1.118d0,  1.1470d0, 1.1795d0,
+     &           1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
+     &           1.3730d0, 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,
+     &           1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/
+      data aiff1/
+     &              1.0d0,1.024d0,1.067d0,1.087d0,2*1.132d0,1.138d0,
+     &           1.1567d0/
+      data aiff2/
+     &              1.0d0,1.029d0,1.067d0,1.091d0,2*1.136d0,1.1465d0,
+     &            1.179d0/
+      data aiff3/
+     &              1.0d0,1.0317d0,1.067d0,1.0938d0,2*1.138d0,1.1516d0,
+     &           1.1865d0/
+      data aiff4/
+     &              1.0d0,1.0336d0,1.067d0,1.0996d0,2*1.13953d0,1.155d0,
+     &            1.191d0/
+      data tab/
+     &           3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,
+     &           8000.0d0,5.0d0,   1.e20,6.0d0/
+      data tab05/
+     &           3000.0d0,2.0d0, 4000.0d0,3.0d0,5000.0d0,4.0d0,
+     &           8000.0d0,5.0d0,75000.0d0,5.80d0,  1.e20,6.0d0/
+      data retire/ 
+     1           6250.0d0, 12500.0d0, 18750.0d0, 35000.0d0, 35700.0d0,
+     1          36414.0d0, 37500.0d0, 38775.0d0, 39400.0d0, 40200.0d0,
+     1        8*41110.0d0,
+     2               .25d0,     .5d0,      .75d0,  15*1.0d0/
 c contains rates and limits for non-itemizer charitable deduction
-      data ch/3*.250d0,2*.50d0,  2*50.0d0,75.0d0,2*1.e20/
-      data ded/ 20* 650.0d0, 900.0d0, 1200.0d0, 1500.0d0, 1700.0d0,
-     & 1750.0d0, 1800.0d0,1830.0d0,
-     &             1870.0d0,1910.0d0, 1970.0d0, 2050.0d0, 2100.0d0, 
-     & 2190.0d0, 2210.0d0,2240.0d0/
-      data fam051 / 9570.0d0, 1.0d0, 9953.0d0, .90d0,10336.0d0,
-     & .80d0,10718.0d0, .70d0,
-     &             11101.0d0, .60d0,11484.0d0, .50d0,11867.0d0,
-     & .40d0,12154.0d0, .30d0,
-     &             12441.0d0, .20d0,12728.0d0, .10d0, 1.e20,0.0d0/
-      data fam052 /12830.0d0, 1.0d0,13343.0d0, .90d0,13856.0d0,
-     & .80d0,14370.0d0, .70d0,
-     &             14883.0d0, .60d0,15396.0d0, .50d0,15909.0d0,
-     & .40d0,16294.0d0, .30d0,
-     &             16679.0d0, .20d0,17064.0d0, .10d0, 1.e20,0.0d0/
-      data fam053 /16090.0d0, 1.0d0,16734.0d0, .90d0,17377.0d0,
-     & .80d0,18021.0d0, .70d0,
-     &             18664.0d0, .60d0,19308.0d0, .50d0,19952.0d0, 
-     & .40d0,20434.0d0, .30d0,
-     &             20917.0d0, .20d0,21400.0d0, .10d0, 1.e20,0.0d0/
-      data fam054 /19350.0d0, 1.0d0,20124.0d0, .90d0,20898.0d0,
-     & .80d0,21672.0d0, .70d0,
-     &             22446.0d0, .60d0,23220.0d0, .50d0,23994.0d0, 
-     & .40d0,24575.0d0, .30d0,
-     &             25155.0d0, .20d0,25736.0d0, .10d0, 1.e20,0.0d0/
+      data ch/
+     &           3*.25d0, 2*.5d0,  2*50.0d0, 75.0d0,  2*1.e20/
+      data ded/
+     &        20* 650.0d0,  900.0d0, 1200.0d0, 1500.0d0, 1700.0d0,
+     &           1750.0d0, 1800.0d0, 1830.0d0, 1870.0d0, 1910.0d0,
+     &           1970.0d0, 2050.0d0, 2100.0d0, 2190.0d0, 2210.0d0,
+     &           2240.0d0, 2290.0d0/
+      data fam051 / 
+     &            9570.0d0, 1.0d0, 9953.0d0, .9d0, 10336.0d0, .8d0,
+     &           10718.0d0, .70d0,11101.0d0, .6d0, 11484.0d0, .5d0,
+     &           11867.0d0, .40d0,12154.0d0, .3d0, 12441.0d0, .2d0,
+     &           12728.0d0, .10d0,    1.e20, .0d0/
+      data fam052 /
+     &           12830.0d0, 1.0d0,13343.0d0, .9d0, 13856.0d0, .8d0,
+     &           14370.0d0, .70d0,14883.0d0, .6d0, 15396.0d0, .5d0,
+     &           15909.0d0, .40d0,16294.0d0, .3d0, 16679.0d0, .2d0,
+     &           17064.0d0, .10d0,    1.e20, .0d0/
+      data fam053 /
+     &           16090.0d0, 1.0d0,16734.0d0, .9d0, 17377.0d0, .8d0,
+     &           18021.0d0, .70d0,18664.0d0, .6d0, 19308.0d0, .5d0,
+     &           19952.0d0, .40d0,20434.0d0, .3d0, 20917.0d0, .2d0,
+     &           21400.0d0, .10d0,    1.e20, .0d0/
+      data fam054 /
+     &           19350.0d0, 1.0d0,20124.0d0, .9d0, 20898.0d0, .8d0,
+     &           21672.0d0, .70d0,22446.0d0, .6d0, 23220.0d0, .5d0,
+     &           23994.0d0, .40d0,24575.0d0, .3d0, 25155.0d0, .2d0,
+     &           25736.0d0, .10d0,    1.e20, .0d0/
       excli=.15*twn(data(14)-data(57),0.0d0,450*data(7))
       fedtax=max(0.0d0,comnew(1)-data(43)-
      & max(0.0d0,comnew(70)-comnew(28)))
@@ -5465,50 +5558,63 @@ c Family Size Credit  and Personal tax credit 2005+
       end
 c     LOUISIANA
 c     state 19
-c     Updated through 2011
+c     Updated through 2012
 c
       subroutine latax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(100),tab77(2,3)
-      dimension tab80(2,3),stxmp(1977:2011,2),xmpd(1977:2011)
+      dimension tab80(2,3),stxmp(1977:2012,2),xmpd(1977:2012)
 c      real tab83(2,3)
       dimension tab83s(2,5), tab83m(2,5),tab03m(2,3),tab03s(2,3),
      &tab03h(2,3),tab02h(2,3),tab09m(2,3),tab09s(2,3),tab09h(2,3),
      &zbrack(3,1987:2012)
       integer txp,sep
-      data tab77/ 7500.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/
-      data tab80/10000.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/
-      data tab83s/ 5000.0d0,2.0d0,6000.0d0,3.30d0,45000.0d0,
-     & 4.0d0,46000.0d0,5.30d0,1.e20, 6.0d0/
-      data tab83m/10500.0d0,2.0d0,11500.0d0,3.30d0,90500.0d0,4.0d0,
-     & 91500.0d0,5.30d0,1.e20, 6.0d0/
-      data tab03m/16000.0d0, 2.0d0,41000.0d0,4.0d0,1.e20, 6.0d0/
-      data tab09m/16000.0d0, 2.0d0,91000.0d0,4.0d0,1.e20, 6.0d0/
-      data tab03s/ 8000.0d0, 2.0d0,20000.0d0,4.0d0,1.e20, 6.0d0/
-      data tab09s/ 7500.0d0, 2.0d0,45500.0d0,4.0d0,1.e20, 6.0d0/
-      data tab03h/ 3750.0d0, 2.0d0,17000.0d0,4.0d0,1.e20, 6.0d0/
-      data tab09h/ 3500.0d0, 2.0d0,41000.0d0,4.0d0,1.e20, 6.0d0/
-      data tab02h/ 2000.0d0, 2.75d0,41000.0d0,4.0d0,1.e20, 6.0d0/
+      data tab77/ 
+     &          7500.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/
+      data tab80/
+     &         10000.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/
+      data tab83s/ 
+     &          5000.0d0, 2.0d0, 6000.0d0, 3.3d0, 45000.0d0, 4.0d0,
+     &         46000.0d0, 5.3d0,    1.e20, 6.0d0/
+      data tab83m/
+     &         10500.0d0, 2.0d0,11500.0d0, 3.3d0, 90500.0d0, 4.0d0,
+     &         91500.0d0, 5.3d0,    1.e20, 6.0d0/
+      data tab03m/
+     &         16000.0d0, 2.0d0,41000.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab09m/
+     &         16000.0d0, 2.0d0,91000.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab03s/ 
+     &          8000.0d0, 2.0d0,20000.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab09s/ 
+     &          7500.0d0, 2.0d0,45500.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab03h/
+     &          3750.0d0, 2.0d0,17000.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab09h/
+     &          3500.0d0, 2.0d0,41000.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab02h/ 
+     &          2000.0d0, 2.75d0,41000.0d0,4.0d0,     1.e20, 6.0d0/
       data zbrack/ 
-     & 2540.0d0, 3760.0d0, 2540.0d0, 3000.0d0, 5000.0d0, 4400.0d0,
-     & 3100.0d0, 5200.0d0, 4550.0d0, 3250.0d0, 5450.0d0, 4750.0d0,
-     & 3400.0d0, 5700.0d0, 5000.0d0, 3600.0d0, 6000.0d0, 5250.0d0,
-     & 3700.0d0, 6200.0d0, 5450.0d0, 3800.0d0, 6350.0d0, 5600.0d0,
-     & 3900.0d0, 6550.0d0, 5750.0d0, 4000.0d0, 6700.0d0, 5900.0d0,
-     & 4150.0d0, 6900.0d0, 6050.0d0, 4250.0d0, 7100.0d0, 6250.0d0,
-     & 4300.0d0, 7200.0d0, 6350.0d0, 4400.0d0, 7350.0d0, 6450.0d0,
-     & 4550.0d0, 7600.0d0, 6650.0d0, 4700.0d0, 7850.0d0, 6900.0d0,
-     & 4750.0d0, 9500.0d0, 7000.0d0, 4850.0d0, 9700.0d0, 7150.0d0,
-     & 5000.0d0,10000.0d0, 7300.0d0, 5150.0d0,10300.0d0, 7550.0d0,
-     & 5350.0d0,10700.0d0, 7850.0d0, 5450.0d0,10900.0d0, 8000.0d0,
-     & 5700.0d0,11400.0d0, 8350.0d0, 5700.0d0,11400.0d0, 8400.0d0,
-     & 5800.0d0,11600.0d0, 8600.0d0, 5800.0d0,11600.0d0, 8600.0d0/
+     &    2540.0d0, 3760.0d0, 2540.0d0, 3000.0d0, 5000.0d0, 4400.0d0,
+     &    3100.0d0, 5200.0d0, 4550.0d0, 3250.0d0, 5450.0d0, 4750.0d0,
+     &    3400.0d0, 5700.0d0, 5000.0d0, 3600.0d0, 6000.0d0, 5250.0d0,
+     &    3700.0d0, 6200.0d0, 5450.0d0, 3800.0d0, 6350.0d0, 5600.0d0,
+     &    3900.0d0, 6550.0d0, 5750.0d0, 4000.0d0, 6700.0d0, 5900.0d0,
+     &    4150.0d0, 6900.0d0, 6050.0d0, 4250.0d0, 7100.0d0, 6250.0d0,
+     &    4300.0d0, 7200.0d0, 6350.0d0, 4400.0d0, 7350.0d0, 6450.0d0,
+     &    4550.0d0, 7600.0d0, 6650.0d0, 4700.0d0, 7850.0d0, 6900.0d0,
+     &    4750.0d0, 9500.0d0, 7000.0d0, 4850.0d0, 9700.0d0, 7150.0d0,
+     &    5000.0d0,10000.0d0, 7300.0d0, 5150.0d0,10300.0d0, 7550.0d0,
+     &    5350.0d0,10700.0d0, 7850.0d0, 5450.0d0,10900.0d0, 8000.0d0,
+     &    5700.0d0,11400.0d0, 8350.0d0, 5700.0d0,11400.0d0, 8400.0d0,
+     &    5800.0d0,11600.0d0, 8600.0d0, 5900.0d0,11900.0d0, 8700.0d0/
 c Louisiana combines standard deduction and exemptions
-      data stxmp/3*3500.0d0,3* 6000.0d0,29*4500.0d0,
-     &           3*6000.0d0,3*12000.0d0,29*9000.0d0/
-      data xmpd/3*400.0d0,32*1000.0d0/
+      data stxmp/
+     &             3*3500.0d0,3* 6000.0d0,30*4500.0d0,
+     &             3*6000.0d0,3*12000.0d0,30*9000.0d0/
+      data xmpd/
+     &             3*400.0d0,33*1000.0d0/
       rt=0.
       mst=data(2)
       sep = data(3)
@@ -5657,235 +5763,80 @@ c1     format(1x,10f8.0)
 c  MAINE
 c  State 20
 c
-c  Updated through 2011 
+c  Updated through 2012 
       subroutine metax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
       integer txp
-      dimension data(255), comnew(255), std(7)
-      dimension xmp(1977:2011), hylim(1977:1994,2), child(1977:2011)
+      dimension data(255), comnew(255), std(7),aif93(1993:2012)
+      dimension xmp(1977:2012), hylim(1977:1994,2), child(1977:2012)
 c     real yindx(3), fed(7), aif(1977:1993)
-      dimension tabs77(2,8), tabm77(2,8), stdm(2003:2011),old(2003:2011)
-      dimension tabs78(2,8), tabm78(2,8), tabh78(2,8)
-      dimension tabs79(2,8), tabm79(2,8), tabh79(2,8)
-      dimension tabs83(2,8), tabm83(2,8), tabh83(2,8)
-      dimension tabs84(2,8), tabm84(2,8), tabh84(2,8)
-      dimension tabs85(2,8), tabm85(2,8), tabh85(2,8)
-      dimension tabs86(2,8), tabm86(2,8), tabh86(2,8)
-      dimension tabs87(2,8), tabm87(2,8), tabh87(2,8)
+      dimension tab(2,8),tabh(2,8),tab93(2,4),tab93h(2,4),
+     & stdm(2003:2011), old(2003:2011)
+c no need to make a change in stdm in 2012 because state std = federal std
       dimension tabm88(2,4), tabs88(2,4), tabh88(2,4)
       dimension tabm89(2,4), tabs89(2,4), tabh89(2,4)
       dimension tabm91(2,5), tabs91(2,5), tabh91(2,5)
-      dimension tabm93(2,4), tabs93(2,4), tabh93(2,4)
-      dimension tabm02(2,4), tabs02(2,4), tabh02(2,4)
-      dimension tabm03(2,4), tabs03(2,4), tabh03(2,4)
-      dimension tabm04(2,4), tabs04(2,4), tabh04(2,4)
-      dimension tabm05(2,4), tabs05(2,4), tabh05(2,4)
-      dimension tabm06(2,4), tabs06(2,4), tabh06(2,4)
-      dimension tabm07(2,4), tabs07(2,4), tabh07(2,4)     
-      dimension tabm08(2,4), tabs08(2,4), tabh08(2,4)
-      dimension tabm09(2,4), tabs09(2,4), tabh09(2,4)
-      dimension tabm10(2,4), tabs10(2,4), tabh10(2,4)
-      dimension tabm11(2,4), tabs11(2,4), tabh11(2,4)
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax
       integer sep
+      data aif93/
+     &        9*1.0375d0,1.05d0  ,1.0625d0,1.0875d0,1.125d0,
+     &          1.1375d0,1.1875d0,1.2125d0,1.2625d0,1.2375d0,
+     &          1.25d0  ,1.275d0 /
 c Standard Deductions for married couples 2003+
-      data stdm/7950.0d0,8150.0d0,8300.0d0,8600.0d0,8900.0d0,
-     & 9100.0d0,9500.0d0,9550.0d0,9650.0d0/
-      data old/4*1000.0d0,2*1050.0d0,2*1100.0d0,1150.0d0/
+      data stdm/
+     &        7950.0d0, 8150.0d0, 8300.0d0, 8600.0d0, 8900.0d0,
+     &        9100.0d0, 9500.0d0, 9550.0d0, 9650.0d0/
+      data old/
+     &      4*1000.0d0, 2*1050.0d0, 2*1100.0d0, 1150.0d0/
 c 1977 year
-      data tabs77/     2000.0d0, 1.0d0,  4000.0d0, 2.0d0,
-     & 6000.0d0, 4.0d0, 8000.0d0, 6.0d0,10000.0d0, 7.0d0,
-     &15000.0d0, 8.0d0,25000.0d0, 9.0d0,  1.e20, 10.0d0 /
-      data tabm77/     4000.0d0, 1.0d0,  8000.0d0, 2.0d0,
-     & 12000.0d0, 4.0d0,16000.0d0, 6.0d0, 20000.0d0, 7.0d0,
-     & 30000.0d0, 8.0d0,50000.0d0, 9.0d0, 1.e20, 10.0d0 /
-c 1978 year
-      data tabs78/ 2000.0d0, 1.0d0,  4000.0d0, 2.0d0,  
-     & 6000.0d0, 3.50d0, 8000.0d0, 6.0d0,  10000.0d0, 7.0d0,
-     & 15000.0d0, 8.0d0, 25000.0d0, 9.10d0,  1.e20, 10.0d0 /
-      data tabm78/ 4000.0d0, 1.0d0,  8000.0d0, 2.0d0, 
-     & 12000.0d0, 3.50d0,16000.0d0, 6.0d0,20000.0d0, 7.0d0,
-     & 30000.0d0, 8.0d0, 50000.0d0, 9.10d0, 1.e20, 10.0d0 /
-      data tabh78/     3000.0d0, 1.0d0,  6000.0d0, 2.0d0,
-     & 9000.0d0, 3.50d0,12000.0d0, 6.0d0,  15000.0d0, 7.0d0,
-     & 22500.0d0, 8.0d0, 37500.0d0, 9.10d0, 1.e20, 10.0d0 /
-c 1979-1982 years
-      data tabs79/     2000.0d0, 1.0d0,  4000.0d0, 2.0d0, 
-     & 6000.0d0, 3.0d0, 8000.0d0, 6.0d0,10000.0d0, 7.0d0,
-     &15000.0d0, 8.0d0,25000.0d0, 9.2d0,  1.e20, 10.0d0 /
-      data tabm79/     4000.0d0, 1.0d0,  8000.0d0, 2.0d0, 
-     & 12000.0d0, 3.0d0,16000.0d0, 6.0d0,20000.0d0, 7.0d0,
-     & 30000.0d0, 8.0d0,50000.0d0, 9.20d0, 1.e20, 10.0d0 /
-      data tabh79/     3000.0d0, 1.0d0,  6000.0d0, 2.0d0,
-     & 9000.0d0, 3.0d0,12000.0d0, 6.0d0, 15000.0d0, 7.0d0,
-     & 22500.0d0, 8.0d0, 37500.0d0, 9.20d0, 1.e20, 10.0d0 /
-c 1983 year
-      data tabs83/    2000.0d0, 1.0d0  ,  4000.0d0, 2.0d0,
-     & 6000.0d0, 3.0d0, 8000.0d0, 5.850d0, 10000.0d0, 6.850d0,
-     & 15000.0d0, 7.960d0, 25000.0d0,9.160d0,   1.e20, 10.0d0 /
-      data tabm83/    4000.0d0, 1.0d0  ,  8000.0d0, 2.0d0, 
-     & 12000.0d0,2.950d0,16000.0d0, 5.80d0,20000.0d0, 6.90d0,
-     & 30000.0d0,7.960d0,50000.0d0, 9.150d0, 1.e20, 10.0d0 /
-      data tabh83/    3000.0d0, 1.0d0  ,  6000.0d0, 2.0d0, 
-     & 9000.0d0, 3.0d0,12000.0d0, 5.750d0, 15000.0d0, 6.950d0,
-     & 22500.0d0, 7.960d0, 37500.0d0, 9.30d0, 1.e20, 10.0d0 /
-c 1984 year
-      data tabs84/    2000.0d0, 1.0d0  ,  4000.0d0, 2.0d0,
-     & 6000.0d0, 2.95d0, 8000.0d0, 5.75d0, 10000.0d0, 6.85d0,
-     & 15000.0d0,7.92d0, 25000.0d0,9.14d0,   1.e20, 10.0d0 /
-      data tabm84/  4000.0d0, 1.0d0, 8000.0d0, 1.9750d0, 
-     & 12000.0d0,2.9250d0,16000.0d0, 5.650d0, 20000.0d0,
-     & 6.825d0,30000.0d0,7.92d0,50000.0d0,9.1d0,1.e20,10.0d0/
-      data tabh84/3000.0d0, 1.0d0,6000.0d0, 1.90d0,  9000.0d0,
-     & 2.960d0,12000.0d0, 5.640d0,15000.0d0, 6.850d0,
-     & 22500.0d0, 7.90d0, 37500.0d0, 9.150d0, 1.e20, 10.0d0 /
-c 1985 year
-      data tabs85/    2000.0d0, 1.0d0  ,  4000.0d0, 2.0d0,
-     & 6000.0d0, 2.90d0, 8000.0d0, 5.60d0,
-     & 10000.0d0, 6.750d0, 15000.0d0, 7.880d0, 25000.0d0,
-     & 9.10d0,   1.e20, 10.0d0 /
-      data tabm85/  4000.0d0, 1.0d0, 8000.0d0, 1.950d0,
-     & 12000.0d0,2.8750d0,16000.0d0, 5.50d0,
-     & 20000.0d0, 6.750d0, 30000.0d0, 7.880d0, 50000.0d0,
-     & 9.0750d0, 1.e20, 10.0d0 /
-      data tabh85/3000.0d0, 1.0d0,6000.0d0, 1.930d0,  9000.0d0,
-     & 2.90d0,12000.0d0, 5.430d0,15000.0d0, 6.770d0, 22500.0d0,
-     & 7.880d0, 37500.0d0, 9.10d0, 1.e20, 10.0d0 /
-c 1986 year
-      data tabs86/    2000.0d0, 1.0d0  ,  4000.0d0, 2.0d0,
-     & 6000.0d0, 2.850d0, 8000.0d0, 5.450d0, 10000.0d0, 6.70d0,
-     & 15000.0d0, 7.840d0, 25000.0d0,9.080d0,   1.e20, 10.0d0 /
-      data tabm86/  4000.0d0, 1.0d0, 8000.0d0, 1.9250d0, 
-     & 12000.0d0,2.850d0,16000.0d0, 5.350d0,  20000.0d0,
-     & 6.6750d0, 30000.0d0, 7.850d0, 50000.0d0, 9.0450d0,
-     & 1.e20, 10.0d0 /
-      data tabh86/    3000.0d0, 1.,6000.0d0, 1.930d0,  9000.0d0,
-     & 2.870d0,12000.0d0, 5.330d0, 15000.0d0, 6.70d0, 22500.0d0,
-     & 7.850d0,37500.0d0, 9.060d0, 1.e20, 10.0d0 /
-c 1987 year
-      data tabs87/    2000.0d0, 1.0d0  ,  4000.0d0, 2.0d0, 6000.0d0,
-     & 2.80d0, 8000.0d0, 5.30d0, 10000.0d0, 6.650d0,15000.0d0,
-     & 7.820d0,25000.0d0,9.050d0, 1.e20, 10.0d0 /
-      data tabm87/  4000.0d0, 1.0d0, 8000.0d0, 1.90d0, 12000.0d0,
-     & 2.8250d0,16000.0d0, 5.20d0, 20000.0d0, 6.6250d0, 30000.0d0,
-     & 7.820d0, 50000.0d0, 9.020d0, 1.e20, 10.0d0 /
-      data tabh87/    3000.0d0, 1.0d0,6000.0d0, 1.930d0,  9000.0d0,
-     & 2.830d0,12000.0d0, 5.230d0,
-     & 15000.0d0, 6.630d0, 22500.0d0, 7.830d0, 37500.0d0, 9.010d0, 
-     & 1.e20, 10.0d0 /
+      data tab/ 
+     &          2000.0d0, 1.0d0,  4000.0d0, 2.0d0,  6000.0d0, 4.0d0,
+     &          8000.0d0, 6.0d0, 10000.0d0, 7.0d0, 15000.0d0, 8.0d0,
+     &         25000.0d0, 9.0d0,     1.e20,10.0d0/
 c 1988 year
-      data tabm88/  13000.0d0, 2.0d0, 20000.0d0, 4.0d0, 30000.0d0,
-     & 6.0d0, 1.e20, 8.0d0/
-      data tabs88/   6000.0d0, 2.0d0, 10000.0d0, 4.0d0, 16250.0d0, 
-     & 6.0d0, 1.e20, 8.0d0/
-      data tabh88/  10000.0d0, 2.0d0, 15150.0d0, 4.0d0, 22000.0d0,
-     & 6.0d0, 1.e20, 8.0d0/
+      data tabs88/ 
+     &  6000.0d0, 2.0d0,10000.0d0, 4.0d0,16250.0d0,6.0d0,1.e20, 8.0d0/
+      data tabm88/  
+     & 13000.0d0, 2.0d0,20000.0d0, 4.0d0,30000.0d0,6.0d0,1.e20, 8.0d0/
+      data tabh88/  
+     & 10000.0d0, 2.0d0,15150.0d0, 4.0d0,22000.0d0,6.0d0,1.e20, 8.0d0/
 c 1989-1990 years
-      data tabm89/   8000.0d0, 2.0d0, 16000.0d0, 4.50d0, 32000.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs89/   4000.0d0, 2.0d0,  8000.0d0, 4.50d0, 16000.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh89/   6000.0d0, 2.0d0, 12000.0d0, 4.50d0, 24000.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
+      data tabm89/   
+     &  8000.0d0, 2.0d0,16000.0d0, 4.5d0,32000.0d0,7.0d0,1.e20, 8.5d0/
+      data tabs89/  
+     &  4000.0d0, 2.0d0, 8000.0d0, 4.5d0,16000.0d0,7.0d0,1.e20, 8.5d0/
+      data tabh89/   
+     &  6000.0d0, 2.0d0,12000.0d0, 4.5d0,24000.0d0,7.0d0,1.e20, 8.5d0/
 c 1991-1992 years
-      data tabm91/   8250.0d0, 2.10d0, 16500.0d0, 4.7250d0,
-     & 33000.0d0, 7.350d0,  75000.0d0,  8.925d0,  1.e20,  9.890d0/
-      data tabs91/   4150.0d0, 2.10d0,  8250.0d0, 4.7250d0,
-     & 16500.0d0, 7.350d0,  37500.0d0,  8.9250d0, 1.e20, 9.890d0/
-      data tabh91/   6200.0d0, 2.10d0, 12400.0d0, 4.7250d0,
-     & 24750.0d0, 7.350d0,  56250.0d0,  8.9250d0, 1.e20, 9.890d0/
-c 1993 -2001
-      data tabm93/ 8250.0d0, 2.0d0, 16500.0d0, 4.50d0, 33000.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs93/ 4150.0d0, 2.0d0,  8250.0d0, 4.50d0, 16500.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh93/ 6200.0d0, 2.0d0, 12400.0d0, 4.50d0, 24750.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2002
-      data tabm02/ 8400.0d0, 2.0d0, 16700.0d0, 4.50d0, 33400.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs02/ 4200.0d0, 2.0d0,  8350.0d0, 4.50d0, 16700.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh02/ 6300.0d0, 2.0d0, 12500.0d0, 4.50d0, 25050.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2003
-      data tabm03/ 8500.0d0, 2.0d0, 16950.0d0, 4.50d0, 33950.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs03/ 4250.0d0, 2.0d0,  8450.0d0, 4.50d0, 16950.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh03/ 6400.0d0, 2.0d0, 12700.0d0, 4.50d0, 25450.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-c 2004
-      data tabm04/ 8700.0d0, 2.0d0, 17350.0d0, 4.50d0, 33700.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs04/ 4350.0d0, 2.0d0,  8650.0d0, 4.50d0, 17350.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh04/ 6550.0d0, 2.0d0, 13000.0d0, 4.50d0, 26050.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2005
-      data tabm05/ 8900.0d0, 2.0d0, 17700.0d0, 4.50d0, 35450.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs05/ 4450.0d0, 2.0d0,  8850.0d0, 4.50d0, 17700.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh05/ 6650.0d0, 2.0d0, 13250.0d0, 4.50d0, 26600.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2006
-      data tabm06/ 9150.0d0, 2.0d0, 18250.0d0, 4.50d0, 36550.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs06/ 4550.0d0, 2.0d0,  9100.0d0, 4.50d0, 18250.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh06/ 6850.0d0, 2.0d0, 13650.0d0, 4.50d0, 27400.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2007
-      data tabm07/ 9500.0d0, 2.0d0, 18950.0d0, 4.50d0, 37950.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs07/ 4750.0d0, 2.0d0,  9450.0d0, 4.50d0, 18950.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh07/ 7150.0d0, 2.0d0, 14200.0d0, 4.50d0, 28450.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-c 2008
-      data tabm08/ 9750.0d0, 2.0d0, 19450.0d0, 4.50d0, 38900.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs08/ 4850.0d0, 2.0d0,  9700.0d0, 4.50d0, 19450.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh08/ 7300.0d0, 2.0d0, 14550.0d0, 4.50d0, 29200.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2009
-      data tabm09/10100.0d0, 2.0d0, 20100.0d0, 4.50d0, 40300.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/    
-      data tabs09/ 5050.0d0, 2.0d0, 10050.0d0, 4.50d0, 20150.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh09/ 7600.0d0, 2.0d0, 15100.0d0, 4.50d0, 30200.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2010
-      data tabm10/ 9950.0d0, 2.0d0, 19750.0d0, 4.50d0, 39550.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs10/ 4950.0d0, 2.0d0,  9850.0d0, 4.50d0, 19750.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh10/ 7450.0d0, 2.0d0, 14800.0d0, 4.50d0, 29650.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-c 2011
-      data tabm11/10000.0d0, 2.0d0, 19950.0d0, 4.50d0, 39900.0d0, 
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabs11/ 5000.0d0, 2.0d0,  9950.0d0, 4.50d0, 19950.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
-      data tabh11/ 7500.0d0, 2.0d0, 14900.0d0, 4.50d0, 29900.0d0,
-     & 7.0d0, 1.e20, 8.50d0/
+      data tabm91/   
+     &  8250.0d0, 2.1d0, 16500.0d0, 4.725d0,33000.0d0, 7.35d0,
+     & 75000.0d0, 8.925d0, 1.e20,  9.89d0/
+      data tabs91/
+     &  4150.0d0, 2.1d0  ,   8250.0d0, 4.725d0,16500.0d0, 7.35d0,
+     & 37500.0d0, 8.925d0, 1.e20, 9.89d0/
+      data tabh91/   
+     &  6200.0d0, 2.10d0 ,  12400.0d0, 4.725d0,24750.0d0, 7.35d0,
+     & 56250.0d0, 8.925d0, 1.e20, 9.89d0/
+c 1993 +
+      data tab93/ 4000.0d0, 2.0d0,  8000.0d0, 4.5d0, 16000.0d0, 7.0d0,
+     & 1.e20, 8.50d0/
 c
       data mxmp/ 40000.0d0, 55.0d0, 50000.0d0, 65.0d0, 1.e20, 30.0d0/
       data sxmp/ 20000.0d0, 55.0d0, 25000.0d0, 65.0d0, 1.e20, 30.0d0/
       data hxmp/ 30000.0d0, 55.0d0, 37500.0d0, 65.0d0, 1.e20, 30.0d0/
       data std/60.0d0,100.0d0,50.0d0,88.0d0,100.0d0,50.0d0,88.0d0/
-      data xmp / 1000.0d0,1200.0d0,9*1000.0d0,.0d0,4*2000.0d0,
-     & 4*2100.0d0,2150.0d0,2400.0d0,2750.0d0,12*2850.0d0/
+      data xmp / 
+     &          1000.0d0, 1200.0d0,9*1000.0d0,     .0d0, 4*2000.0d0,
+     &        4*2100.0d0, 2150.0d0,  2400.0d0, 2750.0d0,13*2850.0d0/
 c    *** missing values for 85, 86 and 89: guessed
       data hylim/4500.0d0, 3*5000.0d0, 5600.0d0, 3*6200.0d0,
      & 3*7400.0d0,7*0.0d0, 5000.0d0, 3*6000.0d0, 6700.0d0,
      & 3*7400.0d0,3*9200.0d0,7*0.0d0/
-      data child/ 9*.15d0, .16d0, .2d0, 15*.25d0 ,3*.215d0,6*.25d0/
+      data child/ 
+     &            9*.15d0, .16d0, .2d0, 15*.25d0 ,3*.215d0,7*.25d0/
 c zero bracket amount for itemized deductions; 1988 law
       rt=0.
 c AGI
@@ -5925,8 +5876,9 @@ c in 1988, the standard deduction becomes a credit
         stded=0.
       else
         stded=comnew(3)
-	if(comnew(26).lt.1..and.law.ge.2003.and.(mst.eq.2.or.sep.eq.2))
-     &stded = stdm(law)/data(3)+(data(9)+data(10))*old(law)
+	if(comnew(26).lt.1..and.(law.ge.2003.and.law.le.2011).
+     &     and.(mst.eq.2.or.sep.eq.2)) stded = stdm(law)/data(3)+
+     &     (data(9)+data(10))*old(law)
         endif
 c  no income taxes from ANY jurisdiction are allowed as itemized deds
 c  eventually decided not to subtract data(55)
@@ -5945,72 +5897,101 @@ c  standard deduc from itemized deducs in 1988
        deduc = stded
       endif
 c     Exemptions
-c  exemptions are a credit in 1988; xmp(law)=0.
+c  exemptions are a credit in 1988; xmp(1988)=0
       exemp=comnew(68)*xmp(law)+xif(law.eq.1988,((data(9)+data(10))
      &    *xmp(law)))
       taxinc = max(0.0d0,agi - deduc - exemp)
 c before 1978, heads of household are taxed at the single rate
-      if(law.le.1977) then
-        if(mst.eq.2.or.mst.eq.5) then
-          call look(tabm77,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+      if(law.le.1987) then
+          if(law.ge.1978.and.(mst.eq.4.or.mst.eq.7)) then
+          if(law.eq.1978) then
+	     tab(2,3) = 3.5
+	     tab(2,7) = 9.1
+          else if(law.ge.1978.and.law.le.1982) then
+	     tab(2,3) = 3.
+	     tab(2,7) = 9.2
+          else if(law.eq.1983) then
+	     tab(2,3) = 3.
+	     tab(2,4) = 5.85
+	     if (mst.eq.4.or.mst.eq.7) tab(2,4) = 5.75
+	     tab(2,5) = 6.85
+	     tab(2,6) = 7.96
+	     tab(2,7) = 9.16
+	     if (mst.eq.4.or.mst.eq.7) tab(2,7) = 9.3
+          else if(law.eq.1984) then
+	     if (mst.eq.4.or.mst.eq.7) tab(2,2) = 1.9
+	     if (mst.eq.2.or.mst.eq.5) tab(2,2) = 1.975
+	     tab(2,3) = 2.95
+	     if (mst.eq.4.or.mst.eq.7) tab(2,3) = 2.96
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,3) = 2.925
+	     tab(2,4) = 5.75
+	     if (mst.eq.4.or.mst.eq.7) tab(2,4) = 5.64
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,4) = 5.65
+	     tab(2,5) = 6.85
+    	     if (mst.eq.2.or.mst.eq.5) tab(2,5) = 6.825
+	     tab(2,6) = 7.92
+	     if (mst.eq.4.or.mst.eq.7) tab(2,6) = 7.9
+	     tab(2,7) = 9.14
+	     if (mst.eq.4.or.mst.eq.7) tab(2,7) = 9.15
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,7) = 9.1
+          else if(law.eq.1985) then
+	     if (mst.eq.4.or.mst.eq.7) tab(2,2) = 1.93
+	     if (mst.eq.2.or.mst.eq.5) tab(2,2) = 1.95
+	     tab(2,3) = 2.9
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,3) = 2.875
+	     tab(2,4) = 5.6
+	     if (mst.eq.4.or.mst.eq.7) tab(2,4) = 5.43
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,4) = 5.5
+	     tab(2,5) = 6.75
+    	     if (mst.eq.4.or.mst.eq.7) tab(2,5) = 6.77
+	     tab(2,6) = 7.88
+	     tab(2,7) = 9.1
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,7) = 9.075
+          else if(law.eq.1986) then
+	     if (mst.eq.4.or.mst.eq.7) tab(2,2) = 1.93
+	     if (mst.eq.2.or.mst.eq.5) tab(2,2) = 1.925
+	     tab(2,3) = 2.85
+	     if (mst.eq.4.or.mst.eq.7) tab(2,3) = 2.87
+	     tab(2,4) = 5.45
+	     if (mst.eq.4.or.mst.eq.7) tab(2,4) = 5.33
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,4) = 5.35
+	     tab(2,5) = 6.7
+    	     if (mst.eq.2.or.mst.eq.5) tab(2,5) = 6.675
+	     tab(2,6) = 7.85
+     	     if (mst.eq.1) tab(2,6) = 7.84
+	     tab(2,7) = 9.08
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,7) = 9.045
+     	     if (mst.eq.4.or.mst.eq.7) tab(2,7) = 9.06
+          else if(law.eq.1987) then
+	     if (mst.eq.4.or.mst.eq.7) tab(2,2) = 1.93
+	     if (mst.eq.2.or.mst.eq.5) tab(2,2) = 1.9
+	     tab(2,3) = 2.8
+	     if (mst.eq.4.or.mst.eq.7) tab(2,3) = 2.83
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,3) = 2.825
+	     tab(2,4) = 5.3
+	     if (mst.eq.4.or.mst.eq.7) tab(2,4) = 5.23
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,4) = 5.2
+	     tab(2,5) = 6.65
+	     if (mst.eq.2.or.mst.eq.5) tab(2,5) = 6.625
+     	     if (mst.eq.4.or.mst.eq.7) tab(2,5) = 5.63
+	     tab(2,6) = 7.82
+      	     if (mst.eq.4.or.mst.eq.7) tab(2,6) = 7.83
+	     tab(2,7) = 9.05
+     	     if (mst.eq.2.or.mst.eq.5) tab(2,7) = 9.02
+     	     if (mst.eq.4.or.mst.eq.7) tab(2,7) = 9.01
+	  endif
+          do 1110 i = 1,8
+             tabh(1,i) = tab(1,i)*1.5 
+1110         tabh(2,i) = tab(2,i) 
+          endif
+      endif
+      if(law.le.1987) then
+        if(mst.eq.4.or.mst.eq.7) then
+          call look(tabh,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
         else
-          call look(tabs77,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1978) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs78,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh78,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm78,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.ge.1979.and.law.le.1982) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs79,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh79,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm79,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1983) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs83,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh83,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-           call look(tabm83,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1984) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs84,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh84,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm84,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1985) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs85,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh85,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-           call look(tabm85,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1986) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs86,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh86,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-           call look(tabm86,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.1987) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs87,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh87,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-        else
-           call look(tabm87,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+	  tinc = taxinc/data(7)
+          call look(tab,tinc,8,n,stat,1.0d00,0.0d0,rt,data)
+	  statax = stat * data(7)
         endif
       else if(law.eq.1988) then
         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
@@ -6036,93 +6017,16 @@ c before 1978, heads of household are taxed at the single rate
         else
           call look(tabm91,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
         endif
-      else if(law.ge.1993.and.law.le.2001) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs93,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh93,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm93,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2002) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs02,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh02,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm02,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2003) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs03,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh03,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm03,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2004) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2005) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm05,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2006) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs06,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh06,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm06,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2007) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs07,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh07,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm07,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2008) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2009) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm09,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2010) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs10,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh10,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm10,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.eq.2011) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs11,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else if(mst.eq.4.or.mst.eq.7) then
-          call look(tabh11,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm11,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+      else if(law.ge.1993) then
+        if(mst.eq.4.or.mst.eq.7) then
+	 do 1111 i = 1,3
+           tab93h(1,i) = tab93(1,i)*1.5 
+1111       tab93h(2,i) = tab93(2,i)
+         call look(tab93h,taxinc,4,n,statax,aif93(law),0.0d0,rt,data)  
+        else 
+         tinc = taxinc/data(7)
+         call look(tab93,tinc,4,n,stat,aif93(law),0.0d0,rt,data)
+         statax = stat*data(7)
         endif
       endif
 c Low-Income Tax Credit for 1997 and on--------------
@@ -6227,60 +6131,64 @@ c
 c   MARYLAND
 c   State 21
 c
-c   Updated through 2011
+c   Updated through 2012
       subroutine mdtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension aif92(1992:2011),tabm92(2,5),tabs92(2,5),eicr(1998:2011)
-     &,tab95(2,4),tab98(2,4),pov1(1997:2011),pov2(1997:2011)
-     &,tab99(2,4),tab01(2,4),tab02(2,4),tab08s(2,8),tab08m(2,8)
-      dimension tab(2,4),pex(1977:2011),xmp(1977:2011)
+      dimension aif92(1992:2012)
+     &,tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8),tab12(2,8)
+     &,pov1(1997:2012),pov2(1997:2012)
+      dimension pex(1977:2012),xmp(1977:2012),eicr(1998:2012)
       integer sep
-      data eicr/2*.10d0,.150d0,2*.160d0,.180d0,4*.20d0,4*.250d0/
-      data tabm92/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 150000.0d0,5.0d0,1.e20,6.0d0/
-      data tabs92/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 100000.0d0,5.0d0,1.e20,6.0d0/
-      data tab95/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 1.e20,5.0d0/
-      data tab98/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 1.e20,4.8750d0/
-      data tab99/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 1.e20,4.850d0/
-      data tab01/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 1.e20,4.80d0/
-      data tab02/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 1.e20,4.750d0/
-c New Rates for 2008+
-      data tab08s/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 15.e4,4.750d0,3.e5,5.0d0,5.e5,5.250d0,1.e6,5.50d0,
-     & 1.e20,6.250d0/
-      data tab08m/1000.0d0,2.0d0,2000.0d0,3.0d0,3000.0d0,4.0d0,
-     & 2.e5,4.750d0,35.e4,5.0d0,5.e5,5.250d0,1.e6,5.50d0,
-     & 1.e20,6.250d0/
-      data tab / 1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 3000.0d0, 4.0d0,
-     & 1.e20,5.0d0 /
-      data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 
-     & 1.17950d0, 1.2120d0, 1.2450d0,  1.2660d0, 1.28950d0,
-     & 1.32950d0, 1.3730d0, 1.3950d0,  1.4270d0, 1.45950d0,
-     & 1.5050d0 , 1.5640d0, 1.59950d0, 1.6680d0,2*1.6955d0/
+      data eicr/
+     &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,5*.25d0/
+      data tab92/
+     &        1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 3000.0d0, 4.0d0,
+     &      150000.0d0, 5.0d0,    1.e20, 6.0d0/
+      data tab95/
+     &        1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 3000.0d0, 4.0d0,
+     &           1.e20, 5.0d0/
+c Rates for 2008-2011
+      data tab08/
+     &        1000.0d0, 2.0d0 , 2000.0d0, 3.0d0 , 3000.0d0, 4.0d0 ,
+     &            2.e5, 4.75d0,    35.e4, 5.0d0 ,     5.e5, 5.25d0,
+     &            1.e6, 5.50d0,    1.e20, 6.25d0/
+c Rates for 2012+
+      data tab12/
+     &        1000.0d0, 2.0d0 , 2000.0d0, 3.0d0 , 3000.0d0, 4.0d0 ,
+     &           15.e4, 4.75d0,   175.e3, 5.0d0 ,   225.e3, 5.25d0,
+     &            3.e5, 5.50d0,    1.e20, 5.75d0/
+
+      data tab / 
+     &        1000.0d0, 2.0d0 , 2000.0d0, 3.0d0 , 3000.0d0, 4.0d0,
+     &           1.e20,5.0d0 /
+      data aif92/
+     &            1.0525d0, 1.0840d0, 1.118d0,  1.147d0 , 1.1795d0,
+     &            1.212d0 , 1.245d0 , 1.266d0,  1.2895d0, 1.3295d0,
+     &            1.373d0 , 1.395d0 , 1.427d0,  1.4595d0, 1.5050d0,
+     &            1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/
 c pnsion exclusion
-      data pex/3200.0d0,5200.0d0,5700.0d0,6400.0d0,7400.0d0,8700.0d0,
-     & 3*8500.0d0,8600.0d0,9100.0d0,9500.0d0,10100.0d0,10800.0d0,
-     & 11800.0d0,12300.0d0,13100.0d0,13600.0d0,13800.0d0,14400.0d0,
-     & 15000.0d0,15900.0d0,16100.0d0,16500.0d0,17300.0d0,18500.0d0, 
-     & 19900.0d0,20700.0d0,21500.0d0,22600.0d0,23600.0d0,24000.0d0,
-     & 24500.0d0,26100.0d0,26300.0d0/
-      data xmp/10*800.0d0, 2*1000.0d0, 2*1100.0d0,7*1200.0d0,1750.0d0,
-     & 2*1850.0d0,2100.0d0,6*2400.0d0,4*3200.0d0/
-      data pov1/7890.0d0,8050.0d0,8240.0d0,8350.0d0,8590.0d0,8860.0d0,
-     & 8980.0d0,9310.0d0,9570.0d0,9800.0d0,10210.0d0,10400.0d0,
-     & 2*10830.0d0,10890.0d0/
-      data pov2/2720.0d0,2800.0d0,2820.0d0,2900.0d0,3020.0d0,3080.0d0,
-     & 3140.0d0,3180.0d0,3260.0d0,3400.0d0,3480.0d0,3600.0d0,
-     & 2*3740.0d0,3820.0d0/
+      data pex/
+     &           3200.0d0,  5200.0d0,  5700.0d0,  6400.0d0,  7400.0d0,
+     &           8700.0d0,3*8500.0d0,  8600.0d0,  9100.0d0,  9500.0d0,
+     &          10100.0d0, 10800.0d0, 11800.0d0, 12300.0d0, 13100.0d0,
+     &          13600.0d0, 13800.0d0, 14400.0d0, 15000.0d0, 15900.0d0,
+     &          16100.0d0, 16500.0d0, 17300.0d0, 18500.0d0, 19900.0d0,
+     &          20700.0d0, 21500.0d0, 22600.0d0, 23600.0d0, 24000.0d0,
+     &          24500.0d0, 26100.0d0, 26300.0d0, 27100.0d0/
+      data xmp/
+     &        10*800.0d0, 2*1000.0d0, 2*1100.0d0, 7*1200.0d0, 1750.0d0,
+     &        2*1850.0d0,   2100.0d0, 6*2400.0d0, 5*3200.0d0/
+      data pov1/
+     &          7890.0d0,   8050.0d0,   8240.0d0,   8350.0d0, 8590.0d0,
+     &          8860.0d0,   8980.0d0,   9310.0d0,   9570.0d0, 9800.0d0,
+     &         10210.0d0,  10400.0d0,2*10830.0d0,  10890.0d0,11170.0d0/
+      data pov2/
+     &          2720.0d0,   2800.0d0,   2820.0d0,   2900.0d0,  3020.0d0,
+     &          3080.0d0,   3140.0d0,   3180.0d0,   3260.0d0,  3400.0d0,
+     &          3480.0d0,   3600.0d0, 2*3740.0d0,   3820.0d0,  3960.0d0/
       mst = data(2)
       txp = data(7)
       sep = data(3)
@@ -6379,59 +6287,112 @@ c Itemized Deductions
         xitded = max(comnew(30)-data(50),comnew(3))
       endif
       deduc = max(xitded,stded)
-c Tax Calcuation
+c Exemptions amount
       exemp = 0. 
       if(law.le.1989)exemp = comnew(68)*xmp(law)
       if(law.ge.1990)then
         blage = (data(9)+data(10))*1000
         exemp = blage +(data(7)+data(8))*xmp(law)
-        if(law.ge.2008.and.data(105).lt.1.) then
+        if(data(105).lt.1) then
 c 2008 Singles and separate exemptions phaseouts
           if(mst.eq.1.or.sep.eq.2) then
-           if(comnew(2).gt.100000.and.comnew(2).le.125000.0d0)
-     &         exemp = blage +(data(7)+data(8))*2400 
-           if(comnew(2).gt.125000.and.comnew(2).le.150000.0d0)
-     &         exemp = blage +(data(7)+data(8))*1800 
-           if(comnew(2).gt.150000.and.comnew(2).le.200000.0d0)
-     &         exemp = blage +(data(7)+data(8))*1200 
-           if(comnew(2).gt.200000)exemp = blage +(data(7)+data(8))*600 
+c fed agi E ]100k,125k]
+           if(comnew(2).gt.100000.and.comnew(2).le.125000.0d0) then
+c 2008-2011
+	    if(law.ge.2008.and.law.le.2011) then 
+              exemp = blage +(data(7)+data(8))*2400
+c 2012+
+	    else if(law.ge.2012) then
+	      exemp = blage +(data(7)+data(8))*1600
+            endif
+c fed agi E ]125k,150k]
+           else if(comnew(2).gt.125000.and.comnew(2).le.150000.0d0) then
+c 2008-2011
+	    if(law.ge.2008.and.law.le.2011) then
+               exemp = blage +(data(7)+data(8))*1800 
+c 2012+
+	    else if(law.ge.2012) then
+	      exemp = blage +(data(7)+data(8))*800
+            endif
+c fed agi E ]150k,200k]
+           else if(comnew(2).gt.150000.and.comnew(2).le.200000.0d0) then
+c 2008-2011
+   	    if(law.ge.2008.and.law.le.2011) then
+              exemp = blage +(data(7)+data(8))*1200 
+    	    else if(law.ge.2012) then
+c 2012+
+	      exemp = 0
+            endif
+c fed agi E ]200k,+[
+           else if(comnew(2).gt.200000) then
+c 2008-2011
+   	    if(law.ge.2008.and.law.le.2011) then
+              exemp = blage +(data(7)+data(8))*600
+c 2012+
+     	    else if(law.ge.2012) then
+	      exemp = 0
+            endif
+           endif  
           else
 c 2008 Married and Head of Household exemptions phaseouts
-           if(comnew(2).gt.150000.and.comnew(2).le.175000.0d0)
-     &         exemp = blage +(data(7)+data(8))*2400 
-           if(comnew(2).gt.175000.and.comnew(2).le.200000.0d0)
-     &         exemp = blage +(data(7)+data(8))*1800 
-           if(comnew(2).gt.200000.and.comnew(2).le.250000.0d0)
-     &         exemp = blage +(data(7)+data(8))*1200 
-           if(comnew(2).gt.250000)exemp = blage +(data(7)+data(8))*600 
+           if(comnew(2).gt.150000.and.comnew(2).le.175000.0d0) then
+	     if(law.ge.2008.and.law.le.2011) then
+               exemp = blage +(data(7)+data(8))*2400 
+             else if(law.ge.2012) then
+	       exemp = blage +(data(7)+data(8))*1600
+             endif
+           else if(comnew(2).gt.175000.and.comnew(2).le.200000.0d0) then
+	     if(law.ge.2008.and.law.le.2011) then
+               exemp = blage +(data(7)+data(8))*1800 
+             else if(law.ge.2012) then
+	       exemp = blage +(data(7)+data(8))*800
+             endif
+           else if(comnew(2).gt.200000.and.comnew(2).le.250000.0d0) then
+   	     if(law.ge.2008.and.law.le.2011) then
+               exemp = blage +(data(7)+data(8))*1200 
+             else if(law.ge.2012) then
+	       exemp = 0
+             endif
+           else if(comnew(2).gt.250000) then
+	     if(law.ge.2008.and.law.le.2011) then
+               exemp = blage +(data(7)+data(8))*600 
+             else if(law.ge.2012) then
+	       exemp = 0
+             endif
+           endif
           endif
-        endif 
+        else
+c dependent exemption
+          if(law.ge.2008) exemp = 0.
+         endif
       endif
       taxinc = max(0.0d0,agi-deduc-exemp)
+c Tax Calcuation
       if(law.le.1991) then
-        call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
+        call look(tab,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
       else if(law.ge.1992.and.law.le.1994) then
-        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
-          call look(tabs92,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-        else
-          call look(tabm92,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-        endif
-      else if(law.ge.1995.and.law.le.1997) then
-          call look(tab95,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.1998) then
-          call look(tab98,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.1999.or.law.eq.2000) then
-          call look(tab99,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.2001) then
-          call look(tab01,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2002.and.law.le.2007) then
-          call look(tab02,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2008) then
+        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) tab92(1,4) = 100000.
+        call look(tab92,taxinc,5,n,statax,1.0d0,0.0d0,rt,data)
+      else if(law.ge.1995.and.law.le.2007) then
+          if(law.eq.1998) tab95(2,4) = 4.875
+	  if(law.ge.1999.and.law.le.2000) tab95(2,4) = 4.85
+          if(law.eq.2001) tab95(2,4) = 4.8
+	  if(law.ge.2002.and.law.le.2007) tab95(2,4) = 4.75
+          call look(tab95,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
+      else if(law.ge.2008.and.law.le.2011) then
           if(mst.eq.1.or.sep.eq.2.or.data(105).gt.0) then
-            call look(tab08s,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
-          else
-	    call look(tab08m,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+	    tab08(1,4) = 1.5e5
+            tab08(1,5) = 3.e5 
           endif
+          call look(tab08,taxinc,8,n,statax,1.0d0,0.0d0,rt,data)
+      else if(law.ge.2012) then
+          if(mst.eq.1.or.sep.eq.2.or.data(105).gt.0) then
+	    tab12(1,4) = 1.e5
+            tab12(1,5) = 1.25e5 
+    	    tab12(1,6) = 1.5e5
+            tab12(1,7) = 2.5e5 
+          endif
+          call look(tab12,taxinc,8,n,statax,1.0d0,0.0d0,rt,data)
       endif
       taxbc = statax
 c Credits
@@ -6442,7 +6403,9 @@ c Earned Income Credit - non-refundable
       statax = pretax
 c refundable Earned Income Credit only for 1998+
       refcr = 0.
-      if(pretax.lt.1..and.data(8).gt.0.and.law.ge.1998)
+      if(pretax.lt.1.and.data(8).gt.0.and.(law.ge.1998.and.law.le.2008))
+     &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
+      if(pretax.lt.1.and.law.ge.2009)
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
 c Non-refundable Credit for Child and Dependent Care Expenses
 c New in 2000
@@ -6474,7 +6437,7 @@ c Poverty Level credit since 1997 - nonrefundable
       end
 c  MASSACHUSETTS
 c  State 22
-c  Updated through 2011
+c  Updated through 2012
       subroutine matax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -6484,41 +6447,41 @@ c  Updated through 2011
       integer s
       double precision blind, bus, ch, fica, rnt, scred, ntscr
       double precision ntsr, licrr,loss1,loss2
-      dimension xmps(1977:2011),xmplim(1977:2011),surtax(1977:2011)
-      dimension sec(1977:2011),xmpd(1977:2011), xmpo(1977:2011)
-      dimension gnx(1977:2011),sslim(1977:2011)
-      dimension tab89(1977:2011),add(1995:2011),txph(1994:2011)
-      double precision nts(1977:2011,2),
-     &licrh(1995:2011),licrm(1995:2011)
+      dimension xmps(1977:2012),xmplim(1977:2012),surtax(1977:2012)
+      dimension sec(1977:2012),xmpd(1977:2012), xmpo(1977:2012)
+      dimension gnx(1977:2012),sslim(1977:2012)
+      dimension tab89(1977:2012),add(1995:2012),txph(1994:2012)
+      double precision nts(1977:2012,2),
+     &licrh(1995:2012),licrm(1995:2012)
       data txph/2*3400.0d0,4520.0d0,4065.0d0,7385.0d0,3*6800.0d0,
-     & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,4*6800.0d0/
+     & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,5*6800.0d0/
       data licrh/19250.0d0,21210.0d0,20414.0d0,26224.0d0,
      & 3*25200.0d0,3*22225.0d0,22969.0d0,23713.0d0,24456.0d0,
-     & 4*25200.0d0/
+     & 5*25200.0d0/
       data add/1000.0d0,1330.0d0,1195.0d0,2175.0d0,3*2000.0d0,
-     & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,4*1750.0d0/
+     & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,5*1750.0d0/
       data licrm/21000.0d0,23536.0d0,22505.0d0,30030.0d0,
      & 3*28700.0d0,3*24850.0d0,25813.0d0,26775.0d0,27738.0d0,
-     & 4*28700.0d0/
-      data xmps/5*2000.0d0,14*2200.0d0,2925.0d0,2630.0d0,4780.0d0,
-     & 3*4400.0d0,3*3300.0d0,3575.0d0,3850.0d0,4185.0d0,4*4400.0d0/
-      data xmpd/600.0d0, 9*700.0d0,25*1000.0d0/
-      data xmpo/600.0d0, 34*700.0d0/
-      data sec/600.0d0,700.0d0,3*800.0d0,5*1000.0d0,25*0.0d0/
+     & 5*28700.0d0/
+      data xmps/5*2000.d0,14*2200.d0,2925.d0,2630.d0,4780.d0,
+     & 3*4400.d0,3*3300.d0,3575.d0,3850.d0,4185.d0,5*4400.d0/
+      data xmpd/600.0d0, 9*700.0d0,26*1000.0d0/
+      data xmpo/600.0d0, 35*700.0d0/
+      data sec/600.0d0,700.0d0,3*800.0d0,5*1000.0d0,26*0.0d0/
       data xmplim/4400.0d0, 4500.0d0, 3*4600.0d0, 4800.0d0, 
      & 13*4400.0d0,5850.0d0,5260.0d0,
      &            9560.0d0,3*8800.0d0,3*6600.0d0,7150.0d0,
-     & 7700.0d0,8250.0d0,4*8800.0d0/
-      data surtax/9*1.0750d0,26*1.0d0/
-      data gnx/3*0.0d0, .20d0, .40d0, .60d0, 14*.50d0,15*0.0d0/
-      data sslim/5*1.e20, 2170.80d0, 29*2000.0d0/
+     & 7700.0d0,8250.0d0,5*8800.0d0/
+      data surtax/9*1.0750d0,27*1.0d0/
+      data gnx/3*0.0d0, .20d0, .40d0, .60d0, 14*.50d0,16*0.0d0/
+      data sslim/5*1.e20, 2170.80d0, 30*2000.0d0/
       data nts/
-     &  7*3000.0d0, 3600.0d0, 4400.0d0,  6000.0d0, 25*8000.0d0,
+     1  7*3000.0d0, 3600.0d0, 4400.0d0,  6000.0d0, 26*8000.0d0,
      &  7*5000.0d0, 6100.0d0, 7200.0d0, 10000.0d0, 8*12000.0d0,
      & 11000.0d0,12120.0d0,11665.0d0,14965.0d0,3*14400.0d0,
-     & 3*12700.0d0,13125.0d0,13550.0d0,13975.0d0,4*14400.0d0/
-      data tab89/ 12*.050d0, .053750d0,.05950d0,.06250d0,8*.05950d0,
-     & .05850d0,0.0560d0,0.0530d0, 9*0.0530d0/
+     & 3*12700.0d0,13125.0d0,13550.0d0,13975.0d0,5*14400.0d0/
+      data tab89/ 12*.05d0, .05375d0,.0595d0,.0625d0,8*.0595d0,
+     & .0585d0,0.056d0,10*.053d0,.0525d0/
 c   condition for receiving extra exemptions
       mst = data(2)
       blind=0.
@@ -6808,51 +6771,66 @@ c     Credits
 c 1997-2000 State Earned Income Credit 10% of federal
 c 2001 State Earned Income Credit 15% of federal
       if(law.ge.1997) then
-        if(law.ge.1997.and.law.le.2000) earncr = .1*comnew(59)
+        if(law.le.2000) earncr = .1*comnew(59)
         if(law.ge.2001) earncr = .15*comnew(59)
-         statax = statax - earncr
-	 credit = credit + earncr
+        statax = statax - earncr
+	credit = credit + earncr
       endif
       return
       end
 c  MICHIGAN
 c  State 23
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine mitax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(100)
-      dimension proptb(2,5),fuelc1(6),rate(1977:2011),cin(1977:1984)
-      dimension xmp(1977:2011,2),pallow(1977:2009),fuelc2(6,1985:2005)
-      dimension flmax(1984:2010),altmax(3,1984:2010)
-      dimension cin2(1985:2011),pended(1994:2011),fuelc3(2006:2011)
-      dimension oldded(1994:2011)
-      data pended/13125.0d0,30945.0d0,31920.0d0,32880.0d0,
-     &33630.0d0,34170.0d0,34920.0d0,36090.0d0,37110.0d0,37710.0d0,
-     &38550.0d0,39570.0d0,40920.0d0,42240.0d0,43440.0d0,
-     & 2*45120.0d0,45842.0d0/
-      data oldded/250.0d0,1032.0d0,1064.0d0,3500.0d0,7500.0d0,
-     & 7620.0d0,7785.0d0,8048.0d0,8273.0d0,8408.0d0,8595.0d0,
-     & 8828.0d0,9128.0d0,9420.0d0,9690.0d0,2*10058.0d0,10218.0d0/
-      data rate/5*.0460d0,.0510d0,.06350d0,.05850d0,.05330d0,
-     & 8*.0460d0,.04470d0,
-     &          5*.0440d0,2*.0420d0,0.0410d0,.0400d0,.03950d0,
-     & 2*.0390d0,.04010d0,4*0.04350d0/
-      data xmp/10*1500.0d0,1600.0d0,1800.0d0,2000.0d0,5*2100.0d0,
-     & 2*2400.0d0,2500.0d0,2*2800.0d0,
-     & 2*2900.0d0,3000.0d0,2*3100.0d0,3200.0d0,3300.0d0,3400.0d0,
-     & 3500.0d0,2*3600.0d0, 3700.0d0,
-     &         10*0.0d0,1400.0d0,1200.0d0,1000.0d0,10*900.0d0,
-     &   1800.0d0,3*1900.0d0,2*2000.0d0,
-     &         2100.0d0,2*2200.0d0,2*2300.0d0,2400.0d0/
-      data pallow/5*1.e20,65000.0d0,68500.0d0,70950.0d0,25*73650.0d0/
-      data proptb / 3000.0d0, 0.0d0, 4000.0d0,.010d0,5000.0d0,
-     & .020d0,6000.0d0,.030d0, 1.e20,.0350d0/
-      data fuelc3 / 378.0d0,394.0d0,401.0d0,2*418.0d0,420.0d0/
-      data fuelc1 / 200.0d0,240.0d0,280.0d0,310.0d0,340.0d0,370.0d0/
+      dimension proptb(2,5),fuelc1(6),rate(1977:2012),cin(1977:1984)
+      dimension xmp(1977:2012,2),pallow(1977:2009),fuelc2(6,1985:2005)
+      dimension flmax(1984:2012),altmax(3,1984:2010)
+      dimension cin2(1985:2012),fuelc3(2006:2012)
+      dimension oldded(1994:2012),pended(1994:2012)
+      data pended/
+     &        13125.0d0,  30945.0d0,  31920.0d0,  32880.0d0,
+     &        33630.0d0,  34170.0d0,  34920.0d0,  36090.0d0,
+     &        37110.0d0,  37710.0d0,  38550.0d0,  39570.0d0,
+     &        40920.0d0,  42240.0d0,  43440.0d0,2*45120.0d0,
+     &        45842.0d0,  47309.0d0/
+      data oldded/
+     &          250.0d0,   1032.0d0,   1064.0d0,   3500.0d0,
+     &         7500.0d0,   7620.0d0,   7785.0d0,   8048.0d0,
+     &         8273.0d0,   8408.0d0,   8595.0d0,   8828.0d0,
+     &         9128.0d0,   9420.0d0,   9690.0d0,2*10058.0d0,
+     &        10218.0d0,  10545.0d0/
+      data rate/
+     &           5*.046d0, .051d0 ,  .0635d0,  .0585d0,  .0533d0,
+     &           8*.046d0, .0447d0,5*.044d0 ,2*.042d0 ,  .041d0 ,
+     &             .04d0 , .0395d0,2*.039d0 ,  .0401d0,4*.0435d0,
+     &             .0433d0/
+      data xmp/
+     1        10*1500.0d0,  1600.0d0,  1800.0d0,  2000.0d0, 5*2100.0d0,
+     1         2*2400.0d0,  2500.0d0,2*2800.0d0,2*2900.0d0,   3000.0d0,
+     1         2*3100.0d0,  3200.0d0,  3300.0d0,  3400.0d0,   3500.0d0,
+     1         2*3600.0d0,  3700.0d0,  3763.0d0,
+     2            10*.0d0,  1400.0d0,  1200.0d0,  1000.0d0,  10*900.0d0,
+     2           1800.0d0,3*1900.0d0,2*2000.0d0,  2100.0d0,  2*2200.0d0,
+     2         2*2300.0d0,2*2400.0d0/
+      data pallow/
+     &                    5*1.e20,  65000.0d0,  68500.0d0,  70950.0d0,
+     &               25*73650.0d0/
+      data proptb / 
+     &          3000.0d0,      .0d0,   4000.0d0,     .01d0,
+     &          5000.0d0,     .02d0,   6000.0d0,     .03d0,
+     &             1.e20,    .035d0/
+      data fuelc3 / 
+     &           378.0d0,   394.0d0,    401.0d0,   2*418.0d0,
+     &           420.0d0,   431.0d0/
+      data fuelc1 / 
+     &           200.0d0,   240.0d0,    280.0d0,     310.0d0,
+     &           340.0d0,   370.0d0/
       data fuelc2/ 
      & 272.0d0, 326.0d0, 379.0d0, 421.0d0, 480.0d0, 550.0d0, 
      & 272.0d0, 326.0d0, 379.0d0, 425.0d0, 497.0d0, 570.0d0,
@@ -6876,35 +6854,40 @@ c  Updated through 2011
      & 359.0d0, 482.0d0, 604.0d0, 727.0d0, 849.0d0, 972.0d0,
      & 369.0d0, 495.0d0, 620.0d0, 746.0d0, 871.0d0, 997.0d0/
       data  altmax/
-     & 6263.0d0, 8428.0d0, 9231.0d0,  6463.0d0, 8698.0d0, 9108.0d0,
-     & 6569.0d0, 8840.0d0, 9315.0d0,
-     & 6678.0d0, 9122.0d0, 9285.0d0,  7060.0d0, 9154.0d0, 9154.0d0,
-     & 7420.0d0, 9986.0d0,11218.0d0,
-     & 7790.0d0,10485.0d0,11491.0d0,  7790.0d0,10485.0d0,11491.0d0, 
-     & 8313.0d0,11190.0d0,11718.0d0,
-     & 8523.0d0,11473.0d0,11927.0d0,  8789.0d0,11831.0d0,11927.0d0,
-     & 8789.0d0,11831.0d0,11927.0d0,
-     & 8789.0d0,11831.0d0,11927.0d0,  9558.0d0,12755.0d0,12755.0d0,
-     & 9774.0d0,12764.0d0,12764.0d0,
-     &10011.0d0,12873.0d0,12873.0d0, 10350.0d0,13209.0d0,13209.0d0,
-     &10703.0d0,13573.0d0,13573.0d0,
-     &10922.0d0,14345.0d0,14346.0d0, 10922.0d0,14345.0d0,14346.0d0,
-     &10922.0d0,14345.0d0,14346.0d0,
-     &10922.0d0,14345.0d0,14346.0d0, 12066.0d0,16230.0d0,20282.0d0, 
-     &12263.0d0,16502.0d0,20282.0d0,
-     &12590.0d0,16942.0d0,21298.0d0, 12590.0d0,16942.0d0,21298.0d0,
-     &12691.0d0,17078.0d0,21469.0d0/
-      data flmax/1200.0d0,1184.0d0,1211.0d0,1207.0d0,1190.0d0,
-     & 1234.0d0,1264.0d0,1264.0d0,1289.0d0,3*1312.0d0,1400.0d0,
-     & 1403.0d0,1404.0d0,1416.0d0,1453.0d0,1493.0d0,1578.0d0,1687.0d0,
-     & 1843.0d0,2028.0d0,2*2231.0d0,2351.0d0,2430.0d0,2506.0d0/
-c     inflation factor for fuel credit; uneven in later years
-      data cin/0.0d0,2*1.0d0,1.130d0,1.160d0,1.270d0,2*1.360d0 /
-c     alternate inflation factor for some backets, fuel credit
-      data cin2/70.0d0,73.0d0,74.0d0,76.0d0,79.0d0,83.0d0,86.0d0,
-     & 92.0d0,95.0d0,96.0d0,99.0d0,102.0d0,105.0d0,108.0d0,111.0d0,
-     & 112.0d0,116.0d0,119.0d0,121.0d0,122.0d0,126.0d0,131.0d0,
-     & 134.0d0,139.0d0,2*144.0d0,147.0d0/
+     &    6263.0d0, 8428.0d0, 9231.0d0,  6463.0d0, 8698.0d0, 
+     &    9108.0d0, 6569.0d0, 8840.0d0,  9315.0d0,
+     &    6678.0d0, 9122.0d0, 9285.0d0,  7060.0d0, 9154.0d0,
+     &    9154.0d0, 7420.0d0, 9986.0d0, 11218.0d0,
+     &    7790.0d0,10485.0d0,11491.0d0,  7790.0d0,10485.0d0,
+     &   11491.0d0, 8313.0d0,11190.0d0, 11718.0d0,
+     &    8523.0d0,11473.0d0,11927.0d0,  8789.0d0,11831.0d0,
+     &   11927.0d0, 8789.0d0,11831.0d0, 11927.0d0,
+     &    8789.0d0,11831.0d0,11927.0d0,  9558.0d0,12755.0d0,
+     &   12755.0d0, 9774.0d0,12764.0d0, 12764.0d0,
+     &   10011.0d0,12873.0d0,12873.0d0, 10350.0d0,13209.0d0,
+     &   13209.0d0,10703.0d0,13573.0d0, 13573.0d0,
+     &   10922.0d0,14345.0d0,14346.0d0, 10922.0d0,14345.0d0,
+     &   14346.0d0,10922.0d0,14345.0d0, 14346.0d0,
+     &   10922.0d0,14345.0d0,14346.0d0, 12066.0d0,16230.0d0,
+     &   20282.0d0,12263.0d0,16502.0d0, 20282.0d0,
+     &   12590.0d0,16942.0d0,21298.0d0, 12590.0d0,16942.0d0,
+     &   21298.0d0,12691.0d0,17078.0d0, 21469.0d0/
+      data flmax/
+     &          1200.0d0, 1184.0d0, 1211.0d0, 1207.0d0,  1190.0d0,
+     &          1234.0d0, 1264.0d0, 1264.0d0, 1289.0d0,3*1312.0d0,
+     &          1400.0d0, 1403.0d0, 1404.0d0, 1416.0d0,  1453.0d0,
+     &          1493.0d0, 1578.0d0, 1687.0d0, 1843.0d0,  2028.0d0,
+     &        2*2231.0d0, 2351.0d0, 2430.0d0,2*2506.0d0, 2598.0d0/
+c inflation factor for fuel credit; uneven in later years
+      data cin/
+     &      .0d0,  2*1.0d0, 1.13d0, 1.16d0, 1.27d0, 2*1.36d0/
+c alternate inflation factor for some backets, fuel credit
+      data cin2/
+     &      70.0d0,  73.0d0,  74.0d0,  76.0d0,  79.0d0,  83.0d0,
+     &      86.0d0,  92.0d0,  95.0d0,  96.0d0,  99.0d0, 102.0d0,
+     &     105.0d0, 108.0d0, 111.0d0, 112.0d0, 116.0d0, 119.0d0,
+     &     121.0d0, 122.0d0, 126.0d0, 131.0d0, 134.0d0, 139.0d0,
+     &   2*144.0d0, 147.0d0, 152.0d0/
       mst=data(2)
       nfile = int(filing(mst,1.,2.,3.,2.))
       rt=rate(law)
@@ -6998,7 +6981,8 @@ c fuel credit - Home Heating Credit Claim
       fuel = 0.
 c Standard Credit
       nexemp = 0
-      amex = data(7)+data(8)+data(9)+data(10)
+      amex = data(7)+data(8)+data(10)
+c Looks like MI does not include elderly exemption in amex
       nexemp=min(amex,6.0d0)
       xemp=max(0.0d0,amex - 6.)
       if(law.le.1984) then
@@ -7009,7 +6993,7 @@ c fuel credits are unevenly adjusted 1985-2005
 	 fuel=max(0.0d0,(fc-.035*hhy))
       else if(law.ge.2006) then
 c for years 2006+
-         fc=fuelc3(law)+max(0.0d0,amex-1.)*cin2(law)
+         fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)
 	 if(law.eq.2006)fuel=max(0.0d0,(fc-.035*hhy))*.76
          if(law.eq.2007)fuel=max(0.0d0,(fc-.035*hhy))*.53
          if(law.ge.2008)fuel=max(0.0d0,(fc-.035*hhy))*.5
@@ -7026,10 +7010,11 @@ c         if(data(159).le.altmax(num,law)) then
 c           fuel  = max(fuel,.7 * max(0.0d0,flmax(law)-.11*hhy))
 c         endif
 c      endif
-       if(law.le.2006) fuel = .76*fuel
-       if(law.eq.2007) fuel = .53*fuel
-       if(law.ge.2008.and.law.le.2009) fuel = .65*fuel
-       if(law.ge.2010) fuel = .52*fuel
+      if(law.le.2006) fuel = .76*fuel
+      if(law.eq.2007) fuel = .53*fuel
+      if(law.ge.2008.and.law.le.2009) fuel = .65*fuel
+      if(law.ge.2010.and.law.le.2011) fuel = .52*fuel
+      if(law.eq.2012) fuel = .48*fuel
 c Earned income credit since 2008
       earncr = 0.
       if(law.eq.2008) earncr = .1*comnew(59)
@@ -7046,7 +7031,7 @@ c50     continue
 c  MINNESOTA
 c  State 24
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine mntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -7055,26 +7040,27 @@ c  Updated through 2011
       common/temp/count
       integer deps
 c for MN almtax
-      dimension phase(3),excl(2001:2011,3),perc(2001:2011)
+      dimension phase(3),excl(2001:2012,3),perc(2001:2012)
       dimension aif01(2001:2008),p101(2,17),p201(2,23)
 c Arrays for marriage credit
-      dimension cel(6,2003:2007),ei(2003:2011),crmax(2003:2011),
-     &cel08(7,2008:2011)
-      dimension p1r(2,23),p2r(2,10),aif2(1989:2011),owner(1989:2011)
-      dimension wfc0(1999:2011,2),wfc1(1999:2011,4),wfc2(1999:2011,4)
+      dimension cel(6,2003:2007),ei(2003:2012),crmax(2003:2012),
+     &cel08(7,2008:2011),cel12(13,2012:2012)
+      dimension p1r(2,23),p2r(2,10),aif2(1989:2012),owner(1989:2012)
+      dimension wfc0(1999:2012,2),wfc1(1999:2012,4),wfc2(1999:2012,4)
+c wfcj for 2002-2011
       dimension wfcj(2002:2011,0:2)
-      dimension rwfc0(1999:2011),rwfc1(1999:2011,3),rwfc2(1999:2011,3)
-      dimension fc0(1999:2011),fc1(1999:2011,2),fc2(1999:2011,2)
+      dimension rwfc0(1999:2012),rwfc1(1999:2012,3),rwfc2(1999:2012,3)
+      dimension fc0(1999:2012),fc1(1999:2012,2),fc2(1999:2012,2)
       dimension p1o(2,20),p1(2,16),p2(2,31),p2eld(2,19),p3(2,5),p2o(2,8)
       dimension p85x(2,11),p85y(2,31),p83(2,34)
      &,p82(2,27),p821(2,21),p822(2,21),p771(2,21),p772(2,21)
       dimension p87x1(2,17),p87x2(2,17),p87y(2,26)
       dimension p88x(2,33),p88y(2,26)
-      dimension cred(1977:1986),plmax(1977:1986),cded(1977:2011)
-      dimension stnd(1988:2011,5),base(2),workcr(2)
-      dimension dep(0:5,1994:2011),oldep(0:5,1994:2011)
-      dimension stdaif(1977:1986), cmax(1977:2011,2), seless(1977:2011)
-      dimension pnsion (1977:1986,2),semax(1977:2011)
+      dimension cred(1977:1986),plmax(1977:1986),cded(1977:2012)
+      dimension stnd(1988:2012,5),base(2),workcr(2)
+      dimension dep(0:5,1994:2012),oldep(0:5,1994:2012)
+      dimension stdaif(1977:1986), cmax(1977:2012,2), seless(1977:2012)
+      dimension pnsion (1977:1986,2),semax(1977:2012)
       dimension eld88(4,3),ylow(6,4),cymax(1977:2010,2),eld94(4,3),
      &fuel(2009:2009,3)
       double precision m25(2,11),m100(2,36),m25680(2,12),m10203(2,35)
@@ -7094,22 +7080,31 @@ c Arrays for marriage credit
      &,m710(2,25)
      &,m111(2,13),m211(2,15),m311(2,15),m411(2,10),m511(2,16),m611(2,22)
      &,m711(2,25)
+     &,m112(2,9),m212(2,15),m312(2,15),m412(2,15),m512(2,15),m612(2,15)
+     &,m712(2,8),m812(2,11),m912(2,14),m1012(2,17),m1112(2,18)
+     &,m1212(2,23),m1312(2,25)
       integer txp
-      data fuel/22730.0d0,33220.0d0,27980.0d0/
-      data perc/0.0d0, .0130d0, 3* 0.010d0,6*0.0d0/
-      data phase/112500.0d0,150000.0d0,112500.0d0/
+      data fuel/
+     &          22730.0d0,   33220.0d0,    27980.0d0/
+      data perc/
+     &               .0d0,     .0130d0,     3* .010d0,  7* .0d0/
+      data phase/
+     &         112500.0d0,  150000.0d0,    112500.0d0/
 c        2001  2002   2003   2004   2005   2006  2007   2008   2009
       data excl /
-     1 5*30000.0d0,45000.0d0,46760.0d0,47830.0d0,49860.0d0,
-     1 49960.0d0,50700.0d0,
-     2 5*40000.0d0,60000.0d0,62340.0d0,63770.0d0,66490.0d0,
-     2 66610.0d0,67590.0d0,
-     3 5*30000.0d0,45000.0d0,46760.0d0,47830.0d0,49960.0d0,
-     3 49960.0d0,50700.0d0/
-      data crmax/290.0d0,296.0d0,303.0d0,313.0d0,325.0d0,332.0d0,
-     & 2*347.0d0,352.0d0/
-      data ei/2*73000.0d0,75000.0d0,78000.0d0,81000.0d0,82000.0d0,
-     & 3*86000.0d0/
+     1        5*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,
+     1          49860.0d0,   49960.0d0,    50700.0d0,  51930.0d0,
+     2        5*40000.0d0,   60000.0d0,    62340.0d0,  63770.0d0,
+     2          66490.0d0,   66610.0d0,    67590.0d0,  69230.0d0,
+     3        5*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,
+     3          49960.0d0,   49960.0d0,    50700.0d0,  51930.0d0/  
+      data crmax/
+     &            290.0d0,     296.0d0,      303.0d0,    313.0d0,
+     &            325.0d0,     332.0d0,    2*347.0d0,    352.0d0,
+     &            361.0d0 /
+      data ei/
+     &        2*73000.0d0,   75000.0d0,    78000.0d0,  81000.0d0,
+     &          82000.0d0, 3*86000.0d0,    88000.0d0/
       data cel/
      328000.0d0, 40000.0d0, 60000.0d0, 80000.0d0,100000.0d0,120000.0d0,
      429000.0d0, 40000.0d0, 60000.0d0, 80000.0d0,100000.0d0,120000.0d0,
@@ -7117,58 +7112,65 @@ c        2001  2002   2003   2004   2005   2006  2007   2008   2009
      631000.0d0, 50000.0d0, 70000.0d0, 90000.0d0,110000.0d0,130000.0d0,
      732000.0d0, 52000.0d0, 72000.0d0, 92000.0d0,112000.0d0,132000.0d0/
       data cel08/
-     8 32000.0d0, 52000.0d0, 72000.0d0, 92000.0d0,112000.0d0,132000.0d0,
-     8 152000.0d0,
-     9 34000.0d0, 54000.0d0, 74000.0d0, 94000.0d0,114000.0d0,134000.0d0,
-     9 154000.0d0,
-     & 34000.0d0, 54000.0d0, 74000.0d0, 94000.0d0,114000.0d0,134000.0d0,
-     & 154000.0d0,
-     1 34000.0d0, 54000.0d0, 74000.0d0, 94000.0d0,114000.0d0,134000.0d0,
-     1 154000.0d0/
-      data dep / 
-     & 0.0d0,3430.0d0,6615.0d0, 9555.0d0,12250.0d0,14700.0d0,
-     & 0.0d0,3500.0d0,6750.0d0, 9750.0d0,12500.0d0,15000.0d0,
-     & 0.0d0,3570.0d0,6885.0d0, 9945.0d0,12750.0d0,15300.0d0,
-     & 0.0d0,3710.0d0,7155.0d0,10335.0d0,13250.0d0,15900.0d0,
-     & 0.0d0,3780.0d0,7290.0d0,10530.0d0,13500.0d0,16200.0d0,
-     & 0.0d0,3850.0d0,7425.0d0,10725.0d0,13750.0d0,16500.0d0,
-     & 0.0d0,3920.0d0,7560.0d0,10920.0d0,14000.0d0,16800.0d0,
-     & 0.0d0,4060.0d0,7830.0d0,11310.0d0,14500.0d0,17400.0d0,
-     & 0.0d0,4200.0d0,8100.0d0,11700.0d0,15000.0d0,18000.0d0,
-     & 0.0d0,4270.0d0,8235.0d0,11895.0d0,15250.0d0,18300.0d0,
-     & 0.0d0,4340.0d0,8370.0d0,12090.0d0,15500.0d0,18600.0d0,
-     & 0.0d0,4480.0d0,8640.0d0,12480.0d0,16000.0d0,19200.0d0,
-     & 0.0d0,4620.0d0,8910.0d0,12870.0d0,16500.0d0,19800.0d0,
-     & 0.0d0,4760.0d0,9180.0d0,13260.0d0,17000.0d0,20400.0d0,
-     & 0.0d0,4900.0d0,9450.0d0,13650.0d0,17500.0d0,21000.0d0,
-     & 0.0d0,5110.0d0,9855.0d0,14235.0d0,18250.0d0,21900.0d0,
-     & 0.0d0,5110.0d0,9855.0d0,14235.0d0,18250.0d0,21900.0d0,
-     & 0.0d0,5180.0d0,9990.0d0,14430.0d0,18500.0d0,22200.0d0/
+     8           32000.0d0,  52000.0d0,   72000.0d0,    92000.0d0,
+     8          112000.0d0, 132000.0d0,  152000.0d0,
+     9           34000.0d0,  54000.0d0,   74000.0d0,    94000.0d0,
+     9          114000.0d0, 134000.0d0,  154000.0d0,
+     &           34000.0d0,  54000.0d0,   74000.0d0,    94000.0d0,
+     &          114000.0d0, 134000.0d0,  154000.0d0,
+     1           34000.0d0,  54000.0d0,   74000.0d0,    94000.0d0,
+     1          114000.0d0, 134000.0d0,  154000.0d0/
+      data cel12/
+     2           35000.0d0,  45000.0d0,   55000.0d0,    65000.0d0,
+     2           75000.0d0,  85000.0d0,   95000.0d0,   105000.0d0,
+     2          115000.0d0, 125000.0d0,  135000.0d0,   145000.0d0,
+     2          155000.0d0/
+      data  dep / 
+     &       .0d0,3430.0d0, 6615.0d0, 9555.0d0,12250.0d0,14700.0d0,
+     &       .0d0,3500.0d0, 6750.0d0, 9750.0d0,12500.0d0,15000.0d0,
+     &       .0d0,3570.0d0, 6885.0d0, 9945.0d0,12750.0d0,15300.0d0,
+     &       .0d0,3710.0d0, 7155.0d0,10335.0d0,13250.0d0,15900.0d0,
+     &       .0d0,3780.0d0, 7290.0d0,10530.0d0,13500.0d0,16200.0d0,
+     &       .0d0,3850.0d0, 7425.0d0,10725.0d0,13750.0d0,16500.0d0,
+     &       .0d0,3920.0d0, 7560.0d0,10920.0d0,14000.0d0,16800.0d0,
+     &       .0d0,4060.0d0, 7830.0d0,11310.0d0,14500.0d0,17400.0d0,
+     &       .0d0,4200.0d0, 8100.0d0,11700.0d0,15000.0d0,18000.0d0,
+     &       .0d0,4270.0d0, 8235.0d0,11895.0d0,15250.0d0,18300.0d0,
+     &       .0d0,4340.0d0, 8370.0d0,12090.0d0,15500.0d0,18600.0d0,
+     &       .0d0,4480.0d0, 8640.0d0,12480.0d0,16000.0d0,19200.0d0,
+     &       .0d0,4620.0d0, 8910.0d0,12870.0d0,16500.0d0,19800.0d0,
+     &       .0d0,4760.0d0, 9180.0d0,13260.0d0,17000.0d0,20400.0d0,
+     &       .0d0,4900.0d0, 9450.0d0,13650.0d0,17500.0d0,21000.0d0,
+     &       .0d0,5110.0d0, 9855.0d0,14235.0d0,18250.0d0,21900.0d0,
+     &       .0d0,5110.0d0, 9855.0d0,14235.0d0,18250.0d0,21900.0d0,
+     &       .0d0,5180.0d0, 9990.0d0,14430.0d0,18500.0d0,22200.0d0,
+     &       .0d0,5320.0d0,10260.0d0,14820.0d0,19000.0d0,22800.0d0/
       data oldep / 
-     & 0.0d0,5880.0d0, 9065.0d0,12005.0d0,14700.0d0,17150.0d0,
-     & 2500.0d0,6000.0d0, 9250.0d0,12250.0d0,15000.0d0,17500.0d0,
-     & 2550.0d0,6120.0d0, 9435.0d0,12495.0d0,15300.0d0,17850.0d0,
-     & 2650.0d0,6360.0d0, 9805.0d0,12985.0d0,15900.0d0,18550.0d0,
-     & 2700.0d0,6480.0d0, 9990.0d0,13230.0d0,16200.0d0,18900.0d0,
-     & 2750.0d0,6600.0d0,10175.0d0,13475.0d0,16500.0d0,19250.0d0,
-     & 2800.0d0,6720.0d0,10360.0d0,13720.0d0,16800.0d0,19600.0d0,
-     & 2900.0d0,6960.0d0,10730.0d0,14210.0d0,17400.0d0,20300.0d0,
-     & 3000.0d0,7200.0d0,11100.0d0,14700.0d0,18000.0d0,21000.0d0,
-     & 3050.0d0,7320.0d0,11285.0d0,14945.0d0,18300.0d0,21350.0d0,
-     & 3100.0d0,7440.0d0,11470.0d0,15190.0d0,18600.0d0,21700.0d0,
-     & 3200.0d0,7680.0d0,11840.0d0,15680.0d0,19200.0d0,22400.0d0,
-     & 3300.0d0,7920.0d0,12210.0d0,16170.0d0,19800.0d0,23100.0d0,
-     & 3400.0d0,8160.0d0,12580.0d0,16660.0d0,20400.0d0,23800.0d0,
-     & 3500.0d0,8400.0d0,12950.0d0,17150.0d0,21000.0d0,24500.0d0,
-     & 3650.0d0,8760.0d0,13505.0d0,17855.0d0,21900.0d0,25550.0d0,
-     & 3650.0d0,8760.0d0,13505.0d0,17855.0d0,21900.0d0,25550.0d0,
-     & 3700.0d0,8880.0d0,13690.0d0,18130.0d0,22200.0d0,25900.0d0/
+     &       .0d0,5880.0d0, 9065.0d0,12005.0d0,14700.0d0,17150.0d0,
+     &   2500.0d0,6000.0d0, 9250.0d0,12250.0d0,15000.0d0,17500.0d0,
+     &   2550.0d0,6120.0d0, 9435.0d0,12495.0d0,15300.0d0,17850.0d0,
+     &   2650.0d0,6360.0d0, 9805.0d0,12985.0d0,15900.0d0,18550.0d0,
+     &   2700.0d0,6480.0d0, 9990.0d0,13230.0d0,16200.0d0,18900.0d0,
+     &   2750.0d0,6600.0d0,10175.0d0,13475.0d0,16500.0d0,19250.0d0,
+     &   2800.0d0,6720.0d0,10360.0d0,13720.0d0,16800.0d0,19600.0d0,
+     &   2900.0d0,6960.0d0,10730.0d0,14210.0d0,17400.0d0,20300.0d0,
+     &   3000.0d0,7200.0d0,11100.0d0,14700.0d0,18000.0d0,21000.0d0,
+     &   3050.0d0,7320.0d0,11285.0d0,14945.0d0,18300.0d0,21350.0d0,
+     &   3100.0d0,7440.0d0,11470.0d0,15190.0d0,18600.0d0,21700.0d0,
+     &   3200.0d0,7680.0d0,11840.0d0,15680.0d0,19200.0d0,22400.0d0,
+     &   3300.0d0,7920.0d0,12210.0d0,16170.0d0,19800.0d0,23100.0d0,
+     &   3400.0d0,8160.0d0,12580.0d0,16660.0d0,20400.0d0,23800.0d0,
+     &   3500.0d0,8400.0d0,12950.0d0,17150.0d0,21000.0d0,24500.0d0,
+     &   3650.0d0,8760.0d0,13505.0d0,17855.0d0,21900.0d0,25550.0d0,
+     &   3650.0d0,8760.0d0,13505.0d0,17855.0d0,21900.0d0,25550.0d0,
+     &   3700.0d0,8880.0d0,13690.0d0,18130.0d0,22200.0d0,25900.0d0,
+     &   3800.0d0,9120.0d0,14060.0d0,18620.0d0,22800.0d0,26600.0d0/
 c year 1999     2000     2001     2002     2003     2004     2005  
       data wfc0/
      & 4540.0d0,4620.0d0,4760.0d0,4960.0d0,4960.0d0,5110.0d0,5230.0d0,
-     1 5390.0d0,5600.0d0,5730.0d0,5980.0d0,5990.0d0,6080.0d0,
+     1 5390.0d0,5600.0d0,5730.0d0,5980.0d0,5990.0d0,6080.0d0,6220.0d0,
      & 5660.0d0,5770.0d0,5950.0d0,6150.0d0,6240.0d0,6390.0d0,6530.0d0,
-     2 6740.0d0,7000.0d0,7160.0d0,7460.0d0,7480.0d0,7590.0d0/
+     2 6740.0d0,7000.0d0,7160.0d0,7460.0d0,7480.0d0,7590.0d0,7770.0d0/
 c year 2002     2003     2004     2005     2006     2007     2008   
       data wfcj /
      & 7210.0d0,7240.0d0,7390.0d0,8530.0d0,8740.0d0,9000.0d0,10160.0d0,
@@ -7177,650 +7179,644 @@ c year 2002     2003     2004     2005     2006     2007     2008
      2 21710.0d0,22640.0d0,22670.0d0,24910.0d0, 
      & 20120.0d0,20360.0d0,20800.0d0,22250.0d0,22880.0d0,23700.0d0,
      3 25190.0d0,26270.0d0,26310.0d0,28610.0d0/
-c year 1999     2000     2001     2002     2003     2004     2005
+c year 1999        2000       2001       2002       2003      2004    
       data wfc1 /  
-     z 6790.0d0,6920.0d0,7140.0d0,7370.0d0,7490.0d0,7660.0d0,7830.0d0,
-     a 8080.0d0,8390.0d0,8580.0d0,8950.0d0,8970.0d0,9100.0d0,
-     & 11850.0d0,12060.0d0,12460.0d0,12870.0d0,13080.0d0,13370.0d0,
-     & 13680.0d0,
-     b 14100.0d0,14650.0d0,14990.0d0,15630.0d0,15650.0d0,15890.0d0,
-     & 13210.0d0,13450.0d0,13870.0d0,14320.0d0,14560.0d0,14880.0d0,
-     & 15230.0d0,
-     c 15700.0d0,16310.0d0,16690.0d0,17400.0d0,17430.0d0,17690.0d0,
-     & 14810.0d0,15080.0d0,15550.0d0,16060.0d0,16320.0d0,16690.0d0,
-     & 17070.0d0,
-     d 17600.0d0,18290.0d0,18710.0d0,19510.0d0,2*19540.0d0/
-      data wfc2 /  9550.0d0, 9720.0d0,10020.0d0,10350.0d0,10520.0d0,
-     & 10760.0d0,11000.0d0,
-     a 11350.0d0,11790.0d0,12060.0d0,12570.0d0,12600.0d0, 12780.0d0,
-     & 14590.0d0,14860.0d0,15320.0d0,15830.0d0,16100.0d0, 16440.0d0,
-     & 16820.0d0,
-     b 17350.0d0,18020.0d0,18440.0d0,19220.0d0,19260.0d0,19540.0d0,
-     & 16500.0d0,16800.0d0,17320.0d0,17890.0d0,18190.0d0,18590.0d0,
-     & 19020.0d0,
-     c 19610.0d0,20380.0d0,20840.0d0,21730.0d0,21770.0d0,22090.0d0,
-     & 17570.0d0,17890.0d0,18450.0d0,19050.0d0,19360.0d0,19800.0d0,
-     & 20250.0d0,
-     d 20880.0d0,21700.0d0,22190.0d0,23140.0d0,23180.0d0,23530.0d0/
-      data rwfc0 /  .011475d0, 12*.019125d0/
-      data rwfc1 /  .07450d0,  12*.0850d0 ,
-     &              .0850d0 ,  12*.0850d0 ,
-     &              .05130d0,  12*.05730d0/
-      data rwfc2 /  .0880d0, 12*.10d0,
-     &                .20d0, 12*.20d0,
-     &             .09380d0, 12*.1030d0/
-      data fc0 /  52.0d0, 88.0d0, 91.0d0,94.0d0,96.0d0,98.0d0,100.0d0,
-     & 103.0d0,107.0d0,110.0d0,114.0d0, 115.0d0,116.0d0/
-      data fc1 /  505.0d0, 588.0d0,607.0d0,626.0d0,637.0d0,651.0d0,
-     & 665.0d0,687.0d0,713.0d0,729.0d0, 761.0d0, 762.0d0,774.0d0,
-     &            620.0d0, 706.0d0,727.0d0,750.0d0,762.0d0,779.0d0,
-     & 797.0d0,823.0d0,854.0d0,874.0d0, 911.0d0, 914.0d0,927.0d0/
-      data fc2 /  840.0d0, 972.0d0,1002.0d0,1035.0d0,1052.0d0,1076.0d0,
-     &  1100.0d0,1135.0d0,1179.0d0,
-     8           1206.0d0,1257.0d0,1260.0d0,1278.0d0,
-     &           1222.0d0,1360.0d0,1402.0d0,1447.0d0,1472.0d0,1506.0d0,
-     &  1540.0d0,1587.0d0,1651.0d0,
-     8           1686.0d0,1759.0d0,1762.0d0,1788.0d0/
-      data m25 /14000.0d0,  0.0d0,15000.0d0,  9.0d0,16000.0d0,27.0d0,
-     &          17000.0d0, 44.0d0,
-     &          18000.0d0, 62.0d0,19000.0d0, 79.0d0,20000.0d0,97.0d0,
-     & 21000.0d0,114.0d0,
-     &          22000.0d0,132.0d0,23000.0d0,149.0d0, 1.e20,162.0d0/
-      data m100/28000.0d0,  0.0d0,29000.0d0,  9.0d0,30000.0d0, 16.0d0,
-     &  31000.0d0, 24.0d0,
-     &          32000.0d0, 31.0d0,33000.0d0, 39.0d0,34000.0d0, 46.0d0,
-     &  35000.0d0, 54.0d0,
-     &          36000.0d0, 61.0d0,37000.0d0, 69.0d0,38000.0d0, 76.0d0,
-     &  39000.0d0, 84.0d0,
-     &          40000.0d0, 91.0d0,41000.0d0, 99.0d0,42000.0d0,106.0d0,
-     &  43000.0d0,114.0d0,
-     &          44000.0d0,121.0d0,45000.0d0,129.0d0,46000.0d0,136.0d0,
-     &  47000.0d0,144.0d0,
-     &          48000.0d0,151.0d0,49000.0d0,159.0d0,50000.0d0,166.0d0,
-     &  51000.0d0,174.0d0,
-     &          52000.0d0,181.0d0,53000.0d0,189.0d0,54000.0d0,196.0d0,
-     &  55000.0d0,204.0d0,
-     &          56000.0d0,211.0d0,57000.0d0,219.0d0,58000.0d0,226.0d0,
-     &  59000.0d0,234.0d0,
-     &          60000.0d0,241.0d0,61000.0d0,249.0d0,62000.0d0,256.0d0,
-     &  1.e20,261.0d0/
-      data m25680 /14250.0d0,  0.0d0,15250.0d0,  7.0d0,16250.0d0,
-     & 24.0d0,17250.0d0, 41.0d0,
-     &          18250.0d0, 58.0d0,19250.0d0, 75.0d0,20250.0d0,
-     & 92.0d0,21250.0d0,109.0d0,
-     &          22250.0d0,126.0d0,23250.0d0,143.0d0,24250.0d0,
-     & 160.0d0,1.e20,161.0d0/
-      data m26480 /15000.0d0,  0.0d0,16000.0d0,  7.0d0,17000.0d0,24.0d0,
-     & 18000.0d0, 41.0d0,
-     &          19000.0d0, 58.0d0,20000.0d0, 75.0d0,21000.0d0,92.0d0,
-     & 22000.0d0,109.0d0,
-     &          23000.0d0,126.0d0,24000.0d0,143.0d0,25000.0d0,
-     & 160.0d0,1.e20,166.0d0/
-      data m28000 /16000.0d0,  0.0d0,18000.0d0, 24.0d0,20000.0d0,
-     & 58.0d0,22000.0d0, 92.0d0,
-     &          26000.0d0,113.0d0,28000.0d0, 90.0d0,30000.0d0,
-     & 56.0d0,32000.0d0, 22.0d0,
-     &          1.e20,0.0d0/
-      data m40000 /16000.0d0,  0.0d0,18000.0d0, 24.0d0,20000.0d0, 
-     & 58.0d0,22000.0d0, 92.0d0,
-     &             24000.0d0,126.0d0,26000.0d0,160.0d0,38000.0d0,
-     & 171.0d0,40000.0d0,158.0d0,
-     &             42000.0d0,124.0d0,44000.0d0, 90.0d0,46000.0d0,
-     & 56.0d0,48000.0d0, 22.0d0,
-     &             1.e20,0.0d0/
-      data m60000 /16000.0d0,  0.0d0,18000.0d0, 24.0d0,20000.0d0,
-     & 58.0d0,22000.0d0, 92.0d0,
-     &             24000.0d0,126.0d0,26000.0d0,160.0d0,58000.0d0,
-     & 171.0d0,60000.0d0,158.0d0,
-     &             62000.0d0,124.0d0,64000.0d0, 90.0d0,66000.0d0,
-     & 56.0d0,68000.0d0, 22.0d0,
-     &             1.e20,0.0d0/
-      data m80000 /22000.0d0,  0.0d0,24000.0d0, 27.0d0,26000.0d0,
-     & 77.0d0,28000.0d0,103.0d0,
-     &             30000.0d0,119.0d0,32000.0d0,135.0d0,34000.0d0,
-     & 151.0d0,36000.0d0,167.0d0,
-     &             68000.0d0,166.0d0, 1.e20,0.0d0/
-      data m10000 /32000.0d0,  0.0d0,34000.0d0,  2.0d0,36000.0d0, 
-     & 18.0d0,38000.0d0, 34.0d0,
-     &             40000.0d0, 50.0d0,42000.0d0, 66.0d0,44000.0d0, 
-     & 82.0d0,46000.0d0, 98.0d0,
-     &             48000.0d0,114.0d0,50000.0d0,130.0d0,52000.0d0,
-     & 146.0d0,54000.0d0,162.0d0,
-     &             56000.0d0,178.0d0,68000.0d0,182.0d0,70000.0d0,
-     & 177.0d0,1.e20,0.0d0/
-      data m12000 /32000.0d0,  0.0d0,34000.0d0,  2.0d0,36000.0d0, 
-     & 18.0d0,38000.0d0, 34.0d0,
-     &             40000.0d0, 50.0d0,42000.0d0, 66.0d0,44000.0d0,
-     & 82.0d0,46000.0d0, 98.0d0,
-     &             48000.0d0,114.0d0,50000.0d0,130.0d0,52000.0d0,
-     & 146.0d0,54000.0d0,162.0d0,
-     &             56000.0d0,178.0d0,58000.0d0,194.0d0,60000.0d0,
-     & 210.0d0,62000.0d0,226.0d0,
-     &             64000.0d0,242.0d0,66000.0d0,258.0d0,68000.0d0,
-     & 274.0d0,70000.0d0,285.0d0,
-     &             1.e20,0.0d0/
-      data m10203/31250.0d0,  0.0d0,32250.0d0,  6.0d0,33250.0d0, 
-     & 14.0d0,34250.0d0, 22.0d0,
-     &          35250.0d0, 30.0d0,36250.0d0, 38.0d0,37250.0d0, 
-     & 46.0d0,38250.0d0, 54.0d0,
-     &          39250.0d0, 62.0d0,40250.0d0, 70.0d0,41250.0d0, 
-     & 78.0d0,42250.0d0, 86.0d0,
-     &          43250.0d0, 94.0d0,44250.0d0,102.0d0,45250.0d0,
-     & 110.0d0,46250.0d0,118.0d0,
-     &          47250.0d0,126.0d0,48250.0d0,134.0d0,49250.0d0,
-     & 142.0d0,50250.0d0,150.0d0,
-     &          51250.0d0,158.0d0,52250.0d0,166.0d0,53250.0d0,
-     & 174.0d0,54250.0d0,182.0d0,
-     &          55250.0d0,190.0d0,56250.0d0,198.0d0,57250.0d0,
-     & 206.0d0,58250.0d0,214.0d0,
-     &          59250.0d0,222.0d0,60250.0d0,230.0d0,61250.0d0,
-     & 238.0d0,62250.0d0,246.0d0,
-     &          63250.0d0,254.0d0,64250.0d0,262.0d0,1.e20,268.0d0/
-      data m10520/32000.0d0,  0.0d0,33000.0d0,  7.0d0,34000.0d0,
-     & 15.0d0,35000.0d0, 23.0d0,
-     &          36000.0d0, 31.0d0,37000.0d0, 39.0d0,38000.0d0,
-     & 47.0d0,39000.0d0, 55.0d0,
-     &          40000.0d0, 63.0d0,41000.0d0, 71.0d0,42000.0d0,
-     & 79.0d0,43000.0d0, 87.0d0,
-     &          44000.0d0, 95.0d0,45000.0d0,103.0d0,46000.0d0,
-     & 111.0d0,47000.0d0,119.0d0,
-     &          48000.0d0,127.0d0,49000.0d0,135.0d0,50000.0d0,
-     & 143.0d0,51000.0d0,151.0d0,
-     &          52000.0d0,159.0d0,53000.0d0,167.0d0,54000.0d0,
-     & 175.0d0,55000.0d0,183.0d0,
-     &          56000.0d0,191.0d0,57000.0d0,199.0d0,58000.0d0,
-     & 207.0d0,59000.0d0,215.0d0,
-     &          60000.0d0,223.0d0,61000.0d0,231.0d0,62000.0d0,
-     & 239.0d0,63000.0d0,247.0d0,
-     &          64000.0d0,255.0d0,65000.0d0,263.0d0,66000.0d0,
-     & 271.0d0, 1.e20,276.0d0/
+     a  6790.0d0,  6920.0d0,  7140.0d0,  7370.0d0,  7490.0d0, 7660.0d0,
+     a  7830.0d0,  8080.0d0,  8390.0d0,  8580.0d0,  8950.0d0, 8970.0d0,
+     a  9100.0d0,  9320.0d0,
+     b 11850.0d0, 12060.0d0, 12460.0d0, 12870.0d0, 13080.0d0,13370.0d0,
+     b 13680.0d0, 14100.0d0, 14650.0d0, 14990.0d0, 15630.0d0,15650.0d0,
+     b 15890.0d0, 16270.0d0,
+     c 13210.0d0, 13450.0d0, 13870.0d0, 14320.0d0, 14560.0d0,14880.0d0,
+     c 15230.0d0, 15700.0d0, 16310.0d0, 16690.0d0, 17400.0d0,17430.0d0,
+     c 17690.0d0, 18120.0d0,
+     d 14810.0d0, 15080.0d0, 15550.0d0, 16060.0d0, 16320.0d0,16690.0d0,
+     d 17070.0d0, 17600.0d0, 18290.0d0, 18710.0d0, 19510.0d0,2*19540.0d0
+     d,20310.0d0/
+      data wfc2 /  
+     a   9550.0d0, 9720.0d0, 10020.0d0, 10350.0d0, 10520.0d0, 10760.0d0,
+     a  11000.0d0,11350.0d0, 11790.0d0, 12060.0d0, 12570.0d0, 12600.0d0,
+     a  12780.0d0,13090.0d0,
+     b  14590.0d0,14860.0d0, 15320.0d0, 15830.0d0, 16100.0d0, 16440.0d0,
+     b  16820.0d0,17350.0d0, 18020.0d0, 18440.0d0, 19220.0d0, 19260.0d0,
+     b  19540.0d0,20020.0d0,
+     c  16500.0d0,16800.0d0, 17320.0d0, 17890.0d0, 18190.0d0, 18590.0d0,
+     c  19020.0d0,19610.0d0, 20380.0d0, 20840.0d0, 21730.0d0, 21770.0d0,
+     c  22090.0d0,22630.0d0,
+     d  17570.0d0,17890.0d0, 18450.0d0, 19050.0d0, 19360.0d0, 19800.0d0,
+     d  20250.0d0,20880.0d0, 21700.0d0, 22190.0d0, 23140.0d0, 23180.0d0,
+     d  23530.0d0,24100.0d0/
+      data rwfc0 /  .011475d0, 13*.019125d0/
+      data rwfc1 /  .07450d0,  13*.0850d0 ,
+     &              .0850d0 ,  13*.0850d0 ,
+     &              .05130d0,  13*.05730d0/
+      data rwfc2 /  .0880d0, 13*.10d0,
+     &                .20d0, 13*.20d0,
+     &             .09380d0, 13*.1030d0/
+      data fc0 /  
+     &        52.0d0,  88.0d0,  91.0d0,  94.0d0,  96.0d0,  98.0d0,
+     &       100.0d0, 103.0d0, 107.0d0, 110.0d0, 114.0d0, 115.0d0,
+     &       116.0d0, 119.0d0/
+      data fc1 /  
+     &       505.0d0, 588.0d0, 607.0d0, 626.0d0, 637.0d0, 651.0d0,
+     &       665.0d0, 687.0d0, 713.0d0, 729.0d0, 761.0d0, 762.0d0,
+     &       774.0d0, 792.0d0,
+     &       620.0d0, 706.0d0, 727.0d0, 750.0d0, 762.0d0, 779.0d0,
+     &       797.0d0, 823.0d0, 854.0d0, 874.0d0, 911.0d0, 914.0d0,
+     &       927.0d0, 949.0d0/
+      data fc2 /  
+     &        840.0d0, 972.0d0,1002.0d0,1035.0d0,1052.0d0,1076.0d0,
+     &       1100.0d0,1135.0d0,1179.0d0,1206.0d0,1257.0d0,1260.0d0,
+     &       1278.0d0,1309.0d0,
+     &       1222.0d0,1360.0d0,1402.0d0,1447.0d0,1472.0d0,1506.0d0,
+     &       1540.0d0,1587.0d0,1651.0d0,1686.0d0,1759.0d0,1762.0d0,
+     &       1788.0d0,1831.0d0/
+      data m25 /
+     &        14000.0d0,    .0d0, 15000.0d0,  9.0d0, 16000.0d0, 27.0d0,
+     &        17000.0d0,  44.0d0, 18000.0d0, 62.0d0, 19000.0d0, 79.0d0,
+     &        20000.0d0,  97.0d0, 21000.0d0,114.0d0, 22000.0d0,132.0d0,
+     &        23000.0d0, 149.0d0,     1.e20,162.0d0/
+      data m100/
+     &        28000.0d0,    .0d0, 29000.0d0,  9.0d0, 30000.0d0, 16.0d0,
+     &        31000.0d0,  24.0d0, 32000.0d0, 31.0d0, 33000.0d0, 39.0d0,
+     &        34000.0d0,  46.0d0, 35000.0d0, 54.0d0, 36000.0d0, 61.0d0,
+     &        37000.0d0,  69.0d0, 38000.0d0, 76.0d0, 39000.0d0, 84.0d0,
+     &        40000.0d0,  91.0d0, 41000.0d0, 99.0d0, 42000.0d0,106.0d0,
+     &        43000.0d0, 114.0d0, 44000.0d0,121.0d0, 45000.0d0,129.0d0,
+     &        46000.0d0, 136.0d0, 47000.0d0,144.0d0, 48000.0d0,151.0d0,
+     &        49000.0d0, 159.0d0, 50000.0d0,166.0d0, 51000.0d0,174.0d0,
+     &        52000.0d0, 181.0d0, 53000.0d0,189.0d0, 54000.0d0,196.0d0,
+     &        55000.0d0, 204.0d0, 56000.0d0,211.0d0, 57000.0d0,219.0d0,
+     &        58000.0d0, 226.0d0, 59000.0d0,234.0d0, 60000.0d0,241.0d0,
+     &        61000.0d0, 249.0d0, 62000.0d0,256.0d0,     1.e20,261.0d0/
+      data m25680 /
+     &        14250.0d0,   .0d0, 15250.0d0,  7.0d0,  16250.0d0, 24.0d0,
+     &        17250.0d0, 41.0d0, 18250.0d0, 58.0d0,  19250.0d0, 75.0d0,
+     &        20250.0d0, 92.0d0, 21250.0d0,109.0d0,  22250.0d0,126.0d0,
+     &        23250.0d0,143.0d0, 24250.0d0,160.0d0,      1.e20,161.0d0/
+      data m26480 /
+     &        15000.0d0,   .0d0, 16000.0d0,  7.0d0,  17000.0d0, 24.0d0,
+     &        18000.0d0, 41.0d0, 19000.0d0, 58.0d0,  20000.0d0, 75.0d0,
+     &        21000.0d0, 92.0d0, 22000.0d0,109.0d0,  23000.0d0,126.0d0,
+     &        24000.0d0,143.0d0, 25000.0d0,160.0d0,      1.e20,166.0d0/
+      data m28000 /
+     &        16000.0d0,   .0d0, 18000.0d0, 24.0d0,  20000.0d0, 58.0d0,
+     &        22000.0d0, 92.0d0, 26000.0d0,113.0d0,  28000.0d0, 90.0d0,
+     &        30000.0d0, 56.0d0, 32000.0d0, 22.0d0,      1.e20,   .0d0/
+      data m40000 /
+     &        16000.0d0,   .0d0, 18000.0d0, 24.0d0,  20000.0d0, 58.0d0,
+     &        22000.0d0, 92.0d0, 24000.0d0,126.0d0,  26000.0d0,160.0d0,
+     &        38000.0d0,171.0d0, 40000.0d0,158.0d0,  42000.0d0,124.0d0,
+     &        44000.0d0, 90.0d0, 46000.0d0, 56.0d0,  48000.0d0, 22.0d0,
+     &            1.e20,   .0d0/
+      data m60000 /
+     &        16000.0d0,   .0d0, 18000.0d0, 24.0d0,  20000.0d0, 58.0d0,
+     &        22000.0d0, 92.0d0, 24000.0d0,126.0d0,  26000.0d0,160.0d0,
+     &        58000.0d0,171.0d0, 60000.0d0,158.0d0,  62000.0d0,124.0d0,
+     &        64000.0d0, 90.0d0, 66000.0d0, 56.0d0,  68000.0d0, 22.0d0,
+     &            1.e20,   .0d0/
+      data m80000 /
+     &        22000.0d0,   .0d0, 24000.0d0, 27.0d0,  26000.0d0, 77.0d0,
+     &        28000.0d0,103.0d0, 30000.0d0,119.0d0,  32000.0d0,135.0d0,
+     &        34000.0d0,151.0d0, 36000.0d0,167.0d0,  68000.0d0,166.0d0,
+     &            1.e20,   .0d0/
+      data m10000 /
+     &        32000.0d0,   .0d0, 34000.0d0,  2.0d0,  36000.0d0, 18.0d0,
+     &        38000.0d0, 34.0d0, 40000.0d0, 50.0d0,  42000.0d0, 66.0d0,
+     &        44000.0d0, 82.0d0, 46000.0d0, 98.0d0,  48000.0d0,114.0d0,
+     &        50000.0d0,130.0d0, 52000.0d0,146.0d0,  54000.0d0,162.0d0,
+     &        56000.0d0,178.0d0, 68000.0d0,182.0d0,  70000.0d0,177.0d0,
+     &            1.e20,   .0d0/
+      data m12000 /
+     &        32000.0d0,   .0d0, 34000.0d0,  2.0d0,  36000.0d0, 18.0d0,
+     &        38000.0d0, 34.0d0, 40000.0d0, 50.0d0,  42000.0d0, 66.0d0,
+     &        44000.0d0, 82.0d0, 46000.0d0, 98.0d0,  48000.0d0,114.0d0,
+     &        50000.0d0,130.0d0, 52000.0d0,146.0d0,  54000.0d0,162.0d0,
+     &        56000.0d0,178.0d0, 58000.0d0,194.0d0,  60000.0d0,210.0d0,
+     &        62000.0d0,226.0d0, 64000.0d0,242.0d0,  66000.0d0,258.0d0,
+     &        68000.0d0,274.0d0, 70000.0d0,285.0d0,      1.e20,   .0d0/
+      data m10203/
+     &        31250.0d0,   .0d0, 32250.0d0,  6.0d0,  33250.0d0, 14.0d0,
+     &        34250.0d0, 22.0d0, 35250.0d0, 30.0d0,  36250.0d0, 38.0d0,
+     &        37250.0d0, 46.0d0, 38250.0d0, 54.0d0,  39250.0d0, 62.0d0,
+     &        40250.0d0, 70.0d0, 41250.0d0, 78.0d0,  42250.0d0, 86.0d0,
+     &        43250.0d0, 94.0d0, 44250.0d0,102.0d0,  45250.0d0,110.0d0,
+     &        46250.0d0,118.0d0, 47250.0d0,126.0d0,  48250.0d0,134.0d0,
+     &        49250.0d0,142.0d0, 50250.0d0,150.0d0,  51250.0d0,158.0d0,
+     &        52250.0d0,166.0d0, 53250.0d0,174.0d0,  54250.0d0,182.0d0,
+     &        55250.0d0,190.0d0, 56250.0d0,198.0d0,  57250.0d0,206.0d0,
+     &        58250.0d0,214.0d0, 59250.0d0,222.0d0,  60250.0d0,230.0d0,
+     &        61250.0d0,238.0d0, 62250.0d0,246.0d0,  63250.0d0,254.0d0,
+     &        64250.0d0,262.0d0,     1.e20,268.0d0/
+      data m10520/
+     &        32000.0d0,   .0d0, 33000.0d0,  7.0d0,  34000.0d0, 15.0d0,
+     &        35000.0d0, 23.0d0, 36000.0d0, 31.0d0,  37000.0d0, 39.0d0,
+     &        38000.0d0, 47.0d0, 39000.0d0, 55.0d0,  40000.0d0, 63.0d0,
+     &        41000.0d0, 71.0d0, 42000.0d0, 79.0d0,  43000.0d0, 87.0d0,
+     &        44000.0d0, 95.0d0, 45000.0d0,103.0d0,  46000.0d0,111.0d0,
+     &        47000.0d0,119.0d0, 48000.0d0,127.0d0,  49000.0d0,135.0d0,
+     &        50000.0d0,143.0d0, 51000.0d0,151.0d0,  52000.0d0,159.0d0,
+     &        53000.0d0,167.0d0, 54000.0d0,175.0d0,  55000.0d0,183.0d0,
+     &        56000.0d0,191.0d0, 57000.0d0,199.0d0,  58000.0d0,207.0d0,
+     &        59000.0d0,215.0d0, 60000.0d0,223.0d0,  61000.0d0,231.0d0,
+     &        62000.0d0,239.0d0, 63000.0d0,247.0d0,  64000.0d0,255.0d0,
+     &        65000.0d0,263.0d0, 66000.0d0,271.0d0,      1.e20,276.0d0/
 c Marriage Credit arrays for years 2003+
 c 2003
-      data m103/17000.0d0,  0.0d0,19000.0d0, 24.0d0,21000.0d0,
-     & 58.0d0,23000.0d0, 92.0d0,
-     &          27000.0d0,106.0d0,29000.0d0, 86.0d0,31000.0d0,
-     & 52.0d0,33000.0d0, 18.0d0,
-     &          1.e20,0.0d0/
-      data m203/17000.0d0,  0.0d0,19000.0d0, 24.0d0,21000.0d0,
-     & 58.0d0,23000.0d0, 92.0d0,
-     &             25000.0d0,126.0d0,27000.0d0,160.0d0,39000.0d0,
-     & 174.0d0,41000.0d0,154.0d0,
-     &             43000.0d0,120.0d0,45000.0d0, 86.0d0,47000.0d0,
-     & 52.0d0,48000.0d0, 18.0d0,
-     &             1.e20,0.0d0/
-      data m303/17000.0d0,  0.0d0,19000.0d0, 24.0d0,21000.0d0,
-     & 58.0d0,23000.0d0, 92.0d0,
-     &             25000.0d0,126.0d0,27000.0d0,160.0d0,59000.0d0,
-     & 174.0d0,61000.0d0,154.0d0,
-     &             63000.0d0,120.0d0,65000.0d0, 86.0d0,67000.0d0, 
-     & 52.0d0,69000.0d0, 18.0d0,
-     &             1.e20,0.0d0/
-      data m403/23000.0d0,  0.0d0,25000.0d0, 35.0d0,27000.0d0, 
-     & 85.0d0,29000.0d0,115.0d0,
-     &             31000.0d0,131.0d0,33000.0d0,147.0d0,35000.0d0,
-     & 163.0d0,37000.0d0,174.0d0,
-     &             71000.0d0,160.0d0, 1.e20,0.0d0/
-      data m503/33000.0d0,  0.0d0,35000.0d0,  3.0d0,37000.0d0, 
-     & 19.0d0,39000.0d0, 35.0d0,
-     &             41000.0d0, 51.0d0,43000.0d0, 67.0d0,45000.0d0,
-     & 83.0d0,47000.0d0, 99.0d0,
-     &             49000.0d0,115.0d0,51000.0d0,131.0d0,53000.0d0,
-     & 147.0d0,55000.0d0,163.0d0,
-     &             71000.0d0,174.0d0,73000.0d0,160.0d0,1.e20,0.0d0/
-      data m603/35000.0d0,  0.0d0,37000.0d0, 16.0d0,39000.0d0, 
-     & 32.0d0,41000.0d0, 48.0d0,
-     &             43000.0d0, 64.0d0,45000.0d0, 80.0d0,47000.0d0, 
-     & 96.0d0,49000.0d0,112.0d0,
-     &             51000.0d0,128.0d0,53000.0d0,144.0d0,55000.0d0,
-     & 160.0d0,57000.0d0,176.0d0,
-     &             59000.0d0,192.0d0,61000.0d0,208.0d0,63000.0d0,
-     & 224.0d0,65000.0d0,240.0d0,
-     &             67000.0d0,256.0d0,69000.0d0,272.0d0,71000.0d0,
-     & 288.0d0,76000.0d0,290.0d0,
-     &             1.e20,0.0d0/
+      data m103/
+     &       17000.0d0,   .0d0,  19000.0d0,  24.0d0,  21000.0d0, 58.0d0,
+     &       23000.0d0, 92.0d0,  27000.0d0, 106.0d0,  29000.0d0, 86.0d0,
+     &       31000.0d0, 52.0d0,  33000.0d0,  18.0d0,      1.e20,   .0d0/
+      data m203/
+     &       17000.0d0,   .0d0,  19000.0d0,  24.0d0,  21000.0d0, 58.0d0,
+     &       23000.0d0, 92.0d0,  25000.0d0, 126.0d0,  27000.0d0,160.0d0,
+     &       39000.0d0,174.0d0,  41000.0d0, 154.0d0,  43000.0d0,120.0d0,
+     &       45000.0d0, 86.0d0,  47000.0d0,  52.0d0,  48000.0d0, 18.0d0,
+     &           1.e20,   .0d0/
+      data m303/
+     &       17000.0d0,   .0d0,  19000.0d0,  24.0d0,  21000.0d0, 58.0d0,
+     &       23000.0d0, 92.0d0,  25000.0d0, 126.0d0,  27000.0d0,160.0d0,
+     &       59000.0d0,174.0d0,  61000.0d0, 154.0d0,  63000.0d0,120.0d0,
+     &       65000.0d0, 86.0d0,  67000.0d0,  52.0d0,  69000.0d0, 18.0d0,
+     &           1.e20,   .0d0/
+      data m403/
+     &       23000.0d0,   .0d0,  25000.0d0,  35.0d0,  27000.0d0, 85.0d0,
+     &       29000.0d0,115.0d0,  31000.0d0, 131.0d0,  33000.0d0,147.0d0,
+     &       35000.0d0,163.0d0,  37000.0d0, 174.0d0,  71000.0d0,160.0d0,
+     &           1.e20,   .0d0/
+      data m503/
+     &       33000.0d0,   .0d0,  35000.0d0,   3.0d0,  37000.0d0, 19.0d0,
+     &       39000.0d0, 35.0d0,  41000.0d0,  51.0d0,  43000.0d0, 67.0d0,
+     &       45000.0d0, 83.0d0,  47000.0d0,  99.0d0,  49000.0d0,115.0d0,
+     &       51000.0d0,131.0d0,  53000.0d0, 147.0d0,  55000.0d0,163.0d0,
+     &       71000.0d0,174.0d0,  73000.0d0, 160.0d0,      1.e20,   .0d0/
+      data m603/
+     &       35000.0d0,   .0d0,  37000.0d0,  16.0d0,  39000.0d0, 32.0d0,
+     &       41000.0d0, 48.0d0,  43000.0d0,  64.0d0,  45000.0d0, 80.0d0,
+     &       47000.0d0, 96.0d0,  49000.0d0, 112.0d0,  51000.0d0,128.0d0,
+     &       53000.0d0,144.0d0,  55000.0d0, 160.0d0,  57000.0d0,176.0d0,
+     &       59000.0d0,192.0d0,  61000.0d0, 208.0d0,  63000.0d0,224.0d0,
+     &       65000.0d0,240.0d0,  67000.0d0, 256.0d0,  69000.0d0,272.0d0,
+     &       71000.0d0,288.0d0,  76000.0d0, 290.0d0,      1.e20,   .0d0/
 c 2004
-      data m104/17000.0d0,  0.0d0,19000.0d0, 18.0d0,21000.0d0,
-     & 52.0d0,23000.0d0, 86.0d0,
-     &          27000.0d0,103.0d0,29000.0d0, 93.0d0,31000.0d0,
-     & 59.0d0,33000.0d0, 25.0d0,
-     &          1.e20,0.0d0/
-      data m204/17000.0d0,  0.0d0,19000.0d0, 18.0d0,21000.0d0, 
-     & 52.0d0,23000.0d0, 86.0d0,
-     &             25000.0d0,120.0d0,27000.0d0,154.0d0,39000.0d0,
-     & 178.0d0,41000.0d0,152.0d0,
-     &             43000.0d0,118.0d0,45000.0d0, 84.0d0,47000.0d0,
-     & 50.0d0,48000.0d0, 16.0d0,
-     &             1.e20,0.0d0/
-      data m304/17000.0d0,  0.0d0,19000.0d0, 18.0d0,21000.0d0, 
-     & 52.0d0,23000.0d0, 86.0d0,
-     &             25000.0d0,120.0d0,27000.0d0,154.0d0,59000.0d0,
-     & 178.0d0,61000.0d0,152.0d0,
-     &             63000.0d0,118.0d0,65000.0d0, 84.0d0,67000.0d0, 
-     & 50.0d0,69000.0d0, 16.0d0,
-     &             1.e20,0.0d0/
-      data m404/23000.0d0,  0.0d0,25000.0d0, 39.0d0,27000.0d0, 
-     & 89.0d0,29000.0d0,129.0d0,
-     &             31000.0d0,145.0d0,33000.0d0,161.0d0,35000.0d0,
-     & 177.0d0,37000.0d0,178.0d0,
-     &             71000.0d0,176.0d0, 1.e20,0.0d0/
-      data m504/33000.0d0,  0.0d0,35000.0d0,  1.0d0,37000.0d0,
-     & 17.0d0,39000.0d0, 33.0d0,
-     &             41000.0d0, 49.0d0,43000.0d0, 65.0d0,45000.0d0,
-     & 81.0d0,47000.0d0, 97.0d0,
-     &             49000.0d0,113.0d0,51000.0d0,129.0d0,53000.0d0,
-     & 145.0d0,55000.0d0,161.0d0,
-     &             71000.0d0,178.0d0,73000.0d0,176.0d0,1.e20,0.0d0/
-      data m604/35000.0d0,  0.0d0,37000.0d0, 10.0d0,39000.0d0, 
-     & 26.0d0,41000.0d0, 42.0d0,
-     &             43000.0d0, 58.0d0,45000.0d0, 74.0d0,47000.0d0,
-     & 90.0d0,49000.0d0,106.0d0,
-     &             51000.0d0,122.0d0,53000.0d0,138.0d0,55000.0d0,
-     & 154.0d0,57000.0d0,170.0d0,
-     &             59000.0d0,186.0d0,61000.0d0,202.0d0,63000.0d0,
-     & 218.0d0,65000.0d0,234.0d0,
-     &             67000.0d0,250.0d0,69000.0d0,266.0d0,71000.0d0,
-     & 282.0d0,76000.0d0,296.0d0,
-     &             1.e20,0.0d0/
+      data m104/
+     &       17000.0d0,   .0d0,  19000.0d0,  18.0d0,  21000.0d0, 52.0d0,
+     &       23000.0d0, 86.0d0,  27000.0d0, 103.0d0,  29000.0d0, 93.0d0,
+     &       31000.0d0, 59.0d0,  33000.0d0,  25.0d0,      1.e20,   .0d0/
+      data m204/
+     &       17000.0d0,   .0d0,  19000.0d0,  18.0d0,  21000.0d0, 52.0d0,
+     &       23000.0d0, 86.0d0,  25000.0d0, 120.0d0,  27000.0d0,154.0d0,
+     &       39000.0d0,178.0d0,  41000.0d0, 152.0d0,  43000.0d0,118.0d0,
+     &       45000.0d0, 84.0d0,  47000.0d0,  50.0d0,  48000.0d0, 16.0d0,
+     &           1.e20,   .0d0/
+      data m304/
+     &       17000.0d0,   .0d0,  19000.0d0,  18.0d0,  21000.0d0, 52.0d0,
+     &       23000.0d0, 86.0d0,  25000.0d0, 120.0d0,  27000.0d0,154.0d0,
+     &       59000.0d0,178.0d0,  61000.0d0, 152.0d0,  63000.0d0,118.0d0,
+     &       65000.0d0, 84.0d0,  67000.0d0,  50.0d0,  69000.0d0, 16.0d0,
+     &           1.e20,   .0d0/
+      data m404/
+     &       23000.0d0,   .0d0,  25000.0d0,  39.0d0,  27000.0d0, 89.0d0,
+     &       29000.0d0,129.0d0,  31000.0d0, 145.0d0,  33000.0d0,161.0d0,
+     &       35000.0d0,177.0d0,  37000.0d0, 178.0d0,  71000.0d0,176.0d0,
+     &           1.e20,   .0d0/
+      data m504/
+     &       33000.0d0,   .0d0,  35000.0d0,   1.0d0,  37000.0d0, 17.0d0,
+     &       39000.0d0, 33.0d0,  41000.0d0,  49.0d0,  43000.0d0, 65.0d0,
+     &       45000.0d0, 81.0d0,  47000.0d0,  97.0d0,  49000.0d0,113.0d0,
+     &       51000.0d0,129.0d0,  53000.0d0, 145.0d0,  55000.0d0,161.0d0,
+     &       71000.0d0,178.0d0,  73000.0d0, 176.0d0,      1.e20,   .0d0/
+      data m604/
+     &       35000.0d0,   .0d0,  37000.0d0,  10.0d0,  39000.0d0, 26.0d0,
+     &       41000.0d0, 42.0d0,  43000.0d0,  58.0d0,  45000.0d0, 74.0d0,
+     &       47000.0d0, 90.0d0,  49000.0d0, 106.0d0,  51000.0d0,122.0d0,
+     &       53000.0d0,138.0d0,  55000.0d0, 154.0d0,  57000.0d0,170.0d0,
+     &       59000.0d0,186.0d0,  61000.0d0, 202.0d0,  63000.0d0,218.0d0,
+     &       65000.0d0,234.0d0,  67000.0d0, 250.0d0,  69000.0d0,266.0d0,
+     &       71000.0d0,282.0d0,  76000.0d0, 296.0d0,      1.e20,   .0d0/
 c 2005
-      data m105/17000.0d0,  0.0d0,19000.0d0, 22.0d0,21000.0d0,
-     & 56.0d0,23000.0d0, 90.0d0,
-     &          25000.0d0, 124.0d0,27000.0d0,158.0d0,29000.0d0,
-     & 176.0d0,31000.0d0,142.0d0,
-     &          33000.0d0, 108.0d0,35000.0d0, 74.0d0,37000.0d0,
-     & 40.0d0,39000.0d0, 6.0d0,
-     &          1.e20,0.0d0/
-      data m205/17000.0d0,  0.0d0,19000.0d0, 22.0d0,21000.0d0,
-     & 56.0d0,23000.0d0, 90.0d0,
-     &          25000.0d0,124.0d0,27000.0d0,158.0d0,47000.0d0,
-     & 182.0d0,49000.0d0,176.0d0,
-     &          51000.0d0,142.0d0,53000.0d0,108.0d0,55000.0d0,
-     & 74.0d0,57000.0d0, 40.0d0,
-     &          59000.0d0,  6.0d0,1.e20,0.0d0/
-      data m305/19000.0d0,  0.0d0,21000.0d0, 38.0d0,23000.0d0,
-     & 88.0d0,25000.0d0,124.0d0,
-     &          27000.0d0,158.0d0,67000.0d0,182.0d0,69000.0d0,
-     & 176.0d0,71000.0d0,142.0d0,
-     &          73000.0d0,108.0d0,75000.0d0, 65.0d0, 1.e20,0.0d0/
-      data m405/25000.0d0,  0.0d0,27000.0d0, 28.0d0,29000.0d0, 
-     & 68.0d0,31000.0d0, 84.0d0,
-     &          33000.0d0,100.0d0,35000.0d0,116.0d0,37000.0d0,
-     & 132.0d0,39000.0d0,148.0d0,
-     &          41000.0d0,164.0d0,43000.0d0,180.0d0,73000.0d0,
-     & 182.0d0,75000.0d0,173.0d0,
-     &          1.e20,0.0d0/
-      data m505/35000.0d0,  0.0d0,37000.0d0,  8.0d0,39000.0d0, 
-     & 24.0d0,41000.0d0, 40.0d0,
-     &          43000.0d0, 56.0d0,45000.0d0, 72.0d0,47000.0d0,
-     & 88.0d0,49000.0d0,104.0d0,
-     &          51000.0d0,120.0d0,53000.0d0,136.0d0,55000.0d0,
-     & 152.0d0,57000.0d0,168.0d0,
-     &          59000.0d0,184.0d0,61000.0d0,200.0d0,63000.0d0,
-     & 216.0d0,73000.0d0,218.0d0,
-     &          75000.0d0,209.0d0,1.e20,0.0d0/
-      data m605/35000.0d0,  0.0d0,37000.0d0,  8.0d0,39000.0d0,
-     & 24.0d0,41000.0d0, 40.0d0,
-     &          43000.0d0, 56.0d0,45000.0d0, 72.0d0,47000.0d0,
-     & 88.0d0,49000.0d0,104.0d0,
-     &          51000.0d0,120.0d0,53000.0d0,136.0d0,55000.0d0,
-     & 152.0d0,57000.0d0,168.0d0,
-     &          59000.0d0,184.0d0,61000.0d0,200.0d0,63000.0d0,
-     & 216.0d0,65000.0d0,232.0d0,
-     &          67000.0d0,248.0d0,69000.0d0,264.0d0,71000.0d0,
-     & 280.0d0,73000.0d0,296.0d0,
-     &          75000.0d0,303.0d0,1.e20,0.0d0/
+      data m105/
+     &       17000.0d0,   .0d0,  19000.0d0,  22.0d0,  21000.0d0, 56.0d0,
+     &       23000.0d0, 90.0d0,  25000.0d0, 124.0d0,  27000.0d0,158.0d0,
+     &       29000.0d0,176.0d0,  31000.0d0, 142.0d0,  33000.0d0,108.0d0,
+     &       35000.0d0, 74.0d0,  37000.0d0,  40.0d0,  39000.0d0,  6.0d0,
+     &           1.e20,   .0d0/
+      data m205/
+     &       17000.0d0,   .0d0,  19000.0d0,  22.0d0,  21000.0d0, 56.0d0,
+     &       23000.0d0, 90.0d0,  25000.0d0, 124.0d0,  27000.0d0,158.0d0,
+     &       47000.0d0,182.0d0,  49000.0d0, 176.0d0,  51000.0d0,142.0d0,
+     &       53000.0d0,108.0d0,  55000.0d0,  74.0d0,  57000.0d0, 40.0d0,
+     &       59000.0d0,  6.0d0,      1.e20,    .0d0/
+      data m305/
+     &       19000.0d0,   .0d0,  21000.0d0,  38.0d0,  23000.0d0, 88.0d0,
+     &       25000.0d0,124.0d0,  27000.0d0, 158.0d0,  67000.0d0,182.0d0,
+     &       69000.0d0,176.0d0,  71000.0d0, 142.0d0,  73000.0d0,108.0d0,
+     &       75000.0d0, 65.0d0,      1.e20,     .0d0/
+      data m405/
+     &       25000.0d0,   .0d0,  27000.0d0,  28.0d0,  29000.0d0, 68.0d0,
+     &       31000.0d0, 84.0d0,  33000.0d0, 100.0d0,  35000.0d0,116.0d0,
+     &       37000.0d0,132.0d0,  39000.0d0, 148.0d0,  41000.0d0,164.0d0,
+     &       43000.0d0,180.0d0,  73000.0d0, 182.0d0,  75000.0d0,173.0d0,
+     &           1.e20,   .0d0/
+      data m505/
+     &       35000.0d0,   .0d0,  37000.0d0,   8.0d0,  39000.0d0, 24.0d0,
+     &       41000.0d0, 40.0d0,  43000.0d0,  56.0d0,  45000.0d0, 72.0d0,
+     &       47000.0d0, 88.0d0,  49000.0d0, 104.0d0,  51000.0d0,120.0d0,
+     &       53000.0d0,136.0d0,  55000.0d0, 152.0d0,  57000.0d0,168.0d0,
+     &       59000.0d0,184.0d0,  61000.0d0, 200.0d0,  63000.0d0,216.0d0,
+     &       73000.0d0,218.0d0,  75000.0d0, 209.0d0,      1.e20,   .0d0/
+      data m605/
+     &       35000.0d0,   .0d0,  37000.0d0,   8.0d0,  39000.0d0, 24.0d0,
+     &       41000.0d0, 40.0d0,  43000.0d0,  56.0d0,  45000.0d0, 72.0d0,
+     &       47000.0d0, 88.0d0,  49000.0d0, 104.0d0,  51000.0d0,120.0d0,
+     &       53000.0d0,136.0d0,  55000.0d0, 152.0d0,  57000.0d0,168.0d0,
+     &       59000.0d0,184.0d0,  61000.0d0, 200.0d0,  63000.0d0,216.0d0,
+     &       65000.0d0,232.0d0,  67000.0d0, 248.0d0,  69000.0d0,264.0d0,
+     &       71000.0d0,280.0d0,  73000.0d0, 296.0d0,  75000.0d0,303.0d0,
+     &           1.e20,   .0d0/
 c 2006
-      data m106/18000.0d0,   0.0d0,20000.0d0, 18.0d0,22000.0d0, 
-     & 52.0d0,24000.0d0, 86.0d0,
-     &          26000.0d0, 120.0d0,28000.0d0,154.0d0,30000.0d0,
-     & 178.0d0,32000.0d0,144.0d0,
-     &          34000.0d0, 110.0d0,36000.0d0, 76.0d0,38000.0d0, 
-     & 42.0d0,40000.0d0, 8.0d0,
-     &          1.e20,0.0d0/
-      data m206/18000.0d0,   0.0d0,20000.0d0, 18.0d0,22000.0d0,
-     & 52.0d0,24000.0d0, 86.0d0,
-     &          26000.0d0, 120.0d0,28000.0d0,154.0d0,48000.0d0,
-     & 188.0d0,50000.0d0,170.0d0,
-     &          52000.0d0, 136.0d0,54000.0d0,102.0d0,56000.0d0, 
-     & 68.0d0,58000.0d0, 34.0d0,
-     &          1.e20,0.0d0/
-      data m306/18000.0d0,  0.0d0,20000.0d0,  2.0d0,22000.0d0,
-     & 52.0d0,24000.0d0, 86.0d0,
-     &          26000.0d0,120.0d0,28000.0d0,154.0d0,68000.0d0,
-     & 188.0d0,70000.0d0,170.0d0,
-     &          72000.0d0,136.0d0,74000.0d0,102.0d0,76000.0d0,
-     & 68.0d0,78000.0d0, 24.0d0,
-     &          1.e20,0.0d0/
-      data m406/26000.0d0,  0.0d0,28000.0d0, 42.0d0,30000.0d0,
-     & 91.0d0,32000.0d0,107.0d0,
-     &          34000.0d0,123.0d0,36000.0d0,139.0d0,38000.0d0,
-     & 155.0d0,40000.0d0,171.0d0,
-     &          76000.0d0,188.0d0,78000.0d0,178.0d0,1.e20,0.0d0/
-      data m506/36000.0d0,  0.0d0,38000.0d0,  2.0d0,40000.0d0, 
-     & 18.0d0,42000.0d0, 34.0d0,
-     &          44000.0d0, 50.0d0,46000.0d0, 66.0d0,48000.0d0,
-     & 82.0d0,50000.0d0, 98.0d0,
-     &          52000.0d0,114.0d0,54000.0d0,130.0d0,56000.0d0,
-     & 146.0d0,58000.0d0,162.0d0,
-     &          60000.0d0,178.0d0,62000.0d0,194.0d0,76000.0d0,
-     & 195.0d0,78000.0d0,185.0d0,
-     &          1.e20,0.0d0/
-      data m606/36000.0d0,  0.0d0,38000.0d0,  2.0d0,40000.0d0,
-     & 18.0d0,42000.0d0, 34.0d0,
-     &          44000.0d0, 50.0d0,46000.0d0, 66.0d0,48000.0d0,
-     & 82.0d0,50000.0d0, 98.0d0,
-     &          52000.0d0,114.0d0,54000.0d0,130.0d0,56000.0d0,
-     & 146.0d0,58000.0d0,162.0d0,
-     &          60000.0d0,178.0d0,62000.0d0,194.0d0,64000.0d0,
-     & 210.0d0,66000.0d0,226.0d0,
-     &          68000.0d0,242.0d0,70000.0d0,258.0d0,72000.0d0,
-     & 274.0d0,74000.0d0,290.0d0,
-     &          76000.0d0,306.0d0,78000.0d0,313.0d0, 1.e20,0.0d0/
+      data m106/
+     &       18000.0d0,   .0d0,  20000.0d0,   18.0d0, 22000.0d0, 52.0d0,
+     &       24000.0d0, 86.0d0,  26000.0d0,  120.0d0, 28000.0d0,154.0d0,
+     &       30000.0d0,178.0d0,  32000.0d0,  144.0d0, 34000.0d0,110.0d0,
+     &       36000.0d0, 76.0d0,  38000.0d0,   42.0d0, 40000.0d0,  8.0d0,
+     &           1.e20,   .0d0/
+      data m206/
+     &       18000.0d0,   .0d0,  20000.0d0,   18.0d0, 22000.0d0, 52.0d0,
+     &       24000.0d0, 86.0d0,  26000.0d0,  120.0d0, 28000.0d0,154.0d0,
+     &       48000.0d0,188.0d0,  50000.0d0,  170.0d0, 52000.0d0,136.0d0,
+     &       54000.0d0,102.0d0,  56000.0d0,   68.0d0, 58000.0d0, 34.0d0,
+     &           1.e20,   .0d0/
+      data m306/
+     &       18000.0d0,   .0d0,  20000.0d0,    2.0d0, 22000.0d0, 52.0d0,
+     &       24000.0d0, 86.0d0,  26000.0d0,  120.0d0, 28000.0d0,154.0d0,
+     &       68000.0d0,188.0d0,  70000.0d0,  170.0d0, 72000.0d0,136.0d0,
+     &       74000.0d0,102.0d0,  76000.0d0,   68.0d0, 78000.0d0, 24.0d0,
+     &           1.e20,   .0d0/
+      data m406/
+     &       26000.0d0,   .0d0,  28000.0d0,   42.0d0, 30000.0d0, 91.0d0,
+     &       32000.0d0,107.0d0,  34000.0d0,  123.0d0, 36000.0d0,139.0d0,
+     &       38000.0d0,155.0d0,  40000.0d0,  171.0d0, 76000.0d0,188.0d0,
+     &       78000.0d0,178.0d0,      1.e20,     .0d0/
+      data m506/
+     &       36000.0d0,   .0d0,  38000.0d0,    2.0d0, 40000.0d0, 18.0d0,
+     &       42000.0d0, 34.0d0,  44000.0d0,   50.0d0, 46000.0d0, 66.0d0,
+     &       48000.0d0, 82.0d0,  50000.0d0,   98.0d0, 52000.0d0,114.0d0,
+     &       54000.0d0,130.0d0,  56000.0d0,  146.0d0, 58000.0d0,162.0d0,
+     &       60000.0d0,178.0d0,  62000.0d0,  194.0d0, 76000.0d0,195.0d0,
+     &       78000.0d0,185.0d0,      1.e20,     .0d0/
+      data m606/
+     &       36000.0d0,   .0d0,  38000.0d0,    2.0d0, 40000.0d0, 18.0d0,
+     &       42000.0d0, 34.0d0,  44000.0d0,   50.0d0, 46000.0d0, 66.0d0,
+     &       48000.0d0, 82.0d0,  50000.0d0,   98.0d0, 52000.0d0,114.0d0,
+     &       54000.0d0,130.0d0,  56000.0d0,  146.0d0, 58000.0d0,162.0d0,
+     &       60000.0d0,178.0d0,  62000.0d0,  194.0d0, 64000.0d0,210.0d0,
+     &       66000.0d0,226.0d0,  68000.0d0,  242.0d0, 70000.0d0,258.0d0,
+     &       72000.0d0,274.0d0,  74000.0d0,  290.0d0, 76000.0d0,306.0d0,
+     &       78000.0d0,313.0d0,      1.e20,     .0d0/
 c 2007
-      data m107/19000.0d0,   0.0d0,21000.0d0, 24.0d0,23000.0d0,
-     & 58.0d0,25000.0d0, 92.0d0,
-     &          27000.0d0, 126.0d0,29000.0d0,160.0d0,31000.0d0,
-     & 184.0d0,33000.0d0,151.0d0,
-     &          35000.0d0, 117.0d0,37000.0d0, 83.0d0,39000.0d0,
-     & 49.0d0,41000.0d0, 15.0d0,
-     &          1.e20,0.0d0/
-      data m207/19000.0d0,   0.0d0,21000.0d0, 24.0d0,23000.0d0, 
-     & 58.0d0,25000.0d0, 92.0d0,
-     &          27000.0d0, 126.0d0,29000.0d0,160.0d0,49000.0d0,
-     & 195.0d0,51000.0d0,185.0d0,
-     &          53000.0d0, 151.0d0,55000.,117.0d0,57000.0d0,
-     & 83.0d0,59000.0d0, 49.0d0,
-     &          1.e20,0.0d0/
-      data m307/19000.0d0,  0.0d0,21000.0d0, 18.0d0,23000.0d0,
-     & 58.0d0,25000.0d0, 92.0d0,
-     &          27000.0d0,126.0d0,29000.0d0,160.0d0,69000.0d0,
-     & 195.0d0,71000.0d0,185.0d0,
-     &          73000.0d0,151.0d0,75000.0d0,117.0d0,77000.0d0,
-     & 83.0d0,79000.0d0, 49.0d0,
-     &          1.e20,0.0d0/
-      data m407/25000.0d0,  0.0d0,27000.0d0, 58.0d0,31000.0d0,
-     & 108.0d0,33000.0d0,125.0d0,
-     &          35000.0d0,141.0d0,37000.0d0,157.0d0,39000.0d0,
-     & 173.0d0,41000.0d0,189.0d0,
-     &          79000.0d0,195.0d0,81000.0d0,185.0d0,1.e20,0.0d0/
-      data m507/37000.0d0,  0.0d0,39000.0d0, 13.0d0,41000.0d0,
-     & 29.0d0,43000.0d0, 45.0d0,
-     &          45000.0d0, 61.0d0,47000.0d0, 77.0d0,49000.0d0, 
-     & 93.0d0,51000.0d0,109.0d0,
-     &          53000.0d0,125.0d0,55000.0d0,141.0d0,57000.0d0,
-     & 173.0d0,59000.0d0,189.0d0,
-     &          79000.0d0,185.0d0,81000.0d0,185.0d0,1.e20,0.0d0/
-      data m607/39000.0d0,  0.0d0,41000.0d0, 15.0d0,43000.0d0, 
-     & 31.0d0,45000.0d0, 47.0d0,
-     &          47000.0d0, 63.0d0,49000.0d0, 79.0d0,51000.0d0,
-     & 95.0d0,53000.0d0,111.0d0,
-     &          55000.0d0,127.0d0,57000.0d0,143.0d0,59000.0d0,
-     & 159.0d0,61000.0d0,175.0d0,
-     &          63000.0d0,191.0d0,65000.0d0,207.0d0,67000.0d0,
-     & 223.0d0,69000.0d0,239.0d0,
-     &          71000.0d0,255.0d0,73000.0d0,271.0d0,75000.0d0,
-     & 287.0d0,77000.0d0,303.0d0,
-     &          79000.0d0,319.0d0,81000.0d0,325.0d0, 1.e20,0.0d0/
+      data m107/
+     &       19000.0d0,   .0d0,  21000.0d0,   24.0d0, 23000.0d0, 58.0d0,
+     &       25000.0d0, 92.0d0,  27000.0d0,  126.0d0, 29000.0d0,160.0d0,
+     &       31000.0d0,184.0d0,  33000.0d0,  151.0d0, 35000.0d0,117.0d0,
+     &       37000.0d0, 83.0d0,  39000.0d0,   49.0d0, 41000.0d0, 15.0d0,
+     &           1.e20,   .0d0/
+      data m207/
+     &       19000.0d0,   .0d0,  21000.0d0,   24.0d0, 23000.0d0, 58.0d0,
+     &       25000.0d0, 92.0d0,  27000.0d0,  126.0d0, 29000.0d0,160.0d0,
+     &       49000.0d0,195.0d0,  51000.0d0,  185.0d0, 53000.0d0,151.0d0,
+     &       55000.0d0,117.0d0,  57000.0d0,   83.0d0, 59000.0d0, 49.0d0,
+     &           1.e20,   .0d0/
+      data m307/
+     &       19000.0d0,  0.0d0,  21000.0d0,   18.0d0, 23000.0d0, 58.0d0,
+     &       25000.0d0, 92.0d0,  27000.0d0,  126.0d0, 29000.0d0,160.0d0,
+     &       69000.0d0,195.0d0,  71000.0d0,  185.0d0, 73000.0d0,151.0d0,
+     &       75000.0d0,117.0d0,  77000.0d0,   83.0d0, 79000.0d0, 49.0d0,
+     &           1.e20,   .0d0/
+      data m407/
+     &       25000.0d0,   .0d0,  27000.0d0,   58.0d0, 31000.0d0,108.0d0,
+     &       33000.0d0,125.0d0,  35000.0d0,  141.0d0, 37000.0d0,157.0d0,
+     &       39000.0d0,173.0d0,  41000.0d0,  189.0d0, 79000.0d0,195.0d0,
+     &       81000.0d0,185.0d0,      1.e20,     .0d0/
+      data m507/
+     &       37000.0d0,   .0d0,  39000.0d0,   13.0d0, 41000.0d0, 29.0d0,
+     &       43000.0d0, 45.0d0,  45000.0d0,   61.0d0, 47000.0d0, 77.0d0,
+     &       49000.0d0, 93.0d0,  51000.0d0,  109.0d0, 53000.0d0,125.0d0,
+     &       55000.0d0,141.0d0,  57000.0d0,  173.0d0, 59000.0d0,189.0d0,
+     &       79000.0d0,185.0d0,  81000.0d0,  185.0d0,     1.e20,   .0d0/
+      data m607/
+     &       39000.0d0,   .0d0,  41000.0d0,   15.0d0, 43000.0d0, 31.0d0,
+     &       45000.0d0, 47.0d0,  47000.0d0,   63.0d0, 49000.0d0, 79.0d0,
+     &       51000.0d0, 95.0d0,  53000.0d0,  111.0d0, 55000.0d0,127.0d0,
+     &       57000.0d0,143.0d0,  59000.0d0,  159.0d0, 61000.0d0,175.0d0,
+     &       63000.0d0,191.0d0,  65000.0d0,  207.0d0, 67000.0d0,223.0d0,
+     &       69000.0d0,239.0d0,  71000.0d0,  255.0d0, 73000.0d0,271.0d0,
+     &       75000.0d0,287.0d0,  77000.0d0,  303.0d0, 79000.0d0,319.0d0,
+     &       81000.0d0,325.0d0,      1.e20,     .0d0/
 c
 c 2008
-      data m108/20000.0d0,  0.0d0,22000.0d0, 34.0d0,24000.0d0, 
-     & 68.0d0,26000.0d0,102.0d0,
-     &          28000.0d0,136.0d0,30000.0d0,170.0d0,32000.0d0,
-     & 168.0d0,34000.0d0,134.0d0,
-     &          36000.0d0,100.0d0,38000.0d0, 66.0d0,40000.0d0,
-     & 32.0d0,1.e20,0.0d0/
-      data m208/20000.0d0,  0.0d0,22000.0d0, 34.0d0,24000.0d0, 
-     & 68.0d0,26000.0d0,102.0d0,
-     &          28000.0d0,136.0d0,30000.0d0,170.0d0,32000.0d0,
-     & 200.0d0,52000.0d0,168.0d0,
-     &          54000.0d0,134.0d0,56000.0d0,100.0d0,58000.0d0, 
-     & 66.0d0,60000.0d0, 32.0d0,
-     &          1.e20,0.0d0/
-      data m308/20000.0d0,  0.0d0,22000.0d0, 34.0d0,24000.0d0, 
-     & 68.0d0,26000.0d0,102.0d0,
-     &          28000.0d0,136.0d0,30000.0d0,170.0d0,32000.0d0,
-     & 200.0d0,72000.0d0,168.0d0,
-     &          74000.0d0,134.0d0,76000.0d0,100.0d0,78000.0d0,
-     & 66.0d0,80000.0d0, 32.0d0,
-     &          1.e20,0.0d0/
-      data m408/26000.0d0,  0.0d0,28000.0d0, 37.0d0,30000.0d0,
-     & 87.0d0,32000.0d0,133.0d0,
-     &          34000.0d0,149.0d0,36000.0d0,165.0d0,38000.0d0,
-     & 181.0d0,40000.0d0,197.0d0,
-     &          42000.0d0,200.0d0,82000.0d0,196.0d0, 1.e20,0.0d0/
-      data m508/34000.0d0,  0.0d0,36000.0d0,  5.0d0,38000.0d0, 
-     & 21.0d0,40000.0d0, 37.0d0,
-     &          42000.0d0, 53.0d0,44000.0d0, 69.0d0,46000.0d0,
-     & 85.0d0,48000.0d0,101.0d0,
-     &          50000.0d0,117.0d0,52000.0d0,133.0d0,54000.0d0,
-     & 149.0d0,56000.0d0,165.0d0,
-     &          58000.0d0,181.0d0,60000.0d0,197.0d0,62000.0d0,
-     & 200.0d0,82000.0d0,196.0d0,
-     &          1.e20,0.0d0/
-      data m608/40000.0d0,  0.0d0,42000.0d0, 16.0d0,44000.0d0,
-     & 32.0d0,46000.0d0, 48.0d0,
-     &          48000.0d0, 64.0d0,50000.0d0, 80.0d0,52000.0d0,
-     & 96.0d0,54000.0d0,112.0d0,
-     &          56000.0d0,128.0d0,58000.0d0,144.0d0,60000.0d0,
-     & 160.0d0,62000.0d0,176.0d0,
-     &          64000.0d0,192.0d0,66000.0d0,208.0d0,68000.0d0,
-     & 224.0d0,70000.0d0,240.0d0,
-     &          72000.0d0,256.0d0,74000.0d0,272.0d0,76000.0d0,
-     & 288.0d0,78000.0d0,304.0d0,
-     &          80000.0d0,320.0d0,82000.0d0,319.0d0,1.e20,0.0d0/
-      data m708/40000.0d0,  0.0d0,42000.0d0, 16.0d0,44000.0d0,
-     & 32.0d0,46000.0d0, 48.0d0,
-     &          48000.0d0, 64.0d0,50000.0d0, 80.0d0,52000.0d0,
-     & 96.0d0,54000.0d0,112.0d0,
-     &          56000.0d0,128.0d0,58000.0d0,144.0d0,60000.0d0,
-     & 160.0d0,62000.0d0,176.0d0,
-     &          64000.0d0,192.0d0,66000.0d0,208.0d0,68000.0d0,
-     & 224.0d0,70000.0d0,240.0d0,
-     &          72000.0d0,256.0d0,74000.0d0,272.0d0,76000.0d0,
-     & 288.0d0,78000.0d0,304.0d0,
-     &          80000.0d0,320.0d0,82000.0d0,332.0d0,1.e20,0.0d0/
+      data m108/
+     &       20000.0d0,   .0d0,   22000.0d0,  34.0d0, 24000.0d0, 68.0d0,
+     &       26000.0d0,102.0d0,   28000.0d0, 136.0d0, 30000.0d0,170.0d0,
+     &       32000.0d0,168.0d0,   34000.0d0, 134.0d0, 36000.0d0,100.0d0,
+     &       38000.0d0, 66.0d0,   40000.0d0,  32.0d0,     1.e20,   .0d0/
+      data m208/
+     &       20000.0d0,   .0d0,   22000.0d0,  34.0d0, 24000.0d0, 68.0d0,
+     &       26000.0d0,102.0d0,   28000.0d0, 136.0d0, 30000.0d0,170.0d0,
+     &       32000.0d0,200.0d0,   52000.0d0, 168.0d0, 54000.0d0,134.0d0,
+     &       56000.0d0,100.0d0,   58000.0d0,  66.0d0, 60000.0d0, 32.0d0,
+     &           1.e20,   .0d0/
+      data m308/
+     &       20000.0d0,   .0d0,   22000.0d0,  34.0d0, 24000.0d0, 68.0d0,
+     &       26000.0d0,102.0d0,   28000.0d0, 136.0d0, 30000.0d0,170.0d0,
+     &       32000.0d0,200.0d0,   72000.0d0, 168.0d0, 74000.0d0,134.0d0,
+     &       76000.0d0,100.0d0,   78000.0d0,  66.0d0, 80000.0d0, 32.0d0,
+     &           1.e20,   .0d0/
+      data m408/
+     &       26000.0d0,   .0d0,   28000.0d0,  37.0d0, 30000.0d0, 87.0d0,
+     &       32000.0d0,133.0d0,   34000.0d0, 149.0d0, 36000.0d0,165.0d0,
+     &       38000.0d0,181.0d0,   40000.0d0, 197.0d0, 42000.0d0,200.0d0,
+     &       82000.0d0,196.0d0,       1.e20,    .0d0/
+      data m508/
+     &       34000.0d0,   .0d0,   36000.0d0,   5.0d0, 38000.0d0, 21.0d0,
+     &       40000.0d0, 37.0d0,   42000.0d0,  53.0d0, 44000.0d0, 69.0d0,
+     &       46000.0d0, 85.0d0,   48000.0d0, 101.0d0, 50000.0d0,117.0d0,
+     &       52000.0d0,133.0d0,   54000.0d0, 149.0d0, 56000.0d0,165.0d0,
+     &       58000.0d0,181.0d0,   60000.0d0, 197.0d0, 62000.0d0,200.0d0,
+     &       82000.0d0,196.0d0,       1.e20,    .0d0/
+      data m608/
+     &       40000.0d0,   .0d0,   42000.0d0,  16.0d0, 44000.0d0, 32.0d0,
+     &       46000.0d0, 48.0d0,   48000.0d0,  64.0d0, 50000.0d0, 80.0d0,
+     &       52000.0d0, 96.0d0,   54000.0d0, 112.0d0, 56000.0d0,128.0d0,
+     &       58000.0d0,144.0d0,   60000.0d0, 160.0d0, 62000.0d0,176.0d0,
+     &       64000.0d0,192.0d0,   66000.0d0, 208.0d0, 68000.0d0,224.0d0,
+     &       70000.0d0,240.0d0,   72000.0d0, 256.0d0, 74000.0d0,272.0d0,
+     &       76000.0d0,288.0d0,   78000.0d0, 304.0d0, 80000.0d0,320.0d0,
+     &       82000.0d0,319.0d0,       1.e20,    .0d0/
+      data m708/
+     &       40000.0d0,   .0d0,   42000.0d0,  16.0d0, 44000.0d0, 32.0d0,
+     &       46000.0d0, 48.0d0,   48000.0d0,  64.0d0, 50000.0d0, 80.0d0,
+     &       52000.0d0, 96.0d0,   54000.0d0, 112.0d0, 56000.0d0,128.0d0,
+     &       58000.0d0,144.0d0,   60000.0d0, 160.0d0, 62000.0d0,176.0d0,
+     &       64000.0d0,192.0d0,   66000.0d0, 208.0d0, 68000.0d0,224.0d0,
+     &       70000.0d0,240.0d0,   72000.0d0, 256.0d0, 74000.0d0,272.0d0,
+     &       76000.0d0,288.0d0,   78000.0d0, 304.0d0, 80000.0d0,320.0d0,
+     &       82000.0d0,332.0d0,       1.e20,    .0d0/
 c 2009
-      data m109/20000.0d0,  0.0d0,22000.0d0, 20.0d0,24000.0d0,
-     & 54.0d0,26000.0d0, 88.0d0,
-     &          28000.0d0,122.0d0,30000.0d0,183.0d0,32000.0d0,
-     & 168.0d0,34000.0d0,134.0d0,
-     &          36000.0d0,100.0d0,38000.0d0, 66.0d0,40000.0d0,
-     & 32.0d0,1.e20,0.0d0/
-      data m209/20000.0d0,  0.0d0,22000.0d0, 20.0d0,24000.0d0,
-     & 54.0d0,26000.0d0, 88.0d0,
-     &          28000.0d0,122.0d0,30000.0d0,156.0d0,32000.0d0,
-     & 190.0d0,34000.0d0,208.0d0,
-     &          50000.0d0,202.0d0,54000.0d0,168.0d0,56000.0d0,
-     & 134.0d0,58000.0d0,100.0d0,
-     &          60000.0d0, 66.0d0,62000.0d0, 32.0d0,1.e20,0.0d0/
-      data m309/20000.0d0,  0.0d0,22000.0d0, 20.0d0,24000.0d0,
-     & 54.0d0,26000.0d0, 88.0d0,
-     &          28000.0d0,122.0d0,30000.0d0,156.0d0,32000.0d0,
-     & 190.0d0,34000.0d0,208.0d0,
-     &          70000.0d0,202.0d0,72000.0d0,168.0d0,74000.0d0,
-     & 134.0d0,76000.0d0,100.0d0,
-     &          78000.0d0, 66.0d0,80000.0d0, 32.0d0,1.e20,0.0d0/
-      data m409/26000.0d0,  0.0d0,28000.0d0, 28.0d0,30000.0d0,
-     & 78.0d0,32000.0d0,128.0d0,
-     &          34000.0d0,162.0d0,36000.0d0,178.0d0,38000.0d0,
-     & 194.0d0,40000.0d0,208.0d0,
-     &          84000.0d0,200.0d0,1.e20,0.0d0/
-      data m509/32000.0d0,  0.0d0,34000.0d0,  2.0d0,36000.0d0,
-     & 18.0d0,38000.0d0, 34.0d0,
-     &          40000.0d0, 50.0d0,42000.0d0, 66.0d0,44000.0d0, 
-     & 82.0d0,46000.0d0, 98.0d0,
-     &          48000.0d0,114.0d0,50000.0d0,130.0d0,52000.0d0,
-     & 146.0d0,54000.0d0,162.0d0,
-     &          56000.0d0,178.0d0,58000.0d0,194.0d0,60000.0d0,
-     & 208.0d0,84000.0d0,200.0d0,
-     &          1.e20,0.0d0/
-      data m609/40000.0d0,  0.0d0,42000.0d0,  3.0d0,44000.0d0,
-     & 19.0d0,46000.0d0, 35.0d0,
-     &          48000.0d0, 51.0d0,50000.0d0, 67.0d0,52000.0d0,
-     & 83.0d0,54000.0d0, 99.0d0,
-     &          56000.0d0,115.0d0,58000.0d0,131.0d0,60000.0d0,
-     & 147.0d0,62000.0d0,163.0d0,
-     &          64000.0d0,179.0d0,66000.0d0,195.0d0,68000.0d0,
-     & 211.0d0,70000.0d0,227.0d0,
-     &          72000.0d0,243.0d0,74000.0d0,259.0d0,76000.0d0,
-     & 275.0d0,78000.0d0,291.0d0,
-     &          80000.0d0,304.0d0,84000.0d0,296.0d0,1.e20,0.0d0/
-      data m709/40000.0d0,  0.0d0,42000.0d0,  3.0d0,44000.0d0,
-     & 19.0d0,46000.0d0, 35.0d0,
-     &          48000.0d0, 51.0d0,50000.0d0, 67.0d0,52000.0d0,
-     & 83.0d0,54000.0d0, 99.0d0,
-     &          56000.0d0,115.0d0,58000.0d0,131.0d0,60000.0d0,
-     & 147.0d0,62000.0d0,163.0d0,
-     &          64000.0d0,179.0d0,66000.0d0,195.0d0,68000.0d0,
-     & 211.0d0,70000.0d0,227.0d0,
-     &          72000.0d0,243.0d0,74000.0d0,259.0d0,76000.0d0,
-     & 275.0d0,78000.0d0,291.0d0,
-     &          80000.0d0,307.0d0,82000.0d0,323.0d0,84000.0d0,
-     & 339.0d0,86000.0d0,347.0d0,
-     &          1.e20,0.0d0/
+      data m109/
+     &       20000.0d0,   .0d0,   22000.0d0,  20.0d0, 24000.0d0, 54.0d0,
+     &       26000.0d0, 88.0d0,   28000.0d0, 122.0d0, 30000.0d0,183.0d0,
+     &       32000.0d0,168.0d0,   34000.0d0, 134.0d0, 36000.0d0,100.0d0,
+     &       38000.0d0, 66.0d0,   40000.0d0,  32.0d0,     1.e20,   .0d0/
+      data m209/
+     &       20000.0d0,   .0d0,   22000.0d0,  20.0d0, 24000.0d0, 54.0d0,
+     &       26000.0d0, 88.0d0,   28000.0d0, 122.0d0, 30000.0d0,156.0d0,
+     &       32000.0d0,190.0d0,   34000.0d0, 208.0d0, 50000.0d0,202.0d0,
+     &       54000.0d0,168.0d0,   56000.0d0, 134.0d0, 58000.0d0,100.0d0,
+     &       60000.0d0, 66.0d0,   62000.0d0,  32.0d0,     1.e20,   .0d0/
+      data m309/
+     &       20000.0d0,   .0d0,   22000.0d0,  20.0d0, 24000.0d0, 54.0d0,
+     &       26000.0d0, 88.0d0,   28000.0d0, 122.0d0, 30000.0d0,156.0d0,
+     &       32000.0d0,190.0d0,   34000.0d0, 208.0d0, 70000.0d0,202.0d0,
+     &       72000.0d0,168.0d0,   74000.0d0, 134.0d0, 76000.0d0,100.0d0,
+     &       78000.0d0, 66.0d0,   80000.0d0,  32.0d0,     1.e20,   .0d0/
+      data m409/
+     &       26000.0d0,   .0d0,   28000.0d0,  28.0d0, 30000.0d0, 78.0d0,
+     &       32000.0d0,128.0d0,   34000.0d0, 162.0d0, 36000.0d0,178.0d0,
+     &       38000.0d0,194.0d0,   40000.0d0, 208.0d0, 84000.0d0,200.0d0,
+     &           1.e20,   .0d0/
+      data m509/
+     &       32000.0d0,   .0d0,   34000.0d0,   2.0d0, 36000.0d0, 18.0d0,
+     &       38000.0d0, 34.0d0,   40000.0d0,  50.0d0, 42000.0d0, 66.0d0,
+     &       44000.0d0, 82.0d0,   46000.0d0,  98.0d0, 48000.0d0,114.0d0,
+     &       50000.0d0,130.0d0,   52000.0d0, 146.0d0, 54000.0d0,162.0d0,
+     &       56000.0d0,178.0d0,   58000.0d0, 194.0d0, 60000.0d0,208.0d0,
+     &       84000.0d0,200.0d0,       1.e20,    .0d0/
+      data m609/
+     &       40000.0d0,   .0d0,   42000.0d0,   3.0d0, 44000.0d0, 19.0d0,
+     &       46000.0d0, 35.0d0,   48000.0d0,  51.0d0, 50000.0d0, 67.0d0,
+     &       52000.0d0, 83.0d0,   54000.0d0,  99.0d0, 56000.0d0,115.0d0,
+     &       58000.0d0,131.0d0,   60000.0d0, 147.0d0, 62000.0d0,163.0d0,
+     &       64000.0d0,179.0d0,   66000.0d0, 195.0d0, 68000.0d0,211.0d0,
+     &       70000.0d0,227.0d0,   72000.0d0, 243.0d0, 74000.0d0,259.0d0,
+     &       76000.0d0,275.0d0,   78000.0d0, 291.0d0, 80000.0d0,304.0d0,
+     &       84000.0d0,296.0d0,       1.e20,    .0d0/
+      data m709/
+     &       40000.0d0,   .0d0,   42000.0d0,   3.0d0, 44000.0d0, 19.0d0,
+     &       46000.0d0, 35.0d0,   48000.0d0,  51.0d0, 50000.0d0, 67.0d0,
+     &       52000.0d0, 83.0d0,   54000.0d0,  99.0d0, 56000.0d0,115.0d0,
+     &       58000.0d0,131.0d0,   60000.0d0, 147.0d0, 62000.0d0,163.0d0,
+     &       64000.0d0,179.0d0,   66000.0d0, 195.0d0, 68000.0d0,211.0d0,
+     &       70000.0d0,227.0d0,   72000.0d0, 243.0d0, 74000.0d0,259.0d0,
+     &       76000.0d0,275.0d0,   78000.0d0, 291.0d0, 80000.0d0,307.0d0,
+     &       82000.0d0,323.0d0,   84000.0d0, 339.0d0, 86000.0d0,347.0d0,
+     &           1.e20,   .0d0/
 c 2010
-      data m110/20000.0d0,  0.0d0,22000.0d0, 19.0d0,24000.0d0,
-     & 53.0d0,26000.0d0, 87.0d0,
-     &          28000.0d0,121.0d0,30000.0d0,155.0d0,32000.0d0,
-     & 182.0d0,34000.0d0,167.0d0,
-     &          36000.0d0,133.0d0,38000.0d0, 99.0d0,40000.0d0,
-     & 65.0d0,42000.0d0, 31.0d0,
-     &          1.e20,0.0d0/
-      data m210/20000.0d0,  0.0d0,22000.0d0, 19.0d0,24000.0d0,
-     & 53.0d0,26000.0d0, 87.0d0,
-     &          28000.0d0,121.0d0,30000.0d0,155.0d0,32000.0d0,
-     & 189.0d0,34000.0d0,208.0d0,
-     &          50000.0d0,201.0d0,54000.0d0,167.0d0,56000.0d0,
-     & 133.0d0,58000.0d0, 99.0d0,
-     &          60000.0d0, 65.0d0,62000.0d0, 31.0d0,1.e20,0.0d0/
-      data m310/20000.0d0,  0.0d0,22000.0d0, 19.0d0,24000.0d0,
-     & 53.0d0,26000.0d0, 87.0d0,
-     &          28000.0d0,121.0d0,30000.0d0,155.0d0,32000.0d0,
-     & 189.0d0,34000.0d0,208.0d0,
-     &          70000.0d0,201.0d0,72000.0d0,167.0d0,74000.0d0,
-     & 133.0d0,76000.0d0, 99.0d0,
-     &          78000.0d0, 65.0d0,80000.0d0, 31.0d0,1.e20,0.0d0/
-      data m410/26000.0d0,  0.0d0,28000.0d0, 29.0d0,30000.0d0,
-     & 79.0d0,32000.0d0,129.0d0,
-     &          34000.0d0,164.0d0,36000.0d0,180.0d0,38000.0d0,
-     & 196.0d0,40000.0d0,208.0d0,
-     &          84000.0d0,201.0d0,1.e20,0.0d0/
-      data m510/32000.0d0,  0.0d0,34000.0d0,  4.0d0,36000.0d0, 
-     & 20.0d0,38000.0d0, 36.0d0,
-     &          40000.0d0, 52.0d0,42000.0d0, 68.0d0,44000.0d0, 
-     & 84.0d0,46000.0d0,100.0d0,
-     &          48000.0d0,116.0d0,50000.0d0,132.0d0,52000.0d0,
-     & 148.0d0,54000.0d0,164.0d0,
-     &          56000.0d0,180.0d0,58000.0d0,196.0d0,60000.0d0,
-     & 208.0d0,84000.0d0,201.0d0,
-     &          1.e20,0.0d0/
-      data m610/40000.0d0,  0.0d0,42000.0d0,  2.0d0,44000.0d0,
-     & 18.0d0,46000.0d0, 34.0d0,
-     &          48000.0d0, 50.0d0,50000.0d0, 66.0d0,52000.0d0, 
-     & 82.0d0,54000.0d0, 98.0d0,
-     &          56000.0d0,114.0d0,58000.0d0,130.0d0,60000.0d0,
-     & 146.0d0,62000.0d0,162.0d0,
-     &          64000.0d0,178.0d0,66000.0d0,194.0d0,68000.0d0,
-     & 210.0d0,70000.0d0,226.0d0,
-     &          72000.0d0,242.0d0,74000.0d0,258.0d0,76000.0d0,
-     & 274.0d0,78000.0d0,290.0d0,
-     &          80000.0d0,303.0d0,86000.0d0,296.0d0,1.e20,0.0d0/
-      data m710/40000.0d0,  0.0d0,42000.0d0,  2.0d0,44000.0d0, 
-     & 18.0d0,46000.0d0, 34.0d0,
-     &          48000.0d0, 50.0d0,50000.0d0, 66.0d0,52000.0d0,
-     & 82.0d0,54000.0d0, 98.0d0,
-     &          56000.0d0,114.0d0,58000.0d0,130.0d0,60000.0d0,
-     & 146.0d0,62000.0d0,162.0d0,
-     &          64000.0d0,178.0d0,66000.0d0,194.0d0,68000.0d0,
-     & 210.0d0,70000.0d0,226.0d0,
-     &          72000.0d0,242.0d0,74000.0d0,258.0d0,76000.0d0,
-     & 274.0d0,78000.0d0,290.0d0,
-     &          80000.0d0,306.0d0,82000.0d0,322.0d0,84000.0d0,
-     & 338.0d0,86000.0d0,347.0d0,
-     &          1.e20,0.0d0/
+      data m110/
+     &       20000.0d0,   .0d0,   22000.0d0,  19.0d0, 24000.0d0, 53.0d0,
+     &       26000.0d0, 87.0d0,   28000.0d0, 121.0d0, 30000.0d0,155.0d0,
+     &       32000.0d0,182.0d0,   34000.0d0, 167.0d0, 36000.0d0,133.0d0,
+     &       38000.0d0, 99.0d0,   40000.0d0,  65.0d0, 42000.0d0, 31.0d0,
+     &           1.e20,   .0d0/
+      data m210/
+     &       20000.0d0,   .0d0,   22000.0d0,  19.0d0, 24000.0d0, 53.0d0,
+     &       26000.0d0, 87.0d0,   28000.0d0, 121.0d0, 30000.0d0,155.0d0,
+     &       32000.0d0,189.0d0,   34000.0d0, 208.0d0, 50000.0d0,201.0d0,
+     &       54000.0d0,167.0d0,   56000.0d0, 133.0d0, 58000.0d0, 99.0d0,
+     &       60000.0d0, 65.0d0,   62000.0d0,  31.0d0,     1.e20,   .0d0/
+      data m310/
+     &       20000.0d0,   .0d0,   22000.0d0,  19.0d0, 24000.0d0, 53.0d0,
+     &       26000.0d0, 87.0d0,   28000.0d0, 121.0d0, 30000.0d0,155.0d0,
+     &       32000.0d0,189.0d0,   34000.0d0, 208.0d0, 70000.0d0,201.0d0,
+     &       72000.0d0,167.0d0,   74000.0d0, 133.0d0, 76000.0d0, 99.0d0,
+     &       78000.0d0, 65.0d0,   80000.0d0,  31.0d0,     1.e20,   .0d0/
+      data m410/
+     &       26000.0d0,   .0d0,   28000.0d0,  29.0d0, 30000.0d0, 79.0d0,
+     &       32000.0d0,129.0d0,   34000.0d0, 164.0d0, 36000.0d0,180.0d0,
+     &       38000.0d0,196.0d0,   40000.0d0, 208.0d0, 84000.0d0,201.0d0,
+     &           1.e20,   .0d0/
+      data m510/
+     &       32000.0d0,   .0d0,   34000.0d0,   4.0d0, 36000.0d0, 20.0d0,
+     &       38000.0d0, 36.0d0,   40000.0d0,  52.0d0, 42000.0d0, 68.0d0,
+     &       44000.0d0, 84.0d0,   46000.0d0, 100.0d0, 48000.0d0,116.0d0,
+     &       50000.0d0,132.0d0,   52000.0d0, 148.0d0, 54000.0d0,164.0d0,
+     &       56000.0d0,180.0d0,   58000.0d0, 196.0d0, 60000.0d0,208.0d0,
+     &       84000.0d0,201.0d0,       1.e20,    .0d0/
+      data m610/
+     &       40000.0d0,   .0d0,   42000.0d0,   2.0d0, 44000.0d0, 18.0d0,
+     &       46000.0d0, 34.0d0,   48000.0d0,  50.0d0, 50000.0d0, 66.0d0,
+     &       52000.0d0, 82.0d0,   54000.0d0,  98.0d0, 56000.0d0,114.0d0,
+     &       58000.0d0,130.0d0,   60000.0d0, 146.0d0, 62000.0d0,162.0d0,
+     &       64000.0d0,178.0d0,   66000.0d0, 194.0d0, 68000.0d0,210.0d0,
+     &       70000.0d0,226.0d0,   72000.0d0, 242.0d0, 74000.0d0,258.0d0,
+     &       76000.0d0,274.0d0,   78000.0d0, 290.0d0, 80000.0d0,303.0d0,
+     &       86000.0d0,296.0d0,       1.e20,    .0d0/
+      data m710/
+     &       40000.0d0,   .0d0,   42000.0d0,   2.0d0, 44000.0d0, 18.0d0,
+     &       46000.0d0, 34.0d0,   48000.0d0,  50.0d0, 50000.0d0, 66.0d0,
+     &       52000.0d0, 82.0d0,   54000.0d0,  98.0d0, 56000.0d0,114.0d0,
+     &       58000.0d0,130.0d0,   60000.0d0, 146.0d0, 62000.0d0,162.0d0,
+     &       64000.0d0,178.0d0,   66000.0d0, 194.0d0, 68000.0d0,210.0d0,
+     &       70000.0d0,226.0d0,   72000.0d0, 242.0d0, 74000.0d0,258.0d0,
+     &       76000.0d0,274.0d0,   78000.0d0, 290.0d0, 80000.0d0,306.0d0,
+     &       82000.0d0,322.0d0,   84000.0d0, 338.0d0, 86000.0d0,347.0d0,
+     &           1.e20,   .0d0/
 c 2011
-      data m111/20000.0d0,  0.0d0,22000.0d0, 31.0d0,24000.0d0,
-     & 65.0d0,26000.0d0, 99.0d0,
-     &          28000.0d0,133.0d0,30000.0d0,167.0d0,32000.0d0,
-     & 174.0d0,34000.0d0,151.0d0,
-     &          36000.0d0,117.0d0,38000.0d0, 83.0d0,40000.0d0, 
-     & 49.0d0,42000.0d0, 15.0d0,
-     &          1.e20,0.0d0/
-      data m211/20000.0d0,  0.0d0,22000.0d0, 31.0d0,24000.0d0,
-     & 65.0d0,26000.0d0, 99.0d0,
-     &          28000.0d0,133.0d0,30000.0d0,167.0d0,32000.0d0,
-     & 201.0d0,50000.0d0,211.0d0,
-     &          52000.0d0,185.0d0,54000.0d0,151.0d0,56000.0d0,
-     & 117.0d0,58000.0d0, 83.0d0,
-     &          60000.0d0, 49.0d0,62000.0d0, 15.0d0,1.e20,0.0d0/
-      data m311/20000.0d0,  0.0d0,22000.0d0, 31.0d0,24000.0d0, 
-     & 65.0d0,26000.0d0, 99.0d0,
-     &          28000.0d0,133.0d0,30000.0d0,167.0d0,32000.0d0,
-     & 201.0d0,70000.0d0,211.0d0,
-     &          72000.0d0,185.0d0,74000.0d0,151.0d0,76000.0d0,
-     & 117.0d0,78000.0d0, 83.0d0,
-     &          80000.0d0, 49.0d0,82000.0d0, 15.0d0,1.e20,0.0d0/
-      data m411/24000.0d0,  0.0d0,26000.0d0,  6.0d0,28000.0d0,
-     & 56.0d0,30000.0d0,106.0d0,
-     &          32000.0d0,156.0d0,34000.0d0,182.0d0,36000.0d0,
-     & 198.0d0,84000.0d0,211.0d0,
-     &          86000.0d0,207.0d0,1.e20,0.0d0/
-      data m511/32000.0d0,  0.0d0,34000.0d0, 22.0d0,36000.0d0,
-     & 38.0d0,38000.0d0, 54.0d0,
-     &          40000.0d0, 70.0d0,42000.0d0, 86.0d0,44000.0d0,
-     & 102.0d0,46000.0d0,118.0d0,
-     &          48000.0d0,134.0d0,50000.0d0,150.0d0,52000.0d0,
-     & 166.0d0,54000.0d0,182.0d0,
-     &          56000.0d0,198.0d0,84000.0d0,211.0d0,86000.0d0,
-     & 207.0d0,1.e20,0.0d0/
-      data m611/40000.0d0,  0.0d0,42000.0d0,  5.0d0,44000.0d0,
-     & 21.0d0,46000.0d0, 37.0d0,
-     &          48000.0d0, 53.0d0,50000.0d0, 69.0d0,52000.0d0,
-     & 85.0d0,54000.0d0,101.0d0,
-     &          56000.0d0,117.0d0,58000.0d0,133.0d0,60000.0d0,
-     & 149.0d0,62000.0d0,165.0d0,
-     &          64000.0d0,181.0d0,66000.0d0,197.0d0,68000.0d0,
-     & 213.0d0,70000.0d0,229.0d0,
-     &          72000.0d0,245.0d0,74000.0d0,261.0d0,76000.0d0,
-     & 277.0d0,84000.0d0,290.0d0,
-     &          86000.0d0,285.0d0,1.e20,0.0d0/
-      data m711/40000.0d0,  0.0d0,42000.0d0,  5.0d0,44000.0d0,
-     & 21.0d0,46000.0d0, 37.0d0,
-     &          48000.0d0, 53.0d0,50000.0d0, 69.0d0,52000.0d0, 
-     & 85.0d0,54000.0d0,101.0d0,
-     &          56000.0d0,117.0d0,58000.0d0,133.0d0,60000.0d0,
-     & 149.0d0,62000.0d0,165.0d0,
-     &          64000.0d0,181.0d0,66000.0d0,197.0d0,68000.0d0,
-     & 213.0d0,70000.0d0,229.0d0,
-     &          72000.0d0,245.0d0,74000.0d0,261.0d0,76000.0d0,
-     & 277.0d0,78000.0d0,293.0d0,
-     &          80000.0d0,309.0d0,82000.0d0,325.0d0,84000.0d0,
-     & 341.0d0,86000.0d0,352.0d0,
-     &          1.e20,0.0d0/
+      data m111/
+     &       20000.0d0,   .0d0,   22000.0d0,  31.0d0, 24000.0d0, 65.0d0,
+     &       26000.0d0, 99.0d0,   28000.0d0, 133.0d0, 30000.0d0,167.0d0,
+     &       32000.0d0,174.0d0,   34000.0d0, 151.0d0, 36000.0d0,117.0d0,
+     &       38000.0d0, 83.0d0,   40000.0d0,  49.0d0, 42000.0d0, 15.0d0,
+     &           1.e20,   .0d0/
+      data m211/
+     &       20000.0d0,   .0d0,   22000.0d0,  31.0d0, 24000.0d0, 65.0d0,
+     &       26000.0d0, 99.0d0,   28000.0d0, 133.0d0, 30000.0d0,167.0d0,
+     &       32000.0d0,201.0d0,   50000.0d0, 211.0d0, 52000.0d0,185.0d0,
+     &       54000.0d0,151.0d0,   56000.0d0, 117.0d0, 58000.0d0, 83.0d0,
+     &       60000.0d0, 49.0d0,   62000.0d0,  15.0d0,     1.e20,   .0d0/
+      data m311/
+     &       20000.0d0,   .0d0,   22000.0d0,  31.0d0, 24000.0d0, 65.0d0,
+     &       26000.0d0, 99.0d0,   28000.0d0, 133.0d0, 30000.0d0,167.0d0,
+     &       32000.0d0,201.0d0,   70000.0d0, 211.0d0, 72000.0d0,185.0d0,
+     &       74000.0d0,151.0d0,   76000.0d0, 117.0d0, 78000.0d0, 83.0d0,
+     &       80000.0d0, 49.0d0,   82000.0d0,  15.0d0,     1.e20,   .0d0/
+      data m411/
+     &       24000.0d0,   .0d0,   26000.0d0,   6.0d0, 28000.0d0, 56.0d0,
+     &       30000.0d0,106.0d0,   32000.0d0, 156.0d0, 34000.0d0,182.0d0,
+     &       36000.0d0,198.0d0,   84000.0d0, 211.0d0, 86000.0d0,207.0d0,
+     &           1.e20,   .0d0/
+      data m511/
+     &       32000.0d0,   .0d0,   34000.0d0,  22.0d0, 36000.0d0, 38.0d0,
+     &       38000.0d0, 54.0d0,   40000.0d0,  70.0d0, 42000.0d0, 86.0d0,
+     &       44000.0d0,102.0d0,   46000.0d0, 118.0d0, 48000.0d0,134.0d0,
+     &       50000.0d0,150.0d0,   52000.0d0, 166.0d0, 54000.0d0,182.0d0,
+     &       56000.0d0,198.0d0,   84000.0d0, 211.0d0, 86000.0d0,207.0d0,
+     &           1.e20,   .0d0/
+      data m611/
+     &       40000.0d0,   .0d0,   42000.0d0,   5.0d0, 44000.0d0, 21.0d0,
+     &       46000.0d0, 37.0d0,   48000.0d0,  53.0d0, 50000.0d0, 69.0d0,
+     &       52000.0d0, 85.0d0,   54000.0d0, 101.0d0, 56000.0d0,117.0d0,
+     &       58000.0d0,133.0d0,   60000.0d0, 149.0d0, 62000.0d0,165.0d0,
+     &       64000.0d0,181.0d0,   66000.0d0, 197.0d0, 68000.0d0,213.0d0,
+     &       70000.0d0,229.0d0,   72000.0d0, 245.0d0, 74000.0d0,261.0d0,
+     &       76000.0d0,277.0d0,   84000.0d0, 290.0d0, 86000.0d0,285.0d0,
+     &           1.e20,   .0d0/
+      data m711/
+     &       40000.0d0,   .0d0,   42000.0d0,   5.0d0, 44000.0d0, 21.0d0,
+     &       46000.0d0, 37.0d0,   48000.0d0,  53.0d0, 50000.0d0, 69.0d0,
+     &       52000.0d0, 85.0d0,   54000.0d0, 101.0d0, 56000.0d0,117.0d0,
+     &       58000.0d0,133.0d0,   60000.0d0, 149.0d0, 62000.0d0,165.0d0,
+     &       64000.0d0,181.0d0,   66000.0d0, 197.0d0, 68000.0d0,213.0d0,
+     &       70000.0d0,229.0d0,   72000.0d0, 245.0d0, 74000.0d0,261.0d0,
+     &       76000.0d0,277.0d0,   78000.0d0, 293.0d0, 80000.0d0,309.0d0,
+     &       82000.0d0,325.0d0,   84000.0d0, 341.0d0, 86000.0d0,352.0d0,
+     &           1.e20,   .0d0/
+c 2012
+      data m112/
+     &       20000.0d0,   .0d0,   22000.0d0,  23.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   32000.0d0,  92.0d0, 34000.0d0, 82.0d0,
+     &       36000.0d0, 48.0d0,   38000.0d0, 14.0d0,      1.e20,   .0d0/
+      data m212/
+     &       20000.0d0,   .0d0,   22000.0d0,  23.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   28000.0d0, 125.0d0, 30000.0d0,159.0d0,
+     &       32000.0d0,193.0d0,   36000.0d0, 217.0d0, 38000.0d0,184.0d0,
+     &       40000.0d0,150.0d0,   42000.0d0, 116.0d0, 44000.0d0, 82.0d0,
+     &       46000.0d0, 48.0d0,   48000.0d0,  14.0d0,     1.e20,   .0d0/
+      data m312/
+     &       20000.0d0,   .0d0,   22000.0d0,  23.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   28000.0d0, 125.0d0, 30000.0d0,159.0d0,
+     &       32000.0d0,193.0d0,   46000.0d0, 217.0d0, 48000.0d0,184.0d0,
+     &       50000.0d0,150.0d0,   52000.0d0, 116.0d0, 54000.0d0, 82.0d0,
+     &       56000.0d0, 48.0d0,   58000.0d0,  14.0d0,     1.e20,   .0d0/
+      data m412/
+     &       20000.0d0,   .0d0,   22000.0d0,  23.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   28000.0d0, 125.0d0, 30000.0d0,159.0d0,
+     &       32000.0d0,193.0d0,   56000.0d0, 217.0d0, 58000.0d0,184.0d0,
+     &       60000.0d0,150.0d0,   62000.0d0, 116.0d0, 64000.0d0, 82.0d0,
+     &       66000.0d0, 48.0d0,   68000.0d0,  14.0d0,     1.e20,   .0d0/
+      data m512/
+     &       20000.0d0,   .0d0,   22000.0d0,  23.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   28000.0d0, 125.0d0, 30000.0d0,159.0d0,
+     &       32000.0d0,193.0d0,   66000.0d0, 217.0d0, 68000.0d0,184.0d0,
+     &       70000.0d0,150.0d0,   72000.0d0, 116.0d0, 74000.0d0, 82.0d0,
+     &       76000.0d0, 48.0d0,   78000.0d0,  14.0d0,     1.e20,   .0d0/
+      data m612/
+     &       20000.0d0,   .0d0,   22000.0d0,  22.0d0, 24000.0d0, 57.0d0,
+     &       26000.0d0, 91.0d0,   28000.0d0, 125.0d0, 30000.0d0,159.0d0,
+     &       32000.0d0,193.0d0,   76000.0d0, 217.0d0, 78000.0d0,184.0d0,
+     &       80000.0d0,150.0d0,   82000.0d0, 116.0d0, 84000.0d0, 82.0d0,
+     &       86000.0d0, 48.0d0,   86000.0d0,  10.0d0,     1.e20,   .0d0/
+      data m712/
+     &       24000.0d0,   .0d0,   26000.0d0,  42.0d0, 28000.0d0, 92.0d0,
+     &       30000.0d0,142.0d0,   32000.0d0, 192.0d0, 86000.0d0,217.0d0,
+     &       88000.0d0,180.0d0,       1.e20,    .0d0/
+      data m812/
+     &       26000.0d0,   .0d0,   28000.0d0,  12.0d0, 30000.0d0, 62.0d0,
+     &       32000.0d0,112.0d0,   34000.0d0, 153.0d0, 36000.0d0,169.0d0,
+     &       38000.0d0,185.0d0,   40000.0d0, 201.0d0, 86000.0d0,217.0d0,
+     &       88000.0d0,213.0d0,       1.e20,    .0d0/
+      data m912/
+     &       30000.0d0,   .0d0,   32000.0d0,  32.0d0, 34000.0d0, 73.0d0,
+     &       36000.0d0, 89.0d0,   38000.0d0, 105.0d0, 40000.0d0,121.0d0,
+     &       42000.0d0,137.0d0,   44000.0d0, 153.0d0, 46000.0d0,169.0d0,
+     &       48000.0d0,185.0d0,   50000.0d0, 201.0d0, 86000.0d0,217.0d0,
+     &       88000.0d0,213.0d0,       1.e20,    .0d0/
+      data m1012/
+     &       34000.0d0,   .0d0,   36000.0d0,   9.0d0, 38000.0d0, 25.0d0,
+     &       40000.0d0, 41.0d0,   42000.0d0,  57.0d0, 44000.0d0, 73.0d0,
+     &       46000.0d0, 89.0d0,   48000.0d0, 105.0d0, 50000.0d0,121.0d0,
+     &       52000.0d0,137.0d0,   54000.0d0, 153.0d0, 56000.0d0,169.0d0,
+     &       58000.0d0,185.0d0,   60000.0d0, 201.0d0, 86000.0d0,217.0d0,
+     &       88000.0d0,213.0d0,       1.e20,    .0d0/
+      data m1112/
+     &       42000.0d0,   .0d0,   44000.0d0,  13.0d0, 46000.0d0, 25.0d0,
+     &       48000.0d0, 45.0d0,   50000.0d0,  61.0d0, 52000.0d0, 77.0d0,
+     &       54000.0d0, 93.0d0,   56000.0d0, 109.0d0, 58000.0d0,125.0d0,
+     &       60000.0d0,141.0d0,   62000.0d0, 157.0d0, 64000.0d0,173.0d0,
+     &       66000.0d0,189.0d0,   68000.0d0, 205.0d0, 70000.0d0,221.0d0,
+     &       86000.0d0,237.0d0,   88000.0d0, 233.0d0,     1.e20,   .0d0/
+      data m1212/
+     &       42000.0d0,   .0d0,   44000.0d0,  13.0d0, 46000.0d0, 25.0d0,
+     &       48000.0d0, 45.0d0,   50000.0d0,  61.0d0, 52000.0d0, 77.0d0,
+     &       54000.0d0, 93.0d0,   56000.0d0, 109.0d0, 58000.0d0,125.0d0,
+     &       60000.0d0,141.0d0,   62000.0d0, 157.0d0, 64000.0d0,173.0d0,
+     &       66000.0d0,189.0d0,   68000.0d0, 205.0d0, 70000.0d0,221.0d0,
+     &       72000.0d0,237.0d0,   74000.0d0, 253.0d0, 76000.0d0,269.0d0,
+     &       78000.0d0,285.0d0,   80000.0d0, 301.0d0, 86000.0d0,317.0d0,
+     &       88000.0d0,313.0d0,       1.e20,    .0d0/
+      data m1312/
+     &       42000.0d0,   .0d0,   44000.0d0,  13.0d0, 46000.0d0, 25.0d0,
+     &       48000.0d0, 45.0d0,   50000.0d0,  61.0d0, 52000.0d0, 77.0d0,
+     &       54000.0d0, 93.0d0,   56000.0d0, 109.0d0, 58000.0d0,125.0d0,
+     &       60000.0d0,141.0d0,   62000.0d0, 157.0d0, 64000.0d0,173.0d0,
+     &       66000.0d0,189.0d0,   68000.0d0, 205.0d0, 70000.0d0,221.0d0,
+     &       72000.0d0,237.0d0,   74000.0d0, 253.0d0, 76000.0d0,269.0d0,
+     &       78000.0d0,285.0d0,   80000.0d0, 301.0d0, 82000.0d0,317.0d0,
+     &       84000.0d0,333.0d0,   86000.0d0, 349.0d0, 88000.0d0,313.0d0,
+     &           1.e20,    .0d0/
 c
-      data stnd/3000.0d0,3100.0d0,3250.0d0,3400.0d0,3600.0d0,
-     & 3700.0d0,3800.0d0,3900.0d0,
-     &          4000.0d0,4150.0d0,4250.0d0,4300.0d0,4350.0d0,
-     & 4550.0d0,4700.0d0,4750.0d0,4850.0d0,
-     &          5000.0d0,5150.0d0,5350.0d0,5450.0d0,2*5700.0d0,
-     & 5800.0d0,
-     &          5000.0d0,5200.0d0,5450.0d0,5700.0d0,6000.0d0,
-     & 6200.0d0,6350.0d0,6550.0d0,
-     &          6700.0d0,6900.0d0,7100.0d0,7200.0d0,7250.0d0,
-     & 7600.0d0,7850.0d0,9500.0d0,9700.0d0,
-     &         10000.0d0,10300.0d0,10700.0d0,10900.0d0,
-     & 2*11400.0d0,11500.0d0,
-     &          4400.0d0,4550.0d0,4750.0d0,5000.0d0,5250.0d0,
-     & 5450.0d0,5600.0d0,5750.0d0,
-     &          5900.0d0,6050.0d0,6250.0d0,6350.0d0,6350.0d0,
-     & 6650.0d0,6900.0d0,7000.0d0,7150.0d0,
-     &          7300.0d0,7550.0d0,7850.0d0,8000.0d0,8350.0d0,
-     & 8400.0d0,8500.0d0,
-     &2*750.0d0,800.0d0,850.0d0,2*900.0d0,2*950.0d0,2*1000.0d0,
-     & 3*1050.0d0,1100.0d0,2*1150.0d0,1200.0d0
-     &,2*1250.0d0,1300.0d0,1350.0d0,2*1400.0d0,1450.0d0,
-     &2*600.0d0,2*650.0d0,2*700.0d0,2*750.0d0,2*800.0d0,3*850.0d0,
-     &2*900.0d0,2*950.0d0,2*1000.0d0,
-     &2*1050.0d0,2*1100.0d0,1150.0d0/
+      data stnd/
+     1         3000.0d0,   3100.0d0, 3250.0d0,  3400.0d0,   3600.0d0,
+     1         3700.0d0,   3800.0d0, 3900.0d0,  4000.0d0,   4150.0d0,
+     1         4250.0d0,   4300.0d0, 4350.0d0,  4550.0d0,   4700.0d0,
+     1         4750.0d0,   4850.0d0, 5000.0d0,  5150.0d0,   5350.0d0,
+     1         5450.0d0, 2*5700.0d0, 5800.0d0,  5950.0d0,
+     2         5000.0d0,   5200.0d0, 5450.0d0,  5700.0d0,   6000.0d0,
+     2         6200.0d0,   6350.0d0, 6550.0d0,  6700.0d0,   6900.0d0,
+     2         7100.0d0,   7200.0d0, 7250.0d0,  7600.0d0,   7850.0d0,
+     2         9500.0d0,   9700.0d0,10000.0d0, 10300.0d0,  10700.0d0,
+     2        10900.0d0,2*11400.0d0,11500.0d0, 11900.0d0,
+     3         4400.0d0,   4550.0d0, 4750.0d0,  5000.0d0,   5250.0d0,
+     3         5450.0d0,   5600.0d0, 5750.0d0,  5900.0d0,   6050.0d0,
+     3         6250.0d0,   6350.0d0, 6350.0d0,  6650.0d0,   6900.0d0,
+     3         7000.0d0,   7150.0d0, 7300.0d0,  7550.0d0,   7850.0d0,
+     3         8000.0d0,   8350.0d0, 8400.0d0,  8500.0d0,   8700.0d0,
+     4        2*750.0d0,    800.0d0,  850.0d0, 2*900.0d0,  2*950.0d0,
+     4       2*1000.0d0, 3*1050.0d0, 1100.0d0,2*1150.0d0,   1200.0d0,
+     4       2*1250.0d0,   1300.0d0, 1350.0d0,2*1400.0d0, 2*1450.0d0,
+     5        2*600.0d0,  2*650.0d0,2*700.0d0, 2*750.0d0,  2*800.0d0,
+     5        3*850.0d0,  2*900.0d0,2*950.0d0,2*1000.0d0, 2*1050.0d0,
+     5       2*1100.0d0, 2*1150.0d0/
       data ylow  /4400.0d0,5200.0d0,6000.0d0,6700.0d0,  7300.0d0,
      & 7800.0d0,
      &            4800.0d0,5800.0d0,6900.0d0,7800.0d0,  8400.0d0,
@@ -7837,20 +7833,21 @@ c
       data eld94/42000.0d0, 38500.0d0, 33700.0d0, 21000.0d0,
      &           12000.0d0, 12000.0d0,  9600.0d0,  6000.0d0,
      &           18000.0d0, 14500.0d0, 14500.0d0,  9000.0d0/
-      data seless/ 2*.750d0, 2*.760d0, 2*1.0d0, 3*.750d0, 
-     & .60d0,25*1.0d0/
-      data semax/  1.e20, 358.430d0, 445.180d0, 503.50d0, 31*1.e20/
+      data seless/ 
+     &             2*.75d0,   2*.76d0,   2*1.0d0,   3*.75d0, 
+     &               .60d0,  26*1.0d0/
+      data semax/  
+     &               1.e20, 358.43d0, 445.18d0, 503.5d0, 32*1.e20/
       data cred  /  21.0d0,  40.0d0,  55.0d0,  60.0d0,  66.0d0,  
      & 67.0d0,  68.0d0, 2* 70.0d0,  73.0d0/
       data plmax /  2*25.0d0,8*50.0d0/
-      data cded/4*12000.0d0, 2*15000.0d0, 14000.0d0, 5*10000.0d0,
-     & 5*13351.0d0,
-     &            15640.0d0,   16050.0d0, 16500.0d0,   16960.0d0,
-     & 17420.0d0,17720.0d0,
-     &            18040.0d0,   18600.0d0, 19210.0d0,   19520.0d0, 
-     & 19960.0d0,20420.0d0,
-     &            21060.0d0,   21880.0d0, 22380.0d0,   23330.0d0,
-     & 23380.0d0, 23720.0d0/
+      data cded/
+     &         4*12000.0d0, 2*15000.0d0, 14000.0d0, 5*10000.0d0,
+     &         5*13351.0d0,   15640.0d0, 16050.0d0,   16500.0d0,
+     &           16960.0d0,   17420.0d0, 17720.0d0,   18040.0d0,
+     &           18600.0d0,   19210.0d0, 19520.0d0,   19960.0d0,
+     &           20420.0d0,   21060.0d0, 21880.0d0,   22380.0d0,
+     &           23330.0d0,   23380.0d0, 23720.0d0,   24300.0d0/
       data cymax/ 4*18000.0d0, 2*23000.0d0, 6*24000.0d0,4*27000.0d0,
      & 28830.0d0,29290.0d0,
      &  29700.0d0, 30150.0d0, 30610.0d0, 31070.0d0, 31370.0d0, 
@@ -7863,8 +7860,8 @@ c
      &  31690.0d0, 32250.0d0, 32860.0d0,
      &  33170.0d0, 33610.0d0, 34070.0d0, 34710.0d0, 35530.0d0,
      &  36030.0d0, 36980.0d0, 37030.0d0/
-      data cmax/ 4*150.0d0, 2*400.0d0, 480.0d0, 28*720.0d0,
-     &           4*300.0d0, 2*800.0d0, 960.0d0, 28*1440.0d0/
+      data cmax/ 4*150.0d0, 2*400.0d0, 480.0d0, 29* 720.0d0,
+     &           4*300.0d0, 2*800.0d0, 960.0d0, 29*1440.0d0/
       data stdaif/4*1.0d0,1.1030d0, 1.1250d0, 1.1350d0, 1.150d0, 
      & 1.20d0, 1.250d0/
       data p1r/ 4000.0d0, 1.0d0 , 5000.0d0, 1.10d0, 7000.0d0,
@@ -7897,17 +7894,13 @@ c
      & .250d0, 14000.0d0,.30d0,
      &          17000.0d0, .350d0,30000.0d0,.40d0, 45000.0d0,
      & .450d0,65000.0d0,5.0d0 /
-      data p101/ 2000.0d0, 1550.0d0, 4000.0d0, 1500.0d0, 7000.0d0,
-     & 1450.0d0,
-     &           9000.0d0, 1400.0d0,11000.0d0, 1350.0d0,14000.0d0,
-     & 1300.0d0,
-     &          16000.0d0, 1250.0d0,21000.0d0, 1200.0d0,30000.0d0,
-     & 1150.0d0,
-     &          40000.0d0, 1100.0d0,45000.0d0,  950.0d0,50000.0d0, 
-     & 850.0d0,
-     &          55000.0d0,  750.0d0,58000.0d0,  600.0d0,60000.0d0,
-     & 500.0d0,
-     &          62000.0d0,  425.0d0,65000.0d0,  300.0d0/
+      data p101/ 
+     & 2000.0d0, 1550.0d0, 4000.0d0, 1500.0d0, 7000.0d0, 1450.0d0,
+     & 9000.0d0, 1400.0d0,11000.0d0, 1350.0d0,14000.0d0, 1300.0d0,
+     &16000.0d0, 1250.0d0,21000.0d0, 1200.0d0,30000.0d0, 1150.0d0,
+     &40000.0d0, 1100.0d0,45000.0d0,  950.0d0,50000.0d0,  850.0d0,
+     &55000.0d0,  750.0d0,58000.0d0,  600.0d0,60000.0d0,  500.0d0,
+     &62000.0d0,  425.0d0,65000.0d0,  300.0d0/
       data p201/ 1000.0d0, 1.0d0 , 2000.0d0, 1.10d0, 3000.0d0, 
      & 1.20d0, 4000.0d0,1.30d0,
      &           5000.0d0, 1.40d0, 7000.0d0, 1.50d0, 8000.0d0, 
@@ -7919,51 +7912,44 @@ c
      &          24000.0d0, 2.60d0,30000.0d0, 2.70d0,35000.0d0, 
      & 2.80d0,40000.0d0,3.00d0,
      &          45000.0d0, 3.20d0,50000.0d0, 3.50d0,65000.0d0,4.0d0/
-      data owner/12*60000.0d0,11*65000.0d0/
+      data owner/12*60000.0d0,12*65000.0d0/
       data aif01/1.0d0,1.020d0,1.040d0,1.060d0,1.090d0,1.1330d0,
      & 1.170d0,1.21060d0/
-      data aif2/5*1.0d0,1.030d0,1.060d0,1.090d0,1.120d0,1.140d0,
-     & 1.160d0,1.1950d0,1.230d0,1.260d0,
-     & 1.28570d0,1.310d0,1.350d0,1.40d0,1.430d0,1.490d0,1.5150d0,
-     & 1.5290d0,1.550d0/
-      data p1/   3000.0d0, .0050d0, 4000.0d0, .0060d0, 5000.0d0,
-     & .0070d0,  6000.0d0, .0080d0,
-     &           7000.0d0, .0090d0, 8000.0d0,.010d0  , 9000.0d0,
-     & .0110d0 , 10000.0d0,.0120d0,
-     &          11000.0d0, .0130d0,12000.0d0,.0140d0 ,20000.0d0,
-     & .0150d0 , 23000.0d0,.0160d0,
-     &          26000.0d0, .0180d0,31000.0d0,.020d0  ,36000.0d0, 
-     & .0220d0 , 1.e20, .0240d0/
-      data p82/  3000.0d0, .050d0, 3500.0d0, .060d0, 4000.0d0,
-     & .070d0, 4500.0d0,.080d0,
-     &           5000.0d0, .090d0, 6000.0d0, .10d0 , 7000.0d0,
-     & .110d0, 8000.0d0,.120d0,
-     &           9000.0d0, .130d0,10000.0d0, .140d0,11000.0d0,
-     & .150d0,12000.0d0,.160d0,
-     &          13000.0d0, .170d0,14000.0d0, .180d0,15000.0d0,
-     & .190d0,16000.0d0,.20d0 ,
-     &          17000.0d0, .210d0,18000.0d0, .220d0,19000.0d0,
-     & .240d0,20000.0d0,.260d0,
-     &          21000.0d0, .280d0,22000.0d0, .300d0,23000.0d0,
-     & .320d0,24000.0d0,.340d0,
-     &          25000.0d0, .360d0,26000.0d0, .380d0,1.e20 , .40d0/
-      data p83/  3000.0d0, 13.0d0, 3500.0d0, 15.0d0, 4000.0d0,
-     & 18.0d0,  4500.0d0, 20.0d0,
-     &           5000.0d0, 23.0d0, 6000.0d0, 40.0d0, 7000.0d0, 
-     & 54.0d0,  8000.0d0, 70.0d0,
-     &           9000.0d0, 88.0d0,10000.0d0,108.0d0,11000.0d0,
-     & 130.0d0, 12000.0d0,154.0d0,
-     &          13000.0d0,180.0d0,14000.0d0,195.0d0,15000.0d0,
-     & 210.0d0, 16000.0d0,225.0d0,
-     &          17000.0d0,240.0d0,18000.0d0,255.0d0,19000.0d0,
-     & 270.0d0, 20000.0d0,285.0d0,
-     &          21000.0d0,320.0d0,22000.0d0,336.0d0,23000.0d0,
-     & 352.0d0, 24000.0d0,414.0d0,
-     &          25000.0d0,432.0d0,26000.0d0,450.0d0,27000.0d0,
-     & 520.0d0, 28000.0d0,540.0d0,
-     &          29000.0d0,560.0d0,30000.0d0,580.0d0,31000.0d0,
-     & 600.0d0, 32000.0d0,620.0d0,
-     &          33000.0d0,640.0d0,34000.0d0,700.0d0/
+      data aif2/
+     &         5*1.0d0,  1.03d0 ,  1.06d0,  1.09d0,  1.12d0  , 1.14d0,
+     &          1.16d0,  1.195d0,  1.23d0,  1.26d0,  1.2857d0, 1.31d0,
+     &          1.35d0,  1.4d0  ,  1.43d0,  1.49d0,  1.515d0 , 1.53d0,
+     &          1.55d0,  1.606d0/
+      data p1/   
+     &        3000.0d0,  .005d0,  4000.0d0,  .006d0,  5000.0d0, .007d0,
+     &        6000.0d0,  .008d0,  7000.0d0,  .009d0,  8000.0d0, .010d0, 
+     &        9000.0d0,  .011d0, 10000.0d0,  .012d0, 11000.0d0, .013d0,
+     &       12000.0d0,  .014d0, 20000.0d0,  .015d0, 23000.0d0, .016d0,
+     &       26000.0d0,  .018d0, 31000.0d0,  .020d0, 36000.0d0, .022d0,
+     &           1.e20,  .024d0/
+      data p82/ 
+     &        3000.0d0,  .05d0,  3500.0d0,  .06d0,  4000.0d0, .07d0,
+     &        4500.0d0,  .08d0,  5000.0d0,  .09d0,  6000.0d0, .10d0,
+     &        7000.0d0,  .11d0,  8000.0d0,  .12d0,  9000.0d0, .13d0,
+     &       10000.0d0,  .14d0, 11000.0d0,  .15d0, 12000.0d0, .16d0,
+     &       13000.0d0,  .17d0, 14000.0d0,  .18d0, 15000.0d0, .19d0,
+     &       16000.0d0,  .20d0, 17000.0d0,  .21d0, 18000.0d0, .22d0,
+     &       19000.0d0,  .24d0, 20000.0d0,  .26d0, 21000.0d0, .28d0,
+     &       22000.0d0,  .30d0, 23000.0d0,  .32d0, 24000.0d0, .34d0,
+     &       25000.0d0,  .36d0, 26000.0d0,  .38d0,    1.e20 , .40d0/
+      data p83/ 
+     &        3000.0d0, 13.0d0,  3500.0d0,  15.0d0,  4000.0d0, 18.0d0,
+     &        4500.0d0, 20.0d0,  5000.0d0,  23.0d0,  6000.0d0, 40.0d0, 
+     &        7000.0d0, 54.0d0,  8000.0d0,  70.0d0,  9000.0d0, 88.0d0,
+     &       10000.0d0,108.0d0, 11000.0d0, 130.0d0, 12000.0d0,154.0d0,
+     &       13000.0d0,180.0d0, 14000.0d0, 195.0d0, 15000.0d0,210.0d0,
+     &       16000.0d0,225.0d0, 17000.0d0, 240.0d0, 18000.0d0,255.0d0,
+     &       19000.0d0,270.0d0, 20000.0d0, 285.0d0, 21000.0d0,320.0d0,
+     &       22000.0d0,336.0d0, 23000.0d0, 352.0d0, 24000.0d0,414.0d0,
+     &       25000.0d0,432.0d0, 26000.0d0, 450.0d0, 27000.0d0,520.0d0,
+     &       28000.0d0,540.0d0, 29000.0d0, 560.0d0, 30000.0d0,580.0d0,
+     &       31000.0d0,600.0d0, 32000.0d0, 620.0d0, 33000.0d0,640.0d0,
+     &       34000.0d0,700.0d0/
       data p821/3000.0d0, 10.0d0, 3500.0d0, 20.0d0, 4000.0d0,
      & 30.0d0,  4500.0d0, 40.0d0,
      &          5000.0d0, 50.0d0, 6000.0d0, 70.0d0, 7000.0d0,
@@ -8482,7 +8468,7 @@ c Marriage Credit Worksheet
            if(law.eq.2006) crmar = tablk(m606,23,earn,data)
            if(law.eq.2007) crmar = tablk(m607,23,earn,data)
           endif
-         else if(law.ge.2008) then
+         else if(law.ge.2008.and.law.le.2011) then
           if(taxinc.ge.cel08(1,law).and.taxinc.lt.cel08(2,law)) then
             if(law.eq.2008)crmar = tablk(m108,12,earn,data)
 	    if(law.eq.2009)crmar = tablk(m109,12,earn,data)
@@ -8518,6 +8504,38 @@ c Marriage Credit Worksheet
 	    if(law.eq.2009)crmar = tablk(m709,25,earn,data)
 	    if(law.eq.2010)crmar = tablk(m710,25,earn,data)
             if(law.eq.2011)crmar = tablk(m711,25,earn,data)
+          endif
+         else if(law.eq.2012) then
+          if(taxinc.ge.cel12(1,law).and.taxinc.lt.cel12(2,law)) then
+            crmar = tablk(m112,9,earn,data)
+	  else if(taxinc.ge.cel12(2,law).and.taxinc.lt.cel12(3,law))then
+            crmar = tablk(m212,15,earn,data)
+          else if(taxinc.ge.cel12(3,law).and.taxinc.lt.cel12(4,law))then
+            crmar = tablk(m312,15,earn,data)
+          else if(taxinc.ge.cel12(4,law).and.taxinc.lt.cel12(5,law))then
+            crmar = tablk(m412,15,earn,data)
+          else if(taxinc.ge.cel12(5,law).and.taxinc.lt.cel12(6,law))then
+            crmar = tablk(m512,15,earn,data)
+          else if(taxinc.ge.cel12(6,law).and.taxinc.lt.cel12(7,law))then
+            crmar = tablk(m612,15,earn,data)
+          else if(taxinc.ge.cel12(7,law).and.taxinc.lt.cel12(8,law))then
+	    crmar = tablk(m712,8,earn,data)
+          else if(taxinc.ge.cel12(8,law).and.taxinc.lt.cel12(9,law))then
+	    crmar = tablk(m812,11,earn,data)
+          else if(taxinc.ge.cel12(9,law).and.taxinc.lt.cel12(10,law))
+     &	  then
+	    crmar = tablk(m912,14,earn,data)
+          else if(taxinc.ge.cel12(10,law).and.taxinc.lt.cel12(11,law))
+     &	  then
+	    crmar = tablk(m1012,17,earn,data)
+          else if(taxinc.ge.cel12(11,law).and.taxinc.lt.cel12(12,law))
+     &	  then
+	    crmar = tablk(m1112,18,earn,data)
+          else if(taxinc.ge.cel12(12,law).and.taxinc.lt.cel12(13,law))
+     &	  then
+	    crmar = tablk(m1212,23,earn,data)
+          else if(taxinc.ge.cel12(13,law))then
+	    crmar = tablk(m1312,25,earn,data)
           endif
          endif
         else if(earn.ge.ei(law)) then
@@ -8595,7 +8613,8 @@ c the Minnesota Working Family Credit
 c Taxpayer with no children
          if(data(8).lt.1) then
           wfc00=wfc0(law,2)
-          if(mst.eq.2.and.law.ge.2002) wfc00 = wfcj(law,0)
+          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011)) 
+     &	  wfc00 = wfcj(law,0)
           do 98 i = 1,2
              workcr(i) = 0.
              if (base(i).le.wfc0(law,1)) workcr(i) = rwfc0(law)*base(i)
@@ -8615,7 +8634,8 @@ c Taxpayer with no children
 c Taxpayer with one child
          if(data(8).gt.0.and.data(8).lt.2) then
           wfc11 = wfc1(law,4)
-          if(mst.eq.2.and.law.ge.2002) wfc11 = wfcj(law,1)
+          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011))
+     &	  wfc11 = wfcj(law,1)
           do 99 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc1(law,1)) workcr(i)=rwfc1(law,1)*base(i)
@@ -8638,7 +8658,8 @@ c Taxpayer with one child
 c Taxpayer with two or more children
          if(data(8).gt.1) then
           wfc22 = wfc2(law,4)
-          if(mst.eq.2.and.law.ge.2002) wfc22 = wfcj(law,2)
+          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011))
+     &	  wfc22 = wfcj(law,2)
           do 100 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc2(law,1))
@@ -8972,88 +8993,93 @@ c 2009 only lower income motor fuels tax credit(refundable)
       dimension tab87s(2,4), tab87j(2,4), tab87h(2,4)
       dimension tab88s(2,4), tab88j(2,4), tab88h(2,4)
       dimension tab91s(2,3), tab91j(2,3), tab91h(2,3)
-      dimension tab99s(2,3), tab99j(2,3), tab99h(2,3),tab99(2,3)
-      dimension tab00s(2,3), tab00j(2,3), tab00h(2,3),tab00(2,3)
-      dimension aif00(2000:2011)
+      dimension tab99s(2,3), tab99j(2,3), tab99h(2,3)
+      dimension tab00s(2,3), tab00j(2,3), tab00h(2,3),
+     & aif00(2000:2012)
       dimension tabs(2,3), tabj(2,3), tabh(2,3)
       dimension tab77(2,13), aif(1977:1998)
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)
       integer filer
       data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/
-      data aif00/ 1.0d0, 1.0320d0,  1.0650d0,  1.0820d0,1.1060d0,
-     & 1.1320d0,1.1670d0,1.2130d0, 1.24070d0, 1.29360d0, 1.29590d0,
-     & 1.3150d0/
-      data aif   /  2* 1.00d0, 1.10110d0,  1.1960d0, 1.3060d0,
-     &  1.3320d0, 1.3420d0, 1.3790d0,  1.00d0, 1.0370d0,
-     &  5*1.00d0, 1.0510d0, 1.0850d0, 1.11804850d0,1.14711830d0,
-     &  1.17972690d0, 1.21233560d0,1.23795620d0/
-      data tab77/      500.0d0,  1.60d0,  1000.0d0,  2.20d0,
-     &  2000.0d0,  3.50d0,
-     &  3000.0d0,  5.80d0,  4000.0d0,  7.30d0,  5000.0d0,  
-     &  8.80d0,  7000.0d0, 10.20d0,
-     &  9000.0d0, 11.50d0, 12500.0d0, 12.80d0, 20000.0d0,
-     & 14.00d0, 27500.0d0, 15.00d0,
-     & 40000.0d0,  0.00d0,  1.e20,  0.00d0/
-      data tb85bm/     875.0d0,  1.50d0,  1750.0d0,  2.00d0,
-     & 3500.0d0,  2.90d0,  5375.0d0,  4.80d0,  7000.0d0, 
-     & 5.90d0,  7125.0d0,  6.10d0,  8875.0d0,  7.20d0,
-     & 12375.0d0,  8.30d0, 14000.0d0,  9.30d0, 16000.0d0,
-     & 10.0d0, 21500.0d0, 11.0d0,
-     & 22125.0d0, 11.30d0, 25500.0d0, 12.30d0, 28500.0d0,
-     & 12.60d0, 31750.0d0, 13.70d0, 1.e20, 14.0d0/
-      data tb85am/    1200.0d0,  1.70d0,  1700.0d0,  2.10d0,
-     & 2700.0d0,  2.30d0,  5600.0d0,  3.30d0,  9100.0d0,  
-     & 5.30d0, 12600.0d0,  6.80d0, 17800.0d0,  8.50d0,
-     & 30800.0d0,  9.30d0, 1.e20,   9.90d0/
-      data tb85bs/     700.0d0,  1.30d0,  1400.0d0,  1.90d0,
-     & 2800.0d0,  3.20d0,  4300.0d0,  5.40d0,  5700.0d0,
-     & 6.90d0,  7100.0d0,  8.40d0,  9900.0d0,  9.80d0,
-     & 12800.0d0, 11.10d0, 15400.0d0, 12.40d0, 19400.0d0,
-     & 13.60d0,  1.e20, 14.0d0/
-      data tb85as/     300.0d0,  1.0d0,   600.0d0,  1.60d0,
-     & 900.0d0,  1.60d0,
-     &  1300.0d0,  2.10d0,  2000.0d0,  2.70d0,  2800.0d0,
-     & 3.70d0,  4300.0d0,  4.50d0,
-     &  6400.0d0,  6.10d0,  9400.0d0,  7.50d0, 16200.0d0,
-     & 9.30d0,  1.e20,  9.90d0/
-      data tab87s/    3000.0d0,  4.0d0,  7500.0d0,  6.0d0,
-     & 16000.0d0,  8.0d0,
-     &                1.e20,  9.0d0/
-      data tab87j/    4000.0d0,  4.0d0, 11000.0d0,  6.0d0,
-     & 21000.0d0,  8.0d0, 1.e20,  9.0d0/
-      data tab87h/    3500.0d0,  4.0d0,  9250.0d0,  6.0d0,
-     & 18500.0d0,  8.0d0, 1.e20,  9.0d0/
-      data tab88s/13000.0d0, 6.0d0, 42800.0d0, 8.0d0,
-     & 93000.0d0, 8.50d0, 1.e20, 9.0d0/
-      data tab88j/19000.0d0, 6.0d0, 75500.0d0, 8.0d0,
-     & 165000.0d0, 8.50d0, 1.e20, 9.0d0/
-      data tab88h/16000.0d0, 6.0d0, 64300.0d0, 8.0d0,
-     & 135000.0d0, 8.50d0, 1.e20,  9.0d0/
-      data tab91s/13700.0d0, 6.0d0, 45000.0d0, 8.0d0, 
-     & 1.e20, 8.50d0/
-      data tab91j/20000.0d0, 6.0d0, 79120.0d0, 8.0d0,
-     & 1.e20, 8.50d0/
-      data tab91h/16800.0d0, 6.0d0, 67390.0d0, 8.0d0,
-     & 1.e20, 8.50d0/
-      data tabs/0.0d0, 6.0d0, 0.0d0, 8.0d0, 1.e20, 8.50d0/
-      data tabj/0.0d0, 6.0d0, 0.0d0, 8.0d0, 1.e20, 8.50d0/
-      data tabh/0.0d0, 6.0d0, 0.0d0, 8.0d0, 1.e20, 8.50d0/
-      data tab99s/17250.0d0, 5.50d0,  56680.0d0, 7.250d0, 
-     & 1.e20, 8.0d0/
-      data tab99j/25220.0d0, 5.50d0, 100200.0d0, 7.250d0, 
-     & 1.e20, 8.0d0/
-      data tab99 /12610.0d0, 5.50d0,  50100.0d0, 7.250d0,
-     & 1.e20, 8.0d0/
-      data tab99h/21240.0d0, 5.50d0,  85350.0d0, 7.250d0,
-     & 1.e20, 8.0d0/
-      data tab00s/17570.0d0, 5.350d0,  57710.0d0, 7.050d0,
-     & 1.e20, 7.850d0/
-      data tab00j/25680.0d0, 5.350d0, 102030.0d0, 7.050d0,
-     & 1.e20, 7.850d0/
-      data tab00 /12840.0d0, 5.350d0,  51010.0d0, 7.050d0,
-     & 1.e20, 7.850d0/
-      data tab00h/21630.0d0, 5.350d0,  86910.0d0, 7.050d0,
-     & 1.e20, 7.850d0/
+      data aif00/ 
+     &        1.0d0,   1.032d0,  1.065d0,  1.082d0 ,   1.106d0 ,
+     &      1.132d0,   1.167d0,  1.213d0,  1.2407d0,   1.2936d0,
+     &     1.2959d0,   1.315d0,  1.347d0/
+      data aif   /  
+     &    2* 1.0d0,   1.1011d0, 1.196d0,  1.306d0,
+     &     1.332d0,   1.342d0 , 1.379d0,  1.0d0  ,
+     &     1.037d0,    5*1.0d0, 1.051d0,  1.085d0,
+     &     1.118d0,   1.1471d0, 1.18d0 ,  1.212d0,
+     &     1.238d0/
+      data tab77/      
+     &           500.0d0,  1.6d0,  1000.0d0,  2.2d0, 2000.0d0,  3.5d0,
+     &          3000.0d0,  5.8d0,  4000.0d0,  7.3d0, 5000.0d0,  8.8d0,
+     &          7000.0d0, 10.2d0,  9000.0d0, 11.5d0,12500.0d0, 12.8d0,
+     &         20000.0d0, 14.0d0, 27500.0d0, 15.0d0,40000.0d0,   .0d0,
+     &             1.e20,   .0d0/
+      data tb85bm/     
+     &           875.0d0,  1.5d0,  1750.0d0,  2.0d0, 3500.0d0,  2.9d0,
+     &          5375.0d0,  4.8d0,  7000.0d0,  5.9d0, 7125.0d0,  6.1d0,
+     &          8875.0d0,  7.2d0, 12375.0d0,  8.3d0,14000.0d0,  9.3d0,
+     &         16000.0d0, 10.0d0, 21500.0d0, 11.0d0,22125.0d0, 11.3d0,
+     &         25500.0d0, 12.3d0, 28500.0d0, 12.6d0,31750.0d0, 13.7d0,
+     &             1.e20, 14.0d0/
+      data tb85am/  
+     &          1200.0d0,  1.7d0,  1700.0d0,  2.1d0,  2700.0d0, 2.3d0,
+     &          5600.0d0,  3.3d0,  9100.0d0,  5.3d0, 12600.0d0, 6.8d0,
+     &         17800.0d0,  8.5d0, 30800.0d0,  9.3d0,     1.e20, 9.9d0/
+      data tb85bs/     
+     &           700.0d0,  1.3d0,  1400.0d0,  1.9d0,  2800.0d0, 3.2d0,
+     &          4300.0d0,  5.4d0,  5700.0d0,  6.9d0,  7100.0d0, 8.4d0,
+     &          9900.0d0,  9.8d0, 12800.0d0, 11.1d0, 15400.0d0,12.4d0,
+     &         19400.0d0, 13.6d0,     1.e20, 14.0d0/
+      data tb85as/     
+     &           300.0d0,  1.0d0,   600.0d0,  1.6d0,   900.0d0,  1.6d0,
+     &          1300.0d0,  2.1d0,  2000.0d0,  2.7d0,  2800.0d0,  3.7d0,
+     &          4300.0d0,  4.5d0,  6400.0d0,  6.1d0,  9400.0d0,  7.5d0,
+     &         16200.0d0,  9.3d0,     1.e20,  9.9d0/
+      data tab87s/    
+     &          3000.0d0,  4.0d0,   7500.0d0, 6.0d0,  16000.0d0,  8.0d0,
+     &             1.e20,  9.0d0/
+      data tab87j/ 
+     &          4000.0d0,  4.0d0,  11000.0d0, 6.0d0,  21000.0d0,  8.0d0,
+     &             1.e20,  9.0d0/
+      data tab87h/ 
+     &          3500.0d0,  4.0d0,  9250.0d0,  6.0d0,  18500.0d0,  8.0d0,
+     &             1.e20,  9.0d0/
+      data tab88s/
+     &         13000.0d0,  6.0d0, 42800.0d0,  8.0d0,  93000.0d0,  8.5d0,
+     &             1.e20,  9.0d0/
+      data tab88j/
+     &         19000.0d0,  6.0d0, 75500.0d0,  8.0d0, 165000.0d0,  8.5d0,
+     &             1.e20, 9.0d0/
+      data tab88h/
+     &         16000.0d0,  6.0d0, 64300.0d0,  8.0d0, 135000.0d0,  8.5d0,
+     &            1.e20,  9.0d0/
+      data tab91s/
+     &         13700.0d0,  6.0d0, 45000.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tab91j/
+     &         20000.0d0,  6.0d0, 79120.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tab91h/
+     &         16800.0d0,  6.0d0, 67390.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tabs/
+     &             0.0d0,  6.0d0,     0.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tabj/
+     &             0.0d0,  6.0d0,     0.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tabh/
+     &             0.0d0,  6.0d0,     0.0d0,  8.0d0,      1.e20,  8.5d0/
+      data tab99s/
+     &         17250.0d0,  5.5d0, 56680.0d0,  7.25d0,      1.e20, 8.0d0/
+      data tab99j/
+     &         25220.0d0,  5.5d0,100200.0d0,  7.25d0,      1.e20, 8.0d0/
+      data tab99h/
+     &         21240.0d0,  5.5d0, 85350.0d0,  7.25d0,      1.e20, 8.0d0/
+      data tab00s/
+     &         17570.0d0, 5.35d0,  57710.0d0, 7.05d0,     1.e20, 7.85d0/
+      data tab00h/
+     &         21630.0d0, 5.35d0,  86910.0d0, 7.05d0,     1.e20, 7.85d0/
+      data tab00j/
+     &         25680.0d0, 5.35d0, 102030.0d0, 7.05d0,     1.e20, 7.85d0/
 c regular tax. until 1985 a single schedule with separate
 c accounting for husbands and wives. in 1985 joint filing is
 c established and the federal income tax deduction is made
@@ -9073,6 +9099,7 @@ c
           tab77(2,i)=16.0
 20      continue
       endif
+      sep = data(3)
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)filer=1
       if(mst.eq.2.or.mst.eq.5)filer=2
       if(mst.eq.4.or.mst.eq.7)filer=3
@@ -9131,22 +9158,24 @@ c
       else if(law.eq.1999) then
         if(mst.eq.1)
      &   call look(tab99s,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-        if(mst.eq.2)
-     &   call look(tab99j,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+        if(mst.eq.2.or.sep.eq.2) then
+         taxy = taxinc*sep
+         call look(tab99j,taxy,3,n,statax,1.0d00,0.0d0,rt,data)
+         statax = statax/sep
+        endif
         if(mst.eq.4.or.mst.eq.7)
      &   call look(tab99h,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-        if(mst.eq.3.or.mst.eq.6)
-     &   call look(tab99,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
         rate=rt
       else if(law.ge.2000) then
         if(mst.eq.1)
-     &   call look(tab00s,taxinc,3,n,statax,aif00(law),0.0d0,rt,data)
-        if(mst.eq.2)
-     &   call look(tab00j,taxinc,3,n,statax,aif00(law),0.0d0,rt,data)
+     &   call look(tab00s,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+        if(mst.eq.2.or.sep.eq.2) then
+         taxy = taxinc*sep
+         call look(tab00j,taxy,3,n,statax,1.0d00,0.0d0,rt,data)
+         statax = statax/sep
+        endif
         if(mst.eq.4.or.mst.eq.7)
-     &  call look(tab00h,taxinc,3,n,statax,aif00(law),0.0d0,rt,data)
-        if(mst.eq.3.or.mst.eq.6)
-     &  call look(tab00,taxinc,3,n,statax,aif00(law),0.0d0,rt,data)
+     &   call look(tab00h,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
         rate=rt
       endif
       if(law.le.1983) statax=statax*surtax(law)
@@ -9155,29 +9184,34 @@ c
 c  MISSISSIPPI
 c  state 25
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine mstax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255)
-      dimension xmp(1977:2011,2),old(1977:2011),dep(1977:2011)
-      dimension aif92(1991:2011)
+      dimension xmp(1977:2012,2),old(1977:2012),dep(1977:2012)
+      dimension aif92(1991:2012)
       dimension tab77(2,2),tab83(2,3)
       integer sep
-      data aif92/1.0d0,1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 
-     & 1.17950d0, 1.2120d0, 1.2450d0,
-     &           1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,1.3950d0,
-     & 1.4270d0,1.45950d0,
-     & 1.5050d0 , 1.5640d0 , 1.59950d0,1.6680d0,2*1.69550d0/
-      data xmp/2*4500.0d0,2*5250.0d0,31*6000.0d0,
-     &         2*6500.0d0,2*8000.0d0,17*9500.0d0,10000.0d0,
-     & 11000.0d0,12*12000.0d0/
-      data old/2*750.0d0, 33*1500.0d0/
-      data dep/2*750.0d0, 33*1500.0d0/
-      data tab77/5000.0d0, 3.0d0, 1.e20, 4.0d0/
-      data tab83/5000.0d0, 3.0d0,10000.0d0, 4.0d0,1.e20, 5.0d0/
+      data aif92/
+     &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,
+     &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,
+     &      1.395d0,  1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0,
+     &      1.668d0,2*1.6955d0, 1.7365d0/
+      data xmp/
+     &         2* 4500.0d0,2*5250.0d0,32*6000.0d0,
+     &         2* 6500.0d0,2*8000.0d0,17*9500.0d0,10000.0d0,11000.0d0,
+     &        13*12000.0d0/
+      data old/
+     &         2*750.0d0, 34*1500.0d0/
+      data dep/
+     &         2*750.0d0, 34*1500.0d0/
+      data tab77/
+     &          5000.0d0, 3.0d0,    1.e20, 4.0d0/
+      data tab83/
+     &          5000.0d0, 3.0d0,10000.0d0, 4.0d0,1.e20, 5.0d0/
       rt=0.
 c AGI
       halfse =.5*data(43)
@@ -9282,40 +9316,48 @@ c for separate returns , filed combined
 c  MISSOURI
 c  State 26
 c
-c  Status: Updated through 2011
+c  Status: Updated through 2012
       subroutine motax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255), comnew(255)
-      dimension aif92(1991:2011)
-      dimension ymax(1977:2011),pmax(1977:2011),ss(1977:2011),
-     & addm (1977:2011),perc(2007:2012),ssmax(2007:2011)
+      dimension aif92(1991:2012)
+      dimension ymax(1977:2012),pmax(1977:2012),ss(1977:2012),
+     & addm (1977:2012),perc(2007:2012),ssmax(2007:2012)
       double precision motab (2,10),magi
       integer sep
-      data perc/.20d0,.350d0,.50d0,.650d0,.80d0,1.0d0/
-      data ssmax/25392.0d0,26220.0d0,2*33703.0d0,34141.0d0/
-      data aif92/1.0d0,1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,
-     & 1.17950d0, 1.2120d0, 1.2450d0,
-     & 1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,1.3950d0,
-     & 1.4270d0,1.45950d0,
-     & 1.5050d0 , 1.5640d0 , 1.59950d0,1.6680d0,2*1.69550d0/
+      data perc/
+     &         .2d0,       .35d0,       .5d0,    .65d0,  .8d0,  1.0d0/
+      data ssmax/
+     &    25392.0d0, 26220.0d0  ,2*33703.0d0,  34141.0d0,  35234.0d0/
+      data aif92/
+     &         1.0d0, 1.0525d0, 1.0845d0, 1.118d0,  1.147d0 ,
+     &     1.17950d0, 1.2120d0, 1.2450d0, 1.266d0,  1.2895d0,
+     &     1.32950d0, 1.3730d0, 1.3950d0, 1.427d0,  1.4595d0,
+     &     1.5050d0 , 1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0,
+     &     1.7365d0/
       data motab /  1000.0d0, 1.50d0,  2000.0d0, 2.0d0 ,  3000.0d0,
      & 2.50d0,  4000.0d0, 3.0d0, 5000.0d0, 3.50d0, 6000.0d0, 4.0d0,
      & 7000.0d0, 4.50d0,  8000.0d0, 5.0d0,   9000.0d0, 5.50d0,
      &  1.e20, 6.0d0/
-      data ss/    965.0d0, 1071.0d0, 1404.0d0, 1588.0d0, 1975.0d0,
-     & 2170.0d0, 2391.0d0, 2533.0d0, 2791.0d0, 3003.0d0, 3132.0d0,
-     & 3380.0d0, 3605.0d0, 3925.0d0, 5123.0d0, 3411.0d0, 3571.0d0,
-     & 3757.0d0, 3794.0d0, 3887.0d0, 4055.0d0, 4241.0d0, 4501.0d0, 
-     & 4724.0d0, 4985.0d0, 5264.0d0, 5394.0d0, 5450.0d0, 5580.0d0,
-     & 5840.0d0, 6000.0d0, 6324.0d0, 2*6621.60d0,4486.0d0/
-      data addm/ 12*500.0d0,   23*2000.0d0/
-      data ymax/ 5*8500.0d0, 2*10000.0d0, 11000.0d0,  11500.0d0,
-     &   12000.0d0,  12500.0d0,   13000.0d0, 13500.0d0,  14000.0d0,
-     &   14500.0d0,  6*15000.0d0,10*25000.0d0,4*27500.0d0/
-      data pmax/  8*500.0d0,  27*750.0d0/
+      data ss/    
+     &            965.0d0, 1071.0d0,  1404.0d0, 1588.0d0, 1975.0d0,
+     &           2170.0d0, 2391.0d0,  2533.0d0, 2791.0d0, 3003.0d0, 
+     &           3132.0d0, 3380.0d0,  3605.0d0, 3925.0d0, 5123.0d0,
+     &           3411.0d0, 3571.0d0,  3757.0d0, 3794.0d0, 3887.0d0,
+     &           4055.0d0, 4241.0d0,  4501.0d0, 4724.0d0, 4985.0d0,
+     &           5264.0d0, 5394.0d0,  5450.0d0, 5580.0d0, 5840.0d0, 
+     &           6000.0d0, 6324.0d0,2*6621.6d0, 4486.0d0, 4624.0d0/
+      data addm/ 12*500.0d0,   24*2000.0d0/
+      data ymax/ 
+     &             5*8500.0d0, 2*10000.0d0,  11000.0d0,   11500.0d0,
+     &              12000.0d0,   12500.0d0,  13000.0d0,   13500.0d0, 
+     &              14000.0d0,   14500.0d0,6*15000.0d0,10*25000.0d0,
+     &            5*27500.0d0/
+      data pmax/  
+     &           8*500.0d0,  28*750.0d0/
       mst=data(2)
       sep=data(3)
       rt=0.
@@ -9514,137 +9556,152 @@ c  changed for new accounting of prop tax
 c  MONTANA
 c  State 27
 
-c  Updated through 2011
+c  Updated through 2012
       subroutine mttax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,ch cr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255),ptab(2,12)
-      dimension aif(1977:2004),xmp(1977:2011),surtax(1977:2011),ccr(3)
-      dimension tab(2,10),st(1977:2011)
+      dimension aif(1977:2004),xmp(1977:2012),surtax(1977:2012),ccr(3)
+      dimension tab(2,10),st(1977:2012)
       dimension tabs(9,1990:2004)
-      dimension tab05(2,7)
-      dimension aif92(1991:2011),tabred(2,12),aif05(2005:2011)
-      double precision minst(1996:2011)
+      dimension tab05(2,7),aifret(2010:2012)
+      dimension aif92(1991:2012),tabred(2,12),aif05(2005:2012)
+      double precision minst(1996:2012)
       integer sep
-      data aif05/1.0d0,1.0440d0,1.0880d0,1.12230d0,1.1080d0,
-     & 1.1250d0,1.1220d0/
-      data tabred /2000.0d0,0.0d0  , 3000.0d0,.0060d0, 4000.0d0,
-     & .0160d0, 5000.0d0,.0240d0,
-     &             6000.0d0,.0280d0, 7000.0d0,.0320d0, 8000.0d0,
-     & .0350d0, 9000.0d0,.0390d0,
-     &            10000.0d0,.0420d0,11000.0d0,.0450d0,12000.0d0,
-     & .0480d0, 1.e20,.050d0/
-      data tab05 /2300.0d0,1.0d0  , 4100.0d0, 2.0d0 , 6200.0d0,
-     &  3.0d0 , 8400.0d0, 4.0d0 ,  10800.0d0,5.0d0  ,13900.0d0,
-     & 6.0d0 , 1.e20, 6.90d0/
-      data aif92/ 1.0d0,
-     &           1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,
-     & 1.17950d0, 1.2120d0, 1.2450d0,  
-     &           1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,
-     & 1.3950d0,1.4270d0,1.45950d0,
-     &           1.5050d0 , 1.5640d0 , 1.59950d0,1.6680d0,
-     & 2*1.69550d0/
-      data tab / 1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 4000.0d0,
-     & 4.0d0, 6000.0d0, 5.0d0, 8000.0d0,
-     & 6.0d0, 10000.0d0, 7.0d0, 14000.0d0, 8.0d0, 20000.0d0, 
-     & 9.0d0, 35000.0d0, 10.0d0, 1.e20, 11.0d0/
+      data aifret/
+     &     1.01111d0, 1.04444d0,  1.06388889d0/
+      data aif05/
+     &      1.0d0, 1.044d0 , 1.088d0, 1.1223d0, 1.1080d0, 1.125d0,
+     &    1.122d0, 1.1739d0/
+      data tabred /
+     &      2000.0d0,  .0d0  ,  3000.0d0,  .006d0, 4000.0d0, .016d0,
+     &      5000.0d0,  .024d0,  6000.0d0,  .028d0, 7000.0d0, .032d0,
+     &      8000.0d0,  .035d0,  9000.0d0,  .039d0,10000.0d0, .042d0,
+     &     11000.0d0,  .045d0, 12000.0d0,  .048d0,    1.e20, .050d0/
+      data tab05 /
+     &      2300.0d0,   1.0d0,  4100.0d0,   2.0d0, 6200.0d0,  3.0d0,
+     &      8400.0d0,   4.0d0, 10800.0d0,   5.0d0,13900.0d0,  6.0d0,
+     &         1.e20,   6.9d0/
+      data aif92/ 
+     &       1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,
+     &     1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,
+     &     1.395d0,  1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0,
+     &     1.668d0,2*1.6955d0, 1.7365d0/
+      data tab / 
+     &      1000.0d0,  2.0d0,  2000.0d0,  3.0d0, 4000.0d0,  4.0d0,
+     &      6000.0d0,  5.0d0,  8000.0d0,  6.0d0,10000.0d0,  7.0d0,
+     &     14000.0d0,  8.0d0, 20000.0d0,  9.0d0,35000.0d0, 10.0d0,
+     &         1.e20, 11.0d0/
       data tabs/
-     & 1600.0d0,3100.0d0,6300.0d0, 9400.0d0,12600.0d0,15700.0d0,
-     & 22000.0d0,31400.0d0,55000.0d0,
-     & 1600.0d0,3300.0d0,6600.0d0, 9900.0d0,13200.0d0,16400.0d0,
-     & 23000.0d0,32900.0d0,57600.0d0,
-     & 1700.0d0,3400.0d0,6800.0d0,10200.0d0,13600.0d0,17000.0d0,
-     & 23700.0d0,33900.0d0,59400.0d0,
-     & 1700.0d0,3500.0d0,7000.0d0,10500.0d0,14000.0d0,17500.0d0,
-     & 24400.0d0,34900.0d0,61100.0d0,
-     & 1800.0d0,3600.0d0,7200.0d0,10700.0d0,14300.0d0,17900.0d0,
-     & 25100.0d0,35800.0d0,62700.0d0,
-     & 1800.0d0,3700.0d0,7400.0d0,11100.0d0,14800.0d0,18400.0d0,
-     & 25800.0d0,36900.0d0,64600.0d0,
-     & 1900.0d0,3800.0d0,7600.0d0,11400.0d0,15200.0d0,19000.0d0,
-     & 26500.0d0,37900.0d0,66400.0d0,
-     & 1900.0d0,3900.0d0,7800.0d0,11600.0d0,15500.0d0,19400.0d0,
-     & 27200.0d0,38800.0d0,67900.0d0,
-     & 2000.0d0,3900.0d0,7900.0d0,11800.0d0,15800.0d0,19700.0d0,
-     & 27600.0d0,39400.0d0,69000.0d0,
-     & 2000.0d0,4000.0d0,8000.0d0,12100.0d0,16100.0d0,20100.0d0,
-     & 28200.0d0,40200.0d0,70400.0d0,
-     & 2100.0d0,4200.0d0,8300.0d0,12500.0d0,16700.0d0,20800.0d0,
-     & 29200.0d0,41700.0d0,73000.0d0,
-     & 2200.0d0,4300.0d0,8600.0d0,12900.0d0,17200.0d0,21500.0d0,
-     & 30200.0d0,43100.0d0,75400.0d0,
-     & 2200.0d0,4400.0d0,8700.0d0,13100.0d0,17400.0d0,21800.0d0,
-     & 30500.0d0,43500.0d0,76200.0d0,
-     & 2200.0d0,4400.0d0,8900.0d0,13300.0d0,17800.0d0,22200.0d0,
-     & 31100.0d0,44500.0d0,77800.0d0,
-     & 2300.0d0,4600.0d0,9200.0d0,13800.0d0,18400.0d0,22900.0d0,
-     & 32100.0d0,45900.0d0,80300.0d0/
-      data xmp/650.0d0,650.0d0,1050.0d0,1250.0d0,
-     &         752.0d0,940.0d0,960.0d0 ,1000.0d0,1040.0d0,1060.0d0,
-     & 1100.0d0,1140.0d0,1200.0d0,1260.0d0,1320.0d0,1360.0d0,
-     & 1400.0d0,1430.0d0,1480.0d0,1520.0d0,1550.0d0,
-     & 1580.0d0,1610.0d0,1670.0d0,1720.0d0,1740.0d0,
-     & 1780.0d0,1840.0d0,1900.0d0,1980.0d0,2040.0d0,2140.0d0,
-     & 2110.0d0,2130.0d0,2190.0d0/
-      data st/2*500.0d0, 2*1000.0d0, 1640.0d0, 1760.0d0, 
-     & 1800.0d0, 1880.0d0, 1950.0d0, 1990.0d0,
-     & 2060.0d0, 2140.0d0, 2250.0d0, 2360.0d0, 2470.0d0,
-     & 2540.0d0,2620.0d0,
-     &        2770.0d0, 2840.0d0, 2910.0d0,2960.0d0,
-     & 3020.0d0,3130.0d0,3230.0d0,3260.0d0,3330.0d0,
-     &        3440.0d0, 3560.0d0, 3710.0d0,3810.0d0,
-     & 4010.0d0,3950.0d0,3990.0d0,2*4110.0d0/
-      data minst/2*1260.0d0, 1310.0d0, 1340.0d0,1390.0d0,1430.0d0,
-     & 1450.0d0,1480.0d0,1530.0d0,
-     & 1580.0d0,1650.0d0,1690.0d0, 1780.0d0,1750.0d0,1770.0d0,
-     & 1820.0d0/
-      data ptab/2000.0d0,0.0d0,3000.0d0,.0060d0,4000.0d0,.0160d0,
-     & 5000.0d0,.0240d0,6000.0d0,.0280d0,
-     & 7000.0d0,.0320d0,8000.0d0,.0350d0,9000.0d0,.0390d0,
-     & 10000.0d0,.0420d0, 11000.0d0,.0450d0,12000.0d0,.0480d0,
-     & 1.e20,.050d0/
-      data aif/4*1.0d0,1.10d0,1.170d0,1.20d0,1.250d0,2*1.30d0,
-     & 1.370d0,1.430d0,1.50d0,15*1.0d0/
-      data surtax/4*1.10d0, 6*1.0d0,2*1.10d0, 1.0d0,1.050d0,1.0d0,
-     & 1.0230d0,1.0470d0,18*1.0d0/
+     &      1600.0d0,  3100.0d0,  6300.0d0,  9400.0d0, 12600.0d0, 
+     &     15700.0d0, 22000.0d0, 31400.0d0, 55000.0d0,
+     &      1600.0d0,  3300.0d0,  6600.0d0,  9900.0d0, 13200.0d0,
+     &     16400.0d0, 23000.0d0, 32900.0d0, 57600.0d0,
+     &      1700.0d0,  3400.0d0,  6800.0d0, 10200.0d0, 13600.0d0,
+     &     17000.0d0, 23700.0d0, 33900.0d0, 59400.0d0,
+     &      1700.0d0,  3500.0d0,  7000.0d0, 10500.0d0, 14000.0d0,
+     &     17500.0d0, 24400.0d0, 34900.0d0, 61100.0d0,
+     &      1800.0d0,  3600.0d0,  7200.0d0, 10700.0d0, 14300.0d0,
+     &     17900.0d0, 25100.0d0, 35800.0d0, 62700.0d0,
+     &      1800.0d0,  3700.0d0,  7400.0d0, 11100.0d0, 14800.0d0,
+     &     18400.0d0, 25800.0d0, 36900.0d0, 64600.0d0,
+     &      1900.0d0,  3800.0d0,  7600.0d0, 11400.0d0, 15200.0d0,
+     &     19000.0d0, 26500.0d0, 37900.0d0, 66400.0d0,
+     &      1900.0d0,  3900.0d0,  7800.0d0, 11600.0d0, 15500.0d0,
+     &     19400.0d0, 27200.0d0, 38800.0d0, 67900.0d0,
+     &      2000.0d0,  3900.0d0,  7900.0d0, 11800.0d0, 15800.0d0,
+     &     19700.0d0, 27600.0d0, 39400.0d0, 69000.0d0,
+     &      2000.0d0,  4000.0d0,  8000.0d0, 12100.0d0, 16100.0d0,
+     &     20100.0d0, 28200.0d0, 40200.0d0, 70400.0d0,
+     &      2100.0d0,  4200.0d0,  8300.0d0, 12500.0d0, 16700.0d0,
+     &     20800.0d0, 29200.0d0, 41700.0d0, 73000.0d0,
+     &      2200.0d0,  4300.0d0,  8600.0d0, 12900.0d0, 17200.0d0,
+     &     21500.0d0, 30200.0d0, 43100.0d0, 75400.0d0,
+     &      2200.0d0,  4400.0d0,  8700.0d0, 13100.0d0, 17400.0d0,
+     &     21800.0d0, 30500.0d0, 43500.0d0, 76200.0d0,
+     &      2200.0d0,  4400.0d0,  8900.0d0, 13300.0d0, 17800.0d0,
+     &     22200.0d0, 31100.0d0, 44500.0d0, 77800.0d0,
+     &      2300.0d0,  4600.0d0,  9200.0d0, 13800.0d0, 18400.0d0,
+     &     22900.0d0, 32100.0d0, 45900.0d0, 80300.0d0/
+      data xmp/
+     &         2*650.0d0,  1050.0d0, 1250.0d0,  752.0d0,  940.0d0,
+     &           960.0d0,  1000.0d0, 1040.0d0, 1060.0d0, 1100.0d0,
+     &          1140.0d0,  1200.0d0, 1260.0d0, 1320.0d0, 1360.0d0,
+     &          1400.0d0,  1430.0d0, 1480.0d0, 1520.0d0, 1550.0d0,
+     &          1580.0d0,  1610.0d0, 1670.0d0, 1720.0d0, 1740.0d0,
+     &          1780.0d0,  1840.0d0, 1900.0d0, 1980.0d0, 2040.0d0,
+     &          2140.0d0,  2110.0d0, 2130.0d0, 2190.0d0, 2240.0d0/
+      data st/
+     &         2*500.0d0,2*1000.0d0, 1640.0d0, 1760.0d0, 1800.0d0,
+     &          1880.0d0,  1950.0d0, 1990.0d0, 2060.0d0, 2140.0d0,
+     &          2250.0d0,  2360.0d0, 2470.0d0, 2540.0d0, 2620.0d0,
+     &          2770.0d0,  2840.0d0, 2910.0d0, 2960.0d0, 3020.0d0,
+     &          3130.0d0,  3230.0d0, 3260.0d0, 3330.0d0, 3440.0d0,
+     &          3560.0d0,  3710.0d0, 3810.0d0, 4010.0d0, 3950.0d0,
+     &          3990.0d0,2*4110.0d0, 4200.0d0/
+      data minst/
+     &        2*1260.0d0,  1310.0d0, 1340.0d0, 1390.0d0, 1430.0d0,
+     &          1450.0d0,  1480.0d0, 1530.0d0, 1580.0d0, 1650.0d0,
+     &          1690.0d0,  1780.0d0, 1750.0d0, 1770.0d0, 1820.0d0,
+     &          1860.0d0 /
+      data ptab/
+     &          2000.0d0,  .0d0,  3000.0d0,  .006d0,  4000.0d0, .016d0,
+     &          5000.0d0,.024d0,  6000.0d0,  .028d0,  7000.0d0, .032d0,
+     &          8000.0d0,.035d0,  9000.0d0,  .039d0, 10000.0d0, .042d0,
+     &         11000.0d0,.045d0, 12000.0d0,  .048d0,     1.e20, .050d0/
+      data aif/
+     &         4*1.0d0, 1.1d0 , 1.17d0, 1.2d0, 1.25d0, 2*1.3d0,
+     &          1.37d0, 1.43d0, 1.50d0, 15*1.0d0/
+      data surtax/
+     &          4*1.1d0, 6*1.0d0  , 2*1.1d0, 1.0d0,1.05d0,1.0d0,
+     &          1.023d0,   1.047d0,19*1.0d0/
       data ccr/2400.0d0,3600.0d0,4800.0d0/
 c indexing covers brackets,exemptions and standard deduction.
       rt=0.
       mst=data(2)
       sep=data(3)
 c AGI
-      AGI = comnew(2)
+      agi = comnew(2)
 c Reductions of Income
 c State refund
       agi = agi-data(22)
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)
-      if(law.ge.1987.and.law.le.2002) agi = agi-.4*max(0.0d0,comnew(6))
+      if(law.ge.1987.and.law.le.2002) agi = agi-.4*max(.0d0,comnew(6))
 c Adjustments decreasing income
 c each taxpayer can deduct up to r360 of annuity, pension and so on.
       if(law.ge.1981.and.law.le.1986)agi=agi-min(360.0d0,data(72))
-c For aged people there is an exclision up to $800 of interest income
+c For aged people there is an exclusion up to $800 of interest income
       excint = 0.
-      if(law.ge.1981.and.data(9).gt.0) excint=min(data(14),800.*data(7))
+      if(law.ge.1981) excint=min(data(14),800*data(9))
       agi = agi - excint
 c Exempt Retirement Income
 c The 1991 legislature changed the taxability of all retirement income
-      retexc = 0.
-      retmax = min(3600.0d0,data(20)+data(72))
-      if(comnew(2).lt.30000.and.data(9).gt.0.and.law.ge.1991) then
-           retexc = retmax
-           agi = max(0.0d0,agi - retexc)
-      elseif (comnew(2).ge.30000..and.comnew(2).lt.30000.+1800*data(7)
-     & .and.data(9).gt.0.and.law.ge.1991) then
-           retexc = max(0.0d0,retmax-2.*(comnew(2) - 30000.))
-           agi = max(0.0d0,agi - retexc)
+      if(law.ge.1991.and.data(9).gt.0) then
+         retexc = 0.
+         retmax = min(3600*data(9),data(20)+data(72))
+         agiret = 30000.
+         delta = 1800*data(7)
+         if(law.ge.2010) then
+           retmax = min(3600*data(9)*aifret(law),data(20)+data(72))
+	   delta = delta * aifret(law)
+	   agiret = agiret * aifret(law)
+         endif
+         if(comnew(2).lt.agiret + delta) then
+            if(comnew(2).lt.agiret) then
+               retexc = retmax
+            else
+               retexc = max(0.0d0,retmax-2*(comnew(2) - agiret))
+            endif
+         endif
+         agi = max(0.0d0,agi - retexc)
       endif
-c Unemployment benefits are not taxable to Montana.
+c Unemployment benefits are not taxable to Montana
       if(law.ge.1984)agi = agi-data(82)
 c Additions to Income
 c Filing separately returns can't claim the marriage deduction.
-c So this federal deduction becomes an addition to the Montana AGI.
+c So this federal deduction becomes an addition to the Montana AGI
       if(law.ge.1983.and.law.le.1986.and.sep.eq.2) agi = agi+comnew(32)
 c Capital Loss for filing separately
       if(law.ge.1984.and.sep.eq.2.and.comnew(5).lt.0.) then
@@ -9661,8 +9718,8 @@ c  social security benefits are taxed on a different agi base
               ssexcl=25000.
 	      xlin10 = 9000.
         else
-              ssexcl = 32000./sep
-	      xlin10 = 12000./sep
+              ssexcl = 32000/sep
+	      xlin10 = 12000/sep
         endif
 	if(mst.ne.2) then
 	 xlin7 = max(0.0d0,ssbase - xlin6)
@@ -9678,12 +9735,12 @@ c  social security benefits are taxed on a different agi base
        else
          ssbaseh = .25*ssb+ data(85) + (comnew(65)-data(11))/2
          ssbasew = ssbase - ssbaseh
- 	 xlh7 = max(0.0d0,ssbaseh - xlin6/2)
- 	 xlw7 = max(0.0d0,ssbasew - xlin6/2)
- 	 xlh9 = max(0.0d0,xlh7 - ssexcl/2)
- 	 xlw9 = max(0.0d0,xlw7 - ssexcl/2)
-         xlh11 = max(0.0d0,xlh9 - xlin10/2)
-         xlw11 = max(0.0d0,xlw9 - xlin10/2)
+ 	 xlh7 = max(.0d0,ssbaseh - xlin6/2)
+ 	 xlw7 = max(.0d0,ssbasew - xlin6/2)
+ 	 xlh9 = max(.0d0,xlh7 - ssexcl/2)
+ 	 xlw9 = max(.0d0,xlw7 - ssexcl/2)
+         xlh11 = max(.0d0,xlh9 - xlin10/2)
+         xlw11 = max(.0d0,xlw9 - xlin10/2)
 	 xlh12 = min(xlh9, xlin10/2)
 	 xlw12 = min(xlw9, xlin10/2)
 	 xlh13 = .5*xlh12
@@ -9704,15 +9761,15 @@ c Standard Deduction
 c indexed to inflation, but not in the same way as the brackets
       txp = data(7)
       if(mst.eq.4.or.mst.eq.7) txp = 2
-      if(law.le.1978) stded = min(500.*txp,.1*max(0.0d0,agi))
+      if(law.le.1978) stded = min(500.*txp,.1*max(.0d0,agi))
       if(law.eq.1979.or.law.eq.1980)
-     & stded=min(1000.*txp,.15*max(0.0d0,agi))
-      if(law.ge.1981) stded = min(st(law)*txp,.2*max(0.0d0,agi))
+     & stded=min(1000.*txp,.15*max(.0d0,agi))
+      if(law.ge.1981) stded = min(st(law)*txp,.2*max(.0d0,agi))
       if(law.ge.1996) stded = max(minst(law)*txp,stded)
 c Itemized Deduction
       xitded=comnew(30)-data(50)
       if(law.le.2004) then
-        xitded=xitded+max(0.0d0,comnew(1))
+        xitded=xitded+max(.0d0,comnew(1))
       else
 c 2005+ - Federal Income Tax Deduction Limitation
         if(law.ne.2008)
@@ -9765,14 +9822,14 @@ c for separate returns , filed combined
         stdedw = 0.
         stdedh = stded
         if(law.le.1978) then
-         stdedh= min(500.0d0,.1*max(0.0d0,agih))
-         stdedw= min(500.0d0,.1*max(0.0d0,agiw))
+         stdedh= min(500.0d0,.1*max(.0d0,agih))
+         stdedw= min(500.0d0,.1*max(.0d0,agiw))
         else if(law.eq.1979.or.law.eq.1980) then
-         stdedh=min(1000.0d0,.15*max(0.0d0,agih))
-         stdedw=min(1000.0d0,.15*max(0.0d0,agiw))
+         stdedh=min(1000.0d0,.15*max(.0d0,agih))
+         stdedw=min(1000.0d0,.15*max(.0d0,agiw))
         else if(law.ge.1981) then
-         stdedh = min(st(law),.2*max(0.0d0,agih))
-         stdedw = min(st(law),.2*max(0.0d0,agiw))
+         stdedh = min(st(law),.2*max(.0d0,agih))
+         stdedw = min(st(law),.2*max(.0d0,agiw))
          if(law.ge.1996) then
            stdedh = max(minst(law),stdedh)
            stdedw = max(minst(law),stdedw)
@@ -9894,14 +9951,14 @@ c property tax credit is refundable
 c  State 28
 c  NEBRASKA
 c
-c   Updated through 2011
+c   Updated through 2012
       subroutine netax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(100)
-      dimension rate(1977:2011),cred(1977:2011)
-      dimension xmp(1987:2011),arate(1977:2011)
+      dimension rate(1977:2012),cred(1977:2012)
+      dimension xmp(1987:2012),arate(1977:2012)
       dimension tabs(2,4), tabm(2,4), tabh(2,4), tabj(2,4)
       dimension tab89s(2,4), tab89m(2,4), tab89h(2,4), tab89j(2,4)
       dimension tab90s(2,4), tab90m(2,4), tab90h(2,4), tab90j(2,4)
@@ -9932,65 +9989,88 @@ c
       dimension sab09j(4),sab09h(4),sab09s(4)
       dimension sab10j(4),sab10h(4),sab10s(4)
       dimension sab11j(4),sab11h(4),sab11s(4)
-      dimension aif92(1992:2011)
+      dimension sab12j(4),sab12h(4),sab12s(4)
+      dimension aif92(1992:2012)
       data aif92/1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,
      & 1.17950d0, 1.2120d0, 1.2450d0,  1.2660d0, 1.28950d0,
      & 1.32950d0, 1.3730d0, 1.3950d0,  1.4270d0, 1.45950d0,
-     & 1.5050d0 , 1.5640d0, 1.59950d0, 1.6680d0,2*1.69550d0/
-      data rate /.180d0,.160d0,.180d0,2*.150d0,.180d0,.200d0,
-     & .190d0,.200d0,.190d0,25*0.0d0/
-      data arate/10*0.0d0, 3*.22050d0,.24010d0,2*.2590d0,19*.2960d0/
-      data cred/3*20.0d0,3*28.0d0,21.0d0,9*0.0d0,65.0d0,2*69.0d0,
-     & 72.0d0,86.0d0,88.0d0,89.0d0,91.0d0,94.0d0,97.0d0,99.0d0,
-     & 101.0d0,103.0d0,106.0d0,111.0d0,113.0d0,2*118.0d0,120.0d0/
+     & 1.5050d0 , 1.5640d0, 1.59950d0, 1.6680d0,2*1.69550d0,
+     & 1.7365d0/
+      data rate /
+     &          .18d0, .16d0,   .18d0, 2*.15d0, .18d0, .2d0, .19d0,
+     &          .2d0 , .19d0,26*.0d0/
+      data arate/
+     &        10*.0d0, 3*.2205d0, .2401d0, 2*.259d0, 20*.296d0/
+      data cred/
+     &       3*20.0d0, 3*28.0d0,  21.0d0,  9*.0d0,  65.0d0, 2*69.0d0,
+     &         72.0d0,   86.0d0,  88.0d0,  89.0d0,  91.0d0,   94.0d0,
+     &         97.0d0,   99.0d0, 101.0d0, 103.0d0, 106.0d0,  111.0d0,
+     &        113.0d0,2*118.0d0, 120.0d0, 123.0d0/
 c     the fractions below are multiplied by a primary rate, contained
 c       in the adj array
 c     tab - for years 1988-1992
 c     state taxes review  vol.49 No.50
 c           February 9, 1998
 c
-      data tabj/ 3000.0d0, 2.0d0 , 28000.0d0,3.150d0, 45000.0d0,
-     & 5.0d0 , 1.e20, 5.90d0 /
-      data tabm/ 1500.0d0, 2.0d0 , 14000.0d0,3.150d0, 22500.0d0,
-     & 5.0d0 , 1.e20, 5.90d0 /
-      data tabs/ 1800.0d0, 2.0d0 , 16800.0d0,3.150d0, 27000.0d0,
-     & 5.0d0 , 1.e20, 5.90d0 /
-      data tabh/ 2500.0d0, 2.0d0 , 23000.0d0,3.150d0, 38000.0d0,
-     & 5.0d0 , 1.e20, 5.90d0 /
+      data tabj/
+     &     3000.0d0, 2.0d0, 28000.0d0, 3.15d0, 45000.0d0, 5.0d0,
+     &        1.e20, 5.9d0 /
+      data tabm/ 
+     &     1500.0d0, 2.0d0, 14000.0d0, 3.15d0, 22500.0d0, 5.0d0,
+     &        1.e20, 5.9d0 /
+      data tabs/ 
+     &     1800.0d0, 2.0d0, 16800.0d0, 3.15d0, 27000.0d0, 5.0d0,
+     &        1.e20, 5.9d0 /
+      data tabh/ 
+     &     2500.0d0, 2.0d0, 23000.0d0, 3.15d0, 38000.0d0, 5.0d0,
+     &      1.e20, 5.90d0 /
+      data tab89j/ 
+     &     3000.0d0, 2.0d0, 28000.0d0,  3.1d0, 45000.0d0, 4.8d0,
+     &        1.e20, 5.9d0 /
+      data tab89m/ 
+     &     1500.0d0, 2.0d0, 14000.0d0,  3.1d0, 22500.0d0, 4.8d0,
+     &        1.e20, 5.9d0 /
+      data tab89s/ 
+     &     1800.0d0, 2.0d0, 16800.0d0,  3.1d0, 27000.0d0, 4.8d0,
+     &        1.e20, 5.9d0 /
+      data tab89h/ 
+     &     2500.0d0, 2.0d0, 23000.0d0,  3.1d0, 38000.0d0, 4.8d0,
+     &        1.e20, 5.9d0 /
+      data tab90j/ 
+     &     3000.0d0, 2.2d0 , 28000.0d0, 3.36d0, 45000.0d0, 5.21d0,
+     &        1.e20, 6.41d0/
+      data tab90m/ 
+     &     1500.0d0, 2.2d0 , 14000.0d0, 3.36d0, 22500.0d0, 5.21d0,
+     &        1.e20, 6.41d0/
+      data tab90s/ 
+     &     1800.0d0, 2.2d0 , 16800.0d0, 3.36d0, 27000.0d0, 5.21d0,
+     &        1.e20, 6.41d0/
+      data tab90h/ 
+     &     2500.0d0, 2.2d0 , 23000.0d0, 3.36d0, 38000.0d0, 5.21d0,
+     &        1.e20, 6.41d0/
 c
-      data tab89j/ 3000.0d0,2.0d0, 28000.0d0,3.10d0, 45000.0d0,
-     & 4.80d0 , 1.e20, 5.90d0 /
-      data tab89m/ 1500.0d0,2.0d0, 14000.0d0,3.10d0, 22500.0d0,
-     & 4.80d0 , 1.e20, 5.90d0 /
-      data tab89s/ 1800.0d0,2.0d0, 16800.0d0,3.10d0, 27000.0d0,
-     & 4.80d0 , 1.e20, 5.90d0 /
-      data tab89h/ 2500.0d0,2.0d0, 23000.0d0,3.10d0, 38000.0d0,
-     & 4.80d0 , 1.e20, 5.90d0 /
+      data tab91j/ 
+     &     3000.0d0, 2.37d0, 28000.0d0, 3.63d0, 45000.0d0, 5.62d0,
+     &        1.e20, 6.92d0/
+      data tab91m/ 
+     &     1500.0d0, 2.37d0, 14000.0d0, 3.63d0, 22500.0d0, 5.62d0,
+     &        1.e20, 6.92d0/
+      data tab91s/ 
+     &     1800.0d0, 2.37d0, 16800.0d0, 3.63d0, 27000.0d0, 5.62d0,
+     &        1.e20, 6.92d0/
+      data tab91h/ 
+     &     2500.0d0, 2.37d0, 23000.0d0, 3.63d0, 38000.0d0, 5.62d0,
+     &        1.e20, 6.92d0/
 c
-      data tab90j/ 3000.0d0,2.20d0, 28000.0d0,3.360d0, 45000.0d0,
-     & 5.210d0, 1.e20, 6.410d0/
-      data tab90m/ 1500.0d0,2.20d0, 14000.0d0,3.360d0, 22500.0d0,
-     & 5.210d0, 1.e20, 6.410d0/
-      data tab90s/ 1800.0d0,2.20d0, 16800.0d0,3.360d0, 27000.0d0,
-     & 5.210d0, 1.e20, 6.410d0/
-      data tab90h/ 2500.0d0,2.20d0, 23000.0d0,3.360d0, 38000.0d0,
-     & 5.210d0, 1.e20, 6.410d0/
-c
-      data tab91j/ 3000.0d0,2.370d0, 28000.0d0,3.630d0, 45000.0d0, 
-     & 5.620d0, 1.e20, 6.920d0/
-      data tab91m/ 1500.0d0,2.370d0, 14000.0d0,3.630d0, 22500.0d0,
-     & 5.620d0, 1.e20, 6.920d0/
-      data tab91s/ 1800.0d0,2.370d0, 16800.0d0,3.630d0, 27000.0d0,
-     & 5.620d0, 1.e20, 6.920d0/
-      data tab91h/ 2500.0d0,2.370d0, 23000.0d0,3.630d0, 38000.0d0,
-     & 5.620d0, 1.e20, 6.920d0/
-c
-      data tab93s/2400.0d0, 2.620d0, 17000.0d0, 3.650d0, 26500.0d0,
-     & 5.240d0, 1.e20, 6.990d0/
-      data tab93j/4000.0d0, 2.620d0, 30000.0d0, 3.650d0, 46750.0d0, 
-     & 5.240d0, 1.e20, 6.990d0/
-      data tab93h/3800.0d0, 2.620d0, 24100.0d0, 3.650d0, 35000.0d0, 
-     & 5.240d0, 1.e20, 6.990d0/
+      data tab93s/
+     &     2400.0d0, 2.62d0, 17000.0d0, 3.65d0, 26500.0d0, 5.24d0,
+     &        1.e20, 6.99d0/
+      data tab93j/
+     &     4000.0d0, 2.62d0, 30000.0d0, 3.65d0, 46750.0d0, 5.24d0,
+     &        1.e20, 6.99d0/
+      data tab93h/
+     &     3800.0d0, 2.62d0, 24100.0d0, 3.65d0, 35000.0d0, 5.24d0,
+     &        1.e20, 6.99d0/
 c
       data tab98s/2400.0d0, 2.510d0, 17000.0d0, 3.490d0, 26500.0d0,
      & 5.010d0, 1.e20, 6.680d0/
@@ -10013,12 +10093,15 @@ c
       data tab06h/3800.0d0, 2.560d0, 25000.0d0, 3.570d0, 35000.0d0,
      & 5.120d0, 1.e20, 6.840d0/
 c
-      data tab07s/2400.0d0, 2.560d0, 17500.0d0, 3.570d0, 27000.0d0,
-     & 5.120d0, 1.e20, 6.840d0/
-      data tab07j/4800.0d0, 2.560d0, 35000.0d0, 3.570d0, 54000.0d0, 
-     & 5.120d0, 1.e20, 6.840d0/
-      data tab07h/4500.0d0, 2.560d0, 28000.0d0, 3.570d0, 40000.0d0,
-     & 5.120d0, 1.e20, 6.840d0/
+      data tab07s/
+     &     2400.0d0, 2.56d0, 17500.0d0, 3.57d0, 27000.0d0, 5.12d0,
+     &        1.e20, 6.84d0/
+      data tab07j/
+     &     4800.0d0, 2.56d0, 35000.0d0, 3.57d0, 54000.0d0, 5.12d0,
+     &        1.e20, 6.84d0/
+      data tab07h/
+     &     4500.0d0, 2.56d0, 28000.0d0, 3.57d0, 40000.0d0, 5.12d0,
+     &        1.e20, 6.84d0/
 c
       data sab93s/108450.0d0,  132450.0d0,  278450.0d0,373450.0d0/
       data sab93j/108450.0d0,  148450.0d0,  408450.0d0,575950.0d0/
@@ -10095,9 +10178,14 @@ c
       data sab11s/169550.0d0,  193550.0d0,  344550.0d0,439550.0d0/
       data sab11j/169550.0d0,  217550.0d0,  519550.0d0,709550.0d0/
       data sab11h/169550.0d0,  214550.0d0,  449550.0d0,569550.0d0/
-
-      data xmp/ 1100.0d0, 1130.0d0, 1180.0d0,1230.0d0, 1290.0d0, 
-     & 1360.0d0,19*0.0d0 /
+c      
+      data sab12s/173650.0d0,  197650.0d0,  348650.0d0,443650.0d0/
+      data sab12j/173650.0d0,  221650.0d0,  523650.0d0,713650.0d0/
+      data sab12h/173650.0d0,  218650.0d0,  453650.0d0,573650.0d0/
+c
+      data xmp/
+     &     1100.0d0, 1130.0d0, 1180.0d0,1230.0d0, 1290.0d0, 1360.0d0,
+     &      20*.0d0 /
 c---------------------------------------
       sabs(2,1) = 0.
       sabj(2,1) = 0.
@@ -10265,6 +10353,13 @@ c---------------------------------------
           sabj(1,j)=sab11j(j)
           sabh(1,j)=sab11h(j)
  2011   continue
+      endif
+      if(law.eq.2012) then
+        do 2012 j=1,4
+          sabs(1,j)=sab12s(j)
+          sabj(1,j)=sab12j(j)
+          sabh(1,j)=sab12h(j)
+ 2012   continue
       endif
 c-----------------------------------------------
       credit=0.
@@ -10558,7 +10653,7 @@ c
       dimension adj(1987:1992),data(255)
 c     for 1990 this number is 3.43 (get from rate for over 50000 at end of
 c     of tax table). 1990 rate is 6.41%
-      data adj/ 3*3.150d0,3.430d0,2*3.70d0/
+      data adj/ 3*3.15d0,3.43d0,2*3.7d0/
       if(law.ge.1987.and.law.le.1992) then
        do 20 i=1,4
          temp(i)=0.
@@ -10576,7 +10671,7 @@ c     of tax table). 1990 rate is 6.41%
 c   NEW HAMPSHIRE
 c   State 30
 c
-c   Updated through 2011
+c   Updated through 2012
       subroutine nhtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -10603,64 +10698,86 @@ c   Updated through 2011
 c  NEW JERSEY
 c  State 31
 c
-c  Updated though 2010
+c  Updated though 2012
       subroutine njtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
 c   different rates apply for commutrs to penn or ny
-      dimension tab(2,3),tabown(2,3),tabs91(2,5),tabm91(2,6)
+      dimension tab(2,3),tabown(2,3)
+     &,tabs91(2,5),tabm91(2,6)
      &,tabs04(2,6),tabm04(2,7)
      &,tabs09(2,8),tabm09(2,9)
       dimension excl99(7),excl00(7),excl01(7),excl02(7),excl03(7)
       dimension data(255), comnew(255), rat94s(5), rat94m(6)
       dimension rat95s(5), rat95m(6), rat96s(5), rat96m(6)
-      dimension dedmin(1996:2011),procen(1996:2011),amount(1996:2011)
-      dimension eicrt(2000:2011)
-      data eicrt/.10d0,.150d0,.1750d0,5*.20d0,.2250d0,
-     &  .250d0,2*.20d0/
-      data rat94s/1.90d0,2.3750d0,4.750d0,6.1750d0,6.650d0/
-      data rat94m/1.90d0,2.3750d0,3.3250d0,4.750d0,6.1750d0,6.650d0/
-      data rat95s/1.70d0,2.1250d0,4.250d0,6.0130d0,6.580d0/
-      data rat95m/1.70d0,2.1250d0,2.9750d0,4.250d0,6.0130d0,6.580d0/
-      data rat96s/1.40d0,1.750d0,3.50d0,5.5250d0,6.370d0/
-      data rat96m/1.40d0,1.750d0,2.450d0,3.50d0,5.5250d0,6.370d0/
-      data tab/20000.0d0, 2.0d0, 50000.0d0, 2.50d0, 1.e20, 0.0d0/
-      data tabs91/ 20000.0d0, 2.0d0, 35000.0d0, 2.50d0, 40000.0d0,
-     & 5.0d0, 75000.0d0, 6.50d0,  1.e20, 7.0d0/
-      data tabs04/ 20000.0d0, 1.40d0, 35000.0d0, 1.750d0,40000.0d0,
-     & 3.50d0, 75000.0d0, 5.5250d0, 500000.0d0, 6.370d0, 1.e20,
-     & 8.970d0/
-      data tabm91/ 20000.0d0, 2.0d0, 50000.0d0, 2.50d0, 70000.0d0, 
-     & 3.50d0, 80000.0d0, 5.0d0,150000.0d0, 6.50d0, 1.e20, 7.0d0/
-      data tabm04/ 20000.0d0, 1.40d0  , 50000.0d0, 1.750d0,70000.0d0,
-     & 2.450d0, 80000.0d0,3.50d0, 150000.0d0, 5.5250d0,500000.0d0,
-     & 6.370d0, 1.e20, 8.970d0/
+      dimension dedmin(1996:2012),procen(1996:2012),amount(1996:2012)
+      dimension eicrt(2000:2012)
+      data eicrt/
+     &      .1d0,  .15d0,   .175d0, 5*.2d0, .225d0, .25d0,3*.2d0/
+      data rat94s/
+     &     1.9d0, 2.375d0, 4.75d0 , 6.175d0, 6.65d0/
+      data rat94m/
+     &     1.9d0, 2.375d0, 3.325d0, 4.75d0 , 6.175d0, 6.65d0/
+      data rat95s/
+     &     1.7d0, 2.125d0, 4.25d0 , 6.013d0, 6.580d0/
+      data rat95m/
+     &     1.7d0, 2.125d0, 2.975d0, 4.25d0 , 6.013d0, 6.58d0/
+      data rat96s/
+     &     1.4d0, 1.75d0 , 3.5d0  , 5.525d0, 6.37d0/
+      data rat96m/
+     &     1.4d0, 1.75d0 , 2.45d0 , 3.5d0  , 5.525d0,  6.37d0/
+      data tab/
+     &   20000.0d0, 2.0d0,  50000.0d0, 2.5d0,  1.e20,   .0d0/
+      data tabs91/ 
+     &   20000.0d0, 2.0d0,  35000.0d0, 2.5d0, 40000.0d0, 5.0d0,
+     &   75000.0d0, 6.5d0,  1.e20    , 7.0d0/
+      data tabs04/ 
+     &   20000.0d0, 1.4d0  ,  35000.0d0,  1.75d0, 40000.0d0, 3.5d0,
+     &   75000.0d0, 5.525d0,  500000.0d0, 6.37d0, 1.e20,     8.97d0/
+      data tabm91/
+     &   20000.0d0, 2.0d0  ,  50000.0d0 , 2.5d0 , 70000.0d0, 3.5d0,
+     &   80000.0d0, 5.0d0  , 150000.0d0 , 6.5d0,      1.e20, 7.0d0/
+      data tabm04/
+     &   20000.0d0, 1.4d0  ,  50000.0d0 , 1.75d0 , 70000.0d0, 2.45d0,
+     &   80000.0d0, 3.5d0  , 150000.0d0 , 5.525d0,500000.0d0, 6.37d0,
+     &       1.e20, 8.97d0/
 c 2009 
-      data tabs09/ 20000.0d0, 1.40d0, 35000.0d0, 1.750d0,40000.0d0,
-     & 3.50d0, 75000.0d0, 5.5250d0, 400000.0d0, 6.370d0,500000.0d0,
-     & 8.0d0  ,1000000.0d0,10.250d0, 1.e20, 10.750d0/
-      data tabm09/ 20000.0d0, 1.40d0  , 50000.0d0, 1.750d0,70000.0d0,
-     & 2.450d0, 80000.0d0,3.50d0,  150000.0d0,5.5250d0,400000.0d0,
-     & 6.370d0, 500000.0d0,8.0d0,1000000.0d0,10.250d0,1.e20,10.750d0/ 
-      data tabown/20000.0d0,3250.,50000.,2600.,1.e20,1857./
-      data excl99/7500.0d0, 10000.0d0, 5000.0d0, 2*7500.0d0,
-     & 5000.0d0, 7500.0d0/
-      data excl00/9375.0d0, 12500.0d0, 6250.0d0, 2*9375.0d0, 
-     & 6250.0d0, 9375.0d0/
-      data excl01/11250.0d0, 15000.0d0, 7500.0d0, 2*11250.0d0,
-     & 7500.0d0, 11250.0d0/
-      data excl02/13125.0d0, 17500.0d0, 8750.0d0, 2*13125.0d0, 
-     & 8750.0d0, 13125.0d0/
-      data excl03/15000.0d0, 20000.0d0,10000.0d0, 2*15000.0d0,
-     & 10000.0d0, 15000.0d0/
-      data dedmin/2500.0d0,5625.0d0,14*10000.0d0/
-      data procen/.50d0,.750d0,14*1.0d0/
-      data amount/25.0d0,37.50d0,14*50.0d0/
-      rt=0.
-      mst=data(2)
-      sep=data(3)
-      rescr=0.
+      data tabs09/ 
+     &   20000.0d0, 1.4d0  ,  35000.0d0 , 1.75d0 , 40000.0d0, 3.5d0,
+     &   75000.0d0, 5.525d0, 400000.0d0 , 6.37d0 ,500000.0d0, 8.0d0,
+     & 1000000.0d0,10.25d0 ,       1.e20,10.75d0/
+      data tabm09/ 
+     &   20000.0d0, 1.4d0  ,  50000.0d0 , 1.75d0 , 70000.0d0, 2.45d0,
+     &   80000.0d0, 3.5d0  , 150000.0d0 , 5.525d0,400000.0d0, 6.37d0,
+     &  500000.0d0, 8.0d0  ,1000000.0d0 ,10.25d0 ,     1.e20,10.75d0/ 
+      data tabown/
+     &   20000.0d0, 3250.0d0,  50000.0d0,  2600.0d0,  1.e20, 1857.0d0/
+      data excl99/
+     &   7500.0d0, 10000.0d0,   5000.0d0, 2*7500.0d0, 5000.0d0, 
+     &   7500.0d0/
+      data excl00/
+     &   9375.0d0, 12500.0d0,   6250.0d0, 2*9375.0d0, 6250.0d0,
+     &   9375.0d0/
+      data excl01/
+     &  11250.0d0, 15000.0d0,   7500.0d0,2*11250.0d0, 7500.0d0,
+     &  11250.0d0/
+      data excl02/
+     &  13125.0d0, 17500.0d0,   8750.0d0,2*13125.0d0, 8750.0d0,
+     &  13125.0d0/
+      data excl03/
+     &  15000.0d0, 20000.0d0,  10000.0d0,2*15000.0d0,10000.0d0,
+     &  15000.0d0/
+      data dedmin/
+     &   2500.0d0,  5625.0d0,15*10000.0d0/
+      data procen/
+     &      .5d0, .75d0, 15* 1.0d0/
+      data amount/
+     &    25.0d0,37.50d0,15*50.0d0/
+      rt = 0.
+      mst = data(2)
+      sep = data(3)
+      rescr = 0.
       rded = 0.
       pded = 0.
       ptax = data(51) + .18 * data(160)
@@ -10793,7 +10910,7 @@ c  State Tax  Calculation
           else
              call look(tabs04,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
           endif
-       else if (law.ge.2009) then
+       else if (law.eq.2009) then
           if(mst.eq.2.or.mst.eq.4)then
              call look(tabm09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
           else
@@ -10820,8 +10937,8 @@ c  1990 + Homestead Property Tax Rebate
 c  Taxpayers age 65 and over and/or totally or permanently disabled
         if(data(9)+data(10).gt.0) then
           reb = max(0.0d0,ptax - .05 * agi)
-          if(data(51).gt.0.) then
-            if(agi.le.35000.) then
+          if(data(51).gt.0) then
+            if(agi.le.35000) then
                rebate = max(150.0d0,min(500.0d0,reb))/sep
                if(law.ge.2001) rebate=max(150.0d0,min(775.0d0,reb))/sep
             else if(agi.gt.35000.and.agi.le.70000.) then
@@ -10879,7 +10996,7 @@ c a portion of prop.taxes or rent or to take a credit against their
 c income tax due.
 c
       if(law.ge.1996) then
-        pded =min(dedmin(law),procen(law)*ptax)
+        pded =min(dedmin(law)/sep,procen(law)*ptax)
 	exemp=(data(7)+data(9)+data(10))*1000.+data(8)*1500.
         edical=max(0.0d0,
      &	(data(47)+data(48)+data(49)-.02*max(0.0d0,agi)))
@@ -10906,11 +11023,11 @@ c
              endif
           endif 
         endif 
-        if((statax-statpr).ge.amount(law)/data(3)) then
+        if((statax-statpr).ge.amount(law)/sep) then
            taxinc = max(0.0d0,taxinc - pded)
            statax = statpr
 	else
-           if(data(51)+data(160).gt.0) pcred = amount(law)
+           if(data(51)+data(160).gt.0) pcred = amount(law)/sep
         endif
 	if(law.ge.2001.and.data(9)+data(10).lt.1.) then
           if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then
@@ -10937,14 +11054,14 @@ c  statax < 0. means you have got a rebate in 1990 - 1995
 c  NEW MEXICO
 c  State 32
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine nmtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
       dimension data(255), comnew(255)
-      dimension food(1977:1989),exlow(2,2006:2011)
+      dimension food(1977:1989),exlow(2,2006:2012)
       double precision low77(0:6,19),low81(0:6,21),low94(0:6,23),
      & low98(0:6,24),l77(2,19), l81(2,21) , l94(2,23), l98(2,24),
      & med,medexp,modagi
@@ -10959,13 +11076,14 @@ c  Updated through 2011
       dimension tab96m(2,8), tab98m(2,8), tab98s(2,10), tab98h(2,8)
       dimension tab03m(2,7), tab03s(2,10), tab03h(2,6)
       dimension tab04m(2,5), tab04s(2,6), tab04h(2,5)
-      dimension tab05m(2,4), tab05s(2,5), tab05h(2,4)
-      dimension tab06m(2,5), tab06s(2,6)
-      dimension tab08m(2,5), tab08s(2,6)
-      dimension foods(2,4) , foodm(2,4),chlim(1981:2011)
+      dimension tab05m(2,4), tab05s(2,4), tab05h(2,4)
+      dimension tab06m(2,4), tab06s(2,4)
+      dimension tab08m(2,4), tab08s(2,4)
+      dimension foods(2,4) , foodm(2,4),chlim(1981:2012)
       data exlow/27110.0d0,40667.0d0,
      7           36667.0d0,55000.0d0,
      8           36667.0d0,55000.0d0,
+     9           36667.0d0,55000.0d0,
      9           36667.0d0,55000.0d0,
      9           36667.0d0,55000.0d0,
      9           36667.0d0,55000.0d0/
@@ -10993,210 +11111,205 @@ c  Updated through 2011
      & 18000.0d0, 6.0d0, 20000.0d0, 6.50d0,
      & 25000.0d0, 7.0d0, 35000.0d0, 7.50d0, 50000.0d0, 8.0d0,
      & 100000.0d0, 8.50d0,  1.e20, 9.0d0/
-      data tabm/    2000.0d0, .0d0,  4000.0d0, .0d0,  6000.0d0,
-     & .0d0,  8000.0d0, .0d0,
-     & 10000.0d0, .0d0, 12000.0d0, .0d0, 14000.0d0, .0d0, 
-     & 16000.0d0, .0d0, 20000.0d0, .0d0,
-     & 24000.0d0, .0d0, 28000.0d0, .0d0, 32000.0d0, .0d0, 
-     & 36000.0d0, .0d0, 40000.0d0, .0d0,
-     & 50000.0d0, .0d0, 70000.0d0, .0d0,100000.0d0, .0d0,
-     & 200000.0d0,.0d0,  1.e20, .0d0/
-      data tabs/    1000.0d0, .0d0,  2000.0d0, .0d0,  3000.0d0,
-     & .0d0,  4000.0d0, .0d0,
-     & 5000.0d0, 0.0d0,  6000.0d0, 0.0d0,  7000.0d0, 0.0d0,
-     & 8000.0d0, 0.0d0, 10000.0d0, 0.0d0,
-     & 12000.0d0, 0.0d0, 14000.0d0, 0.0d0, 16000.0d0, 0.0d0,
-     & 18000.0d0, 0.0d0, 20000.0d0, 0.0d0,
-     & 25000.0d0, 0.0d0, 35000.0d0, 0.0d0, 50000.0d0, 0.0d0,
-     &100000.0d0, 0.0d0, 1.e20,  0.0d0/
-      data tabsp/   1000.0d0, 0.0d0,  2000.0d0, 0.0d0,  3000.0d0, 
-     & 0.0d0,  4000.0d0, 0.0d0,
-     & 5000.0d0, 0.0d0,  6000.0d0, 0.0d0,  7000.0d0, 0.0d0, 
-     & 8000.0d0, 0.0d0, 10000.0d0, 0.0d0,
-     & 12000.0d0, 0.0d0, 14000.0d0, 0.0d0, 16000.0d0, 0.0d0,
-     & 18000.0d0, 0.0d0, 20000.0d0, 0.0d0,
-     & 25000.0d0, 0.0d0, 35000.0d0, 0.0d0, 50000.0d0, 0.0d0,
-     & 100000.0d0, 0.0d0,  1.e20, 0.0d0/
-      data tab87m/  8000.0d0, 2.40d0, 16000.0d0, 3.80d0, 24000.0d0,
-     & 4.80d0, 36000.0d0, 5.90d0,
-     &             48000.0d0, 6.90d0, 64000.0d0, 7.70d0,
-     & 1.e20, 8.50d0/
-      data tab87h/  5200.0d0, 1.80d0, 10400.0d0, 3.0d0, 18000.0d0,
-     & 4.50d0, 28000.0d0, 5.80d0,
-     &             40000.0d0, 6.90d0, 52000.0d0, 7.70d0,
-     & 1.e20, 8.50d0/
-      data tab87s/  5200.0d0, 1.80d0, 10400.0d0, 3.0d0, 15600.0d0,
-     & 4.50d0, 23400.0d0, 5.80d0,
-     &             31200.0d0, 6.90d0, 41600.0d0, 7.70d0,
-     & 1.e20, 8.50d0/
-      data tab94m/  8000.0d0, 2.20d0, 16100.0d0, 3.20d0, 24000.0d0,
-     & 4.70d0, 36000.0d0, 6.0d0,
-     &             48100.0d0, 7.10d0, 64000.0d0, 7.90d0,
-     & 1.e20, 8.50d0/
-      data tab94s/  5500.0d0, 1.70d0, 11000.0d0, 3.0d0, 16000.0d0,
-     & 4.70d0, 27000.0d0, 6.0d0,
-     &             31200.0d0, 7.10d0, 41600.0d0, 7.90d0,
-     & 1.e20, 8.50d0/
-      data tab94h/  7000.0d0, 1.70d0, 14000.0d0, 3.20d0, 20000.0d0,
-     & 4.70d0, 33000.0d0, 6.0d0,
-     &             48100.0d0, 7.10d0, 64000.0d0, 7.90d0,
-     & 1.e20, 8.50d0/
+      data tabm/   
+     &     2000.0d0, .0d0,  4000.0d0, .0d0,  6000.0d0, .0d0,
+     &     8000.0d0, .0d0, 10000.0d0, .0d0, 12000.0d0, .0d0,
+     &    14000.0d0, .0d0, 16000.0d0, .0d0, 20000.0d0, .0d0,
+     &    24000.0d0, .0d0, 28000.0d0, .0d0, 32000.0d0, .0d0, 
+     &    36000.0d0, .0d0, 40000.0d0, .0d0, 50000.0d0, .0d0,
+     &    70000.0d0, .0d0,100000.0d0, .0d0,200000.0d0, .0d0,
+     &        1.e20, .0d0/
+      data tabs/    
+     &     1000.0d0, .0d0,  2000.0d0, .0d0,  3000.0d0, .0d0,
+     &     4000.0d0, .0d0,  5000.0d0, .0d0,  6000.0d0, .0d0,
+     &     7000.0d0, .0d0,  8000.0d0, .0d0, 10000.0d0, .0d0,
+     &    12000.0d0, .0d0, 14000.0d0, .0d0, 16000.0d0, .0d0,
+     &    18000.0d0, .0d0, 20000.0d0, .0d0, 25000.0d0, .0d0,
+     &    35000.0d0, .0d0, 50000.0d0, .0d0,100000.0d0, .0d0,
+     &        1.e20, .0d0/
+      data tabsp/   
+     &     1000.0d0, .0d0,  2000.0d0, .0d0,  3000.0d0, .0d0,
+     &     4000.0d0, .0d0,  5000.0d0, .0d0,  6000.0d0, .0d0,
+     &     7000.0d0, .0d0,  8000.0d0, .0d0, 10000.0d0, .0d0,
+     &    12000.0d0, .0d0, 14000.0d0, .0d0, 16000.0d0, .0d0,
+     &    18000.0d0, .0d0, 20000.0d0, .0d0, 25000.0d0, .0d0,
+     &    35000.0d0, .0d0, 50000.0d0, .0d0,100000.0d0, .0d0,
+     &        1.e20, .0d0/
+      data tab87m/  
+     &     8000.0d0, 2.4d0, 16000.0d0, 3.8d0, 24000.0d0, 4.8d0,
+     &    36000.0d0, 5.9d0, 48000.0d0, 6.9d0, 64000.0d0, 7.7d0,
+     &        1.e20, 8.5d0/
+      data tab87h/ 
+     &     5200.0d0, 1.8d0, 10400.0d0, 3.0d0, 18000.0d0, 4.5d0,
+     &    28000.0d0, 5.8d0, 40000.0d0, 6.9d0, 52000.0d0, 7.7d0,
+     &        1.e20, 8.5d0/
+      data tab87s/  
+     &     5200.0d0, 1.8d0, 10400.0d0, 3.0d0, 15600.0d0, 4.5d0,
+     &    23400.0d0, 5.8d0, 31200.0d0, 6.9d0, 41600.0d0, 7.7d0,
+     &        1.e20, 8.5d0/
+      data tab94m/  
+     &     8000.0d0, 2.2d0, 16100.0d0, 3.2d0, 24000.0d0, 4.7d0,
+     &    36000.0d0, 6.0d0, 48100.0d0, 7.1d0, 64000.0d0, 7.9d0,
+     &        1.e20, 8.5d0/
+      data tab94s/  
+     &     5500.0d0, 1.7d0, 11000.0d0, 3.0d0, 16000.0d0, 4.7d0,
+     &    27000.0d0, 6.0d0, 31200.0d0, 7.1d0, 41600.0d0, 7.9d0,
+     &        1.e20, 8.5d0/
+      data tab94h/  
+     &     7000.0d0, 1.7d0, 14000.0d0, 3.2d0, 20000.0d0, 4.7d0,
+     &    33000.0d0, 6.0d0, 48100.0d0, 7.1d0, 64000.0d0, 7.9d0,
+     &        1.e20, 8.5d0/
 c rates for 95-97  for single and head of households are the same
-      data tab95s/  5000.0d0, 1.70d0,  6000.0d0, 2.50d0, 10000.0d0,
-     & 3.20d0, 11000.0d0, 3.30d0,
-     & 15000.0d0, 4.70d0, 16000.0d0, 4.80d0, 26000.0d0, 6.0d0,
-     & 42000.0d0, 7.10d0, 65000.0d0, 7.90d0, 1.e20,  8.50d0/
-      data tab95h/  7000.0d0, 1.70d0,  8000.0d0, 3.10d0, 14000.0d0,
-     & 3.20d0, 20000.0d0, 4.70d0,
-     & 33000.0d0, 6.0d0 , 56000.0d0, 7.10d0, 83000.0d0, 7.90d0, 
-     & 1.e20,  8.50d0/
-      data tab95m/  7000.0d0, 2.20d0,  8000.0d0, 2.30d0, 16000.0d0,
-     & 3.20d0, 23000.0d0, 4.70d0,
-     & 24000.0d0, 4.80d0, 40000.0d0, 6.0d0 , 56000.0d0, 7.10d0,
-     & 88000.0d0, 7.90d0, 1.e20,  8.50d0/
-      data tab95e/  3000.0d0, 2.20d0,  4000.0d0, 2.30d0, 8000.0d0,
-     & 3.20d0, 12000.0d0, 4.70d0,
-     & 20000.0d0, 6.0d0 , 32000.0d0, 7.10d0, 50000.0d0,7.90d0,
-     & 1.e20,  8.50d0/
-      data tab96m/  7000.0d0, 1.70d0,  8000.0d0, 1.80d0, 
-     & 16000.0d0, 3.20d0, 24000.0d0, 4.70d0,
-     & 40000.0d0, 6.0d0 , 64000.0d0, 7.10d0,100000.0d0, 
-     & 7.90d0, 1.e20,  8.50d0/
-      data tab98s/  5000.0d0, 1.70d0,  6000.0d0, 2.50d0, 
-     & 10000.0d0, 3.20d0, 11000.0d0, 3.30d0,
-     & 15000.0d0, 4.70d0, 16000.0d0, 4.80d0, 26000.0d0, 6.0d0,
-     & 42000.0d0, 7.10d0, 65000.0d0, 7.90d0, 1.e20,  8.20d0/
-      data tab03s/  1000.0d0, 1.60d0,  5000.0d0, 1.70d0,
-     & 6000.0d0, 2.40d0, 11000.0d0, 3.20d0,
-     & 12000.0d0, 4.60d0, 16000.0d0, 4.70d0, 26000.0d0, 
-     & 6.0d0 , 27000.0d0, 7.0d0 ,
-     & 42000.0d0, 7.10d0, 1.e20,  7.70d0/
-      data tab04s/  5000.0d0, 1.70d0,  6000.0d0, 2.40d0,
-     & 11000.0d0, 3.20d0, 16000.0d0, 4.70d0,
-     & 26000.0d0, 6.0d0, 1.e20,  6.80d0/
-      data tab05s/  5000.0d0, 1.70d0,  6000.0d0, 2.40d0,
-     & 11000.0d0, 3.20d0, 16000.0d0, 4.70d0,1.e20, 5.70d0/
-      data tab06s/  1000.0d0, 1.60d0, 5000.0d0, 1.70d0,
-     & 6000.0d0, 2.40d0, 11000.0d0, 3.20d0,
-     &             16000.0d0, 4.70d0, 1.e20, 5.30d0/
-      data tab08s/  1000.0d0, 1.60d0, 5000.0d0, 1.70d0,  6000.0d0,
-     & 2.40d0, 11000.0d0, 3.20d0,
-     &             16000.0d0, 4.70d0, 1.e20, 4.90d0/
-      data tab98h/  7000.0d0, 1.70d0,  8000.0d0, 3.10d0, 14000.0d0,
-     & 3.20d0, 20000.0d0, 4.70d0,
-     &             33000.0d0, 6.0d0 , 56000.0d0, 7.10d0,
-     & 83000.0d0, 7.90d0, 1.e20,  8.20d0/
-      data tab03h/  7000.0d0, 1.70d0,  14000.0d0, 3.20d0,
-     & 20000.0d0, 4.70d0, 33000.0d0, 6.0d0 ,  53000.0d0,
-     & 7.10d0, 1.e20,  7.70d0/
-      data tab04h/  7000.0d0, 1.70d0,  14000.0d0, 3.20d0,
-     & 20000.0d0, 4.70d0,
-     &             33000.0d0, 6.0d0 ,  1.e20,  6.80d0/
-      data tab05h/  7000.0d0, 1.70d0,  14000.0d0, 3.20d0,
-     & 20000.0d0, 4.70d0,1.e20,  5.70d0/
-      data tab98m/  7000.0d0, 1.70d0,  8000.0d0, 1.80d0,
-     & 16000.0d0, 3.20d0, 24000.0d0, 4.70d0,
-     &             40000.0d0, 6.0d0 , 64000.0d0, 7.10d0,
-     & 100000.0d0, 7.90d0, 1.e20,  8.20d0/
-      data tab03m/ 7000.0d0,1.70d0,8000.0d0,3.10d0,16000.0d0,
-     & 3.20d0,23000.0d0,4.70d0,40000.0d0,6.0d0,63000.0d0,
-     & 7.10d0,1.e20,7.70d0/
-      data tab04m/ 8000.0d0,1.70d0,16000.0d0,3.20d0,
-     & 24000.0d0,4.70d0, 40000.0d0,6.0d0,1.e20,6.80d0/
-      data tab05m/ 8000.0d0,1.70d0,16000.0d0,3.20d0,24000.0d0,
-     & 4.70d0,  1.e20,5.70d0/
-      data tab06m/ 1000.0d0,1.60d0, 8000.0d0,1.70d0,16000.0d0,
-     & 3.20d0,24000.0d0,4.70d0, 1.e20,5.30d0/
-       data tab08m/ 1000.0d0,1.60d0, 8000.0d0,1.70d0,16000.0d0,
-     & 3.20d0,24000.0d0,4.70d0, 1.e20,4.90d0/
-      data eldm85/    30000.0d0, 6000.0d0, 33000.0d0, 5000.0d0,
-     & 36000.0d0, 4000.0d0, 39000.0d0, 3000.0d0, 42000.0d0,
-     & 2000.0d0, 45000.0d0, 1000.0d0,  1.e20,    0.0d0/
-      data elds85/    18000.0d0, 6000.0d0, 19500.0d0, 5000.0d0
-     & , 21000.0d0, 4000.0d0,
-     & 22500.0d0, 3000.0d0, 24000.0d0, 2000.0d0, 25500.0d0, 
-     & 1000.0d0,  1.e20,    0.0d0/
-      data eldp85/    15000.0d0, 6000.0d0, 16500.0d0, 5000.0d0,
-     & 18000.0d0, 4000.0d0,
-     & 19500.0d0, 3000.0d0, 21000.0d0, 2000.0d0, 22500.0d0,
-     & 1000.0d0,  1.e20,    0.0d0/
-      data eldm87/    30000.0d0, 8000.0d0, 33000.0d0, 7000.0d0,
-     & 36000.0d0, 6000.0d0,
-     & 39000.0d0, 5000.0d0, 42000.0d0, 4000.0d0, 45000.0d0,
-     & 3000.0d0, 48000.0d0, 2000.0d0,
-     & 51000.0d0, 1000.0d0,  1.e20,    0.0d0/
-      data elds87/    18000.0d0, 8000.0d0, 19500.0d0, 7000.0d0,
-     & 21000.0d0, 6000.0d0, 22500.0d0, 5000.0d0, 24000.0d0, 
-     & 4000.0d0, 25500.0d0, 3000.0d0, 27000.0d0, 2000.0d0,
-     & 28500.0d0, 1000.0d0,  1.e20,    0.0d0/
-      data eldp87/    15000.0d0, 8000.0d0, 16500.0d0, 7000.0d0,
-     & 18000.0d0, 6000.0d0, 19500.0d0, 5000.0d0, 21000.0d0,
-     & 4000.0d0, 22500.0d0, 3000.0d0, 24000.0d0, 2000.0d0,
-     & 25500.0d0, 1000.0d0,  1.e20,    0.0d0/
+      data tab95s/  
+     &     5000.0d0, 1.7d0,  6000.0d0, 2.5d0, 10000.0d0, 3.2d0,
+     &    11000.0d0, 3.3d0, 15000.0d0, 4.7d0, 16000.0d0, 4.8d0,
+     &    26000.0d0, 6.0d0, 42000.0d0, 7.1d0, 65000.0d0, 7.9d0,
+     &        1.e20, 8.5d0/
+      data tab95h/  
+     &     7000.0d0, 1.7d0,  8000.0d0, 3.1d0, 14000.0d0, 3.2d0,
+     &    20000.0d0, 4.7d0, 33000.0d0, 6.0d0, 56000.0d0, 7.1d0,
+     &    83000.0d0, 7.9d0,     1.e20, 8.5d0/
+      data tab95m/ 
+     &     7000.0d0, 2.0d0,  8000.0d0, 2.3d0, 16000.0d0, 3.2d0,
+     &    23000.0d0, 4.7d0, 24000.0d0, 4.8d0, 40000.0d0, 6.0d0,
+     &    56000.0d0, 7.1d0, 88000.0d0, 7.9d0,     1.e20, 8.5d0/
+      data tab95e/ 
+     &     3000.0d0, 2.2d0,  4000.0d0, 2.3d0, 8000.0d0, 3.2d0,
+     &    12000.0d0, 4.7d0, 20000.0d0, 6.0d0,32000.0d0, 7.1d0,
+     &    50000.0d0, 7.9d0,     1.e20, 8.5d0/
+      data tab96m/  
+     &     7000.0d0, 1.7d0,  8000.0d0, 1.8d0, 16000.0d0, 3.2d0,
+     &    24000.0d0, 4.7d0, 40000.0d0, 6.0d0, 64000.0d0, 7.1d0,
+     &   100000.0d0, 7.9d0,     1.e20, 8.5d0/
+      data tab98s/  
+     &     5000.0d0, 1.7d0,  6000.0d0, 2.5d0, 10000.0d0, 3.2d0,
+     &    11000.0d0, 3.3d0, 15000.0d0, 4.7d0, 16000.0d0, 4.8d0,
+     &    26000.0d0, 6.0d0, 42000.0d0, 7.1d0, 65000.0d0, 7.9d0,
+     &        1.e20, 8.2d0/
+      data tab03s/  
+     &     1000.0d0, 1.6d0,  5000.0d0, 1.7d0, 6000.0d0, 2.4d0,
+     &    11000.0d0, 3.2d0, 12000.0d0, 4.6d0,16000.0d0, 4.7d0,
+     &    26000.0d0, 6.0d0, 27000.0d0, 7.0d0,42000.0d0, 7.1d0,
+     &        1.e20, 7.7d0/
+      data tab04s/  
+     &     5000.0d0, 1.7d0,   6000.0d0, 2.4d0,  11000.0d0, 3.2d0,
+     &    16000.0d0, 4.7d0,  26000.0d0, 6.0d0,      1.e20, 6.8d0/
+      data tab05s/  
+     &     5500.0d0,  1.7d0, 11000.0d0, 3.2d0,  16000.0d0, 4.7d0,
+     &        1.e20,  5.7d0/
+      data tab06s/ 
+     &     5500.0d0,  1.7d0, 11000.0d0, 3.2d0,  16000.0d0, 4.7d0,
+     &        1.e20,  5.3d0/
+      data tab08s/  
+     &     5000.0d0, 1.7d0,  11000.0d0, 3.2d0,  16000.0d0, 4.7d0,
+     &        1.e20, 4.9d0/
+      data tab98h/  
+     &     7000.0d0, 1.7d0,   8000.0d0, 3.1d0,  14000.0d0, 3.2d0,
+     &    20000.0d0, 4.7d0,  33000.0d0, 6.0d0,  56000.0d0, 7.1d0,
+     &    83000.0d0, 7.9d0,      1.e20, 8.2d0/
+      data tab03h/ 
+     &     7000.0d0, 1.7d0,  14000.0d0, 3.2d0, 20000.0d0, 4.7d0,
+     &    33000.0d0, 6.0d0,  53000.0d0, 7.1d0,     1.e20, 7.7d0/
+      data tab04h/  
+     &     7000.0d0, 1.7d0,  14000.0d0, 3.2d0, 20000.0d0, 4.7d0,
+     &    33000.0d0, 6.0d0,      1.e20,  6.8d0/
+      data tab05h/  
+     &     7000.0d0, 1.7d0,  14000.0d0, 3.2d0, 20000.0d0, 4.7d0,
+     &        1.e20, 5.7d0/
+      data tab98m/  
+     &     7000.0d0, 1.7d0,   8000.0d0, 1.8d0, 16000.0d0, 3.2d0,
+     &    24000.0d0, 4.7d0,  40000.0d0, 6.0d0, 64000.0d0, 7.1d0,
+     &   100000.0d0, 7.9d0,      1.e20, 8.2d0/
+      data tab03m/ 
+     &     7000.0d0, 1.7d0,   8000.0d0, 3.1d0, 16000.0d0, 3.2d0,
+     &    23000.0d0, 4.7d0,  40000.0d0, 6.0d0, 63000.0d0, 7.1d0,
+     &        1.e20, 7.7d0/
+      data tab04m/ 
+     &     8000.0d0, 1.7d0,  16000.0d0, 3.2d0, 24000.0d0, 4.7d0,
+     &    40000.0d0, 6.0d0,      1.e20, 6.8d0/
+      data tab05m/ 
+     &     8000.0d0, 1.7d0, 16000.0d0, 3.2d0, 24000.0d0, 4.70d0,
+     &        1.e20, 5.7d0/
+      data tab06m/ 
+     &     8000.0d0, 1.7d0, 16000.0d0, 3.2d0, 24000.0d0, 4.7d0,
+     &        1.e20, 5.3d0/
+      data tab08m/ 
+     &     8000.0d0, 1.7d0, 16000.0d0, 3.2d0, 24000.0d0, 4.7d0,
+     &     1.e20   , 4.9d0/
+      data eldm85/ 
+     &  30000.0d0, 6000.0d0, 33000.0d0, 5000.0d0, 36000.0d0, 4000.0d0,
+     &  39000.0d0, 3000.0d0, 42000.0d0, 2000.0d0, 45000.0d0, 1000.0d0,
+     &      1.e20,     .0d0/
+      data elds85/ 
+     &  18000.0d0, 6000.0d0, 19500.0d0, 5000.0d0, 21000.0d0, 4000.0d0,
+     &  22500.0d0, 3000.0d0, 24000.0d0, 2000.0d0, 25500.0d0, 1000.0d0,
+     &      1.e20,     .0d0/
+      data eldp85/
+     &  15000.0d0, 6000.0d0, 16500.0d0, 5000.0d0, 18000.0d0, 4000.0d0,
+     &  19500.0d0, 3000.0d0, 21000.0d0, 2000.0d0, 22500.0d0, 1000.0d0,
+     &      1.e20,     .0d0/
+      data eldm87/
+     &   30000.0d0, 8000.0d0, 33000.0d0, 7000.0d0, 36000.0d0, 6000.0d0,
+     &   39000.0d0, 5000.0d0, 42000.0d0, 4000.0d0, 45000.0d0, 3000.0d0,
+     &   48000.0d0, 2000.0d0, 51000.0d0, 1000.0d0,  1.e20,        .0d0/
+      data elds87/    
+     &   18000.0d0, 8000.0d0, 19500.0d0, 7000.0d0, 21000.0d0, 6000.0d0,
+     &   22500.0d0, 5000.0d0, 24000.0d0, 4000.0d0, 25500.0d0, 3000.0d0,
+     &   27000.0d0, 2000.0d0, 28500.0d0, 1000.0d0,  1.e20,        .0d0/
+      data eldp87/ 
+     &   15000.0d0, 8000.0d0, 16500.0d0, 7000.0d0, 18000.0d0, 6000.0d0,
+     &   19500.0d0, 5000.0d0, 21000.0d0, 4000.0d0, 22500.0d0, 3000.0d0,
+     &   24000.0d0, 2000.0d0, 25500.0d0, 1000.0d0,  1.e20,        .0d0/
       data proptb /    
-     &  1000.0d0, 20.0d0, 2000.0d0, 25.0d0, 3000.0d0, 30.0d0,
-     &  4000.0d0, 35.0d0, 5000.0d0, 40.0d0, 6000.0d0, 45.0d0,
-     &  7000.0d0, 50.0d0, 8000.0d0, 55.0d0, 9000.0d0, 60.0d0,
-     & 10000.0d0, 75.0d0,11000.0d0, 90.0d0,12000.0d0,105.0d0,
-     & 13000.0d0,120.0d0,14000.0d0,135.0d0,15000.0d0,150.0d0,
-     & 16000.0d0,180.0d0,  1.e20, 0.0d0/
+     &     1000.0d0, 20.0d0, 2000.0d0, 25.0d0, 3000.0d0, 30.0d0,
+     &     4000.0d0, 35.0d0, 5000.0d0, 40.0d0, 6000.0d0, 45.0d0,
+     &     7000.0d0, 50.0d0, 8000.0d0, 55.0d0, 9000.0d0, 60.0d0,
+     &    10000.0d0, 75.0d0,11000.0d0, 90.0d0,12000.0d0,105.0d0,
+     &    13000.0d0,120.0d0,14000.0d0,135.0d0,15000.0d0,150.0d0,
+     &    16000.0d0,180.0d0,  1.e20, 0.0d0/
       data low77/ 
-     &  501.0d0, 87.0d0,103.0d0,115.0d0,125.0d0,132.0d0,209.0d0,
-     & 1001.0d0,102.0d0,131.0d0,152.0d0,172.0d0,187.0d0,307.0d0,
-     & 1501.0d0, 91.0d0,127.0d0,156.0d0,184.0d0,204.0d0,347.0d0,
-     & 2001.0d0, 68.0d0,111.0d0,146.0d0,183.0d0,209.0d0,362.0d0,
-     & 2501.0d0, 39.0d0, 89.0d0,128.0d0,173.0d0,203.0d0,363.0d0,
-     & 3001.0d0, 10.0d0, 60.0d0,106.0d0,157.0d0,192.0d0,354.0d0,
-     & 3501.0d0,  5.0d0, 29.0d0, 79.0d0,137.0d0,177.0d0,336.0d0,
-     & 4001.0d0,  3.0d0,  5.0d0, 49.0d0,115.0d0,158.0d0,314.0d0,
-     & 4501.0d0,   0.0d0, 4.0d0, 17.0d0, 89.0d0,136.0d0,288.0d0,
-     & 5001.0d0,   0.0d0, 3.0d0,  8.0d0, 62.0d0,113.0d0,255.0d0,
-     & 5501.0d0,   0.0d0, 0.0d0,  4.0d0, 33.0d0, 89.0d0,220.0d0,
-     & 6001.0d0,   0.0d0, 0.0d0,  3.0d0, 13.0d0, 62.0d0,183.0d0,
-     & 6501.0d0,   0.0d0, 0.0d0,  0.0d0,  7.0d0, 34.0d0,143.0d0,
-     & 7001.0d0,   0.0d0, 0.0d0,  0.0d0,  3.0d0, 15.0d0,112.0d0,
-     & 7501.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  8.0d0, 83.0d0,
-     & 8001.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  4.0d0, 52.0d0,
-     & 8501.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  0.0d0, 21.0d0,
-     & 9001.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  0.0d0,  5.0d0,
-     & 1.e20,      0.0d0, 0.0d0,  0.0d0,  0.0d0,  0.0d0,  0.0d0/
-      data low81/  501.0d0, 105.0d0, 120.0d0, 130.0d0, 140.0d0,
-     & 150.0d0, 230.0d0,
-     &            1001.0d0, 130.0d0, 155.0d0, 180.0d0, 205.0d0,
-     & 225.0d0, 325.0d0,
-     &            1501.0d0, 120.0d0, 160.0d0, 195.0d0, 230.0d0,
-     & 250.0d0, 355.0d0,
-     &            2001.0d0, 110.0d0, 155.0d0, 190.0d0, 235.0d0,
-     & 265.0d0, 370.0d0,
-     &            2501.0d0,  80.0d0, 135.0d0, 180.0d0, 225.0d0,
-     & 260.0d0, 375.0d0,
-     &            3001.0d0,  50.0d0, 110.0d0, 160.0d0, 215.0d0,
-     & 245.0d0, 365.0d0,
-     &            3501.0d0,  30.0d0,  80.0d0, 135.0d0, 200.0d0, 
-     & 240.0d0, 345.0d0,
-     &            4001.0d0,  20.0d0,  50.0d0, 105.0d0, 185.0d0,
-     & 230.0d0, 320.0d0,
-     &            4501.0d0,  10.0d0,  30.0d0,  75.0d0, 160.0d0, 
-     & 210.0d0, 290.0d0,
-     &            5001.0d0,   5.0d0,  15.0d0,  50.0d0, 135.0d0,
-     & 190.0d0, 270.0d0,
-     &            5501.0d0,   0.0d0,  10.0d0,  30.0d0, 115.0d0,
-     & 160.0d0, 230.0d0,
-     &            6001.0d0,   0.0d0,   5.0d0,  15.0d0,  80.0d0,
-     & 140.0d0, 190.0d0,
-     &            6501.0d0,   0.0d0,   0.0d0,  10.0d0,  50.0d0,
-     & 120.0d0, 150.0d0,
-     &            7001.0d0,   0.0d0,   0.0d0,   5.0d0,  35.0d0,  
-     & 95.0d0, 120.0d0,
-     &            7501.0d0,   0.0d0,   0.0d0,   0.0d0,  25.0d0,
-     & 65.0d0,  90.0d0,
-     & 8001.0d0, 3*0.0d0,15.0d0,40.0d0, 60.0d0,8501.0d0,3*0.0d0,
-     & 5.0d0,25.0d0,45.0d0,
-     & 9001.0d0, 4*0.0d0, 15.0d0,30.0d0, 9501.0d0,4*0.0d0,
-     & 5.0d0,20.0d0,
-     &10001.0d0, 5*0.0d0,10.0d0, 1.e20,6*0.0d0/
-      data low94/  501.0d0, 120.0d0, 150.0d0, 175.0d0, 200.0d0,
-     & 225.0d0, 320.0d0,
+     &     501.0d0, 87.0d0,103.0d0,115.0d0,125.0d0,132.0d0,209.0d0,
+     &    1001.0d0,102.0d0,131.0d0,152.0d0,172.0d0,187.0d0,307.0d0,
+     &    1501.0d0, 91.0d0,127.0d0,156.0d0,184.0d0,204.0d0,347.0d0,
+     &    2001.0d0, 68.0d0,111.0d0,146.0d0,183.0d0,209.0d0,362.0d0,
+     &    2501.0d0, 39.0d0, 89.0d0,128.0d0,173.0d0,203.0d0,363.0d0,
+     &    3001.0d0, 10.0d0, 60.0d0,106.0d0,157.0d0,192.0d0,354.0d0,
+     &    3501.0d0,  5.0d0, 29.0d0, 79.0d0,137.0d0,177.0d0,336.0d0,
+     &    4001.0d0,  3.0d0,  5.0d0, 49.0d0,115.0d0,158.0d0,314.0d0,
+     &    4501.0d0,   0.0d0, 4.0d0, 17.0d0, 89.0d0,136.0d0,288.0d0,
+     &    5001.0d0,   0.0d0, 3.0d0,  8.0d0, 62.0d0,113.0d0,255.0d0,
+     &    5501.0d0,   0.0d0, 0.0d0,  4.0d0, 33.0d0, 89.0d0,220.0d0,
+     &    6001.0d0,   0.0d0, 0.0d0,  3.0d0, 13.0d0, 62.0d0,183.0d0,
+     &    6501.0d0,   0.0d0, 0.0d0,  0.0d0,  7.0d0, 34.0d0,143.0d0,
+     &    7001.0d0,   0.0d0, 0.0d0,  0.0d0,  3.0d0, 15.0d0,112.0d0,
+     &    7501.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  8.0d0, 83.0d0,
+     &    8001.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  4.0d0, 52.0d0,
+     &    8501.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  0.0d0, 21.0d0,
+     &    9001.0d0,   0.0d0, 0.0d0,  0.0d0,  0.0d0,  0.0d0,  5.0d0,
+     &       1.e20,    .0d0,  .0d0,   .0d0,   .0d0,   .0d0,   .0d0/
+      data low81/  
+     &   501.0d0, 105.0d0, 120.0d0, 130.0d0, 140.0d0, 150.0d0, 230.0d0,
+     &  1001.0d0, 130.0d0, 155.0d0, 180.0d0, 205.0d0, 225.0d0, 325.0d0,
+     &  1501.0d0, 120.0d0, 160.0d0, 195.0d0, 230.0d0, 250.0d0, 355.0d0,
+     &  2001.0d0, 110.0d0, 155.0d0, 190.0d0, 235.0d0, 265.0d0, 370.0d0,
+     &  2501.0d0,  80.0d0, 135.0d0, 180.0d0, 225.0d0, 260.0d0, 375.0d0,
+     &  3001.0d0,  50.0d0, 110.0d0, 160.0d0, 215.0d0, 245.0d0, 365.0d0,
+     &  3501.0d0,  30.0d0,  80.0d0, 135.0d0, 200.0d0, 240.0d0, 345.0d0,
+     &  4001.0d0,  20.0d0,  50.0d0, 105.0d0, 185.0d0, 230.0d0, 320.0d0,
+     &  4501.0d0,  10.0d0,  30.0d0,  75.0d0, 160.0d0, 210.0d0, 290.0d0,
+     &  5001.0d0,   5.0d0,  15.0d0,  50.0d0, 135.0d0, 190.0d0, 270.0d0,
+     &  5501.0d0,   0.0d0,  10.0d0,  30.0d0, 115.0d0, 160.0d0, 230.0d0,
+     &  6001.0d0,   0.0d0,   5.0d0,  15.0d0,  80.0d0, 140.0d0, 190.0d0,
+     &  6501.0d0,   0.0d0,   0.0d0,  10.0d0,  50.0d0, 120.0d0, 150.0d0,
+     &  7001.0d0,   0.0d0,   0.0d0,   5.0d0,  35.0d0,  95.0d0, 120.0d0,
+     &  7501.0d0,   0.0d0,   0.0d0,   0.0d0,  25.0d0,  65.0d0,  90.0d0,
+     &  8001.0d0, 3*0.0d0,  15.0d0,  40.0d0,  60.0d0,
+     &  8501.0d0, 3*0.0d0,   5.0d0,  25.0d0,  45.0d0,
+     &  9001.0d0, 4*0.0d0,  15.0d0,  30.0d0, 
+     &  9501.0d0, 4*0.0d0,   5.0d0,  20.0d0,
+     & 10001.0d0, 5*0.0d0,  10.0d0, 1.e20,6*0.0d0/
+      data low94/  
+     &  501.0d0, 120.0d0, 150.0d0, 175.0d0, 200.0d0, 225.0d0, 320.0d0,
      & 1001.0d0, 135.0d0, 185.0d0, 225.0d0, 265.0d0, 300.0d0, 415.0d0,
      & 1501.0d0, 135.0d0, 190.0d0, 235.0d0, 290.0d0, 325.0d0, 435.0d0,
      & 2001.0d0, 135.0d0, 190.0d0, 235.0d0, 290.0d0, 325.0d0, 450.0d0,
@@ -11263,8 +11376,9 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
      & 14.0d0,1.e20,0.0d0/
       data amed/4*5.0d0,9*7.50d0,5*0.0d0/
       data adf/4*1.0d0,.74410d0,.66410d0,4*.8670d0,8*1.0d0/
-      data chlim/9*13936.0d0,15808.0d0,5*17680.0d0,18200.0d0,
-     & 20137.0d0,10*21424.0d0, 27248.0d0,3*30160.0d0/
+      data chlim/
+     &     9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,
+     &       20137.0d0,10*21424.0d0,    27248.0d0,4*30160.0d0/
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -11397,7 +11511,7 @@ c single
            else if(law.eq.2004) then
              call look(tab04s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
            else if(law.eq.2005) then
-             call look(tab05s,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
+             call look(tab05s,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
            endif
 c head of household
         else if(mstat.eq.2) then
@@ -11445,18 +11559,18 @@ c married
       else if (law.ge.2006) then
         if(mst.eq.1) then
 	   if(law.eq.2006.or.law.eq.2007) then
-             call look(tab06s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+             call look(tab06s,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
            else if(law.ge.2008) then
-	     call look(tab08s,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
+	     call look(tab08s,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
            endif
         else
-           taxy = taxinc*data(3)
+           taxy = taxinc*sep
 	   if(law.eq.2006.or.law.eq.2007) then
-             call look(tab06m,taxy,5,n,statax,1.0d00,0.0d0,rt,data)
+             call look(tab06m,taxy,4,n,statax,1.0d00,0.0d0,rt,data)
            else if(law.ge.2008) then
-             call look(tab08m,taxy,5,n,statax,1.0d00,0.0d0,rt,data) 
+             call look(tab08m,taxy,4,n,statax,1.0d00,0.0d0,rt,data) 
            endif   
-           statax = statax/data(3)
+           statax = statax/sep
         endif
       endif
 c  all credits are refundable
@@ -11548,10 +11662,10 @@ c   Updated through 2011
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/rates/mrate
       double precision mrate,famded, lowfam(2,9)
-      dimension data(255),comnew(255),aif92(1991:2011)
+      dimension data(255),comnew(255),aif92(1991:2012)
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)
 c tax rates for NY State Tax
-      dimension tab(2,15), tab86(2,13),chld96(2,12),earate(1994:2011)
+      dimension tab(2,15), tab86(2,13),chld96(2,12),earate(1994:2012)
       dimension tab87m(2,8), tab87s(2,8),tab87h(2,8)
       dimension tab88m(2,7), tab88s(2,7), tab88h(2,7), ptab85(2,8)
       dimension tab89m(2,5), tab89s(2,5), tab89h(2,5)
@@ -11562,185 +11676,232 @@ c tax rates for NY State Tax
       dimension tab04m(2,7), tab04s(2,7), tab04h(2,7)
       dimension tab06m(2,5), tab06s(2,5), tab06h(2,5)
       dimension tab09m(2,7), tab09s(2,7), tab09h(2,7)
+      dimension tab12m(2,8), tab12s(2,8), tab12h(2,8)
       dimension pmxt78(2,4), emax78(2,4), ptab78(2,4), etab78(2,4)
       dimension emax81(2,3), ptab81(2,4), etab81(2,5), ptab82(2,5)
-      dimension ed(2001:2011), perc(2001:2011)
+      dimension ed(2001:2012), perc(2001:2012)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),
      & max86(2,6),old(2,18),young(2,18)
       dimension stdr(1977:1984),stdmax(1977:1984)
-      dimension stdm(1977:2011),stds(1977:2011),stdh(1977:2011)
-      dimension xded(7),xmp(1977:2011)
+      dimension stdm(1977:2012),stds(1977:2012),stdh(1977:2012)
+      dimension xded(7),xmp(1977:2012)
       dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)
       integer sep
-      data perc/ .250d0,.500d0,.750d0,8*1.0d0/
-      data ed/ 50.0d0,100.0d0,150.0d0,8*200.0d0/
-      data earate/ .0750d0, .10d0, 4 * .20d0, .2250d0, .250d0,
-     & .2750d0, 9*.30d0/
-      data aif92/ 1.0d0,
-     &        1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0, 1.17950d0,
-     & 1.2120d0, 1.2450d0,
-     &           1.2660d0 , 1.28950d0, 1.32950d0,1.3730d0,1.3950d0,
-     & 1.4270d0,1.45950d0,
-     & 1.5050d0 , 1.5640d0 , 1.59950d0,1.6680d0,2*1.69550d0/
-      data lowfam/    31000.0d0,    0.0d0, 32000.0d0,  500.0d0,
-     & 33000.0d0, 1000.0d0, 34000.0d0, 1500.0d0, 35000.0d0,
-     & 2000.0d0, 36000.0d0, 2500.0d0, 37000.0d0,    0.0d0,
-     & 38000.0d0,  0.0d0,  1.e20,  1.e20/
-      data hifam1/    31000.0d0, 3000.0d0, 32000.0d0, 2500.0d0,
-     &  33000.0d0, 2000.0d0, 34000.0d0, 1500.0d0, 35000.0d0,
-     &  1000.0d0, 36000.0d0,  500.0d0,  1.e20,    0.0d0/
-      data hifam2/    31000.0d0, 4000.0d0, 32000.0d0, 3500.0d0,
-     & 33000.0d0, 3000.0d0,
-     & 34000.0d0, 2500.0d0, 35000.0d0, 2000.0d0, 36000.0d0,
-     & 1500.0d0, 37000.0d0, 1000.0d0,
-     & 38000.0d0,  500.0d0,  1.e20,    0.0d0/
-      data chld96/   10000.0d0, .30d0  , 10400.0d0, .2950d0,
-     & 10800.0d0, .2850d0,
-     & 11200.0d0,.2750d0, 11600.0d0, .2650d0, 12000.0d0,
-     & .2550d0, 12400.0d0, .2450d0,
-     & 12800.0d0,.2350d0, 13200.0d0, .2250d0, 13600.0d0, 
-     & .2150d0, 13999.0d0, .2050d0,  1.e20,.20d0  /
-      data tab/      1000.0d0,  2.0d0,  3000.0d0,  3.0d0,
-     &  5000.0d0,  4.0d0,  7000.0d0,  5.0d0,
-     &  9000.0d0,  6.0d0, 11000.0d0,  7.0d0, 13000.0d0,
-     & 8.0d0, 15000.0d0,  9.0d0, 17000.0d0, 10.0d0,
-     & 19000.0d0, 11.0d0, 21000.0d0, 12.0d0, 23000.0d0, 
-     & 13.0d0, 25000.0d0,  0.0d0, 30000.0d0,  0.0d0,
-     &  1.e20,  0.0d0/
-      data tab86/    1000.0d0,  2.0d0,  3000.0d0,  3.0d0,
-     &  5000.0d0,  4.0d0,  7000.0d0,  5.0d0,
-     &  9000.0d0,  6.0d0, 11000.0d0,  7.0d0, 13500.0d0,
-     & 8.0d0, 16000.0d0,  9.0d0, 18500.0d0, 10.0d0,
-     & 21000.0d0, 11.0d0, 23500.0d0, 12.0d0, 26000.0d0,
-     & 13.0d0,  1.e20, 13.50d0/
-      data tab87m/   1700.0d0,  2.0d0,  5000.0d0,  3.0d0,
-     &  8300.0d0,  4.0d0, 11700.0d0,  5.0d0,
-     & 15000.0d0,  6.0d0, 18300.0d0,  7.0d0, 23300.0d0,
-     & 8.0d0,  1.e20,  8.50d0/
-      data tab87s/   1000.0d0,  2.0d0,  3000.0d0,  3.0d0,
-     & 5000.0d0,  4.0d0,  7000.0d0,  5.0d0,
-     & 9000.0d0,  6.0d0, 11000.0d0,  7.0d0, 14000.0d0,
-     & 8.0d0,  1.e20,  8.50d0/
-      data tab87h/   1300.0d0,  2.0d0,  3400.0d0,  3.0d0,
-     & 5600.0d0,  4.0d0,  7800.0d0,  5.0d0,
-     &10100.0d0,  6.0d0, 12400.0d0,  7.0d0, 15400.0d0,
-     & 8.0d0,  1.e20,  8.50d0/
-      data tab88m/   6000.0d0,  3.0d0, 10200.0d0,  4.0d0,
-     & 14600.0d0,  5.0d0, 18800.0d0,  6.0d0,
-     & 24800.0d0,  7.0d0, 34000.0d0,  8.0d0,  1.e20, 
-     & 8.3750d0/
-      data tab88s/   3000.0d0,  3.0d0,  5100.0d0,  4.0d0,
-     & 7300.0d0,  5.0d0,  9400.0d0,  6.0d0,
-     & 12400.0d0,  7.0d0, 17000.0d0,  8.0d0,  1.e20, 
-     & 8.3750d0/
-      data tab88h/   3800.0d0,  3.0d0,  6000.0d0,  4.0d0,
-     & 8300.0d0,  5.0d0, 10500.0d0,  6.0d0,
-     & 13600.0d0,  7.0d0, 18300.0d0,  8.0d0,  1.e20, 
-     & 8.3750d0/
-      data tab89m/  11000.0d0,  4.0d0, 16000.0d0,  5.0d0,
-     & 22000.0d0,  6.0d0, 26000.0d0,  7.0d0, 1.e20,  7.8750d0/
-      data tab89s/   5500.0d0,  4.0d0,  8000.0d0,  5.0d0,
-     & 11000.0d0,  6.0d0, 13000.0d0,  7.0d0, 1.e20,  7.8750d0/
-      data tab89h/   7500.0d0,  4.0d0, 11000.0d0,  5.0d0,
-     & 15000.0d0,  6.0d0, 17000.0d0,  7.0d0, 1.e20,  7.8750d0/
-      data tab95m/  13000.0d0, 4.60d0, 19000.0d0, 5.60d0,
-     & 25000.0d0, 6.60d0, 1.e20,  7.593750d0/
-      data tab95s/   6000.0d0, 4.60d0,  7000.0d0, 5.10d0,
-     & 9000.0d0, 5.50d0, 10000.0d0,  6.0d0,
-     & 12000.0d0,  6.50d0,13000.0d0, 7.20d0,  1.e20, 7.593750d0/
-      data tab95h/  10000.0d0, 4.60d0, 14000.0d0, 5.60d0,
-     & 19000.0d0, 6.60d0, 1.e20,  7.593750d0/
-      data tab96m/  11000.0d0,  4.0d0, 16000.0d0,  5.0d0,
-     & 22000.0d0,  6.0d0, 26000.0d0,  7.0d0, 1.e20,  7.1250d0/
-      data tab96s/   5500.0d0,  4.0d0,  8000.0d0,  5.0d0, 
-     & 11000.0d0,  6.0d0, 13000.0d0,  7.0d0, 1.e20,  7.1250d0/
-      data tab96h/   7500.0d0,  4.0d0, 11000.0d0,  5.0d0, 
-     & 15000.0d0,  6.0d0, 17000.0d0,  7.0d0, 1.e20,  7.1250d0/
-      data tab97s/   8000.0d0,  4.0d0, 11000.0d0, 4.50d0, 
-     & 13000.0d0,5.250d0, 20000.0d0, 5.90d0, 1.e20,  6.850d0/
-      data tab97m/  16000.0d0,  4.0d0, 22000.0d0, 4.50d0,
-     & 26000.0d0,5.250d0, 40000.0d0, 5.90d0, 1.e20,  6.850d0/
-      data tab97h/  11000.0d0,  4.0d0, 15000.0d0, 4.50d0, 
-     & 17000.0d0,5.250d0, 30000.0d0, 5.90d0, 1.e20,  6.850d0/
-      data tab03s/   8000.0d0,  4.0d0, 11000.0d0, 4.50d0,
-     & 13000.0d0,5.250d0, 20000.0d0, 5.90d0, 100000.0d0, 
-     & 6.850d0,1.e20, 7.50d0/
-      data tab03m/  16000.0d0,  4.0d0, 22000.0d0, 4.50d0, 
-     & 26000.0d0,5.250d0, 40000.0d0, 5.90d0,
-     & 150000.0d0,  6.850d0,1.e20, 7.50d0/
-      data tab03h/  11000.0d0,  4.0d0, 15000.0d0, 4.50d0,
-     & 17000.0d0,5.250d0, 30000.0d0, 5.90d0,
-     & 125000.0d0,  6.850d0,1.e20, 7.50d0/
-      data tab04s/   8000.0d0,  4.0d0, 11000.0d0, 4.50d0, 
-     & 13000.0d0,5.250d0, 20000.0d0, 5.90d0,
-     &           100000.0d0,  6.850d0, 500000.0d0,7.3750d0,
-     & 1.e20, 7.70d0 /
-      data tab04m/  16000.0d0,  4.0d0, 22000.0d0, 4.50d0, 
-     & 26000.0d0,5.250d0, 40000.0d0, 5.90d0,
-     &           150000.0d0,  6.850d0, 500000.0d0,7.3750d0,
-     & 1.e20, 7.70d0 /
-      data tab04h/  11000.0d0,  4.0d0, 15000.0d0, 4.50d0,
-     & 17000.0d0,5.250d0, 30000.0d0, 5.90d0,
-     &           125000.0d0,  6.850d0, 500000.0d0,7.3750d0,
-     & 1.e20, 7.70d0 /
-      data tab06s/   8000.0d0,  4.0d0, 11000.0d0, 4.50d0,
-     & 13000.0d0,5.250d0, 20000.0d0, 5.90d0,
-     &           1.e20,   6.850d0/
-      data tab06m/  16000.0d0,  4.0d0, 22000.0d0, 4.50d0, 
-     & 26000.0d0,5.250d0, 40000.0d0, 5.90d0,
-     &           1.e20,  6.850d0/
-      data tab06h/  11000.0d0,  4.0d0, 15000.0d0, 4.50d0,
-     & 17000.0d0,5.250d0, 30000.0d0, 5.90d0,
-     &           1.e20,  6.850d0/
-      data tab09m/  16000.0d0,  4.0d0, 22000.0d0, 4.50d0,
-     & 26000.0d0,5.250d0, 40000.0d0, 5.90d0,
-     &           300000.0d0,  6.850d0,500000.0d0, 7.860d0,
-     & 1.e20, 8.970d0/
-      data tab09s/   8000.0d0,  4.0d0, 11000.0d0, 4.50d0,
-     & 13000.0d0,5.250d0, 20000.0d0, 5.90d0,
-     &           200000.0d0,  6.850d0,500000.0d0, 7.860d0,
-     & 1.e20, 8.970d0/
-      data tab09h/  11000.0d0,  4.0d0, 15000.0d0, 4.50d0,
-     & 17000.0d0,5.250d0, 30000.0d0, 5.90d0,
-     &           250000.0d0,  6.850d0,500000.0d0, 7.860d0,
-     & 1.e20, 8.970d0/
-      data famtab/   1000.0d0,  2.0d0,  3000.0d0,  3.0d0,
-     & 4000.0d0,  4.0d0,  1.e20,9999.0d0/
-      data htab1/5000.0d0,65.0d0, 6000.0d0,50.0d0, 7000.0d0,
-     &  40.0d0,25000.0d0,35.0d0,  1.e20,0.0d0/
-      data htabs/5000.0d0,75.0d0, 6000.0d0,60.0d0, 7000.0d0,
-     & 50.0d0,20000.0d0,45.0d0, 25000.0d0,40.0d0,
-     &          28000.0d0,20.0d0, 1.e20,0.0d0/
-      data htabm/5000.0d0,90.0d0, 6000.0d0,75.0d0, 7000.0d0,
-     & 65.0d0,20000.0d0,60.0d0,22000.0d0,60.0d0,
-     &          25000.0d0,50.0d0,28000.0d0,40.0d0, 32000.0d0,
-     & 20.0d0, 1.e20,0.0d0/
-      data htabd/20000.0d0, 15.0d0, 25000.0d0, 10.0d0,
-     & 32000.0d0, 5.0d0, 1.e20, 0.0d0/
+      data perc/ 
+     &       .25d0,  .5d0,   .75d0, 9*1.0d0/
+      data ed/ 
+     &     50.0d0,100.0d0,150.0d0 , 9*200.0d0/
+      data earate/ 
+     &        .075d0, .1d0, 4 * .2d0, .225d0, .25d0, .275d0, 10*.3d0/
+      data aif92/ 
+     &      1.0d0,     1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,
+     &    1.212d0,     1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,
+     &    1.395d0,     1.4270d0, 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0,
+     &    1.668d0,   2*1.6955d0, 1.7365d0/
+      data lowfam/   
+     &     31000.0d0,    .0d0, 32000.0d0, 500.0d0, 33000.0d0, 1000.0d0,
+     &     34000.0d0,1500.0d0, 35000.0d0,2000.0d0, 36000.0d0, 2500.0d0,
+     &     37000.0d0,    .0d0, 38000.0d0,    .0d0,     1.e20,   1.e20/
+      data hifam1/   
+     &     31000.0d0,3000.0d0, 32000.0d0,2500.0d0, 33000.0d0, 2000.0d0,
+     &     34000.0d0,1500.0d0, 35000.0d0,1000.0d0, 36000.0d0,  500.0d0,
+     &         1.e20,    .0d0/
+      data hifam2/    
+     &      31000.0d0,4000.0d0, 32000.0d0,3500.0d0, 33000.0d0, 3000.0d0,
+     &      34000.0d0,2500.0d0, 35000.0d0,2000.0d0, 36000.0d0, 1500.0d0,
+     &      37000.0d0,1000.0d0, 38000.0d0, 500.0d0,     1.e20,     .0d0/
+      data chld96/
+     &      10000.0d0, .3d0  , 10400.0d0, .295d0, 10800.0d0, .285d0,
+     &      11200.0d0, .275d0, 11600.0d0, .265d0, 12000.0d0, .255d0,
+     &      12400.0d0, .245d0, 12800.0d0, .235d0, 13200.0d0, .225d0,
+     &      13600.0d0, .215d0, 13999.0d0, .205d0,     1.e20, .2d0/
+      data tab/    
+     &       1000.0d0,  2.0d0,  3000.0d0,  3.0d0,  5000.0d0,  4.0d0,
+     &       7000.0d0,  5.0d0,  9000.0d0,  6.0d0, 11000.0d0,  7.0d0, 
+     &      13000.0d0,  8.0d0, 15000.0d0,  9.0d0, 17000.0d0, 10.0d0,
+     &      19000.0d0, 11.0d0, 21000.0d0, 12.0d0, 23000.0d0, 13.0d0,
+     &      25000.0d0,   .0d0, 30000.0d0,   .0d0,     1.e20,   .0d0/
+      data tab86/    
+     &       1000.0d0,  2.0d0,  3000.0d0,  3.0d0,  5000.0d0,  4.0d0,
+     &       7000.0d0,  5.0d0,  9000.0d0,  6.0d0, 11000.0d0,  7.0d0,
+     &      13500.0d0,  8.0d0, 16000.0d0,  9.0d0, 18500.0d0, 10.0d0,
+     &      21000.0d0, 11.0d0, 23500.0d0, 12.0d0, 26000.0d0, 13.0d0,
+     &          1.e20, 13.5d0/
+C 1987
+      data tab87m/ 
+     &       1700.0d0,  2.0d0,  5000.0d0,  3.0d0,  8300.0d0,  4.0d0,
+     &      11700.0d0,  5.0d0, 15000.0d0,  6.0d0, 18300.0d0,  7.0d0,
+     &      23300.0d0,  8.0d0,     1.e20,  8.5d0/
+      data tab87s/   
+     &       1000.0d0,  2.0d0,  3000.0d0,  3.0d0,  5000.0d0,  4.0d0,
+     &       7000.0d0,  5.0d0,  9000.0d0,  6.0d0, 11000.0d0,  7.0d0, 
+     &      14000.0d0,  8.0d0,     1.e20,  8.5d0/
+      data tab87h/  
+     &       1300.0d0,  2.0d0,  3400.0d0,  3.0d0,  5600.0d0,  4.0d0,
+     &       7800.0d0,  5.0d0, 10100.0d0,  6.0d0, 12400.0d0,  7.0d0,
+     &      15400.0d0,  8.0d0,     1.e20,  8.5d0/
+C 1988
+      data tab88m/   
+     &      6000.0d0,   3.0d0, 10200.0d0,  4.0d0, 14600.0d0,  5.0d0,
+     &     18800.0d0,   6.0d0, 24800.0d0,  7.0d0, 34000.0d0,  8.0d0,
+     &         1.e20,   8.375d0/
+      data tab88s/   
+     &      3000.0d0,   3.0d0,  5100.0d0,  4.0d0,  7300.0d0,  5.0d0,
+     &      9400.0d0,   6.0d0, 12400.0d0,  7.0d0, 17000.0d0,  8.0d0,
+     &         1.e20,   8.375d0/
+      data tab88h/  
+     &      3800.0d0,   3.0d0,  6000.0d0,  4.0d0,  8300.0d0,  5.0d0,
+     &     10500.0d0,   6.0d0, 13600.0d0,  7.0d0, 18300.0d0,  8.0d0,
+     &         1.e20,   8.375d0/
+C 1989
+      data tab89m/ 
+     &     11000.0d0,   4.0d0, 16000.0d0,  5.0d0, 22000.0d0,  6.0d0,
+     &     26000.0d0,   7.0d0,     1.e20,  7.875d0/
+      data tab89s/   
+     &      5500.0d0,   4.0d0,  8000.0d0,  5.0d0, 11000.0d0,  6.0d0, 
+     &     13000.0d0,   7.0d0,     1.e20,  7.875d0/
+      data tab89h/   
+     &      7500.0d0,   4.0d0, 11000.0d0,  5.0d0, 15000.0d0,  6.0d0,
+     &     17000.0d0,   7.0d0,     1.e20,  7.875d0/
+C 1995
+      data tab95m/  
+     &     13000.0d0,   4.6d0, 19000.0d0,  5.6d0, 25000.0d0,  6.6d0,
+     &         1.e20,   7.59375d0/
+      data tab95s/  
+     &      6000.0d0,   4.6d0,   7000.0d0, 5.1d0,  9000.0d0,  5.5d0,
+     &     10000.0d0,   6.0d0,  12000.0d0, 6.5d0, 13000.0d0,  7.2d0,
+     &         1.e20,   7.59375d0/
+      data tab95h/ 
+     &     10000.0d0,   4.6d0,  14000.0d0, 5.6d0, 19000.0d0,  6.6d0,
+     &         1.e20,   7.59375d0/
+c 1996
+      data tab96m/ 
+     &     11000.0d0,   4.0d0,  16000.0d0, 5.0d0, 22000.0d0,  6.0d0,
+     &     26000.0d0,   7.0d0,      1.e20, 7.125d0/
+      data tab96s/  
+     &      5500.0d0,   4.0d0,   8000.0d0, 5.0d0, 11000.0d0,  6.0d0,
+     &     13000.0d0,   7.0d0,      1.e20, 7.125d0/
+      data tab96h/   
+     &      7500.0d0,   4.0d0,  11000.0d0, 5.0d0, 15000.0d0,  6.0d0,
+     &     17000.0d0,   7.0d0,      1.e20, 7.125d0/
+c 1997
+      data tab97s/   
+     &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0, 13000.0d0,  5.25d0,
+     &     20000.0d0,   5.9d0,      1.e20, 6.85d0/
+      data tab97m/  
+     &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0, 26000.0d0,  5.25d0,
+     &     40000.0d0,   5.9d0,      1.e20, 6.85d0/
+      data tab97h/  
+     &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0, 17000.0d0,  5.25d0,
+     &     30000.0d0,   5.9d0,      1.e20,  6.85d0/
+c 2003
+      data tab03s/   
+     &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,
+     &     20000.0d0,   5.9d0, 100000.0d0, 6.85d0,     1.e20,  7.50d0/
+      data tab03m/  
+     &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,
+     &     40000.0d0,   5.9d0, 150000.0d0, 6.85d0,     1.e20,  7.50d0/
+      data tab03h/  
+     &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,
+     &     30000.0d0,   5.9d0, 125000.0d0, 6.85d0,     1.e20,  7.50d0/
+c 2004
+      data tab04s/   
+     &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0 ,
+     &     20000.0d0,   5.9d0, 100000.0d0, 6.85d0,500000.0d0,  7.375d0,
+     &         1.e20,   7.7d0 /
+      data tab04m/  
+     &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0 ,
+     &     40000.0d0,   5.9d0, 150000.0d0, 6.85d0,500000.0d0,  7.375d0,
+     &         1.e20,   7.7d0 /
+      data tab04h/  
+     &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0 ,
+     &     30000.0d0,   5.9d0, 125000.0d0, 6.85d0,500000.0d0,  7.375d0,
+     &         1.e20,   7.7d0 /
+c 2006
+      data tab06s/  
+     &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0 ,
+     &     20000.0d0,   5.9d0,      1.e20, 6.85d0/
+      data tab06m/  
+     &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0 ,
+     &     40000.0d0,   5.9d0,      1.e20, 6.85d0/
+      data tab06h/  
+     &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,
+     &     30000.0d0,   5.9d0,      1.e20, 6.85d0/
+c 2009
+      data tab09m/  
+     &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,
+     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0, 7.860d0,
+     &         1.e20,   8.97d0/
+      data tab09s/  
+     &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,
+     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.86d0,
+     &         1.e20,   8.97d0/
+      data tab09h/ 
+     &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,
+     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.86d0,
+     &         1.e20,   8.97d0/
+c 2012
+      data tab12m/  
+     &     16000.0d0,   4.0d0 ,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,
+     &     40000.0d0,   5.9d0 , 150000.0d0, 6.45d0,300000.0d0,  6.65d0,
+     &   2000000.0d0,   6.85d0,      1.e20,   8.82d0/
+      data tab12s/  
+     &      8000.0d0,   4.0d0 ,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,
+     &     20000.0d0,   5.9d0 ,  75000.0d0, 6.45d0,200000.0d0,  6.65d0,
+     &   1000000.0d0,   6.85d0,      1.e20,   8.82d0/
+      data tab12h/ 
+     &     12000.0d0,   4.0d0 ,  16500.0d0, 4.5d0 , 19500.0d0,  5.25d0,
+     &     30000.0d0,   5.9d0 , 100000.0d0, 6.45d0,250000.0d0,  6.65d0,
+     &   1500000.0d0,   6.85d0,      1.e20,   8.82d0/
+      data famtab/  
+     &      1000.0d0,   2.0d0 ,   3000.0d0, 3.0d0,   4000.0d0,  4.0d0,
+     &         1.e20,9999.0d0/
+      data htab1/
+     &      5000.0d0,  65.0d0 ,   6000.0d0,50.0d0,   7000.0d0, 40.0d0,
+     &     25000.0d0,  35.0d0 ,      1.e20,  .0d0/
+      data htabs/
+     &      5000.0d0,  75.0d0 ,   6000.0d0,60.0d0,   7000.0d0, 50.0d0,
+     &     20000.0d0,  45.0d0 ,  25000.0d0,40.0d0,  28000.0d0, 20.0d0,
+     &         1.e20,    .0d0/
+      data htabm/
+     &      5000.0d0,  90.0d0 ,   6000.0d0,75.0d0,   7000.0d0, 65.0d0,
+     &     20000.0d0,  60.0d0 ,  22000.0d0,60.0d0,  25000.0d0, 50.0d0,
+     &     28000.0d0,  40.0d0 ,  32000.0d0,20.0d0,      1.e20,   .0d0/
+      data htabd/
+     &     20000.0d0,  15.0d0 ,  25000.0d0,10.0d0,  32000.0d0,  5.0d0,
+     &         1.e20,    .0d0/
 c  not
-      data max78/ 21000.0d0,  0.0d0, 23000.0d0,   1.0d0,
-     & 1.e20,  2.0d0/
-      data max80/ 19000.0d0,  0.0d0, 21000.0d0,   1.0d0,
-     & 23000.0d0,  2.0d0, 1.e20,   3.0d0/
-      data max81/ 17000.0d0,  0.0d0, 19000.0d0,   1.0d0,
-     & 21000.0d0,  2.0d0, 23000.0d0,  3.0d0,  1.e20,   4.0d0/
-      data max85/ 15000.0d0,   0.0d0, 17000.0d0,   .50d0,
-     & 19000.0d0, 1.50d0, 21000.0d0, 2.50d0, 23000.0d0, 
-     & 3.50d0,  1.e20, 4.250d0/
-      data max86/ 16000.0d0,  0.0d0, 18500.0d0,   .50d0, 
-     & 21000.0d0, 1.50d0, 23500.0d0, 2.50d0,
-     &           26000.0d0, 3.50d0,  1.e20,  4.0d0/
-      data xmp/2*650.0d0,700.0d0,2*750.0d0,3*800.0d0,2*850.0d0,
-     & 900.0d0,24*1000.0d0/
+      data max78/ 
+     &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,      1.e20,  2.0d0/
+      data max80/ 
+     &     19000.0d0,    .0d0 ,  21000.0d0, 1.0d0,  23000.0d0,  2.0d0,
+     &         1.e20,   3.0d0/
+      data max81/ 
+     &     17000.0d0,    .0d0 ,  19000.0d0, 1.0d0,  21000.0d0,  2.0d0,
+     &     23000.0d0,   3.0d0 ,      1.e20, 4.0d0/
+      data max85/ 
+     &     15000.0d0,    .0d0 ,  17000.0d0,   .5d0, 19000.0d0,  1.5d0,
+     &     21000.0d0,   2.5d0 ,  23000.0d0,  3.5d0,     1.e20,  4.25d0/
+      data max86/ 
+     &     16000.0d0,    .0d0 ,  18500.0d0,   .5d0, 21000.0d0,  1.5d0,
+     &     23500.0d0,   2.5d0 ,  26000.0d0,  3.5d0,     1.e20,  4.0d0/
+      data xmp/
+     &     2*650.0d0,  700.0d0,  2* 750.0d0,  3*800.0d0,
+     &     2*850.0d0,  900.0d0, 25*1000.0d0/
       data stdr/.150d0,3*.160d0,4*.170d0/
-      data stdm/1500.0d0,3*1900.0d0,4*2000.0d0,2750.0d0,3000.0d0,
-     & 5300.0d0,8500.0d0,6*9500.0d0,10800.0d0,12350.0d0,4*13000.0d0,
-     & 13400.0d0,14200.0d0,3*14600.0d0,6*15000.0d0/
-      data stds/1000.0d0,3*1400.0d0,4*1500.0d0,2500.0d0,2600.0d0,
-     & 3600.0d0,5000.0d0,6*6000.0d0, 6600.0d0,7400.0d0,15*7500.0d0/
-      data stdh/10*0.0d0, 4600.0d0, 6000.0d0, 6*7000.0d0,8150.0d0,
-     & 10000.0d0,15*10500.0d0/
-      data stdmax/2000.0d0,3*2400.0d0,4*2500.0d0/
+      data stdm/
+     &     1500.0d0, 3*1900.0d0, 4*2000.0d0,   2750.0d0,   3000.0d0,
+     &     5300.0d0,   8500.0d0, 6*9500.0d0,  10800.0d0,  12350.0d0,
+     &  4*13000.0d0,  13400.0d0,  14200.0d0,3*14600.0d0,7*15000.0d0/
+      data stds/
+     &     1000.0d0, 3*1400.0d0, 4*1500.0d0, 2500.0d0, 2600.0d0,
+     &     3600.0d0,   5000.0d0, 6*6000.0d0, 6600.0d0, 7400.0d0,
+     &  16*7500.0d0/
+      data stdh/
+     &     10*0.0d0,    4600.0d0,   6000.0d0, 6*7000.0d0, 8150.0d0,
+     &    10000.0d0,16*10500.0d0/
+      data stdmax/
+     &     2000.0d0,  3*2400.0d0, 4*2500.0d0/
       data pmxt78/  5400.0d0,  20.0d0,  7200.0d0, 15.0d0, 12000.0d0, 
      & 10.0d0,  1.e20, 0.0d0/
       data emax78/7200.0d0, 200.0d0, 10000.0d0, 40.0d0, 12000.0d0,
@@ -12012,13 +12173,20 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab06h,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.3)
      &  call look(tab06m,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2009) then
+      else if(law.ge.2009.and.law.le.2011) then
        if(mri.eq.1)
      &  call look(tab09s,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.2)
      &  call look(tab09h,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
        if(mri.eq.3)
      &  call look(tab09m,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)
+      else if(law.ge.2012) then
+       if(mri.eq.1)
+     &  call look(tab12s,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+       if(mri.eq.2)
+     &  call look(tab12h,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
+       if(mri.eq.3)
+     &  call look(tab12m,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
       endif
       if(law.ge.1989.and.law.le.2005) then
         if(agi.gt.100000.and.agi.le.150000) then
@@ -12060,14 +12228,204 @@ c
         endif
        endif
       endif
-      if(law.ge.2006) then
-         if(agi.gt.100000.and.agi.le.150000) then
+      if(law.ge.2006.and.law.le.2008) then
+          if(agi.gt.100000.and.agi.le.150000) then
             excess = taxinc * rt - statax
             ratio = min(50000.0d0,agi-100000)/50000
             statax = statax + ratio * excess
 	 else if(agi.gt.150000) then
             statax = taxinc * rt
          endif
+      endif
+      if(law.ge.2009.and.law.le.2011) then
+        if(agi.gt.100000.and.agi.le.150000) then
+c tax computation worksheet 1
+           excess = taxinc * .0685 - statax
+           ratio = min(50000.0d0,agi-100000)/50000
+           statax = statax + ratio * excess
+        else if(agi.gt.150000.and.agi.le.500000) then
+            if(mri.eq.3) then
+	       if(taxinc.le.300000) then
+c tax computation worksheet 2
+	         statax = taxinc * .0685
+	       else
+c tax computation worksheet 3
+                 excess = taxinc * .0785 - statax - 794
+                 ratio = min(50000.0d0,agi-300000)/50000
+                 statax = statax + ratio * excess + 794
+               endif
+            else if (mri.eq.1) then
+	       if(taxinc.le.200000) then 
+	         statax = taxinc * .0685
+	       else
+                 excess = taxinc * .0785 - statax - 397
+                 ratio = min(50000.0d0,agi-300000)/50000
+                 statax = statax + ratio * excess + 397
+               endif
+	    else if (mri.eq.2) then
+	       if(taxinc.le.250000) then 
+	         statax = taxinc * .0685
+	       else
+                 excess = taxinc * .0785 - statax - 563
+                 ratio = min(50000.0d0,agi-300000)/50000
+                 statax = statax + ratio * excess + 563
+               endif
+            endif  
+	else if(agi.gt.500000.and.agi.le.550000) then
+            if(mri.eq.3) then
+	       if(taxinc.le.300000) then 
+c tax computation worksheet 4
+                 excess = taxinc * .0897 - statax - 794
+                 ratio = min(50000.0d0,agi-500000)/50000
+                 statax = statax + ratio * excess + 794
+	       else
+c tax computation worksheet 5
+                 excess = taxinc * .0897 - statax - 3794
+                 ratio = min(50000.0d0,agi-500000)/50000
+                 statax = statax + ratio * excess + 3794
+               endif
+            else if (mri.eq.1) then
+	       if(taxinc.le.200000) then 
+                 excess = taxinc * .0897 - statax - 397
+                 ratio = min(50000.0d0,agi-500000)/50000
+                 statax = statax + ratio * excess + 397
+	       else
+                 excess = taxinc * .0897 - statax - 2397
+                 ratio = min(50000.0d0,agi-200000)/50000
+                 statax = statax + ratio * excess + 2397
+               endif
+	    else if (mri.eq.2) then
+	       if(taxinc.le.250000) then 
+                 excess = taxinc * .0897 - statax - 563
+                 ratio = min(50000.0d0,agi-500000)/50000
+                 statax = statax + ratio * excess + 563
+	       else
+                 excess = taxinc * .0897 - statax - 3063
+                 ratio = min(50000.0d0,agi-250000)/50000
+                 statax = statax + ratio * excess + 3063
+               endif
+            endif   
+	else if(agi.gt.550000) then
+c tax computation worksheet 6
+	    statax = taxinc * .0897
+        endif
+      endif
+      if(law.eq.2012) then
+        if((agi.gt.100000.and.agi.le.2000000).and.taxinc.le.150000) then
+c tax computation worksheet 1
+	  if(agi.ge.150000) then
+             statax = taxinc * .0645
+          else
+             excess = taxinc * .0645 - statax
+             ratio = min(50000.0d0,agi-100000)/50000
+             statax = statax + ratio * excess
+          endif
+        else if((agi.gt.150000.and.agi.le.2000000).and.
+     &          (taxinc.gt.150000.and.taxinc.le.300000)) then
+c tax computation worksheet 2
+	       if(agi.ge.200000) then 
+	         statax = taxinc * .0665
+	       else
+                 excess = taxinc * .0665 - statax - 634
+                 ratio = min(50000.0d0,agi-150000)/50000
+                 statax = statax + ratio * excess + 634
+	       endif
+	else if((agi.gt.300000.and.agi.le.2000000).and.
+     &    	taxinc.gt.300000) then
+c tax computation worksheet 3
+	       if(agi.ge.350000) then 
+	         statax = taxinc * .0685
+	       else
+                 excess = taxinc * .0685 - statax - 934
+                 ratio = min(50000.0d0,agi-150000)/50000
+                 statax = statax + ratio * excess + 934
+	       endif
+	else if(agi.gt.2000000) then
+c tax computation worksheet 4
+	       if(agi.ge.2050000) then 
+	         statax = taxinc * .0882
+	       else
+                 ratio = min(50000.0d0,agi-150000)/50000
+	         if(taxinc.le.150000) then
+                   excess = taxinc * .0882 - statax - 634
+		   statax = statax + ratio * excess + 634
+                 else if(taxinc.gt.150000.and.taxinc.lt.300000) then
+                   excess = taxinc * .0882 - statax - 934
+		   statax = statax + ratio * excess + 934
+                 else if(taxinc.gt.300000) then
+                   excess = taxinc * .0882 - statax - 1534
+		   statax = statax + ratio * excess + 1534
+                 endif
+               endif
+	else if((agi.gt.100000.and.agi.le.1000000).and.taxinc.le.200000)
+     &	then
+c tax computation worksheet 5
+	       if(agi.ge.150000) then 
+	         statax = taxinc * .0665
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+                 excess = taxinc * .0665 -statax
+		 statax = statax + ratio * excess 
+               endif
+	else if((agi.gt.200000.and.agi.le.1000000).and.taxinc.gt.200000)
+     &	then
+c tax computation worksheet 6
+	       if(agi.ge.250000) then 
+	         statax = taxinc * .0685
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+                 excess = taxinc * .0685 -statax - 467
+		 statax = statax + ratio * excess  + 467
+               endif
+	else if(agi.gt.1000000) then
+c tax computation worksheet 7
+	       if(agi.ge.1050000) then 
+	         statax = taxinc * .0882
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+		 if(taxinc.le.200000) then
+                   excess = taxinc * .0882 -statax - 467
+                   statax = statax + ratio * excess  + 467
+                 else
+                   excess = taxinc * .0882 -statax - 867
+                   statax = statax + ratio * excess  + 867
+                 endif
+               endif
+	else if((agi.gt.100000.and.agi.le.1500000).and.taxinc.le.250000)
+     &  then
+c tax computation worksheet 8
+	       if(agi.ge.150000) then 
+	         statax = taxinc * .0665
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+                 excess = taxinc * .0665 -statax 
+                 statax = statax + ratio * excess  
+               endif
+	else if((agi.gt.250000.and.agi.le.1500000).and.taxinc.gt.250000)
+     &  then
+c tax computation worksheet 9
+	       if(agi.ge.300000) then 
+	         statax = taxinc * .0685
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+                 excess = taxinc * .0685 -statax - 675 
+                 statax = statax + ratio * excess + 675 
+               endif
+	else if(agi.gt.1500000)  then
+c tax computation worksheet 10
+	       if(agi.ge.1550000) then 
+	         statax = taxinc * .0882
+	       else
+                 ratio = min(50000.0d0,agi-100000)/50000
+		 if(taxinc.le.250000) then
+                   excess = taxinc * .0882 -statax - 675 
+                   statax = statax + ratio * excess + 675 
+                 else
+                   excess = taxinc * .0882 -statax - 1175 
+                   statax = statax + ratio * excess + 1175 
+                 endif
+               endif
+        endif
       endif
 c     tax on shifted 'family adjustment' income
 c The Tax Reform and Reduction Act of 1987 has eliminated the difficult
@@ -12319,7 +12677,7 @@ c    ded - specific deduction
 c  NORTH CAROLINA
 c  State 34
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine nctax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -12330,9 +12688,9 @@ c  Updated through 2011
       dimension tabs01(2,4), tabh01(2,4), tabm01(2,4)
       dimension tabs07(2,4), tabh07(2,4), tabm07(2,4)
       dimension tabs08(2,3), tabh08(2,3), tabm08(2,3)
-      dimension xemp(1990:1994),xexemp(1995:2011,2),child(1981:2011)
+      dimension xemp(1990:1994),xexemp(1995:2012,2),child(1981:2011)
       dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993)
-      dimension ctc95(1995:2011),exem(1987:2013)
+      dimension ctc95(1995:2012),exem(1987:2012)
       double precision hcred,wcred,lcred
 c arrays tab..94 are for the child credit ,
 c rates are the result of the sum rates for kids over 7 years old and
@@ -12340,49 +12698,75 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       dimension tabm94(2,3),tabs94(2,3),tabh94(2,3),ch95(4)
       integer ch
       data exem /
-     & 1900.0d0,1950.0d0,2000.0d0,2050.0d0,2150.0d0,2300.0d0,
-     & 2350.0d0,2450.0d0,2500.0d0,2550.0d0,2650.0d0,2700.0d0,
-     & 2750.0d0,2800.0d0,2900.0d0,3000.0d0,3050.0d0,3100.0d0,
-     & 3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,3*3700.0d0/
-      data ctc95 /8*60.0d0,75.0d0,8*100.0d0/
-      data child / 4*2000.0d0,5*2200.0d0,16*2400.0d0,6*3000.0d0/
-      data tabm94/25000.0d0,.090d0,40000.0d0,.080d0,1.e20,.070d0/
-      data tabs94/15000.0d0,.090d0,24000.0d0,.080d0,1.e20,.070d0/
-      data tabh94/20000.0d0,.090d0,32000.0d0,.080d0,1.e20,.070d0/
-      data ch95/60000.0d0,100000.0d0,80000.0d0,50000.0d0/
-      data tab77 /2000.0d0,3.0d0,4000.0d0,4.0d0,6000.0d0,5.0d0,
-     & 10000.0d0,6.0d0,1.e20,7.0d0 /
-      data tabs89/12750.0d0, 6.0d0, 1.e20, 7.0d0/
-      data tabh89/17000.0d0, 6.0d0, 1.e20, 7.0d0/
-      data tabm89/21750.0d0, 6.0d0, 1.e20, 7.0d0/
-      data tabs91/12750.0d0, 6.0d0,  60000.0d0,7.0d0,1.e20, 7.750d0/
-      data tabh91/17000.0d0, 6.0d0,  80000.0d0,7.0d0,1.e20, 7.750d0/
-      data tabm91/21250.0d0, 6.0d0, 100000.0d0,7.0d0,1.e20, 7.750d0/
-      data tabs01/12750.0d0, 6.0d0,  60000.0d0,7.0d0,120000.0d0,
-     & 7.750d0,1.e20,8.250d0/
-      data tabh01/17000.0d0, 6.0d0,  80000.0d0,7.0d0,160000.0d0,
-     & 7.750d0,1.e20,8.250d0/
-      data tabm01/21250.0d0, 6.0d0, 100000.0d0,7.0d0,200000.0d0,
-     & 7.750d0,1.e20,8.250d0/
-      data tabs07/12750.0d0, 6.0d0,  60000.0d0,7.0d0,120000.0d0,
-     & 7.750d0,1.e20,8.0d0/
-      data tabh07/17000.0d0, 6.0d0,  80000.0d0,7.0d0,160000.0d0,
-     & 7.750d0,1.e20,8.0d0/
-      data tabm07/21250.0d0, 6.0d0, 100000.0d0,7.0d0,200000.0d0,
-     & 7.750d0,1.e20,8.0d0/
-      data tabs08/12750.0d0, 6.0d0,  60000.0d0,7.0d0,1.e20,7.750d0/
-      data tabh08/17000.0d0, 6.0d0,  80000.0d0,7.0d0,1.e20,7.750d0/
-      data tabm08/21250.0d0, 6.0d0, 100000.0d0,7.0d0,1.e20,7.750d0/
+     &      1900.0d0,1950.0d0,2000.0d0,2050.0d0,  2150.0d0,  2300.0d0,
+     &      2350.0d0,2450.0d0,2500.0d0,2550.0d0,  2650.0d0,  2700.0d0,
+     &      2750.0d0,2800.0d0,2900.0d0,3000.0d0,  3050.0d0,  3100.0d0,
+     &      3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,  3700.0d0,
+     &      3800.0d0/
+      data ctc95 /
+     &      8*60.0d0,    75.0d0, 9* 100.0d0/
+      data child / 
+     &    4*2000.0d0,5*2200.0d0,16*2400.0d0,6*3000.0d0/
+      data tabm94/
+     &     25000.0d0,  .09d0,  40000.0d0,  .08d0,  1.e20,  .07d0/
+      data tabs94/
+     &     15000.0d0,  .09d0,  24000.0d0,  .08d0,  1.e20,  .07d0/
+      data tabh94/
+     &     20000.0d0,  .09d0,  32000.0d0,  .08d0,  1.e20,  .07d0/
+      data ch95/
+     &     60000.0d0,  100000.0d0,  80000.0d0,  50000.0d0/
+      data tab77 /
+     &      2000.0d0,       3.0d0,   4000.0d0,      4.0d0,
+     &      6000.0d0,       5.0d0,  10000.0d0,      6.0d0,
+     &         1.e20,       7.0d0 /
+      data tabs89/
+     &     12750.0d0, 6.0d0, 1.e20, 7.0d0/
+      data tabh89/
+     &     17000.0d0, 6.0d0, 1.e20, 7.0d0/
+      data tabm89/
+     &     21750.0d0, 6.0d0, 1.e20, 7.0d0/
+      data tabs91/
+     &     12750.0d0, 6.0d0, 60000.0d0,  7.0d0,  1.e20, 7.75d0/
+      data tabh91/
+     &     17000.0d0, 6.0d0, 80000.0d0,  7.0d0,  1.e20, 7.75d0/
+      data tabm91/
+     &     21250.0d0, 6.0d0,100000.0d0,  7.0d0,  1.e20, 7.75d0/
+      data tabs01/
+     &     12750.0d0, 6.0d0 , 60000.0d0,  7.0d0, 120000.0d0, 7.75d0,
+     &         1.e20, 8.25d0/
+      data tabh01/
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0, 160000.0d0, 7.75d0,
+     &         1.e20, 8.25d0/
+      data tabm01/
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0, 200000.0d0, 7.75d0,
+     &         1.e20, 8.25d0/
+      data tabs07/
+     &     12750.0d0, 6.0d0 , 60000.0d0,  7.0d0, 120000.0d0, 7.75d0,
+     &         1.e20, 8.0d0/
+      data tabh07/
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0, 160000.0d0, 7.75d0,
+     &         1.e20, 8.0d0/
+      data tabm07/
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0, 200000.0d0, 7.75d0,
+     &         1.e20, 8.0d0/
+      data tabs08/
+     &     12750.0d0, 6.0d0 , 60000.0d0,  7.0d0,      1.e20, 7.75d0/
+      data tabh08/
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0,      1.e20, 7.75d0/
+      data tabm08/
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0,      1.e20, 7.75d0/
       data xmp / 3*2000.0d0, 9*2100.0d0, 5*0.0d0 /
       data xmp2/ 3*1000.0d0, 9*1100.0d0, 5*0.0d0 /
       data xmpc/ 3*600.0d0,700.0d0,8*800.0d0, 5*0.0d0/
-      data xemp/ 50.0d0, 150.0d0, 300.0d0, 350.0d0,450.0d0/
-      data xexemp/ 250.0d0, 50.0d0,150.0d0,200.0d0,250.0d0,
-     & 300.0d0,400.0d0, 500.0d0, 550.0d0, 600.0d0,
-     & 700.0d0, 800.0d0,900.0d0,1000.0d0,2*1150.0d0,1200.0d0,
-     & 500.0d0,550.0d0,650.0d0,700.0d0,750.0d0,800.0d0,900.0d0,
-     & 1000.0d0,1100.0d0,2*1200.0d0,1300.0d0,1400.0d0,1500.0d0,
-     & 2*1650.0d0,1700.0d0/
+      data xemp/ 
+     &      50.0d0, 150.0d0, 300.0d0, 350.0d0,  450.0d0/
+      data xexemp/ 
+     &    250.0d0,    50.0d0,   150.0d0,   200.0d0,  250.0d0, 300.0d0,
+     &    400.0d0,   500.0d0,   550.0d0,   600.0d0,  700.0d0, 800.0d0,
+     &    900.0d0,  1000.0d0,2*1150.0d0,  1200.0d0, 2500.0d0,
+     &    500.0d0,   550.0d0,   650.0d0,   700.0d0,  750.0d0, 800.0d0,
+     &    900.0d0,  1000.0d0,  1100.0d0,2*1200.0d0, 1300.0d0,1400.0d0,
+     &   1500.0d0,2*1650.0d0,  1700.0d0,  2000.0d0/
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -12522,7 +12906,8 @@ c Additions for standard deductions for age 65 or older or blind
 c Standard deduction for dependents
         if (law.ge.1994.and.data(105).gt.0.) then
          eary = comnew(37)
-         if (law.ge.1998) eary = eary + 250.
+         if (law.ge.1998.and.law.le.2011) eary = eary + 250
+         if (law.ge.2012) eary = eary + 300
          if(mst.eq.1)  then
             stded = min(stded,max(500.0d0,eary))
          else if(mst.eq.4.or.mst.eq.7) then
@@ -12531,10 +12916,18 @@ c Standard deduction for dependents
             stded = min(stded,max(500.0d0,eary))
          endif
         endif
-        if(comnew(26).gt.0.) then
+	if(law.le.2011) then
+          if(comnew(26).gt.0.) then
            deduc = min(data(50),max(comnew(24) - stded,0.0d0))
-        else
+          else
            deduc = max(comnew(3) - stded,0.0d0)
+          endif
+        else if(law.ge.2012) then
+          if(comnew(26).gt.0.) then
+           deduc = comnew(24)-min(data(50),max(comnew(24)-stded,0.0d0))
+          else
+           deduc = stded
+          endif
         endif
 c no exemptions until 1990
         if(law.ge.1990.and.law.le.1994) then
@@ -12578,7 +12971,7 @@ c deduc - additions to a federal taxable income
 c because of difference in ded and exp
         deduc = deduc+exemp
 c next line is for taxsim exemption amount
-        exemp = comnew(83) - exemp
+        if(law.le.2011) exemp = comnew(83) - exemp
 c  if federal taxable income is less than zero, a taxpayer
 c  is required to enter negative amount
         if(comnew(26).gt.0.) then
@@ -12595,6 +12988,8 @@ c    &fedinc=comnew(2)-(comnew(3)-min(data(51),500*data(7)))-comnew(83)
         endif
         taxinc = max(0.0d0,fedinc + deduc - data(22)-comnew(79)
      &   - min(data(20)+data(72),pens*2000.))
+        if(law.ge.2012)taxinc = max(0.0d0,comnew(2)-data(22)-comnew(79)
+     &   - min(data(20)+data(72),pens*2000.) - deduc)
         if(law.le.1990) then
          if(mst.eq.2.or.mst.eq.5) then
            call look(tabm89,taxinc,2,n,statax,1.0d00,-data(2),rt,data)
@@ -12764,7 +13159,7 @@ c EITC starting 2008
 c  NORTH DAKOTA
 c  State 35
 c
-c  Updated through 2011
+c  Updated through 2012
 c
       subroutine ndtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -12777,57 +13172,69 @@ c
       dimension tab01s(2,5), tab01h(2,5), tab01m(2,5)
       dimension tab09s(2,5), tab09h(2,5), tab09m(2,5)
       dimension tab11s(2,5), tab11h(2,5), tab11m(2,5)
-      dimension xmp(1977:1986), alt(1981:2000),aif(2001:2011)
-      dimension crmax(2007:2011),earmax(2007:2011),timax(2007:2011),
-     &ded(2007:2011)
+      dimension xmp(1977:1986), alt(1981:2000),aif(2001:2012)
+      dimension crmax(2007:2012),earmax(2007:2012),timax(2007:2012),
+     &ded(2007:2012)
       double precision inter,medexp
-      data crmax/ 300.0d0, 305.0d0, 2*280.0d0,234.0d0/
-      data earmax/ 30154.0d0, 30854.0d0, 32212.0d0,32312.0d0,32776.0d0/
-      data timax/ 53254.0d0, 54454.0d0, 56812.0d0,56912.0d0,57775.0d0/
-      data ded/ 8750.0d0, 8950.0d0,2*9350.0d0,9500.0d0/
-      data aif/ 1.0d0, 1.0330d0,1.050d0,1.0730d0,1.0980d0,1.1330d0,
-     & 1.1770d0,1.2030d0,1.0d0,1.0020d0,1.0d0/
-      data alt/ 2*.0750d0, 4*.1050d0, 14*.140d0/
-      data xmp/4*750.0d0, 4*1000.0d0, 1040.0d0, 1080.0d0/
-      data tab77/ 1000.0d0, 1.0d0  ,  3000.0d0,  2.0d0,
-     & 5000.0d0, 3.0d0,  6000.0d0, 3.0d0  ,  7000.0d0,  5.0d0,
-     & 8000.0d0, 7.50d0, 1.e20,10.0d0/
-      data tab79/ 3000.0d0, 1.0d0  ,  5000.0d0,  2.0d0,
-     & 8000.0d0, 3.0d0, 12000.0d0, 4.0d0  , 30000.0d0,
-     & 5.0d0,  1.e20, 7.50d0/
+      data crmax/ 
+     &     300.0d0,  305.0d0, 2*280.0d0,  234.0d0,  241.0d0/
+      data earmax/ 
+     &   30154.0d0, 30854.0d0,  32212.0d0,  32312.0d0,  32776.0d0,
+     &   33575.0d0/
+      data timax/ 
+     &   53254.0d0, 54454.0d0,  56812.0d0,  56912.0d0,  57775.0d0,
+     &   59175.0d0/
+      data ded/ 
+     &    8750.0d0,  8950.0d0, 2*9350.0d0,   9500.0d0,  9750.0d0/
+      data aif/ 
+     &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,
+     &     1.177d0, 1.203d0, 1.0d0 , 1.002d0, 1.0d0  , 1.025d0/
+      data alt/ 
+     &    2*.075d0, 4*.105d0, 14*.14d0/
+      data xmp/
+     &   4*750.0d0, 4*1000.0d0, 1040.0d0, 1080.0d0/
+      data tab77/ 
+     &    1000.0d0, 1.0d0  ,  3000.0d0,  2.0d0, 5000.0d0, 3.0d0,
+     &    6000.0d0, 3.0d0  ,  7000.0d0,  5.0d0, 8000.0d0, 7.5d0,
+     &       1.e20,10.0d0/
+      data tab79/ 
+     &    3000.0d0, 1.0d0  ,  5000.0d0,  2.0d0, 8000.0d0, 3.0d0,
+     &   12000.0d0, 4.0d0  , 30000.0d0,  5.0d0,    1.e20, 7.5d0/
       data tab83/ 
-     & 3000.0d0, 2.0d0  ,  5000.0d0,  3.0d0,  8000.0d0, 4.0d0,
-     &15000.0d0, 5.0d0  , 25000.0d0,  6.0d0, 35000.0d0, 7.0d0,
-     &50000.0d0, 8.0d0  ,  1.e20,  9.0d0/
+     &    3000.0d0, 2.0d0  ,  5000.0d0,  3.0d0,  8000.0d0, 4.0d0,
+     &   15000.0d0, 5.0d0  , 25000.0d0,  6.0d0, 35000.0d0, 7.0d0,
+     &   50000.0d0, 8.0d0  ,  1.e20,  9.0d0/
       data tab87/ 
-     & 3000.0d0, 2.670d0,  5000.0d0,  4.0d0,  8000.0d0, 5.330d0,
-     &15000.0d0, 6.670d0, 25000.0d0,  8.0d0, 35000.0d0, 9.330d0,
-     &50000.0d0,10.670d0,  1.e20, 12.0d0/
-      data tab01s/ 27050.0d0, 2.10d0,  65550.0d0,  3.920d0,
-     & 136750.0d0, 4.340d0, 297350.0d0, 5.040d0,1.e20,5.540d0/
-      data tab01h/ 35250.0d0, 2.10d0,  93650.0d0,  3.920d0,
-     & 151650.0d0, 4.340d0, 297350.0d0, 5.040d0, 1.e20,5.540d0/
+     &    3000.0d0, 2.67d0 ,  5000.0d0,  4.0d0,  8000.0d0, 5.33d0,
+     &   15000.0d0, 6.67d0 , 25000.0d0,  8.0d0, 35000.0d0, 9.33d0,
+     &   50000.0d0,10.67d0 ,     1.e20, 12.0d0/
+      data tab01s/ 
+     &   27050.0d0, 2.1d0  ,  65550.0d0, 3.92d0, 136750.0d0, 4.34d0,
+     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/
+      data tab01h/ 
+     &   35250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,
+     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/
       data tab01m/ 
-     & 45200.0d0, 2.10d0, 109250.0d0, 3.920d0,166500.0d0,4.340d0,
-     &297350.0d0, 5.040d0,  1.e20,  5.540d0/
+     &   45200.0d0, 2.1d0  , 109250.0d0, 3.92d0, 166500.0d0, 4.34d0,
+     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/
       data tab09s/ 
-     & 33950.0d0, 1.840d0, 82250.0d0,3.440d0,171550.0d0,3.810d0,
-     &372950.0d0, 4.420d0,  1.e20,  4.860d0/
+     &   33950.0d0, 1.84d0 ,  82250.0d0, 3.44d0, 171550.0d0, 3.81d0,
+     &  372950.0d0, 4.42d0 ,      1.e20, 4.86d0/
       data tab09h/ 
-     & 45500.0d0, 1.840d0,117450.0d0,3.440d0,190200.0d0, 3.810d0,
-     &372950.0d0, 4.420d0,  1.e20,  4.860d0/
+     &   45500.0d0, 1.84d0 , 117450.0d0, 3.44d0, 190200.0d0, 3.81d0,
+     &  372950.0d0, 4.42d0 ,      1.e20, 4.86d0/
       data tab09m/ 
-     & 56750.0d0, 1.840d0,137050.0d0,3.440d0,208850.0d0, 3.810d0,
-     &372950.0d0, 4.420d0,  1.e20,  4.860d0/
+     &   56750.0d0, 1.84d0 , 137050.0d0, 3.44d0, 208850.0d0, 3.81d0,
+     &  372950.0d0, 4.42d0 ,      1.e20, 4.86d0/
       data tab11s/ 
-     & 34500.0d0, 1.510d0, 83600.0d0,2.820d0,174400.0d0,3.130d0,
-     &379150.0d0, 3.630d0,  1.e20,  3.990d0/
+     &    34500.0d0, 1.51d0, 83600.0d0, 2.82d0, 174400.0d0, 3.13d0,
+     &   379150.0d0, 3.63d0,     1.e20, 3.99d0/
       data tab11h/ 
-     & 46250.0d0, 1.510d0,119400.0d0,2.820d0,193350.0d0,3.130d0,
-     &379150.0d0, 3.630d0,  1.e20,  3.990d0/
+     &    46250.0d0, 1.51d0,119400.0d0, 2.82d0, 193350.0d0, 3.13d0,
+     &   379150.0d0, 3.63d0,     1.e20, 3.99d0/
       data tab11m/ 
-     & 57700.0d0, 1.510d0,139350.0d0,2.820d0,212300.0d0,3.130d0,
-     &379150.0d0, 3.630d0,  1.e20,  3.990d0/
+     &    57700.0d0, 1.51d0,139350.0d0, 2.82d0, 212300.0d0, 3.13d0,
+     &   379150.0d0, 3.63d0,     1.e20, 3.99d0/
       txp = data(7)
       mst = data(2)
       exemp=0
@@ -12944,7 +13351,7 @@ c Qualified dividends exclusion
           call look(tab09m,tax1,5,n,stat1,aif(law),0.0d0,rt,data)
           statax = stat1/data(3)
          endif  
-        else if(law.eq.2011) then
+        else if(law.ge.2011) then
          if(mst.eq.1) then
            call look(tab11s,taxinc,5,n,statax,aif(law),0.0d0,rt,data)
          else if(mst.eq.4.or.mst.eq.7) then
@@ -13012,7 +13419,7 @@ c 2007 + Marriage Credit -- non-refundable
 c  OHIO
 c  State 36
 c
-c  Updated through 2011
+c  Updated through 2012
 c
       subroutine ohtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -13023,89 +13430,79 @@ c
       dimension data(255),comnew(255),tab(2,8),tab77(2,6)
       dimension tab83(8,8),sentab(2,6),tab93(2,9),tab96(2,9),tab97(2,9)
      &,tab98(2,9),tab99(2,9),tab00(2,9),tab01(2,9),tab05(2,9),tab06(2,9)
-     &,tab07(2,9),tab08(2,9),tab11(2,9),aif(2008:2010)
-     &,xmp(1977:2011),cred(2005:2011)
+     &,tab07(2,9),tab08(2,9),tab11(2,9),aif(2008:2012)
+     &,xmp(1977:2012),cred(2005:2012)
       data xmp / 
      & 19* 650.0d0, 750.0d0, 850.0d0, 950.0d0, 1050.0d0,1100.0d0,
-     & 1150.0d0,1200.0d0,1250.0d0,1300.0d0,1350.0d0,1400.0d0,
-     & 1450.0d0,1500.0d0,1550.0d0,1600.0d0,1650.0d0/
-      data cred /107.0d0,102.0d0,98.0d0,3*93.0d0,88.0d0/
-      data aif /2*1.0d0,1.010d0/
+     &    1150.0d0,1200.0d0,1250.0d0,1300.0d0, 1350.0d0,1400.0d0,
+     &    1450.0d0,1500.0d0,1550.0d0,1600.0d0, 1650.0d0,1700.0d0/
+      data cred /107.0d0,102.0d0,98.0d0,3*93.0d0,2*88.0d0/
+      data aif /2*1.0d0,1.010d0,1.0d0,1.02d0/
       data tab77 /
-     & 5000.0d0, .50d0, 10000.0d0,  1.0d0, 15000.0d0,  2.0d0,
-     &20000.0d0,2.50d0, 40000.0d0,  3.0d0, 1.e20, 3.50d0/
+     &     5000.0d0, .5d0,  10000.0d0,  1.0d0, 15000.0d0,  2.0d0,
+     &    20000.0d0,2.50d0, 40000.0d0,  3.0d0,     1.e20,  3.5d0/
 c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
       data tab83/
-     & 5000.0d0, .6250d0, .91650d0, .950d0, .9030d0, .8550d0,
-     &           .7510d0, .7430d0,
-     &10000.0d0, 1.250d0,1.8330d0, 1.90d0, 1.8050d0,1.710d0,
-     &          1.5020d0, 1.4860d0,
-     &15000.0d0,2.50d0, 3.6660d0, 3.80d0, 3.610d0, 3.420d0, 
-     &          3.0040d0, 2.9720d0,
-     &20000.0d0, 3.1250d0, 4.58250d0, 4.750d0, 4.5130d0, 4.2750d0,
-     &          3.7550d0, 3.7150d0,
-     &40000.0d0, 3.750d0,  5.4990d0,  5.70d0,  5.4150d0, 5.130d0,  
-     &          4.5060d0, 4.4570d0,
-     &80000.0d0, 4.3750d0, 6.41550d0, 6.650d0, 6.3180d0, 5.9850d0, 
-     &          5.2570d0, 5.2010d0,
-     &100000.0d0, 5.0d0,   7.3320d0,  7.60d0,  7.220d0,  6.840d0,
-     &          6.0080d0, 5.9430d0,
-     &1.e20, 6.250d0,  9.1650d0,  9.50d0,  9.0250d0, 8.550d0,
-     &          6.90d0,   6.90d0/
+     & 5000.0d0, .625d0, .9165d0, .95d0, .903d0, .855d0, .751d0, .743d0,
+     &10000.0d0,1.25d0 ,1.833d0 ,1.9d0 ,1.805d0,1.71d0 ,1.502d0,1.486d0,
+     &15000.0d0,2.5d0  ,3.666d0 ,3.8d0 ,3.61d0 ,3.42d0 ,3.004d0,2.972d0,
+     &20000.0d0,3.125d0,4.5825d0,4.75d0,4.513d0,4.275d0,3.755d0,3.715d0,
+     &40000.0d0,3.75d0 ,5.499d0 ,5.7d0 ,5.415d0,5.13d0 ,4.506d0,4.457d0,
+     &80000.0d0,4.375d0,6.4155d0,6.65d0,6.318d0,5.985d0,5.257d0,5.201d0,
+     &100000.0d0, 5.0d0,7.332d0 ,7.6d0 ,7.22d0 ,6.84d0 ,6.008d0,5.943d0,
+     &1.e20,    6.25d0 ,9.165d0 ,9.5d0 ,9.025d0,8.55d0 ,6.9d0  ,6.9d0/
       data tab/ 
      &  5000.0d0,  0.0d0,  10000.0d0, 0.0d0,  15000.0d0, 0.0d0, 
      &  20000.0d0, 0.0d0,  40000.0d0, 0.0d0,  80000.0d0, 0.0d0,
      & 100000.0d0, 0.0d0,  1.e20, 0.0d0/
       data tab93/ 
-     & 5000.0d0,0.0d0,10000.0d0,0.0d0,15000.0d0,0.0d0,20000.0d0,
-     & 0.0d0,40000.0d0,0.0d0,80000.0d0,0.0d0,100000.0d0,0.0d0,
-     & 200000.0d0,0.0d0,1.e20, 7.50d0/
+     &     5000.0d0, .0d0  ,  10000.0d0,  .0d0  , 15000.0d0,  .0d0,
+     &    20000.0d0, .0d0  ,  40000.0d0,  .0d0  , 80000.0d0,  .0d0,
+     &   100000.0d0, .0d0  , 200000.0d0,  .0d0  ,     1.e20, 7.5d0/
       data tab96/ 
-     & 5000.0d0, .6930d0,10000.0d0,1.3870d0,15000.0d0, 2.7750d0, 
-     & 20000.0d0,3.4690d0,40000.0d0,4.1620d0,80000.0d0,4.8570d0,
-     & 100000.0d0,5.550d0,200000.0d0,6.4440d0,1.e20, 7.0040d0/
-      data tab97/ 5000.0d0, .7130d0,10000.0d0,1.4260d0,15000.0d0,
-     & 2.8530d0, 20000.0d0,3.5660d0,40000.0d0,4.2790d0,80000.0d0,
-     & 4.9930d0,100000.0d0,5.7060d0,200000.0d0,6.6240d0,
-     &           1.e20, 7.2010d0/
-      data tab98/ 5000.0d0, .6730d0,10000.0d0,1.3470d0,15000.0d0,
-     & 2.6940d0, 20000.0d0,3.3680d0,
-     &           40000.0d0,4.0400d0,80000.0d0,4.7150d0,100000.0d0,
-     & 5.3880d0,200000.0d0,6.2550d0, 1.e20, 6.7990d0/
-      data tab99/ 5000.0d0, .7160d0,10000.0d0,1.4320d0,15000.0d0,
-     & 2.8640d0, 20000.0d0,3.580d0,
-     & 40000.0d0,4.2950d0,80000.0d0,5.0120d0,100000.0d0,5.7270d0,
-     & 200000.0d0,6.650d0, 1.e20, 7.2280d0/
-      data tab00/ 5000.0d0, .6910d0,10000.0d0,1.3830d0,15000.0d0,
-     & 2.7660d0, 20000.0d0,3.4580d0,40000.0d0,4.1480d0,80000.0d0,
-     & 4.8410d0,100000.0d0,5.5310d0,200000.0d0,6.4220d0,
-     &           1.e20, 6.980d0/
-      data tab01/ 5000.0d0, .7430d0,10000.0d0,1.4860d0,15000.0d0, 
-     & 2.9720d0, 20000.0d0,3.7150d0,
-     & 40000.0d0,4.4570d0,80000.0d0,5.2010d0,100000.0d0,5.9430d0,
-     & 200000.0d0,6.9d0,  1.e20, 7.50d0/
-      data tab05/ 5000.0d0, .7120d0,10000.0d0,1.4240d0,15000.0d0, 
-     & 2.8470d0, 20000.0d0,3.5590d0,
-     & 40000.0d0,4.2700d0,80000.0d0,4.9830d0,100000.0d0,5.6930d0,
-     & 200000.0d0,6.610d0,
-     &           1.e20, 7.1850d0/
-      data tab06/ 5000.0d0, .6810d0,10000.0d0,1.3610d0,15000.0d0,
-     & 2.7220d0, 20000.0d0,3.4030d0,
-     &           40000.0d0,4.0830d0,80000.0d0,4.7640d0,100000.0d0,
-     & 5.4440d0,200000.0d0,6.320d0,
-     &           1.e20, 6.870d0/
-      data tab07/ 5000.0d0, .6690d0,10000.0d0,1.2990d0,15000.0d0,
-     & 2.5980d0, 20000.0d0,3.2470d0,
-     & 40000.0d0,3.8950d0,80000.0d0,4.5460d0,100000.0d0,5.1940d0,
-     & 200000.0d0,6.0310d0, 1.e20, 6.5550d0/
-      data tab08/ 5000.0d0, .6180d0,10000.0d0,1.2360d0,15000.0d0,
-     & 2.4730d0, 20000.0d0,3.0910d0,
-     & 40000.0d0,3.7080d0,80000.0d0,4.3270d0,100000.0d0,4.9450d0,
-     & 200000.0d0,5.7410d0, 1.e20, 6.240d0/
-      data tab11/ 5100.0d0, .5870d0,10200.0d0,1.1740d0,15350.0d0,
-     & 2.3480d0, 20450.0d0,2.9350d0,
-     & 40850.0d0,3.5210d0,81650.0d0,4.1090d0,102100.0d0,4.6950d0,
-     & 204200.0d0,5.4510d0,  1.e20, 5.9250d0/
+     &     5000.0d0, .693d0,  10000.0d0, 1.387d0, 15000.0d0, 2.775d0, 
+     &    20000.0d0,3.469d0,  40000.0d0, 4.162d0, 80000.0d0, 4.857d0,
+     &   100000.0d0,5.55d0 , 200000.0d0, 6.444d0,     1.e20, 7.004d0/
+      data tab97/ 
+     &     5000.0d0, .713d0,  10000.0d0, 1.426d0, 15000.0d0, 2.853d0,
+     &    20000.0d0,3.566d0,  40000.0d0, 4.279d0, 80000.0d0, 4.993d0,
+     &   100000.0d0,5.706d0, 200000.0d0, 6.624d0,     1.e20, 7.201d0/
+      data tab98/
+     &     5000.0d0, .673d0,  10000.0d0, 1.347d0, 15000.0d0, 2.694d0,
+     &    20000.0d0,3.368d0,  40000.0d0, 4.040d0, 80000.0d0, 4.715d0,
+     &   100000.0d0,5.388d0, 200000.0d0, 6.255d0,     1.e20, 6.799d0/
+      data tab99/ 
+     &     5000.0d0, .716d0,  10000.0d0, 1.432d0, 15000.0d0, 2.864d0,
+     &    20000.0d0,3.58d0 ,  40000.0d0, 4.295d0, 80000.0d0, 5.012d0,
+     &   100000.0d0,5.727d0, 200000.0d0, 6.65d0 ,     1.e20, 7.228d0/
+      data tab00/ 
+     &     5000.0d0, .691d0,  10000.0d0, 1.383d0, 15000.0d0, 2.766d0,
+     &    20000.0d0,3.458d0,  40000.0d0, 4.148d0, 80000.0d0, 4.841d0,
+     &   100000.0d0,5.531d0, 200000.0d0, 6.422d0,     1.e20, 6.980d0/
+      data tab01/ 
+     &     5000.0d0, .743d0,  10000.0d0, 1.486d0, 15000.0d0, 2.972d0,
+     &    20000.0d0,3.715d0,  40000.0d0, 4.457d0, 80000.0d0, 5.201d0,
+     &   100000.0d0,5.943d0, 200000.0d0, 6.9d0  ,     1.e20, 7.50d0/
+      data tab05/ 
+     &     5000.0d0, .712d0,  10000.0d0, 1.424d0, 15000.0d0, 2.847d0,
+     &    20000.0d0,3.559d0,  40000.0d0, 4.270d0, 80000.0d0, 4.983d0,
+     &   100000.0d0,5.693d0, 200000.0d0, 6.610d0,     1.e20, 7.185d0/
+      data tab06/ 
+     &     5000.0d0, .681d0,  10000.0d0, 1.361d0, 15000.0d0, 2.722d0,
+     &    20000.0d0,3.403d0,  40000.0d0, 4.083d0, 80000.0d0, 4.764d0,
+     &   100000.0d0,5.444d0, 200000.0d0, 6.32d0 ,     1.e20, 6.870d0/
+      data tab07/ 
+     &     5000.0d0, .669d0,  10000.0d0, 1.299d0, 15000.0d0, 2.598d0,
+     &    20000.0d0,3.247d0,  40000.0d0, 3.895d0, 80000.0d0, 4.546d0,
+     &   100000.0d0,5.194d0, 200000.0d0, 6.031d0,     1.e20, 6.555d0/
+      data tab08/ 
+     &     5000.0d0, .618d0,  10000.0d0, 1.236d0, 15000.0d0, 2.473d0,
+     &    20000.0d0,3.091d0,  40000.0d0, 3.708d0, 80000.0d0, 4.327d0,
+     &   100000.0d0,4.945d0, 200000.0d0, 5.741d0,     1.e20, 6.24d0/
+      data tab11/ 
+     &     5100.0d0, .587d0,  10200.0d0,  1.174d0, 15350.0d0, 2.348d0,
+     &    20450.0d0,2.935d0,  40850.0d0,  3.521d0, 81650.0d0, 4.109d0,
+     &   102100.0d0,4.695d0, 204200.0d0,  5.451d0,     1.e20, 5.925d0/
       data sentab/500.0d0, 0.0d0, 1500.0d0, 25.0d0, 3000.0d0,
      & 50.0d0, 5000.0d0, 80.0d0, 8000.0d0, 130.0d0, 1.e20, 200.0d0/
       rt=0.
@@ -13254,7 +13651,7 @@ c         method 2
         else if(law.ge.2008.and.law.le.2010) then
           call look(tab08,taxinc,9,n,statax,aif(law),0.0d0,rt,data)
         else if(law.ge.2011) then
-          call look(tab11,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)
+          call look(tab11,taxinc,9,n,statax,aif(law),0.0d0,rt,data)
         endif
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
@@ -13290,19 +13687,24 @@ c must have earned income of at least $500.
 c  OKLAHOMA
 c  State 37
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine oktax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/x/ct
       common/times/z,p,txrate,h
-      dimension data(255),comnew(255),ded(2,2007:2011)
+      dimension data(255),comnew(255),ded(2,2007:2012)
       double precision fedtax, five
-      dimension tabs79(2,18),tabm79(2,18),tabs77(2,7),tabh77(2,7)
-     &,tabm77(2,7),tss90(2,8),tmm90(2,8),tss99(2,8),tmm99(2,8),
-     & ymax(1977:2011), tabs88(2,11), tabm88(2,11),tss03(2,10),
-     & tabs90(2,11), tabm90(2,11),sale(1999:2011,2),tmm03(2,11)
+      dimension 
+     & tabs79(2,18),tabm79(2,18),
+     & tabs77(2,7) ,tabh77(2,7) ,tabm77(2,7),
+     & tss90(2,8)  ,tmm90(2,8)  ,
+     & tss99(2,8)  ,tmm99(2,8)  ,
+     & tabs88(2,11),tabm88(2,11),
+     & tabs90(2,11),tabm90(2,11),
+     & ymax(1977:2012),  sale(1999:2012,2)
+      dimension tss03(2,10),tmm03(2,11) 
       dimension tss05(2,8),tmm05(2,8)
       dimension tss06(2,8),tmm06(2,8)
       dimension tss07(2,9),tmm07(2,10)
@@ -13313,123 +13715,130 @@ c  Updated through 2011
      8         4875.0d0, 3250.0d0,
      9         6325.0d0, 4250.0d0,
      &         8400.0d0, 5700.0d0,
-     1         8500.0d0, 5800.0d0/
-      data sale/15000.0d0,30000.0d0,20000.0d0,15000.0d0,
-     & 12000.0d0,15000.0d0,7*20000.0d0,
-     & 20000.0d0,2*50000.0d0,30000.0d0,12000.0d0,30000.0d0,
-     & 7*50000.0d0/
-      data tabs77/ 1000.0d0, .50d0, 2500.0d0, 1.0d0, 3750.0d0,
-     & 2.0d0, 5000.0d0, 3.0d0, 6250.0d0, 4.0d0,  7500.0d0,
-     & 5.0d0, 1.e20, 6.0d0/
-      data tabh77/ 1500.0d0, .50d0, 3750.0d0, 1.0d0, 5625.0d0, 
-     & 2.0d0, 7500.0d0, 3.0d0, 9375.0d0, 4.0d0, 11250.0d0,
-     & 5.0d0, 1.e20, 6.0d0/
-      data tabm77/ 2000.0d0, .50d0, 5000.0d0, 1.0d0, 7500.0d0,
-     & 2.0d0, 10000.0d0, 3.0d0, 12500.0d0, 4.0d0,15000.0d0, 
-     & 5.0d0, 1.e20, 6.0d0/
-      data tss90/ 1000.0d0, .50d0, 2500.0d0, 1.0d0, 3750.0d0, 
-     & 2.0d0, 4900.0d0, 3.0d0, 6200.0d0, 4.0d0,  7700.0d0,
-     & 5.0d0, 10000.0d0, 6.0d0, 1.e20, 7.0d0/
-      data tmm90/ 2000.0d0, .50d0, 5000.0d0, 1.0d0, 7500.0d0, 
-     & 2.0d0, 9800.0d0, 3.0d0, 12200.0d0, 4.0d0,15000.0d0, 
-     & 5.0d0, 21000.0d0, 6.0d0, 1.e20, 7.0d0/
-      data tss99/ 1000.0d0, .50d0, 2500.0d0, 1.0d0, 3750.0d0, 
-     & 2.0d0, 4900.0d0, 3.0d0, 6200.0d0, 4.0d0,  7700.0d0,
-     & 5.0d0, 10000.0d0, 6.0d0, 1.e20, 6.750d0/
-      data tss03/ 1000.0d0, .50d0, 2000.0d0, 1.0d0,  3000.0d0,
-     & 1.50d0, 4000.0d0, 2.20d0,
-     &            5000.0d0, 3.10d0,6000.0d0,  4.0d0, 7000.0d0, 
-     & 4.70d0, 8000.0d0, 5.30d0,
-     &           10000.0d0, 6.0d0 ,1.e20, 7.0d0/
-      data tss05/ 1000.0d0, .50d0, 2500.0d0, 1.0d0,  3750.0d0,
-     & 2.0d0, 4900.0d0, 3.0d0, 6200.0d0, 4.0d0 , 7700.0d0,
-     & 5.0d0, 10000.0d0, 6.0d0 , 1.e20, 6.650d0/
-      data tmm99/ 2000.0d0, .50d0, 5000.0d0, 1.0d0, 7500.0d0,
-     & 2.0d0, 9800.0d0, 3.0d0, 12200.0d0, 4.0d0,15000.0d0,
-     & 5.0d0, 21000.0d0, 6.0d0, 1.e20, 6.750d0/
-      data tmm03/ 2000.0d0, .50d0, 5000.0d0, 1.0d0, 7000.0d0,
-     & 2.0d0, 8000.0d0, 2.40d0,
-     &            9000.0d0, 3.0d0,10000.0d0, 3.20d0,12000.0d0,
-     & 4.0d0,16000.0d0, 5.0d0 ,
-     &           21000.0d0, 6.0d0,22000.0d0, 6.90d0, 1.e20, 7.0d0/
-      data tmm05/ 2000.0d0, .50d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
-     & 9800.0d0, 3.00d0,
-     &           12200.0d0, 4.0d0,15000.0d0, 5.0d0,21000.0d0, 6.0d0,
-     & 1.e20, 6.650d0/
-      data tss06/ 1000.0d0, .50d0 , 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
-     & 4900.0d0, 3.0d0,
-     &            6100.0d0, 4.0d0 , 7500.0d0, 5.0d0,10500.0d0, 
-     & 6.0d0,1.e20, 6.250d0/
-      data tmm06/ 2000.0d0, .50d0,  5000.0d0, 1.0d0, 7500.0d0,
-     & 2.0d0, 9800.0d0, 3.0d0,
-     &           12200.0d0, 4.0d0, 15000.0d0, 5.0d0,21000.0d0,
-     & 6.0d0, 1.e20, 6.250d0/
-      data tss07/ 1000.0d0, .50d0 , 2000.0d0, 1.0d0 , 3000.0d0,
-     & 1.50d0, 4000.0d0, 2.20d0,
-     &            5000.0d0, 3.0d0 , 7000.0d0, 4.0d0 , 8000.0d0,
-     & 4.70d0, 9000.0d0, 5.20d0,
-     &            1.e20, 5.650d0/
-      data tss08/ 1000.0d0, .50d0 , 2000.0d0, 1.0d0 , 3000.0d0,
-     & 1.50d0, 4000.0d0, 2.20d0,
-     &            5000.0d0, 3.0d0 , 7000.0d0, 4.0d0 , 8000.0d0,
-     & 4.70d0, 9000.0d0, 5.20d0,
-     &            1.e20, 5.50d0/
-      data tss09/ 1000.0d0, .50d0 , 2500.0d0, 1.0d0, 3750.0d0,
-     & 2.0d0,  4900.0d0, 3.0d0,
-     &            7200.0d0, 4.0d0 , 8700.0d0, 5.0d0, 1.e20, 5.50d0/
-      data tmm07/ 2000.0d0, .50d0,  5000.0d0, 1.0d0 , 7000.0d0,
-     & 2.0d0 , 8000.0d0, 2.40d0,
-     &            9000.0d0, 3.0d0 ,10000.0d0, 3.20d0,12000.0d0, 
-     & 4.0d0 ,13000.0d0, 4.80d0,
-     &           15000.0d0, 5.0d0 ,1.e20, 5.650d0/
-      data tmm08/ 2000.0d0, .50d0,  4000.0d0, 1.0d0 , 7000.0d0,
-     & 2.0d0 , 8000.0d0, 2.40d0,
-     &            9000.0d0, 3.0d0 ,10000.0d0, 3.20d0,12000.0d0,
-     & 4.0d0 ,13000.0d0, 4.80d0,
-     &           15000.0d0, 5.0d0 ,1.e20, 5.50d0/
-      data tmm09/ 2000.0d0, .50d0 , 5000.0d0, 1.0d0, 7000.0d0,
-     & 2.0d0,  8000.0d0, 2.40d0,
-     & 9000.0d0, 3.0d0,10000.0d0,3.20d0 ,12000.0d0, 4.0d0,
-     & 13000.0d0, 4.80d0,15000.0d0, 5.0d0 ,1.e20, 5.50d0/
-      data tabs79/  1000.0d0, .50d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
-     & 5000.0d0,3.0d0, 6250.0d0,4.0d0,
-     &              7500.0d0, 5.0d0, 9250.0d0, 6.0d0,11250.0d0, 7.0d0,
-     & 13250.0d0,8.0d0,15250.0d0,9.0d0,
-     &             17500.0d0,10.0d0,21000.0d0,11.0d0,27000.0d0,12.0d0,
-     & 33000.0d0,13.0d0,
-     &             39000.0d0,14.0d0,43000.0d0,15.0d0,49000.0d0,16.0d0,
-     & 1.e20,17.0d0/
-      data tabm79/  2000.0d0,  .50d0,  5000.0d0,  1.0d0,  7500.0d0,
-     & 2.0d0,  9000.0d0,  3.0d0,
-     &            10500.0d0,   4.0d0, 12000.0d0,  5.0d0, 13500.0d0,
-     & 6.0d0, 15000.0d0,  7.0d0,
-     &            17000.0d0,   8.0d0, 23000.0d0,  9.0d0, 29000.0d0, 
-     & 10.0d0, 38000.0d0, 11.0d0,
-     &            48000.0d0,  12.0d0, 58000.0d0, 13.0d0, 69000.0d0, 
-     & 14.0d0, 81000.0d0, 15.0d0,
-     &            94000.0d0,  16.0d0,  1.e20, 17.0d0/
-      data tabs88/  1000.0d0, .50d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
-     & 5000.0d0,  3.0d0,
-     &              6250.0d0, 4.0d0, 7500.0d0, 5.0d0, 9250.0d0, 6.0d0,
-     & 11250.0d0,  7.0d0,
-     &             13250.0d0, 8.0d0,15250.0d0, 9.0d0, 1.e20, 10.0d0/
-      data tabm88/  2000.0d0, .50d0,  5000.0d0,  1.0d0,  7500.0d0,
-     & 2.0d0,  9000.0d0,  3.0d0,
-     &             10500.0d0, 4.0d0, 12000.0d0,  5.0d0, 13500.0d0,  
-     & 6.0d0, 15000.0d0,  7.0d0,
-     &             17000.0d0, 8.0d0, 23000.0d0,  9.0d0,  1.e20, 10.0d0/
-      data tabs90/  1000.0d0, .50d0,  2500.0d0,  1.0d0,  3750.0d0, 
-     & 2.0d0,  4900.0d0,  3.0d0,
-     &              6100.0d0, 4.0d0,  7500.0d0,  5.0d0,  9000.0d0,  
-     & 6.0d0, 10500.0d0,  7.0d0,
-     &             12500.0d0, 8.0d0, 16000.0d0,  9.0d0,  1.e20, 10.0d0/
-      data tabm90/  2000.0d0, .50d0,  5000.0d0,  1.0d0,  7500.0d0,
-     & 2.0d0,  8900.0d0,  3.0d0,
-     &             10400.0d0, 4.0d0, 12000.0d0,  5.0d0, 13250.0d0,
-     & 6.0d0, 15000.0d0,  7.0d0,
-     &             18000.0d0, 8.0d0, 24000.0d0,  9.0d0,  1.e20, 10.0d0/
-      data ymax/3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,
-     & 15*12000.0d0/
+     1         8500.0d0, 5800.0d0,
+     2         8700.0d0, 5950.0d0/
+      data sale/
+     1     15000.0d0,  30000.0d0,  20000.0d0,  15000.0d0, 12000.0d0, 
+     1     15000.0d0,8*20000.0d0,  
+     2     20000.0d0,2*50000.0d0, 30000.0d0,   12000.0d0, 30000.0d0,
+     2   8*50000.0d0/
+      data tabs77/ 
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     5000.0d0,3.0d0, 6250.0d0, 4.0d0, 7500.0d0, 5.0d0,
+     &        1.e20,6.0d0/
+      data tabh77/ 
+     &     1500.0d0, .5d0, 3750.0d0, 1.0d0, 5625.0d0, 2.0d0,
+     &     7500.0d0,3.0d0, 9375.0d0, 4.0d0,11250.0d0, 5.0d0,
+     &        1.e20,6.0d0/
+      data tabm77/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0, 
+     &    10000.0d0,3.0d0,12500.0d0, 4.0d0,15000.0d0, 5.0d0, 
+     &        1.e20,6.0d0/
+      data tss90/ 
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,
+     &    10000.0d0,6.0d0,    1.e20, 7.0d0/
+      data tmm90/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,
+     &    21000.0d0,6.0d0,    1.e20, 7.0d0/
+      data tss99/
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0, 
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,
+     &    10000.0d0,6.0d0,    1.e20, 6.75d0/
+      data tss03/ 
+     &     1000.0d0, .5d0, 2000.0d0, 1.0d0, 3000.0d0, 1.5d0, 
+     &     4000.0d0,2.2d0, 5000.0d0, 3.1d0, 6000.0d0, 4.0d0,
+     &     7000.0d0,4.7d0, 8000.0d0, 5.3d0,10000.0d0, 6.0d0,
+     &        1.e20,7.0d0/
+      data tss05/ 
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,
+     &    10000.0d0,6.0d0,    1.e20, 6.65d0/
+      data tmm99/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,
+     &    21000.0d0,6.0d0,    1.e20, 6.75d0/
+      data tmm03/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7000.0d0, 2.0d0,
+     &     8000.0d0,2.4d0, 9000.0d0, 3.0d0,10000.0d0, 3.2d0,
+     &    12000.0d0,4.0d0,16000.0d0, 5.0d0,21000.0d0, 6.0d0,
+     &    22000.0d0,6.9d0,    1.e20, 7.0d0/
+      data tmm05/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,
+     &    21000.0d0,6.0d0,    1.e20, 6.65d0/
+      data tss06/ 
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0,3.0d0, 6100.0d0, 4.0d0, 7500.0d0, 5.0d0,
+     &    10500.0d0,6.0d0,    1.e20, 6.25d0/
+      data tmm06/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0, 
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0, 15000.0d0, 5.0d0,
+     &    21000.0d0,6.0d0,    1.e20, 6.25d0/
+      data tss07/ 
+     &     1000.0d0, .5d0, 2000.0d0, 1.0d0, 3000.0d0, 1.5d0,
+     &     4000.0d0,2.2d0, 5000.0d0, 3.0d0, 7000.0d0, 4.0d0,
+     &     8000.0d0,4.7d0, 9000.0d0, 5.2d0,    1.e20, 5.65d0/
+      data tss08/ 
+     &     1000.0d0, .5d0, 2000.0d0, 1.0d0, 3000.0d0, 1.5d0,
+     &     4000.0d0,2.2d0, 5000.0d0, 3.0d0, 7000.0d0, 4.0d0,
+     &     8000.0d0,4.7d0, 9000.0d0, 5.2d0,    1.e20, 5.5d0/
+      data tss09/ 
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,
+     &        1.e20,5.5d0/
+      data tmm07/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7000.0d0, 2.0d0,
+     &     8000.0d0,2.4d0, 9000.0d0, 3.0d0,10000.0d0, 3.2d0,
+     &    12000.0d0,4.0d0,13000.0d0, 4.8d0,15000.0d0, 5.0d0,
+     &        1.e20,5.65d0/
+      data tmm08/ 
+     &     2000.0d0, .5d0, 4000.0d0, 1.0d0, 7000.0d0, 2.0d0,
+     &     8000.0d0,2.4d0, 9000.0d0, 3.0d0,10000.0d0, 3.2d0,
+     &    12000.0d0,4.0d0,13000.0d0, 4.8d0,15000.0d0, 5.0d0,
+     &        1.e20,5.5d0/
+      data tmm09/ 
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7000.0d0, 2.0d0,
+     &     8000.0d0,2.4d0, 9000.0d0, 3.0d0,10000.0d0, 3.2d0,
+     &    12000.0d0,4.0d0,13000.0d0, 4.8d0,15000.0d0, 5.0d0,
+     &        1.e20,5.5d0/
+      data tabs79/ 
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     5000.0d0, 3.0d0, 6250.0d0, 4.0d0, 7500.0d0, 5.0d0,
+     &     9250.0d0, 6.0d0,11250.0d0, 7.0d0,13250.0d0, 8.0d0,
+     &    15250.0d0, 9.0d0,17500.0d0,10.0d0,21000.0d0,11.0d0,
+     &    27000.0d0,12.0d0,33000.0d0,13.0d0,39000.0d0,14.0d0,
+     &    43000.0d0,15.0d0,49000.0d0,16.0d0,    1.e20,17.0d0/
+      data tabm79/  
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9000.0d0, 3.0d0,10500.0d0, 4.0d0,12000.0d0, 5.0d0,
+     &    13500.0d0, 6.0d0,15000.0d0, 7.0d0,17000.0d0, 8.0d0,
+     &    23000.0d0, 9.0d0,29000.0d0,10.0d0,38000.0d0,11.0d0,
+     &    48000.0d0,12.0d0,58000.0d0,13.0d0,69000.0d0,14.0d0,
+     &    81000.0d0,15.0d0,94000.0d0,16.0d0,    1.e20,17.0d0/
+      data tabs88/  
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     5000.0d0, 3.0d0, 6250.0d0, 4.0d0, 7500.0d0, 5.0d0,
+     &     9250.0d0, 6.0d0,11250.0d0, 7.0d0,13250.0d0, 8.0d0,
+     &    15250.0d0, 9.0d0,    1.e20,10.0d0/
+      data tabm88/  
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9000.0d0, 3.0d0,10500.0d0, 4.0d0,12000.0d0, 5.0d0,
+     &    13500.0d0, 6.0d0,15000.0d0, 7.0d0,17000.0d0, 8.0d0, 
+     &    23000.0d0, 9.0d0,    1.e20,10.0d0/
+      data tabs90/  
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0, 3.0d0, 6100.0d0, 4.0d0, 7500.0d0, 5.0d0,
+     &     9000.0d0, 6.0d0,10500.0d0, 7.0d0,12500.0d0, 8.0d0, 
+     &    16000.0d0, 9.0d0,    1.e20,10.0d0/
+      data tabm90/  
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     8900.0d0, 3.0d0,10400.0d0, 4.0d0,12000.0d0, 5.0d0,
+     &    13250.0d0, 6.0d0,15000.0d0, 7.0d0,18000.0d0, 8.0d0,
+     &    24000.0d0, 9.0d0,    1.e20,10.0d0/
+      data ymax/
+     &   3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,16*12000.0d0/
       mst = data(2)
       rt=0.
 c     AGI
@@ -13681,98 +14090,84 @@ c  Sales tax credit for those who have agi<12000.
 c  OREGON
 c  State 38
 c
-c  Updated through 2011
+c  Updated through 2012
       subroutine ortax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/temp/count
-      dimension data(255),comnew(255), aif92(1991:2011),child(1989:2010)
+      dimension data(255),comnew(255), aif92(1991:2012),child(1989:2012)
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3)
-      dimension tabs04(2,5),tabm04(2,4),tabm05(2,6),tabm06(2,6),
-     &tabm07(2,5),tabs07(2,6),tabm08(2,4),tabs08(2,4),
-     &tabm09(2,3),tabs09(2,3),tabm10(2,5),tabs10(2,5)
+      dimension tab05(2,3),tab09(2,5),tab12(2,4)
       dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)
       dimension tab94m(2),tab94s(2)
       dimension tab96m(2),tab96s(2),tab97m(2),tab97s(2)
       dimension tab98m(2),tab98s(2),tab99m(2),tab99s(2)
       dimension tab01m(2),tab01s(2)
       dimension tabs(2,3),tabm(2,3)
-      dimension wfei(1997:2011),wfdiv(1997:2011)
-      dimension xmp(1977:1982),fed(1977:2011),xcred(1983:2011),
+      dimension wfei(1997:2012),wfdiv(1997:2012)
+      dimension xmp(1977:1982),fed(1977:2011),xcred(1983:2012),
      &xcrmin(2007:2011)
-      dimension surtax(1977:2011),old(1:7)
-      dimension stand(1:7), stand02(1:7),aifst(2002:2011)
+      dimension surtax(1977:2012),old(1:7)
+      dimension stand(1:7), stand02(1:7),aifst(2002:2012)
       dimension unex(1:7), care(2,1:7)
-      dimension fam97(8,6),aifam(1997:2011),fam(2,7)
+      dimension fam97(8,6),aifam(1997:2012),fam(2,7)
       integer sep,qual,sing
-      data child/ 14*2400.0d0,8*3000.0d0/
-      data aifst/ 1.0d0, 1.020d0, 1.050d0, 1.080d0,1.1220d0,
-     & 1.11280d0,1.1370d0,1.1860d0,1.1890d0,1.20730d0/    
-      data wfei/2*6000.0d0,6150.0d0,6300.0d0,6550.0d0,6500.0d0,
-     & 6600.0d0,6750.0d0,6900.0d0,7100.0d0,2*7550.0d0,7850.0d0,
-     & 7900.0d0,8000.0d0/
-      data wfdiv/2200.0d0,2300.0d0,2350.0d0,2400.0d0,2450.0d0,
-     & 2550.0d0,2600.0d0,2650.0d0,2700.0d0,2800.0d0,2*2950.0d0,
-     & 2*3100.0d0,3150.0d0/
-      data aif92/ 1.0d0,
-     &           1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0 , 1.17950d0,
-     & 1.2120d0, 1.2450d0,  1.2660d0 , 1.28950d0,1.32950d0, 1.3730d0, 
-     & 1.3950d0, 1.4270d0,  1.45950d0, 1.5050d0, 1.5640d0 , 1.59950d0,
-     & 1.6680d0, 2*1.69550d0/
-      data aifam/ 1.0d0, 1.0250d0, 1.0440d0, 1.060d0, 1.450d0, 1.50d0,
-     & 1.520d0, 1.570d0, 1.620d0,1.6540d0,  1.72150d0, 1.7550d0,
-     & 2*1.8270d0,1.840d0/
-      data tabm77/  1000.0d0,  4.0d0,   2000.0d0,  5.0d0, 
-     & 4000.0d0,  6.0d0,
-     & 6000.0d0,  7.0d0,  8000.0d0,  8.0d0,  10000.0d0, 
-     & 9.0d0,  1.e20,  10.0d0/
-      data tabs77/   500.0d0,  4.0d0,   1000.0d0,  5.0d0,  2000.0d0,
-     & 6.0d0, 3000.0d0,  7.0d0,  4000.0d0,  8.0d0,   5000.0d0,  9.0d0,
-     & 1.e20,  10.0d0/
-      data tabm82/  1000.0d0, 4.20d0,   2000.0d0, 5.30d0, 
-     & 4000.0d0, 6.50d0,
-     & 6000.0d0, 7.60d0,  8000.0d0, 8.70d0,  10000.0d0, 
-     & 9.80d0,  1.e20,  10.80d0/
-      data tabs82/   500.0d0, 4.20d0,   1000.0d0, 5.30d0, 
-     & 2000.0d0, 6.50d0,
-     & 3000.0d0, 7.60d0,  4000.0d0, 8.70d0,   5000.0d0, 
-     & 9.80d0,  1.e20,  10.80d0/
-c 2004
-      data tabs04/2000.0d0,5.0d0,3000.0d0,5.70d0, 6000.0d0,
-     & 7.0d0,7000.0d0,7.90d0,1.e20,9.0d0/
-      data tabm04/5000.0d0,5.0d0,6000.0d0,6.50d0,13000.0d0,
-     & 7.0d0,1.e20, 9.0d0/
-c 2005
-      data tabm05/  1000.0d0, 4.80d0, 5000.0d0, 5.0d0, 6000.0d0,
-     & 6.30d0, 13000.0d0, 7.0d0, 14000.0d0, 8.30d0 ,1 .e20, 9.0d0/
-c 2006
-      data tabm06/  1000.0d0, 4.80d0, 5000.0d0, 5.0d0, 6000.0d0,
-     & 5.90d0, 13000.0d0, 7.0d0, 14000.0d0, 7.50d0 ,1 .e20, 9.0d0/
-c 2007
-      data tabs07/1000.0d0,4.80d0,2000.0d0,5.0d0,3000.0d0, 
-     & 5.20d0,7000.0d0,7.0d0,8000.0d0,8.60d0, 1.e20,9.0d0/
-      data tabm07/5000.0d0,5.0d0,6000.0d0,5.50d0,14000.0d0,
-     & 7.0d0,15000.0d0, 8.30d0,1.e20,9.0d0/
-c 2008
-      data tabs08/3000.0d0, 5.0d0 , 7000.0d0, 7.0d0, 8000.0d0,
-     & 8.30d0,1.e20, 9.0d0/
-      data tabm08/6000.0d0, 5.0d0 ,14000.0d0, 7.0d0,15000.0d0, 
-     & 8.30d0,1 .e20, 9.0d0/
+      data child/ 
+     &        14*2400.0d0,10*3000.0d0/
+      data aifst/ 
+     &     1.0d0, 1.02d0  , 1.05d0 , 1.08d0  , 1.122d0, 1.1128d0,
+     &  1.1370d0, 1.1860d0, 1.189d0, 1.2073d0, 1.235d0/    
+      data wfei/
+     &     2*6000.0d0,  6150.0d0,  6300.0d0,  6550.0d0,  6500.0d0,
+     &       6600.0d0,  6750.0d0,  6900.0d0,  7100.0d0,2*7550.0d0,
+     &       7850.0d0,  7900.0d0,  8000.0d0,  8200.0d0/
+      data wfdiv/
+     &       2200.0d0,  2300.0d0,  2350.0d0,  2400.0d0,  2450.0d0,
+     &       2550.0d0,  2600.0d0,  2650.0d0,  2700.0d0,  2800.0d0,
+     &     2*2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0/
+      data aif92/ 
+     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,
+     &  1.2120d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0, 
+     &  1.3950d0,  1.4270d0, 1.4595d0, 1.505d0 , 1.564d0 , 1.5995d0,
+     &  1.6680d0,2*1.6955d0, 1.7365d0/
+      data aifam/ 
+     &      1.0d0,  1.025d0 , 1.044d0 , 1.06d0 ,  1.45d0  ,  1.50d0 ,
+     &     1.52d0,  1.570d0 , 1.620d0 , 1.654d0,  1.7215d0,  1.755d0,
+     &  2*1.827d0,  1.840d0 , 1.886d0/
+      data tabm77/ 
+     &     1000.0d0,  4.0d0,   2000.0d0,  5.0d0, 4000.0d0,  6.0d0,
+     &     6000.0d0,  7.0d0,   8000.0d0,  8.0d0,10000.0d0,  9.0d0,
+     &        1.e20, 10.0d0/
+      data tabs77/  
+     &      500.0d0,  4.0d0,   1000.0d0,  5.0d0,  2000.0d0, 6.0d0,
+     &     3000.0d0,  7.0d0,   4000.0d0,  8.0d0,  5000.0d0, 9.0d0,
+     &        1.e20, 10.0d0/
+      data tabm82/  
+     &     1000.0d0,  4.2d0,   2000.0d0,  5.3d0,  4000.0d0, 6.5d0,
+     &     6000.0d0,  7.6d0,   8000.0d0,  8.7d0, 10000.0d0, 9.8d0,
+     &        1.e20, 10.8d0/
+      data tabs82/   
+     &      500.0d0,  4.2d0,   1000.0d0,  5.3d0,  2000.0d0, 6.5d0,
+     &     3000.0d0,  7.6d0,   4000.0d0,  8.7d0,  5000.0d0, 9.8d0,
+     &        1.e20, 10.8d0/
+c 2005-2006
+      data tab05/
+     &     2600.0d0,  5.0d0,   7500.0d0,  7.0d0,  1.e20,  9.0d0/
 c 2009
-      data tabs09/  3050.0d0,5.0d0,7600.0d0,7.0d0,1.e20, 9.0d0/
-      data tabm09/  6100.0d0,5.0d0,15200.0d0,7.0d0,1.e20,9.0d0/
-c 2010
-      data tabs10/3050.0d0,5.0d0, 7650.0d0,7.0d0,125000.0d0,
-     & 9.0d0,250000.0d0,10.80d0,1.e20,11.0d0/
-      data tabm10/6100.0d0,5.0d0,15300.0d0,7.0d0,250000.0d0,
-     & 9.0d0,500000.0d0,10.80d0,1.e20,11.0d0/
-      data tabm87/  4200.0d0,  5.0d0,  10300.0d0,  7.0d0,
-     & 1.e20,   9.0d0/
-      data tabs87/  2000.0d0,  5.0d0,   5000.0d0,  7.0d0,
-     & 1.e20,   9.0d0/
-      data tab94m/  3900.0d0,  10600.0d0/
+      data tab09/
+     &      3050.0d0, 5.0d0,   7600.0d0,  7.0d0, 125000.0d0, 9.0d0,
+     &    250000.0d0,10.8d0,      1.e20, 11.0d0/
+c 2012
+      data tab12/
+     &      3150.0d0, 5.0d0,   7950.0d0,  7.0d0, 125000.0d0, 9.0d0,
+     &         1.e20, 9.9d0/
+      data tabm87/ 
+     &      4200.0d0, 5.0d0,  10300.0d0,  7.0d0,      1.e20, 9.0d0/
+      data tabs87/  
+     &      2000.0d0, 5.0d0,   5000.0d0,  7.0d0,      1.e20, 9.0d0/
+      data tab94m/  3900.0d0, 10600.0d0/
       data tab94s/  1800.0d0,   5500.0d0/
       data tab95m/  4300.0d0,  10800.0d0/
       data tab95s/  2150.0d0,   5450.0d0/
@@ -13802,27 +14197,32 @@ c        1      2      3      4      5      6      7     8
      5 46000.0d0,51150.0d0,
      & 15800.0d0,21200.0d0,26650.0d0,32100.0d0,37550.0d0,43000.0d0,
      6 48400.0d0,53850.0d0/
-      data fam/0.0d0,.40d0,0.0d0,.360d0,0.0d0,.320d0,0.0d0,.240d0,
-     & 0.0d0,.160d0,0.0d0,.080d0,1.e20,0.0d0/
-      data tabmin/  5000.0d0,  1.0d0,   7000.0d0, 1.50d0,  9000.0d0,
-     & 2.0d0, 12000.0d0, 2.50d0, 1.e20,  3.0d0/
+      data fam/
+     &     .0d0,  .4d0 , .0d0, .36d0,  .0d0, .32d0, .0d0, .24d0, 
+     &     .0d0,  .16d0, .0d0, .08d0, 1.e20, .0d0/
+      data tabmin/  
+     &   5000.0d0,  1.0d0,   7000.0d0, 1.5d0,  9000.0d0, 2.0d0,
+     &  12000.0d0,  2.5d0,      1.e20, 3.0d0/
       data xmp /2*750.0d0,4*1000.0d0/
-      data fed /2*5000.0d0,8*7000.0d0,15*3000.0d0,3250.0d0,3500.0d0,
-     & 4000.0d0,4500.0d0,5000.0d0,5500.0d0,5600.0d0,2*5850.0d0,
-     & 5950.0d0/
-      data xcred/4*85.0d0, 86.0d0, 89.0d0, 94.0d0, 98.0d0,104.0d0,
-     & 109.0d0,113.0d0,116.0d0,
-     & 120.0d0,124.0d0,128.0d0,132.0d0,134.0d0,139.0d0,142.0d0,
-     & 145.0d0,147.0d0,151.0d0,154.0d0,159.0d0,165.0d0,
-     & 169.0d0,176.0d0,177.0d0,179.0d0/
+      data fed /
+     &    2*5000.0d0, 8*7000.0d0, 15*3000.0d0, 3250.0d0, 3500.0d0,
+     &      4000.0d0,   4500.0d0,    5000.0d0, 5500.0d0, 5600.0d0,
+     &    2*5850.0d0,   5950.0d0/
+      data xcred/
+     &     4*85.0d0,  86.0d0,  89.0d0,  94.0d0,  98.0d0, 104.0d0,
+     &      109.0d0, 113.0d0, 116.0d0, 120.0d0, 124.0d0, 128.0d0,
+     &      132.0d0, 134.0d0, 139.0d0, 142.0d0, 145.0d0, 147.0d0,
+     &      151.0d0, 154.0d0, 159.0d0, 165.0d0, 169.0d0, 176.0d0,
+     &      177.0d0, 179.0d0, 183.0d0/
       data xcrmin/ 55.0d0, 56.0d0,2*58.0d0,59.0d0/
       data surtax/8*1.0d0,.9230d0,1.0d00,.8340d0,1.0d0,
-     & 3*.9020d0,20*1.0d0/
+     & 3*.9020d0,21*1.0d0/
       data unex/20000.0d0, 25000.0d0, 3*20000.0d0, 0.0d0, 20000.0d0/
       data stand/1800.0d0, 3000.0d0, 1500.0d0, 2640.0d0, 3000.0d0,
      & 1500.0d0, 2640.0d0/
-      data stand02/1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 
-     & 3280.0d0, 1640.0d0, 2640.0d0/
+      data stand02/
+     &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,
+     &     2640.0d0/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0, 1200.0d0/
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,
      & .080d0, 25000.0d0, .060d0,
@@ -13986,35 +14386,27 @@ c
      &    call look(tabm,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
          if(sing.eq.1)
      &    call look(tabs,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.ge.2004) then
-         if(sing.eq.0) then
-             if(law.eq.2004)
-     &        call look(tabm04,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2005)
-     &        call look(tabm05,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2006)
-     &        call look(tabm06,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2007)
-     &        call look(tabm07,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2008)
-     &        call look(tabm08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.eq.2009)
-     &        call look(tabm09,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-             if(law.ge.2010)
-     &        call look(tabm10,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-         endif
-         if(sing.eq.1) then
-           if(law.le.2006)
-     &        call look(tabs04,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-           if(law.eq.2007)
-     &        call look(tabs07,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
-           if(law.eq.2008)
-     &        call look(tabs08,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
-           if(law.eq.2009)
-     &        call look(tabs09,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-           if(law.ge.2010)
-     &        call look(tabs10,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
-         endif
+      else if(law.ge.2004.and.law.le.2008) then
+         if(law.eq.2004)tab05(1,1) = 2500.
+         if(law.eq.2004)tab05(1,2) = 6300.
+         if(law.eq.2007)tab05(1,1) = 2750.
+         if(law.eq.2007)tab05(1,2) = 6850.
+         if(law.eq.2008)tab05(1,1) = 2850.
+         if(law.eq.2008)tab05(1,2) = 7150.
+         taxy = taxinc/data(7) 
+         call look(tab05,taxy,3,n,statx,1.0d00,0.0d0,rt,data)
+         statax = data(7) * statx 
+      else if(law.ge.2009.and.law.le.2011) then
+         if(law.eq.2011)tab09(1,1) = 3100.
+	 if(law.eq.2011)tab09(1,2) = 7750.
+	 if(law.eq.2010)tab09(1,2) = 7650.
+         taxy = taxinc/data(7) 
+         call look(tab09,taxy,5,n,statx,1.0d00,0.0d0,rt,data)
+         statax = data(7) * statx 
+      else if(law.eq.2012) then
+         taxy = taxinc/data(7) 
+         call look(tab12,taxy,4,n,statx,1.0d00,0.0d0,rt,data)
+         statax = data(7) * statx 
       endif
       altax=0.
       if(law.le.1986) then
@@ -14117,17 +14509,17 @@ c Working Family Child Care Credit(refundable)
       end
 c   PENNSYLVANIA
 c   State 39
-c   Updated through 2011
+c   Updated through 2012
 c
       subroutine patax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      dimension rate(1977:2011)
-      data rate/.020d0,5*.0220d0,.02450d0,.0240d0,.02350d0,
-     & .02160d0,4*.0210d0,.0260d0,.02950d0,
-     &         11*.0280d0,8*.03070d0/
+      dimension rate(1977:2012)
+      data rate/
+     &    .02d0,5*.022d0 ,   .0245d0,  .024d0,.0235d0, .0216d0,4*.021d0,
+     &   .026d0,  .0295d0,11*.0280d0,9*.0307d0/
       rt=rate(law)
       mst = data(2)
       nkid = data(8)
@@ -14215,24 +14607,27 @@ c Joint claim for tax forgiveness
 c   RHODE ISLAND
 c   State 40
 c
-c   Updated through 2011
+c   Updated through 2012
       subroutine ritax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),rate(1977:2000),aif(2002:2010)
+      dimension data(255),comnew(255),rate(1977:2000),aif(2002:2012)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)
       dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)
       dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)
       dimension tab11(2,3)
-      dimension ptr(1977:2011),stnds(2003:2011),olds(2003:2010),
-     &stndm(2003:2011),oldm(2003:2010),stndh(2003:2011),stndd(2003:2010)
-      dimension eicpr(2003:2011),phase(3,2003:2010),excl(3,2003:2010)
+      dimension ptr(1977:2011),stnds(2003:2012),olds(2003:2012),
+     &stndm(2003:2012),oldm(2003:2012),stndh(2003:2012),stndd(2003:2012)
+      dimension eicpr(2003:2012),phase(3,2003:2010),excl(3,2003:2010)
       dimension brack(3,2003:2009),flrate(2006:2010)
+     & ,xmp(2011:2012),aif11(2011:2012)
       double precision ltg
-      data flrate/.080d0,.0750d0,.070d0,.0650d0,.060d0/
+      data aif11 /1.0d0,1.04d0/
+      data xmp/ 3500.0d0,3650.0d0/
+      data flrate/.08d0,.075d0,.07d0,.065d0,.06d0/
       data phase/
      3     112500.0d0,150000.0d0,112500.0d0,
      4     112500.0d0,150000.0d0,112500.0d0,
@@ -14259,61 +14654,89 @@ c   Updated through 2011
      8     40050.0d0,54900.0d0,40050.0d0,
      9     41750.0d0,57250.0d0,41750.0d0,
      &     41850.0d0,57350.0d0,41850.0d0/
-      data eicpr/2*.050d0,.10d0,6*.150d0/
-      data stnds/4750.0d0,4850.0d0,5000.0d0,5150.0d0,5350.0d0,
-     & 5450.0d0,2*5700.0d0,7500.0d0/
-      data stndh/7000.0d0,7150.0d0,7300.0d0,7550.0d0,7850.0d0,
-     & 8000.0d0,8350.0d0,8400.0d0,11250.0d0/
-      data stndm/7950.0d0,8150.0d0,8300.0d0,8600.0d0,8900.0d0,
-     & 9100.0d0,9500.0d0,9550.0d0,15000.0d0/
-      data stndd/ 750.0d0, 2*800.0d0, 2*850.0d0,900.0d0,2*950.0d0/
-      data olds /1150.0d0,1200.0d0,2*1250.0d0,1300.0d0,1350.0d0,
-     & 2*1400.0d0/
-      data oldm / 2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
-      data aif/ 1.0d0, 1.0160d0,1.03850d0,1.0630d0,1.09660d0,
-     & 1.1380d0,1.1650d0,1.214670d0, 1.216457960d0 /
-      data ptr/ 2*150.0d0, 5*175.0d0,13*200.0d0,9*250.0d0,6*300.0d0/
-      data rate/4*.190d0,.19240d0,.2190d0,.26750d0,.2550d0,
-     & .23150d0,.22210d0,.23460d0,4*.22960d0,
-     &         6*.2750d0,.270d0  ,.2650d0,.260d0/
+      data eicpr/
+     &       2*.05d0,    .1d0,   7*.15d0/
+      data stnds/
+     &     4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,
+     &     5450.0d0,2*5700.0d0,  7500.0d0,  7800.0d0/
+      data stndh/
+     &     7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,
+     &     8000.0d0,  8350.0d0,  8400.0d0, 11250.0d0, 11700.0d0/
+      data stndm/
+     &     7950.0d0,  8150.0d0,  8300.0d0,  8600.0d0,  8900.0d0,
+     &     9100.0d0,  9500.0d0,  9550.0d0, 15000.0d0, 15600.0d0/
+      data stndd/ 
+     &      750.0d0, 2*800.0d0, 2*850.0d0, 900.0d0,4*950.0d0/
+      data olds /
+     &     1150.0d0,  1200.0d0,2*1250.0d0,1300.0d0, 1350.0d0,
+     &   2*1400.0d0,2*1450.0d0/
+      data oldm / 
+     &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0,2*1150.0d0/
+      data aif/ 
+     &     1.0d0, 1.016d0, 1.0385d0, 1.063d0, 1.0966d0,
+     &   1.138d0, 1.165d0, 1.2147d0, 1.216d0, 1.0d0, 1.039d0 /
+      data ptr/ 
+     &    2*150.0d0, 5*175.0d0, 13*200.0d0, 9*250.0d0, 6*300.0d0/
+      data rate/
+     &     4*.19d0, .1924d0,  .219d0 ,  .2675d0, .255d0, .2315d0,
+     &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,
+     &      .260d0/
       data tabs77/  
-     & 1000.0d0, .030d0,  1500.0d0, .040d0,  2000.0d0, .050d0,
-     & 2500.0d0, .060d0,  8000.0d0, .070d0,  1.e20, 0.0d0/
-      data tabm77/  1500., .03,  2000., .04,  2500., .05,
-     &              8000., .06,  1.e20, 0./
-      data tabs84/  1200., .03,  2000., .04,  2500., .05,  3000., .06,
-     &             11000., .07,  1.e20, 0./
-      data tabm84/  2000., .03,  2500., .04,  3000., .05, 12500., .06,
-     &              1.e20, 0./
-      data tabs88/  4000., .03,  6000., .04,  8000., .05, 12500., .06,
-     &              1.e20, 0./
-      data tabm88/  4000., .03,  6000., .04, 11000., .05, 12500., .06,
-     &              1.e20, 0./
-      data tabs97/  4000., .03,  6000., .04,  8000., .05, 18000., .06,
-     &              1.e20, 0./
-      data tabm97/  4000., .03,  6000., .04, 11000., .05, 18000., .06,
-     &              1.e20, 0./
-      data tabs98/  6000., .03,  9000., .04, 12000., .05, 25000., .06,
-     &              1.e20, 0./
-      data tabm98/  6000., .03,  9000., .04, 15000., .05, 25000., .06,
-     &              1.e20, 0./
-      data tabs99/  6000., .03,  9000., .04, 12000., .05, 30000., .06,
-     &              1.e20, 0./
-      data tabm99/  6000., .03,  9000., .04, 15000., .05, 30000., .06,
-     &              1.e20, 0./
-      data tab01s/  27050.,3.825,  65550.,7.140, 136750.,7.905,
-     &             297350.,9.180,  1.e20,10.098/
-      data tab01h/  36250.,3.825,  93650.,7.140, 151650.,7.905,
-     &             297350.,9.180,  1.e20,10.098/
-      data tab01m/  45200.,3.825, 109250.,7.140, 166500.,7.905,
-     &             297350.,9.180,  1.e20,10.098/
-      data tab02s/  27950.,3.75,  67700.,7.00, 141250.,7.75,
-     &             307050.,9.00,  1.e20, 9.90/
-      data tab02h/  37450.,3.75,  96700.,7.00, 156600.,7.75,
-     &             307050.,9.00,  1.e20, 9.90/
-      data tab02m/  46700.,3.75, 112850.,7.00, 171950.,7.75,
-     &             307050.,9.00,  1.e20, 9.90/
-      data tab11/  55000.,3.75, 125000.,4.75, 1.e20, 5.99/
+     &              1000.0d0, .03d0,  1500.0d0, .04d0,  2000.0d0, .05d0,
+     &              2500.0d0, .06d0,  8000.0d0, .07d0,  1.e20, .0d0/
+      data tabm77/  
+     &              1500.0d0, .03d0,  2000.0d0, .04d0,  2500.0d0, .05d0,
+     &              8000.0d0, .06d0,  1.e20, .0d0/
+      data tabs84/  
+     &              1200.0d0, .03d0,  2000.0d0, .04d0,  2500.0d0, .05d0,
+     &              3000.0d0, .06d0, 11000.0d0, .07d0,  1.e20, .0d0/
+      data tabm84/  
+     &              2000.0d0, .03d0,  2500.0d0, .04d0,  3000.0d0, .05d0,
+     &             12500.0d0, .06d0,     1.e20, .0d0/
+      data tabs88/  
+     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,
+     &             12500.0d0, .06d0,     1.e20, .0d0/
+      data tabm88/  
+     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,
+     &             12500.0d0, .06d0,     1.e20, .0d0/
+      data tabs97/ 
+     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,
+     &             18000.0d0, .06d0,     1.e20, .0d0/
+      data tabm97/  
+     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,
+     &             18000.0d0, .06d0,     1.e20, .0d0/
+      data tabs98/  
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
+     &             25000.0d0, .06d0,     1.e20, .0d0/
+      data tabm98/  
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
+     &             25000.0d0, .06d0,     1.e20, .0d0/
+      data tabs99/  
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
+     &             30000.0d0, .06d0,     1.e20, .0d0/
+      data tabm99/  
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
+     &             30000.0d0, .06d0,     1.e20, .0d0/
+      data tab01s/  
+     &      27050.0d0,3.825d0,  65550.0d0,7.14d0  , 136750.0d0,7.905d0,
+     &     297350.0d0,9.180d0,      1.e20,10.098d0/
+      data tab01h/ 
+     &      36250.0d0,3.825d0,  93650.0d0,7.14d0  , 151650.0d0,7.905d0,
+     &     297350.0d0,9.18d0 ,      1.e20,10.098d0/
+      data tab01m/ 
+     &      45200.0d0,3.825d0, 109250.0d0,7.14d0  , 166500.0d0,7.905d0,
+     &     297350.0d0,9.18d0 ,      1.e20,10.098d0/
+      data tab02s/  
+     &      27950.0d0,3.750d0,  67700.0d0,7.0d0  , 141250.0d0,7.75d0,
+     &     307050.0d0,9.0d0  ,      1.e20,9.9d0/
+      data tab02h/ 
+     &      37450.0d0,3.750d0,  96700.0d0,7.0d0  , 156600.0d0,7.75d0,
+     &     307050.0d0,9.0d0  ,      1.e20,9.90d0/
+      data tab02m/  
+     &      46700.0d0,3.750d0, 112850.0d0,7.0d0  , 171950.0d0,7.75d0,
+     &     307050.0d0,9.0d0  ,      1.e20,9.9d0/
+      data tab11/
+     &      55000.0d0,3.75d0 , 125000.0d0,4.75d0, 1.e20, 5.99d0/
       mst=data(2)
       nfile=filing(mst,1.,2.,3.,2.)
       sep = data(3)
@@ -14410,13 +14833,16 @@ c the elimination of additional st ded schedules
 	else
             stded = stndm(law) 
         endif
-        exemp = comnew(68)*3500.
-	if(agi.gt.195000) then
+        exemp = comnew(68)*xmp(law)
+	phas11s = 175000*aif11(law)
+	phas11f = 195000*aif11(law)
+	if(agi.gt.phas11f) then
            stded = 0.
 	   exemp = 0.
-        else if(agi.gt.175000.and.agi.le.195000) then
+        else if(agi.gt.phas11s.and.agi.le.phas11f) then
 	   perc = 1
-           number = (agi-175000)/5000 + 1
+	   xincr = 5000*aif11(law)
+           number = (agi-phas11s)/xincr + 1
 	   if(number.eq.1) perc = .8
    	   if(number.eq.2) perc = .6
 	   if(number.eq.3) perc = .4
@@ -14426,7 +14852,7 @@ c the elimination of additional st ded schedules
 	endif
         deduc = stded
 	taxinc = max(0.0d0,agi-deduc-exemp)
-        call look(tab11,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+        call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,data)
       endif
 c Rhode Island Alternative Minimum tax starts in 2001; 
 c 2011 -- the elimination of AMT 
@@ -14534,51 +14960,64 @@ c  Since 2003, non-ref + refundable part of earncr
       end
 c   SOUTH CAROLINA
 c   State 41
-c   Updated through 2011
+c   Updated through 2012
       subroutine sctax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),aif92(1991:2011)
+      dimension data(255),comnew(255),aif92(1991:2012)
       dimension tab(2,6),tab85s(2,11),tab85j(2,7)
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)
       dimension aif(1977:2000), gas(1977:1981),tab95(2,6)
-     &,tab03(2,6),aif02(2002:2011),tab01(2,10)
+     &,tab03(2,6),aif02(2002:2012),tab01(2,10)
       dimension tab90(2,6)
-      dimension pnsion(1977:2011),pns65(1993:2011),char(1977:1984)
+      dimension pnsion(1977:2012),pns65(1993:2012),char(1977:1984)
       double precision irales,keoles
       integer sep
-      data aif02/.9625,2*1.,1.025,1.054,1.0708,1.0958,1.1125,1.1417,
-     & 1.15 /
-      data aif92/1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
-     &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995,1.668,2*1.6955/
-      data tab/     2000., 2.,  4000., 3., 6000.,4.,
-     &              8000., 5., 10000., 6., 1.e20,7./
-      data tab85s/ 1600., 2. , 2600., 2.5, 3600., 3., 4600., 3.6,
-     &             5600., 4. , 6600., 4.6, 7600., 5., 8600., 5.5,
-     &             9600., 6.0,10600., 6.4, 1.e20, 7./
-      data tab85j/  2000., 2.,  4000., 3. , 6000., 4., 8000., 5.,
-     &             10000., 6., 12000., 6.6, 1.e20, 7./
-      data tab87/   4000., 3.,  6000., 4.,  8000., 5., 10000., 6.,
-     &              1.e20, 7./
-      data tab90/  2030.,2.75,  4060., 3.,  6090., 4., 8120., 5.,
-     &            10150.,6.  ,  1.e20, 7./
-      data tab95/  2000.,2.5,  4000., 3.,  6000., 4., 8000., 5.,
-     &            10000.,6.  ,  1.e20, 7./
-      data tab01/  2000.,2.5 ,  3000., 2.8, 4000., 3. ,  5000., 3.2,
-     &             6000.,4.  ,  7000., 4.1, 9000., 4.8, 11000., 5.7,
-     &            13000.,6.55,  1.e20, 7./
-      data tab03/ 2400.,0. , 4800.,3., 7200.,4., 9600., 5.,
-     &           12000.,6. ,1.e20, 7./
-      data pnsion/6*0., 2*1200., 2100., 26*3000./
-      data pns65 /19*10000./
-      data char/6*.3,.2,.1/
-      data aif/7*1.,1.009,6*1.,5*1.111,1.125,1.14,3*1.155/
-      data gas/3*78,91,101/
-      data exs/2400.,2550./
-      data exj/3550.,3700./
+      data aif02/
+     &    .9625d0,  2*1.d0,  1.025d0,  1.054d0,  1.0708d0, 1.0958d0,
+     &   1.1125d0,1.1417d0,  1.15d0 ,  1.167d0/
+      data aif92/1.d0,
+     &           1.0525d0, 1.0845d0, 1.118d0, 1.147d0 , 1.1795d0, 
+     &           1.212d0 , 1.245d0 , 1.266d0, 1.2895d0, 1.3295d0,
+     &           1.373d0 , 1.395d0 , 1.427d0, 1.4595d0, 1.505d0 ,
+     &           1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0,1.7365d0/
+      data tab/     2000.0d0, 2.0d0,  4000.0d0, 3.0d0, 6000.0d0,4.0d0,
+     &              8000.0d0, 5.0d0, 10000.0d0, 6.0d0, 1.e20,7.0d0/
+      data tab85s/ 
+     &     1600.0d0, 2.0d0 , 2600.0d0, 2.5d0, 3600.0d0, 3.0d0,
+     &     4600.0d0, 3.6d0 , 5600.0d0, 4.0d0, 6600.0d0, 4.6d0,
+     &     7600.0d0, 5.0d0 , 8600.0d0, 5.5d0, 9600.0d0, 6.0d0,
+     &    10600.0d0, 6.4d0 ,    1.e20, 7.0d0/
+      data tab85j/ 
+     &     2000.0d0, 2.0d0 , 4000.0d0, 3.0d0, 6000.0d0, 4.0d0,
+     &     8000.0d0, 5.0d0 ,10000.0d0, 6.0d0,12000.0d0, 6.6d0,
+     &        1.e20, 7.0d0/
+      data tab87/ 
+     &     4000.0d0, 3.0d0 ,  6000.0d0, 4.0d0, 8000.0d0, 5.0d0,
+     &    10000.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tab90/  
+     &     2030.0d0, 2.75d0,  4060.0d0, 3.0d0, 6090.0d0, 4.0d0, 
+     &     8120.0d0, 5.0d0 , 10150.0d0, 6.0d0,    1.e20, 7.0d0/
+      data tab95/  
+     &     2000.0d0, 2.5d0 ,  4000.0d0, 3.0d0, 6000.0d0, 4.0d0,
+     &     8000.0d0, 5.0d0 , 10000.0d0, 6.0d0,    1.e20, 7.0d0/
+      data tab01/  
+     &     2000.0d0, 2.5d0 ,  3000.0d0, 2.8d0, 4000.0d0, 3.0d0,
+     &     5000.0d0, 3.2d0 ,  6000.0d0, 4.0d0, 7000.0d0, 4.1d0,
+     &     9000.0d0, 4.8d0 , 11000.0d0, 5.7d0,13000.0d0, 6.55d0,
+     &        1.e20, 7.0d0/
+      data tab03/
+     &     2400.0d0,  .0d0 ,  4800.0d0, 3.0d0, 7200.0d0, 4.0d0,
+     &     9600.0d0, 5.0d0 , 12000.0d0, 6.0d0,    1.e20, 7.0d0/
+      data pnsion/6*0.0d0, 2*1200.0d0, 2100.0d0, 27*3000.0d0/
+      data pns65 /20*10000.0d0/
+      data char/6*.3d0,.2d0,.1d0/
+      data aif/7*1.0d0,1.009d0,6*1.0d0,5*1.111d0,1.125d0,1.14d0,
+     &         3*1.155d0/
+      data gas/3*78.0d0,91.0d0,101.0d0/
+      data exs/2400.0d0,2550.0d0/
+      data exj/3550.0d0,3700.0d0/
 c
 c brackets, deductions and exemptions are indexed.
 c
@@ -14771,7 +15210,7 @@ c      would not have a carryover this year
       end
 c  TENNESSEE
 c  State 43
-c  Updated through 2011
+c  Updated through 2012
 c  we assume all dividends from out of state.
       subroutine tntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
@@ -14819,50 +15258,67 @@ c A person who is legally blind is completely exempt from the tax
       end
 c   UTAH
 c   State 45
-c   Updated through 2011
+c   Updated through 2012
       subroutine uttax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(255),aif92(1991:2011)
+      dimension data(255),comnew(255),aif92(1991:2012)
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)
       dimension tab01(2,6),tabm01(2,6)
-      dimension tab06(2,6),tabm06(2,6),aif08(2008:2011)
+      dimension tab06(2,6),tabm06(2,6),aif08(2008:2012)
       dimension pnsion(1977:2007,2),percen(1977:2007)
-      data aif08/1.,1.0426,1.0446,1.06/
-      data aif92/1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
-     &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995,1.668,2*1.6955/
-      data tabs /    750., 2.25, 1500., 3.25, 2250., 4.25, 3000., 5.25,
-     &              3750., 6.25, 4500., 7.25, 1.e20, 7.75 /
-      data tab82/    750., 2.75,  1500., 3.75,  2250., 4.75,
-     &              3000., 5.75,  3750., 6.75,  1.e20, 7.75/
-      data tabm/    1500., 2.75,  3000., 3.75,  4500., 4.75,
-     &              6000., 5.75,  7500., 6.75,  1.e20, 7.75/
-      data tab88/    750., 2.55, 1500., 3.5, 2250., 4.4, 3000., 5.35,
-     &              3750., 6.25, 1.e20, 7.2/
-      data tabm88/  1500., 2.55, 3000., 3.5,4500., 4.4, 6000., 5.35,
-     &              7500., 6.25, 1.e20, 7.2/
-      data tab96/    750., 2.55, 1500., 3.5, 2250., 4.4, 3000., 5.35,
-     &              3750., 6.  , 1.e20, 7./
-      data tabm96/  1500.,2.55, 3000.,3.5,4500., 4.4, 6000., 5.35,
-     &              7500.,  6., 1.e20, 7./
-      data tab97/    750., 2.3, 1500., 3.3, 2250., 4.2, 3000., 5.2,
-     &              3750.,  6., 1.e20, 7./
-      data tabm97/  1500.,2.3, 3000., 3.3,4500., 4.2, 6000., 5.2,
-     &              7500., 6., 1.e20, 7./
-      data tab01/    863., 2.3, 1726., 3.3, 2588., 4.2, 3450., 5.2,
-     &              4313.,  6., 1.e20, 7./
-      data tabm01/  1726.,2.3,  3450., 3.3, 5176., 4.2, 6900., 5.2,
-     &              8626., 6.,  1.e20, 7./
-      data tab06/   1000., 2.3, 2000., 3.3, 3000., 4.2, 4000., 5.2,
-     &              5500., 6. , 1.e20, 6.98/
-      data tabm06/  2000.,2.3,  4000., 3.3, 6000., 4.2, 8000., 5.2,
-     &             11000.,6. ,1.e20, 6.98/
-      data pnsion/10*4800.,2500.,20*4800.,10*6000.,3600.,6000.,19*7500./
-      data percen/10*1., 0., .33,19*.5/
+      data aif08/1.0d0,1.0426d0,1.0446d0,1.06d0,1.0857d0/
+      data aif92/
+     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,
+     &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,
+     &   1.395d0,  1.427d0 , 1.4595d0, 1.5050d0, 1.5640d0, 1.5995d0,
+     &   1.668d0,2*1.6955d0, 1.7365d0/
+      data tabs /    
+     &    750.0d0, 2.25d0, 1500.0d0, 3.25d0, 2250.0d0, 4.25d0, 
+     &   3000.0d0, 5.25d0, 3750.0d0, 6.25d0, 4500.0d0, 7.250d0,
+     &      1.e20, 7.75d0 /
+      data tab82/   
+     &    750.0d0, 2.75d0,  1500.0d0, 3.75d0,  2250.0d0, 4.75d0,
+     &   3000.0d0, 5.75d0,  3750.0d0, 6.75d0,     1.e20, 7.75d0/
+      data tabm/    
+     &   1500.0d0, 2.75d0,  3000.0d0, 3.75d0,  4500.0d0, 4.75d0,
+     &   6000.0d0, 5.75d0,  7500.0d0, 6.75d0,     1.e20, 7.75d0/
+      data tab88/    
+     &    750.0d0, 2.55d0,  1500.0d0, 3.5d0 ,  2250.0d0, 4.4d0,
+     &   3000.0d0, 5.35d0,  3750.0d0, 6.25d0,     1.e20, 7.2d0/
+      data tabm88/  
+     &   1500.0d0, 2.55d0,  3000.0d0, 3.5d0 ,  4500.0d0, 4.4d0,
+     &   6000.0d0, 5.35d0,  7500.0d0, 6.25d0,     1.e20, 7.2d0/
+      data tab96/   
+     &    750.0d0, 2.55d0,  1500.0d0, 3.5d0 ,  2250.0d0, 4.4d0,
+     &   3000.0d0, 5.35d0,  3750.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tabm96/  
+     &   1500.0d0, 2.55d0,  3000.0d0, 3.5d0 ,  4500.0d0, 4.4d0,
+     &   6000.0d0, 5.35d0,  7500.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tab97/    
+     &    750.0d0, 2.3d0 ,  1500.0d0, 3.3d0 ,  2250.0d0, 4.2d0,
+     &   3000.0d0, 5.2d0 ,  3750.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tabm97/  
+     &   1500.0d0, 2.3d0 ,  3000.0d0, 3.3d0 ,  4500.0d0, 4.2d0,
+     &   6000.0d0, 5.2d0 ,  7500.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tab01/    
+     &    863.0d0, 2.3d0 ,  1726.0d0, 3.3d0 ,  2588.0d0, 4.2d0,
+     &   3450.0d0, 5.2d0 ,  4313.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tabm01/  
+     &   1726.0d0, 2.3d0 ,  3450.0d0, 3.3d0 ,  5176.0d0, 4.2d0,
+     &   6900.0d0, 5.2d0 ,  8626.0d0, 6.0d0 ,     1.e20, 7.0d0/
+      data tab06/   
+     &   1000.0d0, 2.3d0 ,  2000.0d0, 3.3d0 ,  3000.0d0, 4.2d0,
+     &   4000.0d0, 5.2d0 ,  5500.0d0, 6.0d0 ,     1.e20, 6.98d0/
+      data tabm06/ 
+     &   2000.0d0, 2.3d0 ,  4000.0d0, 3.3d0 ,  6000.0d0, 4.2d0,
+     &   8000.0d0, 5.2d0 , 11000.0d0, 6.0d0 ,     1.e20, 6.980d0/
+      data pnsion/
+     &   10*4800.0d0,2500.0d0,20*4800.0d0,10*6000.0d0,3600.0d0,6000.0d0,
+     &   19*7500.0d0/
+      data percen/10*1.0d0, .0d0, .33d0,19*.5d0/
       rt=0.
       sep = data(3)
       mst = data(2)
@@ -15047,7 +15503,7 @@ c Taxpayer tax credit -- nonrefundable
 c
 c  VERMONT
 c  State 46
-c  Updated through 2011
+c  Updated through 2012
 c  sales and use tax credit not implemented
 c
       subroutine vttax(data,comnew,statax,law)
@@ -15056,44 +15512,64 @@ c
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),crlw82(11,2),crlw77(11,2)
       double precision lowcr
-      dimension yl(1986:2011),young(2000:2011),aif(2002:2008)
-      dimension tab77(2,7),rate(1977:2000),ntab(1977:2011),tab85(2,9)
-      dimension tab87(2,4), tab86(2,5), phone(1986:2011), tab91(2,3)
+      dimension yl(1986:2012),young(2000:2012),aif(2002:2008)
+      dimension tab77(2,7),rate(1977:2000),ntab(1977:2012),tab85(2,9)
+      dimension tab87(2,4), tab86(2,5), phone(1986:2012), tab91(2,3)
       dimension tab95(2,4), tab01s(2,5), tab01h(2,5),tab01m(2,5)
       dimension tab98(2,4), tab02s(2,5), tab02h(2,5),tab02m(2,5)
      &,tab09s(2,5), tab09h(2,5),tab09m(2,5)
      &,tab10s(2,5), tab10h(2,5),tab10m(2,5)
-      dimension aif10(2010:2011) 
+      dimension aif10(2010:2012) 
       dimension tab06(2,3)
-      data aif10/1.,1.015/
-      data aif / 1.,1.016,1.04,1.063,1.0966,1.139534883,1.1645796/
-      data tab77 / 4000., .04, 8000., .045, 12000., .05, 16000.,
-     &    .055, 20000., .06,25000., .07, 1.e20,0./
-      data tab85/ 4000., .035, 8000., .04, 12000., .045, 16000.,
-     & .05, 20000., .055, 24000., .06, 28000., .065, 32000., .07,
-     & 1.e20, 0./
-      data tab86/ 4000., .035, 8000., .04, 12000., .045, 32000., .05,
-     & 1.e20, 0./
-      data tab87/ 4000., .035, 8000., .04, 12000., .045, 1.e20, .05/
-      data tab95/ 5000., .035, 10000.,.04, 15000., .045, 1.e20, .05/
-      data tab98/ 5000., .035, 10000.,.04, 25000., .045, 1.e20, .05/
-      data tab06/ 10000.,.02 , 25000.,.045, 1.e20, .05/
-      data tab01s/ 27050., 3.6 , 65550.,6.72,136750., 7.44,
-     &            297350., 8.64, 1.e20, 9.5/
-      data tab01h/ 36250., 3.6 , 93650.,6.72,151650., 7.44,
-     &            297350., 8.64, 1.e20, 9.5/
-      data tab01m/ 45200., 3.6 ,109250.,6.72,166500., 7.44,
-     &            297350., 8.64, 1.e20, 9.5/
-      data tab02s/ 27950., 3.6 , 67700.,7.2 ,141250., 8.5 ,
-     &            307050., 9.  , 1.e20 ,9.5/
-      data tab02m/ 46700., 3.6 ,112850.,7.2 ,171950., 8.5 ,
-     &            307050., 9.  , 1.e20 , 9.5/
-      data tab02h/ 37450., 3.6 , 96700.,7.2 ,156600., 8.5 ,
-     &            307050., 9.  , 1.e20 , 9.5/
-      data tab09s/ 33950., 3.55, 82250.,7.  ,171550., 8.25,
-     &            372950., 8.9 , 1.e20 ,9.4/
-      data tab09m/ 56700., 3.55,137050.,7.  ,208850., 8.25,
-     &            372950., 8.9 , 1.e20 ,9.4/
+      data aif10/1.0d0,1.015d0, 1.04d0/
+      data aif / 1.0d0,1.016d0, 1.04d0,1.0630d0,1.09660d0,
+     & 1.1395348830d0,1.16457960d0/
+      data tab77 / 
+     &     4000.0d0, .040d0,  8000.0d0, .045d0, 12000.0d0, .05d0,
+     &    16000.0d0, .055d0, 20000.0d0, .060d0, 25000.0d0, .07d0,
+     &        1.e20, .0d0 /
+      data tab85/ 
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,
+     &    16000.0d0, .050d0, 20000.0d0, .055d0, 24000.0d0, .06d0 ,
+     &    28000.0d0, .065d0, 32000.0d0, .070d0,     1.e20, .0d0/
+      data tab86/ 
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,
+     &    32000.0d0, .050d0,     1.e20, .0d0 /
+      data tab87/ 
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,
+     &        1.e20, .050d0/
+      data tab95/ 
+     &     5000.0d0, .035d0, 10000.0d0, .040d0, 15000.0d0, .045d0,
+     &        1.e20, .050d0/
+      data tab98/ 
+     &     5000.0d0, .035d0, 10000.0d0, .040d0, 25000.0d0, .045d0,
+     &        1.e20, .050d0/
+      data tab06/
+     &    10000.0d0, .020d0, 25000.0d0, .045d0, 1.e20, .05d0/
+      data tab01s/ 
+     &    27050.0d0, 3.60d0, 65550.0d0,6.720d0,136750.0d0, 7.440d0,
+     &   297350.0d0, 8.64d0,     1.e20,9.50d0/
+      data tab01h/ 
+     &    36250.0d0, 3.60d0, 93650.0d0,6.720d0,151650.0d0, 7.440d0,
+     &   297350.0d0, 8.64d0,     1.e20,9.50d0/
+      data tab01m/
+     &    45200.0d0, 3.6d0 , 109250.0d0,6.720d0,166500.0d0, 7.440d0,
+     &   297350.0d0, 8.64d0, 1.e20, 9.50d0/
+      data tab02s/ 
+     &    27950.0d0, 3.6d0, 67700.0d0, 7.20d0 ,141250.0d0, 8.50d0 ,
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/
+      data tab02m/ 
+     &    46700.0d0, 3.6d0,112850.0d0, 7.20d0,171950.0d0, 8.50d0 ,
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/
+      data tab02h/ 
+     &    37450.0d0, 3.6d0, 96700.0d0, 7.20d0,156600.0d0, 8.50d0 ,
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/
+      data tab09s/ 
+     &    33950.0d0, 3.55d0, 82250.0d0,7.0d0, 171550.0d0, 8.250d0,
+     &   372950.0d0, 8.90d0,    1.e20 ,9.4d0/
+      data tab09m/ 
+     &    56700.0d0, 3.55d0,137050.0d0,7.0d0, 208850.0d0, 8.250d0,
+     &   372950.0d0, 8.90d0,    1.e20 ,9.4d0/
       data tab09h/ 45500., 3.55,117450.,7.  ,190200., 8.25,
      &            372950., 8.9 , 1.e20 ,9.4/
       data tab10s/ 34000., 3.55, 82400.,6.8 ,171850., 7.8,
@@ -15106,22 +15582,31 @@ c The Vermont legislature reduced each of the income tax rates in
 c the 2009 session, retroactive to January 1,2009
 c rates:    3.55%,7%,8.25%,8.9%,9.4%
 c brackets:  0.,33950.,82250.,171550.,372950.
-      data rate/2*.25,3*.23,.24,2*.26,2*.265,.258,.23,2*.25,3*.28,6*.25,
-     &.24 /
-      data ntab/ 6*6, 2*7, 9, 5, 19*4,6*3/
-      data phone/ 72., 2*86.4,9*108.,4*126.,156.,4*162.,5*156./
-      data tab91/3400.,28.,13100,31., 1.e20,34./
-      data yl/ 4*13000.,14735.,2*15096.,16500.,17200.,17553.,18130.,
-     &           18568.,18988.,19408.,19688.,20318.,20895.,21210.,21858,
-     &           22453.,23100.,23958.,24500.,2*25498.,25743./
-      data young/16875.,17415.,17910.,18180.,18735.,19245.,19800.,
-     &           20535.,21000.,2*21855.,22065./
-      data crlw82/ 52., 1.,  68., .9,  84., .8, 99., .7, 115., .6,
-     &           130., .5, 145., .4, 162., .3,178., .2, 195., .1,
-     &           1.e20, 0./
-      data crlw77/ 50., 1.,  65., .9,  80., .8, 95., .7, 110., .6,
-     &             125., .5, 140., .4, 155., .3,170., .2, 185., .1,
-     &           1.e20, 0./
+      data rate/
+     &   2*.25d0,3*.23d0,  .24d0, 2*.26d0, 2*.265d0, .258d0, .23d0,
+     &   2*.25d0,3*.28d0,6*.25d0,   .24d0 /
+      data ntab/ 6*6, 2*7, 9, 5, 19*4,7*3/
+      data phone/ 
+     *     72.0d0, 2* 86.4d0, 9*108.0d0, 4*126.0d0,  156.0d0,
+     &  4*162.0d0, 5*156.0d0,   111.0d0/
+      data tab91/
+     &            3400.0d0,    28.0d0, 13100.0d0,   31.0d0,1.e20,34.0d0/
+      data yl/ 4*13000.0d0,14735.0d0,2*15096.0d0,16500.0d0,  17200.0d0,
+     &           17553.0d0,18130.0d0,  18568.0d0,18988.0d0,  19408.0d0,
+     &           19688.0d0,20318.0d0,  20895.0d0,21210.0d0,  21858.0d0,
+     &           22453.0d0,23100.0d0,  23958.0d0,24500.0d0,2*25498.0d0,
+     &           25743.0d0,26478.0d0/
+      data young/16875.0d0,17415.0d0,17910.0d0,18180.0d0,  18735.0d0,
+     &           19245.0d0,19800.0d0,20535.0d0,21000.0d0,2*21855.0d0,
+     &           22065.0d0,22695.0d0/
+      data crlw82/ 52.0d0, 1.0d0,  68.0d0, .90d0,  84.0d0, .80d0, 
+     &             99.0d0, .70d0, 115.0d0, .60d0, 130.0d0, .50d0,
+     &            145.0d0, .40d0, 162.0d0, .30d0, 178.0d0, .20d0,
+     &            195.0d0, .10d0,   1.e20, .0d0/
+      data crlw77/ 50.0d0, 1.0d0,  65.0d0, .90d0,  80.0d0, .80d0, 
+     &             95.0d0, .70d0, 110.0d0, .60d0, 125.0d0, .50d0,
+     &            140.0d0, .40d0, 155.0d0, .30d0, 170.0d0, .20d0,
+     &            185.0d0, .10d0,   1.e20, .0d0/
 c
       mst = data(2)
       rt = 0.
@@ -15276,31 +15761,39 @@ c earned income credit
       end
 c  VIRGINIA
 c  State 47
-c  Updated through 2011
+c  Updated through 2012
       subroutine vatax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
-      double precision tab(2,4), most(1977:2011), socmax(1977:1994)
+      double precision tab(2,4), most(1977:2012), socmax(1977:1994)
 c most(law) has to be updated every year
-      dimension aif92(1991:2011)
-      dimension oldded(1977:1987), xmp(1977:2011)
-      dimension cli(2000:2011),cli1(2000:2011)
-      data tab /  3000.,  2., 5000.,  3., 0.,  5.,  1.e20,  5.75 /
-      data most/ 10*12000., 14000., 15000., 16000., 22*17000./
-      data socmax/4952., 5518., 6640., 6864., 8124., 9035., 8508.,
-     &     8436., 8926., 9120., 9468., 10056., 10788.,5*11100./
-      data oldded/10*400., 200./
-      data cli /8350.,8590.,8860.,8980.,9310.,9570.,9800.,10210.,10400.,
-     & 2*10830.,10890./
-      data cli1/2900.,3020.,3080.,3140.,3180.,3260.,3400.,3480.,3600.,
-     & 2*3740.,3820./
-      data xmp/   10*600., 700., 17*800.,3*900.,4*930./
-      data aif92/1.,
-     &           1.0525, 1.0845, 1.118, 1.147, 1.1795, 1.212, 1.245,
-     &           1.266 , 1.2895, 1.3295,1.373,1.395,1.427,1.4595,
-     &           1.505 , 1.564 , 1.5995,1.668,2*1.6955/
+      dimension aif92(1991:2012)
+      dimension oldded(1977:1987), xmp(1977:2012)
+      dimension cli(2000:2012),cli1(2000:2012)
+      data tab /  
+     &    3000.0d0,  2.0d0 , 5000.0d0,  3.0d0, .0d0,  5.0d0, 
+     &       1.e20,  5.75d0/
+      data most/
+     &   10*12000.0d0, 14000.0d0, 15000.0d0, 16000.0d0, 23*17000.0d0/
+      data socmax/
+     &     4952.0d0,   5518.0d0, 6640.0d0, 6864.0d0, 8124.0d0, 9035.0d0,
+     &     8508.0d0,   8436.0d0, 8926.0d0, 9120.0d0, 9468.0d0,10056.0d0,
+     &    10788.0d0,5*11100.0d0/
+      data oldded/10*400.0d0, 200.0d0/
+      data cli /
+     &     8350.0d0, 8590.0d0, 8860.0d0,   8980.0d0, 9310.0d0, 9570.0d0,
+     &     9800.0d0,10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0/
+      data cli1/
+     &     2900.0d0, 3020.0d0, 3080.0d0,   3140.0d0, 3180.0d0, 3260.0d0,
+     &     3400.0d0, 3480.0d0, 3600.0d0, 2*3740.0d0, 3820.0d0, 3960.0d0/
+      data xmp/   10*600.0d0, 700.0d0, 17*800.0d0,3*900.0d0,5*930.0d0/
+      data aif92/
+     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0, 
+     &  1.2120d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,
+     &  1.3950d0,  1.4270d0, 1.4595d0, 1.505d0 , 1.5640d0, 1.5995d0,
+     &  1.6680d0,2*1.6955d0, 1.7365d0/
       rt = 0.
       statax = 0.
       mst = data(2)
@@ -15534,9 +16027,9 @@ c Credit for low income individuals since 2000
 c   WEST VIRGINIA
 c   State 49
 c
-c   Updated through 2011
+c   Updated through 2012
 c
-      subroutine wvtax(data,comnew,statax,law)
+      subroutine  wvtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
@@ -15545,160 +16038,73 @@ c      dimension altmin(1977:1998)
       dimension tab77(2,24),tab83h(2,24),tab83(2,24)
       dimension tab84(2,17),tab84h(2,18)
       dimension tab87(2,5)
-      dimension xmp(1977:2011),surtax(1983:1985)
-      dimension aif(2008:2010)
-      dimension fam1(2,11),fam2(2,11),fam3(2,11),fam4(2,11)
-      dimension fam5(2,11),fam6(2,11),fam7(2,11),fam8(2,11)
-      dimension f081(2,11),f082(2,11),f083(2,11),f084(2,11)
-      dimension f085(2,11),f086(2,11),f087(2,11),f088(2,11)
-      dimension f091(2,11),f092(2,11),f093(2,11),f094(2,11)
-      dimension f095(2,11),f096(2,11),f097(2,11),f098(2,11)
-      dimension f111(2,11),f112(2,11),f113(2,11),f114(2,11)
-      dimension f115(2,11),f116(2,11),f117(2,11),f118(2,11)
+      dimension xmp(1977:2012),surtax(1983:1985)
+      dimension fcp1(2007:2012)
+      dimension fcp2(2007:2012)
+      dimension fcp3(2007:2012)
+      dimension fcp4(2007:2012)
+      dimension fcp5(2007:2012)
+      dimension fcp6(2007:2012)
+      dimension fcp7(2007:2012)
+      dimension fcp8(2007:2012)
       double precision maxagi
-c 2007 Family Tax Credit Tables
-      data fam1/10210., .5,10510., .45,10810., .4,11110., .35,
-     &          11410., .3,11710., .25,12010., .2,12310., .15,
-     &          12610., .1,12910., .05,1.e20,  0./
-      data fam2/13690., .5,13990., .45,14290., .4,14590., .35,
-     &          14890., .3,15190., .25,15490., .2,15790., .15,
-     &          16090., .1,16390., .05,1.e20,  0./
-      data fam3/17170., .5,17470., .45,17770., .4,18070., .35,
-     &          18370., .3,18670., .25,18970., .2,19270., .15,
-     &          19570., .1,19870., .05,1.e20,  0./
-      data fam4/20650., .5,20950., .45,21250., .4,21550., .35,
-     &          21850., .3,22150., .25,22450., .2,22750., .15,
-     &          23050., .1,23350., .05,1.e20,  0./
-      data fam5/24130., .5,24430., .45,24730., .4,25030., .35,
-     &          25330., .3,25630., .25,25930., .2,26230., .15,
-     &          26530., .1,26830., .05,1.e20,  0./
-      data fam6/27610., .5,27910., .45,28210., .4,28510., .35,
-     &          28810., .3,29110., .25,29410., .2,29710., .15,
-     &          30010., .1,30310., .05,1.e20,  0./
-      data fam7/31090., .5,31390., .45,31690., .4,31990., .35,
-     &          32290., .3,32590., .25,32890., .2,33190., .15,
-     &          33490., .1,33790., .05,1.e20,  0./
-      data fam8/34570., .5,34870., .45,35170., .4,35470., .35,
-     &          35770., .3,36070., .25,36370., .2,36670., .15,
-     &          36970., .1,37270., .05,1.e20,  0./
-c 2008 Family Tax Credit Tables
-      data f081/10400., 1.,10700., .90,11000., .8,11300., .70,
-     &          11600., .6,11900., .50,12200., .4,12500., .30,
-     &          12800., .2,13100., .10,1.e20,  0./
-      data f082/14000., 1.,14300., .90,14600., .8,14900., .70,
-     &          15200., .6,15500., .50,15800., .4,16100., .30,
-     &          16400., .2,16700., .10,1.e20,  0./
-      data f083/17600., 1.,17900., .90,18200., .8,18500., .70,
-     &          18800., .6,19100., .50,19400., .4,19700., .30,
-     &          20000., .2,20300., .10,1.e20,  0./
-      data f084/21200., 1.,21500., .90,21800., .8,22100., .70,
-     &          22400., .6,22700., .50,23000., .4,23300., .30,
-     &          23600., .2,23900., .10,1.e20,  0./
-      data f085/24800., 1.,25100., .09,25400., .8,25700., .70,
-     &          26000., .6,26300., .50,26600., .4,26900., .30,
-     &          27200., .2,27500., .10,1.e20,  0./
-      data f086/28400., 1.,28700., .90,29000., .8,29300., .70,
-     &          29600., .6,29900., .50,30200., .4,30500., .30,
-     &          30800., .2,31100., .10,1.e20,  0./
-      data f087/32000., 1.,32300., .90,32600., .8,32900., .70,
-     &          33200., .6,33500., .50,33800., .4,34100., .30,
-     &          34400., .2,34700., .10,1.e20,  0./
-      data f088/35600., 1.,35900., .90,36200., .8,36500., .70,
-     &          36800., .6,37100., .50,37400., .4,37700., .30,
-     &          38000., .2,38300., .10,1.e20,  0./
-c 2009 Family Tax Credit Tables
-      data f091/10830., 1.,11130., .90,11430., .8,11730., .70,
-     &          12030., .6,12330., .50,12630., .4,12930., .30,
-     &          13230., .2,13530., .10,1.e20,  0./
-      data f092/14570., 1.,14870., .90,15170., .8,15470., .70,
-     &          15770., .6,16070., .50,16370., .4,16670., .30,
-     &          16970., .2,17270., .10,1.e20,  0./
-      data f093/18310., 1.,18610., .90,18910., .8,19210., .70,
-     &          19510., .6,19810., .50,20110., .4,20410., .30,
-     &          20710., .2,21010., .10,1.e20,  0./
-      data f094/22050., 1.,22350., .90,22650., .8,22950., .70,
-     &          23250., .6,23550., .50,23850., .4,24150., .30,
-     &          24450., .2,24750., .10,1.e20,  0./
-      data f095/25790., 1.,26090., .09,26390., .8,26690., .70,
-     &          26990., .6,27290., .50,27590., .4,27890., .30,
-     &          28190., .2,28490., .10,1.e20,  0./
-      data f096/29530., 1.,29830., .90,30130., .8,30430., .70,
-     &          30730., .6,31030., .50,31330., .4,31630., .30,
-     &          31930., .2,32230., .10,1.e20,  0./
-      data f097/33270., 1.,33570., .90,33870., .8,34170., .70,
-     &          34470., .6,34770., .50,35070., .4,35370., .30,
-     &          35670., .2,35970., .10,1.e20,  0./
-      data f098/37010., 1.,37310., .90,37610., .8,37910., .70,
-     &          38210., .6,38510., .50,38810., .4,39110., .30,
-     &          39410., .2,39710., .10,1.e20,  0./
-c 2011 Family Tax Credit Tables
-      data f111/10890., 1.,11190., .90,11490., .8,11790., .70,
-     &          12090., .6,12390., .50,12690., .4,12990., .30,
-     &          13290., .2,13590., .10,1.e20,  0./
-      data f112/14710., 1.,15010., .90,15310., .8,15610., .70,
-     &          15910., .6,16210., .50,16510., .4,16810., .30,
-     &          17110., .2,17410., .10,1.e20,  0./
-      data f113/18530., 1.,18830., .90,19130., .8,19430., .70,
-     &          19730., .6,20030., .50,20330., .4,20630., .30,
-     &          20930., .2,21230., .10,1.e20,  0./
-      data f114/22350., 1.,22650., .90,22950., .8,23250., .70,
-     &          23550., .6,23850., .50,24150., .4,24450., .30,
-     &          24750., .2,25050., .10,1.e20,  0./
-      data f115/26170., 1.,26470., .09,26770., .8,27070., .70,
-     &          27370., .6,27670., .50,27970., .4,28270., .30,
-     &          28570., .2,28870., .10,1.e20,  0./
-      data f116/29990., 1.,30290., .90,30590., .8,30890., .70,
-     &          31190., .6,31490., .50,31790., .4,32090., .30,
-     &          32390., .2,32690., .10,1.e20,  0./
-      data f117/33810., 1.,34110., .90,34410., .8,34710., .70,
-     &          35010., .6,35310., .50,35610., .4,35910., .30,
-     &          36210., .2,36510., .10,1.e20,  0./
-      data f118/37630., 1.,37930., .90,38230., .8,38530., .70,
-     &          38830., .6,39130., .50,39430., .4,39730., .30,
-     &          40030., .2,40330., .10,1.e20,  0./
-      data tab77/        2000.,  2.1,   4000.,  2.3,  6000.,  2.8,
-     2    8000.,  3.2,  10000.,  3.5,  12000.,  4.,
-     3   14000.,  4.6,  16000.,  4.9,  18000.,  5.3,
-     4   20000.,  5.4,  22000.,  6.,   26000.,  6.1,
-     5   32000.,  6.5,  38000.,  6.8,  44000.,  7.2,
-     6   50000.,  7.5,  60000.,  7.9,  70000.,  8.2,
-     7   80000.,  8.6,  90000.,  8.8, 100000.,  9.1,
-     8  150000.,  9.3, 200000.,  9.5,   1.e20,  9.6 /
-      data tab83/        2000.,  2.1,    4000.,   2.3, 6000.,2.8,
-     &   8000.,  3.2,   10000.,  3.5,   12000.,   4.,
-     &  14000.,  5.12,  16000.,  5.65,  18000.,  6.42,
-     &  20000.,  6.9,   22000.,  7.65,  26000.,  8.42,
-     &  32000.,  9.5,   38000., 10.4,   44000., 11.25,
-     &  50000., 11.55,  60000., 11.65,  70000., 11.8,
-     &  80000., 11.9,   90000., 11.95, 100000., 12.02,
-     & 150000., 12.025,200000., 12.125, 1.e20,  12.15/
-      data tab83h/        2000.,  2.1,    4000.,  2.3, 6000.,2.8,
-     &   8000.,  3.2,    10000.,  3.5,   12000.,  3.85,
-     &  14000.,  4.67,   16000.,  5.2,   18000.,  5.9,
-     &  20000.,  6.3,    22000.,  7.05,  26000.,  7.67,
-     &  32000.,  8.75,   38000.,  9.5,   44000., 10.35,
-     &  50000., 10.57,   60000., 10.67,  70000., 10.82,
-     &  80000., 11.9,    90000., 11.95, 100000., 12.02,
-     & 150000., 12.025, 200000., 12.125, 1.e20,  12.15/
-      data tab84/         2000.,  2.1,    4000.,  2.3, 6000.,2.8,
-     &    8000., 3.2,    10000.,  3.5,   12000.,  4.,
-     &  14000.,  5.3,    16000.,  5.9,   18000.,  6.8,
-     &  20000.,  7.4,    22000.,  8.2,   26000.,  9.2,
-     &  32000., 10.5,    38000., 11.6,   44000., 12.6,
-     &  60000., 12.9,     1.e20, 13.0/
-      data tab84h/        2000.,  2.1,    4000.,  2.3, 6000.,2.8,
-     &    8000., 3.2,    10000.,  3.5,   12000.,  3.8,
-     &  14000.,  4.7,    16000.,  5.3,   18000.,  6.1,
-     &  20000.,  6.6,    22000.,  7.4,   26000.,  8.2,
-     &  32000.,  9.5,    38000., 10.4,   44000., 11.4,
-     &  60000., 11.6,    70000., 11.7,    1.e20, 13.0/
-      data tab87/        10000.,  3.0,   25000.,  4.0,
-     &  40000.,  4.5,    60000.,  6.0,   1.e20,   6.5/
-      data xmp   /6*600.,700.,3*800.,25*2000./
-      data surtax/ 1.09, 1.12, 1.06/
-c      data altmin/6*0., .1875, 15*.25/
-      data aif/1.,2*1.04/
+      data fcp1/10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0/
+      data fcp2/13690.0d0,14000.0d0,2*14570.0d0,14710.0d0,15130.0d0/
+      data fcp3/17170.0d0,17600.0d0,2*18310.0d0,18530.0d0,19090.0d0/
+      data fcp4/20650.0d0,21200.0d0,2*22050.0d0,22350.0d0,23050.0d0/
+      data fcp5/24130.0d0,24800.0d0,2*25790.0d0,28170.0d0,27010.0d0/
+      data fcp6/27610.0d0,28400.0d0,2*29530.0d0,29990.0d0,30970.0d0/
+      data fcp7/31090.0d0,32000.0d0,2*33270.0d0,33810.0d0,34930.0d0/
+      data fcp8/34570.0d0,35600.0d0,2*37010.0d0,37630.0d0,38890.0d0/
+      data tab77/      
+     &      2000.0d0,  2.10d0,   4000.0d0,  2.3d0,  6000.0d0,  2.8d0,
+     2      8000.0d0,  3.20d0,  10000.0d0,  3.5d0, 12000.0d0,  4.0d0,
+     3     14000.0d0,  4.60d0,  16000.0d0,  4.9d0, 18000.0d0,  5.3d0,
+     4     20000.0d0,  5.40d0,  22000.0d0,  6.0d0, 26000.0d0,  6.1d0,
+     5     32000.0d0,  6.50d0,  38000.0d0,  6.8d0, 44000.0d0,  7.2d0,
+     6     50000.0d0,  7.50d0,  60000.0d0,  7.9d0, 70000.0d0,  8.2d0,
+     7     80000.0d0,  8.60d0,  90000.0d0,  8.8d0,100000.0d0,  9.1d0,
+     8    150000.0d0,  9.30d0, 200000.0d0,  9.5d0,     1.e20,  9.6d0 /
+      data tab83/      
+     &      2000.0d0,  2.10d0 ,  4000.0d0,  2.3d0  ,  6000.0d0, 2.80d0,
+     &      8000.0d0,  3.20d0 , 10000.0d0,  3.5d0  , 12000.0d0, 4.00d0,
+     &     14000.0d0,  5.12d0 , 16000.0d0,  5.65d0 , 18000.0d0, 6.42d0,
+     &     20000.0d0,  6.90d0 , 22000.0d0,  7.65d0 , 26000.0d0, 8.42d0,
+     &     32000.0d0,  9.50d0 , 38000.0d0, 10.40d0 , 44000.0d0,11.25d0,
+     &     50000.0d0, 11.55d0 , 60000.0d0, 11.65d0 , 70000.0d0,11.80d0,
+     &     80000.0d0, 11.90d0 , 90000.0d0, 11.95d0 ,100000.0d0,12.02d0,
+     &    150000.0d0, 12.025d0,200000.0d0, 12.125d0,     1.e20,12.15d0/
+      data tab83h/        
+     7      2000.0d0, 2.10d0 ,   4000.0d0,  2.30d0 ,  6000.0d0, 2.80d0,
+     &      8000.0d0, 3.20d0 ,  10000.0d0,  3.50d0 , 12000.0d0, 3.85d0,
+     &     14000.0d0, 4.67d0 ,  16000.0d0,  5.20d0 , 18000.0d0, 5.90d0,
+     &     20000.0d0, 6.30d0 ,  22000.0d0,  7.05d0 , 26000.0d0, 7.67d0,
+     &     32000.0d0, 8.75d0 ,  38000.0d0,  9.50d0 , 44000.0d0,10.35d0,
+     &     50000.0d0,10.57d0 ,  60000.0d0, 10.67d0 , 70000.0d0,10.82d0,
+     &     80000.0d0,11.90d0 ,  90000.0d0, 11.95d0 ,100000.0d0,12.02d0,
+     &    150000.0d0,12.025d0, 200000.0d0, 12.125d0,     1.e20,12.15d0/
+      data tab84/         
+     &      2000.0d0, 2.10d0 ,   4000.0d0,  2.30d0 ,  6000.0d0, 2.8d0,
+     &      8000.0d0, 3.20d0 ,  10000.0d0,  3.50d0 , 12000.0d0, 4.0d0,
+     &     14000.0d0, 5.30d0 ,  16000.0d0,  5.90d0 , 18000.0d0, 6.8d0,
+     &     20000.0d0, 7.40d0 ,  22000.0d0,  8.20d0 , 26000.0d0, 9.2d0,
+     &     32000.0d0,10.50d0 ,  38000.0d0, 11.60d0 , 44000.0d0,12.6d0,
+     &     60000.0d0,12.90d0 ,      1.e20, 13.0d0/
+      data tab84h/       
+     &      2000.0d0, 2.10d0 ,   4000.0d0,  2.30d0 , 6000.0d0, 2.8d0,
+     &      8000.0d0, 3.20d0 ,  10000.0d0,  3.50d0 ,12000.0d0, 3.8d0,
+     &     14000.0d0, 4.70d0 ,  16000.0d0,  5.30d0 ,18000.0d0, 6.1d0,
+     &     20000.0d0, 6.60d0 ,  22000.0d0,  7.40d0 ,26000.0d0, 8.2d0,
+     &     32000.0d0, 9.50d0 ,  38000.0d0, 10.40d0 ,44000.0d0,11.4d0,
+     &     60000.0d0,11.60d0 ,  70000.0d0, 11.70d0 ,    1.e20,13.0d0/
+      data tab87/        
+     &     10000.0d0,  3.0d0 ,  25000.0d0,  4.0d0  ,40000.0d0,  4.5d0,
+     &     60000.0d0,  6.0d0 ,      1.e20,  6.5d0/
+      data xmp   /6*600.0d0,700.0d0,3*800.0d0,26*2000.0d0/
+      data surtax/ 1.090d0, 1.120d0, 1.060d0/
+c      data altmin/6*.0d0, .1875d0, 15*.25d0/
       mst = data(2)
+      sep = data(3)
       rt = 0.
 c     AGI
       agi = comnew(2)
@@ -15800,41 +16206,39 @@ c Family Tax Credit is a new credit in 2007
         perc = 0.
         nexemp = comnew(68)
         if(law.eq.2007) then
-         if(nexemp.eq.1)  perc = tablk(fam1,11,agi/data(3),data)
-         if(nexemp.eq.2)  perc = tablk(fam2,11,agi/data(3),data)
-         if(nexemp.eq.3)  perc = tablk(fam3,11,agi/data(3),data)
-         if(nexemp.eq.4)  perc = tablk(fam4,11,agi/data(3),data)
-         if(nexemp.eq.5)  perc = tablk(fam5,11,agi/data(3),data)
-         if(nexemp.eq.6)  perc = tablk(fam6,11,agi/data(3),data)
-         if(nexemp.eq.7)  perc = tablk(fam7,11,agi/data(3),data)
-         if(nexemp.ge.8)  perc = tablk(fam8,11,agi/data(3),data)
-        else if(law.eq.2008) then
-         if(nexemp.eq.1)  perc = tablk(f081,11,agi/data(3),data)
-         if(nexemp.eq.2)  perc = tablk(f082,11,agi/data(3),data)
-         if(nexemp.eq.3)  perc = tablk(f083,11,agi/data(3),data)
-         if(nexemp.eq.4)  perc = tablk(f084,11,agi/data(3),data)
-         if(nexemp.eq.5)  perc = tablk(f085,11,agi/data(3),data)
-         if(nexemp.eq.6)  perc = tablk(f086,11,agi/data(3),data)
-         if(nexemp.eq.7)  perc = tablk(f087,11,agi/data(3),data)
-         if(nexemp.ge.8)  perc = tablk(f088,11,agi/data(3),data)
-        else if(law.eq.2009.or.law.eq.2010) then
-         if(nexemp.eq.1)  perc = tablk(f091,11,agi/data(3),data)
-         if(nexemp.eq.2)  perc = tablk(f092,11,agi/data(3),data)
-         if(nexemp.eq.3)  perc = tablk(f093,11,agi/data(3),data)
-         if(nexemp.eq.4)  perc = tablk(f094,11,agi/data(3),data)
-         if(nexemp.eq.5)  perc = tablk(f095,11,agi/data(3),data)
-         if(nexemp.eq.6)  perc = tablk(f096,11,agi/data(3),data)
-         if(nexemp.eq.7)  perc = tablk(f097,11,agi/data(3),data)
-         if(nexemp.ge.8)  perc = tablk(f098,11,agi/data(3),data)
-        else if(law.eq.2011) then
-         if(nexemp.eq.1)  perc = tablk(f111,11,agi/data(3),data)
-         if(nexemp.eq.2)  perc = tablk(f112,11,agi/data(3),data)
-         if(nexemp.eq.3)  perc = tablk(f113,11,agi/data(3),data)
-         if(nexemp.eq.4)  perc = tablk(f114,11,agi/data(3),data)
-         if(nexemp.eq.5)  perc = tablk(f115,11,agi/data(3),data)
-         if(nexemp.eq.6)  perc = tablk(f116,11,agi/data(3),data)
-         if(nexemp.eq.7)  perc = tablk(f117,11,agi/data(3),data)
-         if(nexemp.ge.8)  perc = tablk(f118,11,agi/data(3),data)
+ 	 if(nexemp.eq.1)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp1(law)/sep)/(300/sep))
+	 if(nexemp.eq.2)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp2(law)/sep)/(300/sep))
+	 if(nexemp.eq.3)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp3(law)/sep)/(300/sep))
+	 if(nexemp.eq.4)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp4(law)/sep)/(300/sep))
+	 if(nexemp.eq.5)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp5(law)/sep)/(300/sep))
+	 if(nexemp.eq.6)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp6(law)/sep)/(300/sep))
+     	 if(nexemp.eq.7)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp7(law)/sep)/(300/sep))
+	 if(nexemp.ge.8)  perc = .01*max(0.0d0,
+     &                          50-5*(agi-fcp8(law)/sep)/(300/sep))
+        else if(law.ge.2008) then
+	 if(nexemp.eq.1)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp1(law)/sep)/(300/sep))
+	 if(nexemp.eq.2)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp2(law)/sep)/(300/sep))
+	 if(nexemp.eq.3)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp3(law)/sep)/(300/sep))
+	 if(nexemp.eq.4)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp4(law)/sep)/(300/sep))
+	 if(nexemp.eq.5)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp5(law)/sep)/(300/sep))
+	 if(nexemp.eq.6)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp6(law)/sep)/(300/sep))
+     	 if(nexemp.eq.7)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp7(law)/sep)/(300/sep))
+	 if(nexemp.ge.8)  perc = .01*max(0.0d0,
+     &                         100-10*(agi-fcp8(law)/sep)/(300/sep))
         endif
         famcrd = perc * statax
 c 2008+  Homestead Excess Property tax credit (refundable)
@@ -15850,7 +16254,7 @@ c 2008+  Homestead Excess Property tax credit (refundable)
 c  WISCONSIN
 c  State 50
 c
-c   Updated through 2010
+c   Updated through 2012
       subroutine witax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -15864,12 +16268,11 @@ c       and the /year/
       dimension s079(3,10),s179(3,14)
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc
       dimension dept77(2,7), dept79(2,9), aif(1980:1985)
-      double precision ltg(1977:2011),iratax
-      dimension ex(2000:2011),exold(2000:2011),aif01(2001:2004)
+      double precision ltg(1977:2012),iratax
+      dimension ex(2000:2012),exold(2000:2012),aif01(2001:2004)
 c     real farmreg(2,9), farmsep(2,9)
       dimension tabj87(2,3),tabp87(2,3),tabs87(2,3)
-      dimension tabj98(2,3),tabp98(2,3),tabs98(2,3)
-      dimension tabj99(2,3),tabp99(2,3),tabs99(2,3)
+      dimension tabj98(2,3),tabp98(2,3),tabs98(2,3),aif98(1998:1999)
       dimension tab77(2,15),tab79(2,8)
       dimension tabj86(2,4),tabp86(2,4),tabs86(2,4)
       dimension tab(2,8), tb2(2,26)
@@ -15880,225 +16283,303 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension tab07s(2,6), tab07j(2,6)
       dimension tab08s(2,5), tab08j(2,5)
       dimension tab09s(2,5), tab09j(2,5)
-      dimension reach(1986:2011), teach(1986:2011), rmax(1986:2011)
-      dimension aifst(2000:2011),alms(1987:2011),almm(1987:2011)
+      dimension reach(1986:2012), teach(1986:2012), rmax(1986:2012)
+      dimension aifst(2000:2012),alms(1987:2012),almm(1987:2012)
+      data aif98/1.0d0,1.016d0/
 c Standard deduction table
-      data aifst/1.,1.03,1.062,1.082,1.104,1.134,1.175,1.22,1.2444,
-     & 1.311386435, 1.2917,1.307/
-      data aif01/1.,1.0677,1.0867,1.1105/
-      data ex/600.,11*700./
-      data exold/200.,11*250./
-      data tab77/1000.,  3.1,  2000.,  3.4,  3000.,  3.6,  4000.,  4.8,
-     &           5000.,  5.4,  6000.,  5.9,  7000.,  6.5,  8000.,  7.6,
-     &           9000.,  8.2, 10000.,  8.8, 11000.,  9.3, 12000.,  9.9,
-     &          13000., 10.5, 14000., 11.1,  1.e20, 11.4/
-      data tab79/3000.,  3.4,  6000.,  5.2,  9000.,  7.0, 12000.,  8.2,
-     &          15000.,  8.7, 20000.,  9.1, 40000.,  9.5,  1.e20, 10.0/
-      data   tab/   0.,  3.4,     0.,  5.2,     0.,  7.0,     0.,  8.2,
-     &              0.,  8.7,     0.,  9.1,     0.,  9.5,     0., 10.0/
-      data tabj86/ 10000., 5.0, 20000., 6.60, 40000., 7.5,  1.e20,  7.9/
-      data tabp86/  5000., 5.0, 10000., 6.60, 20000., 7.5,  1.e20,  7.9/
-      data tabs86/  7500., 5.0, 15000., 6.60, 30000., 7.5,  1.e20,  7.9/
-      data tabj87/ 10000., 4.9, 20000., 6.55,  1.e20, 6.93/
-      data tabp87/  5000., 4.9, 10000., 6.55,  1.e20, 6.93/
-      data tabs87/  7500., 4.9, 15000., 6.55,  1.e20, 6.93/
-      data tabj98/ 10000., 4.77, 20000., 6.37,  1.e20, 6.77/
-      data tabp98/  5000., 4.77, 10000., 6.37,  1.e20, 6.77/
-      data tabs98/  7500., 4.77, 15000., 6.37,  1.e20, 6.77/
-      data tabj99/ 10160., 4.77, 20320., 6.37,  1.e20, 6.77/
-      data tabp99/  5080., 4.77, 10160., 6.37,  1.e20, 6.77/
-      data tabs99/  7620., 4.77, 15240., 6.37,  1.e20, 6.77/
-      data tab00s/5000. ,  4.73,  8000.,  4.9 ,  16000.,6.35,
-     &          116891. ,  6.55,  1.e20,  6.75/
-      data tab00j/5000. ,  4.73, 11000.,  4.85 , 21000.,6.35,
-     &          155851. ,  6.55,  1.e20,  6.75/
-      data tab00n/5000. ,  4.73,  6000.,  5.9  , 11000.,6.35,
-     &           77925.5,  6.55,  1.e20,  6.75/
-      data tab01s/8000. ,  4.6,  16000.,6.2,
-     &          116330. ,  6.5,  1.e20,  6.75/
-      data tab01j/10000. ,  4.6, 11000.,  5.1 ,22000.,6.2,
-     &           155100. ,  6.5,  1.e20,  6.75/
-      data tab01n/5000. ,  4.6,  6000.,  5.7  , 11000.,6.2,
-     &           77550. ,  6.5,  1.e20,  6.75/
-      data tab05s/ 8000.,4.6,18000.,6.15,132580.,6.5,1.e20,6.75/
-      data tab05j/12000.,4.6,24000.,6.15,176770.,6.5,1.e20,6.75/
+      data aifst/
+     &       1.0d0, 1.03d0, 1.062d0, 1.082d0, 1.104d0, 1.134d0, 
+     &     1.175d0, 1.22d0, 1.244d0, 1.311d0, 1.292d0, 1.307d0,
+     &     1.355d0/
+      data aif01/
+     &       1.0d0, 1.06770d0,1.08670d0,1.11050d0/
+      data ex   /600.0d0,12*700.0d0/
+      data exold/200.0d0,12*250.0d0/
+      data tab77/
+     &     1000.0d0,  3.10d0,  2000.0d0,  3.40d0,  3000.0d0,  3.60d0,
+     &     4000.0d0,  4.80d0,  5000.0d0,  5.40d0,  6000.0d0,  5.90d0,
+     &     7000.0d0,  6.50d0,  8000.0d0,  7.60d0,  9000.0d0,  8.20d0,
+     &    10000.0d0,  8.80d0, 11000.0d0,  9.30d0, 12000.0d0,  9.90d0,
+     &    13000.0d0, 10.50d0, 14000.0d0, 11.10d0,     1.e20, 11.40d0/
+      data tab79/
+     &     3000.0d0,  3.40d0,  6000.0d0,  5.20d0,  9000.0d0,  7.00d0,
+     &    12000.0d0,  8.20d0, 15000.0d0,  8.70d0, 20000.0d0,  9.10d0, 
+     &    40000.0d0,  9.50d0,     1.e20, 10.00d0/
+      data   tab/
+     &        0.0d0,  3.40d0,     0.0d0,  5.20d0,     0.0d0,  7.00d0,
+     &        0.0d0,  8.20d0,     0.0d0,  8.70d0,     0.0d0,  9.10d0,
+     &        0.0d0,  9.50d0,     0.0d0, 10.00d0/
+      data tabj86/ 
+     &    10000.0d0,  5.00d0, 20000.0d0, 6.600d0, 40000.0d0,  7.50d0,
+     &        1.e20,  7.90d0/
+      data tabp86/ 
+     &     5000.0d0,  5.00d0, 10000.0d0, 6.600d0, 20000.0d0,   7.50d0,
+     &        1.e20,  7.90d0/
+      data tabs86/  
+     &     7500.0d0,  5.00d0, 15000.0d0, 6.600d0, 30000.0d0,   7.50d0,
+     &        1.e20,  7.90d0/
+      data tabj87/ 
+     &    10000.0d0,  4.90d0, 20000.0d0, 6.550d0,  1.e20, 6.930d0/
+      data tabp87/  
+     &     5000.0d0,  4.90d0, 10000.0d0, 6.550d0,  1.e20, 6.930d0/
+      data tabs87/  
+     &     7500.0d0,  4.90d0, 15000.0d0, 6.550d0,  1.e20, 6.930d0/
+      data tabj98/ 
+     &    10000.0d0,  4.77d0, 20000.0d0, 6.370d0,  1.e20, 6.770d0/
+      data tabp98/ 
+     &     5000.0d0,  4.77d0, 10000.0d0, 6.370d0,  1.e20, 6.770d0/
+      data tabs98/  
+     &     7500.0d0,  4.77d0, 15000.0d0, 6.370d0,  1.e20, 6.770d0/
+      data tab00s/
+     &     5000.0d0,  4.73d0,  8000.0d0, 4.90d0 ,  16000.0d0,6.350d0,
+     &   116891.0d0,  6.55d0,     1.e20, 6.75d0/
+      data tab00j/
+     &     5000.0d0,  4.73d0, 11000.0d0, 4.85d0 ,  21000.0d0,6.350d0,
+     &   155851.0d0,  6.55d0,     1.e20, 6.75d0/
+      data tab00n/
+     &     5000.0d0,  4.73d0,  6000.0d0, 5.90d0 ,  11000.0d0,6.350d0,
+     &    77925.5d0,  6.55d0,     1.e20, 6.75d0/
+      data tab01s/
+     &     8000.0d0,  4.60d0, 16000.0d0, 6.20d0 , 116330.0d0, 6.50d0,
+     &        1.e20,  6.75d0/
+      data tab01j/
+     &    10000.0d0,  4.60d0, 11000.0d0, 5.10d0 ,  22000.0d0, 6.20d0,
+     &   155100.0d0,  6.50d0,     1.e20, 6.75d0/
+      data tab01n/
+     &     5000.0d0,  4.60d0,  6000.0d0, 5.70d0 , 11000.0d0,  6.20d0,
+     &    77550.0d0,  6.50d0,     1.e20, 6.75d0/
+      data tab05s/ 
+     &     8000.0d0,  4.60d0, 18000.0d0, 6.15d0, 132580.0d0,  6.50d0,
+     &        1.e20,  6.75d0/
+      data tab05j/
+     &    12000.0d0,  4.60d0, 24000.0d0, 6.15d0, 176770.0d0,  6.50d0,
+     &        1.e20,  6.75d0/
 c
-      data tab06s/ 9000.,4.6,19000.,6.15,137410.,6.5,1.e20,6.75/
-      data tab06j/12000.,4.6,24000.,6.15,183210.,6.5,1.e20,6.75/
+      data tab06s/ 
+     &     9000.0d0, 4.60d0, 19000.0d0, 6.150d0, 137410.0d0,  6.50d0,
+     &        1.e20, 6.75d0/
+      data tab06j/
+     &    12000.0d0, 4.60d0, 24000.0d0, 6.150d0, 183210.0d0,  6.50d0,
+     &        1.e20, 6.75d0/
 c
-      data tab07s/1000.,4.4,9000.,4.6,11000.,5.3,19000.,6.15,
-     & 142650.,6.5, 1.e20,6.75/
-      data tab07j/1000.,4.4,12000.,4.6,13000.,5.,25000.,6.15,
-     & 190210.,6.5, 1.e20,6.75/
+      data tab07s/
+     &     1000.0d0, 4.40d0,  9000.0d0, 4.60d0 ,  11000.0d0,  5.30d0,
+     &    19000.0d0, 6.15d0,142650.0d0, 6.50d0 ,      1.e20,  6.75d0/
+      data tab07j/
+     &     1000.0d0, 4.40d0, 12000.0d0, 4.60d0 ,  13000.0d0,  5.0d0,
+     &    25000.0d0, 6.15d0,190210.0d0, 6.50d0 ,      1.e20,  6.75d0/
 c
-      data tab08s/1000.,4.4,10000.,4.6,19000.,6.15,145460.,6.5,
-     & 1.e20,6.75/
-      data tab08j/1000.,4.4,13000.,4.6,27000.,6.15,193950.,6.5,
-     & 1.e20,6.75/
-      data tab09s/10220.,4.6,20440.,6.15,153280.,6.5,225000.,6.75,
-     & 1.e20,7.75/
-      data tab09j/13300.,4.6,27000.,6.15,199300.,6.5,292500.,6.75,
-     & 1.e20,6.75/
+      data tab08s/
+     &     1000.0d0, 4.40d0, 10000.0d0, 4.60d0 ,  19000.0d0, 6.150d0,
+     &   145460.0d0, 6.50d0,     1.e20, 6.75d0/
+      data tab08j/
+     &     1000.0d0, 4.40d0, 13000.0d0, 4.60d0 ,  27000.0d0, 6.150d0,
+     &   193950.0d0, 6.50d0,     1.e20, 6.75d0/
+      data tab09s/
+     &    10220.0d0, 4.60d0, 20440.0d0, 6.150d0, 153280.0d0, 6.50d0,
+     &   225000.0d0, 6.75d0,     1.e20, 7.750d0/
+      data tab09j/
+     &    13300.0d0, 4.60d0, 27000.0d0, 6.150d0, 199300.0d0, 6.50d0,
+     &   292500.0d0, 6.75d0,     1.e20, 6.750d0/
 c
-      data dept77/5000., 800., 6000., 700., 7000., 600., 8000., 500.,
-     &             9000., 400., 9669., 300., 1.e20,   0./
-      data dept79/5000., 800., 6000., 700., 7000., 600., 8000., 500.,
-     &             9000., 400.,10000., 300.,11000., 200.,12000., 100.,
-     &             1.e20,   0./
-      data s077/  3200., 2600., 3200., 3200., 3200., 3200., 3200., 3200,
-     &            3300., 2500., 3300., 3300., 3300., 3300., 3300., 3300,
-     &            3400., 2200., 3000., 3400., 3400., 3400., 3400., 3400,
-     &            3500., 1900., 2700., 3500., 3500., 3500., 3500., 3500,
-     &            3600., 1550., 2350., 3150., 3600., 3600., 3600., 3600,
-     &            5000., 1300., 2100., 2900., 3700., 4500., 5000., 5000,
-     &            6000., 1300., 2000., 2700., 3400., 4100., 4800., 5500,
-     &            7000., 1300., 1900., 2500., 3100., 3700., 4300., 4900,
-     &            8000., 1300., 1800., 2300., 2800., 3300., 3800., 4300,
-     &            8667., 1300., 1700., 2100., 2500., 2900., 3300., 3700,
-     &            1.e20,-3000.,-3000.,-3000.,-3000.,-3000.,-3000.,-3000/
-      data s177/  4200., 3450., 4200., 4200., 4200.,
-     &            4300., 3350., 4150., 4300., 4300.,
-     &            4400., 3000., 3800., 4400., 4400.,
-     &            4500., 2650., 3450., 4250., 4500.,
-     &            4600., 2350., 3150., 3950., 4600.,
-     &            4700., 2050., 2850., 3650., 4450.,
-     &            4800., 1700., 2500., 3300., 4100.,
-     &          4900., 1500., 2300., 3100., 3900.,
-     &            5000., 1300., 2100., 2900., 3700.,
-     &            6000., 1300., 2000., 2700., 3400.,
-     &            7000., 1300., 1900., 2500., 3100.,
-     &            8000., 1300., 1800., 2300., 2800.,
-     &            8667., 1300., 1700., 2100., 2500.,
-     &             1.e20,-3000.,-3000.,-3000.,-3000./
+      data dept77/
+     &    5000.0d0, 800.0d0, 6000.0d0, 700.0d0, 7000.0d0, 600.0d0, 
+     &    8000.0d0, 500.0d0, 9000.0d0, 400.0d0, 9669.0d0, 300.0d0,
+     &       1.e20,   0.0d0/
+      data dept79/
+     &    5000.0d0, 800.0d0, 6000.0d0, 700.0d0, 7000.0d0, 600.0d0,
+     &    8000.0d0, 500.0d0, 9000.0d0, 400.0d0,10000.0d0, 300.0d0,
+     &   11000.0d0, 200.0d0,12000.0d0, 100.0d0,    1.e20,   0.0d0/
+      data s077/  
+     1 3200.0d0, 2600.0d0, 6*3200.0d0, 
+     2 3300.0d0, 2500.0d0, 6*3300.0d0, 
+     3 3400.0d0, 2200.0d0, 3000.0d0, 5*3400.0d0, 
+     4 3500.0d0, 1900.0d0, 2700.0d0, 5*3500.0d0,
+     5 3600.0d0, 1550.0d0, 2350.0d0,   3150.0d0, 4*3600.0d0,
+     6 5000.0d0, 1300.0d0, 2100.0d0,   2900.0d0,   3700.0d0, 4500.0d0, 
+     & 2*5000.0d0, 
+     7 6000.0d0, 1300.0d0, 2000.0d0,   2700.0d0,   3400.0d0, 4100.0d0,
+     & 4800.0d0, 5500.0d0,
+     8 7000.0d0, 1300.0d0, 1900.0d0,   2500.0d0,   3100.0d0, 3700.0d0,
+     & 4300.0d0, 4900.0d0,
+     9 8000.0d0, 1300.0d0, 1800.0d0,   2300.0d0,   2800.0d0, 3300.0d0,
+     & 3800.0d0, 4300.0d0,
+     & 8667.0d0, 1300.0d0, 1700.0d0,   2100.0d0,   2500.0d0, 2900.0d0,
+     & 3300.0d0, 3700.0d0,
+     1    1.e20,7*-3000.0d0/
+      data s177/  4200.0d0, 3450.0d0, 4200.0d0, 4200.0d0, 4200.0d0,
+     &            4300.0d0, 3350.0d0, 4150.0d0, 4300.0d0, 4300.0d0,
+     &            4400.0d0, 3000.0d0, 3800.0d0, 4400.0d0, 4400.0d0,
+     &            4500.0d0, 2650.0d0, 3450.0d0, 4250.0d0, 4500.0d0,
+     &            4600.0d0, 2350.0d0, 3150.0d0, 3950.0d0, 4600.0d0,
+     &            4700.0d0, 2050.0d0, 2850.0d0, 3650.0d0, 4450.0d0,
+     &            4800.0d0, 1700.0d0, 2500.0d0, 3300.0d0, 4100.0d0,
+     &            4900.0d0, 1500.0d0, 2300.0d0, 3100.0d0, 3900.0d0,
+     &            5000.0d0, 1300.0d0, 2100.0d0, 2900.0d0, 3700.0d0,
+     &            6000.0d0, 1300.0d0, 2000.0d0, 2700.0d0, 3400.0d0,
+     &            7000.0d0, 1300.0d0, 1900.0d0, 2500.0d0, 3100.0d0,
+     &            8000.0d0, 1300.0d0, 1800.0d0, 2300.0d0, 2800.0d0,
+     &            8667.0d0, 1300.0d0, 1700.0d0, 2100.0d0, 2500.0d0,
+     &               1.e20,-3000.0d0,-3000.0d0,-3000.0d0,-3000.0d0/
       data m077/
-     & 5200., 4000., 4700., 5200., 5200., 5200., 5200., 5200., 5200.,
-     & 5300., 3900., 5300., 5300., 5300., 5300., 5300., 5300., 5300.,
-     & 5400., 3600., 3600., 4300., 5000., 5400., 5400., 5400., 5400.,
-     & 5500., 3300., 4000., 4700., 5400., 5500., 5500., 5500., 5500.,
-     & 5600., 3000., 3700., 4400., 5100., 5600., 5600., 5600., 5600.,
-     & 5700., 2750., 3450., 4150., 4850., 5550., 5700., 5700., 5700.,
-     & 5800., 2500., 3200., 3900., 4600., 5300., 5800., 5800., 5800.,
-     & 5900., 2300., 3000., 3700., 4400., 5100., 5800., 5900., 5900.,
-     & 6000., 2100., 2800., 3500., 4200., 4900., 5600., 6000., 6000.,
-     & 6100., 1900., 2500., 3100., 3700., 4300., 4900., 5500., 6100.,
-     & 6200., 1700., 2300., 2900., 3500., 4100., 4700., 5300., 5900.,
-     & 6300., 1550., 2150., 2750., 3350., 3950., 4550., 5150., 5750.,
-     & 6400., 1350., 1950., 2550., 3150., 3750., 4350., 4950., 5550.,
-     & 7000., 1300., 1900., 2500., 3100., 3700., 4300., 4900., 5500.,
-     & 8000., 1300., 1800., 2300., 2800., 3300., 3800., 4300., 4800.,
-     & 8667., 1300., 1700., 2100., 2500., 2900., 3300., 3700., 4100.,
-     & 1.e20,-3000.,-3000.,-3000.,-3000.,-3000.,-3000.,-3000.,-3000./
-      data m177/  6200., 4800., 5400., 6000., 6200.,
-     &            6300., 4750., 5350., 5950., 6300.,
-     &            6400., 4450., 5050., 5650., 6250.,
-     &            6500., 4150., 4750., 5350., 5950.,
-     &            6600., 3850., 4450., 5050., 5650.,
-     &            6700., 3600., 4200., 4800., 5400.,
-     &            6800., 3350., 3950., 4550., 5150.,
-     &            6900., 3150., 3750., 4350., 4950.,
-     &            7000., 2950., 3550., 4150., 4750.,
-     &            7100., 2800., 3300., 3800., 4300.,
-     &            7200., 2600., 3100., 3600., 4100.,
-     &            7300., 2450., 2950., 3450., 3950.,
-     &            7400., 2250., 2750., 3250., 3750.,
-     &            7500., 2100., 2600., 3100., 3600.,
-     & 7600.,1950.,2450.,2950.,3450.,7700.,1750.,2250.,2750.,3250.,
-     & 7800.,1600.,2100.,2600.,3100.,7900.,1450.,1950.,2450.,2950.,
-     & 8000.,1300.,1800.,2300.,2800.,8677.,1300.,1700.,2100.,2500.,
-     &            1.e20,-3000.,-3000.,-3000.,-3000./
+     1 5200.0d0, 4000.0d0, 4700.0d0, 6*5200.0d0, 
+     2 5300.0d0, 3900.0d0, 7*5300.0d0,
+     3 5400.0d0, 2*3600.0d0, 4300.0d0, 5000.0d0, 4*5400.0d0, 
+     4 5500.0d0, 3300.0d0, 4000.0d0, 4700.0d0, 5400.0d0, 4*5500.0d0, 
+     5 5600.0d0, 3000.0d0, 3700.0d0, 4400.0d0, 5100.0d0, 4*5600.0d0, 
+     6 5700.0d0, 2750.0d0, 3450.0d0, 4150.0d0, 4850.0d0, 5550.0d0,
+     & 3*5700.0d0, 
+     7 5800.0d0, 2500.0d0, 3200.0d0, 3900.0d0, 4600.0d0, 5300.0d0, 
+     & 3*5800.0d0, 
+     8 5900.0d0, 2300.0d0, 3000.0d0, 3700.0d0, 4400.0d0, 5100.0d0,
+     & 5800.0d0, 2*5900.0d0, 
+     9 6000.0d0, 2100.0d0, 2800.0d0, 3500.0d0, 4200.0d0, 4900.0d0,
+     & 5600.0d0, 2*6000.0d0, 
+     & 6100.0d0, 1900.0d0, 2500.0d0, 3100.0d0, 3700.0d0, 4300.0d0, 
+     & 4900.0d0, 5500.0d0, 6100.0d0,
+     1 6200.0d0, 1700.0d0, 2300.0d0, 2900.0d0, 3500.0d0, 4100.0d0,
+     & 4700.0d0, 5300.0d0, 5900.0d0,
+     2 6300.0d0, 1550.0d0, 2150.0d0, 2750.0d0, 3350.0d0, 3950.0d0,
+     & 4550.0d0, 5150.0d0, 5750.0d0,
+     3 6400.0d0, 1350.0d0, 1950.0d0, 2550.0d0, 3150.0d0, 3750.0d0,
+     & 4350.0d0, 4950.0d0, 5550.0d0,
+     4 7000.0d0, 1300.0d0, 1900.0d0, 2500.0d0, 3100.0d0, 3700.0d0, 
+     & 4300.0d0, 4900.0d0, 5500.0d0,
+     5 8000.0d0, 1300.0d0, 1800.0d0, 2300.0d0, 2800.0d0, 3300.0d0,
+     & 3800.0d0, 4300.0d0, 4800.0d0,
+     6 8667.0d0, 1300.0d0, 1700.0d0, 2100.0d0, 2500.0d0, 2900.0d0, 
+     & 3300.0d0, 3700.0d0, 4100.0d0,
+     7 1.e20,  8* -3000.0d0/
+      data m177/  6200.0d0, 4800.0d0, 5400.0d0, 6000.0d0, 6200.0d0,
+     &            6300.0d0, 4750.0d0, 5350.0d0, 5950.0d0, 6300.0d0,
+     &            6400.0d0, 4450.0d0, 5050.0d0, 5650.0d0, 6250.0d0,
+     &            6500.0d0, 4150.0d0, 4750.0d0, 5350.0d0, 5950.0d0,
+     &            6600.0d0, 3850.0d0, 4450.0d0, 5050.0d0, 5650.0d0,
+     &            6700.0d0, 3600.0d0, 4200.0d0, 4800.0d0, 5400.0d0,
+     &            6800.0d0, 3350.0d0, 3950.0d0, 4550.0d0, 5150.0d0,
+     &            6900.0d0, 3150.0d0, 3750.0d0, 4350.0d0, 4950.0d0,
+     &            7000.0d0, 2950.0d0, 3550.0d0, 4150.0d0, 4750.0d0,
+     &            7100.0d0, 2800.0d0, 3300.0d0, 3800.0d0, 4300.0d0,
+     &            7200.0d0, 2600.0d0, 3100.0d0, 3600.0d0, 4100.0d0,
+     &            7300.0d0, 2450.0d0, 2950.0d0, 3450.0d0, 3950.0d0,
+     &            7400.0d0, 2250.0d0, 2750.0d0, 3250.0d0, 3750.0d0,
+     &            7500.0d0, 2100.0d0, 2600.0d0, 3100.0d0, 3600.0d0,
+     &            7600.0d0, 1950.0d0, 2450.0d0, 2950.0d0, 3450.0d0,
+     &            7700.0d0, 1750.0d0, 2250.0d0, 2750.0d0, 3250.0d0,
+     &            7800.0d0, 1600.0d0, 2100.0d0, 2600.0d0, 3100.0d0,
+     &            7900.0d0, 1450.0d0, 1950.0d0, 2450.0d0, 2950.0d0,
+     &            8000.0d0, 1300.0d0, 1800.0d0, 2300.0d0, 2800.0d0,
+     &            8677.0d0, 1300.0d0, 1700.0d0, 2100.0d0, 2500.0d0,
+     &            1.e20 ,4*-3000.0d0/
        data m277/
-     & 7300., 5600., 6100., 6600., 7100., 7300., 7300., 7300., 7300.,
-     & 7500., 4950., 5450., 5950., 6450., 6950., 7450., 7500., 7500.,
-     & 7700., 4450., 4950., 5450., 5950., 6450., 6950., 7450., 7700.,
-     & 7900., 4050., 4550., 5050., 5550., 6050., 6550., 7050., 7550.,
-     & 8100., 3650., 4050., 4450., 4850., 5250., 5650., 6050., 6450.,
-     & 8300., 3300., 3700., 4100., 4500., 4900., 5300., 5700., 6100.,
-     & 8500., 2950., 3350., 3750., 4150., 4550., 4950., 5350., 5750.,
-     & 8700., 2600., 3000., 3400., 3800., 4200., 4600., 5000., 5400.,
-     & 8800., 2450., 2850., 3250., 3650., 4050., 4450., 4850., 5250.,
-     & 8900., 2300., 2700., 3100., 3500., 3900., 4300., 4700., 5100.,
-     & 9000., 2150., 2550., 2950., 3350., 3750., 4150., 4550., 4950.,
-     & 9100., 2000., 2300., 2600., 2900., 3200., 3500., 3800., 4100.,
-     & 9300., 1800., 2100., 2400., 2700., 3000., 3300., 3600., 3900.,
-     & 9400., 1700., 2000., 2300., 2600., 2900., 3200., 3500., 3800.,
-     & 9500., 1550., 1850., 2150., 2450., 2750., 3050., 3350., 3650.,
-     & 9670., 1450., 1750., 2050., 2350., 2650., 2950., 3250., 3550.,
-     & 1.e20,-3000.,-3000.,-3000.,-3000.,-3000.,-3000.,-3000.,-3000./
-      data s079/3200., 2600., 3400.,
-     &          3300., 2500., 3300.,
-     &          5000., 2300., 3100.,
-     &          6000., 2300., 3000.,
-     &          7000., 2300., 2900.,
-     &          8000., 2300., 2800.,
-     &          9000., 2300., 2700.,
-     &         11000., 2300., 2500.,
-     &         12000., 2300., 2400.,
-     &          1.e20, 2300., 2300./
-      data s179/4200., 3450., 4250.,
-     &          4300., 3350., 4150.,
-     &          4400., 3000., 3800.,
-     &          4500., 2650., 3450.,
-     &          4600., 2350., 3150.,
-     &          5000., 2300., 3100.,
-     &          6000., 2300., 3000.,
-     &          7000., 2300., 2900.,
-     &          8000., 2300., 2800.,
-     &          9000., 2300., 2700.,
-     &         10000., 2300., 2600.,
-     &         11000., 2300., 2500.,
-     &         12000., 2300., 2400.,
-     &          1.e20, 2300., 2300./
-      data m079/5000., 4000., 4800.,
-     &          5200., 4000., 4700.,
-     &          5300., 3900., 4600.,
-     &          5400., 3600., 4300.,
-     &          6000., 3400., 4100.,
-     &          7000., 3400., 4000.,
-     &          8000., 3400., 3900.,
-     &          9000., 3400., 3800.,
-     &         10000., 3400., 3700.,
-     &         11000., 3400., 3600.,
-     &         12000., 3400., 3500.,
-     &          1.e20, 3400., 3400./
-      data m179/5000., 4800., 5600.,
-     &          6000., 4800., 5500.,
-     &          6200., 4800., 5400.,
-     &          6300., 4750., 5350.,
-     &          6400., 4450., 5050.,
-     &          6500., 4150., 4750.,
-     &          6600., 3850., 4450.,
-     &          6700., 3600., 4200.,
-     &          7000., 3400., 4000.,
-     &          8000., 3400., 3900.,
-     &          9000., 3400., 3800.,
-     &         10000., 3400., 3700.,
-     &         11000., 3400., 3600.,
-     &         12000., 3400., 3500.,
-     &          1.e20, 3400., 3400./
-      data m279/5000., 5700., 6500.,
-     &          6000., 5700., 6400.,
-     &          7000., 5700., 6300.,
-     &          7200., 5700., 6200.,
-     &          7300., 5600., 6100.,
-     &          7400., 5300., 5800.,
-     &          7500., 4950., 5450.,
-     &          7600., 4650., 5150.,
-     &          7700., 4450., 4950.,
-     &          7800., 4200., 4700.,
-     &          7900., 4050., 4500.,
-     &          8000., 3850., 4350.,
-     &          8100., 3650., 4050.,
-     &          8200., 3450., 3850.,
-     &          9000., 3400., 3800.,
-     &         10000., 3400., 3700.,
-     &         11000., 3400., 3600.,
-     &         12000., 3400., 3500.,
-     &          1.e20, 3400., 3400./
-      data aif/ 1.1, 1.2, 4*1.3 /
-      data ltg/.5, 4*.6, .4, .2, 3*0., 22*-.6,3*-.7/
-      data rmax/   158., 138., 170., 9*200.,350.,0.,12*300./
-      data teach/ .785, .69, .85, 9*1.,1.4,0.,12*3./
-      data reach/1.58, 1.38, 1.7, 9*2.,2.8,0.,12*2.4/
+     1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,4*7300.0d0, 
+     2 7500.0d0, 4950.0d0, 5450.0d0, 5950.0d0, 6450.0d0,  6950.0d0,
+     & 7450.0d0, 7500.0d0, 7500.0d0,
+     3 7700.0d0, 4450.0d0, 4950.0d0, 5450.0d0, 5950.0d0,  6450.0d0,
+     & 6950.0d0, 7450.0d0, 7700.0d0,
+     4 7900.0d0, 4050.0d0, 4550.0d0, 5050.0d0, 5550.0d0,  6050.0d0,
+     & 6550.0d0, 7050.0d0, 7550.0d0,
+     5 8100.0d0, 3650.0d0, 4050.0d0, 4450.0d0, 4850.0d0,  5250.0d0,
+     & 5650.0d0, 6050.0d0, 6450.0d0,
+     6 8300.0d0, 3300.0d0, 3700.0d0, 4100.0d0, 4500.0d0,  4900.0d0,
+     & 5300.0d0, 5700.0d0, 6100.0d0,
+     7 8500.0d0, 2950.0d0, 3350.0d0, 3750.0d0, 4150.0d0,  4550.0d0,
+     & 4950.0d0, 5350.0d0, 5750.0d0,
+     8 8700.0d0, 2600.0d0, 3000.0d0, 3400.0d0, 3800.0d0,  4200.0d0,
+     & 4600.0d0, 5000.0d0, 5400.0d0,
+     9 8800.0d0, 2450.0d0, 2850.0d0, 3250.0d0, 3650.0d0,  4050.0d0,
+     & 4450.0d0, 4850.0d0, 5250.0d0,
+     & 8900.0d0, 2300.0d0, 2700.0d0, 3100.0d0, 3500.0d0,  3900.0d0,
+     & 4300.0d0, 4700.0d0, 5100.0d0,
+     1 9000.0d0, 2150.0d0, 2550.0d0, 2950.0d0, 3350.0d0,  3750.0d0,
+     & 4150.0d0, 4550.0d0, 4950.0d0,
+     2 9100.0d0, 2000.0d0, 2300.0d0, 2600.0d0, 2900.0d0,  3200.0d0,
+     & 3500.0d0, 3800.0d0, 4100.0d0,
+     3 9300.0d0, 1800.0d0, 2100.0d0, 2400.0d0, 2700.0d0,  3000.0d0,
+     & 3300.0d0, 3600.0d0, 3900.0d0,
+     4 9400.0d0, 1700.0d0, 2000.0d0, 2300.0d0, 2600.0d0,  2900.0d0,
+     & 3200.0d0, 3500.0d0, 3800.0d0,
+     5 9500.0d0, 1550.0d0, 1850.0d0, 2150.0d0, 2450.0d0,  2750.0d0,
+     & 3050.0d0, 3350.0d0, 3650.0d0,
+     6 9670.0d0, 1450.0d0, 1750.0d0, 2050.0d0, 2350.0d0,  2650.0d0,
+     & 2950.0d0, 3250.0d0, 3550.0d0,
+     7 1.e20,8*-3000./
+      data s079/3200.0d0, 2600.0d0, 3400.0d0,
+     &          3300.0d0, 2500.0d0, 3300.0d0,
+     &          5000.0d0, 2300.0d0, 3100.0d0,
+     &          6000.0d0, 2300.0d0, 3000.0d0,
+     &          7000.0d0, 2300.0d0, 2900.0d0,
+     &          8000.0d0, 2300.0d0, 2800.0d0,
+     &          9000.0d0, 2300.0d0, 2700.0d0,
+     &         11000.0d0, 2300.0d0, 2500.0d0,
+     &         12000.0d0, 2300.0d0, 2400.0d0,
+     &             1.e20, 2300.0d0, 2300.0d0/
+      data s179/4200.0d0, 3450.0d0, 4250.0d0,
+     &          4300.0d0, 3350.0d0, 4150.0d0,
+     &          4400.0d0, 3000.0d0, 3800.0d0,
+     &          4500.0d0, 2650.0d0, 3450.0d0,
+     &          4600.0d0, 2350.0d0, 3150.0d0,
+     &          5000.0d0, 2300.0d0, 3100.0d0,
+     &          6000.0d0, 2300.0d0, 3000.0d0,
+     &          7000.0d0, 2300.0d0, 2900.0d0,
+     &          8000.0d0, 2300.0d0, 2800.0d0,
+     &          9000.0d0, 2300.0d0, 2700.0d0,
+     &         10000.0d0, 2300.0d0, 2600.0d0,
+     &         11000.0d0, 2300.0d0, 2500.0d0,
+     &         12000.0d0, 2300.0d0, 2400.0d0,
+     &             1.e20, 2300.0d0, 2300.0d0/
+      data m079/5000.0d0, 4000.0d0, 4800.0d0,
+     &          5200.0d0, 4000.0d0, 4700.0d0,
+     &          5300.0d0, 3900.0d0, 4600.0d0,
+     &          5400.0d0, 3600.0d0, 4300.0d0,
+     &          6000.0d0, 3400.0d0, 4100.0d0,
+     &          7000.0d0, 3400.0d0, 4000.0d0,
+     &          8000.0d0, 3400.0d0, 3900.0d0,
+     &          9000.0d0, 3400.0d0, 3800.0d0,
+     &         10000.0d0, 3400.0d0, 3700.0d0,
+     &         11000.0d0, 3400.0d0, 3600.0d0,
+     &         12000.0d0, 3400.0d0, 3500.0d0,
+     &             1.e20, 3400.0d0, 3400.0d0/
+      data m179/5000.0d0, 4800.0d0, 5600.0d0,
+     &          6000.0d0, 4800.0d0, 5500.0d0,
+     &          6200.0d0, 4800.0d0, 5400.0d0,
+     &          6300.0d0, 4750.0d0, 5350.0d0,
+     &          6400.0d0, 4450.0d0, 5050.0d0,
+     &          6500.0d0, 4150.0d0, 4750.0d0,
+     &          6600.0d0, 3850.0d0, 4450.0d0,
+     &          6700.0d0, 3600.0d0, 4200.0d0,
+     &          7000.0d0, 3400.0d0, 4000.0d0,
+     &          8000.0d0, 3400.0d0, 3900.0d0,
+     &          9000.0d0, 3400.0d0, 3800.0d0,
+     &         10000.0d0, 3400.0d0, 3700.0d0,
+     &         11000.0d0, 3400.0d0, 3600.0d0,
+     &         12000.0d0, 3400.0d0, 3500.0d0,
+     &             1.e20, 3400.0d0, 3400.0d0/
+      data m279/5000.0d0, 5700.0d0, 6500.0d0,
+     &          6000.0d0, 5700.0d0, 6400.0d0,
+     &          7000.0d0, 5700.0d0, 6300.0d0,
+     &          7200.0d0, 5700.0d0, 6200.0d0,
+     &          7300.0d0, 5600.0d0, 6100.0d0,
+     &          7400.0d0, 5300.0d0, 5800.0d0,
+     &          7500.0d0, 4950.0d0, 5450.0d0,
+     &          7600.0d0, 4650.0d0, 5150.0d0,
+     &          7700.0d0, 4450.0d0, 4950.0d0,
+     &          7800.0d0, 4200.0d0, 4700.0d0,
+     &          7900.0d0, 4050.0d0, 4500.0d0,
+     &          8000.0d0, 3850.0d0, 4350.0d0,
+     &          8100.0d0, 3650.0d0, 4050.0d0,
+     &          8200.0d0, 3450.0d0, 3850.0d0,
+     &          9000.0d0, 3400.0d0, 3800.0d0,
+     &         10000.0d0, 3400.0d0, 3700.0d0,
+     &         11000.0d0, 3400.0d0, 3600.0d0,
+     &         12000.0d0, 3400.0d0, 3500.0d0,
+     &             1.e20, 3400.0d0, 3400.0d0/
+      data aif/ 1.10d0, 1.20d0, 4*1.30d0 /
+      data ltg/.5d0, 4*.6d0, .4d0, .2d0, 3*.0d0, 22*-.6d0,4*-.7d0/
+      data rmax/   158.0d0, 138.0d0, 170.0d0, 9*200.0d0,
+     & 350.0d0,.0d0,13*300.0d0/
+      data teach/ .785d0, .69d0, .85d0, 9*1.0d0,1.4d0,.0d0,13*3.0d0/
+      data reach/1.58, 1.38, 1.7, 9*2.,2.8,0.,13*2.4/
 c     data farmreg/ 55000.,  1.e20,  75000., 22000., 100000., 17500.,
 c    &             150000., 15000., 200000., 12500., 250000., 10000.,
 c    &             300000.,  7500., 400000.,  5000.,   1.e20,     0./
@@ -16108,9 +16589,11 @@ c    &             150000.,  3750., 200000.,  2500.,   1.e20,     0./
 c     data requ/  9*3200., 14*5200.,
 c    &            9*5200., 7200., 5*7560., 8*8900.,
 c    &            9*1000., 500., 11*510.,2*524./
-      data tb2/ 52*0./
-      data alms /9*30000.,6*33750.,3*35750.,40250.,6*33750./
-      data almm /9*40000.,6*45000.,3*49000.,58000.,6*45000./
+      data tb2/ 52*0.0d0/
+      data alms /9*30000.0d0,6*33750.0d0,3*35750.0d0,40250.0d0,
+     & 7*33750.0d0/
+      data almm /9*40000.0d0,6*45000.0d0,3*49000.0d0,58000.0d0,
+     & 7*45000.0d0/
       mst=data(2)
       mar=sorm(mst,1.0d0,2.0d0)
       sep=data(3)
@@ -16178,6 +16661,19 @@ c Unemployment compensation
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.
       if(data(82).gt.0) agi = agi - data(82) +
      & min(data(82),.5*max(0.0d0,comnew(2)-phas-comnew(79)-data(22)))
+c new in 2012 Tuition and Fee Expenses subtraction 
+      if(law.ge.2012.and.(data(143).gt.0.or.data(144).gt.0)) then
+         tuided = min(6543.0d0*data(110),data(143) + data(144))
+         agi = agi - tuided
+      endif 
+c new in 2012 Child Care Expenses subtraction
+      if(law.ge.2012.and.comnew(53).gt.0) then
+         ncccr = min(data(8),2.0d0)
+         if(data(207).gt.0) ncccr = min(data(207),2.0d0)
+         child = min(data(64),1500.0d0*ncccr)
+         if(mst.eq.2) child = max(0.0d0,min(child,data(85),data(86)))
+         agi = agi - child
+      endif
 c Standard Deduction
       if(law.le.1978)depadd=tablk(dept77,7,agi,data)
       if(law.ge.1979)depadd=tablk(dept79,9,agi,data)
@@ -16407,20 +16903,13 @@ c  joint filing not allowed pre-86
      &   call look(tabp87,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
         if(mar.eq.1)
      &   call look(tabs87,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.1998) then
+      else if(law.eq.1998.or.law.eq.1999) then
         if(mst.eq.2)
-     &   call look(tabj98,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+     &   call look(tabj98,taxinc,3,n,statax,aif98(law),0.0d0,rt,data)
         if(mst.eq.3.or.mst.eq.6)
-     &   call look(tabp98,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+     &   call look(tabp98,taxinc,3,n,statax,aif98(law),0.0d0,rt,data)
         if(mar.eq.1)
-     &   call look(tabs98,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-      else if(law.eq.1999) then
-        if(mst.eq.2)
-     &   call look(tabj99,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-        if(mst.eq.3.or.mst.eq.6)
-     &   call look(tabp99,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
-        if(mar.eq.1)
-     &   call look(tabs99,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
+     &   call look(tabs98,taxinc,3,n,statax,aif98(law),0.0d0,rt,data)
       else if(law.eq.2000) then
         if(mst.eq.2)
      &   call look(tab00j,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)

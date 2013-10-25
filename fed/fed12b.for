@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 10/19/2012  extnd(73)          National Bureau of Economic Research
+c   Modified 10/19/2012  extnd(75)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -2673,6 +2673,7 @@ c  Itemized Deductions
       excess = 0.
 c     if(data(4).eq.-1) zbr = 0.
 c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      zbr = max(0.,zbr+extnd(75))
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr
@@ -2691,7 +2692,10 @@ c        edical = 0.
          deduc = 0.
       endif
 c No exemption for dependent returns
-      xmp = data(07)+data(08)
+      xmp = 1 + data(08)
+c extnd(74) -- no exemption for a spouse
+      if(mstat.eq.2) xmp = xmp + (1-extnd(74))
+c      xmp = data(07)+data(08)
       amex = exema*xmp
 c Exemption phaseout
       ratio = 0.
@@ -3295,7 +3299,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
            earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
           else
 	   earny = max(0.0d0,data(11) + data(17) + data(21)-
-     &	   .5*data(43)-1067.)
+     &	   .5*data(43)-1067)
           endif
          endif
 	 earncr=min(rtbs*earny,crm)

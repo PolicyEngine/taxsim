@@ -735,7 +735,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 10/19/2012  extnd(68)          National Bureau of Economic Research
+c   Modified 10/19/2012  extnd(75)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -2686,18 +2686,19 @@ c
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
      7addprf,rate,chr,statax,fica,tax3,pretax,untax,ssagi,excess,
-     8chcred,disab,amex,ssa,tax2, telcr,rent,tamt1,tamt2,bp,
+     8chcred,disab,amex,ssa,tax2, telcr,capinc,tamt1,tamt2,bp,
      9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,paddcr,raddcr,pold,rold,taxng,sch10,sch20,sch25,
-     &pdedy,bppamt,bppeic,crdlost,pedu,redu,xitamt,c148,c149,c150,
-     &c151,c152,c153,taxaft,taxnoa,taxnon,comadd(99)
+     &pxmp,rxmp,c133,c134,pold,rold,c137,c138,c139,c140,
+     &c141,c142,paddcr,raddcr,pedu,redu,xitamt,c148,c149,c150,
+     &rent,c152,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
+     &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,comadd(88)
 c
       dimension data(255),dy(1997:2013),
      & eapct(2001:2013),exclds(1998:2013) 
-      dimension bbrack(3,1987:2013)
+      dimension bbrack(3,1987:2013),almsep(1990:2013),amtsep(1990:2013)
       dimension pinta(1987:1991),dstded(1987:2013)
       dimension phas(1991:2013),zbrmin(1987:2013)
       dimension edphls(1998:2013),edphhs(1998:2013),hopelm(1998:2013)
@@ -2781,6 +2782,14 @@ c
       data hopelm/8*1000.,2*1100.,1200.,2*2500.,3*2000./
       data exclds /5000.,5100.,5200.,5350.,5500.,5600.,5750.,5850.,
      &6050.,6250.,6400., 5*6700./
+      data almsep/
+     &     3* 20000.0d0, 8* 22500.0d0, 2* 24500.0d0, 3* 29000.0d0,
+     &        31275.0d0,    33125.0d0,    34975.0d0,    35475.0d0,
+     &        36225.0d0,    37225.0d0,    39375.0d0,    39375.0d0/
+      data amtsep/
+     &     3*155000.0d0, 8*165000.0d0, 2*173000.0d0, 3*191000.0d0,
+     &       200100.0d0,   207500.0d0,   214900.0d0,   216900.0d0,
+     &       219900.0d0,   223900.0d0,   232500.0d0,   232500.0d0/
       gencr = 0.
       xndx = xndxa(lawyr)
       if(lawyr.le.2013) then
@@ -3062,6 +3071,17 @@ c  next 2 c lines is for heritage
       ira = 0.
 c     earned = data(11)+max(0.0d0,data(17))
       earned = max(0.0d0,data(11)+data(17)+data(21))
+      earny = max(0.0d0,data(11) + data(17) + data(21)-.5*data(43))
+      if(lawyr.eq.2011.or.lawyr.eq.2012) then 
+c 2011-2012 -- 5.65% instead of 7.65%
+	  if(data(43).le.14204) then
+           earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
+          else
+	   earny = max(0.0d0,data(11) + data(17) + data(21)-
+     &	   .5*data(43)-1067.)
+          endif
+      endif
+      earned = earny
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
@@ -3108,6 +3128,18 @@ c 2011 has 5.65% instead of 7.65%
 	  endif
       endif 
       agi = ti-adjust
+c rate (such as .2 times secondary earnings) (extnd(69))
+c maximum earning eligible for deduction     (extnd(70))
+c rate of clawback per 1000 of AGI           (extnd(71))
+c threshold to start clawback                (extnd(72))
+      twoded = 0.
+      if (mstat.eq.2) then
+         wife = max(0.0d0,min(data(85),data(86)))
+         sed1 = max(0.,extnd(69)-max(0.,extnd(71)*(agi-extnd(72))/1e3))
+         twoded = max(0.d0,sed1*min(wife,extnd(70)))
+      endif
+      adjust = adjust + twoded
+      agi = agi - twoded
 c
 c  Passive loss limitations apply only to rental losses
 c  Non-rental losses are considered allowable if reported by the SOI
@@ -3283,8 +3315,8 @@ c Deductions phase-out indicator
          phase = phasa/sepret
 	 if(lawyr.ge.2013) then
 	    phase = (xndx/xndxa(2013))*300000./sepret
-	    if(data(2).eq.1) phase = 250000.*xndx/xndxa(2013)
-            if(data(2).eq.4.or.data(2).eq.7) 
+	    if(mstat.eq.1) phase = 250000.*xndx/xndxa(2013)
+            if(mstat.eq.4.or.mstat.eq.7) 
      &	    phase = 275000.*xndx/xndxa(2013)
 	 endif   
          dlim1 = .03*max(0.0d0,agi-phase)
@@ -3376,6 +3408,7 @@ c  Itemized Deductions
       excess = 0.
 c     if(data(4).eq.-1) zbr = 0.
 c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      zbr = max(0.,zbr+extnd(75))
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr
@@ -3394,7 +3427,10 @@ c        edical = 0.
          deduc = 0.
       endif
 c No exemption for dependent returns
-      xmp = data(07)+data(08)
+      xmp = 1 + data(08)
+c extnd(74) -- no exemption for a spouse
+      if(mstat.eq.2) xmp = xmp + (1-extnd(74))
+c      xmp = data(07)+data(08)
       amex = exema*xmp
 c Exemption phaseout
       ratio = 0.
@@ -3745,6 +3781,11 @@ c Alternative tax net operating loss deduction
             alminy = max(0.0d0,alminy - data(166))
        endif
       endif
+c Separate return: additional income 1990 +
+      if(sepret.eq.2.and.lawyr.ge.1990) then
+        alminy = alminy + 
+     &	min(almsep(lawyr),.25*max(0.0d0,alminy-amtsep(lawyr)))
+      endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
       pref = max(0.0d0,addprf-zbr)
@@ -3914,10 +3955,20 @@ c Indicator for Child Care Credit Phaseout
       if(chr.gt..2.and.chr.lt..35.and.chcr.gt.0.and.
      & (lawyr.gt.2002.and.lawyr.lt.2013)) pchild = 1.
       if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
-      if(extnd(57).gt.0) then
-         chcr = extnd(57)*child
-	 pchild = 0.
+      chcr = max(0.0d0,1 - extnd(57))*chcr
+      refchcr = 0
+      if(extnd(73).gt.0) then
+        refchcr = chcr
+	chcr = 0
+      endif
+      if(child.gt.0.and.chcr.gt.0) then
+        if(extnd(57).gt.0.and.extnd(57).lt.1) then
+	 pchild = 1
+	 rchild = 100*(1 - extnd(57))*dagidw
+        else if(extnd(57).eq.1) then
+	 pchild = 0
 	 rchild = 0
+        endif
       endif 
 c Elder credit
       elder = data(32)
@@ -3983,7 +4034,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
            earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
           else
 	   earny = max(0.0d0,data(11) + data(17) + data(21)-
-     &	   .5*data(43)-1067.)
+     &	   .5*data(43)-1067)
           endif
          endif
 	 earncr=min(rtbs*earny,crm)
@@ -4124,7 +4175,8 @@ c Additional Child Tax Credit
            if(chcr1.eq.xline8) raddcr = rgrate
 	 endif
          chcred = ctcred
-         if(extnd(15).ne.0.0d0) chcred = 0.
+	 chcred = (1-extnd(15))*chcred
+c         if(extnd(15).ne.0.0d0) chcred = 0.
 c
 c education credit gotten from imputed value for 1998- data(161)
 c
@@ -4328,6 +4380,7 @@ c  of 10 percent of earned income in excess of $10,000
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
      &  chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))
         raddcr = 0.
+        chcr1 = (1 - extnd(15))*chcr1
         if(chcr1.gt.0) then
          if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then
           raddcr = rgrate
@@ -4347,16 +4400,18 @@ c  of 10 percent of earned income in excess of $10,000
       endif
 c 2009-2010 Making Work Pay and Government Retiree Credits
 c(refundable line 63 of 2009 Form 1040)
-      wpaycr = 0.
+      wpaycr = 0
+      pwpay = 0
+      rwpay = 0
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.
      &data(105).lt.1.and.earny.gt.0.and.agi.lt.95000*data(7)) then
          crwpay = 400.
 	 wpaycr = max(0.0d0,min(crwpay*data(7),.062*earny) -
      &	 .02*max(0.0d0,agi-data(7)*75000))
          if(wpaycr.gt.0.and.agi.gt.data(7)*75000) then
-	   rsave = 2.
-	   psave = 1
-	   rate = rate + rsave
+	   rwpay = 2.
+	   pwpay = 1
+	   rate = rate + rwpay
 	 endif  
 c	 if(data(91).gt.0.and.earnch.eq.0.) 
 	 if(data(91).gt.0)
@@ -4366,10 +4421,10 @@ c	 if(data(91).gt.0.and.earnch.eq.0.)
 c Credit if no AMT
       crdnoa =credit
       if(taxbc.le.crdnoa) crdnoa = taxbc
-      if(extnd(15).ne.0.0d0) then
-        chcr1 = 0.
-      endif
-      taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
+c      if(extnd(15).ne.0.0d0) chcr1 = 0.
+      taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr-refchcr
+      pmcare = 0
+      rmcare = 0
       if(lawyr.ge.2000) then
         dicare = 0.
 c 2013 Additional Medicare tax on "unearned" Investment Income      
@@ -4377,9 +4432,17 @@ c 2013 Additional Medicare tax on "unearned" Investment Income
            thres = 200000*xndx/xndxa(2013)
            if(data(2).eq.2.or.data(3).eq.2) 
      &	   thres = 250000*(xndx/xndxa(2013))/data(3)
-           if(agi.gt.thres) dicare = .038*min
-     &   (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
-     &    agi-thres) 
+           if(agi.gt.thres) then
+	      dicare = .038*min
+     &        (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
+     &         agi-thres) 
+              if(agi-thres.lt.
+     &    data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede)) then
+                pmcare = 1
+		rmcare = 3.8
+                rate = rate + rmcare
+              endif
+           endif    
            taxnoa = taxnoa + dicare
          endif
          taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
@@ -4397,12 +4460,12 @@ c 2013 Additional Medicare tax on "unearned" Investment Income
          if(lawyr.ge.2000) rate = reic + raddcr + rdical
 	 if(lawyr.lt.2000) rate = reic + raddcr + ralm
       endif 
-      tax = taxaft - earncr - chcr1 - hoperf - wpaycr
+      tax = taxaft - earncr - chcr1 - hoperf - wpaycr - refchcr
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid 
       telcr = 0.
       if(lawyr.eq.2006.and.exemps.gt.0)telcr = 10*(min(exemps,4.0d0)+2.)
       tax = tax - telcr
-c Marty asked "No Taxes" 02/20/2008
+c Marty asked "No Taxes" 
       if(extnd(28).ne.0.0d0) tax = 0.
 c  taxsoi is the SOI definition of Total Tax, it does not include the
 c  refundable portion of the EITC

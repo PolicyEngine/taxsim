@@ -2673,7 +2673,7 @@ c  Itemized Deductions
       excess = 0.
 c     if(data(4).eq.-1) zbr = 0.
 c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
-      zbr = max(0.,zbr+extnd(75))
+      zbr = max(0.0d0,zbr+extnd(75))
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr

@@ -9119,6 +9119,8 @@ c 1998 -- a credit is back
       statax = max(0.0d0,statax-rcred)
       statax = statax - chcr
       credit = noncr + rcred + chcr
+c 2005+ Additional Mental Health Services Tax for taxinc>1.e6
+      if(law.ge.2005) statax = statax + .01*max(0.0d0,taxinc-1000000)
       return
       end
 c  COLORADO
@@ -13834,7 +13836,7 @@ c  Updated through 2012
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(100)
       dimension proptb(2,5),fuelc1(6),rate(1977:2012),cin(1977:1984)
-      dimension xmp(1977:2012,2),pallow(1977:2009),fuelc2(6,1985:2005)
+      dimension xmp(1977:2012,2),pallow(1977:2012),fuelc2(6,1985:2005)
       dimension flmax(1984:2012),altmax(3,1984:2010)
       dimension cin2(1985:2012),fuelc3(2006:2012)
       dimension oldded(1994:2012),pended(1994:2012)
@@ -13867,7 +13869,7 @@ c 2012 + no longer spercial exemp for unemployment comp = at least .5*agi
      2         2*2300.0d0,2400.0d0,0.0d0/
       data pallow/
      &                    5*1.e20,  65000.0d0,  68500.0d0,  70950.0d0,
-     &               25*73650.0d0/
+     &               28*73650.0d0/
       data proptb /
      &          3000.0d0,      .0d0,   4000.0d0,     .01d0,
      &          5000.0d0,     .02d0,   6000.0d0,     .03d0,
@@ -19749,7 +19751,7 @@ c  Updated through 2012
       dimension tabs01(2,4), tabh01(2,4), tabm01(2,4)
       dimension tabs07(2,4), tabh07(2,4), tabm07(2,4)
       dimension tabs08(2,3), tabh08(2,3), tabm08(2,3)
-      dimension xemp(1990:1994),xexemp(1995:2012,2),child(1981:2011)
+      dimension xemp(1990:1994),xexemp(1995:2012,2),child(1981:2012)
       dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993)
       dimension ctc95(1995:2012),exem(1987:2012)
       double precision hcred,wcred,lcred
@@ -19767,7 +19769,7 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       data ctc95 /
      &      8*60.0d0,    75.0d0, 9* 100.0d0/
       data child /
-     &    4*2000.0d0,5*2200.0d0,16*2400.0d0,6*3000.0d0/
+     &    4*2000.0d0,5*2200.0d0,16*2400.0d0,7*3000.0d0/
       data tabm94/
      &     25000.0d0,  .09d0,  40000.0d0,  .08d0,  1.e20,  .07d0/
       data tabs94/
@@ -22021,7 +22023,14 @@ c  Since 2003, non-ref + refundable part of earncr
         earncr = earnon + earref
         statax = statax - earncr - pcred
       endif
-      if(law.ge.1986.and.law.le.2000) earncr = rate(law)*comnew(59)
+      if(law.ge.1986.and.law.le.2000) then
+        fed = max(0.0d0,comnew(52)-data(34)-comnew(53)-comnew(54))
+	if(fed.gt.comnew(59)) then
+	   earncr = rate(law)*comnew(59)
+        else 
+           earncr = rate(law)*fed
+        endif
+      endif
       credit = pcred + ecred + crinv + earncr
       return
       end

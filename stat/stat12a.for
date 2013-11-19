@@ -2140,6 +2140,8 @@ c 1998 -- a credit is back
       statax = max(0.0d0,statax-rcred)
       statax = statax - chcr
       credit = noncr + rcred + chcr
+c 2005+ Additional Mental Health Services Tax for taxinc>1.e6
+      if(law.ge.2005) statax = statax + .01*max(0.0d0,taxinc-1000000)
       return
       end
 c  COLORADO
@@ -15042,7 +15044,14 @@ c  Since 2003, non-ref + refundable part of earncr
         earncr = earnon + earref
         statax = statax - earncr - pcred
       endif
-      if(law.ge.1986.and.law.le.2000) earncr = rate(law)*comnew(59)
+      if(law.ge.1986.and.law.le.2000) then
+        fed = max(0.0d0,comnew(52)-data(34)-comnew(53)-comnew(54))
+	if(fed.gt.comnew(59)) then
+	   earncr = rate(law)*comnew(59)
+        else 
+           earncr = rate(law)*fed
+        endif
+      endif
       credit = pcred + ecred + crinv + earncr
       return
       end

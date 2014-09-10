@@ -387,6 +387,11 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
          write(0,*) '(should not occur)'
          goto 8
       endif
+ 
+      if(x(4).eq.3.and.x(5).eq.0) then 
+         write(0,*) 'Head-of-household must have dependents'
+         goto 8
+      endif
 
       if((mtr.lt.11.or.mtr.gt.99).and.mtr.ne.0) then
          write(0,*) 'Request for marginal rate on a code'

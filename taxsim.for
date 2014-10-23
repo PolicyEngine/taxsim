@@ -112,10 +112,10 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          mtr = x(2)
          idtl = x(3)
          if(x(4).lt.0.or.x(4).gt.100.or.x(6).lt.0.or.x(6).gt.100) then
-           write(0,*) "TAXSIM: Option selection invalid", x(4),x(6)
-           write(0,*) "Options must be within 0 - 100 or blank"
+           write(0,*) 'TAXSIM: Option selection invalid', x(4),x(6)
+           write(0,*) 'Options must be within 0 - 100 or blank'
            write(0,*)
-     &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
+     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
            stop
          endif
          iext1 = x(4)
@@ -123,11 +123,11 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          iext2 = x(6)
          extnd(iext2) = x(7)
          if(x(4)+x(6).ne.0) then
-         write(0,*)"MODIFIED LAW. See list of options at"
+         write(0,*)'MODIFIED LAW. See list of options at'
          write(0,*)
-     &      "http://www.nber.org/taxsim/taxsim-calc9/options.html"
-         if(iext1.gt.0) write(0,*)"Option ",iext1,' ',extnd(iext1)
-         if(iext2.gt.0) write(0,*)"Option ",iext2,' ',extnd(iext2)
+     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
+         if(iext1.gt.0) write(0,*)'Option ',iext1,' ',extnd(iext1)
+         if(iext2.gt.0) write(0,*)'Option ',iext2,' ',extnd(iext2)
          endif
          goto 1
       endif
@@ -318,17 +318,17 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
       goto 1
 998   continue
       write(0,*) 
-      write(0,*) "TAXSIM: I/O conversion error on input for record ", 
+      write(0,*) 'TAXSIM: I/O conversion error on input for record ', 
      &            nrec+1
-      write(0,*) " Last successful read had record id ",data(100),
-     & " state ", data(6), " for year ",data(101)
+      write(0,*) ' Last successful read had record id ',data(100),
+     & ' state ', data(6), ' for year ',data(101)
 999   continue
       if(nrec.eq.0) then 
-        write(0,*) "TAXSIM: No records read." 
-        write(0,*) "Perhaps you didn't chose a file in the"
-        write(0,*) "dialog box, or perhaps it is a firewall problem."
-        write(0,*) "See  http://www.nber.org/taxsim/ftp-problem.html"
-        write(0,*) "for an explanation"
+        write(0,*) 'TAXSIM: No records read.' 
+        write(0,*) 'Perhaps you did not chose a file in the'
+        write(0,*) 'dialog box, or perhaps it is a firewall problem.'
+        write(0,*) 'See  http://www.nber.org/taxsim/ftp-problem.html'
+        write(0,*) 'for an explanation'
       endif
       stop
       end
@@ -543,7 +543,7 @@ c If itemization is better, use it
          if(data(100).le.-2) write(0,*) 'before statax ',data(6)
           call statax(data,lawsta,comnew)
          if(data(100).le.-2) write(0,*) 'back from statax',comnew(74)
-          data(50)=max(saletx(data,lawyr),comnew(74),0.)
+          data(50)=max(saletx(data,lawyr),comnew(74),0.d0)
         endif
         if(data(100).le.-3) then 
           write(0,1)(data(j),j=1,160),(comnew(j),j=1,160)
@@ -609,7 +609,7 @@ c If itemization is better, use it
      &   d(76), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
-        if(data(100).eq.-1) write(0,*) "d(1)",d(1)
+        if(data(100).eq.-1) write(0,*) 'd(1)',d(1)
       elseif(idtl.eq.5) then
        write(*,*)  'Basic Output:               '
         write(*,6) '   1. Record ID:                ',      x(1)
@@ -2732,35 +2732,53 @@ c
       dimension amax(1987:2014,0:3,1:2)
       dimension amaxa(0:3,1:2)
 c
-      data amax/
+      dimension amax01(28),amax11(28),amax21(28),amax31(28),
+     & amax02(28),amax12(28),amax22(28),amax32(28)
+      equivalence (amax01,amax(1987,0,1))
+      equivalence (amax11,amax(1987,1,1))
+      equivalence (amax21,amax(1987,2,1))
+      equivalence (amax31,amax(1987,3,1))
+      equivalence (amax02,amax(1987,0,2))
+      equivalence (amax12,amax(1987,1,2))
+      equivalence (amax22,amax(1987,2,2))
+      equivalence (amax32,amax(1987,3,2))
+      
+      data amax01/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
      & 11750.,12120.,12590.,12880.,13440.,13460.,13740.,13980.,14340.,
-     & 14590.,
+     & 14590./
+      data amax11/
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25750.,26473.,26928.,27413.,28281.,29201.,29666.,30338.,
      1 31030.,32001.,33241.,33995.,35463.,35535.,36132.,36920.,37870.,
-     1 38511.,
+     1 38511./
+      data amax21/
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,33178 .,33692.,34458.,
      2 35263.,36348.,37783.,38646.,40295.,40363.,41044.,41952., 43038.,
-     2 43756.,
+     2 43756./
+      data amax31/
      3 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      3 28495.,29290.,30095.,30590.,31152.,32121.,33178.,33692.,34458.,
      3 35263.,36348.,37783.,38646.,43279.,43352.,43998.,45060.,46227.,
-     3 46997.,
+     3 46997./
+      data amax02/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      & 9677., 9770.,10030.,10195.,10300.,10710.,12060.,12233.,12490.,
      & 13750.,14120.,14590.,15880.,18440.,2*18470.,19190,19680.,
-     & 20020.,
+     & 20020./
+      data amax12/
      1 15432.,18576.,19340.,20264.,21250.,22370.,23050.,23755.,24396.,
      1 25078.,25760.,26473.,26910.,27450.,28281.,30201.,30666.,31338.,
      1 33030.,34001.,35241.,36995.,40463.,40545.,41132,42130.,43210.,
-     1 43941.,
+     1 43941./
+      data amax22/
      2 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      2 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
      2 37263.,38348.,39783.,41646.,45295.,45373.,46044,47162.,48378.,
-     2 49186.,
+     2 49186./
+      data amax32/
      3 15432.,18576.,19340.,20264.,21250.,22370.,23050.,25296.,26673.,
      3 28495.,29290.,30095.,30590.,31152.,32121.,34178.,34692.,35458.,
      3 37263.,38348.,39783.,41646.,48279.,48352.,48998,50270.,51567.,
@@ -3888,7 +3906,7 @@ c
 	 xl40 = min(alminc,xl39)
 	 xl41 = alminc - xl40
       	 amtnon = xl41
-	 if(amtnon.le.almsp/sep) then
+	 if(amtnon.le.almsp/sepret) then
 	   tamt1 = almr1*amtnon
          else
 	   tamt1 = almr2*amtnon - almbak
@@ -3939,7 +3957,7 @@ c	   tamt2 = tamt2 + addamt
 c         endif
 	 tamt = tamt1 + tamt2
         else
-         if(alminc.le.almsp/sep) then
+         if(alminc.le.almsp/sepret) then
 	   tamt1 = almr1*alminc
          else
 	   tamt1 = almr2*alminc - almbak
@@ -10494,17 +10512,15 @@ c  Taxable Income
       if(mst.eq.2) then
         agih = max(data(85),data(86)) + (agi-data(11))/2.
         agiw = agi-agih
-        if(agiw*agih.gt.0) then
-          exemph=exemp*agih/agi
-          exempw=exemp-exemph
-          stdedh=stded/2.
-          stdedw=stded/2.
-          xitdh= xitded*agih/agi
-          xitdw= xitded-xitdh
+        exemph=exemp*agih/agi
+        exempw=exemp-exemph
+        stdedh=stded*agih/agi
+        stdedw=stded - stdedh
+        xitdh= xitded*agih/agi
+        xitdw= xitded-xitdh
       call dcstax(law,agih,agiw,stdedh,stdedw,exemph,exempw,taxst,data)
       call dcstax(law,agih,agiw,xitdh,xitdw,exemph,exempw,taxit,data)
-          statax = min(statax,taxit,taxst)
-        endif
+        statax = min(statax,taxit,taxst)
       endif
 c  Credits
       credit = 0.
@@ -10584,6 +10600,8 @@ c  Low Income Credit for Single Taxpayers
         call look(tab12,comnew(3)-stded,4,n,ycr,1.0d0,-data(2),rt,data)
        endif
       endif
+c Calculation of eligibility of the low income credit
+      if(agi.ge.comnew(3)+comnew(83)) ycr = 0
       credit = credit + chcr + polcr
       statax=max(0.0d0,statax-credit)
       stat1 =max(0.0d0,statax-ycr)
@@ -11035,26 +11053,20 @@ c EXEMPTIONS
       exemp=(data(7)+data(8)+data(9))*xmp(law)
 c 2009+ personal exemption phaseout
       if(law.ge.2009) then
-        if(mst.eq.4.or.mst.eq.7) then
-	   phex = 149963.
-	else if(mst.eq.1) then
-           phex = 119963.
-        else
-           phex = 179963/sep
-	endif
-        if(agi.gt.phex) then
-	  xl5 = agi - phex
-	  if(xl5.gt.122500/sep) then
-	    exemp = 0.
-	  else
+        phex = 119963.
+        if(mst.eq.4.or.mst.eq.7) phex = 1.25*phex
+	if(mst.eq.2.or.mst.eq.3.or.mst.eq.6.or.mst.eq.5)
+     & phex = 1.5*phex/sep
+c------------------
 c for exact amount -- just in case
-c	    ln6 = 1+xl5/(2500/sep)
-c	    exemp = exemp - exemp*.02*ln6
+        if(agi.gt.phex) then
+         ln6 = 1+ (agi-phex)/(2500/sep)
+         exemp = exemp - exemp*.02*ln6
+        endif 
+c-------------------
 c for smooth function
-            ratio = 0.02*max(0.0d0,(agi-phex)/(2500./sep))
-            exemp = max(exemp*(1.-ratio),0.0d0)
-          endif
-        endif
+        ratio = 0.02*max(0.0d0,(agi-phex)/(2500./sep))
+        exemp = max(exemp*(1.-ratio),0.0d0)
       endif
 c disability exemption is exclusive of other exemptions
       n10 = data(10)
@@ -11085,14 +11097,16 @@ c phas92 -- limitation for the Federal AGI
       phas92=100000*data(7)
       if(mst.eq.4.or.mst.eq.7) phas92=150000.
 c hiphas($166,800) -- limitation for the HI AGI
-      if(comnew(2).gt.phas92.and.agi.gt.hiphas/sep.and.law.ge.2011) then
-       reduce = min(.8*xitded,.03*(agi-hiphas/sep))
-       xitded = xitded-reduce
-       if(mst.eq.4.or.mst.eq.7) then
-	     xitded = min(37500.0d0,xitded)
-       else
-             xitded = min(25000*data(7),xitded)
+      if(law.ge.2011) then
+       if(agi.gt.hiphas/sep) then
+          reduce = min(.8*xitded,.03*(agi-hiphas/sep))
+          xitded = xitded-reduce
        endif
+       if(comnew(2).gt.phas92.and.(mst.eq.4.or.mst.eq.7)) 
+     & xitded = min(37500.0d0,xitded)
+       if(comnew(2).gt.phas92.and.
+     &  (mst.eq.1.or.mst.eq.2.or.mst.eq.3.or.mst.eq.6)) 
+     &  xitded = min(25000*data(7),xitded)
       endif
       if(law.le.1986.and.law.ge.1982) then
            xitded=max(0.0d0,max(0.0d0,comnew(30)-std(law,mst)))
@@ -13047,7 +13061,7 @@ c in 1988, the standard deduction becomes a credit
 c  no income taxes from ANY jurisdiction are allowed as itemized deds
 c  eventually decided not to subtract data(55)
 c     Itemized Deductions
-      if(comnew(26).gt.0.) then
+      if(comnew(26).gt.0.and.comnew(30).gt.0.d0) then
        if(law.le.1988) then
          xitded=comnew(24)-data(50)
 c  since everyone takes the standard credit, must subtract
@@ -14265,7 +14279,7 @@ c  Updated through 2013
       subroutine mntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+     &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
       common/temp/count
       integer deps
@@ -14278,7 +14292,7 @@ c Arrays for marriage credit
       dimension p1r(2,23),p2r(2,10),aif2(1989:2013),owner(1989:2013)
       dimension wfc0(1999:2013,2),wfc1(1999:2013,4),wfc2(1999:2013,4)
 c wfcj for 2002-2011
-      dimension wfcj(2002:2011,0:2)
+      dimension wfcj(2002:2013,0:2)
       dimension rwfc0(1999:2013),rwfc1(1999:2013,3),rwfc2(1999:2013,3)
       dimension fc0(1999:2013),fc1(1999:2013,2),fc2(1999:2013,2)
       dimension p1o(2,20),p1(2,16),p2(2,31),p2eld(2,19),p3(2,5),p2o(2,8)
@@ -14423,11 +14437,11 @@ c year 1999     2000     2001     2002     2003     2004     2005
 c year 2002     2003     2004     2005     2006     2007     2008
       data wfcj /
      & 7210.0d0,7240.0d0,7390.0d0,8530.0d0,8740.0d0,9000.0d0,10160.0d0,
-     1 10590.0d0,10610.0d0,12670.0d0,
+     1 10590.0d0,10610.0d0,12670.0d0,2*13310.0d0,
      & 17130.0d0,17320.0d0,17690.0d0,19070.0d0,19600.0d0,20290.0d0,
-     2 21710.0d0,22640.0d0,22670.0d0,24910.0d0,
+     2 21710.0d0,22640.0d0,22670.0d0,24910.0d0,2*26170.0d0,
      & 20120.0d0,20360.0d0,20800.0d0,22250.0d0,22880.0d0,23700.0d0,
-     3 25190.0d0,26270.0d0,26310.0d0,28610.0d0/
+     3 25190.0d0,26270.0d0,26310.0d0,28610.0d0,2*30060.0d0/
 c year 1999        2000       2001       2002       2003      2004
       data wfc1 /
      a  6790.0d0,  6920.0d0,  7140.0d0,  7370.0d0,  7490.0d0, 7660.0d0,
@@ -15985,8 +15999,10 @@ c the Minnesota Working Family Credit
 c Taxpayer with no children
          if(data(8).lt.1) then
           wfc00=wfc0(law,2)
-          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011))
-     &	  wfc00 = wfcj(law,0)
+	  if(mst.eq.2) then
+           if((law.ge.2002.and.law.le.2011).or.law.eq.2013)
+     &	   wfc00 = wfcj(law,0)
+          endif
           do 98 i = 1,2
              workcr(i) = 0.
              if (base(i).le.wfc0(law,1)) workcr(i) = rwfc0(law)*base(i)
@@ -16006,8 +16022,10 @@ c Taxpayer with no children
 c Taxpayer with one child
          if(data(8).gt.0.and.data(8).lt.2) then
           wfc11 = wfc1(law,4)
-          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011))
-     &	  wfc11 = wfcj(law,1)
+	  if(mst.eq.2) then
+           if((law.ge.2002.and.law.le.2011).or.law.eq.2013)
+     &	   wfc11 = wfcj(law,1)
+          endif
           do 99 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc1(law,1)) workcr(i)=rwfc1(law,1)*base(i)
@@ -16030,8 +16048,10 @@ c Taxpayer with one child
 c Taxpayer with two or more children
          if(data(8).gt.1) then
           wfc22 = wfc2(law,4)
-          if(mst.eq.2.and.(law.ge.2002.and.law.le.2011))
-     &	  wfc22 = wfcj(law,2)
+	  if(mst.eq.2) then
+           if((law.ge.2002.and.law.le.2011).or.law.eq.2013)
+     &	   wfc22 = wfcj(law,2)
+          endif
           do 100 i = 1,2
              workcr(i) = 0.
              if (base(i).lt.wfc2(law,1))
@@ -16725,7 +16745,7 @@ c  Status: Updated through 2013
       subroutine motax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+     &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255), comnew(255)
       dimension aif92(1991:2012)
@@ -16970,7 +16990,7 @@ c  Updated through 2013
       subroutine mttax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,ch cr,earncr,credit,rt
+     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255),ptab(2,12)
       dimension aif(1977:2004),xmp(1977:2013),surtax(1977:2013),ccr(3)
@@ -23533,7 +23553,7 @@ c Calculation of State Tax
         agiw = .5*agimod + data(86)
 	agih = agi-agiw
       endif
-      if(mst.eq.2.and.law.le.1999.and.agiw.gt.0) then
+      if(mst.eq.2.and.law.le.1999.and.agi.gt.0) then
 c for separate returns , filed combined
         xitdh=0.
         xitdw=0.

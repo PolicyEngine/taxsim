@@ -18535,7 +18535,7 @@ c  Updated through 2013
       dimension tab05m(2,4), tab05s(2,4), tab05h(2,4)
       dimension tab06m(2,4), tab06s(2,4)
       dimension tab08m(2,4), tab08s(2,4)
-      dimension foods(2,4) , foodm(2,4),chlim(1981:2012)
+      dimension foods(2,4) , foodm(2,4),chlim(1981:2013)
       data exlow/27110.0d0,40667.0d0,
      7           36667.0d0,55000.0d0,
      8           36667.0d0,55000.0d0,
@@ -18835,7 +18835,7 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
       data adf/4*1.0d0,.74410d0,.66410d0,4*.8670d0,8*1.0d0/
       data chlim/
      &     9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,
-     &       20137.0d0,10*21424.0d0,    27248.0d0,4*30160.0d0/
+     &       20137.0d0,10*21424.0d0,    27248.0d0,5*30160.0d0/
       rt=0.
       mst = data(2)
       sep = data(3)
@@ -22174,7 +22174,7 @@ c   Updated through 2013
       dimension tab11(2,3)
       dimension stnds(2003:2013),stndm(2003:2013),stndh(2003:2013)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),
-     & ptr(1977:2011)
+     & ptr(1977:2013)
       dimension eicpr(2003:2013),phase(3,2003:2010),excl(3,2003:2010)
       dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:2013)
       double precision ltg
@@ -22230,7 +22230,7 @@ c   Updated through 2013
      &     1.0d0, 1.016d0, 1.0385d0, 1.063d0, 1.0966d0,
      &   1.138d0, 1.165d0, 1.2147d0, 1.216d0, 1.0d0, 1.04d0,1.066d0/
       data ptr/
-     &    2*150.0d0, 5*175.0d0, 13*200.0d0, 9*250.0d0, 6*300.0d0/
+     &    2*150.0d0, 5*175.0d0, 13*200.0d0, 9*250.0d0, 8*300.0d0/
       data rate/
      &     4*.19d0, .1924d0,  .219d0 ,  .2675d0, .255d0, .2315d0,
      &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,
@@ -23488,14 +23488,14 @@ c     if(law.le.1978)xitded = xitded+(comnew(76)*comnew(26))
      &   xlin25
         xdiff = xtot-xlin4-xlin11-xlin17
         if(xdiff.gt.0.) then
-          phas92=100000./data(3)
-          if(law.ge.1992.and.law.le.2012)
-     &	  phas92=100000.*aif92(law)/data(3)
-	  if(law.eq.2013) then
-            phas92 = 300000/data(3)
-	    if(mst.eq.4.or.mst.eq.7) phas92 = 275000.
-	    if(mst.eq.1) phas92 = 250000.
-          endif
+c          phas92=100000./data(3)
+c          if(law.ge.1992.and.law.le.2012)
+c     &	  phas92=100000.*aif92(law)/data(3)
+c	  if(law.eq.2013) then
+c            phas92 = 300000/data(3)
+c	    if(mst.eq.4.or.mst.eq.7) phas92 = 275000.
+c	    if(mst.eq.1) phas92 = 250000.
+c          endif
           xdiff2 = ag - phas92
           if(xdiff2.gt.0.) then
             xconst = min(.8*xdiff,.03*xdiff2)

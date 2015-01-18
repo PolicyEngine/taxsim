@@ -260,8 +260,8 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
             d(i) = comnew(i)
 110      continue
          if(data(100).le.-1) then
-            write(0,*) ' d='
-            write(0,'(17(10f8.0/)//)') (d(i),i=1,170)
+            write(0,*) ' comnew='
+            write(0,'(18(10f8.0/)//)') (d(i),i=1,180)
             write(0,'(6f10.2)') s
          endif
          s(1) = data159
@@ -546,16 +546,16 @@ c If itemization is better, use it
           data(50)=max(saletx(data,lawyr),comnew(74),0.d0)
         endif
         if(data(100).le.-3) then 
-          write(0,1)(data(j),j=1,160),(comnew(j),j=1,160)
+          write(0,1)(data(j),j=1,180),(comnew(j),j=1,180)
           write(0,'(6f10.2)') st
         endif
 10    continue
 11    continue
       if(data(100).le.-2) write(0,*) 'c66 = ',comnew(66)
       call sstax(data,lawyr)
-      if(data(100).le.-2)write(0,1)(data(i),i=1,160),(comnew(i),i=
+      if(data(100).le.-2)write(0,1)(data(i),i=1,180),(comnew(i),i=
      & 1,160)
-1     format(16(10f10.2/)///16(10f10.2/)///)
+1     format(16(10f10.2/)///18(10f10.2/)///)
       if(data(100).eq.-1)write(0,*) 'sales tax allowed ',st
       return
       end
@@ -737,7 +737,7 @@ c If itemization is better, use it
 3     format( 3x,a31,i11)
 5     format( 3x,a31,i11,8x,a20)
 c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
-200   format(f0.0,1x,2(i0,1x),40(f0.2,1x))
+200   format(f14.0,1x,2(i0,1x),40(f0.2,1x))
 201   format(f14.0,2i12,7f13.2/4(10f13.2/)/)
       return
       end
@@ -2708,8 +2708,8 @@ c
      &rent,c152,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,comadd(88)
 c
-      dimension data(255),dy(1997:2014),
-     & eapct(2001:2014),exclds(1998:2014),aif13(2013:2014) 
+      dimension data(255),dy(1997:2014),eapct(2001:2014),
+     & exclds(1998:2014),aif13(2013:2014),amt13(2013:2014) 
       dimension bbrack(3,1987:2014),almsep(1990:2014),amtsep(1990:2014)
       dimension pinta(1987:1991),dstded(1987:2014)
       dimension phas(1991:2014),zbrmin(1987:2014)
@@ -2745,6 +2745,7 @@ c
       equivalence (amax22,amax(1987,2,2))
       equivalence (amax32,amax(1987,3,2))
       
+      data amt13/1.026d0,1.043d0/
       data amax01/
      &     0.,    0.,    0.,    0.,     0., 0., 0., 9000., 9234.,
      &  9677., 9770.,10030.,10195.,10300.,10710.,11060.,11233.,11490.,
@@ -3445,7 +3446,8 @@ c
 c   Zero bracket amount, includes calculations for dependent returns
       earnkd = data(11)+max(0.0d0,data(17)-data(124))
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.
-      if(lawyr.ge.2006) earnkd = earnkd+300.
+      if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.
+      if(lawyr.ge.2013) earnkd = earnkd+350.
       if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
       if(extnd(39).gt.0.) then
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)
@@ -3785,11 +3787,12 @@ c Mark Wilhelm special amounts
       endif
       if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)
+c AMT Exclusion Base Phaseout
       phase = filing(mstat,112500.,150000.,112500.,75000.)
-      if(lawyr.eq.2013) phase = 
-     & filing(mstat,115400.,153900.,115400.,76950.) 
-      if(lawyr.ge.2014) phase = 
-     & filing(mstat,117300.,156500.,117300.,78250.)*xndx/xndxa(2014) 
+      if(lawyr.eq.2013.or.lawyr.eq.2014) phase = 
+     & phase*amt13(lawyr) 
+      if(lawyr.gt.2014) phase = 
+     & phase*amt13(2014)*xndx/xndxa(2014) 
       xitamt = 0.
       if(cded.gt.0) then
         if(lawyr.lt.1990) then
@@ -9593,7 +9596,7 @@ c2     format(6(1x,a8))
       end
 c  CONNECTICUT
 c  State 7
-c  Updated through 2013
+c  Updated through 2014
 c  until 1991 Connecticut just had tax on cap gains,interest & dividends.
 c  In 1991 Connecticut enacted a flat rate income tax
       subroutine cttax(data,comnew,statax,law)
@@ -9601,7 +9604,7 @@ c  In 1991 Connecticut enacted a flat rate income tax
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),
-     & tab89(2,14), tab91(2,14), prop(1996:2013),
+     & tab89(2,14), tab91(2,14), prop(1996:2014),reic(2011:2015),
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),
      & tab97s(2,2),tab97h(2,2),tab97m(2,2),
      & tab98s(2,2),tab98h(2,2),tab98m(2,2),
@@ -9609,7 +9612,7 @@ c  In 1991 Connecticut enacted a flat rate income tax
      & tab03s(2,2),tab03h(2,2),tab03m(2,2),
      & tab09s(2,3),tab09h(2,3),tab09m(2,3),
      & tab11s(2,6),tab11h(2,6),tab11m(2,6)
-      dimension aifpc(1995:2013)
+      dimension aifpc(1995:2014)
       dimension Bsin(2,6),Bhead(2,6),Bjoin(2,6)
       dimension B95sin(2,29),B00sin(2,29),B95hed(2,29),B95joi(2,29)
       dimension data(255),comnew(255)
@@ -9617,7 +9620,7 @@ c  In 1991 Connecticut enacted a flat rate income tax
       integer sep
 c inflation factor for personal credits (singles)
       data aifpc/5*1.0d0,1.02d0,3*1.042d0,3*1.052d0,1.0625d0,4*1.083d0,
-     &           1.125d0,1.167d0/
+     &           1.125d0,1.167d0,1.207d0/
 c arrays for Tax Table B through 1994 :Personal Tax Credit Percentages
       data Bsin/12001.0d0,1.0d0, 15001.0d0,.75d0,20001.0d0,.35d0,
      &          25001.0d0,.15d0, 48001.0d0,.10d0,1.e20,.0d0/
@@ -9683,7 +9686,7 @@ c  for 2011+ year
      &           400000.0d0,6.0d0,500000.0d0,6.5d0,1.e20,6.7d0   /
 c maximum property tax credit allowed
       data prop/100.0d0,  215.0d0,350.0d0,425.0d0,3*500.0d0,3*350.0d0,
-     &        5*500.0d0,3*300.0d0/
+     &        5*500.0d0,4*300.0d0/
 c  arrays for conn cap gains,interest,& dividends
       data tab/  19999.0d0, 0.0d0, 21999.0d0, .01d0 ,
      &           23999.0d0, .02d0, 27999.0d0, .03d0 ,
@@ -9720,6 +9723,7 @@ c  arrays for conn cap gains,interest,& dividends
      &           77999.0d0, .055d0 , 81999.0d0, .06d0  ,
      &           85999.0d0, .0675d0, 89999.0d0, .075d0 ,
      &           99999.0d0, .0875d0,  1.e20   , .095d0/
+      data reic/2*.3d0,.25d0,.275d0,.3d0/
       rt  = 0.
       mst = data(2)
       sep = data(3)
@@ -9774,13 +9778,17 @@ c  single exemption 1991
              exemp=twn(12750-(agi-25500),0.0d0,12750.0d0)
 c Singles 2008+
           else if(law.ge.2008.and.mst.eq.1) then
-	    if(law.le.2011) then
-               exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
-            else if (law.eq.2012) then
-               exemp=twn(13500-(agi-27000),0.0d0,13500.0d0)
-            else if (law.eq.2013) then
-               exemp=twn(14000-(agi-28000),0.0d0,14000.0d0)
-            endif
+	    xmp = 13000.0d0 + 500.0d0*max(0.0d0,law-2011.0d0)
+	    exemp = twn(xmp-(agi-2*xmp),0.0d0,xmp)
+c	    if(law.le.2011) then
+c               exemp=twn(13000-(agi-26000),0.0d0,13000.0d0)
+c            else if (law.eq.2012) then
+c               exemp=twn(13500-(agi-27000),0.0d0,13500.0d0)
+c            else if (law.eq.2013) then
+c               exemp=twn(14000-(agi-28000),0.0d0,14000.0d0)
+c            else if (law.eq.2014) then
+c               exemp=twn(14500-(agi-29000),0.0d0,14500.0d0)
+c            endif
 	  else if(law.ge.2000.and.sep.eq.2) then
             exemp=twn(12000-(agi-24000),0.0d0,12000.0d0)
           endif
@@ -10018,15 +10026,9 @@ c        endif
       statax=max(0.0d0,statax-crprop)
 c New in 2011 - Connecticut EITC
       earncr = 0.
-      if(law.eq.2011.or.law.eq.2012.or.law.ge.2015) then
-         earncr = .3*comnew(59)
-      else if(law.eq.2013) then
-         earncr = .25*comnew(59)
-      else if(law.eq.2014) then
-         earncr = .275*comnew(59)
-      endif
+      if(law.ge.2011.and.law.le.2015) earncr = reic(law)*comnew(59)
       statax = statax - earncr
-      credit = crprop+amcred+earncr
+      credit = crprop + amcred + earncr
       return
       end
 c
@@ -11308,25 +11310,27 @@ c1     format(1x,10f8.0)
 c
 c  IDAHO
 c  State 13
-c  Updated through 2013
+c  Updated through 2014
 c
       subroutine idtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      dimension data(255),comnew(100),xmp(1977:2012),gr(2008:2013)
+      dimension data(255),comnew(100),xmp(1977:2012),gr(2008:2014)
       dimension tab77(2,6),tab87(2,8),tab00(2,8),tab01(2,8),tab12(2,7),
-     & aif01(2001:2013),
-     & ageded(1993:2013,2), dedj(1993:2013),deds(1993:2013),
-     & dedh(1993:2013),dedw(1999:2013)
+     & aif01(2001:2014),
+     & ageded(1993:2014,2), dedj(1993:2014),deds(1993:2014),
+     & dedh(1993:2014),dedw(1999:2014)
       double precision itc,lim
       integer sep
-      dimension aif92(1992:2012)
+      dimension aif92(1992:2012),aif13(2013:2014)
+      data aif13/1.0d0,1.0168d0/
 c enter taxinc > $1000 value
-      data gr/30.0d0,40.0d0,50.0d0,60.0d0,70.0d0,80.0d0/
+      data gr/30.0d0,40.0d0,50.0d0,60.0d0,70.0d0,80.0d0,90.0d0/
       data aif01/
      &           2*1.0d0, 2*1.086d0  ,   1.104d0,1.159d0,2*1.198d0,
-     &           1.272d0,   1.32288d0,   1.338d0,1.38d0 ,  1.409d0/
+     &           1.272d0,   1.32288d0,   1.338d0,1.38d0 ,  1.409d0,
+     &           1.429d0/
       data aif92/
      &         1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,
      &         1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
@@ -11335,31 +11339,33 @@ c enter taxinc > $1000 value
       data ageded/
      &       900.0d0, 2*950.0d0, 2*1000.0d0, 2*1050.0d0, 2*1100.0d0,
      &    2*1150.0d0,  1200.0d0, 2*1250.0d0,   1300.0d0,   1350.0d0,
-     &    2*1400.0d0,2*1450.0d0,   1500.0d0,
+     &    2*1400.0d0,2*1450.0d0,   1500.0d0,   1550.0d0,
      &       700.0d0, 2*750.0d0,  2*800.0d0,  3*850.0d0,  2*900.0d0,
      &     2*950.0d0,2*1000.0d0, 2*1050.0d0, 2*1100.0d0, 2*1150.0d0,
-     &      1200.0d0/
+     &     2*1200.0d0/
 c standard deductions
       data dedj/
      &       6200.0d0,   6350.0d0,  6550.0d0,  6700.0d0,  6900.0d0,
      &       7100.0d0,   7350.0d0,  8800.0d0,  9100.0d0,  9400.0d0,
      &       9500.0d0,   9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0,
-     &      10900.0d0,2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0/
+     &      10900.0d0,2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0,
+     &      12400.0d0/
       data deds/
      &       3700.0d0,  3800.0d0,  3900.0d0,  4000.0d0,  4150.0d0,
      &       4250.0d0,  4300.0d0,  4400.0d0,  4550.0d0,  4700.0d0,
      &       4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,
-     &       5450.0d0,2*5700.0d0,  5800.0d0,  5950.0d0,  6100.0d0/
+     &       5450.0d0,2*5700.0d0,  5800.0d0,  5950.0d0,  6100.0d0,
+     &       6200.0d0/
       data dedh/
      &       5450.0d0,  5600.0d0,  5750.0d0,  5900.0d0,  6050.0d0,
      &       6250.0d0,  6350.0d0,  6450.0d0,  6650.0d0,  6900.0d0,
      &       7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,
      &       8000.0d0,  8350.0d0,  8400.0d0,  8500.0d0,  8700.0d0,
-     &       8950.0d0/
+     &       8950.0d0,  9100.0d0/
       data dedw/
      &       7200.0d0,  7350.0d0,  7600.0d0,  7850.0d0,  9500.0d0,
      &       9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0, 10900.0d0,
-     &    2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0/
+     &    2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0, 12400.0d0/
 c  XYZ rate tables
       data tab77 /
      &       1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.5d0,
@@ -11413,10 +11419,11 @@ c Deductions
 c State Tax Declaration Phaseout
       phas92=100000./data(3)
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/data(3)
-      if(law.eq.2013) then
+      if(law.ge.2013.or.law.eq.2014) then
           phas92 = 300000/data(3)
 	  if(mst.eq.4.or.mst.eq.7) phas92 = 275000.
 	  if(mst.eq.1) phas92 = 250000.
+	  phas92 = phas92*aif13(law)
       endif
       xitded=comnew(30)-data(50)
       if(agi.gt.phas92.and.law.ge.1991.and.comnew(30).gt.0)
@@ -11510,7 +11517,10 @@ c  Grocery credit
       else if(law.gt.2000.and.law.le.2007) then
          grcred=(data(7)+data(8))*20+data(9)*15.
       else if(law.ge.2008) then
-         if(taxinc.le.1000)grcred = (data(7)+data(8))*(gr(law)+20)
+         if(taxinc.le.1000) then
+	   if(law.le.2013)grcred = (data(7)+data(8))*(gr(law)+20)
+   	   if(law.ge.2014)grcred = (data(7)+data(8))*(gr(law)+10)
+         endif
          if(taxinc.gt.1000)grcred = (data(7)+data(8))*gr(law)
          grcred = grcred + data(9)*20
       endif
@@ -11603,33 +11613,33 @@ c
 c  INDIANA
 c  State 15
 c
-c  Updated through 2013
+c  Updated through 2014
       subroutine intax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       real modagi
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255),eld1(2,4), eld2(2,4)
-      dimension ptab(2,8),rate(1977:2013)
-      dimension  crmax(2011:2013,0:2), ymax(2011:2013,0:2)
-      dimension rtbase(2011:2013,0:2), rtless(2011:2013,0:2)
+      dimension ptab(2,8),rate(1977:2014)
+      dimension  crmax(2011:2014,0:2), ymax(2011:2014,0:2)
+      dimension rtbase(2011:2014,0:2), rtless(2011:2014,0:2)
 c EITC parameters 2011+
       data crmax/
-     &    42.0d0,  43.0d0,  44.0d0,
-     1   279.0d0, 285.0d0, 293.0d0,
-     2   460.0d0, 471.0d0, 483.0d0/
+     &    42.0d0,  43.0d0,  44.0d0, 45.0d0,
+     1   279.0d0, 285.0d0, 293.0d0,297.0d0, 
+     2   460.0d0, 471.0d0, 483.0d0,491.0d0/
       data ymax/
-     &  7600.0d0, 7800.0d0, 8000.0d0,
-     1 16750.0d0,17150.0d0,17550.0d0, 
-     2 16750.0d0,17150.0d0,17600.0d0/
+     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,
+     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0, 
+     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0/
         data rtbase/
-     &  3*.0066660d0,
-     1  3*.03042850d0,
-     2  3*.03585710d0/
+     &  4*.0066660d0,
+     1  4*.03042850d0,
+     2  4*.03585710d0/
       data rtless/
-     &  3*.006880d0,
-     1  3*.01440d0,
-     2  3*.0190d0/
+     &  4*.006880d0,
+     1  4*.01440d0,
+     2  4*.0190d0/
 c
       data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,
      & 25.0d0,1.e20,0.0d0/
@@ -11638,7 +11648,7 @@ c
       data ptab/ 500.0d0, .750d0, 1000.0d0, .70d0, 1500.0d0, .50d0,
      & 2000.0d0, .40d0, 2500.0d0,.30d0, 3000.0d0, .250d0, 4000.0d0,
      &.20d0, 5000.0d0, .10d0 /
-      data rate/3*.020d0,3*.0190d0,4*.030d0,.0320d0,26*.0340d0/
+      data rate/3*.020d0,3*.0190d0,4*.030d0,.0320d0,27*.0340d0/
       rt = rate(law)
       mst = data(2)
 c AGI
@@ -11781,9 +11791,14 @@ c Earned income credit change 2011
       endif
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable crdt
-      statax=statax - credit
-      if(law.ge.1980.and.law.le.1994)
-     & statax=statax-min(data(38),max(statax,0.0d0))
+      statax = statax - credit
+c 2012 year only -- Automatic Taxpayer Refund Credit  
+      if(law.eq.2012.and.statax.gt.0) then
+	 credit = credit + 111*data(7)
+	 statax = statax - 111*data(7)
+      endif
+      if(law.ge.1980.and.law.le.1994)        
+     & statax = statax-min(data(38),max(statax,0.0d0))
 c The Solar and Wind Energy Carry-Over Credit has been repealed since 1995.
 c Therefore, no additional carryover credits are allowed.
       return
@@ -16108,7 +16123,8 @@ c property tax refund
       if(law.ge.1989) then
 c for years 1989 and on
         ptxo = data(51)
-        ptxr= .19*data(160)
+        if(law.le.2010) ptxr= .19*data(160)
+	if(law.ge.2011) ptxr= .17*data(160)
         pcredo = 0.
         pcredr = 0.
 c subtraction for dependents and for those age 65 or older or disabled

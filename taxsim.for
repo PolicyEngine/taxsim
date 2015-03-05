@@ -743,7 +743,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 06/25/2014  extnd(77)          National Bureau of Economic Research
+c   Modified 06/25/2014  extnd(84)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -1066,7 +1066,7 @@ c  Marital status and sepret
 c   Taxable income
       div = data(12)
       divexc = 50.
-      if(data(2).eq.2) divexc = 2*divexc
+      if(mstat.eq.2) divexc = 2*divexc
       if(lawyr.gt.1964) divexc = 2*divexc
       if(data(103).ge.2003) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
@@ -1134,7 +1134,7 @@ c     kghlim=min(retlim,7500.0d0)*data(7)
       dislim = max(0.0d0,5200. - exagi)
       disab  = min(dislim,data(25))
       twoded = 0.
-      if (data(2).eq.2..and.lawyr.ge.1982) then
+      if (mstat.eq.2.and.lawyr.ge.1982) then
          wife     =  min(data(85),data(86))
          twoded   =  min(3000.0d0,.1*wife)
          if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
@@ -1175,10 +1175,10 @@ c  casualty or theft loss
 c  political contributions
       if (lawyr.le.1974) then
           polcon = min(50.0d0,data(65))
-          if(data(2).eq.2) polcon =  min(100.0d0,data(65))
+          if(mstat.eq.2) polcon =  min(100.0d0,data(65))
       else
           polcon = min(100.0d0,data(65))
-          if(data(2).eq.2) polcon =  min(200.0d0,data(65))
+          if(mstat.eq.2) polcon =  min(200.0d0,data(65))
       endif
       dedint = data(56)+data(57)
       deduc=edical+polcon+char+data(50)+data(51)+data(52)+
@@ -1198,7 +1198,7 @@ c zbr for [1977,1979]
       endif
 c Exemptions for 1960-1976
       exemps=data(7)+data(8)+data(9)+data(10)
-      if(data(2).eq.6.and.(lawyr.ge.1969.and.lawyr.le.1971)) 
+      if(mstat.eq.6.and.(lawyr.ge.1969.and.lawyr.le.1971)) 
      & exemps = exemps + 1
       if((lawyr.le.1978).and.(lawyr.ge.1972)) then
         amex=750.*exemps
@@ -1663,7 +1663,7 @@ c Credit for contributions to candidates for public office
       if (lawyr.ge.1972) then
          canlim =25.
          if(lawyr.eq.1979) canlim = 50.
-         if (data(02).eq.2.) canlim = 2*canlim
+         if (mstat.eq.2.) canlim = 2*canlim
          candid = min(canlim,data(35)/2)
       else
          candid = 0.
@@ -1714,7 +1714,7 @@ c Marginal rate for General Tax Credit
       pgen=0
       rgen=0
       if (lawyr.ge.1976.and.lawyr.le.1978.and.tax.gt.0) then
-        if(data(2).eq.2.or.data(2).eq.5) then
+        if(mstat.eq.2.or.mstat.eq.5) then
             if(.02*(taxinc-3200.).lt.180.and.gencr.gt.35.*exemps) then
                pgen=1
                rgen=.02*100*(1.-pchar*.5)
@@ -1899,19 +1899,19 @@ c
       if (lawyr.eq.1988) xndx = 1.14
       if (lawyr.eq.1989) xndx = 1.24
       datayr = int(data(103))
-      mstat = data(02)
-      sepret = data(03)
+      mstat = data(2)
+      sepret = data(3)
       nfile = int(filing(mstat,1.,2.,3.,2.))
 c
       ints = data(14)
       if (lawyr.eq.1981) then
          divexc = 200.
-         if (data(02).eq.2.) divexc = 400.
+         if (mstat.eq.2.) divexc = 400.
       else if(lawyr.eq.1979) then
          divexc = data(13)
       else
          divexc = 100.
-         if (data(2).eq.2.) divexc = 200.
+         if (mstat.eq.2.) divexc = 200.
       endif
       if(data(103).ge.2003) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
@@ -1980,7 +1980,7 @@ c
       if (disab.gt.dislim) disab = dislim
 c
       twoded = 0.
-      if (lawyr.ge.1982.and.data(02).eq.2.) then
+      if (lawyr.ge.1982.and.mstat.eq.2) then
          wife = max(0.0d0,min(data(85),data(86)))
          twoded = min(3000.0d0,.1*wife)
          if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)
@@ -2049,7 +2049,7 @@ c Charity
       char = cash+asset
 c Political Contributions
       polcon = min(100.0d0,data(65))
-      if (data(02).eq.2.) polcon =min(200.0d0,data(65))
+      if (mstat.eq.2.) polcon =min(200.0d0,data(65))
       if (lawyr.ge.1979) polcon = 0.
 c Casualty or Theft Losses
       casu = max(0.0d0,data(61)-100.)
@@ -2275,7 +2275,7 @@ c Maximum tax on earned income
          psinc = earned + max(0.0d0,data(75))+
      &           data(20)+data(72)-data(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)
-         if (sepret.eq.2.) goto 444
+         if (sepret.eq.2) goto 444
          if (agi.ne.0.) goto 4422
          eratio = 1.0
          goto 4424
@@ -2390,7 +2390,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(calt.eq.3)
      &  retax=retax-100*max(0.0d0,regrat-garb1)
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax
-         if(pira.eq.1) rate=retax+rira
+         if(pira.eq.1.0d0) rate=retax+rira
       endif
 c Child care credit
       ncccr = 0
@@ -2429,8 +2429,8 @@ c Limits for elderly
       eldlim = 2500.
       if (nfile.eq.2) then
          eldlim = 3750.
-         if (data(09).eq.1.) eldlim = 2500.
-         if (sepret.eq.2.) eldlim = 1875.
+         if (int(data(9)).eq.1) eldlim = 2500.
+         if (sepret.eq.2) eldlim = 1875.
       endif
       if (lawyr.ge.1984) eldlim = 2.*eldlim
       eldlim = 0.15*(eldlim-0.5*exagi)
@@ -2439,7 +2439,7 @@ c Limits for elderly
 c     Polical campaign credit
       canlim = 25.
       if (lawyr.ge.1979) canlim = 50.
-      if (data(02).eq.2.) canlim = 2.*canlim
+      if (mstat.eq.2) canlim = 2.*canlim
       candid = min(canlim,data(35)/2.)
       if (polcon.eq.0.) candid = min(canlim,(data(65)+data(35))/2.)
       invest = data(33)
@@ -2602,7 +2602,7 @@ c         credm = chcr+candid+elder+data(38)
          if(zbr.gt.0)  almrat=almrat-almr*(1+pdical*.03)
       endif
       if (lawyr.ge.1983) then
-         if(data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7) then
+         if(mstat.eq.1.or.mstat.eq.4.or.mstat.eq.7) then
           offset = 30000.
          else
           offset = 40000./sepret
@@ -3084,13 +3084,13 @@ c------------------------------
       endif
 c  Marital status
 c  Function Filing: the format is Filing(MSTAT,V1,V2,V3,V4)
-c  Where MSTAT is data(02)
+c  Where MSTAT is data(2)
 c       V1    is the value of Filing if single
 c       V2    is the value of Filing if filing jointly
 c       V3    is the value of Filing if head of household
 c       V4    is the value of Filing if filing separately
 c
-      mstat = data(02)
+      mstat = data(2)
       nfile = int(filing(mstat,1.,2.,3.,2.))
 c
 c  Schedule E is given without rent income or loss here
@@ -3135,7 +3135,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
       if(lawyr.eq.2013.or.lawyr.eq.2014) iramax = 5500.
       if(lawyr.ge.2015) iramax = 5500*xndxa(lawyr)/xndxa(2014)
 c for joint returns
-      if(data(2).eq.2) then
+      if(mstat.eq.2) then
         if(lawyr.le.1996) then
           wife =min(data(119),data(120))
           husb =max(data(119),data(120),data(11)+data(17)-wife)
@@ -3228,8 +3228,10 @@ c
       if(lawyr.eq.2010)phaira=filing(mstat,66000.,109000.,66000.,66000.)
       if(lawyr.eq.2011)phaira=filing(mstat,66000.,110000.,66000.,66000.)
       if(lawyr.eq.2012)phaira=filing(mstat,68000.,112000.,68000.,68000.)
-      if(lawyr.ge.2013) then
-      phaira=filing(mstat,69000.,115000.,69000.,69000.)*xndx/xndxa(2013)
+      if(lawyr.eq.2013)phaira=filing(mstat,69000.,115000.,69000.,69000.)
+      if(lawyr.ge.2014) then
+      phaira=filing(mstat,70000.,116000.,70000.,70000.)*xndx/xndxa(2014)
+
       endif
       range = 10000.
       agira=agi
@@ -3399,7 +3401,7 @@ c if extnd(8) ne 0 turns off deduction phase out
 c MSF wants a limit for itemized deductions
        if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
        blind = data(09)+data(10)
-      if(lawyr.le.2013) then
+      if(lawyr.le.2014) then
        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
        c141 = zbrack(1,lawyr)
 c if you paid real estate taxes in 2008 or in 2009
@@ -3408,40 +3410,41 @@ c if you paid real estate taxes in 2008 or in 2009
 c -------------------------------
 c Mark Wilhelm special amounts
        if(wilhlc.ne.0.and.lawyr.eq.2004.) then
-             if(data(2).eq.1) then
+             if(mstat.eq.1) then
                 zbr = 4750.
-             else if (data(2).eq.4.or.data(2).eq.7) then
+             else if (mstat.eq.4.or.mstat.eq.7) then
                 zbr = 7000.
              else
                 zbr = 4750.*1.67/data(3)
              endif
        else if(wilhlc.ne.0.and.lawyr.eq.2005) then
-             if(data(2).eq.1) then
+             if(mstat.eq.1) then
                 zbr = 4850.
-             else if (data(2).eq.4.or.data(2).eq.7) then
+             else if (mstat.eq.4.or.mstat.eq.7) then
                 zbr = 7150.
              else
                 zbr = 4850.*1.67/data(3)
              endif
        endif
 c  ------------------------------------------
-       if(gjtrra.ne.0.0d0.and.(data(2).eq.2.or.data(3).eq.2)) then
+       if(gjtrra.ne.0.0d0.and.(mstat.eq.2.or.data(3).eq.2)) then
          if(lawyr.eq.2003) zbr= 7950./sepret+bbrack(nfile,lawyr)*blind
          if(lawyr.eq.2004) zbr= 8100./sepret+bbrack(nfile,lawyr)*blind
        endif
 c
       else
-       c141 = zbrack(1,2013) *xndx/xndxa(2013)
-       if(nfile.eq.2.and.data(3).eq.1) then
-          if(extnd(4).eq.1.and.lawyr.gt.2013) then
-             zbr0=zbrack(1,2013)*2+bbrack(nfile,2013)*blind
-          elseif(lawyr.gt.2013.and.extnd(4).ne.1) then
-             zbr0=zbrack(1,2013)*1.67+bbrack(nfile,2013)*blind
-          endif
-       else
-          zbr0=zbrack(nfile,2013)/sepret+bbrack(nfile,2013)*blind
-       endif
-       zbr=zbr0*xndx/xndxa(2013)
+       c141 = zbrack(1,2014) *xndx/xndxa(2014)
+c       if(nfile.eq.2.and.data(3).eq.1) then
+c          if(extnd(4).eq.1.and.lawyr.gt.2014) then
+c             zbr0=zbrack(1,2014)*2+bbrack(nfile,2014)*blind
+c          elseif(lawyr.gt.2014.and.extnd(4).ne.1) then
+c             zbr0=zbrack(1,2014)*1.67+bbrack(nfile,2014)*blind
+c          endif
+c       else
+c          zbr0=zbrack(nfile,2014)/sepret+bbrack(nfile,2014)*blind
+c       endif
+       zbr=(zbrack(nfile,2014)/sepret+bbrack(nfile,2014)*blind)*
+     &     xndx/xndxa(2014)
       endif
 c   Zero bracket amount, includes calculations for dependent returns
       earnkd = data(11)+max(0.0d0,data(17)-data(124))
@@ -3803,8 +3806,9 @@ c AMT Exclusion Base Phaseout
           if(lawyr.le.1987) addprf = addprf + .4*data(121)
           alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
         else
-          addprf = data(50)+data(51)+misc+min(.025*agix,edical)+data(54)
-     &	   - data(22)+data(81)
+	  addprf = data(50)+data(51)+misc+data(54)-data(22)+data(81)
+	  if(lawyr.le.2012.or.(lawyr.ge.2013.and.data(9).gt.0)) 
+     &     addprf = addprf+min(.025*agix,edical)
      	  xitamt = deducp - 	 
      &    (data(50)+data(51)+misc+min(.025*agix,edical)+data(54))
 c         if(lawyr.gt.2005) addprf = addprf - misc
@@ -4005,7 +4009,7 @@ c      if(lawyr.le.2002.or.(lawyr.ge.2013.and.extnd(11).eq.0)) then
       else
         child = min(data(64),3000.0d0*ncccr)
       endif
-      if(data(2).eq.2)
+      if(mstat.eq.2)
      &child = max(0.0d0,min(child,data(85),data(86)))
       chr = 0.
 c      if(lawyr.le.2002.or.lawyr.ge.2013) then  
@@ -4078,7 +4082,7 @@ c Indicator for EIC Phase-out
       ieic = int(max(0.0d0,min(eic,data(8)-data(107)-data(108))))
       if(lawyr.ge.1994.and.data(203).gt.0) ieic = min(dep,data(203))
       if (data(7).eq.1.and.data(3).eq.1) nearn=1
-      if (data(2).eq.2) nearn=2
+      if (mstat.eq.2) nearn=2
       modagi = agi
       if(capgn.lt.0.and.lawyr.le.2002) modagi = modagi - capgn
       if(schede.lt.0.and.lawyr.le.2002) modagi = modagi - schede
@@ -4271,7 +4275,7 @@ c ARRA 2009 - American Opportunity Credit
 	 phase1 = 40000.*data(7)
          phase2 = 50000.*data(7)
          if(lawyr.ge.2002.and.lawyr.le.2013) then
-           if(data(2).eq.2) then
+           if(mstat.eq.2) then
             phase1 = edphlm(lawyr)
             phase2 = edphhm(lawyr)
            else
@@ -4279,7 +4283,7 @@ c ARRA 2009 - American Opportunity Credit
             phase2 = edphhs(lawyr)
            endif
          else
-           if(data(2).eq.2) then
+           if(mstat.eq.2) then
             phase1 = edphlm(2013)*xndxa(lawyr)/xndxa(2013)
             phase2 = edphhm(2013)*xndxa(lawyr)/xndxa(2013)
            else
@@ -4498,7 +4502,7 @@ c      if(extnd(15).ne.0.0d0) chcr1 = 0.
 c 2013 Additional Medicare tax on "unearned" Investment Income      
          if(lawyr.ge.2013) then
            thres = 200000*xndx/xndxa(2013)
-           if(data(2).eq.2.or.data(3).eq.2) 
+           if(mstat.eq.2.or.data(3).eq.2) 
      &	   thres = 250000*(xndx/xndxa(2013))/data(3)
            if(agi.gt.thres) then
 	      dicare = .038*min
@@ -5143,10 +5147,10 @@ c
 42       tmrtab(i) = tmr00(i)
       endif
 
-
-      if(data(2).eq.1) then
+      mstat = data(2)
+      if(mstat.eq.1) then
            brac15=toptab(14)
-      else if(data(2).eq.4.or.data(2).eq.7) then
+      else if(mstat.eq.4.or.mstat.eq.7) then
            brac15=toptab(8)
       else
            brac15=toptab(2)/sepret
@@ -5423,6 +5427,13 @@ c extnd(45) - the top rate to extnd(45)
           toptab(i) = top13(i) 
 902       tmrtab(i) = tmr13(i)*(1+extnd(76)/100)
 	  do 951 j = 0,2
+  	  tmrtab(2+8*j) = tmrtab(2+8*j) + extnd(78)
+          tmrtab(3+8*j) = tmrtab(3+8*j) + extnd(79)
+	  tmrtab(4+8*j) = tmrtab(4+8*j) + extnd(80)
+          tmrtab(5+8*j) = tmrtab(5+8*j) + extnd(81)
+ 	  tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(82)
+          tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(83)
+	  tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(84)
 	  tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(63)
           tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(64)
 951	  tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(65)

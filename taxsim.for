@@ -5714,7 +5714,7 @@ c non-gain taxable income for 2004
        endif
       endif
       addtax = 0.
-      if(lawyr.eq.2013.and.cglong.gt.0) then
+      if(lawyr.ge.2013.and.cglong.gt.0) then
         if(nfile.eq.1) then
           topbrk = toptab(23)
 	else if(nfile.eq.3) then   

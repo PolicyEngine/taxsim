@@ -64,7 +64,7 @@ c for years past LASTYR, use LASTYR and deflate data
       iy = lawyr
       if(is.gt.51) return
       if(is.eq.0..or.iy.lt.2004) return
-      if(iy.lt.2004..or.iy.gt.2013) then
+      if(iy.lt.2004..or.iy.gt.2014) then
          write(*,*) lawyr, ' out of range for sales tax calculator'
          stop 119
       endif

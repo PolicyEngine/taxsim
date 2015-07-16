@@ -753,7 +753,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 03/23/2015  extnd(84)          National Bureau of Economic Research
+c   Modified 03/23/2015  extnd(85)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -3505,12 +3505,17 @@ c Always take deductions as max(item,zbr) if data(4)=-3
 c        edical = 0.
          deduc = 0.
       endif
+      exemps = data(7)+data(8)
 c No exemption for dependent returns
       xmp = 1 + data(08)
 c extnd(74) -- no exemption for a spouse
       if(mstat.eq.2) xmp = xmp + (1-extnd(74))
 c      xmp = data(07)+data(08)
       amex = exema*xmp
+      if(extnd(85).gt.0) then
+         amex = max(0.0d0,amex - data(7)*exema)
+	 exemps = exemps - data(7)
+      endif
 c Exemption phaseout
       ratio = 0.
       exmphl = 0.
@@ -3656,7 +3661,6 @@ c  difference5
          endif
          if(rxmp.ne.0) pxmp = 1.
       endif
-      exemps = data(7)+data(8)
 c
 c Regular tax.  Use taxin3 to avoid changing the value of taxinc
 c during tax table calculations.
@@ -4051,8 +4055,8 @@ c      if(lawyr.le.2002.or.(lawyr.ge.2013.and.extnd(11).eq.0)) then
       if(mstat.eq.2)
      &child = max(0.0d0,min(child,data(85),data(86)))
       chr = 0.
-c      if(lawyr.le.2002.or.lawyr.ge.2013) then  
-      if(lawyr.le.2002.or.lawyr.gt.2013) then
+c      if(lawyr.le.2002.or.lawyr.ge.2015) then  
+      if(lawyr.le.2002) then
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))
       else
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))
@@ -4174,6 +4178,8 @@ c        stop 144
          if(lawyr.lt.1994.and.data(8).eq.0) earncr = 0.
          if(data(202).lt.0.or.data(197).lt.0.) earncr = 0.
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
+c Separate returns are not eligible for EIC
+         if(sepret.eq.2) earncr = 0.
 c Disqualified Income for years 1997+
          if(lawyr.ge.1997) then
           disqy =  max(0.0d0,capgn)+divall+data(14)+
@@ -4312,6 +4318,10 @@ c ARRA 2009 - American Opportunity Credit
            if(lawyr.ge.2009.and.lawyr.le.2017) then
              hope = min(data(143),2000.0d0)+
      &	     .25*min(max(data(143)-2000.,0d0),2000.0d0)
+           endif
+	   if(sepret.eq.2) then
+	      hope = .5*hope
+	      life = .5*life
            endif
            edcred = hope+life
          endif
@@ -5768,6 +5778,7 @@ c non-gain taxable income for 2004
             endif
        endif
       endif
+      rate = max(rate,max(r10,r20))
       addtax = 0.
       if(lawyr.ge.2013.and.cglong.gt.0) then
         if(nfile.eq.1) then
@@ -5783,6 +5794,7 @@ c non-gain taxable income for 2004
 	   addtax = .05*min(taxinc-topbrk,cglong)
 	endif
 	taxltg = taxltg + addtax
+	if(addtax.gt.0) rate = rate + .05
       endif
       if(regtax.lt.taxng+taxltg) then
          tax = regtax 
@@ -5790,7 +5802,6 @@ c non-gain taxable income for 2004
          tax = taxng+taxltg
          bp = bpng
       endif
-      rate = max(rate,max(r10,r20))
       if(extnd(66).gt.0) then
         tax = regtax
 	rate = regrat

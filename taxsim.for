@@ -455,9 +455,9 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
           goto 8
       endif
 
-      if(x(3).ne.0..and.x(3).ne.34.and.
-     &   (x(2).gt.2013.or.x(2).lt.1977)) then
-         write(0,*) 'State tax calculator available 1977 - 2013 only'
+      if(x(3).ne.0..and.
+     &   (x(2).gt.2014.or.x(2).lt.1977)) then
+         write(0,*) 'State tax calculator available 1977 - 2014 only'
          goto 8
       endif
 
@@ -8308,7 +8308,7 @@ c      agi=comnew(2)-comnew(6)+capgn+divs-intinc-data(22)+data(26)-
 c     & comnew(78)-comnew(79)+.5*(data(43)+data(44))
       agi = data(11)+data(12)+data(14)+data(23)+data(17)+capgn
      &+comnew(8)+data(21)-data(26)-data(124)-comnew(14)-data(62)
-     &+data(20)+data(72)+data(19)
+     &+data(20)+data(72)+data(24)+data(19)
       if(law.eq.1982) then
         agi=agi+max((comnew(12)-1500.-xif(mst.eq.2,875.0d0)),0.0d0)
         agi=agi+max((comnew(14)-7500.),0.0d0)
@@ -9053,8 +9053,8 @@ c
       if(law.le.1986) then
 c AGI
         totinc=data(11)+data(14)+data(12)+data(73)+data(74)+data(75)+
-     &   data(77)-data(78)+data(21)+data(20)+data(23)+data(24)+
-     &   xif(law.le.1982,data(71))+data(79)-data(80)+data(17)
+     &  data(77)-data(78)+data(21)+data(20)+data(23)+data(24)+data(19)+
+     &  xif(law.le.1982,data(71))+data(79)-data(80)+data(17)
         kghmax=2500.
         einc=data(17)+data(75)+data(79)-data(80)+data(24)+data(21)+
      &   data(11)
@@ -19502,7 +19502,7 @@ c Low Income Comprehensive Tax Rebate
       ncred=min(data(7)+data(8)+data(9)+data(10),6.0d0)
       modagi = data(11)+data(91)+data(82)+max(0.0d0,data(17))
      &+max(0.0d0,data(70))+max(0.0d0,data(68))+data(12)+data(14)
-     &+max(0.0d0,data(24))+data(23)+data(20)+data(72)
+     &+max(0.0d0,data(24))+data(23)+data(20)+data(72)+data(19)
 c     actually starts in 1984?
       if(law.ge.1985)ncred=min(ncred+data(9)+data(10),6.0d0)
       ycred=0.

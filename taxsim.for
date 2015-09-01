@@ -21,7 +21,7 @@ c format to * for f2c.
       data fname,mname/2*' '/
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201508') then
+      if(date(1:6).gt.'201608') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'

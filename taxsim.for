@@ -21,7 +21,7 @@ c format to * for f2c.
       data fname,mname/2*' '/
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201608') then
+      if(date(1:6).gt.'201710') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -753,7 +753,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 03/23/2015  extnd(85)          National Bureau of Economic Research
+c   Modified 03/23/2015  extnd(87)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -879,9 +879,9 @@ c
       mst = data(2)
       wages = data(11)
       if(lawyr.le.1989) then
-        bus = max(0.0d0,data(17))
+        bus = max(0.0d0,data(17)+data(21))
       else
-        bus = .9235*max(0.0d0,data(17))
+        bus = .9235*max(0.0d0,data(17)+data(21))
       endif
       if(mst.ne.2) then
         wage1 = wages
@@ -987,15 +987,15 @@ c Additional Medicare Tax .9% on earned income
         thres = 200000.
         if(mst.eq.2.or.data(3).eq.2) 
      &	thres = 250000./data(3)
-        if(lawyr.ge.2013.and.wages+bus.gt.thres) then
-           addmtx =  .009*(wages+bus-thres)
-	   if(addmtx.gt.0) then
+        addmtx = 0.
+	addmtx = .009*max(0.0d0,wages - thres) +
+     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
+        if(addmtx.gt.0) then
 	     r1h = r1h + .009
 	     r2h = r2h + .009
              hi1 = hi1 + addmtx*(wage1 + bus1)/(wages+bus)
              hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
-           endif 
-        endif
+        endif 
       endif
       hi  = hi1+hi2
       sur1 = 0.
@@ -2713,10 +2713,11 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,c133,c134,pold,rold,c137,c138,c139,c140,
-     &c141,c142,paddcr,raddcr,pedu,redu,xitamt,c148,c149,c150,
-     &rent,c152,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
-     &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,comadd(88)
+     &pxmp,rxmp,c133,c134,pold,rold,xl37,xl38,xl39,xl40,
+     &amtnon,c142,paddcr,raddcr,pedu,redu,xitamt,c148,c149,setax,
+     &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
+     &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
+     &amtr15,amtr25,comadd(83)
 c
       dimension data(255),dy(1997:2015),eapct(2001:2015),
      & exclds(1998:2015),aif13(2013:2015),amt13(2013:2015) 
@@ -3121,6 +3122,11 @@ c
       schede = data(74)+data(75)+data(76)+data(77)+data(78)+data(79)
       rent = data(73)
       if(rent.ge.0) schede = schede+rent
+c extnd(86) : use data(142) instead of schede
+      if(extnd(86).gt.0.0d0) then
+         schede = data(142)
+	 rent = 0.
+      endif 	 
       untax = data(82)
 c Unemployment compensation exclusion -- ARRA 2009
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
@@ -3136,20 +3142,8 @@ c  next 2 c lines is for heritage
      & .15*max(data(145)-data(114),0.0d0)
       kghmax = 30000.*data(7)
       keogh = min(retlim,kghmax,data(28))
+      if(extnd(86).gt.0.0d0)  keogh = data(28)
       ira = 0.
-c     earned = data(11)+max(0.0d0,data(17))
-      earned = max(0.0d0,data(11)+data(17)+data(21))
-      earny = max(0.0d0,data(11) + data(17) + data(21)-.5*data(43))
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then 
-c 2011-2012 -- 5.65% instead of 7.65%
-	  if(data(43).le.14204) then
-           earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
-          else
-	   earny = max(0.0d0,data(11) + data(17) + data(21)-
-     &	   .5*data(43)-1067.)
-          endif
-      endif
-      earned = earny
       iramax = 2000.
       if(lawyr.ge.2002.and.lawyr.le.2004) iramax = 3000.
       if(lawyr.ge.2005.and.lawyr.le.2007) iramax = 4000.
@@ -3171,29 +3165,50 @@ c for joint returns
 	endif
       endif	
       ira = min(iramax,data(29))
-c
-c     Other adjustments
-c
+c Other adjustments
       exagi = max(0.0d0,ti-15000.)
       dislim = 5200.-exagi
       if (dislim.lt.0.) dislim = 0.
       disab = min(data(25),dislim)
       pdisab =0.
       if(disab.lt.data(25).and.dislim.gt.0) pdisab=1.
-      if(lawyr.lt.1994) then
-         amov = 0.
-      else
-         amov = data(26)
+      amov = 0.
+      if(lawyr.ge.1994) amov = data(26)
+c SE tax and FICA from subroutine sstax
+      d11 = data(11)
+      d86 = data(86)
+      d85 = data(85)
+      data(11) = 0.
+      data(85) = 0.
+      data(86) = 0.
+      call sstax(data,lawyr)
+      setax  = fica
+      if(extnd(87).gt.0) setax = data(43)
+      data(11) = d11
+      data(85) = d85
+      data(86) = d86
+c Earned income 
+      earny = max(0.0d0,data(11) + data(17) + data(21)-.5*setax)
+      if(lawyr.eq.2011.or.lawyr.eq.2012) then 
+c 2011-2012 -- 5.65% instead of 7.65%
+	  if(setax.le.14204) then
+           earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*setax)
+          else
+	   earny = max(0.0d0,data(11) + data(17) + data(21)-
+     &	   .5*setax-1067.)
+          endif
       endif
+      earned = earny
+c Total adjustments
       adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)
       if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012) 
-     & adjust = adjust+.5*data(43)
+     & adjust = adjust+.5*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) then
-c 2011 has 5.65% instead of 7.65%
-	  if(data(43).le.14204.) then
-           adjust = adjust + .5751*data(43)
+c 2011-2012 -- 5.65% instead of 7.65%
+	  if(setax.le.14204.) then
+           adjust = adjust + .5751*setax
           else
-	   adjust = adjust + .5*data(43) + 1067
+	   adjust = adjust + .5*setax + 1067
 	  endif
       endif 
       agi = ti-adjust
@@ -3228,7 +3243,7 @@ c
          endif
 	 if(extnd(58).gt.0) prent = 0
          ti = ti + rent
-         agi = agi + rent
+ 	 agi = agi + rent
          schede = schede + rent
       endif
 c
@@ -3264,6 +3279,7 @@ c
          ira = ira*(1.-(agi-phaira)/(range)) 
          if (ira.lt.0.) ira = 0.
       endif
+      if(extnd(86).gt.0.0d0)  ira = data(29)
       agi = agi-ira
       adjust = adjust+ira
 c
@@ -3294,6 +3310,7 @@ c           else if(ymod.gt.ssexcl1) then
 c            ssagi = min(.85*(ymod-ssexcl1)+.5(ssexcl1-ssexcl),.85*ssa)
 c           endif
          endif
+	 if(extnd(86).gt.0.0d0.and.data(3).eq.2.0d0) ssagi = data(92)
          agi = agi+ssagi
          if(lawyr.ge.1994) then
            if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1
@@ -3355,7 +3372,7 @@ c Medical Deduction
 c Casuaty or Theft Losses
       casu = max(0.0d0,data(61)-100.)
       casu = max(0.0d0,casu-.1*agix)
-      if(lawyr.eq.2009) casu = max(0.0d0,casu-max(500.0d0,.1*agix))
+      if(lawyr.eq.2009) casu = max(0.0d0,data(61)-max(500.0d0,.1*agix))
 c Interest deduction
       persin = min(data(57),2000.0d0)
       if (datayr.ge.1987) persin=data(121)
@@ -3373,6 +3390,7 @@ c Interest deduction
       if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,data(52))
       deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
      &         persin+data(66)+xmov
+      if(lawyr.eq.2009.or.lawyr.eq.2010) deduc1 = deduc1+data(55)
       dedint = data(56)+busint+persin
       deduc2 = casu+edical+data(53)
 c deducp - total amount of item. deductions before phaseout.
@@ -3952,8 +3970,9 @@ c
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
         if(ltg.gt.1) then
-      	 xl37 = ltg - max(0.0d0,min(data(115),capgn))
-	 xl38 = data(115)
+      	 xl37 = max(0.0d0,ltg-data(138)-data(115))
+c        xl37 = ltg - max(0.0d0,min(data(115),capgn))
+	 xl38 = data(198)+data(115)
 	 xl39 = min(xl37+xl38,ltg)
 	 xl40 = min(alminc,xl39)
 	 xl41 = alminc - xl40
@@ -3987,7 +4006,9 @@ c line14 from sch D worksheet
 	 xl47 = min(xl45,xl46)
          amtr5 = cgrat1*xl47
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
-         amtr25 = .25*(min(ltg,alminc) - xl46)
+c         amtr25 = .25*(min(ltg,alminc) - xl46)
+         amtr25 = .25*(alminc-amtnon-xl47-(xl46 - min(xl45,xl46)))
+	 if(taxinc.le.0.0d0) amtr25 = 0.
 	 tamt2 = amtr5 + amtr15 + amtr25
          if(lawyr.ge.2013) tamt2 = tamt2 + addtax
 c         if(lawyr.ge.2013) then
@@ -4139,19 +4160,7 @@ c EITC parameters
          ym = ymaxa(ieic,nearn)
 	 crm = crmaxa(ieic,nearn)
 	 am = amaxa(ieic,nearn)
-c Earned Income for EITC purposes
-c         earny = data(11) + max(0.0d0,data(17)) + 
-c     &           max(0.0d0,data(21))-.5*data(43)
-         earny = max(0.0d0,data(11) + data(17) + data(21)-.5*data(43))
-         if(lawyr.eq.2011.or.lawyr.eq.2012) then 
-c 2011-2012 -- 5.65% instead of 7.65%
-	  if(data(43).le.14204) then
-           earny = max(0.0d0,data(11)+data(17)+data(21)-.5751*data(43))
-          else
-	   earny = max(0.0d0,data(11) + data(17) + data(21)-
-     &	   .5*data(43)-1067)
-          endif
-         endif
+c Earned Income for EITC purposes is earny
 	 earncr=min(rtbs*earny,crm)
 	 if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then
            peic = 1.
@@ -5554,7 +5563,8 @@ c percentage points from the tax rate
           tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60)) 
 360   continue
       acc = 0.
-      cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+c     cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+      cglong = max(0.0d0,ltg-data(115)+data(182))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       itab = ibeg(nfile)  
@@ -5708,8 +5718,9 @@ c line-by-line calculations for the year 2004
           if(data(138).gt.1.0d0) then
             xl2 = data(176)
             xl3 = data(138)
-            xl4 = max(0.0d0,data(176)-data(138))+
-     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+c            xl4 = max(0.0d0,data(176)-data(138))+
+c     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+            xl4 = 0    
 	    xl5 = max(0.0d0,xl3 - xl4)
             xl6 = max(0.0d0,xl2 - xl5)
 	    xl7 = min(data(70),data(70)+data(68))

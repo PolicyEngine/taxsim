@@ -2719,7 +2719,7 @@ c
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,comadd(83)
 c
-      dimension data(255),dy(1997:2015),eapct(2001:2015),
+      dimension data(255),dy(1997:2015),eapct(2001:2023),
      & exclds(1998:2015),aif13(2013:2015),amt13(2013:2015) 
       dimension bbrack(3,1987:2015),almsep(1990:2015),amtsep(1990:2015)
       dimension pinta(1987:1991),dstded(1987:2015)
@@ -2741,7 +2741,7 @@ c    ***************************************************************************
 c     (&=zero dependents,  1=one dependent,  2=two plus dependents)
 c
       dimension  crmaxa(0:3,1:2),   ymaxa(0:3,1:2)
-      dimension rtb(1987:2015,0:3), rtl(1987:2015,0:3)
+      dimension rtb(1987:2023,0:3), rtl(1987:2023,0:3)
       dimension amax(1987:2015,0:3,1:2)
       dimension amaxa(0:3,1:2)
 c
@@ -2804,7 +2804,7 @@ c
      3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
      3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
      3 53267.d0/
-      data eapct/3*.10d0,12*.150d0/
+      data eapct/3*.10d0,12*.150d0,8*.15d0/
       data aif13/1.0d0,1.0168d0,1.033d0 /
 c
       data zbrmin/4*500.0d0,550.0d0,5*600.0d0,650.0d0,3*700.0d0,
@@ -3970,10 +3970,15 @@ c
          tamt = almrat*alminc-almbak
       elseif (lawyr.ge.1997) then
         if(ltg.gt.1) then
-      	 xl37 = max(0.0d0,ltg-data(138)-data(115))
+	 xl37 = max(0.0d0,data(176)-data(138))+ ltg - data(176) -
+     &		min(data(115)+data(117),ltg - data(176))
+         xl38 = data(115)
+	 xl39 = min(xl37+xl38,
+     &	 max(0.0d0,data(176)-data(138))+ ltg - data(176))
+c      	 xl37 = max(0.0d0,ltg-data(138)-data(115))
 c        xl37 = ltg - max(0.0d0,min(data(115),capgn))
-	 xl38 = data(198)+data(115)
-	 xl39 = min(xl37+xl38,ltg)
+c	 xl38 = data(198)+data(115)
+c	 xl39 = min(xl37+xl38,ltg)
 	 xl40 = min(alminc,xl39)
 	 xl41 = alminc - xl40
       	 amtnon = xl41
@@ -4210,7 +4215,7 @@ c Childless people over 65 y.o. are not eligible for the EITC
 c (if joint -- both should be aged )
 	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
 c if reported eitc is 0
-         if(data(203).eq.3) earncr = 0
+c         if(data(203).eq.3) earncr = 0
          if(extnd(13).ne.0.0d0) earncr = 0.
 c         if(data(93).eq.0.and.earny.gt.0) then
 c data93 is EIC claimed by the taxpayer
@@ -4376,7 +4381,7 @@ c
 c  Stacking Credits: old credits first, child and education credits last
 c
       newcr = edcred+chcred
-      oldcr = chcr+elder+data(33)+data(35)+data(37)+data(40)
+      oldcr = chcr+elder+data(33)+data(35)+data(37)+data(38)+data(40)
       totcr = newcr+oldcr
 c
       hoperf = 0.
@@ -4589,7 +4594,9 @@ c 2013 Additional Medicare tax on "unearned" Investment Income
          if(lawyr.ge.2000) rate = reic + raddcr + rdical
 	 if(lawyr.lt.2000) rate = reic + raddcr + ralm
       endif 
-      tax = taxaft - earncr - chcr1 - hoperf - wpaycr - refchcr
+c data(182)  - first time home buyer credit
+      tax = taxaft - earncr - chcr1 - hoperf - wpaycr - refchcr 
+     &      - data(182)
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid 
       telcr = 0.
       if(lawyr.eq.2006.and.exemps.gt.0)telcr = 10*(min(exemps,4.0d0)+2.)
@@ -5564,7 +5571,7 @@ c percentage points from the tax rate
 360   continue
       acc = 0.
 c     cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
-      cglong = max(0.0d0,ltg-data(115)+data(182))
+      cglong = max(0.0d0,ltg-data(115))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
       itab = ibeg(nfile)  

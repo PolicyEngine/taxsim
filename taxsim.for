@@ -10472,7 +10472,7 @@ c        dedw = max(.5*stded,xitdw)
 	  if(mst.eq.2.and.agi.gt.0) then
             call look(tab12,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)
             call look(tab12,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)
-            statax = min(statax,stath+statw)
+             statax = min(statax,stath+statw)
           endif
       else if(law.ge.2014) then
           call look(tab14,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
@@ -13872,6 +13872,7 @@ c Poverty Level credit since 1997 - nonrefundable
       endif
       statax = statax-refcr
       credit = earncr + ptcr + refcr + chcr
+      earncr = earncr + refcr
       return
       end
 c  MASSACHUSETTS
@@ -21717,9 +21718,12 @@ c         method 2
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
         if(mst.eq.2) call ohjoin(data,statax,comnew,law)
-	earncr = 0
-	if(law.ge.2013) earncr = .05*comnew(59)
-	statax = statax - earncr
+c Starting 2013 nonrefundable EITC
+	earncr = 0.
+	if(law.eq.2013) earncr = .05*comnew(59)
+ 	if(law.ge.2014) earncr = .10*comnew(59)
+        if(taxinc.gt.20000.0d0) earncr = min(earncr,.05*statax)
+        statax = max(0.0d0,statax - earncr)
       endif
       return
       end

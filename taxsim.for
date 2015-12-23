@@ -13568,10 +13568,10 @@ c   Updated through 2014
       dimension aif92(1992:2012)
      &,tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8),tab12(2,8),tab9507(2,4)
      &,pov1(1997:2014),pov2(1997:2014)
-      dimension pex(1977:2014),xmp(1977:2014),eicr(1998:2013)
+      dimension pex(1977:2014),xmp(1977:2014),eicr(1998:2014)
       integer sep
       data eicr/
-     &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,6*.25d0/
+     &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,7*.25d0/
       data tab92/
      &        1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 3000.0d0, 4.0d0,
      &      150000.0d0, 5.0d0,    1.e20, 6.0d0/
@@ -13844,7 +13844,7 @@ c refundable Earned Income Credit only for 1998-2013
       refcr = 0.
       if(pretax.lt.1.and.data(8).gt.0.and.(law.ge.1998.and.law.le.2008))
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
-      if(pretax.lt.1.and.law.ge.2009.and.law.le.2013)
+      if(pretax.lt.1.and.law.ge.2009.and.law.le.2014)
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
 c Non-refundable Credit for Child and Dependent Care Expenses
 c New in 2000
@@ -23888,7 +23888,9 @@ c old age telephone credit, for young people since 2000
       if(data(9).gt.0) then
          if(law.ge.1986.and.data(159).lt.yl(law)) telcr = phone(law)
       else
-         if(law.ge.2000.and.data(159).lt.young(law)) telcr = phone(law)
+         if(law.ge.2000) then
+	   if(data(159).lt.young(law)) telcr = phone(law)
+         endif
       endif
 c earned income credit
       earncr = 0.

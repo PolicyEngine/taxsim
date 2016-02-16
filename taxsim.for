@@ -688,6 +688,7 @@ c If itemization is better, use it
         write(*,2) '  27. AMT                       ',  d(70),c(70)
         if(lawyr.eq.2006.and.d(86)+c(86).gt.0)
      &  write(*,2) '      Telephone Tax Refund      ',  d(86),c(86)
+        write(*,2) '  XX  Net Investment Income Tax ',  d(76),c(76)
         write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
         write(*,2) '  29. FICA                      ',  d(75),c(75)
         if(data(6).ne.0) then
@@ -4088,8 +4089,8 @@ c      if(lawyr.le.2002.or.(lawyr.ge.2013.and.extnd(11).eq.0)) then
       else
         child = min(data(64),3000.0d0*ncccr)
       endif
-c      if(mstat.eq.2)
-c     &child = max(0.0d0,min(child,data(85),data(86)))
+      if(mstat.eq.2)
+     &child = max(0.0d0,min(child,data(85),data(86)))
       chr = 0.
 c      if(lawyr.le.2002.or.lawyr.ge.2015) then  
       if(lawyr.le.2002) then

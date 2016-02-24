@@ -2736,7 +2736,7 @@ c
      &amtr15,amtr25,comadd(83)
 c
       dimension data(255),dy(1997:2016),eapct(2001:2016),
-     & exclds(1998:2016)
+     & exclds(1990:2016)
       dimension bbrack(3,1987:2016),almsep(1990:2016),amtsep(1990:2016)
       dimension pinta(1987:1991),dstded(1987:2016),almspf(2013:2016)
       dimension phas(1991:2016),zbrmin(1987:2016)
@@ -2744,7 +2744,7 @@ c
       dimension edphlm(1998:2016),edphhm(1998:2016)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
       double precision life,hope,newcr,modagi
-      integer datayr,sepret
+      integer datayr,sepret,amtage(1990:2016)
       logical in
 c
 c    ***************************************************************************
@@ -2861,9 +2861,9 @@ c
      &   107000.d0,  110000.d0, 114000.d0,  116000.d0,2*200000.d0,
      &   122000.d0,  125000.d0, 127000.d0,  129000.d0,2*130000.d0/
       data hopelm/8*1000.d0,2*1100.d0,1200.d0,2*2500.d0,6*2000.d0/
-      data exclds /5000.d0,5100.d0,5200.d0,5350.d0,  5500.d0,5600.d0,
-     &     5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,2*6700.d0,6800.d0,
-     &     6950.d0,7150.d0,7250.d0,7350.d0,7400.d0/
+      data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,
+     &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,
+     &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0/
       data almsep/
      &     3* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,
      &        31275.d0,    33125.d0,    34975.d0,    35475.d0,
@@ -2875,6 +2875,7 @@ c $242,000 in 2014 is subject to change to a real amount of F6251 for amtsep
      &       200100.0d0,   207500.0d0,   214900.0d0,   216900.0d0,
      &       219900.0d0,   223900.0d0,   232500.0d0,   238550.0d0,
      &       3*242450.0d0/
+      data amtage /16*14,2*18,9*24/
       gencr = 0.
       xndx = xndxa(lawyr)
       datayr = int(data(103))
@@ -2901,7 +2902,7 @@ c if you paid real estate taxes in 2008 or in 2009
         if(lawyr.ge.1991) phasa  = phas(lawyr)
         dstdea = dstded(lawyr)
         if(lawyr.ge.1997) dylim = dy(lawyr)
-        if(lawyr.ge.1998) exds = exclds(lawyr)
+        if(lawyr.ge.1990) exds = exclds(lawyr)
       else
         exema  = exem(2016)*xndx/xndxa(2016)
         zbrmia = zbrmin(2016)*xndx/xndxa(2016)
@@ -3931,8 +3932,23 @@ c Separate return: additional income 1990 +
 c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)
-      if(lawyr.ge.1998.and.data(105).gt.0.0d0)
-     &     exclnt = max(0.0d0,min(exclnt,exds+earned))
+      if(lawyr.ge.1990) then
+        if(lawyr.le.2016)  then
+          nagep = amtage(lawyr)
+        else
+          nagep = amtage(2016)
+        endif 
+        n205 = data(205)
+        if(n205.gt.0) then
+c reported primary taxpayer age
+	   if(n205.lt.nagep)
+     &	   exclnt = max(0.0d0,min(exclnt,exds+earned))
+        else 
+c not reported primary taxpayer age but is a dependent
+           if(data(105).gt.0.0d0) 
+     &	   exclnt = max(0.0d0,min(exclnt,exds+earned))
+        endif 
+      endif
       alminc = max(0.0d0,alminy-exclnt)
       if(lawyr.ge.2013.and.lawyr.le.2016) then
          almsp = almspf(lawyr)
@@ -4227,7 +4243,11 @@ c (if joint -- both should be aged )
 	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
 c if reported eitc is 0
 c         if(data(203).eq.3) earncr = 0
+c extnd(13) is in use for webcalc to turn off the EITC
          if(extnd(13).ne.0.0d0) earncr = 0.
+c if agep is reported 
+         if((data(205).gt.0.and.data(205).lt.25).and.lawyr.ge.1994)
+     &	 earncr = 0
 c         if(data(93).eq.0.and.earny.gt.0) then
 c data93 is EIC claimed by the taxpayer
 c	    earncr = 0.
@@ -7099,41 +7119,41 @@ c
       data ymax/  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 
      &  5700.d0, 5800.d0, 5950.d0, 6050.d0, 6240.d0, 6390.d0, 6550.d0,
      &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0, 7590.d0, 7750.d0,
-     &  7970d0,  8110.d0, 8210.d0,8*8270.d0,
+     &  7970d0,  8110.d0, 8250.d0,8*8270.d0,
      1  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      1 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      1 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
      1 15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     1 17530.d0,17830.d0,18130.d0,8*18190.d0,
+     1 17530.d0,17830.d0,18150.d0,8*18190.d0,
      2  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      2 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      2 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
      2 15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     2 17530.d0,17830.d0,18130.d0,8*18190.d0,
+     2 17530.d0,17830.d0,18150.d0,8*18190.d0,
      3  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      3 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      3 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
      3 15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     3 17530.d0,17830.d0,18130.d0,8*18190.d0,
+     3 17530.d0,17830.d0,18150.d0,8*18190.d0,
      &  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 5700.d0,
      & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
      & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,
-     & 3540.0d0,13740.d0,2*13820.d0, 6*8310.d0,
+     & 3540.0d0,13750.d0,2*13820.d0, 6*8310.d0,
      1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
      113090.d0,14520.d0,14730.d0,15040.d0,16400.d0,16850.d0,17390.d0,
      118740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
-     123620.d0, 2*23740.d0,6*17870.d0,
+     123630.d0, 2*23740.d0,6*17870.d0,
      2 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      211000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
      213090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
      218740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
-     223620.d0,2*23740.d0,6*17870.d0,
+     223630.d0,2*23740.d0,6*17870.d0,
      3 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      311000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
      313090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
      318740.d0,21420.d0,21460.d0,21790.d0,22300.d0,22870.d0,23260.d0,
-     323620.d0,2*23740.d0,6*17870.d0/
+     323630.d0,2*23740.d0,6*17870.d0/
 c           1      2      3      4      5      6      7      8
       data rtbase/
 c          1     2     3     4     5     6     7     8     9    10

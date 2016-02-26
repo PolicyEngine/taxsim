@@ -6389,10 +6389,10 @@ c   Updated through 2014
       dimension aif92(1992:2012)
      &,tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8),tab12(2,8),tab9507(2,4)
      &,pov1(1997:2014),pov2(1997:2014)
-      dimension pex(1977:2014),xmp(1977:2014),eicr(1998:2013)
+      dimension pex(1977:2014),xmp(1977:2014),eicr(1998:2014)
       integer sep
       data eicr/
-     &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,6*.25d0/
+     &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,7*.25d0/
       data tab92/
      &        1000.0d0, 2.0d0, 2000.0d0, 3.0d0, 3000.0d0, 4.0d0,
      &      150000.0d0, 5.0d0,    1.e20, 6.0d0/
@@ -6665,7 +6665,7 @@ c refundable Earned Income Credit only for 1998-2013
       refcr = 0.
       if(pretax.lt.1.and.data(8).gt.0.and.(law.ge.1998.and.law.le.2008))
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
-      if(pretax.lt.1.and.law.ge.2009.and.law.le.2013)
+      if(pretax.lt.1.and.law.ge.2009.and.law.le.2014)
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
 c Non-refundable Credit for Child and Dependent Care Expenses
 c New in 2000
@@ -6693,6 +6693,7 @@ c Poverty Level credit since 1997 - nonrefundable
       endif
       statax = statax-refcr
       credit = earncr + ptcr + refcr + chcr
+      earncr = earncr + refcr
       return
       end
 c  MASSACHUSETTS
@@ -7310,8 +7311,8 @@ c
 c  Updated through 2014
       subroutine mntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
-      common /user/ zbrack(3,1987:2015),exem(1987:2015),
-     &crmax(1987:2015,0:3,1:2),ymax(1987:2023,0:3,1:2),
+      common /user/ zbrack(3,1987:2016),exem(1987:2016),
+     &crmax(1987:2016,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
       common/calc/
@@ -14538,9 +14539,12 @@ c         method 2
         statax = max(0.0d0,statax - regcr)
         statax = max(0.0d0,statax - excred)
         if(mst.eq.2) call ohjoin(data,statax,comnew,law)
-	earncr = 0
-	if(law.ge.2013) earncr = .05*comnew(59)
-	statax = statax - earncr
+c Starting 2013 nonrefundable EITC
+	earncr = 0.
+	if(law.eq.2013) earncr = .05*comnew(59)
+ 	if(law.ge.2014) earncr = .10*comnew(59)
+        if(taxinc.gt.20000.0d0) earncr = min(earncr,.05*statax)
+        statax = max(0.0d0,statax - earncr)
       endif
       return
       end
@@ -14929,8 +14933,8 @@ c Child Care Credit   2008+(child care/child tax credit)
       if(law.le.2007) then
         chcr=.2*perc2*min(comnew(53),max(0.0d0,comnew(52)-data(34)))
       else if(law.ge.2008.and.comnew(2).le.100000.and.
-     &       comnew(2).gt.0)then
-        perc = agi/comnew(2)
+     &       comnew(2).gt.0.and.agi.ge.0)then
+        perc = min(1.d0,agi/comnew(2))
 c chcare the credit for child care expenses allowed by the IRS
         chcare = min(comnew(53),max(0.0d0,comnew(52)-data(34)))
 c chtax the child tax credit allowed by the IRS
@@ -16705,7 +16709,9 @@ c old age telephone credit, for young people since 2000
       if(data(9).gt.0) then
          if(law.ge.1986.and.data(159).lt.yl(law)) telcr = phone(law)
       else
-         if(law.ge.2000.and.data(159).lt.young(law)) telcr = phone(law)
+         if(law.ge.2000) then
+	   if(data(159).lt.young(law)) telcr = phone(law)
+         endif
       endif
 c earned income credit
       earncr = 0.

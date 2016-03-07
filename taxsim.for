@@ -2723,7 +2723,7 @@ c
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,excl,altax,
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,
-     7addprf,rate,chr,statax,fica,dicare,pretax,untax,ssagi,excess,
+     7addprf,rate,chr,statax,fica,c76,pretax,untax,ssagi,excess,
      8chcred,disab,amex,ssa,tax2, telcr,capinc,tamt1,tamt2,bp,
      9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
@@ -2733,7 +2733,7 @@ c
      &amtnon,c142,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,comadd(83)
+     &amtr15,amtr25,dicare,tax3,comadd(81)
 c
       dimension data(255),dy(1997:2016),eapct(2001:2016),
      & exclds(1990:2016)
@@ -4115,7 +4115,7 @@ c      if(lawyr.le.2002.or.lawyr.ge.2015) then
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))
       endif
       chcr = chr*child
-c Indicator for Child Care Credit Phaseout
+c Indicator for Child Care Credit Phaseout!
       pchild = 0.
       rchild=0.
       if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0.and.
@@ -4247,8 +4247,9 @@ c         if(data(203).eq.3) earncr = 0
 c extnd(13) is in use for webcalc to turn off the EITC
          if(extnd(13).ne.0.0d0) earncr = 0.
 c if agep is reported 
-         if((data(205).gt.0.and.data(205).lt.25).and.lawyr.ge.1994)
-     &	 earncr = 0
+c Childless people yuonger than 25 y.o. are not eligible for the EITC
+         if((data(205).gt.0.and.data(205).lt.25).and.lawyr.ge.1994.
+     &	 and.ieic.eq.0) earncr = 0
 c         if(data(93).eq.0.and.earny.gt.0) then
 c data93 is EIC claimed by the taxpayer
 c	    earncr = 0.

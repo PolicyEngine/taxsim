@@ -16707,7 +16707,9 @@ c Renter's Rebate Claim
 c old age telephone credit, for young people since 2000
       telcr = 0.
       if(data(9).gt.0) then
-         if(law.ge.1986.and.data(159).lt.yl(law)) telcr = phone(law)
+         if(law.ge.1986) then
+	   if(data(159).lt.yl(law)) telcr = phone(law)
+         endif
       else
          if(law.ge.2000) then
 	   if(data(159).lt.young(law)) telcr = phone(law)

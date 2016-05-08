@@ -424,23 +424,20 @@ c medical deductions
      &edical = max(0.0d0,drugs+data(49)-.03*agix+data(47)-hins)
       edical=edical+hins
 c charity
-      unchar = 0.
-      cash = data(58)
-      asset=data(59)+data(60)
       if(agi.lt.0) then
         cash = 0.
         asset = 0.
       else
-        if(cash.gt..5*agi) then
-          cash = 0.5*agi
+        if(cash.gt.alim50) then
+          cash = alim50
           asset = 0.
         else
-          unchar = 0.5*agi-cash
-          asset = min(asset,0.5*agi,unchar)
+          unchar = alim50-cash
+          asset = min(asset,alim50,unchar)
           asset = max(0.0d0,asset)
         endif
       endif
-      char = cash+asset
+      char = cash + asset  
 c  casualty or theft loss
       cas = data(61)
 c  political contributions
@@ -784,7 +781,7 @@ c Charitable contributions marginal rate
       rchar=0.
       pchar=0.
       if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then
-        if(data(58).gt..5*agi) then
+        if(cash.gt..5*agi) then
          rchar=.5*rgrate
          pchar=1.
         else
@@ -2143,6 +2140,9 @@ c
 c if you paid real estate taxes in 2008 or in 2009
        if(lawyr.eq.2008.or.lawyr.eq.2009)
      &  zbr = zbr + min(data(51),data(7)*500.)
+c 2009 and 2010 additional Motor Vehicle Tax paid
+       if((lawyr.ge.2009.and.lawyr.le.2010).and.data(55).gt.0)
+     &  zbr = zbr + data(55)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
         if(lawyr.ge.1991) phasa  = phas(lawyr)
         dstdea = dstded(lawyr)
@@ -2601,24 +2601,28 @@ c Charitable contributions
       pchar2=0.
       cash = data(58)
       asset = data(59)+data(60)
+      alim50 = .5*agix
+      unchar = 0.
       if (agi.lt.0.) then
          cash = 0.
          asset = 0.
       else
-         if (cash.gt..5*agi) then
-            cash = .5*agi
+         if (cash.gt.alim50) then
+            cash = alim50
             asset = 0.
             pchar1=1
          else
-            unchar = .5*agi - cash
+            unchar = alim50 - cash
             if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
             if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
-            asset = min(asset,.3*agi,unchar)
-            asset = max(0.0d0,asset)
+c            asset = min(asset,.3*agi,unchar)
+c            asset = max(0.0d0,asset)
          endif
       endif
+      asset = min(.3*agix,asset)
+      char = min(alim50,cash+asset)      
+      char = max(0.0d0,char)
       pchar=pchar1+pchar2
-      char = cash + asset
 c Miscelleneous deduction
       misc = data(63)
       misc = max(0.0d0,misc-.02*agix)
@@ -2652,6 +2656,7 @@ c Interest deduction
       if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,data(52))
       deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
      &         persin+data(66)+xmov
+c Motor Vehicle tax is a part of itemized deductions
       if(lawyr.eq.2009.or.lawyr.eq.2010) deduc1 = deduc1+data(55)
       dedint = data(56)+busint+persin
       deduc2 = casu+edical+data(53)
@@ -2701,6 +2706,7 @@ c if extnd(8) ne 0 turns off deduction phase out
          if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
      &    and.dedphs.gt.0) pded=1
       endif 
+
       deduc = max(0.0d0,deduc1+deduc2)
 c MSF wants a limit for itemized deductions
        if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
@@ -2760,15 +2766,20 @@ c  Itemized Deductions
       cded = 0.
       yad = agi
       excess = 0.
-c     if(data(4).eq.-1) zbr = 0.
-c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if(data(4).eq.-1.or.data(4).eq.3) zbr = 0.
+      if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if(data(4).eq.1.and.data(3).eq.2) zbr = 0.
+      if(data(4).eq.2.and.data(3).eq.2) then
+         deduc = 0.
+	 deducp = 0
+      endif
       zbr = max(0.0d0,zbr+extnd(75))
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr
          excess = deduc-zbr
       else if(data(4).eq.-3) then
-c Always take deductions as max(item,zbr) if data(4)=-3
+c Always take deductions as max(item,zbr) if data(4)=3
         ded = max(deduc,zbr)
 	if(ded.ne.zbr) then
 	   cded = 1
@@ -3129,7 +3140,9 @@ c     &	  (data(50) + data(51) + misc + edical + data(54))
      &     addprf = addprf+min(.025*agix,edical)
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
-          alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)
+          alminy = max(0.0d0,agi - deducp +data(116)+ addprf)
+	  if(data(4).eq.-1.d0.and.deducp.eq.0.d0) 
+     &	  alminy = max(0.0d0,agi-data(153)+data(116)+ addprf)
 	endif
         if(almst.eq.1.0d0) alminy = alminy - data(50)
       else
@@ -3140,12 +3153,13 @@ c         if(lawyr.gt.2005) addprf = addprf - misc
          else
           addprf = data(81) + amex
           alminy = max(0.0d0,
-     &    agi - data(153)  - amex + data(116)  + addprf)
+     &    agi - data(153)  - deducp - amex + data(116)  + addprf)
          endif
         else
          if(data(4).eq.3) then
           addprf = data(81)
-          alminy = max(0.0d0,agi -data(153)+data(116) +addprf)
+c          alminy = max(0.0d0,agi -deducp -data(153)+data(116) +addprf)
+          alminy = max(0.0d0,agi - data(153) + data(116) + addprf)
          else
           if(almzbr.eq.1) then
             addprf = - data(22)+data(81)
@@ -3185,7 +3199,7 @@ c Exclusion Phase-out
         endif 
         n205 = data(205)
         if(n205.gt.0) then
-c reported primary taxpayer age
+c reported older taxpayer age
 	   if(n205.lt.nagep)
      &	   exclnt = max(0.0d0,min(exclnt,exds+earned))
         else 
@@ -3384,24 +3398,24 @@ c Indicator for Child Care Credit Phaseout!
         endif
       endif 
 c Elder credit
-      elder = data(32)
-      exagi = agi-10000./sepret
-c     if (nfile.ne.2) exagi = agi-5000.
-      if (exagi.lt.0.) exagi = 0.
-      eldlim = 2500.*2.
-      if (nfile.ne.2) goto 504
-      eldlim = 3750.*2.
-      if (data(9).eq.1.) eldlim = 2500.*2.
-      if (sepret.eq.2.) eldlim = 1875.*2.
-504   eldlim = 0.15*(eldlim-0.5*exagi)
-      eldlim = max(eldlim,0.0d0)
-c Phase out indicator for elderly credit
+c      elder = data(32)
+      elder = 0.
       pold=0.
       rold=0.
-      if(exagi.gt.0.and.eldlim.gt.0.and.elder.gt.eldlim) pold=1.
-      if (elder.gt.eldlim) elder = eldlim
-      if(pold.eq.1) rold=.5*.15*100*dagidw
-c
+      if(data(9).gt.0) then
+       exagi = max(0.0d0,agi-10000/sepret)
+       eldlim = 7500/sepret
+       if(data(7).eq.1.and.sepret.eq.1.0d0) then
+         exagi = max(0.0d0,agi-7500)
+         eldlim = 5000.
+       endif
+       elder = .15*max(0.0d0,eldlim - .5*exagi)
+c Phase out indicator for elderly credit
+       if(exagi.gt.0.and.elder.gt.0) then
+        pold=1.
+        rold=.5*.15*100*dagidw
+       endif
+      endif
 c    EARNED INCOME TAX CREDIT
 c    crmaxa = credit max      ymaxa = beginning of phaseout range
 c    rtbase = credit rate    rtless = phaseout rate
@@ -3409,7 +3423,6 @@ c    ieic = 0, 1, or 2 dependents.
 c    after 1999, income limits are indexed by 3% but rates are left unchanged
 c    data106 is children at home, data107 is children away from home
 c    AGI and EARNED are limited by amax for eligibility of EIC
-c
       earncr = 0.
       nearn=0
 c Indicator for EIC Phase-out
@@ -3486,15 +3499,17 @@ c extnd(56) turns off the smoothing of the EIC with respect to property income
 c Childless people over 65 y.o. are not eligible for the EITC
 c (if joint -- both should be aged )
 	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
-
-c if reported eitc is 0
-c         if(data(203).eq.3) earncr = 0
 c extnd(13) is in use for webcalc to turn off the EITC
          if(extnd(13).ne.0.0d0) earncr = 0.
 c if agep is reported 
-c Childless people yuonger than 25 y.o. are not eligible for the EITC
-         if((data(205).gt.0.and.data(205).lt.25).and.lawyr.ge.1994.
-     &	 and.ieic.eq.0) earncr = 0
+c Childless people younger than 25 y.o. are not eligible for the EITC
+c n205 -- the age of the older taxpayer
+c n206 -- the age of the younger taxpayer
+         n205 = data(205)
+         n206 = data(206)
+         if(((n205.lt.25.and.n205.gt.0).or.
+     &       (n205.gt.65.and.n206.lt.25.and.n206.gt.0))
+     &         .and.lawyr.ge.1994.and.ieic.eq.0) earncr = 0
 c         if(data(93).eq.0.and.earny.gt.0) then
 c data93 is EIC claimed by the taxpayer
 c	    earncr = 0.
@@ -3597,7 +3612,7 @@ c
          if(lawyr.eq.1998)  then
            edcred = data(161)
          else if(lawyr.ge.1999) then
-           life = .2*data(144)
+           life = .2*min(data(144),10000.d0)
            if(data(110).gt.0.and.
      &  	   (lawyr.le.2008.or.lawyr.gt.2017)) then
              if(data(143)/data(110).le.hplm) then

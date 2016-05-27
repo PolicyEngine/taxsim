@@ -10,6 +10,7 @@ c format to * for f2c.
       common/state/t(12)
       common /dindiv/ data
       common/calc/s(12)
+      common/agev/agep,ages
       common/comold/d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -94,7 +95,7 @@ c         stop   0611
 4     continue
       read(5,*,end=999,err=998) (x(i),i=1,nx)
       if(x(2).eq.256) then
-           write(0,*) 'TAXSIM OK (Version 9.3 20130703) ',date
+           write(0,*) 'TAXSIM OK (Version 9 20160322) ',date
            stop
       endif
       if(x(2).eq.254) goto 999
@@ -187,7 +188,7 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       endif
       data(12)  = x(9) + .001
       data(176) = data(12)
-      data(19)  = x(10)
+      data(79)  = x(10)
       data(20)  = x(11)
       data(91)  = x(12)
       data(41)  = x(13)
@@ -220,6 +221,24 @@ c x(2) is a flag identifying the first, control record if too small to be a year
       else
         data(68)  = x(22)
         data(70)  = x(21)
+      endif
+ 
+      agep = 0
+      ages = 0
+      if(x(6).gt.8) then 
+        agep=int(x(6)/100)
+        ages=int(mod(int(x(6)),100))
+        if(ages.gt.0.and.ages.lt.14) then
+          agep = agep-1
+          ages = ages+100
+        endif
+        data(205) = max(ages,agep)
+        data(206) = min(ages,agep)
+        data(9) = 0
+        if(agep.ge.65) data(9) = 1
+        if(ages.ge.65) data(9) = data(9) + 1
+        if(data(100).eq.-1)write(*,*)'age p,s ',agep,ages,data(205)
+     &,data(206)
       endif
       call check(idtl,mtr,x,nx,data)
 
@@ -271,7 +290,7 @@ c        if(data(100).eq.-1) write(0,*) ' base calculation '
 110      continue
          if(data(100).le.-1) then
             write(0,*) ' comnew='
-            write(0,'(18(10f8.0/)//)') (d(i),i=1,180)
+            write(0,'(21(10f8.0/)//)') (d(i),i=1,210)
             write(0,'(6f10.2)') s
          endif
          s(1) = data159
@@ -346,9 +365,10 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
       subroutine check(idtl,mtr,x,nx,data)
       implicit double precision(a-h,o-z)
       dimension x(nx),data(255)
+      common/agev/agep,ages
       common/nrecc/nrec
       if(idtl.eq.5) then
-        write(6,*) 'NBER TAXSIM Model v9.7',mtr
+        write(6,*) 'NBER TAXSIM Model v9 (20160322)',mtr
          iext1 = x(4)
         if(mtr.eq.85) then
           write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
@@ -372,7 +392,7 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
         write(6,2) '   3. State Code:           ',  x(3)
         write(6,2) '   4. Marital Status:       ',  x(4)
         write(6,2) '   5. Dependent Exemptions: ',  x(5)
-        write(6,2) '   6. Age Exemptions:       ',  x(6)
+        write(6,2) '   6. Age of taxpayer(s)"   ',  agep,ages
         write(6,2) '   7. Wages (Primary):      ',  x(7)
         write(6,2) '   8. Wages (Spouse):       ',  x(8)
         write(6,2) '   9. Dividend Income:      ',  x(9)
@@ -430,8 +450,13 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
 
-      if(x(6).ne.0.and.x(6).ne.1.and.x(6).ne.2) then
-         write(0,*) 'Should be 0,1 or 2 aged taxpayers:',x(6)
+      if(agep.lt.0.or.agep.gt.114) then
+         write(0,*) 'Unbelievable agep:',agep,' from',x(6)
+         goto 8
+      endif
+
+      if(ages.lt.0.or.agep.gt.114) then
+         write(0,*) 'Unbelievable ages:',ages,' from',x(6)
          goto 8
       endif
 
@@ -465,6 +490,11 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       if(x(4).ne.2.and.x(7).ne.0.and.x(8).ne.0) then
          write(0,*) 'Non-joint return with 2 wage-earners'
          write(0,*) 'Separate filers should report only own income'
+         goto 8
+      endif
+      if(ages.gt.0.and.agep.gt.0.and.x(4).ne.2) then
+         write(0,*) 'Non-joint return with age of secondary taxpayer'
+         write(0,*) 'Ages ',ages
          goto 8
       endif
       do 10 i=4,nx
@@ -501,6 +531,7 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/newshr/comnew(255)
 
+      if(data(100).lt.0)write(0,*)'d205,6tcalc',data(205),data(206)
 c Compulsory itemization
       if(extnd(51).eq.0.or.extnd(51).eq.1) then
         data(4) = -1
@@ -534,6 +565,7 @@ c If itemization is better, use it
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data(50)=0.
+      if(data(100).lt.0)write(0,*)"data205,6tcalc2",data(205),data(206)
       call nlaw(data,lawyr)
       if(extnd(50).eq.1.) then
         call statax(data,lawyr,comnew)
@@ -557,16 +589,15 @@ c If itemization is better, use it
           data(50)=max(saletx(data,lawyr),comnew(74),0.d0)
         endif
         if(data(100).le.-3) then 
-          write(0,1)(data(j),j=1,180),(comnew(j),j=1,180)
+          write(0,1)(data(j),j=1,210),(comnew(j),j=1,180)
           write(0,'(6f10.2)') st
         endif
 10    continue
 11    continue
-      if(data(100).le.-2) write(0,*) 'c66 = ',comnew(66)
       call sstax(data,lawyr)
-      if(data(100).le.-2)write(0,1)(data(i),i=1,180),(comnew(i),i=
-     & 1,160)
-1     format(16(10f10.2/)///18(10f10.2/)///)
+      if(data(100).le.-2)write(0,1)(data(i),i=1,210),(comnew(i),i=
+     & 1,180)
+1     format(21(10f10.2/)///18(10f10.2/)///)
       if(data(100).eq.-1)write(0,*) 'sales tax allowed ',st
       return
       end
@@ -609,7 +640,7 @@ c If itemization is better, use it
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
-     &   d(76), d(51), d(81), d(93), d(53), 
+     &   d(174), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
       elseif(idtl.eq.3) then
@@ -617,7 +648,7 @@ c If itemization is better, use it
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
-     &   d(76), d(51), d(81), d(93), d(53), 
+     &   d(174), d(51), d(81), d(93), d(53), 
      &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(0,*) 'd(1)',d(1)
@@ -671,7 +702,7 @@ c If itemization is better, use it
      &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
         if(data(101).eq.2001)
      &  write(*,21) '      (Includes 2001 Rate Reduction Credit)'
-        write(*,2) '  20. Exemption Surtax 88-96    ',  d(76),c(76)
+        write(*,2) '  20. Exemption Surtax 88-96    ',  d(174),c(174)
         write(*,2) '  21. General Tax Credit 75-78  ',  d(51),c(51)
         if(int(data(208)).eq.0) then
         write(*,2) '  22. Child Tax Credit*17/22 98+',  d(81),c(81)
@@ -688,7 +719,7 @@ c If itemization is better, use it
         write(*,2) '  27. AMT                       ',  d(70),c(70)
         if(lawyr.eq.2006.and.d(86)+c(86).gt.0)
      &  write(*,2) '      Telephone Tax Refund      ',  d(86),c(86)
-        write(*,2) '  XX  Net Investment Income Tax ',  d(76),c(76)
+        write(*,2) '  XX  Net Investment Income Tax ',  d(173),c(173)
         write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
         write(*,2) '  29. FICA                      ',  d(75),c(75)
         if(data(6).ne.0) then
@@ -1179,23 +1210,20 @@ c medical deductions
      &edical = max(0.0d0,drugs+data(49)-.03*agix+data(47)-hins)
       edical=edical+hins
 c charity
-      unchar = 0.
-      cash = data(58)
-      asset=data(59)+data(60)
       if(agi.lt.0) then
         cash = 0.
         asset = 0.
       else
-        if(cash.gt..5*agi) then
-          cash = 0.5*agi
+        if(cash.gt.alim50) then
+          cash = alim50
           asset = 0.
         else
-          unchar = 0.5*agi-cash
-          asset = min(asset,0.5*agi,unchar)
+          unchar = alim50-cash
+          asset = min(asset,alim50,unchar)
           asset = max(0.0d0,asset)
         endif
       endif
-      char = cash+asset
+      char = cash + asset  
 c  casualty or theft loss
       cas = data(61)
 c  political contributions
@@ -1539,7 +1567,7 @@ c Charitable contributions marginal rate
       rchar=0.
       pchar=0.
       if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then
-        if(data(58).gt..5*agi) then
+        if(cash.gt..5*agi) then
          rchar=.5*rgrate
          pchar=1.
         else
@@ -2898,6 +2926,9 @@ c
 c if you paid real estate taxes in 2008 or in 2009
        if(lawyr.eq.2008.or.lawyr.eq.2009)
      &  zbr = zbr + min(data(51),data(7)*500.)
+c 2009 and 2010 additional Motor Vehicle Tax paid
+       if((lawyr.ge.2009.and.lawyr.le.2010).and.data(55).gt.0)
+     &  zbr = zbr + data(55)
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
         if(lawyr.ge.1991) phasa  = phas(lawyr)
         dstdea = dstded(lawyr)
@@ -3356,24 +3387,28 @@ c Charitable contributions
       pchar2=0.
       cash = data(58)
       asset = data(59)+data(60)
+      alim50 = .5*agix
+      unchar = 0.
       if (agi.lt.0.) then
          cash = 0.
          asset = 0.
       else
-         if (cash.gt..5*agi) then
-            cash = .5*agi
+         if (cash.gt.alim50) then
+            cash = alim50
             asset = 0.
             pchar1=1
          else
-            unchar = .5*agi - cash
+            unchar = alim50 - cash
             if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
             if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
-            asset = min(asset,.3*agi,unchar)
-            asset = max(0.0d0,asset)
+c            asset = min(asset,.3*agi,unchar)
+c            asset = max(0.0d0,asset)
          endif
       endif
+      asset = min(.3*agix,asset)
+      char = min(alim50,cash+asset)      
+      char = max(0.0d0,char)
       pchar=pchar1+pchar2
-      char = cash + asset
 c Miscelleneous deduction
       misc = data(63)
       misc = max(0.0d0,misc-.02*agix)
@@ -3407,6 +3442,7 @@ c Interest deduction
       if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,data(52))
       deduc1 = char+sttax+data(51)+data(54)+data(56)+misc+busint+
      &         persin+data(66)+xmov
+c Motor Vehicle tax is a part of itemized deductions
       if(lawyr.eq.2009.or.lawyr.eq.2010) deduc1 = deduc1+data(55)
       dedint = data(56)+busint+persin
       deduc2 = casu+edical+data(53)
@@ -3456,6 +3492,7 @@ c if extnd(8) ne 0 turns off deduction phase out
          if((pchar.eq.1.or.pmisc.eq.1).and.dedphs.eq.dlim2.
      &    and.dedphs.gt.0) pded=1
       endif 
+
       deduc = max(0.0d0,deduc1+deduc2)
 c MSF wants a limit for itemized deductions
        if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
@@ -3515,15 +3552,20 @@ c  Itemized Deductions
       cded = 0.
       yad = agi
       excess = 0.
-c     if(data(4).eq.-1) zbr = 0.
-c     if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if(data(4).eq.-1.or.data(4).eq.3) zbr = 0.
+      if(data(4).eq.-2.or.data(4).eq.3) deduc = 0.
+      if(data(4).eq.1.and.data(3).eq.2) zbr = 0.
+      if(data(4).eq.2.and.data(3).eq.2) then
+         deduc = 0.
+	 deducp = 0
+      endif
       zbr = max(0.0d0,zbr+extnd(75))
       if ((deduc.gt.zbr.and.data(4).ge.0).or.data(4).eq.-1) then
          cded = 1.
          yad = yad-deduc+zbr
          excess = deduc-zbr
       else if(data(4).eq.-3) then
-c Always take deductions as max(item,zbr) if data(4)=-3
+c Always take deductions as max(item,zbr) if data(4)=3
         ded = max(deduc,zbr)
 	if(ded.ne.zbr) then
 	   cded = 1
@@ -3884,7 +3926,9 @@ c     &	  (data(50) + data(51) + misc + edical + data(54))
      &     addprf = addprf+min(.025*agix,edical)
 c         if(lawyr.gt.2005) addprf = addprf - misc
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs
-          alminy = max(0.0d0,agi - deduc - dedphs+data(116)+ addprf)
+          alminy = max(0.0d0,agi - deducp +data(116)+ addprf)
+	  if(data(4).eq.-1.d0.and.deducp.eq.0.d0) 
+     &	  alminy = max(0.0d0,agi-data(153)+data(116)+ addprf)
 	endif
         if(almst.eq.1.0d0) alminy = alminy - data(50)
       else
@@ -3895,12 +3939,13 @@ c         if(lawyr.gt.2005) addprf = addprf - misc
          else
           addprf = data(81) + amex
           alminy = max(0.0d0,
-     &    agi - data(153)  - amex + data(116)  + addprf)
+     &    agi - data(153)  - deducp - amex + data(116)  + addprf)
          endif
         else
-         if(data(4).eq.3) then
+         if(data(4).eq.3.0d0.or.data(4).eq.-1.0d0) then
           addprf = data(81)
-          alminy = max(0.0d0,agi -data(153)+data(116) +addprf)
+c          alminy = max(0.0d0,agi -deducp -data(153)+data(116) +addprf)
+          alminy = max(0.0d0,agi - data(153) + data(116) + addprf)
          else
           if(almzbr.eq.1) then
             addprf = - data(22)+data(81)
@@ -3940,7 +3985,7 @@ c Exclusion Phase-out
         endif 
         n205 = data(205)
         if(n205.gt.0) then
-c reported primary taxpayer age
+c reported older taxpayer age
 	   if(n205.lt.nagep)
      &	   exclnt = max(0.0d0,min(exclnt,exds+earned))
         else 
@@ -3959,7 +4004,8 @@ c not reported primary taxpayer age but is a dependent
 c	 g1250 = 0.
 c	 if(data(115).gt.0) g1250 = data(115)
 c         cglong = max(0.0d0,ltg - g1250)
-         cglong = max(0.0d0,ltg-data(138)-data(115)+data(182)-data(117))
+         cglong = 
+     &	 max(0.0d0,ltg-data(138)-data(115)-max(0.0d0,data(117)))
          if(alminc-cglong.gt.almsp/sepret) then
             almrat = almr2
             almbak = (almr2-almr1)*almsp/sepret
@@ -4009,6 +4055,36 @@ c	 xl39 = min(xl37+xl38,ltg)
 	 xl40 = min(alminc,xl39)
 	 xl41 = alminc - xl40
       	 amtnon = xl41
+         if(lawyr.le.2000) then
+c line-by-line 2000Form6251
+	    xl20d = ltg
+	    xl21d = data(138)
+	    xl22d = max(0.0d0,xl20d - xl21d)
+	    xl23d = max(0.0d0,data(68) + data(117))
+            xl24d = max(0.0d0,min(data(117),xl23d))
+	    xl25d = data(115)
+	    xl26d = xl24d + xl25d
+	    xl27d = max(0.0d0,xl22d - xl26d)
+	    xl28d = max(0.0d0,taxinc - xl27d)
+	    xl29d = min(brac15,taxinc)
+	    xl30d = min(xl28d,xl29d)
+	    xl31d = max(0.0d0,taxinc - xl22d)
+	    xl32d = max(xl30d,xl31d)
+	    xl34d = xl29d
+	    xl35d = xl30d
+	    xl36d = xl34d - xl35d
+	    xl29 = alminc
+	    xl30 = xl27d
+	    xl31 = xl25d
+	    xl32 = xl30 + xl31
+	    xl33 = xl22d
+	    xl34 = min(xl32,xl33)
+	    if(data(18).gt.0.0d0) then
+	      amtnon = max(0.0d0,alminc - data(18))
+            else
+	      amtnon = max(0.0d0,alminc - xl34)
+	    endif  
+         endif
 	 if(amtnon.le.almsp/sepret) then
 	   tamt1 = almr1*amtnon
          else
@@ -4026,8 +4102,23 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
          endif
 	 xl43 = brac15
 c line14 from sch D worksheet
-	  xl9d = ltg - data(176)
-          xl10d = ltg
+          if(data(138).gt.1.0d0) then
+            xl2d = data(176)
+            xl3d = data(138)
+c            xl4 = max(0.0d0,data(176)-data(138))+
+c     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+            xl4d = 0    
+	    xl5d = max(0.0d0,xl3d - xl4d)
+            xl6d = max(0.0d0,xl2d - xl5d)
+	    xl7d = min(data(70),data(70)+data(68))+data(18)
+            xl8d = min(xl3d,xl4d)
+	    xl9d = max(0.0d0,xl7d-xl8d)
+	    xl10d = xl6d + xl9d
+          else  
+            xl6d = data(176)
+	    xl9d = ltg - xl6d
+            xl10d = ltg
+          endif
 	  xl11d = max(0.0d0,data(115))
 	  xl12d = min(xl11d,xl9d)
 	  xl13d = xl10d - xl12d
@@ -4040,6 +4131,19 @@ c line14 from sch D worksheet
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
 c         amtr25 = .25*(min(ltg,alminc) - xl46)
          amtr25 = .25*(alminc-amtnon-xl47-(xl46 - min(xl45,xl46)))
+	 if(lawyr.le.2000) then
+            xl37 = xl36d
+	    xl38 = min(alminc,xl30,xl37)
+            amtr5 = cgrat1*xl38
+            xl40 = min(alminc,xl30)
+	    xl41 = xl38
+	    xl42 = xl40 - xl41
+            amtr15 = cgrate*xl42
+            xl44 = alminc 
+	    xl45 = amtnon +xl38 + xl42
+            xl46 = max(0.0d0,xl44 - xl45)
+            amtr25 = .25*xl46
+	 endif
 	 if(taxinc.le.0.0d0) amtr25 = 0.
 	 tamt2 = amtr5 + amtr15 + amtr25
          if(lawyr.ge.2013) tamt2 = tamt2 + addtax
@@ -4052,7 +4156,7 @@ c           else
 c             topbrk = 450000*xndx/xndxa(2013)/sepret
 c           endif
 c	   addamt = 0.
-c	   cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
+c	   cglong = max(0.0d0,ltg-data(138)-data(115))
 c           if(taxinc-cglong.gt.topbrk) then
 c             addamt = .05*ltg
 c           else if (taxinc.gt.topbrk) then
@@ -4139,24 +4243,24 @@ c Indicator for Child Care Credit Phaseout!
         endif
       endif 
 c Elder credit
-      elder = data(32)
-      exagi = agi-10000./sepret
-c     if (nfile.ne.2) exagi = agi-5000.
-      if (exagi.lt.0.) exagi = 0.
-      eldlim = 2500.*2.
-      if (nfile.ne.2) goto 504
-      eldlim = 3750.*2.
-      if (data(9).eq.1.) eldlim = 2500.*2.
-      if (sepret.eq.2.) eldlim = 1875.*2.
-504   eldlim = 0.15*(eldlim-0.5*exagi)
-      eldlim = max(eldlim,0.0d0)
-c Phase out indicator for elderly credit
+c      elder = data(32)
+      elder = 0.
       pold=0.
       rold=0.
-      if(exagi.gt.0.and.eldlim.gt.0.and.elder.gt.eldlim) pold=1.
-      if (elder.gt.eldlim) elder = eldlim
-      if(pold.eq.1) rold=.5*.15*100*dagidw
-c
+      if(data(9).gt.0) then
+       exagi = max(0.0d0,agi-10000/sepret)
+       eldlim = 7500/sepret
+       if(data(9).eq.1.0d0.and.data(3).ne.2.0d0) then
+         exagi = max(0.0d0,agi-7500)
+         eldlim = 5000.
+       endif
+       elder = .15*max(0.0d0,eldlim - .5*exagi)
+c Phase out indicator for elderly credit
+       if(exagi.gt.0.and.elder.gt.0) then
+        pold=1.
+        rold=.5*.15*100*dagidw
+       endif
+      endif
 c    EARNED INCOME TAX CREDIT
 c    crmaxa = credit max      ymaxa = beginning of phaseout range
 c    rtbase = credit rate    rtless = phaseout rate
@@ -4164,7 +4268,6 @@ c    ieic = 0, 1, or 2 dependents.
 c    after 1999, income limits are indexed by 3% but rates are left unchanged
 c    data106 is children at home, data107 is children away from home
 c    AGI and EARNED are limited by amax for eligibility of EIC
-c
       earncr = 0.
       nearn=0
 c Indicator for EIC Phase-out
@@ -4241,15 +4344,17 @@ c extnd(56) turns off the smoothing of the EIC with respect to property income
 c Childless people over 65 y.o. are not eligible for the EITC
 c (if joint -- both should be aged )
 	 if(data(9).ge.data(7).and.ieic.eq.0) earncr = 0.
-
-c if reported eitc is 0
-c         if(data(203).eq.3) earncr = 0
 c extnd(13) is in use for webcalc to turn off the EITC
          if(extnd(13).ne.0.0d0) earncr = 0.
 c if agep is reported 
-c Childless people yuonger than 25 y.o. are not eligible for the EITC
-         if((data(205).gt.0.and.data(205).lt.25).and.lawyr.ge.1994.
-     &	 and.ieic.eq.0) earncr = 0
+c Childless people younger than 25 y.o. are not eligible for the EITC
+c n205 -- the age of the older taxpayer
+c n206 -- the age of the younger taxpayer
+         n205 = data(205)
+         n206 = data(206)
+         if(((n205.lt.25.and.n205.gt.0).or.
+     &       (n205.gt.65.and.n206.lt.25.and.n206.gt.0))
+     &         .and.lawyr.ge.1994.and.ieic.eq.0) earncr = 0
 c         if(data(93).eq.0.and.earny.gt.0) then
 c data93 is EIC claimed by the taxpayer
 c	    earncr = 0.
@@ -4346,25 +4451,27 @@ c Additional Child Tax Credit
          chcred = ctcred
 	 chcred = (1-extnd(15))*chcred
 c         if(extnd(15).ne.0.0d0) chcred = 0.
-c
-c education credit gotten from imputed value for 1998- data(161)
-c
+c Education Crd
          if(lawyr.eq.1998)  then
-           edcred = data(161)
+           edcred = data(143)+.2*data(144)
          else if(lawyr.ge.1999) then
-           life = .2*data(144)
-           if(data(110).gt.0.and.
-     &  	   (lawyr.le.2008.or.lawyr.gt.2017)) then
-             if(data(143)/data(110).le.hplm) then
-                hope = data(143)
-             else
-                colc = min(2*hplm*data(110),data(143))
-                cold = min(hplm*data(110),colc)
-                hope = .5*(colc + cold)
-             endif
-           endif
+	   xlim = 10000.
+	   if(lawyr.le.2002) xlim = 5000.
+           life = .2*min(data(144),xlim)
+c           if(data(110).gt.0.and.
+c     &  	   (lawyr.le.2008.or.lawyr.gt.2017)) then
+c             if(data(143)/data(110).le.hplm) then
+c                hope = data(143)
+c             else
+c                colc = min(2*hplm*data(110),data(143))
+c                cold = min(hplm*data(110),colc)
+c                hope = .5*(colc + cold)
+c             endif
+c           endif
 c ARRA 2009 - American Opportunity Credit 
-           if(lawyr.ge.2009.and.lawyr.le.2017) hope = data(143) 
+c           if(lawyr.ge.2009.and.lawyr.le.2017) hope = data(143) 
+
+	   hope = data(143) 
 	   if(sepret.eq.2) then
 	      hope = .5*hope
 	      life = .5*life
@@ -4372,19 +4479,20 @@ c ARRA 2009 - American Opportunity Credit
            hoperf = 0.
 	   if(lawyr.ge.2009.and.data(158).gt.0.0d0) hoperf = .4*hope
 	   hope = hope - hoperf
+   	   edcred = hope+life
+         endif
 c  Stacking Credits: old credits first, child and education credits last
-           oldcr = 
-     &	   chcr+elder+data(33)+data(35)+data(37)+data(38)+data(40)
-	   edcred = hope+life
-           newcr = edcred+chcred
-           totcr = newcr+oldcr
-           if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
+c           oldcr = 
+c     &	   chcr+elder+data(33)+data(35)+data(37)+data(38)+data(40)
+         oldcr = chcr+elder+data(35)+data(38)+data(40)
+         newcr = edcred+chcred
+         totcr = newcr+oldcr
+         if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
 c tax after old ref + child + life credits
               taxtmp = max(0.0d0,taxbca-totcr)
               edcred = taxbca - taxtmp
 	      if(life.eq.0.0d0) hope = edcred
 	      if(hope.eq.0.0d0) life = edcred
-           endif
          endif
 	 phase1 = 40000.*data(7)
          phase2 = 50000.*data(7)
@@ -4396,7 +4504,7 @@ c tax after old ref + child + life credits
             phase1 = edphls(lawyr)
             phase2 = edphhs(lawyr)
            endif
-         else
+         else if(lawyr.gt.2016) then
            if(mstat.eq.2) then
             phase1 = edphlm(2016)*xndxa(lawyr)/xndxa(2016)
             phase2 = edphhm(2016)*xndxa(lawyr)/xndxa(2016)
@@ -5316,11 +5424,12 @@ c
       endif
 c calculations line-by-line Schedule D for the year 1999
       if(ltg.gt.0) then
+c data18 is non-schedule D capital gains in agi
          xlin20 = ltg
          xlin21 = data(138)
          xlin22 = max(0.0d0,xlin20-xlin21)
          xlin23 = max(0.0d0,data(68)+data(117))
-         xlin24 = min(data(117),xlin23)
+         xlin24 = max(0.0d0,min(data(117),xlin23))
          xlin25 = data(115)
          xlin26 = xlin25 + xlin24
          xlin27 = max(0.0d0,xlin22-xlin26)
@@ -5329,6 +5438,11 @@ c calculations line-by-line Schedule D for the year 1999
          xlin30 = min(xlin28,xlin29)
          xlin31 = max(0.0d0,taxinc-xlin22)
          xlin32 = max(xlin30,xlin31)
+         if(ltg.eq.data(18).and.data(18).gt.0) then 
+c Capital gain tax worksheet
+	   w3 = max(0.0d0,taxinc - data(18))
+           xlin32 = w3
+         endif 
          acc = 0.
          itab = ibeg(nfile)
          faster = xlin32*sepret
@@ -5343,9 +5457,30 @@ c calculations line-by-line Schedule D for the year 1999
          if(taxng.le.0) rate=0.
          bpng = toptab(itab-1)
          xlin36 = max(0.0d0,xlin29-xlin28)
+         if(ltg.eq.data(18).and.data(18).gt.0) then 
+c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
+           w5 = min(brac15,taxinc)
+	   if(w3.ge.w5) then 
+	      w7 = 0.
+           else
+              w6 = w3
+              w7 = max(0.0d0,w5 - w6)
+           endif
+           xlin37 = w7
+         endif 
          schd10 = .1*xlin36
          xlin38 = min(taxinc,xlin27)
          xlin40 = xlin38 - xlin36
+         if(ltg.eq.data(18).and.data(18).gt.0) then 
+c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
+           if(data(18).eq.w7) then
+	     w11 = 0.
+           else
+	     w9 = min(taxinc,data(18))
+             w11 = max(0.0d0,w9 - w7)
+           endif
+           xlin40 = w11
+         endif 
          schd20 = .2*xlin40
          xlin42 = min(xlin22,xlin25)
          xlin43 = xlin22 + xlin32
@@ -5355,6 +5490,10 @@ c calculations line-by-line Schedule D for the year 1999
          xlin49 = xlin32+xlin36+xlin40+xlin46
          xlin50 = taxinc-xlin49
          schd28 = .28*xlin50
+         if(ltg.eq.data(18).and.data(18).gt.0) then 
+c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
+           schd28 = 0
+         endif 
          taxltg = schd10 + schd20 + schd25 + schd28
       endif
       if(regtax.lt.taxng+taxltg) then
@@ -5368,6 +5507,7 @@ c     comnew(96) =regtax-tax
 c
       return
       end
+c
 c
 c   ****************************************************************************
 c      TRA2001
@@ -5556,11 +5696,20 @@ c percentage points from the tax rate
       do 360 i = 1,nmax
           tmrtab(i) = max(0.0d0,tmrtab(i) - extnd(60)) 
 360   continue
+      if(extnd(48).gt.0.and.lawyr.eq.2005) then
+c extnd48 changes the top rate a little for the year 2005
+          do 999 j= 0,2
+999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
+      endif
+      taxltg = 0.
+      sch10 = 0
+      sch20 = 0
+      sch25 = 0
+      sch28 = 0
+      r10 = 0.
+      r20 = 0.
+c Regular Tax calculation
       acc = 0.
-c     cglong = max(0.0d0,ltg-data(138)-data(115)+data(182))
-      cglong = max(0.0d0,ltg-data(115))
-      taxin9 = max(0.0d0,taxinc-cglong)
-c
       itab = ibeg(nfile)  
       itab0 = itab+1
       faster = taxinc*sepret
@@ -5574,9 +5723,9 @@ c
       regtax = (acc+regrat*(faster-toptab(itab-1)))/sepret
       bp = toptab(itab-1)
       if(taxinc.eq.0.0d0) regrat = tmrtab(itab0)*ratmul
-c      if(taxinc.le.0) regrat = 0.
       if(regtax.le.0.0d0) regtax = 0.
       comnew(153) = regrat*100 
+      tax = regtax
 c brac15 definition
       if(nfile.eq.1) then
           brac15 = toptab(17)
@@ -5587,187 +5736,177 @@ c brac15 definition
       else
           brac15 = toptab(3)/sepret
       endif
-c
-      acc = 0.
-      itab = ibeg(nfile)
-c non-gain taxable income
-      faster = taxin9*sepret
-c      if(data(115).gt.0) then
-c         if(taxinc.gt.cglong) then  
-c           faster = max(0.0d0,taxinc-cglong)*sepret
-c         else
-c            faster = min(brac15,taxin9)*sepret
-c        endif
-c      endif
-c
-
-10    itab = itab+1
-      if (faster.le.toptab(itab)) goto 200
-      rate = tmrtab(itab)*ratmul
-      if(rate.ge..27.and.rate.le..29) 
-     &  at28 = (faster-toptab(itab-1))/sepret
-      acc = acc+rate*(toptab(itab)-toptab(itab-1))
-      goto 10
-200   continue
-      rate = tmrtab(itab)*ratmul
-c      if(rate.ge..27.and.rate.le..29) 
-c     &  at28 = (faster-toptab(itab-1))/sepret
-      taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
-      bpng = toptab(itab-1)
-      if(taxin9.le.0) rate = 0.
-      if(taxng.le.0) taxng = 0.
-c  if rate eq .15, then taxin9 is below the 15% bracket
-c
-      taxltg = 0.
-      sch10 = 0
-      sch20 = 0
-      sch25 = 0
-      r10 = 0.
-      r20 = 0.
-      if(taxinc.gt.0.and.ltg.gt.0) then
-       cgrat1 = .1*cgmul
-       cgrate = .2*cgmul
-       if(egtrra.eq.1) lawend = 2008
+c Capital Gain rates definition
+      cgrat1 = .1*cgmul
+      cgrate = .2*cgmul
+      if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and reconciliation Act of 2005
-       if(lawyr.ge.2003) then
+      if(lawyr.ge.2003) then
            cgrat1 = .05*cgmul
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*cgmul
-       endif
+      endif
 c Mark Wilhelm special amounts
-       if(iwil.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
+      if(iwil.ne.0.and.(lawyr.eq.2004.or.lawyr.eq.2005)) then
         cgrat1 = .1 
         cgrate = .2
-       endif
-       sch10=cgrat1*(max(0.0d0,min(taxinc,brac15)-taxin9))
-       sch20= cgrate*max(0.0d0,
-     & (min(taxinc,cglong)-max(0.0d0,min(taxinc,brac15)-taxin9)))
-       if(data(115).gt.0) then
-           sch25=.25*max(0.0d0,data(115)-faster-cglong+taxinc)
-           sch20= cgrate*max(0.0d0,
-     &(min(taxinc,cglong-data(115))-
-     & max(0.0d0,min(taxinc,brac15)-taxin9)))
-       endif
-       taxltg=sch10+sch20+sch25
-       if(extnd(48).gt.0.and.lawyr.eq.2005) then
-c extnd48 changes the top rate a little for the year 2005
-          do 999 j= 0,2
-999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
-       endif
-       if(lawyr.eq.2003) then
+      endif
+c 2001 and 2002 tax special tax calculation      
+      if(lawyr.le.2002) then
+	 xl4 = max(0.0d0,ltg - data(138))
+	 xl5 = max(0.0d0,data(68)+data(117))
+	 xl6 = max(0.0d0,min(xl5,data(117)))
+	 xl9 = max(0.0d0,xl4-xl6-data(115))
+	 xl10 = max(0.0d0,taxinc - xl9)
+	 xl12 = min(xl10,brac15)
+	 xl13 = max(0.0d0,taxinc - xl4)
+	 taxin9 = max(xl12,xl13)
+c taxng calculation
+         acc = 0.
+         itab = ibeg(nfile)
+         faster = taxin9*sepret
+10       itab = itab+1
+         if (faster.le.toptab(itab)) goto 200
+         rate = tmrtab(itab)*ratmul
+         if(rate.ge..27.and.rate.le..29) 
+     &   at28 = (faster-toptab(itab-1))/sepret
+         acc = acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 10
+200      continue
+         rate = tmrtab(itab)*ratmul
+         taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+         bpng = toptab(itab-1)
+         if(taxin9.le.0) rate = 0.
+         if(taxng.le.0) taxng = 0.
+c  if rate eq .15, then taxin9 is below the 15% bracket
+	 xl16 = max(0.0d0,brac15-xl12)
+         sch10 = cgrat1*xl16
+	 xl22 = min(taxinc,xl9)
+	 xl24 = max(0.0d0,xl22 - xl16)
+	 sch20 = cgrate*xl24
+	 xl26 = min(xl4,data(115))
+	 xl27 = xl4+taxin9
+	 xl29 = max(0.0d0,xl27-taxinc)
+         xl30 = max(0.0d0,xl26-xl29)
+	 sch25 = .25*xl30
+	 xl33 = taxinc-(taxin9+xl16+xl24+xl30)
+	 sch28 = .28*max(0.0d0,xl33)
+	 taxltg=sch10+sch20+sch25+sch28
+      endif
+      if(lawyr.eq.2003) then
 c line-by-line 2003 sch D calculations
-          xl1 = taxinc
-	  xl6 = data(176)
-          xl9 = max(0.0d0,comnew(6))  
- 	  xl10 = ltg
-          xl11 = max(0.0d0,data(115)+data(117))          
-          xl12 = min(xl9,xl11)
-	  xl13 = xl10 - xl12
-	  xl14 = max(0.0d0,xl1 - xl13)
-	  xl15 = min(taxinc,brac15)
-          xl16 = min(xl14,xl15)
-	  xl17 = max(0.0d0,xl1 - xl10)
-	  xl18 = max(xl16,xl17)
-	  xl19 = xl15 - xl16
-	  xl20 = xl6
-	  xl21 = min(xl19,xl20)
-          sch5 = .05*xl21
-	  xl23 = xl19 - xl21
-          sch10 = .1*xl23
-	  xl29 = min(xl1,xl13)
-	  xl31 = max(0.0d0,xl29 - xl19)
-	  xl32 = data(176)
-	  xl34 = xl32 - xl21
-	  xl35 = min(xl31,xl34)
-	  sch15 = .15*xl35
-	  xl37 = xl31 - xl35
-	  sch20 = .2*xl37
-	  xl39 = min(xl9,max(0.0d0,data(115)))
-          xl40 = xl10 + xl18
-	  xl41 = xl1
-	  xl42 = max(0.0d0,xl40 - xl41)
-	  xl43 = max(0.0d0,xl39 - xl42)
-	  sch25 = .25*xl43
-          xl46 = xl1 - xl18 - xl19 - xl31 - xl43
-	  sch28 = .28*xl46
-	  taxltg = sch5+sch10+sch15+sch20+sch25+sch28
+         xl1 = taxinc
+	 xl6 = data(176)
+         xl9 = max(0.0d0,comnew(6))  
+ 	 xl10 = ltg
+         xl11 = max(0.0d0,data(115)+data(117))          
+         xl12 = min(xl9,xl11)
+	 xl13 = xl10 - xl12
+	 xl14 = max(0.0d0,xl1 - xl13)
+	 xl15 = min(taxinc,brac15)
+         xl16 = min(xl14,xl15)
+	 xl17 = max(0.0d0,xl1 - xl10)
+	 xl18 = max(xl16,xl17)
+	 xl19 = xl15 - xl16
+	 xl20 = xl6
+	 xl21 = min(xl19,xl20)
+         sch5 = .05*xl21
+	 xl23 = xl19 - xl21
+         sch10 = .1*xl23
+	 xl29 = min(xl1,xl13)
+	 xl31 = max(0.0d0,xl29 - xl19)
+	 xl32 = data(176)
+	 xl34 = xl32 - xl21
+	 xl35 = min(xl31,xl34)
+	 sch15 = .15*xl35
+	 xl37 = xl31 - xl35
+	 sch20 = .2*xl37
+	 xl39 = min(xl9,max(0.0d0,data(115)))
+         xl40 = xl10 + xl18
+	 xl41 = xl1
+	 xl42 = max(0.0d0,xl40 - xl41)
+	 xl43 = max(0.0d0,xl39 - xl42)
+	 sch25 = .25*xl43
+         xl46 = xl1 - xl18 - xl19 - xl31 - xl43
+	 sch28 = .28*xl46
+	 taxltg = sch5+sch10+sch15+sch20+sch25+sch28
 c non-gain taxable income for 2003
-  	  faster = xl18*sepret
-          acc = 0.
-          itab = ibeg(nfile)
-2003      itab = itab+1
-          if (faster.le.toptab(itab)) goto 203
-          rate = tmrtab(itab)*ratmul
-          acc = acc+rate*(toptab(itab)-toptab(itab-1))
-          goto 2003
-203       continue
-          rate = tmrtab(itab)*ratmul
-          taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
-          bpng = toptab(itab-1)
-          if(faster.le.0) rate = 0.
-          if(taxng.le.0) taxng = 0.
-       endif
-       if(lawyr.ge.2004) then
+  	 faster = xl18*sepret
+         acc = 0.
+         itab = ibeg(nfile)
+2003     itab = itab+1
+         if (faster.le.toptab(itab)) goto 203
+         rate = tmrtab(itab)*ratmul
+         acc = acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 2003
+203      continue
+         rate = tmrtab(itab)*ratmul
+         taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+         bpng = toptab(itab-1)
+         if(faster.le.0) rate = 0.
+         if(taxng.le.0) taxng = 0.
+      endif
+      if(lawyr.ge.2004) then
 c line-by-line calculations for the year 2004
-          if(data(138).gt.1.0d0) then
+         if(data(138).gt.1.0d0) then
             xl2 = data(176)
             xl3 = data(138)
 c            xl4 = max(0.0d0,data(176)-data(138))+
-c     &	  max(0.0d0,min(data(70),data(70)+data(68))-data(185))
+c     &	 max(0.0d0,min(data(70),data(70)+data(68))-data(185))
             xl4 = 0    
 	    xl5 = max(0.0d0,xl3 - xl4)
             xl6 = max(0.0d0,xl2 - xl5)
-	    xl7 = min(data(70),data(70)+data(68))
+	    xl7 = min(data(70),data(70)+data(68))+data(18)
             xl8 = min(xl3,xl4)
 	    xl9 = max(0.0d0,xl7-xl8)
 	    xl10 = xl6 + xl9
-          else  
+         else  
             xl6 = data(176)
 	    xl9 = ltg - xl6
             xl10 = ltg
-          endif
-	  xl11 = max(0.0d0,data(115)+data(117))
-	  xl12 = min(xl11,xl9)
-	  xl13 = xl10 - xl12
-	  xl14 = max(0.0d0,taxinc - xl13)
-          xl15 = min(brac15,taxinc)
-          xl16 = min(xl14,xl15)
-	  xl17 = max(0.0d0,taxinc-xl10)
-          xl18 = max(xl16,xl17)
-          xl19 = xl15 - xl16
-          sch10 = cgrat1*xl19
-          xl21 = min(taxinc,xl13)
-	  xl23 = max(0.0d0,xl21 - xl19)
-          sch20 = cgrate*xl23
- 	  xl25 = min(xl9,data(115))
-	  xl26 = xl10 + xl18
-	  xl28 = max(0.0d0,xl26 - taxinc)
-          xl29 = max(0.0d0,xl25 - xl28)
-          sch25 = .25*xl29
-          xl32 = taxinc - xl18 - xl19 - xl23 - xl29
-	  sch28 = .28*xl32
-	  taxltg = sch10 + sch20 +sch25 + sch28
-	  faster = xl18*sepret
-          acc = 0.
-          itab = ibeg(nfile)
+         endif
+	 xl11 = max(0.0d0,data(115)+data(117))
+	 xl12 = min(xl11,xl9)
+	 xl13 = xl10 - xl12
+	 xl14 = max(0.0d0,taxinc - xl13)
+         xl15 = min(brac15,taxinc)
+         xl16 = min(xl14,xl15)
+	 xl17 = max(0.0d0,taxinc-xl10)
+         xl18 = max(xl16,xl17)
+         xl19 = xl15 - xl16
+         sch10 = cgrat1*xl19
+         xl21 = min(taxinc,xl13)
+	 xl23 = max(0.0d0,xl21 - xl19)
+         sch20 = cgrate*xl23
+ 	 xl25 = min(xl9,data(115))
+	 xl26 = xl10 + xl18
+	 xl28 = max(0.0d0,xl26 - taxinc)
+         xl29 = max(0.0d0,xl25 - xl28)
+         sch25 = .25*xl29
+         xl32 = taxinc - xl18 - xl19 - xl23 - xl29
+	 sch28 = .28*xl32
+	 taxltg = sch10 + sch20 +sch25 + sch28
+	 faster = xl18*sepret
+         acc = 0.
+         itab = ibeg(nfile)
 c non-gain taxable income for 2004
-1000      itab = itab+1
-          if (faster.le.toptab(itab)) goto 201
-          rate = tmrtab(itab)*ratmul
-          acc = acc+rate*(toptab(itab)-toptab(itab-1))
-          goto 1000
-201       continue
-          rate = tmrtab(itab)*ratmul
-          taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
-          bpng = toptab(itab-1)
-          if(faster.le.0) rate = 0.
-          if(taxng.le.0) taxng = 0.
-       endif
-       if (min(taxinc,brac15).gt.taxin9) then
+1000     itab = itab+1
+         if (faster.le.toptab(itab)) goto 201
+         rate = tmrtab(itab)*ratmul
+         acc = acc+rate*(toptab(itab)-toptab(itab-1))
+         goto 1000
+201      continue
+         rate = tmrtab(itab)*ratmul
+         taxng = (acc+rate*(faster-toptab(itab-1)))/sepret
+         bpng = toptab(itab-1)
+         if(faster.le.0) rate = 0.
+         if(taxng.le.0) taxng = 0.
+      endif
+      if (min(taxinc,brac15).gt.taxin9) then
            if(taxinc.lt.brac15.and.taxin9.lt.1.) r10 = .1
            if(taxinc.gt.brac15.and.taxin9.gt.0.) r10 = -.1
-       endif
-       if (min(taxinc,cglong).gt.max(0.0d0,
+      endif
+      if (min(taxinc,cglong).gt.max(0.0d0,
      &              min(taxinc,brac15)-taxin9)) then
             if(min(taxinc,brac15) - taxin9.le.0.) then
               if(taxinc.lt.cglong) r20 = cgrate
@@ -5781,7 +5920,6 @@ c non-gain taxable income for 2004
                if(taxinc.lt.brac15.and.taxin9.gt.0.) r20=cgrate
               endif
             endif
-       endif
       endif
       rate = max(rate,max(r10,r20))
       addtax = 0.
@@ -5801,7 +5939,7 @@ c non-gain taxable income for 2004
 	taxltg = taxltg + addtax
 	if(addtax.gt.0) rate = rate + .05
       endif
-      if(regtax.lt.taxng+taxltg) then
+      if(regtax.le.taxng+taxltg) then
          tax = regtax 
       else
          tax = taxng+taxltg
@@ -23893,9 +24031,7 @@ c Renter's Rebate Claim
 c old age telephone credit, for young people since 2000
       telcr = 0.
       if(data(9).gt.0) then
-         if(law.ge.1986) then
-	   if(data(159).lt.yl(law)) telcr = phone(law)
-         endif
+         if(law.ge.1986.and.data(159).lt.yl(law)) telcr = phone(law)
       else
          if(law.ge.2000) then
 	   if(data(159).lt.young(law)) telcr = phone(law)

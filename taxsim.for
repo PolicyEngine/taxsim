@@ -786,7 +786,7 @@ c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
       end
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 01/26/2016  extnd(88)          National Bureau of Economic Research
+c   Modified 07/25/2016  extnd(88)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -2763,7 +2763,7 @@ c
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,dicare,tax3,comadd(81)
 c
-      dimension data(255),dy(1997:2016),eapct(2001:2016),
+      dimension data(255),dy(1997:2016),eapct(2001:2023),
      & exclds(1990:2016)
       dimension bbrack(3,1987:2016),almsep(1990:2016),amtsep(1990:2016)
       dimension pinta(1987:1991),dstded(1987:2016),almspf(2013:2016)
@@ -2848,7 +2848,7 @@ c
      3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
      3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
      3 53267.d0,53505.d0/
-      data eapct/3*.10d0,13*.150d0/
+      data eapct/3*.10d0,20*.150d0/
 c
       data zbrmin/4*500.0d0,550.0d0,5*600.0d0,650.0d0,3*700.0d0,
      & 3*750.0d0,2*800.0d0,2*850.0d0, 900.0d0,4*950.0d0,2*1000.d0,
@@ -4677,6 +4677,7 @@ c  of 10 percent of earned income in excess of $10,000
       earnch = max(0.0d0,earned)
       if (lawyr.ge.2001) then
         earlim = ealim(lawyr)
+c 2017 through 2017 eapct set to 2016 value. Please fix when actual numbers come up 
         tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)
@@ -5878,6 +5879,8 @@ c     &	 max(0.0d0,min(data(70),data(70)+data(68))-data(185))
          sch10 = cgrat1*xl19
          xl21 = min(taxinc,xl13)
 	 xl23 = max(0.0d0,xl21 - xl19)
+ 	 write(0,*) 'xl23 xl21 xl19 taxinc xl13',xl23,xl21,xl19,
+     & taxinc,xl13
          sch20 = cgrate*xl23
  	 xl25 = min(xl9,data(115))
 	 xl26 = xl10 + xl18

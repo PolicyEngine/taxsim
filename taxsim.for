@@ -5879,8 +5879,6 @@ c     &	 max(0.0d0,min(data(70),data(70)+data(68))-data(185))
          sch10 = cgrat1*xl19
          xl21 = min(taxinc,xl13)
 	 xl23 = max(0.0d0,xl21 - xl19)
- 	 write(0,*) 'xl23 xl21 xl19 taxinc xl13',xl23,xl21,xl19,
-     & taxinc,xl13
          sch20 = cgrate*xl23
  	 xl25 = min(xl9,data(115))
 	 xl26 = xl10 + xl18

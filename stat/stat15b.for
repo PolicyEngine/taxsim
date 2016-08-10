@@ -6706,7 +6706,7 @@ c refundable Earned Income Credit only for 1998-2013
       refcr = 0.
       if(pretax.lt.1.and.data(8).gt.0.and.(law.ge.1998.and.law.le.2008))
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
-      if(pretax.lt.1.and.law.ge.2009.and.law.le.2014)
+      if(pretax.lt.1.and.law.ge.2009)
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
 c Non-refundable Credit for Child and Dependent Care Expenses
 c New in 2000
@@ -14698,12 +14698,12 @@ c exemption credit - nonrefundable
 c years before 1982
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
         statax = max(0.0d0,statax-regcr)
-        call ohjoin(data,statax,comnew,law)
+        call ohjoin(data,statax,comnew,law,businc)
 c 1982
       else if(law.eq.1982) then
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)
         statax = max(0.0d0,statax-regcr)
-        call ohjoin(data,statax,comnew,law)
+        call ohjoin(data,statax,comnew,law,businc)
 c          two extra deduction yield different results; must calculate
 c           both ways
       else if(law.ge.1983.and.law.le.1988) then
@@ -14716,14 +14716,14 @@ c       dedy=int(dedy*txrate)
         if(law.eq.1983)stax1 = stax1-regcr
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)
 c         this is calculated after credits are subtracted
-        call ohjoin(data,stax1,comnew,law)
+        call ohjoin(data,statax,comnew,law,businc)
 	statax = stax1
 c         method 2
         dedtx=20.*(data(7)+data(8))
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,data)
         if(law.eq.1983)stax2 = stax2-regcr-dedtx
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)
-        call ohjoin(data,stax2,comnew,law)
+        call ohjoin(data,statax,comnew,law,businc)
         if(stax2.lt.stax1) then
            statax = stax2
            rt = rt2

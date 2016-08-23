@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023
-c   Modified 01/26/2016  extnd(87)          National Bureau of Economic Research
+c   Modified 07/25/2016  extnd(88)          National Bureau of Economic Research
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -1971,13 +1971,13 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,c133,c134,pold,rold,xl37,xl38,xl39,xl40,
-     &amtnon,c142,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
+     &pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,
+     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,dicare,tax3,comadd(81)
 c
-      dimension data(255),dy(1997:2016),eapct(2001:2016),
+      dimension data(255),dy(1997:2016),eapct(2001:2023),
      & exclds(1990:2016)
       dimension bbrack(3,1987:2016),almsep(1990:2016),amtsep(1990:2016)
       dimension pinta(1987:1991),dstded(1987:2016),almspf(2013:2016)
@@ -2062,7 +2062,7 @@ c
      3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
      3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
      3 53267.d0,53505.d0/
-      data eapct/3*.10d0,13*.150d0/
+      data eapct/3*.10d0,20*.150d0/
 c
       data zbrmin/4*500.0d0,550.0d0,5*600.0d0,650.0d0,3*700.0d0,
      & 3*750.0d0,2*800.0d0,2*850.0d0, 900.0d0,4*950.0d0,2*1000.d0,
@@ -3510,6 +3510,7 @@ c EITC parameters
 	 crm = crmaxa(ieic,nearn)
 	 am = amaxa(ieic,nearn)
 c Earned Income for EITC purposes is earny
+         if(extnd(88).gt.0) earny = data(98)
 	 earncr=min(rtbs*earny,crm)
 	 if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then
            peic = 1.
@@ -3698,7 +3699,7 @@ c           if(lawyr.ge.2009.and.lawyr.le.2017) hope = data(143)
 c  Stacking Credits: old credits first, child and education credits last
 c           oldcr = 
 c     &	   chcr+elder+data(33)+data(35)+data(37)+data(38)+data(40)
-         oldcr = chcr+elder+data(35)+data(38)+data(40)
+         oldcr = chcr+elder+data(35)+data(38)+data(40)+data(37)
          newcr = edcred+chcred
          totcr = newcr+oldcr
          if (taxbca.ge.oldcr.and.taxbca.lt.totcr) then
@@ -3890,6 +3891,7 @@ c  of 10 percent of earned income in excess of $10,000
       earnch = max(0.0d0,earned)
       if (lawyr.ge.2001) then
         earlim = ealim(lawyr)
+c 2017 through 2017 eapct set to 2016 value. Please fix when actual numbers come up 
         tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)
         chcr1 = min(precrd-chcred,tenpct)
         if(ideps.gt.2.and.tenpct.lt.precrd-chcred)

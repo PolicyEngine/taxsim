@@ -2757,8 +2757,8 @@ c
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
-     &pxmp,rxmp,c133,c134,pold,rold,xl37,xl38,xl39,xl40,
-     &amtnon,c142,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
+     &pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,
+     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,dicare,tax3,comadd(81)
@@ -4737,10 +4737,9 @@ c 2013 Additional Medicare tax on "unearned" Investment Income
      &	   thres = 250000/data(3)
            if(agi.gt.thres) then
 	      dicare = .038*min
-     &        (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
-     &         agi-thres) 
+     &    (data(14)+data(12)+capgn+schede,agi-thres) 
               if(agi-thres.lt.
-     &    data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede)) then
+     &    data(14)+data(12)+capgn+schede) then
                 pmcare = 1
 		rmcare = 3.8
                 rate = rate + rmcare
@@ -14032,7 +14031,7 @@ c refundable Earned Income Credit only for 1998-2013
       refcr = 0.
       if(pretax.lt.1.and.data(8).gt.0.and.(law.ge.1998.and.law.le.2008))
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
-      if(pretax.lt.1.and.law.ge.2009.and.law.le.2014)
+      if(pretax.lt.1.and.law.ge.2009)
      &         refcr = max(0.0d0,eicr(law)*comnew(59)-taxbc)
 c Non-refundable Credit for Child and Dependent Care Expenses
 c New in 2000

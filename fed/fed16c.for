@@ -229,21 +229,6 @@ c
       endif
 c
       oas = oas1+oas2
-c Additional Medicare Tax .9% on earned income 
-      if(lawyr.ge.2013) then
-        thres = 200000.
-        if(mst.eq.2.or.data(3).eq.2) 
-     &	thres = 250000./data(3)
-        addmtx = 0.
-	addmtx = .009*max(0.0d0,wages - thres) +
-     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
-        if(addmtx.gt.0) then
-	     r1h = r1h + .009
-	     r2h = r2h + .009
-             hi1 = hi1 + addmtx*(wage1 + bus1)/(wages+bus)
-             hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
-        endif 
-      endif
       hi  = hi1+hi2
       sur1 = 0.
       sur2 = 0.
@@ -3943,26 +3928,32 @@ c      if(extnd(15).ne.0.0d0) chcr1 = 0.
       pmcare = 0
       rmcare = 0
       if(lawyr.ge.2000) then
-        dicare = 0.
-c 2013 Additional Medicare tax on "unearned" Investment Income      
+         dicare = 0.
+	 addmtx = 0.
+c 2013 Additional Medicare tax on "unearned" Investment Income   
+c  and Additional Medicare Tax .9% on earned income 
          if(lawyr.ge.2013) then
-           thres = 200000
+           thres = 200000.
            if(mstat.eq.2.or.data(3).eq.2) 
      &	   thres = 250000/data(3)
-           if(agi.gt.thres) then
-	      dicare = .038*min
-     &        (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
-     &         agi-thres) 
-              if(agi-thres.lt.
-     &    data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede)) then
-                pmcare = 1
-		rmcare = 3.8
-                rate = rate + rmcare
-              endif
-           endif    
-           taxnoa = taxnoa + dicare
+           dinc = max(0.0d0,data(14)+data(12)+capgn+schede)
+           wages = data(11)
+           bus = .9235*max(0.0d0,data(17)+data(21))
+	   addmtx = .009*max(0.0d0,wages - thres) +
+     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
+	   if(agi.gt.thres) dicare = .038*min(dinc,agi-thres) 
+           if(addmtx.gt.0) then
+	     pmcare = 1
+	     rmcare = 0.9
+           endif 
+           if(agi-thres.lt.dinc) then
+             pmcare = 1
+	     rmcare = rmcare + 3.8
+           endif
+           rate = rate + rmcare
+           taxnoa = taxnoa + dicare + addmtx
          endif
-         taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
+         taxaft = max(0.0d0,taxbc+almtax+dicare+addmtx-credit)
       else
          taxaft = max(0.0d0,taxbc-credit)
       endif 
@@ -4917,6 +4908,10 @@ c extnd48 changes the top rate a little for the year 2005
           do 999 j= 0,2
 999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
       endif
+c     cglong = max(0.0d0,ltg-data(138)-data(115))
+      cglong = max(0.0d0,ltg-data(115))
+      taxin9 = max(0.0d0,taxinc-cglong)
+c !!! it is important to have cglong formula for 2013+ and high taxinc !!!
       taxltg = 0.
       sch10 = 0
       sch20 = 0

@@ -1014,7 +1014,21 @@ c
          hi2 = hiw2+hib2
       endif
 c
-      oas = oas1+oas2
+c Additional Medicare Tax .9% on earned income 
+      if(lawyr.ge.2013) then
+        thres = 200000.
+        if(mst.eq.2.or.data(3).eq.2) 
+     &	thres = 250000./data(3)
+        addmtx = 0.
+	addmtx = .009*max(0.0d0,wages - thres) +
+     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
+        if(addmtx.gt.0) then
+	     r1h = r1h + .009
+	     r2h = r2h + .009
+             hi1 = hi1 + addmtx*(wage1 + bus1)/(wages+bus)
+             hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
+        endif 
+      endif
       hi  = hi1+hi2
       sur1 = 0.
       sur2 = 0.
@@ -3223,6 +3237,7 @@ c SE tax and FICA from subroutine sstax
       data(11) = d11
       data(85) = d85
       data(86) = d86
+      call sstax(data,lawyr)
 c Earned income 
       earny = max(0.0d0,data(11) + data(17) + data(21)-.5*setax)
       if(lawyr.eq.2011.or.lawyr.eq.2012) then 
@@ -4715,31 +4730,21 @@ c      if(extnd(15).ne.0.0d0) chcr1 = 0.
       rmcare = 0
       if(lawyr.ge.2000) then
          dicare = 0.
-	 addmtx = 0.
 c 2013 Additional Medicare tax on "unearned" Investment Income   
-c  and Additional Medicare Tax .9% on earned income 
          if(lawyr.ge.2013) then
            thres = 200000.
            if(mstat.eq.2.or.data(3).eq.2) 
      &	   thres = 250000/data(3)
            dinc = max(0.0d0,data(14)+data(12)+capgn+schede)
-           wages = data(11)
-           bus = .9235*max(0.0d0,data(17)+data(21))
-	   addmtx = .009*max(0.0d0,wages - thres) +
-     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
 	   if(agi.gt.thres) dicare = .038*min(dinc,agi-thres) 
-           if(addmtx.gt.0) then
-	     pmcare = 1
-	     rmcare = 0.9
-           endif 
            if(agi-thres.lt.dinc) then
              pmcare = 1
-	     rmcare = rmcare + 3.8
+	     rmcare = 3.8
            endif
            rate = rate + rmcare
-           taxnoa = taxnoa + dicare + addmtx
+           taxnoa = taxnoa + dicare
          endif
-         taxaft = max(0.0d0,taxbc+almtax+dicare+addmtx-credit)
+         taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
       else
          taxaft = max(0.0d0,taxbc-credit)
       endif 

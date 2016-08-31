@@ -22,7 +22,7 @@ c format to * for f2c.
       data fname,mname/2*' '/
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201710') then
+      if(date(1:6).gt.'201809') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -1014,6 +1014,7 @@ c
          hi2 = hiw2+hib2
       endif
 c
+      oas = oas1+oas2
 c Additional Medicare Tax .9% on earned income 
       if(lawyr.ge.2013) then
         thres = 200000.
@@ -1066,6 +1067,7 @@ c Self-Employment Income Imputation
       comnew(76) = sey
       return
       end
+c
 c
 c    ******************************************************************
 c              1960 to 1979 Law   (1979 law is not used)

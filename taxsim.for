@@ -2488,7 +2488,7 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.
       endif
       if (lawyr.ge.1984) eldlim = 2.*eldlim
-      eldlim = 0.15*(eldlim-0.5*exagi)
+      eldlim = .15*(eldlim-(.5*exagi+data(91)-ssagi))
       if (eldlim.lt.0.) eldlim = 0.
       elder = min(eldlim,data(32))
 c     Polical campaign credit
@@ -4256,13 +4256,7 @@ c      elder = data(32)
          exagi = max(0.0d0,agi-7500)
          eldlim = 5000.
        endif
-       elder = .15*max(0.0d0,eldlim - .5*exagi)
-c Phase out indicator for elderly credit
-       if(exagi.gt.0.and.elder.gt.0) then
-        pold=1.
-        rold=.5*.15*100*dagidw
-       endif
-      endif
+       elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))
 c    EARNED INCOME TAX CREDIT
 c    crmaxa = credit max      ymaxa = beginning of phaseout range
 c    rtbase = credit rate    rtless = phaseout rate
@@ -4610,6 +4604,12 @@ c Phase-out Indicator for SS Benefits
          else
            rssa=.5*rgrate
          endif
+      endif
+c Phase out indicator for elderly credit
+       if(exagi.gt.0.and.elder.gt.0) then
+        pold=1.
+        rold=max(0.0d0,.15*dagidw*(50-rssa))
+       endif
       endif
 c Phase-out Indicator for Rental Loss
        rrent=0.

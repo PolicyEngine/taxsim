@@ -745,7 +745,7 @@ c If itemization is better, use it
         write(*,*) '   (taxpayer earned income)'
         write(*,2)
         write(*,*) 'Regular Income Tax'
-        write(*,2) '  Bracket rate from X,Y or Z',  d(66)
+        write(*,2) '  Bracket rate from X,Y or Z',  d( 66)
         write(*,2) '  Deduction Phaseout:       ',  d(102)
         write(*,2) '  Exemption Phaseout:       ',  d(104)
         write(*,2) '  Social Security Phasein:  ',  d(106)
@@ -757,8 +757,8 @@ c If itemization is better, use it
         write(*,2) '  Exemption Surtax:         ',  d(132)
         write(*,2) '  Unemployment Insurance:   ',  d(134)
         write(*,2) '  Max Tax on Earned Income: ',  d(140)
-        write(*,2) '  Elderly Credit:           ',  d(136)
-        write(*,2) '  General Tax Credit:       ',  d(142)
+        write(*,2) '  Elderly Credit:           ',  d( 54)
+        write(*,2) '  Dependent Care Credit:    ',  d( 53)
         write(*,2) '  Percentage Std Deduction  ',  d(138)
         write(*,2)
         write(*,*) 'Alternative Minimum Income Tax  '
@@ -935,6 +935,7 @@ c
       earn = bus+wages
       earn1 = wage1+bus1
       earn2 = wage2+bus2
+
 c
       oas1 = 0.
       oas2 = 0.
@@ -954,7 +955,8 @@ c
         hbrate = shrate(2015)
         smax = ssmax(2016)*xndxa(lawyr)/xndxa(2016)
         hmax = himax(2016)*xndxa(lawyr)/xndxa(2016)
-      endif   
+      endif 
+
 c
       r1o=0.
       r1h=0.
@@ -973,6 +975,7 @@ c
          oas1 = oasw1+oasb1
          r1o = owrate
       endif
+
       if (wage1.ge.hmax) then
          hiw1 = hwrate*hmax
          hi1 = hiw1
@@ -986,6 +989,7 @@ c
 	 r1h = hwrate
          hi1 = hiw1+hib1
       endif
+
 c
       if (wage2.ge.smax) then
          oasw2 = owrate*smax
@@ -1015,6 +1019,7 @@ c
       endif
 c
       oas = oas1+oas2
+
 c Additional Medicare Tax .9% on earned income 
       if(lawyr.ge.2013) then
         thres = 200000.
@@ -1031,6 +1036,7 @@ c Additional Medicare Tax .9% on earned income
         endif 
       endif
       hi  = hi1+hi2
+
       sur1 = 0.
       sur2 = 0.
       brk = extnd(37)
@@ -2759,11 +2765,11 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,
-     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
+     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,comadd(81)
-c
+     &amtr15,amtr25,dicare,tax3,setax,comadd(80)
+c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1997:2016),eapct(2001:2023),
      & exclds(1990:2016)
       dimension bbrack(3,1987:2016),almsep(1990:2016),amtsep(1990:2016)
@@ -3265,6 +3271,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
 	  endif
       endif 
       agi = ti-adjust
+
 c rate (such as .2 times secondary earnings) (extnd(69))
 c maximum earning eligible for deduction     (extnd(70))
 c rate of clawback per 1000 of AGI           (extnd(71))
@@ -4256,7 +4263,8 @@ c      elder = data(32)
          exagi = max(0.0d0,agi-7500)
          eldlim = 5000.
        endif
-       elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))
+      elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))
+      endif  
 c    EARNED INCOME TAX CREDIT
 c    crmaxa = credit max      ymaxa = beginning of phaseout range
 c    rtbase = credit rate    rtless = phaseout rate
@@ -4284,6 +4292,7 @@ c Indicator for EIC Phase-out
       if(lawyr.eq.1997.and.data(17).lt.0) modagi = modagi - .5*data(17)
       if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
      & modagi = modagi - .75*data(17)
+
       if (nearn.gt.0) then
 c EITC parameters
          rtbs = rtb(lawyr,ieic)
@@ -4306,6 +4315,7 @@ c Earned Income for EITC purposes is earny
               reic = rtlw*dagidw
             endif
          endif
+
 	 reic=reic*100
          if (lawyr.le.1993.and.ieic.eq.0) then
           earncr = 0.
@@ -4606,13 +4616,12 @@ c Phase-out Indicator for SS Benefits
          endif
       endif
 c Phase out indicator for elderly credit
-       if(exagi.gt.0.and.elder.gt.0) then
+      if(exagi.gt.0.and.elder.gt.0) then
         pold=1.
         rold=max(0.0d0,.15*dagidw*(50-rssa))
-       endif
       endif
 c Phase-out Indicator for Rental Loss
-       rrent=0.
+      rrent=0.
        if(prent.eq.1.)
      & rrent= abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)*
      & (rgrate-reic)+reic

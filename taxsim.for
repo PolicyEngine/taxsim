@@ -482,7 +482,7 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       endif
 
       if(x(3).ne.0..and.
-     &   (x(2).gt.2014.or.x(2).lt.1977)) then
+     &   (x(2).gt.2015.or.x(2).lt.1977)) then
          write(0,*) 'State tax calculator available 1977 - 2014 only'
          goto 8
       endif

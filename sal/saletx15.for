@@ -4,7 +4,7 @@ c for years past LASTYR, use LASTYR and deflate data
       implicit double precision(a-h,o-z)
        parameter (LASTYR=        2015 )
       common/newshr/comnew(255)
-      common/xndxac/xndxa(1981:2023)
+      common/xndxac/xndxa(1981:LASTYR)
       dimension data(255)
        dimension x(1:3,1:51,2004:LASTYR)
        data x/
@@ -218,10 +218,6 @@ c for years past LASTYR, use LASTYR and deflate data
       iy = lawyr
       if(is.gt.51) return
       if(is.eq.0..or.iy.lt.2004) return
-      if(iy.lt.2004..or.iy.gt.LASTYR) then
-         write(0,*) lawyr, ' out of range for sales tax calculator'
-         stop 119
-      endif
       if(iy.gt.LASTYR) then
          iy = LASTYR
       else

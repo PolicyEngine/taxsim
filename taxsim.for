@@ -149,6 +149,7 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       nrec=nrec+1
       if(x(1).eq.-2) write(0,*) nrec,x
       if(x(4).eq.3.and.x(5).eq.0) x(4) = 1
+      if(x(4).eq.1.and.x(5).gt.0) x(4) = 3
       data(100) = x(1)
       data(70) = 0.
       data(101) = x(2)
@@ -166,7 +167,6 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       else
         data(105) = 0
       endif
-      if(x(4).eq.6) data(2) = 6.
       if(x(4).eq.9) then
         data(2) = 3
         data(7) = 1
@@ -175,6 +175,10 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       if(x(4).eq.10) then
         data(2) = 6
         data(7) = 2
+        data(3) = 2
+      endif
+      if(x(4).eq.6) then 
+        data(2) = 6
         data(3) = 2
       endif
       data(9)   = x(6)
@@ -373,7 +377,7 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
       common/agev/agep,ages
       common/nrecc/nrec
       if(idtl.eq.5) then
-        write(6,*) 'NBER TAXSIM Model v9 (20160322)',mtr
+        write(6,*) 'NBER TAXSIM Model v9 (20161021)',mtr
          iext1 = x(4)
         if(mtr.eq.85) then
           write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
@@ -410,7 +414,8 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
         write(6,2) '  16. Other Itemized Deds:  ',  x(16)
         write(6,2) '  17. Child Care Expenses:  ',  x(17)
         write(6,2) '  18. UI Compensation:      ',  x(18)
-        write(6,2) '  19. Children under 17     ',  x(19)
+        write(6,2) '  19. Dependents<13/17/18   ',  
+     &                    data(207),data(208),data(209)
         write(6,2) '  20. Mortgage Interest     ',  x(20)
         write(6,2) '  21. Short Term Gains      ',  x(21)
         write(6,2) '  22. Long Term Gains       ',  x(22)
@@ -441,19 +446,19 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
 
       if(data(207).ge.data(208)+1) then
          write(0,*) 'More children under 13 than children under 17',
-     & int(data(178)),int(data(208))
+     & data(178),data(208)
          goto 8
       endif
 
       if(data(209).gt.data(8)) then
          write(0,*) 'More children over 18 than total dependents',
-     & int(data(209)),int(data(8))
+     & data(209),data(8)
          goto 8
       endif
 
       if(data(8)-data(209).lt.data(208)) then 
          write(0,*) 'More children under 17 than under 18',
-     &    int(data(208)),int(data(8)-data(209))
+     &    data(208),data(8)-data(209)
          goto 8
       endif
 
@@ -520,8 +525,8 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
          if(x(i).lt.0) goto 9
 10    continue
  
-      if(x(4).gt.10.or.x(4).le.0.or.(x(4).ge.4.and.x(4).le.7)) then
-         write(0,*) 'Marital Status (variable 4) not valid'
+      if(x(4).ge.9.or.x(4).le.0.or.x(4).eq.5.or.x(4).eq.7) then
+         write(0,*) 'Marital Status (variable 4) not valid',x(4)
          goto 8
       endif
       return
@@ -537,7 +542,7 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       write(0,*) 'Data record, as converted   :',x
       write(0,*) 'Abandoning processing'
       stop 1
-2     format(    a31,2f11.2 )
+2     format(    a31,3f11.2 )
 3     format(    a31,2f13.0 )
       end
 

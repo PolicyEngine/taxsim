@@ -1,10 +1,10 @@
       subroutine fslaw(data,lawyr)
       implicit double precision(a-h,o-z)
-      parameter(lastat=2014)
+      parameter(lastat=2015)
       dimension data(255),ds(255),coms(255)
       common/newshr/comnew(255)
       common /xndxac/ xndxa(1981:2023)
-c DO NOT FORGET TO UPDATE parameter(lastat=2014) EVERY YEAR
+c DO NOT FORGET TO UPDATE parameter(lastat=2015) EVERY YEAR
       if(data(6).lt.1.or.lawyr.lt.1977) then
          call nlaw(data,lawyr)
 	 return
@@ -76,8 +76,10 @@ c      k=lawyr-1976
 c      if(lawyr.lt.1977.or.lawyr.gt.2015)write(0,524)lawyr
 c524   format(' For State Tax year must be in  range [1977..2015]',i12)
 500   continue
-      if(id.lt.0.or.id.gt.55)
-     & write(0,*) 'State ID must be in range [0..51]'
+      if(id.lt.0.or.id.gt.55) then
+91234 write(0,*) 'State ID must be in range [0..51]'
+        continue
+      endif
       if(id.le.0.or.id.gt.51) return
       if (id.lt.1.or.id.gt.51) return
       go to (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
@@ -305,8 +307,10 @@ c     ntab=25
          call look2(table,yw,ntab,n,taxw,aif,1.0d0,rt,data)
 	 h=1
          call look2(table,yh,ntab,n,taxh,aif,1.0d0,rt,data)
-	 if(taxw+taxh.gt.statax.and.d209.eq.2)
-     & write(0,*) 'should not file jointly',data(6),data(100),data(101)
+	 if(taxw+taxh.gt.statax.and.d209.eq.2) then
+91234 write(0,*) 'should not file jointly',data(6),data(100),data(101)
+           continue
+         endif
          statax=min(statax,taxw+taxh)
       endif
       return
@@ -323,8 +327,10 @@ c data2=marital status if joint filing is allowed,otherwise 0.
       d2 = data2
 
 c This line is in here to avoid unused variable errors
-c      if(d2.eq.543)write(0,*) n,'unused var'
-
+      if(d2.eq.543) then
+91234 write(0,*) n,'unused var'
+      continue
+      endif
       ajnt=1.
       if(d2.eq.2.or.d2.eq.5)ajnt=2
       y1=max(y/aif/ajnt,0.0d0)
@@ -336,9 +342,11 @@ c      if(d2.eq.543)write(0,*) n,'unused var'
       statax=table(1,1)*table(2,1)/100.
       do 10 i=2,ntab
        if(table(1,i).lt.table(1,i-1).or.table(2,i).lt..1) then
-        if(table(2,i).gt.0)
-     &  write(0,2)table(1,i),table(1,i-1),table(2,i),
-     &  data(101),data(6),data(100)
+        if(table(2,i).gt.0) then
+	  d101 = data(101)
+	  d100 = data(100)
+91235 write(0,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
+        endif   
        endif
        yleft=y1-table(1,i-1)
        rate=table(2,i)/100.
@@ -359,7 +367,10 @@ c      endif
       end
       double precision function disap(y,alow,ahigh)
       implicit double precision (A-H,O-Z)
-      if(ahigh.le.alow) write(6,100) alow,ahigh
+      if(ahigh.le.alow) then
+91234 write(6,100) alow,ahigh
+      continue
+      endif 
 100   format(' error in disap',2g12.5)
       disap=1.-min(max(((y-alow)/ahigh-alow),0.0d0),1.0d0)
       return
@@ -378,8 +389,10 @@ c      endif
       do 200 j=1,n
       num=j
       if(j+1.ge.n) goto 2
-      if(table(1,j+1).le.table(1,j))write(6,100)table(1,j)
-     $           ,table(1,j+1),data(6)
+      if(table(1,j+1).le.table(1,j)) then
+91234 write(6,100)table(1,j),table(1,j+1),data(6)
+      continue
+      endif
 100   format(' error in tablk',3g12.5)
    2  if(y.lt.table(1,j)) go to 210
   200 continue
@@ -394,9 +407,11 @@ c      endif
       do 200 j=1,n
       num=j
       if(j+1.ge.n) goto 2
-      if(table(1,j+1).le.table(1,j))write(6,100)table(1,j)
-     $           ,table(1,j+1),data(6)
-  100 format(' error in tablk',3g12.5)
+      if(table(1,j+1).le.table(1,j)) then
+91234 write(6,100)table(1,j),table(1,j+1),data(6)
+      continue
+      endif
+  100 format(' error in tablki',3g12.5)
    2  if(y.lt.table(1,j)) go to 210
   200 continue
   210 if(num.eq.1) then
@@ -1196,7 +1211,6 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       deduc = max(stded,xitded)
 c      if(law.le.1997.and.stded.gt.xitded) deduc = 0.
       taxinc=max(0.0d0,agi-deduc)
-c      write(0,*) 'taxinc agi deduc',taxinc,agi,deduc
       if(mst.eq.2.and.agi.gt.0) then
         agih = max(data(85),data(86))+.5*(agi - data(11))
         agiw = agi-agih
@@ -1294,7 +1308,6 @@ c For taxpayers who take itemized deductions before 1998
            statax = min(statax,stath+statw)
         endif
       endif
-c      write(0,*) 'taxbc',statax
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax
 c 1998 - 2002 Working Taxpayer Credit
@@ -2187,6 +2200,7 @@ c       estimate
       noncr=exemp+lowcr+eld+polcr+encred
 c     none of these credits are refundable
       statax=max(0.0d0,statax-noncr)
+
       iratax = data(42)/4
 c alternative minimum tax
       amt=0.
@@ -2199,6 +2213,7 @@ c alternative minimum tax
       amt=amt*ajnt
       amt=max(0.0d0,amt-statax)
       statax=statax+iratax+amt
+
 c rent cred independent of income or rent paid
 c Due to a tax law change, renter's credit was eliminated in 1993.
 c 1998 -- a credit is back
@@ -2230,10 +2245,13 @@ c 1998 -- a credit is back
      &	  rcred = jrent*60.*renter(data,comnew)
       endif
       statax = max(0.0d0,statax-rcred)
+
       statax = statax - chcr
+
       credit = noncr + rcred + chcr
 c 2005+ Additional Mental Health Services Tax for taxinc>1.e6
       if(law.ge.2005) statax = statax + .01*max(0.0d0,taxinc-1000000)
+
       return
       end
 c  COLORADO
@@ -3027,7 +3045,10 @@ c
       statax=0.
       do 10 i=1,n
       rt=tab(2,i)
-      if(rt.ge..15)write(0,*)'TAX RATE ERROR IN CTTAX'
+      if(rt.ge..15) then
+91234 write(0,*)'TAX RATE ERROR IN CTTAX'
+      continue
+      endif 
       if(agi .le. tab(1,i)) goto 20
 10    continue
       i=n
@@ -3884,7 +3905,6 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
       if(law.eq.1999.and.ided.eq.-2) xitded=0
       deduc=max(xitded,stded)
       taxinc=max(0.0d0,agi-deduc-exemp)
-c      write(*,*) 'taxinc agi deduc exemp', taxinc,agi,deduc,exemp
       if(nfile.eq.1) then
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
       else
@@ -3900,7 +3920,10 @@ c Child Care Credit is no longer allowable in 1987
         chmax=twn(data(8)*2000.,2000.0d0,4000.0d0)
         chexp=min(data(64),chmax,(max(data(11)+data(17),0.0d0)))
         chcr=chexp*.02
-        if(chcr.gt.80.)write(0,*)'Ga child care credit out of range.'
+        if(chcr.gt.80.) then
+91234 write(0,*)'Ga child care credit out of range.'
+        continue
+	endif
       else if(law.ge.2007) then
         chcare = min(comnew(53),max(0.0d0,comnew(52) - data(34)))
         if(law.eq.2007) chcr = .2*chcare
@@ -4093,6 +4116,7 @@ c      agi = data(11) + max(0.0d0,data(12)-data(13)) + data(14)+
 c     & data(62)+data(17)+data(21)
 c      agi = comnew(2) - comnew(79)-data(20)
       agi = comnew(2) - comnew(79) - data(22)
+      agi = agi - data(72)
 c EXEMPTIONS
       exemp=(data(7)+data(8)+data(9))*xmp(law)
       exema = exemp
@@ -6512,10 +6536,10 @@ c  subtraction from agi -- child care expenses
       agi = agi - chexp
 c Pension exclusion
       penmax = max(0.0d0,pex(law)*data(9)-data(91))
-      penexc = twn(data(20)+data(72),0.0d0,penmax)
+      penexc = twn(data(72),0.0d0,penmax)
       if(mst.eq.2.and.data(9).lt.2.and.data(9).gt.0) then
 c         penmax = max(0.0d0,pex(law)-.5*data(91))
-c         penexc = twn(.5*(data(20)+data(72)),0.0d0,penmax)
+c         penexc = twn(.5*data(72),0.0d0,penmax)
          subh = 0.
          subw = penexc
       endif
@@ -8484,7 +8508,6 @@ c tablk(p1r,...) is treshold percentage  for renters
          pcredr = min(refr,max(0.0d0,ptxr - thres)*(1.-copay/100))
 c pcredr - property tax refund for renters
         else if(ptxo.gt.0..and.hhy.le.owner(law)*aif2(law)) then
-c         write(0,*) 'I am here'
 c refo -max refund for homeowners
          if(law.le.2000) then
            if(hhy.le.58000.0d0*aif2(law)) then
@@ -8502,20 +8525,15 @@ c tablk(p1o,...) is treshold percentage  for homeowners 1989-2000
            thrate = tablk(p1o,20,hhy/aif2(law),data)
          else
            refo=tablk(p101,17,hhy/aif2(law),data)*aif2(law)
-c      write(0,*) 'refo aif2 tablk hhy',refo,aif2(law),
-c    &tablk(p101,17,hhy/aif2(law),data),hhy/aif2(law)
 c tablk(p201...) is treshold percentage  for homeowners 2001+
            thrate = tablk(p201,23,hhy/aif2(law),data)
-c	    write(0,*) 'thrate',thrate
          endif
 c copay - percent paid by claimant
          copay = tablk(p2o,8,hhy/aif2(law),data)
          thres = min(ptxo,thrate*hhy/100)
-c         write(0,*) 'ptxo',ptxo,'refo',refo
          pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay))
 	 pcredo = max(0.0d0,pcredo)
 c pcredo - property tax refund for owners
-c         write(0,*) 'copay thres pcredo',copay,thres,pcredo
         endif
         pcred = pcredo + pcredr
       else if(law.le.1988) then
@@ -9346,13 +9364,14 @@ c  Updated through 2015
       dimension tabs(9,1990:2004)
       dimension tab05(2,7),tab06(2,7),tab07(2,7),tab08(2,7),tab09(2,7)
      & ,tab10(2,7),tab11(2,7),tab12(2,7),tab13(2,7),tab14(2,7)
-     &,aifret(2010:2014)
+     &,aifret(2010:2016)
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2015)
       double precision minst(1996:2015)
       integer sep
       data aif13/1.0d0,1.0168d0,1.033d0/
       data aifret/
-     &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0, 1.106d0/
+     &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0, 2*1.106d0,
+     &     1.1306d0/
       data tabred /
      &      2000.0d0,  .0d0  ,  3000.0d0,  .006d0, 4000.0d0, .016d0,
      &      5000.0d0,  .024d0,  6000.0d0,  .028d0, 7000.0d0, .032d0,
@@ -12002,7 +12021,10 @@ c based on combined income of separate filers
             famded=tablki(hifam2,9,agi,data)
           endif
         endif
-        if(famded.gt.4000)write(0,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
+        if(famded.gt.4000) then
+91234 write(0,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
+        continue
+	endif
         taxinc=max(0.0d0,taxinc-famded)
       endif
 c
@@ -12651,7 +12673,7 @@ c    ded - specific deduction
 c  NORTH CAROLINA
 c  State 34
 c
-c  Updated through 2015
+c  Updated through 2016
       subroutine nctax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common/calc/
@@ -12664,15 +12686,15 @@ c  Updated through 2015
       dimension tabs08(2,3), tabh08(2,3), tabm08(2,3)
       dimension xemp(1990:1994),xexemp(1995:2013,2),child(1981:2013)
       dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993)
-      dimension ctc95(1995:2015),exem(1987:2013)
+      dimension ctc95(1995:2016),exem(1987:2013)
       double precision hcred,wcred,lcred
 c arrays tab..94 are for the child credit ,
 c rates are the result of the sum rates for kids over 7 years old and
 c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
       dimension tabm94(2,3),tabs94(2,3),tabh94(2,3),ch95(4),
-     &chlow(4),chhigh(4),rt14(2014:2015)
+     &chlow(4),chhigh(4),rt14(2014:2016)
       integer ch
-      data rt14 /.058d0, .0575d0/
+      data rt14 /.058d0,2*.0575d0/
       data exem /
      &      1900.0d0,1950.0d0,2000.0d0,2050.0d0,  2150.0d0,  2300.0d0,
      &      2350.0d0,2450.0d0,2500.0d0,2550.0d0,  2650.0d0,  2700.0d0,
@@ -12680,7 +12702,7 @@ c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)
      &      3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,  3700.0d0,
      &      3800.0d0,3900.0d0/
       data ctc95 /
-     &      8*60.0d0,    75.0d0, 12* 100.0d0/
+     &      8*60.0d0,    75.0d0, 13* 100.0d0/
       data child /
      &    4*2000.0d0,5*2200.0d0,16*2400.0d0,8*3000.0d0/
       data tabm94/
@@ -13571,7 +13593,7 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      &    20000.0d0,3.403d0,  40000.0d0, 4.083d0, 80000.0d0, 4.764d0,
      &   100000.0d0,5.444d0, 200000.0d0, 6.32d0 ,     1.e20, 6.870d0/
       data tab07/
-     &     5000.0d0, .669d0,  10000.0d0, 1.299d0, 15000.0d0, 2.598d0,
+     &     5000.0d0, .649d0,  10000.0d0, 1.299d0, 15000.0d0, 2.598d0,
      &    20000.0d0,3.247d0,  40000.0d0, 3.895d0, 80000.0d0, 4.546d0,
      &   100000.0d0,5.194d0, 200000.0d0, 6.031d0,     1.e20, 6.555d0/
       data tab08/
@@ -15406,7 +15428,10 @@ c  we assume all dividends from out of state.
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
 c This line is in here to avoid unused variable error
-c      if(comnew(2).lt.-65435.876)write(0,*) 'unused var'
+c      if(comnew(2).lt.-65435.876) then
+c 91234 write(0,*) 'unused var'
+c      continue
+c      endif
       rt=.06
       mst = data(2)
 c     Calculating Taxinc

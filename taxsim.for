@@ -16488,13 +16488,14 @@ c  Updated through 2015
       dimension tabs(9,1990:2004)
       dimension tab05(2,7),tab06(2,7),tab07(2,7),tab08(2,7),tab09(2,7)
      & ,tab10(2,7),tab11(2,7),tab12(2,7),tab13(2,7),tab14(2,7)
-     &,aifret(2010:2014)
+     &,aifret(2010:2016)
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2015)
       double precision minst(1996:2015)
       integer sep
       data aif13/1.0d0,1.0168d0,1.033d0/
       data aifret/
-     &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0, 1.106d0/
+     &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0, 2*1.106d0,
+     &     1.1306d0/
       data tabred /
      &      2000.0d0,  .0d0  ,  3000.0d0,  .006d0, 4000.0d0, .016d0,
      &      5000.0d0,  .024d0,  6000.0d0,  .028d0, 7000.0d0, .032d0,

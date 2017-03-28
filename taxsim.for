@@ -123,7 +123,8 @@ c x(2) is a flag identifying the first, control record if too small to be a year
          idtl = x(3)
 
          if(x(4).gt.0.or.x(6).gt.0) then
-           if(x(4).ne.56.and.x(4).ne.52) then 
+           if(x(4).ne.56.and.x(4).ne.52.and.
+     &       x(13).ne.0) then 
              write(0,*) 'Options are disabled - if you need one'
              write(0,*) 'contact feenberg@nber.org'
 c            write(0,*) 'TAXSIM: Option selection invalid', x(4),x(6)

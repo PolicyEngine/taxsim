@@ -25477,9 +25477,7 @@ c for years 1991+
           if(law.ge.2003.and.law.le.2009) 
      &    tablea = max(0.0d0,hymod-8000.)*.08788
 	  if(law.ge.2010) tablea = max(0.0d0,hymod-8060.)*.08785
-	  write(0,*) 'tablea',tablea
           tableb = max(0.0d0,ptax - tablea)
-  	  write(0,*) 'tableb',tableb
 
           if(tableb.gt.0.0d0.and.tableb.le.10.0d0) then
             pcred = tableb*1.1

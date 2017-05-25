@@ -2796,7 +2796,7 @@ c
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,dicare,tax3,setax,chcrbc,comadd(79)
 c 09.07.2016 please do not change the name c150 in law87 
-      dimension data(255),dy(1997:2017),eapct(2001:2023),
+      dimension data(255),dy(1996:2017),eapct(2001:2023),
      & exclds(1990:2017)
       dimension bbrack(3,1987:2017),almsep(1990:2017),amtsep(1990:2017)
       dimension pinta(1987:1991),dstded(1987:2017),almspf(2013:2017)
@@ -2896,7 +2896,7 @@ c
      &            121200.,124500.,126600.,128950.,132950.,137300.,
      &            139500.,142700.,145950.,150500.,156400.,159950.,
      &         2* 166800.,2*169550./
-      data dy /2250.d0,2300.d0,2350.d0,2400.d0,2450.d0,  2550.d0,
+      data dy /2200.d0,2250.d0,2300.d0,2350.d0,2400.d0,2450.d0,2550.d0,
      & 2600.d0,2650.d0,2700.d0,2800.d0,2900.d0,2950.d0,2*3100.d0,
      & 3150.d0,3200.d0,3300.d0,3350.d0,2*3400.d0,3450.d0/
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
@@ -2973,7 +2973,7 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
         if(lawyr.ge.1998) hplm = hopelm(lawyr)
         if(lawyr.ge.1991.and.lawyr.le.2012) phasa  = phas(lawyr)
         dstdea = dstded(lawyr)
-        if(lawyr.ge.1997) dylim = dy(lawyr)
+        if(lawyr.ge.1996) dylim = dy(lawyr)
         if(lawyr.ge.1990) exds = exclds(lawyr)
 	if(lawyr.ge.1990) almsp = almsep(lawyr)
 	if(lawyr.ge.1990) amtsp = amtsep(lawyr)
@@ -4163,7 +4163,7 @@ c        stop 144
 c Separate returns are not eligible for EIC
          if(sepret.eq.2) earncr = 0.
 c Disqualified Income for years 1997+
-         if(lawyr.ge.1997) then
+         if(lawyr.ge.1996) then
           disqy =  max(0.0d0,capgn)+divall+data(14)+
      &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
      &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
@@ -13170,7 +13170,7 @@ c Kansas provides a homestead refund
          endif
 c Kansas Property Tax Relief Claim for Low Income Seniors 2008+
 c Claimants who receive this property tax refund cannot claim a Homestead refund
-         if(data(9).gt.0.d0.and.data(51).gt.0.d0) then
+         if(data(9).gt.0.d0.and.data(51).gt.0.d0.and.law.ge.2008) then
 	   if(hy.lt.hyprc(law)) pcred = prc(law)*data(51) 
          endif 
       endif
@@ -13509,9 +13509,18 @@ c AGI
 c Annual retirement income exemption for taxpayers 65 and over.
       penexc = 0.
       if(law.ge.1981)penexc = twn(data(20)+data(72),0.0d0,6000.*data(9))
-      agi = max(0.0d0,agi - penexc)
 c Taxable social security benefits
-      if(law.ge.1985) agi = max(0.0d0,agi-comnew(79))
+      ssi = 0
+      if(law.ge.1985) ssi = comnew(79)
+      subtr = ssi + penexc
+c federal tax applicable to exempt income Schedule E
+      ftadd = 0
+      if(comnew(2).gt.0.d0.and.comnew(1).gt.0.d0.and.subtr.gt.0.d0)then
+         perc = min(1.d0,subtr/comnew(2))
+         ftadd = comnew(1)*perc
+      endif
+c (subtr-ftadd) <-- exempt income
+      agi = max(0.0d0,agi - subtr + ftadd)
       deduc = 0.
       ided = data(4)
       if(ided.eq.-2.and.law.eq.1999) comnew(26)=0.
@@ -17173,10 +17182,10 @@ c  Updated through 2016
      &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0,2*1.106d0,
      &     1.1306d0/
       data tabred /
-     &      2000.d0, 0.d0   ,  3000.d0,  .006d0, 4000.d0, .016d0,
-     &      5000.0d0, .024d0,  6000.0d0,  .028d0, 7000.0d0, .032d0,
-     &      8000.0d0, .035d0,  9000.0d0,  .039d0,10000.0d0, .042d0,
-     &     11000.0d0, .045d0, 12000.0d0,  .048d0,    1.e20, .050d0/
+     &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,
+     &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,
+     &      7999.d0, .035d0,  8999.d0,  .039d0, 9999.d0, .042d0,
+     &     10999.d0, .045d0, 11999.d0,  .048d0,    1.e20, .05d0/
       data tab05 /
      &      2300.0d0,   1.0d0,  4100.0d0,   2.0d0, 6200.0d0,  3.0d0,
      &      8400.0d0,   4.0d0, 10800.0d0,   5.0d0,13900.0d0,  6.0d0,
@@ -17286,8 +17295,8 @@ c  Updated through 2016
      &          1690.0d0,  1780.0d0, 1750.0d0, 1770.0d0, 1820.0d0,
      &          1860.0d0,  1900.0d0,2*1940.0d0,1980.0d0/
       data ptab/
-     &         35001.d0, 1.d0, 37501.d0,  .4d0,  40001.d0, .3d0,
-     &         42501.d0, .2d0, 45001.d0,  .01d0,    1.e20,0.0d0/
+     &         35000.d0, 1.d0, 37500.d0,  .4d0,  40000.d0, .3d0,
+     &         42500.d0, .2d0, 44999.d0,  .1d0,     1.e20,0.d0/
       data aif/
      &         4*1.0d0, 1.1d0 , 1.17d0, 1.2d0, 1.25d0, 2*1.3d0,
      &          1.37d0, 1.43d0, 1.50d0, 15*1.0d0/
@@ -17575,20 +17584,24 @@ c Elderly Homeowner/Renter Credit
         if(law.ge.1981.and.law.lt.1983) then
          pcred=min(max(ptax-hy*tablki(ptab,6,hy,data),0.0d0),150.0d0)
         elseif(law.ge.1983) then
-c if hy>35000,a person doesn't qualify for elderly/renter credit in 1998
-c if hy>45000,a person doesn't qualify for elderly/renter credit in 1999
-         if(law.le.1997) hy1 = max(0.d0,hy-4000.d0)
-         if(law.eq.1998.and.hy.le.35000.0d0) hy1 = max(0.d0,hy-6300.d0)
-         if(law.ge.1999.and.hy.le.45000.0d0) hy1 = max(0.d0,hy-6300.d0)
+         if(law.le.1997) then 
+	    hy1 = max(0.d0,hy-4000.d0)
+         else
+	    hy1 = max(0.d0,hy-6300.d0)
+         endif 
 c prc1 -- Household Income Reduction Table
          prc1 = tablki(tabred,12,hy1,data)
          hynet = prc1*hy1
-c prc2 -- Credit Multiplier Table
-         prc2 = tablki(ptab,6,hy,data)
          if(law.le.1994) then
-	    pcred = prc2*min(400.d0,max(0.d0,ptax - hynet))
-         else if(law.gt.1994) then
-	    pcred = prc2*min(1000.d0,max(0.d0,ptax - hynet))
+	    pcred = min(400.d0,max(0.d0,ptax - hynet))
+         else 
+	    pcred = min(1000.d0,max(0.d0,ptax - hynet))
+c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998
+	    if(law.eq.1998.and.hy.ge.35000) pcred = 0.
+c prc2 -- Credit Multiplier Table 1999+
+	    prc2 = tablki(ptab,6,hy,data)
+c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+
+	    if(law.ge.1999) pcred = prc2*pcred
          endif
         endif
       endif
@@ -18657,6 +18670,7 @@ c  State Tax  Calculation
           endif
        endif
       endif
+
 1000  rebate = 0.
       pcred=0.
 c  Residental Property Tax Credit
@@ -18770,10 +18784,10 @@ c
      &	   pcred = amount(law)/sep
         endif
       endif
+
 c  changed 2/13/91 for new accounting of pcred
       credit=rescr+pcred
       statax=max(0.0d0,statax-credit)
-
       statax = statax - rebate
 c Earned Income Credit since 2000
       earncr = 0.

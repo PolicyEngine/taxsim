@@ -382,6 +382,9 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
          iext1 = x(4)
         if(mtr.eq.85) then
           write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
+        elseif(mtr.le.0.or.mtr.ge.255) then
+          write(0,*) "That MTR is not available." 
+          goto 8
         elseif(mtr.eq.17) then
           write(6,*) 'Marginal tax rate wrt non-wage income.'
         elseif(mtr.eq.86) then

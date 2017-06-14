@@ -1132,7 +1132,9 @@ c
      &c121,c122,c123,c124,c125,c126,c127,c128,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,pzbr,rzbr,petax,retax,
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,c153,taxaft,taxnoa,comadd(100)
+     &c151,c152,c153,taxaft,taxnoa,c156,c157,c158,c159,c160,
+     &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,
+     &c171,c172,c173,c174,c175,c176,zbrst,comadd(78)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data ebs/6*38000.,2*40200.,41500./
@@ -1321,6 +1323,8 @@ c Exemptions for 1960-1976
       elseif (lawyr.le.1963) then
         zbr=min(1000.0d0/sepret,.1*agix)
       endif
+c zbrst for state purposes
+      zbrst = zbr
 c  deduc calculated to be the greater of total allowed
 c  itemized deductions or the standard deduction
 c  data(4) fixes the itemizer status of the individual for marginal
@@ -1970,7 +1974,9 @@ c
      &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,
      &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,
-     &c151,c152,c153,c154,taxnoa,comadd(100)
+     &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,
+     &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,
+     &c171,c172,c173,c174,c175,c176,zbrst,comadd(78)
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./
       data ebs/2*40200.,3*41500./
@@ -2152,6 +2158,8 @@ c Casualty or Theft Losses
       if (nfile.eq.2) zbr = (3400.*xndx)/sepret
       if (lawyr.le.1978) zbr = 2200.
       if (lawyr.le.1978.and.nfile.eq.2) zbr = 3200./sepret
+c zbrst for state purposes
+      zbrst = zbr
 c Non-itemizer deduction for charitable contributions
 c 1979-1981   no above the line contributions allowed
 c 1982-1983   25% up to first $100 ($50 if sepret)
@@ -2797,7 +2805,7 @@ c
      &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,setax,chcrbc,comadd(79)
+     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,comadd(78)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2017),eapct(2001:2023),
      & exclds(1990:2017)
@@ -3337,10 +3345,13 @@ c Deductions phase-out indicator
       dlim2 = 0.
       if (lawyr.ge.1991) then
 c Pease Limitations
-         phase = phasa/sepret
-	 if(lawyr.ge.2013) phase = 
+         if(lawyr.le.2012) then
+	    phase = phasa/sepret
+	 else if(lawyr.ge.2013) then
+	    phase = 
      &        filing(mstat,250000.,300000.,275000.,150000.)*
      &        pease(lawend)*xndxa(lawyr)/xndxa(lawend)
+         endif
          dlim1 = .03*max(0.0d0,agi-phase)
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
          if(lawyr.eq.2006.or.lawyr.eq.2007)then
@@ -3397,6 +3408,8 @@ c   Zero bracket amount, includes calculations for dependent returns
       endif
       if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =
      & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
+c zbrst for state purposes
+      zbrst = zbr
 c  Itemized Deductions
       cded = 0.
       yad = agi

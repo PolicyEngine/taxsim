@@ -220,7 +220,7 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       if(x(19).gt.99)
      & data(209) = data(8)-mod((int(x(19)-data(208)))/100,100)
       data(207) = int(x(19)/10000)
-
+      if(data(1).lt.0) write(*,*) x(19),(data(ii),ii=207,209)
       data(56)  = x(20)
       if(extnd(58).eq.1) then 
          data(61) = x(20)
@@ -2987,7 +2987,7 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
         dstdea = dstded(lawyr)
         if(lawyr.ge.1996) dylim = dy(lawyr)
         if(lawyr.ge.1990) exds = exclds(lawyr)
-	if(lawyr.ge.1990) almsp = almsep(lawyr)
+	if(lawyr.ge.1990) almspr = almsep(lawyr)
 	if(lawyr.ge.1990) amtsp = amtsep(lawyr)
 change to real numbers 2016-2017 
 	if(lawyr.eq.2016.or.lawyr.eq.2017) 
@@ -3001,7 +3001,7 @@ change to real numbers 2016-2017
         dstdea = dstded(2017)*xndx/xndxa(2017)
         dylim = dy(2017)*xndx/xndxa(2017)
         exds = exclds(2017)*xndx/xndxa(2017)
-	almsp = almsep(2017)*xndx/xndxa(2017)
+	almspr = almsep(2017)*xndx/xndxa(2017)
 	amtsp = amtsep(2015)*xndx/xndxa(2015)
       endif
 c normal numbers for EITC
@@ -3828,7 +3828,7 @@ c Alternative tax net operating loss deduction
 c Separate return: additional income 1990 +
       if(lawyr.ge.1990) then
         if(sepret.eq.2) 
-     &	alminy = alminy + min(almsp,.25*max(0.0d0,alminy-amtsp))
+     &	alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
@@ -8540,10 +8540,8 @@ c     & comnew(78)-comnew(79)+.5*(data(43)+data(44))
         agi=agi+max((comnew(14)-7500.),0.0d0)
       endif
       if(law.lt.1983) agi=agi+alimon
-      if(law.ge.1989)agi=agi-data(26)
-
+      if(law.ge.1989) agi=agi-data(26)
       if(law.eq.1983)agi=agi-min(1000.0d0,pnsion)
-
       if(law.eq.1984)agi=agi-min(2000.*data(7),pnsion)
       if(law.ge.1985.and.law.le.1989)agi=agi-min(6000.*data(7),pendis)
       if(law.ge.1990)then
@@ -8551,7 +8549,6 @@ c     & comnew(78)-comnew(79)+.5*(data(43)+data(44))
         agi = agi - penexc
 c        agi=agi+xif(pendis.ge.6000.,pendis-6000.)
       endif
-
 c Act 817 of 1999 extended the $6,000 exemption from income tax for benefits
 c paid from an employer sponsored retirement plan to distributions from an IRA.
 c This exemption will be available to calendar year 2000 State of Arkansas
@@ -8674,43 +8671,43 @@ c For taxpayers who take itemized deductions before 1998
            statax = min(statax,stath+statw)
         endif
       else if(law.eq.2015) then
-        if(taxinc.ge.0.and.taxinc.le.4299) then
+        if(taxinc.ge.0.and.taxinc.lt.4300) then
 	   statax = taxinc * .009
-        else if (taxinc.ge.4300.and.taxinc.le.8399) then
+        else if (taxinc.ge.4300.and.taxinc.lt.8400) then
 	   statax = taxinc * .024 - 64.49
-        else if (taxinc.ge.8400.and.taxinc.le.12699) then
+        else if (taxinc.ge.8400.and.taxinc.lt.12700) then
 	   statax = taxinc * .034 - 148.48
-        else if (taxinc.ge.12700.and.taxinc.le.21099) then
+        else if (taxinc.ge.12700.and.taxinc.lt.21100) then
 	   statax = taxinc * .044 - 275.47
-        else if (taxinc.ge.21100.and.taxinc.le.35299) then
+        else if (taxinc.ge.21100.and.taxinc.lt.35300) then
 	   statax = taxinc * .06 - 596.25
         else if (taxinc.ge.35300) then
 	   statax = taxinc * .07 - 949.24
         endif
 	if(mst.eq.2) then
-         if(taxinh.ge.0.and.taxinh.le.4299) then
+         if(taxinh.ge.0.and.taxinh.lt.4300) then
 	   stath = taxinh * .009
-         else if (taxinh.ge.4300.and.taxinh.le.8399) then
+         else if (taxinh.ge.4300.and.taxinh.lt.8400) then
 	   stath = taxinh * .024 - 64.49
-         else if (taxinh.ge.8400.and.taxinh.le.12699) then
+         else if (taxinh.ge.8400.and.taxinh.lt.12700) then
 	   stath = taxinh * .034 - 148.48
-         else if (taxinh.ge.12700.and.taxinh.le.21099) then
+         else if (taxinh.ge.12700.and.taxinh.lt.21100) then
 	   stath = taxinh * .044 - 275.47
-         else if (taxinc.ge.21100.and.taxinh.le.35299) then
+         else if (taxinc.ge.21100.and.taxinh.lt.35300) then
 	   stath = taxinh * .06 - 596.25
          else if (taxinh.ge.35300) then
 	   stath = taxinh * .07 - 949.24
          endif
 
-         if(taxinw.ge.0.and.taxinw.le.4299) then
+         if(taxinw.ge.0.and.taxinw.lt.4300) then
 	   statw = taxinw * .009
-         else if (taxinw.ge.4300.and.taxinw.le.8399) then
+         else if (taxinw.ge.4300.and.taxinw.lt.8400) then
 	   statw = taxinw * .024 - 64.49
-         else if (taxinw.ge.8400.and.taxinw.le.12699) then
+         else if (taxinw.ge.8400.and.taxinw.lt.12700) then
 	   statw = taxinw * .034 - 148.48
-         else if (taxinw.ge.12700.and.taxinw.le.21099) then
+         else if (taxinw.ge.12700.and.taxinw.lt.21100) then
 	   statw = taxinw * .044 - 275.47
-         else if (taxinw.ge.21100.and.taxinw.le.35299) then
+         else if (taxinw.ge.21100.and.taxinw.lt.35300) then
 	   statw = taxinw * .06 - 596.25
          else if (taxinw.ge.35300) then
 	   statw = taxinw * .07 - 949.24
@@ -8718,80 +8715,80 @@ c For taxpayers who take itemized deductions before 1998
          statax = min(statax,stath+statw)
         endif
       else if(law.eq.2016) then
-        if(taxinc.ge.0.and.taxinc.le.4299) then
+        if(taxinc.ge.0.and.taxinc.lt.4300) then
 	   statax = taxinc * .009
-        else if (taxinc.ge.4300.and.taxinc.le.8399) then
+        else if (taxinc.ge.4300.and.taxinc.lt.8400) then
 	   statax = taxinc * .024 - 64.49
-        else if (taxinc.ge.8400.and.taxinc.le.12699) then
+        else if (taxinc.ge.8400.and.taxinc.lt.12700) then
 	   statax = taxinc * .034 - 149.48
-        else if (taxinc.ge.12700.and.taxinc.le.21199) then
+        else if (taxinc.ge.12700.and.taxinc.lt.21200) then
 	   statax = taxinc * .044 - 276.47
-        else if (taxinc.ge.21200.and.taxinc.le.35099) then
+        else if (taxinc.ge.21200.and.taxinc.lt.35100) then
 	   statax = taxinc * .05 - 383.76
-        else if (taxinc.ge.35100.and.taxinc.le.75000) then
+        else if (taxinc.ge.35100.and.taxinc.lt.75000) then
 	   statax = taxinc * .06 - 734.75
-        else if (taxinc.ge.75001.and.taxinc.le.76000) then
+        else if (taxinc.ge.75000.and.taxinc.lt.76000) then
 	   statax = taxinc * .069 - 1349.64
-        else if (taxinc.ge.76001.and.taxinc.le.77000) then
+        else if (taxinc.ge.76000.and.taxinc.lt.77000) then
 	   statax = taxinc * .069 - 1249.64
-        else if (taxinc.ge.77001.and.taxinc.le.78000) then
+        else if (taxinc.ge.77000.and.taxinc.lt.78000) then
 	   statax = taxinc * .069 - 1149.64
-        else if (taxinc.ge.78001.and.taxinc.le.79000) then
+        else if (taxinc.ge.78000.and.taxinc.lt.79000) then
 	   statax = taxinc * .069 - 1049.64
-        else if (taxinc.ge.79001.and.taxinc.le.80000) then
+        else if (taxinc.ge.79000.and.taxinc.lt.80000) then
 	   statax = taxinc * .069 - 949.64
-        else if (taxinc.ge.80001) then
+        else if (taxinc.ge.80000) then
 	   statax = taxinc * .069 - 909.64
         endif
 	if(mst.eq.2) then
-         if(taxinh.ge.0.and.taxinh.le.4299) then
+         if(taxinh.ge.0.and.taxinh.lt.4300) then
 	   stath = taxinh * .009
-         else if (taxinh.ge.4300.and.taxinh.le.8399) then
+         else if (taxinh.ge.4300.and.taxinh.lt.8400) then
 	   stath = taxinh * .024 - 64.49
-         else if (taxinh.ge.8400.and.taxinh.le.12699) then
+         else if (taxinh.ge.8400.and.taxinh.lt.12700) then
 	   stath = taxinh * .034 - 149.48
-         else if (taxinh.ge.12700.and.taxinh.le.21199) then
+         else if (taxinh.ge.12700.and.taxinh.lt.21200) then
 	   stath = taxinh * .044 - 276.47
-         else if (taxinh.ge.21200.and.taxinh.le.35099) then
+         else if (taxinh.ge.21200.and.taxinh.lt.35100) then
 	   stath = taxinh * .05 - 383.76
-         else if (taxinh.ge.35100.and.taxinh.le.75000) then
+         else if (taxinh.ge.35100.and.taxinh.lt.75000) then
 	   stath = taxinh * .06 - 734.75
-         else if (taxinh.ge.75001.and.taxinh.le.76000) then
+         else if (taxinh.ge.75000.and.taxinh.lt.76000) then
 	   stath = taxinh * .069 - 1349.64
-         else if (taxinh.ge.76001.and.taxinh.le.77000) then
+         else if (taxinh.ge.76000.and.taxinh.lt.77000) then
 	   stath = taxinh * .069 - 1249.64
-         else if (taxinh.ge.77001.and.taxinh.le.78000) then
+         else if (taxinh.ge.77000.and.taxinh.lt.78000) then
 	   stath = taxinh * .069 - 1149.64
-         else if (taxinh.ge.78001.and.taxinh.le.79000) then
+         else if (taxinh.ge.78000.and.taxinh.lt.79000) then
 	   stath = taxinh * .069 - 1049.64
-         else if (taxinh.ge.79001.and.taxinh.le.80000) then
+         else if (taxinh.ge.79000.and.taxinh.lt.80000) then
 	   stath = taxinh * .069 - 949.64
-         else if (taxinh.ge.80001) then
+         else if (taxinh.ge.80000) then
 	   stath = taxinh * .069 - 909.64
          endif
-         if(taxinw.ge.0.and.taxinw.le.4299) then
+         if(taxinw.ge.0.and.taxinw.lt.4300) then
 	   statw = taxinw * .009
-         else if (taxinw.ge.4300.and.taxinw.le.8399) then
+         else if (taxinw.ge.4300.and.taxinw.lt.8400) then
 	   statw = taxinw * .024 - 64.49
-         else if (taxinw.ge.8400.and.taxinw.le.12699) then
+         else if (taxinw.ge.8400.and.taxinw.lt.12700) then
 	   statw = taxinw * .034 - 149.48
-         else if (taxinw.ge.12700.and.taxinw.le.21199) then
+         else if (taxinw.ge.12700.and.taxinw.lt.21200) then
 	   statw = taxinw * .044 - 276.47
-         else if (taxinw.ge.21200.and.taxinw.le.35099) then
+         else if (taxinw.ge.21200.and.taxinw.lt.35100) then
 	   statw = taxinw * .05 - 383.76
-         else if (taxinw.ge.35100.and.taxinw.le.75000) then
+         else if (taxinw.ge.35100.and.taxinw.lt.75000) then
 	   statw = taxinw * .06 - 734.75
-         else if (taxinw.ge.75001.and.taxinw.le.76000) then
+         else if (taxinw.ge.75000.and.taxinw.lt.76000) then
 	   statw = taxinw * .069 - 1349.64
-         else if (taxinw.ge.76001.and.taxinw.le.77000) then
+         else if (taxinw.ge.76000.and.taxinw.lt.77000) then
 	   statw = taxinw * .069 - 1249.64
-         else if (taxinw.ge.77001.and.taxinw.le.78000) then
+         else if (taxinw.ge.77000.and.taxinw.lt.78000) then
 	   statw = taxinw * .069 - 1149.64
-         else if (taxinw.ge.78001.and.taxinw.le.79000) then
+         else if (taxinw.ge.78000.and.taxinw.lt.79000) then
 	   statw = taxinw * .069 - 1049.64
-         else if (taxinw.ge.79001.and.taxinw.le.80000) then
+         else if (taxinw.ge.79000.and.taxinw.lt.80000) then
 	   statw = taxinw * .069 - 949.64
-         else if (taxinw.ge.80001) then
+         else if (taxinw.ge.80000) then
 	   statw = taxinw * .069 - 909.64
          endif
          statax = min(statax,stath+statw)
@@ -9338,32 +9335,35 @@ c need to multiply tax brackets by infl. adj. factor
      & 0.0d0, 8.0d0, 1.e20, 9.30d0/
       data tab4s/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0, 0.0d0, 6.0d0,
      & 0.0d0, 8.0d0, 0.0d0, 9.30d0, 0.0d0,10.0d0,1.e20,11.0d0/
-      data tab4h/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0, 0.0d0, 6.0d0,
-     & 0.0d0, 8.0d0, 0.0d0, 9.30d0, 0.0d0, 10.0d0,1.e20,11.0d0/
-      data tab5s/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0, 0.0d0, 6.0d0,
-     & 0.0d0, 8.0d0,1.e20, 9.30d0/
-      data tab5h/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0, 0.0d0, 6.0d0,
-     & 0.0d0, 8.0d0,1.e20, 9.30d0/
-      data tab9s/0.0d0, 1.250d0, 0.0d0, 2.250d0, 0.0d0, 4.250d0, 0.0d0,
-     & 6.250d0, 0.0d0, 8.250d0, 1.e20, 9.550d0/
-      data tab9h/0.0d0, 1.250d0, 0.0d0, 2.250d0, 0.0d0, 4.250d0, 0.0d0,
-     & 6.250d0, 0.0d0, 8.250d0, 1.e20, 9.550d0/
-      data tab11s/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0,0.0d0,6.0d0,
-     & 0.0d0, 8.0d0, 1.e20, 9.30d0/
-      data tab11h/0.0d0, 1.0d0, 0.0d0, 2.0d0, 0.0d0, 4.0d0,0.0d0,6.0d0,
-     & 0.0d0, 8.0d0, 1.e20, 9.30d0/
+      data tab4h/
+     & 0.d0,1.d0,0.d0,2.d0,0.d0,4.d0,0.d0,6.d0,0.d0,8.d0,0.d0,9.3d0,
+     & 0.d0,10.d0,1.e20,11.d0/
+      data tab5s/
+     & 0.d0,1.d0,0.d0,2.d0,0.d0,4.d0,0.d0,6.d0,0.d0,8.d0,1.e20,9.3d0/
+      data tab5h/
+     & 0.d0,1.d0,0.d0,2.d0,0.d0,4.d0,0.d0,6.d0,0.d0,8.d0,1.e20,9.3d0/
+      data tab9s/
+     & 0.d0,1.25d0,0.d0,2.25d0,0.d0,4.25d0,0.d0,6.25d0,0.d0,8.25d0,
+     & 1.e20,9.55d0/
+      data tab9h/
+     & 0.d0,1.25d0,0.d0,2.25d0,0.d0,4.25d0,0.d0,6.25d0,0.d0,8.25d0,
+     & 1.e20,9.55d0/
+      data tab11s/
+     & 0.d0,1.d0,0.d0,2.d0,0.d0,4.d0,0.d0,6.d0,0.d0,8.d0,1.e20,9.3d0/
+      data tab11h/
+     & 0.d0,1.d0,0.d0,2.d0,0.d0,4.d0,0.d0,6.d0,0.d0,8.d0,1.e20,9.3d0/
 c 2012 CA tax rate schedule -- 9 bracket rates
       data tab12/
-     &     0.0d0, 1.0d0 , 0.0d0, 2.0d0 , 0.0d0, 4.0d0,
-     &     0.0d0, 6.0d0 , 0.0d0, 8.0d0 , 0.0d0, 9.3d0,
-     &     0.0d0,10.3d0 , 0.0d0,11.3d0 , 1.e20,12.3d0/
+     &     0.d0, 1.d0 , 0.d0, 2.d0 , 0.d0, 4.d0,
+     &     0.d0, 6.d0 , 0.d0, 8.d0 , 0.d0, 9.3d0,
+     &     0.d0,10.3d0, 0.d0,11.3d0, 1.e20,12.3d0/
       data ts12/  7455.0d0, 17676.0d0, 27897.0d0, 38726.0d0, 48942.0d0,
      &          250000.0d0,300000.0d0,500000.0d0/
       data th12/ 14920.0d0, 35351.0d0, 45571.0d0,  56400.0d0, 66618.0d0,
      &          340000.0d0,408000.0d0,680000.0d0/
 c
-      data rtabm/2* 37.0d0,11*137.0d0,3*120.0d0/
-      data rtabs/2*37.0d0,14*60.0d0/
+      data rtabm/2*37.d0,11*137.d0,3*120.d0/
+      data rtabs/2*37.d0,14* 60.d0/
       data xmpdep/253.d0,227.d0,235.d0,247.d0,251.d0,257.d0,
      &     265.d0,272.d0,285.d0,294.d0,309.d0,98.0d0,99.d0,315.d0,
      &     321.d0,326.d0,333.d0,337.d0,344.d0/

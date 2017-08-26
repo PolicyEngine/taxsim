@@ -6394,6 +6394,7 @@ c New in 2000 : Pension Benefits Income Deduction up to $6000
 c for taxpayer and his spouse; 2014+ up to $10000
       if(law.ge.2000)  agi = agi - 
      & min(data(20)+data(72),max(0.0d0,pended(law)*data(9)-data(91)))
+
 c Standard Deductions and Exemptions
       if(law.le.1982) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
@@ -6443,6 +6444,7 @@ c  standard deduc from itemized deducs in 1988
       else
        deduc = stded
       endif
+
       if(mst.eq.4.or.mst.eq.7) then
 	  phase = 105000
 	  thrsh = 112500
@@ -6450,6 +6452,7 @@ c  standard deduc from itemized deducs in 1988
 	  phase = 70000*data(7)
 	  thrsh = 75000*data(7)
       endif
+
       if(law.ge.2016.and.agi.gt.phase) then
 c Phase out of standard/itemized deductions for 2016
          deduc = max(0.0d0,deduc - deduc*(agi-phase)/thrsh)
@@ -7615,7 +7618,6 @@ c     AGI
       if(law.ge.1982.and.law.le.1986)agi=agi+comnew(32)
 c Social Security benefits are not taxable in Michigan
       if(law.ge.1984) agi = agi-comnew(79)
-
 c Additions to income
       if(law.ge.1998.and.law.ne.2011.and.law.ne.2012)
      & agi = agi + .5*data(43)
@@ -7654,13 +7656,18 @@ c may deduct part of their dividend and interest income (+capgn for 1997+)
         endif
         divded = min(unearned,oldded(law)*data(7))
       endif
-      if(law.le.2015) then
-        pens = max(penexc,divded)
-      else if (law.ge.2016) then
-        pens = min(20000*data(7),max(penexc,divded))
+c Michigan Standard Deduction. Taxpayers who reach the
+c age of 67 during 2013+ may deduct $20,000 for single or
+c married, filing separately, or $40,000 for joint filers
+c against all income. If you qualify for the Michigan
+c Standard Deduction, you are not eligible to deduct pension
+c and retirement benefits on the Michigan Pension Schedule (Form 4884).
+      pens = max(penexc,divded)
+      if (law.ge.2013.and.data(9).gt.0.d0) then
+        stded =  20000*data(7)
+        pens = stded
       endif
       agi = agi-pens
-
 c Exemptions
       num=data(7)+data(8)+data(9)+data(10)
       old=data(9)+data(10)
@@ -8006,16 +8013,14 @@ c  start of earn arrays
      5        2*600.0d0,  2*650.0d0,2* 700.0d0, 2*750.0d0,  2*800.0d0,
      5        3*850.0d0,  2*900.0d0,2* 950.0d0,2*1000.0d0, 2*1050.0d0,
      5       2*1100.0d0, 2*1150.0d0,2*1200.0d0,2*1250.0d0/
-      data ylow  /4400.0d0,5200.0d0,6000.0d0,6700.0d0,  7300.0d0,
-     & 7800.0d0,
-     &            4800.0d0,5800.0d0,6900.0d0,7800.0d0,  8400.0d0,
-     & 8900.0d0,
-     &            5500.0d0,7000.0d0,8000.0d0,8900.0d0,  9600.0d0,
-     & 10000.0d0,
-     &            5800.0d0,7400.0d0,8800.0d0,10000.0d0,
-     & 10500.0d0,11000.0d0/
-      data pnsion/0.0d0,  7200.0d0, 10000.0d0, 7*11000.0d0,
-     &                    0.0d0, 13000.0d0, 8*17000.0d0/
+      data ylow  /
+     & 4400.d0,5200.d0,6000.d0, 6700.d0,  7300.d0, 7800.d0,
+     & 4800.d0,5800.d0,6900.d0, 7800.d0,  8400.d0, 8900.d0,
+     & 5500.d0,7000.d0,8000.d0, 8900.d0,  9600.d0,10000.d0,
+     & 5800.d0,7400.d0,8800.d0,10000.d0, 10500.d0,11000.d0/
+      data pnsion/
+     & 0.d0,  7200.d0, 10000.d0, 7*11000.d0,
+     & 0.d0, 13000.d0, 8*17000.d0/
       data eld88/35000.0d0, 32000.0d0, 28000.0d0, 17500.0d0,
      &           10000.0d0, 10000.0d0,  8000.0d0,  5000.0d0,
      &           15000.0d0, 12000.0d0, 12000.0d0,  7500.0d0/
@@ -8194,6 +8199,7 @@ c New charitable contribution subtraction for nonitemizers in 1999
       if(law.ge.1999.and.comnew(26).lt.1.and.comnew(23).gt.0)
      &      subrac = subrac + .5*max(0.0d0,comnew(23)-500.)
       taxinc = taxinc - subrac + add
+
 c Schedule M1M -- adiitions to taxable income 
       if(law.ge.2011.and.law.le.2013) then
 c line 1 of 2011-2013 Schedule M1M
@@ -8248,8 +8254,10 @@ c line 3 of 2011 Schedule M1M
        endif
       endif
       taxinc = max(0.0d0, taxinc)
+
 c** the end of 2011-2012 taxinc additions *********
       call mnrate(mst,taxinc,fedtax,law,statax,rt,data)
+
 c MARK
       polcr=0.
       if(law.le.1986) then
@@ -8292,6 +8300,7 @@ c Since 2001, Alternative Minimum Tax (Schedule M1MT)
         endif
       endif
       statax = statax + almtax
+
 c Non-Refundable Credits
       if(law.eq.1977) then
         gcred=(data(7)+data(8)+data(9))*cred(law)
@@ -8582,6 +8591,7 @@ c child care credit: refundable
       endif
 c pcred calculation
       call mncred(data,comnew,statax,law)
+
 c MN has a new refundable credit - an Education credit since 1999.
       edcred = 0.
       tuition = data(143) + data(144)
@@ -8608,7 +8618,9 @@ c 2009 only lower income motor fuels tax credit(refundable)
 	if(taxinc.le.fuel(law,nfuel)/data(3)) crfuel = 25./data(3)
       endif
       statax = max(0.0d0,statax-credit)
+
       statax = statax - chcr - work - pcred - edcred - crfuel
+
       credit = credit + chcr + work + pcred + edcred + crfuel
       return
       end
@@ -11176,13 +11188,19 @@ c Other Retirement Income Exclusion
        xtra = max(0.0d0,deduct-pnsion)
        if(retiry.le.3000.) agi = agi - min(xtra,max(0.0d0,agi))
 c Special Exclusion
-       if(law.ge.2005.and.data(20)+data(72).gt.0.and.
-     &           data(91).lt.1.and.ti.le.100000) then
-        agi = agi - min(data(20)+data(72),3000.*data(9))
+       if(law.ge.2005.and.data(20)+data(72).gt.0.d0.and.
+     &           data(91).lt.1.and.ti.le.100000.d0) then
+        if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
+	   spmax = 3000.d0
+        else
+	   spmax = 6000.d0
+	endif
+        agi = agi - min(data(20)+data(72),spmax)
        endif
       endif
 c NJ doesn't have special treatment of capital gains
       agi = agi -comnew(6) + comnew(5)
+
 c No Tax Status
       if(law.le.1993.and.agi.le.3000./data(3))  then
            statax=0.
@@ -12798,6 +12816,7 @@ c tax computation worksheet 10
         endif
        endif
       endif
+
 c     tax on shifted 'family adjustment' income
 c The Tax Reform and Reduction Act of 1987 has eliminated the difficult
 c maximum tax and family adjustment calculations
@@ -12897,6 +12916,7 @@ c     household credit: not refundable.
         endif
       endif
       statax = max(0.0d0,statax - hcred)
+
 c     ENERGY credit - non refundable
       encred=0.
       if(law.eq.1984.or.law.eq.1985)encred=min(data(38),2750.0d0)
@@ -13014,20 +13034,20 @@ c College Tuition Credit
       endif
 c Empire State child credit - refundable
 c(new in 2006)
-      eschcr = 0
+      eschcr = 0.d0
       if(law.ge.2006) then
-       if(((data(2).eq.2.or.data(2).eq.5.or.data(3).eq.3).
-     &  and.comnew(2).lt.110000/data(3)).or.
-     &  ((data(2).eq.1.or.data(2).eq.4.or.data(2).eq.7).
-     &  and.comnew(2).lt.75000))
+       if(((mst.eq.2.or.mst.eq.5.or.sep.eq.2).
+     &  and.comnew(2).le.110000/sep).or.
+     &  ((mst.eq.1.or.mst.eq.4.or.mst.eq.7).
+     &  and.comnew(2).le.75000.d0))
      & eschcr=max(100*data(8),.33*(comnew(93)+comnew(81)))
       endif
       statax = statax - earncr - edcred - eschcr - pcred
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.
       famref = 0.
-      if((law.ge.2015..and.law.le.2016).and.statax.ge.0.and.
-     &   (agi.ge.40000.and.age.le.300000).and.data(208).gt.0) then
-         famref = 350.
+      if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.
+     &(agi.ge.40000.d0.and.age.le.300000.d0).and.data(208).gt.0.d0) then
+         famref = 350.d0
 	 statax = statax - famref
       endif
 c Total Credits

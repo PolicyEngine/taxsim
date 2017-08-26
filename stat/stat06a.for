@@ -6652,7 +6652,7 @@ c tablk(p201...) is treshold percentage  for homeowners 2001+
 c copay - percent paid by claimant
          copay = tablk(p2o,8,hhy/aif2(law),data)
          thres = min(ptxo,thrate*hhy/100)
-         pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay))
+         pcredo = min(refo,max(0.0d0,ptxo - thres)*(1.-copay/100.))
 c pcredo - property tax refund for owners
         endif
         pcred = pcredo + pcredr

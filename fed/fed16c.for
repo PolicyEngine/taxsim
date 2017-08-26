@@ -1,5 +1,5 @@
 c   ****************************************************************************
-c   FEDERAL TAX LAW  1960 to 2023
+c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
 c   Modified 07/25/2016  extnd(88)          National Bureau of Economic Research
 c   ****************************************************************************
 c
@@ -149,6 +149,7 @@ c
       earn = bus+wages
       earn1 = wage1+bus1
       earn2 = wage2+bus2
+
 c
       oas1 = 0.
       oas2 = 0.
@@ -168,7 +169,8 @@ c
         hbrate = shrate(2015)
         smax = ssmax(2016)*xndxa(lawyr)/xndxa(2016)
         hmax = himax(2016)*xndxa(lawyr)/xndxa(2016)
-      endif   
+      endif 
+
 c
       r1o=0.
       r1h=0.
@@ -187,6 +189,7 @@ c
          oas1 = oasw1+oasb1
          r1o = owrate
       endif
+
       if (wage1.ge.hmax) then
          hiw1 = hwrate*hmax
          hi1 = hiw1
@@ -200,6 +203,7 @@ c
 	 r1h = hwrate
          hi1 = hiw1+hib1
       endif
+
 c
       if (wage2.ge.smax) then
          oasw2 = owrate*smax
@@ -229,7 +233,24 @@ c
       endif
 c
       oas = oas1+oas2
+
+c Additional Medicare Tax .9% on earned income 
+      if(lawyr.ge.2013) then
+        thres = 200000.
+        if(mst.eq.2.or.data(3).eq.2) 
+     &	thres = 250000./data(3)
+        addmtx = 0.
+	addmtx = .009*max(0.0d0,wages - thres) +
+     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
+        if(addmtx.gt.0) then
+	     r1h = r1h + .009
+	     r2h = r2h + .009
+             hi1 = hi1 + addmtx*(wage1 + bus1)/(wages+bus)
+             hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
+        endif 
+      endif
       hi  = hi1+hi2
+
       sur1 = 0.
       sur2 = 0.
       brk = extnd(37)
@@ -266,6 +287,7 @@ c Self-Employment Income Imputation
       comnew(76) = sey
       return
       end
+c
 c
 c    ******************************************************************
 c              1960 to 1979 Law   (1979 law is not used)
@@ -1686,7 +1708,7 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.
       endif
       if (lawyr.ge.1984) eldlim = 2.*eldlim
-      eldlim = 0.15*(eldlim-0.5*exagi)
+      eldlim = .15*(eldlim-(.5*exagi+data(91)-ssagi))
       if (eldlim.lt.0.) eldlim = 0.
       elder = min(eldlim,data(32))
 c     Polical campaign credit
@@ -1957,11 +1979,11 @@ c
      &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,
      &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,
      &pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,
-     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,setax,
+     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,comadd(81)
-c
+     &amtr15,amtr25,dicare,tax3,setax,comadd(80)
+c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1997:2016),eapct(2001:2023),
      & exclds(1990:2016)
       dimension bbrack(3,1987:2016),almsep(1990:2016),amtsep(1990:2016)
@@ -2437,6 +2459,7 @@ c SE tax and FICA from subroutine sstax
       data(11) = d11
       data(85) = d85
       data(86) = d86
+      call sstax(data,lawyr)
 c Earned income 
       earny = max(0.0d0,data(11) + data(17) + data(21)-.5*setax)
       if(lawyr.eq.2011.or.lawyr.eq.2012) then 
@@ -2462,6 +2485,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
 	  endif
       endif 
       agi = ti-adjust
+
 c rate (such as .2 times secondary earnings) (extnd(69))
 c maximum earning eligible for deduction     (extnd(70))
 c rate of clawback per 1000 of AGI           (extnd(71))
@@ -3453,13 +3477,8 @@ c      elder = data(32)
          exagi = max(0.0d0,agi-7500)
          eldlim = 5000.
        endif
-       elder = .15*max(0.0d0,eldlim - .5*exagi)
-c Phase out indicator for elderly credit
-       if(exagi.gt.0.and.elder.gt.0) then
-        pold=1.
-        rold=.5*.15*100*dagidw
-       endif
-      endif
+      elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))
+      endif  
 c    EARNED INCOME TAX CREDIT
 c    crmaxa = credit max      ymaxa = beginning of phaseout range
 c    rtbase = credit rate    rtless = phaseout rate
@@ -3487,6 +3506,7 @@ c Indicator for EIC Phase-out
       if(lawyr.eq.1997.and.data(17).lt.0) modagi = modagi - .5*data(17)
       if(lawyr.gt.1997.and.data(17).lt.0.and.lawyr.le.2002)
      & modagi = modagi - .75*data(17)
+
       if (nearn.gt.0) then
 c EITC parameters
          rtbs = rtb(lawyr,ieic)
@@ -3509,6 +3529,7 @@ c Earned Income for EITC purposes is earny
               reic = rtlw*dagidw
             endif
          endif
+
 	 reic=reic*100
          if (lawyr.le.1993.and.ieic.eq.0) then
           earncr = 0.
@@ -3808,8 +3829,13 @@ c Phase-out Indicator for SS Benefits
            rssa=.5*rgrate
          endif
       endif
+c Phase out indicator for elderly credit
+      if(exagi.gt.0.and.elder.gt.0) then
+        pold=1.
+        rold=max(0.0d0,.15*dagidw*(50-rssa))
+      endif
 c Phase-out Indicator for Rental Loss
-       rrent=0.
+      rrent=0.
        if(prent.eq.1.)
      & rrent= abs(max(data(73),-25000.0d0/sepret))/(50000.0d0/sepret)*
      & (rgrate-reic)+reic
@@ -3929,31 +3955,21 @@ c      if(extnd(15).ne.0.0d0) chcr1 = 0.
       rmcare = 0
       if(lawyr.ge.2000) then
          dicare = 0.
-	 addmtx = 0.
 c 2013 Additional Medicare tax on "unearned" Investment Income   
-c  and Additional Medicare Tax .9% on earned income 
          if(lawyr.ge.2013) then
            thres = 200000.
            if(mstat.eq.2.or.data(3).eq.2) 
      &	   thres = 250000/data(3)
            dinc = max(0.0d0,data(14)+data(12)+capgn+schede)
-           wages = data(11)
-           bus = .9235*max(0.0d0,data(17)+data(21))
-	   addmtx = .009*max(0.0d0,wages - thres) +
-     &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
 	   if(agi.gt.thres) dicare = .038*min(dinc,agi-thres) 
-           if(addmtx.gt.0) then
-	     pmcare = 1
-	     rmcare = 0.9
-           endif 
            if(agi-thres.lt.dinc) then
              pmcare = 1
-	     rmcare = rmcare + 3.8
+	     rmcare = 3.8
            endif
            rate = rate + rmcare
-           taxnoa = taxnoa + dicare + addmtx
+           taxnoa = taxnoa + dicare
          endif
-         taxaft = max(0.0d0,taxbc+almtax+dicare+addmtx-credit)
+         taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
       else
          taxaft = max(0.0d0,taxbc-credit)
       endif 

@@ -2010,7 +2010,7 @@ c
      &            139500.,142700.,145950.,150500.,156400.,159950.,
      &         2* 166800.,2*169550.,172250./
       data dy /2250.,2300.,2350.,2400.,2450.,2550.,2600.,2650.,2700.,
-     &         2800.,2900.d0,2950.d0,2*3100.d0,2*3150.d0,3200.d0/
+     &   2800.,2900.d0,2950.d0,2*3100.d0,3150.d0,3200.d0,3300.0d0/
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,
@@ -3067,8 +3067,7 @@ c rates on capital gains in amt taxable income
          cgrate = .2*amtmul
          if(egtrra.eq.1) lawend = 2008
 c the Tax Increase Prevention and Reconciliation Act of 2005
-         if(tipra.eq.1) lawend = 2013
-         if(lawyr.ge.2003.and.(lawyr.le.lawend.or.extnd(10).eq.1)) then
+         if(lawyr.ge.2003) then
            cgrat1 = .05*amtmul
            if(lawyr.ge.2008) cgrat1 = 0.
            cgrate = .15*amtmul
@@ -3089,7 +3088,23 @@ c line14 from sch D worksheet
          amtr15 = cgrate*(xl46 - min(xl45,xl46))
          amtr25 = .25*(min(ltg,alminc) - xl46)
 	 tamt2 = amtr5 + amtr15 + amtr25
-         if(lawyr.eq.2013) tamt2 = tamt2 + addtax
+c        if(lawyr.eq.2013) tamt2 = tamt2 + addtax
+         if(lawyr.eq.2013) then
+           if(nfile.eq.1) then
+             topbrk = 400000.
+           else if(nfile.eq.3) then   
+             topbrk = 425000.
+           else
+             topbrk = 450000./sepret
+           endif
+	   addamt = 0.
+           if(amtnon.gt.topbrk) then
+             addamt = .05*ltg
+           else if (alminc.gt.topbrk) then
+	     addamt = .05*min(alminc-topbrk,ltg)
+	   endif
+	   tamt2 = tamt2 + addamt
+         endif
 	 tamt = tamt1 + tamt2
         else
          if(alminc.le.almsp) then
@@ -3352,7 +3367,7 @@ c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
          ssmtax = .0765*min(cssmax,max(0.0d0,earned))
 	 if(lawyr.eq.2011.or.lawyr.eq.2012) 
-     &   	 ssmtax = .0565*min(cssmax,max(0.0d0,earned))
+     &   ssmtax = .0565*min(cssmax,max(0.0d0,earned))
          if (ideps.gt.2.) then
             if(lawyr.ge.1998.and.lawyr.le.2000) then
               xline5 = max(0.0d0,ssmtax-earncr)
@@ -3601,13 +3616,13 @@ c Credit if no AMT
       taxnoa = taxbc-crdnoa-earncr-chcr1-hoperf-wpaycr
       if(lawyr.ge.2000) then
         dicare = 0.
-c 2013 Additional Medicare tax on "unearned" Investment Icome      
+c 2013 Additional Medicare tax on "unearned" Investment Income      
          if(lawyr.eq.2013) then
            thres = 200000.
            if(data(2).eq.2.or.data(3).eq.2) thres = 250000./data(3)
-           if(agi.gt.thres)
-     &     dicare = .038*max(0.0d0,data(14) + data(12) +
-     &     max(0.0d0,capgn) + max(0.0d0,schede)) 
+           if(agi.gt.thres) dicare = .038*min
+     &   (data(14)+data(12)+max(0.0d0,capgn)+max(0.0d0,schede),
+     &    agi-thres) 
            taxnoa = taxnoa + dicare
          endif
          taxaft = max(0.0d0,taxbc+almtax+dicare-credit)

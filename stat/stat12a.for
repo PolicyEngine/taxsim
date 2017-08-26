@@ -529,7 +529,7 @@ c      agi=max(0.0d0,comnew(2))
       end
 c  ALABAMA
 c  State 1   
-c  Updated through 2011
+c  Updated through 2012 
       subroutine altax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
 c     common/opts/intnet
@@ -727,8 +727,6 @@ c   minimum tax
 c1     format(1x,10f8.0)
       return
       end
-
-c
 c     ARIZONA
 c     State 3
 c    Updated through 2012

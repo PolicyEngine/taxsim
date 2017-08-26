@@ -12,8 +12,8 @@ c
 524   format(' For State Tax year must be in  range [1977..2002]',i12)
 500   continue
       id=abs(data(6))
-      if(id.lt.0.or.id.gt.55)
-     & write(*,*) 'State ID must be in range [0..55]'
+      if(id.lt.1.or.id.gt.51)
+     & write(*,*) 'State ID must be in range [1..51]'
       agi=0.
       exemp =0.
       stded =0.
@@ -28,10 +28,10 @@ c
       hy=data(159)
       rent=data(160)
       comnew(74)=0.
-      if (id.lt.1.or.id.gt.55) return
+      if (id.lt.1.or.id.gt.51) return
       go to (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
      @  21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,
-     @  41,42,43,44,45,46,47,48,49,50,51,52,53,54,55),id
+     @  41,42,43,44,45,46,47,48,49,50,51),id
     1 continue
       call altax(data,comnew,stax,law)
       go to 80
@@ -178,22 +178,10 @@ c
       call witax(data,comnew,stax,law)
       go to 80
    51 continue
-      goto 80
-   52 continue
-c     call nlaw(data,law)
-c     stax=comnew(1)
-c     xitded=comnew(24)
-c     taxinc=comnew(27)
-      goto 80
-   53 continue
-   54 continue
-   55 continue
    80 continue
       comnew(74)=stax
       return
       end
-
-
 c  Subroutines from Statutil
 c
 c
@@ -8493,17 +8481,17 @@ c     based on combined income of separate filers
           lowfam(2,7)=1.e20
           lowfam(2,8)=1.e20
           if(taxy.le.6000) then
-            famded=max(0.0d0,(.5*taxy)-tablk(lowfam,9,agi,data))
+            famded=max(0.0d0,(.5*taxy)-tablki(lowfam,9,agi,data))
           else if(taxy.gt.6000.and.taxy.le.36000.) then
-            famded=tablk(hifam1,7,agi,data)
+            famded=tablki(hifam1,7,agi,data)
           endif
         else if(law.eq.1986) then
           lowfam(2,7)=1000.
           lowfam(2,8)=500.
           if(taxy.le.8000) then
-            famded=max(0.0d0,(.5*taxy)-tablk(lowfam,9,agi,data))
+            famded=max(0.0d0,(.5*taxy)-tablki(lowfam,9,agi,data))
           else if(taxy.gt.8000.and.taxy.le.38000.) then
-            famded=tablk(hifam2,9,agi,data)
+            famded=tablki(hifam2,9,agi,data)
           endif
         endif
         if(famded.gt.4000)write(*,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
@@ -8735,7 +8723,7 @@ c beginning with tax year 1996
       if(law.eq.1977) chcr=.2*comnew(53)
       if(law.gt.1977.and.law.le.1995) chcr=min(statax,.2*comnew(53))
       if(law.eq.1996) then
-        chcr = comnew(53)*tablk(chld96,12,agi,data)
+        chcr = comnew(53)*tablki(chld96,12,agi,data)
       else if(law.eq.1997) then
         if(agi.le.10000.) then
           percen = .6
@@ -8792,11 +8780,11 @@ c     household credit: not refundable.
       if(data(105).ne.1) then
         hhy=data(159)
         if(law.ge.1978.and.law.le.1985) then
-          hcred=(tablk(htab1,5,hhy,data)+xif(law.ge.1982,5.0d0))/data(3)
+         hcred=(tablki(htab1,5,hhy,data)+xif(law.ge.1982,5.0d0))/data(3)
         else if(law.ge.1986) then
-          if(mst.eq.1)hcred = tablk(htabs,7,hhy,data)
-          if(mst.ne.1)hcred = (tablk(htabm,9,hhy,data)+
-     &       comnew(68)*tablk(htabd,4,hhy,data))/data(3)
+          if(mst.eq.1)hcred = tablki(htabs,7,hhy,data)
+          if(mst.ne.1)hcred = (tablki(htabm,9,hhy,data)+
+     &       comnew(68)*tablki(htabd,4,hhy,data))/data(3)
         endif
       endif
 c----------------------------------------
@@ -8814,24 +8802,24 @@ c elderly have bigger deductions.
         pcred = 0.
        else
         if(data(9).eq.0) then
-          pmax=tablk(pmxt78,4,data(159),data)
+          pmax=tablki(pmxt78,4,data(159),data)
           pcred=twn(ptax-(data(159)*
-     &        tablk(ptab78,4,data(159),data)),0.0d0,pmax)
+     &        tablki(ptab78,4,data(159),data)),0.0d0,pmax)
         else if(data(9).gt.0) then
-          pmax=tablk(emax78,4,data(159),data)
+          pmax=tablki(emax78,4,data(159),data)
           pcred=twn(ptax-(data(159)*
-     &        tablk(etab78,4,data(159),data)),0.0d0,pmax)
+     &        tablki(etab78,4,data(159),data)),0.0d0,pmax)
         endif
        endif
       else if(law.eq.1981) then
         if(data(9).eq.0) then
           pmax=45.
           pcred=twn(ptax-(data(159)*
-     &       tablk(ptab81,4,data(159),data)),0.0d0,pmax)
+     &       tablki(ptab81,4,data(159),data)),0.0d0,pmax)
         else if(data(9).gt.0) then
-          pmax=tablk(emax81,3,data(159),data)
+          pmax=tablki(emax81,3,data(159),data)
           pcred=twn(ptax-(data(159)*
-     &       tablk(etab81,5,data(159),data)),0.0d0,pmax)
+     &       tablki(etab81,5,data(159),data)),0.0d0,pmax)
         endif
       else if(law.ge.1982.and.law.le.1984) then
         if(data(9).eq.0) then
@@ -8846,12 +8834,13 @@ c elderly have bigger deductions.
           endif
         endif
         pcred=twn(ptax-(data(159)*
-     &       tablk(ptab82,5,data(159),data)),0.0d0,pmax)
+     &       tablki(ptab82,5,data(159),data)),0.0d0,pmax)
       else if(law.ge.1985) then
 c       if(data(9).gt.0.) pmax=86.+disap(hy,0.,18000.)*289.
 c       if(data(9).eq.0.) pmax=41.+disap(hy,0.,18000.)*34.
+        pcred = 0.
         if(data(159).le.18000)
-     & pcred = max(0.0d0,ptax-data(159)*tablk(ptab85,8,data(159),data))
+     & pcred=max(0.0d0,ptax-data(159)*tablki(ptab85,8,data(159),data))
       endif
 c Schedule B - to be completed by renters
 c      if(.25*rent.gt.1350.)pcred=0.
@@ -9172,15 +9161,15 @@ c Credit for Child and Dependent Care Expenses  for 1994 onward
 c          for head of household
            if(mstat.eq.4.or.mstat.eq.7) then
              chcr = min(ch*child(law),
-     &                tablk(tabh94,3,comnew(2),data)*.5*data(64))
+     &                tablki(tabh94,3,comnew(2),data)*.5*data(64))
 c          for single
            else if(mstat.eq.1) then
              chcr = min(ch*child(law),
-     &                tablk(tabs94,3,comnew(2),data)*.5*data(64))
+     &                tablki(tabs94,3,comnew(2),data)*.5*data(64))
 c          for married jointly and separately
            else
              chcr = min(ch*child(law),
-     &               tablk(tabm94,3,comnew(2)*data(3),data)*.5*data(64))
+     &              tablki(tabm94,3,comnew(2)*data(3),data)*.5*data(64))
            endif
         endif
       endif
@@ -10177,8 +10166,7 @@ c Working Family Child Care Credit
       famcr = 0.
       if(law.ge.1997.and.data(3).eq.1.
      &       and.data(12)+data(14)+comnew(6).lt.2400.) then
-       numhh = comnew(68)
-       if(numhh.gt.8) numhh = 8
+       numhh = max(1.0d0,min(8.0d0,comnew(68)))
        if(comnew(37).ge.wfei(law).and.
      &       data(12)+data(14)+comnew(6).lt.wfdiv(law)) then
         do 1 i=1,6
@@ -10209,9 +10197,9 @@ c
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,gcred,credit,rt
       dimension data(255),comnew(255)
-      dimension rate(1977:2003)
+      dimension rate(1977:2004)
       data rate/.02,5*.022,.0245,.024,.0235,.0216,4*.021,.026,.0295,
-     &         11*.028/
+     &         11*.028,.0307/
       rt=rate(law)
 c     AGI
 c     no capital losses allowed

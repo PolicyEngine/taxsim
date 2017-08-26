@@ -557,7 +557,7 @@ c  Preference Income
         if (exded.gt.agi*.4) exded = agi *.4
         if ((exded.lt.0.).or.(cded.eq.0.)) exded = 0.
         pref = capded + data(18)+data(81)+data(82)-data(83)+
-     &         data(84)-data(87)+exded+data(95)
+     &         data(84)-data(87)+exded
       endif
       if (lawyr.eq.1979) then
         prfded = 0.
@@ -1707,20 +1707,21 @@ c
          if(data(155).gt.0)addmin = max(0.0d0,(data(81)-offset)*
      &    .15-credm)
          if (lawyr.ge.1979) then
-           alminy = agi-amex-excess-zbr+capded+(1.-caprat)*
+c           if(lawyr.eq.1981) then
+c             alminy = agi-amex-excess-zbr+data(165) + data(166)
+c           else
+              alminy = agi-amex-excess-zbr+capded+(1.-caprat)*
      &                  data(18)+data(116)
-           almtax = .1*(max(alminy-20000./sepret,0.0d0))+
-     &              .1*(max(alminy-60000./sepret,0.0d0))+
-     &              .05*(max(alminy-100000./sepret,0.0d0))
-
+c           endif
+            almtax = .1*(max(alminy-20000./sepret,0.0d0))+
+     &               .1*(max(alminy-60000./sepret,0.0d0))+
+     &               .05*(max(alminy-100000./sepret,0.0d0))
            almtax = max(0.0d0,almtax-data(39)-addmin-tax)
            almtax = max(0.0d0,almtax - data(34))
            tax = tax+almtax+addmin
-           if(almtax.gt.0) then
-              if(alminy.gt.20000/sepret) almrat=.1d0
-              if(alminy.gt.60000/sepret) almrat=.2d0
-              if(alminy.gt.100000/sepret) almrat=.25d0
-           endif
+           if(almtax.gt.0..and.alminy.gt.20000/sepret) almrat=.1d0
+           if(almtax.gt.0..and.alminy.gt.60000/sepret) almrat=.2d0
+           if(almtax.gt.0..and.alminy.gt.100000/sepret) almrat=.25d0
            rach=0.
            raed=0.
            raira=0.
@@ -1760,13 +1761,15 @@ c Deductions other than State taxes in excess of 60%*(agi -state taxes)
              adjitd = max(0.0d0,deduc-data(50)-.6*(agi-data(50)))
              alminy = alminy + adjitd
          endif
-         almtax = .1*(max(alminy-20000./sepret,0.0d0))+
-     &            .1*(max(alminy-60000./sepret,0.0d0))
+         almtax = .1*max(alminy-20000./sepret,0.0d0)+
+     &            .1*max(alminy-60000./sepret,0.0d0)+
+     &            .05*max(alminy -100000./sepret,0.0d0)
          almtax=max(0.0d0,almtax-taxaft-addmin-data(39))
          tax=tax+almtax
          almr=0.
          if(almtax.gt.0..and.alminy.gt.20000/sepret) almr=.1
          if(almtax.gt.0..and.alminy.gt.60000/sepret) almr=.2
+         if(almtax.gt.0..and.alminy.gt.100000/sepret) almr=.25
          pexc = 0.
          if(excess.gt.0) pexc = 1.
          pexded=0.
@@ -1865,7 +1868,7 @@ c
       common /chldd/ chdmsf,excmsf,msfamt,nxpamt,ndeamt
       common /ndpb/ jgtrra,ndp2,ndp3,nders
       common /alm/ almsp,almr1,almr2
-      common /schd/ xl36d,xl27d,xl22d
+      common /schd/ xl36d,xl27d
       common /newshr/
      &tax,agi,zbr,divnet,fullcg,  capgn,capded,schede,coeff,retlim,
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,
@@ -2963,7 +2966,7 @@ c
         if(lawyr.le.1990) then
           addprf = data(50) + data(51) + misc + edical -
      &    data(22) +  data(81) + amex
-          if(lawyr.le.1987) addprf = addprf + .4*data(121)
+          if(lawyr.le.1988) addprf = addprf + .4*data(121)
           alminy = max(0.0d0,agi - deduc - amex + data(116) + addprf)
         else
           addprf = data(50)+data(51)+misc+min(.025*agix,edical)-
@@ -3004,10 +3007,10 @@ c allow all itemized deductions
       endif
 c Alternative tax net operating loss deduction
       if(data(116).gt.0) then
-       if(lawyr.le.1993.and.lawyr.ne.1989.and.lawyr.ne.1988) then
+       if(lawyr.le.1993.and.lawyr.ne.1989) then
 
             alminy = alminy - min(.9*alminy,data(116))
-       else if (lawyr.eq.1989.or.lawyr.eq.1988) then
+       else if (lawyr.eq.1989) then
             alminy = max(0.0d0,alminy - data(166))
        endif
       endif
@@ -3062,7 +3065,7 @@ c
 c        xl38al = min(alminc,data(164),xl36d)
          xl38al = min(alminc,xl27d,xl36d)
          xl42al = max(0.0d0,min(xl27d,alminc)-xl38al)
-         nongan = max(0.0d0,alminc - min(xl27d + data(115),xl22d))
+         nongan = max(0.0d0,alminc - min(xl27d + data(115),ltg))
          xl46al = max(0.0d0,alminc-nongan-xl38al-xl42al)
          tamt1= max(0.0d0,almrat*nongan-almbak)
 
@@ -3763,6 +3766,16 @@ c
       integer sepret
       acc = 0.
       cglong = 0.
+      if (data(70).gt.0.)
+     & cglong = max(0.0d0,min(data(70),data(68)+data(70))-data(138))
+
+      if(data(2).eq.1) then
+           brac15=toptab(14)
+      else if(data(2).eq.4.or.data(2).eq.7) then
+           brac15=toptab(8)
+      else
+           brac15=toptab(2)/sepret
+      endif
       cglong = max(0.0d0,cglong-data(115))
       taxin9 = max(0.0d0,taxinc-cglong)
 c
@@ -3790,16 +3803,6 @@ c
          do 42 i=1,18
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
-      endif
-      if (data(70).gt.0.)
-     & cglong = max(0.0d0,min(data(70),data(68)+data(70))-data(138))
-
-      if(data(2).eq.1) then
-           brac15=toptab(14)
-      else if(data(2).eq.4.or.data(2).eq.7) then
-           brac15=toptab(8)
-      else
-           brac15=toptab(2)/sepret
       endif
       itab = ibeg(nfile)
       faster = taxinc*sepret
@@ -5298,7 +5301,7 @@ c
       implicit double precision (A-H,O-Z)
 c This code reflects lines from SchD Tax Computation  using Maximum
 c Capital Gains Rates
-      common /schd/ xl36,xl27,xl22
+      common /schd/ xl36,xl27
       dimension data(255)
 c lines 20-32 for non-gain taxable income
 c line 20:Long-Term Gain in AGI
@@ -5319,7 +5322,7 @@ c linwe 28: non-ltgain taxablr income
       xl31 = max(0.0d0,taxinc - xl22)
       xl32 = max(xl30,xl31)
 c lines 36-50 for gain taxable income
-      xl36 = max(0.0d0,xl29 - xl28)
+      xl36 = xl29 - xl30
 c 10% tax
       tax10 = .1*xl36
       xl38 = min(taxinc,xl27)

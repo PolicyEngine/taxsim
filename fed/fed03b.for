@@ -4166,9 +4166,8 @@ c  if actual value falls between the two bounds
 c
       double precision function twn(a,amin,amax)
       implicit double precision(A-H,O-Z)
-      common /dindiv/ data(255)
-      if (amin.gt.amax) write(6,100) a,amin,amax,data(100),data(6)
-100   format(' Error in TWN',5G12.5)
+      if (amin.gt.amax) write(6,100) amin,amax
+100   format(' Error in TWN',3G12.5)
       twn = max(amin,min(amax,a))
       return
       end

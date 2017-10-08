@@ -537,7 +537,6 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       return
 
 9     write(0,*) 'Inappropriate negative value:', x(i)            
-      write(0,*) 'Only other income or ST/LT gains may be negative'
       write(0,*) 'Perhaps items missing/out of sequence?'
       write(0,*) 'Item number in error        :',i
 8     write(0,*) 'Record ID                   :',x(1)
@@ -1162,7 +1161,7 @@ c   Taxable income
       divexc = 50.
       if(mstat.eq.2) divexc = 2*divexc
       if(lawyr.gt.1964) divexc = 2*divexc
-      if(data(103).ge.2003) then
+      if(data(176)+data(177).gt.0.0d0) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
       else
         divall = max(0.0d0,data(12)-divexc)
@@ -23912,7 +23911,7 @@ c   Updated through 2016
       dimension tab11(2,3)
       dimension stnds(2003:2016),stndm(2003:2016),stndh(2003:2016)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),
-     & ptr(1977:2015)
+     & ptr(1977:2016)
       dimension eicpr(2003:2017),phase(3,2003:2010),excl(3,2003:2010)
       dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:2016)
       double precision ltg
@@ -23971,7 +23970,7 @@ c   Updated through 2016
      &   1.039d0, 1.066d0, 1.084d0 , 1.101d0, 1.1063636d0/
       data ptr/
      &    2*150.0d0, 5*175.0d0, 13*200.0d0, 9*250.0d0, 8*300.0d0,
-     &      305.0d0,   320.0d0/
+     &      305.0d0,   2*320.0d0/
       data rate/
      &     4*.19d0, .1924d0,  .219d0 ,  .2675d0, .255d0, .2315d0,
      &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,

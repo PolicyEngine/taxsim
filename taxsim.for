@@ -4927,6 +4927,8 @@ c
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xndxac/ xndxa(1981:2023)
+
       common /newshr/ comnew(255)
       integer sepret
       itab = ibeg(nfile)
@@ -4937,11 +4939,15 @@ c
 c index to 1991 levels
 c
       pcglg=0
-      blowup = xndx/1.124
+c      blowup = xndx/1.124
+      blowup = xndx/xndxa(1991)
+
       cglong = min(data(70),data(68)+data(70))/blowup
       taxin2 = taxinc/blowup
       taxin3 = taxin2
       faster = taxin3*sepret
+      
+
 101   itab = itab+1
       if (faster .le. toptab(itab)) goto 100
       acc = acc+tmrtab(itab)*(toptab(itab)-toptab(itab-1))
@@ -4949,7 +4955,9 @@ c
 100   continue
       rate = tmrtab(itab)
       regtax = (acc+rate*(faster-toptab(itab-1)))/sepret
+
       regtax = regtax*blowup
+
       if (regtax.le.0.) rate = 0.
       acc=0.
       itab = ibeg(nfile)

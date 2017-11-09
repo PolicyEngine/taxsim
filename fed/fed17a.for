@@ -22,6 +22,7 @@ c
       if (mst.lt.1.or.mst.gt.7) then
 91237 write(0,*) 'Marital Status must be in range [1..7] '
 91238 write(0,*) 'Year',data(103),' Value',mst,' Record ID',data(100)
+     & ,data(103)
       continue
       endif
       data(3) = 1.
@@ -349,7 +350,7 @@ c   Taxable income
       divexc = 50.
       if(mstat.eq.2) divexc = 2*divexc
       if(lawyr.gt.1964) divexc = 2*divexc
-      if(data(103).ge.2003) then
+      if(data(176)+data(177).gt.0.0d0) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
       else
         divall = max(0.0d0,data(12)-divexc)
@@ -2174,7 +2175,7 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
         dstdea = dstded(lawyr)
         if(lawyr.ge.1996) dylim = dy(lawyr)
         if(lawyr.ge.1990) exds = exclds(lawyr)
-	if(lawyr.ge.1990) almsp = almsep(lawyr)
+	if(lawyr.ge.1990) almspr = almsep(lawyr)
 	if(lawyr.ge.1990) amtsp = amtsep(lawyr)
 change to real numbers 2016-2017 
 	if(lawyr.eq.2016.or.lawyr.eq.2017) 
@@ -2188,7 +2189,7 @@ change to real numbers 2016-2017
         dstdea = dstded(2017)*xndx/xndxa(2017)
         dylim = dy(2017)*xndx/xndxa(2017)
         exds = exclds(2017)*xndx/xndxa(2017)
-	almsp = almsep(2017)*xndx/xndxa(2017)
+	almspr = almsep(2017)*xndx/xndxa(2017)
 	amtsp = amtsep(2015)*xndx/xndxa(2015)
       endif
 c normal numbers for EITC
@@ -3015,7 +3016,7 @@ c Alternative tax net operating loss deduction
 c Separate return: additional income 1990 +
       if(lawyr.ge.1990) then
         if(sepret.eq.2) 
-     &	alminy = alminy + min(almsp,.25*max(0.0d0,alminy-amtsp))
+     &	alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
@@ -4115,6 +4116,8 @@ c
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xndxac/ xndxa(1981:2023)
+
       common /newshr/ comnew(255)
       integer sepret
       itab = ibeg(nfile)
@@ -4125,11 +4128,15 @@ c
 c index to 1991 levels
 c
       pcglg=0
-      blowup = xndx/1.124
+c      blowup = xndx/1.124
+      blowup = xndx/xndxa(1991)
+
       cglong = min(data(70),data(68)+data(70))/blowup
       taxin2 = taxinc/blowup
       taxin3 = taxin2
       faster = taxin3*sepret
+      
+
 101   itab = itab+1
       if (faster .le. toptab(itab)) goto 100
       acc = acc+tmrtab(itab)*(toptab(itab)-toptab(itab-1))
@@ -4137,7 +4144,9 @@ c
 100   continue
       rate = tmrtab(itab)
       regtax = (acc+rate*(faster-toptab(itab-1)))/sepret
+
       regtax = regtax*blowup
+
       if (regtax.le.0.) rate = 0.
       acc=0.
       itab = ibeg(nfile)

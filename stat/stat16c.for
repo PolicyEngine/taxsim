@@ -6083,8 +6083,8 @@ c
       implicit double precision (A-H,O-Z)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
-      common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+      common /user/ zbrack(3,1987:2018),exem(1987:2018),
+     &crmax(1987:2018,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
 
@@ -8504,8 +8504,8 @@ c 2009 only lower income motor fuels tax credit(refundable)
 
       subroutine mncred(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
-      common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+      common /user/ zbrack(3,1987:2018),exem(1987:2018),
+     &crmax(1987:2018,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
       common/calc/
@@ -9055,8 +9055,8 @@ c Full Credit
       end
       subroutine crmarr(data,comnew,taxinc,fedtax,statax,crmar,law)
       implicit double precision (A-H,O-Z)
-      common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+      common /user/ zbrack(3,1987:2018),exem(1987:2018),
+     &crmax(1987:2018,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
       dimension crmax1(2002:2016),eam(2002:2016),ceil(2002:2016)
@@ -10330,8 +10330,8 @@ c Marriage credit
       end 
       subroutine crmarr1(data,comnew,taxinc,fedtax,statax,crmar,law)
       implicit double precision (A-H,O-Z)
-      common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+      common /user/ zbrack(3,1987:2018),exem(1987:2018),
+     &crmax(1987:2018,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
       dimension crmax1(1999:2016),eam(1999:2016),ceil(1999:2016)

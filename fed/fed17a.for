@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
-c   Modified 09/28/2016  extnd(88)          National Bureau of Economic Research
+c   Modified 11/09/2017  extnd(88)          National Bureau of Economic Research
 c   use extnd if you need :8,21 through 36,62, and 67
 c   ****************************************************************************
 c
@@ -22,7 +22,6 @@ c
       if (mst.lt.1.or.mst.gt.7) then
 91237 write(0,*) 'Marital Status must be in range [1..7] '
 91238 write(0,*) 'Year',data(103),' Value',mst,' Record ID',data(100)
-     & ,data(103)
       continue
       endif
       data(3) = 1.
@@ -1994,7 +1993,7 @@ c
      &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,comadd(78)
+     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,comadd(77)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2017),eapct(2001:2023),
      & exclds(1990:2017)
@@ -4889,34 +4888,39 @@ c     &	 max(0.0d0,min(data(70),data(70)+data(68))-data(185))
 	    xl7 = min(data(70),data(70)+data(68))+data(18)
             xl8 = min(xl3,xl4)
 	    xl9 = max(0.0d0,xl7-xl8)
-	    xl10 = xl6 + xl9
+c	    xl10 = xl6 + xl9
          else  
             xl6 = data(176)
-	    xl9 = ltg - xl6
-            xl10 = ltg
+	    xl9 = max(0.0d0,ltg - xl6)
+c            xl10 = ltg
          endif
+         xl10 = xl6 + xl9
 	 xl11 = max(0.0d0,data(115)+data(117))
 	 xl12 = min(xl11,xl9)
 	 xl13 = xl10 - xl12
 	 xl14 = max(0.0d0,taxinc - xl13)
-         xl15 = min(brac15,taxinc)
-         xl16 = min(xl14,xl15)
-	 xl17 = max(0.0d0,taxinc-xl10)
-         xl18 = max(xl16,xl17)
-         xl19 = xl15 - xl16
-         sch10 = cgrat1*xl19
+	 xl15 = brac15
+         xl16 = min(xl15,taxinc)
+         xl17 = min(xl14,xl16)
+	 xl18 = max(0.0d0,taxinc-xl10)
+         xl19 = max(xl18,xl17)
+         xl20 = xl16 - xl17
+         sch10 = cgrat1*xl20
          xl21 = min(taxinc,xl13)
-	 xl23 = max(0.0d0,xl21 - xl19)
+	 xl22 = xl20
+	 xl23 = max(0.0d0,xl21 - xl22)
          sch20 = cgrate*xl23
  	 xl25 = min(xl9,data(115))
-	 xl26 = xl10 + xl18
-	 xl28 = max(0.0d0,xl26 - taxinc)
+	 xl26 = xl10 + xl19
+	 xl27 = taxinc
+	 xl28 = max(0.0d0,xl26 - xl27)
          xl29 = max(0.0d0,xl25 - xl28)
          sch25 = .25*xl29
-         xl32 = taxinc - xl18 - xl19 - xl23 - xl29
+	 xl31 =  xl19 + xl20 + xl23 + xl29
+         xl32 = taxinc - xl31
 	 sch28 = .28*xl32
 	 taxltg = sch10 + sch20 +sch25 + sch28
-	 faster = xl18*sepret
+	 faster = xl19*sepret
          acc = 0.
          itab = ibeg(nfile)
 c non-gain taxable income for 2004

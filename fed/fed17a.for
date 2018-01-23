@@ -855,7 +855,7 @@ c Medical deduction marginal rate
       if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.
      & and.pira.eq.0) then
          rate=garb1*100*(1+pdical*.03-pchar*.5)
-         if(data(103).ge.1977)
+         if(lawyr.ge.1977)
      &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-pchar*.5)
       endif
 c Marginal Tax Rate on Maximum Tax on Earned Income
@@ -1197,17 +1197,18 @@ c
          divexc = 100.
          if (mstat.eq.2.) divexc = 200.
       endif
-      if(data(103).ge.2003) then
-        divall = max(0.0d0,data(176)+data(177)-divexc)
-        if (lawyr.eq.1981) then
-           divall = max(0.0d0,data(176)+data(177)+ints-divexc)
-           ints = 0.
+      if(lawyr.eq.1981) then
+        if(data(176) + data(177).gt.0) then
+           divall = max(0.d0,data(176) + data(177) + ints - divexc)
+        else 
+           divall = max(0.0d0,data(12) + ints - divexc)
         endif
+	ints = 0.
       else
-        divall = max(0.0d0,data(12)-divexc)
-        if (lawyr.eq.1981) then
-           divall = max(0.0d0,data(12)+ints-divexc)
-           ints = 0.
+        if(data(176) + data(177).gt.0) then
+           divall = max(0.d0,data(176) + data(177) - divexc)
+        else 
+           divall = max(0.0d0,data(12) - divexc)
         endif
       endif
 c
@@ -6178,7 +6179,7 @@ c
      &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
      &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
      & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
-     & 118500.d0, 118500.d0, 126000.d0, 129900.d0, 135900.d0,
+     & 118500.d0, 118500.d0, 127200.d0, 128700.d0, 135900.d0,
      & 142500.d0, 148800.d0, 155100.d0, 161700.d0, 168300.d0,
      & 175200.d0/
       end

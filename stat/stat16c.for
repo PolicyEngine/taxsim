@@ -78,7 +78,7 @@ c      k=lawyr-1976
       else
          law = extnd(21)
       endif
-      if(lawyr.lt.1977.or.lawyr.gt.2016) return
+c      if(lawyr.lt.1977.or.lawyr.gt.2016) return
 c      if(lawyr.lt.1977.or.lawyr.gt.2016)write(0,524)lawyr
 c524   format(' For State Tax year must be in  range [1977..2016]',i12)
 500   continue
@@ -261,7 +261,7 @@ c
      *   80400.d0, 84900.d0, 87000.d0, 87900.d0, 90000.d0,
      *   94200.d0, 97500.d0,102000.d0,106800.d0,106800.d0,
      *  106800.d0,110100.d0,113700.d0,117000.d0,118500.d0,
-     *  118500.d0,126000.d0,129900.d0,135900.d0,142500.d0,
+     *  118500.d0,127200.d0,128700.d0,135900.d0,142500.d0,
      *  148800.d0,155100.d0,161700.d0,168300.d0,175200.d0/
       mst = data(2)
       if(mst.eq.2) then
@@ -6087,7 +6087,6 @@ c
      &crmax(1987:2018,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
      2chmax(1998:2023),ealim(2001:2023),cphas(7)
-
       dimension data(255),comnew(100),tab77(2,3)
       dimension tab80(2,3),stxmp(1977:2016,2),xmpd(1977:2016)
 c      real tab83(2,3)

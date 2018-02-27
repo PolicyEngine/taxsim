@@ -805,8 +805,8 @@ c If itemization is better, use it
 21    format( 3x,a43)
 3     format( 3x,a31,i11)
 5     format( 3x,a31,i11,8x,a20)
-c200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
-200   format(f0.0,1x,2(i0,1x),40(f0.2,1x))
+200   format(f14.0,i5,i3,2(1x,f13.2),1x,f10.2,3(1x,f6.2),34(1x,f14.2))
+c200   format(f0.0,1x,2(i0,1x),40(f0.2,1x))
 201   format(f0.0,2i12,7f13.2/4(10f13.2/)/)
       return
       end

@@ -4406,6 +4406,11 @@ c
 42       tmrtab(i) = tmr00(i)
       endif
 
+      last1 = ibeg(1) + ibeg(3) - ibeg(2) - 1
+      tmrtab(last1) = tmrtab(last1) + extnd(18)
+      tmrtab(ibeg(1)-1)  = tmrtab(ibeg(1)-1) + extnd(18)
+      tmrtab(ibeg(3)-1)  = tmrtab(ibeg(3)-1) + extnd(18)
+
       mstat = data(2)
       if(mstat.eq.1) then
            brac15=toptab(14)

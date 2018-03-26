@@ -7402,66 +7402,20 @@ c for years past LASTYR, use LASTYR and deflate data
        endif
       return
       end
-      subroutine fslaw(data,lawyr)
-      implicit double precision(a-h,o-z)
-      parameter(lastat=2016)
-      dimension data(255),ds(255),coms(255)
-      common/newshr/comnew(255)
-      common /xndxac/ xndxa(1981:2023)
-c DO NOT FORGET TO UPDATE parameter(lastat=2016) EVERY YEAR
-      if(data(6).lt.1.or.lawyr.lt.1977) then
-         call nlaw(data,lawyr)
-	 return
-      endif
-
-      if(lawyr.le.lastat) then
-        call nlaw(data,lawyr)
-        call statax(data,lawyr,comnew)
-	data(50) = comnew(74)
-	call nlaw(data,lawyr)
-	call statax(data,lawyr,comnew)
-	return
-      else
-        flate = xndxa(lawyr)/xndxa(lastat)
-        do 10 i=1,10
-          ds(i) = data(i)
-          ds(i+100) = data(i+100)
-          ds(i+200) = data(i+200)
-10      continue
-        do 20 i=11,99
-          ds(i) = data(i)/flate
-          ds(i+100) = data(i+100)/flate
-20      continue
-        ds(100) = data(100)
-        call nlaw(data,lastat)
-        do 30 i=1,98
-            if(i.ne.26.and.i.ne.65.and.i.ne.72.and.i.ne.73)
-     &      coms(i) = comnew(i)/flate
-30      continue
-        call statax(ds,lastat,coms)
-        data(50) = coms(74)*flate
-        call nlaw(data,lastat)
-        do 31 i=1,98
-            if(i.ne.26.and.i.ne.65.and.i.ne.72.and.i.ne.73)
-     &      coms(i) = comnew(i)/flate
-31      continue
-        ds(50) = coms(74)*flate
-        call statax(ds,lastat,coms)
-	comnew(74) = coms(74)*flate
-      endif
-      return
-      end
 c
 c  main subroutine statax
 c
       subroutine statax(data,lawyr,comnew)
       implicit double precision (A-H,O-Z)
+      parameter(lastat=2016)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+      common /xndxac/ xndxa(1981:2023)
       dimension data(255),comnew(255)
-      id=abs(data(6))
+      dimension ds(255),coms(255)
+c DO NOT FORGET TO UPDATE parameter(lastat=2016) EVERY YEAR
       agi=0.
       exemp =0.
       stded =0.
@@ -7476,173 +7430,191 @@ c
       hy=data(159)
       rent=data(160)
       comnew(74)=0.
-c      k=lawyr-1976
-      if(extnd(21).eq.0) then
-         law=lawyr
-      else
-         law = extnd(21)
+      id=abs(data(6))
+      if(id.lt.1.or.id.gt.51) then
+91234  write(*,*) 'State ID must be in range [0..51]'
+       return
       endif
-      if(lawyr.lt.1977.or.lawyr.gt.2016) return
-c      if(lawyr.lt.1977.or.lawyr.gt.2016)write(0,524)lawyr
-c524   format(' For State Tax year must be in  range [1977..2016]',i12)
-500   continue
-      if(id.lt.0.or.id.gt.55) then
-91234 write(0,*) 'State ID must be in range [0..51]'
-        continue
+
+      if(lawyr.lt.1977) then
+91235  write(*,*) 'State Tax Calculator available for years 1977+'
+       return
       endif
-      if(id.le.0.or.id.gt.51) return
-      if (id.lt.1.or.id.gt.51) return
+
+      flate = 1.
+      law = lawyr
+      if(extnd(21).gt.0) law = extnd(21)
+      if(law.gt.lastat) then
+        flate = xndxa(law)/xndxa(lastat)
+	law = lastat
+      endif
+
+
+      do 100 i=1,255
+         ds(i) = data(i)
+100	 coms(i) = comnew(i)
+
+      do 200 i=11,99
+         ds(i) = data(i)/flate
+         ds(i+100) = data(i+100)/flate
+200   continue
+      do 300 i=1,98
+         if(i.ne.26.and.i.ne.65.and.i.ne.72.and.i.ne.73)
+     &   coms(i) = comnew(i)/flate
+300   continue
+
+
       go to (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
      @  21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,
      @  41,42,43,44,45,46,47,48,49,50,51),id
     1 continue
-      call altax(data,comnew,stax,law)
+      call altax(ds,coms,stax,law)
       go to 80
     2 continue
-      call aktax(data,comnew,stax,law)
+      call aktax(ds,coms,stax,law)
       go to 80
     3 continue
-      call aztax(data,comnew,stax,law)
+      call aztax(ds,coms,stax,law)
       go to 80
     4 continue
-      call artax(data,comnew,stax,law)
+      call artax(ds,coms,stax,law)
       go to 80
     5 continue
-      call catax(data,comnew,stax,law)
+      call catax(ds,coms,stax,law)
       go to 80
     6 continue
-      call cotax(data,comnew,stax,law)
+      call cotax(ds,coms,stax,law)
       go to 80
     7 continue
-      call cttax(data,comnew,stax,law)
+      call cttax(ds,coms,stax,law)
       go to 80
     8 continue
-      call detax(data,comnew,stax,law)
+      call detax(ds,coms,stax,law)
       go to 80
     9 continue
-      call dctax(data,comnew,stax,law)
+      call dctax(ds,coms,stax,law)
       go to 80
    10 continue
       go to 80
    11 continue
-      call gatax(data,comnew,stax,law)
+      call gatax(ds,coms,stax,law)
       go to 80
    12 continue
-      call hitax(data,comnew,stax,law)
+      call hitax(ds,coms,stax,law)
       go to 80
    13 continue
-      call idtax(data,comnew,stax,law)
+      call idtax(ds,coms,stax,law)
       go to 80
    14 continue
-      call iltax(data,comnew,stax,law)
+      call iltax(ds,coms,stax,law)
       go to 80
    15 continue
-      call intax(data,comnew,stax,law)
+      call intax(ds,coms,stax,law)
       go to 80
    16 continue
-      call iatax(data,comnew,stax,law)
+      call iatax(ds,coms,stax,law)
       go to 80
    17 continue
-      call kstax(data,comnew,stax,law)
+      call kstax(ds,coms,stax,law)
       go to 80
    18 continue
-      call kytax(data,comnew,stax,law)
+      call kytax(ds,coms,stax,law)
       go to 80
    19 continue
-      call latax(data,comnew,stax,law)
+      call latax(ds,coms,stax,law)
       go to 80
    20 continue
-      call metax(data,comnew,stax,law)
+      call metax(ds,coms,stax,law)
       go to 80
    21 continue
-      call mdtax(data,comnew,stax,law)
+      call mdtax(ds,coms,stax,law)
       go to 80
    22 continue
-      call matax(data,comnew,stax,law)
+      call matax(ds,coms,stax,law)
       go to 80
    23 continue
-      call mitax(data,comnew,stax,law)
+      call mitax(ds,coms,stax,law)
       go to 80
    24 continue
-      call mntax(data,comnew,stax,law)
+      call mntax(ds,coms,stax,law)
       go to 80
    25 continue
-      call mstax(data,comnew,stax,law)
+      call mstax(ds,coms,stax,law)
       go to 80
    26 continue
-      call motax(data,comnew,stax,law)
+      call motax(ds,coms,stax,law)
       go to 80
    27 continue
-      call mttax(data,comnew,stax,law)
+      call mttax(ds,coms,stax,law)
       go to 80
    28 continue
-      call netax(data,comnew,stax,law)
+      call netax(ds,coms,stax,law)
       go to 80
    29 continue
       goto 80
    30 continue
-      call nhtax(data,comnew,stax,law)
+      call nhtax(ds,coms,stax,law)
       go to 80
    31 continue
-      call njtax(data,comnew,stax,law)
+      call njtax(ds,coms,stax,law)
       go to 80
    32 continue
-      call nmtax(data,comnew,stax,law)
+      call nmtax(ds,coms,stax,law)
       go to 80
    33 continue
-      call nytax(data,comnew,stax,law)
+      call nytax(ds,coms,stax,law)
       go to 80
    34 continue
-      call nctax(data,comnew,stax,law)
+      call nctax(ds,coms,stax,law)
       go to 80
    35 continue
-      call ndtax(data,comnew,stax,law)
+      call ndtax(ds,coms,stax,law)
       go to 80
    36 continue
-      call ohtax(data,comnew,stax,law)
+      call ohtax(ds,coms,stax,law)
       go to 80
    37 continue
-      call oktax(data,comnew,stax,law)
+      call oktax(ds,coms,stax,law)
       go to 80
    38 continue
-      call ortax(data,comnew,stax,law)
+      call ortax(ds,coms,stax,law)
       go to 80
    39 continue
-      call patax(data,comnew,stax,law)
+      call patax(ds,coms,stax,law)
       go to 80
    40 continue
-      call ritax(data,comnew,stax,law)
+      call ritax(ds,coms,stax,law)
       go to 80
    41 continue
-      call sctax(data,comnew,stax,law)
+      call sctax(ds,coms,stax,law)
       go to 80
    42 continue
       goto 80
    43 continue
-      call tntax(data,comnew,stax,law)
+      call tntax(ds,coms,stax,law)
       goto 80
    44 continue
       go to 80
    45 continue
-      call uttax(data,comnew,stax,law)
+      call uttax(ds,coms,stax,law)
       go to 80
    46 continue
-      call vttax(data,comnew,stax,law)
+      call vttax(ds,coms,stax,law)
       go to 80
    47 continue
-      call vatax(data,comnew,stax,law)
+      call vatax(ds,coms,stax,law)
       go to 80
    48 continue
       goto 80
    49 continue
-      call wvtax(data,comnew,stax,law)
+      call wvtax(ds,coms,stax,law)
       go to 80
    50 continue
-      call witax(data,comnew,stax,law)
+      call witax(ds,coms,stax,law)
       go to 80
    51 continue
    80 continue
-      comnew(74)=stax
+      comnew(74) = stax*flate 
       return
       end
 c
@@ -7665,7 +7637,7 @@ c
      *   80400.d0, 84900.d0, 87000.d0, 87900.d0, 90000.d0,
      *   94200.d0, 97500.d0,102000.d0,106800.d0,106800.d0,
      *  106800.d0,110100.d0,113700.d0,117000.d0,118500.d0,
-     *  118500.d0,126000.d0,129900.d0,135900.d0,142500.d0,
+     *  118500.d0,127200.d0,128700.d0,135900.d0,142500.d0,
      *  148800.d0,155100.d0,161700.d0,168300.d0,175200.d0/
       mst = data(2)
       if(mst.eq.2) then
@@ -7718,7 +7690,7 @@ c     ntab=25
 	 h=1
          call look2(table,yh,ntab,n,taxh,aif,1.0d0,rt,data)
 	 if(taxw+taxh.gt.statax.and.d209.eq.2) then
-91234 write(0,*) 'should not file jointly',data(6),data(100),data(101)
+91234 write(*,*) 'should not file jointly',data(6),data(100),data(101)
            continue
          endif
          statax=min(statax,taxw+taxh)
@@ -7738,7 +7710,7 @@ c data2=marital status if joint filing is allowed,otherwise 0.
 
 c This line is in here to avoid unused variable errors
       if(d2.eq.543) then
-91234 write(0,*) n,'unused var'
+91234 write(*,*) n,'unused var'
       continue
       endif
       ajnt=1.
@@ -7755,7 +7727,7 @@ c This line is in here to avoid unused variable errors
         if(table(2,i).gt.0) then
 	  d101 = data(101)
 	  d100 = data(100)
-91235 write(0,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
+91235 write(*,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
         endif   
        endif
        yleft=y1-table(1,i-1)
@@ -7771,7 +7743,7 @@ c1     format(1x,8f8.2)
 c     calculating marginal tax rate
       rt=rate
 c      if(ct.eq.1) then
-c        write(0,*)
+c        write(*,*)
 c      endif
       return
       end
@@ -9815,7 +9787,7 @@ c California does not allow the credit for self-employment income
           ieic = int(max(0.0d0,
      &    min(data(8)-data(209),data(8)-data(107)-data(108),3.0d0)))
           if(data(203).gt.0) ieic = min(3.0d0,data(203))
-          disqy =  max(0.0d0,capgn)+divall+data(14)+
+          disqy =  max(0.0d0,comnew(6))+comnew(4)+data(14)+
      &	  max(0.0d0,data(73))+max(0.0d0,data(74))+max(0.0d0,data(75))+
      &	  max(0.0d0,data(76))+max(0.0d0,data(77))+max(0.0d0,data(78))+
      &	  max(0.0d0,data(79))+max(0.0d0,data(19))
@@ -10631,7 +10603,7 @@ c
       do 10 i=1,n
       rt=tab(2,i)
       if(rt.ge..15) then
-91234 write(0,*)'TAX RATE ERROR IN CTTAX'
+91234 write(*,*)'TAX RATE ERROR IN CTTAX'
       continue
       endif 
       if(agi .le. tab(1,i)) goto 20
@@ -11533,7 +11505,7 @@ c Child Care Credit is no longer allowable in 1987
         chexp=min(data(64),chmax,(max(data(11)+data(17),0.0d0)))
         chcr=chexp*.02
         if(chcr.gt.80.) then
-91234 write(0,*)'Ga child care credit out of range.'
+91234 write(*,*)'Ga child care credit out of range.'
         continue
 	endif
       else if(law.ge.2007) then
@@ -13488,10 +13460,9 @@ c
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
-     1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
-     2chmax(1998:2023),ealim(2001:2023),cphas(7)
-
+     &    crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+     1    rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
+     2    chmax(1998:2023),ealim(2001:2023),cphas(7)
       dimension data(255),comnew(100),tab77(2,3)
       dimension tab80(2,3),stxmp(1977:2016,2),xmpd(1977:2016)
 c      real tab83(2,3)
@@ -15909,9 +15880,9 @@ c 2009 only lower income motor fuels tax credit(refundable)
       subroutine mncred(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
-     1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
-     2chmax(1998:2023),ealim(2001:2023),cphas(7)
+     &    crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+     1    rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
+     2    chmax(1998:2023),ealim(2001:2023),cphas(7)
       common/calc/
      &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       dimension data(255),comnew(255)
@@ -16460,9 +16431,9 @@ c Full Credit
       subroutine crmarr(data,comnew,taxinc,fedtax,statax,crmar,law)
       implicit double precision (A-H,O-Z)
       common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
-     1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
-     2chmax(1998:2023),ealim(2001:2023),cphas(7)
+     &    crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+     1    rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
+     2    chmax(1998:2023),ealim(2001:2023),cphas(7)
       dimension crmax1(2002:2016),eam(2002:2016),ceil(2002:2016)
       dimension data(255),comnew(255)
       double precision m25(2,11),m100(2,36),m25680(2,12),m10203(2,35)
@@ -17735,9 +17706,9 @@ c Marriage credit
       subroutine crmarr1(data,comnew,taxinc,fedtax,statax,crmar,law)
       implicit double precision (A-H,O-Z)
       common /user/ zbrack(3,1987:2017),exem(1987:2017),
-     &crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
-     1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
-     2chmax(1998:2023),ealim(2001:2023),cphas(7)
+     &    crmax(1987:2017,0:3,1:2),ymax(1987:2023,0:3,1:2),
+     1    rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
+     2    chmax(1998:2023),ealim(2001:2023),cphas(7)
       dimension crmax1(1999:2016),eam(1999:2016),ceil(1999:2016)
       dimension data(255),comnew(255)
 c  start of earn arrays
@@ -19615,7 +19586,7 @@ c refundable child care expenses credit after 1998
       if(law.ge.1998.and.comnew(2).le.29000) then
          chr = .01*(100.-max(comnew(2)/100 - 220.,0.0d0))
          chcref = chr*comnew(53)
-	 if(chref.gt.0) chcr = 0.
+	 if(chcref.gt.0) chcr = 0.
       endif
       if(law.lt.1998.or.comnew(2).gt.29000) credit=credit+chcr
 c no change 2/13/91
@@ -19635,7 +19606,7 @@ c 2006 a Nebraska Earned Income Credit - refundable
       if(law.ge.1998.and.comnew(2).le.29000) credit = credit+chcref
       credit = credit + earncr
 c only for comparison -- should be the last line before return
-      if(chref.gt.0) chcr = chref
+      if(chcref.gt.0) chcr = chcref
       return
       end
 c   NEW HAMPSHIRE
@@ -21034,7 +21005,7 @@ c based on combined income of separate filers
           endif
         endif
         if(famded.gt.4000) then
-91234 write(0,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
+91234 write(*,*)'ERROR IN NYTAX, FAM. ADJ. > 4,000'
         continue
 	endif
         taxinc=max(0.0d0,taxinc-famded)
@@ -21655,7 +21626,7 @@ c(new in 2006)
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.
       famref = 0.
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.
-     &(agi.ge.40000.d0.and.age.le.300000.d0).and.data(208).gt.0.d0) then
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.data(208).gt.0.d0) then
          famref = 350.d0
 	 statax = statax - famref
       endif
@@ -24558,7 +24529,7 @@ c  we assume all dividends from out of state.
       dimension data(255),comnew(255)
 c This line is in here to avoid unused variable error
 c      if(comnew(2).lt.-65435.876) then
-c 91234 write(0,*) 'unused var'
+c 91234 write(*,*) 'unused var'
 c      continue
 c      endif
       rt=.06

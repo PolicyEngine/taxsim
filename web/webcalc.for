@@ -1,5 +1,4 @@
-
-      program webcalc27
+      program webcalc27 
 compilation date compdate
       implicit double precision(a-h,o-z)
       parameter(nx=27)
@@ -89,8 +88,7 @@ c         stop   0611
 4     continue
       read(*,*,end=999,err=998) (x(i),i=1,nx)
       if(x(2).eq.0.or.x(1).lt.0)then 
-c        write(90,*) x
-        goto 1
+        write(0,*) x
       endif
       if(x(2).eq.256) then
            write(0,*) 'TAXSIM OK (Version 27 compdate)'
@@ -110,7 +108,7 @@ c x(2) is a flag identifying a control record if too small to be a year
            write(0,*) 'Please get version 27 from '
            write(0,*) 'http://www.nber.org/stata'
            write(0,*) 'Webcalc.cgi is asking for version ', x(1)
-           write(0,*) 'but this is taxsim27'
+           write(0,*) 'but this is taxsim27 compdate'
            write(0,*) x
            stop
          endif 
@@ -119,7 +117,7 @@ c x(2) is a flag identifying a control record if too small to be a year
 
          if(x(4).gt.0.or.x(6).gt.0) then
            if(x(4).ne.56.and.x(4).ne.52.and.
-     &       x(4).ne.79) then 
+     &       x(4).ne.79.and.x(4).ne.13.and.x(4).ne.15) then 
              write(0,*) 'Options are disabled - if you need one'
              write(0,*) 'contact feenberg@nber.org'
 c            write(0,*) 'TAXSIM: Option selection invalid', x(4),x(6)
@@ -151,6 +149,7 @@ c     &      'http://www.nber.org/taxsim/taxsim27/options.html'
       data(103) = x(2)
       data(7)   = 1.d0
       data(8) = x(7)
+      data(105) = 0.
       if(x(4).eq.1) then
         if(x(7).eq.0) then 
            data(2) = 1.d0
@@ -162,10 +161,14 @@ c     &      'http://www.nber.org/taxsim/taxsim27/options.html'
          data(2) = 2.d0
          data(3) = 1.d0
          data(7) = 2.d0
+      elseif(x(4).eq.66.or.x(4).eq.6) then 
+         data(2) = 6.d0
+         data(3) = 2.d0
       elseif(x(4).eq.8) then
          data(2) = 1.d0
          data(3) = 2.d0
          data(7) = 1.d0
+         data(105) = 1.d0
       elseif(x(4).eq.0) then
          data(2) = 0.
       else
@@ -174,18 +177,23 @@ c     &      'http://www.nber.org/taxsim/taxsim27/options.html'
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0
+      data(205) = max(x(5),x(6))
+      data(206) = min(x(5),x(6))
       data(17) = 0.d0
       if(x(11).ge.0) then 
          data(85) = x(11)
       else
          data(17) = x(11)
+         data(85) = 0.d0
       endif
       if(x(12).ge.0) then 
          data(86) = x(12)
       else
          data(17) = data(17) + x(12)
+         data(86) = 0.d0
       endif
-
+      if(data(100).lt.0)write(0,*)'aa',data(85),data(86),data(17)
+     & ,x(11),x(12)
       data(11)  = data(85) + data(86)
       data(12) = 0.d0
       data(24) = 0.d0
@@ -215,7 +223,7 @@ c     &      'http://www.nber.org/taxsim/taxsim27/options.html'
       data(207) = x(8)
       data(208) = x(9)
       data(203) = x(10)
- 
+      data(209) = data(8) - data(203)
       data(159) = data(11) + data(12) + data(19) + data(20)
      &          + data(93) + data(82) + data(91) + data(41)
      &          + data(79) + max(data(68)+data(70),0.d0)
@@ -285,6 +293,8 @@ c         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
          frate = 0.
          srate = 0.
          do 39 sgn=1,-1,-2
+           if(data(100).lt.0) write(0,*) 'a',data(85),data(86),
+     & data85,data86
            if(mtr .ne.0) then 
               if(idtl.eq.5) then
                 fdiff = sgn*1.d0
@@ -295,16 +305,23 @@ c         if(data(100).eq.-1)write(0,*)'fold ',fold,sold,agiold
             if(mtr.lt.47.or.mtr.gt.63)data(159) = data159 + fdiff
             if(mtr.eq.11) then
                if(data11.ne.0) then
+            if(data(100).lt.0)write(0,*) 'a1',fdiff*(data85/data11)
+            if(data(100).lt.0)write(0,*) 'a2',fdiff*(data86/data11)
                   data(85) = data85 + fdiff*(data85/data11)
                   data(86) = data86 + fdiff*(data86/data11)
                else
+            if(data(100).lt.0)write(0,*) 'a3',fdiff,data(85),data(86)
                   data(85) = fdiff/2.d0
                   data(86) = fdiff/2.d0
                endif
+            if(data(100).lt.0)write(0,*) 'a4',data(85),data(86)
+     &, data85,data86
             endif
             data(11) = data(85) + data(86)
 c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
+             if(data(100).lt.0) write(0,*) 'b',data(85),data(86)
             call tcalc(data,lawyr)
+             if(data(100).lt.0) write(0,*) 'c',data(85),data(86)
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
@@ -317,7 +334,11 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
             ftan  = comnew(72)
             if(abs(frate).lt.100.and.abs(srate).lt.25) goto 91 
          endif
+       if(data(100).lt.0) write(0,*) 'd',data(85),data(86)
+     & ,data85,data86
 39    continue
+       if(data(100).lt.0) write(0,*) 'e',data(85),data(86)
+     & ,data85,data86
 91    continue
       srate = twn(srate,-99.d0,999.d0)
       frate = twn(frate,-99.d0,999.d0)
@@ -349,7 +370,7 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
       data mslab/'Single','Joint',' ','HoH',3*' ','Separate'/
       common/nrecc/nrec
       if(idtl.eq.5) then
-        write(6,*) 'NBER TAXSIM Model v26(compdate) NO TCJA'
+        write(6,*) 'NBER TAXSIM Model v27 (compdate) With TCJA'
          iext1 = x(4)
         if(mtr.eq.85) then
           write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
@@ -410,8 +431,7 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
       
-      if(data(2).ne.1.d0.and.data(2).ne.2.d0.and.data(2).ne.3.d0
-     & .and.data(2).ne.4.d0.and.data(2).ne.8.d0.and.data(2).ne.0) then
+      if(int(abs(data(2))).ge.7.or.int(abs(data(2))).eq.5) then 
          write(0,*) 'Bad value for mstat',data(2)
          goto 8
       endif
@@ -463,8 +483,8 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
 
-      if(x(3).gt.55.d0.or.x(3).lt.-3.d0) then
-         write(0,*) 'State code must be within  [-3,55].',x(3)
+      if(x(3).gt.51.d0.or.x(3).lt.-3.d0) then
+         write(0,*) 'State code must be within  [-3,51].',x(3)
          write(0,*) 'SOI codes are used, not Census codes.'
          goto 8
       endif
@@ -574,6 +594,7 @@ c If itemization is better, use it
        if(data(100).le.-1) write(0,*) 'back from nlaw ',comnew(1),
      & comnew(24)
         comnew(74) = 0.
+        if(data(100).lt.0)write(0,*)'f',data(85),data(86)
         do 20 ii=1,12
         st(ii) = 0.
 20      continue
@@ -581,6 +602,7 @@ c If itemization is better, use it
          if(data(100).le.-2) write(0,*) 'before statax ',data(6),
      & comnew(74)
           call statax(data,lawst,comnew)
+        if(data(100).lt.0)write(0,*)'f',data(85),data(86)
          if(data(100).le.-2) write(0,*) 'back from statax',comnew(74)
           data(50)=max(saletx(data,lawst),comnew(74),0.d0)
         endif
@@ -593,6 +615,7 @@ c If itemization is better, use it
       call sstax(data,lawyr)
       if(data(100).le.-2)write(0,1)(data(i),i=1,210),(comnew(i),i=
      & 1,180)
+        if(data(100).lt.0)write(0,*)'g',data(85),data(86)
 1     format(21(10f10.2/)///18(10f10.2/)///)
       if(data(100).eq.-1)write(0,*) 'sales tax allowed ',st
       return
@@ -713,7 +736,7 @@ c If itemization is better, use it
         write(*,2) '  16. Deduction Phaseout 91+    ',  d(34),c(34)
         write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
-        write(*,2) '  19. Regular Tax w/o TCJA      ',  d(28),c(28)
+        write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
         if(data(101).eq.2000.)
      &  write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
         if(data(101).eq.2001)
@@ -789,7 +812,6 @@ c If itemization is better, use it
         endif
         write(*,2) '  Total Marginal Rate:      ', d( 72)
         write(*,2) '  FICA w Medicare (t,s):    ',  d148,d149
-        write(*,*) 'This calculation ignores TCJA'
       endif
 
 2     format( 3x,a31,f11.2,1x,f11.2)

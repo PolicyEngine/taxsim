@@ -27,10 +27,13 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2016) EVERY YEAR
       rent=data(160)
       comnew(74)=0.
       id=abs(data(6))
-      if(id.lt.1.or.id.gt.51) then
-91234  write(0,*) 'State ID must be in range [0..51]'
+      if(id.lt.0.or.id.gt.51) then
+91234  write(0,*) 'State ID must be in range [1..51]'
        return
       endif
+
+      if(id.eq.0) return
+
 
       if(lawyr.lt.1977) then
 91235  write(0,*) 'State Tax Calculator available for years 1977+'
@@ -323,7 +326,7 @@ c This line is in here to avoid unused variable errors
         if(table(2,i).gt.0) then
 	  d101 = data(101)
 	  d100 = data(100)
-91235 write(*,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
+91235 write(0,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
         endif   
        endif
        yleft=y1-table(1,i-1)
@@ -6145,7 +6148,6 @@ c Excess federal Itemized deductions
         else
 	   fedbas = comnew(3)
         endif
-        write(*,*) "nfile=",nfile,"fedbas=",fedbas,"sep=",sep
         if((law.ge.1980.and.law.le.1999).or.law.ge.2009) then
               deduc = max(0.0d0,comnew(24)-fedbas)
         else if(law.ge.2000.and.law.le.2001) then
@@ -6155,7 +6157,7 @@ c Excess federal Itemized deductions
 	else if(law.eq.2007) then
 	      deduc = .575*max(0.0d0,comnew(24) - fedbas)
 	else if(law.eq.2008) then
-              pded=0.
+	      pded = 0.d0
 	      if(data(51).gt.0) pded = min(500.*data(7),data(51))
 	      deduc = .65 *max(0.0d0,comnew(24) - (fedbas+pded))
         endif
@@ -6168,8 +6170,10 @@ c Federal income tax deduction
       endif
       taxinc = max(0.0d0,agi - deduc - fedtax)
 c Exemptions
-      txp = data(7)
-      if(mst.eq.4.or.mst.eq.7) txp = data(7)+1
+c      txp = data(7)
+c      if(mst.eq.4.or.mst.eq.7) txp = data(7)+1
+      txp = 1
+      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) txp = 2
       taxinc = max(0.0d0,taxinc - stxmp(law,txp))
       exemp = stxmp(law,txp)
 c tax calculation
@@ -7720,17 +7724,19 @@ c Standard Credit
 c Looks like MI does not include elderly exemption in amex
       nexemp=min(amex,6.0d0)
       xemp=max(0.0d0,amex - 6.)
-      if(law.le.1984) then
+      if(nexemp.gt.0) then
+       if(law.le.1984) then
          fuel=max(0.0d0,(fuelc1(nexemp)*cin(law))-.035*hy)
-      else if(law.ge.1985.and.law.le.2005) then
+       else if(law.ge.1985.and.law.le.2005) then
 c fuel credits are unevenly adjusted 1985-2005
          fc=fuelc2(nexemp,law)+xemp*cin2(law)
 	 fuel=max(0.0d0,(fc-.035*hy))
-      else if(law.ge.2006) then
+       else if(law.ge.2006) then
 c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)
 	 hyc = .035*hy
 	 fuel=max(0.0d0,(fc-.035*hy))*frt(law)
+       endif
       endif
 c Alternate Credit
 c      if(law.ge.1984) then
@@ -8238,6 +8244,7 @@ c credit for homemakers with at least one dependent
         if(mst.eq.3.or.mst.eq.6)hcred=0.
         if(data(8).lt.1)hcred=0.
         if(comnew(2).gt.(25000./sep))hcred=0.
+	if(data(105).lt.1.d0) hcred = 0.d0
       endif
 c residential energy credit
       encred=0.
@@ -8248,7 +8255,7 @@ c credit for elderly and disabled
       credit=gcred+polcr+hcred+encred+eldcr
 c low income credit
       crlow=0.
-      if(law.le.1984.and.comnew(2).le.20000.) then
+      if(law.le.1984.and.comnew(2).le.20000.and.data(105).lt.1) then
         npop=min(data(7)+data(8),6.0d0)
 c        ndx=nint(min(law-1976.,4.0d0))
         ndx=min(law-1976,4)
@@ -13011,6 +13018,7 @@ c since 2006 low- and middle-income tax exemption (additional)
      &   comnew(68)*max(0.0d0,2500. - perc*max(0.0d0,comnew(2)-phase))
         endif
       endif
+      if(data(105).gt.0.d0) exemp = 0.d0
 c Medical Care Expenses - New in 2000
       med = 0.
       if(law.ge.2000) then
@@ -13138,7 +13146,8 @@ c Low Income Comprehensive Tax Rebate
 c     actually starts in 1984?
       if(law.ge.1985)ncred=min(ncred+data(9)+data(10),6.0d0)
       ycred=0.
-      if(law.le.1980) then
+      if(ncred.gt.0) then
+       if(law.le.1980) then
 c before 1980
         do 15 i=1,19
           l77(1,i)=low77(0,i)
@@ -13146,27 +13155,29 @@ c before 1980
 15      continue
         ycred = tablki(l77,19,modagi,data)
 c 1981 - 1993
-      else if(law.ge.1981.and.law.le.1993) then
+       else if(law.ge.1981.and.law.le.1993) then
         do 25 i=1,21
           l81(1,i) = low81(0,i)
           l81(2,i) = low81(ncred,i)
 25      continue
         ycred = tablki(l81,21,modagi,data)
 c 1994 -1997
-      else if(law.ge.1994.and.law.le.1997) then
+       else if(law.ge.1994.and.law.le.1997) then
         do 35 i=1,23
           l94(1,i) = low94(0,i)
           l94(2,i) = low94(ncred,i)
 35      continue
         ycred = tablki(l94,23,modagi,data)
 c 1998+
-      else
+       else
         do 45 i=1,24
           l98(1,i) = low98(0,i)
           l98(2,i) = low98(ncred,i)
 45      continue
         ycred = tablki(l98,24,modagi,data)
+       endif
       endif
+      if(data(105).gt.0.d0) ycred = 0.d0
 c  low income food and medical crdt
       xtra = 0.
       if(law.le.1985) then
@@ -13475,16 +13486,16 @@ c  not
       data emax78/7200.0d0, 200.0d0, 10000.0d0, 40.0d0, 12000.0d0,
      & 15.0d0,  1.e20, 0.0d0/
       data ptab78/  5400.0d0,  .050d0, 10000.0d0, .060d0, 12000.0d0,
-     & .070d0,  1.e20,1.e20/
+     & .070d0,  1.e20,0.d0/
       data etab78/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,
-     & .060d0,  1.e20,1.e20/
+     & .060d0,  1.e20,0.d0/
       data emax81/7200.0d0, 250.0d0, 13500.0d0,100.0d0,1.e20,0.0d0/
       data ptab81/  5400.0d0,  .050d0, 10000.0d0, .060d0, 13500.0d0,
-     & .070d0,  1.e20,1.e20/
+     & .070d0,  1.e20,0.d0/
       data etab81/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,
-     & .060d0,  13500.0d0,  .070d0, 1.e20,1.e20/
+     & .060d0,  13500.0d0,  .070d0, 1.e20,0.d0/
       data ptab82/  3600.0d0,  .040d0,  5400.0d0,.0450d0, 10000.0d0,
-     & .0550d0, 16000.0d0, .0650d0,  2*1.e20/
+     & .0550d0, 16000.0d0, .0650d0,  1.e20,0.d0/
       data ptab85/  
      & 3000.d0,.035d0, 5000.d0,.04d0, 7000.d0,.045d0, 9000.d0,.05d0,
      &11000.d0,.055d0,14000.d0,.06d0,18000.d0,.065d0,   1.e20,0.d0/
@@ -14171,45 +14182,48 @@ c elderly have bigger deductions.
       else
         ptax=.25*data(160)+data(51)
       endif
-      pcred=0.
-      if(law.ge.1978.and.law.le.1980) then
-       if(law.eq.1979.and.reald.gt.0.) then
-        pcred = 0.
+      pcred=0.d0
+      if(law.ge.1978.and.law.le.1980.and.hy.le.12000.d0) then
+       if(law.eq.1979.and.reald.gt.0.d0) then
+        pcred = 0.d0
        else
-        if(data(9).lt.1.) then
+        if(data(9).lt.1.d0) then
           pmax=tablki(pmxt78,4,hy,data)
           pcred=twn(ptax-(hy*tablki(ptab78,4,hy,data)),0.0d0,pmax)
-        else if(data(9).gt.0) then
+        else if(data(9).gt.0.d0) then
           pmax=tablki(emax78,4,hy,data)
           pcred=twn(ptax-(hy*tablki(etab78,4,hy,data)),0.0d0,pmax)
         endif
        endif
-      else if(law.eq.1981) then
-        if(data(9).lt.1.) then
-          pmax=45.
+      else if(law.eq.1981.and.hy.le.13500.d0) then
+        if(data(9).lt.1.d0) then
+          pmax=45.d0
           pcred=twn(ptax-(hy*tablki(ptab81,4,hy,data)),0.0d0,pmax)
-        else if(data(9).gt.0) then
+        else if(data(9).gt.0.d0) then
           pmax=tablki(emax81,3,hy,data)
           pcred=twn(ptax-(hy*tablki(etab81,5,hy,data)),0.0d0,pmax)
         endif
-      else if(law.ge.1982.and.law.le.1984) then
-        if(data(9).lt.1.) then
-          pmax=45.
-        else if(data(9).gt.0) then
-          if(hy.le.7200) pmax=250
-          if(hy.gt.7200.and.hy.le.16000) pmax=100.
+      else if(law.ge.1982.and.law.le.1984.and.hy.le.16000.d0) then
+        if(data(9).lt.1.d0) then
+          pmax=45.d0
+        else if(data(9).gt.0.d0) then
+          if(hy.le.7200.d0) then
+	    pmax=250.d0
+          else
+            pmax=100.d0
+          endif
         endif
         pcred=twn(ptax-(hy*tablki(ptab82,5,hy,data)),0.0d0,pmax)
       else if(law.ge.1985.and.hy.le.18000.d0) then
-       if(data(9).gt.0.) pmax=tablki(old,18,hy,data)
-       if(data(9).lt.1.) pmax=tablki(young,18,hy,data)
+       if(data(9).gt.0.d0) pmax=tablki(old,18,hy,data)
+       if(data(9).lt.1.d0) pmax=tablki(young,18,hy,data)
 
        pcred = max(0.0d0,ptax-hy*tablki(ptab85,8,hy,data))
-       if(data(51).gt.0) pcred = min(.25*pcred,pmax)
-       if(data(160).gt.0) pcred = min(.5*pcred,pmax)
+       if(data(51).gt.0.d0) pcred = min(.25*pcred,pmax)
+       if(data(160).gt.0.d0) pcred = min(.5*pcred,pmax)
       endif
 c Schedule B - to be completed by renters
-      if(.25*data(160).gt.350.)pcred=0.
+      if(.25*data(160).gt.350.d0) pcred=0.d0
 c New York State earned income credit - refundable
       earncr = 0.
       if(law.ge.1994.and.law.le.1995)

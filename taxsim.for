@@ -15164,17 +15164,19 @@ c Standard Credit
 c Looks like MI does not include elderly exemption in amex
       nexemp=min(amex,6.0d0)
       xemp=max(0.0d0,amex - 6.)
-      if(law.le.1984) then
+      if(nexemp.gt.0) then
+       if(law.le.1984) then
          fuel=max(0.0d0,(fuelc1(nexemp)*cin(law))-.035*hy)
-      else if(law.ge.1985.and.law.le.2005) then
+       else if(law.ge.1985.and.law.le.2005) then
 c fuel credits are unevenly adjusted 1985-2005
          fc=fuelc2(nexemp,law)+xemp*cin2(law)
 	 fuel=max(0.0d0,(fc-.035*hy))
-      else if(law.ge.2006) then
+       else if(law.ge.2006) then
 c for years 2006+
          fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)
 	 hyc = .035*hy
 	 fuel=max(0.0d0,(fc-.035*hy))*frt(law)
+       endif
       endif
 c Alternate Credit
 c      if(law.ge.1984) then
@@ -15682,6 +15684,7 @@ c credit for homemakers with at least one dependent
         if(mst.eq.3.or.mst.eq.6)hcred=0.
         if(data(8).lt.1)hcred=0.
         if(comnew(2).gt.(25000./sep))hcred=0.
+	if(data(105).lt.1.d0) hcred = 0.d0
       endif
 c residential energy credit
       encred=0.
@@ -15692,7 +15695,7 @@ c credit for elderly and disabled
       credit=gcred+polcr+hcred+encred+eldcr
 c low income credit
       crlow=0.
-      if(law.le.1984.and.comnew(2).le.20000.) then
+      if(law.le.1984.and.comnew(2).le.20000.and.data(105).lt.1) then
         npop=min(data(7)+data(8),6.0d0)
 c        ndx=nint(min(law-1976.,4.0d0))
         ndx=min(law-1976,4)
@@ -20455,6 +20458,7 @@ c since 2006 low- and middle-income tax exemption (additional)
      &   comnew(68)*max(0.0d0,2500. - perc*max(0.0d0,comnew(2)-phase))
         endif
       endif
+      if(data(105).gt.0.d0) exemp = 0.d0
 c Medical Care Expenses - New in 2000
       med = 0.
       if(law.ge.2000) then
@@ -20582,7 +20586,8 @@ c Low Income Comprehensive Tax Rebate
 c     actually starts in 1984?
       if(law.ge.1985)ncred=min(ncred+data(9)+data(10),6.0d0)
       ycred=0.
-      if(law.le.1980) then
+      if(ncred.gt.0) then
+       if(law.le.1980) then
 c before 1980
         do 15 i=1,19
           l77(1,i)=low77(0,i)
@@ -20590,27 +20595,29 @@ c before 1980
 15      continue
         ycred = tablki(l77,19,modagi,data)
 c 1981 - 1993
-      else if(law.ge.1981.and.law.le.1993) then
+       else if(law.ge.1981.and.law.le.1993) then
         do 25 i=1,21
           l81(1,i) = low81(0,i)
           l81(2,i) = low81(ncred,i)
 25      continue
         ycred = tablki(l81,21,modagi,data)
 c 1994 -1997
-      else if(law.ge.1994.and.law.le.1997) then
+       else if(law.ge.1994.and.law.le.1997) then
         do 35 i=1,23
           l94(1,i) = low94(0,i)
           l94(2,i) = low94(ncred,i)
 35      continue
         ycred = tablki(l94,23,modagi,data)
 c 1998+
-      else
+       else
         do 45 i=1,24
           l98(1,i) = low98(0,i)
           l98(2,i) = low98(ncred,i)
 45      continue
         ycred = tablki(l98,24,modagi,data)
+       endif
       endif
+      if(data(105).gt.0.d0) ycred = 0.d0
 c  low income food and medical crdt
       xtra = 0.
       if(law.le.1985) then

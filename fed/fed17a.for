@@ -1,6 +1,6 @@
 c   ****************************************************************************
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
-c   Modified 11/09/2017  extnd(88)          National Bureau of Economic Research
+c   Modified 09/28/2016  extnd(88)          National Bureau of Economic Research
 c   use extnd if you need :8,21 through 36,62, and 67
 c   ****************************************************************************
 c
@@ -349,7 +349,7 @@ c   Taxable income
       divexc = 50.
       if(mstat.eq.2) divexc = 2*divexc
       if(lawyr.gt.1964) divexc = 2*divexc
-      if(data(176)+data(177).gt.0.0d0) then
+      if(data(103).ge.2003) then
         divall = max(0.0d0,data(176)+data(177)-divexc)
       else
         divall = max(0.0d0,data(12)-divexc)
@@ -855,7 +855,7 @@ c Medical deduction marginal rate
       if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.
      & and.pira.eq.0) then
          rate=garb1*100*(1+pdical*.03-pchar*.5)
-         if(lawyr.ge.1977)
+         if(data(103).ge.1977)
      &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-pchar*.5)
       endif
 c Marginal Tax Rate on Maximum Tax on Earned Income
@@ -1197,18 +1197,17 @@ c
          divexc = 100.
          if (mstat.eq.2.) divexc = 200.
       endif
-      if(lawyr.eq.1981) then
-        if(data(176) + data(177).gt.0) then
-           divall = max(0.d0,data(176) + data(177) + ints - divexc)
-        else 
-           divall = max(0.0d0,data(12) + ints - divexc)
+      if(data(103).ge.2003) then
+        divall = max(0.0d0,data(176)+data(177)-divexc)
+        if (lawyr.eq.1981) then
+           divall = max(0.0d0,data(176)+data(177)+ints-divexc)
+           ints = 0.
         endif
-	ints = 0.
       else
-        if(data(176) + data(177).gt.0) then
-           divall = max(0.d0,data(176) + data(177) - divexc)
-        else 
-           divall = max(0.0d0,data(12) - divexc)
+        divall = max(0.0d0,data(12)-divexc)
+        if (lawyr.eq.1981) then
+           divall = max(0.0d0,data(12)+ints-divexc)
+           ints = 0.
         endif
       endif
 c
@@ -1994,7 +1993,7 @@ c
      &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,comadd(77)
+     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,comadd(78)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2017),eapct(2001:2023),
      & exclds(1990:2017)
@@ -4116,8 +4115,6 @@ c
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common /xndxac/ xndxa(1981:2023)
-
       common /newshr/ comnew(255)
       integer sepret
       itab = ibeg(nfile)
@@ -4128,15 +4125,11 @@ c
 c index to 1991 levels
 c
       pcglg=0
-c      blowup = xndx/1.124
-      blowup = xndx/xndxa(1991)
-
+      blowup = xndx/1.124
       cglong = min(data(70),data(68)+data(70))/blowup
       taxin2 = taxinc/blowup
       taxin3 = taxin2
       faster = taxin3*sepret
-      
-
 101   itab = itab+1
       if (faster .le. toptab(itab)) goto 100
       acc = acc+tmrtab(itab)*(toptab(itab)-toptab(itab-1))
@@ -4144,9 +4137,7 @@ c      blowup = xndx/1.124
 100   continue
       rate = tmrtab(itab)
       regtax = (acc+rate*(faster-toptab(itab-1)))/sepret
-
       regtax = regtax*blowup
-
       if (regtax.le.0.) rate = 0.
       acc=0.
       itab = ibeg(nfile)
@@ -4405,11 +4396,6 @@ c
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
 42       tmrtab(i) = tmr00(i)
       endif
-
-      last1 = ibeg(1) + ibeg(3) - ibeg(2) - 1
-      tmrtab(last1) = tmrtab(last1) + extnd(18)
-      tmrtab(ibeg(1)-1)  = tmrtab(ibeg(1)-1) + extnd(18)
-      tmrtab(ibeg(3)-1)  = tmrtab(ibeg(3)-1) + extnd(18)
 
       mstat = data(2)
       if(mstat.eq.1) then
@@ -4894,39 +4880,34 @@ c     &	 max(0.0d0,min(data(70),data(70)+data(68))-data(185))
 	    xl7 = min(data(70),data(70)+data(68))+data(18)
             xl8 = min(xl3,xl4)
 	    xl9 = max(0.0d0,xl7-xl8)
-c	    xl10 = xl6 + xl9
+	    xl10 = xl6 + xl9
          else  
             xl6 = data(176)
-	    xl9 = max(0.0d0,ltg - xl6)
-c            xl10 = ltg
+	    xl9 = ltg - xl6
+            xl10 = ltg
          endif
-         xl10 = xl6 + xl9
 	 xl11 = max(0.0d0,data(115)+data(117))
 	 xl12 = min(xl11,xl9)
 	 xl13 = xl10 - xl12
 	 xl14 = max(0.0d0,taxinc - xl13)
-	 xl15 = brac15
-         xl16 = min(xl15,taxinc)
-         xl17 = min(xl14,xl16)
-	 xl18 = max(0.0d0,taxinc-xl10)
-         xl19 = max(xl18,xl17)
-         xl20 = xl16 - xl17
-         sch10 = cgrat1*xl20
+         xl15 = min(brac15,taxinc)
+         xl16 = min(xl14,xl15)
+	 xl17 = max(0.0d0,taxinc-xl10)
+         xl18 = max(xl16,xl17)
+         xl19 = xl15 - xl16
+         sch10 = cgrat1*xl19
          xl21 = min(taxinc,xl13)
-	 xl22 = xl20
-	 xl23 = max(0.0d0,xl21 - xl22)
+	 xl23 = max(0.0d0,xl21 - xl19)
          sch20 = cgrate*xl23
  	 xl25 = min(xl9,data(115))
-	 xl26 = xl10 + xl19
-	 xl27 = taxinc
-	 xl28 = max(0.0d0,xl26 - xl27)
+	 xl26 = xl10 + xl18
+	 xl28 = max(0.0d0,xl26 - taxinc)
          xl29 = max(0.0d0,xl25 - xl28)
          sch25 = .25*xl29
-	 xl31 =  xl19 + xl20 + xl23 + xl29
-         xl32 = taxinc - xl31
+         xl32 = taxinc - xl18 - xl19 - xl23 - xl29
 	 sch28 = .28*xl32
 	 taxltg = sch10 + sch20 +sch25 + sch28
-	 faster = xl19*sepret
+	 faster = xl18*sepret
          acc = 0.
          itab = ibeg(nfile)
 c non-gain taxable income for 2004
@@ -6184,7 +6165,7 @@ c
      &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
      &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
      & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
-     & 118500.d0, 118500.d0, 127200.d0, 128700.d0, 135900.d0,
+     & 118500.d0, 118500.d0, 126000.d0, 129900.d0, 135900.d0,
      & 142500.d0, 148800.d0, 155100.d0, 161700.d0, 168300.d0,
      & 175200.d0/
       end

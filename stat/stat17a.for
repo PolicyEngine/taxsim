@@ -11,7 +11,7 @@ c
       common /xndxac/ xndxa(1981:2023)
       dimension data(255),comnew(255)
       dimension ds(255),coms(255)
-c DO NOT FORGET TO UPDATE parameter(lastat=2016) EVERY YEAR
+c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
       agi=0.
       exemp =0.
       stded =0.
@@ -27,7 +27,10 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2016) EVERY YEAR
       rent=data(160)
       comnew(74)=0.
       id=abs(data(6))
-      if(id.eq.0.or.id.gt.51) return
+
+      if(id.le.0.or.id.gt.51) return
+
+
       if(id.lt.0.or.id.gt.51) then
 91234  write(0,*) 'State ID must be in range [1..51]'
        return
@@ -327,7 +330,8 @@ c This line is in here to avoid unused variable errors
         if(table(2,i).gt.0) then
 	  d101 = data(101)
 	  d100 = data(100)
-91235 write(0,2)table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
+91235  write(0,2) "problem in look2",
+     & table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
         endif   
        endif
        yleft=y1-table(1,i-1)
@@ -350,7 +354,7 @@ c      endif
       double precision function disap(y,alow,ahigh)
       implicit double precision (A-H,O-Z)
       if(ahigh.le.alow) then
-91234 write(6,100) alow,ahigh
+91234 write(6,100) alow,ahigh,'ahigh.le.alow 91234'
       continue
       endif 
 100   format(' error in disap',2g12.5)
@@ -373,6 +377,7 @@ c      endif
       if(j+1.ge.n) goto 2
       if(table(1,j+1).le.table(1,j)) then
 91234 write(6,100)table(1,j),table(1,j+1),data(6)
+     & ,'table(1,j+1) problem 91234'
       continue
       endif
 100   format(' error in tablk',3g12.5)
@@ -393,6 +398,7 @@ c      endif
       if(j+1.ge.n) goto 2
       if(table(1,j+1).le.table(1,j)) then
 91234 write(6,100)table(1,j),table(1,j+1),data(6)
+     & ,'table1 problem in tablki'
       continue
       endif
   100 format(' error in tablki',3g12.5)
@@ -1149,7 +1155,7 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
         endif
 	if(law.ge.2014) capgn = min(capgn,10000000.0d0)
 c Separate returns
-	capgn = capgn/sep
+c	capgn = capgn/sep
       endif
       divs=data(12)-comnew(4)
       intinc=min(xif(law.le.1986,150.*data(7)),data(14))
@@ -1783,7 +1789,8 @@ c Total Personal Credits
       else
         gcred= pcr(law)*(data(7)+data(9)+data(10)+data(8))
         if(mst.eq.4.or.mst.eq.7) gcred=gcred+pcr(law)
-	if(data(20)+data(72).eq.0.d0) gcred = gcred + pcr(law)
+	if(data(20)+data(72).eq.0.d0.and.data(9).gt.0.d0) 
+     &	gcred = gcred + pcr(law)
       endif
 c Child Care Credit
       dep = min(data(8),2.0d0)
@@ -11135,6 +11142,7 @@ c
 c  Updated though 2017
       subroutine njtax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
+      integer sep
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
 c   different rates apply for commutrs to penn or ny
@@ -11330,15 +11338,15 @@ c Only medical expenses in excess of 2% of income may be deducted
       taxinc=max(0.0d0,agi-exemp-edical)
 c Property tax deduction/credit
       if(law.ge.1985.and.law.le.1989.and.agi.gt.3000/sep) then
-       floor=tablki(tabown,3,taxinc,data)/sep
-       rded=xif(data(160).gt.0.,max(floor*.54,.18*data(160)))
+        floor=tablki(tabown,3,taxinc,data)/sep
+        rded=xif(data(160).gt.0.,max(floor*.54,.18*data(160)))
      &     *renter(data,comnew)
-       pded=xif(data(51).gt.0.,max(floor, data(51)))
-c new homestead property tax rebate implement 1990,
-c but does not offset income tax
+        pded=xif(data(51).gt.0.,max(floor, data(51)))
         xtra=pded+rded-taxinc
         if(xtra.gt.0) rescr=.02*xtra
-      endif
+      endif 
+c new homestead property tax rebate implement 1990-1995
+c but does not offset income tax
       taxinc=max(0.0d0,taxinc-rded-pded)
 c  State Tax  Calculation
       if(law.le.1990) then
@@ -11444,7 +11452,7 @@ c a portion of prop.taxes or rent or to take a credit against their
 c income tax due.
 c
       if(law.ge.1996.and.ptax.gt.2) then
-        pded =min(dedmin(law)/sep,procen(law)*ptax)
+        pded =min(dedmin(law),procen(law)*ptax)/sep
 	exemp=(data(7)+data(9)+data(10))*1000.+data(8)*1500.
         edical=max(0.0d0,
      &	(data(47)+data(48)+data(49)-.02*max(0.0d0,agi)))

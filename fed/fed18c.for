@@ -2499,6 +2499,8 @@ c            asset = max(0.0d0,asset)
 c Miscelleneous deduction
       misc = data(63)
       misc = max(0.0d0,misc-.02*agix)
+c TCJA eliminates misc ded subject to 2% floor
+      if(lawyr.ge.2018.and.lawyr.le.2025) misc = 0.d0
       pmisc=0
       if(misc.gt.0) pmisc=1
 c Medical Deduction
@@ -6288,7 +6290,7 @@ c
      &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
      &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
      & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
-     & 118500.d0, 118500.d0, 127200.d0, 128700.d0, 135900.d0,
+     & 118500.d0, 118500.d0, 127200.d0, 128400.d0, 135900.d0,
      & 142500.d0, 148800.d0, 155100.d0, 161700.d0, 168300.d0,
      & 175200.d0/
       end

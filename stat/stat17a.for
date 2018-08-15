@@ -30,13 +30,6 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
 
       if(id.le.0.or.id.gt.51) return
 
-
-      if(id.lt.0.or.id.gt.51) then
-91234  write(0,*) 'State ID must be in range [1..51]'
-       return
-      endif
-
-
       if(lawyr.lt.1977) then
 91235  write(0,*) 'State Tax Calculator available for years 1977+'
        return
@@ -330,7 +323,7 @@ c This line is in here to avoid unused variable errors
         if(table(2,i).gt.0) then
 	  d101 = data(101)
 	  d100 = data(100)
-91235  write(0,2) "problem in look2",
+91235 write(0,2) 'in look2',
      & table(1,i),table(1,i-1),table(2,i),d101,data(6),d100
         endif   
        endif
@@ -354,7 +347,7 @@ c      endif
       double precision function disap(y,alow,ahigh)
       implicit double precision (A-H,O-Z)
       if(ahigh.le.alow) then
-91234 write(6,100) alow,ahigh,'ahigh.le.alow 91234'
+91234 write(6,100) 'in disap',alow,ahigh
       continue
       endif 
 100   format(' error in disap',2g12.5)
@@ -377,7 +370,6 @@ c      endif
       if(j+1.ge.n) goto 2
       if(table(1,j+1).le.table(1,j)) then
 91234 write(6,100)table(1,j),table(1,j+1),data(6)
-     & ,'table(1,j+1) problem 91234'
       continue
       endif
 100   format(' error in tablk',3g12.5)
@@ -397,8 +389,7 @@ c      endif
       num=j
       if(j+1.ge.n) goto 2
       if(table(1,j+1).le.table(1,j)) then
-91234 write(6,100)table(1,j),table(1,j+1),data(6)
-     & ,'table1 problem in tablki'
+91234 write(6,100) ' in tablki',table(1,j),table(1,j+1),data(6)
       continue
       endif
   100 format(' error in tablki',3g12.5)
@@ -4814,7 +4805,7 @@ c The Refundable Food/Excise Tax Credit is amended for 2016-2017
         endif
       endif
 c Nearly every full time resident of Hawaii who files a tax return, is not a dependent,
-c and earns less than $50k per year ($30k for those filing ?single? or ?separately?),
+c and earns less than $50k per year ($30k for those filing “single” or “separately”),
 c is eligible. 
       if(data(105).gt.0.d0) then
         exc = 0.d0
@@ -14496,7 +14487,7 @@ c  Updated through 2017
      & tss99(2,8)  ,tmm99(2,8)  ,
      & tabs88(2,11),tabm88(2,11),
      & tabs90(2,11),tabm90(2,11),
-     & ymax(1977:2016),  sale(1999:2017,2)
+     & ymax(1977:2017),  sale(1999:2017,2)
       dimension tss04(2,8),tmm04(2,8)
       dimension tss56(2,8),tmm56(2,8)
       dimension tss07(2,7),tmm07(2,7)
@@ -14638,7 +14629,7 @@ c  Updated through 2017
      &    13250.0d0, 6.0d0,15000.0d0, 7.0d0,18000.0d0, 8.0d0,
      &    24000.0d0, 9.0d0,    1.e20,10.0d0/
       data ymax/
-     &   3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,20*12000.0d0/
+     &   3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,21*12000.0d0/
       mst = data(2)
       rt=0.
 c     AGI

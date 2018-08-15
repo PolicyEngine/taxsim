@@ -1133,10 +1133,8 @@ c  refundable portion of the EITC
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
-      if(data(100).eq.14482.and.data(103).eq.1971) then
-91234 write(*,*) exemps,tax
       continue
-      endif
+      
       return
       end
 c    ***************************************************************************

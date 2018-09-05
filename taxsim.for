@@ -159,7 +159,7 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       data(8) = x(5)
       if(x(4).eq.2) data(7) = 2
       data(2) = x(4)
-      if(x(4).eq.3..or.x(4).eq.4.) data(2) = 4.
+      if(x(4).eq.4.) data(2) = 4.
       if(x(4).eq.8.) then
         data(2) = 1
         data(105) = 1

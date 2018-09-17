@@ -1246,6 +1246,7 @@ c     kghlim=min(retlim,7500.0d0)*data(7)
 c   AGI
       agi = ti-adjust
       agix = max(0.0d0,agi)
+      alim50 = .5*agix
 c   Schedule A
 c medical deductions
       drugs = max(0.0d0,data(48)-.01*agix)
@@ -3350,7 +3351,17 @@ c Deductions phase-out indicator
 c Pease Limitations
          if(lawyr.le.2012) then
 	    phase = phasa/sepret
-	 else if(lawyr.ge.2013) then
+         else if (lawyr.eq.2013) then
+	    phase = filing(mstat,250000.,300000.,275000.,150000.)
+         else if (lawyr.eq.2014) then
+	    phase = filing(mstat,254200.,305050.,279650.,152525.)
+         else if (lawyr.eq.2015) then
+	    phase = filing(mstat,258250.,309900.,284050.,154950.)
+         else if (lawyr.eq.2016) then
+	    phase = filing(mstat,259400.,311300.,285350.,155650.)
+         else if (lawyr.eq.2017) then
+	    phase = filing(mstat,261500.,313800.,287650.,156900.)
+	 else if(lawyr.ge.2018) then
 	    phase = 
      &        filing(mstat,250000.,300000.,275000.,150000.)*
      &        pease(lawend)*xndxa(lawyr)/xndxa(lawend)
@@ -3524,7 +3535,10 @@ c a flag to turn off the personal exemptions phaseout
           amex = amex - amphs
          endif
       endif
-      if (data(105).gt.0.) amex = 0.
+      if (data(105).gt.0.) then
+         amex = 0.d0
+         exemps = 0.d0
+      endif
       exphs=exema*xmp-amex
 c a flag to turn off the personal exemption
       if(extnd(14).eq.1.0d0) amex = 0.

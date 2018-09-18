@@ -216,10 +216,11 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
      &          + data(79)
       lawyr     = x(2)
       data(208) = int(mod(int(x(19)),100))
-      data(209) = 0.
-      if(x(19).gt.99)
-     & data(209) = data(8)-mod((int(x(19)-data(208)))/100,100)
+      data(209) = data(8)-mod((int(x(19)-data(208)))/100,100)
       data(207) = int(x(19)/10000)
+      if(x(19).lt.99) then 
+        data(209) = data(8) - x(19)
+      endif
       if(data(1).lt.0) write(*,*) x(19),(data(ii),ii=207,209)
       data(56)  = x(20)
       if(extnd(58).eq.1) then 
@@ -420,7 +421,7 @@ c            if(data(100).eq.-1)write(0,*) 'Increment Income item ',fdiff
         write(6,2) '  17. Child Care Expenses:  ',  x(17)
         write(6,2) '  18. UI Compensation:      ',  x(18)
         write(6,2) '  19. Dependents<13/17/18   ',  
-     &                    data(207),data(208),data(209)
+     &                    data(207),data(208),data(8)-data(209)
         write(6,2) '  20. Mortgage Interest     ',  x(20)
         write(6,2) '  21. Short Term Gains      ',  x(21)
         write(6,2) '  22. Long Term Gains       ',  x(22)
@@ -543,7 +544,7 @@ c     if(data(166).eq.-1) write(6,*) 'idtl',idtl,x(2),x(3)
       write(0,*) 'Logical Record Number       :',nrec
       write(0,*) 'Law Year                    :',x(2)
       write(0,*) 'State id                    :',x(3)
-      write(0,*) 'Data record, as converted   :',x
+      write(0,*) 'Data record, (rounded)      :',(int(x(ii)),ii=1,22)
       write(0,*) 'Abandoning processing'
       stop 1
 2     format(    a31,3f11.2 )

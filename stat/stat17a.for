@@ -3999,11 +3999,11 @@ c  Low Income Credit for Single Taxpayers
        else if(law.ge.2016) then
         call look(tab16,comnew(3)-stded,6,n,ycr,1.0d0,-data(2),rt,data)
        endif
-      endif
 c Calculation of eligibility of the low income credit:
 c the credit is not allowable if federal agi exceeds 
 c the federal minimum income requirements 
-      if(comnew(2).gt.comnew(3) + exem(law)*data(7)) ycr = 0. 
+       if(comnew(2).gt.comnew(3) + exem(law)*data(7)) ycr = 0. 
+      endif
       credit = credit + chcr + polcr
       statax=max(0.0d0,statax-credit)
       stat1 =max(0.0d0,statax-ycr)
@@ -17861,7 +17861,7 @@ c for single
 	     c = 100383*coeff
              if(agi.le.b) then
 	       stded = 10270*coeff
-             else if(agi.gt.b.and.and.le.c) then
+             else if(agi.gt.b.and.agi.le.c) then
                stded = 10270*coeff - .12*(agi-b)
              else
 	       stded= 0.

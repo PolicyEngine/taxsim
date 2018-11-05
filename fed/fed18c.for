@@ -240,11 +240,11 @@ c
       oas = oas1+oas2
 
 c Additional Medicare Tax .9% on earned income 
+      addmtx = 0.
       if(lawyr.ge.2013) then
         thres = 200000.
         if(mst.eq.2.or.data(3).eq.2) 
      &	thres = 250000./data(3)
-        addmtx = 0.
 	addmtx = .009*max(0.0d0,wages - thres) +
      &	.009*max(0.0d0,bus - max(0.0d0,thres - wages))
         if(addmtx.gt.0) then
@@ -254,6 +254,7 @@ c Additional Medicare Tax .9% on earned income
              hi2 = hi2 + addmtx*(wage2 + bus2)/(wages+bus)
         endif 
       endif
+      comnew(180) = addmtx
       hi  = hi1+hi2
 
       sur1 = 0.
@@ -1133,8 +1134,6 @@ c  refundable portion of the EITC
       tax = tax - earncr
       pretax = max(regtax,altax,almtax,avrtax,(tax+eitc+credit))
       if(palm.gt.0) ralm = ralm - rgrate
-      continue
-      
       return
       end
 c    ***************************************************************************
@@ -2003,14 +2002,14 @@ c
      &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
-     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,
-     & comadd(76)
+     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,dedptb,
+     & comadd(75)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2018),eapct(2001:2023),
      & exclds(1990:2018)
       dimension bbrack(3,1987:2018),almsep(1990:2018),amtsep(1990:2018)
       dimension pinta(1987:1991),dstded(1987:2018),almspf(2013:2018)
-      dimension phas(1991:2012),zbrmin(1987:2018),pease(2013:2018)
+      dimension phas(1991:2012),zbrmin(1987:2018)
       dimension edphls(1998:2018),edphhs(1998:2018),hopelm(1998:2018)
       dimension edphlm(1998:2018),edphhm(1998:2018)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
@@ -2123,7 +2122,6 @@ c
      &            1450.,1150.,1450.,1450.,1150.,1450.,1500.,1200.,1500.,
      &            1550.,1200.,1550.,1550.,1250.,1550.,1550.,1250.,1550.,
      &            1550.,1250.,1550.,1600.,1300.,1600./
-      data pease/     1.d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.0668d0/
       data edphls /4*40000.d0,2*41000.d0,42000.d0,43000.d0,45000.d0,
      &    47000.d0,  48000.d0,2*50000.d0,51000.d0,52000.d0,53000.d0,
      &    54000.d0,2*55000.d0,  56000.d0,57000.d0/
@@ -2200,7 +2198,7 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
      &     xndx/xndxa(2018)
         hplm = hopelm(2018)*xndx/xndxa(2018)
         dstdea = dstded(2018)*xndx/xndxa(2018)
-        dylim = dy(2017)*xndx/xndxa(2018)
+        dylim = dy(2018)*xndx/xndxa(2018)
         exds = exclds(2018)*xndx/xndxa(2018)
 	almspr = almsep(2018)*xndx/xndxa(2018)
 	amtsp = amtsep(2018)*xndx/xndxa(2018)
@@ -2553,10 +2551,16 @@ c Deductions phase-out indicator
 c Pease Limitations; no limitations 2018+
          if(lawyr.le.2012) then
 	    phase = phasa/sepret
-	 else if(lawyr.ge.2013) then
-	    phase = 
-     &        filing(mstat,250000.,300000.,275000.,150000.)*
-     &        pease(2017)*xndxa(lawyr)/xndxa(2017)
+         else if (lawyr.eq.2013) then
+	    phase = filing(mstat,250000.,300000.,275000.,150000.)
+         else if (lawyr.eq.2014) then
+	    phase = filing(mstat,254200.,305050.,279650.,152525.)
+         else if (lawyr.eq.2015) then
+	    phase = filing(mstat,258250.,309900.,284050.,154950.)
+         else if (lawyr.eq.2016) then
+	    phase = filing(mstat,259400.,311300.,285350.,155650.)
+         else if (lawyr.eq.2017) then
+	    phase = filing(mstat,261500.,313800.,287650.,156900.)
          endif
          dlim1 = .03*max(0.0d0,agi-phase)
          dlim2 = .8*max(0.0d0,deduc1-data(57)-data(168))
@@ -3814,7 +3818,7 @@ c      if(extnd(15).ne.0.0d0) chcr1 = 0.
       rmcare = 0
       if(lawyr.ge.2000) then
          dicare = 0.
-c 2013 Additional Medicare tax on "unearned" Investment Income   
+c 2013+ Additional Medicare tax on "unearned" Investment Income   
          if(lawyr.ge.2013) then
            thres = 200000.
            if(mstat.eq.2.or.data(3).eq.2) 

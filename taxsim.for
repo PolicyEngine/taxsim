@@ -22,7 +22,7 @@ c format to * for f2c.
       data fname,mname/2*' '/
       nrec = 0
       call date_and_time(date,time,zone,values)
-      if(date(1:6).gt.'201812') then
+      if(date(1:6).gt.'201912') then
          write(0,*) 'This taxsim binary is out of date and has expired.'
          write(0,*) 'A more recent version should be available from ',
      &  'feenberg@nber.org'
@@ -95,7 +95,7 @@ c         stop   0611
 4     continue
       read(5,*,end=999,err=998) (x(i),i=1,nx)
       if(x(2).eq.256) then
-           write(0,*) 'TAXSIM OK (Version 9 20160322) ',date
+           write(0,*) 'TAXSIM OK (Version 9 20181218) ',date
            stop
       endif
       if(x(2).eq.254) goto 999
@@ -149,38 +149,38 @@ c     &      'http://www.nber.org/taxsim/taxsim-calc9/options.html'
       endif
       nrec=nrec+1
       if(x(1).eq.-2) write(0,*) nrec,x
-      if(x(4).eq.3.and.x(5).eq.0) x(4) = 1
-      if(x(4).eq.1.and.x(5).gt.0) x(4) = 3
       data(100) = x(1)
       data(70) = 0.
       data(101) = x(2)
       data(103) = x(2)
       data(7)   = 1
       data(8) = x(5)
-      if(x(4).eq.2) data(7) = 2
-      data(2) = x(4)
-      if(x(4).eq.4.) data(2) = 4.
-      if(x(4).eq.8.) then
-        data(2) = 1
-        data(105) = 1
+      data(105) = 0.
+      if(x(4).eq.1..and.x(5).gt.0.) then 
+        data(2) = 4.
+      elseif(x(4).eq.1..and.x(5).eq.0.) then
+        data(2) = 1.
+      elseif(x(4).eq.2.) then
+        data(2) = 2.
+        data(7) = 2.
+      elseif(x(4).eq.8.) then
+        data(2) = 1.
+        data(105) = 1.
+        data(7) = 0.
       elseif(x(4).eq.5) then
         data(2) = 5
-      else
-        data(105) = 0
-      endif
-      if(x(4).eq.9) then
+      elseif(x(4).eq.9) then
         data(2) = 3
         data(7) = 1
-        data(3) = 2
-      endif
-      if(x(4).eq.10) then
+      elseif(x(4).eq.10) then
         data(2) = 6
         data(7) = 2
-        data(3) = 2
-      endif
-      if(x(4).eq.6) then 
+      elseif(x(4).eq.6) then 
         data(2) = 6
-        data(3) = 2
+      else
+        write(0,*) 'Invalid marital status (x(4)), x(4)'
+        write(0,*) x
+        write(0,*) 'Abending'
       endif
       data(9)   = x(6)
       data(85) = x(7)

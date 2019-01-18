@@ -2700,9 +2700,9 @@ c Exemption phaseout
           if(lawyr.eq.2017)
      &exmphl = filing(mstat,261500.,313800.,287650.,156900.)
          if(lawyr.eq.2018)
-     &exmphl = filing(mstat,266700.,320000.,293400.,160000.)
+     &exmphl = filing(mstat,266700.,320000.,293350.,160000.)
          if(lawyr.gt.2018)
-     &exmphl = filing(mstat,266700.,320000.,293400.,160000.)*
+     &exmphl = filing(mstat,266700.,320000.,293350.,160000.)*
      &   xndx/xndxa(2018)
          if (agi.gt.exmphl) then
           if(lawyr.ge.2010.and.lawyr.le.2012) then

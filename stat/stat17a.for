@@ -6665,11 +6665,11 @@ c  standard deduc from itemized deducs in 1988
        deduc = stded
       endif
       if(mst.eq.4.or.mst.eq.7) then
-	  phase = 105000
-	  thrsh = 112500
+	  phase = 105000.d0
+	  thrsh = 112500.d0
       else
-	  phase = 70000*data(7)
-	  thrsh = 75000*data(7)
+	  phase = 70000*max(1.d0,data(7))
+	  thrsh = 75000*max(1.d0,data(7))
       endif
       if(law.ge.2016.and.agi.gt.phase) then
 c Phase out of standard/itemized deductions for 2016
@@ -6830,7 +6830,7 @@ c          there is a table for people with hy.lt.28000
 c 2013+ Refundable Property Tax Fairness Credit (PTFC)
       nexem = comnew(68)
       ptfc = 0.
-      if(law.eq.2013) then
+      if(law.eq.2013.and.nexem.gt.0) then
          agix = max(0.d0,agi)
          bagix = .1*agix
        	 base = data(51) + .25*.85*data(160) 
@@ -6838,7 +6838,7 @@ c 2013+ Refundable Property Tax Fairness Credit (PTFC)
            ptfc = min(300.d0/sep,.4*(base - bagix))
            if(data(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))
          endif
-      else if(law.ge.2014) then
+      else if(law.ge.2014.and.nexem.gt.0) then
          base = data(51) + .15*.85*data(160) 
          tix = max(0.0d0,comnew(2)+data(91)-comnew(79))
 	 if(mst.eq.1) then
@@ -6862,21 +6862,21 @@ c  from claiming the property tax fairness credit
       if(law.ge.2017.and.sep.eq.2) ptfc = 0.
 c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       stfc = 0.
-      if(law.ge.2016) then
+      nmst = 0
+      if(mst.eq.1) then
+	   nmst = 1
+      else if(mst.eq.4.or.mst.eq.7) then
+	   nmst = 2
+      else if(mst.eq.2.or.mst.eq.5) then
+	   nmst = 3
+      endif
+      if(data(105).gt.0.d0) nmst = 0
+c no separate returns for this credit (nmst = 0)
+      if(law.ge.2016.and.nexem.gt.0.and.nsmt.gt.0) then
 c total income; losses add-backs
          tix = max(0.d0,hy 
      &	 - min(0.d0,comnew(6))-min(0.d0,data(17))-min(0.d0,comnew(8)))
-	 nmst = 0
-	 if(mst.eq.1) then
-	   nmst = 1
- 	 else if(mst.eq.4.or.mst.eq.7) then
-	   nmst = 2
-	 else if(mst.eq.2.or.mst.eq.5) then
-	   nmst = 3
-         endif
-	 if(data(105).gt.0.d0) nmst = 0
 	 nexem = min(nexem,4)
-c no separate returns for this credit (nmst = 0)
          if(nmst.ge.1) stfc = max(0.0d0,
      &	 sfcr(nexem,law)-max((tix- sft(nmst,law))/50,0.0d0))
       endif
@@ -15383,7 +15383,7 @@ c WFC expired as of January 1, 2016
 c WFHDC is a new refundable credit in 2016+
       wfhdc = 0.
       num = comnew(68)
-      if(law.ge.2016.and.numhh.gt.1.0d0) then
+      if(law.ge.2016.and.numhh.gt.1.and.num.gt.1) then
         ncccr = min(data(8),2.0d0)
         expens = min(data(64),12000.0d0*ncccr)
 	expens = min(expens,comnew(37))
@@ -17250,8 +17250,8 @@ c-- Surtax  --
       pcred =0.
       famcrd =0.
 c Family Tax Credit is a new credit in 2007
-      if(statax.gt.0.and.law.ge.2007) then
-        nexemp = comnew(68)
+      nexemp = comnew(68)
+      if(statax.gt.0.and.law.ge.2007.and.nexemp.gt.0) then
         if(nexemp.eq.1) fcp = fcp1(law)/sep
         if(nexemp.eq.2) fcp = fcp2(law)/sep
         if(nexemp.eq.3) fcp = fcp3(law)/sep
@@ -17909,7 +17909,7 @@ c The standard deduction is increased for married persons jointly and sep 2016
            if(agi.lt.21360*coeff) then
               stded = 19010*coeff
            else if(agi.ge.21360*coeff.and.agi.lt.117477*coeff) then
-	      stded = 19101*coeff - (agi - 21360*coeff)*.19778
+	      stded = 19010*coeff - (agi - 21360*coeff)*.19778
            else 
 	      stded = 0
            endif

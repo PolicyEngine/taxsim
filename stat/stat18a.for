@@ -5426,7 +5426,7 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
       if(law.ge.1999.and.law.le.2002
      &   . and.data(8).gt.0.and.comnew(37).gt..8*comnew(65)
      &   .and.comnew(65).lt.12000)
-     &       earncr = .034*(12000.-max(0.0d0,comnew(65)))
+     &earncr = .034*(min(12000.,comnew(37))-max(0.0d0,comnew(65)))
 c 2003 - Indiana's earned income has changed.
       if(law.ge.2003.and.law.le.2008.and.comnew(59).ge.9.0d0)
      & earncr =  .06*comnew(59)
@@ -6471,7 +6471,7 @@ c Taxable Income
            statax = min(statax,stath+statw)
         endif
       else if(law.ge.2018) then
-c TAX RATE—For 2018+, the individual income tax rate is a flat 5%.
+c TAX RATE?For 2018+, the individual income tax rate is a flat 5%.
          statax = .05d0*taxinc
       endif
       gcred = 0.
@@ -6489,7 +6489,7 @@ c elderly and blind get 2 credits for each condition (Personal Credits)
         else if(law.ge.2014.and.law.le.2017) then
 	   gcred = 10.d0*(data(7) + data(8)) + 40.d0*(data(9)+data(10))
         else if(law.ge.2018) then
-c 2018+ PERSONAL TAX CREDITS—if you are 65 or over, blind.
+c 2018+ PERSONAL TAX CREDITS?if you are 65 or over, blind.
 c All other personal tax credits were repealed.
            gcred = 4*(data(9)+data(10))*10.d0
         endif
@@ -16536,7 +16536,7 @@ c a federal law change not adopted by South Carolina
           add =  max(0.0d0,add-7950)/sep
         endif
 c	if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))
-c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) – $4,110
+c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110
 c is allowed for each eligible dependent.
         exemp = 0.d0
 	if(law.ge.2018) exemp = 4110.d0*data(8)

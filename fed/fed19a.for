@@ -140,7 +140,7 @@ c
       if(lawyr.le.1989) then
         bus = max(0.0d0,data(17)+data(21))
       else
-        bus = .9235*max(0.0d0,data(17)+data(21))
+        bus = .9235*(max(0.0d0,data(17))+max(0.d0,data(21)))
       endif
       if(mstat.ne.2) then
         wage1 = wages
@@ -2147,7 +2147,7 @@ c
       data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,
      &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,
      &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0,
-     &       7500.d0,7650.d0/
+     &       7500.d0,7600.d0/
       data almsep/
      &     3* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,
      &        31275.d0,    33125.d0,    34975.d0,    35475.d0,
@@ -2771,9 +2771,10 @@ c taxable income
         endif
       endif
       taxinc = max(0.0d0,taxin1)
+      dedbus = 0.d0
 c 2018+ pass-through income qualifies for 20% deduction
       if(lawyr.ge.2018) then
-        cgain = max(0.d0,capgn) 
+        cgain = max(0.d0,capgn)+data(176) 
 	sstbded = 0.d0
 	qbided = 0.d0
 	d211 = max(0.0d0,data(211))
@@ -2781,6 +2782,7 @@ c 2018+ pass-through income qualifies for 20% deduction
         if(d211.gt.0.d0) then
 	   ratio = d211/(d211+d212)
            sstb = max(0.d0,d211 - .5*setax*ratio)
+c	   sstb = d211
 	   phin = 157500.d0
            phout = 207500.d0
            if(mstat.eq.2) then 
@@ -2796,11 +2798,12 @@ c  where principal asset is the reputation or skill
 	if(d212.gt.0.d0) then
 c  qbi  all other pass-through businesses
 	   ratio = d212/(d211+d212)
-           qbi = max(0.d0,d212 - .5*setax*ratio) 
+           qbi = max(0.d0,d212 - .5*setax*ratio)
+c	   qbi = d212
 	   qbided = .2d0*qbi
         endif 
         dedbus = min(sstbded+qbided,.2*max(0.d0,taxinc - cgain))
-        taxinc = max(0.d0, taxinc - dedbus)
+	taxinc = max(0.d0, taxinc - dedbus)
       endif
 c Don't itemize unless this is a benefit
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.
@@ -3453,6 +3456,7 @@ c        stop 144
          if(data(105).gt.0.and.lawyr.ge.1991) earncr = 0.
 c Separate returns are not eligible for EIC
          if(sepret.eq.2) earncr = 0.
+
 c Disqualified Income for years 1997+
          if(lawyr.ge.1996) then
           disqy =  max(0.0d0,capgn)+divall+data(14)+
@@ -6376,7 +6380,7 @@ c
      &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
      &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
      & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
-     & 118500.d0, 118500.d0, 127200.d0, 128400.d0, 135900.d0,
+     & 118500.d0, 118500.d0, 127200.d0, 128400.d0, 132900.d0,
      & 142500.d0, 148800.d0, 155100.d0, 161700.d0, 168300.d0,
      & 175200.d0/
       end
@@ -6780,7 +6784,7 @@ c for years past LASTYR, use LASTYR and deflate data
       else
          iy = lawyr
       endif
-      hy = comnew(2)+data(91)-data(79)+data(41)
+      hy = comnew(2)+data(91)-comnew(79)+data(41)
       dhy = (xndxa(iy)/xndxa(lawyr))*hy
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+

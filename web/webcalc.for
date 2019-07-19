@@ -1,7 +1,7 @@
       program webcalc29 
 compilation date compdate
       implicit double precision(a-h,o-z)
-      parameter(nx=31,listmax=50)
+      parameter(nx=34,listmax=50)
       dimension data(255),x(nx),z(0:listmax)
       character*64 arg,fname,mname
       common/state/t(12)
@@ -30,7 +30,7 @@ compilation date compdate
       iu = 0
       call getarg(0,arg)
       if(index(arg,'txm').gt.0)     inp = 'tax'
-      if(index(arg,'taxsim29').gt.0) inp = 'tax'
+      if(index(arg,'taxsim32').gt.0) inp = 'tax'
       if(index(arg,'bsdtax').gt.0)   inp = 'tax'
       if(index(arg,'page') .gt.0) inp = 'pag'
       if(index(arg,'webfile') .gt.0) inp = 'fil'
@@ -88,12 +88,12 @@ comment      call date_and_time(date,time,zone,values)
           endif
         endif
 5     continue
-      if(date(1:6).gt.'202018') then
-         write(iu,*) 'This taxsim binary is out of date.'
-         write(iu,*) 'A more recent version should be available from ',
-     &  'feenberg@nber.org'
-c         stop   0611
-      endif  
+c      if(date(1:6).gt.'202012') then
+c         write(iu,*) 'This taxsim binary is out of date.'
+c         write(iu,*) 'A more recent version should be available from ',
+c     &  'feenberg@nber.org'
+cc         stop   0611
+c      endif  
       do 55 i=1,60
          mname(i:i) = fname(i:i)
          if(mname(i:i).eq.' '.or.mname(i:i).eq.'.') then
@@ -213,8 +213,11 @@ c         stop   0611
       data(208) = x(9)
       data(203) = x(10)
       data(209) = data(8) - data(203)
-      data(211) = x(28)
-      data(212) = x(29)
+      data(213) = x(28)
+      data(211) = x(29)
+      data(212) = x(30)
+      data(214) = x(31)
+      data(215) = x(32)
       if(extnd(89).gt.0) then 
         data(6) = 0.d0
         data(211) = x(3)
@@ -222,12 +225,13 @@ c         stop   0611
         data(160) = 0.d0
         data(79)  = x(17) + data(211) + data(212)
       endif
-      idtl = x(30)
-      if(x(31).ne.0) mtr = x(31)
-      data(159) = data(11) + data(12) + data(19) + data(20)
-     &          + data(93) + data(82) + data(91) + data(41)
+      idtl = x(nx-1)
+      if(x(nx).ne.0) mtr = x(nx)
+      data(159) = data(11) + data(12)  + data(19)  + data(20)
+     &          + data(93) + data(82)  + data(91)  + data(41)
+     &          + data(14) + data(211) + data(213) + data(214)
+     &          + data(215)
      &          + data(79) + max(data(68)+data(70),0.d0)
-     &          + data(14)
       call check(idtl,mtr,x,nx,data)
 c FICA tax and rate
       call sstax(data,lawyr)
@@ -355,9 +359,9 @@ c         if(data(100).eq.-1)write(iu,*)'fold ',fold,sold,agiold
       data mslab/'Single','Joint',' ','HoH',3*' ','Separate'/
       common/nrecc/nrec
       if(idtl.eq.5) then
-        write(6,*) 'NBER TAXSIM Model v29 (compdate) With TCJA'
+        write(6,*) 'NBER TAXSIM Model v32 (compdate) With TCJA'
         write(6,*) 'State law coded through 2018'
-        write(6,*) 'State laws for 2018+ unchecked and unreliable'
+        write(6,*) 'State laws for 2019+ extrapolated from 2018'
          iext1 = x(4)
         if(mtr.eq.85) then
           write(6,*) 'Marginal tax rate wrt taxpayer earnings.'
@@ -383,7 +387,7 @@ c         if(data(100).eq.-1)write(iu,*)'fold ',fold,sold,agiold
 1       format(a31,f11.2,1x,a8)
         write(6,1) '    4. Marital Status:       ',  x(4),mslab(ms)
         write(6,2) '  5-6. Age (Txpyr/Spouse)    ',  x(5),x(6)
-        write(6,2) '    7. Dependent Exemptions: ',  x(7)
+        write(6,2) '7.     Dependent Exemptions: ',  x(7)
         write(6,2) ' 8-10. Children <13/17/18    ',  x(8),x(9),x(10)
         write(6,2) '11-12. Wages (Txpyr/Spouse) ',  x(11),x(12)
         if(x(11).lt.0.or.x(12).lt.0) write(6,*)
@@ -406,6 +410,9 @@ c         if(data(100).eq.-1)write(iu,*)'fold ',fold,sold,agiold
         write(6,2) '   25. Other Itemized Deds:  ',  x(25)
         write(6,2) '   26. Child Care Expenses:  ',  x(26)
         write(6,2) '   27. Mortgage Interest     ',  x(27)
+        write(6,2) '   28. S-Corp profits        ',  x(28)
+        write(6,2) '29,31. Txpy/Spous QBI w/o PO ',  x(29),x(31)
+        write(6,2) '30,32. Txpy/Spouse SSTB w PO ',  x(30),x(32)
         write(6,*) ' '
       endif
 c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
@@ -507,6 +514,14 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
          write(iu,*) 'TAXSIM: Secondary wage ',x(12)
          goto 8
       endif
+
+      if(x(4).ne.2d0.and.(x(31).ne.0d0.or.x(32).ne.0)) then
+         write(iu,*) 'TAXSIM: Non-joint return with spouse QBI or SSBI'
+         write(iu,*) 'TAXSIM: Separate filers report only own income'
+         write(iu,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x32)
+         goto 8
+      endif
+
       if(x(4).ne.2.d0.and.x(6).gt.0d0) then
          write(iu,*) 'TAXSIM: Non-joint return with non-zero sage'
          write(iu,*) 'TAXSIM: Ages ',x(6)
@@ -524,8 +539,8 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
          goto 8
       endif
  
-      if(x(31).ne.0.and.x(31).ne.14.and.x(31).ne.85 
-     & .and.x(31).ne.70.and.x(31).ne.86) then
+      if(x(32).ne.0.and.x(32).ne.14.and.x(31).ne.85 
+     & .and.x(32).ne.70.and.x(32).ne.86) then
         write(iu,*) 'TAXSIM: Marginal tax rate request'
         write(iu,*) 'TAXSIM: not valid. Must be 0,14,70,85 or 86'
         goto 8
@@ -539,7 +554,7 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
       write(iu,*) 'TAXSIM: Logical Record Number       :',nrec
       write(iu,*) 'TAXSIM: Law Year                    :',x(2)
       write(iu,*) 'TAXSIM: State id                    :',x(3)
-      write(iu,*) 'TAXSIM: Data record, as converted   :'
+      write(iu,*) 'TAXSIM: Data record, as converted   :',x
       write(iu,*) 'TAXSIM: Abandoning processing'
       stop 1
 2     format(    a31,3f11.2 )
@@ -734,6 +749,7 @@ c If itemization is better, use it
         write(*,2) '  15. Exemption Phaseout 91+    ',  d(39),c(39)
         write(*,2) '  16. Deduction Phaseout 91+    ',  d(34),c(34)
         write(*,2) '  17. Deductions allowed        ',  d(24),c(24)
+        write(*,2) '      QBI deduction             ',  d(181),c(181)
         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
         write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
         if(data(101).eq.2000.)
@@ -839,7 +855,7 @@ c dnames list of names in data first line
 c nlist max number of vars in data
 c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
-       character*16 names(31),dnames(listmax)
+       character*16 names(32),dnames(listmax)
        character*1024 a
        character*3 inp
        common/ciu/iu
@@ -849,8 +865,8 @@ c z(0) must be zero for this to work for missing data elements
      &  "pwages",   "swages",   "dividends","intrec",  "stcg",
      &  "ltcg",     "otherprop","nonprop",  "pensions","gssi",
      &  "ui",       "transfers","rentpaid", "proptax", "otheritem",
-     &  "childcare","mortgage", "businc",   "profinc", "idtl",
-     &  "mtr"/
+     &  "childcare","mortgage", "businc",   "profinc", "scorp",
+     &  "idtl","mtr"/
 
       namelist /nml/
      &  taxsimid,year,state,mstat,page,
@@ -858,7 +874,7 @@ c z(0) must be zero for this to work for missing data elements
      &  pwages,swages,dividends,intrec,stcg,
      &  ltcg,otherprop,nonprop,pensions,gssi,
      &  ui,transfers,rentpaid,proptax,otheritem,
-     &  childcare,mortgage,businc,profinc,idtl,
+     &  childcare,mortgage,businc,profinc,scorp,idtl,
      &  mtr,filetype,opt,brief
         common/xcom/
      &  taxsimid,year,state,mstat,page,
@@ -866,10 +882,10 @@ c z(0) must be zero for this to work for missing data elements
      &  pwages,swages,dividends,intrec,stcg,
      &  ltcg,otherprop,nonprop,pensions,gssi,
      &  ui,transfers,rentpaid,proptax,otheritem,
-     &  childcare,mortgage,businc,profinc,idtl,
+     &  childcare,mortgage,businc,profinc,scorp,idtl,
      &  mtr
       a='                                                  '
-      nuse=31
+      nuse=32
 1     continue
       read(*,'(a)',end=999,err=998) a
 c      goto 1
@@ -919,7 +935,7 @@ c next line is names line
 9        continue
          do i=1,listmax
             if(dnames(i).eq.' ') goto 99
-            do j=1,31
+            do j=1,32
                if(dnames(i).eq.'_taxsimid') dnames(i)="taxsimid"
                if(dnames(i).eq.names(j)) list(i) = j
             enddo
@@ -928,7 +944,7 @@ c next line is names line
 99       continue
          nuse = i-1
       endif
-      if(nuse.lt.2.or.nuse.gt.31) then
+      if(nuse.lt.2.or.nuse.gt.32) then
         write(*,*) 'error at first line or no first line ',nuse
      & ,pf,"a=",a(1:40),'dnames=',dnames
         stop 25

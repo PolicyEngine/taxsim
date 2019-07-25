@@ -842,8 +842,9 @@ c Tax Law is the same for 1995 and 1996
 c indexing covers everything.
       mst = data(2)
       rt=0.
-      credit = 0.
+      credit = 0.d0
       phas92=100000./data(3)
+      reduce = 0.d0
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/data(3)
       if(law.ge.2013)
      &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)
@@ -900,7 +901,7 @@ c DEDUCTIONS
       ag=max(0.0d0,comnew(2))
 c what is the difference here between this & medical expenses--see 1992?
       health = data(47)+data(48)+data(49)
-      if(law.le.1989) then
+      if(law.le.1990) then
         xitded = comnew(30)+health-data(50)-comnew(20)
      &    +min(data(63),.02*ag)+data(54)+data(55)
         if(law.ge.1980)xitded = xitded+min(100.*data(7),data(65))
@@ -914,15 +915,12 @@ c ----------------------
 c itemized deduction=federal itemized deduct
       else
         xitded=comnew(30)
+c	write(0,*) 'agi phas92 xitded law',agi,phas92,xitded,law
         if(agi.gt.phas92.and.law.ge.1991) then
-          if(law.le.2005)	
-     & reduce = min(.8*xitded,.03*(agi-phas92))
-	  if(law.eq.2006.or.law.eq.2007)
-     & reduce = 2*min(.8*xitded,.03*(agi-phas92))/3.
-          if(law.eq.2008.or.law.eq.2009)
-     & reduce = min(.8*xitded,.03*(agi-phas92))/3.
-          if(law.ge.2010.and.law.le.2012)
-     & reduce = 0
+	  reduce = min(.8*xitded,.03*(agi-phas92))
+          if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3
+          if(law.eq.2008.or.law.eq.2009) reduce = reduce/3
+          if(law.ge.2010.and.law.le.2012) reduce = 0.d0
           xitded = xitded-reduce
         endif
 	if(law.eq.1992)xitded = xitded+
@@ -1194,15 +1192,14 @@ c non-itemizer charitable contribution
       if(law.ge.1983.and.law.le.1986)stded=stded+comnew(81)
       xitded = max(0.0d0,comnew(30)-data(50))
       if(agi.gt.phas92.and.law.ge.1991) then
-        if(law.le.2008) then
-          reduce = min(.8*xitded,.03*(agi-phas92))
+        reduce = min(.8*xitded,.03*(agi-phas92))
 c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
-        else if(law.eq.2009) then
+        if(law.eq.2009) then
           reduce = min(.8*xitded,.01*(agi-phas92))
         else if(law.ge.2010.and.law.le.2012) then
 	  reduce = 0.
         endif
-          xitded = xitded-reduce
+        xitded = xitded-reduce
       endif
       if(ided.eq.-2) xitded=0
       deduc = max(stded,xitded)
@@ -2556,7 +2553,7 @@ c  Standard Deduction
         endif
 c state and loc var left out on purpose
         xitded = 0.d0
-        if(comnew(26).gt.0) 
+        if(comnew(30).gt.0.and.comnew(26).gt.0) 
      &	xitded = comnew(24)-data(50)*comnew(24)/comnew(30)
 c gasoline tax: arbitary distance assumed
         xitded=xitded+(49*data(7))+(26*data(8))
@@ -5017,22 +5014,24 @@ c New voluntary donation to the American Red Cross
 c      if(law.ge.2006) statax = statax + 10*data(7)
 c  Credits
 c  Grocery credit
-      if(law.le.2000) then
-         grcred=(data(7)+data(8)+data(9))*15.
-	 if(law.eq.1977)grcred=grcred-(data(9)*10.)
+      grcred = 0.d0
+      if(law.eq.1977) then
+     	 grcred = (data(7)+data(8))*15 + data(9)*5
+      else if(law.gt.1977.and.law.le.2000) then
+         grcred=(data(7)+data(8)+data(9))*15
       else if(law.gt.2000.and.law.le.2007) then
-         grcred=(data(7)+data(8))*20+data(9)*15.
-      else if(law.ge.2008) then
+         grcred=(data(7)+data(8))*20+data(9)*15
+      else if(law.gt.2007) then
+         grcred = (data(7)+data(8))*gr(law)
          if(taxinc.le.1000.and.law.le.2014) then
-	   if(law.le.2013)grcred = (data(7)+data(8))*(gr(law)+20)
-   	   if(law.eq.2014)grcred = (data(7)+data(8))*(gr(law)+10)
-         else if(law.ge.2015) then
-	   grcred = (data(7)+data(8))*gr(law)
+	   if(law.le.2013)grcred = grcred + (data(7)+data(8))*20
+   	   if(law.eq.2014)grcred = grcred + (data(7)+data(8))*10
          endif
          grcred = grcred + data(9)*20
 c 2012+ young separate returns are not eligible
 	 if(law.ge.2012.and.sep.eq.2.and.data(9).lt.1.d0) grcred = 0.d0
       endif
+c no grocery credit for dependent returns
       if(data(105).gt.0.d0) grcred = 0.d0
 c Investment credit
       itc=min(data(33),.5*statax)
@@ -5436,7 +5435,7 @@ c Iowa doesn't tax Social Security benefits in the same manner as IRS
       pha = 0.
       if(sep.eq.1) pha = 25000.
       if(mst.eq.2) pha = 32000.
-      if(comnew(79).gt.0) then
+      if(data(91).gt.0.d0) then
         agi = agi - comnew(79)
 c Iowa will fully exempt ssb beginning 2014
         if(law.le.2013) then
@@ -5553,11 +5552,12 @@ c Alternate Tax may reduce tax liability
 	      if(law.le.2008) subtr = 24000.
 	      if(law.ge.2009) subtr = 32000.
            endif
-	   if(law.ge.2014)then
+	   if(law.ge.2014.and.data(91).gt.0.d0)then
 c Reportable Social Security Benefits Worksheet
+             xl2 = data(91)/2
 	     xl7 = comnew(2) - comnew(79) + data(41) + xl2
              xl9 = max(0.d0,xl7 - pha)
-             addph = min(data(91),xl9)/2.d0
+             addph = min(xl2,xl9/2)
            endif
            altax = max(0.0d0,(agi + penexc + addph-subtr)*.0898)
         endif
@@ -6120,14 +6120,15 @@ c     2002               100           $38775
 c     2003               100           $39400
 c     2004               100           $40200
 c     2005-2017         100           $41110
-      dimension aif92(1992:2012),aiff1(2005:2017),aiff2(2005:2017),
+      dimension aif92(1992:2017),aiff1(2005:2017),aiff2(2005:2017),
      &aiff3(2005:2017),aiff4(2005:2017),aif13(2013:2017)
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
       data aif92/
      &           1.0525d0, 1.0845d0, 1.118d0,  1.1470d0, 1.1795d0,
      &           1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
      &           1.3730d0, 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,
-     &           1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/
+     &           1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0,
+     &           1.7815d0, 1.8115d0, 1.840d0,  1.8485d0, 1.8635d0/
       data aiff1/
      &              1.0d0,1.024d0,1.067d0,1.087d0,2*1.132d0,1.138d0,
      &     1.1567d0, 1.2d0, 1.220d0,1.230d0,1.2413793d0,1.260188d0/
@@ -6186,9 +6187,9 @@ c contains rates and limits for non-itemizer charitable deduction
       rt=0.
       mst = data(2)
       phas92=100000./data(3)
-      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/data(3)
-      if(law.ge.2013) 
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)
+      if(law.ge.1992)phas92=100000.*aif92(law)/data(3)
+c      if(law.ge.2013) 
+c     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)
 c     AGI
 c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi
@@ -6230,7 +6231,7 @@ c Itemized Deduction
           reduce = min(.8*xitded,.03*(agi-phas92))
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3
 	  if(law.ge.2008.and.law.le.2009) reduce = reduce/3
-	  if(law.eq.2010) reduce = 0
+	  if(law.eq.2010.and.law.le.2012) reduce = 0.d0
           xitded = xitded-reduce
       endif
       if(law.le.1989)then
@@ -10194,7 +10195,7 @@ c 2008 is different because of Federal Economic Stimulus Package
           reduce = min(.8*xitemp,.03*(agi-phas92))
           if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3
 	  if(law.eq.2008.or.law.eq.2009) reduce = reduce/3
-	  if(law.eq.2010) reduce = 0
+	  if(law.eq.2010.and.law.le.2012) reduce = 0.d0
           xitded = xitded-reduce
       endif
 c child care expense goes under itemized deduction
@@ -10807,7 +10808,7 @@ c tax before crdt
             reduce = min(xlin6,xlin16)
             if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3
 	    if(law.eq.2008.or.law.eq.2009) reduce = reduce/3
-	    if(law.eq.2010) reduce = 0
+	    if(law.eq.2010.and.law.le.2012) reduce = 0.d0
             xitded = xitemp-reduce
           else
 	    xitded = 0.

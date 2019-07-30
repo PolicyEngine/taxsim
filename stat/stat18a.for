@@ -31,7 +31,7 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
       if(id.le.0.or.id.gt.51) return
 
       if(lawyr.lt.1977) then
-91235  write(0,*) 'State Tax Calculator available for years 1977+'
+c91235  write(0,*) 'State Tax Calculator available for years 1977+'
        return
       endif
 
@@ -231,7 +231,7 @@ c
      *   80400.d0, 84900.d0, 87000.d0, 87900.d0, 90000.d0,
      *   94200.d0, 97500.d0,102000.d0,106800.d0,106800.d0,
      *  106800.d0,110100.d0,113700.d0,117000.d0,118500.d0,
-     *  118500.d0,127200.d0,128700.d0,135900.d0,142500.d0,
+     *  118500.d0,127200.d0,128700.d0,132900.d0,142500.d0,
      *  148800.d0,155100.d0,161700.d0,168300.d0,175200.d0/
       mst = data(2)
       if(mst.eq.2) then
@@ -621,7 +621,6 @@ c XITDED
       else if(law.ge.1992) then
          xitded=xitded+max(0.0d0,data(49)-.04*ag)
       endif
-
       if(law.ge.1982) xitded=xitded+socsec(data,comnew,law)+
      & data(51)+data(54)
       if(law.le.1981)xitded=xitded-max(0.0d0,comnew(23)-ag*.15)
@@ -644,6 +643,10 @@ c     EXEMPTIONS
 c Dependent Exemptions
       if(law.le.2006) exemp=exemp+300*data(8)
       if(law.ge.2007) then
+c smoothing of exemptions
+c AL AGI 0-20k, exemp = $1000 
+c AL AGI 20-100k, exemp = $500 
+c AL AGI over 100k, exemp = $300 
         tga = (1000.d0 - 500.d0)/20000.d0
 	tgb = (500.d0 - 300.d0)/80000.d0
 	excesa = min(20000.d0,max(0.d0,agi))
@@ -651,7 +654,7 @@ c Dependent Exemptions
 	xmpdep = 1000.d0 - excesa*tga - excesb*tgb
         exemp=exemp + xmpdep*data(8)
       endif
-      taxinc=max(0.0d0,agi-deduc-exemp)
+      taxinc = max(0.0d0,agi-deduc-exemp)
       if(law.le.1981) then
         call look(tab, taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
       else if(law.ge.1982) then
@@ -861,7 +864,7 @@ c indexing covers everything.
       phas92=100000.d0/sep
       reduce = 0.d0
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep
-      if(law.ge.2013)
+      if(law.ge.2013.and.law.le.2017)
      &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)
 c AGI
       agi=comnew(2)
@@ -888,11 +891,9 @@ c EXEMP
       else if(law.ge.1993.and.law.le.1996) then
          exemp=(txp+data(9))*2100+nchild*2300.d0+data(10)*1500
       else if(law.ge.1997) then
-        if(nchild.eq.0) then
-           exemp = txp*xmps(law)
-	else
-	   exemp = txp*xmph(law)
-        endif 
+        exemp = txp*xmps(law)
+	if((mst.eq.2.or.sep.eq.2).and.nchild.gt.0) 
+     &  	exemp = txp*xmph(law)
         exemp = exemp+data(9)*2100+data(10)*1500+nchild*2300.d0
       endif
 c DEDUCTIONS
@@ -926,7 +927,7 @@ c itemized deduction=federal itemized deduct
       else
         xitded=comnew(30)
 c	write(0,*) 'agi phas92 xitded law',agi,phas92,xitded,law
-        if(agi.gt.phas92.and.law.ge.1991) then
+        if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then
 	  reduce = min(.8*xitded,.03*(agi-phas92))
           if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3
           if(law.eq.2008.or.law.eq.2009) reduce = reduce/3
@@ -1070,18 +1071,17 @@ c  Updated through 2018
       implicit double precision (A-H,O-Z)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt
-      dimension data(255),comnew(255),aif17(2017:2018)
+      dimension data(255),comnew(255)
       dimension tab(2,6),tab99(5),tab00(5),tab01(5),tab02(5),
      &tab03(5),tab04(5),tab05(5),tab06(5),tab07(5),tab08(5),
-     &tab09(5),tab10(5),tab11(5),tab12(5),tab13(5),tab14(5),tab15(5)
-      dimension tab16(2,8),tab17(2,17)
+     &tab09(5),tab10(5),tab11(5),tab12(5),tab14(5),tab15(5),
+     &tab16(2,8),tab17(2,17),tab18(2,17)
       dimension tabst1(2,10),tabst2(2,12),std(1998:2018),
-     & aif13(2013:2018)
+     & aif13(2013:2017)
       real aif92(1992:2016),pcr(1987:2018),pcrcg(1999:2018)
       integer sep
-      data aif17/1.d0,1.023d0/
       data pcrcg/16*.7d0,.55d0,3*.5d0/
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,0.d0/
+      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
       data std/17*2000.0d0,4*2200.0d0/
 c aif92 is real variable
       data aif92/
@@ -1091,17 +1091,6 @@ c aif92 is real variable
      &2*1.6955, 1.7365, 1.   , 1.0168, 1.033d0 , 1.0376/
       data tab / 3000.0d0, 1.0d0, 6000.0d0, 2.50d0, 9000.0d0, 3.50d0,
      & 15000.0d0, 4.50d0,  25000.0d0, 6.0d0, 1.e20, 7.0d0 /
-      data tab16/ 4300.d0, 0.9d0, 8500.d0, 2.4d0, 12700.d0, 3.4d0,
-     &           21200.d0, 4.4d0,35100.d0, 5.0d0, 75000.d0, 6.0d0,
-     &           80000.d0,16.9d0,    1.e20, 6.9d0/
-      data tab17/ 4399.0d0, 0.9d0, 8699.d0,2.4d0,13099.0d0, 3.4d0,
-     &           21699.0d0, 4.4d0,21799.d0,22.d0,
-     &           36299.d0,5.0d0,77400.0d0, 6.0d0, 77500.d0,73.d0,
-     &                          78400.0d0, 6.9d0, 78500.d0,107.d0,
-     &                          79400.0d0, 6.9d0, 79500.d0,107.d0,
-     &                          80600.0d0, 6.9d0, 80700.d0,107.d0,
-     &                          81600.d0,  6.9d0, 81700.d0,107.d0,
-     &            1.e20, 6.9d0/
       data tab99 /3100.0d0,6100.0d0, 9200.0d0,15300.0d0,25400.0d0/
       data tab00 /3100.0d0,6200.0d0, 9300.0d0,15500.0d0,25900.0d0/
       data tab01 /3200.0d0,6400.0d0, 9600.0d0,16000.0d0,26700.0d0/
@@ -1116,9 +1105,27 @@ c aif92 is real variable
       data tab10 /3900.0d0,7800.0d0,11800.0d0,19600.0d0,32700.0d0/
       data tab11 /4000.0d0,8000.0d0,11900.0d0,19900.0d0,33200.0d0/
       data tab12 /4100.0d0,8200.0d0,12200.0d0,20400.0d0,34000.0d0/
-      data tab13 /4200.0d0,8300.0d0,12400.0d0,20700.0d0,34600.0d0/
-      data tab14 /4300.0d0,8400.0d0,12600.0d0,21000.0d0,35100.0d0/
-      data tab15 /4300.0d0,8400.0d0,12700.0d0,21100.0d0,35100.0d0/
+      data tab14 /4200.0d0,8300.0d0,12400.0d0,20700.0d0,34600.0d0/
+      data tab15 /4300.0d0,8400.0d0,12700.0d0,21100.0d0,35300.0d0/
+      data tab16/ 4300.d0, 0.9d0, 8500.d0, 2.4d0, 12700.d0, 3.4d0,
+     &           21200.d0, 4.4d0,35100.d0, 5.0d0, 75000.d0, 6.0d0,
+     &           80000.d0,16.9d0,    1.e20, 6.9d0/
+      data tab17/ 4399.0d0, 0.9d0, 8699.d0,2.4d0,13099.0d0, 3.4d0,
+     &           21699.0d0, 4.4d0,21799.d0,22.d0,
+     &           36299.d0,5.0d0,77400.0d0, 6.0d0, 77500.d0,83.d0,
+     &                          78400.0d0, 6.9d0, 78500.d0,107.d0,
+     &                          79400.0d0, 6.9d0, 79500.d0,107.d0,
+     &                          80600.0d0, 6.9d0, 80700.d0,107.d0,
+     &                          81600.d0,  6.9d0, 81700.d0,107.d0,
+     &            1.e20, 6.9d0/
+      data tab18/ 4499.0d0, 0.9d0, 8899.d0,2.4d0,13399.0d0, 3.4d0,
+     &           22199.0d0, 4.4d0,22299.d0,23.d0,
+     &           37199.d0,  5.0d0,79300.0d0,6.d0, 79400.d0,95.d0,
+     &                          80300.0d0, 6.9d0, 80400.d0,106.d0,
+     &                          81300.0d0, 6.9d0, 81400.d0,106.d0,
+     &                          82500.0d0, 6.9d0, 82600.d0,107.d0,
+     &                          83600.d0,  6.9d0, 83700.d0,107.d0,
+     &            1.e20, 6.9d0/
       data tabst1 /       3000.0d0,  .90d0, 4000.0d0, 1.70d0,
      & 5000.0d0, 2.20d0 , 6000.0d0, 2.30d0, 7000.0d0, 2.50d0,
      &10000.0d0, 3.150d0,16000.0d0, 4.50d0,17000.0d0, 5.90d0,
@@ -1136,7 +1143,7 @@ c Personal Credit   (data for years 1987-2006) -- real variable
       ided = data(4)
       phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012) phas92=100000.*aif92(law)/sep
-      if(law.ge.2013)
+      if(law.ge.2013.and.law.le.2017)
      &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)
 c AGI
       if(law.le.1998) then
@@ -1213,7 +1220,7 @@ c Arkansas has not conformed to certain provisions in TCJA
         tmisc = max(0.0d0,data(63)-.02*agix)
         xitded = edical+data(51)+data(54)+data(56)+comnew(23)+tmisc
       endif
-      if(agi.gt.phas92.and.law.ge.1991) then
+      if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then
         reduce = min(.8*xitded,.03*(agi-phas92))
 c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
         if(law.eq.2009) then
@@ -1298,12 +1305,9 @@ c For taxpayers who take itemized deductions before 1998
         else if(law.eq.2011) then
 	  do 2011 i=1,5
 2011      tab(1,i) = tab11(i)
-        else if(law.eq.2012) then
+        else if(law.eq.2012.or.law.eq.2013) then
 	  do 2012 i=1,5
 2012      tab(1,i) = tab12(i)
-        else if(law.eq.2013) then
-	  do 2013 i=1,5
-2013      tab(1,i) = tab13(i)
         else if(law.eq.2014) then
 	  do 2014 i=1,5
 2014      tab(1,i) = tab14(i)
@@ -1330,11 +1334,18 @@ c For taxpayers who take itemized deductions before 1998
            call look(tab16,taxinw,8,n,statw,1.0d0,0.0d0,rt,data)
            statax = min(statax,stath+statw)
         endif
-      else if(law.ge.2017) then
-        call look(tab17,taxinc,17,n,statax,aif17(law),0.0d0,rt,data)
+      else if(law.eq.2017) then
+        call look(tab17,taxinc,17,n,statax,1.0d0,0.0d0,rt,data)
         if(mst.eq.2.and.agi.gt.0) then
-           call look(tab17,taxinh,9,n,stath,aif17(law),0.0d0,rt,data)
-           call look(tab17,taxinw,9,n,statw,aif17(law),0.0d0,rt,data)
+           call look(tab17,taxinh,17,n,stath,1.0d0,0.0d0,rt,data)
+           call look(tab17,taxinw,17,n,statw,1.0d0,0.0d0,rt,data)
+           statax = min(statax,stath+statw)
+        endif
+      else if(law.eq.2018) then
+        call look(tab18,taxinc,17,n,statax,1.0d0,0.0d0,rt,data)
+        if(mst.eq.2.and.agi.gt.0) then
+           call look(tab18,taxinh,17,n,stath,1.0d0,0.0d0,rt,data)
+           call look(tab18,taxinw,17,n,statw,1.0d0,0.0d0,rt,data)
            statax = min(statax,stath+statw)
         endif
       endif
@@ -2115,8 +2126,9 @@ c        xitded=max(comnew(3),comnew(30))-data(50)
 c Taxable Income
         taxinc = max(agi - deduc,0.0d0)
       else
+        reduce = 0.d0
         agi = comnew(2)
-        addit = 0
+        addit = 0.d0
 c Social Security Benefits are not taxable in California
         subtra = data(22)+comnew(78)+comnew(79)
 	if(law.eq.2011.or.law.eq.2012) then
@@ -2386,7 +2398,17 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
        amt=max(0.0d0,amt-statax)
       endif
       if(law.ge.1987) then
-        alminy = comnew(69) - data(50) + data(22)
+c  alminy = comnew(69) - data(50) + data(22)(commented out 05.31.2019
+c  after testing testact18_10.for)  
+	if(xitded.gt.stded) then
+	   agix = max(0.d0,agi)
+           addprf = min(.025*agix,comnew(20))+data(51)+data(52)+data(54)
+        else 
+	   addprf = stded
+        endif
+        totprf = addprf + data(81) - data(116)
+	alminy = totprf + taxinc - (max(0.0d0,data(17)) + 
+     &	max(0.0d0,data(21)) + max(0.0d0,comnew(8)) + reduce)
 c Exclusion amount(maximum)
         if(law.le.1997) excl = comnew(49)
 	if(law.eq.1998) excl = filing(mst,42945.,57260.,42945.,28630.)
@@ -2874,8 +2896,8 @@ c Tax Recapture
       integer sep
       data pded/.14d0,.28d0,.42d0,.56d0,.70d0,.84d0,1.d0/
       data ssblim/
-     s  32*50000.d0, 2* 75000.d0,
-     m  32*60000.d0, 2*100000.d0/
+     s  34*50000.d0,
+     m  34*60000.d0/
       data penlim/
      1  7* 75000.d0,
      2  7*100000.d0/
@@ -3091,8 +3113,8 @@ c mst = 1,3,6 and comnew(2)< $50K
 c if comnew(2) is above , ssb are phased out.
       nssb = 1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb = 2
-      ssbmax = ssblim(law,nssb)
-      if(comnew(79).gt.0.and.(law.ge.1985.and.law.lt.2017)) then
+      if(comnew(79).gt.0.and.law.ge.1985) then
+        ssbmax = ssblim(law,nssb)
         if (agi.lt.ssbmax) then
             agi=agi-comnew(79)
         else if(agi.ge.ssbmax) then
@@ -3114,12 +3136,6 @@ c if comnew(2) is above , ssb are phased out.
            endif
         endif
       endif
-c effective 2017+ $50k -> $75k, $60k -> $100k; 
-c 75% reduction of c79 with incomes equal or greater thresholds
-      if(law.ge.2017.and.comnew(79).gt.0) then
-         perc = twn(1.d0-(agi-ssbmax)/ssbmax,0.75d0,1.d0)
-         agi = agi - comnew(79)*perc
-      endif  
 c Exemptions
       if(law.le.1990)exemp=(data(7)+data(9)+data(10))*100.
 c exemptions after 1991 based on agi and marital status
@@ -3388,9 +3404,9 @@ c Property Tax Credit Limitation
         pcred = pcred - pct*pcred
        endif
 c 2017+ The property tax credit can not be claimed if you were not 65+,
-c or if you did not claim at lest 1 dependent on our federal return.
+c or if you did not claim at least 1 dependent on our federal return.
        if(law.ge.2017) then
-         if(data(8).lt.1.d0.or.data(9).lt.1.d0) pcred = 0.d0
+         if(data(8).lt.1.d0.and.data(9).lt.1.d0) pcred = 0.d0
        endif 
       endif
       statax=max(0.0d0,statax-pcred)
@@ -3596,7 +3612,12 @@ c additional standard deduction for old people or blind
          stded=stded+(bexp*2500.)
       endif
 c Itemized deductions
-      xitded = max(0.0d0,comnew(30)-data(50))
+      if(law.le.2017) then 
+        xitded = max(0.0d0,comnew(30)-data(50))
+      else
+        sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+	xitded = comnew(30) - min(data(50),sttax - (data(51)+data(54))) 
+      endif
       if(law.ge.1981) xitded = xitded+data(34)
       if(law.le.1986) then
           ylimi = ded(law)
@@ -3915,6 +3936,7 @@ c   stded calculations for dependent returns
            stded = min(stded,max(zbrmin(law),earnkd))
 	endif
       endif
+      deduc = stded
 c  Itemized Deductions
       xitded = 0.
       if(comnew(26).gt.0..and.comnew(30).gt.0) then
@@ -3924,8 +3946,8 @@ c  Itemized Deductions
        else if (law.ge.1982.and.law.le.2017) then
         xitded=max(0.0d0,comnew(24)-data(50)*comnew(24)/comnew(30))
        else if (law.ge.2018) then
-        sttax = min(10000.d0/sepret,data(51)+data(50)+data(54))
-	xitded = max(0.d0,comnew(24) -  sttax + data(51) + data(54))
+        sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+	xitded = comnew(30) - min(data(50),sttax - (data(51)+data(54))) 
 c allowable itemized deductions for agi>200k/sep
         if(agi.gt.200000.d0/sep) then
 	  excess = agi-200000.d0/sep  
@@ -3935,11 +3957,11 @@ c allowable itemized deductions for agi>200k/sep
      &	  max(0.d0,xitded-comnew(20)-casu-.05*excess)
 	endif
        endif
+       deduc = xitded
       endif
 c  Taxpayer MUST itemize deductions if he itemized on his Fed Return
       ided = data(4)
       if(ided.eq.-2.and.law.eq.1999) xitded=0
-      deduc = max(xitded,stded)
 c  Exemptions
 c  exemptions equal to exemptions of irs code with modifications
       amnt=xmp(law)
@@ -4040,14 +4062,15 @@ c     &     (ptax-tablki(prop1,7,data(159),data)*data(159)))
 	   pcred = min(750.0d0,pcred)
       else if(law.ge.2014) then
            ptax=max(.2*data(160),data(51))
-	   agix = max(0.0d0,comnew(2)-.5*max(0.d0,comnew(6)))
+c  agix = max(0.0d0,comnew(2)-.5*max(0.d0,comnew(6))) changed 06/07/2019
+           agix = max(0.0d0,comnew(2))
 	   pagix = pagi(law)
            if((nqu.eq.1.and.agix.le.pagix).or.
      &	      (nqu.eq.0.and.agix.lt.25000.0d0)) 
      &          pcred = max(0.0d0,ptax - .03*agix)
            if(nqu.eq.0.and.agix.ge.25000.0d0.and.agix.le.prop(law)) 
      &	        pcred = max(0.0d0,ptax - .04*agix)
-	   pcred = min(prlim(law),pcred)
+           pcred = min(prlim(law),pcred)
       endif
 c if you are under 65 and not climed as a dependent on another return,
 c you are eligible for pcred
@@ -4376,10 +4399,17 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
       if(law.eq.1999.and.ided.eq.-2) xitded=0
       deduc = max(xitded,stded)
       taxinc = max(0.0d0,agi-deduc-exemp)
+      if(law.eq.2019) then
+         tabs(2,6) = 5.75d0
+	 tabm(2,6) = 5.75d0
+      endif
       if(nfile.eq.1) then
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)
       else
-          call look(tabm,taxinc,6,n,statax,1.0d00,-data(2),rt,data)
+c do not use -data(2) in look for GA -- Inna Shapiro 04.19.2019
+	  taxy = taxinc*sep
+	  call look(tabm,taxy,6,n,stat,1.0d00,0.0d0,rt,data)
+	  statax = stat/sep
       endif
 c Credits
       credit=0.
@@ -4919,7 +4949,7 @@ c Refundable Food/Excise Credit in 2008
       elseif(law.ge.2016) then
 c The Refundable Food/Excise Tax Credit is amended for 2016+
         if(mst.ne.1) then
-	    exc = (data(8)+data(7))*tablki(fd16,8,fedagi,data)
+	    exc = (data(8)+data(7))*tablk(fd16,8,fedagi,data)
         else
   	    exc = (data(8)+data(7))*tablki(fds16,6,fedagi,data)
         endif
@@ -4934,7 +4964,15 @@ c is eligible.
 	foodcr = 0.d0
       endif
       credit = gencr+rcred+exc+foodcr+chcr+lowcr
-      statax=statax-credit
+      statax = statax-credit
+c 2018-2022 a new nonrefundable EITC equal to 20% of fed EITC
+      earncr = 0.d0
+      if(law.ge.2018.and.law.le.2022) then
+        earncr =  .2d0*comnew(59)
+        earncr = min(earncr,max(0.d0,statax))
+      endif
+      credit = credit + earncr
+      statax = statax - earncr
 c1     format(1x,10f8.0)
       return
       end
@@ -4954,14 +4992,17 @@ c
      & dedh(1993:2018),dedw(1999:2018)
       double precision itc,lim
       integer sep
-      dimension aif92(1992:2012),aif13(2013:2017)
+      dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:2019)
+      data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,
+     &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,
+     &  1100.d0/
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c enter taxinc > $1000 value
       data gr/30.d0,40.d0,50.d0,60.d0,70.d0,80.d0,90.d0,4*100.d0/
       data aif01/
      &           2*1.0d0, 2*1.086d0  ,   1.104d0,1.159d0,2*1.198d0,
      &           1.272d0,   1.32288d0,   1.338d0,1.38d0 ,  1.409d0,
-     &           1.429d0,   1.452d0  ,   1.454d0,2*1.472d0/
+     &           1.429d0,   1.452d0  ,   1.454d0,1.472d0,  1.504d0/
       data aif92/
      &         1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,
      &         1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,
@@ -5054,6 +5095,8 @@ c Wages from jobs credit
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(data,law)
         if(law.ge.1984)agi=agi-comnew(79)
       endif
+c 2018+ Qualified business income deduction
+      agi = agi - comnew(181)
 c Deductions
 c State Tax Declaration Phaseout
       xitded=max(0.d0,comnew(30)-data(50))
@@ -5119,6 +5162,9 @@ c nblage- number of age and blind exemptions
            endif
            stded=stded+ageded(law,nmst)*nblage
       endif
+      if(data(105).gt.0.and.law.ge.1987) then
+         stded = min(stded,max(dstded(law),comnew(37)+350.))	
+      endif
       deduc=max(xitded,stded)
 c Your Idaho exemption amount should be the same as your
 c federal exemption amount  
@@ -5169,8 +5215,10 @@ c  Grocery credit
    	   if(law.eq.2014)grcred = grcred + (data(7)+data(8))*10
          endif
          grcred = grcred + data(9)*20
-c 2012+ young separate returns are not eligible
-	 if(law.ge.2012.and.sep.eq.2.and.data(9).lt.1.d0) grcred = 0.d0
+c 2012-2016(?) young separate returns are not eligible
+	 if(law.ge.2012.and.law.le.2016) then
+	   if(sep.eq.2.and.data(9).lt.1.d0) grcred = 0.d0
+         endif  
       endif
 c no grocery credit for dependent returns
       if(data(105).gt.0.d0) grcred = 0.d0
@@ -5424,9 +5472,10 @@ c 60    continue
 c Since 1999, Earned Income Credit: Schedule IN-EIC.
       earncr = 0.
       if(law.ge.1999.and.law.le.2002
-     &   . and.data(8).gt.0.and.comnew(37).gt..8*comnew(65)
+     &   . and.data(8).gt.0.and.(comnew(37).ge..8*comnew(65)
+     &   .or.comnew(65).lt.1.d0)
      &   .and.comnew(65).lt.12000)
-     &earncr = .034*(min(12000.,comnew(37))-max(0.0d0,comnew(65)))
+     &       earncr = .034*(12000.-max(0.0d0,comnew(65)))
 c 2003 - Indiana's earned income has changed.
       if(law.ge.2003.and.law.le.2008.and.comnew(59).ge.9.0d0)
      & earncr =  .06*comnew(59)
@@ -5602,7 +5651,8 @@ c income exclusion has increased to up to $5000 for individuals
 c and to up to $10000 for married taxpayers who file a joint return
       penexc = 0.
       if(data(9).gt.0.and.law.ge.1995) penexc =
-     & min(data(9)*pen(law),data(20)+data(72))
+     & min(data(7)*pen(law),data(20)+data(72))
+c          & min(data(9)*pen(law),data(20)+data(72))
       agi = agi - penexc
 c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of
 c unemployment compensation
@@ -5658,7 +5708,7 @@ c Itemized Deductions
          busint = max(0.0d0,data(57)-persin)
          xid = max(0.0d0,data(12)+data(14)+comnew(6))
          dedint = min(xid,busint)
-         deduc1 = char+data(50)+data(51)+data(54)+data(56)+
+         deduc1 = char+data(51)+data(54)+data(56)+
      &	 tmisc+busint+persin+data(66)+data(26)
          dedint = data(56)+busint+persin
          deduc2 = casu+edical+data(53)
@@ -6274,6 +6324,7 @@ c a percentage of the federal EIC
 c 2013 Food Sales tax credit is non-refundable in 2013+
         statax = max(0.0d0,statax - encred-chcr-fd)-earncr-pcred
       endif
+
       return
       end
 c  KENTUCKY
@@ -6417,28 +6468,32 @@ c     if(law.ge.1997) stded=2*ded(law)
         stded=stded+min(char*ch(law,1),ch(law,2))
       endif
 c Itemized Deduction
-      xitded=max(0.d0,comnew(30)-data(50))
-      if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then
+      if(law.le.2017) then
+        xitded=max(0.d0,comnew(30)-data(50))
+        if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then
           reduce = min(.8*xitded,.03*(agi-phas92))
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3
 	  if(law.ge.2008.and.law.le.2009) reduce = reduce/3
 	  if(law.eq.2010.and.law.le.2012) reduce = 0.d0
           xitded = xitded-reduce
-      endif
-      if(law.le.1989)then
-        child=0
-        ytest=agi+fedtax
-        if(ytest.le.44600.) then
-          if(data(8).gt.0..and.data(8).lt.2.) then
-            child=min(2400.0d0,comnew(53))
-          else if(data(8).gt.1.and.data(8).lt.3.) then
-            child=min(3600.0d0,comnew(53))
-          else if(data(8).gt.2.) then
-            child=min(4800.0d0,comnew(53))
-          endif
-          if(ytest.ge.35000.)child=max(0.0d0,child-((ytest-35000)/2.))
         endif
-        xitded=xitded+child
+        if(law.le.1989)then
+          child=0
+          ytest=agi+fedtax
+          if(ytest.le.44600.) then
+            if(data(8).gt.0..and.data(8).lt.2.) then
+              child=min(2400.0d0,comnew(53))
+            else if(data(8).gt.1.and.data(8).lt.3.) then
+              child=min(3600.0d0,comnew(53))
+            else if(data(8).gt.2.) then
+              child=min(4800.0d0,comnew(53))
+            endif
+            if(ytest.ge.35000.)child=max(0.0d0,child-((ytest-35000)/2.))
+          endif
+          xitded=xitded+child
+        endif
+      else if(law.ge.2018) then
+        xitded = data(56) + comnew(23)+data(66)  
       endif
       ided = data(4)
       if(ided.eq.-2.and.law.eq.1999) xitded=0
@@ -6744,14 +6799,16 @@ c     real yindx(3),fed(7),aif(1977:1993)
       dimension tab(2,8),tab93(2,4),tab13(2,3),tab16(2,3),tab17(2,3),
      & stdm(2003:2017), old(2003:2017),olds(2016:2017),xitd(2013:2018)
 c no need to make a change in stdm in 2012 because state std = federal std
-      dimension pended(2000:2018),sft(1:3,2016:2017),sfcr(1:4,2016:2017)
+      dimension pended(2000:2018),sft(1:3,2016:2018),sfcr(1:4,2016:2018)
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax
       data eicr/3*.05d0,3*.0492d0,3*.05d0,2*.04d0,8*.05d0/
       data aif17/1.d0, 1.015d0/
       data sft/20000.d0,30000.d0,40000.d0,
-     7         20050.d0,30100.d0,40100.d0/
+     7         20050.d0,30100.d0,40100.d0,
+     8         20350.d0,30550.d0,40750.d0/
       data sfcr/  100.d0,140.d0,160.d0,180.d0,
-     7            125.d0,175.d0,200.d0,225.d0/ 
+     7            125.d0,175.d0,200.d0,225.d0,
+     8            125.d0,175.d0,200.d0,225.d0/ 
       data pended/14*6000.d0,5*10000.d0/
       data xitd/27500.d0,27950.d0,28350.d0,28450.d0,28600.d0,29050.d0/
       data aif93/
@@ -6902,6 +6959,7 @@ c  exemptions are a credit in 1988; xmp(1988)=0
 	 if(agi.gt.phasex) then
          exemp = exemp*(1.d0 - min(1.d0,(agi - phasex)/(125000.d0/sep)))
 	 endif
+	 if(data(105).gt.0.d0) exemp = 0.d0
       endif	 
       taxinc = max(0.0d0,agi - deduc - exemp)
 c before 1978, heads of household are taxed at the single rate
@@ -6966,9 +7024,10 @@ c before 1978, heads of household are taxed at the single rate
       else if(law.ge.2017) then
          call look(tab17,tinc,3,n,stat,aif17(law),0.0d0,rt,data)
       endif
-      if(law.ge.1989) statax = stat*texp
-c Low-Income Tax Credit for 1997 and on--------------
-      if(law.ge.1997.and.taxinc.le.2000.) statax=0.
+c      if(law.ge.1989) statax = stat*texp
+      statax = stat*texp
+c Low-Income Tax Credit 1997-2012
+      if((law.ge.1997.and.law.le.2002).and.taxinc.le.2000.) statax=0.
 c ---------------------------------------------------
 c    Extra Tax
       txm=0.
@@ -6991,6 +7050,10 @@ c The Maine EITC is nonrefundable 2000-2015 and 2016+ refundable
      &or.law.ge.2011) earncr = .05*comnew(59)
       if(law.ge.2003.and.law.le.2005) earncr = .0492*comnew(59)
       if(law.ge.2009.and.law.le.2010) earncr = .04*comnew(59)
+c 2018+ a tax credit up to $300 for each qualifying child and dependent of the
+c taxpayer for whom the federal child tax credit
+      depcrd = 0.d0
+      if(law.ge.2018) depcrd = min(300.d0*data(203),statax)
 c  Credit for elderly
       eldcr=0.
 c Credit for the elderly and disabled is repealed for 2016+
@@ -7004,7 +7067,7 @@ c refundable part
       chcrr = min(500.0d0,chcr)
 c non-refundable part
       chcrn = chcr - chcrr
-      credit = eldcr + encred + chcrn
+      credit = eldcr + encred + chcrn + depcrd
       if(law.ge.2000.and.law.le.2015) credit = credit + earncr
 c Property tax credit
       pcred=0.
@@ -7047,8 +7110,9 @@ c          there is a table for people with hy.lt.28000
       endif
       pcred=pcred*twn(data(9)+data(10),0.0d0,1.0d0)
 c 2013+ Refundable Property Tax Fairness Credit (PTFC)
-      tix = max(0.d0,comnew(65)+data(91)-comnew(79)+data(41) 
-     &	 - min(0.d0,comnew(6))-min(0.d0,data(17))-min(0.d0,comnew(8)))
+c      tix = max(0.d0,comnew(65)+data(91)-comnew(79)+data(41) 
+c     &	 - min(0.d0,comnew(6))-min(0.d0,data(17))-min(0.d0,comnew(8)))
+      ti = max(0.d0,comnew(65)+data(91))
       nexem = comnew(68)
       ptfc = 0.
       if(law.eq.2013.and.nexem.gt.0) then
@@ -7059,30 +7123,47 @@ c 2013+ Refundable Property Tax Fairness Credit (PTFC)
            ptfc = min(300.d0/sep,.4*(base - bagix))
            if(data(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))
          endif
-      else if(law.ge.2014.and.nexem.gt.0) then
+      else if((law.ge.2014.and.law.le.2017).and.nexem.gt.0) then
          base = data(51) + .15*.85*data(160) 
 	 if(mst.eq.1) then
 	    base = min( 2000.0d0,base)
-	    tix =  min(33333.d0/sep,tix)
+	    tix =  min(33333.d0/sep,ti)
          else
 	    if(nexem.le.2) then
 	       base = min( 2600.d0/sep,base)
-	       tix =  min(43333.d0/sep,tix)
+	       tix =  min(43333.d0/sep,ti)
             else
 	       base = min( 3200.d0/sep,base)
-	       tix =  min(53333.d0/sep,tix)
+	       tix =  min(53333.d0/sep,ti)
             endif
          endif
          ptfc = min(600.d0/sep,.5*max(0.0d0,base-.06*tix))
          if(data(9).gt.0) 
      &	 ptfc = min(900.d0/sep,.5*max(0.0d0,base-.06*tix))
+      else if(law.ge.2018.and.nexem.gt.0) then
+         base = data(51) + .15*.85*data(160) 
+	 if(mst.eq.1) then
+	    base = min( 2050.0d0,base)
+	    tix =  min(34167.d0,ti)
+         else 
+	    if(nexem.le.2) then
+	       base = min( 2650.d0,base)
+	       tix =  min(44167.d0,ti)
+            else
+	       base = min( 3250.d0,base)
+	       tix =  min(54167.d0,ti)
+            endif
+         endif
+         ptfc = min(750.d0,max(0.0d0,base-.06*tix))
+         if(data(9).gt.0) 
+     &	   ptfc = min(1200.d0,max(0.0d0,base-.06*tix))
       endif
-c 2017+ married individuals filing separate are prohibited
-c  from claiming the property tax fairness credit
+c 2017+ married filing separate are prohibited from claiming PTFC
       if(law.ge.2017.and.sep.eq.2) ptfc = 0.
 c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       stfc = 0.
       nmst = 0
+      tis=comnew(2)+comnew(17)+data(91)-comnew(79)-min(0.0d0,comnew(6))
       if(mst.eq.1) then
 	   nmst = 1
       else if(mst.eq.4.or.mst.eq.7) then
@@ -7093,22 +7174,12 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       if(data(105).gt.0.d0) nmst = 0
 c no separate returns for this credit (nmst = 0)
 c total income; losses add-backs
-      if((law.eq.2016.or.law.eq.2017).and.nexem.gt.0.and.nmst.gt.0) then
+      if((law.ge.2016.and.law.le.2018).and.nexem.gt.0.and.nmst.gt.0)
+     & then
 	 nexem = min(nexem,4)
          if(nmst.ge.1) stfc = max(0.0d0,
-     &	 sfcr(nexem,law)-max((tix- sft(nmst,law))/50,.0d0))
+     &	 sfcr(nexem,law)-max((tis - sft(nmst,law))/50,.0d0))
       endif
-      if(law.eq.2018.and.sep.eq.1.and.nmst.gt.0) then
-        if(mst.eq.1) then
-	   stfc = 125.d0
-        else 
-	   stfc = 175.d0 + min(2.d0,data(208))*25.d0
-        endif
-c 2018 phaseout of stfc
-	pha = filing(mst,20000.,40000.,30000.,0.)
-        if(tix.gt.pha) stfc = max(0.d0,stfc - (tix - pha)/50)
-      endif
-c      write(0,*) 'tix stfc',tix,stfc
       if(law.eq.1987)credit=credit+(data(7)+data(8)+data(9)+data(10))*9.
       if(law.eq.1978) then
         credit=credit+max(0.0d0,min(data(160),32.0d0),
@@ -7295,8 +7366,10 @@ c Standard Deduction
       else if(law.ge.1987.and.law.le.1989) then
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)
         stded = stded+(data(9)+data(10))*800.
-      else if(law.ge.1990) then
+      else if(law.ge.1990.and.law.le.2017) then
         stded = twn(.15*agi,txpded*1500.d0,txpded*2000.d0)
+      else if(law.ge.2018) then
+        stded = twn(.15*agi,txpded*1500.d0,txpded*2250.d0)
       endif
 c Itemized Deductions
       xitded = 0.
@@ -7485,7 +7558,7 @@ c  State 22
       dimension gnx(1977:2023),sslim(1977:2023),eicr(1997:2023)
       dimension tab89(1977:2023),add(1995:2023),txph(1994:2023)
       double precision nts(1977:2023,2),
-     &licrh(1995:2017),licrm(1995:2017)
+     &licrh(1995:2018),licrm(1995:2018)
 c
 c 2001+ Curcuit Breaker Credit d9>0, sep=1
       dimension cbmax(2001:2023),
@@ -7511,12 +7584,12 @@ c
      & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,16*6800.0d0/
       data licrh/19250.0d0,21210.0d0,20414.0d0,26224.0d0,
      & 3*25200.0d0,3*22225.0d0,22969.0d0,23713.0d0,24456.0d0,
-     & 10*25200.0d0/
+     & 11*25200.0d0/
       data add/1000.0d0,1330.0d0,1195.0d0,2175.0d0,3*2000.0d0,
      & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,16*1750.0d0/
       data licrm/21000.0d0,23536.0d0,22505.0d0,30030.0d0,
      & 3*28700.0d0,3*24850.0d0,25813.0d0,26775.0d0,27738.0d0,
-     & 10*28700.0d0/
+     & 11*28700.0d0/
       data xmps/5*2000.d0,14*2200.d0,2925.d0,2630.d0,4780.d0,
      & 3*4400.d0,3*3300.d0,3575.d0,3850.d0,4185.d0,16*4400.d0/
       data xmpd/600.0d0, 9*700.0d0,37*1000.0d0/
@@ -7880,20 +7953,25 @@ c  Updated through 2018
       implicit double precision (A-H,O-Z)
       integer sep
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
-     &earncr,credit,rt
+     & earncr,credit,rt
       common/times/zitem,ptax,txrate,h
       dimension data(255),comnew(255)
-      dimension proptb(2,5),fuelc1(6),rate(1977:2018),cin(1977:1984)
+      dimension proptb(2,5),prtb18(2,5),fuelc1(6),rate(1977:2018),
+     & cin(1977:1984)
       dimension xmp(1977:2018,2),pallow(1977:2018),fuelc2(6,1985:2005)
       dimension flmax(1984:2018),altmax(3,1984:2010)
       dimension cin2(1985:2018),fuelc3(2006:2018),frt(1977:2018)
       dimension oldded(1994:2018),pended(1994:2018),reic(2008:2018)
-      dimension pcra(2,11)
+      dimension pcra(2,11),pc18(2,11)
       data reic/0.1d0,3*0.2d0,7*0.06d0/
       data pcra / 
      & 21001.d0, 1.d0,22001.d0,.96d0,23001.d0,.92d0,24001.d0,.88d0,
      & 25001.d0,.84d0,26001.d0,.80d0,27001.d0,.76d0,28001.d0,.72d0,
      & 29001.d0,.68d0,30001.d0,.64d0,50001.d0,.60d0/
+      data pc18 / 
+     & 51001.d0, 1.d0,52001.d0,.9d0,53001.d0,.8d0,54001.d0,.7d0,
+     & 55001.d0, .6d0,56001.d0,.5d0,57001.d0,.4d0,58001.d0,.3d0,
+     & 59001.d0, .2d0,60001.d0,.1d0,1.e20,0.d0/
       data pended/
      &        13125.0d0,  30945.0d0,  31920.0d0,  32880.0d0,
      &        33630.0d0,  34170.0d0,  34920.0d0,  36090.0d0,
@@ -7929,6 +8007,10 @@ c 2012+ no longer spercial exemp for unemployment comp = at least .5*agi
      &          3000.0d0,      .0d0,   4000.0d0,     .01d0,
      &          5000.0d0,     .02d0,   6000.0d0,     .03d0,
      &             1.e20,    .035d0/
+      data prtb18 /
+     &          3000.0d0,      .0d0,   4000.0d0,     .01d0,
+     &          5000.0d0,     .02d0,   6000.0d0,     .03d0,
+     &             1.e20,    .032d0/
       data frt /0.d0,29*.76d0,.53d0,2*.65d0,2*.52d0,.48d0,.49d0,2*.5d0,
      &         .67d0,2*.75d0/
       data fuelc3 / 378.d0, 394.d0, 401.d0, 2*418.d0,420.d0, 431.d0,
@@ -8050,8 +8132,8 @@ c Taxpayers that qualify for the Michigan Standard Deduction are not eligible
 c to deduct retirement and pension income on the Michigan Pension Schedule (Form 4884).
       pens = max(penexc,divded)
       if (law.ge.2013.and.data(9).gt.0.d0) then
+c         stded = min(20000.0d0*data(9),data(20)+data(72))
         stded =  20000*data(9)
-c        stded =  20000
         pens = stded
       endif
 c Ignore standard deduction 
@@ -8085,43 +8167,60 @@ c  solar energy credit
 c  regular property tax credit is refundable
       ptax=0.
       pcred=0.
-c Non-negative household income
-      hy = max(0.d0,data(159))
-      all=0.
-      all=pallow(law)
-      if(hy.le.all+9000) then
-        ptax=data(51)+xif(law.le.1993,.17*data(160))
-     &         +xif(law.ge.1994,.2*data(160))
+c Non-negative total household resources 
+      hhy = max(0.d0,data(159) - .5*comnew(175))
+      all = 0.d0
+      all = pallow(law)
+      if(hhy.le.all+9000.d0) then
+        if(law.le.2017) then
+           ptax=data(51)+xif(law.le.1993,.17*data(160))
+     &          +xif(law.ge.1994,.2*data(160))
+        else
+	   ptax=data(51)+.23d0*data(160)
+	endif
         if(old.lt.1.) then
-          pcred=.6*max(ptax-.035*hy,0.0d0)
+	  if(law.le.2017) then
+	     pcred=.6*max(ptax-.035d0*hhy,0.0d0)
+          else
+  	     pcred=.6*max(ptax-.032d0*hhy,0.0d0)
+	  endif
         else if(data(9).gt.0.and.data(10).lt.1.) then
 c special old age property tax credit
 c assume state equalized value of homestead less than r3500.
           if(law.lt.1980) then
             pcred=ptax
           else if(law.ge.1980) then
-	    tbl2 = tablki(proptb,5,hy,data)
-            pcred = max(ptax - tbl2*hy,0.d0)
+	    if(law.le.2017) then
+	      tbl2 = tablki(proptb,5,hhy,data)
+            else
+    	      tbl2 = tablki(prtb18,5,hhy,data)
+            endif 
+            pcred = max(ptax - tbl2*hhy,0.d0)
             if(law.ge.2012) then
 c percentage for 2012+ for senior claimants
-              tbl1 = tablki(pcra,11,hy,data)
-              pcred = pcred*tablki(pcra,11,hy,data)
+              tbl1 = tablki(pcra,11,hhy,data)
+              pcred = pcred*tablki(pcra,11,hhy,data)
+	      a = tablki(pcra,11,hhy,data)
+	      b = tablk(pcra,11,hhy,data)
 	    endif
-c for senior renters
-            if(data(160).gt.0) pcred = max(pcred,data(160)-.4*hy) 
+c alternative pcred for senior renters
+            if(data(160).gt.0) pcred = max(pcred,data(160)-.4*hhy) 
           endif
         else if(data(10).gt.0) then
 c special blind or veteran's property tax credit
           pcred=ptax
         endif
-	pcred=min(pcred,1200.0d0)
-c reduction of credit for hy over a certain amount
-        if(hy.gt.all) then
-          over=(max(hy-all,0.0d0))/1000.
+	if(law.le.2017) then
+	   pcred=min(pcred,1200.0d0)
+        else
+	   pcred=min(pcred,1500.0d0)
+	endif
+c reduction of credit for hhy over a certain amount
+        if(hhy.gt.all) then
+          over=(max(hhy-all,0.0d0))/1000.
 	  pcred=pcred*max(0.0d0,(1.-.1*over))
         endif
       endif
-
 c fuel credit - Home Heating Credit Claim
       fuel = 0.
 c Standard Credit
@@ -8170,7 +8269,7 @@ c50     continue
 c  MINNESOTA
 c  State 24
 c
-c  Updated through 2017
+c  Updated through 2018
       subroutine mntax(data,comnew,statax,law)
       implicit double precision (A-H,O-Z)
       integer deps,sep,txp
@@ -8202,8 +8301,11 @@ c
       dimension pnsion (1977:1986,2),semax(1977:2018)
 c cymax max hy for Child and Dependent Care credit Form M1CD
       dimension eld88(4,3),ylow(6,4),cymax(1977:2018,2),eld94(4,3),
-     &fuel(2009:2009,3), ph(2011:2018)
+     &fuel(2009:2009,3), ph(2011:2018),phssb(2,2017:2018)
       double precision irales,keoles,maxcrd
+      data phssb/
+     7      60200.d0,77000.d0,
+     8      61400.d0,78530.d0/
       data aif91/1.7815d0, 1.8115d0, 1.84d0 ,  1.8485d0, 1.8635d0,
      &           1.9050d0/
       data stadd/1950.0d0,2000.0d0,2050.0d0/
@@ -8466,13 +8568,17 @@ c  exemptions before phaseout
         if(law.le.2017) exemp = comnew(68)*exem(law)
 	if(law.eq.2018) exemp = 4150.d0*comnew(68)
 c  exemptions phaseout
-	if(mst.eq.1) then
-	   ph13 = 100000.d0*aif91(law)
-        else if(mst.eq.4.or.mst.eq.7) then
-	   ph13 = 1.25*100000.d0*aif91(law)
-	else
-   	   ph13 = 1.5*100000.d0*aif91(law)/sep
-        endif
+        if(law.le.2017) then
+	   if(mst.eq.1) then
+	     ph13 = 100000.d0*aif91(law)
+           else if(mst.eq.4.or.mst.eq.7) then
+	     ph13 = 1.25*100000.d0*aif91(law)
+	   else
+   	     ph13 = 1.5*100000.d0*aif91(law)/sep
+           endif
+        else if(law.ge.2018) then
+           ph13 = 100000.d0*aif91(law)/sep
+	endif
         ratio = min(1.0d0,.02*max(0.0d0,comnew(2)-ph13)/(2500.d0/sep))
         amphs =  ratio * exemp
         exemp = exemp - amphs
@@ -8501,6 +8607,22 @@ c for the standard deduction for married taxpayers
        if(law.eq.2011.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))
      &   stded = stded - 1950.d0/sep
 c 2014-2017 no difference between fed and MN State stded
+       if(law.eq.2018) then
+c 2018 stded calculation
+         if(mst.eq.1.or.sep.eq.2) then 
+           if(sep.eq.2) then
+	    stded = 6500.d0 + 1300.d0*(data(9)+data(10))
+           else
+	    stded = 6500.d0 + 1600.d0*(data(9)+data(10))
+           endif
+	 else if(mst.eq.2.or.mst.eq.5) then
+	    stded = 13000.d0 + 1300.d0*(data(9)+data(10))
+         else if(mst.eq.4.or.mst.eq.7) then
+	    stded = 9550.d0 + 1600.d0*(data(9)+data(10))
+	 endif
+	 if(data(105).gt.0.d0) 
+     &	 stded = min(stded,max(1050.d0,comnew(37) + 350.d0))
+       endif
       endif
 c  Itemized Deductions
       if(law.le.1986) then
@@ -8512,7 +8634,7 @@ c  Itemized Deductions
      &  xitded-max(comnew(23)-.3*ag,0.0d0))
       else if(law.ge.1987.and.law.le.2012) then
        xitded=comnew(24)*comnew(26)
-      else if(law.ge.2013) then
+      else if(law.ge.2013.and.law.le.2017) then
 c       xitded = comnew(30)*comnew(26)
 c 2013+ differences between federal and state xitded ded phaseout
        sttax = data(50)
@@ -8527,6 +8649,22 @@ c 2013+ differences between federal and state xitded ded phaseout
        dedphs = min(dlim1,dlim2)
        deduc1 = deduc1 - dedphs
        xitded = max(0.0d0,deduc1+deduc2)
+      else if(law.ge.2018) then
+        sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+	stt = min(data(50),sttax - (data(51)+data(54))) 
+        subtr = min(max(0.0d0,comnew(30)-stded),stt)
+	xitded = comnew(30) - subtr
+c phase-out
+       if(comnew(2) - ph13.gt.0.0d0) then
+	  xl11 = min(.8*comnew(30),.03*(comnew(2) - ph13)) + subtr
+          xl14 = max(0.d0, comnew(30) - stded)
+	  if(xl11.le.xl14) then
+	     xl16 = comnew(30) - min(.8*comnew(30),.03*(comnew(2) - ph13))
+          else
+	     xl16 = comnew(30) - (xl14 - subtr)
+	  endif
+	  xitded = comnew(30) - xl16
+       endif
       endif
       deduc=max(stded,xitded)
       taxinc = agi-deduc-exemp
@@ -8540,7 +8678,7 @@ c Form M1 -- line 2 state income tax addition for itemizers
         endif
       endif
       add = 0.
-      if(comnew(26).gt.0) then
+      if(comnew(26).gt.0.and.law.le.2017) then
          if(law.ge.1988) then
            add=min(max(comnew(24)-stnd(law,nfile)/sep-oldd,0.0d0),
      &      data(50))
@@ -8559,10 +8697,10 @@ c Schedule M1M -- adiitions and subtractions to taxable income
       if(law.ge.2017.and.comnew(79).gt.0) then
 	 xl9 = comnew(65) + .5*data(91) - comnew(17)
 	 if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-	   xl10 = 60200.d0
+	   xl10 = phssb(1,law)
 	   xl13 = 3500.d0
 	 else
-	   xl10 = 77000.d0/sep
+	   xl10 = phssb(2,law)/sep
 	   xl13 = 4500.d0/sep
 	 endif   
 	 xl11 = max(0.d0,xl9 - xl10)
@@ -8626,7 +8764,6 @@ c line 3 of 2011 Schedule M1M
 
 c** the end of 2011-2012 taxinc additions *********
       call mnrate(mst,taxinc,fedtax,law,statax,rt,data)
-
 c MARK
       polcr=0.
       if(law.le.1986) then
@@ -10014,23 +10151,24 @@ c Exemptions
       exemp=0.
       if(ns.eq.1.or.ns.eq.2) then
        if(law.le.1997) then
-          exemp=data(7)*1200. + data(8)*400.
+          exemp=data(7)*1200.d0 + data(8)*400.d0
        else if(law.eq.1998) then
-          exemp=data(7)*1200. + data(8)*1200.
-       else if(law.ge.1999) then
-          exemp=data(7)*2100. + data(8)*1200.
+          exemp=data(7)*1200.d0 + data(8)*1200.d0
+       else if(law.ge.1999.and.law.le.2017) then
+          exemp=data(7)*2100.d0 + data(8)*1200.d0
        endif
       elseif(ns.eq.3.or.ns.eq.4) then
        if(law.le.1997) then
-          exemp=2000. + (data(8)*400.)
+          exemp=2000.d0 + (data(8)*400.d0)
        else if(law.eq.1998) then
-          exemp=2000. + data(8)*1200.
-       else if(law.ge.1999) then
-          exemp=3500. + data(8)*1200.
+          exemp=2000.d0 + data(8)*1200.d0
+       else if(law.ge.1999.and.law.le.2017) then
+          exemp=3500.d0 + data(8)*1200.d0
        endif
       endif
-c 2017+ you qualify for an addit pers exemp of $500(for each qual spouse)
-      if(law.ge.2017.and.data(105).lt.1.d0) then
+      if(law.ge.2018) exemp = 0.d0
+c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
+      if(law.eq.2017.and.data(105).lt.1.d0) then
        if(mst.eq.2) then
 c for separate returns, filed combined
           agih = max(data(85),data(86)) + (agi-data(11))/2.
@@ -10153,8 +10291,6 @@ c  don't want to double count for itemizers
       if(law.ge.1994)fedtax=min(fedtax,5000*data(7))
       deduc=deduc+fedtax
       taxinc=max(0.0d0,agi-deduc-exemp)
-c      write(0,*) 'taxinc agi deduc exemp',taxinc,agi,deduc,exemp
-
       aif = 1.
       if(law.ge.2017) aif = aift(law)
       if(law.eq.2018) motab(2,10) = 5.9d0
@@ -10176,13 +10312,11 @@ c Property tax credit
       pcred=0.
       ded = 0.
       hy1=data(159)
-
 c married people have preferences
       if(mst.eq.2) then
        if(law.le.2007) hy1 = max(0.0d0,hy1-addm(law))
        if(law.ge.2008.and.data(51).gt.0.) hy1 = max(0.0d0,hy1-4000.)
        if(law.ge.2008.and.data(160).gt.0.)hy1 = max(0.0d0,hy1-addm(law))
-
       endif
       if(law.le.1997) then
         number = 45
@@ -10355,18 +10489,28 @@ c indexing covers brackets,exemptions and standard deduction.
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)
 c AGI
       agi = comnew(2)
+c subtr - Montana subtractions 
+      subtr = 0.d0
 c Reductions of Income
 c State refund
       agi = agi-data(22)
+      subtr = subtr + data(22)
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)
-      if(law.ge.1987.and.law.le.2002) agi = agi-.4*max(.0d0,comnew(6))
+      if(law.ge.1987.and.law.le.2002) then
+         agi = agi-.4*max(.0d0,comnew(6))
+         subtr = subtr + .4*max(.0d0,comnew(6))
+      endif
 c Adjustments decreasing income
 c each taxpayer can deduct up to r360 of annuity, pension and so on.
-      if(law.ge.1981.and.law.le.1986)agi=agi-min(360.0d0,data(72))
+      if(law.ge.1981.and.law.le.1986) then
+         agi=agi-min(360.0d0,data(72))
+	 subtr = subtr + min(360.0d0,data(72))
+      endif
 c For aged people there is an exclusion up to $800 of interest income
       excint = 0.
       if(law.ge.1981) excint=min(data(14),800*data(9))
       agi = agi - excint
+      subtr = subtr + excint
 c Exempt Retirement Income
 c The 1991 legislature changed the taxability of all retirement income
       if(law.ge.1991.and.data(9).gt.0) then
@@ -10379,17 +10523,19 @@ c The 1991 legislature changed the taxability of all retirement income
 	   delta = delta * aifret(law)
 	   agiret = agiret * aifret(law)
          endif
-         if(comnew(2).lt.agiret + delta) then
-            if(comnew(2).lt.agiret) then
+         if(comnew(2)/data(9).lt.agiret + delta) then
+            if(comnew(2)/data(9).lt.agiret) then
                retexc = retmax
             else
                retexc = max(0.0d0,retmax-2*(comnew(2) - agiret))
             endif
          endif
          agi = max(0.0d0,agi - retexc)
+	 subtr = subtr + retexc
       endif
 c Unemployment benefits are not taxable to Montana
       if(law.ge.1984)agi = agi-data(82)
+      subtr = subtr + data(82)
 c Additions to Income
 c Filing separately returns can't claim the marriage deduction.
 c So this federal deduction becomes an addition to the Montana AGI
@@ -10403,51 +10549,29 @@ c  social security benefits are taxed on a different agi base
       ssagi=0.
       ssb = data(91)
       if(law.ge.1984.and.ssb.gt.0) then
-        ssbase = .5*ssb + comnew(65)
-	xlin6 = comnew(17)+data(82)+data(22)
-	if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-              ssexcl=25000.
-	      xlin10 = 9000.
-        else
-              ssexcl = 32000.d0/sep
-	      xlin10 = 12000.d0/sep
+	xl6 = .5*ssb+comnew(2)-comnew(79)+data(41)
+	xl8 = subtr + comnew(17) - data(156)
+	if(xl8.le.xl6) then
+          xl9 = xl6 - xl8
+	  if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+              ssexem=25000.
+	      xl12 = 9000.
+          else
+              ssexem = 32000.d0/sep
+	      xl12 = 12000.d0/sep
+          endif
+          xl11 = xl9 - ssexem
+          xl13 = max(0.0d0,xl11 - xl12)
+	  xl14 = min(xl11,xl12)
+	  xl15 = .5*xl14
+	  xl16 = min(.5*ssb,xl15)
+	  xl17 = .85*xl13
+	  xl18 = xl16+xl17
+	  ssagi = min(xl18,.85*ssb)
         endif
-	if(mst.ne.2) then
-	 xlin7 = max(0.0d0,ssbase - xlin6)
-	 xlin9 = max(0.0d0,xlin7 - ssexcl)
-         xlin11 = max(0.0d0,xlin9 - xlin10)
-	 xlin12 = min(xlin9, xlin10)
-	 xlin13 = .5*xlin12
-	 xlin14 = min(.5*ssb,xlin13)
-	 xlin15 = .85*xlin11
-	 xlin16 = xlin14+xlin15
-         xlin17 = .85*ssb
-	 ssagi = min(xlin16,xlin17)
-       else
-         ssbaseh = .25*ssb+ data(85) + (comnew(65)-data(11))/2
-         ssbasew = ssbase - ssbaseh
- 	 xlh7 = max(.0d0,ssbaseh - xlin6/2)
- 	 xlw7 = max(.0d0,ssbasew - xlin6/2)
- 	 xlh9 = max(.0d0,xlh7 - ssexcl/2)
- 	 xlw9 = max(.0d0,xlw7 - ssexcl/2)
-         xlh11 = max(.0d0,xlh9 - xlin10/2)
-         xlw11 = max(.0d0,xlw9 - xlin10/2)
-	 xlh12 = min(xlh9, xlin10/2)
-	 xlw12 = min(xlw9, xlin10/2)
-	 xlh13 = .5*xlh12
-	 xlw13 = .5*xlw12
-	 xlh14 = min(.25*ssb,xlh13)
-	 xlw14 = min(.25*ssb,xlw13)
-	 xlh15 = .85*xlh11
-	 xlw15 = .85*xlw11
-	 xlh16 = xlh14+xlh15
-	 xlw16 = xlw14+xlw15
-	 ssagih = min(xlh16,.85*ssb/2)
- 	 ssagiw = min(xlw16,.85*ssb/2)
-         ssagi = ssagih + ssagiw
-       endif
       endif
-      agi=agi-comnew(79)+ssagi
+      agi = agi - comnew(79) + ssagi
+      subtr = subtr + comnew(79) - ssagi
 c Standard Deduction
 c indexed to inflation, but not in the same way as the brackets
       txp = data(7)
@@ -10690,9 +10814,9 @@ c December 31, 1978 and continuing through tax year 2013.
      &           130.d0,  131.d0, 132.d0, 134.d0/
 
       data st/
-     8          6750.d0,13500.d0,9990.d0/
+     8          6750.d0,13500.d0,9900.d0/
       data addst/
-     8          1600.d0,13000.d0,1600.d0/
+     8          1600.d0,1300.d0,1600.d0/
 c     the fractions below are multiplied by a primary rate, contained
 c       in the adj array
 c     tab - for years 1988-1992
@@ -11077,7 +11201,7 @@ c tax before crdt
      &	     (mst.ne.2.and.comnew(2).le.43000)) agi = agi - comnew(79) 
 	endif
         xitded = abs(comnew(24)-data(50))*comnew(26)
-        if(agi.gt.phas92.and.law.ge.1991) then
+        if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017)) then
           xitemp = max(0.0d0,comnew(30)-data(50))
           if(xitemp.gt.0) then
             xlin6 = .8*xitemp
@@ -11739,11 +11863,11 @@ c a portion of prop.taxes or rent or to take a credit against their
 c income tax due.
 c
       if(law.ge.1996.and.ptax.gt.2) then
-        pded =min(dedmin(law),procen(law)*ptax)/sep
+        pded =min(dedmin(law),procen(law)*ptax)
+	if(law.le.2017) pded = pded/sep 
 	exemp=(data(7)+data(9)+data(10))*1000.+data(8)*1500.
         edical=max(0.0d0,
      &	(data(47)+data(48)+data(49)-.02*max(0.0d0,agi)))
-        
         taxpr = max(0.0d0,agi-exemp-edical-pded)
 	if(law.le.2003) then
           if(mst.eq.4.or.mst.eq.2)then
@@ -12327,7 +12451,6 @@ c married
            statax = statax/sep
         endif
       endif
-
 c  all credits are refundable
       credit=0.
 c Low Income Comprehensive Tax Rebate
@@ -12780,9 +12903,9 @@ c Itemized Deductions
       if(law.eq.2018) then
          stmisc = max(0.0d0,data(63)-.02*agix)
          edical = max(0.0d0,data(47)+data(48)+data(49)-.1*agix)
-	 stat  = data(51)+data(50)+data(54)
+	 stat  = data(51)+data(54)
          sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
-         xitded = comnew(24)-comnew(20)-sttax+edical+stat+stmisc
+         xitded = comnew(30)-comnew(20)+edical+stat+stmisc-sttax
 c itemized deductions limitation
          phase = 320000.d0/sep
 	 if(mst.eq.1) phase = 266700.d0
@@ -13471,31 +13594,32 @@ c College Tuition Credit
 c Empire State child credit - refundable
 c(new in 2006)
       eschcr = 0.d0
+      cphase = 110000.d0/sep
+      if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0
       if(law.ge.2006.and.law.le.2017) then
-       if(((mst.eq.2.or.mst.eq.5.or.sep.eq.2).
-     &  and.comnew(2).le.110000.d0/sep).or.
-     &  ((mst.eq.1.or.mst.eq.4.or.mst.eq.7).
-     &  and.comnew(2).le.75000.d0))
+       if(comnew(2).le.cphase)
      & eschcr = max(100*data(8),.33*(comnew(93)+comnew(81)))
       else if(law.ge.2018.and.data(8).gt.0.d0) then
 c 2018+ no longer use the amount of federal CTC/ADDCTC
-        precrd = 1000.d0*data(208)
-	cphase = 110000.d0/sep
-	if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0
+        precrd = 1000.d0*data(203)
         if (comnew(2).gt.cphase) then
            excess = comnew(2) - cphase
-           reduc = (excess/1000.)*50.
+           reduc = excess*0.05
            precrd = max(0.0d0,precrd-reduc)
         endif
         ctcred=min(precrd,max(0.0d0,comnew(137)-comnew(53)-comnew(54)))
 	fift = .15d0*max(0.0d0,comnew(37) - 3000.d0)
-	chcr1 = min(precrd-chcred,fift )
+	chcr1 = min(precrd-ctcred,fift )
 	cssmax = ss(law)
         ssmtax = .0765*min(cssmax,max(0.0d0,comnew(37)))
         if(data(8).gt.2.and.fift.lt.precrd-ctcred) 
-     &chcr1 = min(precrd-chcred,max(fift,max(0.0d0,ssmtax-comnew(59))))
+     &chcr1 = min(precrd-ctcred,max(fift,max(0.0d0,ssmtax-comnew(59))))
         base = chcr1 + ctcred
-	eschcr = data(208)*max(100.d0,.33d0*base/data(8))
+	if(comnew(2).gt.cphase) then
+          eschcr = data(208)*max(100.d0,.33d0*base/data(8))
+        else
+	  eschcr = data(208)*.33d0*base/data(8)
+        endif
       endif
       statax = statax - earncr - edcred - eschcr - pcred
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.
@@ -14644,7 +14768,9 @@ c For tax year 2015, the business income deduction at 75%, continuing
       businc = 0.
       statb = 0.
       if(law.ge.2015) then
-        busded = pc15(law)*(max(0.0d0,data(17))+max(0.0d0,data(21)))
+c        busded = pc15(law)*(max(0.0d0,data(17))+max(0.0d0,data(21))+
+c     & max(0.0d0,comnew(8)))
+         busded = pc15(law)*(max(0.0d0,data(17))+max(0.0d0,data(21)))
         busded = min(busded,ph15(law)/sep)
         agi = agi - busded
 	businc = max(0.0d0,data(17))+max(0.0d0,data(21)) -  busded
@@ -14652,7 +14778,7 @@ c taxable business income
 	businc = max(0.0d0,businc)
         call look(bus15,businc,6,n,statb,1.0d00,0.0d0,rt,data)
       endif
-c     Exemptions; no deductions
+c  Exemptions; no deductions
       if(law.le.1995) then
        exemp = xmp(law)*(data(7)+data(8))
       else if(law.eq.1996) then
@@ -14671,7 +14797,7 @@ c     Exemptions; no deductions
       endif
       if(data(105).gt.0.d0) exemp = 0.d0
 c Taxable Income
-      taxinc = max(0.0d0,agi- businc- exemp)
+      taxinc = max(0.0d0,agi - businc - exemp)
 c Low Income Tax Credit 2005-2016 : taxpayers
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
       statax = 0.
@@ -14852,7 +14978,7 @@ c must have earned income of at least $500.
        if(law.eq.1983)jcred=
      &  max(0.0d0,tablki(crt83,6,taxinc,data)*statax)
        if(law.ge.1984)jcred=
-     &  max(0.0d0,tablki(crt84,4,taxinc+businc,data)*statax)
+     &  max(0.0d0,tablk(crt84,4,taxinc+businc,data)*statax)
        if(law.ge.1989)jcred=min(jcred,650.)
        statax=max(0.0d0,statax-jcred)
       endif
@@ -15215,9 +15341,15 @@ c excluding char contr and med expenses which are not subject to 17k cap.
 c If you claimed itemized deductions on your Federal return, 
 c you must claim itemized deductions on your Oklahoma return. 
 c This is true even if the OK itemized ded are less than the Oklahoma stded
-             if(law.ge.2018) 
-     &	       xitded = min(17000.d0,xitded-comnew(20)-comnew(23))
-     &	       +comnew(20)+comnew(23) 
+             if(law.ge.2018) then
+               sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+               stt = min(data(50),sttax - (data(51)+data(54))) 
+	       if(comnew(30)-stt-comnew(20)-comnew(23).gt.17000.d0) then
+	         xitded = 17000.d0 + comnew(20) +comnew(23) 
+               else
+	         xitded = comnew(30) - stt
+               endif
+             endif 
              deduc = xitded 
            endif
        endif
@@ -16893,8 +17025,8 @@ c  Credit for energy systems installation
          statax = max(0.0d0,statax-xcred)
          credit=encr+xcred
       else if(law.ge.2008) then
-c 2008 Utah individual tax law changed. The dual tax calculation system no longer applies
-c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2008+ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+c 2008+ Utah tax law changed. The dual tax calculation no longer applies
+c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
          taxinc = max(0.0d0,agi-data(22))
          rt = .05
 	 if(law.eq.2018) rt = .0495
@@ -16906,17 +17038,17 @@ c Taxpayer tax credit -- nonrefundable
 	       deduc = max(0.0d0,comnew(24) - data(50))
 	    else if(law.ge.2018) then
 c 2018+ state tax addback if itemizing on federal return
-	       exc1 = max(0.0d0,comnew(24)-comnew(3))
-               exc2 = max(0.0d0,10000.d0/sep-data(51)-data(54))
-	       exc3 = min(exc1,exc2)
-               deduc =  max(0.0d0,comnew(24) - min(data(50),exc3))            
-             endif
+	       sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+               stt = min(data(50),sttax - (data(51)+data(54))) 
+               deduc = comnew(30) - stt
+            endif
          endif
          if(mst.eq.4.or.mst.eq.7) then
             ded = 18000.*aif08(law)
          else
             ded = 12000.*aif08(law)*data(7)
          endif
+         xl16 = .06*(exemp + deduc)
          credtx = max(0.0d0,.06*(exemp + deduc) -
      &	 .013*max(0.d0,taxinc - ded))
          retcrd = 0.
@@ -16958,6 +17090,7 @@ c
      &,erate(1988:2018)
       dimension aif10(2010:2017)
       dimension tab06(2,3)
+      integer sep
       data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,.36d0/
       data aif10/1.0d0,1.015d0, 1.04d0, 1.066d0, 1.085d0, 1.1015d0,
      &  1.107d0,1.115d0/
@@ -17055,6 +17188,8 @@ c brackets:  0.,33950.,82250.,171550.,372950.
 c
       mst = data(2)
       agi = comnew(2)
+      sep = 1
+      if(mst.eq.3.or.mst.eq.6) sep = 2
       rt = 0.
       if(law.le.2000) then
        taxinc = max(0.0d0,comnew(28)+comnew(70)+data(39)+data(42)-
@@ -17092,22 +17227,29 @@ c 2017 subtraction -- taxable refunds of state and local income taxes
       else if(law.ge.2018) then
 c 2018+
 c schedule 112 adjustments capital gain exclusion
-       dedg = .4*min(5000.0d0,max(0.0d0,comnew(6)))
+       dedf = min(5000.0d0,max(0.0d0,comnew(6)))
+       dedp = .4*max(0.0d0,comnew(6))
+       dedg = min(.4*comnew(29),max(dedf,dedp))
 c ssb exempt from taxation
        exssb = 0.d0
        if(comnew(79).gt.0.d0) then
          if(mst.eq.2) then
-          topb = 70000.d0
+          phb = 60000.d0
          else
-	  topb = 55000.d0
+	  phb = 45000.d0
          endif
-	 exssb = min(max(0.d0,comnew(2)-topb)/10000.d0,1.d0)*comnew(79)
+	 exssb = comnew(79) - 
+     &	 min(max(0.d0,comnew(2)-phb)/10000.d0,1.d0)*comnew(79)
        endif
        agi = comnew(2) - data(22) - dedg - exssb
+c 2018 Exemption
        exemp = 4150.d0*comnew(68)
+c 2018 Standard Deduction
        stded = 6000.d0
        if(mst.eq.4.or.mst.eq.7) stded = 9000.d0
        if(mst.eq.2.or.mst.eq.5) stded = 12000.d0
+c for over 65 y.o./blind
+       stded = stded + 1000.d0*(data(9)+data(10))
        taxinc = max(0.d0,agi - exemp - stded)
       endif
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then
@@ -17121,7 +17263,9 @@ c ssb exempt from taxation
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab01h,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
         else
-          call look(tab01m,taxinc,5,n,statax,1.0d00,-data(2),rt,data)
+	  taxy = taxinc*sep
+	  call look(tab01m,taxy,5,n,statx,1.0d00,0.0d0,rt,data)
+          statax = statx/sep 
         endif
       else if(law.ge.2002.and.law.le.2008) then
         if(mst.eq.1) then
@@ -17129,7 +17273,9 @@ c ssb exempt from taxation
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab02h,taxinc,5,n,statax,aif(law),0.0d0,rt,data)
         else
-          call look(tab02m,taxinc,5,n,statax,aif(law),-data(2),rt,data)
+          taxy = taxinc*sep
+          call look(tab02m,taxy,5,n,statx,aif(law),0.0d0,rt,data)
+          statax = statx/sep 
         endif
       else if(law.eq.2009) then
         if(mst.eq.1) then
@@ -17137,7 +17283,9 @@ c ssb exempt from taxation
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab09h,taxinc,5,n,statax,1.0d00,0.0d0,rt,data)
         else
-	  call look(tab09m,taxinc,5,n,statax,1.0d00,-data(2),rt,data)
+	  taxy = taxinc*sep
+	  call look(tab09m,taxy,5,n,statx,1.0d00,0.0d0,rt,data)
+          statax = statx/sep 
 	endif
       else if(law.ge.2010.and.law.le.2017) then
         if(mst.eq.1) then
@@ -17145,7 +17293,9 @@ c ssb exempt from taxation
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab10h,taxinc,5,n,statax,aif10(law),0.0d0,rt,data)
         else
-	  call look(tab10m,taxinc,5,n,statax,aif10(law),-data(2),rt,data)
+	  taxy = taxinc*sep
+	  call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,data)
+          statax = statx/sep 
 	endif
       else if(law.eq.2018) then
         if(mst.eq.1) then
@@ -17153,7 +17303,9 @@ c ssb exempt from taxation
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab18h,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
         else
-	  call look(tab18m,taxinc,4,n,statax,1.0d0,-data(2),rt,data)
+	  taxy = taxinc*sep
+	  call look(tab18m,taxy,4,n,statx,1.0d0,0.0d0,rt,data)
+          statax = statx/sep 
 	endif
 c If c2>$150k, enter the amount that is higher: 
 c 1) 3% of comnew(2) or
@@ -17422,7 +17574,11 @@ c     if(law.le.1978)xitded = xitded+(comnew(76)*comnew(26))
          endif
         endif
       endif
-      if(law.eq.2018) xitded = comnew(24)
+      if(law.eq.2018.and.comnew(26).gt.0.d0) then
+        sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
+        stt = min(data(50),sttax - (data(51)+data(54))) 
+        xitded = comnew(30) - stt
+      endif
 c Child and Dependent Care expenses
       child = 0.
       if(law.ge.1979.and.law.le.1982) then
@@ -17725,6 +17881,7 @@ c Exemptions
       if(law.ge.1987.and.data(105).gt.0.0d0)exemp=500.
 c Taxable Income
       taxinc = max(0.0d0,agi - deduc - exemp)
+
 c Low Income Earned Income Exclusion - NEW in 1997
       if(law.ge.1997.and.comnew(2).le.10000.d0/sep)
      &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,comnew(37)))
@@ -18416,7 +18573,7 @@ c for married jointly
 	      stded = max(0.0d0,
      &	      12638*coeff-.19775*max(0.d0,agi - 16500*coeff))
            endif
-          else if(law.ge.2016) then 
+         else if(law.ge.2016) then 
 c The standard deduction is increased for married persons jointly and sep 2016
            if(agi.lt.21360*coeff) then
               stded = 19010*coeff
@@ -18425,7 +18582,7 @@ c The standard deduction is increased for married persons jointly and sep 2016
            else 
 	      stded = 0
            endif
-	  endif
+	 endif
         else
 c for married separately
          if(law.le.2015) then   
@@ -18450,6 +18607,10 @@ c for married separately
            endif
 	 endif
         endif
+      endif
+c Standard deduction for Dependents
+      if(data(105).gt.0.d0) then
+	stded = min(stded,max(1050.d0,comnew(37) + 350.d0))
       endif
 c  low income allowance only before 1986
       lowinc=0.
@@ -18505,6 +18666,7 @@ c       if(law.le.1983)xitded=xitded+comnew(76)
         deduc = max(xitded,stded)
         taxinc = max(0.0d0,agi-deduc)
       else if(law.ge.1986) then
+        deduc = stded
         taxinc = max(0.0d0,agi-stded)
       endif
 c Deduction for Exemptions since 2000
@@ -18557,43 +18719,58 @@ c  joint filing not allowed pre-86
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab05s,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab05j,taxinc,4,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab05j,taxy,4,n,stat,1.0d0,0.0d0,rt,data)
+  	 statax = stat/sep
         endif
       else if(law.eq.2006) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab06s,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab06j,taxinc,4,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab06j,taxy,4,n,stat,1.0d0,0.0d0,rt,data)
+  	 statax = stat/sep
         endif
       else if(law.eq.2007) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab07s,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab07j,taxinc,6,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab07j,taxy,6,n,stat,1.0d0,0.0d0,rt,data)
+ 	 statax = stat/sep
         endif
       else if(law.eq.2008) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab08s,taxinc,5,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab08j,taxinc,5,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab08j,taxy,5,n,stat,1.0d0,0.0d0,rt,data)
+	 statax = stat/sep
         endif
       else if(law.ge.2009.and.law.le.2012) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab09s,taxinc,5,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab09j,taxinc,5,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab09j,taxy,5,n,stat,1.0d0,0.0d0,rt,data)
+	 statax = stat/sep
         endif
       else if(law.eq.2013) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab13s,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
         else
-         call look(tab13j,taxinc,4,n,statax,1.0d0,-data(2),rt,data)
+	 taxy = taxinc*sep
+         call look(tab13j,taxy,4,n,stat,1.0d0,0.0d0,rt,data)
+	 statax = stat/sep
         endif
       else if(law.ge.2014) then
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
          call look(tab14s,taxinc,4,n,statax,aif14(law),0.0d0,rt,data)
         else
-         call look(tab14j,taxinc,4,n,statax,aif14(law),-data(2),rt,data)
+	 taxy = taxinc*sep
+c inna 04.30.2018 do not change to ,-data(2),
+         call look(tab14j,taxy,4,n,stat,aif14(law),0.d0,rt,data)
+	 statax = stat/sep
         endif
       endif
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)

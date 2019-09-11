@@ -31,7 +31,7 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
       if(id.le.0.or.id.gt.51) return
 
       if(lawyr.lt.1977) then
-c91235  write(0,*) 'State Tax Calculator available for years 1977+'
+91235  write(0,*) 'State Tax Calculator available for years 1977+'
        return
       endif
 
@@ -2846,7 +2846,7 @@ c     if(law.eq.2001.and.comnew(2).le.64000.
 c    &   and.comnew(81)+comnew(93).gt.0)
 c    &  child = min(comnew(81)+comnew(93),300.*data(8))
 c ---------------------------------------------------------
-c Earned Income Credit 1999-2001
+c Earned Income Credit 1999-2001 and 2015+
       earncr = 0.
       if(law.eq.1999) then
            earncr = .085*comnew(59)
@@ -7558,7 +7558,7 @@ c  State 22
       dimension gnx(1977:2023),sslim(1977:2023),eicr(1997:2023)
       dimension tab89(1977:2023),add(1995:2023),txph(1994:2023)
       double precision nts(1977:2023,2),
-     &licrh(1995:2018),licrm(1995:2018)
+     &licrh(1995:2023),licrm(1995:2023)
 c
 c 2001+ Curcuit Breaker Credit d9>0, sep=1
       dimension cbmax(2001:2023),
@@ -7584,12 +7584,12 @@ c
      & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,16*6800.0d0/
       data licrh/19250.0d0,21210.0d0,20414.0d0,26224.0d0,
      & 3*25200.0d0,3*22225.0d0,22969.0d0,23713.0d0,24456.0d0,
-     & 11*25200.0d0/
+     & 16*25200.0d0/
       data add/1000.0d0,1330.0d0,1195.0d0,2175.0d0,3*2000.0d0,
      & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,16*1750.0d0/
       data licrm/21000.0d0,23536.0d0,22505.0d0,30030.0d0,
      & 3*28700.0d0,3*24850.0d0,25813.0d0,26775.0d0,27738.0d0,
-     & 11*28700.0d0/
+     & 16*28700.0d0/
       data xmps/5*2000.d0,14*2200.d0,2925.d0,2630.d0,4780.d0,
      & 3*4400.d0,3*3300.d0,3575.d0,3850.d0,4185.d0,16*4400.d0/
       data xmpd/600.0d0, 9*700.0d0,37*1000.0d0/
@@ -11429,6 +11429,7 @@ c  exemps
           endif
         endif
       endif
+      xx2=statax
 c Nebraska Personal Credit
       stxcr = 0.
       if(law.le.1992) then
@@ -11507,7 +11508,9 @@ c some credits can not exceed state tax, other can
       amt = 0.
       if(law.le.2013) amt=arate(law)*(comnew(70)+data(42))
       statax=statax+amt
+                xx=statax
       statax=max(statax-credit,0.0d0)
+        xx1=statax
 c Federal tax liability worksheet (statax after non-ref credits)
 c next line was added on 06.02.2017
       statax = min(comnew(52)+comnew(70),statax)
@@ -11516,10 +11519,17 @@ c 2006 a Nebraska Earned Income Credit - refundable
       if(law.eq.2006) earncr = .08*comnew(59)
       if(law.ge.2007) earncr = .1*comnew(59)
       statax=statax - chcref - earncr
+      xx3=statax
       if(law.ge.1998.and.comnew(2).le.29000) credit = credit+chcref
       credit = credit + earncr
 c only for comparison -- should be the last line before return
       if(chcref.gt.0) chcr = chcref
+c      if(law.eq.2013.or.law.eq.2012)
+c     &write(12,*)law,int(data(11)),int(taxinc),int(xitded),
+c     & int(credit),int(statax),int(surtx),int(stxcr)
+      if(law.eq.2013.or.law.eq.2012)
+     &write(12,*)law,int(amt),int(comnew(69)),int(comnew(40))
+     & ,int(comnew(70))
       return
       end
 c   NEW HAMPSHIRE

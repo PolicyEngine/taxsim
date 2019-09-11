@@ -2475,7 +2475,7 @@ c  Updated through 2017
       common/calc/
      & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
       double precision foodcr,foody,fuelcr,minex,itc
-      integer ym,dm, sep
+      integer ym,dm
       dimension data(255), comnew(255), crtab(2,3)
       dimension pmax(1977:1997,4),ylim(1977:1997,2),fmax(1977:1997,4),
      & pnsion(1977:2017)
@@ -2513,8 +2513,6 @@ c ylim contains income limits for the property tax & fuel credit
       data pnsion/3000.0d0,4000.0d0,3*5000.0d0,18*20000.0d0,
      & 18*24000.0d0/
       mst = data(2)
-      sep = 1
-      if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = data(7)
       if(law.le.1986) then
 c indexing from 1978 to 1982. legislative discretion.
@@ -4534,9 +4532,7 @@ c EXEMPTIONS
 c 2009-2015 personal exemption phaseout
       if(law.ge.2009.and.law.le.2015) then
         phex = 119963.
-	if(mst.eq.1) then
-	  phex = 1
-        else if(mst.eq.4.or.mst.eq.7) then
+        if(mst.eq.4.or.mst.eq.7) then
 	  phex = 1.25*phex
 	else 
           phex = 1.5*phex/sep
@@ -4585,7 +4581,7 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
         endif
         sttax = data(50)
         if(law.le.2013) sttax = max(sttax,data(52))
-        if(comnew(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)
+        if(comnew(2).gt.phfagi) xitded = max(0.d0,xitded - sstax)
       endif
 c 2017+ All taxpayers are subject to the 10% threshold for the item.
 c deduction for medical expenses includeing 65 y.o and older
@@ -4610,7 +4606,7 @@ c hiphas($166,800) -- limitation for the HI AGI
 c phas92 -- limitation for the Federal AGI
       phas92=100000*data(7)
       if(mst.eq.4.or.mst.eq.7) phas92=150000.
-c 2016+ xitded no longer capped if c(2)> certain amount
+c 2016+ itemized deductions no longer capped if comnew(2) is above a certain amount
       if(law.ge.2011.and.law.le.2015) then
          if(comnew(2).gt.phas92.and.(mst.eq.4.or.mst.eq.7)) 
      &     xitded = min(37500.0d0,xitded)
@@ -4822,10 +4818,8 @@ c The Refundable Food/Excise Tax Credit is amended for 2016-2017
   	    exc = (data(8)+data(7))*tablki(fds16,6,fedagi,data)
         endif
       endif
-c Nearly every full time resident of Hawaii
-cwho files a tax return, is not a dependent,
-c and earns less than $50k per year 
-c ($30k for those filing single or separately),
+c Nearly every full time resident of Hawaii who files a tax return, is not a dependent,
+c and earns less than $50k per year ($30k for those filing ?single? or ?separately?),
 c is eligible. 
       if(data(105).gt.0.d0) then
         exc = 0.d0
@@ -5305,11 +5299,9 @@ c 60    continue
 c Since 1999, Earned Income Credit: Schedule IN-EIC.
       earncr = 0.
       if(law.ge.1999.and.law.le.2002
-     &   .and.data(8).gt.0.and.(comnew(37).ge..8*comnew(65)
-     &   .or.comnew(65).le.1.d0)
+     &   . and.data(8).gt.0.and.comnew(37).gt..8*comnew(65)
      &   .and.comnew(65).lt.12000)
      &       earncr = .034*(12000.-max(0.0d0,comnew(65)))
-
 c 2003 - Indiana's earned income has changed.
       if(law.ge.2003.and.law.le.2008.and.comnew(59).ge.9.0d0)
      & earncr =  .06*comnew(59)
@@ -9796,7 +9788,7 @@ c for separate returns, filed combined
 c 2007+  Social Security Exemption
       phase = 85000.
       if(mst.eq.2) phase = 100000.
-      if(law.ge.2007) then
+      if(law.ge.2007.and.comnew(79).gt.0) then
          excess = max(0.0d0,agi - phase)
          ssaxmp = max(0.0d0,perc(law)*comnew(79) - excess)
 	 exemp = exemp  + ssaxmp
@@ -16683,7 +16675,7 @@ c 2017+ subtraction -- taxable refunds of state and local income taxes
         else if(mst.eq.4.or.mst.eq.7) then
           call look(tab10h,taxinc,5,n,statax,aif10(law),0.0d0,rt,data)
         else
-	 call look(tab10m,taxinc,5,n,statax,aif10(law),-data(2),rt,data)
+	  call look(tab10m,taxinc,4,5,stat,aif10(law),-data(2),rt,data)
 	endif
       endif
 cNon-refundable credits
@@ -16831,7 +16823,7 @@ c most(law) has to be updated every year
       mst = data(2)
       sep = 1
       if(mst.eq.3.or.mst.eq.6) sep = 2
-      phas92=100000.d0/sep
+      if(law.ge.1991) phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)
      & phas92=100000.*aif92(law)/sep
       if(law.ge.2013) 
@@ -16920,7 +16912,7 @@ c Itemized Deducitons
       xitded = (comnew(24)-data(50))*comnew(26)
 c     if(law.le.1978)xitded = xitded+(comnew(76)*comnew(26))
       ag = max(0.0d0,comnew(2))
-      if(ag.ge.phas92.and.comnew(26).gt.0.and.law.ge.1991)then
+      if(ag.ge.phas92.and.comnew(26).gt.0)then
         xlin4 = max(0.0d0,data(49)-.075*ag)
         xlin8 = data(50)+data(51)+data(46)
         xlin11 = data(53)

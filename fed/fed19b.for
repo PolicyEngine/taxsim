@@ -2274,6 +2274,7 @@ c HDP
       endif
 c  Schedule E is given without rent income or loss here
       schede = data(74)+data(75)+data(76)+data(77)+data(78)+data(79)
+     & +data(213)
       rent = data(73)
       if(rent.ge.0) schede = schede+rent
 c extnd(86) : use data(142) instead of schede
@@ -2285,7 +2286,7 @@ c extnd(86) : use data(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
      & untax = max(0.0d0,untax -2400.)
-      d17 = data(17) + data(211) + data(212)
+      d17 = data(17)+data(211)+data(214)+data(212)+data(215)
       ti = capgn+data(11)+divall+data(14)+data(20)+
      & data(22)+data(23)+data(72)+schede+d17+
      & data(21)+data(24)+data(19)+untax

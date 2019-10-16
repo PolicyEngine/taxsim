@@ -46,7 +46,8 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
 
       do 100 i=1,255
          ds(i) = data(i)
-100	 coms(i) = comnew(i)
+	 coms(i) = comnew(i)
+100   continue
 
       do 200 i=11,99
          ds(i) = data(i)/flate
@@ -1268,52 +1269,68 @@ c For taxpayers who take itemized deductions before 1998
       else if(law.ge.1998.and.law.le.2015) then
         if(law.eq.1999) then
 	  do 1999 i=1,5
-1999      tab(1,i) = tab99(i)
+          tab(1,i) = tab99(i)
+1999      continue
         else if(law.eq.2000) then
 	  do 2000 i=1,5
-2000      tab(1,i) = tab00(i)
+          tab(1,i) = tab00(i)
+2000      continue
         else if(law.eq.2001) then
 	  do 2001 i=1,5
-2001      tab(1,i) = tab01(i)
+          tab(1,i) = tab01(i)
+2001      continue
         else if(law.eq.2002) then
 	  do 2002 i=1,5
-2002      tab(1,i) = tab02(i)
+          tab(1,i) = tab02(i)
+2002      continue
         else if(law.eq.2003) then
 	  do 2003 i=1,5
-2003      tab(1,i) = tab03(i)
+          tab(1,i) = tab03(i)
+2003      continue
         else if(law.eq.2002) then
 	  do 2004 i=1,5
-2004      tab(1,i) = tab04(i)
+          tab(1,i) = tab04(i)
+2004      continue
         else if(law.eq.2005) then
 	  do 2005 i=1,5
-2005      tab(1,i) = tab05(i)
+          tab(1,i) = tab05(i)
+2005      continue
         else if(law.eq.2006) then
 	  do 2006 i=1,5
-2006      tab(1,i) = tab06(i)
+          tab(1,i) = tab06(i)
+2006      continue
         else if(law.eq.2007) then
 	  do 2007 i=1,5
-2007      tab(1,i) = tab07(i)
+          tab(1,i) = tab07(i)
+2007      continue
         else if(law.eq.2008) then
 	  do 2008 i=1,5
-2008      tab(1,i) = tab08(i)
+          tab(1,i) = tab08(i)
+2008      continue
         else if(law.eq.2009) then
 	  do 2009 i=1,5
-2009      tab(1,i) = tab09(i)
+          tab(1,i) = tab09(i)
+2009      continue
         else if(law.eq.2010) then
 	  do 2010 i=1,5
-2010      tab(1,i) = tab10(i)
+          tab(1,i) = tab10(i)
+2010      continue
         else if(law.eq.2011) then
 	  do 2011 i=1,5
-2011      tab(1,i) = tab11(i)
+          tab(1,i) = tab11(i)
+2011      continue
         else if(law.eq.2012.or.law.eq.2013) then
 	  do 2012 i=1,5
-2012      tab(1,i) = tab12(i)
+          tab(1,i) = tab12(i)
+2012      continue
         else if(law.eq.2014) then
 	  do 2014 i=1,5
-2014      tab(1,i) = tab14(i)
+          tab(1,i) = tab14(i)
+2014      continue
         else if(law.eq.2015) then
 	  do 2015 i=1,5
-2015      tab(1,i) = tab15(i)
+          tab(1,i) = tab15(i)
+2015      continue
         endif
         if(law.ge.2014) tab(2,1) = .9d0
 	if(law.eq.2015) then
@@ -6018,8 +6035,8 @@ c AGI
       agi = comnew(2)-data(22)
       if(law.le.1987)agi=agi-xjobs(data,law)
 c New in 2007 -- Social Security Benefits are not taxable
-      if(law.eq.2007.and.comnew(2).le.50000) agi = agi - comnew(79)
-      if(law.ge.2008.and.comnew(2).le.75000) agi = agi - comnew(79)
+      if(law.eq.2007.and.comnew(2).le.50000.d0) agi = agi - comnew(79)
+      if(law.ge.2008.and.comnew(2).le.75000.d0) agi = agi - comnew(79)
 c 2013-2016 Schedule S Part A -- income modifications
       if(law.ge.2013.and.law.le.2016) then
         agi = agi + .5*comnew(175) - comnew(8) - data(17) - data(21)
@@ -6100,10 +6117,13 @@ c sline1        - the first line of the state it. ded. worksheet
           endif
         else if(law.ge.2010.and.law.le.2012) then
 	     xitded = max(comnew(24)-data(50),0.0d0)
-        else
+        else if(law.ge.2013.and.law.le.2017) then
 	     xitded = aifit(law)*
      &	     max(comnew(24)-data(50)-comnew(23),0.0d0) 
      &	  + comnew(23)
+        else if(law.ge.2018) then
+	  txpaid = data(51)+data(54)
+          xitded = aifit(law)*(comnew(20)+txpaid+data(56))+comnew(23)
         endif
       endif
       deduc=max(stded,xitded)
@@ -6526,7 +6546,7 @@ c Taxable Income
            statax = min(statax,stath+statw)
         endif
       else if(law.ge.2018) then
-c TAX RATE?For 2018+, the individual income tax rate is a flat 5%.
+c TAX RATE—For 2018+, the individual income tax rate is a flat 5%.
          statax = .05d0*taxinc
       endif
       gcred = 0.
@@ -6544,7 +6564,7 @@ c elderly and blind get 2 credits for each condition (Personal Credits)
         else if(law.ge.2014.and.law.le.2017) then
 	   gcred = 10.d0*(data(7) + data(8)) + 40.d0*(data(9)+data(10))
         else if(law.ge.2018) then
-c 2018+ PERSONAL TAX CREDITS?if you are 65 or over, blind.
+c 2018+ PERSONAL TAX CREDITS—if you are 65 or over, blind.
 c All other personal tax credits were repealed.
            gcred = 4*(data(9)+data(10))*10.d0
         endif
@@ -7472,7 +7492,8 @@ c Tax Calcuation
       else if(law.ge.1995.and.law.le.2007) then
           do 111 i=1,2
 	  do 111 j=1,4
-111       tab9507(i,j) = tab95(i,j)
+          tab9507(i,j) = tab95(i,j)
+111       continue
           if(law.eq.1998) tab9507(2,4) = 4.875
 	  if(law.ge.1999.and.law.le.2000) tab9507(2,4) = 4.85
           if(law.eq.2001) tab9507(2,4) = 4.8
@@ -10620,10 +10641,12 @@ c blindness and age exemptions apply to all years
       taxinc=max(0.0d0,agi-deduc-exemp)
       if(law.ge.1990.and.law.le.2004) then
        do 1000 i=1,9
-1000      tab(1,i)=tabs(i,law)
+       tab(1,i)=tabs(i,law)
+1000   continue
       else if(law.ge.2005) then
        do 1001 i=1,6
-1001      tabt(1,i) = tabt1(i,law)       
+       tabt(1,i) = tabt1(i,law)       
+1001   continue
       endif
       if(law.le.2004) then
         call look(tab,taxinc,10,n,statax,aif(law),0.0d0,rt,data)
@@ -11332,46 +11355,54 @@ c  exemps
              do 1 j=1,2
               tabs(j,i) = tab93s(j,i)
               tabj(j,i) = tab93j(j,i)
-1             tabh(j,i) = tab93h(j,i)
+              tabh(j,i) = tab93h(j,i)
+1            continue
           else if(law.ge.1997.and.law.le.2002) then
              do 2 i=1,4
              do 2 j=1,2
               tabs(j,i) = tab98s(j,i)
               tabj(j,i) = tab98j(j,i)
-2             tabh(j,i) = tab98h(j,i)
+              tabh(j,i) = tab98h(j,i)
+2            continue
           else if(law.ge.2003.and.law.le.2005) then
              do 3 i=1,4
              do 3 j=1,2
               tabs(j,i) = tab03s(j,i)
               tabj(j,i) = tab03j(j,i)
-3             tabh(j,i) = tab03h(j,i)
+              tabh(j,i) = tab03h(j,i)
+3            continue
           else if(law.eq.2006) then
              do 4 i=1,4
              do 4 j=1,2
               tabs(j,i) = tab06s(j,i)
               tabj(j,i) = tab06j(j,i)
-4             tabh(j,i) = tab06h(j,i)
+              tabh(j,i) = tab06h(j,i)
+4            continue
           else if(law.ge.2007.and.law.le.2012) then
              do 5 i=1,4
              do 5 j=1,2
               tabs(j,i) = tab07s(j,i)
               tabj(j,i) = tab07j(j,i)
-5             tabh(j,i) = tab07h(j,i)
+              tabh(j,i) = tab07h(j,i)
+5            continue
           else if(law.eq.2013) then
              do 6 i=1,4
              do 6 j=1,2
               tabs(j,i) = tab13s(j,i)
               tabj(j,i) = tab13j(j,i)
-6             tabh(j,i) = tab13h(j,i)
+              tabh(j,i) = tab13h(j,i)
+6            continue 
           else if(law.ge.2014) then
              do 7 i=1,4
               tabs(1,i) = tab14s(1,i)*aif14(law)
               tabj(1,i) = tab14j(1,i)*aif14(law)
-7             tabh(1,i) = tab14h(1,i)*aif14(law)
+              tabh(1,i) = tab14h(1,i)*aif14(law)
+7            continue
              do 8 i=1,4
               tabs(2,i) = tab14s(2,i)
               tabj(2,i) = tab14j(2,i)
-8             tabh(2,i) = tab14h(2,i)
+             tabh(2,i) = tab14h(2,i)
+8            continue 
           endif
           if(mst.eq.1) then
             call look(tabs,taxinc,4,n,statax,1.0d0,0.0d0,rt,data)
@@ -11429,7 +11460,6 @@ c  exemps
           endif
         endif
       endif
-      xx2=statax
 c Nebraska Personal Credit
       stxcr = 0.
       if(law.le.1992) then
@@ -11508,9 +11538,7 @@ c some credits can not exceed state tax, other can
       amt = 0.
       if(law.le.2013) amt=arate(law)*(comnew(70)+data(42))
       statax=statax+amt
-                xx=statax
       statax=max(statax-credit,0.0d0)
-        xx1=statax
 c Federal tax liability worksheet (statax after non-ref credits)
 c next line was added on 06.02.2017
       statax = min(comnew(52)+comnew(70),statax)
@@ -11519,17 +11547,10 @@ c 2006 a Nebraska Earned Income Credit - refundable
       if(law.eq.2006) earncr = .08*comnew(59)
       if(law.ge.2007) earncr = .1*comnew(59)
       statax=statax - chcref - earncr
-      xx3=statax
       if(law.ge.1998.and.comnew(2).le.29000) credit = credit+chcref
       credit = credit + earncr
 c only for comparison -- should be the last line before return
       if(chcref.gt.0) chcr = chcref
-c      if(law.eq.2013.or.law.eq.2012)
-c     &write(12,*)law,int(data(11)),int(taxinc),int(xitded),
-c     & int(credit),int(statax),int(surtx),int(stxcr)
-      if(law.eq.2013.or.law.eq.2012)
-     &write(12,*)law,int(amt),int(comnew(69)),int(comnew(40))
-     & ,int(comnew(70))
       return
       end
 c   NEW HAMPSHIRE
@@ -11657,19 +11678,25 @@ c rates for years through 1990
 c rate for years 1994 and on
       if(law.eq.1994) then
         do 1 i=1,5
- 1      tabs91(2,i)=rat94s(i)
+        tabs91(2,i)=rat94s(i)
+1       continue
         do 2 i=1,6
- 2      tabm91(2,i)=rat94m(i)
+        tabm91(2,i)=rat94m(i)
+2       continue
       else if(law.eq.1995) then
         do 3 i=1,5
- 3      tabs91(2,i)=rat95s(i)
+        tabs91(2,i)=rat95s(i)
+ 3      continue
         do 4 i=1,6
- 4      tabm91(2,i)=rat95m(i)
+        tabm91(2,i)=rat95m(i)
+ 4      continue
       else if(law.ge.1996.and.law.le.2003) then
         do 5 i=1,5
- 5      tabs91(2,i)=rat96s(i)
+        tabs91(2,i)=rat96s(i)
+ 5      continue
         do 6 i=1,6
- 6      tabm91(2,i)=rat96m(i)
+        tabm91(2,i)=rat96m(i)
+ 6      continue
       endif
 c AGI
       subrac=comnew(78)+comnew(79)+data(62)
@@ -14602,7 +14629,8 @@ c Single tax rate schedule
 	if(law.eq.2015) tab15(1,i) = tab15s(i) 
 	if(law.eq.2016) tab15(1,i) = tab16s(i) 
 	if(law.eq.2017) tab15(1,i) = tab17s(i) 
-1000	if(law.eq.2018) tab15(1,i) = tab18s(i) 
+	if(law.eq.2018) tab15(1,i) = tab18s(i) 
+1000    continue
 
 c      write(0,*) ((tab15(k,m),k=1,2),m=1,5)
       if(law.ge.2007.and.mst.eq.2) then
@@ -15757,47 +15785,56 @@ c
       if(law.ge.1994) then
          do 20 i=1,2
          do 20 j=1,3
-         tabm(i,j)=tabm87(i,j)
-20       tabs(i,j)=tabs87(i,j)
+         tabm(i,j)=tabm87(i,j) 
+	 tabs(i,j)=tabs87(i,j)
+20       continue
          if(law.eq.1994) then
            do 40 i=1,2
             tabm(1,i)=tab94m(i)
-40          tabs(1,i)=tab94s(i)
+            tabs(1,i)=tab94s(i)
+40         continue
          endif
          if(law.eq.1995) then
            do 50 i=1,2
             tabm(1,i)=tab95m(i)
-50          tabs(1,i)=tab95s(i)
+            tabs(1,i)=tab95s(i)
+50         continue
          endif
          if(law.eq.1996) then
            do 60 i=1,2
             tabm(1,i)=tab96m(i)
-60          tabs(1,i)=tab96s(i)
+            tabs(1,i)=tab96s(i)
+60         continue
          endif
          if(law.eq.1997) then
            do 70 i=1,2
             tabm(1,i)=tab97m(i)
-70          tabs(1,i)=tab97s(i)
+	    tabs(1,i)=tab97s(i)
+70         continue
          endif
          if(law.eq.1998) then
            do 80 i=1,2
             tabm(1,i)=tab98m(i)
-80          tabs(1,i)=tab98s(i)
+            tabs(1,i)=tab98s(i)
+80         continue
          endif
          if(law.eq.1999) then
            do 90 i=1,2
             tabm(1,i)=tab99m(i)
-90          tabs(1,i)=tab99s(i)
+            tabs(1,i)=tab99s(i)
+90         continue
          endif
          if(law.eq.2000) then
            do 100 i=1,2
             tabm(1,i)=tab00m(i)
-100         tabs(1,i)=tab00s(i)
+            tabs(1,i)=tab00s(i)
+100        continue
          endif
          if(law.ge.2001.and.law.le.2003) then
            do 101 i=1,2
             tabm(1,i)=tab01m(i)
-101         tabs(1,i)=tab01s(i)
+            tabs(1,i)=tab01s(i)
+101        continue
          endif
       endif
       num = 2
@@ -15824,32 +15861,37 @@ c
      &    call look(tabs,taxinc,3,n,statax,1.0d00,0.0d0,rt,data)
       else if(law.ge.2004.and.law.lt.2008) then
          do 2005 i=1,2
-2005	 tab05(1,i) = t05(i,law)
+	 tab05(1,i) = t05(i,law)
+2005     continue
          taxy = taxinc/num
          call look(tab05,taxy,3,n,statx,1.0d00,0.0d0,rt,data)
          statax = num * statx
       else if(law.ge.2008.and.law.lt.2011) then
          do 2009 i=1,2
-2009	 tab09(1,i) = t09(i,law)
+  	 tab09(1,i) = t09(i,law)
+2009     continue
          taxy = taxinc/num
          call look(tab09,taxy,5,n,statx,1.0d00,0.0d0,rt,data)
          statax = num * statx
       else if(law.ge.2011.and.law.le.2012) then
 	 do 2012 i=1,2
-2012	 tab12(1,i) = t12(i,law)
+	 tab12(1,i) = t12(i,law)
+2012     continue
          taxy = taxinc/num
          call look(tab12,taxy,4,n,statx,1.0d00,0.0d0,rt,data)
          statax = num * statx
       else if(law.ge.2013) then
 	 do 2013 i=1,2
-2013	 tab12(1,i) = t12(i,law)
+	 tab12(1,i) = t12(i,law)
+2013     continue
 c For filing single or married/RDP filing separately
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)
      &    call look(tab12,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
          if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) then
 c For filing jointly, hoh, or qualifying widow with dependent child
 	   do 2014 i=1,3
-2014	   tab12(1,i) = tm13(i,law) 
+	   tab12(1,i) = tm13(i,law) 
+2014       continue
            call look(tab12,taxinc,4,n,statax,1.0d00,0.0d0,rt,data)
          endif
       endif
@@ -16678,7 +16720,7 @@ c a federal law change not adopted by South Carolina
           add =  max(0.0d0,add-7950)/sep
         endif
 c	if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))
-c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110
+c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) – $4,110
 c is allowed for each eligible dependent.
         exemp = 0.d0
 	if(law.ge.2018) exemp = 4110.d0*data(8)

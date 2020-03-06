@@ -285,6 +285,8 @@ c SE tax calculation based on reported 'wages' and 'bus'
       busmed = .029*bus 
       setax = bussst + busmed
       comnew(175) = setax
+      if(data(100).lt.0)write(9,*)'setax,bussst,busmed,bus,exwage,smax',
+     & setax,bussst,busmed,bus,exwage,smax
 c Self-Employment Income Imputation based on data(43)
       if(data(43).gt..153*smax) then
          sey = (data(43) - .124*smax)/(.029*.9235)
@@ -2319,6 +2321,7 @@ c for joint returns
 	endif
       endif	
       ira = min(iramax,data(29))
+      if(data(1).le.-1) write(9,*) 'ira',ira,iramax
 c Other adjustments
       exagi = max(0.0d0,ti-15000.)
       dislim = 5200.-exagi
@@ -2328,7 +2331,10 @@ c Other adjustments
       if(disab.lt.data(25).and.dislim.gt.0) pdisab=1.
       amov = 0.
       if(lawyr.ge.1994) amov = data(26)
+      if(data(100).lt.0)extnd(87)=1
       if(extnd(87).gt.0) setax = data(43)
+      if(data(1).le.-1) write(9,*) 'setax',setax,disab,dislim
+
 c Earned income 
       earny = max(0.0d0,data(11) + d17 + data(21)-.5*setax)
       if(lawyr.eq.2011.or.lawyr.eq.2012) then 
@@ -2341,8 +2347,13 @@ c 2011-2012 -- 5.65% instead of 7.65%
           endif
       endif
       earned = earny
+      if(data(1).le.-1) write(9,*) 'setax,earny',setax,earny
+
 c Total adjustments
       adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)
+      
+      if(data(1).le.-1) 
+     & write(9,*)disab,keogh,data(30),data(62),data(124),amov,data(27)
       if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012) 
      & adjust = adjust+.5*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) then
@@ -2354,6 +2365,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
 	  endif
       endif 
       agi = ti-adjust
+      if(data(1).le.-1)write(9,*)'agi,ti,adjust',agi,ti,adjust
 c rate (such as .2 times secondary earnings) (extnd(69))
 c maximum earning eligible for deduction     (extnd(70))
 c rate of clawback per 1000 of AGI           (extnd(71))
@@ -3546,14 +3558,14 @@ c maximum child tax credit is $800 for each kid after 2010
          endif
 c TCJA 2018+ $500 credit for qualifying
 c dependents other than qualifying children
-         if(lawyr.eq.2018) then
+         if(lawyr.ge.2018) then
 	   odcred = 500*max(0.d0,data(8)-ideps)
 	   precrd = precrd + odcred
          endif
          cphase = cphas(mstat)
 c 2018+ new phaseout CTC starts with agi > $400,000 for joints 
 c and $200,000 for all other taxpayers
-         if(lawyr.eq.2018) then
+         if(lawyr.ge.2018) then
 	  cphase = 200000.
           if(mstat.eq.2) cphase = 400000.
          endif

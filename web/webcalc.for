@@ -40,6 +40,7 @@ compilation date compdate
          iu = 6 
       endif
       if(inp.eq.'str') iu = 6
+      if(inp.eq.'tax') iu = 6
       nrec = 0
 comment      call date_and_time(date,time,zone,values)                           
       do 40 i=1,255
@@ -55,6 +56,7 @@ comment      call date_and_time(date,time,zone,values)
       ssaind = 0.d0
       maxlist = 500
       call firstline(line,list,listmax,nuse,inp)
+c       write(0,*) 'list,listmax,nuse:',list,listmax,nuse
       do 5 i=1,5      
         call getarg(i,arg)
         if(arg.eq.'full')   then 
@@ -103,9 +105,8 @@ c      endif
 55    continue
 56    continue
       if(fname.ne.' ') then 
-         write(iu,*) 'fname=',fname
-        open(5,file=fname,status='old')                                   
-        open(0,file=mname,status='unknown')                               
+c        open(5,file=fname,status='old')                                   
+c        open(0,file=mname,status='unknown')                               
       endif
       do i=1,listmax
         z(i) = 0.d0
@@ -113,7 +114,6 @@ c      endif
 1     continue
       if(inp.eq.'pag') then
       elseif(inp.eq.'str') then
-        write(*,*) 'in str/pag',inp
         do i=1,nx
            x(i) = 0.d0
         enddo
@@ -227,6 +227,7 @@ c      endif
       endif
       idtl = x(nx-1)
       if(x(nx).ne.0) mtr = x(nx)
+c      write(10,*) 'idtl=',idtl,"mtr=",mtr,"nx",nx
       data(159) = data(11) + data(12)  + data(19)  + data(20)
      &          + data(93) + data(82)  + data(91)  + data(41)
      &          + data(14) + data(211) + data(213) + data(214)
@@ -331,13 +332,18 @@ c         if(data(100).eq.-1)write(iu,*)'fold ',fold,sold,agiold
       data(mtr) = datamtr
 30    continue
       if(inp.eq.'pag') goto 999
+      if(x(3).eq.-1) then 
+        if(x(1).eq.0.and.data(6).eq.51) goto 999
+      else
+        if(x(1).eq.0) goto 999
+      endif
       goto 1
 998   continue
       if(nrec.gt.0) then
       write(iu,*) 'TAXSIM'
       write(iu,*) 'TAXSIM: I/O conversion error on input for record ', 
      &            nrec+1
-      write(iu,*) 'TAXSIM:Last good read had _taxsimid ',data(100),
+      write(iu,*) 'TAXSIM:Last good read had taxsimid ',data(100),
      & ' state ', data(6), ' for year ',data(101)
       endif
 992   stop 992
@@ -397,8 +403,6 @@ c         if(data(100).eq.-1)write(iu,*)'fold ',fold,sold,agiold
         write(6,2) '   14. Interest Received     ',  x(14)
         write(6,2) '   15. Short Term Gains      ',  x(15)
         write(6,2) '   16. Long Term Gains       ',  x(16)
-        write(6,2) '   28. Business Income       ',  x(28)
-        write(6,2) '   29. Professional Income   ',  x(29)
         write(6,2) '   17. Other Property:       ',  x(17)
         write(6,2) '   18. Other Non-Property:   ',  x(18)
         write(6,2) '   19. Taxable Pensions:     ',  x(19)
@@ -518,7 +522,7 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
       if(x(4).ne.2d0.and.(x(31).ne.0d0.or.x(32).ne.0)) then
          write(iu,*) 'TAXSIM: Non-joint return with spouse QBI or SSBI'
          write(iu,*) 'TAXSIM: Separate filers report only own income'
-         write(iu,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x32)
+         write(iu,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x(32)
          goto 8
       endif
 
@@ -533,18 +537,18 @@ c     if(data(166).eq.-1.d0) write(6,*) 'idtl',idtl,x(2),x(3)
          if(x(i).lt.0) goto 9
 10    continue
 
-      if(x(30).ne.0.and.x(30).ne.2.and.x(30).ne.5) then   
-         write(iu,*) 'TAXSIM: Output level not valid'
-         write(iu,*) 'TAXSIM: Must 0,2, or 5'
-         goto 8
-      endif
+c      if(x(30).ne.0.and.x(30).ne.2.and.x(30).ne.5) then   
+c         write(iu,*) 'TAXSIM: Output level not valid'
+c         write(iu,*) 'TAXSIM: Must 0,2, or 5'
+c         goto 8
+c      endif
  
-      if(x(32).ne.0.and.x(32).ne.14.and.x(31).ne.85 
-     & .and.x(32).ne.70.and.x(32).ne.86) then
-        write(iu,*) 'TAXSIM: Marginal tax rate request'
-        write(iu,*) 'TAXSIM: not valid. Must be 0,14,70,85 or 86'
-        goto 8
-      endif
+c      if(x(32).ne.0.and.x(32).ne.14.and.x(31).ne.85 
+c     & .and.x(32).ne.70.and.x(32).ne.86) then
+c        write(iu,*) 'TAXSIM: Marginal tax rate request'
+c        write(iu,*) 'TAXSIM: not valid. Must be 0,14,70,85 or 86'
+c        goto 8
+c      endif
       return
 
 9     write(iu,*) 'TAXSIM: Inappropriate negative value:', x(i)            
@@ -644,12 +648,13 @@ c If itemization is better, use it
       implicit double precision(a-h,o-z)
       dimension data(255),x(27)
       character*20 names(0:55)
-      character*57 lab1
+      character*30 x0,x1
+      character*56 lab1
       character*132 lab2
       logical isfirst
       common/ciu/iu
       data lab1    
-     & /'_taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar'/
+     & /'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar'/
       data lab2/',v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22, 
      &v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38, 
      &v39,v40,v41'/
@@ -685,11 +690,20 @@ c If itemization is better, use it
       d148=d(148)*100
       d149=d(149)*100
       lawyr = data(101)
+      write(x0,'(f15.0)') x(1)
+      j=1
+      x1=" "
+      do i=1,30
+         if(x0(i:i).ne.' ') then 
+            x1(j:j)=x0(i:i)
+            j=j+1
+         endif
+      enddo
       if(idtl.eq.0) then
-      write(*,202)     x(1) ,lawyr,int(data(6)),fold,
+      write(*,202)     x1 ,lawyr,int(data(6)),fold,
      &   sold ,fica ,frate,srate,ficar
       elseif(idtl.eq.2) then
-         write(*,200) x(1),int(data(101)),int(data(6)),fold,
+         write(*,200) x1,int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
@@ -697,7 +711,7 @@ c If itemization is better, use it
      &   d(59), d(69), d(70), d(52), d(75),
      &   (s(i ),i=1,12)
       elseif(idtl.eq.3) then
-         write(*,201)     x(1) ,int(data(101)),int(data(6)),fold,
+         write(*,201)x1 ,int(data(101)),int(data(6)),fold,
      &   sold,fica,frate,srate,ficar,
      &   d( 2), d(78), d(79), d( 3) ,d(83),
      &   d(39), d(34), d(24), d(29), d(28),
@@ -706,8 +720,8 @@ c If itemization is better, use it
      &   (s(i ),i=1,12)
         if(data(100).eq.-1) write(iu,*) 'd(1)',d(1)
       elseif(idtl.eq.5) then
-       write(*,*)  'Basic Output:               '
-        write(*,6) '   1. Record ID:                ',      x(1)
+        write(*,*)  'Basic Output:               '
+        write(*,6) '   1. Record ID:                ',  x1
         write(*,3) '   2. Year:                     ',  int(x(2))
         write(*,5) '   3. State (SOI code):         ',  int(data(6)),
      &  names(min(55,int(data(6))))
@@ -795,7 +809,7 @@ c If itemization is better, use it
           write(*,2) '  39. EIC                       ',t(10),s(10)
           write(*,2) '  40. Total Credits             ',t(11),s(11)
           write(*,2) '  41. Bracket Rate              ',t(12),s(12)
-          write(*,2) '      State Tax after Credits   ',d(74),c(74)
+          write(*,2) '  42. State Tax after Credits   ',d(74),c(74)
         endif
         
         write(*,*)
@@ -834,16 +848,16 @@ c If itemization is better, use it
       endif
 
 2     format( 3x,a31,f11.2,1x,f11.2)
-6     format( 3x,a29,f14.0)
+6     format( 3x,a32,a30)
 21    format( 3x,a43)
 3     format( 3x,a31,i11)
 5     format( 3x,a31,i11,8x,a20)
-200   format(f
-     & fsize .0,",",2(i
+200   format(
+     & a15,",",2(i
      & fsize ,","),39(f
      & fsize .2,","),f fsize .2)
 201   format(f0.0,",",2(i12," "),39(f13.2," "),f13.2)
-202   format(f0.0,",",2(i0,","), 5(f0.2,","),f0.0)
+202   format(a15,",",2(i0,","), 5(f0.2,","),f0.0)
       return
       end
 
@@ -855,18 +869,18 @@ c dnames list of names in data first line
 c nlist max number of vars in data
 c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
-       character*16 names(32),dnames(listmax)
+       character*16 names(34),dnames(listmax)
        character*1024 a
        character*3 inp
        common/ciu/iu
        data names/
-     &  "taxsimid","year",     "state",    "mstat",  "page",
-     &  "sage",     "depx",     "dep13",    "dep17",  "dep18",
+     &  "taxsimid","year",     "state",    "mstat",    "page",
+     &  "sage",     "depx",     "dep13",    "dep17",   "dep18",
      &  "pwages",   "swages",   "dividends","intrec",  "stcg",
      &  "ltcg",     "otherprop","nonprop",  "pensions","gssi",
      &  "ui",       "transfers","rentpaid", "proptax", "otheritem",
-     &  "childcare","mortgage", "businc",   "profinc", "scorp",
-     &  "idtl","mtr"/
+     &  "childcare","mortgage", "scorp",    "pbusinc", "pprofinc", 
+     &  "sbusinc",  "sprofinc", "idtl","mtr"/
 
       namelist /nml/
      &  taxsimid,year,state,mstat,page,
@@ -874,7 +888,8 @@ c z(0) must be zero for this to work for missing data elements
      &  pwages,swages,dividends,intrec,stcg,
      &  ltcg,otherprop,nonprop,pensions,gssi,
      &  ui,transfers,rentpaid,proptax,otheritem,
-     &  childcare,mortgage,businc,profinc,scorp,idtl,
+     &  childcare,mortgage,scorp,pbusinc,pprofinc,
+     &  sbusinc,sprofinc,idtl,
      &  mtr,filetype,opt,brief
         common/xcom/
      &  taxsimid,year,state,mstat,page,
@@ -882,15 +897,14 @@ c z(0) must be zero for this to work for missing data elements
      &  pwages,swages,dividends,intrec,stcg,
      &  ltcg,otherprop,nonprop,pensions,gssi,
      &  ui,transfers,rentpaid,proptax,otheritem,
-     &  childcare,mortgage,businc,profinc,scorp,idtl,
-     &  mtr
+     &  childcare,mortgage,scorp,pbusinc,pprofinc,
+     &  sbusinc,sprofinc,idtl,mtr
       a='                                                  '
-      nuse=32
+      nuse=34
 1     continue
       read(*,'(a)',end=999,err=998) a
-c      goto 1
-      if(inp.eq.'fil') then 
-         if(index(a,'WebKit').eq.0) then 
+      if(inp.eq.'fil') then
+         if(index(a,'-----').eq.0) then 
            write(*,*) 'abend in firstline - no boundary line',a
          endif 
          read(*,"(a)") a
@@ -910,7 +924,7 @@ c      goto 1
 c next line is names line
       if(inp.eq.'pag') then
          if(index(a,'&').eq.0) then 
-           write(*,*) 'abend in firstline - no &'
+           write(0,*) 'abend in firstline - no &'
          endif 
          a(1:6) = ' $nml '
          do i=7,1024
@@ -935,20 +949,22 @@ c next line is names line
 9        continue
          do i=1,listmax
             if(dnames(i).eq.' ') goto 99
-            do j=1,32
-               if(dnames(i).eq.'_taxsimid') dnames(i)="taxsimid"
+            do j=1,34
                if(dnames(i).eq.names(j)) list(i) = j
             enddo
-            if(list(i).eq.0)write(iu,*)'nomatch',i,':',dnames(i),':'
          enddo
 99       continue
          nuse = i-1
+         do i=1,34
+c           write(10,*) i,list(i),dnames(i),names(i)
+         enddo
       endif
-      if(nuse.lt.2.or.nuse.gt.32) then
+      if(nuse.lt.2.or.nuse.gt.34) then
         write(*,*) 'error at first line or no first line ',nuse
      & ,pf,"a=",a(1:40),'dnames=',dnames
         stop 25
       endif
+
       return
 994   stop 994
 995   stop 995 

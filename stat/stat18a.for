@@ -11,7 +11,7 @@ c
       common /xndxac/ xndxa(1981:2023)
       dimension data(255),comnew(255)
       dimension ds(255),coms(255)
-c DO NOT FORGET TO UPDATE parameter(lastat=2017) EVERY YEAR
+c DO NOT FORGET TO UPDATE parameter(lastat=2018) EVERY YEAR
       agi=0.
       exemp =0.
       stded =0.
@@ -217,7 +217,7 @@ c  Subroutines from Statutil
 c
       double precision function socsec(data,comnew,law)
       implicit double precision (A-H,O-Z)
-      dimension data(255),comnew(255),rate(1977:2025),ceil(1977:2025)
+      dimension data(255),comnew(255),rate(1977:2025),ceil(1977:2029)
       data rate
      *      /      .0585d0,.0605d0,.0613d0,.0613d0,
      *     .0665d0,.0670d0,.0670d0,.0700d0,.0705d0,
@@ -232,8 +232,10 @@ c
      *   80400.d0, 84900.d0, 87000.d0, 87900.d0, 90000.d0,
      *   94200.d0, 97500.d0,102000.d0,106800.d0,106800.d0,
      *  106800.d0,110100.d0,113700.d0,117000.d0,118500.d0,
-     *  118500.d0,127200.d0,128700.d0,132900.d0,142500.d0,
-     *  148800.d0,155100.d0,161700.d0,168300.d0,175200.d0/
+     *  118500.d0,127200.d0,128700.d0,132900.d0,136800.d0,
+     *  141900.d0,147600.d0,153600.d0,159300.d0,165300.d0,
+     *  171300.d0,177300.d0,183600.d0,190200.d0/
+
       mst = data(2)
       if(mst.eq.2) then
          fica =  (min(data(85),ceil(law))+min(data(86),ceil(law)))*
@@ -17557,9 +17559,9 @@ c Age deduction for 1990 and onward
         if(law.ge.1996) elder = min(comnew(2),12000.*data(9))
         if(law.ge.2004) then
            if(mst.ne.2) then
-              ylimit = 50000
+              ylimit = 50000.d0
            else
-              ylimit = 75000
+              ylimit = 75000.d0
            endif
 	   penagi = comnew(2)-comnew(79)
            if(penagi.gt.ylimit) then

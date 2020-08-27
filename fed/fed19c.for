@@ -1,5 +1,5 @@
 c   ****************************************************************************
-c   copied from fed19b.for on 03.27.2020; updates for qbi (d211) and sstb (d212)
+c   copied from fed19b.for on 03/27/2020; updates for qbi (d211) and sstb (d212)
 c
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !! 
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
@@ -2227,21 +2227,23 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
 c normal numbers for EITC
       if(lawyr.le.lawend) then
          do 998 i=0,3
-         do 998 j=1,2
+         do 996 j=1,2
           crmaxa(i,j) = crmax(lawyr,i,j)
 	  ymaxa(i,j) = ymax(lawyr,i,j)
           amaxa (i,j) = amax (lawyr,i,j)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
+996      continue
 998      continue
       else
          do 999 i=0,3
-         do 999 j=1,2
+         do 997 j=1,2
           crmaxa(i,j) = crmax(lawend,i,j)*xndx/xndxa(lawend)
           ymaxa (i,j) = ymax (lawend,i,j)*xndx/xndxa(lawend)
           amaxa (i,j) = amax (lawend,i,j)*xndx/xndxa(lawend)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
+997      continue
 999      continue
       endif
       capded = 0.
@@ -3127,6 +3129,8 @@ c Separate return: additional income 1990 +
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
+c QBI deduction starts in 2018
+      if(lawyr.ge.2018) alminy=max(0.0d0,alminy-dedbus)
       pref = max(0.0d0,addprf-zbr)
 c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
@@ -4847,7 +4851,8 @@ c
 95        continue
           do 96 i=1,21
           toptab(i) = top12(i)
-96        tmrtab(i) = tmr12(i)
+          tmrtab(i) = tmr12(i)
+96        continue
       elseif(lawyr.eq.2013) then
           do 901 i=1,3
           ibeg(i) = ibeg13(i)

@@ -160,6 +160,7 @@ c
       earn = bus + wages
       earn1 = wage1 + bus1
       earn2 = wage2 + bus2
+      comnew(182) = earn
 c
       oas1 = 0.
       oas2 = 0.
@@ -258,6 +259,7 @@ c Additional Medicare Tax .9% on earned income
         endif 
       endif
       comnew(180) = addmtx
+      if(comnew(180).gt.0.d0) comnew(185) = .009d0 
       hi  = hi1+hi2
 
       sur1 = 0.
@@ -287,10 +289,17 @@ c      busmed = .029*bus
 c      setax = bussst + busmed
       exwag1 = max(0.d0,smax-wage1)
       busss1 = .124*min(exwag1,bus1)
+      busmed1 = .029*bus1
       exwag2 = max(0.d0,smax-wage2)
-      busss2 = .124*min(exwag1,bus2)
+      busss2 = .124*min(exwag2,bus2)
+      busmed2 = .029*bus2
       busmed = .029*bus 
       setax = busss1 + busss2 + busmed
+c Primary taxpayer Social Security and Medicare taxes
+      comnew(183) = fica1+busss1+busmed1
+c Secondary taxpayer Social Security and Medicare taxes
+      comnew(184) = fica2+busss2+busmed2
+c Total SE TAXES
       comnew(175) = setax
 c Self-Employment Income Imputation based on data(43)
       if(data(43).gt..153*smax) then
@@ -2013,7 +2022,7 @@ c
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,
      &bppamt,bppeic,crdlost,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,
      &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,
-     &dedbus,comadd(74)
+     &dedbus,ssearn,sstax1,sstax2,rmear,comadd(70)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2020),eapct(2001:2023),
      & exclds(1990:2020)
@@ -2300,9 +2309,9 @@ c extnd(86) : use data(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)
      & untax = max(0.0d0,untax -2400.)
-      d17 = data(17)+data(211)+data(214)+data(212)+data(215)
+      d17 = data(17)+data(211)+data(214)+data(212)+data(215)+data(213)
       ti = capgn+data(11)+divall+data(14)+data(20)+
-     & data(22)+data(23)+data(72)+schede+d17+
+     & data(22)+data(23)+data(72)+schede+(d17-data(213))+
      & data(21)+data(24)+data(19)+untax
 c  Keoughs & ira
 c  next 2 c lines is for heritage
@@ -2344,13 +2353,14 @@ c Other adjustments
       if(lawyr.ge.1994) amov = data(26)
       if(extnd(87).gt.0) setax = data(43)
 c Earned income 
-      earny = max(0.0d0,data(11) + d17 + data(21)-.5*setax)
+      earny = max(0.0d0,data(11) + (d17-data(213)) + data(21)-.5*setax)
       if(lawyr.eq.2011.or.lawyr.eq.2012) then 
 c 2011-2012 -- 5.65% instead of 7.65%
 	  if(setax.le..133*ssmax(lawyr)) then
-           earny = max(0.0d0,data(11)+d17+data(21)-.5751*setax)
+           earny=max(0.0d0,
+     &	   data(11)+(d17-data(213))+data(21)-.5751*setax)
           else
-	   earny = max(0.0d0,data(11) + d17 + data(21)-
+	   earny = max(0.0d0,data(11) + (d17-data(213)) + data(21)-
      &	   .5*setax-.133*.0751*ssmax(lawyr))
           endif
       endif
@@ -3135,6 +3145,8 @@ c Separate return: additional income 1990 +
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))
+c QBI deduction starts in 2018
+      if(lawyr.ge.2018) alminy=max(0.0d0,alminy-dedbus)
       pref = max(0.0d0,addprf-zbr)
 c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
@@ -3371,14 +3383,26 @@ c Child care credit
       endif
 c      if(mstat.eq.2)
 c     &child = max(0.0d0,min(child,data(85),data(86)))
-       if(mstat.ne.2) then
+      if(mstat.ne.2) then
          child = max(0.0d0,min(child,earny))
-       else
+      else
          earnww = max(0.d0,earny - data(85) - data(86))
          earnh = data(85) + earnww/2
 	 earnw = data(86) + earnww/2
-         child = max(0.0d0,min(child,earnh,earnw))   
-       endif
+c qbi for primary taxpayer and spouse separate 
+c	 if(d17.gt.0.and.lawyr.ge.2018) then
+ 	 if(d17-data(213).gt.0.d0) then
+             setaxh = setax*(data(211) + data(212))/d17
+             setaxw = setax*(data(214) + data(215))/d17
+	     seleft = setax - setaxh - setaxw
+	     earnww = max(0.0d0,data(17)+data(21)-.5*seleft)
+             earnh = max(0.0d0,data(85)+data(211)+data(212)-.5*setaxh)
+     &+earnww/2
+             earnw = max(0.0d0,data(86)+data(214)+data(215)-.5*setaxw)
+     &+earnww/2
+         endif 
+         child = max(0.0d0,min(child,earnh,earnw))
+      endif
       chr = 0.
 c      if(lawyr.le.2002.or.lawyr.ge.2015) then  
       if(lawyr.le.2002) then
@@ -3600,10 +3624,12 @@ c and $200,000 for all other taxpayers
          ctcred = min(precrd,xlin10)
 c Additional Child Tax Credit
          cssmax = ssmax(lawyr)
-         ssmtax = .0765*min(cssmax,max(0.0d0,earned))
+         ssmtax = .0765*min(cssmax,ssearn)
+c	 ssmtax = .0765*min(cssmax,max(0.0d0,earned))
 	 if(lawyr.eq.2011.or.lawyr.eq.2012) 
-     &   ssmtax = .0565*min(cssmax,max(0.0d0,earned))
-         if (ideps.gt.2.) then
+     &   ssmtax = .0565*min(cssmax,ssearn)
+c     &   ssmtax = .0565*min(cssmax,max(0.0d0,earned))
+         if (ideps.gt.2) then
             if(lawyr.ge.1998.and.lawyr.le.2000) then
               xline5 = max(0.0d0,ssmtax-earncr)
               xline8 = max(0.0d0,precrd-ctcred)
@@ -3847,7 +3873,7 @@ c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
 	  xl8 = tenpct
           if(ideps*1400.d0.lt.4200.d0) then
 	     chcr1 = min(xl5,xl8)
-          else 
+          else
 	    if(xl8.lt.xl5) then
 	     xl14 = max(xl8,max(0.0d0,ssmtax-earncr))
 	     chcr1 = min(xl5,xl14)
@@ -3926,7 +3952,7 @@ c the investment income to be deducted
                   pmcare = 1.d0
                   rmcare = 3.8d0
               endif
-              rate = rate + rmcare
+              rate = rate + rmcare + rmear
            endif 
            taxnoa = taxnoa + dicare
          endif

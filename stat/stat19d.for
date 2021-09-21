@@ -6761,7 +6761,7 @@ c Taxable Income
            statax = min(statax,stath+statw)
         endif
       else if(law.ge.2018) then
-c TAX RATE?For 2018+, the individual income tax rate is a flat 5%.
+c TAX RATE—For 2018+, the individual income tax rate is a flat 5%.
          statax = .05d0*taxinc
       endif
       gcred = 0.
@@ -6779,7 +6779,7 @@ c elderly and blind get 2 credits for each condition (Personal Credits)
         else if(law.ge.2014.and.law.le.2017) then
 	   gcred = 10.d0*(data(7) + data(8)) + 40.d0*(data(9)+data(10))
         else if(law.ge.2018) then
-c 2018+ PERSONAL TAX CREDITS?if you are 65 or over, blind.
+c 2018+ PERSONAL TAX CREDITS—if you are 65 or over, blind.
 c All other personal tax credits were repealed.
            gcred = 4*(data(9)+data(10))*10.d0
         endif
@@ -17429,7 +17429,7 @@ c a federal law change not adopted by South Carolina
           add =  max(0.0d0,add-7950)/sep
         endif
 c	if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))
-c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110
+c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) – $4,110
 c is allowed for each eligible dependent.
         exemp = 0.d0
 	if(law.ge.2018) exemp = xmp(law)*data(8)
@@ -18155,9 +18155,7 @@ c earned income credit
       chcr = 0.
       chcref = 0.
 c chcr -- non-refundable credit
-c      base = min(comnew(53),max(0.0d0,comnew(52)-data(34)))
-      base=comnew(53)
-      if(data(100).lt.0) write(*,*)'vt chcr base',base
+      base = min(comnew(53),max(0.0d0,comnew(52)-data(34)))
       chcr = .24* base
       if(law.ge.2003) then
 c 2003+ Low-Income Child and dependent care credit (refundable)

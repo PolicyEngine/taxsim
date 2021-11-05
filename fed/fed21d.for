@@ -1536,8 +1536,11 @@ c Casualty marginal rate
       if(pcasu.eq.1.) rcasu = .1*rgrate
       rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab
       addtax=0.
-c     Alternative computation of tax (for capital gains)
+c   Alternative computation of tax (for capital gains)
       acgtax = -1.
+      garb=0.
+      garb1=0.
+      garb2=0.
       if (fullcg.gt.0..and.lawyr.le.1978) then
          cg1 = taxinc-capded
          if (cg1.lt.0.) cg1 = 0.
@@ -3121,6 +3124,7 @@ c not reported primary taxpayer age but is a dependent
         endif 
       endif
       alminc = max(0.0d0,alminy-exclnt)
+      almsp = 175000.0d0
       if(lawyr.ge.2013.and.lawyr.le.lawend) then
          almsp = almspf(lawyr)
       elseif (lawyr.gt.lawend) then
@@ -3439,7 +3443,7 @@ c      elder = data(32)
        elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))
       endif  
 c    EARNED INCOME TAX CREDIT
-      call eitcr(data,lawyr,agi,earny,earncr,rtbs)
+      call eitcr(data,lawyr,agi,earny,earncr,rtbs    )
 c  New credits from TRA97
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999
@@ -3689,8 +3693,8 @@ c
 c Phase-out Indicator for SS Benefits
       rssa=0.
       if(pssa.eq.1) then
-         if(lawyr.ge.1994) then
-            if(reic.ne.rtbs.and.peic.eq.1) then
+         if(lawyr.ge.1994.and.peic.gt.0.d0) then
+            if(reic.ne.rtbs) then
                if(pssa1.eq.1)  then
                   rssa= .85*rgrate
                else if(pssa2.eq.1) then
@@ -3722,11 +3726,11 @@ c Phase-out Indicator for ira
        rira=0.
        if(agira.gt.phaira.and.data(29).gt.0.and.ira.gt.0) then
          pira = 1
-         if(reic.ne.rtbs) then
-             rira= min(iramax,data(29))/range*rgrate
-         else
-             rira = min(iramax,data(29))/range*(rgrate-reic)+reic
-         endif
+	 rira= min(iramax,data(29))/range*rgrate
+	 if(peic.gt.0.0d0) then
+           if(reic.ne.rtbs)
+     & rira = min(iramax,data(29))/range*(rgrate-reic)+reic
+         endif 
        endif
        if(extnd(58).gt.0) then
          pira = 0
@@ -5364,6 +5368,7 @@ c
 c
       return
       end
+
       subroutine eitcr(data,lawyr,agi,earny,earncr,rtbs)
       implicit double precision (A-H,O-Z)
       common /newshr/ comnew(255)
@@ -5491,7 +5496,6 @@ c    after 1999, income limits are indexed by 3% but rates are left unchanged
 c    data106 is children at home, data107 is children away from home
 c    AGI and EARNED are limited by amax for eligibility of EIC
       earncr = 0.
-      nearn=0
 c Indicator for EIC Phase-out
       peic = 0.
       reic = 0
@@ -5502,6 +5506,8 @@ c Indicator for EIC Phase-out
       ieic = int(max(0.0d0,
      & min(data(8)-data(209),data(8)-data(107)-data(108),dep)))
       if(lawyr.ge.1994) ieic = min(dep,data(203))
+c Number of earners: separate returns and dependent returns -- no EIC.
+      nearn=0
       if (data(7).eq.1.and.sepret.eq.1) nearn=1
       if (mstat.eq.2) nearn=2
       modagi = agi
@@ -5511,7 +5517,9 @@ c Indicator for EIC Phase-out
       if(lawyr.eq.1997.and.d17.lt.0) modagi = modagi - .5*d17
       if(lawyr.gt.1997.and.d17.lt.0.and.lawyr.le.2002)
      & modagi = modagi - .75*d17
-      if (nearn.gt.0) then
+      if(nearn.eq.0) then
+         earncr = 0.d0
+      else if (nearn.gt.0) then
 c EITC parameters
          rtbs = rtb(lawyr,ieic)
 	 rtlw = rtl(lawyr,ieic)
@@ -5583,12 +5591,6 @@ c n206 -- the age of the younger taxpayer
          if(((n205.lt.25.and.n205.gt.0).or.
      &       (n205.gt.65.and.n206.lt.25.and.n206.gt.0))
      &         .and.lawyr.ge.1994.and.ieic.eq.0) earncr = 0
-c         if(data(93).eq.0.and.earny.gt.0) then
-c data93 is EIC claimed by the taxpayer
-c	    earncr = 0.
-c	    reic = 0.
-c	    peic = 0.
-c          endif
          comnew(117) = peic
 	 comnew(118) = reic
       endif

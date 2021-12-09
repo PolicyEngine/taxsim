@@ -8577,8 +8577,7 @@ c      write(0,*) 'cinc cinc1',cinc,cinc1
       endif
 
 c previous cinc lines do not work good
-       
-      if(law.ge.1997.and.data(70).ge.0)cinc=max(0.d0,comnew(6)-exdedc)
+c if(law.ge.1997.and.data(70).ge.0)cinc=max(0.d0,comnew(6)-exdedc)
 
 
 c State Tax on C income - long term capital gains income
@@ -8676,7 +8675,6 @@ c   tax can not reduce income below a certain point
 c     Credits
       credit=ntscr + txcr + scred + min(data(38),1000.0d0)
       statax=max(0.0d0,pretax-credit)
-c      write(0,*)  '1 statax',statax
 c 1997-2000 State Earned Income Credit 10% of federal
 c 2001-2015 State Earned Income Credit 15% of federal
 c 2016+ State Earned Income Credit 23% of federal
@@ -8699,7 +8697,9 @@ cc 2001+ certain not separate taxpayers age 65+ may be eligible for a ref crd
          endif
          ptax = min(.1*hymax,max(data(51),.25*data(160)))
 c         hycb = max(0.d0,binc - blind - ageex - depex)
-	 hycb = max(0.d0,agi + data(91)- blind - ageex - depex)
+c         hycb = max(0.d0,agi+data(91)-blind-ageex-depex)
+         hycb = max(0.d0,agi+data(91)+data(41)-blind-ageex-depex)        
+c	 write(0,*) 'hycb ',hycb
          if(hycb.le.hymax) then
 	   cbcred = max(0.d0,ptax - .1*hycb)
 	 endif
@@ -8708,7 +8708,6 @@ c         hycb = max(0.d0,binc - blind - ageex - depex)
 	 statax = statax - cbcred
 	 credit = credit + cbcred
 c       write(0,*) 'cbcred statax',cbcred,statax
-
       endif
 
       return
@@ -19689,13 +19688,11 @@ c 2020 CARES Act
       if(law.eq.2020) then
          agi = agi + data(82) - comnew(78)
       endif
-c            write(0,*) '2 agi=',agi
-
-c     different capital loss rules
+c different capital loss rules
       if(comnew(5).le.0.0d0) then
         if(law.le.1981) then
-c           capital losses are deductable in full (vs.50% for fed) up
-c           to r1,000 per taxpayer
+c capital losses are deductable in full (vs.50% for fed) up
+c to r1,000 per taxpayer
           if(data(68).lt.0.0d0) then
             if(data(70).gt.(-2000*txp).and.data(70).lt.0.0d0) then
               caplss=max(data(70),-1000*txp)
@@ -19725,7 +19722,8 @@ c long term gains taxable in full before 1982
          else if(law.ge.1987) then
             capgn = min(comnew(5),data(70))
             capded = ltg(law) * capgn
-	    agi = agi - (comnew(5) + capded)
+c agi=agi-(comnew(5)+capded) was before 12.09.2021
+	    agi = agi - capded
 	 endif
       endif
 c      write(0,*) '3 agi=',agi

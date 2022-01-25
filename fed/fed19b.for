@@ -3,8 +3,9 @@ c   copied from fed19a.for on 7.19.2019; updates for qbi (primary and spouse)
 c
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !! 
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
-c   Modified 12/19/2018  extnd(90)          National Bureau of Economic Research
+c   Modified 12/16/2019  extnd(90)          National Bureau of Economic Research
 c   use extnd if you need :8,21 through 36,62, and 67
+c   12/16/2019 updates for Social Security maximum tax earnings 
 c   ****************************************************************************
 c
       subroutine nlaw(data,lawyr)
@@ -15,14 +16,16 @@ c
       dimension data(255)
       integer lawyr
       do 1 i=1,174
-1     comnew(i)=0.
+      comnew(i)=0.
+1     continue
 c comnew(175) is setax and calculates in subr. sstax
       do 2 i=176,179
-2     comnew(i)=0.
+      comnew(i)=0.
+2     continue
 c comnew(180)--additional Medicare Tax on earny 2013+
       do 3 i=181,255
-3     comnew(i)=0.
-c
+      comnew(i)=0.
+3     continue
       if (lawyr.lt.1960.or.lawyr.gt.2023) then
 91236 write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 .. 2023]'
         stop 666
@@ -64,7 +67,7 @@ c    *******************************************************************
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /xndxac/ xndxa(1981:2023)
-      common /ssmaxa/ ssmax(1960:2025)
+      common /ssmaxa/ ssmax(1960:2029)
       common /newshr/ comnew(255)
       common /ssa/
      &fica,fica1,fica2,oas,oas1, oas2,oasw1,oasw2,oasb1,oasb2,
@@ -285,8 +288,6 @@ c SE tax calculation based on reported 'wages' and 'bus'
       busmed = .029*bus 
       setax = bussst + busmed
       comnew(175) = setax
-      if(data(100).lt.0)write(9,*)'setax,bussst,busmed,bus,exwage,smax',
-     & setax,bussst,busmed,bus,exwage,smax
 c Self-Employment Income Imputation based on data(43)
       if(data(43).gt..153*smax) then
          sey = (data(43) - .124*smax)/(.029*.9235)
@@ -1973,7 +1974,8 @@ c  refundable portion of the EITC
 c ******************************************************************************
 c ******************************************************************************
 c   Tax years 1986-2023, includes changes in the Tax Reform Acts of
-c   1986 and 97. (updated 01/11/19)
+c   1986 and 97. (updated 01/11/19) 
+c   lawend = 2019; update amtsep, almsep for 2019 (11/12/2019)
 c ******************************************************************************
 c ******************************************************************************
 c
@@ -1983,7 +1985,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /alm/ almsp,almr1,almr2
-      common /ssmaxa/ ssmax(1960:2025)
+      common /ssmaxa/ ssmax(1960:2029)
       common /user/ zbrack(3,1987:2019),exem(1987:2019),
      &    crmax(1987:2019,0:3,1:2),ymax(1987:2023,0:3,1:2),
      1    rtbase(1987:2023,0:3), rtless(1987:2023,0:3),
@@ -2010,15 +2012,17 @@ c
      &dedbus,comadd(74)
 c 09.07.2016 please do not change the name c150 in law87 
       dimension data(255),dy(1996:2019),eapct(2001:2023),
-     & exclds(1990:2018)
-      dimension bbrack(3,1987:2019),almsep(1990:2018),amtsep(1990:2018)
-      dimension pinta(1987:1991),dstded(1987:2019),almspf(2013:2018)
+     & exclds(1990:2019)
+      dimension bbrack(3,1987:2019),almsep(1990:2019),amtsep(1990:2019)
+      dimension pinta(1987:1991),dstded(1987:2019),almspf(2013:2019)
       dimension phas(1991:2012),zbrmin(1987:2019)
-      dimension edphls(1998:2018),edphhs(1998:2018),hopelm(1998:2018)
-      dimension edphlm(1998:2018),edphhm(1998:2018)
+      dimension edphls(1998:2019),edphhs(1998:2019),hopelm(1998:2019)
+      dimension edphlm(1998:2019),edphhm(1998:2019)
+c pass-through income deduction threshold 
+      dimension phin(2018:2019,2),phout(2018:2019,2)
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg
       double precision life,hope,newcr,modagi
-      integer datayr,sepret,amtage(1990:2018)
+      integer datayr,sepret,amtage(1990:2019)
       logical in
 c
 c    ***************************************************************************
@@ -2094,17 +2098,23 @@ c
      3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
      3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
      3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
-     3 53267.d0,53505.d0,53930.d0,54884.d0,55592.d0/
+     3 53267.d0,53505.d0,53930.d0,54884.d0,55952.d0/
 c
       data eapct/3*.10d0,20*.150d0/
 c
+      data phin/
+     1   157500.d0,160700.d0,
+     2   315000.d0,321400.d0/
+      data phout/
+     1   207500.d0,211715.d0,
+     2   415000.d0,423432.d0/
       data zbrmin/4*500.d0,550.d0,5*600.d0,650.d0,3*700.d0,
      & 3*750.d0,2*800.d0,2*850.d0,  900.d0,4*950.d0,2*1000.d0,
      & 4*1050.d0, 1100.d0/
 c
       data pinta    /.65,.40,.20,.10,.00/
       data almspf    /179500.d0,182500.d0,185400.d0,186300.d0,187800.d0,
-     &                191100.d0/
+     &                191100.d0,194800.d0/
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,
      &  1100.d0/
@@ -2130,39 +2140,39 @@ c
      &            1550.,1250.,1550.,1600.,1300.,1600.,1650.,1300.,1650./
       data edphls /4*40000.d0,2*41000.d0,42000.d0,43000.d0,45000.d0,
      &    47000.d0,  48000.d0,2*50000.d0,51000.d0,52000.d0,53000.d0,
-     &    54000.d0,2*55000.d0,  56000.d0,57000.d0/
+     &    54000.d0,2*55000.d0,  56000.d0,57000.d0,58000.d0/
       data edphhs /4*50000.d0, 2*51000.d0,52000.d0,53000.d0,55000.d0,
      &    57000.d0,  58000.d0, 2*60000.d0,61000.d0,62000.d0,63000.d0,
-     &    64000.d0,2*65000.d0,   66000.d0,67000.d0/
+     &    64000.d0,2*65000.d0,   66000.d0,67000.d0,68000.d0/
       data edphlm /4*80000.d0,   82000.d0,   83000.d0,   85000.d0, 
      &    87000.d0,  90000.d0,   94000.d0,   96000.d0,2*100000.d0,
      &   102000.d0, 104000.d0,  107000.d0,  108000.d0,2*110000.d0,
-     &   112000.d0, 114000.d0/
+     &   112000.d0, 114000.d0,  116000.d0/
       data edphhm /4*100000.d0, 102000.d0,  103000.d0,  105000.d0,
      &   107000.d0,  110000.d0, 114000.d0,  116000.d0,2*120000.d0,
      &   122000.d0,  124000.d0, 127000.d0,  128000.d0,  130000.d0,
-     &   131000.d0,  132000.d0, 134000.d0/
-      data hopelm/8*1000.d0,2*1100.d0,1200.d0,2*2500.d0,8*2000.d0/
+     &   131000.d0,  132000.d0, 134000.d0,  136000.d0/
+      data hopelm/8*1000.d0,2*1100.d0,1200.d0,2*2500.d0,9*2000.d0/
       data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,
      &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,
      &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0,
-     &       7500.d0,7600.d0/
+     &       7500.d0,7600.d0,  7700.d0/
       data almsep/
      &     3* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,
      &        31275.d0,    33125.d0,    34975.d0,    35475.d0,
      &        36225.d0,    37225.d0,    39375.d0,    40400.d0,
      &        41050.d0,    41700.d0,    41900.d0,    42250.d0,
-     &        54700.d0/
+     &       2*54700.d0/
       data amtsep/
      &     3*155000.d0, 8*165000.d0, 2*173000.d0, 3*191000.d0,
      &       200100.d0,   207500.d0,   214900.d0,   216900.d0,
      &       219900.d0,   223900.d0,   232500.d0,   238550.d0,
      &       242450.d0,   246250.d0,   247450.d0,   249450.d0,
-     &       718800.d0/
-      data amtage /16*14,2*18,11*24/
-c please change lawend to 2018 when 2018 update comes up 
+     &     2*718800.d0/
+      data amtage /16*14,2*18,12*24/
+c please change lawend to 2020 when 2020 update comes up 
       lawend = lawyr
-      if(lawyr.gt.2018) lawend = 2018
+      if(lawyr.gt.2019) lawend = 2019
       gencr = 0.
       xndx = xndxa(lawyr)
       datayr = int(data(103))
@@ -2179,7 +2189,7 @@ c  Marital status and sepret
       sepret=1
       if(mstat.eq.3.or.mstat.eq.6) sepret=2
       nfile = int(filing(mstat,1.,2.,3.,2.))
-      if(lawyr.le.2018) then
+      if(lawyr.le.lawend) then
         exema  = exem(lawyr)
         zbrmia = zbrmin(lawyr)
         zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
@@ -2197,27 +2207,19 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
 	if(lawyr.ge.1990) almspr = almsep(lawyr)
 	if(lawyr.ge.1990) amtsp = amtsep(lawyr)
       else
-        if(lawyr.eq.2019) then
-	  exema  = exem(lawyr)
-	  zbrmia = zbrmin(lawyr)
-          zbr=(zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind)
-          dylim = dy(lawyr)
-          dstdea = dstded(lawyr)
-        else
-          exema  = exem(2019)*xndx/xndxa(2019)
-	  zbrmia = zbrmin(2019)*xndx/xndxa(2019)
-          zbr=(zbrack(nfile,2019)/sepret+bbrack(nfile,2019)*blind)*
-     &     xndx/xndxa(2019)
-          dylim = dy(2019)*xndx/xndxa(2019)
-          dstdea = dstded(2019)*xndx/xndxa(2019)
-        endif
-        hplm = hopelm(2018)*xndx/xndxa(2018)
-        exds = exclds(2018)*xndx/xndxa(2018)
-	almspr = almsep(2018)*xndx/xndxa(2018)
-	amtsp = amtsep(2018)*xndx/xndxa(2018)
+        exema  = exem(lawend)*xndx/xndxa(lawend)
+        zbrmia = zbrmin(lawend)*xndx/xndxa(lawend)
+        zbr=(zbrack(nfile,lawend)/sepret+bbrack(nfile,lawend)*blind)*
+     &     xndx/xndxa(lawend)
+        dylim = dy(lawend)*xndx/xndxa(lawend)
+        dstdea = dstded(lawend)*xndx/xndxa(lawend)
+        hplm = hopelm(lawend)*xndx/xndxa(lawend)
+        exds = exclds(lawend)*xndx/xndxa(lawend)
+	almspr = almsep(lawend)*xndx/xndxa(lawend)
+	amtsp = amtsep(lawend)*xndx/xndxa(lawend)
       endif
 c normal numbers for EITC
-      if(lawyr.le.2019) then
+      if(lawyr.le.lawend) then
          do 998 i=0,3
          do 998 j=1,2
           crmaxa(i,j) = crmax(lawyr,i,j)
@@ -2229,9 +2231,9 @@ c normal numbers for EITC
       else
          do 999 i=0,3
          do 999 j=1,2
-          crmaxa(i,j) = crmax(2019,i,j)*xndx/xndxa(2019)
-          ymaxa (i,j) = ymax (2019,i,j)*xndx/xndxa(2019)
-          amaxa (i,j) = amax (2019,i,j)*xndx/xndxa(2019)
+          crmaxa(i,j) = crmax(lawend,i,j)*xndx/xndxa(lawend)
+          ymaxa (i,j) = ymax (lawend,i,j)*xndx/xndxa(lawend)
+          amaxa (i,j) = amax (lawend,i,j)*xndx/xndxa(lawend)
           rtb(lawyr,i) = rtbase(lawyr,i)
           rtl(lawyr,i) = rtless(lawyr,i)
 999      continue
@@ -2321,7 +2323,6 @@ c for joint returns
 	endif
       endif	
       ira = min(iramax,data(29))
-      if(data(1).le.-1) write(9,*) 'ira',ira,iramax
 c Other adjustments
       exagi = max(0.0d0,ti-15000.)
       dislim = 5200.-exagi
@@ -2331,10 +2332,7 @@ c Other adjustments
       if(disab.lt.data(25).and.dislim.gt.0) pdisab=1.
       amov = 0.
       if(lawyr.ge.1994) amov = data(26)
-      if(data(100).lt.0)extnd(87)=1
       if(extnd(87).gt.0) setax = data(43)
-      if(data(1).le.-1) write(9,*) 'setax',setax,disab,dislim
-
 c Earned income 
       earny = max(0.0d0,data(11) + d17 + data(21)-.5*setax)
       if(lawyr.eq.2011.or.lawyr.eq.2012) then 
@@ -2347,13 +2345,8 @@ c 2011-2012 -- 5.65% instead of 7.65%
           endif
       endif
       earned = earny
-      if(data(1).le.-1) write(9,*) 'setax,earny',setax,earny
-
 c Total adjustments
       adjust = disab+keogh+data(30)+data(62)+data(124)+amov+data(27)
-      
-      if(data(1).le.-1) 
-     & write(9,*)disab,keogh,data(30),data(62),data(124),amov,data(27)
       if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012) 
      & adjust = adjust+.5*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) then
@@ -2365,7 +2358,6 @@ c 2011-2012 -- 5.65% instead of 7.65%
 	  endif
       endif 
       agi = ti-adjust
-      if(data(1).le.-1)write(9,*)'agi,ti,adjust',agi,ti,adjust
 c rate (such as .2 times secondary earnings) (extnd(69))
 c maximum earning eligible for deduction     (extnd(70))
 c rate of clawback per 1000 of AGI           (extnd(71))
@@ -2611,7 +2603,7 @@ c Pease Limitations; no limitations 2018+
       deduc = max(0.0d0,deduc1+deduc2)
 c MSF wants a limit for itemized deductions
       if(extnd(61).gt.0) deduc = min(deduc,extnd(61)) 
-      if(lawyr.le.2018) then
+      if(lawyr.le.lawend) then
        c141 = zbrack(1,lawyr)
        if(gjtrra.ne.0.0d0.and.(mstat.eq.2.or.sepret.eq.2)) then
         if(lawyr.eq.2003) zbr= 7950.d0/sepret+bbrack(nfile,lawyr)*blind
@@ -2619,7 +2611,7 @@ c MSF wants a limit for itemized deductions
        endif
 c
       else
-       c141 = zbrack(1,2018) *xndx/xndxa(2018)
+       c141 = zbrack(1,lawend) *xndx/xndxa(lawend)
 c       if(nfile.eq.2.and.sepret.eq.1) then
 c          if(extnd(4).eq.1.and.lawyr.gt.2014) then
 c             zbr0=zbrack(1,2014)*2+bbrack(nfile,2014)*blind
@@ -2785,6 +2777,15 @@ c taxable income
       dedbus = 0.d0
 c 2018+ pass-through income qualifies for 20% deduction
       if(lawyr.ge.2018) then
+        nunmar = 1
+        if(data(2).eq.2) nunmar = 2
+	if(lawyr.le.lawend) then
+	     phin1 = phin(lawyr,nunmar)
+	     phout1 = phout(lawyr,nunmar)
+        else
+	     phin1 = phin(lawend,nunmar)*xndx/xndxa(lawend)
+	     phout1 = phout(lawend,nunmar)*xndx/xndxa(lawend)
+        endif
         cgain = max(0.d0,capgn)+data(176) 
 	sstbded = 0.d0
 	qbided = 0.d0
@@ -2795,17 +2796,11 @@ c 2018+ pass-through income qualifies for 20% deduction
 	   ratio = d211/(d211+d212)
            sstb = max(0.d0,d211 - .5*setax*ratio)
 c	   sstb = d211
-	   phin = 157500.d0
-           phout = 207500.d0
-           if(mstat.eq.2) then 
-             phin = 315000.d0
-	     phout = 415000.d0
-           endif
 c  sstb specified service trade or business 
 c  where principal asset is the reputation or skill  
            sstbded = .2*sstb
            sstbded = sstbded*(
-     &	   1-min(1.d0,max(0.d0,taxinc - phin)/(phout - phin)))
+     &	   1-min(1.d0,max(0.d0,taxinc - phin1/(phout1 - phin1))))
         endif
 	if(d212.gt.0.d0) then
 c  qbi  all other pass-through businesses
@@ -2986,9 +2981,9 @@ c  no regular tax, only amt
       if(extnd(16).gt.0.and.lawyr.ge.2000) taxbc = 0.
       amtpi2=amtpi**(lawyr-2001.0d0)
       almtax = 0.
-      if(lawyr.gt.2019) then
+      if(lawyr.gt.lawend) then
          excl = filing(mstat,71700.,111700.,71700.,55850.)*
-     & xndx/xndxa(2019)
+     & xndx/xndxa(lawend)
       else if(lawyr.eq.2019) then
          excl = filing(mstat,71700.,111700.,71700.,55850.)
       else if(lawyr.eq.2018) then
@@ -3040,9 +3035,13 @@ c AMT Exclusion Base Phaseout
      & phase = filing(mstat,119700.,159700.,119700.,79850.)
       if(lawyr.eq.2017) 
      & phase = filing(mstat,120700.,160900.,120700.,80450.)
-      if(lawyr.ge.2018) 
-     & phase = filing(mstat,500000.,1000000.,500000.,500000.)*
-     & xndx/xndxa(2018)
+      if(lawyr.eq.2018) 
+     & phase = filing(mstat,500000.,1000000.,500000.,500000.)
+      if(lawyr.eq.2019) 
+     & phase = filing(mstat,510300.,1020600.,510300.,510300.)
+      if(lawyr.gt.lawend) 
+     & phase = filing(mstat,510300.,1020600.,510300.,510300.)*
+     & xndx/xndxa(lawend)
       if(lawyr.lt.2018) then
            xitamt = deducp - 	 
      &    (data(50)+data(51)+misc+min(.025*agix,edical)+data(54))
@@ -3120,10 +3119,10 @@ c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)
       if(lawyr.ge.1990) then
-        if(lawyr.le.2018)  then
+        if(lawyr.le.lawend)  then
           nagep = amtage(lawyr)
         else
-          nagep = amtage(2018)
+          nagep = amtage(lawend)
         endif 
         n205 = data(205)
         if(n205.gt.0) then
@@ -3137,10 +3136,10 @@ c not reported primary taxpayer age but is a dependent
         endif 
       endif
       alminc = max(0.0d0,alminy-exclnt)
-      if(lawyr.ge.2013.and.lawyr.le.2018) then
+      if(lawyr.ge.2013.and.lawyr.le.lawend) then
          almsp = almspf(lawyr)
-      elseif (lawyr.gt.2018) then
-         almsp = almspf(2018)*xndx/xndxa(2018)
+      elseif (lawyr.gt.lawend) then
+         almsp = almspf(lawend)*xndx/xndxa(lawend)
       endif
       if (lawyr.ge.1997) then
 c	 g1250 = 0.
@@ -4425,22 +4424,28 @@ c
 c
       if (lawyr.eq.1994) then
          do 11 i=1,3
-11       ibeg(i) = ibeg94(i)
+         ibeg(i) = ibeg94(i)
+11       continue
          do 12 i=1,18
          toptab(i) = top94(i)
-12       tmrtab(i) = tmr94(i)
+         tmrtab(i) = tmr94(i)
+12       continue
       elseif (lawyr.eq.1995) then
          do 21 i=1,3
-21       ibeg(i) = ibeg95(i)
+         ibeg(i) = ibeg95(i)
+21       continue
          do 22 i=1,18
          toptab(i) = top95(i)
-22       tmrtab(i) = tmr95(i)
+         tmrtab(i) = tmr95(i)
+22       continue
       elseif (lawyr.eq.1996) then
          do 31 i=1,3
-31       ibeg(i) = ibeg96(i)
+         ibeg(i) = ibeg96(i)
+31       continue
          do 32 i=1,18
          toptab(i) = top96(i)
-32       tmrtab(i) = tmr96(i)
+         tmrtab(i) = tmr96(i)
+32       continue
       endif
 c
       itab = ibeg(nfile)
@@ -4526,28 +4531,36 @@ c
 c
       if (lawyr.eq.1997) then
          do 11 i=1,3
-11       ibeg(i) = ibeg97(i)
+         ibeg(i) = ibeg97(i)
+11       continue
          do 12 i=1,18
          toptab(i) = top97(i)
-12       tmrtab(i) = tmr97(i)
+         tmrtab(i) = tmr97(i)
+12       continue
       elseif (lawyr.eq.1998) then
          do 21 i=1,3
-21       ibeg(i) = ibeg98(i)
+         ibeg(i) = ibeg98(i)
+21       continue
          do 22 i=1,18
          toptab(i) = top98(i)
-22       tmrtab(i) = tmr98(i)
+         tmrtab(i) = tmr98(i)
+22       continue
       elseif (lawyr.eq.1999) then
          do 31 i=1,3
-31       ibeg(i) = ibeg99(i)
+         ibeg(i) = ibeg99(i)
+31       continue
          do 32 i=1,18
          toptab(i) = top99(i)
-32       tmrtab(i) = tmr99(i)
+         tmrtab(i) = tmr99(i)
+32       continue
       elseif (lawyr.eq.2000.or.egtrra.ne.1) then
          do 41 i=1,3
-41       ibeg(i) = ibeg00(i)
+         ibeg(i) = ibeg00(i)
+41       continue
          do 42 i=1,18
          toptab(i) = top00(i)*xndxa(lawyr)/xndxa(2000)
-42       tmrtab(i) = tmr00(i)
+         tmrtab(i) = tmr00(i)
+42       continue
       endif
 
       last1 = ibeg(1) + ibeg(3) - ibeg(2) - 1
@@ -4729,134 +4742,170 @@ c
       if(lawyr.ge.2013) nmax = 24
       if(lawyr.eq.2001) then
          do 11 i=1,3
-11       ibeg(i) = ibeg01(i)
+         ibeg(i) = ibeg01(i)
+11       continue
          do 12 i=1,21
          toptab(i) = top01(i)
          tmrtab(i) = tmr01(i)
 12       continue
       else if(lawyr.eq.2002) then
          do 21 i=1,3
-21       ibeg(i) = ibeg02(i)
+         ibeg(i) = ibeg02(i)
+21       continue
          do 22 i=1,21
          toptab(i) = top02(i)
-22       tmrtab(i) = tmr02(i)
+         tmrtab(i) = tmr02(i)
+22       continue
       else if(lawyr.eq.2003) then
          do 31 i=1,3
-31       ibeg(i) = ibeg03(i)
+         ibeg(i) = ibeg03(i)
+31       continue
          do 32 i=1,21
          toptab(i) = top03(i)
-32       tmrtab(i) = tmr03(i)
+         tmrtab(i) = tmr03(i)
+32       continue
       elseif(lawyr.eq.2004) then
          do 41 i=1,3
-41       ibeg(i) = ibeg04(i)
+         ibeg(i) = ibeg04(i)
+41       continue
          do 42 i=1,21
          toptab(i) = top04(i)
          tmrtab(i) = tmr04(i)
 42       continue
       elseif(lawyr.eq.2005) then
          do 51 i=1,3
-51       ibeg(i) = ibeg05(i)
+         ibeg(i) = ibeg05(i)
+51       continue
          do 52 i=1,21
          toptab(i) = top05(i)
          tmrtab(i) = tmr05(i)
 52       continue
       elseif(lawyr.eq.2006) then
          do 61 i=1,3
-61       ibeg(i) = ibeg06(i)
+         ibeg(i) = ibeg06(i)
+61       continue
          do 62 i=1,21
          toptab(i) = top06(i)
-62       tmrtab(i) = tmr06(i)
+         tmrtab(i) = tmr06(i)
+62       continue
       elseif(lawyr.eq.2007) then
          do 71 i=1,3
-71       ibeg(i) = ibeg07(i)
+         ibeg(i) = ibeg07(i)
+71       continue
          do 72 i=1,21
          toptab(i) = top07(i)
-72       tmrtab(i) = tmr07(i)
+         tmrtab(i) = tmr07(i)
+72       continue
       elseif(lawyr.eq.2008) then
          do 81 i=1,3
-81       ibeg(i) = ibeg08(i)
+         ibeg(i) = ibeg08(i)
+81       continue
          do 82 i=1,21
          toptab(i) = top08(i)
-82       tmrtab(i) = tmr08(i)
+         tmrtab(i) = tmr08(i)
+82       continue
       elseif(lawyr.eq.2009) then
          do 83 i=1,3
-83       ibeg(i) = ibeg09(i)
+         ibeg(i) = ibeg09(i)
+83       continue
          do 84 i=1,21
          toptab(i) = top09(i)
-84       tmrtab(i) = tmr09(i)
+         tmrtab(i) = tmr09(i)
+84       continue
       elseif(lawyr.eq.2010) then
          do 85 i=1,3
-85       ibeg(i) = ibeg10(i)
+         ibeg(i) = ibeg10(i)
+85       continue
          do 86 i=1,21
          toptab(i) = top10(i)
-86       tmrtab(i) = tmr10(i)
+         tmrtab(i) = tmr10(i)
+86       continue
       elseif(lawyr.eq.2011) then
           do 91 i=1,3
-91        ibeg(i) = ibeg11(i)
+          ibeg(i) = ibeg11(i)
+91        continue
           do 92 i=1,21
           toptab(i) = top11(i)
-92        tmrtab(i) = tmr11(i)
+          tmrtab(i) = tmr11(i)
+92        continue
       elseif(lawyr.eq.2012) then
           do 95 i=1,3
-95        ibeg(i) = ibeg12(i)
+          ibeg(i) = ibeg12(i)
+95        continue
           do 96 i=1,21
           toptab(i) = top12(i)
 96        tmrtab(i) = tmr12(i)
       elseif(lawyr.eq.2013) then
           do 901 i=1,3
-901       ibeg(i) = ibeg13(i) 
+          ibeg(i) = ibeg13(i)
+901       continue
           do 902 i=1,24
           toptab(i) = top13(i) 
-902       tmrtab(i) = tmr13(i)
+          tmrtab(i) = tmr13(i)
+902       continue
       elseif(lawyr.eq.2014) then
 c Federal Individual Income Tax Rates for 2014
           do 911 i=1,3
-911       ibeg(i) = ibeg14(i) 
+          ibeg(i) = ibeg14(i) 
+911       continue
           do 912 i=1,24
           toptab(i) = top14(i) 
-912       tmrtab(i) = tmr14(i)*(1+extnd(76)/100)
+          tmrtab(i) = tmr14(i)*(1+extnd(76)/100)
+912       continue
       elseif(lawyr.eq.2015) then
 c Federal Individual Income Tax Rates for 2015
           do 921 i=1,3
-921       ibeg(i) = ibeg15(i) 
+          ibeg(i) = ibeg15(i) 
+921       continue
           do 922 i=1,24
           toptab(i) = top15(i) 
-922       tmrtab(i) = tmr15(i)
+          tmrtab(i) = tmr15(i)
+922       continue
       elseif(lawyr.eq.2016) then
           do 931 i=1,3
-931       ibeg(i) = ibeg16(i) 
+          ibeg(i) = ibeg16(i) 
+931       continue
           do 932 i=1,24
           toptab(i) = top16(i) 
-932       tmrtab(i) = tmr16(i)
+          tmrtab(i) = tmr16(i)
+932       continue
       elseif(lawyr.eq.2017) then
 c Federal Individual Income Tax Rates for 2017
           do 941 i=1,3
-941       ibeg(i) = ibeg17(i) 
+          ibeg(i) = ibeg17(i) 
+941       continue
           do 942 i=1,24
           toptab(i) = top17(i) 
-942       tmrtab(i) = tmr17(i)
+          tmrtab(i) = tmr17(i)
+942       continue
       elseif(lawyr.eq.2018) then
 c Federal Individual Income Tax Rates for 2018
           do 951 i=1,3
-951       ibeg(i) = ibeg18(i) 
+          ibeg(i) = ibeg18(i) 
+951       continue
           do 952 i=1,24
           toptab(i) = top18(i)*xndxa(lawyr)/xndxa(2018) 
-952       tmrtab(i) = tmr18(i)*(1+extnd(76)/100)
+          tmrtab(i) = tmr18(i)*(1+extnd(76)/100)
+952       continue
       elseif(lawyr.ge.2019) then
 c Federal Individual Income Tax Rates for 2019+
           do 961 i=1,3
-961       ibeg(i) = ibeg19(i) 
+          ibeg(i) = ibeg19(i) 
+961       continue
           do 962 i=1,24
           toptab(i) = top19(i)*xndxa(lawyr)/xndxa(2019) 
-962       tmrtab(i) = tmr19(i)*(1+extnd(76)/100)
+          tmrtab(i) = tmr19(i)*(1+extnd(76)/100)
+962       continue
 	  do 971 j = 0,2
 	  tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(63)
           tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(64)
-971	  tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(65)
+ 	  tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(65)
+971       continue
 c extnd(45) - the top rate is extnd(45)
 	  if(extnd(45).gt.0) then
            do 934 j= 1,nmax
-934        tmrtab(j) = min(extnd(45),tmrtab(j))
+           tmrtab(j) = min(extnd(45),tmrtab(j))
+934        continue
           endif 
       endif
       if(extnd(46).gt.0) then
@@ -4865,12 +4914,14 @@ c extnd(46) adds a little to the 3 top bracket rates 2013+
            do 905 j= 0,2
              tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(46)
              tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(46)
-905          tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(46)
+             tmrtab(8+8*j) = tmrtab(8+8*j) + extnd(46)
+905        continue
         else 
 c extnd(46) adds a little to the 2 top bracket rates 2001-2012
            do 906 j= 0,2
              tmrtab(6+7*j) = tmrtab(6+7*j) + extnd(46)
-906          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
+             tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(46)
+906        continue
         endif
       endif
 c 15% rate bracket for joint returns as percentage of 15% for singles
@@ -4896,7 +4947,8 @@ c percentage points from the tax rate
       if(extnd(48).gt.0.and.lawyr.eq.2005) then
 c extnd48 changes the top rate a little for the year 2005
           do 999 j= 0,2
-999       tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
+          tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)
+999       continue
       endif
 c     cglong = max(0.0d0,ltg-data(138)-data(115))
       cglong = max(0.0d0,ltg-data(115))
@@ -5133,7 +5185,7 @@ c non-gain taxable income for 2004
         if(nfile.eq.1) then
           if(lawyr.le.2017) topbrk = toptab(23)
     	  if(lawyr.eq.2018)topbrk = 425800.d0
-      	  if(lawyr.ge.2019)topbrk = 434500*xndx/xndxa(2019)
+      	  if(lawyr.ge.2019)topbrk = 434550*xndx/xndxa(2019)
 	else if(nfile.eq.3) then   
           if(lawyr.le.2017)topbrk = toptab(15)
   	  if(lawyr.eq.2018)topbrk = 452400.d0
@@ -6381,7 +6433,7 @@ c  initialization ssmax
 c
       block data ssm
       implicit double precision (A-H,O-Z)
-      common /ssmaxa/ ssmax(1960:2025)
+      common /ssmaxa/ ssmax(1960:2029)
       data ssmax/
      6   4800.d0,   4800.d0,   4800.d0,   4800.d0,   4800.d0,
      6   4800.d0,   6600.d0,   6600.d0,   7800.d0,   7800.d0,
@@ -6395,8 +6447,8 @@ c
      &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
      & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
      & 118500.d0, 118500.d0, 127200.d0, 128400.d0, 132900.d0,
-     & 142500.d0, 148800.d0, 155100.d0, 161700.d0, 168300.d0,
-     & 175200.d0/
+     & 136800.d0, 141900.d0, 147600.d0, 153600.d0, 159300.d0,
+     & 165300.d0, 171300.d0, 177300.d0, 183600.d0, 190200.d0/
       end
 c
 c
@@ -6520,7 +6572,7 @@ c
      2 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      2 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
      2 15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     2 17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,5*19020.d0,
+     2 17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,5*19030.d0,
      3  6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      3 11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      3 13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,

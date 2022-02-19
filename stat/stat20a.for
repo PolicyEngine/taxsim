@@ -3657,16 +3657,29 @@ c---------------------------
            if(law.le.1993) then
              amt=max((xln12*.23)-statax,0.0d0)
            else if(law.ge.1994) then
-             amt    = max(min(xln12*.19,xprefs*.05)-inctax,0.0d0)
+	     if(law.le.2012) then
+               amt    = max(min(xln12*.19,xprefs*.05)-inctax,0.0d0)
 c amcred - Adjusted Net Connecticut Minimum Tax Credit since 1994
 c line 7 Form CT-1040 in 1994
-             amcred = min(xln12*.19,max((-amt),0.0d0))
+               amcred = min(xln12*.19,max((-amt),0.0d0))
+             else
+	      d22 = data(22)
+	      data(22) = 0.d0
+	      call nlaw(data,law)
+              data(22) = d22
+	      tamt = comnew(88) + comnew(89)
+	      amt1 = .19*(tamt - data(163))
+	      amt2 = .055*comnew(69)
+	      amtfin = min(amt1,amt2)
+	      amt = max(0.d0,statax-amtfin)
+              amcred = min(xln12*.19,amt)
+	     endif
            endif
          else
            amt=0.
          endif
-         statax = max(statax - amcred,0.0d0)
-         statax=  max(statax + amt   ,0.0d0)
+         statax = max(statax-amcred,0.0d0)
+         statax=  max(statax+amt   ,0.0d0)
       endif
 c Credit for property taxes paid on your primary residence and/or
 c motor vehicle : since 1996 year and not more than $100
@@ -9441,6 +9454,7 @@ c  Itemized Deductions
      &  xitded-max(comnew(23)-.3*ag,0.0d0))
       else if(law.ge.1987.and.law.le.2012) then
        xitded=comnew(24)*comnew(26)
+c      write(16,*) 'c24 c26',comnew(24),comnew(26)
       else if(law.ge.2013.and.law.le.2017) then
 c       xitded = comnew(30)*comnew(26)
 c 2013+ differences between federal and state xitded ded phaseout
@@ -9448,13 +9462,16 @@ c 2013+ differences between federal and state xitded ded phaseout
        if(law.eq.2013) sttax = max(sttax,data(52))
        casu = max(0.0d0,data(61)-100.)
        casu = max(0.0d0,casu-.1*max(0.d0,comnew(2)))
-       deduc1 = comnew(23)+sttax+data(51)+data(54)+data(56)+
+c       deduc1 = comnew(23)+sttax+data(51)+data(54)+data(56)+
+       deduc1 = comnew(23)+data(51)+data(54)+data(56)+
      & comnew(97)+data(66)
        deduc2 = casu+comnew(20)+data(53)
+c       write(16,*) 'deduc1 deduc2',deduc1,deduc2
        dlim1 = .03*max(0.0d0,comnew(2)-ph13)
        dlim2 = .8*max(0.0d0,deduc1-data(168))
        dedphs = min(dlim1,dlim2)
        deduc1 = deduc1 - dedphs
+c      write(16,*) 'deduc1 after phaseout in stat',deduc1
        xitded = max(0.0d0,deduc1+deduc2)
       else if(law.ge.2018) then
         sttax = min(10000.d0/sep,data(51)+data(50)+data(54))
@@ -9482,6 +9499,7 @@ c itemized deduction limitation
        endif
       endif
       deduc=max(stded,xitded)
+c      write(0,*) 'deduc stded xitded',deduc,stded,xitded
       taxinc = agi-deduc-exemp
 c      write(0,*) 'taxinc agi deduc exemp',taxinc,agi,deduc,exemp
 c Form M1 -- line 2 state income tax addition for itemizers
@@ -9534,9 +9552,11 @@ c line 1 of 2011-2013 Schedule M1M
 c If you took standard deduction on your federal return and
 c are filing married/sep or widow, you are required to add back
 c $1950/sep in 2011 or $2000/sep on 2012 or $2050/sep in 2013
-        if(comnew(26).eq.0.and.
-     &   (mst.eq.2.or.mst.eq.3.or.mst.eq.6.or.mst.eq.5)) 
-     &   taxinc = taxinc + stadd(law)/sep
+c looks like added 2000/sep and used an actual amount
+c        if(comnew(26).eq.0.and.
+c     &   (mst.eq.2.or.mst.eq.3.or.mst.eq.6.or.mst.eq.5)) 
+c     &   taxinc = taxinc + stadd(law)/sep
+c        write(0,*) 'taxinc stadd', taxinc,stadd(law)/sep
 c line 2 of 2011-2012 Schedule M1M -- worksheet line-by-line
 c if your AGI exceeds the applicable threshold, you are requered
 c to add back the amount that WOULD HAVE BEEN LIMITED under PRIOR

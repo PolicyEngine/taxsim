@@ -26,19 +26,19 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2021) EVERY YEAR
       hy=data(159)                                                              
       rent=data(160)                                                            
       comnew(74)=0.                                                             
-      id=int(abs(data(6)))                                                           
-                                                                                
-      if(id.le.0.or.id.gt.51) return                                            
-                                                                                
-      if(lawyr.lt.1977) then                                                    
-        write(0,*) 'State Tax Calculator available for years 1977+'              
-        return                                                                   
-      endif                                                                     
-                                                                                
+      id=int(abs(data(6))) 
+
       if(lawyr.eq.-99) then                                                     
          lawyr=lastat                                                           
          return                                                                 
       endif                                                                     
+
+      if(lawyr.lt.1977) then                                                    
+      write(*,*)'TAXSIM: State Tax Calculator available for 1977+'              
+        return                                                                   
+      endif                                                                     
+
+      if(id.le.0.or.id.gt.51) return                                            
                                                                                 
       flate = 1.                                                                
       law = lawyr                                                               
@@ -322,10 +322,8 @@ c data2=marital status if joint filing is allowed,otherwise 0.
       d2 = int(data2)                                                                
                                                                                 
 c This line is in here to avoid unused variable errors                          
-      if(d2.eq.543) then                                                        
-         write(0,*) n,'unused var'                                                 
-      continue                                                                  
-      endif                                                                     
+      n = n   
+      
       ajnt=1.                                                                   
       if(d2.eq.2.or.d2.eq.5)ajnt=2                                              
       y1=max(y/aif/ajnt,0.0d0)                                                  
@@ -3861,8 +3859,7 @@ c     Updated through 2021 (updated 02.23.2022)
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
      &earncr,credit,rt                                                          
-c      dimension tab99(8,2),tab00(7,2),tab98(7,2)                               
-      dimension tab99(7,2),tab00(6,2),tab98(6,2),tab09(7,2),tab12(7,2)          
+      dimension tab98(6,2),tab99(7,2),tab00(7,2),tab10(7,2),tab12(7,2)          
       dimension tab(2,17),tab77(17),tab79(17),tab80(17),tab14(7,2)              
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension data(255),comnew(255),xmp(1977:2021,3),ded(1977:1986),          
@@ -3886,15 +3883,6 @@ c  into the "tab" array(up to 1998).
      &          20000.0d0, 0.0d0, 25000.0d0, 0.0d0,30000.0d0, 0.0d0,            
      &          40000.0d0, 0.0d0, 50000.0d0, 0.0d0,75000.0d0, 0.0d0,            
      &         100000.0d0, 0.0d0,     1.e20, 0.0d0/                             
-c     data tab98 /   2000., 0.,  5000., 3.1, 10000., 4.86,                      
-c    & 20000., 5.8, 25000., 6.2,30000., 6.44,                                   
-c    & 1.e20, 6.9/                                                              
-c     data tab99 /   2000., 0.,  3000., 2.5,  5000., 2.6,                       
-c    & 10000., 4.3, 20000., 5.2, 25000., 5.6, 60000., 5.95,                     
-c    & 1.e20, 6.4/                                                              
-c     data tab00 /   2000., 0.,   5000., 2.2,                                   
-c    & 10000., 3.9, 20000., 4.8, 25000., 5.2, 60000., 5.55,                     
-c    & 1.e20, 5.95/                                                             
 c 1977                                                                          
       data tab77/1.6d0,2.2d0,3.3d0, 4.4d0, 5.5d0, 6.6d0, 7.7d0,                 
      &         3*8.8d0,9.3d0,9.9d0,12.1d0,13.2d0,15.4d0,16.5d0, 19.8d0/         
@@ -3906,10 +3894,6 @@ c 1980
       data tab80/1.4d0, 2.0d0,3.0d0,4.2d0,5.2d0, 6.2d0, 7.2d0,                  
      &           8.0d0, 8.2d0,8.4d0,8.8d0,9.4d0,11.0d0,12.2d0,                  
      &        3*13.5d0/                                                         
-c 1985                                                                          
-c      data tab85/1.3d0,1.8d0,2.6d0,3.8d0,4.7d0,5.6d0, 6.5d0,                   
-c     &           7.2d0,7.4d0,7.6d0,7.9d0,8.5d0,9.9d0,11.0d0,                   
-c     &        3*12.2d0/                                                        
 c 1985                                                                          
       data tab85/1.3d0,1.8d0,2.6d0,3.8d0,4.7d0,5.6d0, 6.5d0,                    
      &           7.2d0,7.4d0,7.6d0,7.9d0,8.5d0,9.9d0,                           
@@ -3934,11 +3918,12 @@ c 1999
       data tab99 /   1000.0d0, 2.50d0,  3000.0d0, 2.60d0, 8000.0d0,             
      & 4.30d0, 18000.0d0, 5.20d0, 23000.0d0, 5.60d0, 58000.0d0,                 
      & 5.950d0,1.e20, 6.40d0/                                                   
-c 2000                                                                          
-      data tab00 /   3000.0d0, 2.20d0,  8000.0d0, 3.90d0,18000.0d0,             
-     & 4.80d0, 23000.0d0, 5.20d0, 58000.0d0, 5.550d0, 1.e20, 5.950d0/           
-c 2009-2011                                                                     
-      data tab09 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,              
+c 2000-2009                                                                     
+      data tab00 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,              
+     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
+     & 5.550d0,1.e20, 5.950d0/                                                  
+c 2010-2011                                                                     
+      data tab10 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,              
      & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
      & 5.550d0,1.e20, 6.950d0/                                                  
 c 2012-2013                                                                     
@@ -4109,18 +4094,19 @@ c        dedw = max(.5*stded,xitdw)
              call look(tab99,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)              
              statax = min(statax,stath+statw)                                   
            endif                                                                
-      else if(law.ge.2000.and.law.le.2008) then                                 
-          call look(tab00,taxinc,6,n,statax,1.0d0,0.0d0,rt,data)                
+      else if(law.ge.2000.and.law.le.2009) then                                 
+          call look(tab00,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)
+c	  write(0,*) 'taxinc statax',taxinc,statax
           if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab00,taxinh,6,n,stath,1.0d0,0.0d0,rt,data)               
-            call look(tab00,taxinw,6,n,statw,1.0d0,0.0d0,rt,data)               
+            call look(tab00,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)               
+            call look(tab00,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)               
             statax = min(statax,stath+statw)                                    
           endif                                                                 
-      else if(law.ge.2009.and.law.le.2011) then                                 
-          call look(tab09,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)                
+      else if(law.ge.2010.and.law.le.2011) then                                 
+          call look(tab10,taxinc,7,n,statax,1.0d0,0.0d0,rt,data)                
           if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab09,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)               
-            call look(tab09,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)               
+            call look(tab10,taxinh,7,n,stath,1.0d0,0.0d0,rt,data)               
+            call look(tab10,taxinw,7,n,statw,1.0d0,0.0d0,rt,data)               
             statax = min(statax,stath+statw)                                    
           endif                                                                 
       else if(law.ge.2012.and.law.le.2013) then                                 
@@ -8487,13 +8473,13 @@ c dependent care expenses up to $4800 (2010+) for one child
             ch1 = min(data(64),2400.d0*ndep13)                                  
           else if(law.eq.2010.and.law.le.2020) then                                                                 
             ch1 = min(data(64),4800.d0*ndep13) 
-	  else if(law.ge.2021) then
-	    chcred =  min(data(64),240.d0*ndep13)
+          else if(law.ge.2021) then
+            chcred =  min(data(64),240.d0*ndep13)
           endif                                                                 
           earned = comnew(37)                                                   
           if(mst.ne.2) then                                                     
              ch1 = max(0.0d0,min(ch1,earned)) 
-	     chcred = max(0.0d0,min(chcred,earned)) 
+             chcred = max(0.0d0,min(chcred,earned)) 
           else if(mst.eq.2) then                                                
             earnww = max(0.d0,earned - data(85) - data(86))                     
             earnh = data(85) + earnww/2                                         
@@ -8511,7 +8497,7 @@ c qbi for primary taxpayer and spouse separate
      &        +earnww/2                                                         
             endif                                                               
             ch1 = max(0.0d0,min(ch1,earnh,earnw)) 
-	    chcred = max(0.0d0,min(chcred,earnh,earnw))
+            chcred = max(0.0d0,min(chcred,earnh,earnw))
           endif                                                                 
           ch = max(ch,ch1)      
       endif                                                                     
@@ -8940,24 +8926,20 @@ c 2001+ certain not separate taxpayers age 65+ may be eligible for a ref crd
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = min(.1*hymax,max(data(51),.25*data(160)))                       
-c         hycb = max(0.d0,binc - blind - ageex - depex)                         
-c         hycb = max(0.d0,agi+data(91)-blind-ageex-depex)                       
-         hycb = max(0.d0,agi+data(91)+data(41)-blind-ageex-depex)               
-c        write(0,*) 'hycb ',hycb                                                
-         if(hycb.le.hymax) then                                                 
-           cbcred = max(0.d0,ptax - .1*hycb)                                    
-         endif                                                                  
+c         ptax = min(.1*hymax,max(data(51),.25*data(160)))  
+         ptax = max(data(51),.25*data(160))
+         hycb = max(0.d0,agi+data(91)+data(41)-blind-ageex-depex)  
+c	 write(0,*) 'hycb hymax ptax',hycb,hymax,ptax
+	 if(hycb.le.hymax) then
+	   cbcred = max(0.d0,ptax - .1*hycb)
+	 endif
          cbcmax = cbmax(law)                                                    
-         cbcred = min(cbcmax,cbcred)                                            
+         cbcred = min(cbcmax,cbcred)
          statax = statax - cbcred                                               
-         credit = credit + cbcred                                               
-c       write(0,*) 'cbcred statax',cbcred,statax                                
-      endif                                                                     
-c      writE(0,*) 'statax ',int(statax)                                               
+         credit = credit + cbcred 
+c	 write(0,*) 'statax cbcred',statax,cbcred
+      endif 
       taxinc = taxbin + ainc + cinc  
-c      writE(0,*) 'taxinc taxbin ainc cinc',int(taxinc),taxbin,ainc,cinc                                               
-
       return                                                                    
       end                                                                       
 c  MICHIGAN                                                                     
@@ -18403,7 +18385,9 @@ c Social Security amount if taxed by Federal
         else                                                                    
           if(agi.le.2800) return                                                
         endif                                                                   
-      endif                                                                     
+      endif   
+c      write(0,*) '2 agi',agi
+
       if(law.le.1984) then                                                      
         ag=max(0.0d0,agi)                                                       
         stded=min(.1*ag*aif(law),aif(law)*500.*data(7))                         
@@ -18480,7 +18464,7 @@ c a federal law change not adopted by South Carolina
 c       if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))        
 c SC Phase-out Adjustment
         adjust = 0.d0
-        if(law.le.2017) then
+        if(law.le.2017.and.comnew(26).gt.0.d0) then
            xl4 = comnew(30)+comnew(68)*exem(law)
            xl7 = comnew(24)+comnew(83)
            adjust =  max(0.0d0,xl4 - xl7)
@@ -18511,7 +18495,6 @@ c     & taxinc,agi,tx,dedgan,add,exemp,adjust
         else if(law.ge.2002) then                                               
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,data)          
         endif                                                                   
-c       write(0,*) 'taxinc statax',taxinc,statax                                
                                                                                 
 c CREDITS !!!                                                                   
 c Child and dependent care Credit                                               
@@ -18580,7 +18563,7 @@ c  we assume all dividends from out of state.
       data rate/.05d0,.04d0,.03d0,.02d0,.01d0,.0d0/                             
 c This line is in here to avoid unused variable error                           
       if(comnew(2).lt.-65435.876) then                                         
-         write(0,*) 'unused var'                                                 
+         continue                                                 
       endif                                                                    
       rt=.06                                                                    
       if(law.ge.2016) rt = rate(law)                                            

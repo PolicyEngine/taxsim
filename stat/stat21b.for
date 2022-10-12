@@ -34,7 +34,8 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2021) EVERY YEAR
       endif                                                                     
 
       if(lawyr.lt.1977) then                                                    
-      write(*,*)'TAXSIM: State Tax Calculator available for 1977+'              
+        write(0,*) 
+     &	'TAXSIM: State Tax Calculator available for years 1977+'              
         return                                                                   
       endif                                                                     
 
@@ -8930,9 +8931,9 @@ c         ptax = min(.1*hymax,max(data(51),.25*data(160)))
          ptax = max(data(51),.25*data(160))
          hycb = max(0.d0,agi+data(91)+data(41)-blind-ageex-depex)  
 c	 write(0,*) 'hycb hymax ptax',hycb,hymax,ptax
-	 if(hycb.le.hymax) then
-	   cbcred = max(0.d0,ptax - .1*hycb)
-	 endif
+         if(hycb.le.hymax) then
+            cbcred = max(0.d0,ptax - .1*hycb)
+         endif
          cbcmax = cbmax(law)                                                    
          cbcred = min(cbcmax,cbcred)
          statax = statax - cbcred                                               
@@ -18464,7 +18465,7 @@ c a federal law change not adopted by South Carolina
 c       if(law.ge.2008.and.data(51).gt.0)add = min(500*data(7),data(51))        
 c SC Phase-out Adjustment
         adjust = 0.d0
-        if(law.le.2017.and.comnew(26).gt.0.d0) then
+        if((law.ge.1987.and.law.le.2017).and.comnew(26).gt.0.d0) then
            xl4 = comnew(30)+comnew(68)*exem(law)
            xl7 = comnew(24)+comnew(83)
            adjust =  max(0.0d0,xl4 - xl7)
@@ -18495,7 +18496,7 @@ c     & taxinc,agi,tx,dedgan,add,exemp,adjust
         else if(law.ge.2002) then                                               
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,data)          
         endif                                                                   
-                                                                                
+                                                                               
 c CREDITS !!!                                                                   
 c Child and dependent care Credit                                               
         chcr = 0.                                                               

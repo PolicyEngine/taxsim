@@ -2809,7 +2809,7 @@ c  sstb specified service trade or business
 c  where principal asset is the reputation or skill  
            sstbded = .2*sstb*perc2
         endif
-c data(213) S-Corp income,data(216)wages to employees, data(217)assets
+c data(213) S-Corp income
         if(data(213).gt.0.d0) then
           tentded = .2d0*data(213)
 c	  wasset = max(.5*data(216),.25*data(216)+.025*data(217))

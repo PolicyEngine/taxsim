@@ -4057,7 +4057,7 @@ c since 1996 only personal exemption credit exists, no exemptions
 c      write(0,*) 'taxinc agi deduc exemp',taxinc,agi,deduc,exemp               
 c According to the Tax Table, taxes for taxable income 0-$2000 are 0            
 c for all income levels                                                         
-      if(law.ge.1997.and.law.le.2008) taxinc = max(0.0d0,taxinc - 2000)         
+c      if(law.ge.1997.and.law.le.2008) taxinc = max(0.0d0,taxinc - 2000)         
       if(mst.eq.2.and.agi.gt.0) then                                            
         agih = max(data(85),data(86))+.5*(agi - data(11))                       
         agiw = agi-agih                                                         
@@ -4069,10 +4069,10 @@ c        dedw = max(.5*stded,xitdw)
          dedw = deduc - dedh                                                    
         taxinh=max(0.0d0,agih-dedh-.5*exemp)                                    
         taxinw=max(0.0d0,agiw-dedw-.5*exemp)                                    
-        if(law.ge.1997.and.law.le.2008) then                                    
-          taxinh=max(0.0d0,taxinh- 2000.)                                       
-          taxinw=max(0.0d0,taxinw -2000.)                                       
-        endif                                                                   
+c        if(law.ge.1997.and.law.le.2008) then                                    
+c          taxinh=max(0.0d0,taxinh- 2000.)                                       
+c          taxinw=max(0.0d0,taxinw -2000.)                                       
+c        endif                                                                   
       endif                                                                     
       if(law.le.1996) then                                                      
           call look(tab,taxinc,17,n,statax,1.0d00,0.0d0,rt,data)                
@@ -10172,13 +10172,17 @@ c child care credit: refundable
      &    (comnew(2).le.cymax(law,deps).and.law.ge.2017)) then                  
          cost=0.                                                                
         if(law.le.1980) then                                                    
-          cost=comnew(53)/2.                                                    
+c          cost=comnew(53)/2.    
+	   cost=comnew(197)/2.                                                    
         else if(law.eq.1981) then                                               
-          cost=comnew(53)                                                       
+c          cost=comnew(53)     
+           cost=comnew(197)                                                    
         else if(law.eq.1982.or.law.eq.1983) then                                
-          cost=.2*comnew(53)                                                    
+c          cost=.2*comnew(53)  
+           cost=.2*comnew(197)                                                    
         else if((law.ge.1984.and.law.le.2012).or.law.ge.2014)   then            
-          cost=comnew(53)                                                       
+c          cost=comnew(53)
+          cost=comnew(197)   
         else if(law.eq.2013) then                                               
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
@@ -10196,7 +10200,7 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
           cost = chr*child                                                      
         endif                                                                   
         if(law.ge.2017) then                                                    
-           over = max(0.d0,comnew(2) - cded(law))                               
+           over = max(0.d0,comnew(2) - cded(law)) 
         else                                                                    
            over=max(0.0d0,hy-cded(law))                                         
            cost=min(cost,cmax(law,deps))                                        
@@ -16015,8 +16019,14 @@ c 2001-8
            call look(tab01s,taxinc,5,n,statax,aif(law),0.0d0,rt,data)           
          else if(mst.eq.4.or.mst.eq.7) then                                     
            call look(tab01h,taxinc,5,n,statax,aif(law),0.0d0,rt,data)           
-         else                                                                   
-          call look(tab01m,taxinc,5,n,statax,aif(law),-data(2),rt,data)         
+         else   
+	  if(mst.eq.2) 
+     &     call look(tab01m,taxinc,5,n,statax,aif(law),0.0d0,rt,data)
+          if(mst.eq.3.or.mst.eq.6) then
+	    taxy = taxinc*2
+            call look(tab01m,taxy,5,n,stax,aif(law),0.0d0,rt,data)
+	    statax = stax/2
+	  endif
          endif                                                                  
         else if(law.ge.2009.and.law.le.2010) then                               
 c 2009-10                                                                       

@@ -16743,7 +16743,7 @@ c ded from schedule 511-e
       data tss07/                                                               
      &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
      &     4900.0d0, 3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                   
-     &        1.e20, 6.25d0/                                                    
+     &        1.e20, 5.65d0/                                                    
       data tss08/                                                               
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
@@ -16762,7 +16762,7 @@ c ded from schedule 511-e
       data tmm07/                                                               
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
-     &        1.e20, 6.25d0/                                                    
+     &        1.e20, 5.65d0/                                                    
       data tmm08/                                                               
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
@@ -19522,7 +19522,7 @@ c Taxpayer's and spouse AGI have proportions .696:.304
      &   max(0.0d0,data(21))-.5*comnew(175)                                     
          wife = data(211)+data(212)+data(86) + .5*othinc                        
          husb = data(214)+data(215)+data(85) + .5*othinc                        
-         wife = min(wife,husb)                                                  
+         amin = min(wife,husb)                                                  
 c Age deduction                                                                 
          agedw = 0.                                                             
          nagew = 0                                                              
@@ -19530,17 +19530,17 @@ c Age deduction
          if(data(9).gt.0) then                                                  
             agedw = 12000.                                                      
             nagew = 1                                                           
-         endif                                                                  
+         endif 
          if(data(10).gt.0) nbliw = 1                                            
-         taxy23 = max(0.0d0,wife - agedw -.5*comnew(79)-xmp(law)-               
+         taxy23 = max(0.0d0,amin - agedw -.5*comnew(79)-xmp(law)-               
      &   800*(nagew+nbliw))                                                     
          taxy24 = max(0.0d0,taxinc - taxy23)                                    
          taxy25 = taxinc/2                                                      
-         taxy26 = min(taxy23,taxy25)                                            
+         taxy26 = min(taxy23,taxy25) 
          call look(tab,taxy26,4,n,stat26,1.0d00,0.0d0,rt,data)                  
-         taxy27 = max(taxy24,taxy25)                                            
+         taxy27 = max(taxy24,taxy25)
          call look(tab,taxy27,4,n,stat27,1.0d00,0.0d0,rt,data)                  
-         twocrd = max(0.d0,statax - stat26 - stat27)                            
+         twocrd = max(0.d0,statax - stat26 - stat27)  
          twocrd = min(259.d0,twocrd)                                            
          statax = max(0.d0,statax - twocrd)                                     
       endif                                                                     

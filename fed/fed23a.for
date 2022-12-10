@@ -4090,7 +4090,7 @@ c      taxsoi = taxaft - eitc + rrcred
       implicit double precision(a-h,o-z)                                        
       dimension d(255)                                                          
       common/newshr/c(255)                                                      
-      common/calc/st(13)                                                        
+      common/calc/st(12)                                                        
       save krec                                                                 
       data krec/0/                                                              
       krec = krec + 1                                                           

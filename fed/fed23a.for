@@ -18,6 +18,7 @@ c   11/18/2021 2022 actual numbers https://taxfoundation.org/2022-tax-brackets/
 c   11/19/2021 2021 disqualified invest income is up to $10000(from $3650 in 202
 c   01/20/2022 2021 Recovery Rebate Credit                                      
 c   09/12/2022 2014+ Premium Tax Credit
+c   11/22/2022 2023 actual numbers https://taxfoundation.org/2023-tax-brackets/
 c   ****************************************************************************
 c                                                                               
       subroutine nlaw(data,lawyr)                                               
@@ -38,7 +39,7 @@ c
       mstat = int(data(2))                                                           
       if (mstat.lt.1.or.mstat.gt.7) then                                        
         write(*,*) 'Marital Status must be in range [1..7] '                      
-        write(*,*) 'Year',data(103),' Value',mst,' Record',data(100)           
+        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)           
       continue                                                                  
       endif                                                                     
 c      data(3) = 1.                                                             
@@ -51,7 +52,7 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       if (lawyr.le.1976) call law60(data,lawyr)                                 
       if (lawyr.ge.1977.and.lawyr.le.1986) call law79(data,lawyr)               
       if (lawyr.ge.1987.and.lawyr.le.2023) call law87(data,lawyr)               
-      if(comnew(29).eq.0.) comnew(100)=0.                                       
+      if(int(comnew(29)).eq.0) comnew(100)=0.                                       
       if(i.gt.0) data(i) = datai                                                
 c                                                                               
       return                                                                    
@@ -185,7 +186,12 @@ c
       oas1 = 0.                                                                 
       oas2 = 0.                                                                 
       hi1 = 0.                                                                  
-      hi2 = 0.                                                                  
+      hi2 = 0.
+      oasb1 = 0.
+      oasb2 = 0.                 
+      hib1 = 0.
+      hib2 = 0.
+
       smax = ssmax(lawyr)                                                       
       if(lawyr.le.2023) then                                                    
         owrate = 2.*(trate(lawyr)-hrate(lawyr))                                 
@@ -325,12 +331,13 @@ c      setax = bussst + busmed
       if(mstat.eq.2) busmed  = busmd1 + busmd2                                  
       setax = busss1 + busss2 + busmed                                          
 c Primary taxpayer Social Security and Medicare taxes                           
-      comnew(183) = fica1+busss1+busmd1                                         
+      comnew(183) = fica1+busss1+busmd1 
+c      write(0,*) 'fica1 busss1 busmd1 c183',fica1,busss1,busmd1,
+c     &comnew(183)                     
 c Secondary taxpayer Social Security and Medicare taxes                         
       comnew(184) = fica2+busss2+busmd2                                         
-c      write(0,*) 'fica1+busss1+busmd1',fica1,busss1,busmd1                     
-c      write(0,*) 'fica2+busss2+busmd2',fica2,busss2,busmd2                     
-                                                                                
+c      write(0,*) 'fica2 busss2 busmd2 c184',fica2,busss2,busmd2,
+c     &comnew(184)                                                                                
 c Total SE TAXES                                                                
       comnew(175) = setax                                                       
 c Self-Employment Income Imputation based on data(43)                           
@@ -623,7 +630,7 @@ c
          nfile1 = nfile                                                         
       endif                                                                     
 c Don't itemize unless this is a benefit                                        
-      if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.le.0) then                  
+      if(cded.gt.0.and.taxinc.le.0.and.agi-amex-zbr.le.0) then                  
          cded = 0.                                                              
          deduc= 0.                                                              
          excess =0.                                                             
@@ -868,7 +875,7 @@ c Charitable contributions marginal rate
       endif                                                                     
 c Marginal rate for zbr for years before 1976                                   
       rzbr=0                                                                    
-      if(cded.lt.1.and.calt.ne.2.and.pira.eq.0) then                            
+      if(cded.lt.1.and.int(calt).ne.2.and.pira.eq.0) then                            
        if (lawyr.eq.1976.and.                                                   
      &     ((nfile.eq.2.and.2800./sepret.gt..16*agix.and.                       
      &   .16*agix.gt.2100./sepret).or.(nfile.ne.2.and.                          
@@ -914,7 +921,7 @@ c Medical deduction marginal rate
        endif                                                                    
       endif                                                                     
       rate=rgrate+rira+rdical-rchar-rzbr                                        
-      if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.                      
+      if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
      & and.pira.eq.0) then                                                      
          rate=garb1*100*(1+pdical*.03-pchar*.5)                                 
          if(lawyr.ge.1977)                                                      
@@ -923,7 +930,7 @@ c Medical deduction marginal rate
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
-      if((calt.eq.2.or.calt.eq.3).and.agi.gt.0) then                            
+      if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
 c        f= (taxinc+psinc)/agi -taxinc*psinc/(agi*agi)                          
 c        retax=(f*(regrat-z+.5)+(1-f)*regrat)*100                               
@@ -938,7 +945,7 @@ c    &(agi*agi))
          retax=100*(regrat-z+.5+(z-.5)*((agi-psinc)*(agi-taxinc)/               
      &(agi*agi)+rpref))                                                         
 c        if(lawyr.eq.1979.and.regrat.eq.z) retax=100*(regrat-z+.5)              
-         if(calt.eq.3)                                                          
+         if(int(calt).eq.3)                                                          
      &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
          if(pira.eq.0) rate=retax*(1+pdical*.03-pchar*.5)                       
          if(pira.eq.1) rate=retax+rira                                          
@@ -1721,16 +1728,16 @@ c        altax = regtax - acgsav
          calt = 4                                                               
       endif                                                                     
       taxbc = altax                                                             
-      if(lawyr.le.1981.and.calt.eq.1.and.acgtax.lt.regtax.                      
+      if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
      & and.pira.eq.0) rate=garb*100*(1+pdical*.03-pchar*.5+punemp*.5)           
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
-      if((calt.eq.2.or.calt.eq.3).and.agi.gt.0) then                            
+      if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
          retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/                
      &(agi*agi))                                                                
-         if(calt.eq.3)                                                          
+         if(int(calt).eq.3)                                                          
      &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
@@ -2080,24 +2087,22 @@ c
      1  13230.d0,13420.d0,13550.d0,13670.d0,13860.d0,13960.d0,14380.d0,
      1  3*14860.d0,
      2  4620.d0,4670.d0,2*4780.d0,4810.d0,4970.d0,5080.d0,3*5150.d0/
-
-
       data eapct/3*.10d0,20*.150d0/                                             
       data phctch/6*200000.d0/                                                  
       data phctcm/6*400000.d0/                                                  
       data phin/                                                                
-     1   157500.d0,160700.d0,163300.d0,164900.d0,2*170050.d0,                   
-     2   315000.d0,321400.d0,326600.d0,329800.d0,2*340100.d0/                   
+     1   157500.d0,160700.d0,163300.d0,164900.d0,170050.d0,182100.d0,                   
+     2   315000.d0,321400.d0,326600.d0,329800.d0,340100.d0,364200.d0/                   
       data phout/                                                               
-     1   207500.d0,210700.d0,213300.d0,214900.d0,2*220500.d0,                            
-     2   415000.d0,421400.d0,426600.d0,429800.d0,2*440100.d0/                             
+     1   207500.d0,210700.d0,213300.d0,214900.d0,220500.d0,232100.d0,                            
+     2   415000.d0,421400.d0,426600.d0,429800.d0,440100.d0,464200.d0/                             
       data zbrmin/4*500.d0,550.d0,5*600.d0,650.d0,3*700.d0,                     
      & 3*750.d0,2*800.d0,2*850.d0,  900.d0,4*950.d0,2*1000.d0,                  
      & 4*1050.d0, 5*1100.d0/                                                    
       data pinta    /.65,.40,.20,.10,.00/                                       
       data almspf    /179500.d0,182500.d0,185400.d0,186300.d0,187800.d0,        
      &                191100.d0,194800.d0,197900.d0,199900.d0,                  
-     &              2*206100.d0/                                                
+     &                206100.d0,220700.d0/                                                
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
      &  5*1100.d0/                                                              
@@ -2142,21 +2147,23 @@ c
      &        31275.d0,    33125.d0,    34975.d0,    35475.d0,                  
      &        36225.d0,    37225.d0,    39375.d0,    40400.d0,                  
      &        41050.d0,    41700.d0,    41900.d0,    42250.d0,                  
-     &        54700.d0,    55850.d0,    56700.d0, 3* 57300.d0/                  
+     &        54700.d0,    55850.d0,    56700.d0,    57300.d0,
+     &        59050.d0,    63250.d0/                  
       data amtsep/                                                              
      &     3*155000.d0, 8*165000.d0, 2*173000.d0, 3*191000.d0,                  
      &       200100.d0,   207500.d0,   214900.d0,   216900.d0,                  
      &       219900.d0,   223900.d0,   232500.d0,   238550.d0,                  
      &       242450.d0,   246250.d0,   247450.d0,   249450.d0,                  
-     &       718800.d0,   733700.d0, 4*745200.d0/                               
+     &       718800.d0,   733700.d0,   745200.d0,   752800.d0,
+     &       776100.d0,   831150.d0 /                               
 c      data amtage /16*14,2*18,14*24/                                           
       data amtage /16*14,2*18,10*24,6*0/                                        
       data uithrs /22*0.d0,2400.d0,10*0.d0,10200.d0,3*0.d0/                     
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
-c that would have applied in 2019 (and retroactively in 2018) to certain childre
-c please change lawend to 2023 when 2023 update comes up  
+c that would have applied in 2019 (and retroactively in 2018) to certain children
+c please change lawend to 2024 when 2024 update comes up  
       lawend = lawyr                                                            
-      if(lawyr.gt.2022) lawend = 2022                                           
+      if(lawyr.gt.2023) lawend = 2023                                           
       gencr = 0.                                                                
       xndx = xndxa(lawyr)                                                       
       datayr = int(data(103))                                                   
@@ -2805,8 +2812,8 @@ c  where principal asset is the reputation or skill
 c           write(0,*) 'perc1 perc2 sstb',perc1,perc2,sstb                      
                                                                                 
            sstbde = .2*sstb                                                     
-c          write(0,*) '1 sstbde',sstbde                                         
-           sstbde = sstbde*perc2                                                
+c           write(0,*) '1 sstbde',sstbde                                         
+c           sstbde = sstbde*perc2                                                
 c          write(0,*) '2 sstbded',sstbde                                        
         endif                                                                   
         if(d211.gt.0.d0) then                                                   
@@ -2825,7 +2832,6 @@ c          write(0,*) d211,setax,ratio
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c      write(0,*) 'secded taxinc',secded,taxinc
 c Don't itemize unless this is a benefit                                        
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
      &             data(4).eq.-2)then                                           
@@ -2997,8 +3003,10 @@ c  no regular tax, only amt
       amtpi2=amtpi**(lawyr-2001.0d0)                                            
       almtax = 0.                                                               
       if(lawyr.gt.lawend) then                                                  
-         excl = filing(mstat,75900.,118100.,75900.,59050.)*                     
-     & xndx/xndxa(lawend)                                                       
+         excl = filing(mstat,81300.,126500.,75900.,63250.)*                     
+     & xndx/xndxa(lawend) 
+      else if(lawyr.eq.2023) then                                               
+         excl = filing(mstat,81300.,126500.,75900.,63250.)                      
       else if(lawyr.eq.2022) then                                               
          excl = filing(mstat,75900.,118100.,75900.,59050.)                      
       else if(lawyr.eq.2021) then                                               
@@ -3066,8 +3074,10 @@ c AMT Exclusion Base Phaseout
      & phase = filing(mstat,523600.,1047200.,523600.,523600.)                   
       if(lawyr.eq.2022)                                                         
      & phase = filing(mstat,539900.,1079800.,539900.,539900.)                   
+      if(lawyr.eq.2023)                                                         
+     & phase = filing(mstat,578150.,1156300.,578150.,578150.)                   
       if(lawyr.gt.lawend)                                                       
-     & phase = filing(mstat,539900.,1079800.,539900.,539900.)*                  
+     & phase = filing(mstat,578150.,1156300.,578150.,578150.)*                  
      & xndx/xndxa(lawend)                                                       
       if(lawyr.lt.2018) then                                                    
            xitamt = deducp -                                                    
@@ -3330,7 +3340,8 @@ c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax
             if(lawyr.eq.2019)topbrk = 434550.d0                                 
             if(lawyr.eq.2020)topbrk = 441450.d0                                 
             if(lawyr.eq.2021)topbrk = 445850.d0                                 
-            if(lawyr.ge.2022)topbrk = 459750*xndx/xndxa(2022)                   
+            if(lawyr.eq.2022)topbrk = 459750.d0
+            if(lawyr.ge.2023)topbrk = 492300*xndx/xndxa(2023)
           else if(nfile.eq.3) then                                              
             if(lawyr.eq.2013)topbrk = 425000.d0                                 
             if(lawyr.eq.2014)topbrk = 432200.d0                                 
@@ -3341,7 +3352,8 @@ c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax
             if(lawyr.eq.2019)topbrk = 461700.d0                                 
             if(lawyr.eq.2020)topbrk = 469050.d0                                 
             if(lawyr.eq.2021)topbrk = 473750.d0                                 
-            if(lawyr.ge.2022)topbrk = 488500*xndx/xndxa(2022)                   
+            if(lawyr.eq.2022)topbrk = 488500.d0
+            if(lawyr.ge.2023)topbrk = 523050*xndx/xndxa(2023)                     
           else                                                                  
             if(lawyr.eq.2013)topbrk = 450000.d0/sepret                          
             if(lawyr.eq.2014)topbrk = 457600.d0/sepret                          
@@ -3352,8 +3364,9 @@ c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax
             if(lawyr.eq.2019)topbrk = 488850.d0/sepret                          
             if(lawyr.eq.2020)topbrk = 496600.d0/sepret                          
             if(lawyr.eq.2021)topbrk = 501600.d0/sepret                          
-            if(lawyr.ge.2022)topbrk =(517200.d0/sepret)*xndx/                   
-     &       xndxa(2022)                                                        
+            if(lawyr.eq.2022)topbrk = 517200.d0/sepret
+            if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/
+     &   xndxa(2023)         
           endif                                                                 
 c amt income calculation (form 6251)                                            
           schd7 = max(0.0d0, taxinc - ltg)                                      
@@ -3851,9 +3864,11 @@ c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
            if(ideps.gt.2.and.tenpct.lt.precrd-chcred)                           
      &chcr1 = min(precrd-chcred,max(tenpct,max(0.0d0,ssmtax-earncr)))           
         endif                                                                   
-        if(lawyr.ge.2018.and.lawyr.ne.2021) then                                
+        if(lawyr.ge.2018.and.lawyr.ne.2021) then
+c max for aditional child tax credit -- refch	
           refch = 1400.d0                                                       
-          if(lawyr.eq.2022) refch = 1500.d0                                     
+          if(lawyr.eq.2022) refch = 1500.d0 
+          if(lawyr.eq.2023) refch = 1600.d0	  
           xl5 = min(precrd - chcred,refch*ideps)                                
           xl8 = tenpct                                                          
           if(ideps*refch.lt.4200.d0) then                                       
@@ -4854,7 +4869,8 @@ c
       common /tab19/ top19(24),tmr19(24),ibeg19(3)                              
       common /tab20/ top20(24),tmr20(24),ibeg20(3)                              
       common /tab21/ top21(24),tmr21(24),ibeg21(3)                              
-      common /tab22/ top22(24),tmr22(24),ibeg22(3)                              
+      common /tab22/ top22(24),tmr22(24),ibeg22(3) 
+      common /tab23/ top23(24),tmr23(24),ibeg23(3)   
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /newshr/comnew(255)                                                
@@ -5042,15 +5058,24 @@ c Federal Individual Income Tax Rates for 2021
           toptab(i) = top21(i)                                                  
           tmrtab(i) = tmr21(i)                                                  
 982       continue                                                              
-      elseif(lawyr.ge.2022) then                                                
-c Federal Individual Income Tax Rates for 2022+                                 
+      elseif(lawyr.eq.2022) then                                                
+c Federal Individual Income Tax Rates for 2022                                 
           do 991 i=1,3                                                          
           ibeg(i) = ibeg22(i)                                                   
 991       continue                                                              
           do 992 i=1,24                                                         
-          toptab(i) = top22(i)*xndxa(lawyr)/xndxa(2022)                         
-          tmrtab(i) = tmr22(i)*(1+extnd(76)/100)                                
+          toptab(i) = top22(i)                         
+          tmrtab(i) = tmr22(i)                               
 992       continue                                                              
+      elseif(lawyr.ge.2023) then                                                
+c Federal Individual Income Tax Rates for 2023+                                 
+          do 993 i=1,3                                                          
+          ibeg(i) = ibeg22(i)                                                   
+993       continue                                                              
+          do 994 i=1,24                                                         
+          toptab(i) = top22(i)*xndxa(lawyr)/xndxa(2023)                         
+          tmrtab(i) = tmr22(i)*(1+extnd(76)/100)                                
+994       continue                                                              
           do 1001 j = 0,2                                                       
           tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(63)                             
           tmrtab(7+8*j) = tmrtab(7+8*j) + extnd(64)                             
@@ -5062,6 +5087,7 @@ c extnd(45) - the top rate is extnd(45)
            tmrtab(j) = min(extnd(45),tmrtab(j))                                 
 934        continue                                                             
           endif                                                                 
+
       endif                                                                     
       if(extnd(46).gt.0) then                                                   
         if(lawyr.ge.2013) then                                                  
@@ -5142,7 +5168,8 @@ c brac15 definition
           if(lawyr.eq.2019) brac15 = 39375.d0                                   
           if(lawyr.eq.2020) brac15 = 40000.d0                                   
           if(lawyr.eq.2021) brac15 = 40400.d0                                   
-          if(lawyr.ge.2022) brac15 = 41675*xndx/xndxa(2022)                     
+          if(lawyr.eq.2022) brac15 = 41675.d0   
+ 	  if(lawyr.ge.2023) brac15 = 44625*xndx/xndxa(2023) 
       else if(nfile.eq.3) then                                                  
           brac15 = toptab(10)                                                   
           if(lawyr.ge.2013.and.lawyr.le.2017) brac15 = toptab(11)               
@@ -5150,14 +5177,16 @@ c brac15 definition
           if(lawyr.eq.2019) brac15 = 52750.d0                                   
           if(lawyr.eq.2020) brac15 = 53600.d0                                   
           if(lawyr.eq.2021) brac15 = 54100.d0                                   
-          if(lawyr.ge.2022) brac15 = 55800*xndx/xndxa(2022)                     
+          if(lawyr.eq.2022) brac15 = 55800.d0 
+          if(lawyr.ge.2023) brac15 = 59750*xndx/xndxa(2023)
       else                                                                      
           if(lawyr.le.2017) brac15 = toptab(3)/sepret                           
           if(lawyr.eq.2018) brac15 = 77200.d0/sepret                            
           if(lawyr.eq.2019) brac15 = 78750.d0/sepret                            
           if(lawyr.eq.2020) brac15 = 80000.d0/sepret                            
           if(lawyr.eq.2021) brac15 = 80800.d0/sepret                            
-          if(lawyr.ge.2022) brac15 = (83350.d0/sepret)*xndx/xndxa(2022)         
+          if(lawyr.eq.2022) brac15 = 83350.d0/sepret
+          if(lawyr.ge.2023) brac15 = (89250.d0/sepret)*xndx/xndxa(2023)         
       endif                                                                     
 c Capital Gain rates definition                                                 
       cgrat1 = .1*cgmul                                                         
@@ -5352,21 +5381,24 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2019)topbrk = 434550.d0                                   
           if(lawyr.eq.2020)topbrk = 441450.d0                                   
           if(lawyr.eq.2021)topbrk = 445850.d0                                   
-          if(lawyr.ge.2022)topbrk = 459650*xndx/xndxa(2022)                     
+          if(lawyr.eq.2022)topbrk = 459650.d0 
+          if(lawyr.ge.2023)topbrk = 492300*xndx/xndxa(2023)
         else if(nfile.eq.3) then                                                
           if(lawyr.le.2017)topbrk = toptab(15)                                  
           if(lawyr.eq.2018)topbrk = 452400.d0                                   
           if(lawyr.eq.2019)topbrk = 461700.d0                                   
           if(lawyr.eq.2020)topbrk = 469050.d0                                   
           if(lawyr.eq.2021)topbrk = 473750.d0                                   
-          if(lawyr.ge.2022)topbrk = 488500*xndx/xndxa(2022)                     
+          if(lawyr.eq.2022)topbrk = 488500.d0
+          if(lawyr.ge.2023)topbrk = 523050*xndx/xndxa(2023)                     
         else                                                                    
           if(lawyr.le.2017)topbrk = toptab(7)/sepret                            
           if(lawyr.eq.2018)topbrk = 479000.d0/sepret                            
           if(lawyr.eq.2019)topbrk = 488850.d0/sepret                            
           if(lawyr.eq.2020)topbrk = 496600.d0/sepret                            
           if(lawyr.eq.2021)topbrk = 501600.d0/sepret                            
-          if(lawyr.ge.2022)topbrk = (517200.d0/sepret)*xndx/xndxa(2022)         
+          if(lawyr.eq.2022)topbrk = 517200.d0/sepret
+          if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/xndxa(2023)         
         endif                                                                   
         if(taxin9.gt.topbrk) then                                               
            addtax = .05*cglong                                                  
@@ -6904,7 +6936,28 @@ c
      3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
 c                                                                               
       end                                                                       
+c
 c                                                                               
+c  tax brackets 2023                                                            
+c                                                                               
+      block data bloc23                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab23/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,22000.d0,89450.d0,190750.d0,364200.d0,462500.d0,                    
+     1 693750.d0,1.e29,                                                         
+     2 0.d0,15700.d0,59850.d0, 95350.d0,182100.d0,231250.d0,                    
+     2 578125.d0,1.e29,                                                         
+     3 0.d0,11000.d0,44725.d0, 95375.d0,182100.d0,231250.d0,                    
+     3 578125.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c
 c  initialization comnew                                                        
 c                                                                               
       block data comout                                                         
@@ -7020,7 +7073,7 @@ c
      7             6350.d0,12700.d0, 9350.d0,12000.d0,24000.d0,18000.d0,        
      9            12200.d0,24400.d0,18350.d0,12400.d0,24800.d0,18650.d0,        
      1            12550.d0,25100.d0,18800.d0,12950.d0,25900.d0,19400.d0,        
-     3            12950.d0,25900.d0,19400.d0/                                   
+     3            13850.d0,27700.d0,20800.d0/                                   
       data exem /                                                               
      & 1900.d0,1950.d0,2000.d0,2050.d0,2150.d0,2300.d0,2350.d0,2450.d0,         
      & 2500.d0,2550.d0,2650.d0,2700.d0,2750.d0,2800.d0,2900.d0,3000.d0,         
@@ -7031,88 +7084,88 @@ c
      &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,        
      &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0, 457.d0, 457.d0,        
      &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,        
-     &   529.d0, 538.d0,1502.d0,2*560.d0,                                       
+     &   529.d0, 538.d0,1502.d0,560.d0,600.d0,                                       
      1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,        
      1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,        
      1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,        
      1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,        
-     1  3526.d0,3584.d0,3618.d0,2*3733.d0,                                      
+     1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,                                      
      2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,        
      2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,        
      2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,        
      2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,        
-     2  5828.d0,5920.d0,5980.d0,2*6164.d0,                                      
+     2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,                                      
      3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,        
      3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,        
      3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,        
      3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,        
-     3  6557.d0,6660.d0,6728.d0,2*6935.d0,                                      
+     3  6557.d0,6660.d0,6728.d0,6935.d0,7430.d0,                                      
      &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,        
      &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,        
      &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0, 457.d0, 457.d0,        
      &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,        
-     &   529.d0, 538.d0,1502.d0,2*560.d0,                                       
+     &   529.d0, 538.d0,1502.d0,560.d0,600.d0,                                       
      1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,        
      1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,        
      1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,        
      1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,        
-     1  3526.d0,3584.d0,3618.d0,2*3733.d0,                                      
+     1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,                                      
      2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,        
      2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,        
      2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,        
      2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,        
-     2  5828.d0,5920.d0,5980.d0,2*6164.d0,                                      
+     2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,                                        
      3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,        
      3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,        
      3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,        
      3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,        
-     3  6557.d0,6660.d0,6728.d0,2*6935.d0/                                      
+     3  6557.d0,6660.d0,6728.d0,6935.d0,7430.d0/                                      
       data ymax/  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0,          
      &  5700.d0, 5800.d0, 5950.d0, 6050.d0, 6240.d0, 6390.d0, 6550.d0,          
      &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0, 7590.d0, 7750.d0,          
      &  7970.d0,  8110.d0, 8250.d0,8270.d0,8340.d0,8490.d0,8650.d0,             
-     &  8790.d0,11610.d0,2*9160.d0,                                             
+     &  8790.d0,11610.d0,9160.d0,9800.d0,                                             
      1   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,         
      1  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,         
      1  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,         
      1  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,                           
      1  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,         
-     1  19330.d0,19520.d0,2*20130.d0,                                           
+     1  19330.d0,19520.d0,20130.d0,21560.d0,                                         
      2   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,         
      2  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,         
      2  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,         
      2  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,                           
      2  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,         
-     2  19330.d0,19520.d0,2*20130.d0,                                           
+     2  19330.d0,19520.d0,20130.d0,21560.d0,                                           
      3   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,         
      3  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,         
      3  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,         
      3  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,                           
      3  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,         
-     3  19330.d0,19520.d0,2*20130.d0,                                           
+     3  19330.d0,19520.d0,20130.d0,21560.d0,                                           
      &  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 5700.d0,           
      & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,           
      & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,           
      &13540.d0,13750.d0,13820.d0,13930.d0,14170.d0,14450.d0,14680.d0,           
-     &17550.d0,2*15290.d0,                                                      
+     &17550.d0,15290.d0,16370.d0,                                                     
      1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,           
      111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,           
      113090.d0,14520.d0,14730.d0,15040.d0,16400.d0,16850.d0,17390.d0,           
      118740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,           
      123650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,           
-     1 2*26260.d0,                                                              
+     126260.d0,28120.d0,                                                              
      2 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,           
      211000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,           
      213090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,           
      218740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,           
      223650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,           
-     2 2*26260.d0,                                                              
+     226260.d0,28120.d0,                                                              
      3 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,           
      311000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,           
      313090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,           
      318740.d0,21420.d0,21460.d0,21790.d0,22300.d0,22870.d0,23260.d0,           
      323650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,           
-     3 2*26260.d0/                                                              
+     326260.d0,28120.d0/                                                              
 c           1      2      3      4      5      6      7      8                  
       data rtbase/                                                              
 c          1     2     3     4     5     6     7     8     9    10              

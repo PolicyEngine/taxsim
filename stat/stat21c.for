@@ -2196,7 +2196,7 @@ c   Updated to 2021 (updated 02/18/2022)
       subroutine catax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt,taxbc
+     &earncr,credit,rt                                                          
       dimension data(255),comnew(255),aif(1977:2021)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -11202,7 +11202,7 @@ c 2011 and 2012 have 5.65% instead of 7.65%
            halfse = .5*comnew(175) + 1067                                       
           endif                                                                 
       endif                                                                     
-      agi=comnew(2)+divexc(data,comnew,law)+ halfse                             
+      agi=comnew(2)+divexc(data,comnew,law)+ halfse  
       if(law.eq.2017) agi = agi - .17*comnew(175)                               
       if(law.eq.2018) agi = agi - .34*comnew(175)                               
       if(law.ge.2019) agi = agi - .5*comnew(175)                                
@@ -11212,20 +11212,25 @@ c Early distributions are not considered retirement income and may be subject to
       retiry = 0.                                                               
 c     if(data(9).gt.0) retiry = data(20) + data(72)                             
       retiry = data(20) + data(72)                                              
-      if(law.le.1978) retiry = retiry + comnew(84)                              
+c      if(law.le.1978) retiry = retiry + comnew(84)                              
       if(law.le.1989) then                                                      
         agi=agi-min(retiry,5000.*data(7))                                       
       else if(law.ge.1990.and.law.le.1993) then                                 
         agi=agi-min(retiry,6000.*data(7))                                       
       else if(law.ge.1994) then                                                 
         agi=agi-retiry                                                          
-      endif                                                                     
+      endif 
       if(law.le.1978) agi=agi+data(62)-data(23)+data(26)                        
       if(law.le.1979) agi=agi+comnew(12)+comnew(14)+data(30)                    
       agi = agi - data(22)                                                      
       if(law.ge.1982.and.law.le.1986) agi=agi+comnew(32)                        
 c SS benefits and pensions are not taxable in MS                                
-      if(law.ge.1984)agi=agi-comnew(79)                                         
+      if(law.ge.1984) then
+         agi=agi-comnew(79)                                         
+      else
+         agi = agi + (data(91)-comnew(79))
+      endif
+c      write(0,*) '2 agi c2 ',agi,comnew(2)
 c 2020 CARES Act                                                                
       if(law.eq.2020) then                                                      
          agi = agi + data(82) - comnew(78)                                      

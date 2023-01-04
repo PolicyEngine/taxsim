@@ -331,12 +331,13 @@ c      setax = bussst + busmed
       if(mstat.eq.2) busmed  = busmd1 + busmd2                                  
       setax = busss1 + busss2 + busmed                                          
 c Primary taxpayer Social Security and Medicare taxes                           
-      comnew(183) = fica1+busss1+busmd1                                         
+      comnew(183) = fica1+busss1+busmd1 
+c      write(0,*) 'fica1 busss1 busmd1 c183',fica1,busss1,busmd1,
+c     &comnew(183)                     
 c Secondary taxpayer Social Security and Medicare taxes                         
       comnew(184) = fica2+busss2+busmd2                                         
-c      write(0,*) 'fica1+busss1+busmd1',fica1,busss1,busmd1                     
-c      write(0,*) 'fica2+busss2+busmd2',fica2,busss2,busmd2                     
-                                                                                
+c      write(0,*) 'fica2 busss2 busmd2 c184',fica2,busss2,busmd2,
+c     &comnew(184)                                                                                
 c Total SE TAXES                                                                
       comnew(175) = setax                                                       
 c Self-Employment Income Imputation based on data(43)                           
@@ -2831,7 +2832,6 @@ c          write(0,*) d211,setax,ratio
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c      write(0,*) 'secded taxinc',secded,taxinc
 c Don't itemize unless this is a benefit                                        
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
      &             data(4).eq.-2)then                                           

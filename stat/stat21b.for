@@ -4057,7 +4057,7 @@ c since 1996 only personal exemption credit exists, no exemptions
 c      write(0,*) 'taxinc agi deduc exemp',taxinc,agi,deduc,exemp               
 c According to the Tax Table, taxes for taxable income 0-$2000 are 0            
 c for all income levels                                                         
-c      if(law.ge.1997.and.law.le.2008) taxinc = max(0.0d0,taxinc - 2000)         
+      if(law.ge.1997.and.law.le.2008) taxinc = max(0.0d0,taxinc - 2000)         
       if(mst.eq.2.and.agi.gt.0) then                                            
         agih = max(data(85),data(86))+.5*(agi - data(11))                       
         agiw = agi-agih                                                         
@@ -4069,10 +4069,10 @@ c        dedw = max(.5*stded,xitdw)
          dedw = deduc - dedh                                                    
         taxinh=max(0.0d0,agih-dedh-.5*exemp)                                    
         taxinw=max(0.0d0,agiw-dedw-.5*exemp)                                    
-c        if(law.ge.1997.and.law.le.2008) then                                    
-c          taxinh=max(0.0d0,taxinh- 2000.)                                       
-c          taxinw=max(0.0d0,taxinw -2000.)                                       
-c        endif                                                                   
+        if(law.ge.1997.and.law.le.2008) then                                    
+          taxinh=max(0.0d0,taxinh- 2000.)                                       
+          taxinw=max(0.0d0,taxinw -2000.)                                       
+        endif                                                                   
       endif                                                                     
       if(law.le.1996) then                                                      
           call look(tab,taxinc,17,n,statax,1.0d00,0.0d0,rt,data)                
@@ -8428,26 +8428,7 @@ c if modified AGI<2*poverty level*household sizelmtax
       endif                                                                     
 c Deducations part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare                                            
-      fica=min(socsec(data,comnew,law),sslim(law))                              
-      if(data(2).eq.2) then                                                     
-c         data85 = data(85)                                                     
-c         data86 = data(86)                                                     
-c        temp85  = max(data(86),data(85))                                       
-c         temp86  = min(data(86),data(85))                                      
-c        data(85) = temp85                                                      
-c         data(86) = 0.                                                         
-c         fica85=min(socsec(data,comnew,law)-                                   
-c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
-c         data(86) = temp86                                                     
-c         data(85) = 0.                                                         
-c         fica86=min(socsec(data,comnew,law)-                                   
-c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
-c         data(85)=data85                                                       
-c         data(86)=data86                                                       
-          fica85=min(.5*comnew(183),sslim(law))                                 
-          fica86=min(.5*comnew(184),sslim(law))                                 
-          fica = fica85 + fica86                                                
-      endif                                                                     
+      fica= min(comnew(183),sslim(law)+min(comnew(184),sslim(law))
 c dependents are less than 12 y.o. or over 65 y.o.                              
       ch = 0.d0                                                                 
       ch1 = 0.d0 
@@ -16743,7 +16724,7 @@ c ded from schedule 511-e
       data tss07/                                                               
      &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
      &     4900.0d0, 3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                   
-     &        1.e20, 5.65d0/                                                    
+     &        1.e20, 6.25d0/                                                    
       data tss08/                                                               
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
@@ -16762,7 +16743,7 @@ c ded from schedule 511-e
       data tmm07/                                                               
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
-     &        1.e20, 5.65d0/                                                    
+     &        1.e20, 6.25d0/                                                    
       data tmm08/                                                               
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
@@ -19522,7 +19503,7 @@ c Taxpayer's and spouse AGI have proportions .696:.304
      &   max(0.0d0,data(21))-.5*comnew(175)                                     
          wife = data(211)+data(212)+data(86) + .5*othinc                        
          husb = data(214)+data(215)+data(85) + .5*othinc                        
-         amin = min(wife,husb)                                                  
+         wife = min(wife,husb)                                                  
 c Age deduction                                                                 
          agedw = 0.                                                             
          nagew = 0                                                              
@@ -19530,17 +19511,17 @@ c Age deduction
          if(data(9).gt.0) then                                                  
             agedw = 12000.                                                      
             nagew = 1                                                           
-         endif 
+         endif                                                                  
          if(data(10).gt.0) nbliw = 1                                            
-         taxy23 = max(0.0d0,amin - agedw -.5*comnew(79)-xmp(law)-               
+         taxy23 = max(0.0d0,wife - agedw -.5*comnew(79)-xmp(law)-               
      &   800*(nagew+nbliw))                                                     
          taxy24 = max(0.0d0,taxinc - taxy23)                                    
          taxy25 = taxinc/2                                                      
-         taxy26 = min(taxy23,taxy25) 
+         taxy26 = min(taxy23,taxy25)                                            
          call look(tab,taxy26,4,n,stat26,1.0d00,0.0d0,rt,data)                  
-         taxy27 = max(taxy24,taxy25)
+         taxy27 = max(taxy24,taxy25)                                            
          call look(tab,taxy27,4,n,stat27,1.0d00,0.0d0,rt,data)                  
-         twocrd = max(0.d0,statax - stat26 - stat27)  
+         twocrd = max(0.d0,statax - stat26 - stat27)                            
          twocrd = min(259.d0,twocrd)                                            
          statax = max(0.d0,statax - twocrd)                                     
       endif                                                                     

@@ -1,5 +1,5 @@
 c   ****************************************************************************
-c   copied from fed22d.for on 09.12.2022                                                                            
+c   copied from fed22a.for on 01.04.2023                                                                            
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
 c   Modified 06/10/2022  extnd(91)          National Bureau of Economic Research
@@ -19,6 +19,7 @@ c   11/19/2021 2021 disqualified invest income is up to $10000(from $3650 in 202
 c   01/20/2022 2021 Recovery Rebate Credit                                      
 c   09/12/2022 2014+ Premium Tax Credit
 c   11/22/2022 2023 actual numbers https://taxfoundation.org/2023-tax-brackets/
+c   01/04/2023 improvement for sstax -- c(198) setax for QBI; c(199) setax for SSTB  
 c   ****************************************************************************
 c                                                                               
       subroutine nlaw(data,lawyr)                                               
@@ -57,18 +58,10 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
 c                                                                               
       return                                                                    
       end                                                                       
-c                                                                               
-c    ******************************************************************         
-c      Payroll Tax Calculator for tax Years 1960 to 2013                        
-c      Share of husband/wives wages gotten from data(201)                       
-c      Payroll tax value returned by comnew(75)                                 
-c      Employer contributions are fully borne by employee                       
-c    *******************************************************************        
-
       subroutine sstax(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      dimension y(4),g(4),j(4,2),h(1960:2029)
+      dimension g(4),j(4,2),h(1960:2029,4)
       common/newshr/c(255)
       common/cfica/tr(4,2),oasdi,th(4,2),hins
       common /xndxac/ xndxa(1981:2023)
@@ -77,8 +70,12 @@ c    *******************************************************************
       common/  trate/trate(1960:2023)
       common/ strate/strate(1960:2023)
       common/  hrate/hrate(1960:2023)
+      common/ shrate/shrate(1960:2023)
       data g/1.0d0,3*.9235d0/
-      data h/30*1.d0,40*.9235d0/
+      data h/70*1.d0,
+     &       30*1.d0,40*.9235d0,
+     &       30*1.d0,40*.9235d0,
+     &       30*1.d0,40*.9235d0/
       data j/85,17,211,214,86,17,212,215/
 
       sepret = 1.d0
@@ -87,14 +84,33 @@ c    *******************************************************************
       c( 75) = 0.d0
       c(175) = 0.d0
       c(180) = 0.d0
+      c(183) = 0.d0
+      c(184) = 0.d0
       c(193) = 0.d0
       c(190) = 0.d0
       c(198) = 0.d0
       c(199) = 0.d0
+      wagetx = 0.d0
 
       d17 = d(17)
 
-c Loop over taxpayer and spouse
+c medicare tax based on earnings net of employer portion.
+
+      e = 0.d0
+      addmtx = 0.d0
+      do i=1,4
+         do k=1,2
+            e=e+h(law,i)*d(j(i,k))
+         enddo
+      enddo
+      if(law.ge.2013) then 
+         thres = 200000.d0
+         if(int(d(2)).eq.2.or.sepret.ge.2.d0) thres= 250000.d0/sepret
+         addmtx = .009*max(0.d0,e-thres)
+      endif
+      c(180) = addmtx
+
+c Loop over taxpayer and spouse separately
 
       do k=1,2
 
@@ -114,12 +130,12 @@ c OASDI
             if(i.eq.1) then
                erate=2.d0*(trate(law)-hrate(law))
             else
-               erate=h(law)*(strate(law)-2.d0*hrate(law))
+               erate=(strate(law)-shrate(law))
             endif
-            tr(i,k) = d(j(i,k))*erate
+            tr(i,k) = h(law,i)*d(j(i,k))*erate
             oasdi = oasdi + tr(i,k)
-            if(e.gt.ssmax(law)) then
-               ref = (e-ssmax(law))*erate
+            if(e*h(law,i).gt.ssmax(law)) then
+               ref = (e*h(law,i)-ssmax(law))*erate
                tr(i,k) = tr(i,k) - ref
                oasdi = oasdi - ref
                exit
@@ -132,38 +148,44 @@ c Health Insurance
          hins  = 0.d0
          do i=1,4
             e = e + d(j(i,k))
-            erate=2.d0*hrate(law)
-            if(i.gt.1) erate = h(law)*erate
+            erate = h(law,i)*shrate(law)
             th(i,k) = d(j(i,k))*erate
             hins  = hins + th(i,k)
-            if(e.gt.himax(law)) then
-               ref = (e-himax(law))*erate  
+            if(e*h(law,i).gt.himax(law)) then
+               ref = (e*h(law,i)-himax(law))*erate  
                th(i,k) = th(i,k) - ref
                hins  = hins - ref
                exit
             endif
          enddo
 
-c Additional Medicare tax on earned income
+c c198,c199 = se tax for business tax deduction qbi/prof
+c c175 = self employment tax (no addmtx)
+c c75 =  total fica (no addmtx)
+c c190 = taxpayer share of fica (tfica) with addmtx
 
-         addmtx = 0.d0
-         if(law.ge.2013) then
-            bus = d(j(2,k))+d(j(3,k))+d(j(4,k))
-            thres = 200000.d0
-            if(int(d(2)).eq.2.or.sepret.ge.2.d0) thres=250000.d0/sepret
-            addmtx = .009*g(2)*(max(0.d0,d(j(1,k))-thres)+
-     &            max(0.d0,bus-max(0.d0,thres-d(j(1,k)))))
-         endif
-   
-         hins = hins + addmtx 
-
-         c(180) = c(180) + addmtx
-         c(190) = c(190) + hins
-         if(i.gt.1) c(175) = c(175) + oasdi + hins
-         c( 75) = c( 75) + oasdi + hins
+         wagetx = wagetx + tr(1,k) + th(1,k)
+         c(175) = c(175) + tr(2,k) + th(2,k)
          c(198) = c(198) + tr(3,k) + th(3,k) 
          c(199) = c(199) + tr(4,k) + th(4,k)
       enddo
+      
+      c(175) = c(175) + c(198) + c(199)
+      c( 75) = c(175) + wagetx + addmtx
+      c(190) = c(175) + wagetx/2.d0 + addmtx
+c c183/4 = taxpayer share of fica by husband/wife
+      do i=1,4
+         c(183) = g(i)*(tr(i,1) + th(i,1)) + c(183)
+         c(184) = g(i)*(tr(i,2) + th(i,2)) + c(184)
+      enddo
+
+      if(d(100).le.-2.d0) then
+         do k=1,2
+            write(*,*)'tr,p',(int(tr(i,k)/2.),i=1,4),int(c(183))
+            write(*,*)'th,s',(int(th(i,k)/2.),i=1,4),int(c(184))
+            write(*,*)'addmtx',addmtx
+         enddo
+      endif
       d(17) = d17
       return
       end
@@ -418,7 +440,10 @@ c medical deductions
      &edical = max(0.0d0,drugs+data(49)-.03*agix+data(47)-hins)                 
       edical=edical+hins                                                        
 c charity                                                                       
-      alim50 = .5*agix                                                          
+      alim50 = .5*agix
+      unchar = 0.
+      cash = data(58)
+      asset=data(59)+data(60)                                                          
       if(agi.lt.0) then                                                         
         cash = 0.                                                               
         asset = 0.                                                              
@@ -1972,8 +1997,9 @@ c
      &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,             
      &bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
-     &dedbus,ssearn,sstax1,sstax2,rmear,cares,rcare,eicme,addamt,ssmed,         
-     &ptcr,pptcr,rptcr,secded,c195,c196,chcrst,comadd(58)                                                                
+     &dedbus,ssearn,sstax1,sstax2,rmear,cares,rcare,eicme,addamt,tfica,         
+     &ptcr,pptcr,rptcr,secded,c195,c196,chcrst,setxprof,setxsstb,c200,
+     &comadd(55)                                                                
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension data(255),eapct(2001:2023),exclds(1990:2023)                    
       dimension bbrack(3,1987:2023),almsep(1990:2023),amtsep(1990:2023)         
@@ -2709,15 +2735,15 @@ c QBI  w/o phase-out
         d211 = max(0.0d0,data(211))+max(0.0d0,data(214))                        
 c SSTB w phase out                                                              
         d212 = max(0.0d0,data(212))+max(0.0d0,data(215))                        
-c       write(0,*) 'd212',d212                                                  
+c        write(0,*) 'd212',d212                                                  
 c                                                                               
         if(d212.gt.0.d0.or.data(213).gt.0.d0) then                              
 c data(213) S-Corp income                                                       
            sstb = data(213)                                                     
            if(d212.gt.0.d0) then                                                
-              sstb = sstb + max(0.d0,d212 - .5*comadd(2))                     
+              sstb = sstb + max(0.d0,d212 - .5*setxsstb)                     
            endif                                                                
-c           write(0,*) 'sstb',sstb                                              
+c           write(0,*) 'sstb setxsstb',sstb,setxsstb                                              
 c           write(0,*) 'taxinc phin1 phout1',taxinc,phin1,phout1                
 c  sstb specified service trade or business                                     
 c  where principal asset is the reputation or skill                             
@@ -2733,11 +2759,12 @@ c          write(0,*) '2 sstbded',sstbde
         endif                                                                   
         if(d211.gt.0.d0) then                                                   
 c  qbi  all other pass-through businesses                                       
-           qbi = max(0.d0,d211 - .5*comadd(1))                                
-c          write(0,*) d211,setax                                         
+           qbi = max(0.d0,d211 - .5*setxprof)                                
+c          write(0,*) 'qbi,d211,setxprof',qbi,d211,setxprof                                         
            qbided = .2d0*qbi                                                    
         endif                                                                   
-        dedbus = min(sstbde+qbided,.2*max(0.d0,taxinc - cgain))                 
+        dedbus = min(sstbde+qbided,.2*max(0.d0,taxinc - cgain)) 
+c	write(0,*) 'dedbus taxinc',dedbus,taxinc
         taxinc = max(0.d0, taxinc - dedbus)                                     
       endif 
       secded = 0.                                                               

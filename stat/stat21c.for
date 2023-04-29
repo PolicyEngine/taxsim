@@ -9872,7 +9872,7 @@ c line 3 of 2011 Schedule M1M
 c** the end of 2011-2012 taxinc additions *********                             
       call mnrate(mst,taxinc,fedtax,law,statax,rt,data)                         
 c            write(0,*) 'taxinc taxbc ',taxinc,statax                           
-                                                                                
+      write(*,*)'olda',taxinc,statax                                                                          
                                                                                 
 c MARK                                                                          
       polcr=0.                                                                  
@@ -9901,6 +9901,7 @@ c
           polcr=min(.5*data(65),plmax(law)*txp)                                 
         endif                                                                   
       endif                                                                     
+      write(*,*)'oldb',statax,polcr
 c Since 2001, Alternative Minimum Tax (Schedule M1MT)                           
       almtax = 0.                                                               
       if(law.ge.2001) then                                                      
@@ -9925,7 +9926,8 @@ c        write(0,*) 'alminy alminc',alminy,alminc
           almtax = max(0.0d0,.0675*alminc - statax)                             
         endif                                                                   
       endif                                                                     
-      statax = statax + almtax                                                  
+      statax = statax + almtax             
+      write(*,*)'oldc',statax,almtax                                     
 c      write(0,*) 'statax almtax',statax,almtax                                 
 c Non-Refundable Credits                                                        
       if(law.eq.1977) then                                                      
@@ -11202,7 +11204,7 @@ c 2011 and 2012 have 5.65% instead of 7.65%
            halfse = .5*comnew(175) + 1067                                       
           endif                                                                 
       endif                                                                     
-      agi=comnew(2)+divexc(data,comnew,law)+ halfse  
+      agi=comnew(2)+divexc(data,comnew,law)+ halfse                             
       if(law.eq.2017) agi = agi - .17*comnew(175)                               
       if(law.eq.2018) agi = agi - .34*comnew(175)                               
       if(law.ge.2019) agi = agi - .5*comnew(175)                                
@@ -11212,25 +11214,20 @@ c Early distributions are not considered retirement income and may be subject to
       retiry = 0.                                                               
 c     if(data(9).gt.0) retiry = data(20) + data(72)                             
       retiry = data(20) + data(72)                                              
-c      if(law.le.1978) retiry = retiry + comnew(84)                              
+      if(law.le.1978) retiry = retiry + comnew(84)                              
       if(law.le.1989) then                                                      
         agi=agi-min(retiry,5000.*data(7))                                       
       else if(law.ge.1990.and.law.le.1993) then                                 
         agi=agi-min(retiry,6000.*data(7))                                       
       else if(law.ge.1994) then                                                 
         agi=agi-retiry                                                          
-      endif 
+      endif                                                                     
       if(law.le.1978) agi=agi+data(62)-data(23)+data(26)                        
       if(law.le.1979) agi=agi+comnew(12)+comnew(14)+data(30)                    
       agi = agi - data(22)                                                      
       if(law.ge.1982.and.law.le.1986) agi=agi+comnew(32)                        
 c SS benefits and pensions are not taxable in MS                                
-      if(law.ge.1984) then
-         agi=agi-comnew(79)                                         
-      else
-         agi = agi + (data(91)-comnew(79))
-      endif
-c      write(0,*) '2 agi c2 ',agi,comnew(2)
+      if(law.ge.1984)agi=agi-comnew(79)                                         
 c 2020 CARES Act                                                                
       if(law.eq.2020) then                                                      
          agi = agi + data(82) - comnew(78)                                      

@@ -143,7 +143,8 @@ c
      9  .02900, .02900, .02900, .02900, .02900,                                 
      9  .02900, .02900, .02900, .02900, .02900,                                 
      &  .02900, .02900, .02900, 21*.02900/                                      
-c                                                                               
+c                
+      if(data(100).lt.0)write(*,*)'in sstax'                                                               
       mstat = int(data(2))                                                           
       sepret = 1                                                                
       if(mstat.eq.3.or.mstat.eq.6) sepret = 2                                   
@@ -315,7 +316,14 @@ c      write(0,*) 'oas2+hi2+sur2',oas2,hi2,sur2
       comnew(149)  = r2o+r2h                                                    
       comnew(150) = 0                                                           
       if(earn.gt.0)                                                             
-     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn            
+     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn
+                  
+      if(data(100).lt.0) then
+         write(*,*)'o|hrate',owrate,hwrate
+         write(*,*)'c148',r1o,r1h 
+         write(*,*)'c149',r2o,r2h 
+         write(*,*)'c150',comnew(148),earn1,earn
+         write(*,*)'c150',comnew(149),earn2,earn
 c SE tax calculation based on reported 'wage1','wage2',and 'bus1','bus2'        
 c      exwage = max(0.d0,smax-wages)                                            
 c      bussst = .124*min(exwage,bus)                                            
@@ -331,13 +339,12 @@ c      setax = bussst + busmed
       if(mstat.eq.2) busmed  = busmd1 + busmd2                                  
       setax = busss1 + busss2 + busmed                                          
 c Primary taxpayer Social Security and Medicare taxes                           
-      comnew(183) = fica1+busss1+busmd1 
-c      write(0,*) 'fica1 busss1 busmd1 c183',fica1,busss1,busmd1,
-c     &comnew(183)                     
+      comnew(183) = fica1+busss1+busmd1                                         
 c Secondary taxpayer Social Security and Medicare taxes                         
       comnew(184) = fica2+busss2+busmd2                                         
-c      write(0,*) 'fica2 busss2 busmd2 c184',fica2,busss2,busmd2,
-c     &comnew(184)                                                                                
+c      write(0,*) 'fica1+busss1+busmd1',fica1,busss1,busmd1                     
+c      write(0,*) 'fica2+busss2+busmd2',fica2,busss2,busmd2                     
+                                                                                
 c Total SE TAXES                                                                
       comnew(175) = setax                                                       
 c Self-Employment Income Imputation based on data(43)                           
@@ -2812,7 +2819,7 @@ c  where principal asset is the reputation or skill
 c           write(0,*) 'perc1 perc2 sstb',perc1,perc2,sstb                      
                                                                                 
            sstbde = .2*sstb                                                     
-c           write(0,*) '1 sstbde',sstbde                                         
+c          write(0,*) '1 sstbde',sstbde                                         
 c           sstbde = sstbde*perc2                                                
 c          write(0,*) '2 sstbded',sstbde                                        
         endif                                                                   
@@ -2832,6 +2839,7 @@ c          write(0,*) d211,setax,ratio
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
+c      write(0,*) 'secded taxinc',secded,taxinc
 c Don't itemize unless this is a benefit                                        
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
      &             data(4).eq.-2)then                                           
@@ -4039,12 +4047,12 @@ c 2020-1 Refundable Recovery Rebate Credit
       eip3 = 0.d0                                                               
       if(lawyr.ge.2020.and.data(105).lt.1.d0) then                              
         ncare = 1                                                               
-        if(mstat.eq.2) ncare = 2                                                
+        if(mstat.eq.2) ncare = 2                                                   
         phcare = 75000.d0 * ncare                                               
         if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
         if(lawyr.eq.2020) then                                                  
-          eip1 = 1200.d0*ncare + 500*data(207)                                  
-          eip2 =  600.d0*ncare + 600*data(207)                                  
+          eip1 = 1200.d0*ncare + 500*data(208)                                  
+          eip2 =  600.d0*ncare + 600*data(208)                                  
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
@@ -4890,7 +4898,12 @@ c
          do 12 i=1,21                                                           
          toptab(i) = top01(i)                                                   
          tmrtab(i) = tmr01(i)                                                   
-12       continue                                                               
+12       continue 
+         if(extnd(90).eq.1) then
+           tmrtab(1)=.1
+           tmrtab(9)=.1
+           tmrtab(16)=.1
+         endif                                                              
       else if(lawyr.eq.2002) then                                               
          do 21 i=1,3                                                            
          ibeg(i) = ibeg02(i)                                                    

@@ -1,3 +1,6 @@
+c Good source for bracket rates
+c https://www.taxformfinder.org
+
       function itwn(i,imin,imax)
       itwn=min(imax,max(i,imin))
       return
@@ -258,7 +261,7 @@ c actual amounts through 2022 (03.21.2022)
          fica = min(data(11),ceil(law))*rate(law)                               
          if(data(11).gt.ceil(law))                                              
      &   fica = fica + (data(11)-ceil(law))*.0145                               
-      endif                                                                     
+      endif                   
 c      socsec =  fica + data(43)+data(44)                                       
 c c175 = setax in sstax                                                         
        socsec =  fica + comnew(175)+data(44)                                    
@@ -554,7 +557,6 @@ c  Updated through 2021
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
 c     common/opts/intnet                                                        
-      common/newshr/ cala(255)                                                  
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
      &earncr,credit,rt                                                          
       dimension tab(2,4),tab82(2,3)                                             
@@ -667,29 +669,29 @@ c     &max(0.0d0,comnew(154)-comnew(94)-comnew(59)-comnew(93)-comnew(92))
 c      if(law.ge.2009.and.law.ne.2021) fedtax = max(0.0d0,                      
       if(law.ge.2009) fedtax = max(0.0d0,                                       
      & comnew(154)+comnew(173)-comnew(59)-comnew(93))                           
-      if(law.eq.2021) then                                                      
+c      if(law.eq.2021) then                                                      
 c Child Tax credit, child care credit, eic recomputed for 2020                  
-        d101 = law                                                              
-        d103 = law                                                              
-        data(101) = 2020                                                        
-        data(103) = 2020                                                        
-        call nlaw(data,2020)                                                    
-        chcare = cala(53)                                                       
-        chcred = cala(81)                                                       
-        eitc = cala(59)                                                         
+c        d101 = law                                                              
+c        d103 = law                                                              
+c        data(101) = 2020                                                        
+c        data(103) = 2020                                                        
+c        call nlaw(data,2020)                                                    
+c        chcare = comnew(53)                                                       
+c        chcred = comnew(81)                                                       
+c        eitc = comnew(59)                                                         
 c        write(0,*) '2020chcare chcred eitc',chcare,chcred,eitc                 
 c        write(16,4) (data(j),j=1,190)                                          
 c        write(16,4) (cala(j),j=1,190)                                          
 c4       format(19(10f9.0/)////////)                                             
                                                                                 
-        data(101) = d101                                                        
-        data(103) = d103                                                        
-        call nlaw(data,2021)                                                    
-        fedtax = max(0.0d0,                                                     
-     &  comnew(52)+comnew(173)-eitc-chcred-chcare)                              
+c        data(101) = d101                                                        
+c        data(103) = d103                                                        
+c        call nlaw(data,2021)                                                    
+c        fedtax = max(0.0d0,                                                     
+c     &  comnew(52)+comnew(173)-eitc-chcred-chcare)                              
 c      write(0,*) 'fedtax c52 chcare chcred',fedtax,comnew(52),chcare,chcred    
-                                                                                
-      endif                                                                     
+c                                                                                
+c      endif                                                                     
       deduc=max(stded,xitded)+fedtax                                            
 c     EXEMPTIONS                                                                
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.2.or.mst.eq.5) then                     
@@ -2186,7 +2188,8 @@ c Child Care Credit
       if(law.eq.1982)chcr=min(chcr,40.*dep)                                     
       credit=chcr+gcred                                                         
       statax=max(statax-credit,0.0d0)                                           
-      credit=credit+work                                                        
+      credit=credit+work 
+       if(data(100).le.-1)write(*,*)'nm',chcr,gcred,work                                                       
       return                                                                    
       end                                                                       
 c  CALIFORNIA                                                                  
@@ -7215,7 +7218,7 @@ c and have family size of three or less
       return                                                                    
       end                                                                       
 c  LOUISIANA                                                                 
-c  State 20                                                                  
+c  State 19                                                                  
 c     Updated through 2021 (updated 03/13/2022)                                 
 c                                                                               
       subroutine latax(data,comnew,statax,law)                                  
@@ -8419,7 +8422,6 @@ c  uses federal agi definitions (w/adjustments) from previous years
         binc=b1inc+b2inc                                                        
       else if(law.ge.1990) then                                                 
         binc = b1inc+b2inc+ comnew(8)+ comnew(78)                               
-c       write(0,*) 'b1inc+b2inc',b1inc,b2inc                                    
         if(law.eq.2009) binc = binc - comnew(78) + data(82)                     
         if(law.ge.2020.and.data(82).gt.0) then                                  
 c 2020+ CARES has $10200 unemployment exemption for a taxpayer(and spouse)      
@@ -8442,26 +8444,8 @@ c if modified AGI<2*poverty level*household sizelmtax
       endif                                                                     
 c Deducations part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare                                            
-      fica=min(socsec(data,comnew,law),sslim(law))                              
-      if(int(data(2)).eq.2) then                                                     
-c         data85 = data(85)                                                     
-c         data86 = data(86)                                                     
-c        temp85  = max(data(86),data(85))                                       
-c         temp86  = min(data(86),data(85))                                      
-c        data(85) = temp85                                                      
-c         data(86) = 0.                                                         
-c         fica85=min(socsec(data,comnew,law)-                                   
-c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
-c         data(86) = temp86                                                     
-c         data(85) = 0.                                                         
-c         fica86=min(socsec(data,comnew,law)-                                   
-c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
-c         data(85)=data85                                                       
-c         data(86)=data86                                                       
-          fica85=min(.5*comnew(183),sslim(law))                                 
-          fica86=min(.5*comnew(184),sslim(law))                                 
-          fica = fica85 + fica86                                                
-      endif                                                                     
+      call sstax(data,law)
+      fica = min(comnew(183),2000.d0)+min(comnew(84),2000.d0)
 c dependents are less than 12 y.o. or over 65 y.o.                              
       ch = 0.d0                                                                 
       ch1 = 0.d0 
@@ -8525,14 +8509,10 @@ c  50% rental deduction
 c provision actually starts earlier;TAXSIM var does not until 1982              
       if(law.ge.1982)bus=data(27)                                               
       bded=fica+ch+rnt+bus+data(26)+data(30)+data(62)                           
-c      write(0,*) 'fica ch rnt bus',int(fica),int(ch),int(rnt),int(bus)         
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)                                            
-c      write(0,*) 'binc bded tbinc1',binc,bded,tbinc1                           
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)                                         
-c      write(0,*) 'tbinc2 exemp tbinc1',tbinc2,exemp,tbinc1                     
-                                                                                
                                                                                 
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
       if(law.le.1996) then                                                      
@@ -8562,8 +8542,6 @@ c   carryovers already included in gains figures
       ainc1 = ainc                                                              
       exded = 0.                                                                
       exdedc = 0.                                                               
-                                                                                
-                                                                                
                                                                                 
 c Specific order in which deductions/exemptions must be taken                   
       if(law.le.1989) then                                                      
@@ -8623,17 +8601,14 @@ c Excess exemptions from Basic Income from Part 1 MA Form 1
         excxmp = 0.                                                             
         if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)                                   
-c        write(0,*) 'excxmp',excxmp                                             
 c Excess exemptions for STCG income                                             
         if(binc1.lt.excxmp.and.sep.eq.1) then                                   
            exded = excxmp - binc1                                               
         endif                                                                   
-c       write(0,*) 'exded',exded                                                
 c Excess exemptions for LTCG income                                             
         if(ainc.lt.exded.and.sep.eq.1) then                                     
            exdedc = exded - ainc                                                
         endif                                                                   
-c       write(0,*) 'exdedc',exdedc                                              
         ainc=max(0.0d0,ainc-exded)                                              
 c Part 1 of MA Schedule B                                                       
         xl9 = max(data(12),data(176) + data(177))                               
@@ -8661,10 +8636,6 @@ c Taxpayer has dividends&capital loss
         xl29 = xl9                                                              
         xl30 = xl20                                                             
         xl31 = xl29 - xl30                                                      
-c       write(0,*) 'xl9 xl19 xl24 ',int(xl9),int(xl19),int(xl24)                
-c       write(0,*) 'xl25 xl26 xl27 xl28 xl29 xl30 xl31',                        
-c     & int(xl25),int(xl26),int(xl27),int(xl28),int(xl29),                      
-c     & int(xl30),int(xl31)                                                     
 c Schedule D through line 15                                                    
         dxl13 = data(70)                                                        
         dxl14 = xl22                                                            
@@ -8682,7 +8653,6 @@ c Worksheet for xl32 and dxl16
           wxl1 = xl29                                                           
           wxl2 = min(2000.d0,wxl1)                                              
           wxl3 = xl30                                                           
-c        write(0,*) 'wxl1 wxl2 wxl3',wxl1,wxl2,wxl3                             
           wxl4 = max(0.d0,wxl2 - wxl3)                                          
           wxl5 = abs(min(0.d0,data(70) - xl22))                                 
           if(wxl4.le.wxl5) then                                                 
@@ -8690,7 +8660,6 @@ c        write(0,*) 'wxl1 wxl2 wxl3',wxl1,wxl2,wxl3
           else                                                                  
             xl32 = wxl5                                                         
           endif                                                                 
-c       write(0,*) 'wxl4 wxl5 xl32',wxl4,wxl5,xl32                              
         endif                                                                   
         dxl16 = xl32                                                            
         dxl17 = dxl16 + dxl15                                                   
@@ -8700,35 +8669,25 @@ c       write(0,*) 'wxl4 wxl5 xl32',wxl4,wxl5,xl32
         wdxl2 = exemp                                                           
         wdxl3 = tbinc1                                                          
         wdxl4 = wdxl2 - wdxl3 
-c	write(0,*) 'wdxl1 wdxl2 ',int(wdxl1),int(wdxl2) 
-c	write(0,*) 'wdxl3 wdxl4 ',int(wdxl3),int(wdxl4) 
-
         if(wdxl4.le.0.d0) then                                                  
            dxl20 = 0.d0                                                         
         else                                                                    
            if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
            if(wdxl4.ge.wdxl1) wdxl5 = wdxl1                                     
            wdxl6 = wdxl4 - wdxl5                                                
-c       write(0,*) 'wdxl5 wdxl6 ',int(wdxl5),int(wdxl6)                         
            if(wdxl6.le.0.d0) then                                               
              dxl20 = 0.d0                                                       
            else                                                                 
              wdxl7 = max(0.d0,dxl19)                                            
-c             write(0,*) 'wdxl6 wdxl7 ',int(wdxl6),int(wdxl7)                              
              if(wdxl7.gt.wdxl6) dxl20 =  wdxl6                                  
              if(wdxl6.ge.wdxl7) dxl20 =  wdxl7                                  
            endif                                                                
         endif
-c        write(0,*) 'dxl20',int(dxl20)                         
 
         xl33 = xl31 - xl32                                                      
         xl34 = xl28                                                             
 c Part 4 of MA Schedule B (changes done 10/8/2020)                              
         xl35 = xl33 + xl34                                                      
-c      write(0,*) 'xl33 xl34 xl35',                                             
-c     & int(xl33),int(xl34),int(xl35)                                           
-                                                                                
-c        xl36 = dxl20
 	xl36 = wdxl5
         xl37 = max(0.d0,xl35 - excxmp)                                          
         if(xl37.ge.data(12)) then                                               
@@ -8737,12 +8696,9 @@ c        xl36 = dxl20
          xl38 = xl37                                                            
         endif                                                                   
         xl39 = xl37 - xl38                                                      
-c       write(0,*) 'xl36 xl37 xl38 xl39 ',                                      
-c     & int(xl36),int(xl37),int(xl38),int(xl39)                                 
         tbinc3 = xl38                                                           
-c        write(0,*) 'tbinc2 tbinc3 ',tbinc2,tbinc3                              
         ainc = xl39                                                             
-      endif                                                                     
+      endif
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3                                                  
       if(law.eq.2001) taxbin= max(0.0d0,taxbin-data(58)-data(59))               
@@ -8791,13 +8747,10 @@ c      if(law.ge.1997.and.data(70).ge.0) then
            if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
            if(wdxl4.ge.wdxl1) wdxl5 = wdxl1                                     
            wdxl6 = wdxl4 - wdxl5                                                
-c       write(0,*) 'wdxl5 wdxl6 ',int(wdxl5),int(wdxl6)                         
            if(wdxl6.le.0.d0) then                                               
              dxl20 = 0.d0                                                       
            else                                                                 
              wdxl7 = max(0.d0,dxl19)                                            
-c                   write(0,*) 'wdxl7 ',int(wdxl7)                              
-                                                                                
              if(wdxl7.gt.wdxl6) dxl20 =  wdxl6                                  
              if(wdxl6.ge.wdxl7) dxl20 =  wdxl7                                  
            endif                                                                
@@ -8806,19 +8759,10 @@ c                   write(0,*) 'wdxl7 ',int(wdxl7)
          dxl21 = max(0.d0,dxl19 - dxl20)                                        
          cinc = dxl21  
          cinc1 = dxl13                                                          
-c      write(0,*) 'wdxl1 wdxl2 wdxl3 wdxl4 ',                                   
-c    & int(wdxl1),int(wdxl2),int(wdxl3),int(wdxl4)                              
-                                                                                
-c       write(0,*) 'dxl13 dxl14 dxl15 dxl16 ',                                  
-c     & int(dxl13),int(dxl14),int(dxl15),int(dxl16)                             
-c       write(0,*) 'dxl17 dxl18 dxl19 dxl20 dxl21',                             
-c     & int(dxl17),int(dxl18),int(dxl19),int(dxl20),int(dxl21)                  
-                                                                                
       endif                                                                     
                                                                                 
 c previous cinc lines do not work good                                          
 c if(law.ge.1997.and.data(70).ge.0)cinc=max(0.d0,comnew(6)-exdedc)              
-                                                                                
                                                                                 
 c State Tax on C income - long term capital gains income                        
       statxc = 0.                                                               
@@ -8839,19 +8783,13 @@ c State Tax on C income - long term capital gains income
       elseif(law.ge.2020) then                                                  
         statxc = .05*max(0.0d0,cinc)                                            
       endif 
-c      write(0,*) 'cinc statxc',cinc,statxc                                       
-
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law) 
-c	write(0,*) 'pretax statxb',pretax,statxb
       else                                                                      
         if(binc.gt.60000.) statxb = surtax(law)*statxb                          
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
         pretax = statxa + statxb                                                
       endif                                                                     
-c      write(0,*) 'statxb statxa statxc pretax',int(statxb),                    
-c     & int(statxa),int(statxc), int(pretax)                                    
-                                                                                
 c only single and joint filers can receive credits                              
 c for 1995 and on only single, joint and head of household                      
 c can receive credits: No Tax Status or Limited Income Credit                   
@@ -8928,13 +8866,10 @@ c 2016+ State Earned Income Credit 23% of federal
         credit = credit + earncr                                                
       endif                                                                     
 c 2021 dependent credit or child care credit refundable 
-c      writE(0,*) 'statax chcred depcrd',int(statax),                           
-c     & int(chcred),int(depcrd)
       if(law.ge.2021) then
         depcrd = ndep*180.d0                                                  
         credit = credit + max(chcred,depcrd)
         statax = statax - max(chcred,depcrd)                                         
-c        writE(0,*) 'statax',int(statax)
         if(chcred.gt.depcrd) chcr = chcred      
       endif
 c 2001+ certain not separate taxpayers age 65+ may be eligible for a ref crd    
@@ -8951,7 +8886,6 @@ c 2001+ certain not separate taxpayers age 65+ may be eligible for a ref crd
 c         ptax = min(.1*hymax,max(data(51),.25*data(160)))  
          ptax = max(data(51),.25*data(160))
          hycb = max(0.d0,agi+data(91)+data(41)-blind-ageex-depex)  
-c	 write(0,*) 'hycb hymax ptax',hycb,hymax,ptax
          if(hycb.le.hymax) then
             cbcred = max(0.d0,ptax - .1*hycb)
          endif
@@ -8959,9 +8893,8 @@ c	 write(0,*) 'hycb hymax ptax',hycb,hymax,ptax
          cbcred = min(cbcmax,cbcred)
          statax = statax - cbcred                                               
          credit = credit + cbcred 
-c	 write(0,*) 'statax cbcred',statax,cbcred
       endif 
-      taxinc = taxbin + ainc + cinc  
+      taxinc = taxbin + ainc + cinc - fica
       return                                                                    
       end                                                                       
 c  MICHIGAN                                                                     
@@ -9872,7 +9805,7 @@ c line 3 of 2011 Schedule M1M
 c** the end of 2011-2012 taxinc additions *********                             
       call mnrate(mst,taxinc,fedtax,law,statax,rt,data)                         
 c            write(0,*) 'taxinc taxbc ',taxinc,statax                           
-      write(*,*)'olda',taxinc,statax                                                                          
+                                                                                
                                                                                 
 c MARK                                                                          
       polcr=0.                                                                  
@@ -9901,7 +9834,6 @@ c
           polcr=min(.5*data(65),plmax(law)*txp)                                 
         endif                                                                   
       endif                                                                     
-      write(*,*)'oldb',statax,polcr
 c Since 2001, Alternative Minimum Tax (Schedule M1MT)                           
       almtax = 0.                                                               
       if(law.ge.2001) then                                                      
@@ -9926,8 +9858,7 @@ c        write(0,*) 'alminy alminc',alminy,alminc
           almtax = max(0.0d0,.0675*alminc - statax)                             
         endif                                                                   
       endif                                                                     
-      statax = statax + almtax             
-      write(*,*)'oldc',statax,almtax                                     
+      statax = statax + almtax                                                  
 c      write(0,*) 'statax almtax',statax,almtax                                 
 c Non-Refundable Credits                                                        
       if(law.eq.1977) then                                                      
@@ -11148,7 +11079,7 @@ c     &aif13(law)
       return                                                                    
       end                                                                       
 c  MISSISSIPPI                                                                  
-c  state 25                                                                     
+c  State 25                                                                     
 c                                                                               
 c  Updated through 2021 (updated 03.15.2022)                                    
       subroutine mstax(data,comnew,statax,law)                                  
@@ -11204,7 +11135,7 @@ c 2011 and 2012 have 5.65% instead of 7.65%
            halfse = .5*comnew(175) + 1067                                       
           endif                                                                 
       endif                                                                     
-      agi=comnew(2)+divexc(data,comnew,law)+ halfse                             
+      agi=comnew(2)+divexc(data,comnew,law)+ halfse  
       if(law.eq.2017) agi = agi - .17*comnew(175)                               
       if(law.eq.2018) agi = agi - .34*comnew(175)                               
       if(law.ge.2019) agi = agi - .5*comnew(175)                                
@@ -11214,20 +11145,25 @@ c Early distributions are not considered retirement income and may be subject to
       retiry = 0.                                                               
 c     if(data(9).gt.0) retiry = data(20) + data(72)                             
       retiry = data(20) + data(72)                                              
-      if(law.le.1978) retiry = retiry + comnew(84)                              
+c      if(law.le.1978) retiry = retiry + comnew(84)                              
       if(law.le.1989) then                                                      
         agi=agi-min(retiry,5000.*data(7))                                       
       else if(law.ge.1990.and.law.le.1993) then                                 
         agi=agi-min(retiry,6000.*data(7))                                       
       else if(law.ge.1994) then                                                 
         agi=agi-retiry                                                          
-      endif                                                                     
+      endif 
       if(law.le.1978) agi=agi+data(62)-data(23)+data(26)                        
       if(law.le.1979) agi=agi+comnew(12)+comnew(14)+data(30)                    
       agi = agi - data(22)                                                      
       if(law.ge.1982.and.law.le.1986) agi=agi+comnew(32)                        
 c SS benefits and pensions are not taxable in MS                                
-      if(law.ge.1984)agi=agi-comnew(79)                                         
+      if(law.ge.1984) then
+         agi=agi-comnew(79)                                         
+      else
+         agi = agi + (data(91)-comnew(79))
+      endif
+c      write(0,*) '2 agi c2 ',agi,comnew(2)
 c 2020 CARES Act                                                                
       if(law.eq.2020) then                                                      
          agi = agi + data(82) - comnew(78)                                      
@@ -19077,8 +19013,8 @@ c 40% of the gain or 40% of the Federal taxable income
      &    min(.4*comnew(29),min(2500.0d0,max(0.0d0,comnew(6)))))                
        if(law.ge.2011) then                                                     
          dflat = min(5000.0d0,max(0.0d0,comnew(6)))                             
-c        dperc = .4*max(0.0d0,comnew(6))                                        
-         dperc = 0.                                                             
+c dperc uncommented 14/1/2023 by drf
+         dperc = .4*max(0.0d0,comnew(6))                                        
          dgain = max(dflat,dperc)                                               
          taxinc =  max(0.0d0,taxinc - min(.4*comnew(29),dgain))                 
        endif                                                                    

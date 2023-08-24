@@ -1,6 +1,3 @@
-c Good source for bracket rates
-c https://www.taxformfinder.org
-
       function itwn(i,imin,imax)
       itwn=min(imax,max(i,imin))
       return
@@ -14,7 +11,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebarte,energy,ctc,ylow,amt 
       common /xndxac/ xndxa(1981:2023)                                          
       dimension data(255),comnew(255)                                           
       dimension ds(255),coms(255)                                               
@@ -76,153 +73,153 @@ c DO NOT FORGET TO UPDATE parameter(lastat=2021) EVERY YEAR
      @  21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,            
      @  41,42,43,44,45,46,47,48,49,50,51),id                                    
     1 continue                                                                  
-      call altax(ds,coms,stax,law)                                              
+      call taltax(ds,coms,stax,law)                                              
       go to 80                                                                  
     2 continue                                                                  
-      call aktax(ds,coms,stax,law)                                              
+      call taktax(ds,coms,stax,law)                                              
       go to 80                                                                  
     3 continue                                                                  
-      call aztax(ds,coms,stax,law)                                              
+      call taztax(ds,coms,stax,law)                                              
       go to 80                                                                  
     4 continue                                                                  
-      call artax(ds,coms,stax,law)                                              
+      call tartax(ds,coms,stax,law)                                              
       go to 80                                                                  
     5 continue                                                                  
-      call catax(ds,coms,stax,law)                                              
+      call tcatax(ds,coms,stax,law)                                              
       go to 80                                                                  
     6 continue                                                                  
-      call cotax(ds,coms,stax,law)                                              
+      call tcotax(ds,coms,stax,law)                                              
       go to 80                                                                  
     7 continue                                                                  
-      call cttax(ds,coms,stax,law)                                              
+      call tcttax(ds,coms,stax,law)                                              
       go to 80                                                                  
     8 continue                                                                  
-      call detax(ds,coms,stax,law)                                              
+      call tdetax(ds,coms,stax,law)                                              
       go to 80                                                                  
     9 continue                                                                  
-      call dctax(ds,coms,stax,law)                                              
+      call tdctax(ds,coms,stax,law)                                              
       go to 80                                                                  
    10 continue                                                                  
       go to 80                                                                  
    11 continue                                                                  
-      call gatax(ds,coms,stax,law)                                              
+      call tgatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    12 continue                                                                  
-      call hitax(ds,coms,stax,law)                                              
+      call thitax(ds,coms,stax,law)                                              
       go to 80                                                                  
    13 continue                                                                  
-      call idtax(ds,coms,stax,law)                                              
+      call tidtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    14 continue                                                                  
-      call iltax(ds,coms,stax,law)                                              
+      call tiltax(ds,coms,stax,law)                                              
       go to 80                                                                  
    15 continue                                                                  
-      call intax(ds,coms,stax,law)                                              
+      call tintax(ds,coms,stax,law)                                              
       go to 80                                                                  
    16 continue                                                                  
-      call iatax(ds,coms,stax,law)                                              
+      call tiatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    17 continue                                                                  
-      call kstax(ds,coms,stax,law)                                              
+      call tkstax(ds,coms,stax,law)                                              
       go to 80                                                                  
    18 continue                                                                  
-      call kytax(ds,coms,stax,law)                                              
+      call tkytax(ds,coms,stax,law)                                              
       go to 80                                                                  
    19 continue                                                                  
-      call latax(ds,coms,stax,law)                                              
+      call tlatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    20 continue                                                                  
-      call metax(ds,coms,stax,law)                                              
+      call tmetax(ds,coms,stax,law)                                              
       go to 80                                                                  
    21 continue                                                                  
-      call mdtax(ds,coms,stax,law)                                              
+      call tmdtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    22 continue                                                                  
-      call matax(ds,coms,stax,law)                                              
+      call tmatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    23 continue                                                                  
-      call mitax(ds,coms,stax,law)                                              
+      call tmitax(ds,coms,stax,law)                                              
       go to 80                                                                  
    24 continue                                                                  
-      call mntax(ds,coms,stax,law)                                              
+      call tmntax(ds,coms,stax,law)                                              
       go to 80                                                                  
    25 continue                                                                  
-      call mstax(ds,coms,stax,law)                                              
+      call tmstax(ds,coms,stax,law)                                              
       go to 80                                                                  
    26 continue                                                                  
-      call motax(ds,coms,stax,law)                                              
+      call tmotax(ds,coms,stax,law)                                              
       go to 80                                                                  
    27 continue                                                                  
-      call mttax(ds,coms,stax,law)                                              
+      call tmttax(ds,coms,stax,law)                                              
       go to 80                                                                  
    28 continue                                                                  
-      call netax(ds,coms,stax,law)                                              
+      call tnetax(ds,coms,stax,law)                                              
       go to 80                                                                  
    29 continue                                                                  
       goto 80                                                                   
    30 continue                                                                  
-      call nhtax(ds,coms,stax,law)                                              
+      call tnhtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    31 continue                                                                  
-      call njtax(ds,coms,stax,law)                                              
+      call tnjtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    32 continue                                                                  
-      call nmtax(ds,coms,stax,law)                                              
+      call tnmtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    33 continue                                                                  
-      call nytax(ds,coms,stax,law)                                              
+      call tnytax(ds,coms,stax,law)                                              
       go to 80                                                                  
    34 continue                                                                  
-      call nctax(ds,coms,stax,law)                                              
+      call tnctax(ds,coms,stax,law)                                              
       go to 80                                                                  
    35 continue                                                                  
-      call ndtax(ds,coms,stax,law)                                              
+      call tndtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    36 continue                                                                  
-      call ohtax(ds,coms,stax,law)                                              
+      call tohtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    37 continue                                                                  
-      call oktax(ds,coms,stax,law)                                              
+      call toktax(ds,coms,stax,law)                                              
       go to 80                                                                  
    38 continue                                                                  
-      call ortax(ds,coms,stax,law)                                              
+      call tortax(ds,coms,stax,law)                                              
       go to 80                                                                  
    39 continue                                                                  
-      call patax(ds,coms,stax,law)                                              
+      call tpatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    40 continue                                                                  
-      call ritax(ds,coms,stax,law)                                              
+      call tritax(ds,coms,stax,law)                                              
       go to 80                                                                  
    41 continue                                                                  
-      call sctax(ds,coms,stax,law)                                              
+      call tsctax(ds,coms,stax,law)                                              
       go to 80                                                                  
    42 continue                                                                  
       goto 80                                                                   
    43 continue                                                                  
-      call tntax(ds,coms,stax,law)                                              
+      call ttntax(ds,coms,stax,law)                                              
       goto 80                                                                   
    44 continue                                                                  
       go to 80                                                                  
    45 continue                                                                  
-      call uttax(ds,coms,stax,law)                                              
+      call tuttax(ds,coms,stax,law)                                              
       go to 80                                                                  
    46 continue                                                                  
-      call vttax(ds,coms,stax,law)                                              
+      call tvttax(ds,coms,stax,law)                                              
       go to 80                                                                  
    47 continue                                                                  
-      call vatax(ds,coms,stax,law)                                              
+      call tvatax(ds,coms,stax,law)                                              
       go to 80                                                                  
    48 continue                                                                  
       goto 80                                                                   
    49 continue                                                                  
-      call wvtax(ds,coms,stax,law)                                              
+      call twvtax(ds,coms,stax,law)                                              
       go to 80                                                                  
    50 continue                                                                  
-      call witax(ds,coms,stax,law)                                              
+      call twitax(ds,coms,stax,law)                                              
       go to 80                                                                  
    51 continue                                                                  
    80 continue                                                                  
-      comnew(74) = stax*flate                                                   
+      comnew(74) = stax*flate
       return                                                                    
       end                                                                       
 c                                                                               
@@ -296,7 +293,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       common/times/z,p,txrate,h                                                 
       dimension table(2,ntab),data(255)                                         
-      integer d2,d209                                                           
+      integer d2,d209 
       d209 = int(data(209))                                                          
       d2 = int(data2)                                                                
 c negative data2 is signal that separate filing is allowed.                     
@@ -311,11 +308,10 @@ c     ntab=25
          h=1                                                                    
          call look2(table,yh,ntab,n,taxh,aif,1.0d0,rt,data)                     
          if(taxw+taxh.gt.statax.and.d209.eq.2) then                             
-c91234 write(*,*) 'should not file jointly',data(6),data(100),data(101)         
            continue                                                             
-         endif                                                                  
+         endif                  
          statax=min(statax,taxw+taxh)                                           
-      endif                                                                     
+      endif                   
       return                                                                    
       end                                                                       
                                                                                 
@@ -328,10 +324,8 @@ c data2=marital status if joint filing is allowed,otherwise 0.
       dimension table(2,ntab),data(255)                                         
       integer d2                                                                
       d2 = int(data2)                                                                
-                                                                                
 c This line is in here to avoid unused variable errors                          
       n = n   
-      
       ajnt=1.                                                                   
       if(d2.eq.2.or.d2.eq.5)ajnt=2                                              
       y1=max(y/aif/ajnt,0.0d0)                                                  
@@ -342,30 +336,28 @@ c This line is in here to avoid unused variable errors
       if(y1.lt.table(1,1)) goto 99                                              
       statax=table(1,1)*table(2,1)/100.                                         
       do 10 i=2,ntab                                                            
-       if(table(1,i).lt.table(1,i-1).or.table(2,i).lt..1) then                  
-        if(table(2,i).gt.0) then                                                
-          d101 = data(101)                                                      
-          d100 = data(100)                                                      
-          write(0,2) 'in look2',                                                    
+        if(table(1,i).lt.table(1,i-1).or.table(2,i).lt..1) then                  
+          if(table(2,i).gt.0) then                                                
+            d101 = data(101)                                                      
+            d100 = data(100)                                                      
+            write(*,2) 'in look2',                                                    
      & table(1,i),table(1,i-1),table(2,i),d101,data(6),d100                     
-        endif                                                                   
-       endif                                                                    
-       yleft=y1-table(1,i-1)                                                    
-       rate=table(2,i)/100.                                                     
-           if(y1.lt.table(1,i)) goto 99                                         
-           statax=statax+(table(1,i)-table(1,i-1))*rate                         
+          endif                                                                   
+        endif                                                                    
+        yleft=y1-table(1,i-1)                                                    
+        rate=table(2,i)/100.                                                     
+        if(y1.lt.table(1,i)) goto 99                                         
+        statax=statax+(table(1,i)-table(1,i-1))*rate
 c1     format(1x,8f8.2)                                                         
 c2     format(' error in look2:',3f8.2,f6.0,f4.0,f12.0)                         
-2     format(3f8.2,f6.0,f4.0,f12.0)                                             
+2     format(a8,3f8.2,f6.0,f4.0,f12.0)                                             
 10    continue                                                                  
-      yleft=y1-table(1,ntab)                                                    
-99    continue                                                                  
-      statax=aif*ajnt*(yleft*rate+statax)                                       
+      yleft=y1-table(1,ntab)
+      write(*,*) int(yleft),int(y1),int(table(1,ntab))                                                    
+99    continue                   
+      statax=aif*ajnt*(yleft*rate+statax)
 c     calculating marginal tax rate                                             
       rt=rate                                                                   
-c      if(ct.eq.1) then                                                         
-c        write(*,*)                                                             
-c      endif                                                                    
       return                                                                    
       end                                                                       
       double precision function disap(y,alow,ahigh)                             
@@ -541,7 +533,7 @@ c
 c     determines whether a return with no property tax is likely to             
 c     pay rent                                                                  
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255), comnew(255)                                          
       renter=0.                                                                 
 c      agi=max(0.0d0,comnew(2))                                                 
@@ -553,12 +545,13 @@ c      agi=max(0.0d0,comnew(2))
 c  ALABAMA                                                                      
 c  State 01                                                                      
 c  Updated through 2021                                                         
-      subroutine altax(data,comnew,statax,law)                                  
+      subroutine taltax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
 c     common/opts/intnet                                                        
+      common/newshr/ cala(255)                                                  
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension tab(2,4),tab82(2,3)                                             
 c     tab arrays hold data on tax increments and rates                          
       dimension data(255), comnew(255)                                          
@@ -669,29 +662,29 @@ c     &max(0.0d0,comnew(154)-comnew(94)-comnew(59)-comnew(93)-comnew(92))
 c      if(law.ge.2009.and.law.ne.2021) fedtax = max(0.0d0,                      
       if(law.ge.2009) fedtax = max(0.0d0,                                       
      & comnew(154)+comnew(173)-comnew(59)-comnew(93))                           
-c      if(law.eq.2021) then                                                      
+      if(law.eq.2021) then                                                      
 c Child Tax credit, child care credit, eic recomputed for 2020                  
-c        d101 = law                                                              
-c        d103 = law                                                              
-c        data(101) = 2020                                                        
-c        data(103) = 2020                                                        
-c        call nlaw(data,2020)                                                    
-c        chcare = comnew(53)                                                       
-c        chcred = comnew(81)                                                       
-c        eitc = comnew(59)                                                         
+        d101 = law                                                              
+        d103 = law                                                              
+        data(101) = 2020                                                        
+        data(103) = 2020                                                        
+        call nlaw(data,2020)                                                    
+        chcare = cala(53)                                                       
+        chcred = cala(81)                                                       
+        eitc = cala(59)                                                         
 c        write(0,*) '2020chcare chcred eitc',chcare,chcred,eitc                 
 c        write(16,4) (data(j),j=1,190)                                          
 c        write(16,4) (cala(j),j=1,190)                                          
 c4       format(19(10f9.0/)////////)                                             
                                                                                 
-c        data(101) = d101                                                        
-c        data(103) = d103                                                        
-c        call nlaw(data,2021)                                                    
-c        fedtax = max(0.0d0,                                                     
-c     &  comnew(52)+comnew(173)-eitc-chcred-chcare)                              
+        data(101) = d101                                                        
+        data(103) = d103                                                        
+        call nlaw(data,2021)                                                    
+        fedtax = max(0.0d0,                                                     
+     &  comnew(52)+comnew(173)-eitc-chcred-chcare)                              
 c      write(0,*) 'fedtax c52 chcare chcred',fedtax,comnew(52),chcare,chcred    
-c                                                                                
-c      endif                                                                     
+                                                                                
+      endif                                                                     
       deduc=max(stded,xitded)+fedtax                                            
 c     EXEMPTIONS                                                                
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.2.or.mst.eq.5) then                     
@@ -745,10 +738,10 @@ c     aktab (x,1) for single people
 c     aktab (x,2) for married filing jointly, surviving spouses                 
 c     aktab (x,3) for heads of household                                        
 c                                                                               
-      subroutine aktax(data,comnew,statax,law)                                  
+      subroutine taktax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension aktab1(2,25),aktab2(2,25),aktab3(2,25),cred(1977:1988)          
       data aktab1 /      2000.0d0, 3.0d0,  4000.0d0, 3.5d0,                     
@@ -815,11 +808,11 @@ c1     format(1x,10f8.0)
 c  ARIZONA                                                                   
 c  State 03                                                                   
 c    Updated through 2021                                                       
-      subroutine aztax(data,comnew,statax,law)                                  
+      subroutine taztax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255),tab(2,7),proptb(2,22),pr90tb(2,22)        
       dimension t9093s(2,5) , t9093h(2,5)                                       
       dimension tab94s(2,5) , tab94h(2,5)                                       
@@ -925,7 +918,11 @@ c indexing covers everything.
       mst = int(data(2))
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      rt=0.                                                                     
+      rt=0.
+      subtra=0.
+      amt=0.
+      addit=0.
+      deduc=0.                                                                     
       credit = 0.d0                                                             
       phas92=100000.d0/sep                                                      
       reduce = 0.d0                                                             
@@ -934,11 +931,11 @@ c indexing covers everything.
      &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)           
 c AGI                                                                           
       agi=comnew(2)-data(22)                                                    
-c      write(0,*) '1 agi',agi                                                   
+      write(*,*) '1 agi',agi                                                   
       if(law.le.1980)agi=agi+divexc(data,comnew,law)                            
       if(law.ge.1982.and.law.le.1986) agi=agi+comnew(32)                        
       if(law.ge.1984)agi=agi-comnew(79)                                         
-c      write(0,*) '2 agi',agi                                                   
+      write(*,*) '2 agi',agi                                                   
                                                                                 
 c     federal tax deduction is only for withholding and estimated               
 c     tax payments; don't include credits for this reason                       
@@ -1007,7 +1004,6 @@ c ----------------------
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
         xitded=comnew(30)                                                       
-c       write(0,*) 'agi phas92 xitded law',agi,phas92,xitded,law                
         if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                  
           reduce = min(.8*xitded,.03*(agi-phas92))                              
           if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                    
@@ -1168,10 +1164,10 @@ c Credit For Increased Excise Taxes  2001+  refunadable
 c  ARKANSAS                                                                     
 c  State 04                                                                      
 c  Updated through 2021 (updated 02.15.2022)                                    
-      subroutine artax(data,comnew,statax,law)                                  
+      subroutine tartax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension tab(2,6),tab99(5),tab00(5),tab01(5),tab02(5),                   
      &tab03(5),tab04(5),tab05(5),tab06(5),tab07(5),tab08(5),                    
@@ -1363,7 +1359,6 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       deduc = max(stded,xitded)                                                 
 c      if(law.le.1997.and.stded.gt.xitded) deduc = 0.                           
       taxinc=max(0.0d0,agi-deduc)                                               
-c      write(0,*) 'agi deduc taxinc',agi,deduc,taxinc                          
       if(mst.eq.2.and.agi.gt.0) then                                            
         agih = max(data(85),data(86))+.5*(agi - data(11))                       
         agiw = agi-agih                                                         
@@ -1566,7 +1561,8 @@ c For taxpayers who take itemized deductions before 1998
             statax = min(statax,stath+statw)                                    
          endif                                                                  
                                                                                 
-      endif                                                                     
+      endif   
+      write(*,*)'A',statax                                                                  
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge            
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax                      
 c 1998 - 2002 Working Taxpayer Credit                                           
@@ -1585,7 +1581,8 @@ c 1998 - 2002 Working Taxpayer Credit
            if(winc.gt.400.) work = min(50.0d0,.00125*winc)                      
         endif                                                                   
       endif                                                                     
-      statax=max(statax-work,0.0d0)                                             
+      statax=max(statax-work,0.0d0)
+      write(*,*)'B'                                             
 c LOW INCOME TAX TABLE                                                          
 c Taxpayers who use the Low Income Table do not qualify for                     
 c the Working Taxpayer Credit                                                   
@@ -2163,10 +2160,12 @@ c 2021 hoh
                                                                                 
          endif                                                                  
         endif                                                                   
-      endif                                                                     
+      endif 
+        write(*,*)'C',statax                                                                    
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,comnew(6)))           
+       write(*,*)'D',statax
 c Total Personal Credits                                                        
       if(law.le.1986) then                                                      
         gcred=17.50*(data(7)+data(9)+data(10))+6.*data(8)                       
@@ -2188,18 +2187,17 @@ c Child Care Credit
       if(law.eq.1982)chcr=min(chcr,40.*dep)                                     
       credit=chcr+gcred                                                         
       statax=max(statax-credit,0.0d0)                                           
-      credit=credit+work 
-       if(data(100).le.-1)write(*,*)'nm',chcr,gcred,work                                                       
+      credit=credit+work                                                        
       return                                                                    
       end                                                                       
 c  CALIFORNIA                                                                  
 c  State 05                                                                     
 c                                                                               
 c   Updated to 2021 (updated 02/18/2022)                                        
-      subroutine catax(data,comnew,statax,law)                                  
+      subroutine tcatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255),aif(1977:2021)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -2395,6 +2393,12 @@ c
 c     standard deduction, exemptions and tax barackets are indexed              
 c                                                                               
       rt=0.                                                                     
+      amt=0.                                                                    
+      alminy=0.
+      totprf=0.
+      reduce=0.
+      addit=0.
+      subtra=0.
       mst = int(data(2))                                                             
       dep = data(8)                                                             
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
@@ -2415,7 +2419,7 @@ c
      & +xif(law.ge.2006,50.0d0)+xif(law.ge.2008,50.0d0)                         
      & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)                         
      & +xif(law.ge.2015,50.0d0)+xif(law.ge.2019,50.0d0)))                       
-      endif                                                                     
+      endif
       if(law.le.1986) then                                                      
 c AGI                                                                           
         totinc=data(11)+data(14)+data(12)+data(73)+data(74)+data(75)+           
@@ -2443,21 +2447,20 @@ c        xitded=max(comnew(3),comnew(30))-data(50)
         if(comnew(24).gt.0.and.comnew(30).gt.0)                                 
      &  xitded = comnew(24) - data(50)*comnew(24)/comnew(30)                    
         deduc=max(stded,xitded)                                                 
-        if(stded.gt.xitded) then                                                
-          char = data(58) + data(59) + data(60)                                 
-          charni = 0.                                                           
-          if(law.eq.1986) then                                                  
-            charni = min(char,.2d0*agi)                                         
-          else if(law.eq.1985) then                                             
-            charni = min(.5*char,.2d0*agi)                                      
-          else if(law.eq.1984) then                                             
+        char = data(58) + data(59) + data(60)                                 
+        charni = 0.                                                           
+        if(law.eq.1986) then                                                  
+            charni = min(char,.2d0*comnew(2))
+        else if(law.eq.1985) then                                             
+            charni = min(.5*char,.2d0*comnew(2))                                      
+        else if(law.eq.1984) then                                             
             charni = .25*min(300.0d0/sep,char)                                  
-          else if(law.eq.1982.or.law.eq.1983) then                              
+        else if(law.eq.1982.or.law.eq.1983) then                              
             charni = .25*min(100.0d0/sep,char)                                  
-          endif                                                                 
-          deduc = stded + charni                                                
-        endif                                                                   
-        deduc = deduc - xif(law.ge.1982,stded)                                  
+        endif     
+        stded = stded+charni                       
+        deduc = max(stded,xitded)                                                
+        deduc = deduc - xif(law.ge.1982,stded-charni)   
         cg=data(68)+.65*(data(70)+xif(law.ge.1983,data(71)))-data(67)-          
      &   data(69)                                                               
         if(cg.lt.0.) then                                                       
@@ -2520,7 +2523,8 @@ c        endif
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
         taxinc=max(0.0d0,agi-deduc)                                             
-      endif                                                                     
+      endif
+      unused=max(0.d0,(deduc-max(agi,0.d0)))                                                                     
       ajnt=1.                                                                   
       if(mst.eq.2.or.mst.eq.5)ajnt=2.                                           
       hoh = 0                                                                   
@@ -2611,7 +2615,7 @@ c        endif
       else if(law.ge.2012) then                                                 
           call look(tab12,taxinc,9,n,statax,1.0d0,0.0d0,rt,data)                
       endif                                                                     
-      taxbc = statax                                                            
+      taxbc = statax
 c                                                                               
 c Tax Credits                                                                   
       if(law.le.1986) then                                                      
@@ -2737,7 +2741,6 @@ c     none of these credits are refundable
       statax=max(0.0d0,statax-noncr)                                            
       iratax = data(42)/4                                                       
 c alternative minimum tax(87+),minimum tax on preference income(1979-86)        
-      amt=0.                                                                    
       if(law.ge.1979.and.law.le.1986) then                                      
        prefs=max(0.0d0,data(81)+min(data(17),0.0d0)+data(80)+data(116))         
        pref2=prefs/ajnt                                                         
@@ -2747,7 +2750,7 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
      & data)                                                                    
        amt=amt*ajnt                                                             
        amt=max(0.0d0,amt-statax)                                                
-      endif                                                                     
+      endif                                                                    
       if(law.ge.1987) then                                                      
 c  alminy = comnew(69) - data(50) + data(22)(commented out 05.31.2019           
 c  after testing testact18_10.for)                                              
@@ -2755,7 +2758,7 @@ c  after testing testact18_10.for)
            agix = max(0.d0,agi)                                                 
            addprf = min(.025*agix,comnew(20))+data(51)+data(52)+data(54)        
         else                                                                    
-           addprf = stded                                                       
+           addprf = stded - unused                                                      
         endif                                                                   
         totprf = addprf + data(81) - data(116)                                  
         alminy = totprf + taxinc - (max(0.0d0,data(17)) +                       
@@ -2820,7 +2823,7 @@ c Exclusion Phase-out
         alminc = max(0.0d0,alminy-exclnt)                                       
         amt = alminc*amtrt(law)                                                 
         amt=max(0.0d0,amt-statax)                                               
-      endif                                                                     
+      endif      
       statax=statax+iratax+amt                                                  
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              
@@ -2858,7 +2861,7 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
          statax = statax - chcr                                                 
       else if (law.ge.2011) then                                                
          statax = max(0.d0,statax - chcr)                                       
-      endif                                                                     
+      endif                     
       credit = noncr + rcred + chcr                                             
 c 2005+ Additional Mental Health Services Tax for taxinc>1.e6                   
       if(law.ge.2005) statax = statax + .01*max(0.0d0,taxinc-1000000)           
@@ -2900,15 +2903,12 @@ c em1 - amount of EIC based on ym1 earned income
               if(earned.gt.0.d0) earncr = base2 * tgbeta                        
             endif                                                               
           endif                                                                 
-c         write(0,*) '2 earncr',earncr                                          
-c         write(0,*) 'ym1 em1 amax17',ym1,em1,amax17(ieic,law)                  
                                                                                 
           if(disqy.ge.dylim(law)) earncr = 0.                                   
 c no CA eitc for separate returns                                               
           if(sep.eq.2) earncr = 0.                                              
 c no CA eitc for dependent returns                                              
           if(data(105).gt.0.d0) earncr = 0.                                     
-c          write(16,*) ' earned earncr',int(data(11)),int(earncr)               
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
           if(law.ge.2019) then                                                  
            if(earncr.gt.0.d0.and.data(203).gt.0.d0) then                        
@@ -2919,8 +2919,8 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
             endif                                                               
            endif                                                                
           endif                                                                 
-      endif                                                                     
-      statax = statax - earncr - young                                          
+      endif                     
+      statax = statax - earncr - young 
       credit = credit + earncr + young                                          
       return                                                                    
       end                                                                       
@@ -2928,10 +2928,10 @@ c  COLORADO
 c  State 06                                                                      
 c                                                                               
 c  Updated through 2021 (revised 02.18.2022)                                    
-      subroutine cotax(data,comnew,statax,law)                                  
+      subroutine tcotax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
       dimension data(255), comnew(255), crtab(2,3)                              
@@ -3057,7 +3057,6 @@ c       Exemptions
         endif                                                                   
         minex=minex+exemp                                                       
         taxinc = max(0.0d0,agi - deduc - exemp - fedded)                        
-                                                                                
         if(law.le.1978)call look(tab77,taxinc,11,n,statax,aif(law),             
      &     0.0d0,rt,data)                                                       
         if(law.gt.1978.and.law.le.1983) call look(tab79,taxinc,11,n,            
@@ -3077,19 +3076,18 @@ c  surtax
 c unemployment compensation if fully taxable in 2020                            
          if(law.eq.2020) then                                                   
             taxinc = max(0.0d0,comnew(29)-data(22)+data(82)-comnew(78))         
-         endif                                                                  
+         endif   
 c additions to federal taxable income: state income tax claimed as              
 c a deduction on Schedule A , federal form 1040                                 
 c (if a person did itemized deductions on his federal  return, he must add back 
 c to income on your Colorado return any state income tax included in his total  
 c federal itemized deduction.)                                                  
         if(comnew(26).gt.0.and.law.ge.1992) then                                
-          taxinc= taxinc + min(data(50),comnew(24)-comnew(3))                   
+          taxinc= taxinc + min(data(50),comnew(24)-comnew(3))   
         endif                                                                   
 c subractions to federal taxable income: pnsion exclusions                      
         penexc=twn(data(20)+data(72)+comnew(79),0.0d0,pnsion(law)*txp)          
         if(data(9).gt.0) taxinc=max(0.0d0,taxinc-penexc)                        
-c       write(0,*) 'taxinc penexc',taxinc,penexc                                
 c 2000-2001 interest, dividend and capital gain subtraction                     
 c        if(law.ge.2000.and.law.le.2001)                                        
 c     &          taxinc=max(0.0d0,taxinc-min(subtr(law)*data(7),                
@@ -3103,7 +3101,7 @@ c 2000-2002 Marrige Penalty Subtraction
      &       max(0.0d0,taxinc-max(0.0d0,(xmar(law)-comnew(24))))                
           if(law.ge.2001.and.data(9)+data(10).gt.0)  taxinc =                   
      &       max(0.0d0,taxinc-900*(data(9)+data(10)))                           
-        endif                                                                   
+        endif
 c 2001+ Qualifying Charitable Contributions                                     
         if(law.gt.2001.and.comnew(26).lt.1..and.comnew(23).gt.0)                
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,comnew(23)-500))                
@@ -3121,7 +3119,7 @@ c The income tax rate was reduced from 4.75% to 4.63% in 2000
         else if(law.eq.2019.or.law.ge.2021) then                                
 c The income tax rate was reduced from 4.63% to 4.5% in 2019                    
            statax = taxinc*.045                                                 
-           rt = .045                                                            
+           rt = .045 
         else if(law.eq.2020) then                                               
            statax = taxinc*.0455                                                
            rt = .0455                                                           
@@ -3132,7 +3130,8 @@ c The income tax rate was reduced from 4.63% to 4.5% in 2019
           altax=.0347*max(0.0d0,comnew(69)-comnew(40))                          
         endif                                                                   
         statax=statax + max(altax-statax,0.0d0)                                 
-      endif                                                                     
+      endif
+      taxbc=statax                                                                     
 c     Credits                                                                   
       credit=0.                                                                 
       fuelcr=0.                                                                 
@@ -3153,7 +3152,7 @@ c     Credits
             if(mst.eq.3.or.mst.eq.6)foodcr=crtab(2,3)*(data(7)+data(8))         
           endif                                                                 
         endif                                                                   
-        if(law.ge.1980.and.law.le.1986)encr=min(data(38),3400.0d0)              
+        if(law.ge.1980.and.law.le.1986) encr=min(data(38),3400.0d0)              
         itc=.1*data(33)                                                         
         if(law.le.1978) then                                                    
           itc=0.                                                                
@@ -3247,10 +3246,8 @@ c Earned Income Credit 1999-2001 and 2015+
       endif                                                                     
 c ---------------------------------------------------------                     
       credit = propcr+fuelcr+foodcr+itc+encr                                    
-                                                                                
       statax=max(0.0d0,statax-credit)-cr-earncr-chcr-child                      
-      credit = credit + cr + earncr + chcr + child                              
-c      write(0,*) 'c59 earncr',comnew(59),earncr                                
+      credit = credit + cr + earncr + chcr + child       
 c1     format(6(1x,f8.0))                                                       
 c2     format(6(1x,a8))                                                         
       return                                                                    
@@ -3260,10 +3257,10 @@ c  State 07
 c  Updated through 2021 (02.22.2022)                                            
 c  until 1991 Connecticut just had tax on cap gains,interest & dividends.       
 c  In 1991 Connecticut enacted a flat rate income tax                           
-      subroutine cttax(data,comnew,statax,law)                                  
+      subroutine tcttax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -3484,7 +3481,6 @@ c  arrays for conn cap gains,interest,& dividends
 c  AGI                                                                          
       subrac=data(22)+xif(law.le.1993,data(26))                                 
       agi=comnew(2)                                                             
-c      write(0,*) '1 agi',agi                                                   
       if(law.ge.1991)agi=agi-subrac                                             
 c 2019+,deduction of the portion of retirement income included in fed AGI,      
 c if federal AGI is below: $75k for mst = 1,3,4,6,7 and $100k for mst = 2,5     
@@ -3501,7 +3497,6 @@ c if federal AGI is below: $75k for mst = 1,3,4,6,7 and $100k for mst = 2,5
         perp = pded(lawpen)                                                     
         perpen = twn(1.d0-(agi-plim)/plim,0.d0,1.d0)*perp                       
         agi = agi - perpen*pension                                              
-c        write(0,*) '2 agi',agi,perpen*pension                                  
       endif                                                                     
 c Social Security Benefits are not taxable for                                  
 c mst = 2,5,4,7 and comnew(2)< $60K; (100k for 2019)                            
@@ -3532,7 +3527,6 @@ c if comnew(2) is above , ssb are phased out.
            endif                                                                
         endif                                                                   
       endif                                                                     
-c            write(0,*) '3 agi',agi                                             
 c Exemptions                                                                    
       if(law.le.1990)exemp=(data(7)+data(9)+data(10))*100.                      
 c exemptions after 1991 based on agi and marital status                         
@@ -3589,27 +3583,27 @@ c a 60% deduction is allowed at CT tax returns
       divint=data(12)+data(14)                                                  
 c Calculation of Tax                                                            
       if(law.lt.1983) then                                                      
-         call cttab(tab  ,10,agi,data(12),divtax,rt)                            
+         call tcttab(tab  ,10,agi,data(12),divtax,rt)                            
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.eq.1983) then                                                 
-         call cttab(tab  ,10,agi,divint,divtax,rt)                              
+         call tcttab(tab  ,10,agi,divint,divtax,rt)                              
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.eq.1984) then                                                 
-         call cttab(tab84,6,agi,divint,divtax,rt)                               
+         call tcttab(tab84,6,agi,divint,divtax,rt)                               
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.eq.1985) then                                                 
-         call cttab(tab85,13,agi,divint,divtax,rt)                              
+         call tcttab(tab85,13,agi,divint,divtax,rt)                              
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1986.and.law.le.1988) then                                 
-         call cttab(tab86,12,agi,divint,divtax,rt)                              
+         call tcttab(tab86,12,agi,divint,divtax,rt)                              
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1989.and.law.le.1990) then                                 
-         call cttab(tab89,14,agi,divint,divtax,rt)                              
+         call tcttab(tab89,14,agi,divint,divtax,rt)                              
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else                                                                      
@@ -3617,7 +3611,7 @@ c Calculation of Tax
          if(law.ge.1991.and.law.le.1995)then                                    
             rt=0.045                                                            
             if(law.eq.1991) then                                                
-              call cttab(tab91,14,agi,divint,divtax,rt)                         
+              call tcttab(tab91,14,agi,divint,divtax,rt)                         
               rt=0.015                                                          
             endif                                                               
             xtax = taxinc * rt                                                  
@@ -3705,7 +3699,7 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
             xtax = xtax + stax + rtax                                           
          endif                                                                  
       endif                                                                     
-c      write(0,*) 'taxinc xtax',taxinc,xtax                                     
+      taxbc=statax
 c Personal Tax Credits                                                          
 c credp - percentage rate---                                                    
       credp = 0.                                                                
@@ -3834,7 +3828,7 @@ c New in 2011 - Connecticut EITC
       return                                                                    
       end                                                                       
 c                                                                               
-      subroutine cttab(tab,n,agi,div,statax,rate)                               
+      subroutine tcttab(tab,n,agi,div,statax,rate)                               
       implicit double precision (A-H,O-Z)                                       
       dimension tab(2,n)                                                        
       statax=0.                                                                 
@@ -3857,11 +3851,11 @@ c  DELAWARE
 c  State 08                                                                   
 c                                                                               
 c     Updated through 2021 (updated 02.23.2022)                                 
-      subroutine detax(data,comnew,statax,law)                                  
+      subroutine tdetax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
 c      dimension tab98(6,2),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)
 c tapenade noticed the subscripts were backwards - doesn't affect statax!          
       dimension tab98(2,6),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)          
@@ -4165,10 +4159,10 @@ c
 c  DISTRICT OF COLUMBIA                                                         
 c  State 09                                                                      
 c  Status: Updated through 2021(02.24.2022)                                     
-      subroutine dctax(data,comnew, statax,law)                                 
+      subroutine tdctax(data,comnew, statax,law)                                 
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/times/zitem,ptax,txrate,h                                          
       common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
       dimension prop1(2,7), prop2(2,5), xmp(1977:2021)                          
@@ -4310,7 +4304,9 @@ c disqualified income limit for the eitc
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       blind = data(09)+data(10)                                                 
-C  AGI                                                                          
+C  AGI  
+      addit=0
+      subtra=0                                                                        
       if(law.le.1981) then                                                      
         addit=divexc(data,comnew,law)+comnew(12)+comnew(14)+data(30)            
         subtra=comnew(78)+data(22)+data(26)                                     
@@ -4450,9 +4446,11 @@ c      write(0,*) '1 statax',statax
 c        xitdh= .5*xitded                                                       
 c        xitdw= .5*xitded                                                       
         if(stded.ge.xitded) then                                                
-      call dcstax(law,agih,agiw,stdedh,stdedw,exemph,exempw,taxbc,data)         
+      call tdcstax(law,agih,
+     &     agiw,stdedh,stdedw,exemph,exempw,taxbc,data)         
         else                                                                    
-      call dcstax(law,agih,agiw,xitdh,xitdw,exemph,exempw,taxbc,data)           
+      call tdcstax(law,
+     &     agih,agiw,xitdh,xitdw,exemph,exempw,taxbc,data)           
         endif                                                                   
         statax = min(statax,taxbc)                                              
       endif                                                                     
@@ -4600,13 +4598,13 @@ c 2015+ special rule for childless people
          else if(law.eq.2021)then                                               
            if(agimax.le.am)                                                     
      &       earncr = min(cr,.153*earned)-.0848*max(0.0d0,agimax - ym)          
-         endif                                                                  
+         endif 
 c disqy is comnew(159) from fed18c.for                                          
          dylim = dyd(law)                                                       
          if(comnew(159).gt.dylim) earncr = 0.                                   
          if(data(105).gt.0) earncr = 0.                                         
          if(sep.eq.2) earncr = 0.                                               
-         if(law.ne.2021.and.data(9).ge.data(7)) earncr = 0.                     
+c         if(law.ne.2021.and.data(9).ge.data(7)) earncr = 0.                     
 c Childless people younger than 25 y.o. are not eligible for the EITC           
 c n205 -- the age of the older taxpayer                                         
 c n206 -- the age of the younger taxpayer                                       
@@ -4637,7 +4635,8 @@ c       write(0,*) '3 statax pcred',statax,pcred
                                                                                 
       return                                                                    
       end                                                                       
-      subroutine dcstax(law,agih,agiw,dedh,dedw,exemph,exempw,tax,data)         
+      recursivesubroutine 
+     & tdcstax(law,agih,agiw,dedh,dedw,exemph,exempw,tax,data)         
       implicit double precision (A-H,O-Z)                                       
       dimension tab77(2,10),tab87(2,3),tab88(2,3),tab08(2,3),tab12(2,4),        
      &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab15(2,5),        
@@ -4709,11 +4708,11 @@ c  Georgia
 c  State 11                                                                     
 c  Updated through 2021 (updated 02.24.2022)                                    
 c                                                                               
-      subroutine gatax(data,comnew,statax,law)                                  
+      subroutine tgatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:2021)              
       dimension xmp(1977:2021),stold(1987:2021),std(1987:2021,2),               
@@ -4824,15 +4823,12 @@ c Retirement Income Exclusion
                endif                                                            
                rtexc=min(rtmax(law),rterw+rhyw)+rterh                           
             else                                                                
-c                   write(0,*) 'rterw rterh',rterw,rterh                        
-c                   write(0,*) 'rhy',rhy                                        
                rtexc=min(rtmax(law),rterw+.5*rhy)+                              
      &         min(rtmax(law),rterh+.5*rhy)                                     
             endif                                                               
           endif                                                                 
         endif                                                                   
         agi=agi-rtexc                                                           
-c       write(0,*) agi,rtexc                                                    
       endif                                                                     
 c  Social Security Benefits (taxable portion)                                   
       if(law.ge.1988)agi = agi - comnew(79)                                     
@@ -4893,7 +4889,6 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
       if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
       deduc = max(xitded,stded)                                                 
       taxinc = max(0.0d0,agi-deduc-exemp)                                       
-c      write(0,*) 'agi deduc exemp taxinc',agi,deduc,exemp,taxinc               
       if(law.le.2018) then                                                      
         if(nfile.eq.1) then                                                     
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)                
@@ -4913,6 +4908,7 @@ c do not use -data(2) in look for GA -- Inna Shapiro 04.19.2019
           statax = stat/sep                                                     
         endif                                                                   
       endif                                                                     
+      taxbc=statax
 c Credits                                                                       
       credit=0.                                                                 
 c Child Care Credit is not allowable in 1987-2005                               
@@ -4957,11 +4953,11 @@ c
 c  HAWAII                                                                      
 c  State 12                                                                    
 c  Updated through 2021 (updated 02.24.2022)                                   
-      subroutine hitax(data,comnew, statax,law)                                 
+      subroutine thitax(data,comnew, statax,law)                                 
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension stab77(2,12),stab87(2,8),stab88(2,8), stab89(2,8)               
       dimension htab77(2,12),htab87(2,8),htab88(2,8), htab89(2,8)               
       dimension htab99(2,9),stab99(2,9)                                         
@@ -5214,7 +5210,7 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
         endif                                                                   
         sttax = data(50)                                                        
         if(law.le.2013) sttax = max(sttax,data(52))                             
-        if(comnew(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
+        if(comnew(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)
       endif                                                                     
 c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
 c for the item. deduction for medical expenses                                  
@@ -5505,10 +5501,10 @@ c
 c  IDAHO                                                                        
 c  State 13                                                                     
 c  Updated through 2021                                                         
-      subroutine idtax(data,comnew,statax,law)                                  
+      subroutine tidtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctcred,grcred,amt                                                          
       dimension data(255),comnew(255),xmp(1977:2012),gr(2008:2021)              
       dimension tab77(2,6),tab87(2,8),tab00(2,8),tab01(2,8),tab12(2,7),         
      & aif01(2001:2021),tab18(2,7),tab21(2,5),                                  
@@ -5740,6 +5736,7 @@ c nonref Child Tax Credit 2018+
       ctcred = min(ctcred,statax)                                               
 c  Grocery credit                                                               
       grcred = 0.d0                                                             
+      mstgr=99
       if(law.eq.1977) then                                                      
          grcred = (data(7)+data(8))*15 + data(9)*5                              
       else if(law.gt.1977.and.law.le.2000) then                                 
@@ -5785,10 +5782,10 @@ c  ILLINOIS
 c  State 14                                                                    
 c                                                                               
 c   Updated through 2021 (updated 03.02.2022)                                   
-      subroutine iltax(data,comnew, statax,law)                                 
+      subroutine tiltax(data,comnew, statax,law)                                 
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension rate(1977:2021),xmp(1977:2021),eirt(2000:2021)                  
       data eirt/12*0.05d0,0.075d0,4*0.1d0,0.14d0,4*0.18d0/                      
@@ -5867,13 +5864,13 @@ c  INDIANA
 c  State 15                                                                     
 c                                                                               
 c  Updated through 202`(updated 03.02.2022)                                     
-      subroutine intax(data,comnew,statax,law)                                  
+      subroutine tintax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
 c      real modagi                                                              
       integer sep                                                               
       double precision modagi                                                   
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255),eld1(2,4), eld2(2,4)                      
       dimension ptab(2,8),rate(1977:2021)                                       
       dimension  crmax(2011:2021,0:2), ymax(2011:2021,0:2)                      
@@ -6082,10 +6079,10 @@ c  State 16
 c                                                                               
 c  Updated through 2021 (updated 03/01/2022)                                    
 c                                                                               
-      subroutine iatax(data,comnew,statax,law)                                  
+      subroutine tiatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,alty                                                          
       dimension tab(2,13),tab87(2,9),tab98(2,9),tab19(2,9),                     
      &chcr90(2,8),chcr93(2,6),chcr06(2,7),eicr(1977:2021,2)                     
       dimension aif(1977:2021),xmp(1977:2021)                                   
@@ -6236,7 +6233,6 @@ c Standard Deduction
       else                                                                      
         stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,3))                          
       endif                                                                     
-c      write(0,*) 'stded',stded                                                 
 c charitable contribution deduction for non-itemizers                           
       if(law.ge.1984.and.law.le.1986) then                                      
         stded = stded+twn(.25*(data(58)+data(59)+data(60)),0.0d0,75.0d0)        
@@ -6295,17 +6291,14 @@ c Deductions
       deduc = max(stded,xitded)                                                 
 c Taxable Income                                                                
       yad1 = agi + comnew(175)                                                  
-c      write(0,*) 'yad1 agi c175',yad1,agi,comnew(175)                          
       yad = yad1 - fedded - dedbus                                              
-c      write(0,*) 'yad1 fedded dedbus',yad1,fedded,dedbus                       
       taxinc = max(0.0d0,yad - deduc)                                           
-c      write(0,*) 'taxinc yad deduc',taxinc,yad,deduc                           
 c Tax Calculation                                                               
       if(mst.eq.2.and.agi.gt.0) then                                            
         agih = max(data(85),data(86))+.5*(agi - data(11))                       
         agiw = agi-agih                                                         
         if(agiw.gt.0) then                                                      
-         stdedh = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                        
+         stdedh = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))/2.                        
          stdedw = stdedh                                                        
          xitdh = xitded*agih/agi                                                
          xitdw = xitded-xitdh                                                   
@@ -6313,7 +6306,7 @@ c Tax Calculation
          if(stdedw.ge.xitdw) then                                               
             dedh = stdedh                                                       
          else                                                                   
-            dedh = xitdh                                                        
+            dedh = xitdh                               
          endif                                                                  
          feddh = fedded*agih/agi                                                
          feddw = fedded - feddh                                                 
@@ -6359,7 +6352,7 @@ c new rates in 2019
         if(agi.gt.0.and.mst.eq.2) then                                          
           call look(tab19,taxinh,9,n,stath,aif(law),0.0d0,rt,data)              
           call look(tab19,taxinw,9,n,statw,aif(law),0.0d0,rt,data)              
-          statax = min(statax,stath+statw)                                      
+          statax = min(statax,stath+statw)
         endif                                                                   
       endif                                                                     
 c                                                                                
@@ -6381,7 +6374,7 @@ c Reportable Social Security Benefits Worksheet
              addph = min(xl2,xl9/2.d0)                                          
            endif                                                                
            altax = max(0.0d0,(agi + penexc + addph-subtr)*exyr(law))            
-        endif                                                                   
+        endif
         statax = min(statax,altax)                                              
       endif
 
@@ -6421,13 +6414,11 @@ c    &     (max(0.0d0,comnew(69)-alt1(mst))+
 c    &     .25*max(0.0d0,(comnew(69)-alt2(mst))))-statax))                      
        addprf = data(51)+comnew(20)+comnew(97)+data(81)-comnew(34)                   
        alminy = taxinc + addprf   
-c       write(0,*) 'alminy addprf',alminy,addprf
        if(xlin5.gt.0) alminy = alminy - data(50)*xlin3/xlin5                    
        exclnt = alt1(mst)                                                       
        if(alminy.gt.alt2(mst))                                                  
      &  exclnt = max(0.0d0,alt1(mst) - .25*(alminy-alt2(mst)))                  
        alty = max(0.0d0,rat(law)*(alminy-exclnt) - statax)                      
-c       write(0,*) 'alty',alty
 
       endif 
       
@@ -6436,7 +6427,6 @@ c       write(0,*) 'alty',alty
      &   (mst.ne.1.and.data(9).lt.1.d0.and.agi.le.exy(law,2)).or.               
      &   (mst.ne.1.and.data(9).gt.0.d0.and.agi.le.32000.d0)) alty = 0.d0        
       statax = statax + alty
-c      write(0,*) 'statax alty',statax,alty
 
 c child care credit is refundable for 1990+                                     
       posagi = max(agi,0.d0)                                                    
@@ -6489,7 +6479,7 @@ c Taxpayers may be eligible for Federal EITC, but not eligible for IA
       credit = gcred + chcr + earncr                                            
       if(law.le.1989) statax = max(0.0d0, statax-chcr-earncr)                   
       if(law.ge.1990.and.law.le.2006)                                           
-     &  statax = max(0.0d0,statax-earncr)-chcr                                  
+     &  statax = max(0.0d0,statax-earncr)-chcr
 c Tax reducing income for single taxpayers                                      
       if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)               
 c Starting 2007 EIC  is refundable at 7% of the Federal EIC                     
@@ -6504,10 +6494,10 @@ c low income have 0 tax 1992+
 c  KANSAS                                                                       
 c  State 17                                                                     
 c  Updated through 2021 (updated 03/02/2022)                                    
-      subroutine kstax(data,comnew,statax,law)                                  
+      subroutine tkstax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/temp/ct                                                            
       dimension tab(2,8),                                                       
      & tabs88(2,2), tabj88(2,2)                                                 
@@ -6710,12 +6700,11 @@ c sline1        - the first line of the state it. ded. worksheet
           xitded = aifit(law)*(comnew(20)+txpaid+data(56))+comnew(23)           
         endif                                                                   
       endif                                                                     
-      if(law.eq.2021) then                                                      
+      if(law.ge.2021) then                                                      
         edical = max(0.d0,data(47)+data(48)+data(49)-.075*ag)                   
         xitded = edical + data(51)+data(54)+comnew(23)+data(56)                 
       endif                                                                     
       deduc=max(stded,xitded)                                                   
-c      write(0,*) 'stded xitded',stded,xitded                                   
 c Exemptions                                                                    
       exemps = comnew(68)                                                       
       if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
@@ -6774,6 +6763,7 @@ c if claiming a deduct for fed inc tax....only lasts through 1991
        if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
        if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.                          
       endif                                                                     
+      taxbc=statax
 c Credits                                                                       
 c child care credit                                                             
       chcr = 0.d0                                                               
@@ -6936,16 +6926,15 @@ c a percentage of the federal EIC
 c 2013 Food Sales tax credit is non-refundable in 2013+                         
         statax = max(0.0d0,statax - encred-chcr-fd)-earncr-pcred                
       endif                                                                     
-                                                                                
       return                                                                    
       end                                                                       
 c  KENTUCKY                                                                     
 c  State 18                                                                     
 c  Updated 2021 (updated 03/04/2022)                                            
-      subroutine kytax(data,comnew,statax,law)                                  
+      subroutine tkytax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       double precision lowcrd,modagi                                            
       integer count,sep                                                         
@@ -7055,6 +7044,9 @@ c contains rates and limits for non-itemizer charitable deduction
      & max(0.0d0,comnew(70)-comnew(28)))                                        
       rt=0.                                                                     
       mst = int(data(2))                                                             
+      gapcr=0.d0
+      famcr=0.d0
+      gcred=0.d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       phas92 = 100000.d0/sep                                                    
@@ -7215,16 +7207,17 @@ c and have family size of three or less
              statax = max(0.0d0,statax - famcr - chcr)                          
         endif                                                                   
       endif                                                                     
+      ylow=gapcr+famcr+gcred 
       return                                                                    
       end                                                                       
 c  LOUISIANA                                                                 
 c  State 19                                                                  
 c     Updated through 2021 (updated 03/13/2022)                                 
 c                                                                               
-      subroutine latax(data,comnew,statax,law)                                  
+      subroutine tlatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
       dimension data(255),comnew(255),tab77(2,3),eicr(2008:2021)                
       dimension tab80(2,3),stxmp(1977:2021,2),xmpd(1977:2021)                   
@@ -7389,6 +7382,7 @@ c 2003+ , hoh
           endif                                                                 
          endif                                                                  
       endif                                                                     
+      taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    
       edcr=0.                                                                   
@@ -7434,10 +7428,10 @@ c  MAINE
 c  State 20                                                                     
 c                                                                               
 c  Updated through 2021 (updated on 03.13.2022)                                 
-      subroutine metax(data,comnew,statax,law)                                  
+      subroutine tmetax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/temp/count                                                         
       integer txp,sep                                                           
       dimension data(255), comnew(255), std(7),aif93(1993:2012)                 
@@ -7890,10 +7884,10 @@ c  MARYLAND
 c  State 21                                                                    
 c                                                                               
 c   Updated through 2021 (edited 03/14/2022)                                    
-      subroutine mdtax(data,comnew,statax,law)                                  
+      subroutine tmdtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension aif92(1992:2012),aif13(2013:2017)                               
      &,tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8),tab12(2,8),tab9507(2,4)        
@@ -8205,6 +8199,7 @@ c Tax Calcuation
           call look(tab12,taxinc,8,n,statax,1.0d0,0.0d0,rt,data)                
       endif                                                                     
       taxbc = statax                                                            
+
 c      write(0,*) 'taxbc',taxbc                                                 
 c Credits                                                                       
 c Earned Income Credit - non-refundable                                         
@@ -8281,10 +8276,10 @@ c      write(0,*) 'ref child care statax',chref,statax
       end                                                                       
 c  MASSACHUSETTS                                                                
 c  State 22                                                                     
-      subroutine matax(data,comnew,statax,law)                                  
+      subroutine tmatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                               
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255), comnew(255)                                          
       integer s, sep                                                            
@@ -8855,6 +8850,7 @@ c no tax status determination and sales tax credit
 c   tax can not reduce income below a certain point                             
 c     Credits                                                                   
       credit=ntscr + txcr + scred + min(data(38),1000.0d0)                      
+      taxbc=pretax
       statax=max(0.0d0,pretax-credit) 
 c 1997-2000 State Earned Income Credit 10% of federal                           
 c 2001-2015 State Earned Income Credit 15% of federal                           
@@ -8895,17 +8891,18 @@ c         ptax = min(.1*hymax,max(data(51),.25*data(160)))
          credit = credit + cbcred 
       endif 
       taxinc = taxbin + ainc + cinc - fica
+      rebate=0.
       return                                                                    
       end                                                                       
 c  MICHIGAN                                                                     
 c  State 23                                                                     
 c                                                                               
 c  Updated through 2021 (03/14/2022)                                            
-      subroutine mitax(data,comnew,statax,law)                                  
+      subroutine tmitax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     & earncr,credit,rt                                                         
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                         
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255),comnew(255)                                           
       dimension proptb(2,5),prtb18(2,5),fuelc1(6),rate(1977:2021),              
@@ -9195,7 +9192,7 @@ c fuel credits are unevenly adjusted 1985-2005
          if(law.le.2005)fc=fuelc2(nexemp,law)+xemp*cin2(law)                    
          if(law.ge.2006)fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)              
 c        write(0,*) 'fc=',fc                                                    
-         fuel=max(0.0d0,fc-.035*hy)                                             
+         fuel=max(0.0d0,fc-.035*hy)
 c        write(0,*) '1 fuel',fuel                                               
         endif                                                                   
       endif                                                                     
@@ -9212,8 +9209,7 @@ c           fuel  = max(fuel,.7 * max(0.0d0,flmax(law)-.11*hy))
 c         endif                                                                 
 c      endif                                                                    
 c Home Heating Credit MI-1040CR-7                                               
-      fuel = fuel*frt(law)                                                      
-c      write(0,*) '2 fuel frt',fuel,frt(law)                                    
+       fuel = fuel*frt(law)                                                      
 c Earned income credit since 2008                                               
       earncr = 0.                                                               
       if(law.ge.2008) then                                                      
@@ -9232,12 +9228,12 @@ c  MINNESOTA
 c  State 24                                                                     
 c                                                                               
 c  Updated through 2021(03/14/2022)                                             
-      subroutine mntax(data,comnew,statax,law)                                  
+      subroutine tmntax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer deps,sep,txp                                                      
       common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,amt                                                          
       dimension data(255),comnew(255)                                           
       common/temp/count                                                         
 c Schedule M1MT, Alternative Minimum Tax                                        
@@ -9492,6 +9488,7 @@ c indexing covers brackets,standard deduction and general credit.
       nkid=int(data(8))
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(data(7))                                                             
+
 c  AGI                                                                          
       agi = comnew(2)-data(22)                                                  
 c 2009 unemployment compensation is taxed in full                               
@@ -9803,9 +9800,8 @@ c line 3 of 2011 Schedule M1M
       taxinc = max(0.0d0, taxinc)                                               
                                                                                 
 c** the end of 2011-2012 taxinc additions *********                             
-      call mnrate(mst,taxinc,fedtax,law,statax,rt,data)                         
+      call tmnrate(mst,taxinc,fedtax,law,statax,rt,data)                         
 c            write(0,*) 'taxinc taxbc ',taxinc,statax                           
-                                                                                
                                                                                 
 c MARK                                                                          
       polcr=0.                                                                  
@@ -9818,7 +9814,7 @@ c       take either deduction or credit
         deduc=max(stded,xitded)                                                 
         taxinc=max(0.0d0,agi-deduc-exemp)                                       
 c       calculate tax with political deduction                                  
-        call mnrate(mst,taxinc,fedtax,law,poltax,prt,data)                      
+        call tmnrate(mst,taxinc,fedtax,law,poltax,prt,data)                      
 c       credit value is difference between tax w/ & w/out the deduction         
         polcr1=max(0.0d0,statax-poltax)                                         
 c       credit value can not be greater than statax                             
@@ -9830,7 +9826,7 @@ c
           xitded=max(0.d0,xitded-min(data(65),100.0d0*txp))                     
           deduc=max(stded,xitded)                                               
           taxinc=max(0.0d0,agi-deduc-exemp)                                     
-          call mnrate(mst,taxinc,fedtax,law,statax,rt,data)                     
+          call tmnrate(mst,taxinc,fedtax,law,statax,rt,data)                     
           polcr=min(.5*data(65),plmax(law)*txp)                                 
         endif                                                                   
       endif                                                                     
@@ -9858,7 +9854,8 @@ c        write(0,*) 'alminy alminc',alminy,alminc
           almtax = max(0.0d0,.0675*alminc - statax)                             
         endif                                                                   
       endif                                                                     
-      statax = statax + almtax                                                  
+      statax = statax + almtax 
+      taxbc=statax                                                 
 c      write(0,*) 'statax almtax',statax,almtax                                 
 c Non-Refundable Credits                                                        
       if(law.eq.1977) then                                                      
@@ -9899,18 +9896,19 @@ c credit for elderly and disabled
       if(law.eq.1987)eldcr=comnew(54)*.4                                        
       credit=gcred+polcr+hcred+encred+eldcr                                     
 c low income credit                                                             
-      crlow=0.                                                                  
+      crlow=0.              
       if(law.le.1984.and.comnew(2).le.20000.and.data(105).lt.1) then            
         npop=int(min(data(7)+data(8),6.0d0))                                         
 c        ndx=nint(min(law-1976.,4.0d0))                                         
         ndx=min(law-1976,4)                                                     
-        ytest=max(0.0d0,.15*(data(159)-ylow(npop,ndx)))                         
+        ytest=max(0.0d0,.15*(data(159)-ylow(npop,ndx))) 
         crlow=max(0.0d0,statax-credit-ytest)                                    
       endif                                                                     
-      credit=credit+crlow                                                       
+      credit=credit+crlow
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr1(data,comnew,taxinc,fedtax,statax,crmar,law)                  
+      call tcrmarr1(data,comnew,taxinc,
+     &   fedtax,statax,crmar,law)                  
       credit = credit + crmar                                                   
 c 1991 credit for working family - refundable                                   
       earncr = 0.                                                               
@@ -10177,7 +10175,7 @@ c	  write(0,*) 'chcr',chcr
       endif  
 c      write(0,*) 'chcr',chcr
 c pcred calculation                                                             
-      call mncred(data,comnew,law)                                       
+      call tmncred(data,comnew,law)                                       
                                                                                 
 c MN has a new refundable credit - an Education credit since 1999.              
       edcred = 0.                                                               
@@ -10213,11 +10211,11 @@ c      write(0,*) '5 statax pcred work',statax,pcred,work
       credit = credit + chcr + work + pcred + edcred + crfuel                   
       return                                                                    
       end                                                                       
-      subroutine mncred(data,comnew,law)                                 
+      subroutine tmncred(data,comnew,law)                                 
       implicit double precision (A-H,O-Z)                                       
       common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
 c Property Tax Refund -- dependent Subtraction                                  
       dimension dep(0:5,1994:2021),oldep(0:5)                                   
@@ -10779,7 +10777,8 @@ c To qualify for pcred you can't be claimed as a dependent by another taxpayer
                                                                                 
       return                                                                    
       end                                                                       
-      subroutine crmarr1(data,comnew,taxinc,fedtax,statax,crmar,law)            
+      subroutine tcrmarr1(data,comnew,taxinc,
+     & fedtax,statax,crmar,law)            
       implicit double precision (A-H,O-Z)                                       
       common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
       dimension crmax1(1999:2021),eam(1999:2021),ceil(1999:2021)                
@@ -10828,12 +10827,12 @@ c computed taxable income of spouse B
           xl11 = max(0.0d0,earn - xl10)                                         
 c the tax for computed taxable income of Spouse B                               
 c using the rate schedule for SINGLE                                            
-          call mnrate(1,xl11,fedtax,law,x1,rt,data)                             
+          call tmnrate(1,xl11,fedtax,law,x1,rt,data)                             
 c computed taxable income of spouse A                                           
           xl15 = max(0.0d0,taxinc - xl11)                                       
 c the tax for computed taxable income of Spouse A                               
 c using the rate schedule for SINGLE                                            
-          call mnrate(1,xl15,fedtax,law,x2,rt,data)                             
+          call tmnrate(1,xl15,fedtax,law,x2,rt,data)                             
 c Marriage credit                                                               
           eamb = eam(law)                                                       
           cel1 = ceil(law)                                                      
@@ -10843,7 +10842,7 @@ c Marriage credit
       endif                                                                     
       return                                                                    
       end                                                                       
-      subroutine mnrate(mst,taxinc,fedtax,law,statax,rate,data)                 
+      subroutine tmnrate(mst,taxinc,fedtax,law,statax,rate,data)                 
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       dimension surtax(1977:1983)                                               
@@ -11082,10 +11081,10 @@ c  MISSISSIPPI
 c  State 25                                                                     
 c                                                                               
 c  Updated through 2021 (updated 03.15.2022)                                    
-      subroutine mstax(data,comnew,statax,law)                                  
+      subroutine tmstax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt       
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255),comnew(255)                                           
       dimension xmp(1977:2021,2),old(1977:2021),dep(1977:2021)                  
@@ -11269,10 +11268,10 @@ c  MISSOURI
 c  State 26                                                                     
 c                                                                               
 c  Status: Updated through 2021 (03-15-2022)                                    
-      subroutine motax(data,comnew,statax,law)                                  
+      subroutine tmotax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255), comnew(255)                                          
       dimension aif92(1991:2012),aif13(2013:2017),aift(2017:2021)               
@@ -11523,6 +11522,8 @@ c for separate returns, filed combined
         endif                                                                   
       endif                                                                     
       if(taxinc.lt.100*aif) statax = 0.                                         
+      taxbc=statax
+
 c Property tax credit                                                           
       pcred=0.                                                                  
       ded = 0.                                                                  
@@ -11581,10 +11582,10 @@ c  MONTANA
 c  State 27                                                                     
                                                                                 
 c  Updated through 2021 (03/15/2022)                                            
-      subroutine mttax(data,comnew,statax,law)                                  
+      subroutine tmttax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255),comnew(255),ptab(2,6)                                 
       dimension aif(1977:2004),xmp(1977:2021),surtax(1977:2021),ccr(3)          
@@ -11941,7 +11942,7 @@ c        endif
        endif                                                                    
        statax=min(statax,taxh+taxw)                                             
       endif                                                                     
-      statax=statax*surtax(law)                                                 
+      statax=statax*surtax(law)                                                
 c Credits                                                                       
 c Elderly Homeowner/Renter Credit                                               
       if(law.eq.1981) then                                                      
@@ -12007,11 +12008,11 @@ c  State 28
 c  NEBRASKA                                                                     
 c                                                                               
 c   Updated through 2021 (updates 03.15.2022)                                   
-      subroutine netax(data,comnew,statax,law)                                  
+      subroutine tnetax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension rate(1977:1986),cred(1977:2021)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -12849,10 +12850,10 @@ c  NEW HAMPSHIRE
 c  State 30                                                                    
 c                                                                               
 c   Updated through 2021                                                        
-      subroutine nhtax(data,comnew,statax,law)                                  
+      subroutine tnhtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       agi =  data(12)+data(14)                                                  
       stded = 0.                                                                
@@ -12876,11 +12877,11 @@ c  NEW JERSEY
 c  State 31                                                                     
 c                                                                               
 c  Updated though 2021 (03-15-2022)                                             
-      subroutine njtax(data,comnew,statax,law)                                  
+      subroutine tnjtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
 c   different rates apply for commutrs to penn or ny                            
       dimension tab(2,3), tb(2,3),tabown(2,3)                                   
      &,tabs91(2,5),tabm91(2,6),tbs91(2,5),tbm91(2,6)                            
@@ -13118,11 +13119,11 @@ c  State Tax  Calculation
         endif                                                                   
       else if(law.ge.2004) then                                                 
        if(law.ne.2009) then                                                     
-          if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5)then                  
+          if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5)then
              call look(tabm04,taxinc,7,n,statax,1.0d00,0.0d0,rt,data)           
           else                                                                  
              call look(tabs04,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)           
-          endif                                                                 
+          endif
        else if (law.eq.2009) then                                               
           if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5)then                  
              call look(tabm09,taxinc,9,n,statax,1.0d00,0.0d0,rt,data)           
@@ -13132,6 +13133,7 @@ c  State Tax  Calculation
        endif                                                                    
       endif
 1000  rebate = 0.                                                               
+      taxbc=statax
       pcred=0.                                                                  
 c  Residental Property Tax Credit                                               
       if(law.le.1984) then                                                      
@@ -13264,10 +13266,10 @@ c  NEW MEXICO
 c  State 32                                                                     
 c                                                                               
 c  Updated through 2021 (update 03/18/2022)                                     
-      subroutine nmtax(data,comnew,statax,law)                                  
+      subroutine tnmtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/temp/count                                                         
       dimension data(255), comnew(255)                                          
       dimension food(1977:1989),exlow(2,2006:2021),eicr(2007:2021)              
@@ -13851,7 +13853,7 @@ c married
            statax = statax/sep                                                  
         endif                                                                   
       endif                                                                     
-                                                                                
+      taxbc=statax                                                                          
 c  all credits are refundable                                                   
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
@@ -13951,10 +13953,10 @@ c     & pcred,earncr
 c  NEW YORK                                                                    
 c  state 33                                                                    
 c  Updated through 2021 (03/18/2022)                                           
-      subroutine nytax(data,comnew,statax,law)                                  
+      subroutine tnytax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/rates/mrate                                                        
       double precision mrate,famded, lowfam(2,9)                                
       dimension data(255),comnew(255),aif92(1991:2012)                          
@@ -14969,9 +14971,8 @@ c for 1988 +
      &      (law.ge.1997.and.agi.le.3000.0d0)))                                 
      &  statax = 0.                                                             
       endif                                                                     
-      taxbc = statax                                                            
 c      write(0,*) 'taxbc',statax                                                
-                                                                                
+       taxbc=statax                                                                              
 c CREDITS                                                                       
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
@@ -15113,7 +15114,7 @@ c 2021 NYS EIC for individuals with No Qualifying Children
         c = earate(law)                                                         
 c       write(0,*) 'a b c',min(hcred,taxbc),eitc,earate(law)                    
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,taxbc))                   
-      endif                                                                     
+      endif
 c College Tuition Credit                                                        
       edcred = 0.                                                               
       if(law.ge.2001) then                                                      
@@ -15183,10 +15184,10 @@ c  NORTH CAROLINA
 c  State 34                                                                     
 c                                                                               
 c  Updated through 2021 (03/23/2022)                                            
-      subroutine nctax(data,comnew,statax,law)                                  
+      subroutine tnctax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension tab77(2,5), tabs89(2,2), tabh89(2,2), tabm89(2,2)               
       dimension tabs91(2,3), tabh91(2,3), tabm91(2,3)                           
@@ -15744,11 +15745,11 @@ c  State 35
 c                                                                               
 c  Updated through 2021 (03/23/2022)                                            
 c                                                                               
-      subroutine ndtax(data,comnew,statax,law)                                  
+      subroutine tndtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/taxpar/dum(3),zbrack(7)                                            
       common/times/zitem,ptax,txrate,h                                          
       dimension data(255),comnew(255)                                           
@@ -16239,11 +16240,11 @@ c  State 36
 c                                                                               
 c  Updated through 2021 (03/24/2022)                                            
 c                                                                               
-      subroutine ohtax(data,comnew,statax,law)                                  
+      subroutine tohtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,encred,ctc,regcr,amt                                                          
       common/times/z,p,txrate,h                                                 
       common/x/ct                                                               
       dimension data(255),comnew(255),tab(2,8),tab77(2,6)                       
@@ -16481,12 +16482,12 @@ c exemption credit - nonrefundable
 c years before 1982                                                             
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,data)                 
         statax = max(0.0d0,statax-regcr)                                        
-        call ohjoin(data,statax,comnew,law,businc)                              
+        call tohjoin(data,statax,comnew,law,businc)                              
 c 1982                                                                          
       else if(law.eq.1982) then                                                 
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,data)                   
         statax = max(0.0d0,statax-regcr)                                        
-        call ohjoin(data,statax,comnew,law,businc)                              
+        call tohjoin(data,statax,comnew,law,businc)                              
 c          two extra deduction yield different results; must calculate          
 c           both ways                                                           
       else if(law.ge.1983.and.law.le.1988) then                                 
@@ -16499,14 +16500,14 @@ c       dedy=int(dedy*txrate)
         if(law.eq.1983)stax1 = stax1-regcr                                      
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)                           
 c         this is calculated after credits are subtracted                       
-        call ohjoin(data,statax,comnew,law,businc)                              
+        call tohjoin(data,statax,comnew,law,businc)                              
         statax = stax1                                                          
 c         method 2                                                              
         dedtx=20.*(data(7)+data(8))                                             
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,data)                   
         if(law.eq.1983)stax2 = stax2-regcr-dedtx                                
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)                     
-        call ohjoin(data,statax,comnew,law,businc)                              
+        call tohjoin(data,statax,comnew,law,businc)                              
         if(stax2.lt.stax1) then                                                 
            statax = stax2                                                       
            rt = rt2                                                             
@@ -16569,6 +16570,7 @@ c the smallest rate is not 0%
           if(taxinc.le.25000.d0) statax = 0.                                    
         endif                                                                   
         statax = statax + statb                                                 
+        taxbc=statax
         statax = max(0.0d0,statax - regcr)                                      
         statax = max(0.0d0,statax - excred)                                     
 c Starting 2013 nonrefundable EITC                                              
@@ -16581,15 +16583,15 @@ c Starting 2013 nonrefundable EITC
 c OH Joint credit                                                               
 c it is important to subtract 'earncr' after 'ohjoin' calculations              
 c (based on TaxACT test in 2015)                                                
-        if(mst.eq.2) call ohjoin(data,statax,comnew,law,businc)                 
+        if(mst.eq.2) call tohjoin(data,statax,comnew,law,businc)                 
         statax = max(0.0d0,statax - earncr)                                     
       endif                                                                     
       return                                                                    
       end                                                                       
-      subroutine ohjoin(data,statax,comnew,law,businc)                          
+      subroutine tohjoin(data,statax,comnew,law,businc)                          
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       double precision jcred                                                                
       dimension data(255),comnew(255),crtab(2,3),crt83(2,6),crt84(2,4)          
       data crtab/ 10000.,.2,20000.,.12,1.e20,.05/                               
@@ -16618,10 +16620,10 @@ c  OKLAHOMA
 c  State 37                                                                     
 c                                                                               
 c  Updated through 2021 (03-25-2022)                                            
-      subroutine oktax(data,comnew,statax,law)                                  
+      subroutine toktax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebare,ecred,ctc,ylow,amt                                                          
       common/x/ct                                                               
       common/times/z,p,txrate,h                                                 
       dimension data(255),comnew(255),ded(2,2007:2021)                          
@@ -17023,6 +17025,7 @@ c  taxinc=max(0.0d0,agi-(deduc+exemp)*agi/comnew(2))
         endif                                                                   
        endif                                                                    
       endif                                                                     
+      taxbc=statax
 c      write(0,*) 'taxinc taxbc',taxinc,statax                                  
 c Credits                                                                       
 c Child Care Credit   2008+(child care/child tax credit)                        
@@ -17093,10 +17096,10 @@ c  OREGON
 c  State 38                                                                     
 c                                                                               
 c  Updated through 2021 (03-25-2022)                                            
-      subroutine ortax(data,comnew,statax,law)                                  
+      subroutine tortax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       common/calc2/polit,ecred,altcr,rcred,wfhdc,famcr,akick
       common/temp/count                                                         
       dimension data(255),comnew(255), aif92(1991:2012),child(1989:2016)        
@@ -17717,10 +17720,10 @@ c  PENNSYLVANIA
 c  State 39                                                                    
 c  Updated through 2021 (04-05-2022)                                           
 c                                                                               
-      subroutine patax(data,comnew,statax,law)                                  
+      subroutine tpatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
       dimension data(255),comnew(255)                                           
       dimension rate(1977:2021)                                                 
       data rate/                                                                
@@ -17819,10 +17822,12 @@ c  RHODE ISLAND
 c  State 40                                                                    
 c                                                                               
 c  Updated through 2021 (04-05-2022)                                           
-      subroutine ritax(data,comnew,statax,law)                                  
+      subroutine tritax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,             
-     &earncr,credit,rt                                                          
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt                                                          
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255),comnew(255),rate(1977:2000),aif(2002:2021)            
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
@@ -18047,7 +18052,7 @@ c RI allows EITC in 1986
                 call look(tab02m,taxy1,5,n,tax1,aif(law),0.0d0,rt,data)         
           endif                                                                 
           statax = tax1/sep                                                     
-        endif                                                                   
+        endif                            
 c Schedule D Tax Worksheet                                                      
 c 2001 and 2002 no code for tax computation                                     
 c using maximum capital gains rates because of complexity                       
@@ -18089,30 +18094,35 @@ c the elimination of additional st ded schedules
         exemp = comnew(68)*xmp(law)                                             
         phas11s = 175000*aif(law)                                               
         phas11f = 195000*aif(law)                                               
-        if(agi.gt.phas11f) then                                                 
-           stded = 0.                                                           
-           exemp = 0.                                                           
-        else if(agi.gt.phas11s.and.agi.le.phas11f) then                         
-           perc = 1                                                             
-           xincr = 5000*aif(law)                                                
-c discrete phaseout                                                             
-           number = int((agi-phas11s)/xincr + 1)                                
-           if(number.eq.1) perc = .8                                            
-           if(number.eq.2) perc = .6                                            
-           if(number.eq.3) perc = .4                                            
-           if(number.eq.4) perc = .2                                            
-c          perc = max(0.0d0,(10.0d0-2.0d0*number)/10.0d0)                       
-           stded = perc*stded                                                   
-           exemp = perc*exemp                                                   
-c we want to smooth exemption and st. deduction phase-outs                      
-           ratio = min(1.0d0,.02*max(0.0d0,agi-phas11s)/xincr)                  
-           stded = stded - ratio * stded                                        
-           exemp = exemp - ratio * exemp                                        
-        endif                                                                   
+c        if(agi.gt.phas11f) then                                                 
+c           stded = 0.                                                           
+c           exemp = 0.                                                           
+c        else if(agi.gt.phas11s.and.agi.le.phas11f) then                         
+c           perc = 1                                                             
+c           xincr = 5000*aif(law)                                                
+cc discrete phaseout
+c           number = int((agi-phas11s)/xincr + 1)                                
+c           if(number.eq.1) perc = .8                                            
+c           if(number.eq.2) perc = .6                                            
+c           if(number.eq.3) perc = .4                                            
+c           if(number.eq.4) perc = .2
+c           if(extnd(56).eq.0) 
+c     &        perc = max(0.0d0,(10.0d0-2.0d0*number)/10.0d0)                       
+c           stded = perc*stded                                                   
+c           exemp = perc*exemp                                                   
+cc we want to smooth exemption and st. deduction phase-outs                      
+c           ratio = min(1.0d0,.02*max(0.0d0,agi-phas11s)/xincr)                  
+c           stded = stded - ratio * stded                                        
+c           exemp = exemp - ratio * exemp
+c        endif                                                                   
+        ratio = twn((agi-phas11s)/(phas11f-phas11s),0.d0,1.d0)
+        stded = (1.d0-ratio)*stded
+        exemp = (1.d0-ratio)*exemp
+
         deduc = stded/sep                                                       
-        taxinc = max(0.0d0,agi-deduc-exemp)                                     
+        taxinc = max(0.0d0,agi-deduc-exemp) 
         call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,data)               
-      endif                                                                     
+      endif                        
 c Rhode Island Alternative Minimum tax starts in 2001;                          
 c 2011 -- the elimination of AMT                                                
       altax=0.                                                                  
@@ -18154,7 +18164,8 @@ c Credits
       ecred=twn(.5*data(38),0.0d0,1000.0d0)                                     
       pcred=0.                                                                  
       ptax=0.                                                                   
-      frac=0.                                                                   
+      frac=0.
+      taxbc=statax                                                                   
 c credit for child and dependent care expenses  
       chcr = 0.d0
       if(law.ge.2001) then                                                      
@@ -18229,10 +18240,10 @@ c 2015 refundable
 c  SOUTH CAROLINA                                                              
 c  State 41                                                                    
 c  Updated through 2021 (04-05-2022)                                           
-      subroutine sctax(data,comnew,statax,law)                                  
+      subroutine tsctax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt
       common /user/ zbrack(3,1987:2023),exem(1987:2023),                        
      &crmax(1987:2023,0:3,1:2),ymax(1987:2023,0:3,1:2),                         
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),                             
@@ -18315,7 +18326,7 @@ c AGI
       if(law.le.1984) then                                                      
         agi=comnew(2)+divexc(data,comnew,law)+max(0.0d0,data(82)-               
      &    comnew(78))                                                           
-        call sccg(cg,data)                                                      
+        call tsccg(cg,data)                                                      
         agi=agi-max(0.0d0,comnew(6))+max(0.0d0,cg)                              
         if(law.ge.1980)agi=agi-twn(data(38)*1.4,0.0d0,1000.0d0)                 
         if(law.eq.1982) then                                                    
@@ -18532,7 +18543,7 @@ c
 c     no carryovers are allowed; I didn't include the carryover here            
 c      because people who had filed sc returns the previous year                
 c      would not have a carryover this year                                     
-      subroutine sccg(cg,data)                                                  
+      subroutine tsccg(cg,data)                                                  
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       double precision lterm                                                    
@@ -18544,10 +18555,10 @@ c  TENNESSEE
 c  State 43                                                                     
 c  Updated through 2021 (04-05-2022)                                            
 c  we assume all dividends from out of state.                                   
-      subroutine tntax(data,comnew,statax,law)                                  
+      subroutine ttntax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt        
       dimension data(255),comnew(255),rate(2016:2021)                           
       data rate/.05d0,.04d0,.03d0,.02d0,.01d0,.0d0/                             
 c This line is in here to avoid unused variable error                           
@@ -18599,11 +18610,11 @@ c No statax 2021+
 c  UTAH                                                                        
 c  State 45                                                                    
 c   Updated through 2021 (04-11-2022)                                           
-      subroutine uttax(data,comnew,statax,law)                                  
+      subroutine tuttax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt        
       dimension data(255),comnew(255),aif92(1991:2007)                          
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
@@ -18873,10 +18884,11 @@ c  State 46
 c  Updated through 2021 (04-14-2022)                                            
 c  sales and use tax credit not implemented                                     
 c                                                                               
-      subroutine vttax(data,comnew,statax,law)                                  
+      subroutine tvttax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,        
+     & credit,rt,taxbc,rebate,energy,ctc,lowcr,amt
       dimension data(255),comnew(255),crlw82(2,11),crlw77(2,11)                 
       double precision lowcr                                                    
       dimension yl(1986:2021),young(2000:2021),aif(2002:2008)                   
@@ -19118,7 +19130,7 @@ c 1) 3% of comnew(2) or
 c 2) tax calculated on Vermont Taxable Income applicable rate sch               
         if(comnew(2).gt.150000.d0) statax = max(statax,.03*comnew(2))           
       endif                                                                     
-                                                                                
+      taxbc=statax                                                                
 cNon-refundable credits                                                         
 c Low Income Credit looks as repealed in 1991                                   
       lowcr = 0.                                                                
@@ -19223,11 +19235,11 @@ c only for Child care credit comparasing to have the amount in /calc/
 c  VIRGINIA                                                                     
 c  State 47                                                                     
 c  Updated through 2021 (2022-04-14)                                            
-      subroutine vatax(data,comnew,statax,law)                                  
+      subroutine tvatax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt        
       dimension data(255),comnew(255)                                           
       double precision tab(2,4), most(1977:2021), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
@@ -19564,11 +19576,11 @@ c       write(0,*) 'statax crlow',statax,crlow
 c  WEST VIRGINIA                                                               
 c  State 49                                                                    
 c  Updated through 2021 (04-14-2022)                                           
-      subroutine wvtax(data,comnew,statax,law)                                  
+      subroutine twvtax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt        
       dimension data(255),comnew(255)                                           
 c      dimension altmin(1977:1998)                                              
       dimension tab77(2,24),tab83h(2,24),tab83(2,24)                            
@@ -19819,10 +19831,10 @@ c  WISCONSIN
 c  State 50                                                                     
 c                                                                               
 c   Updated through 2021 (updated 03/07/2022)                                   
-      subroutine witax(data,comnew,statax,law)                                  
+      subroutine twitax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      common/calc/                                                              
-     & hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,earncr,credit,rt        
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     & earncr,credit,rt,taxbc,rebate,energy,ctc,ylow,amt
       real inrst                                                                
       integer sep                                                               
       dimension data(255),comnew(255)                                           
@@ -20516,7 +20528,7 @@ c for married separately
            endif                                                                
          endif                                                                  
         endif                                                                   
-      endif                                                                     
+      endif          
 c Standard deduction for Dependents                                             
       if(data(105).gt.0.d0) then                                                
         stded = min(stded,max(1050.d0,comnew(37) + 350.d0))                     
@@ -20529,29 +20541,29 @@ c  low income allowance only before 1986
       if(law.ge.1979)depadd=tablki(dept79,9,agi,data)                           
       if(law.le.1978) then                                                      
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s077,tb2,8,11,agi,idep,depadd)                           
+          lowinc=twitab(s077,tb2,8,11,agi,idep,depadd)                           
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s177,tb2,5,14,agi,idep,depadd)                           
+          lowinc=twitab(s177,tb2,5,14,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m077,tb2,9,17,agi,idep,depadd)                           
+          lowinc=twitab(m077,tb2,9,17,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m177,tb2,5,21,agi,idep,depadd)                           
+          lowinc=twitab(m177,tb2,5,21,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m277,tb2,9,17,agi,idep,depadd)                           
+          lowinc=twitab(m277,tb2,9,17,agi,idep,depadd)                           
         endif                                                                   
       else if(law.ge.1979.and.law.le.1985) then                                 
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s079,tb2,3,10,agi,idep,depadd)                           
+          lowinc=twitab(s079,tb2,3,10,agi,idep,depadd)                           
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s179,tb2,3,14,agi,idep,depadd)                           
+          lowinc=twitab(s179,tb2,3,14,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m079,tb2,3,12,agi,idep,depadd)                           
+          lowinc=twitab(m079,tb2,3,12,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m179,tb2,3,15,agi,idep,depadd)                           
+          lowinc=twitab(m179,tb2,3,15,agi,idep,depadd)                           
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m279,tb2,3,19,agi,idep,depadd)                           
-        endif                                                                   
-      endif                                                                     
+          lowinc=twitab(m279,tb2,3,19,agi,idep,depadd)                           
+        endif          
+      endif          
       stded=max(stded,lowinc)                                                   
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
@@ -20711,7 +20723,7 @@ c inna 04.30.2018 do not change to ,-data(2),
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
-c      write(0,*) 'statax',statax                                               
+      taxbc=statax
 c     Credits                                                                   
 c  non-refundable credits, taken pre-amnt, ira tax                              
 c 1. Personal exemption credits before year 2000.                               
@@ -21016,9 +21028,9 @@ c EIC becomes refundable in 1989 onward
       return                                                                    
       end                                                                       
 c                                                                               
-      double precision function witab(tab,tab2,m,n,y,ndx,depadd)                
+      double precision function twitab(tab,tab2,m,n,y,ndx,depadd)                
       implicit double precision(a-h,o-z)                                        
-      dimension tab2(2,n), tab(m,n)                                             
+      dimension tab2(2,n), tab(m,n)
       do 20 i=1,n                                                               
          tab2(1,i)=tab(1,i)                                                     
 20    continue                                                                  
@@ -21033,16 +21045,16 @@ c
 24        continue                                                              
        endif                                                                    
        do 30 j=1,n                                                              
-         num=j                                                                  
+         num=j                
          if(y.le.tab2(1,j)) go to 40                                            
          witab=0.                                                               
-30     continue                                                                 
-40     witab=tab2(2,num)+(plus*depadd)                                          
+30     continue      
+40     twitab=tab2(2,num)+(plus*depadd)
        return                                                                   
        end                                                                      
-      block data fedbloc                                                        
+      block data tfedbloc                                                        
       implicit double precision(A-H,O-Z)                                        
-      common /fed/ zbrack(3,1987:2022),exem(1987:2022)                          
+      common /tfed/ zbrack(3,1987:2022),exem(1987:2022)                          
       data zbrack/ 2540.d0, 3760.d0, 2540.d0, 3000.d0, 5000.d0, 4400.d0,        
      9             3100.d0, 5200.d0, 4550.d0, 3250.d0, 5450.d0, 4750.d0,        
      1             3400.d0, 5700.d0, 5000.d0, 3600.d0, 6000.d0, 5250.d0,        

@@ -1,4 +1,5 @@
       program stateless
+c v(8) randomizes order of testing of law year.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical filler(fillersize)
@@ -23,8 +24,8 @@
         fed1=c(1)
         i2=0
         if(law.ge.1977) i2=51
-        do is=0,i2
-           d(6)=is
+        do ii=0,i2
+           d(6)=mod(ii+jskip,51)
            if(law.ge.1977) call statax(d,law,c)
            call nlaw(d,law)
            fed2=c(1)

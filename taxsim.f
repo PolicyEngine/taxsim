@@ -22769,7 +22769,6 @@ c z(0) must be zero for this to work for missing data elements
       i=0
 2     continue
       read(5,'(a1024)',end=999,err=998) a
-        write(*,*) 'in=',a(1:80)
       if(a.eq." ") goto 2
 
 c Skip prelimary data, "get" or "multipart form/data".
@@ -24018,7 +24017,7 @@ c
       character(len=16) vars(2,nx)
       data mslab/'Single','Joint',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
-        write(*,*)'NBER TAXSIM Model v35 (compdate) With TCJA'
+        write(*,*)'NBER TAXSIM Model v35 (.) With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
 
@@ -24181,7 +24180,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsim35 version of      : compdate'
+      write(*,*) 'TAXSIM: Taxsim35 version of      : .'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -28606,7 +28605,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
      3   d( 75), (s(i ),i=1,18), d(181), d(173),
-     4   d(180),d(186),d(93),compdate
+     4   d(180),d(186),d(93),.
 c leave "le n" to avoid false editor search matches
          le n = 1024
          call putlin(line,1024)
@@ -30784,7 +30783,7 @@ c
       end                                                                       
       program taxsim
 c common calc needs to be extended
-compilation date compdate
+compilation date .
       implicit double precision(a-h,o-z)
       parameter(nx=48)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -31260,3 +31259,7 @@ c 10.24.2022 the inflation rate for 2022 and 2023 to 2.59048d0,2.77388d0
      &       2.196d0,2.276d0,2.3329d0,2.3912225d0,2.451003d0,2.512278d0,        
      &       2.59048d0,2.77388d0/                                                
       end                                                                       
+      subroutine backtrace
+      write(0,*)' abend in backtrace'
+      return
+      end

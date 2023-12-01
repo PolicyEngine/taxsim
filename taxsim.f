@@ -22799,7 +22799,6 @@ c Collect one data record into namelist.
          if(age1+age2+age3.gt.0) agevars=.true. 
          write(*,'("Content-type: text/plain")')
          write(*,'("Content-Disposition: inline"//)')
-         write(*,*) b
 
       elseif(index(a,"mstat").gt.0.and.index(a,"year").gt.0) then
 
@@ -22820,7 +22819,7 @@ c delete UTF-8 BOM
 8             continue
             if(list(i).eq.0) then 
                write(*,*) "TAXSIM: ERROR ",dnames(i),
-     &         " is not a taxsim35 input variable."
+     &         " is not a taxsimtest input variable."
 
                do 11 j=1,16
                   c=dnames(i)(j:j)
@@ -24017,7 +24016,7 @@ c
       character(len=16) vars(2,nx)
       data mslab/'Single','Joint',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
-        write(*,*)'NBER TAXSIM Model v35 (.) With TCJA'
+        write(*,*)'NBER TAXSIM (Compiled 20231201) With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
 
@@ -24180,7 +24179,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsim35 version of      : .'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 20231201'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -28605,7 +28604,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
      3   d( 75), (s(i ),i=1,18), d(181), d(173),
-     4   d(180),d(186),d(93),.
+     4   d(180),d(186),d(93),20231201 .d0
 c leave "le n" to avoid false editor search matches
          le n = 1024
          call putlin(line,1024)
@@ -30783,7 +30782,7 @@ c
       end                                                                       
       program taxsim
 c common calc needs to be extended
-compilation date .
+compilation date 20231201
       implicit double precision(a-h,o-z)
       parameter(nx=48)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -31122,7 +31121,6 @@ c -1 is a special state code meaning do all states
         write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)
 1000  format(22(10f9.0/)///22(10f9.2/)/)
       endif
-      write(*,*)'b',last,nrec
       if(last) goto 999
       if(idtl.eq.5) goto 999
       goto 100
@@ -31259,7 +31257,3 @@ c 10.24.2022 the inflation rate for 2022 and 2023 to 2.59048d0,2.77388d0
      &       2.196d0,2.276d0,2.3329d0,2.3912225d0,2.451003d0,2.512278d0,        
      &       2.59048d0,2.77388d0/                                                
       end                                                                       
-      subroutine backtrace
-      write(0,*)' abend in backtrace'
-      return
-      end

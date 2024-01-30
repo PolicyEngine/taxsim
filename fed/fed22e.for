@@ -2547,6 +2547,7 @@ c deducp - total amount of item. deductions before phaseout.
 c Needed for state tax calculator                                               
       deducp = deduc1+deduc2                                                    
 c Deductions phase-out indicator                                                
+      if(data(100).le.-1)write(*,*)'deducp,',deducp,data(50)
       pded = 0.                                                                 
       dedphs = 0.                                                               
       dlim1 = 0.                                                                
@@ -6922,14 +6923,14 @@ c
       common /xndxac/ xndxa(1981:2023)                                          
 c                                                                               
 c 12.03.2018 2018+ inflation rate 2.5% 
-c 10.24.2022 the inflation rate for 2022 and 2023 to 2.59048d0,2.77388d0
+c 08.18.2022 the inflation rate for 2022 and 2023 to 6.1% and 3.1%
         data xndxa /  .768d0, .815d0, .842d0, .879d0, .910d0, .927d0,           
      &        2*1.d0,1.041d0,1.091d0,1.144d0,1.204d0,1.241d0,1.279d0,           
      &       1.312d0,1.347d0,1.360d0,1.397d0,1.420d0,1.446d0,1.504d0,           
      &       1.554d0,1.579d0,1.620d0,1.660d0,1.702d0,1.744d0,1.788d0,           
      &       1.832d0,1.878d0,1.925d0,1.954d0,1.979d0,2.046d0,2.120d0,           
      &       2.196d0,2.276d0,2.3329d0,2.3912225d0,2.451003d0,2.512278d0,        
-     &       2.59048d0,2.77388d0/                                                
+     &       2.59d0,2.8d0/                                                
       end                                                                       
 c                                                                               
 c                                                                               

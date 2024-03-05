@@ -1,14 +1,15 @@
-      program taxsim
+
 c common calc needs to be extended
 compilation date compdate
       implicit double precision(a-h,o-z)
       parameter(nx=47)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
+      dimension xc(nx)
       logical last,isexe,agevars,depvars
       integer list(nx),nuse,isgn
-      character(len=1024) line
-cftp  character(len=64) arg
-      character(len=16) vars(2,nx),dnames(nx)
+      character*1024 line
+cftp  character*64 arg
+      character*16 vars(2,nx),dnames(nx)
       common/ssa/ficavars(31)
       common/state/t(18)
       common/calc/s(18)
@@ -32,7 +33,7 @@ cftp  character(len=64) arg
      3  "dividends","P", "intrec"   ," ", "stcg"    ," ","ltcg"    ," ", 
      7  "otherprop"," ", "nonprop"  ," ", "pensions","P","gssi"    ,"P",
      1  "ui"       ,"P", "transfers","P", "rentpaid","P","proptax" ,"P", 
-     5  "otheritem","P", "childcare","P", "mortgage","P","scorp"   ," ",
+     5  "otheritem"," ", "childcare","P", "mortgage","P","scorp"   ," ",
      9  "pbusinc"  ," ", "pprofinc" ," ", "sbusinc" ," ","sprofinc"," ",
      3  "idtl"     ,"P", "mtr"      ,"P", "pui"     ,"P","sui"     ,"P",
      7  "dep6"     ,"P", "dep19"    ,"P", "opt1"    ,"P","opt1v"   ," ",
@@ -51,6 +52,9 @@ cftp  if(arg.ne.'') open(5,file=arg)
         comnew(i) = 0.d0
 2     continue 
       else
+      do 3 i=1,nx
+        x(i) = xc(i)
+3     continue
       endif
       data(3) = 1.d0
       data(96) = -1.d0
@@ -73,7 +77,6 @@ c If data is http web form, skip reading values
         if(line(1:3).eq.'eod') goto 999
         read(line,*,end=998,err=993) (x(list(i)),i=1,nuse) 
       endif
-      data(255) = 1.
       data(100) = x(1)
       data(70) = 0.d0
       data(101) = x(2)
@@ -112,9 +115,6 @@ c If data is http web form, skip reading values
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0
-      do ii=203,209
-         data(ii)=0.d0
-      enddo
       data(205) = max(x(5),x(6))
       data(206) = min(x(5),x(6))
       data(17) = 0.d0
@@ -159,9 +159,11 @@ c If data is http web form, skip reading values
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)
+      do ii=203,209
+         data(ii)=0.d0
+      enddo
       if(agevars) then  
          do 6 ii=43,45
-            data(200+ii)=x(ii)
             if(x(ii).gt.0) then
               if(x(ii).lt.6.d0)          data(210)=data(210)+1.d0
               if(x(ii).lt.cccage(lawyr)) data(207)=data(207)+1.d0
@@ -212,6 +214,7 @@ c FICA tax and rate
       do 111 i=1,31
         ficavars=0.
 111   continue
+      if(data(100).lt.0)write(*,*)'call sstax'
       call sstax(data,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0
@@ -225,6 +228,8 @@ c FICA tax and rate
          ficar = 0.
       endif
       ficar = ficar*100
+      if(data(100).lt.0)write(*,*)'fica',fica,mtr,
+     & (sngl(comnew(ii)),ii=148,150),ficar
 
 c -1 is a special state code meaning do all states
 
@@ -365,19 +370,20 @@ c -1 is a special state code meaning do all states
       subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
       implicit double precision(a-h,o-z)
       dimension x(nx),data(255)
-      character(len=20) states(0:55)
+      character*20 states(0:55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/newshr/comnew(255)
-      character(len=8) mslab(8)
+      character*8 mslab(8)
       common/nrecc/nrec
       common/cstates/states
-      character(len=16) vars(2,nx)
+      character*16 vars(2,nx)
       data mslab/'Single','Joint',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
         write(*,*) lawyr
         write(*,*)'NBER TAXSIM Model v35 (compdate) With TCJA'
         lawyr=-99
+        if(data(100).le.-1)write(*,*)'1 c2',comnew(2)
         call statax(data,lawyr,comnew)
 
         write(*,*)'State law coded through',lawyr
@@ -461,6 +467,12 @@ c -1 is a special state code meaning do all states
          ierr=11
       endif
 
+      if(x(3).gt.51.d0.or.x(3).lt.-3.d0) then
+         write(*,*) 'TAXSIM: State code must be within  [-3,51].',x(3)
+         write(*,*) 'TAXSIM: SOI codes are used, not Census codes.'
+         ierr=12
+      endif
+
       if(x(3).ne.int(x(3))) then
          write(*,*) 'TAXSIM: State code must be integer.',x(3)
          ierr=13
@@ -541,8 +553,6 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
         write(*,1) '    4. Marital Status:        ',  x(4),mslab(ms)
         write(*,2) '  5-6. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) '    7. Dependent Exemptions:  ',  x(7)
-        write(*,2) '       Dependent Ages         ',  
-     &     (sngl(data(i)),i=243,245)
         write(*,2) ' 8-10. #deps for CCC/CTC/EIC: ',  data(207),
      &     data(208),data(203)
         write(*,2) '11-12. Wages (Txpyr/Spouse):  ',  x(11),x(12)
@@ -630,7 +640,6 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
         comnew(74) = 0.
         do 20 ii=1,18
         st(ii) = 0.
-
 20      continue
         if(data(6).ne.0) then
           call statax(data,lawst,comnew)
@@ -660,31 +669,26 @@ c11    continue
       subroutine out(mtr,idtl,x,fold,sold,fica,frate,srate,ficar,data)
       implicit double precision(a-h,o-z)
       dimension data(255),x(27)
-      character(len=20) states(0:55)
-      character(len=30) x0,x1
-      character(len=1024) line
-      character(len=62) lab1
-      character(len=256) lab2
-      character(len=4) statenum(0:51)
-      character(len=8) lab3(16)
+      character*20 states(0:55)
+      character*30 x0,x1
+      character*1024 line
+      character*62 lab1
+      character*234 lab2
+      character*4 statenum(0:51)
+      character*8 lab3(13)
       common/newshr/c(255)
       common/calc/s(18)
       common/state/t(18)
       common/comold/d(255)
       common/nrecc/nrec
       common/cstates/states
-      common/cfica/tr(4,2),xoasdi,th(4,2),hins,
-     & eoa(2),ehi(2)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c        1         2         3         4         5         6         7         8         9        10        11        
-c23456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
       data lab1/    
      & 'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica'/
-      data lab2/',v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v2 
-     &3,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,
-     &v40,v41,staxbc,srebate,senergy,sctc,sptcr,samt,v43,v44,v45,cares,c
-     &date'/
+      data lab2/',credits,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,
+     & v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,
+     & v35,v36,v37,v38,v39,v40,v41,staxbc,v42,v43,v44,v45'/
       data statenum/"00  ",
      & "01al","02ak","03az","04ar","05ca","06co","07ct","08de","09dc",
      & "10fl","11ga","12hi","13id","14il","15in","16ia","17ks","18ky",
@@ -694,7 +698,21 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
      & "46vt","47va","48wa","49wv","50wi","51wy"/
       data lab3/ '      2L','  siitax','     agi','   exemp','   stded',
      &  '  xitem','  taxinc','    ptax','    chcr','     eic',' credits'
-     &  ,'    rate',' staxbc','srebate','senergy','sctc'/
+     &  ,'    rate',' staxbc'/
+      data states/' ',
+     & 'Alabama'       ,'Alaska'        ,'Arizona'     ,'Arkansas', 
+     & 'California'    ,'Colorado'      ,'Connecticut' ,'Delaware',
+     & 'DC'            ,'Florida'       ,'Georgia'     ,'Hawaii', 
+     & 'Idaho'         ,'Illinois'      ,'Indiana'     ,'Iowa',   
+     & 'Kansas'        ,'Kentucky'      ,'Louisiana'   ,'Maine', 
+     & 'Maryland'      ,'Massachusetts' ,'Michigan'    ,'Minnesota',
+     & 'Mississippi'   ,'Missouri'      ,'Montana'     ,'Nebraska',
+     & 'Nevada'        ,'New Hampshire' ,'New Jersey'  ,'New Mexico', 
+     & 'New York'      ,'North Carolina','NorthDakota' ,'Ohio', 
+     & 'Oklahoma'      ,'Oregon'        ,'Pennsylvania','Rhode Island', 
+     & 'South Carolina','South Dakota'  ,'Tennessee'   ,'Texas', 
+     & 'Utah'          ,'Vermont'       ,'Virginia'    ,'Washington',
+     & 'West Virginia' ,'Wisconsin'     ,'Wyoming'     , 4*' '/
 
       if(x(3).gt.0.and.idtl.eq.6) then
          write(*,'(22(10f8.0/))')(data(i),i=1,220)
@@ -729,23 +747,33 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
          endif
 1     continue
       if(idtl.eq.0) then
+         if(data(100).lt.0) then
+           write(*,*) 'x1',x1
+           write(*,*) 'lawyr',lawyr
+           write(*,*) 'd6',int(data(6))
+           write(*,*) 'fold',fold
+           write(*,*) 'sold',sold
+           write(*,*) 'fica',fica
+           write(*,*) 'frate',frate
+           write(*,*) 'srate',srate
+           write(*,*) 'ficar',ficar
+         endif
          if(nrec.eq.1) write(*,"( a62)") lab1
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
      &     fold,sold ,fica ,frate,srate,ficar,tfica," //"
          call putlin(line,1024)
       elseif(idtl.eq.2) then
-         if(nrec.eq.1) write(*,"(a259)") lab1//lab2
+         if(nrec.eq.1) write(*,"(a234)") adjustl(trim(lab1//lab2))
          write(line,200) 
      &   x1,int(data(101)),int(data(6)),fold,sold,
      &   fica,frate,srate,ficar,tfica,
-     1   d(  2), d( 78), d( 79), d( 3),
+     1   d( 58), d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
-     3   d( 75), (s(i ),i=1,18), d(181),d(173),
-     4   d(180),d(186),",compdate //"
-c leave "le n" to avoid false editor search matches
-         le n = 1024
+     3   d( 75), (s(i ),i=1,13), d(182),d(173),
+     4   d(180),d(186)," //"
+         len=1024
          call putlin(line,1024)
       elseif(idtl.eq.5) then
          if(d(24).lt.d(177).and.d(26).eq.1) then
@@ -822,9 +850,6 @@ c leave "le n" to avoid false editor search matches
          write(*,2) '  25. Earned Income Credit 1975+',  d(59),c(59)
          write(*,2) '  26. Alternative Min Income:   ',  d(69),c(69)
          write(*,2) '  27. AMT                       ',  d(70),c(70)
-         if(lawyr.eq.2008) then 
-           write(*,2) '     2008 Recovery Rebate     ',d(202),c(202)
-         endif
          if(lawyr.eq.2006.and.d(86)+c(86).gt.0)
      &     write(*,2) '      Telephone Tax Refund      ',  d(86),c(86)
            write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
@@ -851,22 +876,15 @@ c leave "le n" to avoid false editor search matches
            write(*,2) '  41. Bracket Rate              ',t(12),s(12)
            write(*,2) '      State Tax after Credits   ',d(74),c(74)
          endif
-         if(lawyr.eq.2022) then
+         if(lawyr.gt.2018) write(*,*) 'TCJA 2018+'
            write(*,*) ' '
-           write(*,2) '      Rebate (excluded above)   ',t(14),s(14)
-         endif
-         if(lawyr.gt.2018) then 
-           write(*,*) ' '
-           write(*,*) 'TCJA 2018+'
            write(*,2) '  42. QBI Deduction             ',d(181),c(181)
-         endif
+
          if(lawyr.ge.2013) then
-           write(*,*) ' '
            write(*,*) 'Additional Medicare Taxes 2013+' 
            write(*,2) '  43. Net Investment Income Tax ',d(173),c(173)
-           write(*,2) '  44. Medicare Tax on Earnings  ',d(180),c(180)
+          w rite(*,2) '  44. Medicare Tax on Earnings  ',d(180),c(180)
          endif
-           write(*,*) ' '
          if(lawyr.eq.2020) then
            write(*,*) 'CARES act 2020 only '  
            write(*,2) '  45. CARES Recovery Rebates    ',d(186),c(186)
@@ -875,24 +893,6 @@ c leave "le n" to avoid false editor search matches
      &     write(*,2) '  46. Optional returned value #1  ',spec1d,spec1c
          if(spec2d.ne.0.or.spec2c.ne.0)
      &     write(*,2) '  47. Optional returned value #2  ',spec2d,spec2c
-      
-         write(*,*)
-         write(*,*) 'Decomposition of FICA taxes - OASDI'
-         write(*,*) '                     taxpayer      spouse'
-         write(*,*) 'wages            ',int(tr(1,1)),int(tr(1,2))
-         write(*,*) 'se combined             ',int(tr(2,1))
-         write(*,*) 'businc           ',int(tr(3,1)),int(tr(3,2))
-         write(*,*) 'profinc          ',int(tr(3,1)),int(tr(4,2))
-         write(*,4) ' marginal rate',(100*eoa(i),i=1,2)
-         write(*,*)
-         write(*,*)'Decomposition of Fica taxes - Health Insurance'
-         write(*,*) '                  taxpayer      spouse'
-         write(*,*) 'wages            ',int(th(1,1)),int(th(1,2))
-         write(*,*) 'se combined             ',int(th(2,1))
-         write(*,*) 'businc           ',int(th(3,1)),int(th(3,2))
-         write(*,*) 'profinc          ',int(th(4,1)),int(th(4,2))
-         write(*,4) ' marginal rate   ',(100*ehi(i),i=1,2)
-    4    format(a14,5x,2f11.2)
          write(*,*)
          write(*,*) 'Decomposition of Federal Marginal Rate'
          write(*,*) '   (taxpayer earned income)'
@@ -928,7 +928,7 @@ c leave "le n" to avoid false editor search matches
          write(*,2) '  Total Marginal Rate:      ', d( 72)
          write(*,2) '  FICA w Medicare (t,s):    ',  d148,d149
       elseif(idtl.eq.6) then 
-         if(mod(nrec,10).eq.1)write(*,'(18a8)') lab3
+         if(mod(nrec,10).eq.1)write(*,'(13a8)') lab3
          write(*,100) statenum(int(data(6))),int(c(74)),
      &     (int(s(i)),i=3,15)
       endif
@@ -939,7 +939,9 @@ c leave "le n" to avoid false editor search matches
 3     format( 3x,a31,i11)
 5     format( 3x,a31,i11,8x,a20)
 213   format(a14,",",2(i8,","),6(f14.2,","),f14.2," ",a2)
-200   format(a,",",2(i0 ,","),48( f0 .2,","), f0 .2,a8)
+200   format(a,",",2(i0 ,","),44( f0 .2,","),f0.2, a2)
+201   format(a," ",2(i0 ," "),44( f0 .2," "), f0.2,a2)
+      if(data(100).le.-1)write(*,*)'out2,data6',data(6)
       return
       end
 
@@ -951,34 +953,34 @@ c dnames list of names in data first line
 c nlist max number of vars in data
 c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
-      character(len=16) dnames(nx)
-      character(len=1024) a,b
-      character(len=16) vars(2,nx)
-      character(len=1) c
+      character*16 dnames(nx)
+      character*1024 a,b
+      character*16 vars(2,nx)
+      character*1 c
       logical isexe,agevars,depvars
       common/comexe/isexe,agevars,depvars
       namelist /nml/
-     &  taxsimid, year  , state , mstat ,   page,
-     6  sage    , depx  , dep13 , dep17 ,  dep18,
-     1  pwages  , swages, divide, intrec,   stcg,
-     6  ltcg    , otherp, nonpro, pensio,   gssi,
-     2  ui      , transf, rentpa, propta, otheri,
-     6  childc  , mortga, scorp , pbusin, pprofi,
-     3  sbusin  , sprofi,   idtl,    mtr,    pui,
-     6  sui     , dep6  , dep19 ,   opt1,  opt1v,
-     4  opt2    , opt2v , age1  ,   age2,   age3,
-     6  psemp   , ssemp
+     &  taxsim, year  , state , mstat ,   page,
+     6  sage  , depx  , dep13 , dep17 ,  dep18,
+     1  pwages, swages, divide, intrec,   stcg,
+     6  ltcg  , otherp, nonpro, pensio,   gssi,
+     2  ui    , transf, rentpa, propta, otheri,
+     6  childc, mortga, scorp , pbusin, pprofi,
+     3  sbusin, sprofi,   idtl,    mtr,    pui,
+     6  sui   , dep6  , dep19 ,   opt1,  opt1v,
+     4  opt2  , opt2v , age1  ,   age2,   age3,
+     6  psemp , ssemp
         common/xcom/
-     &  taxsimid, year  , state , mstat ,   page,
-     6  sage    , depx  , dep13 , dep17 ,  dep18,
-     1  pwages  , swages, divide, intrec,   stcg,
-     6  ltcg    , otherp, nonpro, pensio,   gssi,
-     2  ui      , transf, rentpa, propta, otheri,
-     6  childc  , mortga, scorp , pbusin, pprofi,
-     3  sbusin  , sprofi,   idtl,    mtr,    pui,
-     6  sui     , dep6  , dep19 ,   opt1,  opt1v,
-     4  opt2    , opt2v , age1  ,   age2,   age3,
-     6  psemp   , ssemp
+     &  taxsim, year  , state , mstat ,   page,
+     6  sage  , depx  , dep13 , dep17 ,  dep18,
+     1  pwages, swages, divide, intrec,   stcg,
+     6  ltcg  , otherp, nonpro, pensio,   gssi,
+     2  ui    , transf, rentpa, propta, otheri,
+     6  childc, mortga, scorp , pbusin, pprofi,
+     3  sbusin, sprofi,   idtl,    mtr,    pui,
+     6  sui   , dep6  , dep19 ,   opt1,  opt1v,
+     4  opt2  , opt2v , age1  ,   age2,   age3,
+     6  psemp , ssemp
       data ispost/0/
       b=" "
       do 1 i=1,nx
@@ -1070,9 +1072,8 @@ c10       continue
 cflush
       end
       subroutine putlin(a,n)
-c remove spaces from a and write to standard out.
-      character(len=1024) a
-      character(len=8) format
+      character*1024 a
+      character*8 format
       format=" "
       j=0
       do 10 i=1,n
@@ -1094,28 +1095,13 @@ c remove spaces from a and write to standard out.
       logical isexe,agevars,depvars
       common/comdll/dll
       common/comold/d(255)
+      common/psubr/dummies(13),extnd(0:100)
       common/dindiv/data(255)
       common/comexe/isexe,agevars,depvars
       common/newshr/comnew(255)
       data isexe/.true./
+      data dummies/13*0./
+      data extnd/101*0./
       data comnew/255*0./
       data d/255*0./
       end
-      block data staten
-      character(len=20) states
-      common/cstates/states(0:55)
-      data states/' ',
-     & 'Alabama'       ,'Alaska'        ,'Arizona'     ,'Arkansas', 
-     & 'California'    ,'Colorado'      ,'Connecticut' ,'Delaware',
-     & 'DC'            ,'Florida'       ,'Georgia'     ,'Hawaii', 
-     & 'Idaho'         ,'Illinois'      ,'Indiana'     ,'Iowa',   
-     & 'Kansas'        ,'Kentucky'      ,'Louisiana'   ,'Maine', 
-     & 'Maryland'      ,'Massachusetts' ,'Michigan'    ,'Minnesota',
-     & 'Mississippi'   ,'Missouri'      ,'Montana'     ,'Nebraska',
-     & 'Nevada'        ,'New Hampshire' ,'New Jersey'  ,'New Mexico', 
-     & 'New York'      ,'North Carolina','NorthDakota' ,'Ohio', 
-     & 'Oklahoma'      ,'Oregon'        ,'Pennsylvania','Rhode Island', 
-     & 'South Carolina','South Dakota'  ,'Tennessee'   ,'Texas', 
-     & 'Utah'          ,'Vermont'       ,'Virginia'    ,'Washington',
-     & 'West Virginia' ,'Wisconsin'     ,'Wyoming'     , 4*' '/
-       end

@@ -1,5 +1,5 @@
       program taxsim
-compilation date 240725
+compilation date 240730
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -383,7 +383,7 @@ c      write(*,*)'d1',idtl,int(x)
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 240725. It is copyright 2023 by NBER and
+c as compiled 240730. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -571,7 +571,7 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
       case(5)
       call catax(ds,coms,stax,law)           
       case(6)
-      call cotax(ds,coms,stax,law)                                              
+      call cotax(ds,coms,stax,law)
       case(7)
       call cttax(ds,coms,stax,law)                                              
       case(8)
@@ -778,10 +778,14 @@ c This line is in here to avoid unused variable errors
       yleft=y1
       rate=table(2,1)/100.
 c      write(*,*)'u0',sngl(table)
-c      write(*,*)'u1',int(y1),sngl(table)
+c      write(*,*)'u0 taxinc',int(y)
+c      write(*,*)'u1 income',int(y1)
       if(y1.lt.table(1,1)) goto 99
       statax=table(1,1)*table(2,1)/100.
+c      write(*,*)'u2 taxinb',1,int(statax),int(statax),
+c     & int(table(1,1)),sngl(table(1,1))
       do 10 i=2,ntab
+        ii=i
         if(table(1,i).lt.table(1,i-1).or.table(2,i).lt..1) then
           if(table(2,i).gt.0) then
             d101 = data(101)
@@ -793,14 +797,19 @@ c      write(*,*)'u1',int(y1),sngl(table)
         yleft=y1-table(1,i-1)
         rate=table(2,i)/100.
         if(y1.lt.table(1,i)) goto 99
-        statax=statax+(table(1,i)-table(1,i-1))*rate
-c        write(*,*)'u1',int(statax),int(table(1,i)),int(table(1,i-1)),
-c     & i,sngl(rate)
+        taxinb=(table(1,i)-table(1,i-1))*rate
+        statax=statax+taxinb
+c        write(*,*)'u3 taxinb',ii,int(taxinb),int(statax),
+c     & int(table(1,i)),int(table(1,i-1)),i,
+c     & sngl(rate)
 10    continue
       yleft=y1-table(1,ntab)
 99    continue
-      statax=aif*ajnt*(yleft*rate+statax)
-c      write(*,*)'u2',int(statax),int(yleft),sngl(rate)
+      taxinb=yleft*rate
+      statax=(taxinb+statax)*aif*ajnt
+c      write(*,*)'u4 taxinb',min(ntab,ii),
+c     &  int(statax),int(yleft),sngl(rate)
+c      write(*,*)'u5 after aif,ajnt',int(statax),sngl(aif),int(ajnt)
 c     calculating marginal tax rate
       rt=rate
       return
@@ -1871,7 +1880,7 @@ c AGI
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(213)+d(214)+d(215)
-
+      if(law.ge.2022) agi=agi+c(78)
 c Taxable Income
 
       stded = stda(law)*d(7)
@@ -4090,7 +4099,7 @@ c      write(*,*)'cred_pc',cred_pc
 
        
       subroutine cotax(d,c,statax,law)                                  
-c shouldn't use d208 for ctc since age of eligibility is different.
+c shouldn't use d210 for ctc since age of eligibility is different.
 c for 2022 changed child care,added 2014-2020 low income childcare
 c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
@@ -4274,7 +4283,7 @@ c unemployment compensation if fully taxable in 2020
             addback=max(0d0,deduc-12000-sttaxr)
             if(mst.eq.2) addback=max(0d0,deduc-16000-sttaxr)
             taxinc=taxinc+addback
-         endif     
+         endif
 c additions to federal taxable income: state income tax claimed as
 c a deduction on Schedule A , federal form 1040
 c (if a person did itemized deductions on his federal  return, he must add back
@@ -4355,11 +4364,10 @@ c 2000-2001 interest, dividend and capital gain subtraction
      &         max(0.0d0,taxinc-max(0.0d0,(xmar(law)-c(24))))                
             if(law.ge.2001.and.d(9)+d(10).gt.0)  taxinc =                   
      &         max(0.0d0,taxinc-900*(d(9)+d(10)))                           
-         endif              
+         endif
 c 2001+ Qualifying Charitable Contributions                                     
          if(law.gt.2001.and.c(26).lt.1..and.c(23).gt.0)                
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
-
          statax = rate(law)*taxinc
          rt = rate(law)
          if(law.le.1999) then                                                    
@@ -4489,7 +4497,7 @@ c child credit only for children under age 5
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
          if(c(2).lt.75000.d0+ctcx) then 
-            x3=d(208)*2000.d0
+            x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
             x6=x4-x5
@@ -4529,7 +4537,7 @@ c TABOR (Sales Tax) Credit
       taxbc=statax
       statax=max(0.0d0,statax-credit)
       statax=statax-(earncr+chcr+ctc+strbt)
-      credit = credit + earncr + chcr + ctc+strbt 
+      credit = credit + earncr + chcr + ctc+strbt
       if(law.eq.2022.and.d(105).eq.0.d0) rebate=750.d0*d(7)
       return                                                                    
       end                                                                       
@@ -7262,15 +7270,13 @@ c all tax rates decreased by 0.475%
       endif                                                                     
       statax = stat * txp                                                       
       taxbc = statax
-
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
-      ctcred = 0.d0                                                             
+      ctc = 0.d0                                                             
       if(law.ge.2018) then                                                      
-         ctcred = 205.d0*d(208)                                              
+         ctc = 205.d0*d(208)                                              
       endif                                                                     
-      ctcred = min(ctcred,statax)
-                                               
+      ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
       grcred=0d0
@@ -7317,8 +7323,8 @@ c Permanent Building Fund
          if(gy.gt.xlim)bfund=10d0                
       endif                                                                     
 
-      credit = itc+polc+grcred+ctcred                                           
-      statax = statax+bfund-credit                                                    
+      credit = itc+polc+grcred+ctc
+      statax = statax+bfund-credit                                                
       rebate=0.d0
       if(law.eq.2022) then 
          rebate=max( 75.d0*(d(7)+d(8)),.12*statax)
@@ -7715,7 +7721,7 @@ c Step 4 Iowa Taxable Income
 
 c Step 5 Tax with income splitting
 
-      call look(tt(1,1,law),taxinc,4,n,regtax,1d0,2d0,rt,d)
+      call look(tt(1,1,law),taxinc,4,n,regtax,1d0,-d(2),rt,d)
 
 c Alternate Tax (See Instructions for Step 5)
 
@@ -9715,7 +9721,7 @@ c before 1978, heads of household are taxed at the single rate
          call look(tab22,tinc,3,n,stat,aif2223,0.d0,rt,d)
       endif                                                                     
 c      if(law.ge.1989) statax = stat*texp                                       
-      statax = stat*texp                                                        
+      statax = stat*texp                                                       
 c      write(0,*) 'taxinc statax',taxinc,statax                                 
 c Low-Income Tax Credit 1997-2012                                               
       if((law.ge.1997.and.law.le.2002).and.taxinc.le.2000.) statax=0.           
@@ -10851,12 +10857,10 @@ c State Tax on C income - long term capital gains income
         statxc = .0515*max(0.0d0,cinc)                                          
       elseif(law.ge.2016.and.law.le.2018) then                                  
         statxc = .051*max(0.0d0,cinc)                                           
-      elseif(law.eq.2019) then                                                  
+      elseif(in(law,2019,2021)) then                                                  
         statxc = .0505*max(0.0d0,cinc)                                          
-      elseif(law.ge.2020.and.law.le.2022) then                                                  
-        statxc = .05*max(0.0d0,cinc)    
-      elseif(law.ge.2023) then
-        statxc = .085*max(0d0,cinc)                                        
+      elseif(law.ge.2022) then
+        statxc = .05*max(0d0,cinc)
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
@@ -13942,17 +13946,17 @@ c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
            else if(agi.le.50000.d0) then                                           
              rtf = .25d0                                                           
            else if(agi.le.100000.d0) then                                          
-             rtf = .15d0                                                           
+             rtf = .15d0     
            else if(agi.le.125000.d0) then                                          
              rtf = .05d0                                                           
            else                                                                    
              rtf = 0.d0                                                            
-           endif                 
+           endif               
         else                                                  
            excess=max(0.d0,agi-50000.d0)
            rtf=max(0.d0,min(.35d0,.35d0-excess/250000.d0))
         endif
-        fedtax = max(0d0,rtf*fedtax)     
+        fedtax = max(0d0,rtf*fedtax)
         if(law.ge.1994)fedtax=min(fedtax,5000*d(7))
       endif                                                                     
 c      write(0,*) 'fedtax agi deduc exemp',fedtax,agi,deduc,exemp
@@ -14386,7 +14390,7 @@ c child care expense goes under itemized deduction
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               
       exemp=(d(7)+d(8)+d(9)+d(10))*xmp(law)                         
-      taxinc=max(0.0d0,agi-deduc-exemp)                                         
+      taxinc=max(0.0d0,agi-deduc-exemp)                                        
       if(law.le.2004) then                                                      
         do 999 i = 1,10                                                         
         do 998 j = 1,2                                                          
@@ -15516,7 +15520,6 @@ c Alternative Minimum Tax Eliminated 2014+
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
 c Federal tax liability worksheet (statax after non-ref credits)                
-c next line was added on 06.02.2017 - removed to correspond to mrh                                            
        statax = max(0d0,min(c(52)+c(70),statax))     
 c       taxbc=min(taxbc1,statax) 
 c 2006 a Nebraska Earned Income Credit - refundable                             
@@ -15531,29 +15534,29 @@ c only for comparison -- should be the last line before return
       statax=statax-earncr
       return                                                                    
       end                                                                       
-      subroutine nhtax(data,comnew,statax,law)                                  
+      subroutine nhtax(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      dimension data(255),comnew(255)                                           
-      agi =  data(12)+data(14)                                                  
+      dimension d(255),c(255)                                           
+      agi =  d(12)+d(14)                                                  
       stded = 0.                                                                
       if(law.ge.1995) then                                                      
-        exemp = data(7)*2400.+(data(9)+data(10))*1200.                          
+        exemp = d(7)*2400.+(d(9)+d(10))*1200.                          
       else if(law.ge.1981.and.law.le.1994) then                                 
-        exemp = (data(7)+data(9)+data(10))*1200.                                
+        exemp = (d(7)+d(9)+d(10))*1200.                                
       else                                                                      
-        exemp = (data(7)+data(9)+data(10))*600.                                 
+        exemp = (d(7)+d(9)+d(10))*600.                                 
       endif                                                                     
       taxinc = max(agi-stded-exemp,0.0d0)                                       
       rt=.05d0                                                                    
       if(law.ge.2023) rt=.04d0
-      statax = taxinc * rt                                                      
+      taxbc = taxinc * rt                                                      
+      statax=taxbc
       pcred = 0.                                                                
       chcr = 0.                                                                 
       credit = 0.                                                               
-      comnew(1) = comnew(1)                                                     
       return                                                                    
       end                                                                       
       subroutine njtax(d,c,statax,law)
@@ -16411,7 +16414,8 @@ c        follow NM Line 10 Worksheet
          xline7 = fsded
          xline8 = c(24)
          xline9 = max(0.d0, xline8 - xline7)
-         xitded = min(xline6, xline9)
+         xline10= min(xline6, xline9)
+         xitded = xline8+xline9
       endif
 c Standard Deduction
       stded = 0.d0                                                            
@@ -16593,7 +16597,7 @@ c married
            statax = statax/sep                                                  
         endif                                                                   
       endif                                                                     
-      taxbc=statax                                                                              
+      taxbc=statax
 c Credits
 
 c  all working family credit is refundable                                                   
@@ -19285,7 +19289,7 @@ c Single tax rate schedule
              crdmar = max(0.0d0,statax - tax3 -tax4)
              crdmar = min(crmax(law),crdmar)                                    
              credit = credit + crdmar                                           
-             statax = max(0.0d0,statax - crdmar)                                
+             statax = max(0.0d0,statax - crdmar)
           endif                                                                 
       endif  
 c 2021-22 not refundable tax relief income tax credit for ND residents          
@@ -20479,16 +20483,16 @@ c Social Security Benefits are not taxable in Oregon
 c federal tax deduction                                                         
       fedtax= max(0.0d0,c(52)-d(44)-c(58))              
       if(ided.eq.-2.and.law.eq.1997) fedtax=max(0.0d0,c(52))               
-      if(law.ge.1980)fedtax=fedtax+d(34)                                     
-      if(law.ge.1981)fedtax=fedtax+d(42) 
+      if(law.ge.1980)fedtax=fedtax+d(34) 
+      if(law.ge.1981)fedtax=fedtax+d(42)
 c The tax rebates (economic stimulus payments) from the IRS may reduce          
 c 2008 federal tax subtraction.                                                 
       if(law.eq.2008) fedtax =                                                  
      &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
 c 2009-2010 please use Making work pay credit                                   
-      fedtax = max(0.0d0,fedtax - c(94))                                   
+      fedtax = max(0.0d0,fedtax - c(94))
 c 2020 recovery stimulus credit                                                 
-      fedtax = max(0.0d0,fedtax - c(186))                                  
+      fedtax = max(0.0d0,fedtax - c(186)) 
 c 2021 CTC refundable                                                           
       if(law.eq.2021) fedtax = max(0.0d0,fedtax-c(93)-c(53))                   
 c The subtraction is limited by the AGI phaseouts                               
@@ -20509,13 +20513,13 @@ c The subtraction is limited by the AGI phaseouts
          else
               fedlim = 0.d0
          endif
-         fedlim=(fed(law)/fed(2021))/sep
+         fedlim=fedlim*(fed(law)/fed(2021))/sep
       else
          fedlim = fed(law)/sep
          fedpo=max(0.d0,fagi-122500.d0*nlim)*fedlim/(nlim*25000.d0)
          fedlim=max(0.d0,fedlim-fedpo)
       endif
-      fedtax=twn(fedtax,0.0d0,fedlim)                                           
+      fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction                                                            
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
@@ -22392,8 +22396,13 @@ c tax calculation for 2018+
 c schedule 112 adjustments capital gain exclusion
        cgltg=min(d(70),d(70)+d(68))                               
        dedf = min(5000.0d0,max(0.0d0,cgltg))                                
-       dedp = .4d0*max(0d0,cgltg)                                           
-       dedg = min(.4*c(29),max(dedf,dedp))
+       dedp = .4d0*max(0d0,cgltg)
+       if(c(24).gt.0d0) then
+          ftaxinc=c(29)
+       else
+          ftaxinc=c(67)-c(83)-c(177)
+       endif                                           
+       dedg = min(.4*ftaxinc,max(dedf,dedp))
 c Social Security Exemption Worksheet                                                      
        ssbded = 0.d0                                                             
        if(c(79).gt.0.d0) then                                              
@@ -23376,11 +23385,11 @@ c https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/23/a/1
      &  374600d0,5.30d0,410.01d0,   1d20,7.65d0, 9213.11d0, 
      s   8510d0, 3.54d0,     0d0,17010d0,4.65d0,   94.46d0,
      &  187300d0,5.30d0,205.03d0,   1d20,7.65d0, 4606.58d0,
-     3   13810d0,3.50d0,     0d0,27630d0,4.40d0,  124.29d0,
+     3   13810d0,3.54d0,     0d0,27630d0,4.65d0,  124.29d0,
      &  304170d0,5.30d0,372.96d0,   1d20,7.65d0, 7520.96d0,
-     j   18420d0,3.50d0,     0d0,36840d0,4.40d0,  165.78d0,
+     j   18420d0,3.54d0,     0d0,36840d0,4.65d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,   1d20,7.65d0,10027.77d0,
-     s    9210d0,3.50d0,     0d0,18420d0,4.40d0,   82.89d9,
+     s    9210d0,3.54d0,     0d0,18420d0,4.65d0,   82.89d9,
      &  202780d0,5.30d0,248.67d0,   1d20,7.65d0, 5014.00d0/
      
 c Capital Loss Limit
@@ -23435,7 +23444,7 @@ c Child Care Deduction
       endif
 
 c Sliding Scale Standard Deduction is indexed.
-      i=msts(int(d(2)))
+      i=msta(int(d(2)))
       frac=(agi/aif-std22(2,i))/(std22(3,i)-std22(2,i))
       frac=twn(frac,0d0,1d0)
       stded=(1-frac)*std22(1,i)*aif
@@ -25034,7 +25043,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 240725
+         write(*,*) 'TAXSIM: Version of', 240730
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'a(1:131)='
          write(*,*) a(1:131)
@@ -26224,7 +26233,7 @@ c
         lawyr=-99
         call statax(data,lawyr,comnew)
 
-        write(*,*)'State law coded through',lawyr
+        write(*,*)'State law coded through',2023
         write(*,*)'Later state laws extrapolated from that year.'
          iext1 = int(x(4))
         if(mtr.eq.85) then
@@ -26391,7 +26400,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 240725'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 240730'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -28650,7 +28659,7 @@ c
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
      9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,
-     2seficap,seficas,totgh,totgw,sen,c214,comadd(41)  
+     2seficap,seficas,totgh,totgw,sen,c214,sttax,comadd(40)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension data(255),eapct(2001:2023),exclds(1990:2023)                    
       dimension bbrack(3,1987:2023),almsep(1990:2023),amtsep(1990:2023)         
@@ -28801,7 +28810,6 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
         amtsp = amtsep(lawend)*xndx/xndxa(lawend)                               
       endif      
       capded = 0.                                             
-
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      
 c  1987-1996 gains treated as ordinary income, 28% top rate                     
@@ -29122,6 +29130,7 @@ c Interest deduction
       xmov = data(26)
       sttaxr=0.d0                                                           
       if (lawyr.ge.1994) xmov = 0                                               
+      sttax=data(51)+data(50)+data(54)                                       
       if(lawyr.le.2017) then                                                    
          sttax = data(50)                                                       
          if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,data(52))        
@@ -29200,7 +29209,7 @@ c MSF wants a limit for itemized deductions
        endif              
       else                                                                      
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
-      endif                                                                     
+      endif   
 c   Zero bracket amount, includes calculations for dependent returns            
       earnkd = data(11)+max(0.0d0,d17-data(124))                                
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
@@ -29216,7 +29225,7 @@ c   Zero bracket amount, includes calculations for dependent returns
       if(extnd(42).gt.0.and.extnd(43)-extnd(42).gt.0) zbr =                     
      & zbr*(1-twn((agi-extnd(42)/extnd(43)-extnd(42)),0.0d0,1.0d0))
 c zbrst for state purposes                                                      
-      zbrst = zbr                                                               
+      zbrst = zbr            
 c  Itemized Deductions                                                          
       cded = 0.                                                                 
       yad = agi                                                                 
@@ -29345,7 +29354,7 @@ c a flag to turn off the personal exemption
      & pexem=1.                            
 c taxable income                                                                
       if (data(105).eq.0.) then                                                 
-        taxin1 = yad-amex-zbr  
+        taxin1 = yad-amex-zbr 
       else                                                                      
         if (lawyr.le.1997) then                                                 
            taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))                  
@@ -30789,7 +30798,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       
-      cdate='240725'
+      cdate='240730'
       
       if(x(3).gt.0.and.idtl.eq.6) then
          write(*,'(22(10f8.0/))')(data(i),i=1,220)
@@ -31688,7 +31697,7 @@ c      write(*,nml)
      & 'Maryland'      ,'Massachusetts' ,'Michigan'    ,'Minnesota',
      & 'Mississippi'   ,'Missouri'      ,'Montana'     ,'Nebraska',
      & 'Nevada'        ,'New Hampshire' ,'New Jersey'  ,'New Mexico', 
-     & 'New York'      ,'North Carolina','NorthDakota' ,'Ohio', 
+     & 'New York'      ,'North Carolina','North Dakota','Ohio', 
      & 'Oklahoma'      ,'Oregon'        ,'Pennsylvania','Rhode Island', 
      & 'South Carolina','South Dakota'  ,'Tennessee'   ,'Texas', 
      & 'Utah'          ,'Vermont'       ,'Virginia'    ,'Washington',

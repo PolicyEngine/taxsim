@@ -1,10 +1,10 @@
       program taxsim
-compilation date 240803
+compilation date 240831
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
-      dimension ifip2irs(0:86)
-      logical last,isexe,agevars,depvars
+      dimension ifip2irs(0:56)
+      logical last,isexe,agevars,depvars,iend
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -43,12 +43,20 @@ cftp  character(len=64) arg
      9  "age7"     ,"P", "age8"     ,"P", "age9"    ,"P","age10"   ,"P",
      3  "psemp"    ," ", "ssemp"   ," ","statefip"," "/
       data ifip2irs/
-     &  0, 1, 2, 4, 5, 6, 8, 9,10,11,
-     1 12,13,15,16,17,18,19,20,21,22,
-     2 23,24,25,26,27,28,29,30,31,32,
-     3 33,34,35,36,37,38,39,40,41,42,
-     4 44,45,46,47,48,49,50,51,53,54,
-     5 55,56, 35*0/
+c     &  0, 1, 2, 4, 5, 6, 8, 9,10,11,
+c     1 12,13,15,16,17,18,19,20,21,22,
+c     2 23,24,25,26,27,28,29,30,31,32,
+c     3 33,34,35,36,37,38,39,40,41,42,
+c     4 44,45,46,47,48,49,50,51,53,54,
+c     5 55,56, 35*0/
+c
+     &  0, 1, 2, 0, 3, 4, 5, 0, 6, 7, 
+     1  8, 9,10,11, 0,12,13,14,15,16,
+     2 17,18,19,20,21,22,23,24,25,26,
+     3 27,28,29,30,31,32,33,34,35,36,
+     4 37,38,39, 0,40,41,42,43,44,45,
+     5 46,47, 0,48,49,50,51/
+     
 
 cftp  call getarg(1,arg)
 cftp  if(arg.ne.'') open(5,file=arg)
@@ -79,7 +87,9 @@ c If data is http web form, skip reading values
           write(*,*) (i,' ',vars(1,i),"=",int(x(i)),i=1,nx)
       endif
       if(x(33).ne.5.and.isexe) then
-        read(*,'(a)',end=999,iostat=ierr) line
+c        read(*,'(a)',end=999,iostat=ierr) line
+        call getline(line,iend)
+        if(iend) goto 999
         if(line.eq." ") goto 100
         if(line(1:2).eq.'--') goto 999
         if(line(1:3).eq.'eod') goto 999
@@ -256,7 +266,7 @@ c -1 is a special state code meaning do all states
          is=1
          if=10
       else
-         is=int(max(x(3),x(48)))
+         is=int(max(int(x(3)),ifip2irs(int(x(55)))))
          if=is
       endif
       diff = .01d0
@@ -295,10 +305,6 @@ c -1 is a special state code meaning do all states
             t(i) = s(i)
 9        continue
          fold = comnew(1)
-         if(x(1).eq.999999)then 
-           write(*,*)'a'
-         write(*,'(25(10f9.0/))')(comnew(i),i=1,250)
-         endif
          agiold = comnew(2)
          tiold=comnew(29)
          sold = comnew(74)
@@ -345,14 +351,12 @@ c -1 is a special state code meaning do all states
 12       continue
          srate = twn(srate,-99.d0,999.d0)
          frate = twn(frate,-99.d0,999.d0)
-c         if(idtl.eq.3) write(*,*)'d1',isexe,idtl
          if(isexe) then
            call out
      &   (mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
          endif
          data(mtr) = datmtr
 11    continue
-c      write(*,*)'d1',idtl,int(x)
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)
 1000  format(22(10f9.0/)///22(10f9.2/)/)
@@ -381,7 +385,7 @@ c      write(*,*)'d1',idtl,int(x)
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 240803. It is copyright 2023 by NBER and
+c as compiled 240831. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -399,6 +403,8 @@ c feenberg@nber.org
       subroutine tminus(tab,n,y,statax,rt)
 c xyz table with subtraction of benefit over flat rate. used for oh
       implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension tab(3,n)
       do i=1,n
          ii=i
@@ -406,8 +412,10 @@ c xyz table with subtraction of benefit over flat rate. used for oh
       enddo
       rt=tab(2,ii)/100d0
       statax=y*rt-tab(3,ii)
-c      write(*,*)'u1',int(statax),int(y),sngl(rt),int(tab(3,ii)),ii
-c      write(*,*)'u2',sngl(tab)
+      if(extnd(30).eq.2) then 
+         write(*,*)' u1',int(statax),int(y),sngl(rt),int(tab(3,ii)),ii
+         write(*,*)' u2',sngl(tab)
+      endif
       return
       end
       subroutine splithw(d,c,agih,agiw)
@@ -778,14 +786,14 @@ c This line is in here to avoid unused variable errors
       yleft=y1
       rate=table(2,1)/100.
       if(int(extnd(30)).eq.2) then
-c         write(*,*)'u0',sngl(table)
-         write(*,*)'u0 taxinc',int(y)
-         write(*,*)'u1 income',int(y1)
+c         write(*,*)' u0',sngl(table)
+         write(*,*)' u0 taxinc',sngl(y)
+         write(*,*)' u1 income',sngl(y1)
       endif
       if(y1.lt.table(1,1)) goto 99
       statax=table(1,1)*table(2,1)/100.
       if(int(extnd(30)).eq.2) then 
-         write(*,*)'u2 taxinb',1,int(statax),int(statax),
+         write(*,*)' u2 taxinb',1,sngl(statax),sngl(statax),
      &   0,int(table(1,1)),1
       endif
       do 10 i=2,ntab
@@ -804,7 +812,7 @@ c         write(*,*)'u0',sngl(table)
         taxinb=(table(1,i)-table(1,i-1))*rate
         statax=statax+taxinb
         if(int(extnd(30)).eq.2) then 
-           write(*,*)'u3 taxinb',ii,int(taxinb),int(statax),
+           write(*,*)' u3 taxinb',ii,sngl(taxinb),sngl(statax),
      &     int(table(1,i-1)),int(table(1,i)),
      &     sngl(rate)
       endif
@@ -814,10 +822,10 @@ c         write(*,*)'u0',sngl(table)
       taxinb=yleft*rate
       statax=(taxinb+statax)*aif*ajnt
       if(int(extnd(30)).eq.2) then
-         write(*,*)'u4 taxinb',min(ntab,ii),int(taxinb),
-     &     int(statax),int(table(1,max(1,ii-1))),
-     &     int(y1),sngl(rate)
-         write(*,*)'u5 after aif,ajnt',int(statax),sngl(aif),int(ajnt)
+         write(*,*)' u4 taxinb',min(ntab,ii),sngl(taxinb),
+     &     sngl(statax),int(table(1,max(1,ii-1))),
+     &     sngl(y1),sngl(rate)
+         write(*,*)' u5 after aif,ajnt',sngl(statax),sngl(aif),int(ajnt)
       endif
 c     calculating marginal tax rate
       rt=rate
@@ -960,7 +968,7 @@ c2     format(a8,3f8.2,f6.0,f4.0,f12.0)
       else if(num.eq.n) then                                                    
          tablk2=table(2,num)                                                    
       endif                     
-c      write(*,*)'u1',num,sngl(table)
+c      write(*,*)' u0',num,sngl(table)
       if(int(extnd(88)).gt.0) tablk2 = table(2,max(1,num-1))
       return                                                                    
       end                                                                       
@@ -1052,8 +1060,6 @@ c     computes the amount of the federal div (int) excl
       diff=0.                                                                   
       if(law.ne.1981) diff= data(12) - comnew(4)                                
       if(law.eq.1981) diff= data(12) + data(14) - comnew(4)                     
-c3     format(' error in divexc, year:',i5,'divs:',f8.0,'int:',f8.0,            
-c     + 'divs net of exc (from fed prg):',f8.0)                                 
       divexc=diff                                                               
       return                                                                    
       end                                                                       
@@ -1200,6 +1206,7 @@ c XITDED
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
       endif 
+      if(law.ge.1982) xitded=xitded+c(190)
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
       if(law.le.1999) then 
@@ -1208,14 +1215,14 @@ c   tax based on withholding; don't count for credits
          fedtax =max(0d0,c(52)+c(70)-c(58))
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
-         fedtax = c(154)-c(59)-c(81)
+         fedtax = max(0d0,c(154))
          if(mrh.eq.1) then 
             fedtax=max(0d0,fedtax+c(173)-c(93)+c(81))
          else
             fedtax=max(0.0d0,fedtax)
          endif
       endif
-      fedtax=fedtax+c(190)
+      if(law.le.1981) fedtax=fedtax+c(190)
 c Child Tax credit, child care credit, eic recomputed for 2020                  
       if(law.eq.2021.and.mrh.eq.0) then
          d101 = law                                                              
@@ -1495,7 +1502,7 @@ c     tax payments; don't include credits for this reason
 c     fedtax=max(0.,c(1)-c(64)+c(59)+c(58))                 
       fedtax=max(0.0d0,c(1)+c(59)+c(58))                         
       if(law.le.1989)agi=agi-fedtax                                             
-c EXEMP                                                                         
+c EXEMP                                   
       txp = d(7)                                                             
       if(mst.eq.4.or.mst.eq.7)txp = txp+1                                       
       nchild = int(d(8))                                                     
@@ -1908,7 +1915,6 @@ c Taxable Income
 
       call mfcar(tab(1,1,law),n,bcded,d,.true.)
       call mfcar(tab(1,1,law),n,taxbc,d,.false.)
-       write(*,*)'d1',int(bcded),int(taxbc)
       if(bcded.lt.taxbc) then 
          call mfcar(tab(1,1,law),n,taxbc,d,.true.)
       endif
@@ -1919,7 +1925,7 @@ c Credits (non-refundable)
 
 c Low Income Tax Tables implemented here as a credit
       gcred=0d0
-      j=d(7)
+      j=max(1,int(d(7)))
       if(j.eq.1) then 
          i=min(d(8),2.d0)
       elseif(j.eq.2) then 
@@ -1936,11 +1942,11 @@ c Low Income Tax Tables implemented here as a credit
       pcr=29d0
       gcred=max(pcr*(d(7)+d(8)+d(9)),gcred)
       if(int(d(2)).eq.4) gcred=gcred+pcr
-      if(spec65) gcred=gcred+pcr
+c      if(.not.spec65) gcred=gcred+pcr
 c Inflation Relief Credit
       fcrd=0d0
       if(law.ge.2022) then 
-         m=d(7)
+         m=max(1,int(d(7)))
          step=icrda(3,m,law)
          excess=max(0d0,agi-icrda(4,m,law))
          steps=excess/step
@@ -1957,8 +1963,6 @@ c Child and Dependent Care Credit
 
       
       refno=min(taxbc,fcrd+atcrd+chcr+gcred)
-      write(*,*)'d1',int(taxbc),int(fcrd),int(atcrd),
-     & int(chcr),int(gcred),int(refcrd)
       credit=refno+refcrd
       statax=taxbc-credit
       return
@@ -4596,7 +4600,7 @@ c Tax Recapture
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
-     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amtplus,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       data pded/.14d0,.28d0,.42d0,4*0d0/                       
       data ssblim/                                                              
@@ -4814,6 +4818,9 @@ c  arrays for conn cap gains,interest,& dividends
       sep = 1                                                                   
       divtax=0d0
       cgtax=0d0
+      stax=0d0
+      brtax=0d0
+      amt=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c  AGI                                                                          
       subrac=d(22)+xif(law.le.1993,d(26))                                 
@@ -5174,6 +5181,7 @@ c line 7 Form CT-1040 in 1994
          statax=  max(statax + amt   ,0.0d0)
       endif  
       taxbc=statax
+      amtplus=amt+stax+brtax
 c Credit for property taxes paid on your primary residence and/or               
 c motor vehicle : since 1996 year and not more than $100                        
 c $500 in 2000, $425 in 1999, $350 in 1998, $215 in 1997                        
@@ -10386,6 +10394,15 @@ c 2019+ refundadable part of child care credit
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
       common/mrhc/mrh
+      namelist/nml/bded,excxmp,excxmpd,excxmps,excxmp,taxinc,xlin2
+     & ,xlin3,xlin4,xlin5,xlin6,binc1,xlin6
+     & ,xl19,xl21,xl22,xl23,xl24,xl25,xl26,xl27,xl28
+     & ,xl29,xl30,xl31,dxl13,dxl14,dxl15,xl32,xl33,xl35,wxl1
+     & ,wxl2,wxl3,wxl4,wxl5,xl32,dxl16,dxl17,dxl18,dxl19,dxl20
+     & ,dxl21,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6,xl33,xl34,xl35
+     & ,xl36,xl37,xl38,xl39,cinc,cinc1,statxc,statax,ainc,ainc1
+     & ,tbinc1,tbinc2,tbinc3,exemp,b1inc,b2inc,binc,cinc
+     & ,statxa,statxb,statxc
       dimension d(255), c(255)                                          
       integer s, sep                                                            
       logical in
@@ -10543,7 +10560,7 @@ c if modified AGI<2*poverty level*household sizelmtax
            endif                            
            binc = binc + d(82) - c(78) - unded                          
         endif                                                                   
-        if(law.ge.1999) binc = binc + max(0.0d0,d(14)-100*d(7))           
+        if(law.ge.1999) binc = binc + max(0.0d0,d(14)-100*d(7))
       endif                                                                     
 c Deducations part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -10648,7 +10665,7 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
-        ainc = cg + max(0.0d0,d(14)+d(12)-cfd)                            
+        ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
       else if(law.eq.1997.or.law.eq.1998) then                                  
         ainc = d(12) + d(14)                                              
       else                                                                      
@@ -10831,8 +10848,13 @@ c State Tax on B income (5%)
       endif       
       rt=tab89(law)                                                             
 c State Tax on  A income (12%)                                                  
-      if(law.le.1989)statxa=.10*ainc                                            
-      if(law.ge.1990)statxa=.12*max(0.d0,ainc-excxmps)
+      if(in(law,1977,1989)) then 
+         statxa=.10*ainc                                            
+      elseif(in(law,1990,2022)) then 
+         statxa=.12*max(0.d0,ainc-excxmps)
+      elseif(law.ge.2023) then
+         statxa=.085*max(0.d0,ainc-excxmps)
+      endif
 c Calculate C INCOME - long term capital gain income since 1997                 
       cinc = 0.                                                                 
 c      if(law.ge.1997.and.d(70).ge.0) then                                   
@@ -10899,15 +10921,13 @@ c State Tax on C income - long term capital gains income
         statxc = .0515*max(0.0d0,cinc)                                          
       elseif(law.ge.2016.and.law.le.2018) then                                  
         statxc = .051*max(0.0d0,cinc)                                           
-      elseif(in(law,2019,2021)) then                                                  
+      elseif(in(law,2019,2020)) then                                                  
         statxc = .0505*max(0.0d0,cinc)                                          
-      elseif(law.ge.2022) then
+      elseif(law.ge.2021) then
         statxc = .05*max(0d0,cinc)
       endif                                                                     
       if(law.ne.1984) then                                                      
-        pretax=(statxa+statxb+statxc) * surtax(law)
-      write(*,*)'d0',int(ainc),int(binc),int(cinc)
-      write(*,*)'d1',int(statxa),int(statxb),int(statxc)                             
+        pretax=(statxa+statxb+statxc) * surtax(law)                             
       else                                                                      
         if(binc.gt.60000.) statxb = surtax(law)*statxb                          
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
@@ -11040,6 +11060,7 @@ c rebate https://www.mass.gov/info-details/chapter-62f-taxpayer-refunds#:~:text=
 c rebate should be based on prior year tax
       rebate=0d0
       if(law.eq.2022.and.d(105).eq.0d0)rebate=max(0d0,.14031*statax)
+c      write(*,nml)
       return                                                                    
       end                                                                       
       subroutine mitax(d,c,statax,law)                                  
@@ -11407,6 +11428,7 @@ c only regularly non-refundable credit
       parameter(last=2023,las=1)
       integer deps,sep,txp                                                      
       logical in
+
       common/xcom/x(55)
       common/mrhc/mrh
       common/spec65c/spec65
@@ -11978,7 +12000,6 @@ c  Itemized Deductions
      &  xitded-max(c(23)-.3*ag,0.0d0))                                     
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
-c      write(16,*) 'c24 c26',c(24),c(26)                              
       else if(law.ge.2013.and.law.le.2017) then                                 
 c       xitded = c(30)*c(26)                                          
 c 2013+ differences between federal and state xitded ded phaseout               
@@ -12024,12 +12045,12 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
 c itemized deduction limitation                                                 
 c missing limitation for agi>1million
       if(law.ge.2018) then 
-         dedlim=dedlima(law)                                       
-         dedphs=min(.8*(c(30)-c(20)),.03*(c(2)-dedlim))          
+         dedlim=dedlima(law)         
+         excess=max(0d0,c(2)-dedlim)                              
+         dedphs=min(.8*(c(30)-c(20)),.03*excess)          
          xitded = max(0d0,xitded - dedphs)                                              
       endif                                                                    
       deduc=max(stded,xitded) 
-
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -13189,8 +13210,14 @@ c To qualify for pcred you can't be claimed as a dependent by another taxpayer
       implicit double precision (A-H,O-Z)                            
       parameter (last=2023,las=1)           
       common /fed/ zbrack(3,1987:2023),exem(1987:2023)                          
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      
       dimension crmax1(1999:last),eam(1999:last),ceil(1999:last)                
-      dimension d(255),c(255)                                           
+      dimension d(255),c(255)
+      namelist/nml/exemp,earn,earnh,earns,xl10,xl11,xl15,fedtax,
+     & x1,x2,eamb,cel1,statm,crmar,seficah,seficaw
+                                           
 c Schedule M1MA "computation of the marriage credit tax year"
 c  start of earn arrays                                                         
       data eam/14000.d0,  14250.d0,15000.d0,  16000.d0,3*17000.d0,              
@@ -13210,28 +13237,22 @@ c 1999 - marriage credit - non refundable
       crmar = 0.                                                                
 c total earned income,taxable pensions,taxable SSB,self-employment inc          
 c and farm income less the self-employment tax deduction                        
-      earn = 0.                                                                 
-      if(law.eq.1999.and.mst.eq.2) then                                         
+      earn = 0.
+      if(law.ge.1999.and.mst.eq.2) then                                         
 c 2000+ expansion to include taxable pension and SS income
 c total earned income,taxable pensions,taxable SSB,self-employment inc
 c and farm income less the self-employment tax deduction
         seihg = d(211) + d(212)
         seisg = d(214) + d(215)
-        setax = c(175)
-        seitot = seihg + seisg
-        if(seitot.gt.0.d0) then
-c          the following two statements are approximations
-           seih = seihg - 0.5d0*setax*seihg/(seihg+seisg)
-           seis = seisg - 0.5d0*setax*seisg/(seihg+seisg)
-        else
-           seih = seihg
-           seis = seisg
-        endif
+        seficah=c(209)
+        seficas=c(210)
+        seih = seihg - seficah
+        seis = seisg - seficas
         earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
         earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
         earn = min(earnh, earns)
       endif                                                                     
-c for 1999+                                                                     
+c for 1999+
       if(law.ge.1999.and.mst.eq.2) then                                         
 c one personal exemption and 1/2 of the married-joint stded                     
           if(law.le.2017) then                                                  
@@ -13257,6 +13278,7 @@ c Marriage credit
           statm = statax                                                        
           if(taxinc.lt.cel1.or.earn.lt.eamb) statm = 0.                         
           crmar = min(crmax1(law),max(0.0d0,statm-(x1+x2)))                     
+      if(int(extnd(30)).eq.2) write(*,nml)
       endif                                                                     
       return                                                                    
       end                                                                       
@@ -13718,6 +13740,9 @@ c ms allows optimal assignment of exemp
       subroutine motax(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2023,las=1)
+      namelist/nml/seit,agit,seis,agis,seitot,aldt,agit,alds,
+     & agis,agirest,dedtot,dedt,deds,taxinc,taxyt,taxys,fedtax
+     & rtf,stded,fsded,ficaded,xnet
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyh,taxyw,taxh,taxw
@@ -13937,7 +13962,7 @@ c           MO-A worksheet logic
 c           MO-A line 9 logic
                xnet = d(50)
          endif
-         ficaded=c(190)
+         ficaded=c(190)/2.d0
          xitded=max(0.d0,c(30)-xnet)+ficaded
       endif
 c Fica is a deduction for MO                                                    
@@ -14076,6 +14101,7 @@ c        calculate MO income tax for each spouse
          else if(law.ge.2023) then
             call look2(motab23,taxyt,8,n,taxt,1.d0,0.d0,rt,d)
             call look2(motab23,taxys,8,n,taxs,1.d0,0.d0,rt,d)
+         if(extnd(30).eq.3) write(*,nml)
          endif
          if(in(law,2017,2022)) then
             if(taxyt.le.ztax(law)) taxt = 0.d0
@@ -14142,6 +14168,13 @@ c  changed for new accounting of prop tax
       subroutine mttax(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2023,las=1)
+      namelist/nml/cnonref,fitaxp,fitaxc,xitded
+     &,exemph,exempw,yh,yw,exempdh,exempdw,taxyhs,taxyws,stdedh,
+     & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
+     & yaftw 
+
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -14207,7 +14240,7 @@ c thresholds from form 2 tax liability section page 8 in 2022
      & 3100.d0,5500.d0,8400.d0,11300.d0,14500.d0,18700.d0,                      
      1 3100.d0,5500.d0,8400.d0,11400.d0,14600.d0,18800.d0,
      2 3300.d0,5800.d0,8900.d0,12000.d0,15400.d0,19800.d0,                      
-     3 3600d0 ,6300d0 ,9700d0, 13000d0, 16800d0, 21600d0/
+     3 3600d0 ,6300d0 ,9700d0, 13000d0, 16800d0, 21800d0/
       data aif92/                                                               
      &       1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,          
      &     1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,          
@@ -14471,9 +14504,12 @@ c blindness and age exemptions apply to all years
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                   
       endif  
       if(mst.eq.2) then                                                         
-c for separate returns , filed combined - code due to MRH                                         
-         agih = max(d(85),d(86)) + (agi-d(11))/2.                        
-         agiw = agi-agih                                                          
+c for separate returns , filed combined - code due to MRH
+         yh = d(85)+d(211)+d(212)                        
+         yw = d(86)+d(214)+d(215)                        
+         un=agi+(c(209)+c(210))/2d0-yh-yw        
+         agih=yh+un/2d0-c(209)/2d0
+         agiw=yw+un/2d0-c(210)/2d0
          stdedw = 0                                                               
          stdedh = stded                                                           
          if(law.le.1978) then                                                     
@@ -14511,9 +14547,14 @@ c        : allocate remaining itemized deductions in optimal way
          vih = 0.d0
          viw = 0.d0
 c drf ???
-         call mtalloc(vic,pagih,pagiw,vih,viw)
-         xitdh = zih+vih
-         xitdw = ziw+viw
+         if(mrh.eq.1) then
+           call mtalloc(vic,pagih,pagiw,vih,viw)
+           xitdh = zih+vih
+           xitdw = ziw+viw
+         else
+           xitdh=xitded/2d0
+           xitdw=xitdh
+         endif
          if(idbg.eq.1) write(0,*) '  itdedH,itdedW',xitdh,xitdw
 c        approximate dedh,dedw for allocation of exemption amount
          dedh = stdedh
@@ -14531,9 +14572,9 @@ c           assume spouses are the same age
             exempw = exempw+xmp(law)
          endif
          exempd = max(0.d0,exemp-exemph-exempw)
-         yh = max(0.d0,agih-dedh)
-         yw = max(0.d0,agiw-dedw)
-         call mtalloc(exempd,yh,yw,exempdh,exempdw)
+         yafth = max(0.d0,agih-dedh)
+         yaftw = max(0.d0,agiw-dedw)
+         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)
          exemph = exemph+exempdh
          exempw = exempw+exempdw
          if(idbg.eq.1) write(0,*) '  exempH,exempW',exemph,exempw
@@ -14549,8 +14590,9 @@ c        compute separate taxes assuming standard deduction
          else
             call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rt,d)
             call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rt,d)
+         if(extnd(30).eq.3) write(*,nml)
 c            if(law.eq.2021) then
-c               call look(  tab21,taxyhs,7,n,taxhs,1.d0,0.d0,rt,d)
+c               call look(tab21,taxyhs,7,n,taxhs,1.d0,0.d0,rt,d)
 c               call look(tab21,taxyws,7,n,taxws,1.d0,0.d0,rt,d)
 c            endif
          endif
@@ -15202,7 +15244,7 @@ c Social Security Income in agi for 2021+
         ms=int(d(7))                           
         ssaded=0.d0                   
         if(law.ge.2022) then
-           if(c(2).lt.ssax(ms,law)) then
+           if(c(2).lt.ssax(max(1,ms),law)) then
               ssaded=c(79)
            else
               ssaded=c(79)*ssax(3,law)  
@@ -15782,7 +15824,7 @@ c AGI
       agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+ d(23)+d(24)+max(0.0d0,c(6))+
      & max(0.0d0,c(8))+d(20)+d(72)+d(27)+
-     & max(0.0d0,d(21))-.5d0*c(175)
+     & max(0.0d0,d(21))
        ti=agi
 c Pension Exclusion
       penmax=0d0
@@ -15855,6 +15897,7 @@ c Taxable Income with no property tax deduction
       taxic=agi-exemp-edical
       taxic=max(taxic,0d0)
       taxinc=taxic
+      write(*,*)'taxic',int(taxic),int(exemp),int(edical),int(agi)
 c Old property/renter deduction or credit
 
       pded=0d0
@@ -15955,6 +15998,7 @@ c taxid/taxic taxable income with deduction/credit
       if(law.ge.1996.and.ptax.gt.2) then
          pded =min(dedmin(law)/sep,procen(law)*ptax)
          taxid = max(0.0d0,taxic-pded)
+         write(*,*)'taxid',int(taxid),int(pded)
          if(in(law,1996,2003)) then 
             call look(tab91(1,1,m),taxid,3,n,taxd,1d0,0d0,rt,d)
          elseif(in(law,2004,2008).or.in(law,2010,2014)) then
@@ -16417,7 +16461,6 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
       endif                                                                     
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
-      write(*,*)'d1',int(agi)
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
       if(law.ge.1984.and.law.le.1989) then 
          agi = agi + c(79)    
@@ -16428,7 +16471,6 @@ c Social Security Benefits are not taxable in NM 1984-1989,2022+
              if(fagi.lt.150000d0/sep) agi=agi-c(79)
          endif
       endif
-      write(*,*)'d4agi',int(agi),int(c(79))
 c Net Capital gains deduction                                                   
       cgded = 0.d0                                                              
       if(c(6).gt.0) then                                                   
@@ -16438,7 +16480,6 @@ c Net Capital gains deduction
         if(law.eq.2005)cgded = min(c(6),max(1000.0d0,.3*c(6)))        
         if(law.eq.2006.or.law.ge.2019)                                          
      &  cgded = min(c(6),max(1000.0d0,.4*c(6)))
-       write(*,*)'d2',int(c(6)),int(cgded)                       
         if(law.ge.2007.and.law.le.2018)                                         
      &  cgded = min(c(6),max(1000.0d0,.5*c(6)))                       
       endif                                                                     
@@ -16474,10 +16515,6 @@ c        follow NM Line 10 Worksheet
          xline9 = max(0.d0, xline8 - xline7)
          xline10= min(xline6, xline9)
          xitded = c(24)-xline10
-      write(*,*)'d1',int(xline1),int(xline2),int(xline3),
-     & int(xline4),int(xline5),int(xline6),int(xline7),
-     & int(xline8),int(xline9),
-     & int(xline10),int(xitded)
       endif
 c Standard Deduction
       stded = 0.d0                                                            
@@ -16564,8 +16601,6 @@ c Taxable Income
          cerdep = 4000.*max(0.0d0,d(8)-1.)                                   
       endif                                                                     
       taxinc=max(0.0d0,agi-cgded-deduc-exemp-med-cerdep)                      
-      write(*,*)'d3',int(taxinc),int(agi),int(cgded),
-     & int(deduc),int(exemp),int(med),int(cerdep)
 c Statax Calculation                                                            
 c before 1986                                                                   
       if(law.le.1986) then                                                      
@@ -16776,8 +16811,8 @@ c https://www.tax.newmexico.gov/rebates/
       rebate=0.d0
       if(extnd(30).eq.0d0) then
          if(law.eq.2023.and.d(105).eq.0.d0) then 
-            rebate=1000.d0/sep
-            if(d(2).eq.4) rebate=500.d0
+c            rebate=1000.d0/sep
+c            if(d(2).eq.4) rebate=500.d0
          endif
       endif
       return                                                                    
@@ -18196,6 +18231,9 @@ c(new in 2006)
         if(mrh.eq.1)eschcr=max(100*d(208),.33*(c(93)+c(81)))
         endif
         precrd=1000d0*d(203)
+
+c Empire State Cild Credit
+
       else if(law.ge.2018.and.d(208).gt.0.d0) then
 c        NY decouples from federal CTC beginning in 2018
 c        Form IT-213 lines are denoted by flin? variables
@@ -18271,6 +18309,7 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
          ctcmin = 0.d0
          if(alin2.le.cphase) ctcmin = 100.d0
          eschcr = max(ctcmin*d(208),0.33d0*flin8)
+         ctc=eschcr
       endif
       statax = statax - earncr - edcred - eschcr - pcred                        
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
@@ -19540,11 +19579,11 @@ c For tax year 2015, the business income deduction at 75%, continuing
       if(law.ge.2015) then                                                      
          businc=max(0d0,d(17))+max(d(21),0d0)
          do i=211,215
-            if(mrh.eq.0) businc=businc+max(0d0,d(i))
+            businc=businc+max(0d0,d(i))
          enddo
          busded = max(0d0,pc15(law)*businc)             
          busded = min(busded,ph15(law)/sep)
-         agi = max(0d0,agi - busded)                                                      
+         agi = max(0d0,agi - busded)
          businc = max(0.0d0,businc-busded)              
 c taxable business income                                                       
         if(law.eq.2015.or.mrh.eq.1) then 
@@ -21519,6 +21558,8 @@ c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /fed/ zbrack(3,1987:2023),exem(1987:2023)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /user/                         
      &crmax(1987:2023,0:3,1:2),ymax(1987:2023,0:3,1:2),                         
      1rtbase(1987:2023,0:3), rtless(1987:2023,0:3),                             
@@ -21838,7 +21879,10 @@ c Child and dependent care Credit
           else if(law.ge.2003) then                                             
             chcr = min(210.d0*nccp,.07*min(3000.d0*nccp,d(64)))              
             endif                                                                 
-        endif                                                                   
+          endif
+c taxact for 2023 does this, sc instructions don't mention it.
+c also, law87 may be missing high income zeroing out of chcr
+        if(int(extnd(30)).ge.1.and.c(53).lt.1d0) chcr=0d0                                                                   
 c Elderly Credit                                                                
         eldcr = 0.                                                              
         if(law.le.1994) eldcr = min(.2*d(32),300.0d0)                        
@@ -22460,9 +22504,10 @@ c 2017 subtraction -- taxable refunds of state and local income taxes
       else if(law.ge.2018) then                                                 
 c tax calculation for 2018+                                                     
 c schedule 112 adjustments capital gain exclusion
+c %exclusion seems weird but see form IN153 line 12 in 2023.
        cgltg=min(d(70),d(70)+d(68))                               
        dedf = min(5000.0d0,max(0.0d0,cgltg))                                
-       dedp = .4d0*max(0d0,cgltg)
+       dedp = .4d0*max(0d0,d(70)-d(68))
        if(c(24).gt.0d0) then
           ftaxinc=c(29)
        else
@@ -22624,16 +22669,16 @@ c Renter's Rebate Claim
                 pcred = 1500.-.5*(vthy-44000.)                                  
              endif                                                              
 c          else if(law.ge.1998.and.law.le.2020) then                                             
-          else if(law.ge.1998) then                                             
+          else if(in(law,1998,1999)) then                                             
 c code commented out to conform to mrh. can't confirm calculation.
 c does not have to be over 62 y.o. (?) 1998+                                    
              if(law.le.2005) frac=tablki(tab98,ntab(law),vthy,d)             
              if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
              pcred = max(ptax-frac*vthy,0.0d0)
-c          else if(law.ge.2020) then
-c             if(vthy.lt.(32800.d0+(d(68)-1.d0))*4142.d0) then
-c                pcred = .1d0*min(2500.d0,d(160))
-c             endif                                  
+          else if(law.ge.2020) then
+             if(vthy.lt.(32800.d0+(d(68)-1.d0))*4142.d0) then
+                pcred = .1d0*min(2500.d0,d(160))
+             endif                                  
           endif                                                                 
           if(vthy.gt.47000.) pcred = 0.                                         
       endif
@@ -22799,7 +22844,7 @@ c Two-earner deduction is an addition to Federal AGI
 c Social security benefits in AGI - are not taxable in Virginia                 
       if(law.ge.1984) agi = agi-c(79)                                      
 c Unemployment Compensation Benefits are not taxable                            
-      agi = agi - c(78)                                                    
+      agi = agi - c(78)
 c Who must file                                                                 
       if(law.ge.1979.and.law.le.1986) then                                      
         if(agi.lt.3000) return                                                  
@@ -22822,10 +22867,9 @@ c Age deduction for 1990 and onward
             agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)                    
           endif                                                                 
         endif                                                                   
- 
         ylimit=ylimita(int(d(7)))                                                    
         penagi = c(2)-c(79)                                        
-        elder = d(7)*eldera(law)-max(0d0,penagi-ylimit)                                
+        elder = max(0d0,d(7)*eldera(law)-max(0d0,penagi-ylimit))                                
       endif
       if(law.eq.2021) then
 c          assuming members of a couple are the same age
@@ -25000,13 +25044,13 @@ c nlist max number of vars in data
 c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
       character(len=16) dnames(nx)
-      character(len=1024) a,b
+      character(len=1024) a,b,uparms,params
       character(len=16) vars(2,nx)
       character(len=1) c
-      logical isexe,agevars,depvars,ispuf
-      
+      logical isexe,agevars,depvars,ispuf,iend,exist
+      common/parms/exist,uparms      
       common/comexe/isexe,agevars,depvars,ispuf
-      namelist /nml/
+      namelist /taxpar/ params,
      &  taxsimid, year  , state , mstat ,   page,
      6  sage    , depx  , dep13 , dep17 ,  dep18,
      1  pwages  , swages, divide, intrec,   stcg,
@@ -25017,7 +25061,7 @@ c z(0) must be zero for this to work for missing data elements
      6  sui     , dep6  , dep19 ,   opt1,  opt1v,
      4  opt2    , opt2v , age1  ,   age2,   age3,
      6  age4    , age5  , age6  ,   age7,   age8,
-     4  age9    , age10 ,psemp   , ssemp , statefip
+     4  age9    , age10 ,psemp   , ssemp , statef
         common/xcom/
      &  taxsimid, year  , state , mstat ,   page,
      6  sage    , depx  , dep13 , dep17 ,  dep18,
@@ -25032,6 +25076,7 @@ c z(0) must be zero for this to work for missing data elements
      4  age9    , age10 , psemp   , ssemp , statef
       data ispost/0/
       b=" "
+      params=" "
       do 1 i=1,nx
          dnames(i) = " "
          list(i) = 0
@@ -25040,7 +25085,13 @@ c z(0) must be zero for this to work for missing data elements
       nuse=nx
       i=0
 2     continue
-      read(5,'(a1024)',end=999,err=998) a
+c      read(5,'(a1024)',end=999,err=998) a
+       write(*,*)'u0 before getline'
+      call getline(a,iend)
+       write(*,*)'u1 before getparm a=',trim(a)
+      call getparm
+      write(*,*)'u2 after getparm'
+      if(iend) goto 999
       if(a.eq." ") goto 2
 
 c Skip prelimary data, "get" or "multipart form/data".
@@ -25056,21 +25107,23 @@ c Collect one data record into namelist.
 
       agevars=.false.
       depvars=.false.
+      write(*,*)'u2 a=',trim(a)
       if(index(a,'&').gt.0.or.index(a,'mstat=').gt.0) then
-         b(1:6) = ' $nml '
-         do 3 i=1,1017
-            b(i+6:i+6)=a(i:i)
-            if(a(i:i).eq.'&') b(i+6:i+6)=','
+         b(1:8) = '$taxpar'
+         do 3 i=1,1015
+            b(i+8:i+8)=a(i:i)
+            if(a(i:i).eq.'&') b(i+8:i+8)=','
             if(a(i:i).eq.' ') then
-              b(i+7:i+7) = '/'
+              b(i+8:i+8) = '/'
               goto 4
             endif
 3        continue
 4        continue
-         read(b,nml)
-      if(idtl.eq.5) then 
-         write(*,nml)
-      endif
+         write(*,*)'u3 b=',trim(params)
+         read(b,taxpar)
+         if(idtl.eq.5) then 
+            write(*,taxpar)
+         endif
          if(age1+age2+age3.gt.0) agevars=.true. 
 c         write(*,'("Content-type: text/plain")')
 c         write(*,'("Content-Disposition: inline"//)')
@@ -25109,7 +25162,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 240803
+         write(*,*) 'TAXSIM: Version of', 240831
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'a(1:131)='
          write(*,*) a(1:131)
@@ -26285,8 +26338,11 @@ c
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/newshr/comnew(255)
       character(len=8) mslab(8)
+      logical exist
       dimension idtla(0:7)
+      character(len=64) b(16)
       data idtla/1,0,1,1,1,1,0,0/
+      common/parms/exist,b
       common/nrecc/nrec
       common/cstates/states
       character(len=16) vars(2,nx)
@@ -26318,6 +26374,15 @@ c
           write(*,*) 'Marginal rate not requested.'
         endif
       endif
+        if(b(1).ne.' ') then
+          if(.not.exist) 
+     &    write(*,*) 'Tax parameters read from standard in:'
+          if(exist) 
+     &    write(*,*) 'Tax parameters read from taxsim.nml:'
+          write(*,*) (trim(b(i)),i=1,6)
+        endif
+        write(*,*) ' '
+
       ierr=0
       lawyr=int(data(101))
       if(idtl.lt.0d0.or.idtl.gt.15.d0) then
@@ -26466,7 +26531,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 240803'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 240831'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -26515,7 +26580,6 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
      &    ' 39/40. opt1/value:              ',x(39),x(40)
         if(x(42).gt.0) write(*,2) 
      &    ' 41/42. opt2/value:              ',x(41),x(42)
-        write(*,*) ' '
       endif
       if(ierr.ne.0) stop 1
       return
@@ -26859,10 +26923,10 @@ c Disqualified Income for years 1997+
           dyeic = 0. 
           if(disqy.gt.dylim) then                                               
 c extnd(56) turns off the smoothing of the EIC with respect to property income  
-             if(extnd(56).gt.0) then                                            
+             if(extnd(56)+extnd(88).gt.0) then                                            
                earncr = 0.                                                      
              else                                                               
-               earncr = max(0.0d0,earncr-(disqy-dylim))                         
+               earncr = max(0.0d0,earncr-(disqy-dylim))
              endif                                                              
              dyeic = 1.                                                         
           endif                                                                 
@@ -26963,6 +27027,159 @@ c
       if (mstat.eq.3.or.mstat.eq.6) filing = separ                              
       return                                                                    
       end                                                                       
+      subroutine testgetline
+c      program test
+      logical iend,filenml
+      character(len=1024) a,b
+      common/parms/filenml,b
+1     continue
+         call getline(a,iend)
+         if(iend) goto 99
+         write(*,*) 'a=',trim(a)
+         write(*,*) 'b=',trim(b)
+      goto 1
+99    continue
+      write(*,*) 'finalb=',trim(b)
+      stop
+      end
+ 
+      block data getlineb
+      character(len=1024) b
+      common/parms/filenml,b
+      data b/' '/
+      end
+
+      subroutine getline(a,iend)
+      character(len=1024) a,b
+      common/parms/filenml,b
+      logical first,last,in,iend,filenml
+      data first,last,in/3*.false./
+      first=.false.
+      last=.false.
+      in=.false.
+      iend=.false.
+1     continue
+         read(*,'(a1024)',end=99) a
+      write(*,*)'u1 a=',trim(a),first,last,in
+         if(a(1:1).eq.'#'.or.a.eq.' ') goto 1
+         if(index(a,'$params').gt.0) then
+            first=.true.
+         endif
+         if(index(a,'/'      ).gt.0) then 
+            last=.true.
+            first=.false.
+            in=.false.
+         endif
+         if(first.and..not.last) then
+            in=.true. 
+         endif
+         if(first.or.last.or.in) then 
+            last=.false.
+            b=trim(adjustl(b))//' '//trim(adjustl(a))
+          write(*,*)'u2 b=',trim(b)
+         else
+            return
+         endif
+      goto 1
+99    continue
+      iend=.true. 
+      return
+      end                     
+      subroutine getparm
+      parameter(last=2023)
+      implicit double precision(a-h,o-z)
+      logical exist,test,ichkpar
+      integer year
+      namelist/params/year,ichkpar,disq,zbr,pexemp,eicmax,
+     & eicymax,eicsubr,eicpor,xyzbrks,xyzrate
+c ctcmax,ealim,cphas,
+      common /xndxac/ xndxa(1981:last)
+      common/dyc/dy(1996:last)
+      common /fed/ zbrack(3,1987:last),exem(1987:last)
+      common/tab01plus/toptaba(24),tmrtaba(24),lawparm
+      dimension ibeg(3)
+      character (len=1024) a,b
+      common/parms/exist,b
+      common /user/
+     &crmax(1987:last,0:3,1:2),ymax(1987:last,0:3,1:2),
+     1rtbase(1987:last,0:3), rtless(1987:last,0:3),
+     2chmax(1998:last),ealim(2001:last),cphas(7)
+      dimension zbr(3),
+     & eicmax(0:3,2),eicymax(0:3,2),
+     & eicsubr(0:3),eicpor(0:3),
+     & xyzbrks(24),xyzrates(24)
+
+      common/tab23/tabm23(8),tabh23(8),tabs23(8),
+     & ratm23(8),rath23(8),rats23(8),ibeg23(3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data ichkpar/.false./
+c Use year to detect if parameters are present.
+      year=0
+
+c Instream parameters take priority
+c If b is non-empty it should be a complete namelist
+c Namelist read is to get law value only.
+
+c Check for user supplied parameters
+c get them into b if not already there (by getline)
+      inquire(file='taxsim.nml',exist=exist)
+      if(b.eq.' '.and..not.exist) return
+      if(b.eq.' '.and.exist) then
+         do
+            open(10,file='taxsim.nml')
+            read(10,'(a1024)',end=2) a
+            b=b//' '//trim(adjustl(a))
+            b=' '//trim(b)//trim(adjustl(a))
+         enddo
+2        continue
+      endif
+c Read b to get only the year
+      read(b,params)
+      if(year.eq.0) then 
+         return
+      endif
+c Initialize namelist data in case only part of vector is modified
+      pexemp      =exem(year)
+      zbr         =zbrack(:,year)
+      eicmax (:,1)=crmax(year,:,1)
+      eicmax (:,2)=crmax(year,:,2)
+      eicymax(:,1)=ymax(year,:,1)
+      eicymax(:,2)=ymax(year,:,2)
+      eicsubr     =rtbase(year,:)
+      eicpor      =rtless(year,:)
+      xyzbrks     =toptaba
+      xyzrates    =tmrtaba        
+      disq        =dy(year)
+
+c Now get the new parameter values
+      read(b,params)
+
+c substitute user specified values
+      zbrack  (:,year)=zbr
+      crmax   (year,:,1)=eicmax(:,1)
+      crmax   (year,:,2)=eicmax(:,2)
+      ymax    (year,:,1)=eicymax(:,1)
+      ymax    (year,:,2)=eicymax(:,2)
+      rtbase  (year,:)  =eicsubr
+      rtless  (year,:)  =eicpor
+      dy  (year)=disq
+      exem(year)=pexemp
+      toptaba  =xyzbrks
+      tmrtaba  =xyzrates
+      if(ichkpar) goto 991      
+      return
+c Here on any error
+99    continue
+      write(*,*)'TAXSIM: Error collecting tax parameters'
+991   write(*,*)'TAXSIM: taxsim.nml',exist
+      write(*,*)'TAXSIM: b=',trim(adjustl(b)),':'
+      write(*,*)'TAXSIM: Parameters'
+      write(*,params)
+      stop 43
+999   stop 999
+      return
+      end
       logical function in(lawyr,year1,year2)                                    
 c                                                                               
 c     In(lawyr,year1,year2) returns a value of .true. if the year               
@@ -29447,7 +29664,7 @@ c income after fica and phaseout for sstb + scorp only
         ptsst  =max(0.d0,data(212))+max(0.d0,data(215))
         ptfica =sen
         ptinc  =data(213)+ptqbi+ptsst-ptfica
-        ptstrt =phin(lawyr,max(0,int(data(7))))
+        ptstrt =phin(lawyr,max(1,int(data(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxinc-ptstrt)
         perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
@@ -30268,8 +30485,6 @@ c     &   ssmtax = .0565*min(cssmax,max(0.0d0,earned))
          endif
          chcred = ctcred                                                        
          chcred = (1-extnd(15))*chcred                                          
-       if(data(100).lt.0)write(*,*)'chcred',chcred,chcr1,precrd
-c        write(0,*) '1 chcred',int(chcred)                                      
 c Education Credit                                                              
          if(lawyr.eq.1998)  then                                                
            edcred = data(143)+.2*data(144)                                      
@@ -30814,7 +31029,7 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       if (lawyr.le.1976) call law60(data,lawyr)                                 
       if (lawyr.ge.1977.and.lawyr.le.1986) call law79(data,lawyr)               
       if (lawyr.ge.1987.and.lawyr.le.2023) call law87(data,lawyr)               
-      if(int(comnew(29)).eq.0) comnew(100)=0.                                       
+      if(comnew(29).eq.0d0) comnew(100)=0.                                       
       if(i.gt.0) data(i) = datai                                                
 c           
       return                                                                    
@@ -30826,11 +31041,14 @@ c
       character(len=20) states(0:55)
       character(len=30) x0,x1
       character(len=1024) line
-      character(len=62) lab1
+      character(len=63) lab1
       character(len=263) lab2
       character(len=4) statenum(0:51)
-      character(len=8) lab3(16),cdate
-      logical in
+      character(len=8) lab3(16)
+      character(len=1024) cdate
+      logical in,exist
+      character (len=1024) b
+      common/parms/exist,b
       common/newshr/c(255)
       common/calc/s(25)
       common/state/t(25)
@@ -30844,7 +31062,7 @@ c
 c        1         2         3         4         5         6         7         8         9        10        11        
 c23456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
       data lab1/    
-     & 'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica'/
+     &'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica,'/
       data lab2/',v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v2 
      &3,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,
      &v40,v41,staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,ca
@@ -30864,12 +31082,10 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       
-      cdate='240803'
-      
-      if(x(3).gt.0.and.idtl.eq.6) then
-         write(*,'(22(10f8.0/))')(data(i),i=1,220)
-         write(*,'(22(10f8.0/))')(c(i),i=1,220)
-      endif
+      cdate='"cdate-'//'240831-'//trim(adjustl(b(1:800)))//'"'
+      do i=1,1024
+         if(cdate(i:i).eq.'/') cdate(i:i)=' '
+      enddo
       spec1c=0.d0
       spec2c=0.d0
       spec1d=0.d0
@@ -30900,11 +31116,11 @@ c keep space in comp date to protect it from m4
 1     continue
       if(idtl.eq.0.or.idtl.eq.3) then
          if(idtl.eq.0.and.nrec.eq.1) then 
-             write(*,"( a62)") lab1
+             write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
      &     fold,sold ,fica ,frate,srate,ficar,tfica,
-     &     cdate
+     &     '.'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
          if(idtl.eq.2.and.nrec.eq.1) then 
@@ -30920,7 +31136,7 @@ c keep space in comp date to protect it from m4
      3   d( 75), (s(i ),i=1,18), d(181), d(173),
      4   d(180),d(186),d(93),cdate
 c leave "le n" to avoid false editor search matches
-         le n = 1024
+c         le n = 1024
          nrecout=nrecout+1
          call putlin(line,1024)
       elseif(idtl.eq.5) then
@@ -30999,11 +31215,6 @@ c leave "le n" to avoid false editor search matches
          else
            write(*,2) '  22. Child Tax Credit          ',  d(81),c(81)
            write(*,2) '      Additional CTC            ',  d(93),c(93)
-         endif
-         if(idtl.eq.5.and.x(1).lt.0) then 
-            write(*,800) (c(i),i=1,100)
-            write(*,800) (d(i),i=1,100)
-800         format(10(10f8.0/))
          endif
          if(lawyr.eq.2009.or.lawyr.eq.2010) then 
            write(*,2) '      Make Work Pay Crdt 2009-10',  d(94),c(94)
@@ -31112,13 +31323,20 @@ c leave "le n" to avoid false editor search matches
          write(*,100) statenum(int(data(6))),int(c(74)),
      &     (int(s(i)),i=3,15),law,int(data(6))
       endif
+      if(idtl.eq.5.and.x(1).lt.0) then
+         write(*,*)' data' 
+         write(*,800) (int(data(i)),i=1,220)
+         write(*,*)' comnew'
+         write(*,800) (int(d(i)),i=1,220)
+800      format(/22(10i8/)///)
+      endif
 100   format(a8,14i8)
-2     format( 3x,a31,f11.2,1x,f11.2)
+2     format( 3x,a31,f12.2,1x,f12.2)
 6     format( 3x,a32,a30)
 21    format( 3x,a43)
 3     format( 3x,a31,i11)
 5     format( 3x,a31,i11,8x,a20)
-213   format(a14,",",2(i8,","),6(f14.2,","),f14.2,",",a8)
+213   format(a14,",",2(i8,","),6(f14.2,","),f14.2,",",a)
 200   format(a,",",2(i0 ,","),50( f0 .2,","),a8)
       return
       end
@@ -31638,6 +31856,8 @@ c for years past LASTYR, use LASTYR and deflate data
       common/stratec/strate(1960:2023)
       common/hratec /hrate(1960:2023)
       common/shratec/shrate(1960:2023)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
       if(d(85)+d(86).eq.0d0) d(85)=d(11)
       sepret = 1.d0
@@ -31744,6 +31964,7 @@ c ADDMDX
       c(206)=totn(2)
       c(209)=seo(1)+seh(1)
       c(210)=seo(2)+seh(2)
+      if(extnd(30).eq.4) write(*,*)' u1',int(seo),int(seh)
       c(211)=totg(1)
       c(212)=totg(2)
       c(213)=.9235*(seo(1)+seo(2)+seh(1)+seh(2))
@@ -31835,7 +32056,8 @@ c      write(*,nml)
       common /newshr/comnew(255)                                                
       common /cgrt/ cgrat1,cgrate                                               
       common /xndxac/ xndxa(1981:2023)                                          
-      dimension ibeg(3),toptab(24),tmrtab(24)                                   
+      common/tab01plus/toptaba(24),tmrtaba(24),lawparm
+      dimension ibeg(3),toptab(24),tmrtab(24)              
       integer sepret                                                            
       at28 = 0.                                                                 
       x2012 = 1.973                                                             
@@ -32099,6 +32321,13 @@ c extnd48 changes the top rate a little for the year 2005
               tmrtab(7+7*j) = tmrtab(7+7*j) + extnd(48)                             
 999       continue                                                              
       endif                                                                     
+c Parameters taken from getparm.for
+      if(lawparm.eq.lawyr) then
+         do i=1,8
+            toptab(i)=toptaba(i)
+            tmrtab(i)=tmrtaba(i)
+         enddo
+      endif
 c     cglong = max(0.0d0,ltg-data(138)-data(115))                               
       cglong = max(0.0d0,ltg-data(115))                                         
       taxin9 = max(0.0d0,taxinc-cglong)                                         

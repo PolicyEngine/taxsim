@@ -1,5 +1,5 @@
       program taxsim
-compilation date 240831
+compilation date 240907
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -95,7 +95,6 @@ c        read(*,'(a)',end=999,iostat=ierr) line
         if(line(1:3).eq.'eod') goto 999
         read(line,*,end=998,err=993) (x(list(i)),i=1,nuse) 
       endif
-
 
       data(255) = 1.
       data(100) = x(1)
@@ -385,7 +384,7 @@ c -1 is a special state code meaning do all states
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 240831. It is copyright 2023 by NBER and
+c as compiled 240907. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -787,14 +786,14 @@ c This line is in here to avoid unused variable errors
       rate=table(2,1)/100.
       if(int(extnd(30)).eq.2) then
 c         write(*,*)' u0',sngl(table)
-         write(*,*)' u0 taxinc',sngl(y)
-         write(*,*)' u1 income',sngl(y1)
+c         write(*,*)' u0 taxinc',sngl(y)
+c         write(*,*)' u1 income',sngl(y1)
       endif
       if(y1.lt.table(1,1)) goto 99
       statax=table(1,1)*table(2,1)/100.
       if(int(extnd(30)).eq.2) then 
-         write(*,*)' u2 taxinb',1,sngl(statax),sngl(statax),
-     &   0,int(table(1,1)),1
+c         write(*,*)' u2 taxinb',1,sngl(statax),sngl(statax),
+c     &   0,int(table(1,1)),1
       endif
       do 10 i=2,ntab
         ii=i
@@ -25086,11 +25085,11 @@ c z(0) must be zero for this to work for missing data elements
       i=0
 2     continue
 c      read(5,'(a1024)',end=999,err=998) a
-       write(*,*)'u0 before getline'
+c       write(0,*)' u0 before getline'
       call getline(a,iend)
-       write(*,*)'u1 before getparm a=',trim(a)
+c       write(0,*)' u1 before getparm a=',trim(a)
       call getparm
-      write(*,*)'u2 after getparm'
+c      write(0,*)' u2 after getparm'
       if(iend) goto 999
       if(a.eq." ") goto 2
 
@@ -25107,7 +25106,7 @@ c Collect one data record into namelist.
 
       agevars=.false.
       depvars=.false.
-      write(*,*)'u2 a=',trim(a)
+c      write(0,*)'u2 a=',trim(a)
       if(index(a,'&').gt.0.or.index(a,'mstat=').gt.0) then
          b(1:8) = '$taxpar'
          do 3 i=1,1015
@@ -25119,9 +25118,9 @@ c Collect one data record into namelist.
             endif
 3        continue
 4        continue
-         write(*,*)'u3 b=',trim(params)
+         write(0,*)'u3 b=',trim(params)
          read(b,taxpar)
-         if(idtl.eq.5) then 
+         if(b.ne." ".and.idtl.eq.5) then 
             write(*,taxpar)
          endif
          if(age1+age2+age3.gt.0) agevars=.true. 
@@ -25162,7 +25161,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 240831
+         write(*,*) 'TAXSIM: Version of', 240907
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'a(1:131)='
          write(*,*) a(1:131)
@@ -26353,7 +26352,9 @@ c
         write(*,*)
      & 'NBER TAXSIM @(#) $Version: compdate With TCJA'
         lawyr=-99
+        write(*,*)'before statax'
         call statax(data,lawyr,comnew)
+        write(*,*)'after statax'
 
         write(*,*)'State law coded through',2023
         write(*,*)'Later state laws extrapolated from that year.'
@@ -26374,14 +26375,13 @@ c
           write(*,*) 'Marginal rate not requested.'
         endif
       endif
-        if(b(1).ne.' ') then
+        if(b(1).ne.' '.and..false.) then
           if(.not.exist) 
      &    write(*,*) 'Tax parameters read from standard in:'
           if(exist) 
      &    write(*,*) 'Tax parameters read from taxsim.nml:'
-          write(*,*) (trim(b(i)),i=1,6)
+c         write(*,*) (trim(b(i)),i=1,6)
         endif
-        write(*,*) ' '
 
       ierr=0
       lawyr=int(data(101))
@@ -26531,7 +26531,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 240831'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 240907'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -27060,9 +27060,9 @@ c      program test
       iend=.false.
 1     continue
          read(*,'(a1024)',end=99) a
-      write(*,*)'u1 a=',trim(a),first,last,in
+c      write(0,*)'u1 a=',trim(a),first,last,in
          if(a(1:1).eq.'#'.or.a.eq.' ') goto 1
-         if(index(a,'$params').gt.0) then
+         if(index(a,'&params').gt.0) then
             first=.true.
          endif
          if(index(a,'/'      ).gt.0) then 
@@ -27076,7 +27076,7 @@ c      program test
          if(first.or.last.or.in) then 
             last=.false.
             b=trim(adjustl(b))//' '//trim(adjustl(a))
-          write(*,*)'u2 b=',trim(b)
+c          write(0,*)' u2 b=',trim(b)
          else
             return
          endif
@@ -31081,8 +31081,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
       data nrecout/0/
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
-      
-      cdate='"cdate-'//'240831-'//trim(adjustl(b(1:800)))//'"'
+      cdate='"cdate-'//'240907-'//trim(adjustl(b(1:800)))//'"'
       do i=1,1024
          if(cdate(i:i).eq.'/') cdate(i:i)=' '
       enddo
@@ -31115,7 +31114,7 @@ c keep space in comp date to protect it from m4
          endif
 1     continue
       if(idtl.eq.0.or.idtl.eq.3) then
-         if(idtl.eq.0.and.nrec.eq.1) then 
+         if(idtl.eq.0.and.nrec.eq.1) then
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),

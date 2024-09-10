@@ -1,5 +1,5 @@
-      program taxsim
-compilation date 240907
+        program taxsim
+compilation date 240910
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -77,6 +77,7 @@ cftp  if(arg.ne.'') open(5,file=arg)
       data(96) = -1.d0
       mtr = 85
       if(isexe) call begin(line,list,nuse,nx,vars,dnames)
+      call getparm
 100   continue
 
 c If data is http web form, skip reading values
@@ -86,13 +87,10 @@ c If data is http web form, skip reading values
           write(*,*) 'Becomes:'
           write(*,*) (i,' ',vars(1,i),"=",int(x(i)),i=1,nx)
       endif
-      if(x(33).ne.5.and.isexe) then
+      if(list(1).gt.0.and.isexe) then
 c        read(*,'(a)',end=999,iostat=ierr) line
         call getline(line,iend)
         if(iend) goto 999
-        if(line.eq." ") goto 100
-        if(line(1:2).eq.'--') goto 999
-        if(line(1:3).eq.'eod') goto 999
         read(line,*,end=998,err=993) (x(list(i)),i=1,nuse) 
       endif
 
@@ -384,7 +382,7 @@ c -1 is a special state code meaning do all states
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 240907. It is copyright 2023 by NBER and
+c as compiled 240910. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -25034,22 +25032,26 @@ c wilhlc for Mark Wilhelm
       stop
       end
 
-      subroutine begin(a,list,nuse,nx,vars,dnames)
+      subroutine begin(line,list,nuse,nx,vars,dnames)
       implicit double precision(a-z)
       integer nx,i,j,list(nx),nuse,iostat,isget,ispost
+
+c fill namelist taxdat in common xcom from nmls OR list
+c from line of var names.
+ 
 c nnames number of known vars in names
 c dnames list of names in data first line
 c nlist max number of vars in data
 c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
       character(len=16) dnames(nx)
-      character(len=1024) a,b,uparms,params
+      character(len=1024) line,nmls,uparms,params
       character(len=16) vars(2,nx)
       character(len=1) c
       logical isexe,agevars,depvars,ispuf,iend,exist
       common/parms/exist,uparms      
       common/comexe/isexe,agevars,depvars,ispuf
-      namelist /taxpar/ params,
+      namelist /taxdat/ params,
      &  taxsimid, year  , state , mstat ,   page,
      6  sage    , depx  , dep13 , dep17 ,  dep18,
      1  pwages  , swages, divide, intrec,   stcg,
@@ -25074,65 +25076,70 @@ c z(0) must be zero for this to work for missing data elements
      6  age4    , age5  , age6  ,   age7,   age8,
      4  age9    , age10 , psemp   , ssemp , statef
       data ispost/0/
-      b=" "
+      line=" "
+      nmls=" "
       params=" "
       do 1 i=1,nx
          dnames(i) = " "
          list(i) = 0
 1     continue
-      a='                                                  '
+      line='                                                  '
       nuse=nx
       i=0
 2     continue
-c      read(5,'(a1024)',end=999,err=998) a
-c       write(0,*)' u0 before getline'
-      call getline(a,iend)
-c       write(0,*)' u1 before getparm a=',trim(a)
-      call getparm
-c      write(0,*)' u2 after getparm'
-      if(iend) goto 999
-      if(a.eq." ") goto 2
+         call getline(line,iend)
+         if(line.eq." ") goto 2
 
 c Skip prelimary data, "get" or "multipart form/data".
 
-      i=index(a,":")+index(a,"essage")+index(a,"---")
-      ispost=max(i,ispost) 
+         i=index(line,":")+index(line,"essage")+index(line,"---")
+         ispost=max(i,ispost) 
       if(i.gt.0) goto 2
-      isget=index(a,"&")
-c Write HTTP header, if appropriate
-      
-c Here for http "get" (will always have ampersands). 
-c Collect one data record into namelist.
-
+      isget=index(line,"&")
       agevars=.false.
       depvars=.false.
-c      write(0,*)'u2 a=',trim(a)
-      if(index(a,'&').gt.0.or.index(a,'mstat=').gt.0) then
-         b(1:8) = '$taxpar'
-         do 3 i=1,1015
-            b(i+8:i+8)=a(i:i)
-            if(a(i:i).eq.'&') b(i+8:i+8)=','
-            if(a(i:i).eq.' ') then
-              b(i+8:i+8) = '/'
-              goto 4
+
+c Here for http GET input:
+      if(index(line,'&mstat=').gt.0) then
+         nmls(1:8) = '&taxdat '
+         i=1
+         do 3 j=10,1014
+            if(line(i:i).eq.'&') then
+              nmls(j:j)=","
+              i=i+1
+            elseif(line(i:i+2).eq.'%22') then
+              nmls(j:j)='"'
+              i=i+3
+            elseif(line(i:i+2).eq.'%3D') then
+              nmls(j:j)='='
+              i=i+3
+            else
+              nmls(j:j)=line(i:i)
+              i=i+1
             endif
+         if(line(i:i).eq." ") goto 4
 3        continue
 4        continue
-         write(0,*)'u3 b=',trim(params)
-         read(b,taxpar)
-         if(b.ne." ".and.idtl.eq.5) then 
-            write(*,taxpar)
-         endif
-         if(age1+age2+age3.gt.0) agevars=.true. 
-c         write(*,'("Content-type: text/plain")')
-c         write(*,'("Content-Disposition: inline"//)')
-c         write(*,*) b
-      elseif(index(a,"mstat").gt.0.and.index(a,"year").gt.0) then
+         do i=10,1024
+            if(nmls(i:i).eq.' ') then
+              nmls(i:i)="/"
+              exit
+            else if(nmls(i:i).eq."+") then
+               nmls(i:i)=" "
+            endif
+         enddo
+         if(age1+age2+age3.gt.0) agevars=.true.
+         write(*,*)'nmls=',trim(nmls)
+         read(nmls,taxdat)
+         uparms="$params " // trim(params) // "/"
+         return
+      elseif(index(line,"mstat").gt.0.and.
+     &       index(line,"year").gt.0) then
 
-c Here for CSV file using http "multipart form/data". Collect only
+c Here for CSV file. Collect only
 c variable list from first line of csv. Write csv header.
 
-         read(a,*,end=7,iostat=iostat) dnames
+         read(line,*,end=7,iostat=iostat) dnames
 7        continue
 c delete UTF-8 BOM
          if(dnames(1)(1:1).eq.char(239))dnames(1)=dnames(1)(4:16)
@@ -25161,11 +25168,11 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 240907
+         write(*,*) 'TAXSIM: Version of', 240910
          write(*,*) 'TAXSIM: Need at least mstat and year'
-         write(*,*) 'a(1:131)='
-         write(*,*) a(1:131)
-         if(index(a,"ersion").gt.0) stop
+         write(*,*) 'line(1:131)='
+         write(*,*) line(1:131)
+         if(index(line,"ersion").gt.0) stop
          stop 25
       endif
       return
@@ -26336,12 +26343,13 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/newshr/comnew(255)
+      common/parms/exist,uparms
       character(len=8) mslab(8)
       logical exist
       dimension idtla(0:7)
       character(len=64) b(16)
+      character(len=1024) uparms
       data idtla/1,0,1,1,1,1,0,0/
-      common/parms/exist,b
       common/nrecc/nrec
       common/cstates/states
       character(len=16) vars(2,nx)
@@ -26352,10 +26360,14 @@ c
         write(*,*)
      & 'NBER TAXSIM @(#) $Version: compdate With TCJA'
         lawyr=-99
-        write(*,*)'before statax'
         call statax(data,lawyr,comnew)
-        write(*,*)'after statax'
-
+        
+        if(uparms.ne." ") then 
+           write(*,'(a)')'User modifications to tax law'
+           write(*,'(a)') trim(uparms)
+           if(exist.and.uparms.eq." ") write(*,'(a)')
+     & 'were read from taxsim.nml.'
+        endif
         write(*,*)'State law coded through',2023
         write(*,*)'Later state laws extrapolated from that year.'
          iext1 = int(x(4))
@@ -26375,13 +26387,6 @@ c
           write(*,*) 'Marginal rate not requested.'
         endif
       endif
-        if(b(1).ne.' '.and..false.) then
-          if(.not.exist) 
-     &    write(*,*) 'Tax parameters read from standard in:'
-          if(exist) 
-     &    write(*,*) 'Tax parameters read from taxsim.nml:'
-c         write(*,*) (trim(b(i)),i=1,6)
-        endif
 
       ierr=0
       lawyr=int(data(101))
@@ -26531,7 +26536,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 240907'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 240910'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -27049,9 +27054,9 @@ c      program test
       data b/' '/
       end
 
-      subroutine getline(a,iend)
-      character(len=1024) a,b
-      common/parms/filenml,b
+      subroutine getline(line,iend)
+      character(len=1024) line,nmls
+      common/parms/filenml,nmls
       logical first,last,in,iend,filenml
       data first,last,in/3*.false./
       first=.false.
@@ -27059,30 +27064,36 @@ c      program test
       in=.false.
       iend=.false.
 1     continue
-         read(*,'(a1024)',end=99) a
-c      write(0,*)'u1 a=',trim(a),first,last,in
-         if(a(1:1).eq.'#'.or.a.eq.' ') goto 1
-         if(index(a,'&params').gt.0) then
+         read(*,'(a1024)',end=99) line
+      write(0,*)'u@ line=',trim(line),first,last,in
+         if(line(1:1).eq.'#'  ) goto  1
+         if(line     .eq." "  ) goto  1
+         if(line(1:2).eq.'--' ) goto 99
+         if(line(1:3).eq.'eod') goto 99
+         if(index(line,'&params').gt.0) then
             first=.true.
+         write(*,*)'u0',first,last,in
          endif
-         if(index(a,'/'      ).gt.0) then 
+         if(index(line,'/'      ).gt.0) then 
             last=.true.
-            first=.false.
-            in=.false.
+          write(*,*)'u1',first,last,in
          endif
          if(first.and..not.last) then
             in=.true. 
+         write(*,*)'u2',first,last,in
          endif
          if(first.or.last.or.in) then 
-            last=.false.
-            b=trim(adjustl(b))//' '//trim(adjustl(a))
-c          write(0,*)' u2 b=',trim(b)
+            nmls=trim(adjustl(nmls))//' '//trim(adjustl(line))
+c           write(0,*)' u3 first,last,in,nmls=',trim(nmls)
+            if(last) return
          else
+          write(*,*)'u4'
             return
          endif
       goto 1
 99    continue
       iend=.true. 
+      write(*,*)'u3'
       return
       end                     
       subroutine getparm
@@ -27098,8 +27109,8 @@ c ctcmax,ealim,cphas,
       common /fed/ zbrack(3,1987:last),exem(1987:last)
       common/tab01plus/toptaba(24),tmrtaba(24),lawparm
       dimension ibeg(3)
-      character (len=1024) a,b
-      common/parms/exist,b
+      character (len=1024) line,uparms
+      common/parms/exist,uparms
       common /user/
      &crmax(1987:last,0:3,1:2),ymax(1987:last,0:3,1:2),
      1rtbase(1987:last,0:3), rtless(1987:last,0:3),
@@ -27118,27 +27129,27 @@ c Use year to detect if parameters are present.
       year=0
 
 c Instream parameters take priority
-c If b is non-empty it should be a complete namelist
+c If uparms is non-empty it should be a complete namelist
 c Namelist read is to get law value only.
 
 c Check for user supplied parameters
-c get them into b if not already there (by getline)
+c get them into uparms if not already there (by getline)
       inquire(file='taxsim.nml',exist=exist)
-      if(b.eq.' '.and..not.exist) return
-      if(b.eq.' '.and.exist) then
+      if(uparms.eq.' '.and..not.exist) return
+      if(uparms.eq.' '.and.exist) then
          do
             open(10,file='taxsim.nml')
-            read(10,'(a1024)',end=2) a
-            b=b//' '//trim(adjustl(a))
-            b=' '//trim(b)//trim(adjustl(a))
+            read(10,'(a1024)',end=2) line
+            uparms=uparms//' '//trim(adjustl(line))
          enddo
 2        continue
       endif
-c Read b to get only the year
-      read(b,params)
+c Read uparm to get only the year
+      read(uparms,params)
       if(year.eq.0) then 
          return
       endif
+
 c Initialize namelist data in case only part of vector is modified
       pexemp      =exem(year)
       zbr         =zbrack(:,year)
@@ -27153,7 +27164,7 @@ c Initialize namelist data in case only part of vector is modified
       disq        =dy(year)
 
 c Now get the new parameter values
-      read(b,params)
+      read(uparms,params)
 
 c substitute user specified values
       zbrack  (:,year)=zbr
@@ -27173,11 +27184,11 @@ c Here on any error
 99    continue
       write(*,*)'TAXSIM: Error collecting tax parameters'
 991   write(*,*)'TAXSIM: taxsim.nml',exist
-      write(*,*)'TAXSIM: b=',trim(adjustl(b)),':'
+      write(*,*)'TAXSIM: uparms=',trim(adjustl(uparms)),':'
       write(*,*)'TAXSIM: Parameters'
-      write(*,params)
+      write(*,uparms)
       stop 43
-999   stop 999
+999   stop 9999
       return
       end
       logical function in(lawyr,year1,year2)                                    
@@ -31081,7 +31092,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
       data nrecout/0/
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
-      cdate='"cdate-'//'240907-'//trim(adjustl(b(1:800)))//'"'
+      cdate='"cdate-'//'240910'//trim(adjustl(b(1:800)))//'"'
       do i=1,1024
          if(cdate(i:i).eq.'/') cdate(i:i)=' '
       enddo

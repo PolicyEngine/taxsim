@@ -1,5 +1,5 @@
         program taxsim
-compilation date 240930
+compilation date 241006
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -382,7 +382,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 240930. It is copyright 2023 by NBER and
+c as compiled 241006. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -14187,8 +14187,10 @@ c  changed for new accounting of prop tax
       return                                                                    
       end                                                                       
       subroutine mttax(d,c,statax,law)                                  
+c guessed at 2024 values for tabt1,aifret,retlim,minst,st,xmp,pmax
+c 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2023,las=1)
+      parameter(last=2024,las=1)
       namelist/nml/cnonref,fitaxp,fitaxc,xitded
      &,exemph,exempw,yh,yw,exempdh,exempdw,taxyhs,taxyws,stdedh,
      & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
@@ -14215,24 +14217,26 @@ c  changed for new accounting of prop tax
       integer sep  
       dimension pcrdmaxa(1994:last)
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
-      data pcrdmaxa/28*1000d0,1150d0,las*1150d0/
+      data pcrdmaxa/28*1000d0,2*1150d0,las*1150d0/
 c retlim from Parital Pension and Annuity Income Exemption Schedule of Form 2.               
       data retlim/
      9 3600.d0,30000.d0,3640.d0,30320.d0,3760.d0,31370.d0,
      2 3830.d0,31920.d0,3900.d0,32480.d0,3980.d0,32480.d0,
      5 3980.d0,33190.d0,4070.d0,33910.d0,4110.d0,34260.d0,
      8 4180.d0,34820.d0,4300.d0,35800.d0,4370.d0,36420.d0,
-     1 4400.d0,36700.d0,4640d0,38660.d0,5060d0,42140d0/
-c eicr in 2022 from  from form 2 page 1 line 23b                                              
-      data eicr/4*.03d0,las*.03d0/
+     1 4400.d0,36700.d0,4640d0,38660.d0,5060d0,42140d0,
+     4 5333d0,44415d0/
+c eicr in 2022 from  from form 2 page 1 line 23b
+c eicr in 2024 from str 17jan2024page9                                              
+      data eicr/5*.03d0,las*.10d0/
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c pmax is "standard exclusion" form 2 Elderly Homeowner/Renter Schedule                       
-      data pmax/15*4000.d0,24*6300.d0,12600.d0,12600d0/
+      data pmax/15*4000.d0,24*6300.d0,12600.d0,2*12600d0/
 c Pension maximum exclusion amount divided by 3600 page 6 in 2022
       data aifret/                                                              
      &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0,2*1.106d0,              
      &     1.1306d0 , 1.1417d0,   1.16111111d0, 1.193d0,1.2139d0,               
-     &     1.2222d0,1.288d0,1.4055/                                                            
+     &     1.2222d0,1.288d0,1.4055,1.481397d0/                                                            
       data tabred /                                                             
      &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,                
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
@@ -14261,7 +14265,8 @@ c thresholds from form 2 tax liability section page 8 in 2022
      & 3100.d0,5500.d0,8400.d0,11300.d0,14500.d0,18700.d0,                      
      1 3100.d0,5500.d0,8400.d0,11400.d0,14600.d0,18800.d0,
      2 3300.d0,5800.d0,8900.d0,12000.d0,15400.d0,19800.d0,                      
-     3 3600d0 ,6300d0 ,9700d0, 13000d0, 16800d0, 21800d0/
+     3 3600d0 ,6300d0 ,9700d0, 13000d0, 16800d0, 21800d0,
+     4 3800d0 ,6600d0 ,10200d0,13700d0, 17700d0, 23000d0/
       data aif92/                                                               
      &       1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,          
      &     1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,          
@@ -14313,7 +14318,8 @@ c form 2 taxable income section page 1 in 2022
      &          1780.0d0,  1840.0d0, 1900.0d0, 1980.0d0, 2040.0d0,              
      &          2140.0d0,  2110.0d0, 2130.0d0, 2190.0d0, 2240.0d0,              
      &          2280.0d0,2*2330.0d0, 2380.0d0, 2400.0d0, 2440.0d0,              
-     &          2510.0d0,  2560.0d0, 2580.0d0, 2710.d0, 2960d0 /
+     &          2510.0d0,  2560.0d0, 2580.0d0, 2710.d0, 2960d0 ,
+     4          3120d0/
 c standard deduction form 2 page 2                                 
       data st/                                                                  
      &         2*500.0d0,2*1000.0d0, 1640.0d0, 1760.0d0, 1800.0d0,              
@@ -14324,7 +14330,7 @@ c standard deduction form 2 page 2
      &          3560.0d0,  3710.0d0, 3810.0d0, 4010.0d0, 3950.0d0,              
      &          3990.0d0,2*4110.0d0, 4200.0d0, 4270.0d0,2*4370.0d0,             
      &          4460.0d0,  4510.0d0, 4580.0d0, 4710.0d0,  4790.0d0,             
-     &          4830.0d0,  5090.d0 , las*5540d0/                       
+     &          4830.0d0,  5090.d0 , 5540d0,las*5840d0/                       
 c minimum standard deduction form 2 page 7 in 2022                                
       data minst/                                                               
      &        2*1260.0d0,  1310.0d0, 1340.0d0, 1390.0d0, 1430.0d0,              
@@ -14332,13 +14338,13 @@ c minimum standard deduction form 2 page 7 in 2022
      &          1690.0d0,  1780.0d0, 1750.0d0, 1770.0d0, 1820.0d0,              
      &          1860.0d0,  1900.0d0,2*1940.0d0,1980.0d0, 2000.0d0,              
      &          2030.0d0,  2090.0d0,  2130.0d0,2140d0,   2260.d0,                                 
-     3          las*2460d0/
+     3          2460d0, 2590d0/
       data ptab/0d0,1d0,35000.d0,.4d0,37500.d0,.3d0,40000.d0,.2d0,               
      &          42500.d0, .1d0, 44999.d0,  0d0,     1.e20,0.d0/                
       data aif/ 4*1.0d0, 1.1d0 , 1.17d0, 1.2d0, 1.25d0, 2*1.3d0,                
      &          1.37d0, 1.43d0, 1.50d0, 15*1.0d0/                               
       data surtax/4*1.1d0, 6*1.0d0  , 2*1.1d0, 1.0d0,1.05d0,1.0d0,              
-     &          1.023d0,   1.047d0,29*1.0d0,las*1.d0/                                    
+     &          1.023d0,   1.047d0,30*1.0d0,las*1.d0/                                    
       data ccr/2400.0d0,3600.0d0,4800.0d0/                                      
 c indexing covers brackets,exemptions and standard deduction.                   
       rt = 0.                                                                   
@@ -16829,8 +16835,7 @@ c Since 2023 Child Tax Credit
 c https://www.tax.newmexico.gov/rebates/
       rebate=0.d0
       if(law.eq.2023.and.d(105).eq.0.d0) then 
-         rebate=1000.d0/sep
-         if(d(2).eq.4) rebate=500.d0
+         rebate=d(7)*500.d0
       endif
       return                                                                    
       end                                                                       
@@ -21009,7 +21014,7 @@ c No kicker credit is available for tax year 2020
       end                                                                       
       subroutine patax(data,comnew,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2023,las=1)
+      parameter(last=2024,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -21017,7 +21022,7 @@ c No kicker credit is available for tax year 2020
       dimension rate(1977:last)                                                 
       data rate/                                                                
      &    .02d0,5*.022d0 ,   .0245d0,  .024d0,.0235d0, .0216d0,4*.021d0,        
-     &   .026d0,  .0295d0,11*.0280d0,19*.0307d0,las*.0307/                                
+     &   .026d0,  .0295d0,11*.0280d0,20*.0307d0,las*.0307/                                
       rt=rate(law)                                                              
       mst = int(data(2))                                                        
       nkid = int(data(8))                                                       
@@ -21574,7 +21579,8 @@ c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%
       endif
       return                                                                    
       end                                                                       
-      subroutine sctax(d,c,statax,law)                                  
+      subroutine sctax(d,c,statax,law)  
+c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp,earmax and eicr need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -21596,7 +21602,7 @@ c xmp,earmax and eicr need updating for 2024
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)                        
       dimension gas(1977:1981),tab95(2,6),tab01(2,10)                       
      &,tab03(2,6),tab09(2,6),tab0921(2,6,2009:2021),
-     & tab22(3,3,2022:2023)
+     & tab22(3,3,2022:last)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
@@ -21687,8 +21693,9 @@ c Worksheet for Two Wage Earner Credit
      1   3110.d0,0.d0,  6220.d0,3.d0, 9330.d0,4.d0,
      &  12440.d0,5.d0, 15560.d0,6.d0,   1.d20,7.d0/
       data tab22/
-     2 3199d0,0d0,0d0, 16039d0,3d0,96.0d0, 1d20,6.5d0,658.00d0,
-     3 3330d0,0d0,0d0, 16680d0,3d0,99.9d0, 1d20,6.4d0,667.02d0/
+     2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,
+     3 3330d0,0d0,0d0, 16680d0,3d0, 99.9d0, 1d20,6.4d0,667d0,
+     4 3460d0,0d0,0d0, 17330d0,3d0,104.0d0, 1d20,6.3d0,678d0/
       data pnsion/
      & 6*0.0d0, 2*1200.0d0, 2100.0d0, 38*3000.0d0,las*3000.d0/                   
       data pns65 /31*10000.0d0,las*10000.d0/                                                 
@@ -25081,29 +25088,29 @@ c z(0) must be zero for this to work for missing data elements
       common/parms/exist,uparms      
       common/comexe/isexe,agevars,depvars,ispuf
       namelist /taxdat/ params,
-     &  taxsimid, year  , state , mstat ,   page,
-     6  sage    , depx  , dep13 , dep17 ,  dep18,
-     1  pwages  , swages, divide, intrec,   stcg,
-     6  ltcg    , otherp, nonpro, pensio,   gssi,
-     2  ui      , transf, rentpa, propta, otheri,
-     6  childc  , mortga, scorp , pbusin, pprofi,
-     3  sbusin  , sprofi,   idtl,    mtr,    pui,
-     6  sui     , dep6  , dep19 ,   opt1,  opt1v,
-     4  opt2    , opt2v , age1  ,   age2,   age3,
-     6  age4    , age5  , age6  ,   age7,   age8,
-     4  age9    , age10 ,psemp   , ssemp , statef
+     &  taxsimid,  year  ,    state ,   mstat ,  page,
+     6  sage    ,  depx  ,    dep13 ,   dep17 ,  dep18,
+     1  pwages  ,  swages,    dividend, intrec,  stcg,
+     6  ltcg    ,  otherprop, nonprop,  pension, gssi,
+     2  ui      ,  transfers, rentpaid, proptax, otheritem,
+     6  childcare, mortgage,  scorp ,   pbusinc, pprofinc,
+     3  sbusinc  , sprofinc,  idtl,     mtr,     pui,
+     6  sui     ,  dep6  ,    dep19 ,   opt1,    opt1v,
+     4  opt2    ,  opt2v ,    age1  ,   age2,    age3,
+     6  age4    ,  age5  ,    age6  ,   age7,    age8,
+     4  age9    ,  age10 ,    psemp ,   ssemp ,  statefip
         common/xcom/
      &  taxsimid, year  , state , mstat ,   page,
      6  sage    , depx  , dep13 , dep17 ,  dep18,
-     1  pwages  , swages, divide, intrec,   stcg,
-     6  ltcg    , otherp, nonpro, pensio,   gssi,
-     2  ui      , transf, rentpa, propta, otheri,
-     6  childc  , mortga, scorp , pbusin, pprofi,
-     3  sbusin  , sprofi,   idtl,    mtr,    pui,
+     1  pwages  , swages, dividend, intrec,   stcg,
+     6  ltcg    , otherprop, nonprop, pension,   gssi,
+     2  ui      , transfers, rentpaid, proptax, otheritem,
+     6  childc  , mortgage, scorp , pbusinc, pprofinc,
+     3  sbusinc  , sprofinc,   idtl,    mtr,    pui,
      6  sui     , dep6  , dep19 ,   opt1,  opt1v,
      4  opt2    , opt2v , age1  ,   age2,   age3,
      6  age4    , age5  , age6  ,   age7,   age8,
-     4  age9    , age10 , psemp   , ssemp , statef
+     4  age9    , age10 , psemp   , ssemp , statefip
       data ispost/0/
       line=" "
       nmls=" "
@@ -25185,7 +25192,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 240930
+         write(*,*) 'TAXSIM: Version of', 241006
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -26395,11 +26402,11 @@ c
 6       format(100(10f8.0/))
         write(*,*)
      & 'NBER TAXSIM @(#) $Version:', 
-     &  240930 , ' With TCJA'
+     &  241006 , ' With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
         
-        if(uparms.ne." ") then 
+        if(uparms(9:9).ne."/") then 
            write(*,'(a)')'User modifications to tax law'
            write(*,'(a)') trim(uparms)
            if(exist.and.uparms.eq." ") write(*,'(a)')
@@ -26447,18 +26454,24 @@ c drf april 2023
          if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'
      &     ,data(207),data(208),lawyr
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.' 
             ierr=5
          endif
 
          if(data(208).gt.data(203)) then
             write(*,*) 'TAXSIM: More CTC elegible than EIC elegible'
      &     ,data(208),data(203)
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.' 
            ierr=6
          endif
       endif
       if(data(203).gt.data(8)) then
          write(*,*) 'TAXSIM: More EIC eligible than depx value ',
      & int(data(203)),int(data(8))
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.' 
          ierr=7
       endif
 
@@ -26573,55 +26586,55 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 240930'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 241006'
       endif
       if(idtl.eq.5) then 
         write(*,*)
         write(*,*) 'Input Data:                   '
-        write(*,3) '    1. Record ID:             ',  x(1)
-        write(*,2) '    2. Tax Year:              ',  x(2)
-         if(x(3).gt.0) then
-           write(*,4) '     3. State (SOI code):         ',int(x(3)),
-     &     states(min(55,int(x(3))))
-         elseif(x(48).gt.0.) then
-           write(*,4) '     3. State (FIPS code):        ',int(x(48)),
-     &     states(min(55,int(data(6))))
-         else
-           write(*,4) '      State not specified'
-         endif
+        write(*,3) ' 1. Record ID:             ',  x(1)
+        write(*,2) ' 2. Tax Year:              ',  x(2)
+        if(x(3).gt.0) then
+          write(*,4) ' 3. State (SOI code):         ',int(x(3)),
+     &    states(min(55,int(x(3))))
+        elseif(x(48).gt.0.) then
+          write(*,4) ' 3. State (FIPS code):        ',int(x(48)),
+     &    states(min(55,int(data(6))))
+        else
+          write(*,4) ' 3. State not specified'
+        endif
         ms = int(data(2))
-        write(*,1) '    4. Marital Status:        ',  x(4),mslab(ms)
-        write(*,2) '  5-6. Age (Txpyr/Spouse):    ',  x(5),x(6)
-        write(*,2) '    7. Dependent Exemptions:  ',  x(7)
-        write(*,5) '       Dependent Ages         ',  
+        write(*,1) ' 4. Marital Status:        ',  x(4),mslab(ms)
+        write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
+        write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
+        write(*,5) ' 7. Dependent Ages         ',  
      &     (sngl(data(i)),i=243,242+int(x(7)))
-        write(*,2) ' 8-10. #deps for CCC/CTC/EIC: ',  data(207),
+        write(*,2) ' 8. #deps for CCC/CTC/EIC: ',  data(207),
      &     data(208),data(203)
-        write(*,2) '11-12. Wages (Txpyr/Spouse):  ',  x(11),x(12)
-        write(*,2) '11a12a Self-employment income:',x(46),x(47)
+        write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)
+        write(*,2) '10.Self-employment income: ',  x(46),x(47)
         if(extnd(89).gt.0) write(*,*) 'Not including business income'
-        write(*,2) '   13. Dividend Income:       ',  x(13)
-        write(*,2) '   14. Interest Received:     ',  x(14)
-        write(*,2) '   15. Short Term Gains:      ',  x(15)
-        write(*,2) '   16. Long Term Gains:       ',  x(16)
-        write(*,2) '   17. Other Property:        ',  x(17)
-        write(*,2) '   18. Other Non-Property:    ',  x(18)
-        write(*,2) '   19. Taxable Pensions:      ',  x(19)
-        write(*,2) '   20. Gross Social Security: ',  x(20)
-        write(*,2) '   21. Tot/Txpy/Spouse UI   : ',  x(21),x(35),x(36)
-        write(*,2) '   22. Non-taxable Transfers: ',  x(22)
-        write(*,2) '   23. Rent Paid:             ',  x(23)
-        write(*,2) '   24. Property Taxes Paid:   ',  x(24)
-        write(*,2) '   25. Other Itemized Deds:   ',  x(25)
-        write(*,2) '   26. Child Care Expenses:   ',  x(26)
-        write(*,2) '   27. Mortgage Interest:     ',  x(27)
-        write(*,2) '   28. S-Corp profits:        ',  x(28)
-        write(*,2) '29 31. Txpy/Spouse QBI w/o PO:',  x(29),x(31)
-        write(*,2) '30 32. Txpy/Spouse SSTB w PO:',  x(30),x(32)
+        write(*,2) '11. Dividend Income:       ',  x(13)
+        write(*,2) '12. Interest Received:     ',  x(14)
+        write(*,2) '13. Short Term Gains:      ',  x(15)
+        write(*,2) '14. Long Term Gains:       ',  x(16)
+        write(*,2) '15. Other Property:        ',  x(17)
+        write(*,2) '16. Other Non-Property:    ',  x(18)
+        write(*,2) '17. Taxable Pensions:      ',  x(19)
+        write(*,2) '18. Gross Social Security: ',  x(20)
+        write(*,2) '19. Tot/Txpy/Spouse UI   : ',  x(21),x(35),x(36)
+        write(*,2) '20. Non-taxable Transfers: ',  x(22)
+        write(*,2) '21. Rent Paid:             ',  x(23)
+        write(*,2) '22. Property Taxes Paid:   ',  x(24)
+        write(*,2) '23. Other Itemized Deds:   ',  x(25)
+        write(*,2) '24. Child Care Expenses:   ',  x(26)
+        write(*,2) '25. Mortgage Interest:     ',  x(27)
+        write(*,2) '26. S-Corp profits:        ',  x(28)
+        write(*,2) '27. Txpy/Spouse QBI w/o PO:',  x(29),x(31)
+        write(*,2) '28. Txpy/Spouse SSTB w PO: ',  x(30),x(32)
         if(x(40).gt.0) write(*,2) 
-     &    ' 39/40. opt1/value:              ',x(39),x(40)
+     &    '29. opt1/value:              ',x(39),x(40)
         if(x(42).gt.0) write(*,2) 
-     &    ' 41/42. opt2/value:              ',x(41),x(42)
+     &    '30. opt2/value:              ',x(41),x(42)
       endif
       if(ierr.ne.0) stop 1
       return
@@ -31137,7 +31150,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'240930'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'241006'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

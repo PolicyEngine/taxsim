@@ -1,5 +1,5 @@
         program taxsim
-compilation date 241009
+compilation date 241012
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2023),eicage(1960:2023),ctcage(1960:2023)
@@ -381,7 +381,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 241009. It is copyright 2023 by NBER and
+c as compiled 241012. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -6275,24 +6275,26 @@ c  Property tax credit is a refund
       end                                                                       
       subroutine gatax(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2023,las=1)
+c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
+      parameter(last=2024,las=1)
       integer sep                                                               
+      logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
-      dimension xmp(1977:last),stold(1987:last),std(1987:last,2),               
-     &perch(2006:last)                                                          
+      dimension xmp(1977:2022),stold(1987:last),std(1987:2022,2),               
+     &perch(2006:last),xmp23(2,2023:last)                                                          
       dimension tabs19(2,6),tabm19(2,6)                                         
       double precision lic(2,6)                                                 
-      data perch/0.1d0,0.2d0,15*0.3d0,las*0.3d0/                                          
+      data perch/0.1d0,0.2d0,16*0.3d0,las*0.3d0/                                          
       data lic/6000.d0,26.d0,8000.d0,20.d0,10000.d0,14.d0,
      & 15000.d0,8.d0,20000.d0,5.d0,1.e20,0.d0/                                                
-      data stold/11*700.d0,25*1300.d0,las*1300.d0/                                          
+      data stold/11*700.d0,26*1300.d0,las*1300.d0/                                          
       data std/                                                                 
-     1 31*2300.d0,4*4600.d0,5400d0,las*5400.d0,                                                    
-     2 31*3000.d0,4*6000.d0,5400d0,las*7100.d0/                                                    
+     1 31*2300.d0,4*4600.d0,5400d0,                                                    
+     2 31*3000.d0,4*6000.d0,5400d0/                                                    
       data tabs/   750.d0,   1.d0,  2250.d0,  2.d0,  3750.d0,                   
      & 3.d0,  5250.d0,  4.d0, 7000.d0, 5.d0, 1.e20,  6.d0/                      
       data tabm/  1000.d0,   1.d0,  3000.d0,  2.d0,  5000.d0,                   
@@ -6309,10 +6311,10 @@ c Retirement exclusion
       data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,4*8000.0d0,                   
      & 10000.0d0,11000.0d0,4*12000.0d0,                                         
      & 13000.0d0,13500.0d0,14000.0d0,14500.0d0,3*15000.0d0,25000.0d0,           
-     & 30000.0d0,4*35000.0d0,11*65000.0d0,las*65000.d0/                                      
+     & 30000.0d0,4*35000.0d0,12*65000.0d0,las*65000.d0/                                      
 c exemptions for dependents, age and blindness,& + for hohs w/ deps             
-      data xmp/10*700.d0, 7*1500.d0, 2000.d0,3*2500.d0,25*2700.d0,
-     & las*2700.d0/              
+      data xmp/10*700.d0, 7*1500.d0, 2000.d0,3*2500.d0,25*2700.d0/
+      data xmp23/12000d0,18000d0,12000d0,18000d0/                                                          
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -6402,12 +6404,18 @@ c you should claim one exemption for yourself on your Georgia return.
        exemp=xmp(law)*(d(7) + d(8))                                       
       else if(law.ge.2003.and.law.le.2012) then                                 
        exemp=xmp(law)*d(7) + d(8)*3000.d0                                 
-      else if(law.ge.2013) then                                                 
+      else if(in(law,2013,2022)) then                                                 
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
            exemp=xmp(law)*d(7) + d(8)*3000.d0                             
         else                                                                    
            exemp=3700.d0*d(7) + d(8)*3000.d0                              
-        endif                                                                   
+        endif    
+      elseif(law.ge.2023) then 
+        if(mst.eq.1) then 
+           exemp=xmp23(1,law)
+        else
+           exemp=xmp23(2,law)
+        endif
       endif                                                                     
 c Standard Deductions                                                           
       if(law.le.1982) then                                                      
@@ -6418,14 +6426,17 @@ c Standard Deductions
         else                                                                    
           stded=twn(.18*agi,1700.d0/sep,3000.d0/sep)                            
         endif                                                                   
-      else                                                                      
+      elseif(in(law,1997,2022)) then                                                                      
         if(nfile.ne.2) then                                                     
           stded = std(law,1)                                                    
         else                                                                    
           stded = std(law,2)/sep                                                
         endif                                                                   
-        stded = stded + old*stold(law)                                          
-      endif                                                                     
+        stded = stded + old*stold(law)
+      else
+        stded=0d0                                          
+      endif      
+                                                               
 c ITEMIZED DEDUCTIONS                                                           
       xitded=c(24)*c(26)                                   
       if(law.le.1986) then                                                      
@@ -6452,7 +6463,7 @@ c do not use -d(2) in look for GA -- Inna Shapiro 04.19.2019
           call look(tabm,taxy,6,n,stat,1.0d00,0.0d0,rt,d)                    
           statax = stat/sep                                                     
         endif                                                                   
-      else                                                                      
+      elseif(in(law,2019,2023)) then                                                                      
         if(nfile.eq.1) then                                                     
           call look(tabs19,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)              
         else                                                                    
@@ -6460,7 +6471,9 @@ c do not use -d(2) in look for GA -- Inna Shapiro 04.19.2019
           taxy = taxinc*sep                                                     
           call look(tabm19,taxy,6,n,stat,1.0d00,0.0d0,rt,d)                  
           statax = stat/sep                                                     
-        endif                                                                   
+        endif                       
+      elseif(law.ge.2024) then 
+          stat=.0539d0*taxinc                                            
       endif                                                                     
       taxbc=statax
 c Credits                                                                       
@@ -7414,20 +7427,24 @@ c Permanent Building Fund
       endif
       return                                                                    
       end                                                                       
-      subroutine iltax(d,c,statax,law)                                 
+      subroutine iltax(d,c,statax,law)         
+c rate,xmp,ctc for 2024 from 
+c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-2024-for-Illinois                        
+c guessed eirt
       implicit double precision (A-H,O-Z)        
-      parameter(last=2023,las=1)                               
+      parameter(last=2024,las=1)                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)                                           
       dimension rate(1977:last),xmp(1977:last),eirt(2000:last)                  
-      data eirt/12*.05d0,0.075d0,4*.1d0,.14d0,5*.18d0,las*.2d0/  
+      data eirt/12*.05d0,0.075d0,4*.1d0,.14d0,5*.18d0,.2d0,
+     4 las*.2d0/
       data rate/6*.0250d0,.030d0,.02750d0,4*.0250d0,.02750d0,                   
-     & 21*.030d0,4*.050d0,2*.0375d0,.043549d0,5*.0495d0,las*.0495/                        
+     & 21*.030d0,4*.050d0,2*.0375d0,.043549d0,6*.0495d0,las*.0495/                        
       data xmp/21*1000.0d0,1300.0d0,1650.0d0,12*2000.0d0,2050.d0,               
      & 2100.d0,2125.d0,2150.d0,2*2175.d0,2225.d0,2275.d0,2325.d0,               
-     & 2375.d0,2425.d0,las*2425d0/                                                                 
+     & 2375.d0,2425.d0,2425d0,2775d0/                                                                 
       rt=rate(law)                                                              
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
@@ -7493,8 +7510,13 @@ c Taxpayers who claimed EITC in federal return may claim 5% since 2000
       elseif(law.ge.2003) then 
          earncr = eirt(law)*c(59)                             
       endif
-      statax = statax - earncr                                                  
-      credit = pcred + gcred + earncr + edcred
+      if(law.ge.2024) then  
+        ctc=.2d0*earncr*d(207)
+      else
+        ctc=0d0
+      endif      
+      statax=statax-earncr-ctc                                                  
+      credit=pcred+gcred+earncr+edcred+ctc
       rebate=0d0
       if(law.eq.2022.and.agi.lt.d(7)*200000.d0) then
         rebate = 50.d0*d(7)+min(300.d0,d(8)*100.d0)
@@ -11126,8 +11148,11 @@ c      write(*,nml)
       return                                                                    
       end                                                                       
       subroutine mitax(d,c,statax,law)                                  
+c rate from str13mar2024
+c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
+c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
-      parameter(last=2023,las=1)                
+      parameter(last=2024,las=1)                
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -11142,8 +11167,8 @@ c      write(*,nml)
       dimension cin2(1985:last),fuelc3(2006:last),frt(1977:last)                
       dimension oldded(1994:last),pended(1994:last),reic(2008:last)             
       dimension pcra(2,11),pc18(2,11),mxobyr(2020:last)
-      data mxobyr/1953,1954,1955,las*1955/                                           
-      data reic/0.1d0,3*0.2d0,11*0.06d0,las*.30d0/     
+      data mxobyr/1953,1954,1955,1955,las*1955/                                           
+      data reic/0.1d0,3*0.2d0,11*0.06d0,.3d0,las*.30d0/     
       data pcra /                                                               
      & 21001.d0, 1.d0,22001.d0,.96d0,23001.d0,.92d0,24001.d0,.88d0,             
      & 25001.d0,.84d0,26001.d0,.80d0,27001.d0,.76d0,28001.d0,.72d0,             
@@ -11152,7 +11177,7 @@ c      write(*,nml)
      & 51001.d0, 1.d0,52001.d0,.9d0,53001.d0,.8d0,54001.d0,.7d0,                
      & 55001.d0, .6d0,56001.d0,.5d0,57001.d0,.4d0,58001.d0,.3d0,                
      & 59001.d0, .2d0,60001.d0,.1d0,1.e20,0.d0/                                 
-      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0/
+      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0,1800d0/
 c : Retirement and Pension Benefits Subtraction for Section D of Form 4884
       data pended/                                                              
      &        13125.0d0,  30945.0d0,  31920.0d0,  32880.0d0,                    
@@ -11161,19 +11186,20 @@ c : Retirement and Pension Benefits Subtraction for Section D of Form 4884
      &        40920.0d0,  42240.0d0,  43440.0d0,2*45120.0d0,                    
      &        45842.0d0,  47309.0d0,  48302.0d0,  49027.0d0,                    
      &        49811.0d0,  49861.0d0,  50509.0d0,  51570.0d0,                    
-     &        52808.0d0,  53759.0d0,  54404.0d0,las*56961.d0,
-     3        61518d0/
+     &        52808.0d0,  53759.0d0,  54404.0d0,  56961.d0,
+     3        61518d0, las*64840d0/
 c see page 3 of instructions for oldded                                
       data oldded/ 250.d0, 1032.d0, 1064.d0,   3500.d0, 7500.d0,                
      &   7620.d0, 7785.d0, 8048.d0, 8273.d0,   8408.d0, 8595.d0,                
      &   8828.d0, 9128.d0, 9420.d0, 9690.d0,2*10058.d0,10218.d0,                
      &  10545.d0,10767.d0,10929.d0,11104.d0,  11115.d0,11259.d0,                
-     &  11495.d0,11771.d0,11983.d0,12127.d0,  12697.d0,13712d0/                                   
+     &  11495.d0,11771.d0,11983.d0,12127.d0,  12697.d0,13712d0,
+     4  14452d0/                                   
       data rate/                                                                
      &           5*.046d0, .051d0 ,  .0635d0,  .0585d0,  .0533d0,               
      &           8*.046d0, .0447d0,5*.044d0 ,2*.042d0 ,  .041d0 ,               
      &             .04d0 , .0395d0,2*.039d0 ,  .0401d0,4*.0435d0,               
-     &             .0433d0,10*.0425d0,las*.0405d0/                                           
+     &             .0433d0,10*.0425d0,.0405d0,.0425d0/                                           
 c 2012+ no longer special exemption for seniors age 65 or older                 
 c 2012+ no longer spercial exemp for unemployment comp = at least .5*agi        
       data xmp/                                                                 
@@ -11182,15 +11208,16 @@ c 2012+ no longer spercial exemp for unemployment comp = at least .5*agi
      1         2*3100.0d0,  3200.0d0,  3300.0d0,  3400.0d0,   3500.0d0,         
      1         2*3600.0d0,  3700.0d0,  3763.0d0,  3950.0d0, 4*4000.0d0,         
      1           4050.0d0,  4400.0d0,  4750.0d0,  4900.0d0,    5000d0,
+     4           5270d0,
      1          las*5400d0,           
      2            10*.0d0,  1400.0d0,  1200.0d0,  1000.0d0,  10*900.0d0,        
      2           1800.0d0,3*1900.0d0,2*2000.0d0,  2100.0d0,  2*2200.0d0,        
-     2         2*2300.0d0,2400.0d0, 11*0.0d0,las*0.d0/                                   
+     2         2*2300.0d0,2400.0d0, 12*0.0d0,las*0.d0/                                   
 c form 4884 "Tier 1" taxpayers born before 1946.
       data pallow/                                                              
      &                    5*1.e20,  65000.0d0,  68500.0d0,  70950.0d0,          
      &               27*73650.0d0,6*41000.0d0,  3*51000.0d0,51600.0d0,
-     2               56961.d0,las*58300d0/          
+     2               56961.d0,58300d0,las*6145d0/          
       data proptb /                                                             
      &          3000.0d0,      .0d0,   4000.0d0,     .01d0,                     
      &          5000.0d0,     .02d0,   6000.0d0,     .03d0,                     
@@ -11201,10 +11228,10 @@ c form 4884 "Tier 1" taxpayers born before 1946.
      &             1.e20,    .032d0/                                            
 c frt is from last line of MI-1040CR-7
       data frt/0.d0,29*.76d0,.53d0,2*.65d0,2*.52d0,.48d0,.49d0,2*.5d0,         
-     &         .67d0, 2*.75d0,.8d0,.85d0,1.d0,.9d0,las*1d0/
+     &         .67d0, 2*.75d0,.8d0,.85d0,1.d0,.9d0,1d0,las*1d0/
       data  fuelc3 / 378.d0, 394.d0, 401.d0, 2*418.d0,420.d0, 431.d0,            
      &  443.d0, 2*450.d0, 458.d0, 465.d0, 468.d0,482.d0,492.d0,497.d0,
-     2  524.d0,las*562d0/          
+     2  524.d0,562d0,las*592d0/          
       data fuelc1 /200.d0, 240.d0, 280.d0, 310.0d0, 340.0d0, 370.0d0/           
       data fuelc2/                                                              
      & 272.0d0, 326.0d0, 379.0d0, 421.0d0, 480.0d0, 550.0d0,                    
@@ -11266,7 +11293,7 @@ c alternate inflation factor for some backets, fuel credit
      &   121.d0, 122.d0, 126.d0, 131.d0, 134.d0, 139.d0,                      
      & 2*144.d0, 147.d0, 152.d0, 155.d0,2*156.d0,160.d0,                      
      &  161.d0, 166.d0, 170.d0, 173.d0,  175.d0, 182.d0,
-     3  las*198d0/                           
+     3  198d0,las*209d0/                           
       mst=int(d(2))                                                          
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -11306,8 +11333,14 @@ c Pensions Exclusion
          penexc = min(d(20)+d(72),pended(law)*d(7))                    
          if(law.eq.1994.and.mst.eq.2)                                           
      & penexc = min(d(20)+d(72),22500.0d0)                                
-      endif                                                                     
+      endif
       if(d(9).lt.1) penexc = 0.                                              
+c new alternate pension exclusion
+      if(law.eq.2023) then 
+         penex=max(penex,.25d0*(d(20)+d(72)))
+      elseif(law.eq.2024.and.max(d(205),d(206)).gt.60d0) then
+         penex=max(penex,.50d0*(d(20)+d(72)))
+      endif
 c 1994+ Senior citizens age 65+ who do not deduct retirement benefits           
 c may deduct part of their dividend and interest income (+capgn for 1997+)      
       divded = 0.                                                               
@@ -16015,7 +16048,7 @@ c Credits
 c Child tax credit
       ctc=0.d0
       if(law.ge.2022) then
-         ctc=d(208)*tablki(child22(1,1,law),6,taxic,d)
+         ctc=d(210)*tablki(child22(1,1,law),6,taxic,d)
       endif
      
 c  1990+ Homestead Property Tax credit
@@ -16132,8 +16165,11 @@ c Earned Income Credit since 2000
 
       subroutine nmtax(d,c,statax,law)                                  
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
+c cgded from20mar2024 guessed at exlow,eicr,chlim
+c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
-      parameter (last=2023,las=1)                                       
+      parameter (last=2024,las=1)                                       
+      logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -16185,9 +16221,10 @@ c exlow from form PIT-1 line 14 instructions
      &           36667.0d0,55000.0d0,                                           
      1           36667.0d0,55000.0d0,                                           
      2           36667.0d0,55000.0d0,                                           
-     3           36667.0d0,55000.0d0/                                           
+     3           36667.0d0,55000.0d0,                                           
+     4           36667.0d0,55000.0d0/                                           
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
-      data eicr/.08d0,11*.1d0,3*.2d0,.2d0,las*.2d0/                                     
+      data eicr/.08d0,11*.1d0,4*.2d0,.2d0,las*.2d0/                                     
       data tab77m/  2000.0d0, 0.80d0,  4000.0d0, 1.0d0,  6000.0d0,              
      & 1.40d0,  8000.0d0, 1.80d0,                                               
      & 10000.0d0, 2.20d0, 12000.0d0, 2.60d0, 14000.0d0, 3.0d0,                  
@@ -16492,7 +16529,7 @@ c Low income comphrehensive tax rebate form RC-5
      &36001.0d0,  15.0d0,  35.0d0,  40.0d0,  55.0d0,  65.0d0,  75.0d0,          
      & 1.e20,6* 0.0d0/                                                          
                                                         
-      data lflate/1d0,1d0,1.082d0/                        
+      data lflate/1d0,1d0,1.082d0,1.1404/                        
       data l77/38*0.0d0/                                                        
       data l81/42*0.0d0/                                                        
       data l94/46*0.0d0/                                                        
@@ -16514,7 +16551,7 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
       data adf/4*1.0d0,.74410d0,.66410d0,4*.8670d0,8*1.0d0/                     
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
-     & 20137.d0,10*21424.d0,27248.0d0,14*30160.d0,las*30160.d0/                 
+     & 20137.d0,10*21424.d0,27248.0d0,15*30160.d0,las*30160.d0/                 
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -16547,14 +16584,19 @@ c Social Security Benefits are not taxable in NM 1984-1989,2022+
 c Net Capital gains deduction                                                   
       cgded = 0.d0                                                              
       if(c(6).gt.0) then                                                   
-        if(law.ge.1999.and.law.le.2002) cgded = min(c(6),1000.0d0)         
-        if(law.eq.2003)cgded = min(c(6),max(1000.0d0,.1*c(6)))        
-        if(law.eq.2004)cgded = min(c(6),max(1000.0d0,.2*c(6)))        
-        if(law.eq.2005)cgded = min(c(6),max(1000.0d0,.3*c(6)))        
-        if(law.eq.2006.or.law.ge.2019)                                          
-     &  cgded = min(c(6),max(1000.0d0,.4*c(6)))
-        if(law.ge.2007.and.law.le.2018)                                         
-     &  cgded = min(c(6),max(1000.0d0,.5*c(6)))                       
+        if(in(law,1999,2002)) then
+           cgded = min(c(6),1000.0d0)         
+        elseif(law.eq.2003) then 
+           cgded = min(c(6),max(1000.0d0,.1*c(6)))        
+        elseif(law.eq.2004) then
+           cgded = min(c(6),max(1000.0d0,.2*c(6)))        
+        elseif(law.eq.2005) then
+           cgded = min(c(6),max(1000.0d0,.3*c(6)))        
+        elseif(in(law,2006,2019)) then      
+           cgded = min(c(6),max(1000.0d0,.5*c(6)))
+        elseif(law.ge.2020) then                                         
+           cgded = min(c(6),max(1000.0d0,.4*c(6)))                     
+        endif  
       endif                                                                     
       cgded = cgded/sep                                                         
 c cgded moved to taxinc
@@ -19902,9 +19944,12 @@ c must have earned income of at least $500.
       stataw=jcred
       return                                                                    
       end                                                                       
-      subroutine oktax(d,c,statax,law)                                  
-      implicit double precision (A-H,O-Z)                                       
-      parameter(last=2023,las=1)
+      subroutine oktax(d,c,statax,law)    
+c 2024 xyz,ded from 
+c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
+c 2024 sale,ymax guessed
+      implicit double precision (A-H,O-Z)   
+      parameter(last=2024,las=1)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -19926,7 +19971,7 @@ c must have earned income of at least $500.
       dimension tss07(2,7),tmm07(2,7),tss08(2,7),tmm08(2,7)                                           
       dimension tss09(2,7),tmm09(2,7),tss12(2,7),tmm12(2,7)                                           
       dimension tss14(2,6),tmm14(2,6),tss16(2,6),tmm16(2,6)
-      dimension tss22(2,6),tmm22(2,6)
+      dimension tss22(2,6),tmm22(2,6),tss24(2,6),tmm24(2,6)
 
 c ded from schedule 511-e                                                       
       data ded/                                                                 
@@ -19935,12 +19980,12 @@ c ded from schedule 511-e
      3 8950.d0, 6100.d0, 9100.d0, 6200.d0, 9250.d0, 6300.d0,                                                
      6 9300.d0, 6300.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,                                                
      9 9350.d0, 6350.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,
-     2 9350.d0, 6350.d0, 9350d0,6350d0/ 
+     2 9350.d0, 6350.d0, 9350d0,6350d0,las*9350d0,las*6350d0/ 
       data sale/                                                                
      1     15000.d0,  30000.d0,  20000.d0,  15000.d0, 12000.d0,                 
-     1     15000.d0,18*20000.d0, las*20000.d0,                                                
+     1     15000.d0,19*20000.d0, las*20000.d0,                                                
      2     20000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,                 
-     2  18*50000.d0,las*50000.d0/                                                            
+     2  19*50000.d0,las*50000.d0/                                                            
       data tabs77/                                                              
      &     1000.d0, .5d0, 2500.d0, 1.d0, 3750.d0, 2.d0,                         
      &     5000.d0, 3.d0, 6250.d0, 4.d0, 7500.d0, 5.d0,                         
@@ -20065,9 +20110,13 @@ c ded from schedule 511-e
      &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
       data tmm22 /2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
      &            9800.d0,2.75d0,12200.d0,3.75d0,   1.e20,4.75d0/ 
+      data tss24 /2000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
+     &            4900.d0,2.75d0, 7200.d0,3.75d0, 7200.d0,4.75d0/
+      data tmm24 /2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
+     &            9800.d0,2.75d0,14400.d0,3.75d0,   1.e20,4.75d0/ 
       data ymax/                                                                
      & 3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,26*12000.0d0,
-     2 las*12000.d0/          
+     3 12000d0,las*12000.d0/          
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -20296,8 +20345,10 @@ c This is true even if the OK itemized ded are less than the Oklahoma stded
          call look(tss14,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
         else if(in(law,2016,2021)) then
          call look(tss16,taxinc,6,n,statax,1.d0,0.d0,rt,d)                 
-        else if(law.ge.2022) then
+        else if(in(law,2022,2023)) then
          call look(tss22,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+        else if(law.ge.2024) then
+         call look(tss24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
         endif                                                                   
        else                                                                     
         if(law.eq.2006)then                                                     
@@ -20314,8 +20365,10 @@ c This is true even if the OK itemized ded are less than the Oklahoma stded
          call look(tmm14,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
         else if(in(law,2016,2021)) then 
          call look(tmm16,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
-        else if (law.ge.2021) then
-         call look(tmm22,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if (in(law,2022,2023)) then
+         call look(tmm22,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
+        else if(law.ge.2024) then                
+         call look(tmm24,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
         endif                                                                   
        endif                                                                    
       endif                                                                     
@@ -23532,8 +23585,11 @@ c         write(*,*) 't',int(d(14)),int(c(2)),int(statax),int(stded)
 
       subroutine witax23(d,c,statax,law)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
-      parameter (last=2023,las=1)
+c chcr from str 13mar2024 tuimax,aif guessed
+c xyz from https://learn.valur.com/wisconsin-income-tax/
+      parameter (last=2024,las=1)
       implicit double precision(a-h,o-z)
+      logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -23546,7 +23602,7 @@ c frp, std ded tables topnumber,ylastequaltotop,ylastnonzero.
       data std22/
      & 11790d0,16750d0,114750d0,  21820d0,24250d0,134750d0,
      & 10370d0,11750d0, 63750d0,  15230d0,16750d0,114750d0/
-      data aif22/1d0,1.083d0/
+      data aif22/1d0,1.083d0,las*1.1415d0/
 
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
@@ -23557,7 +23613,7 @@ c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
       data tuia/
      2 60380d0,72460d0,96600d0,120760d0,48300d0,60380d0/
-      data tuimax/6976d0,6794d0/
+      data tuimax/6976d0,6974d0,las*7161d0/
 
 c Standard Deduction Phaseout Range and Maximum (indexed)
 c https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/23/a/1
@@ -23568,7 +23624,7 @@ c https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/23/a/1
       data stdmax/
      2 11790d0,21820d0,10370d0,15230d0/
 
-      dimension tab(3,4,3,2022:last)
+      dimension tab(3,4,3,2022:2023)
       data tab/
      2   12760d0,3.54d0,     0d0,25520d0,4.65d0,  141.64d0,
      &  280950d0,5.30d0,307.52d0,   1d20,7.65d0, 6909.84d0,
@@ -23578,11 +23634,11 @@ c https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/23/a/1
      &  187300d0,5.30d0,205.03d0,   1d20,7.65d0, 4606.58d0,
      3   13810d0,3.54d0,     0d0,27630d0,4.65d0,  124.29d0,
      &  304170d0,5.30d0,372.96d0,   1d20,7.65d0, 7520.96d0,
-     j   18420d0,3.54d0,     0d0,36840d0,4.65d0,  165.78d0,
+     j   18410d0,3.54d0,     0d0,36840d0,4.65d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,   1d20,7.65d0,10027.77d0,
      s    9210d0,3.54d0,     0d0,18420d0,4.65d0,   82.89d9,
      &  202780d0,5.30d0,248.67d0,   1d20,7.65d0, 5014.00d0/
-     
+
 c Capital Loss Limit
       dimension cglim(2022:2023)
       data cglim/500d0,3000d0/
@@ -23651,7 +23707,8 @@ c Taxable Income
       taxinc=agi-exemp-tuided-stded
 C Tax Calculation
       m=msts(int(d(2)))
-      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
+      law2324=min(law,2023)
+      call tminus(tab(1,1,m,law2324),4,taxinc,tax,rt)
       tax=tax
       taxbc=tax
 
@@ -23669,8 +23726,10 @@ c Property Tax/Rent Credit
       pcrd=.12*ptax
 
 c Credit for Child and Dependent Care Expenses
-      if(law.ge.2022) then 
+      if(in(law,2022,2023)) then 
         chcr=.5*c(53)
+      elseif(law.ge.2024) then
+        chcr=c(53)
       else
         chcr=0d0
       endif
@@ -25240,7 +25299,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 241009
+         write(*,*) 'TAXSIM: Version of', 241012
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -26450,7 +26509,7 @@ c
 6       format(100(10f8.0/))
         write(*,*)
      & 'NBER TAXSIM @(#) $Version:', 
-     &  241009 , ' With TCJA'
+     &  241012 , ' With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
         
@@ -26634,7 +26693,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 241009'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 241012'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -31198,7 +31257,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'241009'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'241012'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

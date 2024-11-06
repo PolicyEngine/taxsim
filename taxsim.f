@@ -1,5 +1,5 @@
         program taxsim
-compilation date 241102
+compilation date 241106
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -381,7 +381,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 241102. It is copyright 2023 by NBER and
+c as compiled 241106. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -1832,13 +1832,11 @@ c Taxable Income
       xitded = edical+d(51)+d(54)+d(56)+c(23)+tmisc      
       deduc=max(stded,xitded)
       taxinc=agi-deduc
-
       call mfcar(aif(law),bcded,d,.true.,law)
       call mfcar(aif(law),taxbc,d,.false.,law)
       if(bcded.lt.taxbc) then 
          call mfcar(aif(law),taxbc,d,.true.,law)
       endif
-
 c Credits (non-refundable)
 
       refno=0d0      
@@ -3452,7 +3450,6 @@ c
         stded=1000.*txp                                                         
       else                                                                      
         stded=1000.*aif(law)*txp
-      write(0,*)'d0',int(txp),mst,int(d(2))                                                
         if(law.ge.1988.and.d(105).gt.0.)                                     
      &    stded = min(stded, max(c(37),500.                                
      & +xif(law.ge.1991,50.0d0)+xif(law.ge.1992,50.0d0)                         
@@ -3462,7 +3459,6 @@ c
      & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)                         
      & +xif(law.ge.2015,50.0d0)+xif(law.ge.2019,50.0d0)))                       
       endif         
-       write(0,*)'d1',int(stded),aif(law),int(d(9))                                                            
       if(law.le.1986) then                                                      
 c AGI                                                                           
         totinc=d(11)+d(14)+d(12)+d(73)+d(74)+d(75)+           
@@ -4009,8 +4005,6 @@ c em1 - amount of EIC based on ym1 earned income
               if(earned.gt.0.d0) earncr = base2 * tgbeta
             endif
           endif
-c         write(0,*) '2 earncr',earncr
-c         write(0,*) 'ym1 em1 amax17',ym1,em1,amax17(ieic,law)
           if(disqy.ge.dylim(law)) earncr = 0.
 c no CA eitc for separate return
           if(sep.eq.2) earncr = 0.
@@ -4138,7 +4132,6 @@ c alt_po_pc        - 2nd phaseout ratio
   
       max_income = real(max(min(ieic,2),law))
       cred_pc    = rtbase(min(ieic,3))
-c      write(*,*)'cred_pc',cred_pc
       max_credit = crmax(min(ieic,3),law) 
       alt_phase_credit  = apc(min(ieic,1),law)
       wage_global_max=max_credit/cred_pc
@@ -7439,6 +7432,7 @@ c Permanent Building Fund
       endif                                                                     
 
       credit = itc+polc+grcred+ctc
+       write(0,*)'d1',int(itc),int(polc),int(grcred),int(ctc)
       statax = statax+bfund-credit                                                
       rebate=0.d0
       if(law.eq.2022) then 
@@ -14185,7 +14179,7 @@ c should look at this again c(1) version is from mrh
       if(mrh.eq.1)fedtax=c(1)+c(59)+c(186)
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(law.ge.2019) then                                                      
-        if(extnd(88).eq.1) then
+        if(extnd(88).eq.1.or.extnd(30).eq.1) then
            if(agi.le.25000.d0) then                                                
              rtf = .35d0                                                           
            else if(agi.le.50000.d0) then                                           
@@ -14204,9 +14198,8 @@ c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
         fedtax = max(0d0,rtf*fedtax)
         if(law.ge.1994)fedtax=min(fedtax,5000*d(7))
       endif                                                                     
-c      write(0,*) 'fedtax agi deduc exemp',fedtax,agi,deduc,exemp
-      if(mrh.eq.1) fedtax=min(fedtax,d(7)*5000d0)   
-      deduc=deduc+max(0d0,fedtax)                                                        
+      if(mrh.eq.1) fedtax=min(fedtax,d(7)*5000d0)
+      deduc=deduc+max(0d0,fedtax)
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
       aif = 1.                                                                  
       if(law.ge.2017) aif = aift(law)
@@ -21119,7 +21112,7 @@ c Exemption Credit
       ngcred = int(txp)                                                         
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
       if((law.ge.1983.and.law.le.2012).or.(law.ge.2013.and.                     
-     & c(2).le.100000*ngcred)) gcred = xcred(law)*c(68)               
+     & c(2).le.100000*ngcred)) gcred = xcred(law)*c(68)
 c Exemption Credit Phaseout since 2007 and through 2012                         
       if(law.ge.2007.and.law.le.2012) then                                      
         phasa = aif92(law) * 100000                                             
@@ -22565,7 +22558,8 @@ c Why does taxact not include this credit?
 c           retcrd = retcrd+min(crdmax,.06*comnew(79))
          endif
          credit = credtx + max(retcrd,ssbcrd)
-         statax = max(0.0d0,statax - credit)  
+         statax = max(0.0d0,statax - credit) 
+      write(0,*)'d1',int(credit),int(credtx),int(retcrd),int(ssbcrd) 
       endif                                                                     
       return                                                                    
       end                                                                       
@@ -22868,7 +22862,7 @@ c 2) tax calculated on Vermont Taxable Income applicable rate sch
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
-      taxbc=statax          
+      taxbc=statax 
 cNon-refundable credits                                                         
 c Low Income Credit looks as repealed in 1991                                   
       lowcr = 0.                                                                
@@ -22981,7 +22975,7 @@ c 2003+ Low-Income Child and dependent care credit (refundable)
 c 2018+ non-refundable crd 5% of the first $20k of char contr                   
       contr = 0.d0                                                              
       if(law.ge.2018) contr = .05*min(20000.d0,c(23))
-      credit=lowcr+studcr+chcr+contr 
+      credit=lowcr+studcr+chcr+contr
       statax = max(statax-credit,0.0d0)
       ctcrd=0.d0
       if(law.ge.2022) then 
@@ -23854,7 +23848,7 @@ c Married Couple Tax Credit
       twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
 
 c Itemized Deduction Tax Credit
-      xitded=c(24)-d(50)-d(51)
+      xitded=max(0d0,c(24)-d(50)-d(51))
       excess=max(0d0,xitded-stded)
       xitcrd=.05*excess
 c Property Tax/Rent Credit
@@ -25435,7 +25429,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 241102
+         write(*,*) 'TAXSIM: Version of', 241106
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -26645,7 +26639,7 @@ c
 6       format(100(10f8.0/))
         write(*,*)
      & 'NBER TAXSIM @(#) $Version:', 
-     &  241102 , ' With TCJA'
+     &  241106 , ' With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
         
@@ -26829,7 +26823,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 241102'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 241106'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -31174,6 +31168,8 @@ c the investment income to be deducted
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)                                       
       endif
+      write(*,*)'d1',int(taxaft),int(taxbc),int(almtax),
+     & int(credit)
       if(crdlst.gt.0.or.                                                        
      & (lawyr.le.1999.and.precrd.gt.0.and.                                      
      &   precrd+chcr+elder+edcred+data(34).ge.taxbc).or.                        
@@ -31192,7 +31188,9 @@ c data(182)  - first time home buyer credit
       tax = taxaft - earncr - chcr1 - hoperf - wpaycr - rfchcr                  
      &      - data(182)                                                         
 c 2021 Child and Dependent care credit is refundable                            
-      if(lawyr.eq.2021) tax = tax - chcr                                        
+      if(lawyr.eq.2021) tax = tax - chcr
+       write(*,*)'d2',int(tax),int(chcr),int(earncr),int(chcr1)
+     & ,int(hoperf),int(wpaycr),int(rfchcr)                                        
 c      write(0,*) 'tax taxaft chcr1 earncr chcr',                               
 c     & tax,taxaft,chcr1,earncr,chcr                                            
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid                  
@@ -31236,7 +31234,8 @@ c 2020-1 Refundable Recovery Rebate Credit
            rate = rate + rcare                                              
         endif                                                                   
       endif                                                                     
-      if(int(extnd(22)).eq.0)tax = tax - cares       
+      if(int(extnd(22)).eq.0)tax = tax - cares
+      write(*,*)'d2',int(tax),int(cares)       
 c  taxsoi is the SOI definition of Total Tax, it does not include the           
 c  refundable portion of the EITC                                               
 c  data46 is computed other taxes, a residual                                   
@@ -31393,7 +31392,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'241102'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'241106'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

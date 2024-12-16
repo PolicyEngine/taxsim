@@ -8428,7 +8428,26 @@ c if modified AGI<2*poverty level*household sizelmtax
       endif                                                                     
 c Deducations part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare                                            
-      fica= min(comnew(183),sslim(law)+min(comnew(184),sslim(law))
+      fica=min(socsec(data,comnew,law),sslim(law))                              
+      if(data(2).eq.2) then                                                     
+c         data85 = data(85)                                                     
+c         data86 = data(86)                                                     
+c        temp85  = max(data(86),data(85))                                       
+c         temp86  = min(data(86),data(85))                                      
+c        data(85) = temp85                                                      
+c         data(86) = 0.                                                         
+c         fica85=min(socsec(data,comnew,law)-                                   
+c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
+c         data(86) = temp86                                                     
+c         data(85) = 0.                                                         
+c         fica86=min(socsec(data,comnew,law)-                                   
+c     &  .5*(comnew(175)+data(44)),sslim(law))                                  
+c         data(85)=data85                                                       
+c         data(86)=data86                                                       
+          fica85=min(.5*comnew(183),sslim(law))                                 
+          fica86=min(.5*comnew(184),sslim(law))                                 
+          fica = fica85 + fica86                                                
+      endif                                                                     
 c dependents are less than 12 y.o. or over 65 y.o.                              
       ch = 0.d0                                                                 
       ch1 = 0.d0 
@@ -10153,17 +10172,13 @@ c child care credit: refundable
      &    (comnew(2).le.cymax(law,deps).and.law.ge.2017)) then                  
          cost=0.                                                                
         if(law.le.1980) then                                                    
-c          cost=comnew(53)/2.    
-	   cost=comnew(197)/2.                                                    
+          cost=comnew(53)/2.                                                    
         else if(law.eq.1981) then                                               
-c          cost=comnew(53)     
-           cost=comnew(197)                                                    
+          cost=comnew(53)                                                       
         else if(law.eq.1982.or.law.eq.1983) then                                
-c          cost=.2*comnew(53)  
-           cost=.2*comnew(197)                                                    
+          cost=.2*comnew(53)                                                    
         else if((law.ge.1984.and.law.le.2012).or.law.ge.2014)   then            
-c          cost=comnew(53)
-          cost=comnew(197)   
+          cost=comnew(53)                                                       
         else if(law.eq.2013) then                                               
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
@@ -10181,7 +10196,7 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
           cost = chr*child                                                      
         endif                                                                   
         if(law.ge.2017) then                                                    
-           over = max(0.d0,comnew(2) - cded(law)) 
+           over = max(0.d0,comnew(2) - cded(law))                               
         else                                                                    
            over=max(0.0d0,hy-cded(law))                                         
            cost=min(cost,cmax(law,deps))                                        
@@ -16000,14 +16015,8 @@ c 2001-8
            call look(tab01s,taxinc,5,n,statax,aif(law),0.0d0,rt,data)           
          else if(mst.eq.4.or.mst.eq.7) then                                     
            call look(tab01h,taxinc,5,n,statax,aif(law),0.0d0,rt,data)           
-         else   
-	  if(mst.eq.2) 
-     &     call look(tab01m,taxinc,5,n,statax,aif(law),0.0d0,rt,data)
-          if(mst.eq.3.or.mst.eq.6) then
-	    taxy = taxinc*2
-            call look(tab01m,taxy,5,n,stax,aif(law),0.0d0,rt,data)
-	    statax = stax/2
-	  endif
+         else                                                                   
+          call look(tab01m,taxinc,5,n,statax,aif(law),-data(2),rt,data)         
          endif                                                                  
         else if(law.ge.2009.and.law.le.2010) then                               
 c 2009-10                                                                       

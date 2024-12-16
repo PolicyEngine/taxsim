@@ -2050,7 +2050,7 @@ c
      &bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      &dedbus,ssearn,sstax1,sstax2,rmear,cares,rcare,eicme,addamt,ssmed,         
-     &ptcr,pptcr,rptcr,secded,c195,c196,chcrst,comadd(58)                                                                
+     &ptcr,pptcr,rptcr,secded,comadd(61)                                                                
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension data(255),eapct(2001:2023),exclds(1990:2023)                    
       dimension bbrack(3,1987:2023),almsep(1990:2023),amtsep(1990:2023)         
@@ -2547,7 +2547,6 @@ c deducp - total amount of item. deductions before phaseout.
 c Needed for state tax calculator                                               
       deducp = deduc1+deduc2                                                    
 c Deductions phase-out indicator                                                
-      if(data(100).le.-1)write(*,*)'deducp,',deducp,data(50)
       pded = 0.                                                                 
       dedphs = 0.                                                               
       dlim1 = 0.                                                                
@@ -2606,7 +2605,7 @@ c   Zero bracket amount, includes calculations for dependent returns
       earnkd = data(11)+max(0.0d0,d17-data(124))                                
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
       if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
-      if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
+      if(lawyr.ge.2013.and.law.le.2021) earnkd = earnkd+350. 
       if(lawyr.ge.2022) earnkd = earnkd+400. 
       if (data(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))                     
       if(extnd(39).gt.0.) then                                                  
@@ -3456,8 +3455,7 @@ c        if(d17.gt.0.and.lawyr.ge.2018) then
         endif                                                                   
       endif                                                                     
 c 2021 chcr is refundable                                                       
-      chcr = chr*child 
-      chcrst = chcr
+      chcr = chr*child                                                          
 c      write(0,*) 'agi chcr chr child',agi,chcr,chr,child                       
                                                                                 
 c Indicator for Child Care Credit Phaseout!                                     
@@ -6930,7 +6928,7 @@ c 08.18.2022 the inflation rate for 2022 and 2023 to 6.1% and 3.1%
      &       1.554d0,1.579d0,1.620d0,1.660d0,1.702d0,1.744d0,1.788d0,           
      &       1.832d0,1.878d0,1.925d0,1.954d0,1.979d0,2.046d0,2.120d0,           
      &       2.196d0,2.276d0,2.3329d0,2.3912225d0,2.451003d0,2.512278d0,        
-     &       2.59d0,2.8d0/                                                
+     &       6.1d0,3.1d0/                                                
       end                                                                       
 c                                                                               
 c                                                                               

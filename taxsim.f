@@ -1,5 +1,5 @@
         program taxsim
-compilation date 241218
+compilation date 241229
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -379,7 +379,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 241218. It is copyright 2023 by NBER and
+c as compiled 241229. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -656,12 +656,7 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
       case default
       stax=0.d0
       end select
-c Rebates
-      if(int(extnd(30)).eq.1.or.ds(105).ne.0d0) then 
-         comnew(74) = stax*flate
-      else
-         comnew(74) = (stax-s(14))*flate
-      endif
+      comnew(74) = stax*flate
       do i=1,25
          s(i)=s(i)*flate
       enddo    
@@ -4029,7 +4024,7 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
       ctc=young
 c Mental Health Services Tax 
       amhs=0d0
-      if(law.ge.2005.and.mrh.eq.0) amhs=max(0d0,taxinc-1d6)*.01
+      if(law.ge.2005) amhs=max(0d0,taxinc-1d6)*.01
       statax = statax - earncr - young+amhs                     
       credit = credit + earncr + young + excrd
       return                                                                    
@@ -5632,9 +5627,9 @@ c mfs case
          statw=max(0.d0,statw-pcrd-c2w)
       endif
 c other than mfs
-      statax=statax-pcrd-chcr
-      if(d(205).ge.60.or.d(9).ge.1) statax=statax-pcrd
-      if(d(206).ge.60.or.d(9).ge.2) statax=statax-pcrd
+      statax=statax-pcrd2-chcr
+      if(d(205).ge.60.or.d(9).ge.1) statax=statax-pcrd2
+      if(d(206).ge.60.or.d(9).ge.2) statax=statax-pcrd2
       statax=max(0d0,statax)
 c select minimum tax liability
       mfs=.false.
@@ -5979,7 +5974,7 @@ c  Taxable Income
       else if(law.ge.2016.and.law.le.2021) then                                                 
         call look(tab16,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
       else if(law.ge.2022) then
-        call look(tab22,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
+        call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif                                                                     
       if(mst.eq.2.and.agi.gt.0) then                                            
          earnh = d(85)
@@ -11149,6 +11144,7 @@ c 4% Surtax on Taxable Income over $1,000,000
          surt04=0d0
       elseif(law.ge.2023) then 
          stinc=max(ainc,0d0)+max(binc,0d0)+max(cinc,0d0)
+         stinc=max(0d0,taxbin-excxmpd)
          excess=max(0d0,stinc-stthres(law))
          surt04=.04*excess
       endif
@@ -13584,7 +13580,7 @@ c determine age eligiblity for MN WFC filers with no kids
           numkid=int(d(8)-d(209))
           numo=0
           do i=43,45
-             if(int(x(i)).eq.18) numo=numo+1
+             if(int(x(i)).ge.18) numo=numo+1
           enddo
           earncr2=earncr1+wfcnumo(numo)
           thres=29500d0
@@ -13593,7 +13589,7 @@ c determine age eligiblity for MN WFC filers with no kids
           wfcpor23=.12d0
           if(numo.eq.0) wfcpor23=.09d0
           wfcpo=wfcpor23*excess
-          earncr3=max(0d0,earncr2-wfcpo)
+          earncr=max(0d0,earncr2-wfcpo)
        endif
       if(d(105).gt.0.d0) earncr = 0.d0                                         
       if(law.ge.1996.and.mrh.eq.0) then 
@@ -14870,7 +14866,12 @@ c property tax credit is refundable
       statax = statax - pcred - howcrd - earncr                                 
 c      if(statax.lt.1.) statax=0.                                               
 c https://mtrevenue.gov/montana-department-of-revenue-to-start-issuing-individual-income-tax-rebates-in-july/
-      if(law.eq.2022)rebate=d(7)*1250.
+      if(law.eq.2022) then 
+         rebate=d(7)*1250.
+      else
+         rebate=0d0
+      endif
+      statax=statax-rebate
       return                                                                    
       end                                                                       
 
@@ -17000,7 +17001,11 @@ c Since 2007 -- Working families tax credit
       earncr = 0.                                                               
       if(law.ge.2007) earncr = eicr(law)*c(59)
 c Since 2023 Child Tax Credit
-      ctc=tablki(ctca,7,agi,d)*d(208)
+      if(law.ge.2023) then
+         ctc=tablki(ctca,7,agi,d)*d(208)
+      else
+         ctc=0d0
+      endif
       refcrd=earncr+pcred+ycred+xtra+chcr+ctc
       statax = statax-refcrd
       credit=refcrd                
@@ -18565,7 +18570,10 @@ c https://www.kiplinger.com/taxes/new-york-stimulus-checks
       if(law.eq.2022.and.d(105).eq.0.) then
         rebate=.25d0*earncr
         rebate=rebate+ctcred*tablki(rbt22,4,agi,d)
+      else
+        rebate=0d0
       endif  
+      statax=statax-rebate
       return                                                                    
       end                                                                       
 
@@ -21706,7 +21714,7 @@ c the elimination of additional st ded schedules
         ratio=real(ceil(ratio))
         ratio=max(0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
-        exemp = ratio*exemp                                       
+        exemp = ratio*exemp                              
         deduc = stded/sep                                                       
         taxinc = max(0.0d0,agi-deduc-exemp)
         call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
@@ -21839,6 +21847,7 @@ c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%
             rebate=250.d0*min(3,int(d(8)-d(209)))
          endif
       endif
+      statax=statax-rebate
       return                                                                    
       end                                                                       
       subroutine sctax(d,c,statax,law)  
@@ -22160,6 +22169,7 @@ c is allowed for each eligible dependent.
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)          
         endif        
         taxbc=statax
+        write(*,*)'d1',int(statax)
 c CREDITS !!!                                                                   
 c Child and dependent care Credit                                               
         chcr = 0.                                                               
@@ -22215,11 +22225,17 @@ c Total non-refundable credits
         statax=statax-chcr                     
         credit = min(statax,ecred+twocrd+eldcr)                         
         statax = max(0.0d0,statax-credit)
+      write(*,*)'d2',int(statax),int(ecred),int(twocrd)
       endif                              
       credit=credit+earncr+chcr                                       
 c https://dor.sc.gov/rebate-2022
-      if(law.eq.2022.and.d(105).eq.0.d0) 
-     &   rebate=max(0.d0,min(800.d0,statax))
+      if(law.eq.2022.and.d(105).eq.0.d0) then 
+         rebate=max(0.d0,min(800.d0,statax))
+      else 
+         rebate=0d0
+      endif
+      statax=statax-rebate
+      write(*,*)'d3',int(statax)
       return                             
       end                                                                       
 c                                                                               
@@ -23740,6 +23756,7 @@ c child care needs a look at for 2024
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/newshr/c
+      common/mrh/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -23954,7 +23971,7 @@ c Earned Income Tax Credit
     
 c Homestead Credit
       if(hy.le.24680d0) then 
-         hcrd=max(0d0,.8*(ptax-.08785*(hy-8060d0)))
+         hcrd=max(0d0,.8*(ptax-.08785*max(0d0,(hy-8060d0))))
       else
          hcrd=0d0
       endif
@@ -25490,7 +25507,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 241218
+         write(*,*) 'TAXSIM: Version of', 241229
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -26696,7 +26713,7 @@ c
 6       format(100(10f8.0/))
         write(*,*)
      & 'NBER TAXSIM @(#) $Version:', 
-     &  241218 , ' With TCJA'
+     &  241229 , ' With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
         
@@ -26880,7 +26897,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 241218'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 241229'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -31445,7 +31462,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'241218'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'241229'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

@@ -1,5 +1,5 @@
         program taxsim
-compilation date 250114
+compilation date 250122
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -379,7 +379,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 250114. It is copyright 2023 by NBER and
+c as compiled 250122. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -1135,8 +1135,10 @@ c no dividend exclusion
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
       agi=c(2)+divexc(d,c,law)-c(78)-d(22)
-c extnd(30) for matching TaxAct. pension is taxable only if defined contribution
-      if(int(extnd(30)).eq.1) agi=agi-d(20)-d(72)
+c Private pensions taxable???
+      if(law.ge.2023.and.d(9).gt.0) then 
+          agi=agi-twn(d(20)-d(72),0d0,6000d0)
+      endif
 c setax for 2011-2
       if(law.eq.2011.or.law.eq.2012) then                                       
          if(c(175).le.14204.) then                                         
@@ -3299,7 +3301,7 @@ c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)
                                                                                 
       data aif12 / 1.0d0,1.017d0,1.0394d0,1.0529d0,1.075d0,1.103d0,             
      &   1.1461d0, 1.1814d0, 1.198d0, 1.25d0,1.35525d0,1.3972d0,
-     4   1.482088/                                   
+     4   1.44262d0/                                   
 c Form 540 Instructions for Renters Credit divide by 25000.
       data aifrent/   1.0d0     ,  1.026d0  ,  1.063960d0,  1.12036d0,          
      &1.137160d0,     1.162160d0,  1.19820d0,  1.231760d0,  1.29088d0,          
@@ -4427,8 +4429,8 @@ c CO subractions from federal taxable income: pension subtraction
            taxinc=max(0.d0,taxinc-pensub)
          else
 c subractions to federal taxable income: pnsion exclusions
-           pens=d(20)+d(72)+c(79)
-           penexc=c(79)+twn(pens-c(79),0.d0,pnsion(law)*txp)
+           pens=d(20)+d(72)
+           penexc=c(79)+min(pens,pnsion(law)*txp-c(79))
          endif
          if(d(9).gt.0) taxinc=max(0.0d0,taxinc-penexc)
 c 2000-2001 interest, dividend and capital gain subtraction                     
@@ -4877,14 +4879,19 @@ c if federal AGI is below: $75k for mst = 1,3,4,6,7 and $100k for mst = 2,5
         plim = penlim(lawpen,npens)                                             
         perp = pded(lawpen)                                                     
         perpen = twn(1.d0-(fagi-plim)/plim,0.d0,1.d0)*perp                       
-        pensub=perpen*pension 
+c        pensub=perpen*pension
+        if(fagi.lt.plim) then 
+          pensub=pension
+        else
+          pensub=perp*pension
+        endif 
         if(law.eq.2021) then
            pensub = 0.d0
            perpen = 0.42d0
            if(fagi.lt.plim) pensub = perpen*pension
         endif
         agi=agi-pensub                                             
-      endif    
+      endif
 c Social Security Benefits are not taxable for                                  
 c mst = 2,5,4,7 and c(2)< $60K; (100k for 2019)                            
 c mst = 1,3,6 and c(2)< $50K (75k for 2019)                                
@@ -4915,7 +4922,7 @@ c               endif
                                                                         
            endif
         endif                                                                   
-      endif          
+      endif      
 c Exemptions
       if(law.le.1990) then
           exemp=(d(7)+d(9)+d(10))*100.
@@ -5282,6 +5289,7 @@ c      dimension tab98(6,2),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)
 c tapenade noticed the subscripts were backwards - doesn't affect statax!       
       dimension tab98(2,6),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)          
       dimension tab(2,17),tab77(17),tab79(17),tab80(17),tab14(3,7)              
+      dimension tab24(2,7)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
      & xcoef(1991:1997),aif92(1992:2012),chlim(1999:last),pns(1977:last)        
@@ -5351,13 +5359,17 @@ c 2012-2013
        data tab12 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,             
      & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
      & 5.550d0,1.e20, 6.750d0/                                                  
-c 2014+                                                                         
+c 2014-2023                                                                         
        data tab14/
      &  2000d0,   0d0,   0.0d0,    5000d0, 2.2d0,    0d0, 
      & 10000d0, 3.9d0,  66.0d0,   20000d0, 4.8d0,  261d0, 
      & 25000d0, 5.2d0, 741.0d0,   60000d0, 5.5d0, 1001d0,
      &    1d20, 6.6d0,2943.5d0/
-
+c 2024+
+       data tab24/
+     &  2000d0,  0d0,  5000d0,2.2d0, 10000d0,3.9d0,
+     & 20000d0,4.8d0, 25000d0,5.2d0, 60000d0,5.55d0, 
+     &    1d20,6.6d0/
       data xmp/
      &  8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,27*0.0d0,las*0.d0,                
      &  11*1.0d0,35*0.0d0,las*0.d0,                                     
@@ -5614,13 +5626,18 @@ c	  write(0,*) 'taxinc statax',taxinc,statax
             call look(tab12,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)               
             call look(tab12,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)               
           endif                                                                 
-      else if(law.ge.2014) then 
+      else if(in(law,2014,2023)) then 
           call tminus(tab14,4,taxinc,statax,rt)
-      write(*,*)'d0',int(taxinc),int(statax)
           if(mst.eq.2.and.agi.gt.0) then                                        
           call tminus(tab14,4,taxinh,stath,rt)                                                
           call tminus(tab14,4,taxinw,statw,rt)                                                
-          endif                                                                 
+          endif                
+      elseif(law.ge.2024) then 
+          call look(tab24,taxinc,7,n,statax,1d0,0d0,rt,d)
+          if(mst.eq.2.and.agi.gt.0) then
+            call look(tab24,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)
+            call look(tab24,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)
+          endif                                                 
       endif  
       taxbc=min(statax,stath+statw)
 c Child Care Credit since 1987                                                  
@@ -5682,6 +5699,7 @@ c- since-1996-personal exemption credit----see above for new calculation
       credit=cred
       statax=max(0.0d0,statax-cred)
       credut=cred+chcr+pecred
+      grcred=pecred
 
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               
@@ -5698,12 +5716,13 @@ c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic
          if(statax1.lt.statax2) then 
            statax=statax1
            credit=credit+eicref
+           earncr=eicref
          else
+           earncr=min(statax,eicnon)
            statax=statax2
            credit=credit+eicnon
          endif
-      endif                     
-       write(*,*)'d1',int(taxinc),int(statax1),int(statax2)
+      endif             
       rebate=0.d0            
       if(law.eq.2022) rebate=d(7)*300.d0
       statax=statax-rebate
@@ -6326,8 +6345,8 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
      & 15000.d0,8.d0,20000.d0,5.d0,1.e20,0.d0/                                                
       data stold/11*700.d0,26*1300.d0,las*1300.d0/                                          
       data std/                                                                 
-     1 31*2300.d0,4*4600.d0,2*5400d0,las*5400d0,                                                    
-     2 31*3000.d0,4*6000.d0,2*7100d0,las*7100d0/                                                    
+     1 31*2300.d0,4*4600.d0,2*5400d0,las*12000d0,                                                    
+     2 31*3000.d0,4*6000.d0,2*7100d0,las*24000d0/                                                    
       data tabs/   750.d0,   1.d0,  2250.d0,  2.d0,  3750.d0,                   
      & 3.d0,  5250.d0,  4.d0, 7000.d0, 5.d0, 1.e20,  6.d0/                      
       data tabm/  1000.d0,   1.d0,  3000.d0,  2.d0,  5000.d0,                   
@@ -6445,7 +6464,7 @@ c you should claim one exemption for yourself on your Georgia return.
         else                                                                    
            exemp=3700.d0*d(7) + d(8)*3000.d0                              
         endif    
-      elseif(law.ge.2023) then 
+      elseif(law.eq.2023) then 
         if(mst.eq.1) then 
            exemp=xmp23(1,law)
         elseif(mst.eq.2) then
@@ -6453,6 +6472,8 @@ c you should claim one exemption for yourself on your Georgia return.
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
         endif
+      elseif(law.ge.2024) then
+        exemp=0d0
       endif            
 c Standard Deductions                                                           
       if(law.le.1982) then                                                      
@@ -6508,7 +6529,7 @@ c do not use -d(2) in look for GA -- Inna Shapiro 04.19.2019
           statax = stat/sep                                                     
         endif                       
       elseif(law.ge.2024) then 
-          stat=.0539d0*taxinc                                            
+          statax=.0539d0*taxinc
       endif                                                                     
       taxbc=statax
 c Credits                                                                       
@@ -7872,6 +7893,8 @@ c Step 4 Iowa Taxable Income
 
       agi=c(2)
       taxinc=c(29)-c(79)+d(22)
+      if(law.ge.2023) taxinc=taxinc-(d(20)+d(72))
+      taxinc=max(0d0,taxinc)
 
 c Step 5 Tax with income splitting
 
@@ -8958,7 +8981,7 @@ c     2005-2017          100           $41110
 c     2018-2022         100           $31110                                    
       dimension aif92(1992:2017),aiff1(2005:last),aiff2(2005:last),             
      &aiff3(2005:last),aiff4(2005:last),aif13(2013:2017)
-      data rate/5*.05d0,.045d0,las*4.0d0/                        
+      data rate/5*.05d0,.045d0,las*.04d0/                        
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif92/                                                               
      &           1.0525d0, 1.0845d0, 1.118d0,  1.1470d0, 1.1795d0,              
@@ -8967,25 +8990,25 @@ c     2018-2022         100           $31110
      &           1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0,              
      &           1.7815d0, 1.8115d0, 1.840d0,  1.8485d0, 1.8635d0/              
       data aiff1/                                                               
-     &              1.0d0,1.024d0,1.067d0,1.087d0,2*1.132d0,1.138d0,            
-     &     1.1567d0, 1.2d0, 1.220d0,1.230d0,1.2413793d0,1.260188d0,             
-     &     1.2685475d0,1.305d0,1.333d0,1.346d0,1.43d0,1.54055d0,
-     4     1.60577d0/                                 
+     5              1.0d0,1.024d0,1.067d0,1.087d0,2*1.132d0,1.138d0,            
+     2     1.1567d0, 1.2d0, 1.220d0,1.230d0,1.2413793d0,1.260188d0,             
+     8     1.2685475d0,1.305d0,1.333d0,
+     1     1.3458d0,1.4200d0,1.5234d0,1.5736d0/                                 
       data aiff2/                                                               
-     &              1.0d0,1.029d0,1.067d0,1.091d0,2*1.136d0,1.1465d0,           
-     &     1.179d0, 1.2d0, 1.226d0,1.242d0,1.248636d0,1.2657833d0,              
-     &     1.2829306d0,1.318d0,1.344d0,1.358,1.53703,
-     4     las*1.53703d0/                                 
+     5              1.0d0,1.029d0,1.067d0,1.091d0,2*1.136d0,1.1465d0,           
+     2     1.179d0, 1.2d0, 1.226d0,1.242d0,1.248636d0,1.2657833d0,              
+     8     1.2829306d0,1.318d0,1.3437d0,
+     1     1.3577d0,1.4270d0,1.5370,las*1.55931d0/                                 
       data aiff3/                                                               
-     &              1.0d0,1.0317d0,1.067d0,1.0938d0,2*1.138d0,1.1516d0,         
-     &     1.1865d0,1.214d0, 1.23d0 ,1.249d0,1.2529521d0,1.2691112d0,           
-     &     1.2914853d0,1.326d0,1.3499d0,1.365d0,1.43d0,1.93764d0,
-     4     las*1.93764d0/                                
+     5              1.0d0,1.0317d0,1.067d0,1.0938d0,2*1.138d0,1.1516d0,         
+     2     1.1865d0,1.214d0, 1.23d0 ,1.249d0,1.2529521d0,1.2691112d0,           
+     8     1.2914853d0,1.326d0,1.3499d0,
+     1     1.3648d0,1.4313d0,1.5450d0,las*1.6047d0/                                
       data aiff4/                                                               
-     &              1.0d0,1.0336d0,1.067d0,1.0996d0,2*1.13953d0,1.155d0,        
-     &     1.191d0,1.217d0, 1.23d0 ,1.253d0,1.2558139d0,1.2713178d0,            
-     &     1.2971d0,1.331d0,1.354d0,1.36951d0,1.43d0,2.23382d0,
-     4     las*2.23382/                                    
+     5              1.0d0,1.0336d0,1.067d0,1.0996d0,2*1.13953d0,1.155d0,        
+     2     1.191d0,1.217d0, 1.23d0 ,1.253d0,1.2558139d0,1.2713178d0,            
+     8     1.2971d0,1.3310d0,1.3540d0,
+     1     1.3694d0,1.4341d0,1.5503d0,las*1.6123d0/                                    
       data tab/                                                                 
      &           3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,                  
      &           8000.0d0,5.0d0,   1.e20,6.0d0/                                 
@@ -9214,7 +9237,6 @@ c ky mrh doesn't include extra famcrd for elderly
              if(num.eq.3) perc=tablki(fam053,11,agimod/aiff3(law),d)         
              if(num.eq.4) perc=tablki(fam054,11,agimod/aiff4(law),d)         
              famcr = statax * perc
-             write(*,*)'d1',int(famcr),int(statax),sngl(perc)
 c 2019-2020 Income Gap Tax Credit for taxpayers who are eligible for Family tax 
 c and have family size of three or less                                         
              gapcr = 0.d0                                                       
@@ -9226,7 +9248,7 @@ c and have family size of three or less
              credit = credit + famcr + chcr + gcred + gapcr                     
              statax = max(0.0d0,statax - famcr - chcr)
         endif                                                                   
-      endif     
+      endif
       ylow=gapcr+famcr+gcred
       rebate=0.
       return                                                                    
@@ -9320,8 +9342,7 @@ c Tax Table Income Income
       taxinc=agi-xitded
 c Tax Table Tax
       call look(tab21(1,1,law),taxinc,3,n,taxbc,1d0,d(2),rt,d)
-      taxbc=max(0d0,taxbc-.02d0*exemp)
-
+c      taxbc=max(0d0,taxbc-.02d0*exemp)
 c Nonrefundable Credits
       agip=max(c(2),0d0)
       if(law.ge.2003) then 
@@ -9342,16 +9363,15 @@ c Refundable Credits
       earncr=.05*c(59)
       if(agip.le.25000d0) then
          frac=max(.35d0-.01*(agip-15000d0)/2000d0,0d0) 
-         chcrref=.5d0*frac*c(204)
+         chcref=.5d0*frac*c(204)
       else
          chcref=0d0
       endif
       chcr=chcref+chcrnoref
-      crdref=earncr+chcrref
+      crdref=earncr+chcref
 c State Tax after credits      
       credit=crdnoref+crdref
       statax=taxbc-credit
-
       return
       end
 
@@ -9830,6 +9850,7 @@ c Phase out of standard/itemized deductions for 2016 and 2017
      &  deduc = max(0.0d0,deduc - deduc*(agi-phased)/thrsh)                     
       endif                                                                     
       if(law.ge.2018) then                                                      
+
 c Phase out of standard/itemized deductions for 2018                            
       phased = filing(mst,80000.,160000.,120000.,80000.)*xmp18(law)
          if(law.ge.2021) then
@@ -10215,7 +10236,8 @@ c pnsion exclusion
      &          20700.0d0, 21500.0d0, 22600.0d0, 23600.0d0, 24000.0d0,          
      &          24500.0d0, 26100.0d0, 26300.0d0, 27100.0d0, 27800.0d0,          
      &          29000.0d0, 29200.0d0, 29400.0d0, 29900.0d0, 30600.0d0,          
-     &          31100.0d0, 33100.0d0, 3*34300.0d0,las*34300.d0/                                
+     &          31100.0d0, 33100.0d0, 34300.0d0, 34300d0,   36200.d0,
+     4          las*36200d0/                                
       data xmp/                                                                 
      &        10*800.0d0, 2*1000.0d0, 2*1100.0d0, 7*1200.0d0, 1750.0d0,         
      &        2*1850.0d0,   2100.0d0, 6*2400.0d0, 16*3200.0d0,
@@ -11424,9 +11446,9 @@ c Pensions Exclusion
       if(d(9).lt.1) penexc = 0.                                              
 c new alternate pension exclusion
       if(law.eq.2023) then 
-         penex=max(pended(law),.25d0*(d(20)+d(72)))
+         penexc=min(pended(law),.25d0*(d(20)+d(72)))
       elseif(law.eq.2024.and.max(d(205),d(206)).gt.60d0) then
-         penex=max(pended(law),.50d0*(d(20)+d(72)))
+         penexc=min(pended(law),.50d0*(d(20)+d(72)))
       endif
 c 1994+ Senior citizens age 65+ who do not deduct retirement benefits           
 c may deduct part of their dividend and interest income (+capgn for 1997+)      
@@ -11474,10 +11496,10 @@ c        sded tier 3 calculations
             sdedt3 = max(0.d0,sdedt3-c(79)-exemp)
          endif
       endif
-      pens = 0.d0
       stded=sdedt2+sdedt3
+
 c  Computation of Taxable Income and Tax                                        
-      taxinc=max(agi-pens-exemp-stded,0.0d0)                                          
+      taxinc=max(agi-penexc-exemp-stded,0.0d0)                                          
       regtax=rate(law)*taxinc                                                   
       if(d(105).gt.0.d0.and.agi.lt.1500.d0) then                             
          exemp  = 0.d0                                                          
@@ -13882,7 +13904,7 @@ c Tax Calculation
      &call look(tab21,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                     
       if(law.eq.2022)                                                           
      &call look(tab22,taxinc,3,n,statax,1.d0,0.0d0,rt,d)                     
-      if(law.eq.2023)                                                           
+      if(law.ge.2023)                                                           
      &call look(tab23(1,1,law),taxinc,2,n,statax,1.d0,0.0d0,rt,d)                     
       if(mst.eq.2.and.agi.gt.0) then                                            
          seih = d(211)+d(212)
@@ -14369,7 +14391,99 @@ c  changed for new accounting of prop tax
       statax = statax-credit               
       return                                                                    
       end                                                                       
-      subroutine mttax(d,c,statax,law)                                  
+      subroutine mttax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+
+      if(law.le.2023) then 
+        call mttax77(d,c,statax,law)
+      elseif(law.ge.2024) then
+        call mttax24(d,c,statax,law)
+      endif
+      return
+      end
+      subroutine mttax24(d,c,statax,law)
+      parameter(last=2024)
+      implicit double precision(a-h,o-z)
+      double precision line5,line6,line7,line9
+      dimension d(255),c(255)
+      dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
+      dimension hirt(2,12),cmt(2,6)
+
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+
+      data tab/
+     4 20500d0,4.7d0,0d0,1d20,5.9d0,246d0,
+     j 41000d0,4.7d0,0d0,1d20,5.9d0,492d0,
+     h 30750d0,4.7d0,0d0,1d20,5.9d0,369d0/
+       data cgthres/
+     4  20500d0,41000d0,30750d0/
+ 
+c Household Income Reduction Table (Form 2 instructions)
+       data hirt/
+     &  1999d0,   0d0,  2999d0,.006d0, 3999d0,.016d0,
+     &  4999d0,.024d0,  5999d0,.028d0, 6999d0,.032d0,
+     &  7999d0,.035d0,  8999d0,.039d0, 9999d0,.042d0,
+     & 10999d0,.045d0, 11999d0,.048d0,  1.d20,.050d0/
+        
+c Credit Multiplier Table (Form 2 instructions)
+       data cmt/
+     & 35000d0,1.d0, 37500d0,.4d0, 40000d0,.3d0,
+     & 42500d0,.2d0, 44999d0,.1d0,    1d20,0d0/
+
+      agi=c(2)
+      stded=c(3)
+      xitded=c(24)
+      deduc=max(stded,xitded)
+      exemp=d(9)*5500d0
+       
+      taxinc=max(0d0,agi-deduc-exemp)
+
+      mst=d(7)
+      if(int(d(2)).eq.4) mst=3
+        
+c If ltcg>0 calculate tax on non-gain income and add tax on ltcg
+      if(d(70).gt.0) then
+        cglim=max(0d0,min(taxinc,d(70)))           
+        ordinc=taxinc-cglim
+        line5=cgthres(mst,law)
+        line6=max(0d0,line5-ordinc)
+        line7=min(ordinc,line6)
+        cg03=line7*.03d0
+        line9=max(0d0,ordinc-line6)
+        cg04=line9*.041d0
+        cgtax=cg03+cg04
+        call tminus(tab(1,1,mst,law),2,ordinc,taxord,rt)
+        taxbc=taxord+cgtax
+      else
+        call tminus(tab(1,1,mst,law),2,taxinc,taxbc,rt)
+        cgtax=0d0
+        taxord=0d0
+      endif
+
+c Property/Rent Credit (Schedule 2EC)
+      if(d(205).gt.62.or.d(206).ge.62.or.d(9).gt.0) then 
+         hirate=tablki(hirt,12,hy,d)
+         hinet=hirate*max(0d0,hy-12600d0)
+         precrd=max(0d0,min((d(51)+rent)*.15-hinet,1150d0)) 
+         cm=tablki(cmt,12,hinet,d)
+         pcred=precrd*cm
+      else
+         pcred=0d0
+      endif
+
+c EIC
+      earncr=.1*c(59)
+
+      credit=pcred+earncr
+      statax=taxbc+cgtax-credit
+      return
+      end
+       
+
+      subroutine mttax77(d,c,statax,law)                                  
 c guessed at 2024 values for tabt1,aifret,retlim,minst,st,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
@@ -15029,7 +15143,7 @@ c Standard deduction from page 1 of tax form in 2022
      1          7100.d0,14200.d0,10450.d0,
      2          7350.d0,14700.d0,10750.d0,                                      
      3          7900d0,15800d0,11600d0,
-     4          8327d0,16653d0,12226d0/
+     4          8350d0,16700d0,12250d0/
 c calculate from first difference of stdded with 1 or 0 boxes checked
       data addst/                                                               
      8          1600.d0,1300.d0,1600.d0,                                        
@@ -15120,11 +15234,11 @@ c
      & 1.e20, 6.84d0/                                                           
       data tab14h/5600.d0,2.46d0,28800.d0,3.51d0,43000.d0,5.01d0,               
      & 1.e20, 6.84d0/                                                           
-      data tab24s/2399d0,2.46d0,17999d0,3.51d0,28999d0,5.01,
+      data tab24s/3900d0,2.46d0,23370d0,3.51d0,37670d0,5.01,
      & 1d20,5.84/
-      data tab24j/5999d0,2.46d0,35999d0,3.51d0,57999d9,5.01d0,
+      data tab24j/7790d0,2.46d0,46760d0,3.51d0,75340d9,5.01d0,
      & 1d20,5.84d0/
-      data tab24h/5599d0,2.46d0,28799d0,3.51d0,42999d0,5.01d0,
+      data tab24h/7270d0,2.46d0,37400d0,3.51d0,55850d0,5.01d0,
      & 1d20,5.84d0/
 c                                                                               
       data sab93s/108450.0d0,  132450.0d0,  278450.0d0,373450.0d0/              
@@ -15473,7 +15587,7 @@ c Social Security Income in agi for 2021+
            stded = c(3)                                                    
         else                                                                    
            stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
-        endif                                                                   
+        endif
 c  std deduction phaseout see instructions p.10,1993                            
 c  state inc tax refunds                                                        
 c  deduc,state&loc tax flag itmzd                                               
@@ -15831,11 +15945,13 @@ c only for comparison -- should be the last line before return
       return                                                                    
       end                                                                       
       subroutine nhtax(d,c,statax,law)                                  
-      implicit double precision (A-H,O-Z)                                       
+      implicit double precision (A-H,O-Z)    
+      parameter(last=2024,las=1)                                   
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      dimension d(255),c(255)                                           
+      dimension d(255),c(255),rate(1977:last)
+      data rate/46*.05d0,.04d0,.03d0/                                           
       unused=c(1)
       agi =  d(12)+d(14)                                                  
       stded = 0.                                                                
@@ -15847,9 +15963,7 @@ c only for comparison -- should be the last line before return
         exemp = (d(7)+d(9)+d(10))*600.                                 
       endif                                                                     
       taxinc = max(agi-stded-exemp,0.0d0)                                       
-      rt=.05d0                                                                    
-      if(law.ge.2023) rt=.04d0
-      taxbc = taxinc * rt                                                      
+      taxbc = taxinc*rate(law)                                                      
       statax=taxbc
       pcred = 0.                                                                
       chcr = 0.                                                                 
@@ -16096,7 +16210,6 @@ c Taxable Income with no property tax deduction
       taxic=agi-exemp-edical
       taxic=max(taxic,0d0)
       taxinc=taxic
-
 c No tax status, still gets refundable credits
       notax=.false.
       if(law.ge.1993) then
@@ -16234,9 +16347,9 @@ c Child and dependent care credit
       chcrnref=0.d0
       chcrref=0.d0
       if(in(law,2018,2020)) then
-         chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
+         chcrnref=c(176)*tablki(chcr18,6,taxinc,d)
       elseif(law.ge.2021) then
-         chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+         chcrref=c(176)*tablki(chcr21,6,taxinc-.001d0,d)
       endif
       chcr=chcrref+chcrnref
       credit=rescr+pcred
@@ -19843,11 +19956,11 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      &     1.d20,  3.990d0, 3254.41d0/
 
       data tab23/
-     2  26050.d0,    0.d0,       0.d0,  100000.d0, 2.765d0,  355.68d0, 
-     2 115300.d0, 3.688d0,  1293.68d0,      1.d20, 3.750d0, 1365.17d0/
+     2  26050.d0,    0.d0,       0.d0,  100000.d0, 2.750d0,  360.69d0, 
+     2 115300.d0, 3.688d0,  2394.32d0,      1.d20, 3.750d0, 2958.58d0/
 
       data tab24/
-     4  26050d0,0d0,0d0,  1d5,2.75d0,716.4d0,  1d20,3.5d0,3305d0/
+     4  26050d0,0d0,0d0,  1d5,2.75d0,360.69d0,  1d20, 3.5d0, 2394.32d0/
 
    
 c Retirement income Credit
@@ -21460,7 +21573,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension tab11(2,3)                                                      
       dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
-     & ptr(1977:last)                                                           
+     & ptr(1977:last),retlim(2017:last)                                                           
       dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
       dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:last),            
      & aif16(2016:last),aif17(2017:last),chr(2001:last)                         
@@ -21546,6 +21659,7 @@ c Property Tax Relief Claim Form TI1040H
      &     4*.19d0, .1924d0,  .219d0 ,  .2675d0, .255d0, .2315d0,               
      &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,               
      &      .260d0/                                                             
+      data retlim/6*15000d0,2*20000d0/                                             
       data tabs77/                                                              
      &              1000.0d0, .03d0,  1500.0d0, .04d0,  2000.0d0, .05d0,        
      &              2500.0d0, .06d0,  8000.0d0, .07d0,  1.e20, .0d0/            
@@ -21628,8 +21742,8 @@ c 2017 taxable retirement income up to $15k
          fagi = 80000.d0*aif17(law)                                             
          if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6)                       
      &   fagi = 100000.d0*aif17(law)/sep                   
-         if(c(2).le.fagi)                                                  
-     &   agi = agi - min(d(9)*15000.d0,d(20)+d(72))                    
+         if(c(2).le.fagi)     
+     &   agi = agi - min(d(9)*retlim(law),d(20)+d(72))                    
       endif              
        if(law.eq.2021) then
          fagi = c(2)
@@ -23851,7 +23965,7 @@ c frp, std ded tables topnumber,ylastequaltotop,ylastnonzero.
       data std22/
      & 11790d0,16750d0,114750d0,  21820d0,24250d0,134750d0,
      & 10370d0,11750d0, 63750d0,  15230d0,16750d0,114750d0/
-      data aif22/1d0,1.083d0,las*1.1415d0/
+      data aif22/1d0,1.083d0,las*1.1223d0/
 
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
@@ -23949,6 +24063,7 @@ c Sliding Scale Standard Deduction is indexed.
         frac=twn(frac,0d0,1d0)
         stded=max(stded,(1-frac)*std22(1,4)*aif)
       endif
+
 c Personal Exemption
       exemp=700*c(68)+250*d(9)
 
@@ -23977,14 +24092,13 @@ c Property Tax/Rent Credit
 
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
-        chcr=.5*c(53)
+        chcr=.5*c(176)
       elseif(law.ge.2024) then
-        chcr=c(53)
+        chcr=c(176)
       else
         chcr=0d0
       endif
-
-      crednon=xitcrd+pcred+chcr+twocrd
+      crednon=xitcrd+pcred+twocrd+chcr
       pretax=taxbc-crednon
 
 c Working Family Credit
@@ -25546,7 +25660,7 @@ c10       continue
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of', 250114
+         write(*,*) 'TAXSIM: Version of', 250122
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -26752,7 +26866,7 @@ c
 6       format(100(10f8.0/))
         write(*,*)
      & 'NBER TAXSIM @(#) $Version:', 
-     &  250114 , ' With TCJA'
+     &  250122 , ' With TCJA'
         lawyr=-99
         call statax(data,lawyr,comnew)
         
@@ -26936,7 +27050,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 250114'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 250122'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -31501,7 +31615,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'250114'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'250122'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -33782,9 +33896,8 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
         if(d(100).lt.-1) write(*,*) "interation",i
         call nlaw(d,lawyr)
         c(74) = 0.
-        do 20 ii=1,18
+        do 20 ii=1,25
         st(ii) = 0.
-
 20      continue
         if(d(6).ne.0) then
           call statax(d,lawst,c)
@@ -33826,7 +33939,6 @@ c11    continue
       common/newshr/comnew(255)
       namelist/nml2/taxstd,taxitm
 
-c      if(data(100).eq.9d9)write(*,*)'e51',extnd(51)
       if(data(2).eq.0.) return
 c Compulsory itemization
       if(extnd(51).eq.0.or.extnd(51).eq.2) then

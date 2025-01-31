@@ -10172,13 +10172,17 @@ c child care credit: refundable
      &    (comnew(2).le.cymax(law,deps).and.law.ge.2017)) then                  
          cost=0.                                                                
         if(law.le.1980) then                                                    
-          cost=comnew(53)/2.                                                    
+c          cost=comnew(53)/2.    
+	   cost=comnew(197)/2.                                                    
         else if(law.eq.1981) then                                               
-          cost=comnew(53)                                                       
+c          cost=comnew(53)     
+           cost=comnew(197)                                                    
         else if(law.eq.1982.or.law.eq.1983) then                                
-          cost=.2*comnew(53)                                                    
+c          cost=.2*comnew(53)  
+           cost=.2*comnew(197)                                                    
         else if((law.ge.1984.and.law.le.2012).or.law.ge.2014)   then            
-          cost=comnew(53)                                                       
+c          cost=comnew(53)
+          cost=comnew(197)   
         else if(law.eq.2013) then                                               
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
@@ -10196,7 +10200,7 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
           cost = chr*child                                                      
         endif                                                                   
         if(law.ge.2017) then                                                    
-           over = max(0.d0,comnew(2) - cded(law))                               
+           over = max(0.d0,comnew(2) - cded(law)) 
         else                                                                    
            over=max(0.0d0,hy-cded(law))                                         
            cost=min(cost,cmax(law,deps))                                        

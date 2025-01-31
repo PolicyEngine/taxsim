@@ -143,8 +143,7 @@ c
      9  .02900, .02900, .02900, .02900, .02900,                                 
      9  .02900, .02900, .02900, .02900, .02900,                                 
      &  .02900, .02900, .02900, 21*.02900/                                      
-c                
-      if(data(100).lt.0)write(*,*)'in sstax'                                                               
+c                                                                               
       mstat = int(data(2))                                                           
       sepret = 1                                                                
       if(mstat.eq.3.or.mstat.eq.6) sepret = 2                                   
@@ -316,14 +315,7 @@ c      write(0,*) 'oas2+hi2+sur2',oas2,hi2,sur2
       comnew(149)  = r2o+r2h                                                    
       comnew(150) = 0                                                           
       if(earn.gt.0)                                                             
-     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn
-                  
-      if(data(100).lt.0) then
-         write(*,*)'o|hrate',owrate,hwrate
-         write(*,*)'c148',r1o,r1h 
-         write(*,*)'c149',r2o,r2h 
-         write(*,*)'c150',comnew(148),earn1,earn
-         write(*,*)'c150',comnew(149),earn2,earn
+     & comnew(150) = comnew(148)*earn1/earn + comnew(149)*earn2/earn            
 c SE tax calculation based on reported 'wage1','wage2',and 'bus1','bus2'        
 c      exwage = max(0.d0,smax-wages)                                            
 c      bussst = .124*min(exwage,bus)                                            

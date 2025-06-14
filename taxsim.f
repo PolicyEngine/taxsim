@@ -1,5 +1,5 @@
         program taxsim
-compilation date 2025Jun6
+compilation date 2025Jun12
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -393,7 +393,7 @@ c           return
       call stop
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 2025Jun6. It is copyright 2023 by NBER and
+c as compiled 2025Jun12. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -4291,7 +4291,7 @@ c       Exemptions
      &         taxinc,11,n,statax,aif(law),0.0d0,rt,d)                                         
 c  surtax                                                                       
             divint=d(12)+d(14)        
-            statax=statax*surtax(law)                                               
+            statax=statax*surtax(law)                  
             if(law.le.1978) then                                        
                statax=statax+.02*max(divint- 5000.d0*d(7),0.d0)        
             elseif(law.ge.1979) then                                                
@@ -4502,10 +4502,22 @@ c Modified CO AGI includes Gross SSB
       if(int(extnd(30)).eq.0) strbt = stref*d(07)        
       gcred=strbt
 
+c 1999-2001 Colorado Child Tax Credit                                           
+c child credit only for children under age 5                                    
+      ctc = 0.                                                                
+
 c Colorado Child Care Credit 1996+ refundable                                   
       chcr = 0.d0
-      earnmin=max(0d0,min(c(205),c(206)))
-      chcare = min(earnmin,c(53),max(0.0d0,c(52)-d(34)))                   
+      if(d(7).eq.2) then
+         earnmin=max(0d0,min(c(211),c(212)))
+      else
+         earnmin=max(0d0,c(211))
+      endif
+      if(in(law,1996,2010)) then
+         chcare=min(earnmin,c(53),max(0d0,c(52)-d(34)))
+      elseif(law.ge.2011) then 
+         chcare=min(earnmin,c(197))
+      endif
       agix = max(0.d0,c(2))
       if(law.eq.1996.or.law.eq.1997) then                        
         chcr = chcare* tablki(ch96,4,agix,d)                                 
@@ -4514,25 +4526,30 @@ c Colorado Child Care Credit 1996+ refundable
       elseif(law.eq.1999) then                                                  
          chcr = chcare* tablki(ch99,2,agix,d)                                
       elseif(law.ge.2000.and.law.le.2001) then                                  
-         chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d)-300*d(8))          
-      elseif(law.ge.2002.and.law.le.2017) then
-        chcr = chcare*tablki(ch96,4,agix,d)
-      elseif(law.eq.2018) then
-         chcr = chcare* tablki(ch99,2,agix,d)                                
-      elseif(in(law,2019,2020)) then 
-         chcr = chcare* tablki(ch96,2,agix,d)
-      elseif(law.ge.2021) then 
-         fagi = c(2) - 0.0016d0
-         if(fagi.le.25000d0) then 
-            chcr=min(500d0*d(207),.25*min(earnmin,d(64)))
-         elseif(fagi.le.60.d3) then
-            chcr = 0.5d0*c(53)
+         chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
+         ctc=300*numlt(6,d)          
+      elseif(in(law,2002,2013)) then
+         chcr = chcare*tablki(ch96,4,agix,d)
+      elseif(in(law,2014,2016)) then
+         chcr = chcare*tablki(ch96,4,agix,d)
+         if(agix.lt.25000.and.c(52).gt.0d0) then
+            chcr=chcr+min(.25*c(204),500d0*numlt(6,d))
          endif
-      endif                   
+      elseif(law.eq.2017) then 
+         chcr = chcare*tablki(ch96,4,agix,d)
+      elseif(law.eq.2018) then
+         chcr = chcare*tablki(ch96,4,agix,d)
+         if(agix.lt.25000.and.c(52).gt.0d0) then
+            chcr=min(.25*c(204),500d0*numlt(6,d))
+         endif
+      elseif(law.ge.2019) then
+         if(agix.le.60000d0) then 
+            chcr = .5d0*c(197)
+         elseif(agix.lt.25000.and.c(52).gt.0d0) then
+            chcr=min(.25*c(204),500d0*numlt(6,d))
+         endif
+      endif        
       x=0.d0
-c 1999-2001 Colorado Child Tax Credit                                           
-c child credit only for children under age 5                                    
-      ctc = 0.                                                                
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
@@ -4562,8 +4579,7 @@ c Child Tax Credit and Family Affordability Tax Credit (str 12jun2024)
 c DR 0104CN
       elseif(law.ge.2024) then 
          n6=numlt(6,d)
-         n16=numlt(17,d)-n6
-         fr =1200d0
+         n16=numlt(19,d)-n6
          f6 =3200d0
          f16=2400d0
          if(d(7).eq.2) then 
@@ -4571,7 +4587,7 @@ c DR 0104CN
          else
             thres=15000d0
          endif
-         steps=max(0d0,ceil((fagi-thres)/5000d0))
+         steps=max(0d0,ceil((agix-thres)/5000d0))
          if(extnd(88).eq.1) then 
             fatc6 = n6*max(0d0,f6 -steps*220d0)
             fatc16=n16*max(0d0,f16-steps*165d0)
@@ -10944,7 +10960,10 @@ c Earned Income Credit - non-refundable
       statax = pretax
 c refundable Earned Income Credit
       refcr = 0.
-      tanreic=max(0d0,taXBC-eicnr(law)*c(59))
+      tanreic=0d0
+      if(law.ge.1998) then
+         tanreic=max(0d0,taXBC-eicnr(law)*c(59))
+      endif
       if(tanreic.le.0d0) then
          if(in(law,1998,2008)) then
             if(d(8).gt.0d0) refcr=eicr(law)*c(59)
@@ -14930,7 +14949,7 @@ c
       if(law.le.1978) pcred=min(pcred,statax)
 
       if(law.ge.2024) then 
-         earncr=.2*c(59)
+         earncr=min(statax,.2*c(59))
       else
          earncr=0d0
       endif
@@ -16837,7 +16856,7 @@ c No tax status, still gets refundable credits
         if(agi.le.thres/sep) then
            statax=0d0
            notax=.true.
-           goto 1000
+c           goto 1000
         endif
       endif
 c Old property/renter deduction or credit
@@ -19354,6 +19373,8 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
          else
             alin13=alin8
          endif
+c         write(*,*)'d1',int(alin1),int(alin5),int(alin6),
+c     &int(alin7),int(alin8),int(alin12),int(alin13)
          blin3=max(0d0,alin8-alin13)
          blin6=.15*(max(0d0,c(37)-3000d0))
 c need 8812 line25 worksheet for line11
@@ -19364,6 +19385,8 @@ c need 8812 line25 worksheet for line11
          endif
          blin9=min(blin8,blin3)
          eschcr=max(numctc*100d0,(alin13+blin9)*.33d0)
+c      write(*,*)'d2',int(blin3),int(blin6),int(blin8),
+c     & int(blin9),int(eschcr)
       endif
 c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislation/laws/TAX/606
       if(.false.) then 
@@ -22021,7 +22044,7 @@ c child and dependent care credit expired as of January 1, 2016
      &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
            endif                                                                
          endif                                                                  
-      endif                                                                    
+      endif     
       rcred = 0.     
       if(law.ge.1991.and.d(205).ge.62.d0) then                                     
          if(agi.le.(22500.*txp)) then
@@ -22155,7 +22178,7 @@ c Oregon Kids Credit
          ctc=0d0
       endif
 
-      statax=statax-wfhdc-ctc              
+      statax=statax-wfhdc-ctc   
       credit = credit + wfhdc+ctc
       surt=statax*(1d0-surtax(law))
       if(statax.gt.0) statax=statax*surtax(law)
@@ -26526,7 +26549,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  2025Jun6'
+         write(*,*) 'TAXSIM: Version of  2025Jun12'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -27711,7 +27734,7 @@ c
       end                                                                       
       subroutine  cdates(cdatev)
       character(len=12) cdatev
-      cdatev="2025Jun6"
+      cdatev="2025Jun12"
       return
       end
       double precision function chcrf(d64,agi,chcrmax)
@@ -27935,7 +27958,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 2025Jun6'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 2025Jun12'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -32625,7 +32648,7 @@ c        1         2         3         4         5         6         7         8
 c23456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
       data lab1/    
      &'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica,'/
-      data lab2/'v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23 
+      data lab2/'v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,rsv 
      &,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v
      &40,v41,staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,car
      &es,actc,'/
@@ -32644,7 +32667,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'2025Jun6'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'2025Jun12'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

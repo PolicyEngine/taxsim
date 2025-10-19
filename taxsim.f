@@ -1,7 +1,7 @@
 
 
         program taxsim
-compilation date 2025Oct15
+compilation date 2025Oct19
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -520,7 +520,7 @@ c999   stop 9999
       return
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 2025Oct15. It is copyright 2023 by NBER and
+c as compiled 2025Oct19. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -1262,7 +1262,7 @@ c   tax based on withholding; don't count for credits
          fedtax =max(0d0,c(52)+c(70)-c(58)+c(190))
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
-         fedtax = max(0d0,c(1)+c(59)+c(93))
+         fedtax = max(0d0,c(52)-c(81)+c(173))
       endif
 c Child Tax credit, child care credit, eic recomputed for 2020                  
       if(law.eq.2021.and.mrh.eq.0.and..false.) then
@@ -1311,7 +1311,7 @@ c        if(mrh.eq.1)xmp(law2,2)=100000d0
         xmpdep = max(xmpdep,0.d0)
         exemp=exemp + xmpdep*d(8) 
       endif          
-      taxinc = max(0.0d0,agi-deduc-exemp)
+      taxinc = max(0.0d0,agi-deduc-exemp-fedtax)
       if(law.le.1981) then                                                      
         call look(tab, taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
       else if(law.ge.1982) then                                                 
@@ -1987,6 +1987,8 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
      &  1d20,3.90, 87.40/
 
       data pcra/4*29d0/
+      statax=1e20
+      if(spec65.and.d(205).lt.65.and.d(206).lt.65) return
       mst=d(7)
       aif=aif21(law)
       if(int(d(2)).eq.4) mst=3
@@ -2006,7 +2008,6 @@ c Pension exclusion can't be taken with pension credit
            endif
          endif
       endif
-
 c Capital Gains (big gains will file jointly)
       if(c(6).gt.0) then
          if(d(68).lt.0) then
@@ -2047,7 +2048,8 @@ C Additional Tax Credit for Qualified Inidividuals
       end select
       call taxlow(agi,d,law,tlitt)
       statax=min(taxbc,tlitt)
-      if(mst.eq.2) then 
+      if(mst.eq.2) then
+c no adjustment for seca 
           call splitagi(agi,d,c,agih,agiw)
           taxinh=agih-deduc/2d0
           taxinw=agiw-deduc/2d0
@@ -2167,8 +2169,8 @@ c https://www.dfa.arkansas.gov/wp-content/uploads/TaxBrackets_2023.pdf
       taxint=0d0
       taxins=0d0
       if(d(7).eq.2.and.agi.gt.0.) then
-         earnt = max(0.d0,d(85)+d(211)+d(212))
-         earns = max(0.d0,d(86)+d(214)+d(215))
+         earnt = max(0.d0,d(85)+d(211)+d(212)+d(17)-d(216))
+         earns = max(0.d0,d(86)+d(214)+d(215)+d(216))
          shared = max(0.d0,agi-earnt-earns)
          agit=earnt+.5d0*shared
          agis=earns+.5d0*shared
@@ -2389,6 +2391,8 @@ c 2022
      2          27291.d0,33100.d0,102.d0,769.d0/
 c Personal Credit Form AR1000F personal tax credits
       data pcr/18*20.,21.,22.,6*23.,7*26.,2*29.,las*29.d0/                                
+      statax=1e20
+      if(spec65.and.d(205).lt.65.and.d(206).lt.65) return
       rt=0.                   
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -10141,9 +10145,8 @@ c and have family size of three or less
              statax = max(0.0d0,statax - famcr - chcr)
          endif                                                                   
       endif
-      statax=statax-famcr
+      statax=statax
       ylow=gapcr+famcr+gcred
-      credit=credit+famcr
       rebate=0.
       return                                                                    
       end                                                                       
@@ -13240,12 +13243,10 @@ c and farm income less the self-employment tax deduction
 c 2000+ expansion to include taxable pension and SS income
 c total earned income,taxable pensions,taxable SSB,self-employment inc
 c and farm income less the self-employment tax deduction
-        seihg = d(211) + d(212)
-        seisg = d(214) + d(215)
-        seficah=c(209)
-        seficas=c(210)
-        seih = seihg - seficah
-        seis = seisg - seficas
+        seihg = d(211) + d(212) + d(17) - d(216) -d(209)
+        seisg = d(214) + d(215) + d(216) - d(210)
+        seih = .9235*seihg
+        seis = .9235*seisg
         earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
         earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
         earn = min(earnh, earns)
@@ -15273,11 +15274,7 @@ c           MO-A worksheet logic
 c           MO-A line 9 logic
                xnet = d(50)
          endif
-         if(int(extnd(30)).eq.0) then 
-            ficaded=c(190)+c(180)
-         else
-            ficaded=0d0
-         endif
+         ficaded=c(190)+c(180)
          xitded=max(0.d0,c(30)+ficaded-xnet)
       endif
 c Fica is a deduction for MO                                                    
@@ -15350,7 +15347,7 @@ c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       endif                                                                     
       if(mrh.eq.1) fedtax=min(fedtax,d(7)*5000d0)
       deduc=deduc+max(0d0,fedtax)
-      taxinc=max(0.0d0,agi-deduc-exemp)                                         
+      taxinc=max(0.0d0,agi-deduc-exemp)
       aif = 1.                                                                  
       if(law.ge.2017) aif = aift(law)
       if(law.le.2017) then
@@ -17090,7 +17087,7 @@ c
       implicit double precision(a-h,o-z)
       parameter(last=2024,las=1)
       integer sep
-      logical in,notax,elig,over18
+      logical in,notax,elig,eic253
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension penpoa(2,4,2)
@@ -17543,28 +17540,9 @@ c NJEITC Earned Income Credit since 2000
          earncr = eicrt(law)*c(59)
       elseif(law.ge.2007) then 
          earncr = eicrt(law)*c(59)
-      endif
-      if(int(d(105)).eq.0) then
-         if(law.eq.2020) then 
-            if(in(int(d(205)),18,24)) then
-                earncr=max(eicmin(law),earncr)
-            endif
-         elseif(law.ge.2021) then
-             if(d(205).gt.0d0) then
-                if(d(205).ge.18.or.d(206).ge.18) then
-                   if(c(59).gt.0.and.int(d(203)).eq.0d0) then 
-                     eicminv=eicmin(law)
-                   else
-                     eicminv=0d0
-                   endif
-                   earncr=max(eicminv,eicrt(law)*c(59))
-                endif
-             endif
-         endif
-      else
-         over18=d(205).ge.18d0.or.d(206).ge.18d0
-         if(over18.and.d(203).eq.0) then
-            earncr=max(earncr,eicmin(law))
+         eic253=int(d(105)).eq.0..and.in(int(d(205)),18,24).and.mst.ne.4
+         if(eic253) then
+            earncr=eicmin(law)
          endif
       endif
       statax = statax - earncr-ctc
@@ -19970,7 +19948,10 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
 c need 8812 line25 worksheet for line11
          if(numctc.le.2) then 
             blin7=min(blin3,blin6)
-            eschcr=.33d0*blin7
+            clin7=alin13+blin7
+            clin8=.33d0*clin7
+            clin9=numctc*100d0
+            eschcr=max(clin8,clin9)
          else
             if(blin6.ge.blin3) then 
                blin7=blin3
@@ -21533,8 +21514,8 @@ c (based on TaxACT test in 2015)
 c in order to receive two-earner joint deduction, each spouse                   
 c must have earned income of at least $500.
       ej=d(20)+d(72)
-      agih=d(85)+.5d0*ej+d(211)+d(212)+x(35)
-      agiw=d(86)+.5d0*ej+d(214)+d(215)+x(36)
+      agih=d(85)+.5d0*ej+d(211)+d(212)+x(35)+d(17)-d(216)
+      agiw=d(86)+.5d0*ej+d(214)+d(215)+x(36)+d(216)
       agiex=agi-exemp                                                  
       gcred=0d0  
 
@@ -21546,7 +21527,7 @@ c Joint Filing Credit
          elseif(law.eq.1983) then
             jcred=max(0.0d0,tablki(crt83,6,taxinc,d)*statax)                           
          elseif(law.ge.1984) then
-            jcred=max(0.0d0,tablk(crt84,4,agiex,d)*statax)                   
+            jcred=max(0.0d0,tablk(crt84,4,agiex,d)*statax) 
          endif 
       endif 
       if(law.ge.1989) then 
@@ -22039,14 +22020,16 @@ c https://www.freetaxusa.com/answers?faq=10660 for 2022+
       if(c(2).gt.0d0) then
          earncr=.05*fedeic*agi/c(2)                                      
       endif   
-c  Sales tax credit for those who have agi<12000.                               
+c  Sales tax credit for those who have agi<120000.
+c Form 538-S                               
       scred = 0.                                                                
       if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)                         
      & .and.hy.lt.12000) scred = 40.* (d(7)+d(8))
       num = 1                                                                   
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2                 
       if(in(law,1999,2002).or.law.ge.2004) then                     
-         hhy = d(159)+c(59)                                              
+         hhy = c(2)+c(59)-min(0d0,c(6))-min(0d0,c(8))
+     & +d(41)                                              
          if(num.eq.1) then                                                       
             if(hhy.le.sale(law,num)) scred = 40.* d(7)                        
          elseif(num.eq.2) then                                                                    
@@ -22054,7 +22037,7 @@ c  Sales tax credit for those who have agi<12000.
          else
             stop 322               
          endif   
-      endif                                                                     
+      endif    
       if(d(105).gt.0.d0) scred = 0.d0                                        
       credit = chcr + ecred + pcred + scred +earncr                             
       if(law.le.2015.or.law.ge.2022) then                                                      
@@ -23756,18 +23739,14 @@ c Two wage earner Credit (married couple)
            bush = d(211)+d(214)+d(17)-d(216)                                    
            busw = d(212)+d(215)+d(216)
            bust = bush+busw
-           seca=c(175)
-           if(bust.gt.0d0) then 
-              secah=seca*husb/bust
-              secaw=seca-husb
-           else
-              secah=0d0
-              secaw=0d0
-           endif
+           secah=.5d0*c(209)
+           secaw=.5d0*c(210)
            earnh=d(85)+bush-secah
            earnw=d(86)+busw-secaw
-           earnls = min(earnh,earnw)                                                
+           earnls = min(earnh,earnw)
            twocrd = .007*twn(earnls,0.0d0,earmax(law))                            
+        write(*,*)'d1',int(secah),int(secaw),int(earnh),
+     & int(earnw),int(earnls),int(twocrd),int(earmax(law))
         endif
 c 2018+ new SC EITC non-refundable                                              
         earncr = 0.d0                                                           
@@ -25117,8 +25096,6 @@ c  this is the end of the phaseout
          pos=wftca(ndep,mst,law)-polen
          excess=max(0d0,c(2)-pos)
          earncr=max(0d0,wftcm(ndep,law)-por(ndep)*excess)
-      write(*,*)'d1',int(wftcm(ndep,law)),sngl(por(ndep)),
-     & int(excess),int(c(2)),int(polen)
       else 
          earncr=0d0
       endif
@@ -27216,7 +27193,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  2025Oct15'
+         write(*,*) 'TAXSIM: Version of  2025Oct19'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -28401,7 +28378,7 @@ c
       end                                                                       
       subroutine  cdates(cdatev)
       character(len=12) cdatev
-      cdatev="2025Oct15"
+      cdatev="2025Oct19"
       return
       end
       double precision function chcrf(d64,agi,chcrmax)
@@ -28641,7 +28618,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',x(1)
       write(*,*) 'TAXSIM: Data record, as converted:',
      & (int(x(ii)),ii=1,32)
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 2025Oct15'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 2025Oct19'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -33293,7 +33270,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'2025Oct15'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'2025Oct19'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

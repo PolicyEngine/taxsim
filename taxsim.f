@@ -1,7 +1,7 @@
 
 
         program taxsim
-compilation date 20260203
+compilation date 20260220
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -500,7 +500,7 @@ c999   stop 9999
       return
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 20260203. It is copyright 2023 by NBER and
+c as compiled 20260220. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -10244,11 +10244,11 @@ c Nonrefundable Credits
          if(agip.le.25000d0) then
             chcrnoref=0d0
          elseif(agip.gt.25000d0.and.agip.le.35000d0) then 
-            chcrnoref=.3*c(53)
+            chcrnoref=.3*c(197)
          elseif(agip.gt.35000d0.and.agip.le.60000d0) then
-            chcrnoref=.1*c(53)
+            chcrnoref=.1*c(197)
          elseif(agip.gt.60000d0) then
-            chcrnoref=min(.1d0*c(53),25d0)
+            chcrnoref=min(.1d0*c(197),25d0)
          endif
       endif
 
@@ -27495,7 +27495,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  20260203'
+         write(*,*) 'TAXSIM: Version of  20260220'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -28769,7 +28769,7 @@ c
        end
       subroutine  cdates(cdatev)
       character(len=12) cdatev
-      cdatev="20260203"
+      cdatev="20260220"
       return
       end
       double precision function chcrf(d64,agi,chcrmax)
@@ -29017,7 +29017,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &  (vars(1,ii+jj),int(x(ii+jj)),jj=0,j)
       enddo
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260203'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260220'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -33465,7 +33465,8 @@ c This line is in here to avoid unused variable errors
         write(0,*)'TAXSIM:in look2 bad table array'
         write(0,*) ntab,sngl(table)
         write(0,*) 'mstat:',data(2)
-        write(0,*) 'state:',data(5)
+        write(0,*) 'state:',data(6)
+        write(0,*) 'taxsimid',data(100)
         call backtrace
         stop 201
       endif
@@ -33699,7 +33700,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'20260203'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'20260220'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -36364,7 +36365,8 @@ c tab(1,i) is top of bracket, tab(2,i) is rate, subtract tab(3,i)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension tab(3,n)
       if(tab(1,n).lt.1d9) then 
-        write(*,*)'bad n in call to tminus:',sngl(tab)
+        write(*,*)'TAXSIM: bad n in call to tminus:',n
+        write(*,*)'TAXSIM:',sngl(tab)
         call backtrace
         stop 302
       endif

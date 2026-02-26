@@ -1,7 +1,7 @@
 
 
         program taxsim
-compilation date 20260220
+compilation date 20260226
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:2024),eicage(1960:2024),ctcage(1960:2024)
@@ -500,7 +500,7 @@ c999   stop 9999
       return
       end
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 20260220. It is copyright 2023 by NBER and
+c as compiled 20260226. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -1600,10 +1600,7 @@ c Form 140 Instructions table 1.
         cphase = 200000.d0*d(7)
         if(c(2).gt.cphase) then                                            
           excess = c(2)-cphase
-          pofrac=excess/1000d0
-          if(int(extnd(88)).eq.1) then 
-             pofrac=ceiling(pofrac)*.05d0
-          endif
+          pofrac=ceiling(pofrac)*.05d0
         endif                                                                   
         ctc = max(0.d0,ctc*(1d0-pofrac))                                           
       endif
@@ -27495,7 +27492,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  20260220'
+         write(*,*) 'TAXSIM: Version of  20260226'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -28769,7 +28766,7 @@ c
        end
       subroutine  cdates(cdatev)
       character(len=12) cdatev
-      cdatev="20260220"
+      cdatev="20260226"
       return
       end
       double precision function chcrf(d64,agi,chcrmax)
@@ -29017,7 +29014,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &  (vars(1,ii+jj),int(x(ii+jj)),jj=0,j)
       enddo
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260220'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260226'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -29543,6 +29540,7 @@ c
 1     continue
          read(*,100,end=99) line
 100      format(a1024)
+c         write(*,*)'d:',line(1:6),":"
          if(line(1:2).eq." d".and.line(3:3).lt.'A')goto 1
          if(line(1:1).eq.'#'  ) goto  1
          if(line     .eq." "  ) goto  1
@@ -33700,7 +33698,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'20260220'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'20260226'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo

@@ -1,4 +1,3 @@
-c$split nlaw
 c   ****************************************************************************
 c   copied from fed22a.for on 01.04.2023                                                                            
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
@@ -56,17 +55,15 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       if (lawyr.ge.1987.and.lawyr.le.2023) call law87(data,lawyr)               
       if(int(comnew(29)).eq.0) comnew(100)=0.                                       
       if(i.gt.0) data(i) = datai                                                
-c           
+c                                                                               
       return                                                                    
       end                                                                       
-c$split sstax
       subroutine sstax(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255),rateoa(2),ratehi(2)
       dimension g(4),j(4,2),h(1960:2029,4)
       common/newshr/c(255)
-      common/cfica/tr(4,2),xoasdi,th(4,2),hin,
-     & erateoa(2),eratehi(2)
+      common/cfica/tr(4,2),oasdi,th(4,2),hins
       common /xndxac/ xndxa(1981:2023)
       common /ssmaxa/ ssmax(1960:2029)
       common/  himax/himax(1960:2023)
@@ -79,10 +76,11 @@ c$split sstax
      &       30*1.d0,40*.9235d0,
      &       30*1.d0,40*.9235d0,
      &       30*1.d0,40*.9235d0/
-      data j/85,17,211,212,86,17,214,215/
+      data j/85,17,211,214,86,17,212,215/
       data rateoa/2*-9.d0/,ratehi/2*-10d0/
       sepret = 1.d0
       if(int(d(2)).eq.3.or.int(d(2)).eq.6) sepret=2.d0
+
       hshare=.5d0
       c( 75) = 0.d0
       c(175) = 0.d0
@@ -93,9 +91,8 @@ c$split sstax
       c(190) = 0.d0
       c(198) = 0.d0
       c(199) = 0.d0
-      c(195) = 0.d0
       wagetx = 0.d0
-      hins   = 0.d0
+
       d17 = d(17)
 
 c medicare tax based on earnings net of employer portion.
@@ -104,7 +101,7 @@ c medicare tax based on earnings net of employer portion.
       addmtx = 0.d0
       do i=1,4
          do k=1,2
-            if(i.ne.2) e=e+h(law,i)*d(j(i,k))
+            e=e+h(law,i)*d(j(i,k))
          enddo
       enddo
       if(law.ge.2013) then 
@@ -115,8 +112,9 @@ c medicare tax based on earnings net of employer portion.
       c(180) = addmtx
 
 c Loop over taxpayer and spouse separately
-      xoasdi=0.d0
+
       do k=1,2
+
          if(k.eq.1) d(17) = d(17)-d(216)
          if(k.eq.2) d(17) = d(216)
          do i=1,4
@@ -127,36 +125,34 @@ c Loop over taxpayer and spouse separately
 c OASDI
      
          e = 0.d0
+         oasdi  = 0.d0
          do i=1,4
-            if(i.eq.3) cycle
-            el=e
-            e = e + d(j(i,k))*h(law,i)
+            e = e + d(j(i,k))
             if(i.eq.1) then
                erate=2.d0*(trate(law)-hrate(law))
                rateoa(k)=erate
+               if(d(100).lt.0)write(*,*)'e',rateoa(k)
             else
                erate=(strate(law)-shrate(law))
             endif
-            if(e.lt.ssmax(law)) then 
-               tr(i,k)=h(law,i)*d(j(i,k))*erate
-            else
-               tr(i,k)=(ssmax(law)-el)*erate
-               if(i.le.2) then 
-                  xcess=e-ssmax(law)
-                  xoasdi=xoasdi+xcess*erate/2.d0
-               endif
+            tr(i,k) = h(law,i)*d(j(i,k))*erate
+            oasdi = oasdi + tr(i,k)
+            if(e*h(law,i).gt.ssmax(law)) then
+               ref = (e*h(law,i)-ssmax(law))*erate
+               tr(i,k) = tr(i,k) - ref
+               oasdi = oasdi - ref
+               rateoa(k) = 0.d0
                exit
             endif
          enddo
+
 c Health Insurance
 
          e = 0.d0
+         hins  = 0.d0
          do i=1,4
-            if(i.eq.3) cycle
             e = e + d(j(i,k))
             erate = h(law,i)*shrate(law)
-            eratehi(k)=erate
-c            write(*,*)'e',int(e),erate,h(law,i),shrate(law)
             if(i.eq.1) ratehi(k)=erate
             th(i,k) = d(j(i,k))*erate
             hins  = hins + th(i,k)
@@ -168,50 +164,46 @@ c            write(*,*)'e',int(e),erate,h(law,i),shrate(law)
                exit
             endif
          enddo
+         if(d(100).lt.0) then
+         write(*,*)'r',rateoa
+         write(*,*)'t',trate(law),hrate(law)
+         write(*,*)'h',hshare
+         endif    
 
 
 c c198,c199 = se tax for business tax deduction qbi/prof
-c We think qbi is exempt from seca.
 c c175 = self employment tax (no addmtx)
 c c75 =  total fica (no addmtx)
 c c190 = taxpayer share of fica (tfica) with addmtx
-c c195 = fica above ssmax plus fica on 1040 (for iatax)
+
          wagetx = wagetx + tr(1,k) + th(1,k)
          c(175) = c(175) + tr(2,k) + th(2,k)
          c(198) = c(198) + tr(3,k) + th(3,k) 
          c(199) = c(199) + tr(4,k) + th(4,k)
       enddo
+      
       do k=1,2
          c(147+k)=rateoa(k)+ratehi(k)
+         if(d(100).lt.0.)write(*,*)'c',k,c(147+k),rateoa(k),ratehi(k)
          if(d(11).gt.1) hshare=d(85)/d(11)
          c(150)=hshare*c(148)+(1-hshare)*c(149)           
       enddo
+
       c(175) = c(175) + c(198) + c(199)
-      c( 80) = addmtx
       c( 75) = c(175) + wagetx + addmtx
       c(190) = c(175) + wagetx/2.d0 + addmtx
-      c(195) = xoasdi + hins + addmtx
 c c183/4 = taxpayer share of fica by husband/wife
       do i=1,4
          c(183) = g(i)*(tr(i,1) + th(i,1)) + c(183)
          c(184) = g(i)*(tr(i,2) + th(i,2)) + c(184)
       enddo
-      d(17) = d17
-c      write(*,*)'a',int(addmtx),int(xoasdi/2.),int(hins/2.)
-c     & ,int((addmtx+xoasdi+hins)/2.d0)
 
-      if(d(100).eq.-1) then 
-         write(*,*)
-         write(*,*) 'oasdi taxpayer,spouse'
-         do i=1,4
-            write(*,*) int(tr(i,1)),int(tr(i,2))
-         enddo
-         write(*,*)
-         write(*,*)'hins taxpayer,spouse'
-         do i=1,4
-            write(*,*) int(th(i,1)),int(th(i,2))
+      if(d(100).lt.0) then
+         do k=1,2
+            write(*,*)'c148-150',(sngl(c(ii)),ii=148,150)
          enddo
       endif
+      d(17) = d17
       return
       end
 
@@ -319,14 +311,13 @@ c
      & 11*.15300/
 
       end 
-c$split law60
-      subroutine law60(data,lawyr)                                              
 c                                                                               
 c                                                                               
 c    ******************************************************************         
 c              1960 to 1979 Law   (1979 law is not used)                        
 c    ******************************************************************         
 c                                                                               
+      subroutine law60(data,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       dimension ebs(1971:1979),ebm(1971:1979),ebh(1971:1979),                   
@@ -354,8 +345,7 @@ c
      &pgen,rgen,c143,c144,c145,c146,c147,c148,c149,c150,                        
      &c151,c152,c153,taxaft,taxnoa,c156,c157,c158,c159,c160,                    
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
-     &c171,c172,c173,c174,c175,c176,zbrst,comadd(26),child,
-     &comadd2(51)                            
+     &c171,c172,c173,c174,c175,c176,zbrst,comadd(78)                            
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       data ebs/6*38000.,2*40200.,41500./                                        
@@ -548,11 +538,14 @@ c     & exemps = exemps + 1
       elseif (lawyr.le.1963) then                                               
         zbr=min(1000.0d0/sepret,.1*agix)                                        
       endif                                                                     
+
+c Additional Allowance for low incomes      
       if(lawyr.eq.1970) then
-        zbradd=900.d0-100d0*exemps
-        zbrpo=max(0.d0,.5d0*(agi-(1100.d0+625d0*exemps)))
-        zbr=zbr+max(0.d0,zbradd-zbrpo)
-      endif 
+         zbradd=900.d0-100d0*exemps
+         zbrpo=max(0.d0,.5d0*(agi-(1100.d0+625d0*exemps)))
+         zbr=zbr+max(0.d0,zbradd-zbrpo)
+      endif
+
 c zbrst for state purposes                                                      
       zbrst = zbr                                                               
 c  deduc calculated to be the greater of total allowed                          
@@ -561,12 +554,12 @@ c  data(4) fixes the itemizer status of the individual for marginal
 c  tax rate calculations if the value is -1 or -2                               
       cded = 0.                                                                 
       excess = 0.                                                               
-c      if(data(4).eq.-1.) zbr = 0.                                              
-c      if(data(4).eq.-2.) deduc = 0.                                            
+      if(data(4).eq.-1.) zbr = 0.                                              
+      if(data(4).eq.-2.) deduc = 0.
       taxy=0.                                                                   
-      pzbr=0                                                                    
+      pzbr=0       
       if (lawyr.ge.1977) then                                                   
-        if (deduc.gt.zbr) then                                                  
+        if (deduc.gt.zbr.or.data(4).eq.-1) then                                                  
           cded=1.                                                               
           excess = deduc - zbr                                                  
         endif                                                                   
@@ -577,24 +570,25 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
            if (cded.gt.0.) tmp105 = max(tmp105,deduc)                           
            add105 = max(0.0d0,zbr-tmp105)                                       
         endif                                                                   
-        yad = agi - deduc + zbr                                                 
+        yad = agi - deduc + zbr                                               
         taxy = agi - excess - amex + add105                                     
         if(taxy.lt.0) zbr = max(0.0d0,zbr + taxy)                               
         if(taxy.lt.0.and.zbr.gt.0) pzbr=1                                       
         taxy = max(0.0d0,taxy)                                                  
         taxinc = max(0.0d0, agi - excess - zbr - amex)                          
       else                                                                      
-        yad = agi - deduc                                                       
-        if (deduc.gt.zbr) then                                                  
+        yad = agi - deduc
+        if (deduc.gt.zbr.or.data(4).eq.-1) then   
           cded = 1.                                                             
           taxinc = max(0.0d0,agi-deduc-amex)                                    
         else                                                                    
           deduc=0.                                                              
           cded=0.                                                               
-          taxinc = max(0.0d0,agi-zbr-amex)                                      
+          taxinc = max(0.0d0,agi-zbr-amex)           
         endif                                                                   
       endif                                                                     
-c                                                                               
+      write(0,*)'d1',sngl(data(4)),data(4).eq.-1,sngl(deduc),
+     & sngl(zbr),int(cded)                                                                               
       deducp = deduc                                                            
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
@@ -602,12 +596,15 @@ c
       else                                                                      
          nfile1 = nfile                                                         
       endif                                                                     
-c Don't itemize unless this is a benefit                                        
+c Don't itemize unless this is a benefit
+      if(data(4).ge.0) then
       if(cded.gt.0.and.taxinc.le.0.and.agi-amex-zbr.le.0) then                  
          cded = 0.                                                              
          deduc= 0.                                                              
          excess =0.                                                             
-      endif                                                                     
+      endif           
+      endif     
+       write(*,*)'d2',int(cded)
 c  Tax table calls                                                              
       if (lawyr .le. 1963)                                                      
      &    call tax62(regtax,regrat,nfile1,taxinc)                               
@@ -1111,6 +1108,7 @@ c Capital Gains are preferance items for the AMT since 1979
       if (lawyr.ge.1979) then                                                   
             alminy = agi-amex-excess-zbr+capded+(1.-caprat)*                    
      &                  data(18)+data(116)                                      
+            if(extnd(68).ne.0) alminy=max(0.0d0,alminy+extnd(68))
             almtax = .1*(max(alminy-20000./sepret,0.0d0))+                      
      &               .1*(max(alminy-60000./sepret,0.0d0))+                      
      &               .05*(max(alminy-100000./sepret,0.0d0))                     
@@ -1159,12 +1157,11 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
-c$split law79
-      subroutine law79(data,lawyr)                                              
 c    ***************************************************************************
 c             1979 to 1986 Law                                                  
 c    ***************************************************************************
 c                                                                               
+      subroutine law79(data,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim               
@@ -1196,8 +1193,7 @@ c
      &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,                        
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
-     &c171,c172,c173,c174,c175,c176,zbrst,comadd(26),child,
-     &comnadd1(51)                            
+     &c171,c172,c173,c174,c175,c176,zbrst,comadd(78)                            
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./                          
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./                          
       data ebs/2*40200.,3*41500./                                               
@@ -1402,8 +1398,8 @@ c
       if (lawyr.eq.1985) charni = .5*char                                       
       if(extnd(55).gt.0) charni = 0.                                            
       if (lawyr.eq.1986) charni = char                                          
-c     if(data(4).eq.-1) zbr = 0.                                                
-c     if(data(4).eq.-2) deduc = 0.                                              
+      if(data(4).eq.-1) zbr = 0.                                                
+      if(data(4).eq.-2) deduc = 0.                                              
       deducp = deduc                                                            
       if (lawyr.le.1981) then                                                   
         if (deduc.gt.zbr) then                                                  
@@ -1413,8 +1409,8 @@ c     if(data(4).eq.-2) deduc = 0.
           deduc = 0.                                                            
         endif                                                                   
       else                                                                      
-        if((deduc+char.gt.zbr+charni.and.data(4).ge.0).or.data(4).eq.-1)        
-     &    then                                                                  
+        if((deduc+char.gt.zbr+charni+.1.
+     &     and.data(4).ge.0).or.data(4).eq.-1) then                                                                  
            cded = 1.                                                            
            deduc = deduc + char                                                 
            deducp = deduc                                                       
@@ -1440,13 +1436,15 @@ c  dependent limitations
       taxinc = agi-excess-amex-zbr-charni+add105                                
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
-c Don't itemize unless this is a benefit...                                     
+c Don't itemize unless this is a benefit...
+      if(data(4).ge.0) then                                      
       if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr-charni.le.0) then           
          cded = 0                                                               
          deduc= 0                                                               
          char = charni                                                          
          excess=0.                                                              
-      endif                                                                     
+      endif   
+      endif                                                                  
 c     Regular tax                                                               
       if (lawyr.le.1978) call tax77(taxinc,sepret,nfile,regrat,regtax)          
       if (in(lawyr,1979,1981))                                                  
@@ -1484,28 +1482,7 @@ c IRA marginal rate
      &data(29).ge.iralim) then                                                  
          pira=1.                                                                
          rira = -rgrate                                                         
-      endif    
-      pgen=0.d0
-      rgen=0.d0                                                                 
-c General Credit
-      if(lawyr.ge.1976.and.lawyr.le.1978) then
-          gencr=max(35.*exemps,min(180.0d0,.02*taxinc))                                                               
-      endif
-
-      if (lawyr.ge.1976.and.lawyr.le.1978.and.tax.gt.0) then
-        if(mstat.eq.2.or.mstat.eq.5) then
-            if(.02*(taxinc-3200.).lt.180.and.gencr.gt.35.*exemps) then
-               pgen=1
-               rgen=.02*100*(1.-pchar*.5)
-            endif
-        else
-            if(.02*(taxinc-2200.).lt.180.d0/sepret.and.gencr.gt.
-     &  35*exemps) then
-               pgen=1
-               rgen=.02*100*(1.-pchar*.5)
-            endif
-        endif
-      endif
+      endif                                                                     
 c marginal rate on agi changes                                                  
       ragi=rgrate                                                               
 c Medical deduction marginal rate                                               
@@ -1786,6 +1763,13 @@ c     Polical campaign credit
       invest = data(33)                                                         
       jobs = data(37)                                                           
       energy = data(38)                                                         
+      gencr = 0.
+      if(lawyr.eq.1975) then
+        gencr = 30.*exemps
+      else if(lawyr.ge.1976.and.lawyr.le.1978) then
+        gencr = max (35.*exemps, min(180.0d0,.02*taxinc))
+      endif
+      if(data(100).lt.0)write(*,*)'gencr',gencr
       if (lawyr.le.1983) then                                                   
          credit = chcr+candid+elder+data(36)+energy+invest+                     
      &            data(34)+jobs+data(40)+gencr                                        
@@ -1879,6 +1863,7 @@ c        credm  = chcr + candid + elder + data(38)
          if (lawyr.ge.1979) then                                                
            alminy = agi-amex-excess-zbr+capded+(1.-caprat)*                     
      &                  data(18)+data(116)                                      
+           if(extnd(68).ne.0)alminy=max(0.0d0,alminy+extnd(68))
            almtax = .1*(max(alminy-20000./sepret,0.0d0))+                       
      &              .1*(max(alminy-60000./sepret,0.0d0))+                       
      &              .05*(max(alminy-100000./sepret,0.0d0))                      
@@ -1916,7 +1901,7 @@ c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat
             credm = chcr + candid + elder +data(38)- taxbc                      
          else                                                                   
             credm = 0.                                                          
-         endif   
+         endif                                                                  
 c         credm = chcr+candid+elder+data(38)                                    
          if(data(155).gt.0) then                                                
           addmin = max(0.0d0,(data(81)-offset)*.15)                             
@@ -2013,8 +1998,6 @@ c  refundable portion of the EITC
       return                                                                    
       end                                                                       
 c ******************************************************************************
-c$split law87
-      subroutine law87(data,lawyr)                                              
 c ******************************************************************************
 c   Tax years 1986-2023, includes changes in the Tax Reform Acts of             
 c   1986 and 97. (updated 04/15/21)                                             
@@ -2024,6 +2007,7 @@ c   lawend = 2021
 c ******************************************************************************
 c ******************************************************************************
 c                                                                               
+      subroutine law87(data,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       common /xndxac/ xndxa(1981:2023)                                          
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -2046,16 +2030,16 @@ c
      8chcred,disab,amex,ssa,tax2, telcr,capinc,tamt1,tamt2,bp,                  
      9dagidw,hoperf,chcr1,wpaycr,dyeic,tenpct,misc,alminc,almrat,regrat,        
      &pded,rded,pexem,rexem,pssa,rssa,pira,rira,pdical,rdical,                  
-     1pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,                  
-     2prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,            
-     3pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,                      
-     4amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,               
-     5rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,             
-     6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
-     7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
-     8ptded,ssearn,sstax1,sstax2,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,setxsstb,setxprof,c200,
-     1sttaxr,t08crd,ssexcl,child,comadd(51)                                                                
+     &pchar,rchar,pcht,rcht,pchild,rchild,peic,reic,palm,ralm,                  
+     &prent,rrent,pmisc,rmisc,pcasu,rcasu,pdisab,rdisab,psave,rsave,            
+     &pxmp,rxmp,c133,c134,pold,rold,taxbca,xl38,xl39,xl40,                      
+     &amtnon,oldcr,paddcr,raddcr,pedu,redu,xitamt,hope,life,c150,               
+     &rent,ymod,taxng,taxaft,taxnoa,taxnon,sch10,sch20,sch25,pdedy,             
+     &bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
+     &amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
+     &dedbus,ssearn,sstax1,sstax2,rmear,cares,rcare,eicme,addamt,tfica,         
+     &ptcr,pptcr,rptcr,secded,c195,c196,chcrst,setxprof,setxsstb,c200,
+     &sttaxr,comadd(54)                                                                
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension data(255),eapct(2001:2023),exclds(1990:2023)                    
       dimension bbrack(3,1987:2023),almsep(1990:2023),amtsep(1990:2023)         
@@ -2089,11 +2073,11 @@ c
       data phctch/6*200000.d0/                                                  
       data phctcm/6*400000.d0/                                                  
       data phin/                                                                
-     8   157500.d0,160700.d0,163300.d0,164900.d0,170050.d0,182100.d0,                   
-     8   315000.d0,321400.d0,326600.d0,329800.d0,340100.d0,364200.d0/                   
+     1   157500.d0,160700.d0,163300.d0,164900.d0,170050.d0,182100.d0,                   
+     2   315000.d0,321400.d0,326600.d0,329800.d0,340100.d0,364200.d0/                   
       data phout/                                                               
-     8   207500.d0,210700.d0,213300.d0,214900.d0,220500.d0,232100.d0,                            
-     8   415000.d0,421400.d0,426600.d0,429800.d0,440100.d0,464200.d0/                             
+     1   207500.d0,210700.d0,213300.d0,214900.d0,220500.d0,232100.d0,                            
+     2   415000.d0,421400.d0,426600.d0,429800.d0,440100.d0,464200.d0/                             
       data zbrmin/4*500.d0,550.d0,5*600.d0,650.d0,3*700.d0,                     
      & 3*750.d0,2*800.d0,2*850.d0,  900.d0,4*950.d0,2*1000.d0,                  
      & 4*1050.d0, 5*1100.d0/                                                    
@@ -2526,7 +2510,7 @@ c Interest deduction
       xmov = data(26)
       sttaxr=0.d0                                                           
       if (lawyr.ge.1994) xmov = 0                                               
-      if(lawyr.le.2017) then                                                    
+      if(int(extnd(8)).eq.0.and.lawyr.le.2017) then                                                    
          sttax = data(50)                                                       
          if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,data(52))        
          deduc1 = char+sttax+data(51)+data(54)+data(56)+                        
@@ -2548,7 +2532,6 @@ c Motor Vehicle tax is a part of itemized deductions
       if(lawyr.eq.2009.or.lawyr.eq.2010) deduc1 = deduc1+data(55)               
       dedint = data(56)+busint+persin                                           
       deduc2 = casu+edical+data(53)                                             
-c      write(16,*) 'deduc1 deduc2 in fed',deduc1,deduc2                         
                                                                                 
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
@@ -2589,7 +2572,6 @@ c Pease Limitations; no limitations 2018+
          endif                                                                  
          dedphs = min(dlim1,dlim2)                                              
          deduc1 = deduc1 - dedphs                                               
-c       write(16,*) 'deduc1 after phaseout in fed',deduc1                       
                                                                                 
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1                           
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pdedy = 1                          
@@ -2766,39 +2748,78 @@ c taxable income
         else                                                                    
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))             
+                                                                                
         endif                                                                   
       endif                                                                     
-      taxinc = taxin1
-      ptded = 0.d0                                                             
+      taxinc = max(0.0d0,taxin1) 
+      dedbus = 0.d0                                                             
 c 2018+ pass-through income qualifies for 20% deduction                         
-c income after fica and phaseout for sstb + scorp only
-      if(lawyr.ge.2018) then 
-        ptqbi  =max(0.d0,data(211))+max(0.d0,data(214))
-        ptsst  =max(0.d0,data(212))+max(0.d0,data(215))
-        ptfica =.5d0*(setxprof)
-        ptinc  =data(213)+ptqbi+ptsst-ptfica
-        ptstrt =phin(lawyr,int(data(7)))
-        if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
-        ptexcs =taxinc-ptstrt
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
-        ptlim  =max(0.d0,.2d0*(taxinc-capgn))
-        ptded  =.2d0*ptinc*(1.d0-perc)
-        ptded  =min(ptded,ptlim)
-        taxinc=taxinc-ptded
-      endif
+      if(lawyr.ge.2018) then                                                    
+        nunmar = 1                                                              
+        if(data(2).eq.2) nunmar = 2                                             
+        if(lawyr.le.lawend) then                                                
+             phin1 = phin(lawyr,nunmar)                                         
+             phout1 = phout(lawyr,nunmar)                                       
+             if(lawyr.eq.2019.and.sepret.eq.2) then                             
+               phin1 = 160725.d0                                                
+               phout1 = 210725.d0                                               
+             endif                                                              
+        else                                                                    
+             phin1 = phin(lawend,nunmar)*xndx/xndxa(lawend)                     
+             phout1 = phout(lawend,nunmar)*xndx/xndxa(lawend)                   
+        endif                                                                   
+        cgain = max(0.d0,capgn)+data(176)                                       
+        sstbde = 0.d0                                                           
+        qbided = 0.d0                                                           
+c QBI  w/o phase-out                                                            
+        d211 = max(0.0d0,data(211))+max(0.0d0,data(214))                        
+c SSTB w phase out                                                              
+        d212 = max(0.0d0,data(212))+max(0.0d0,data(215))                        
+c                                                                               
+        if(d212.gt.0.d0.or.data(213).gt.0.d0) then                              
+c data(213) S-Corp income                                                       
+           sstb = data(213)                                                     
+           if(d212.gt.0.d0) then                                                
+              sstb = sstb + max(0.d0,d212 - .5*setxsstb)                     
+           endif                                                                
+c           write(0,*) 'sstb setxsstb',sstb,setxsstb                                              
+c           write(0,*) 'taxinc phin1 phout1',taxinc,phin1,phout1                
+c  sstb specified service trade or business                                     
+c  where principal asset is the reputation or skill                             
+           perc1 = min(1.d0,max(0.d0,(taxinc - phin1)/(phout1 - phin1)))        
+           perc2 = 1-perc1                                                      
+           sstb = sstb*perc2                                                    
+c           write(0,*) 'perc1 perc2 sstb',perc1,perc2,sstb                      
+                                                                                
+           sstbde = .2*sstb                                                     
+c           write(0,*) '1 sstbde',sstbde                                         
+c           sstbde = sstbde*perc2                                                
+c          write(0,*) '2 sstbded',sstbde                                        
+        endif                                                                   
+        if(d211.gt.0.d0) then                                                   
+c  qbi  all other pass-through businesses                                       
+           qbi = max(0.d0,d211 - .5*setxprof)                                
+c          write(0,*) 'qbi,d211,setxprof',qbi,d211,setxprof                                         
+           qbided = .2d0*qbi                                                    
+        endif                                                                   
+        dedbus = min(sstbde+qbided,.2*max(0.d0,taxinc - cgain)) 
+        taxinc = max(0.d0, taxinc - dedbus)                                     
+      endif 
       secded = 0.                                                               
       if (mstat.eq.2) then                                    
          wife = max(0.0d0,min(data(85),data(86)))                               
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c Don't itemize unless this is a benefit                                        
+c Don't itemize unless this is a benefit
+      if(data(4).ge.0) then                                         
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
      &             data(4).eq.-2)then                                           
          cded = 0.                                                              
          deduc= 0.                                                              
          edical = 0.                                                            
-      endif                                                                     
+      endif                 
+      endif                                                    
 c  surtax on 15% rate savings, only for 1988-90                                 
 c  difference4                                                                  
       rsave = 0.                                                                
@@ -2895,6 +2916,8 @@ c rexem- additional rate because of exemptions phaseout
       rexem= 0.                                                                 
       if(pexem.eq.1.) rexem =                                                   
      &  dagidw*rgrate*.02*exema*xmp/(2500./sepret)                              
+c      write(*,*) 'rexem dagidw rgrate .02*exema*xmp/(2500./sepret)',           
+c     &rexem, dagidw, rgrate, .02*exema*xmp/(2500./sepret)                      
 c rded- additional rate because of itemized deduction phaseout                  
       rded = 0.                                                                 
       pded1=0                                                                   
@@ -3090,7 +3113,7 @@ c          alminy = max(0.0d0,agi -deducp -data(153)+data(116) +addprf)
           endif                                                                 
           alminy = max(0.0d0,agi + data(116)+ addprf)                           
           if (data(4).eq.1.and.taxinc.eq.0.and.xitamt.gt.0)                     
-     &    alm iny = max(0.0d0,agi-xitamt-data(22)+data(81)+data(116))            
+     &    alminy = max(0.0d0,agi-xitamt-data(22)+data(81)+data(116))            
          endif                                                                  
         endif                                                                   
       endif                                                                     
@@ -3110,7 +3133,7 @@ c Separate return: additional income 1990 +
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
 c QBI deduction starts in 2018                                                  
-      if(lawyr.ge.2018) alminy=max(0.0d0,alminy-ptded)                         
+      if(lawyr.ge.2018) alminy=max(0.0d0,alminy-dedbus)                         
       pref = max(0.0d0,addprf-zbr)                                              
 c Exclusion Phase-out                                                           
       phaout = .25*max(0.0d0,alminy-phase)                                      
@@ -3410,7 +3433,7 @@ c        if(d17.gt.0.and.lawyr.ge.2018) then
      &+earnww/2                                                                 
          endif                                                                  
          child = max(0.0d0,min(child,earnh,earnw))                              
-      endif
+      endif                                                                     
       chr = 0.                                                                  
       if(lawyr.le.2002) then                                                    
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
@@ -3432,7 +3455,8 @@ c        if(d17.gt.0.and.lawyr.ge.2018) then
 c 2021 chcr is refundable                                                       
       chcr = chr*child 
       chcrst = chcr
-                                               
+c      write(0,*) 'agi chcr chr child',agi,chcr,chr,child                       
+                                                                                
 c Indicator for Child Care Credit Phaseout!                                     
       pchild = 0.                                                               
       rchild=0.                                                                 
@@ -3470,19 +3494,8 @@ c      elder = data(32)
        endif                                                                    
        elder = .15*max(0.0d0,eldlim-(.5*exagi+data(91)-ssagi))                  
       endif                                                                     
-c    EARNED INCOME TAX CREDIT  
-                                                       
-      call eitcr(data,lawyr,agi,earny,earncr,rtbs)             
-c replace following lines with call to eicage
-      if(data(8).eq.0.d0) then
-        eicf=0.d0             
-        iageeic=25
-        if(lawyr.eq.2021) iageeic=19
-        if(in(int(data(205)),iageeic,65)) eicf=1.d0
-        if(in(int(data(206)),iageeic,65)) eicf=1.d0
-        if(data(205)+data(206).eq.0.d0)   eicf=1.d0
-        earncr=eicf*earncr
-      endif
+c    EARNED INCOME TAX CREDIT                                                   
+      call eitcr(data,lawyr,agi,earny,earncr,rtbs    )                          
 c  New credits from TRA97                                                       
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          
@@ -3527,7 +3540,7 @@ c TCJA 2018+ $500 credit for qualifying
 c dependents other than qualifying children                                     
          if(lawyr.ge.2018) then                                                 
            odcred = 500*max(0.d0,data(8)-ideps)                                 
-           if(lawyr.le.2020.or.lawyr.ge.2022) precrd=precrd+odcred                           
+           if(lawyr.le.2020) precrd = precrd + odcred                           
            if(lawyr.eq.2021) then                                               
 c 2021 Biden's American Rescue Plan Act                                         
 c data(210) - number of children under 6 y.o.                                   
@@ -3840,7 +3853,7 @@ c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
 c max for aditional child tax credit -- refch	
           refch = 1400.d0                                                       
           if(lawyr.eq.2022) refch = 1500.d0 
-          if(lawyr.eq.2023) refch = 1600.d0
+          if(lawyr.eq.2023) refch = 1600.d0	  
           xl5 = min(precrd - chcred,refch*ideps)                                
           xl8 = tenpct                                                          
           if(ideps*refch.lt.4200.d0) then                                       
@@ -3910,22 +3923,22 @@ c 2014+ Premium Tax Credit (form 8962)
 c        write(0,*) 'federal poverty level family size',fedpov,family 
         hagi = agi+data(91)-ssagi+data(41)+data(221)
         perc = 100*hagi/fedpov
-        if(perc.gt.300.d0.and.perc.lt.400) then
+	if(perc.gt.300.d0.and.perc.lt.400) then
           figure = .095d0
           rptcr = figure*100
-        else if(perc.le.300.d0.and.perc.ge.133) then
+	else if(perc.le.300.d0.and.perc.ge.133) then
           figure = .03d0+(perc-133.d0)*.065d0/167.d0
-c         rptcr = figure*perc*.065d0/167.d0
+c	  rptcr = figure*perc*.065d0/167.d0
           rptcr = -.0218 + (.07784/fedpov)*hagi
         else if(perc.lt.133) then
           figure = .02d0
-          rptcr = figure*100
+	  rptcr = figure*100
         endif
 c       write(0,*) 'perc hagi figure',perc,hagi,figure
         if(perc.lt.400.d0) then
-           premium = data(222)
+	   premium = data(222)
            hiphase = figure*hagi
-           ptcr = data(222) - hiphase 
+	   ptcr = data(222) - hiphase 
 c          write(0,*) 'hiphase',hiphase
 c          write(0,*) 'premium',premium
 c          write(0,*) 'ptcr',ptcr
@@ -4056,22 +4069,8 @@ c      taxsoi = taxaft - eitc + rrcred
       crdnon=credit                                                             
       taxnon=max(0.0d0,taxbc+almtax-crdnon)                                     
       if(extnd(53).eq.data(100).and.data(100).ne.0) call prntdc(data)           
-c 2008 recovery rebate pages 62-63 of 
-c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
-      t08crd=0.d0
-      if(lawyr.eq.2008) then
-        c08y=data(11)+data(91)
-        if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
-           b08po=.05d0*max(0.d0,agi-75000.d0*data(7))
-           b08crd=min(max(0.d0,taxbc),600.d0*data(7))
-           c08crd=300.d0*data(208)
-           t08crd=max(0.d0,b08crd+c08crd-b08po)
-           tax=tax-t08crd
-        endif
-      endif
       return                                                                    
       end                                                                       
-c$split prntdc
       subroutine prntdc(d)                                                      
       implicit double precision(a-h,o-z)                                        
       dimension d(255)                                                          
@@ -4096,8 +4095,6 @@ c      if(krec.ge.10) stop 10
 300   format('  st',12i8,31(/))                                                 
       return                                                                    
       end                                                                       
-csplit tax62
-      subroutine tax62(tax,rate,nfile,taxinc)                                   
 c                                                                               
 c   ****************************************************************************
 c     TAX TABLE COMPUTATIONS and XYZ TAX TABLES 1960 to 2001                    
@@ -4105,6 +4102,7 @@ c   ****************************************************************************
 c                                                                               
 c   Calculate regular taxes 1960-63                                             
 c                                                                               
+      subroutine tax62(tax,rate,nfile,taxinc)                                   
       implicit double precision (A-H,O-Z)                                       
       common /tab62/ toptab(77),tmrtab(77),acctab(78),ibeg(3)                   
       itab=ibeg(nfile)                                                          
@@ -4118,11 +4116,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax64
-      subroutine tax64(tax,rate,nfile,taxinc)                                   
 c                                                                               
 c   Calculate regular taxes 1964                                                
 c                                                                               
+      subroutine tax64(tax,rate,nfile,taxinc)                                   
       implicit double precision (A-H,O-Z)                                       
       common /tab64/ toptab(91),tmrtab(91),acctab(92),ibeg(3)                   
       itab=ibeg(nfile)                                                          
@@ -4136,11 +4133,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax70
-      subroutine tax70(tax,rate,nfile,taxinc)                                   
 c                                                                               
 c   Calculate regular taxes 1965-1970                                           
 c                                                                               
+      subroutine tax70(tax,rate,nfile,taxinc)                                   
       implicit double precision (A-H,O-Z)                                       
       common /tab70/ toptab(86),tmrtab(86),acctab(87),ibeg(3)                   
       itab=ibeg(nfile)                                                          
@@ -4154,11 +4150,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax74
-      subroutine tax74(tax,rate,nfile,sepret,taxinc)                            
 c                                                                               
 c   Calculate regular taxes 1971-1976                                           
 c                                                                               
+      subroutine tax74(tax,rate,nfile,sepret,taxinc)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab74/ toptab(86),tmrtab(86),acctab(87),ibeg(3)                   
       integer sepret                                                            
@@ -4173,11 +4168,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split rtax77
-      subroutine rtax77(tax,rate,nfile,sepret,taxinc)                           
 c                                                                               
 c   Calculate regular taxes 1977-78                                             
 c                                                                               
+      subroutine rtax77(tax,rate,nfile,sepret,taxinc)                           
       implicit double precision (A-H,O-Z)                                       
       common /l6077/ toptab(89),tmrtab(89),acctab(90),ibeg(3)                   
       integer sepret                                                            
@@ -4192,11 +4186,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split rtax79
-      subroutine rtax79(tax,rate,nfile,sepret,taxinc)                           
 c                                                                               
 c   Calculate regular taxes 1979                                                
 c                                                                               
+      subroutine rtax79(tax,rate,nfile,sepret,taxinc)                           
       implicit double precision (A-H,O-Z)                                       
       common /l6079/ toptab(52),tmrtab(52),acctab(53),ibeg(3)                   
       integer sepret                                                            
@@ -4211,11 +4204,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax77
-      subroutine tax77 (taxinc,sepret,nfile,rate,tax)                           
 c                                                                               
 c    Second set of Tax table lookup for 1977 and 1978                           
 c                                                                               
+      subroutine tax77 (taxinc,sepret,nfile,rate,tax)                           
       implicit double precision (A-H,O-Z)                                       
       common /tab77/  ibeg(3),iend(3),toptab(83),tmrtab(83),                    
      &                     acctab(83)                                           
@@ -4238,11 +4230,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax79
-      subroutine tax79(taxinc,sepret,nfile,rate,tax)                            
 c                                                                               
 c     Tax table lookup for 1979-1981                                            
 c                                                                               
+      subroutine tax79(taxinc,sepret,nfile,rate,tax)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab79/  toptab(52),tmrtab(52),acctab(53),ibeg(3)                  
       integer sepret                                                            
@@ -4257,11 +4248,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax82
-      subroutine tax82(taxinc,sepret,nfile,rate,tax)                            
 c                                                                               
 c     Tax table lookup for 1982                                                 
 c                                                                               
+      subroutine tax82(taxinc,sepret,nfile,rate,tax)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab82/  toptab(43),tmrtab(43),acctab(44),ibeg(3)                  
       integer sepret                                                            
@@ -4276,11 +4266,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax83
-      subroutine tax83(taxinc,sepret,nfile,rate,tax)                            
 c                                                                               
 c     Tax table lookup for 1983                                                 
 c                                                                               
+      subroutine tax83(taxinc,sepret,nfile,rate,tax)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab83/  toptab(46),tmrtab(46),acctab(47),ibeg(3)                  
       integer sepret                                                            
@@ -4295,11 +4284,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax84
-      subroutine tax84(taxinc,sepret,nfile,rate,tax)                            
 c                                                                               
 c     Tax table lookup for 1984-1986                                            
 c                                                                               
+      subroutine tax84(taxinc,sepret,nfile,rate,tax)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab84/  toptab(49),tmrtab(49),acctab(50),ibeg(3)                  
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -4317,11 +4305,10 @@ c
       if(tax.le.0) rate=0.                                                      
       return                                                                    
       end                                                                       
-c$split tax87
-      subroutine tax87(taxinc,sepret,nfile,rate,tax,data)                       
 c                                                                               
 c     Tax table lookup for 1987 incorporates 28% max rate on gains.             
 c                                                                               
+      subroutine tax87(taxinc,sepret,nfile,rate,tax,data)                       
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       common /tab87/  toptab(18),tmrtab(18),acctab(19),ibeg(3)                  
@@ -4366,11 +4353,10 @@ c
       endif                                                                     
       return                                                                    
       end                                                                       
-c$split tax88
-      subroutine tax88(taxinc,sepret,nfile,rate,tax)                            
 c                                                                               
 c     Tax table lookup for 1988 to 1990                                         
 c                                                                               
+      subroutine tax88(taxinc,sepret,nfile,rate,tax)                            
       implicit double precision (A-H,O-Z)                                       
       common /tab88/   toptab(9),tmrtab(9),acctab(10),ibeg(3)                   
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -4388,11 +4374,10 @@ c
       if (tax.le.0.) rate = 0.                                                  
       return                                                                    
       end                                                                       
-c$split tax91
-      subroutine tax91(taxinc,sepret,nfile,rate,tax,data,regtax)                
 c                                                                               
 c     Tax table lookup for 1991 incorporates 28% max rate on gains.             
 c                                                                               
+      subroutine tax91(taxinc,sepret,nfile,rate,tax,data,regtax)                
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)                  
@@ -4455,14 +4440,13 @@ c      blowup = xndx/1.124
       endif                                                                     
       return                                                                    
       end                                                                       
-c$split tax93
-      subroutine tax93                                                          
-     &(taxinc,sepret,nfile,regrat,tax,data,tax36,surtax,short,regtax)           
 c                                                                               
 c   ****************************************************************************
 c    Clinton tax increases for tax year 1993                                    
 c   ****************************************************************************
 c                                                                               
+      subroutine tax93                                                          
+     &(taxinc,sepret,nfile,regrat,tax,data,tax36,surtax,short,regtax)           
       implicit double precision (A-H,O-Z)                                       
       dimension data(255)                                                       
       common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)                   
@@ -4540,15 +4524,14 @@ c
       if (tax.le.0.) rate = 0.                                                  
       return                                                                    
       end                                                                       
-c$split tax94
-      subroutine tax94                                                          
-     &(taxinc,sepret,nfile,rate,tax,data,tax36,surtax,short,lawyr,              
-     & regtax)                                                                  
 c                                                                               
 c   ****************************************************************************
 c    Clinton tax increases for years beginning in 1994                          
 c   ****************************************************************************
 c                                                                               
+      subroutine tax94                                                          
+     &(taxinc,sepret,nfile,rate,tax,data,tax36,surtax,short,lawyr,              
+     & regtax)                                                                  
       implicit double precision (A-H,O-Z)                                       
       dimension data(255), ibeg(3),toptab(18),tmrtab(18)                        
       common /tab94/ top94(18),tmr94(18),ibeg94(3)                              
@@ -4647,14 +4630,13 @@ c
 c      if (tax.le.0.) rate = 0.                                                 
       return                                                                    
       end                                                                       
-c$split tax97
-      subroutine tax97 (taxinc,sepret,nfile,rate,tax,data,lawyr,brac15,         
-     &                  regtax,taxng,taxltg,ltg)                                
 c                                                                               
 c   ****************************************************************************
 c      TRA97                                                                    
 c   ****************************************************************************
 c                                                                               
+      subroutine tax97 (taxinc,sepret,nfile,rate,tax,data,lawyr,brac15,         
+     &                  regtax,taxng,taxltg,ltg)                                
       implicit double precision (A-H,O-Z)                                       
       double precision ltg                                                      
       dimension data(255), ibeg(3),toptab(18),tmrtab(18)                        
@@ -4839,16 +4821,15 @@ c     comnew(96) =regtax-tax
 c                                                                               
       return                                                                    
       end                                                                       
-      subroutine tax01 (lawyr,taxinc,sepret,nfile,rate,tax,data,brac15,         
-     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25,              
-     &                  addtax)                                                 
-c$split tax01
 c                                                                               
 c                                                                               
 c   ****************************************************************************
 c      TRA2001                                                                  
 c   ****************************************************************************
 c                                                                               
+      subroutine tax01 (lawyr,taxinc,sepret,nfile,rate,tax,data,brac15,         
+     &                  regtax,taxng,taxltg,ltg,sch10,sch20,sch25,              
+     &                  addtax)                                                 
       implicit double precision (A-H,O-Z)                                       
       double precision ltg                                                      
       dimension data(255)                                                       
@@ -5071,14 +5052,23 @@ c Federal Individual Income Tax Rates for 2022
           toptab(i) = top22(i)                         
           tmrtab(i) = tmr22(i)                               
 992       continue                                                              
-      elseif(lawyr.ge.2023) then                                                
-c Federal Individual Income Tax Rates for 2023+                                 
+       elseif(lawyr.eq.2023) then 
+c Federal Individual INcome Tax Rates for 2023
+          do 995 i=1,3                                                          
+          ibeg(i) = ibeg23(i)                                                   
+995       continue                                                              
+          do 996 i=1,24                                                         
+          toptab(i) = top23(i)                         
+          tmrtab(i) = tmr23(i)                               
+996       continue
+      elseif(lawyr.ge.2024) then                                                
+c Federal Individual Income Tax Rates for 2024+                                 
           do 993 i=1,3                                                          
-          ibeg(i) = ibeg22(i)                                                   
+          ibeg(i) = ibeg23(i)                                                   
 993       continue                                                              
           do 994 i=1,24                                                         
-          toptab(i) = top22(i)*xndxa(lawyr)/xndxa(2023)                         
-          tmrtab(i) = tmr22(i)*(1+extnd(76)/100)                                
+          toptab(i) = top23(i)*xndxa(lawyr)/xndxa(2023)                         
+          tmrtab(i) = tmr23(i)*(1+extnd(76)/100)                                
 994       continue                                                              
           do 1001 j = 0,2                                                       
           tmrtab(6+8*j) = tmrtab(6+8*j) + extnd(63)                             
@@ -5173,7 +5163,7 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 40000.d0                                   
           if(lawyr.eq.2021) brac15 = 40400.d0                                   
           if(lawyr.eq.2022) brac15 = 41675.d0   
-          if(lawyr.ge.2023) brac15 = 44625*xndx/xndxa(2023) 
+ 	  if(lawyr.ge.2023) brac15 = 44625*xndx/xndxa(2023) 
       else if(nfile.eq.3) then                                                  
           brac15 = toptab(10)                                                   
           if(lawyr.ge.2013.and.lawyr.le.2017) brac15 = toptab(11)               
@@ -5424,9 +5414,129 @@ c non-gain taxable income for 2004
       endif                                                                     
       comnew(96) = regtax-tax                                                   
       comnew(90) = bp                                                           
+      comnew(152) = at28                                                        
       return                                                                    
       end                                                                       
-c$split eitcr
+c                                                                               
+c   ****************************************************************************
+c    Estate Tax Imputation = comnew(201)                                        
+c   ****************************************************************************
+c      combined estate and gift taxes imputed to capital income over            
+c      $30,000  only for those 65 and over                                      
+c      1985=6.422, 1986=6.658, 1987=7.493, 1988=7.594, 1989=8.745               
+c      1990=11.500, 1991=11.138, 1992=11.143, 1993=12.577, 1994=15.225          
+c      NOTE this module is calibrated only for actual year data 1985-94         
+c                                                                               
+      subroutine estate(data,lawyr)                                             
+      implicit double precision (A-H,O-Z)                                       
+      common /newshr/ comnew(255)                                               
+      dimension data(255),factor(1985:1994)                                     
+      double precision muni,inter                                               
+      data factor /0.18778,0.14226,0.20178,0.19880,0.19890,                     
+     *             0.12190,0.11285,0.12272,0.13201,0.15536/                     
+c                                                                               
+      if (lawyr.lt.1985.or.lawyr.gt.1994) then                                  
+         comnew(201) = 0.                                                       
+         return                                                                 
+      endif                                                                     
+      inter = data(14)                                                          
+      rent = data(73)                                                           
+      royal = data(74)                                                          
+      div = data(12)                                                            
+      muni = data(41)                                                           
+      gains = data(68)+data(70)+data(18)+data(19)                               
+      trust = data(77)                                                          
+      part = data(75)                                                           
+      scorp = data(79)                                                          
+      capinc = div+muni+gains+trust+part+scorp+inter+rent+royal                 
+      egtax = 0.                                                                
+      if (capinc.ge.30000.) egtax = factor(lawyr)*(capinc-30000.)               
+      if (data(9).lt.1.) egtax = 0.                                             
+      comnew(201) = egtax                                                       
+      return                                                                    
+      end                                                                       
+c                                                                               
+c   *******************************************************************         
+c    Corporate Tax Imputation  (comnew202 is the imputed CIT)                   
+c   *******************************************************************         
+c                                                                               
+c      based on the Feldstein/Jung algorithm                                    
+c      AT THIS TIME, tested only 1985 and 1991                                  
+c      x1 to x4 have been recalculated by Dan Feenberg from 1985-1994           
+c      x1 (not used) reduction in dividends caused by CIT, per $ of dvds        
+c      x2 (not used) reduction in retained earnings per dollar of dvds          
+c      x3  additional corporate tax liability per $ of double precision int inc 
+c      x4  additional corporate tax liability per $ of dividends and ren        
+c      expect (not used) is the avrg inflation rate over the prior 5 yrs        
+c      Actual CIT in billions, Fiscal year                                      
+c        1985=61.33, 1986=63.14, 1987=83.93, 1988=94.51, 1989=103.3             
+c        1990=93.51, 1991=98.09, 1992=100.3, 1993=117.5, 1994=140.4             
+c                                                                               
+      subroutine cit(data,lawyr)                                                
+      implicit double precision (A-H,O-Z)                                       
+      common /newshr/ comnew(255)                                               
+      common /misc/ inreal,x1,x2                                                
+      dimension data(255),x(4,1985:1994)                                        
+      dimension expect(1985:1994),rint(1985:1994),pint(1985:1994)               
+      double precision inreal,intnet                                            
+c                                                                               
+c  x1,x2,x3,x4 for 1985 to 1994                                                 
+c                                                                               
+      data x / 0.491, 0.226, 0.127, 0.605,                                      
+     6         0.449, 0.206, 0.150, 0.601,                                      
+     7         0.573, 0.394, 0.171, 0.804,                                      
+     8         0.571, 0.393, 0.167, 0.830,                                      
+     9         0.466, 0.321, 0.149, 0.640,                                      
+     *         0.411, 0.283, 0.146, 0.602,                                      
+     1         0.350, 0.240, 0.602, 0.338,                                      
+     2         0.343, 0.236, 0.117, 0.386,                                      
+     3         0.339, 0.233, 0.121, 0.397,                                      
+     4         0.397, 0.273, 0.130, 0.436/                                      
+      data expect / 5.48, 3.81, 3.32, 3.50, 3.60,                               
+     *              3.97, 4.44, 4.31, 4.08, 3.63/                               
+      data rint / 6.22, 5.72, 5.89, 6.08, 6.18,                                 
+     *              6.24, 5.97, 5.64, 5.34, 5.86/                               
+      data pint /12.57,13.34,13.28,13.30,13.42,                                 
+     *             13.32,13.17,12.92,12.79,12.77/                               
+c                                                                               
+      if (lawyr.lt.1985.or.lawyr.gt.1994) then                                  
+         comnew(202) = 0.                                                       
+         return                                                                 
+      endif                                                                     
+      recrat = (rint(lawyr)-expect(lawyr))/rint(lawyr)                          
+      payrat = (pint(lawyr)-expect(lawyr))/pint(lawyr)                          
+      recint = data(14)+data(41)                                                
+      payint = data(56)+data(57)                                                
+      intnet = recint-payint                                                    
+c                                                                               
+c   net real interest calculation ala Jun/Feldstein                             
+c                                                                               
+      recvd = recrat*recint/(.82)                                               
+      payed = payrat*payint/(.82)                                               
+      inreal = recvd-payed                                                      
+c                                                                               
+      div = data(12)                                                            
+      x1 = x(1,lawyr)                                                           
+      x2 = x(2,lawyr)                                                           
+      x3 = x(3,lawyr)                                                           
+      x4 = x(4,lawyr)                                                           
+c                                                                               
+c  Retax is picked up from the CEX (data160) for non-itemizers                  
+c                                                                               
+      retax = data(51)                                                          
+      deduc = data(48)+data(49)+data(50)+data(51)+data(52)+                     
+     *        data(53)+data(54)+data(55)+data(56)+data(57)+                     
+     *        data(58)+data(59)+data(60)+data(61)+data(63)+                     
+     *        data(65)+data(66)                                                 
+      if (deduc.lt.2000..and.data(51).lt.1.) retax = data(160)                  
+      tax3 = x3*div                                                             
+      tax4 = x4*(intnet+0.8407*retax)                                           
+      citax = tax3+tax4                                                         
+      comnew(202) = citax                                                       
+c                                                                               
+      return                                                                    
+      end                                                                       
+                                                                                
       subroutine eitcr(data,lawyr,agi,earny,earncr,rtbs)                        
       implicit double precision (A-H,O-Z)                                       
       common /newshr/ comnew(255)                                               
@@ -5463,8 +5573,6 @@ c
       equivalence (amax12,amax(1987,1,2))                                       
       equivalence (amax22,amax(1987,2,2))                                       
       equivalence (amax32,amax(1987,3,2))                                       
-
-      common/cineic/ineicdep                                               
 c                                                                               
       data amax01/                                                              
      &     0.d0,    0.d0,    0.d0,    0.d0,     0.d0,    0.d0,    0.d0,         
@@ -5570,13 +5678,10 @@ c Indicator for EIC Phase-out
       am = 0.                                                                   
       ym = 0.                                                                   
       dep = 2.                                                                  
-      if(lawyr.ge.2009) dep = 3. 
+      if(lawyr.ge.2009) dep = 3.                                                
       ieic = int(max(0.0d0,                                                     
      & min(data(8)-data(209),data(8)-data(107)-data(108),dep)))                 
-      if(lawyr.ge.1994) ieic = int(min(dep,data(203)))
-      if(data(255).eq.1.d0) ieic=int(data(203))                               
-      if(extnd(25).gt.0.d0) ieic=min(ieic,int(extnd(25)))
-      if(extnd(25).eq.-1.d0)ieic=0
+      if(lawyr.ge.1994) ieic = int(min(dep,data(203)))                               
 c Number of earners: separate returns and dependent returns -- no EIC.          
       nearn=0                                                                   
       if (data(7).eq.1.and.sepret.eq.1) nearn=1                                 
@@ -5597,7 +5702,6 @@ c EITC parameters
          ym = ymaxa(ieic,nearn)                                                 
          crm = crmaxa(ieic,nearn)                                               
          am = amaxa(ieic,nearn)                                                 
-
 c Earned Income for EITC purposes is earny                                      
          if(extnd(89).gt.0) earny = data(98)                                    
          earncr=min(rtbs*earny,crm)                                             
@@ -5610,6 +5714,7 @@ c        write(0,*) '1 fed earncr rtbs earny crm',earncr,rtbs,earny,crm
          if (modagi.gt.ym.or.earny.gt.ym) then                                  
             eicpo =  rtlw*max(0.0d0,max(modagi,earny)- ym)                      
             earncr= min(earncr,max(0.0d0,crm - eicpo))                          
+c        write(0,*) '2 fed earncr',earncr                                       
                                                                                 
             if(earncr.gt.0) then                                                
               peic = 1.                                                         
@@ -5690,27 +5795,14 @@ c n206 -- the age of the younger taxpayer
       comnew(162) = bppeic                                                      
       return                                                                    
       end                                                                       
-c$split eicage
-      subroutine eicage(lawyr,data,earncr)
-      implicit double precision (a-h,o-z)
-      logical in
-c disable eic if out of eligible age range.
-      dimension data(255)
-      if(data(8).eq.0.d0) then
-        eicf=0.d0
-        iageeic=25
-        if(lawyr.eq.2021) iageeic=19
-        if(in(int(data(205)),iageeic,65)) eicf=1.d0
-        if(in(int(data(206)),iageeic,65)) eicf=1.d0
-        if(data(205)+data(206).eq.0.d0)   eicf=1.d0
-        earncr=eicf*earncr
-      endif
-      return
-      end
-c$split functions                                                  
-      double precision function phaser(agi,thresh,rpd,crmax)                    
+c                                                                               
+c   ****************************************************************************
+c    Functions                                                                  
+c   ****************************************************************************
+c                                                                               
 c  phaser returns the phased out amount of amax                                 
 c                                                                               
+      double precision function phaser(agi,thresh,rpd,crmax)                    
       implicit double precision(A-H,O-Z)                                        
       common /dindiv/ data(255)                                                 
       excess = max(0.d0,agi - thresh)                                           
@@ -5730,7 +5822,7 @@ c
       continue                                                                  
       endif                                                                     
 100   format(' Error in TWN',5G12.5)                                            
-      twn = max(amin,min(amax,a))
+      twn = max(amin,min(amax,a))                                               
       return                                                                    
       end                                                                       
 c                                                                               
@@ -5771,15 +5863,37 @@ c
       if (lawyr.ge.year1.and.lawyr.le.year2) in = .true.                        
       return                                                                    
       end                                                                       
-
-      logical function rin(r,rmin,rmax)                                    
-      double precision r                                                 
-      rin = .false.                                                              
-      if (r.ge.rmin.and.r.le.rmax) rin = .true.                        
+c                                                                               
+c   ****************************************************************************
+c    Miscellaneous Subroutines                                                  
+c   ****************************************************************************
+c                                                                               
+c   This subroutine is necessary since V94, the table generator, uses           
+c   it to call nlaw, the federal law routine.                                   
+c                                                                               
+      subroutine newtax(data,lawyr)                                             
+      implicit double precision (A-H,O-Z)                                       
+      dimension data(255)                                                       
+      double precision data                                                     
+      call nlaw(data,lawyr)                                                     
       return                                                                    
       end                                                                       
-
-c$split blocks
+c                                                                               
+c   These subroutines prevent error messages in some earlier programs           
+c                                                                               
+      subroutine behave                                                         
+      return                                                                    
+      end                                                                       
+      subroutine setup                                                          
+      return                                                                    
+      end                                                                       
+      subroutine setage                                                         
+      return                                                                    
+      end                                                                       
+      subroutine lawus                                                          
+      return                                                                    
+      end                                                                       
+c                                                                               
 c  Tax table lookups for 1993 and 1994 are done in the main subroutine          
 c  Block data containing tax table information                                  
 c  Check second block77 and block79                                             
@@ -7048,7 +7162,7 @@ c          1     2     3     4     5     6     7     8     9    10
       data cphas /                                                              
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/         
       end                                                                       
-c$split saletx                                                                                
+                                                                                
       function saletx(data,lawyr)                                               
 c from http://www.nber.org/~taxsim/salestax                                     
 c for years past LASTYR, use LASTYR and deflate data                            

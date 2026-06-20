@@ -1,5 +1,5 @@
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 20260515. It is copyright 2023 by NBER and
+c as compiled 20260620. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -269,7 +269,6 @@ c table(1,i) threshold, table(2,i) amount up to threshold
          tablki=table(2,n)                                   
       endif 
       if(int(extnd(88)).gt.0) tablki=table(2,num)
-c      write(*,*)'u12',int(y),num,table(:,num)
       return                                                                    
       end                                                                       
 
@@ -555,11 +554,12 @@ c   tax based on withholding; don't count for credits
       if(law.le.1999) then 
          fedtax=max(c(1),0.0d0)                                
       elseif(in(law,2000,2008)) then 
-         fedtax =max(0d0,c(52)+c(70)-c(58)+c(190))
+         fedtax =max(0d0,c(52)+c(70)-c(58))
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
          fedtax = max(0d0,c(52)-c(81)+c(173))
       endif
+c      write(*,*)'d1',int(fedtax),int(c(190)),int(c(52))
 c Child Tax credit, child care credit, eic recomputed for 2020                  
       if(law.eq.2021.and.mrh.eq.0.and..false.) then
          d101 = law                                                              
@@ -608,6 +608,8 @@ c        if(mrh.eq.1)xmp(law2,2)=100000d0
         exemp=exemp + xmpdep*d(8) 
       endif          
       taxinc = max(0.0d0,agi-deduc-exemp-fedtax)
+c      write(*,*)'d2',int(taxinc),int(agi),int(deduc),int(exemp)
+c     & ,int(fedtax)
       if(law.le.1981) then                                                      
         call look(tab, taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
       else if(law.ge.1982) then                                                 
@@ -1167,10 +1169,9 @@ c Arizona Standard Deduction Amounts from Form 140 instructions
       reduce = 0.d0                                                             
 
 c Capital Gains Deduction
-      stcloss=-9
-      cgded=0d0
-      stcloss = max(0.d0,-d(68))
-      cgded=0.25d0*max(0.d0,d(70)-stcloss)
+      cgded=.25*max(0d0,d(70))
+      
+      
 
 c AGI                                                                           
       agi=c(2)-d(22)-c(79)-cgded
@@ -1195,7 +1196,7 @@ c what is the difference here between this & medical expenses--see 1992?
       xitded = xitded+max(0.0d0,-c(20)+health)            
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded)                                
-      taxinc=max(agi-deduc-exemp,0.0d0)
+      taxinc=max(agi-deduc-exemp-c(221),0.0d0)
       statax=.025*taxinc              
       taxbc  = statax                
 
@@ -1217,7 +1218,7 @@ c refundable property tax credit
              ptab(2,i)=pr90tb(2,i)                                           
           enddo
           prtax=max(d(51),.15*d(160))     
-          hy=agi-d(91)                                                         
+          hy=c(2)+max(-c(8),0d0)+max(-c(7),0d0)+d(81)-c(79)                                                         
 c          pcred=min(prtax,tablki(ptab,22,d(159),d))                                  
           pcred=min(prtax,tablki(ptab,22,hy,d))                                  
       endif                                                                     
@@ -1266,28 +1267,6 @@ c Credit For Increased Excise Taxes  2001+  refunadable
       credit = credit + famcr + ctc
       return                                                                    
       end                                                                       
-      
-      subroutine artax(d,c,statax,law)
-      implicit double precision (A-H,O-Z)
-      dimension d(255),c(255)
-c .true.   forage65 special credit
-c .false.  for deduction
-      if(law.le.2020) then
-         call artax77(d,c,statcrd,law,.true.)
-         call artax77(d,c,statax,law,.false.)
-         if(statcrd.lt.statax) then
-            call artax77(d,c,statax,law,.true.)
-         endif
-      elseif(law.ge.2021) then
-         call artax21(d,c,statcrd,law,.true.)
-         call artax21(d,c,statax,law,.false.)
-         if(statcrd.lt.statax) then
-            call artax21(d,c,statax,law,.true.)
-         endif
-      endif
-      return
-      end
-
       subroutine artax77(d,c,statax,law,spec65)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2022,las=1)
@@ -2490,6 +2469,27 @@ c      if(spec65) credit=credit+exemp
       credit=credit+work
       return                                                                    
       end                                                                       
+      
+      subroutine artax(d,c,statax,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+c .true.   forage65 special credit
+c .false.  for deduction
+      if(law.le.2020) then
+         call artax77(d,c,statcrd,law,.true.)
+         call artax77(d,c,statax,law,.false.)
+         if(statcrd.lt.statax) then
+            call artax77(d,c,statcrd,law,.true.)
+         endif
+      elseif(law.ge.2021) then
+         call artax21(d,c,statax,law,.false.) 
+         call artax21(d,c,statcrd,law,.true.)
+         if(statax.lt.statcrd) then
+            call artax21(d,c,statcrd,law,.false.)
+         endif
+      endif
+      return
+      end
 
       subroutine testar
       implicit double precision(a-h,o-z)
@@ -2531,7 +2531,7 @@ c jnt returns have same values for 0 and 1 deps
      5 14643,17500,29,222, 20820,25300,67,481, 24818,29000, 94,603,
      j 24695,29000,77,524, 24695,29000,77,524, 29722,36100,111,790/ 
       namelist/ar04/agi,start,end,stax,ftax,yrange,rate,taxinc,tlitt
-     & ,chcr,pecrd,fcrd,spec65crd,atcqi,gcred
+     & ,chcr,pecrd,fcrd,spec65crd,atcqi,gcred,statax,credits
       itx=max(d(7),1d0)
       if(d(8).lt.1) then 
         idep=1
@@ -2555,6 +2555,7 @@ c jnt returns have same values for 0 and 1 deps
         rate=(ftax-stax)/yrange
         taxinc=min(yrange,max(0d0,agi-start))
         tlitt=rate*taxinc+stax
+        tlitt=rate*agi+stax
         return
       endif
       end
@@ -2702,7 +2703,6 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
-c      if( spec65.and.d(205).lt.65.and.d(206).lt.65) return
       mst=d(7)
       if(int(d(2)).eq.4) mst=3
 
@@ -2762,13 +2762,13 @@ c Tax
             call tminus(tab25,37,taxinc,taxreg,rt)
       end select
       call taxlow(agi,d,law,tlitt)
+      atcqi=atcqif(agi,law)*m
       if(tlitt.lt.taxreg) then
-          atcqi=atcqif(agi,law)*m
           taxbc=tlitt
       else
           taxbc=taxreg
       endif
-
+      
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
@@ -2808,11 +2808,12 @@ c no adjustment for seca
 c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
-      chcr=.2*c(53)
+      chcr=.2*c(197)
 
 c Personal Tax Credit
       pecrd=pcra(law)*(d(7)+d(8)+d(9))
-      if(d(7).eq.1.and.d(8).gt.0) pecrd=pecrd+pcra(law)
+      if(mst.eq.3) pecrd=pecrd+pcra(law)
+
 c Inflation Relief Credit
       fcrd=0d0
       if(in(law,2022,2023)) then 
@@ -2829,16 +2830,18 @@ c Additional Tax Credit for Qualified Individuals
 c TA and PE get this wrong, spouse is entitled to atcqiw
       if(spec65) then 
          spec65crd=pcra(law)*d(9)
+         pecrd=pecrd+spec65crd
       else
          spec65crd=0d0
       endif 
-
       taxbcq=taxbc-atcqi
       taxbcqcmb=taxcmb-atcqih-atcqiw
       taxbc=min(taxbcq,taxbcqcmb)
-      credit=min(gcred+atcqi+chcr+pecrd+spec65crd,taxbc)
+      credit=min(chcr+pecrd+spec65crd,taxbc)
       statax=max(0d0,taxbc-credit)
       if(int(extnd(30)).eq.104) write(*,ar04)
+      gcred=pecrd
+      credit=credit+atcqi
       return
       end
 
@@ -3866,8 +3869,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension xmpdep(2021:last),aifrent(2021:last)          
       double precision lowtab(2,6),ltab2(2,6)                                  
       dimension  amtaxh(2,12), amtaxs(2,12),                      
-     & aifded(2021:last),aif12(2021:last),         
-     &tab12s(2,9),tab12h(2,9)                                                
+     & aifded(2021:last),tabs(2,9,2021:last),tabh(2,9,2021:last)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
      &lowcr,noncr                                                               
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
@@ -3936,9 +3938,6 @@ c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)
      4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
      5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
                                                                                 
-      data aif12 /              
-     1 1.25d0, 1.35525d0, 1.396544d0, 1.44262d0, 1.442628d0/        
-
 c Form 540 Instructions for Renters Credit divide by 25000.
       data aifrent/             
      1 1.74132d0,1.968d0,     2.0298d0, 2.09640d0,     2.15976d0/                                 
@@ -3950,15 +3949,41 @@ c need to multiply tax brackets by infl. adj. factor
 
 c 2012 CA tax rate schedule -- 9 bracket rates                                  
 
-      data tab12s/  
-     &   7455, 1.0d0,  17676, 2.0d0,  27897, 4.0d0,  
-     &  38726, 6.0d0,  48942, 8.0d0, 250000, 9.3d0,
-     & 300000,10.3d0, 500000,11.3d0,   1d20,12.3d0/                               
-      data tab12h/ 
-     &  14920, 1.0d0,  35351, 2.0d0,  45571, 4.0d0,
-     &  56400, 6.0d0,  66618, 8.0d0, 340000, 9.3d0,
-     & 408000,10.3d0, 680000,11.3d0,   1d20,12.3d0/                               
-c                                                                               
+      data tabs/      
+     1   9325, 1.0d0,  22107, 2.0d0,  34892, 4.0d0,  
+     1  48435, 6.0d0,  61214, 8.0d0, 312686, 9.3d0,
+     1 375221,10.3d0, 625369,11.3d0,   1d20,12.3d0,                               
+     2  10099, 1.0d0,  23942, 2.0d0,  37788, 4.0d0,  
+     2  52455, 6.0d0,  66295, 8.0d0, 338639, 9.3d0,
+     2 406364,10.3d0, 677275,11.3d0,   1d20,12.3d0,                               
+     3  10412, 1.0d0,  24684, 2.0d0,  38959, 4.0d0,  
+     3  54081, 6.0d0,  68350, 8.0d0, 349137, 9.3d0,
+     3 418961,10.3d0, 698271,11.3d0,   1d20,12.3d0,                               
+     4  10756, 1.0d0,  25499, 2.0d0,  40245, 4.0d0,  
+     4  55866, 6.0d0,  70606, 8.0d0, 360659, 9.3d0,
+     4 432787,10.3d0, 721314,11.3d0,   1d20,12.3d0,                               
+     5  11079, 1.0d0,  26264, 2.0d0,  41452, 4.0d0,  
+     5  57542, 6.0d0,  72724, 8.0d0, 371749, 9.3d0,
+     5 445771,10.3d0, 742953,11.3d0,   1d20,12.3d0/                               
+ 
+      data tabh/    
+     1  18663, 1.0d0,  44217, 2.0d0,  56999, 4.0d0,
+     1  70542, 6.0d0,  83324, 8.0d0, 425251, 9.3d0,
+     1 510303,10.3d0, 850503,11.3d0,   1d20,12.3d0,                               
+     2  20212, 1.0d0,  47887, 2.0d0,  61730, 4.0d0,
+     2  76397, 6.0d0,  90240, 8.0d0, 460547, 9.3d0,
+     2 552658,10.3d0, 921095,11.3d0,   1d20,12.3d0,                               
+     3  20839, 1.0d0,  49371, 2.0d0,  63644, 4.0d0,
+     3  78765, 6.0d0,  93037, 8.0d0, 474824, 9.3d0,
+     3 569790,10.3d0, 949649,11.3d0,   1d20,12.3d0,                               
+     4  21527, 1.0d0,  51000, 2.0d0,  65744, 4.0d0,
+     4  81364, 6.0d0,  96107, 8.0d0, 490493, 9.3d0,
+     4 588593,10.3d0, 980987,11.3d0,   1d20,12.3d0,                               
+     5  22173, 1.0d0,  52530, 2.0d0,  67716, 4.0d0,
+     5  83805, 6.0d0,  98990, 8.0d0, 505209, 9.3d0,
+     5 606251,10.3d0,1010417,11.3d0,   1d20,12.3d0/
+
+                                                                           
       data xmpdep/
      &    400, 433, 446, 461, 475/                           
 c Current expemption from form 540/$50.                            
@@ -3979,7 +4004,9 @@ c From tax brackets
      &19000.0d0, 5.0d0,  1.e20, 5.50d0/                                         
 c                                                                               
 c     standard deduction, exemptions and tax barackets are indexed              
-c                                                                               
+c                       
+
+                                                              
       rt=0.                                                                     
       stded=0.
       reduce=0.
@@ -4022,13 +4049,11 @@ c yes it does
 c      xitded=xitded+c(201)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
-      taxy=taxinc/aif12(law)
       if(mst.eq.4) then                                           
-         call look(tab12h,taxy,9,n,taxbc,1d0,.0d0,rt,d)
+         call look(tabh(1,1,law),taxinc,9,n,taxbc,1d0,.0d0,rt,d)
       else
-         call look(tab12s,taxy,9,n,taxbc,1d0,d(2),rt,d)
+         call look(tabs(1,1,law),taxinc,9,n,taxbc,1d0,d(2),rt,d)
       endif
-      taxbc=taxbc*aif12(law)
       statax=taxbc
       credit=0d0
 
@@ -4055,7 +4080,7 @@ c limiting the exemption credit by federal AGI
          xm = max(0.d0, xl-xk)
          excrd = xi + xm
       endif
-
+      
       if(d(105).gt.0.d0) excrd = 0.d0
 
 c     hhn low income credit; starts out as an amnt, later a % of tax                
@@ -4168,7 +4193,7 @@ c California does not allow the credit for self-employment income 2015-2016
      &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
       if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
       ieic=min(ieic,3)
-      disqy =  max(0.0d0,c(6))+c(4)+d(14)+
+      disqy =  max(0.0d0,c(6))+c(4)+d(14)+d(20)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
      &    max(0.0d0,d(79))+max(0.0d0,d(19))
@@ -4199,7 +4224,7 @@ c no CA eitc for separate return
 c no CA eitc for dependent returns
       if(d(105).gt.0.d0) earncr = 0.
       if(law.ge.2021) then 
-         call caeic2(d,agi,law,eicagi)
+         call caeic2(d,c(2),law,eicagi)
          call caeic2(d,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
          if(disqy.ge.dylim(law)) earncr = 0.
@@ -4540,7 +4565,6 @@ c  surtax
          else if(law.ge.1987) then                                                 
             agi = c(2)                                                       
             taxinc = max(0.0d0,c(29)-d(22))      
-c            write(*,*)'d1',int(taxinc),int(c(29)),int(d(22))
 c unemployment compensation if fully taxable in 2020                            
             if(law.eq.2020) then                                                   
                taxinc = max(0.0d0,c(29)-d(22)+d(82)-c(78))         
@@ -4552,8 +4576,6 @@ c unemployment compensation if fully taxable in 2020
                if(mst.eq.2) addback=max(0d0,deduc-16000-sttaxr)
                taxinc=taxinc+addback
             endif
-c            write(*,*)'d2',int(taxinc),int(addback),int(sttaxr),
-c     & int(deduc)
 c additions to federal taxable income: state income tax claimed as
 c a deduction on Schedule A , federal form 1040
 c (if a person did itemized deductions on his federal  return, he must add back
@@ -4968,7 +4990,7 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       txp = d(7)                                                             
       agi = c(2)                                                       
       taxinc1 = c(222)-c(221)      
-
+      taxinc1=c(29)
 c Addback to taxable income
       if(c(2).gt.500000*txp) then 
          qbid=c(181)
@@ -4993,6 +5015,13 @@ c Addback to taxable income
 
 c Subraction from Taxable Income
       ssagi=c(79)
+      if(int(d(9)).eq.1) then
+         if(d(205).ge.65.and.d(206).lt.65) ssagit=ssagi
+         if(d(206).ge.65.and.d(205).lt.65) ssagis=ssagi
+      else
+         ssagis=ssagi/2
+         ssagit=ssagi/2
+      endif
 
 c Pension/Retirement Exclusion
       pension=d(20)+d(72)
@@ -5008,23 +5037,22 @@ c Pension/Retirement Exclusion
          pent=pension
       endif
       if(in(iaget,55,64)) then 
-         penext=min(20000d0,pent)
+         penext=min(max(0d0,20000d0-ssagit),pent)
       elseif(iaget.ge.65) then 
-         penext=min(24000d0,pent)
+         penext=min(max(0d0,24000d0-ssagit),pent)
       else 
          penext=0
       endif
       if(in(iages,55,64)) then 
-         penexs=min(20000d0,pens)
+         penexs=min(max(0d0,20000d0-ssagis),pens)
       elseif(iages.ge.65) then 
-         penexs=min(24000d0,pens)
+         penexs=min(max(0d0,24000d0-ssagis),pens)
       else
          penexs=0
       endif            
-      penexc=max(0d0,penext+penexs-ssagi)
-      subtr=0
-      taxinc=max(0.0d0,taxinc1+addback-subtr-penexc-ssagi)
-
+      penexc=max(0d0,penext+penexs)
+      subtr=ssagi
+      taxinc=max(0.0d0,taxinc1+addback-subtr-penexc)
 c 2001+ Qualifying Charitable Contributions                                     
       if(c(26).lt.1..and.c(23).gt.0)                
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
@@ -5103,7 +5131,7 @@ c look to see if 2024+ should replace le 2023
                x9=.5*x8
                chcr=x9
             endif
-            if(x4.le.25000.and.x6.le.0) then
+            if(x4.le.25000.1.and.x6.le.0) then
                x10=.25
                x11=x3*x10
                x12=min(x11,min(2d0,d(207))*500)
@@ -5162,6 +5190,7 @@ c older child credit is fixed ratio of younger child credit.
             fatreg=n6*fatregpc
             fat5pc=tablki(fat5pca(1,1,law),16,agictc,d)
             fat5=n6*fat5pc
+            ctc=fatreg+fat5
          else
             fat5=0
             fatreg=0
@@ -6049,7 +6078,7 @@ c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
          exc1=max(0d0,agi-56500d0)
-         recap1=twn(ceil(exc1/5000)*50,0d0,500d0)
+         recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
          exc2=max(0d0,agi-105000d0)
          recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
          exc3=max(0d0,agi-200000d0)
@@ -6564,6 +6593,10 @@ c salt seems confused
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
+      namelist/de08/agi,agih,agiw,penexct,penexcs,penexc,
+     & penext,penexs,taxinc,taxbc,ssbent,ssbens,
+     & xitded,deduch,deducw,eldexh,eldexw,taxinh,taxinw,stath,statw,
+     & sepctax,sjntbc
       dimension tab24(2,7)
       dimension d(255),c(255)          
 c      dimension pns(2024:last)        
@@ -6584,11 +6617,6 @@ c      data pns/las*12500.d0/
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       phas92=100000.d0/sep                                                      
-
-c   AGI                                                                         
-      agi=c(2)
-c Social Security Benefits and State Tax refund are not taxable                 
-      agi=agi-c(79)-d(22)    
 
 c Pension exclusion
       texp=d(7)                                                              
@@ -6641,7 +6669,7 @@ c exclusion for those 60 and over  (line 39 in 2006)
       earnc = earnh+earnw
       eldexh = 0.d0
       eldexw = 0.d0
-      if(agi.le.10000d0*d(7)) then 
+      if(c(2).le.10000d0*d(7)) then 
          if(tage.ge.60d0.and.sage.ge.60d0.and.earnc.lt.5000.d0)then
            eldexc = 4000.d0
          endif
@@ -6650,15 +6678,31 @@ c exclusion for those 60 and over  (line 39 in 2006)
       endif
 
 c Split AGI for separate filing
-      call splitagi(agi,penexct,penexcs,d,c,agih,agiw)
-      agi = max(0d0,agi - penexc)     
-      agih=agih-penexct
-      agiw=agiw-penexcs
+c Retirement Income Exclusion
+      call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+c      write(*,*)'dfedagi',int(agih),int(agiw),int(c(2))
+
+      penex=12500
+      penext=0
+      penexs=0
+      pension=d(20)+d(72)+(d(12)+d(14))/2
+      if(d(205).ge.60) penext=min(penex,pension)
+      if(d(206).ge.60) penexs=min(penex,pension)
+c      write(*,*)'dpenex',int(penext),int(penexs)
+c Social Security Benefits
+      call penalloc(d,c(79),65,ssbent,ssbens)
+      agih=max(0d0,agih-penext-ssbent)
+      agiw=max(0d0,agiw-penexs-ssbens)
+c      write(*,*)'delagi',int(agih),int(agiw)
+
+c   AGI                                                                         
+      agi=c(2)-eldexc-c(79)-penexc
 
 c Standard Deduction                                                                
       stded = 3250.*d(7)                                                   
       if(int(d(2)).eq.4) stded=6500
-      stded=stded+(bexp*2500.)                                               
+      addstd=2500*d(8)
+      stded=stded+(bexp*2500.)+addstd                                               
 
 c Itemized deductions                                                           
       sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
@@ -6668,11 +6712,11 @@ c Itemized deductions
       deduc = max(stded,xitded)
 
 c Taxable Income
-      taxinc = max(0.0d0,agi-deduc-eldexc)
+      taxinc = max(0.0d0,agi-deduc)
 
 c Tax
       call look(tab24,taxinc,7,n,sjntbc,1d0,0d0,rt,d)
-      
+
 c Personal Exemption Credit (part 1)
       pcr=110d0
       numd=d(8)
@@ -6688,30 +6732,42 @@ c Non-refundable Child Care Credit since 1987
 
 C Separate filing
       sepctax=2e9
+      sepcchcr=0
       if(mst.eq.2) then 
          if(xitded.gt.stded.and.agi.gt.0) then
             deduch=xitded*agih/agi
             deducw=xitded*(agi-agih)/agi
          else
-            deduch=stded/2
-            deducw=stded/2
+            deduch=3250
+            deducw=3250
+            if(d(205).ge.65) deduch=deduch+2500
+            if(d(206).ge.65) deducw=deducw+2500
          endif
+c         write(*,*)'deduc ',int(deduch),int(deducw)
          taxinh=max(0d0,agih-eldexh-deduch)
          taxinw=max(0d0,agiw-eldexw-deducw)
+c         write(*,*)'dtaxin ',int(taxinh),int(taxinw)
          call look(tab24,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)
          call look(tab24,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)
+c         write(*,*)'dtax   ',int(stath),int(statw)
          sepctax=stath+statw
-
-c Personal Exemption Credit (part 2)
-         gcredt=pcr*(numt+numd)
-         gcreds=pcr*nums
-         stath=stath-gcredt
-         statw=statw-gcreds
-      endif
-      if(mst.eq.2) then 
+c Optimal allocation of Personal Exemption Credit (part 2)
+         maxt=numt+numd
+         statt=max(0d0,stath-pcr*(numt+numd))
+         stats=max(0d0,statw-pcr*nums)
+         do i=numt,maxt
+            gcredt=pcr*i
+            gcreds=pcr*(numt+nums+numd-i)
+            stat1=max(0d0,stath-gcredt)
+            stat2=max(0d0,statw-gcreds)
+            if(stat1+stat2.le.statt+stats) then 
+               statt=stat1
+               stats=stat2
+            endif
+         enddo
          sepcchcr=min(chcr,stath,statw)
+         sepctax=statt+stats      
       endif
-      sepctax=stath+statw      
 
 c Non-refundable Credits
       sjntaft=sjntbc-gcred-chcr
@@ -6728,13 +6784,13 @@ c Choose optimal filing status
          statax=sjntaft
          sepc=.false.
       endif
-
 c since 2006, EITC - non-refundable                                             
 c maybe this should allow for separate/combined return
       eicref=.045d0*c(59)
       eicnon=min(statax,.200d0*c(59))
       statax=min(statax-eicnon,statax-eicref)
       rebate=0.d0            
+      if(int(extnd(30)).eq.108) write(*,de08)
       return                                                                    
       end                 
                                                       
@@ -7359,7 +7415,7 @@ c  Property tax credit is a refund
       namelist/dc09/dedex,agit,dedt,taxint,agis,deds,taxins
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      if(int(extnd(30)).eq.1) then 
+      if(.false.) then 
          if(agit.ge.agis) then 
             taxint=agit-dedex
             taxins=agis
@@ -7414,6 +7470,7 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       dimension zbrmindep(2024:last)
 
       dimension chcrklim(2,2024:last)
+      namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
       data chcrklim/
      4  1160,174300,1200,180100/
 
@@ -7422,7 +7479,7 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       data crmaxd/ 632d0,649d0/         
 c amaxd,ymaxd guessed for 2025
       data amaxd/2*30019d0/                                                                
-      data ymaxd/2*22566d0/                                                                
+      data ymaxd/2*23288d0/                                                                
       data dyd /11600d0,11950d0/             
       data bbrack/
      4            1950.d0,1550.d0,1950.d0, 2000.d0,1600.d0,2000.d0/
@@ -7432,8 +7489,8 @@ c Schedule H Homeowner and Renter Property Tax Credit
 
 c Schedule H
       data prop/ 
-     4 24999,51999,63900,87100,1375,
-     5 24999,51999,66000,90000,1425/
+     4 25000,52000,63900,87100,1375,
+     5 25000,52000,66000,90000,1425/
                                                      
       data prlim/2*1375d0/
       data tab22/10000.d0,4.d0,  40000.d0,6.d0,  60000.d0,6.5d0,
@@ -7455,7 +7512,7 @@ c Schedule H
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-      if(int(extnd(30)).eq.1.and.d(17).lt.-12000d0) then 
+      if(d(17).lt.-12000d0) then 
          sedis= (-d(17)-12000d0)
       else
          sedis=0d0
@@ -7544,21 +7601,21 @@ c  refund credit property tax credit
       ptax=d(51)+0.2*d(160)
       maxage=max(d(205),d(206))                                                     
       if(maxage.ge.70) nqu = 1
-      agix = max(0.0d0,c(2)) - 0.0015d0
+      agix=c(2)
       if(nqu.eq.1.and.agix.le.prop(4,law)) then
-         pcred = max(0.0d0,ptax - .03*agix)
+         pcredu = max(0.0d0,ptax - .03*agix)
       else
          if(agix.le.prop(1,law)) then 
-            pcred=max(0d0,ptax-.03*agix)
+            pcredu=max(0d0,ptax-.03*agix)
          elseif(agix.le.prop(2,law)) then
-            pcred = max(0.0d0,ptax - .04*agix)
+            pcredu = max(0.0d0,ptax - .04*agix)
          elseif(agix.le.prop(3,law)) then
-            pcred = max(0.0d0,ptax - .05*agix)
+            pcredu = max(0.0d0,ptax - .05*agix)
          else
-            pcred = 0.d0
+            pcredu = 0.d0
          endif
       endif
-      pcred = min(prop(5,law),pcred)
+      pcred = min(prop(5,law),pcredu)
 c if you are under 65 and not claimed as a dependent on another return,          
 c you are eligible for pcred
                           
@@ -7574,7 +7631,7 @@ c 2015+ special rule for childless people
          ym = ymaxd(law)
          if(agimax.le.am) then
            earnpo=.0848*max(0.0d0,agimax-ym) 
-           earncr=max(0d0,min(cr,.0765*earned)-earnpo)        
+           earncr=max(0d0,min(cr,.0765*earned)-earnpo)   
          endif
 
 c disqy is c(179) from fed18c.for                                          
@@ -7593,6 +7650,7 @@ c disqy is c(179) from fed18c.for
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      
       statax = max(0d0,taxbc-credno)-credref
+      if(int(extnd(30)).eq.109) write(*,dc09)     
       return                                                                    
       end                                                                       
         subroutine fltax(d,c,statax,law)
@@ -7926,11 +7984,12 @@ c GA retirement income exclusion is available to those 62+ or disabled
       iageh = int(d(205))
       iagew = int(d(206))
       rtmxern=5000d0
-      rty=sum(d([12,14,23]))+sum(d(211:215))+c(6)
+      rty=sum(d([12,14,23]))+sum(d(211:212))+sum(d(214:215))+c(6)
       if(d(205).ge.62.and.d(206).le.61) then
          triex14=min(c(205),rtmxern)+d(20)+d(72)+rty/d(7)
          sriex14=0d0
          old=1
+
       elseif(d(206).ge.62.and.d(205).le.61) then 
          sriex14=min(c(206),rtmxern)+d(20)+d(72)+rty/d(7)
          triex14=0d0
@@ -8829,11 +8888,11 @@ c Child care credit
       if(law.le.2023) then 
          cexp = min(d(64),2400.d0*d(207))
       else
-         cexp=min(d(64),10000d0*d(207))
+         cexp=min(d(64),10000d0*min(2d0,d(207)))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
-      if(agi.le.25.d3) then
+      if(agi.le.25.d3+.1) then
          crate = 0.25d0
       else if(agi.le.50.d3) then
          steps = ceiling((agi-25.d3)/5.d3)
@@ -9174,18 +9233,23 @@ c nblage- number of age and blind exemptions
       endif                                                                     
 
 c Enhanced deduction for seniors
-      age65ded=0d0
-      if(d(205).ge.65.or.d(9).gt.0) age65ded=6000d0
-      if(d(206).ge.65.or.d(9).eq.2) age65ded=age65ded+6000d0
-      excess=max(0d0,agi-75000*d(9))
-      age65ded=max(0d0,age65ded-.06*excess)
+      if(law.le.2024) then 
+         age65ded=0d0
+         if(d(205).ge.65.or.d(9).gt.0) age65ded=6000d0
+         if(d(206).ge.65.or.d(9).eq.2) age65ded=age65ded+6000d0
+         excess=max(0d0,agi-75000*d(9))
+         age65ded=max(0d0,age65ded-.06*excess)
+      elseif(in(law,2025,2028)) then 
+         age65ded=c(221)
+      endif
       deduc=max(xitded,stded)
 
 c Your Idaho exemption amount should be the same as your                        
 c federal exemption amount                                                      
       exemp = c(83)
 c Taxable income                      
-      taxinc=max(0.0d0,agi-deduc-exemp)
+      taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
+
 c 2018+ Qualified business income deduction                                     
       if(law.ge.2018) taxinc = max(0.0d0,taxinc-c(181))                    
 c Tax before credits calculation                                                
@@ -10456,13 +10520,13 @@ c Alternate Tax (See Instructions for Step 5)
       deduc=max(c(24),c(3))
       if(m.eq.2.or.m.eq.4) then
          altagi=taxinc+deduc+c(181)
-         altagi=taxinc+deduc+c(181)+c(221)
+         altagi=taxinc+deduc+c(221)+c(181)
          if(d(9).ge.1d0) then 
             altinc=max(0d0,altagi-32000d0) 
          else
             altinc=max(0d0,altagi-13500d0)
          endif
-         altax=(altrate(law)/100d0)*altinc-exemp
+         altax=(altrate(law)/100d0)*altinc
       else  
          y=taxinc+deduc+c(181)+c(221)
          if(d(9).ge.1d0) then
@@ -10480,7 +10544,8 @@ c Refundable Credits
       earncr=.15*c(59)
       crdref=chcr+earncr
       statax=max(0d0,taxbc-exemp)-crdref
-      credit=exemp+crdref
+      credit=exemp+crdref+chcr
+      gcred=exemp
       return
       end
 
@@ -11605,7 +11670,7 @@ c     AGI
 
 c Retirement income exclusion                                                   
       pension=d(20)+d(72)                                                              
-      call penalloc(d,pension,59,pent,pens)
+      call penalloc(d,pension,25,pent,pens)
       retexc=min(31110d0,pent)+min(31110d0,pens)
       agi = agi-retexc
 
@@ -11635,7 +11700,6 @@ c Taxable Income
          taxcmb=stath+statw
       endif
       statax=rate(law)*taxinc-40d0*(d(9)+d(10))
-      
       if(spl) then
          if(taxcmb.lt.statax) then 
             statax=taxcmb
@@ -12073,7 +12137,7 @@ c From form IT-540b Non-Resident Tax
       endif
 
 c Nonrefundable Credits
-      agip=max(c(2),0d0)
+      agip=max(c(2)-.02,0d0)
       if(agip.le.25000d0) then
          chcrnoref=0d0
       elseif(agip.gt.25000d0.and.agip.le.35000d0) then 
@@ -12091,7 +12155,7 @@ c Earned Income
       earncr=.05*c(59)
 
 c Child Care
-      if(agip.lt.25000d0) then 
+      if(agip.le.25000d0) then 
          excess=max(0d0,agip-15000d0)
          frac=.35d0-.05d0*excess/10000d0
          if(mst.eq.2) then 
@@ -12108,6 +12172,7 @@ c Child Care
          chcr=0d0
       endif  
       chcr=chcref+chcrnoref
+
 c State Tax after credits      
       crdnoref=min(taxbc,blindcr+chcrnoref)
       crdref=earncr+chcref
@@ -12742,8 +12807,9 @@ c guessed xmp,child,xitd,pended
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/me20/agi,ssagi,p1,p2,p3,p4,p5,excpen,p6,p7,p8,
-     &  mst,m124,numd,base,base1,base2,ptax,agix,
-     &  chcrr,nexem,nmst,stfc,poamt,ptfc,earncr,credref
+     &  mst,m124,numd,agix,is65,x6,x8,x9,x10,x11,x12,pcred,
+     &  chcrr,nexem,nmst,stfc,poamt,earncr,
+     &  ssben,crdnon,crdref,rebate
 
       integer txp,sep                                                           
       logical in
@@ -12767,7 +12833,7 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
       data ptfcb/2200.d0,2300d0,2450d0,2550d0/
 
       dimension m124a(7)                                                  
-      data m124a/1,2,1,3,1,1,1/
+      data m124a/1,3,1,2,1,1,1/
 
       data ptfca/
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
@@ -12820,11 +12886,31 @@ c AGI
       fagi=c(2)
 
 C Social Security and Pensions
-      p1=(d(20)+d(72))/d(7)
-      p2=48216
+      p2=0
+      p3=0
+      p4=0
+      p5=0
+      p6=0
+      p7=0
+      p8=0
       ssagi=c(79)
-      p3=d(91)/d(7)
-      p4=p2-p3
+      excpen=0
+      ssben=0
+      if(d(205).ge.55.and.d(206).ge.55) then 
+         p1=(d(20)+d(72))/2
+         ssben=d(91)/2
+      elseif(d(205).ge.55.or.d(206).ge.55) then
+         p1=d(20)+d(72)
+         ssben=d(91)
+      else
+         p1=0
+         ssben=0
+         p1=(d(20)+d(72))/2
+         ssben=d(91)/2
+      endif 
+      p2=48216
+      p3=ssben
+      p4=max(0d0,p2-p3)
       p5=min(p1,p4)
       if(mst.eq.4) then 
          excpen=max(0d0,fagi-187500d0)
@@ -12833,10 +12919,11 @@ C Social Security and Pensions
       endif
       p6=min(1d0,excpen/100000)
       p7=p5*p6
-      p8=(p5-p7)*d(7)
+      p8=p8+(p5-p7)
+      if(d(205).ge.55.and.d(206).ge.55) p8=p8*2
      
 c AGI
-      agi=fagi-ssagi-d(22)-p8
+      agi=fagi-c(79)-d(22)-p8
 
 c Standard Deductions and Exemptions                                            
       stded=c(3)
@@ -12903,7 +12990,6 @@ c before 1978, heads of household are taxed at the single rate
          call look(tab24,tinc,3,n,stat,1.d0,0.d0,rt,d)
       endif                                                                     
       statax = stat*texp                  
-                                     
 c    Extra Tax                                                                  
       iratax=.15*d(42)                                        
       statax=statax+iratax                                                  
@@ -12939,22 +13025,27 @@ c refundable part
 c non-refundable part                                                           
       chcrn = chcr - chcrr      
 
-c Property tax credit                                                           
-      pcred=0.                                                                  
-      qual=0.                                                                   
-      if(d(25).gt.0)qual=1.
-      m124=m124a(mst)
-      numd=min(2,int(d(8)))
-      ptax=d(51)+.15*d(160)
-      base1=min(ptax,ptbase(numd,m124,law))
-      agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
-      base2=max(0.d0,base1-ptfcp(law)*agix)
-      base=base2*ptfca(2,law)
-      ptfc=min(ptfca(0,law),base)
-      if(d(9).gt.0d0) ptfc=min(ptfca(1,law),base)
-
-c 2017+ married filing separate are prohibited from claiming PTFC               
-      if(sep.eq.2) ptfc = 0.     
+c Property tax credit (Line numbers from 2025 Form ptfc)
+      if(sep.eq.1) then 
+         m124=m124a(mst)
+         numd=min(2,int(d(8)))
+         x6=d(51)+.15d0*d(160)
+         is65=min(int(d(9)),1)
+         if(is65.ge.1) then 
+            x8=4100
+         else
+            x8=ptbase(numd,m124,law)
+         endif
+         x9=min(x6,x8)
+         agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
+     & +max(0d0,-(sum(d(211:215))+d(17)))
+         x10=.04*agix
+         x11=max(0d0,x9-x10)
+         x12=ptfca(is65,law)
+         pcred=min(x11,x12)
+      else
+         pcred=0d0
+      endif
 
 c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)               
       stfc = 0.                                                                 
@@ -12993,7 +13084,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
          if(mst.eq.4) then
             stfcmax=sfcr(min(3,max(ichild,1)),law)
          elseif(mst.eq.2) then 
-            stfcmax=sfcr(ichild+1,law)
+            stfcmax=sfcr(min(3,ichild+1),law)
          else
             stfcmax=sfcr(0,law)
          endif
@@ -13003,23 +13094,17 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       if(d(105).gt.0.d0) stfc=0                       
  
       crdnon=chcrn
-      crdref=chcrr+stfc+ptfc+earncr
+      crdref=chcrr+stfc+pcred+earncr
       if(law.le.2023) then 
          crdnon=crdnon+ctc
       elseif(law.ge.2024) then 
          crdref=crdref+ctc
       endif
-c      write(*,*)'d0',int(stfc),int(ptfc),
-c     & int(earncr),int(ctc),int(chcrr)
-      credit=crdref+min(taxbc,crdnon)
-c      write(*,*)'d1',int(crdnon),int(crdref)
-      statax=statax-credit
-c      write(*,*)'d2',int(statax),int(taxbc),int(credit)
 c https://www.maine.gov/governor/mills/relief-checks
 c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
       rebate=0.d0        
-      if(extnd(30).eq.0d0.and.d(105).eq.0d0) then 
-         if(in(law,2021,2022).and.d(105).eq.0.d0) then
+      if(d(105).eq.0d0) then 
+         if(in(law,2021,2022)) then
             agilim=100000.d0*d(7)
             if(d(2).eq.4) agilim=150000.d0 
             if(c(2).lt.agilim) then
@@ -13032,13 +13117,14 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
             if(d(2).eq.4) then 
                if(c(2).lt.75000) rebate=300
             else
-               if(c(2).lt.50000*d(7)) rebate=300
+               if(c(2).lt.50000*d(7)) rebate=300*d(7)
             endif
             rebate=rebatef(rebate,law,2025,2026)
          endif
       endif
-      pcred=pcred+ptfc    
-      statax=statax-rebate
+      credit=crdref+min(taxbc,crdnon)+rebate
+      gcred=stfc
+      statax=statax-credit
       if(int(extnd(30)).eq.120) write(*,me20)
       return                                                                    
       end                                                                       
@@ -13535,11 +13621,15 @@ c no source for 2024 stdm,pex just guessed
       parameter(last=2025,las=1) 
       common/mrhc/mrh                                    
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
-     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,ptcr,amt,fedtax,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcr,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/md21/xitdedpo,stded,deduc,c30,d50
+      namelist/md21/xitdedpo,stded,deduc,c30,d50,cgtax
+     & ,earncr,disqy,pretax,refcr,tanreic,subt,subs,penexc
+     & ,statax,taxbc,credno,credref,taxbc,eicref,eicno
+
+      common/xcom/x(55)
       dimension d(255),c(255)                                           
       dimension pov1(2022:last),pov2(2022:last)                                          
       dimension stds(2,2022:last),stdm(2,2022:last)                                      
@@ -13547,13 +13637,13 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(2022:last),eicr(2022:last),
      & eicnr(2022:last)
       integer sep                                                               
-      logical in
+      logical in,povelig
 
 c guessed at std[sm] for 2025                       
       data stds/
      2  1600,2400,  1700,2550,  1800,2700, 3350,3350/
       data stdm/                                                                
-     2  3200,4850,  34500,5150, 3650,5450, 6700,6700/
+     2  3200,4850,  3450,5150, 3650,5450, 6700,6700/
       data eicr/                                                                
      2  .5d0,2*.45d0,las*.45d0/                                        
       data eicnr/
@@ -13610,6 +13700,12 @@ c from pension exclusion computation worksheet
      j 175000.d0,1600.d0,200000.d0, 800.d0,    1.d20,   0.d0/
 
       data ixmp/1,2,1,2,1,1,1/
+
+c     Worksheet 21b in Resident booklet
+      dimension chcra(2,2022:last)
+      data chcra/
+     2 55750,83650, 56300,84500, 59400,89100, 60900,91400/
+
       mst = int(d(2))                                                        
       txp = d(7)                                                             
       sep = 1                                                                   
@@ -13618,6 +13714,7 @@ c from pension exclusion computation worksheet
       twoear=0.d0
       capded=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      eicref=0
       rt = 0.                                                                   
 c     AGI                                                                       
 
@@ -13641,9 +13738,10 @@ c Pension exclusion - unsure about age limit
       retinc=d(20)+d(72)                               
       call penalloc(d,retinc,65,pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
-      subt= min(pex(law)-ssit,pent)
-      subs= min(pex(law)-ssit,pens)
+      subt= twn(pex(law)-ssit,0d0,pent)
+      subs= twn(pex(law)-ssit,0d0,pens)
       penexc=subt+subs
+
       agi = max(0.d0,agi-penexc)
 
 c Taxable Social Security                                                       
@@ -13662,8 +13760,8 @@ c          twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subw)
 c        endif                                                                   
         cinc=d(12)+d(14)+max(0d0,d(17))+max(0d0,d(213))+c(79)
         cinc=cinc+max(0d0,c(6))
-        twoh=d(85)+d(211)+d(212)+.5*cinc
-        twow=d(86)+d(214)+d(215)+.5*cinc
+        twoh=d(85)+d(211)+d(212)+.5*cinc+x(35)
+        twow=d(86)+d(214)+d(215)+.5*cinc+x(36)
         if(twoh*twow.gt.0) then                                 
            twoear = min(1200d0,twoh,twow)
         endif
@@ -13728,70 +13826,74 @@ c Tax Calcuation
              call tminus(tab25s,10,taxinc,taxbc,rt)
           endif
           if(c(2).gt.350000) taxbc=taxbc+max(0d0,.02d0*c(5))
-      endif                    
-                                                    
+      endif               
+
+c 2% Capital Gains Surtax
+      cgtax=0d0
+      if(law.ge.2025) then
+         if(c(2).gt.350000) then 
+           cgtax=.02*max(0d0,c(6))
+         endif     
+      endif
+                                         
 c Credits
-c Earned Income Credit - non-refundable                                         
-      earncr = 0.5d0*c(59)
-      if(int(d(8)).eq.0.and.mst.eq.1) then
-         earncr = max(0d0,min(530.d0,c(188)))
-      endif
-      earncr = max(0d0,min(taxbc,earncr))
-      disqy=c(179)
-      if(disqy.gt.3650d0) then 
-         earncr=0d0
-      endif
-      pretax = max(0.0d0,taxbc - earncr)
-      statax = pretax
 
-c refundable Earned Income Credit
-      refcr = 0.
-      tanreic=max(0d0,taxbc-eicnr(law)*c(59))
+c Earned Income Credit
+      povelig=.false.
+      eicno=0
+      if(d(105).lt.1.and.c(179).lt.dy(law)) then 
+         povelig=.false.
+       
+c worksheet 18A
+         x2=eicnr(law)*c(59)
+         x3=max(0d0,taxbc-x2)
+         if(x3.gt.0) povelig=.true.
+         eicno=x2
 
-c see worksheet for correction
-      if(in(law,2022,2023)) then
-         if(mst.eq.2.or.int(d(8)).gt.0) then
-            refcr = eicr(law)*c(59)
-          endif
-      else 
-          if(mst.eq.2.or.int(d(8)).gt.0) then
-             refcr=max(0d0,eicr(law)*c(188)-taxbc)
-          else
-             refcr=max(0d0,c(188)-taxbc)
-          endif
-      endif
+c worksheet 18A.1
+         if(d(8).eq.0d0) then 
+            if(c(59).gt.taxbc) then
+               eicref=c(59)-taxbc
+            else 
+               x3=taxbc-c(59)
+               povelig=.true.
+               eicref=0
+            endif
+         else
+            eicref=0
+         endif
 
-c Maryland child tax credit worksheet (21c)
-      if(law.ge.2023) then 
-         ctc=max(0d0,d(210)*(500-(ceil(c(2)-15000)/1000)*50))
-         refcr=refcr+ctc
-      else
-         ctc=0
+c worksheet 21A
+         if(mst.eq.2.or.d(8)-d(209).gt.0d0) then 
+            x2=eicnr(law)*c(59)
+            x3=max(0d0,taxbc-x2)
+            if(x2.gt.0d0.and.x3.eq.0d0) then 
+               eicref=max(0d0,eicr(law)*c(59)-taxbc)
+            else
+                eicref=0
+            endif
+         endif
+      endif            
+
+c Poverty Level credit since 1997 - nonrefundable
+      ptcr = 0.
+      if(povelig) then
+        xlin3 = pov1(law)+pov2(law)*(c(68)-1)
+        xlin4 = max(fagi,c(37))
+        if (xlin4.lt.xlin3) ptcr = .05*c(37)
       endif
+      gcred=ptcr
 
 c Non-refundable Credit for Child and Dependent Care Expenses                   
       chr = 0.
       if(mst.eq.2) then                                                       
          steps=rup(fagi-50000.d0,3000.d0)/3000.d0
          chr=. 32d0*max(0.d0,1.d0-.01*steps)
-         fagim=75000.d0
       else
          steps=rup(fagi-30000.d0,2000.d0)/2000.d0
          chr=.32d0*max(0.d0,1.d0-.01*steps)    
-         fagim=50000.d0
       endif                                                                   
       chcr = chr*min(c(53),max(0.0d0,c(52)-d(34)))
-      statax = max(0.0d0,statax-chcr)
-
-c Poverty Level credit since 1997 - nonrefundable                               
-      ptcr = 0.                                                                 
-      if(d(105).lt.1.) then                                  
-        xlin3 = pov1(law)+pov2(law)*(c(68)-1)                              
-        xlin4 = max(fagi,c(37))                                       
-        if (xlin4.lt.xlin3) ptcr = .05*c(37)                               
-      endif
-      ptcr=min(statax,ptcr)                                                                      
-      statax = max(0.0d0,statax - ptcr)                                       
 
 c Senior Tax Credit 2022+
       eldcr=0.d0
@@ -13807,18 +13909,32 @@ c Senior Tax Credit 2022+
         else
            if(c(2).lt.100000.d0) eldcr=1000.d0
         endif
-      refcr=refcr+eldcr
       endif
-      statax = statax-refcr     
 
-c 2019+ refundadable part of child care credit                                   
-      chref = 0.d0                                                              
-      if(c(2).le.fagim) chref = max(0.d0,chcr - taxbc)                   
-      statax = statax - chref
-      credit = earncr+ptcr+refcr+chcr+chref+eldcr
-      earncr = earncr+refcr
+c Refundable Credits
+
+c Maryland child tax credit worksheet (21c)
+      if(law.ge.2023) then 
+         ctc=max(0d0,d(210)*(500-(ceil(c(2)-15000)/1000)*50))
+      else
+         ctc=0
+      endif
+
+c 2019+ refundadable part of child care credit 
+      if(c(2).le.chcra(int(d(7)),law)) then 
+         chref=max(0.d0,chcr-taxbc)
+      else
+         chref=0
+      endif
+      credno=min(taxbc,chcr+ptcr+eldcr+eicno)
+      credref=eicref+chref
+
+      statax = taxbc-credno-credref
+      credit = credno+credref
+      earncr=eicno+eicref
+      
       rebate=0.d0
-      if(int(extnd(30)).eq.121) write(0,md21)
+      if(int(extnd(30)).eq.121) write(*,md21)
       return                                                                    
       end                                                                       
       subroutine matax(d,c,statax,law)
@@ -14545,6 +14661,8 @@ c nts,hymax*,
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/xa(55)
       namelist/nml/bded,excxmp,excxmpd,excxmps,taxinc,xlin2
@@ -14587,8 +14705,7 @@ c
       data xmplim/3*8800.0d0,las*8800d0/                                           
 
 c   condition for receiving extra exemptions                                    
-c ainc not defined before use - this is band-aid
-      ainc=0
+
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -14607,7 +14724,7 @@ c  'x' is  marital status binary variable
       hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
       if(mst.ne.3.or.mst.ne.6) x=1.                            
 
-c Exemptions                                                                    
+c Exemptions                      
       if(mst.eq.2) then                                                         
          txp=min(d(7)*xmps(law),xmplim(law))                                
       elseif(mst.eq.4.or.mst.eq.7) then 
@@ -14624,6 +14741,12 @@ c Blind and Dependent Exemptions
       depex = d(8)*xmpd(law)                                                 
       exemp=(d(8)*xmpd(law))+(d(9)*xmpo(law))+txp+edxmp+blind             
 
+      if(d(68).gt.0.d0) then 
+         ainc = d(68)
+      else
+         ainc = 0.
+      endif
+
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
@@ -14631,7 +14754,7 @@ c  uses federal agi definitions (w/adjustments) from previous years
       d17=max(d17,-250000*d(7))                   
       b1inc=d(11)+d17+d(21)                                               
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
-      binc = b1inc+b2inc+c(8)+c(78)+max(0d0,d(14)-100d0*d(7))
+      binc = b1inc+b2inc+c(78)+max(0d0,d(14)-100d0*d(7))
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -14649,7 +14772,6 @@ c d(8)   -- number of dependents
 
 c  50% rental deduction                                                         
       rnt=min(d(160)*.5,4000.d0/sep) 
-
 c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+rnt+d(27)+d(26)+d(30)+d(62)
 c deductions are allowed against earned and interest income
@@ -14658,7 +14780,6 @@ c Income after deductions
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)
-
 c A INCOME; taxed at 10%; after 1990 taxed at 12%                   
       stcg = max(0d0,d(68))                                    
       exded = 0.                                                                
@@ -14964,6 +15085,7 @@ c rebate should be based on prior year tax
       if(law.ge.2021.and.d(105).eq.0d0)rebate=max(0d0,.14031*statax)
       rebate=rebatef(rebate,law,2021,2022)
       statax=statax-rebate
+      if(int(extnd(30)).eq.122) write(*,nml)
       return                                                                    
       end                                                                       
       subroutine mitax(d,c,statax,law)
@@ -15395,8 +15517,8 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/mi23/hy,nexemp,tbl2,tbl1,ptax,steps,pcred
-c     & ,num,hy,agi,x34,x35,x37,x38,x41,hhstd,xhh36,xhh37,
-c     & ,hhalt,hhcrd,credits,taxbc
+     & ,num,agi,x34,x35,x37,x38,x41,hhstd,xhh36,xhh37
+     & ,hhalt,hhcrd,credits,taxbc,earncr,statax
       dimension d(255),c(255)                                           
       dimension proptb(2,5),prtb18(2,5),rate(2021:last),              
      & pmax(1960:last)                                                           
@@ -15441,7 +15563,7 @@ c maximum homestead credit from MI-1040 instructions
 c : Retirement and Pension Benefits Subtraction for Section D of Form 4884
 c benefits up to from MI-1040 instructions
       data pended/                                                              
-     1  54404.0d0,56961.d0,61518d0,64840.0d0,las*65897.0d0/
+     1  54404.0d0,56961.d0,61518d0,64840.0d0,las*98846/
 c see page 3 of instructions for oldded
 c senior citizens born prior to 1946 MI-1040 instructions                               
       data oldded/
@@ -15496,29 +15618,28 @@ c MI AGI SchR income subtraction for elderly
       agi = agi - c(54)/0.15d0
 
 c Pensions Exclusion 
-      if(d(9).ge.1d0) then 
-         penexc = min(d(20)+d(72),pended(law)*d(7))
+      pension=d(20)+d(72)
+      call penalloc(d,pension,59,pent,pens)
+      pension=pent+pens
+      if(law.eq.2023) then 
+         penexc=min(pended(law),.25d0*(pension))
+         if(d(7).eq.2) then
+            penexc=min(pended(law),.25*(pension))
+         else
+            penexc=min(pended(law)/2d0,.25*(pension))
+         endif
+      elseif(law.ge.2024.and.max(d(205),d(206)).ge.55d0) then
+         if(d(7).eq.2) then
+            penexc=min(pended(law),pension)
+         else
+            penexc=min(pended(law)/2d0,pension)
+         endif
       else
-         penexc=0d0                    
+         penexc=0
       endif
 
-c new alternate pension exclusion
-      if(law.eq.2023) then 
-         penexc=min(pended(law),.25d0*(d(20)+d(72)))
-         if(d(7).eq.2) then
-            penexc=min(pended(law),.25*(d(20)+d(72)))
-         else
-            penexc=min(pended(law)/2d0,.25*(d(20)+d(72)))
-         endif
-      elseif(law.eq.2024.and.max(d(205),d(206)).gt.64d0) then
-         if(d(7).eq.2) then
-            penexc=min(pended(law),(d(20)+d(72)))
-         else
-            penexc=min(pended(law)/2d0,(d(20)+d(72)))
-         endif
-c TA doesn't allow any pension exclusion in 2024.
-c          penexc=0d0
-      endif
+
+
 c 1994+ Senior citizens age 65+ who do not deduct retirement benefits           
 c may deduct part of their dividend and interest income (+capgn for 1997+)      
 c Senior Investment Income Deduction
@@ -15578,7 +15699,7 @@ c  regular property tax credit is refundable
       pcred=0.                                                                  
 c Non-negative total household resources
       cgloss=min(0d0,max(c(6),-3000d0)) 
-      hy = max(0.d0,d(159)-c(190)+cgloss)         
+      hy = max(0.d0,d(159)+cgloss)         
 
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
@@ -15586,10 +15707,13 @@ c percentage for 2012+ for senior claimants
 c alternative pcred for senior renters                                          
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
-      x34=tbl2*hy
-      ptax=d(51)+.17*d(160) 
+      x34=.032d0*hy
+      ptax=d(51)+.23*d(160) 
       x35 = max(ptax - x34,0.d0)
-      if(d(9).gt.0d0.and.d(10).lt.1) then
+      x37=0
+      x38=0
+      x41=0
+      if(d(9).gt.0d0.and.d(10).lt.1.and.hy.le.71500) then
          pcra(1,11)=pcratb(law)                                               
          x37 = tablki(pcra,12,hy,d)
          x38=min(x37*x35,pcrmax(law))
@@ -15618,25 +15742,25 @@ c Standard Credit
       if(hy.lt.hhmaxhy) then                                                                 
          xhh36=hhcrda(1,law)+nexemp*hhcrda(2,law)
          xhh37=max(0d0,.035d0*hy)
-         hhstd=max(0d0,xhh36-xhh37)
+         hhstd=.5*max(0d0,xhh36-xhh37)
       else
          xhh36=0
          xhh37=0
-        hhstd=0
+         hhstd=0
       endif
 c Alternate credit
       hhaltmaxy=hhalta(min(nexemp,4),law)
-c      if(hy.lt.hhaltmaxy) then
-c         xhh40=hhalta(0,law)
-c         xhh41=.11d0*hy
-c         xhh42=x40-xhh41
-c         hhalt=.7d0*xhh42
-c      else
+      if(hy.lt.hhaltmaxy) then
+         xhh40=hhalta(0,law)
+         xhh41=.11d0*hy
+         xhh42=max(0d0,xhh40-xhh41)
+         hhalt=.7d0*xhh42
+      else
          hhalt=0
-c      endif
+      endif
 
-      hhcrd=.6d0*max(hhstd,hhalt)
-
+c      hhcrd=.6d0*max(hhstd,hhalt)
+      hhcrd=hhstd
 c Earned Income Credit
       earncr = reic(law)*c(59)
       
@@ -15645,7 +15769,7 @@ c only regularly non-refundable credit
       credref=hhcrd+pcred+earncr
       credits=credref          
       statax=taxbc-credits
-      if(int(extnd(30)).eq.123) write(*,mi23)
+      if(int(extnd(30)).eq.123) write(8,mi23)
       return
       end
       subroutine mncred(d,c,law)                                        
@@ -17878,7 +18002,6 @@ c cymax needs attention
       dimension d(255),c(255)
       namelist/nml/exemp,earn,earnh,earns,xl10,xl11,xl15,fedtax,
      & x1,x2,eamb,cel1,statm,crmar,seficah,seficaw
-
                                            
 c Schedule M1MA "computation of the marriage credit tax year"
 c guessed at crmax1 eam ceil 2024
@@ -17933,7 +18056,7 @@ c Marriage credit
           cel1 = ceil(law)                                                      
           statm = statax                                                        
           if(taxinc.lt.cel1.or.earn.lt.eamb) statm = 0.                         
-          crmar = min(crmax1(law),max(0.0d0,statm-(x1+x2)))                     
+          crmar = min(crmax1(law),max(0.0d0,statm-(x1+x2)))
       endif       
       return                                                                    
       end                                                                       
@@ -17962,9 +18085,9 @@ c optional.
       filer = 1                                                                 
       if(mst.eq.2.or.mst.eq.5)filer = 2                                         
       if(mst.eq.4.or.mst.eq.7)filer = 3
-      taxy=taxinc*sep
-      call look(tab24(1,1,filer,law),taxy,4,n,statax,1d0,0d0,rt,d)           
-      statax = statax/sep                                                    
+c      taxy=taxinc*sep
+      call look(tab24(1,1,filer,law),taxinc,4,n,statax,1d0,0d0,rt,d)           
+c      statax = statax/sep                                                    
       return                                                                    
       end                                                                       
       subroutine mntest24
@@ -18018,7 +18141,9 @@ c optional.
      & ,step6,step7,step8,homcr
       namelist/mn24hom/step1,step2,step3,step4,step5,
      & step6,step8,homcr
-
+      namelist/nml24/ agi,deduc,exemp,ssbenadj,taxinc
+      namelist/mnchcr24/chcr,deps,cdcy,cost,ncccr,child,
+     & chr,over,steps,frac,chcrh
 c  start of earn arrays
       dimension eam(2024:last)                                                         
       data eam/              
@@ -18186,22 +18311,24 @@ c  AGI
 c 2009 unemployment compensation is taxed in full                               
 c 2020 CARES act                                                                
 
-      penexc=0.                                                              
+      okssexc=0.                                                              
 
 c Schedule M1R Age 63 or Older/Diabled Subtraction
-      sspos=14500d0
-      if(int(d(2)).eq.2.and.int(d(8)).eq.2) sspos=18000d0
-      if(int(d(2)).eq.3.and.int(d(9)).eq.1) sspos= 9000d0
-      ssmaxex=12000d0/sep
-      if(int(d(2)).eq.1) ssmaxex=9600d0
-      ssuntax=d(91)-c(79)
-      xl8=max(0d0,ssuntax)
-      ssexcess=max(0d0,agi-sspos)
-      ssz=ssuntax+.5d0*ssexcess
-      okssexc=max(0d0,ssmaxex-ssz)      
-      agi=agi-penexc
-      x13=0
-      x30=0d0   
+      if(d(9).gt.0) then
+         if(                   int(d(9)).eq.1) sspos=14500d0
+         if(int(d(2)).eq.2.and.int(d(9)).eq.2) sspos=18000d0
+         if(int(d(2)).eq.3.and.int(d(9)).eq.1) sspos= 9000d0
+         ssmaxex=12000d0/sep
+         if(int(d(2)).eq.1) ssmaxex=9600d0
+         ssuntax=d(91)-c(79)
+         xl8=max(0d0,ssuntax)
+         ssexcess=max(0d0,agi-sspos)
+         ssz=ssuntax+.5d0*ssexcess
+         okssexc=max(0d0,ssmaxex-ssz)      
+         agi=agi-okssexc
+         x13=0
+         x30=0d0
+      endif   
       if(c(79).gt.0d0) then 
          m=max(1,int(d(7)))
          x1=agi
@@ -18312,7 +18439,7 @@ c for the standard deduction for married taxpayers
          else
             stded = min(stded,max(1250.d0,c(37)+350.d0))                   
          endif
-      endif 
+      endif
       stdx1=max(0d0,agi-stdpo23(1,law))
       stdx1=min(stdx1,stdpo23(2,law)-stdpo23(1,law))
       stdx2=max(0d0,agi-stdpo23(2,law))
@@ -18341,22 +18468,26 @@ c itemized deduction limitation
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded) 
+
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
-                                                  
-      xl3=filing(mst,9600.,12000.,9600.,6000.)
-      excess=xl3-(d(92)-c(79))
-      if(d(9)+d(10).gt.0.and.excess.gt.0.d0) then 
-         xl10=filing(mst,14500.,14500.,14500.,9000.)
-         if(d(9).gt.1.d0.or.d(10).gt.1.d0)xl10=18000.d0
-         spec65=max(0.d0,excess-.5d0*(agi-xl10))
+      if(d(9).gt.0) then                                                  
+         xl3=filing(mst,9600.,12000.,9600.,6000.)
+         excess=xl3-(d(92)-c(79))
+         if(d(9)+d(10).gt.0.and.excess.gt.0.d0) then 
+            xl10=filing(mst,14500.,14500.,14500.,9000.)
+            if(d(9).gt.1.d0.or.d(10).gt.1.d0)xl10=18000.d0
+            spec65=max(0.d0,excess-.5d0*(agi-xl10))
+         else
+            spec65=0.d0
+         endif
+         ssbenadj=x30
       else
-         spec65=0.d0
+         ssbenadj=0
       endif
-      ssbenadj=x30
       taxinc = agi-deduc-exemp-ssbenadj
-
+            if(int(extnd(30)).eq.124) write(*,nml24)
 c Form M1 -- line 2 state income tax addition for itemizers                     
       old=d(9)+d(10)                                                    
       oldd=stnd(law,5)*old                                                  
@@ -18370,7 +18501,7 @@ c New charitable contribution subtraction for nonitemizers in MN in 1999
 c Schedule M1M -- adiitions and subtractions to taxable income
 
       taxinc = taxinc + add
-      taxinc = max(0.0d0, taxinc)                                               
+      taxinc = max(0.0d0, taxinc)
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
                                                                                 
 c MARK                                                                          
@@ -18404,6 +18535,8 @@ c credit for elderly and disabled
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
       call crmarr124(d,c,taxinc,fedtax,statax,crmar,law) 
+      call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
+      taxbc=statax
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.
@@ -18418,17 +18551,11 @@ c 2020 Cares
 c starting 2023 no kids valid only for ages 19-64.
       law2022=min(law,2022)                                                         
       wmax = max(base(1),base(2))  
-c      if(d(9).lt.d(7).and.(d(205).ge.19.or.d(206).ge.19)) then
-c         is1964=.true.
-c      else
-c         is1964=.false.
-c      endif
       if(in(int(d(205)),19,64).or.in(int(d(206)),19,64)) then
          is1964=.true.
       else
          is1964=.false.
       endif
- 
       if(nkid.eq.0.and.is1964) then                                                 
          work = 295
          if(base(1).le.1879) work = .039*base(1)                         
@@ -18499,11 +18626,6 @@ c line15
           ctc=max(0d0,a9-earncr)
           ctc=0d0
           if(a10.lt.thres) earncr=a9
-      endif
-      if(d(105).gt.0.d0) earncr = 0.d0                                         
-c      if(extnd(30).eq.1.and.c(179).gt.dy(law)) then 
-c         earncr=0d0
-c      endif
       if(extnd(30).eq.124) then 
           write(*,*)'u2',int(earned)
           write(*,*)'u4',int(earncr1)
@@ -18519,6 +18641,10 @@ c      endif
           write(*,*)'u15',int(earncr),int(ctc),a10.lt.thres,
      & int(a9),int(wfcpo)
       endif
+      endif
+      if(d(105).gt.0.d0) earncr = 0.d0                                         
+      if(c(179).gt.dy(law)) earncr=0
+
 *********************************************************************************
 c child care credit: refundable                                                 
       chcr=0.                                                                   
@@ -18539,13 +18665,15 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
              if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
              chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
              cost = chr*child                                                     
+         else
+             child=0
          endif             
          over = max(0.d0,c(2) - cded(law))                               
-         cost = min(d(64), min(d(207),2.d0)*3000.d0)
+c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          if(int(d(2)).eq.2) then
-            exps = min(cost, c(205), c(206))
+            exps = min(child, c(205), c(206))
          else
-            exps = min(cost, c(205))
+            exps = min(child, c(205))
          endif
          fagi = c(2)
          if(fagi.gt.15000.d0) then
@@ -18556,7 +18684,7 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
          frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
          chcr = frac * exps
          if(fagi.gt.cded(law)) then
-            ncccr=numlt(6,d)
+            ncccr=min(d(207),2d0)
             chcrh=max(0d0,600d0*ncccr-.05*over)
             chcr=min(chcr,chcrh)
          endif
@@ -18594,7 +18722,7 @@ c Renter's Tax Credit
          step6=1-.01*tablki(rntcra([1,3],:),23,step2,d)
          step7=step5*step6
          step8=aifrnt*tablki(rntcra([1,4],:),23,step2,d)
-         rentcr=min(step7,step8)
+         rntcr=min(step7,step8)
          if(int(extnd(30)).eq.124) write(*,rntnml)
       else
          rntcr=0
@@ -18616,6 +18744,11 @@ c Net Investment Income Tax (NIIT)
       statax = max(0.0d0,statax+niit-credit)  
       statax = statax-chcr-earncr-pcred-edcred
       credit = credit+chcr+earncr+pcred+edcred+ctc
+      if(int(extnd(30)).eq.124) then 
+         write(*,xnml)
+         write(*,nml24)
+         write(*,mnchcr24)
+      endif
       return                                                                    
       end                                                                       
       subroutine mstax(d,c,statax,law)
@@ -18893,7 +19026,7 @@ c Early distributions are not considered retirement income and may be subject to
       agi = agi - d(22)                                                      
 
 c SS benefits and pensions are not taxable in MS                                
-      agi = agi + (d(91)-c(79))                                      
+      agi = agi-c(79)                                      
 
 c Exemptions                                                                    
       if(mst.eq.2) then                                                         
@@ -18955,12 +19088,13 @@ c ms allows optimal assignment of exemp
          statax = min(statax,taxh+taxw)         
          if(int(extnd(30)).eq.125) write(*,ms25cmb)                                
       endif
-      taxbc=statax                                                                     
-      if(law.ge.2023.and.c(2).le.50000d0) then 
-         chcr=.25d0*c(53)
-      else
-         chcr=0d0
-      endif
+      taxbc=statax                             
+      chcr=0                                        
+c      if(law.ge.2023.and.c(2).le.50000d0) then 
+c         chcr=.25d0*c(53)
+c      else
+c         chcr=0d0
+c      endif
       crdnon=min(taxbc,chcr)
       statax=statax-crdnon
       credit=crdnon
@@ -20022,6 +20156,7 @@ c        ydiff < x
       subroutine mttax24(d,c,statax,law)
       parameter(last=2025)
       implicit double precision(a-h,o-z)
+      logical in,isold
       double precision line5,line6,line7,line9
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
@@ -20059,7 +20194,8 @@ c Credit Multiplier Table (Form 2 instructions)
      & 42500d0,.2d0, 44999d0,.1d0,    1d20,0d0/
 
       agi=c(2)
-
+      
+ 
 c Deductions
       stded=c(3)
       wks5=max(0d0,c(215)-(d(51)+d(54)))
@@ -20070,7 +20206,7 @@ c Deductions
 
 c Exemptions
       exemp=d(9)*xmp(law)
-      taxinc=max(0d0,agi-deduc-exemp+sitadd)
+      taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd)
       mst=im1(d(7))
       if(int(d(2)).eq.4) mst=3
         
@@ -20097,13 +20233,17 @@ c lower rate on gains less than brk1.
       endif
       taxbc=taxord+cgtax
 c Property/Rent Credit (Schedule 2EC)
-      if(d(205).gt.62.or.d(206).ge.62.or.d(9).gt.0) then
+      isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
+      if(isold.and.hy.lt.45000d0) then
          a20=hy-12600d0 
          hirate=tablki(hirt,12,a20,d)
          hinet=hirate*max(0d0,a20)
-         precrd=max(0d0,min((d(51)+rent)*.15-hinet,1150d0)) 
-         cm=tablki(cmt,6,hinet,d)
+         ptax=d(51)+.15*rent
+         precrd=max(0d0,min(ptax-hinet,1150d0)) 
+         cm=tablki(cmt,6,hy,d)
          pcred=precrd*cm
+c      write(*,*)'d2',int(a20),sngl(hirate),int(hinet),int(ptax),
+c     & int(precrd),sngl(cm),int(pcred)
       else
          pcred=0d0
       endif
@@ -21068,7 +21208,8 @@ c only for comparison -- should be the last line before return
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       namelist/ne28/chcrref,chcrno,gcred,ocred,statax1,statax2
-      namelist/ne28a/numelig,care,earnmin,exc1,frac1,exc2,frac2
+      namelist/ne28a/numelig,agi,chcrno,care,earnmin,perc,
+     & exc1,frac1,exc2,frac2,chcrref,numelig,credref,credno
       dimension d(255),c(255)                                           
       dimension cred(2024:last)                                 
       dimension st(3,2024:last),addst(3,2024:last)                                       
@@ -21146,52 +21287,51 @@ c Social Security Income in agi for 2015-2020
          call look(tabh(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)               
       endif      
 
-c non-refundable child care credit
-      if(agi.gt.29000d0) then   
-         chcrno=min(taxbc,.25*c(53))                                       
-      else
-         chcrno = 0.                                                               
-      endif
-
-
 c Nebraska Personal Exemption Credit                                                      
       gcred=cred(law)*(d(7)+d(8))
 
 c elderly credit                                                                
       ocred=c(54)                                                        
 
-      credno=chcrno+gcred+ocred
+c Non-Refundable Child Care Tax Credit
+      if(agi.gt.29000) then 
+         chcrno=.25*c(197)
+      else
+         chcrno=0
+      endif
+      credno=min(taxbc,chcrno+gcred+ocred)
 
 c Refundable credits
 
 c refundable child and dependent care expenses credit
 
-c Dubious Refundable Child Care Tax Credit #1
-c not recognized by TA
       num6=numlt(6,d)
       hy=d(159)
       povert=povertf(law,ic68)
       if(hy.lt.povert) then
-         ctc=2000*num6
-      elseif(hy.lt.75000) then
-         ctc=2000*num6
-      elseif(hy.lt.15000) then
-         ctc=1000*num6
+         chcrref=2000*num6
+      elseif(hy.lt.75000.and.d(64).gt.0) then
+         chcrref=2000*num6
+      elseif(hy.lt.150000.and.d(64).gt.0) then
+         chcrref=1000*num6
       else
-         ctc=0
+         chcrref=0
       endif
-
-c Refundable Child Care Tax Credit
       if(agi.le.29000) then 
-         numelig=min(2,numlt(6,d))
+         numelig=d(207)
          if(mst.eq.2) then 
             earnmin=min(c(205),c(206))
          else
             earnmin=c(205)
          endif
-         care=min(d(64),numelig*3000d0,earnmin)
+         care=min(6000d0,d(64),numelig*3000d0,earnmin)
          exc1=max(0d0,agi-15000d0)
-         frac1=max(.28d0,.35d0-.01*exc1/2000d0)
+         if(extnd(30).ge.1) then 
+            perc=int(max(28d0,35d0-exc1/2000d0))
+            frac1=perc/100d0
+         else
+            frac1=max(.28d0,.35d0-.01*exc1/2000d0)
+         endif
          exc2=max(0d0,agi-22000d0)
          frac2=max(.3d0,1d0-.1*exc2/1000d0)
          chcrref=frac1*frac2*care      
@@ -21209,6 +21349,7 @@ c 2006 a Nebraska Earned Income Credit - refundable
       earncr = .1d0*c(59)                                                               
 c NE tax limited by US tax
       credref=chcrref+earncr
+      chcr=chcrref+chcrno
       statax2=max(0d0,min(statax1,c(137)))
       statax=statax2 - credref
       credit=credref+credno
@@ -21246,6 +21387,17 @@ c NE tax limited by US tax
       return                                                                    
       end                                                                       
       subroutine njtax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then 
+         call njtax77(d,c,statax,law)
+      elseif(law.ge.2022) then 
+         call njtax22(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine njtax77(d,c,statax,law)
 c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
 c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
@@ -21447,8 +21599,8 @@ c Pension Exclusion
          if(in(law,2004,2016)) penmax=penex99(mst,2003)
          if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
       endif
-      frac=tablki(penpoa(1,1,m),4,agi,d)
-      
+      frac=tablki(penpoa(1,1,int(d(7))),4,agi,d)
+
 c Retirement Income Exclusion
 c A fraction is excluded, up to a maximum
       penmax=penmax*frac
@@ -21563,8 +21715,9 @@ c Calculate tax assuming property tax will be credit
          call look(tab15(1,1,law,m),taxic,8,n,statax,1d0,0d0,rt,d)
       endif
       taxbc=statax
+
 c Credits
-      
+
 c  1990+ Homestead Property Tax credit
    
       ptax=d(51)+.18*d(160)
@@ -21712,17 +21865,229 @@ c NJEITC Earned Income Credit since 2000
       end
 
 
-
-      subroutine nmtax(d,c,statax,law)
+      subroutine njtax22(d,c,statax,law)
+c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
+      parameter(last=2025,las=1)
+      integer sep
+      logical in,notax
       dimension d(255),c(255)
-      if(law.le.2021) then 
-         call nmtax77(d,c,statax,law)
-      else
-         call nmtax22(d,c,statax,law)
+      dimension penpoa(2,4,2),penex17(7)
+      dimension tab15(2,8,2022:last,2)
+      dimension child22(2,6,2022:last)
+      dimension chcr21(2,6)
+      dimension eicmin(2022:last)
+c if so, enter $ in NJ1040 instructions
+      data eicmin/224d0,240d0,253d0,260d0/ 
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/
+     &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,
+     &fedtax,rcred,refcrd,taxinh,taxinw,stath,statw
+      common/mrhc/mrh
+      namelist/nj31/penmax,othmax,penex,unused,earned,agi,retoth
+     & ,mst,frac
+      data penex17/
+     & 75000d0,100000d0,50000d0,2*75000d0,50000d0,75000d0/  
+      
+      data penpoa/
+     s 100.d3,1.d0,125.d3,.375d0,150.d3,.1875d0,1d20,0.d0,
+     m 100.d3,1.d0,125.d3,.500d0,150.d3,.2500d0,1d20,0.d0/
+
+       data tab15/
+c Single
+     2  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     2 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+     3  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     3 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+     4  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     4 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+     5  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     5 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+c Joint
+     2  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     2 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
+     3  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     3 150000., 5.530, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
+     4  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     4 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
+     5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
+
+c Property Tax Deduction on Worksheet H on NJ-1040 instructions
+
+      data chcr21/ 30000.d0,.5d0, 60000.d0,.4d0,90000.d0,.3d0,
+     &            120000.d0,.2d0,150000.d0,.1d0,1.d20,   .0d0/
+      data child22/30000.d0,500.d0,40000.d0,400.d0,50000.d0,300.d0,
+     &             60000.d0,200.d0,80000.d0,100.d0,1.d20,0.d0,
+     &             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
+     &             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
+     4             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
+     4             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
+     5             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
+     5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0/
+c NJEITC on form NJ-1040
+      sep=1
+      child=0d0
+      refno=0d0
+      chcrref=0d0
+      chcrnref=0d0
+      mst=int(d(2))
+      retoth=0d0
+      penex=0d0
+      if(mst.eq.3.or.mst.eq.6) sep=2
+      m=1
+      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) m=2
+
+c AGI
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+      agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
+     & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
+     & max(0.0d0,c(8))+d(20)+d(72)+d(27)+
+     & max(0.0d0,d(21))
+       ti=agi
+
+c Pension Exclusion
+      penmax=0d0
+      if(agi.lt.150000d0) then 
+         penmax=penex17(mst)
       endif
+      frac=tablki(penpoa(1,1,int(d(7))),4,agi,d)
+
+c Retirement Income Exclusion
+c A fraction is excluded, up to a maximum
+      penmax=penmax
+      if(max(d(205),d(206)).ge.62d0) then
+         pension=d(20)+d(72)
+         penex=frac*min(penmax,pension)
+         unused=max(0d0,penmax-penex)
+         earned=d(11)+d(219)+d(220)
+         othy=max(0d0,d(12)+d(14)+d(68)+d(70)+min(3000d0,earned))
+         if(earned.le.3000d0) then 
+           retoth=min(unused,othy)
+         endif
+      endif
+
+c Special Exclusion for those never eligible for SS Bens
+c We guess that if no SS by age 72, they are not eligible.
+      spcexc=0d0
+c      retspec=0d0
+c      if(d(91).le.0d0) then
+c         if(d(205).ge.72d0) retspec=3000d0
+c         if(d(206).ge.72d0) retspec=retspec+3000d0
+c         if(c(79).le.0d0) then
+c            eli = 0.d0
+c            if(mst.eq.2) then
+c               if(d(206).ge.72) eli = 1.d0
+c            else
+c               if(d(205).ge.72) eli = 1.d0
+c            endif
+c            spcexc = eli * 6000.d0
+c            if(mst.eq.1) spcexc = eli * 3000.d0
+c         endif
+c      endif
+      agi=agi-penex-spcexc-retoth
+      agip=max(0d0,agi) 
+
+c Exemptions
+      exemp=1000d0*(d(7)+d(8)+d(9)+d(10))
+      exemp=exemp+d(8)*500d0
+
+c Itemized deductions
+      edical=d(47)+d(48)+d(49)
+      edical=max(0d0,edical-.02*agip)
+
+c Taxable Income with no property tax deduction
+
+      taxic=agi-exemp-edical
+      taxic=max(taxic,0d0)
+      taxinc=taxic
+c Calculate tax assuming property tax will be credit
+      call look(tab15(1,1,law,m),taxic,8,n,taxc,1d0,0d0,rt,d)
+      taxbc=taxc
+
+c Credits
+
+c  1990+ Homestead Property Tax credit
+   
+      ptax=d(51)+.18*d(160)
+
+c No tax status, still gets refundable credits
+      thres=10000*m
+      if(agi.le.thres/sep) then
+         notax=.true.
+      else
+         notax=.false.
+      endif
+      
+c Taxpayers under age 65 and not totally and permanently disabled
+      if(.not.notax) then 
+         if(d(51).gt.0.and.agi.lt.40000) then
+            pcred = 90.d0/sep
+         elseif(d(160).gt.0) then
+            pcred = 150.d0/sep
+         endif
+      else
+         pcred=0
+      endif
+
+c Property Tax as a deduction
+c taxid/taxic taxable income with deduction/credit
+      pded =min(15000d0/sep,ptax)
+      taxid = max(0.0d0,taxic-pded)
+      call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rt,d)
+      if((taxc-taxd).ge.50d0/sep) then
+         taxinc=taxid
+         taxbc=taxd
+         pcred=0d0
+      else 
+         taxinc=taxic
+         pcred = min(ptax,50d0/sep)
+         taxbc=taxc
+      endif
+      if(notax) then
+         taxbc=0
+         if(int(d(9)+d(10)).eq.0) pcred=0
+      endif
+
+c Child and dependent care credit
+      chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+
+c Child tax credit
+      ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
+
+c NJEITC Earned Income Credit since 2000
+      if(law.le.2023) then 
+         earncr=.4d0*c(59)
+      elseif(law.ge.2024) then 
+         earncr=.4d0*c(188)
+      endif
+      call eicage(law,d,eicf)
+      if(c(188).gt.0.and.eicf.le.0) then
+         eicp=0
+         eics=0
+         if(int(d(105)).eq.0.and.mst.ne.4) then
+            if(c(205).gt.0.and.d(205).ge.18) then
+               eicp=max(eicmin(law),c(205)*.4d0)
+            endif
+            if(c(206).gt.0.and.d(206).ge.18) then
+               eics=max(eicmin(law),c(206)*.4d0)             
+            endif
+         endif
+         earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
+         earnmin=min(earnmin,eicmin(law))
+         earncr=max(earnmin,earncr)
+      endif
+
+      credit=earncr+ctc+chcr+pcred
+      credref=credit
+      credno=0
+      statax = taxbc-credref
+      if(int(extnd(30)).eq.131) write(*,nj31)
       return
       end
+
 
       subroutine nmtax77(d,c,statax,law)                                  
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
@@ -22555,16 +22920,16 @@ c  with a Modified AGI of $16k or less
       endif                                                                     
 c Since 2007 -- Working families tax credit                                     
 
-      earncr = 0.
       in1825=in(int(d(205)),18,24).or.in(int(d(206)),18,24) 
       if(in(law,2007,2020)) then 
          earncr = eicr(law)*c(59)
       elseif(law.ge.2021.and.in1825) then
          earncr=eicr(law)*c(188)
-      else
+      elseif(law.ge.2021) then
          earncr=eicr(law)*c(59)
+      else
+         earncr=0
       endif
-
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
          nkid=numlt(17,d)
@@ -22593,6 +22958,17 @@ c https://www.tax.newmexico.gov/rebates/
       gcred=ycred
       return                                                                    
       end                                                                       
+      subroutine nmtax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then
+         call nmtax77(d,c,statax,law)
+      else
+         call nmtax22(d,c,statax,law)
+      endif
+      return
+      end
+
       subroutine nmtax22(d,c,statax,law)                                  
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c guessed at 2024 lflate (for working family credit)
@@ -22631,6 +23007,10 @@ c exlow from form PIT-1 line 14 instructions
 
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
       data eicr/.2d0,2*.25d0,las*.25d0/                                     
+
+      data tab21s/
+     &     5500.0d0, 1.7d0,  11000.0d0, 3.2d0,  16000.0d0, 4.7d0,
+     &   210000.0d0, 4.9d0,    1.e20, 5.9d0/
 
       data tab21m/                                                              
      &     8000.0d0, 1.7d0, 16000.0d0, 3.2d0, 24000.0d0, 4.7d0,                 
@@ -22751,7 +23131,7 @@ c Low income comphrehensive tax rebate form RC-5
       sep = 1                                                                   
       fagi=c(2)                                  
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-
+     
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
@@ -22767,11 +23147,10 @@ c Net Capital gains deduction
       else
          cgded = min(2500d0/sep,c(6))                     
       endif
-c      write(*,*)'d1',int(agi),int(c(6)),int(cgded)
       if(c(6).gt.0) then 
         agi=agi-cgded
       endif
-c      write(*,*)'d2',int(agi)
+
 c NM itemized deductions
       xitded = 0.
       nold = int(min(d(10)+d(9),d(7)))
@@ -22913,7 +23292,7 @@ c cdcc: child day care credit
          iselig = 0
          earnh = c(205)
          if(mst.eq.2) then
-            earns = d(206)
+            earns = c(206)
             if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
          else
             if(earnh.gt.0.d0) iselig = 1
@@ -22921,7 +23300,8 @@ c cdcc: child day care credit
          if(iselig.eq.1) then
             child = min(int(d(207)),4)
             avgexp = 0.d0
-            if(child.gt.0) avgexp = d(64) / child
+c            if(child.gt.0) avgexp = d(64) / child
+            if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)
             allowexp = min(0.4d0*avgexp, 480.d0)
             fcdcc = min(c(53),c(52))
             chcr=max(0.0d0,min(1200.0d0,allowexp*child)-fcdcc)
@@ -22944,11 +23324,10 @@ c Since 2007 -- Working families tax credit
       else
          earncr=eicr(law)*c(59)
       endif
-
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
          nkid=numlt(17,d)
-         ctc=tablki(ctca,7,c(2),d)*nkid*aif23(law)
+         ctc=tablki(ctca,7,c(2)-.1,d)*nkid*aif23(law)
       else
          ctc=0d0
       endif
@@ -24775,6 +25154,7 @@ c Itemized deduction limitation (s,j,h)
       dimension dedtab(2,4)
       data dedtab/100000,0, 475000,.25, 525000,.25, 1d20,.5/
 
+c Household Credit
       dimension hhca(2,9,2)
       data hhca/
      s  5000d0,75d0,   6000d0,60d0,   7000d0,50d0,
@@ -24794,6 +25174,13 @@ c Itemized deduction limitation (s,j,h)
      6  6001,290,  7001,273,  8001,256,  9001,239, 10001,222,
      1 11001,205, 12001,188, 13001,171, 14001,154, 15001,137,
      6 16001,120, 17001,103, 18001, 86,  1d20,0/
+
+c Child and dependent credit Table 10 of IT-216 instructions
+      dimension chcra(3,9)
+      data chcra/
+     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
+     & 50000,1.033,1.000,  55000,1.162,0.863,  60000,0.927,0.601,
+     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
 
       logical oldt,olds,in
       dimension ptaba(2,8)
@@ -24830,6 +25217,7 @@ c AGI
 c Standard Deduction
       stded=stda(m)
       if(d(105).gt.0) stded=stded+3100
+
 c Itemized Deductions 
       stmisc=max(0.0d0,d(63)-.02*agix)
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
@@ -24887,16 +25275,8 @@ C Household Credit
       if(d(105).eq.0) then
          if(m.eq.1) then 
             hcred=tablki(hhca(1,1,1),9,c(2),d)
-         else
-            numex=int(d(7)+d(8)-1d0)
+         elseif(m.eq.2.or.m.eq.3) then 
             hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
-            if(agi.lt.20000d0) then
-               hcred=hcred+15*numex/sep
-            elseif(agi.lt.25000d0) then
-               hcred=hcred+10*numex/sep
-            elseif(agi.ge.25000d0.and.c(2).lt.32000d0) then
-               hcred=0d0
-            endif                        
          endif
       else
          hcred=0
@@ -24937,24 +25317,20 @@ c 2021 NYS eic for individuals with No Qualifying Children
       earncr = max(0.0d0,.3d0*eitc-min(hcred,max(0d0,taxbc)))
 
 c Child and Dependent Care Credit
-      if(agi.le.25000.) then
-          percen = 1.1
-      elseif(agi.lt.30000d0) then
-          percen=1.100d0-(1.100d0-1.067d0)/ 5000d0*(agi-25000d0)
-      elseif(agi.lt.40000.) then
-          percen=1.066d0-(1.066d0-1.001d0)/10000d0*(agi-30000d0)
-      elseif(agi.lt.50000d0) then
-          percen=1d0
-      elseif(agi.lt.55000d0) then
-          percen= .863d0-(1.000d0- .863d0)/ 5000d0*(agi-50000d0)
-      elseif(agi.lt.60000.) then
-          percen= .927d0-(.601d0- .827d0)/ 5000d0*(agi-55000d0)
-      elseif(agi.lt.65000d0) then 
-          percen= .476d0-(1.070d0-.476d0)/ 5000d0*(agi-65000d0)
-      elseif(agi.lt.150000d0) then 
-          percen=.6d0
+      do index=1,9
+         ii=index
+         if(agi.lt.chcra(1,index)) exit
+      enddo
+      if(ii.eq.1) then
+         percen=1.1
+      elseif(ii.eq.9) then
+         percen=.2
       else
-          percen = .2d0
+         range=chcra(1,ii)-chcra(1,ii-1)
+         delta=chcra(2,ii)-chcra(3,ii)
+         excess=agi-chcra(1,ii-1)
+         ratio=excess/range
+         percen=chcra(2,ii)-excess*delta/range
       endif
       chcr = c(176)*percen
 
@@ -24976,12 +25352,17 @@ c Empire State Child Tax Credit
       common/xcom/t(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      namelist/ny33ctc/b3,b4,b5,b6,b7,b8,b9,eschcr
+
 c Empire State Child Credit 
 c Form IT-213 lines are denoted by flin? variables
 c Worksheet A for NY Form IT-213, Line 6, by alin? variables
 c Worksheet C for NY Form IT-213, Line 7, by clin? variables
       numctc=0
       numage=0
+      clin7=0
+      clin8=0
+      clin9=0
       do i=43,52
          if(t(i).gt.0) numage=1
          if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
@@ -25068,70 +25449,23 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
          if(alin2.le.cphase) ctcmin = 100.d0
          eschcr = max(ctcmin*numctc,0.33d0*flin8)
       elseif(law.ge.2024) then
-         alin1=numctc*1000
-c         write(*,*)'a1',alin1
-         alin5=ctca24(mst)
-c         write(*,*)'a5',alin5
-         alin6=max(0d0,c(2)-alin5)
-         if(extnd(30).eq.1) alin6=1000d0*ceil(alin6/1000d0)
-c         write(*,*)'a6',alin6,c(2),alin5
-         alin7=.05*alin6
-c         write(*,*)'a7',alin7
-         if(alin1.gt.alin7) then
-            alin8=alin1-alin7
-c            write(*,*)'a8',alin8
-            alin9=c(52)
-c            write(*,*)'a9',alin9
-            alin10=c(53)
-c            write(*,*)'a10',alin10,int(c(52)),int(c(53))
-            alin12=alin9-alin10
-c            write(*,*)'a12',alin12
-            if(alin8.gt.alin12) then
-               alin13=alin12
-c            write(*,*)'ayes'
-            else
-               alin13=alin8
-c            write(*,*)'ano'
-            endif
-c            write(*,*)'a13',alin13
-            blin3=max(0d0,alin8-alin13)
-c            write(*,*)'b3',blin3
-            blin4=c(37)
-c            write(*,*)'b4',blin4
-            blin5=max(0d0,blin4-3000d0)
-c            write(*,*)'b5',blin5
-            blin6=.15*max(0d0,blin5)
-c            write(*,*)'b6',blin6
-c need 8812 line25 worksheet for line11
-            if(numctc.le.2) then
-               blin7=min(blin3,blin6)
-c               write(*,*)'b7',blin7
-               clin7=alin13+blin7
-c               write(*,*)'c7',clin7
-               clin8=.33d0*clin7
-c               write(*,*)'c8',clin8
-               clin9=numctc*100d0
-c               write(*,*)'c9',clin9
-               eschcr=max(clin8,clin9)
-            else
-               if(blin6.ge.blin3) then
-                  blin7=blin3
-               else
-c should be number from 8812
-                  blin7=max(0d0,c(190)-c(59))
-               endif
-c               write(*,*)'b7',blin7
-               blin8=max(blin6,blin7)
-c               write(*,*)'b8',blin8
-               blin9=min(blin3,blin8)
-c               write(*,*)'b9',blin9
-               eschcr=.33d0*blin9
-c               write(*,*)'eschcr',eschcr
-            endif
+         b2=numlt(4,d)
+         b4=(numlt(17,d)-b2)*330
+         b5=b2+b4
+         b6=int(c(2)/1000d0)*1000d0
+         if(mst.eq.2) then 
+            b7=110000/sep
          else
-            eschcr=0
+            b7=75000
          endif
+         b7=max(0d0,b6-b7)
+         b8=.0165d0*b7
+         eschcr=max(0d0,b5-b8)
+         if(int(extnd(30)).eq.133) write(*,ny33ctc)
+      else
+         eschcr=0
       endif
+
 c Additional Empire State Tax Credit for 2023 
 c https://www.nysenate.gov/legislat$
       if(.false.) then
@@ -25973,6 +26307,7 @@ c
       xitded = 0.                                                               
       earncr = 0.                                                               
       rt=0                                                                      
+
 c Federal Tax deduction for years =<2000                                        
       fded = 0.                                                                 
 c      pcn = 1                                                                  
@@ -26678,9 +27013,11 @@ c Starting 2013 nonrefundable EITC
            if(taxinc+businc.gt.20000d0) then                                                    
               earncr=min(earncr,.5*statax)
            endif
-        else
+        elseif(law.ge.2019) then 
            earncr = eicr(law)*c(59)
            earncr=min(earncr,statax)
+        else
+           earncr=0
         endif     
         credit = credit+ earncr 
 c OH Joint credit                                                               
@@ -26894,7 +27231,7 @@ c Joint Filing Credit
       endif 
       gcred=gcred+jcred     
       statax=max(0.0d0,statax-jcred) 
-      if(int(extnd(30)).eq.136) write(*,join36)
+c      if(int(extnd(30)).eq.136) write(*,join36)
       return                                                                    
       end                                                                       
       subroutine oktax(d,c,statax,law)
@@ -27482,7 +27819,7 @@ c Private Pension/Retirement exclusion
       pension=d(20)+d(72)
       if(pension.gt.0) then 
          penmax=10000
-         call penalloc(d,pension,65,pent,pens)
+         call penalloc(d,pension,25,pent,pens)
          pendedt=min(penmax,pent)
          pendeds=min(penmax,pens)
          pended=pendedt+pendeds
@@ -27532,11 +27869,12 @@ c IRS CTC is fully refundable in 2021
       fctc=c(81)+c(93)
       fagi = c(2) - .002d0
       if(fagi.le.100000.and.fagi.gt.0.and.agi.ge.0) then
-         perc = min(1.d0,agi/c(2))
-         chcare = c(53)
-         chtax = min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))
-         chcr=.2d0*chcare*perc
-         ctc=.05d0*chtax*perc
+         x2=.2d0*c(53)
+         x3=min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))
+         x4=.05*x3
+         x5=max(x2,x4)
+         x6=min(1.d0,agi/c(2))
+         ctc=x5*x6
          if(chcr.gt.ctc) then 
             ctc=0
          else
@@ -27567,7 +27905,7 @@ c https://www.freetaxusa.com/answers?faq=10660 for 2022+
       endif   
       call eitcr(d,law,agi,earny,fedeic,rtbs)
 
-c  Sales tax relief credit for those who have agi<120000.
+c Sales tax relief credit for those who have agi<120000.
 c Form 538-S                               
       gcred = 0.                                                                
       num = 1                                                                   
@@ -27586,6 +27924,7 @@ c cash bases for EIC addition to match PE issue #867
          stop 322               
       endif   
       if(d(105).gt.0.d0) gcred = 0.d0                                        
+
 c Credits        
       credref=pcred+gcred+earncr
       crednon=chcr+ecred+ctc
@@ -28380,7 +28719,6 @@ c     & ,agi,num,numh,irow,agi24,pct,expens
       dimension tab22(2,4,2022:last)
       dimension fed(2021:last),xcred(2022:last)
       dimension old(1:7)                                      
-      dimension stand02(1:7)
       dimension aifst(2022:last),                       
      & povert(2,2022:last),agimax(2,2022:last),                    
      & eicr(2022:last),eicr022(2022:last),ctcspo(2022:last)
@@ -28389,6 +28727,23 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
+
+      dimension stdeda(3,2022:last)
+      data stdeda/
+     2 2420,4840,3895,  2605,5210,4195, 2745,5995,4420,
+     5 2835,5670,4560/
+
+      dimension fedlima(2,6,2022:last)
+      data fedlima/
+     2 125000,7250, 130000,5800, 135000,4350,
+     & 140000,2900, 145000,1450,   1d20,   0,
+     3 125000,7800, 130000,6250, 135000,4700,
+     & 140000,3100, 145000,1550,   1d20,   0,
+     4 125000,8250, 130000,6600, 135000,4950,
+     & 140000,3300, 145000,1650,   1d20,   0,
+     5 125000,8550, 130000,6800, 135000,5100,
+     & 140000,3400, 145000,1700,   1d20,   0/
+
       data ctca/0,1000,1000,1050/
 
       data ipct612/ 5, 15, 25, 35, 45, 50, 55, 60, 65, 70,
@@ -28480,14 +28835,11 @@ c "this is your exemption credit"
 
 c Standard Deduction is Table 6 in 2022
 c https://digitalcollections.library.oregon.gov/nodes/view/252888
-      data stand02/                                                             
-     &  1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
-     &  2640.0d0/       
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
 c                                                                               
 c indexing never went into effect.                                              
       rt = 0.                                                                   
-      mst = int(d(2))                                                        
+      mst = int(d(2))                                             
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       ided = int(d(4))                                                       
@@ -28498,42 +28850,25 @@ c AGI
 c Social Security Benefits are not taxable in Oregon                            
       agi=agi-c(79)                                        
       agi=max(agi,0.0d0) 
-                     
 c federal tax deduction                                                         
       fedtax= max(0.0d0,c(52)-d(44)-c(58))              
       fedtax=fedtax+d(34)+d(42)
 
 c The subtraction is limited by the AGI phaseouts
-      nlim = 1                                                                  
-      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
-      fagi = c(2)
-      if(int(extnd(88)).eq.1) then
-         if(fagi.lt.125000.*nlim) then
-            fedlim = 7050.d0
-         else if(fagi.lt.130000.*nlim) then
-            fedlim = 5650.d0
-         else if(fagi.lt.135000.*nlim) then
-            fedlim = 4200.d0
-         else if(fagi.lt.140000.*nlim) then
-            fedlim = 2800.d0
-         else if(fagi.lt.145000.*nlim) then
-            fedlim = 1400.d0
-         else
-              fedlim = 0.d0
-         endif
-         fedlim=fedlim*(fed(law)/fed(2021))/sep
+      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then 
+         tabval=c(2)/2
       else
-         fedlim = fed(law)/sep
-         fedpo=max(0.d0,fagi-122500.d0*nlim)*fedlim/(nlim*25000.d0)
-         fedlim=max(0.d0,fedlim-fedpo)
+         tabval=c(2)/sep
       endif
+      fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
+    
 
 c Standard Deduction                                                            
       if(d(105).gt.0) then                             
           stded=max(800.0d0,c(37)+250.0d0)                                
       else
-          stded=stand02(mst)*aifst(law)+((d(9)+d(10))*old(mst))             
+          stded=stdeda(m123(d),law)+((d(9)+d(10))*old(mst))
       endif                                                                   
 
 c State Tax Declaration Phaseout                                                
@@ -28777,9 +29112,13 @@ c PA Child and Dependent Care Enhancement Tax Credit
             chcr=min(chcr, 600*min(2d0,d(8)))
          endif
       endif
-c      write(*,*)'d2',int(chcr),int(c(197))
+
 c Earned income credit
-      earncr=.1*c(59)
+      if(law.ge.2025) then 
+         earncr=.1*c(59)
+      else
+         earncr=0
+      endif
       credit = perc+chcr+earncr
       statax = statax - credit                      
       return                                                                    
@@ -29327,20 +29666,27 @@ c DECREASING FEDERAL AGI
       agi=c(2)       
       fra=ssfra(d(205),law)
       if(d(205).gt.0) then 
-         isold=d(205).ge.fra.or.d(206).ge.fra
+c addfactor to compensate for jan v dec assumed birthdate
+         if(extnd(30).gt.0) then 
+            adf=.9999
+         else
+            adf=0
+         endif
+         isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
+c      write(*,*)'d1',sngl(fra),sngl(d(205)),isold
       else
          isold=d(9).ge.0
       endif
       call penalloc(d,c(79),int(fra),ssat,ssas)
       sssub=0
       if(isold.and.c(79).gt.0) then 
-         if(mst.eq.5.and.d(205).ge.fra) then                                                      
+         if(mst.eq.5.and.d(205)+adf.ge.fra) then                                                      
            if(agi.lt.tssi(1,law)) sssub=ssat
          else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
-           if(d(205).ge.fra) sssub=ssat
-           if(d(206).ge.fra) sssub=ssat+ssas
+           if(d(205)+adf.ge.fra) sssub=ssat
+           if(d(206)+adf.ge.fra) sssub=ssat+ssas
          elseif(agi.lt.tssi(1,law)) then 
-              if(d(205).ge.fra) sssub=ssat
+              if(d(205)+adf.ge.fra) sssub=ssat
          endif 
       endif
 
@@ -29882,11 +30228,11 @@ c brackets, deductions and exemptions are indexed.
       rt=0.                                                                     
       phas92=100000.d0/sep                                                      
 
-c AGI                                                                           
-      agi=c(29)                                                          
-      agi=agi-xjobs(d,law)
-      agi=agi-disab(d,c,law)         
-
+c AGI is not used in state tax calculation                                                                          
+c      agi=c(29)+c(181)                                                          
+c      agi=agi-xjobs(d,law)
+c      agi=agi-disab(d,c,law)         
+       agi=c(2)+c(181)
 
 c retirement exclusion 
 
@@ -29966,7 +30312,7 @@ c QBI,addsen,stded does not conform to OBBB.
 c CapGain,SocSec,Pension,PE
       ssben=c(79)
       subtr=dedgan+exemp+child6x+age65x+pended+ssben            
-      taxinc=max(0.0d0,agi+add-subtr)
+      taxinc=max(0.0d0,c(29)+add-subtr)
       call tminus(tab22(1,1,law),3,taxinc,statax,rt)
       taxbc=statax
 
@@ -30000,11 +30346,10 @@ c 2018+ new SC EITC non-refundable
 
 c Total non-refundable credits                             
       earncr=min(statax,earncr)
-      statax=statax-earncr
       chcr=min(statax,chcr)
 
-      credno=min(taxbc,chcr+twocrd)
-      credref=earncr
+      credno=min(taxbc,chcr+twocrd+earncr)
+      credref=0
       credits=credno+credref
       statax=statax-credits        
 c https://dor.sc.gov/rebate-2022
@@ -30532,8 +30877,7 @@ c xl16 credit before phaseout
 c xl17 start of phaseout
 c xl18 income subject to phaseout
 c xl19 phaseout amount
-c credtx taxpayer tax credit                                          
-      credtx=0.d0 
+c gcred taxpayer tax credit                                          
       if(c(26).gt.0.d0) then                                            
          xl13=c(24)+exemp                                            
          d50=d(50)
@@ -30555,18 +30899,18 @@ c credtx taxpayer tax credit
       endif             
       xl18=max(0d0,agi-xl17)                    
       xl19 = .013d0*xl18
-      credtx=max(0d0,xl16-xl19)
-         
+      gcred=max(0d0,xl16-xl19)
+
 c Retirement credit
       ibyr1=99999
       ibyr2=99999
       if(d(205).gt.0) ibyr1=law-d(205)
-      if(d(206).gt.0) ibyr1=law-d(206)
+      if(d(206).gt.0) ibyr2=law-d(206)
       retcrd = 0.d0
       if(ibyr1.le.1952.or.ibyr2.le.1952) then
          crdmax=0
-         if(c(205).le.0) crdmax=450
-         if(c(206).le.0) crdmax=crdmax+450           
+         if(ibyr1.le.1952) crdmax=450
+         if(ibyr2.le.1952) crdmax=crdmax+450           
          if(mst.eq.1) then                                                    
             phase = 25000.d0                                                  
          else                                                                 
@@ -30600,20 +30944,23 @@ c Earned Income Credit
       endif
 
 c Child Tax Credit 
-      if(law.ge.2024) then 
-         if(numlt(4,d).ge.1) then
-            if(d(7).eq.2) then 
+      if(law.ge.2024) then
+         ncage=4
+         if(law.ge.202) ncage=6 
+         if(numlt(ncage,d).ge.1) then
+            if(mst.eq.2) then 
                exc=max(0d0,agi-54000d0)
+            elseif(mst.eq.4) then
+               exc=max(0d0,agi-43000)
             else
-               exc=max(0d0,agi-45000d0)
+               exc=max(0d0,agi-27000d0)
             endif 
-            ctc=max(0d0,1000*numlt(4,d)-.1*exc)
+            ctc=max(0d0,1000*numlt(ncage,d)-.1*exc)
          endif
       else
          ctc=0d0
       endif
-      credit=credit+earncr+ctc+credtx
-       write(*,*)'d1',int(credit),int(earncr),int(ctc),int(credtx)
+      credit=max(retcrd,ssbcrd)+earncr+ctc+gcred
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
@@ -31124,13 +31471,17 @@ c only for Child care credit comparasing to have the amount in /calc/
       parameter(last=2025,las=1)
       logical in
       dimension d(255),c(255)              
-      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
-
+      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
       dimension xmp(2022:last),std(2022:last),                       
      & aif18(2022:2022),oldstd(2022:last)                                       
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
+c Retirement Income Exemption Worksheet page 16 in 202 instructions
+      dimension sse(4,2022:last)
+      data sse/
+     2 60000,75000,50000,65000,   60000,75000,50000,65000,
+     4 60000,75000,50000,65000,   65000,80000,55000,70000/
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -31138,7 +31489,7 @@ c only for Child care credit comparasing to have the amount in /calc/
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/vt46/
+      namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
       data aif18/1.0906/                                
 c xmp "vermont personal exemption deduction" in instructions 
@@ -31194,6 +31545,7 @@ c This is confusing
       sep = 1                                  
       gcred=0d0                                 
       chcref=0
+      chcrno=0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
@@ -31222,9 +31574,9 @@ c Social Security Exemption Worksheet
       ssbded = 0.d0                                                             
       if(c(79).gt.0.d0) then                                              
          if(mst.eq.2) then                                                      
-            phb = 75000                                                       
+            phb = sse(2,law)                                                       
          else                                                                   
-            phb = 60000                                                       
+            phb = sse(1,law)                                                       
          endif
          ratio=twn((phb-agi)/1d4,0d0,1d0)
          ratio=ceil(ratio*100d0-.5d0)/100.
@@ -31304,33 +31656,40 @@ c Renter's Rebate Claim
      &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
      &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
 
-c earned income credit                                                          
-      earncr = .38d0*c(59)                            
-      chcr = 0.                                                                 
-                                                              
-c chcr -- non-refundable credit                                                 
+c Child and dependent care credit                                                
       base = c(53)                                                         
-      if(law.ge.2025) then 
-         chcr=.72*base
+      if(law.ge.2022) then 
+         chcref=.72*base
       else
-         chcr=.24* base                                                          
+         chcrno=.24* base                                                          
       endif
 
 c 2018+ non-refundable crd 5% of the first $20k of char contr                   
       contr = .05*min(20000.d0,c(23))
 
+c earned income credit                                                          
+      if(d(8)-d(209).gt.0) then 
+         earncr = .38d0*c(59)                            
+      else
+         earncr=c(59)
+      endif
+      chcr = 0.                                                                 
+                                                              
+
 c Child Care Cpmtribution Wprksheet IN-111
 c https://tax.vermont.gov/business/child-care-contribution
-      if(law.le.2023) then 
-          ccsecon=0d0
-      elseif(law.eq.2024) then 
-          ccsecon=max(0d0,.5d0*.0011d0*(c(219)+c(220)))
-      elseif(law.ge.2025) then
-          ccsecon=max(0d0,.0011d0*(c(219)+c(220)))
+      if(extnd(30).eq.0) then 
+         if(law.le.2023) then 
+             ccsecon=0d0
+         elseif(law.eq.2024) then 
+             ccsecon=max(0d0,.5d0*.0011d0*(c(219)+c(220)))
+         elseif(law.ge.2025) then
+             ccsecon=max(0d0,.0011d0*(c(219)+c(220)))
+         endif
       endif
 
       statax=statax+ccsecon
-      credit=chcr+contr
+      credit=chcrno+contr
       statax = max(statax-credit,0.0d0)
       ctc=0.d0
       excess=max(0.d0,agi-125000.d0)
@@ -32005,8 +32364,8 @@ c Personal income tax repealed in 1980 after the oil boom.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/wa48/mst,ndep,poe,eicmax,pos,porate,exc,earncr,cgtax
-     &,eicf
+      namelist/wa48/mst,ndep,eicmax,pos,exc,earncr,cgtax
+     &,eicf,earned
       dimension d(255),c(255)                                           
       dimension wftca(0:3,2,2022:last),wftcm(0:3,2022:last)
       dimension std(2022:last)
@@ -32015,7 +32374,7 @@ c exemption amount for capital gains tax
       data por/.18d0,.12d0,.15d0,.18d0/
       data std/260000d0,262000d0,270000d0,278000d0/
 c  from https://workingfamiliescredit.wa.gov/eligibility
-c  first 4 items are for single, next 3 for joint this is the end of the phaseout
+c  first 4 items are for single, next 3 for joint this is the start of the phaseout
 c  for 0,1,2, or 3 children.
       data wftca/
      2 16480d0,43492d0,49399d0,53057d0, 22610d0,49622d0,55529d0,59187d0,
@@ -32033,16 +32392,21 @@ c  for 0,1,2, or 3 children.
 c For wftc taxpayer must be eic eligible and have non-zero earnings
 c https://github.com/PolicyEngine/policyengine-us/issues/7398
       if(law.ge.2022) then
-         call eicage(law,d,eicf)
-         if(c(75).gt.0.and.c(59).gt.0) then
+         call eicage(2022,d,eicf)
+         earned=c(205)+c(206)
+         if(earned*eicf.gt.0d0) then
             mst=int(d(7))
             ndep=min(numlt(19,d),3)
-            poe=wftca(ndep,mst,law)
             eicmax=wftcm(ndep,law)
-            pos=poe-5000
-            exc=max(0d0,c(205)+c(206)-pos)
-            porate=(eicmax-50)/5000
-            earncr=max(0d0,eicmax-porate*exc)
+c            pos=ymax(law,ndep,mst)
+            pos=wftca(ndep,mst,law)-2500*mst
+            exc=max(0d0,c(2)-pos)
+            if(ndep.le.2) then 
+               po=exc*.15
+            else 
+               po=exc*.18
+            endif               
+            earncr=max(0d0,eicmax-po)
          endif
       else 
          earncr=0d0
@@ -32061,8 +32425,7 @@ c Capital Gains
       statax=cgtax-earncr        
       taxbc=cgtax
       credit=earncr                                                       
-      
-      if(int(extnd(30)).eq.48) write(*,wa48)
+      if(int(extnd(30)).eq.148) write(*,wa48)
       return                                                                    
       end                                                                       
       subroutine wvtax(d,c,statax,law)
@@ -32419,6 +32782,10 @@ c guessed at fcp* pbase,ssperc,xmp
       dimension xmp(2022:last)            
      &,sspcthi(2022:last),pbase(2022:last),pdep(2022:last)                                         
       dimension fcpa(8,2022:last)                                                 
+      namelist/wv49/ssbent,ssbens,agit,agis,ssdedt,ssdeds,ssexmp
+     &, ssded,sendedt,sendeds,sended,subtr
+      data ssdeds,ssexmp,ssdedt,ssdeds,ssexmp,ssded,sendedt,
+     & sendeds,sended,subtr/10*0d0/
 c Social Security Benefits (IT140 line32 in 2022)
 c Homestead Excess Property Tax Credit 1 person
 c "determine if your income falls" in instructions
@@ -32454,6 +32821,9 @@ c     AGI
 
 c State Income Tax Refund                                                       
       agi = agi-d(22) 
+
+c Senior citizen or disability deduction                                        
+
       ssexmp=0d0
       if(c(2).le.50000.d0*d(7)) then                    
          ssexmp=c(79)
@@ -32462,48 +32832,28 @@ c State Income Tax Refund
             ssexmp=.65*c(79)
          endif
       endif    
-c Senior citizen or disability deduction                                        
-      pen=d(20)+d(72)
-      olded = 0.         
-      oldedt=0d0
-      oldeds=0d0           
-      pent=0d0
-      pens=0d0
-      ssbent=0
-      ssbens=0          
-      aged=d(9).gt.0.or.d(205).gt.65.or.d(206).gt.65         
-      if(.true..or.d(9).gt.0d0) then
-         if(.true..or.aged) then
-           pent=pen/2
-           pens=pen/2
-           ssbent=ssexmp/2
-           ssbens=ssexmp/2
-         else
-            if(.true..or.d(205).gt.65) then 
-               pent=pen
-               ssbent=ssexmp
-            endif
-            if(.true..or.d(206).gt.65) then 
-               pens=pen
-               ssbens=ssexmp
-            endif
-         endif
-         ssben=ssbent+ssbens
-         call splitagi(agi,pent,pens,d,c,agit,agis)
-         if(d(205).ge.65d0) then 
-            oldedt=max(0d0,min(8000d0,agit)-ssbent)
-         endif
-         if(d(206).ge.65d0) then 
-            oldeds=max(0d0,min(8000d0,agis)-ssbens)
-         endif
-         olded=oldedt+oldeds
+      if(d(205).ge.65.or.d(206).ge.65) then
+         call penalloc(d,c(79),65,ssbent,ssbens)
+         call splitagi(agi,0d0,0d0,d,c,agit,agis)
+         ssdedt=min(agit,ssbent)
+         ssdeds=min(agis,ssbens)
+         ssexmp=c(79) 
+         if(law.ge.2025.and.agi.gt.50000*d(7)) then 
+            ssdedt=ssdedt*.65
+            ssdeds=ssdeds*.65
+            ssexmp=ssexmp*.65
+         endif    
+         ssded=ssdedt+ssdeds 
+         sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
+         sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
+         sended=sendedt+sendeds
+         subtr=ssexmp+sended
+         agi=agi-subtr
       endif
 
 c The standard deduction as well as all itemized deductions gone
       stded=0.                                                                
       xitded=0                                                                    
-      schedm=olded+ssben
-      agi=agi-schedm
 
 c Exemptions                                                                    
       exemp = c(68)*2000                                               
@@ -32541,7 +32891,7 @@ c Child Care Credit
       endif
 
 c Family Tax Credit is a new credit in 2007                                     
-      nexemp = int(c(68))                                                  
+      nexemp = min(8,int(c(68)))                                                  
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
          fcp = fcpa(nexemp,law)/sep                                     
          if(fagi.le.fcp) then                                                     
@@ -32566,7 +32916,8 @@ c Homestead Excess Property tax credit (refundable)
       if(c(2).lt.pagi) then                                                   
          pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
       endif
-      if(aged.and.pcred.gt.0) then 
+      
+      if(d(9).gt.0d0.and.pcred.gt.0) then 
          agilim=1.5*povertf(law,int(c(68)-1))
          if(agi.le.agilim) then
             pcred=pcred+min(pcred,300d0)
@@ -32574,6 +32925,7 @@ c Homestead Excess Property tax credit (refundable)
       endif
       statax = statax - pcred                
       credit = credit + famcrd + pcred                                          
+      if(int(extnd(30)).eq.149) write(*,wv49)
       return                                                                    
       end                                                                       
       subroutine witax77(data,comnew,statax,law)                                  
@@ -33932,10 +34284,11 @@ c
 40     witab=tab2(2,num)+(plus*depadd)                                          
        return                                                                   
        end                                                                      
-      subroutine witest
+       subroutine witest
 c child care needs a look at for 2024
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical spec67
       common/newshr/c
       common/mrh/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -33952,28 +34305,47 @@ c child care needs a look at for 2024
       do i=10,110,2
          d(14)=i*1000
          call nlaw(d,law)
-         call witax23(d,c,statax,law)
+         call witax23(d,c,statax,law,spec67)
       enddo
       end
 
       subroutine witax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      if(law.le.2021) then 
+      logical spec67
+      dimension d(255),c(255),cf(255)
+      dimension statev(25),sf(25)
+      common/calc/statev
+      if(law.le.2022) then 
          call witax77(d,c,statax,law)
       else 
-         call witax23(d,c,statax,law)
+         spec67=.false.
+         call witax23(d,c,taxf,law,spec67)
+         statax=taxf
+         cf=c
+         sf=statev
+         if(law.ge.2025.and.(d(205).ge.67.or.d(206).ge.67)) then 
+            spec67=.true.
+            call witax23(d,c,taxt,law,spec67)
+            statax=taxt
+            if(taxf.lt.taxt) then 
+               c=cf
+               statev=sf
+               spec67=.false.
+               call witax23(d,c,taxf,law,spec67)
+               statax=taxf
+            endif
+         endif
       endif
       return
       end
 
-      subroutine witax23(d,c,statax,law)
+      subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
-      logical in,nonzearn
+      logical in,nonzearn,spec67
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -34059,30 +34431,18 @@ c Capital Loss Limit
       sep=d(3)
       aif=aif22(law)
       
-c AGI
-      agi=c(2)-d(22)-c(79)
-
-c Capital gains and losses
-      if(c(5).lt.0d0) then
-          caplosus=abs(c(6))
-          agipos=max(0d0,agi)
-          caploswi=min(caplosus,cglim(law),agipos)
-          agi=agi+caplosus-caploswi
-       elseif(c(5).gt.0d0) then 
-          capgn=min(d(70),c(5))
-          capded=.3*capgn
-          agi=agi-capded
-        endif
-
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
- 
-      if(c(2).lt.15000*d(7)) then
-         retinc=d(20)+d(72)
-         retded=min(5000d0*d(9),retinc)
-         agi=agi-retded
-      endif
 
+      retinc=d(20)+d(72)
+      if(law.ge.2025.and.spec67) then 
+         retded=min(24000*d(7),retinc) 
+      elseif(c(2).lt.15000*d(7)) then
+         retded=min(5000d0*d(9),retinc)
+      else
+         retded=0
+      endif
+      
 c Unemployment compensation worksheet
       if(int(d(2)).eq.2) then 
          phos=18000d0
@@ -34109,7 +34469,20 @@ c Child Care Deduction
          chcrded=0d0
       endif
 
-      agi=agi-uided-chcrded-tuided
+c AGI
+      agi=c(2)-d(22)-c(79)-retded-uided-chcrded-tuided
+
+c Capital gains and losses
+      if(c(5).lt.0d0) then
+          caplosus=abs(c(6))
+          agipos=max(0d0,agi)
+          caploswi=min(caplosus,cglim(law),agipos)
+          agi=agi+caplosus-caploswi
+       elseif(c(5).gt.0d0) then 
+          capgn=min(d(70),c(5))
+          capded=.3*capgn
+          agi=agi-capded
+        endif
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
@@ -34152,7 +34525,16 @@ c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
       elseif(law.ge.2024) then
-        chcr=c(176)
+         chcrexpmax=10000*min(d(207),2d0)
+         if(d(7).gt.1) then
+            earn=min(c(205),c(206))
+         else
+            earn=c(205)
+         endif
+         child=min(max(0d0,earn),chcrexpmax,d(64))
+         chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
+         chr=.01*max(20.0d0,35d0-chcrsub)
+         chcr=chr*child
       else
         chcr=0d0
       endif
@@ -34195,10 +34577,15 @@ c      if(extnd(88).eq.1.or.extnd(30).eq.2) earn=c(37)
       else
          hcrd=0d0
       endif
-      credref=earncr+hcrd
-      crednon=min(crednon,taxbc)
-      statax=max(0d0,taxbc-crednon)-credref
-      credit=crednon+credref
+      if(law.ge.2025.and.spec67) then
+         statax=taxbc
+      else
+         credref=earncr+hcrd
+         crednon=min(crednon,taxbc)
+         statax=max(0d0,taxbc-crednon)-credref
+         credit=crednon+credref
+      endif
+
       rebate=0d0
       if(int(extnd(30)).eq.150) write(*,wi50)
       return
@@ -34435,7 +34822,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  20260515'
+         write(*,*) 'TAXSIM: Version of  20260620'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -34444,6 +34831,302 @@ c delete UTF-8 BOM
       endif
       return
       end
+c                                                                               
+c  Tax table lookups for 1993 and 1994 are done in the main subroutine          
+c  Block data containing tax table information                                  
+c  Check second block77 and block79                                             
+c                                                                               
+      block data bl62                                                           
+      implicit double precision (A-H,O-Z)                                       
+      common /tab62/ toptab(77),tmrtab(77),acctab(78),ibeg(3)                   
+      data ibeg /1,26,51/                                                       
+      data toptab /0.,2000.,4000.,6000.,8000.,10000.,                           
+     &               12000.,14000.,16000.,18000.,20000.,                        
+     &               22000.,26000.,32000.,38000.,                               
+     &               44000.,50000.,60000.,70000.,80000.,                        
+     &               90000.,100000.,150000.,200000.,1.e29,                      
+     &        0.,4000.,8000.,12000.,16000.,20000.,24000.,                       
+     &               28000.,32000.,36000.,                                      
+     &               40000.,44000.,52000.,64000.,76000.,88000.,                 
+     &               100000.,120000.,140000.,160000.,180000.,200000.,           
+     &               300000.,400000.,1.e29,                                     
+     &        0.,2000.,4000.,6000.,8000.,10000.,12000.,                         
+     &               14000.,16000.,18000.,20000.,22000.,24000.,                 
+     &               28000.,32000.,38000.,44000.,50000.,                        
+     &               60000.,70000.,80000.,90000.,                               
+     &               100000.,150000.,200000.,                                   
+     &               300000.,1.e29/                                             
+      data tmrtab  / 0.,.2,.22,.26,.3,                                          
+     &                  .34,.38,.43,.47,.5 ,.53,                                
+     &              .56,.59,.62,.65,.69,.72,.75,                                
+     &              .78,.81,.84,.87,.89,.9 ,.91,                                
+     &          0.,.2 ,.22,.26,.3 ,.34,                                         
+     &              .38,.43,.47,.5 ,.53,.56,                                    
+     &              .59,.62,.65,.69,.72,.75,                                    
+     &              .78,.81,.84,.87,.89,.9 ,.91,                                
+     &          0.,.2 ,.21,.24,.26,.3 ,                                         
+     &              .32,.36,.39,.42,.43,.47,                                    
+     &              .49,.52,.54,.58,                                            
+     &              .62,.66,.68,.71,.74,.76,                                    
+     &              .8 ,.83,.87,.9 ,.91/                                        
+      data acctab /0.0,                                                         
+     &                0.,400., 840.,1360.,1960.,2640.,                          
+     &                  3400.,4260.,5200.,6200.,7260.,                          
+     &                  8380.,10740.,14460.,18360.,22500.,                      
+     &                  26820.,34320.,42120.,50220.,58620.,67320.,              
+     &                  111820.,156820,1.e29,                                   
+     &                0.,800.,1680.,2720.,3920.,5280.,6800.,                    
+     &                  8520.,10400.,12400.,                                    
+     &                 14520.,16760.,21480.,28920.,36720.,45000.,               
+     &                 53640.,68640.,84240.,100440.,117240.,134640.,            
+     &                 223640.,313640.,1.e29,                                   
+     &                0.,400.,820.  ,1300.,1820.,2420.,3060.,                   
+     &                  3780.,4560 .,5400.,6260.,7200.,8180.,                   
+     &                 10260.,12420.,15900.,19620.,23580.,                      
+     &                 30380.,37480.,44880.,52480.,                             
+     &                 60480.,101980.,145480.,                                  
+     &                 235480.,1.e29/                                           
+      end                                                                       
+c                                                                               
+      block data bl64                                                           
+      implicit double precision (A-H,O-Z)                                       
+      common /tab64/ toptab(91),tmrtab(91),acctab(92),ibeg(3)                   
+      data ibeg /1,28,55/                                                       
+      data toptab  /0.,500.,1000.,1500.,2000.,4000.,                            
+     &                6000.,8000.,10000.,12000.,14000.,                         
+     &                16000.,18000.,20000.,22000.,26000.,32000.,                
+     &                38000.,44000.,50000.,60000.,70000.,80000.,                
+     &                90000.,100000.,200000.,1.e29,                             
+     &              0.,1000.,2000.,3000.,4000.,8000.,12000.,                    
+     &               16000.,20000.,24000.,28000.,32000.,36000.,                 
+     &               40000.,44000.,52000.,64000.,76000.,88000.,                 
+     &               100000.,120000.,140000.,160000.,180000.,200000.,           
+     &               400000.,1.e29,                                             
+     &              0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,             
+     &               14000.,16000.,18000.,20000.,22000.,24000.,26000.,          
+     &               28000.,32000.,36000.,38000.,40000.,44000.,50000.,          
+     &               52000.,60000.,64000.,70000.,76000.,80000.,88000.,          
+     &               90000.,100000.,120000.,140000.,160000.,180000.,            
+     &               200000.,1.e29/                                             
+      data tmrtab /0.,.16,.165,.175,.18,.2,.235,.27,.305,                       
+     &                 .34,.375,.41, .445,.475,.505,                            
+     &                .535,.56,.585,.61,.635,.66,.685,.71,                      
+     &                .735,.75,.765,.77,                                        
+     &              0.,.16,.165,.175,.18,.2,.235,.27,.305,.34,                  
+     &                .375,.41,.445,.475,.505,.535,.56,                         
+     &                .585,.61,.635,.66,.685,.71,.735,.75,                      
+     &                .765,.77,                                                 
+     &              0.,.16,.175,.19,.22,.23,.27,.29,                            
+     &                .32,.34,.375,.39,.425,.435,.455,.47,                      
+     &                .485,.515,.53,.54,.56,.585,.595,                          
+     &                .61,.62,.635,.65,.66,.67,.69,.695,                        
+     &                .71,.725,.74,.75,.755,.77/                                
+                                                                                
+      data acctab /0.0,                                                         
+     &                0.,80., 162.5,250.,340.,740.,                             
+     &                  1210.,1750.,2360.,3040.,3790.,                          
+     &                  4610.,5500.,6450.,7460.,9600.,                          
+     &                  12960.,16470.,20130.,23940.,30540.,37390.,              
+     &                  44490.,51840,59340.,135840.,1.e29,                      
+     &                0.,160.,325.,500.,680.,1480.,2420.,                       
+     &                  3500.,4720.,6080.,7580.,9220.,                          
+     &                 11000.,12900.,14920.,19200.,25920.,32940.,               
+     &                 40260.,47880.,61080.,74780.,88980.,103680.,              
+     &                 118680.,271680.,1.e29,                                   
+     &                0.,160.,335.,715.,1155.,1615.,2155.,                      
+     &                  2735.,3375.,4055.,4805.,5585.,6435.,                    
+     &                  7305.,8215.,9155.,11095.,13155.,14215.,                 
+     &                 15295.,17535.,21045.,22235.,                             
+     &                 27115.,29595.,33405.,37305.,39945.,45305.,               
+     &                 46685.,53635.,67835.,82335.,97135.,112135.,              
+     &                 127235.,1.e29/                                           
+      end                                                                       
+                                                                                
+c                                                                               
+      block data bl70                                                           
+      implicit double precision (A-H,O-Z)                                       
+      common /tab70/ toptab(86),tmrtab(86),acctab(87),ibeg(3)                   
+      data ibeg /1,27,53/                                                       
+      data toptab  /0.,500.,1000.,1500.,2000.,                                  
+     &                4000.,6000.,8000.,10000.,12000.,14000.,16000.,            
+     &               18000.,20000.,22000.,                                      
+     &               26000.,32000.,38000.,44000.,50000.,                        
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,                 
+     &          0.,1000.,2000.,3000.,4000.,8000.,12000.,16000.,20000.,          
+     &               24000.,28000.,32000.,36000.,40000.,44000.,52000.,          
+     &               64000.,76000.,88000.,100000.,120000.,140000.,              
+     &               160000.,180000.,200000.,1.e29,                             
+     &          0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,14000.,          
+     &                16000.,18000.,20000.,22000.,24000.,26000.,                
+     &               28000.,32000.,36000.,38000.,40000.,44000.,                 
+     &               50000.,52000.,64000.,70000.,76000.,80000.,                 
+     &               88000.,100000.,120000.,140000.,160000.,180000.,            
+     &               1.e29/                                                     
+      data tmrtab /0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,                      
+     &                .36,.39,.42,.45,.48,.5,.53,.55,                           
+     &                .58,.6,.62,.64,.66,.68,.69,.7,                            
+     &             0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,                  
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,                        
+     &                .62,.64,.66,.68,.69,.7,                                   
+     &             0.,.14,.16,.18,.2,.22,.25,.27,                               
+     &                .31,.32,.35,.36,.4,.41,.43,.45,                           
+     &                .46,.48,.5,.52,.53,.55,.56,.58,.59,.61,                   
+     &                .62,.63,.64,.66,.67,.68,.69,.7/                           
+                                                                                
+      data acctab /0.0,                                                         
+     &                0.,70., 145.,225.,310.,690.,                              
+     &                  1130.,1630.,2190.,2830.,3550.,                          
+     &                  4330.,5170.,6070.,7030.,9030.,                          
+     &                 12210.,15510.,18990.,22590.,28790.,35190.,               
+     &                 41790.,48590.,55490.,1.e29,                              
+     &                0.,140.,290.,450.,620.,1380.,2260.,                       
+     &                  3260.,4380.,5660.,7100.,8660.,                          
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,               
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,               
+     &                 110980.,1.e29,                                           
+     &                0.,140.,300.,660.,1060.,1500.,2000.,                      
+     &                  2540.,3160.,3800.,4500.,5220.,6020.,                    
+     &                  6840.,7700.,8600.,10440.,12360.,13360.,                 
+     &                 14400.,16520.,19820.,20940.,                             
+     &                 27900.,31440.,35100.,37580.,42620.,50300.,               
+     &                 63500.,76900.,90500.,104300.,                            
+     &                 1.e29/                                                   
+      end                                                                       
+c                                                                               
+      block data bl74                                                           
+      implicit double precision (A-H,O-Z)                                       
+      common /tab74/ toptab(86),tmrtab(86),acctab(87),ibeg(3)                   
+      data ibeg /1,27,53/                                                       
+      data toptab  /0.,500.,1000.,1500.,2000.,                                  
+     &                4000.,6000.,8000.,10000.,12000.,14000.,16000.,            
+     &               18000.,20000.,22000.,                                      
+     &               26000.,32000.,38000.,44000.,50000.,                        
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,                 
+     &            0.,1000.,2000.,3000.,4000.,8000.,12000.,16000.,20000.,        
+     &               24000.,28000.,32000.,36000.,40000.,44000.,52000.,          
+     &               64000.,76000.,88000.,100000.,120000.,140000.,              
+     &               160000.,180000.,200000.,1.e29,                             
+     &            0.,1000.,2000.,4000.,6000.,8000.,10000.,12000.,14000.,        
+     &                16000.,18000.,20000.,22000.,24000.,26000.,                
+     &               28000.,32000.,36000.,38000.,40000.,44000.,                 
+     &               50000.,52000.,64000.,70000.,76000.,80000.,                 
+     &               88000.,100000.,120000.,140000.,160000.,180000.,            
+     &               1.e29/                                                     
+      data tmrtab /0.,.14,.15,.16,.17,.19,.21,.24,.25,.27,                      
+     &                 .29,.31,.34,.36,.38,.4,.45,.5,                           
+     &                 .55,.6,.62,.64,.66,.68,.69,.7,                           
+     &           0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,                    
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,                        
+     &                .62,.64,.66,.68,.69,.7,                                   
+     &           0.,.14,.16,.18,.19,.22,.23,.25,.27,.28,                        
+     &              .31,.32,.35,.36,.38,.41,.42,.45,.48,                        
+     &              .51,.52,.55,.56,.58,.59,.61,.62,.63,.64,                    
+     &              .66,.67,.68,.69,.7/                                         
+      data acctab /0.0,                                                         
+     &                0.,70., 145.,225.,310.,690.,                              
+     &                  1110.,1590.,2090.,2630.,3210.,                          
+     &                  3830.,4510.,5230.,5990.,7590.,                          
+     &                 10290.,13290.,16590.,20190.,26390.,32790.,               
+     &                 39390.,46190.,53090.,1.e29,                              
+     &                0.,140.,290.,450.,620.,1380.,2260.,                       
+     &                  3260.,4380.,5660.,7100.,8660.,                          
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,               
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,               
+     &                 110980.,1.e29,                                           
+     &                0.,140.,300.,660.,1040.,1480.,1940.,                      
+     &                  2440.,2980.,3540.,4160.,4800.,5500.,                    
+     &                  6220.,6980.,7800.,9480.,11280.,12240.,                  
+     &                 13260.,15340.,18640.,19760.,                             
+     &                 26720.,30260.,33920.,36400.,41440.,49120.,               
+     &                 62320.,75720.,89320.,103120.,                            
+     &                 1.e29/                                                   
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bl77                                                           
+      implicit double precision (A-H,O-Z)                                       
+      common /l6077/ toptab(89),tmrtab(89),acctab(90),ibeg(3)                   
+      data ibeg /1,28,55/                                                       
+      data toptab /0.,2200.,2700.,3200.,3700.,                                  
+     &                4200.,6200.,8200.,10200.,12200.,14200.,16200.,            
+     &               18200.,20200.,22200.,                                      
+     &               24200.,28200.,34200.,40200.,46200.,                        
+     &               52200.,62200.,72200.,82200.,92200.,                        
+     &               102200,1.e29,                                              
+     &          0.,3200.,4200.,5200.,6200.,7200.,11200.,15200.,19200.,          
+     &               23200.,27200.,31200.,35200.,39200.,43200.,47200.,          
+     &               55200.,67200.,79200.,91200.,103200.,123200.,               
+     &               143200.,163200.,183200.,203200.,1.e29,                     
+     &          0.,2200.,3200.,4200.,6200.,8200.,10200.,12200.,14200.,          
+     &                16200.,18200.,20200.,22200.,24200.,26200.,                
+     &               28200.,30200.,34200.,38200.,40200.,                        
+     &               42200.,46200.,52200.,54200.,66200.,72200.,                 
+     &               78200.,82200.,90200.,102200.,122200.,142200.,              
+     &               162200.,182200.,1.e29/                                     
+      data tmrtab /2*0.,.14,.15,.16,.17,.19,.21,.24,.25,.27,                    
+     &                .29,.31,.34,.36,.38,.4,.45,.5,                            
+     &                .55,.6,.62,.64,.66,.68,.69,.7,                            
+     &              2*0.,.14,.15,.16,.17,.19,.22,.25,.28,.32,.36,               
+     &                .39,.42,.45,.48,.5,.53,.55,.58,.6,                        
+     &                .62,.64,.66,.68,.69,.7,                                   
+     &              2*0.,.14,.16,.18,.19,.22,.23,.25,.27,.28,                   
+     &                   .31,.32,.35,.36,.38,.41,.42,.45,.48,                   
+     &                  .51,.52,.55,.56,.58,.59,.61,.62,.63,.64,                
+     &                  .66,.67,.68,.69,.7/                                     
+      data acctab /0.0,                                                         
+     &               2*0.,70., 145.,225.,310.,690.,                             
+     &                  1110.,1590.,2090.,2630.,3210.,                          
+     &                  3830.,4510.,5230.,5990.,7590.,                          
+     &                 10290.,13290.,16590.,20190.,26390.,32790.,               
+     &                 39390.,46190.,53090.,1.e29,                              
+     &               2*0.,140.,290.,450.,620.,1380.,2260.,                      
+     &                  3260.,4380.,5660.,7100.,8660.,                          
+     &                 10340.,12140.,14060.,18060.,24420.,31020.,               
+     &                 37980.,45180.,57580.,70380.,83580.,97180.,               
+     &                 110980.,1.e29,                                           
+     &               2*0.,140.,300.,660.,1040.,1480.,1940.,                     
+     &                  2440.,2980.,3540.,4160.,4800.,5500.,                    
+     &                  6220.,6980.,7800.,9480.,11280.,12240.,                  
+     &                 13260.,15340.,18640.,19760.,                             
+     &                 26720.,30260.,33920.,36400.,41440.,49120.,               
+     &                 62320.,75720.,89320.,103120.,                            
+     &                 1.e29/                                                   
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bl79a
+      implicit double precision (A-H,O-Z)                                       
+      common /l6079/ toptab(52),tmrtab(52),acctab(53),ibeg(3)                   
+      data ibeg /1,19,36/                                                       
+      data toptab /0.,2300.,3400.,4400.,6500.,8500.,                            
+     &                10800.,12900.,15000.,18200.,23500.,                       
+     &                28800.,34100.,41500.,55300.,81800.,108300.,               
+     &               1.e29,                                                     
+     &             0.,3400.,5500.,7600.,11900.,16000.,20200.,                   
+     &               24600.,29900.,35200.,45800.,60000.,85600.,                 
+     &               109400.,162400.,215400.,1.e29,                             
+     &             0.,2300.,4400.,6500.,8700.,11800.,15000.,18200.,             
+     &              23500.,28800.,34100.,44700.,                                
+     &               60600.,81800.,108300.,161300.,1.e29/                       
+      data tmrtab /2*0.,.14,.16,.18,.19,.21,.24,.26,                            
+     &                .30,.34,.39,.44,.49,.55,                                  
+     &                .63,.68,.7,                                               
+     &              2*0.,.14,.16,.18,.21,.24,.28,.32,.37,                       
+     &                .43,.49,.54,.59,.64,.68,.7,                               
+     &              2*0.,.14,.16,.18,.22,.24,.26,                               
+     &                .31,.36,.42,.46, .54,.59,.63,.68,.7/                      
+      data acctab /0.0,                                                         
+     &               2*0.,154., 314.,692.,1072.,1555.,                          
+     &                   2059.,2605.,3565.,5367.,7434.,                         
+     &                   9766.,13392.,20982.,37677.,55697., 1.e29,              
+     &               2*0.,294.,630.,1404.,2265.,3273.,4505.,                    
+     &                   6201.,8162.,12720.,19678.,33502.,                      
+     &                   47544.,81464.,117504., 1.e29,                          
+     &               2*0.,294.,630.,1026.,1708.,2476.,3308.,                    
+     &                   4951.,6859.,9085.,13961.,22547.,35055.,                
+     &                  51750.,87790., 1.e29/                                   
+c                                                                               
+      end                                                                       
 
       block data blkfica
       implicit double precision(a-h,o-z)
@@ -34520,6 +35203,820 @@ c
      &  .02900, .02900, .02900, 24*.02900/                                      
 
       end 
+c                                                                               
+c  tax brackets for 2000                                                        
+c                                                                               
+      block data bloc00                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab00/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,43850.,105950.,161450.,288350.,1.e29,                                 
+     2 0.,35150., 90800.,147050.,288350.,1.e29,                                 
+     3 0.,26250., 63550.,132600.,288350.,1.e29/                                 
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2001                                                            
+c                                                                               
+      block data bloc01                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab01/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.,12000.,45200.,109250.,166500.,297350.,1.e29,                          
+     2 0.,10000.,36250., 93650.,151650.,297350.,1.e29,                          
+     3 0., 6000.,27050., 65550.,136750.,297350.,1.e29/                          
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,                            
+     2 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,                            
+     3 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0/                            
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2002                                                            
+c                                                                               
+      block data bloc02                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab02/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,12000.d0,46700.d0,112850.d0,171950.d0,307050.d0,1.e29,              
+     2 0.d0,10000.d0,37450.d0, 96700.d0,156600.d0,307050.d0,1.e29,              
+     3 0.d0, 6000.d0,27950.d0, 67700.d0,141250.d0,307050.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,                               
+     2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,                               
+     3 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0/                               
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2003                                                            
+c                                                                               
+      block data bloc03                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab03/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,14000.d0,56800.d0,114650.d0,174700.d0,311950.d0,1.e29,              
+     2 0.d0,10000.d0,38050.d0, 98250.d0,159100.d0,311950.d0,1.e29,              
+     3 0.d0, 7000.d0,28400.d0, 68800.d0,143500.d0,311950.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2004                                                            
+c                                                                               
+      block data bloc04                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab04/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,14300.d0,58100.d0,117250.d0,178650.d0,319100.d0,1.e29,              
+     2 0.d0,10200.d0,38900.d0,100500.d0,162700.d0,319100.d0,1.e29,              
+     3 0.d0, 7150.d0,29050.d0, 70350.d0,146750.d0,319100.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2005                                                            
+c                                                                               
+      block data bloc05                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab05/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,14600.d0,59400.d0,119950.d0,182800.d0,326450.d0,1.e29,              
+     2 0.d0,10450.d0,39800.d0,102800.d0,166450.d0,326450.d0,1.e29,              
+     3 0.d0, 7300.d0,29700.d0, 71950.d0,150150.d0,326450.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2006                                                            
+c                                                                               
+      block data bloc06                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab06/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.,15100.d0,61300.d0,123700.d0,188450.d0,336550.d0,1.e29,                
+     2 0.,10750.d0,41050.d0,106000.d0,171650.d0,336550.d0,1.e29,                
+     3 0., 7550.d0,30650.d0, 74200.d0,154800.d0,336550.d0,1.e29/                
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2007                                                            
+c                                                                               
+      block data bloc07                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab07/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.,15650.d0,63700.d0,128500.d0,195850.d0,349700.d0,1.e29,                
+     2 0.,11200.d0,42650.d0,110100.d0,178350.d0,349700.d0,1.e29,                
+     3 0., 7825.d0,31850.d0, 77100.d0,160850.d0,349700.d0,1.e29/                
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2008                                                            
+c                                                                               
+      block data bloc08                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab08/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.,16050.d0,65100.d0,131450.d0,200300.d0,357700.d0,1.e29,                
+     2 0.,11450.d0,43650.d0,112650.d0,182400.d0,357700.d0,1.e29,                
+     3 0., 8025.d0,32550.d0, 78850.d0,164550.d0,357700.d0,1.e29/                
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c                                                                               
+c  tax brackets 2009                                                            
+c                                                                               
+      block data bloc09                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab09/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,16700.d0,67900.d0,137050.d0,208850.d0,372950.d0,1.e29,              
+     2 0.d0,11950.d0,45500.d0,117450.d0,190200.d0,372950.d0,1.e29,              
+     3 0.d0, 8350.d0,33950.d0, 82250.d0,171550.d0,372950.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c                                                                               
+c                                                                               
+c  tax brackets 2010                                                            
+c                                                                               
+      block data bloc10                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab10/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,16750.d0,68000.d0,137300.d0,209250.d0,373650.d0,1.e29,              
+     2 0.d0,11950.d0,45550.d0,117650.d0,190550.d0,373650.d0,1.e29,              
+     3 0.d0, 8375.d0,34000.d0, 82400.d0,171850.d0,373650.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2011                                                            
+c                                                                               
+      block data bloc11                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab11/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,17000.d0,69000.d0,139350.d0,212300.d0,379150.d0,1.e29,              
+     2 0.d0,12150.d0,46250.d0,119400.d0,193350.d0,379150.d0,1.e29,              
+     3 0.d0, 8500.d0,34500.d0, 83600.d0,174400.d0,379150.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2012                                                            
+c                                                                               
+      block data bloc12                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab12/ toptab(21),tmrtab(21),ibeg(3)                              
+      data ibeg /15,1,8/                                                        
+      data toptab /                                                             
+     1 0.d0,17400.d0,70700.d0,142700.d0,217450.d0,388350.d0,1.e29,              
+     2 0.d0,12400.d0,47350.d0,122300.d0,198050.d0,388350.d0,1.e29,              
+     3 0.d0, 8700.d0,35350.d0, 85650.d0,178650.d0,388350.d0,1.e29/              
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2013                                                            
+c                                                                               
+      block data bloc13                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab13/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,17850.d0,72500.d0,146400.d0,223050.d0,398350.d0,                    
+     1 450000.d0,1.e29,                                                         
+     2 0.d0,12750.d0,48600.d0,125450.d0,203150.d0,398350.d0,                    
+     2 425000.d0,1.e29,                                                         
+     3 0.d0, 8925.d0,36250.d0, 87850.d0,183250.d0,398350.d0,                    
+     3 400000.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2014                                                            
+c                                                                               
+      block data bloc14                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab14/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,18150.d0,73800.d0,148850.d0,226850.d0,405100.d0,                    
+     1 457600.d0,1.e29,                                                         
+     2 0.d0,12950.d0,49400.d0,127550.d0,206600.d0,405100.d0,                    
+     2 432200.d0,1.e29,                                                         
+     3 0.d0, 9075.d0,36900.d0, 89350.d0,186350.d0,405100.d0,                    
+     3 406750.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2015                                                            
+c                                                                               
+      block data bloc15                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab15/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,18450.d0,74900.d0,151200.d0,230450.d0,411500.d0,                    
+     1 464850.d0,1.e29,                                                         
+     2 0.d0,13150.d0,50200.d0,129600.d0,209850.d0,411500.d0,                    
+     2 439000.d0,1.e29,                                                         
+     3 0.d0, 9225.d0,37450.d0, 90750.d0,189300.d0,411500.d0,                    
+     3 413200.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2016                                                            
+c                                                                               
+      block data bloc16                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab16/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,18550.d0,75300.d0,151900.d0,231450.d0,413350.d0,                    
+     1 466950.d0,1.e29,                                                         
+     2 0.d0,13250.d0,50400.d0,130150.d0,210800.d0,413350.d0,                    
+     2 441000.d0,1.e29,                                                         
+     3 0.d0, 9275.d0,37650.d0, 91150.d0,190150.d0,413350.d0,                    
+     3 415050.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2017                                                            
+c                                                                               
+      block data bloc17                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab17/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,18650.d0,75900.d0,153100.d0,233350.d0,416700.d0,                    
+     1 470700.d0,1.e29,                                                         
+     2 0.d0,13350.d0,50800.d0,131200.d0,212500.d0,416700.d0,                    
+     2 444550.d0,1.e29,                                                         
+     3 0.d0, 9325.d0,37950.d0, 91900.d0,191650.d0,416700.d0,                    
+     3 418400.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
+     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2018                                                            
+c                                                                               
+      block data bloc18                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab18/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,19050.d0,77400.d0,165000.d0,315000.d0,400000.d0,                    
+     1 600000.d0,1.e29,                                                         
+     2 0.d0,13600.d0,51800.d0, 82500.d0,157500.d0,200000.d0,                    
+     2 500000.d0,1.e29,                                                         
+     3 0.d0, 9525.d0,38700.d0, 82500.d0,157500.d0,200000.d0,                    
+     3 500000.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2019                                                            
+c                                                                               
+      block data bloc19                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab19/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,19400.d0,78950.d0,168400.d0,321450.d0,408200.d0,                    
+     1 612350.d0,1.e29,                                                         
+     2 0.d0,13850.d0,52850.d0, 84200.d0,160700.d0,204100.d0,                    
+     2 510300.d0,1.e29,                                                         
+     3 0.d0, 9700.d0,39475.d0, 84200.d0,160725.d0,204100.d0,                    
+     3 510300.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2020                                                            
+c                                                                               
+      block data bloc20                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab20/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,19750.d0,80250.d0,171050.d0,326600.d0,414700.d0,                    
+     1 622050.d0,1.e29,                                                         
+     2 0.d0,14100.d0,53700.d0, 85500.d0,163300.d0,207350.d0,                    
+     2 518400.d0,1.e29,                                                         
+     3 0.d0, 9875.d0,40125.d0, 85525.d0,163300.d0,207350.d0,                    
+     3 518400.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2021                                                            
+c                                                                               
+      block data bloc21                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab21/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,19900.d0,81050.d0,172750.d0,329850.d0,418850.d0,                    
+     1 628300.d0,1.e29,                                                         
+     2 0.d0,14200.d0,54200.d0, 86350.d0,164900.d0,209400.d0,                    
+     2 523600.d0,1.e29,                                                         
+     3 0.d0, 9950.d0,40525.d0, 86375.d0,164925.d0,209425.d0,                    
+     3 523600.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets 2022                                                            
+c                                                                               
+      block data bloc22                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab22/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,20550.d0,83550.d0,178150.d0,340100.d0,431900.d0,                    
+     1 647850.d0,1.e29,                                                         
+     2 0.d0,14650.d0,55900.d0, 89050.d0,170050.d0,215950.d0,                    
+     2 539900.d0,1.e29,                                                         
+     3 0.d0,10275.d0,41775.d0, 89075.d0,170050.d0,215950.d0,                    
+     3 539900.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c
+c                                                                               
+c  tax brackets 2023                                                            
+c                                                                               
+      block data bloc23                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab23/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     1 0.d0,22000.d0,89450.d0,190750.d0,364200.d0,462500.d0,                    
+     1 693750.d0,1.e29,                                                         
+     2 0.d0,15700.d0,59850.d0, 95350.d0,182100.d0,231250.d0,                    
+     2 578125.d0,1.e29,                                                         
+     3 0.d0,11000.d0,44725.d0, 95375.d0,182100.d0,231250.d0,                    
+     3 578125.d0,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c
+c                                                                               
+c  tax brackets 2024                                                           
+c                                                                               
+      block data bloc24                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab24/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     j 0d0,23200d0,94300d0,201050d0,383900d0,487450d0,731200d0,1d29,
+     h 0d0,16650d0,63100d0,100500d0,191950d0,243700d0,609350d0,1d29,
+     s 0d0,11600d0,47150d0,100525d0,191950d0,243725d0,609350d0,1d29/
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c
+c                                                                               
+c  tax brackets 2025                                                           
+c                                                                               
+      block data bloc25                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab25/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     j 0d0,23850d0,96950d0,206700d0,394600d0,501050d0,751600d0,1d29,
+     h 0d0,17000d0,64850d0,103350d0,197300d0,250500d0,626350d0,1d29,
+     s 0d0,11925d0,48475d0,103350d0,197300d0,250525d0,626350d0,1d29/
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+c
+c                                                                               
+c  tax brackets 2026                                                           
+c                                                                               
+      block data bloc26                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab26/ toptab(24),tmrtab(24),ibeg(3)                              
+      data ibeg /17,1,9/                                                        
+      data toptab /                                                             
+     j 0d0,24800d0,100800d0,211400d0,403550,512450d0,768700d0,1d29,
+     h 0d0,17700d0,67450d0,105700d0,201750d0,256200d0,640600d0,1d29,
+     s 0d0,12400d0,50400d0,105700d0,201775d0,256225d0,640600d0,1d29/
+      data tmrtab /                                                             
+     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
+     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
+c                                                                               
+      end                                                                       
+      block data bloc77a 
+      implicit double precision (A-H,O-Z)                                       
+      common /tab77/ ibeg(3),iend(3),toptab(83),tmrtab(83),acctab(83)           
+      data ibeg /1,26,51/                                                       
+      data iend /25,50,83/                                                      
+      data toptab /500.,1000.,1500.,2000.,4000.,6000.,8000.,                    
+     &               10000.,12000.,14000.,16000.,18000.,20000.,                 
+     &               22000.,26000.,32000.,38000.,44000.,50000.,                 
+     &               60000.,70000.,80000.,90000.,100000.,1.e29,                 
+     &               1000.,2000.,3000.,4000.,8000.,12000.,16000.,               
+     &               20000.,24000.,28000.,32000.,36000.,40000.,                 
+     &               44000.,52000.,64000.,76000.,88000.,100000.,                
+     &               120000.,140000.,160000.,180000.,200000.,                   
+     &               1.e29,1000.,2000.,4000.,6000.,8000.,10000.,                
+     &               12000.,14000.,16000.,18000.,20000.,22000.,                 
+     &               24000.,26000.,28000.,32000.,36000.,38000.,                 
+     &               40000.,44000.,50000.,52000.,64000.,70000.,                 
+     &               76000.,80000.,88000.,100000.,120000.,                      
+     &               140000.,160000.,180000.,1.e29/                             
+      data tmrtab/0.14,0.15,0.16,0.17,0.19,0.21,0.24,0.25,0.27,0.29,            
+     *0.31,0.34,0.36,0.38,0.40,0.45,0.50,0.55,0.60,0.62,0.64,0.66,0.68,         
+     *0.69,0.70,                                                                
+     *0.14,0.15,0.16,0.17,0.19,0.22,0.25,0.28,0.32,0.36,0.39,0.42,0.45,         
+     *0.48,0.50,0.53,0.55,0.58,0.60,0.62,0.64,0.66,0.68,0.69,0.70,              
+     *0.14,0.16,0.18,0.19,0.22,0.23,0.25,0.27,0.28,0.31,0.32,0.35,0.36,         
+     *0.38,0.41,0.42,0.45,0.48,0.51,0.52,0.55,0.56,0.58,0.59,0.61,0.62,         
+     *0.63,0.64,0.66,0.67,0.68,0.69,0.70/                                       
+      data acctab/0.,70.,145.,225.,310.,690.,1110.,1590.,2090.,2630.,           
+     *3210.,3830.,4510.,5230.,5990.,7590.,10290.,13290.,16590.,20190.,          
+     *26390.,32790.,39390.,46190.,53090.,                                       
+     *0.,140.,290.,450.,620.,1380.,2260.,3260.,4380.,5660.,7100.,8660.,         
+     *10340.,12140.,14060.,18060.,24420.,31020.,37980.,45180.,57580.,           
+     *70380.,83580.,97180.,110980.,                                             
+     *0.,140.,300.,660.,1040.,1480.,1940.,2440.,2980.,3540.,4160.,4800.,        
+     *5500.,6220.,6980.,7800.,9480.,11280.,12240.,13260.,15340.,18640.,         
+     *19760.,26720.,30260.,33920.,36400.,41440.,49120.,62320.,75720.,           
+     *89320.,103120./                                                           
+      end                                                                       
+c                                                                               
+      block data bloc79                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab79/ toptab(52),tmrtab(52),acctab(53),ibeg(3)                   
+      data ibeg /35,1,18/                                                       
+      data toptab /                                                             
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,          
+     2 45800.,60000.,85600.,109400.,162400.,215400.,1.e29,                      
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,                  
+     4 28800.,34100.,44700.,60600.,81800.,108300.,161300.,1.e29,                
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,            
+     6 23500.,28800.,34100.,41500.,55300.,81800.,108300.,1.e29/                 
+      data tmrtab   /                                                           
+     1 2*0.,.14,.16,.18,.21,.24,.28,.32,.37,.43,.49,.54,.59,.64,.68,.7,         
+     2 2*.0,.14,.16,.18,.22,.24,.26,.31,.36,.42,.46,.54,.59,.63,.68,.70,        
+     3 2*0.,.14,.16,.18,.19,.21,.24,.26,.30,.34,.39,.44,.49,.55,.63,            
+     4 .68,.70/                                                                 
+      data acctab   /0.0,                                                       
+     1 2*0.,294.,630.,1404.,2265.,3273.,4505.,6201.,8162.,12720.,               
+     2 19678.,33502.,47544.,81464.,117504.,999.e29,                             
+     3 2*0.,294.,630.,1026.,1708.,2476.,3308.,4951.,6859.,9085.,13961.,         
+     4 22547.,35055.,51750.,87790.,999.e29 ,                                    
+     5 2*0.,154.,314.,692.,1072.,1555.,2059.,2605.,3565.,5367.,                 
+     6 7434.,9766.,13392.,20982.,37677.,55697.,999.e29/                         
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc82                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab82/  toptab(43),tmrtab(43),acctab(44),ibeg(3)                  
+      data ibeg /29,1,15/                                                       
+      data toptab /                                                             
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,          
+     2 45800.,60000.,85600.,1.e29,                                              
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,                  
+     4 28800.,34100.,44700.,60600.,1.e29,                                       
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,            
+     6 23500.,28800.,34100.,41500.,1.e29/                                       
+      data tmrtab   /                                                           
+     1 2*0.,.12,.14,.16,.19,.22,.25,.29,.33,.39,.44,.49,.50,                    
+     2 2*0.,.12,.14,.16,.20,.22,.23,.28,.32,.38,.41,.49,.50,                    
+     3 2*0.,.12,.14,.16,.17,.19,.22,.23,.27,.31,.35,.40,.44,.50/                
+      data acctab   /0.0,                                                       
+     1 2*0.,252.,546.,1234.,2013.,2937.,4037.,5574.,7323.,11457.,17705.,        
+     2 30249.,999.e29,                                                          
+     3 2*0.,252.,546.,898.,1518.,2222.,2958.,4442.,6138.,8152.,12498.,          
+     4 20289.,999.e29,                                                          
+     5 2*0.,132.,272.,608.,948.,1385.,1847.,2330.,3194.,4837.,6692.,            
+     6 8812.,12068.,999.e29/                                                    
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc83                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab83/ toptab(46),tmrtab(46),acctab(47),ibeg(3)                   
+      data ibeg /31,1,16/                                                       
+      data toptab /                                                             
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,          
+     2 45800.,60000.,85600.,109400.,.999e29,                                    
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,                  
+     4 28800.,34100.,44700.,60600.,81800.,999.e29,                              
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,            
+     6 23500.,28800.,34100.,41500.,55300.,999.e29/                              
+      data tmrtab /                                                             
+     1 2*0.,.11,.13,.15,.17,.19,.23,.26,.30,.35,.40,.44,.48,.5,                 
+     2 2*0.,.11,.13,.15,.18,.19,.21,.25,.29,.34,.37,.44,.48,.50,                
+     3 2*0.,.11,.13,.15,.15,.17,.19,.21,.24,.28,.32,.36,.40,.45,.50/            
+      data acctab /0.0,                                                         
+     1 2*0.,231.,504.,1149.,1846.,2644.,3656.,5034.,6624.,10334.,16014.,        
+     2 27278.,38702.,999.e29,                                                   
+     3 2*0.,231.,504.,834.,1392.,2000.,2672.,3997.,5534.,7336.,11258.,          
+     4 18254.,28430.,999.e29,                                                   
+     5 2*0.,121.,251.,566.,866.,1257.,1656.,2097.,2865.,4349.,6045.,            
+     6 7953.,10913.,17123.,999.e29/                                             
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc84                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab84/ toptab(49),tmrtab(49),acctab(50),ibeg(3)                   
+      data ibeg /33,1,17/                                                       
+      data toptab /                                                             
+     1 .0,3400.,5500.,7600.,11900.,16000.,20200.,24600.,29900.,35200.,          
+     2 45800.,60000.,85600.,109400.,162400.,1.e29,                              
+     3 .0,2300.,4400.,6500.,8700.,11800.,15000.,18200.,23500.,                  
+     4 28800.,34100.,44700.,60600.,81800.,108300.,1.e29,                        
+     5 .0,2300.,3400.,4400.,6500.,8500.,10800.,12900.,15000.,18200.,            
+     6 23500.,28800.,34100.,41500.,55300.,81800.,1.e29/                         
+      data tmrtab   /                                                           
+     1 2*0.d0,.11d0,.12d0,.14d0,.16d0,.18,.22,.25,.28,.33,.38,.42,.45,          
+     $ 0.49,0.50,                                                               
+     2 2*0.,.11,.12,.14,.17,.18,.20,.24,.28,.32,.35,.42,.45,                    
+     $ 0.48,0.50,                                                               
+     3 2*0.,.11,.12,.14,.15,.16,.18,.20,.23,.26,.30,.34,.38,.42,                
+     $ 0.48,0.50/                                                               
+      data acctab   /0.0,                                                       
+     1 2*0.,231.,483.,1085.,1741.,2497.,3465.,4790.,6274.,9772.,15168.,         
+     2 25920.,36630.,62600.,1.e29,                                              
+     3 2*0.,231.,483.,791.,1318.,1894.,2534.,3806.,5290.,6986.,10696.,          
+     4 17374.,26914.,39634.,1.e29,                                              
+     5 2*0.,121.,241.,535.,835.,1203.,1581.,2001.,2737.,4115.,5705.,            
+     6 7507.,10319.,16115.,28835.,1.e29/                                        
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc87                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab87/ toptab(18),tmrtab(18),acctab(19),ibeg(3)                   
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,3000.,28000.,45000.,90000.,1.e29,                                     
+     3 0.,2500.,23000.,38000.,80000.,1.e29,                                     
+     5 0.,1800.,16800.,27000.,54000.,1.e29/                                     
+      data tmrtab /                                                             
+     1 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0,                                     
+     2 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0,                                     
+     3 0.d0,.11d0,.15d0,.28d0,.35d0,.385d0/                                     
+      data acctab /0.0,                                                         
+     1 0.,330,4080.,8840.,24590.,1.e29,                                         
+     3 0.,275,3350.,7550.,22250.,1.e29,                                         
+     5 0.,198,2448.,5304.,14754.,1.e29/                                         
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc88                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab88/ toptab(9),tmrtab(9),acctab(10),ibeg(3)                     
+      data ibeg /7,1,4/                                                         
+      data toptab /                                                             
+     1 0.,29750.,1.e29,                                                         
+     3 0.,23900.,1.e29,                                                         
+     5 0.,17850.,1.e29/                                                         
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,                                                        
+     2 0.d0,.15d0,.28d0,                                                        
+     3 0.d0,.15d0,.28d0/                                                        
+      data acctab /0.0,                                                         
+     1 0.,4462.5,1.e29,                                                         
+     3 0.,3585.,1.e29,                                                          
+     5 0.,2677.5,1.e29/                                                         
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc91                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)                  
+      data ibeg /9,1,5/                                                         
+      data toptab /                                                             
+     1 0.,34000.,82150.,1.e29,                                                  
+     2 0.,27300.,70450.,1.e29,                                                  
+     3 0.,20350.,49300.,1.e29/                                                  
+      data tmrtab   /                                                           
+     1 0.,.15d0,.28d0,.31d0,                                                    
+     2 0.,.15d0,.28d0,.31d0,                                                    
+     3 0.,.15d0,.28d0,.31d0/                                                    
+      data acctab   /0.0,                                                       
+     1 0.,5100,18582,1.e29,                                                     
+     2 0.,4095.,16177,1.e29,                                                    
+     3 0.,3052.5,11158.5,1.e29/                                                 
+c                                                                               
+      end                                                                       
+c                                                                               
+c     Tax table lookup Clinton 17 Feb 1993 plan                                 
+c     This table is used only for 1993, because some brackets are               
+c     indexed and some are not.                                                 
+c                                                                               
+      block data bloc93                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab93/ toptab(18),tmrtab(18),acctab(19),ibeg(3)                   
+      data ibeg /13,1,7/                                                        
+      data toptab  /                                                            
+     1 0.,36900.,89150.,140000.,250000.,1.e29,                                  
+     2 0.,29600.,76400.,127500.,250000.,1.e29,                                  
+     3 0.,22100.,53500.,115000.,250000.,1.e29/                                  
+      data tmrtab /                                                             
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/                                       
+      data acctab /0.0,                                                         
+     1 0.,5100.,18582.,32775.,68962.,1.e29,                                     
+     2 0.,4095.,16177.,26914.,71326.,1.e29,                                     
+     3 0.,3052.5,11158.5,19670.,74280.,1.e29/                                   
+c                                                                               
+      end                                                                       
+c                                                                               
+      block data bloc94                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab94/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,38000.,91850.,140000.,250000.,1.e29,                                  
+     2 0.,30500.,78700.,127500.,250000.,1.e29,                                  
+     3 0.,22750.,55100.,115000.,250000.,1.e29/                                  
+      data tmrtab /                                                             
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/                                       
+      end                                                                       
+c                                                                               
+      block data bloc95                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab95/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,39000.,94250.,143600.,256500.,1.e29,                                  
+     2 0.,31250.,80750.,130800.,256500.,1.e29,                                  
+     3 0.,23350.,56550.,117950.,256500.,1.e29/                                  
+      data tmrtab /                                                             
+     1 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     2 0.,.15d0,.28d0,.31d0,.36d0,.396d0,                                       
+     3 0.,.15d0,.28d0,.31d0,.36d0,.396d0/                                       
+      end                                                                       
+c                                                                               
+      block data bloc96                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab96/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,40100.,96900.,147700.,263750.,1.e29,                                  
+     2 0.,32150.,83050.,134500.,263750.,1.e29,                                  
+     3 0.,24000.,58150.,121300.,263750.,1.e29/                                  
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
+      end                                                                       
+c                                                                               
+c  tax brackets for 1997                                                        
+c                                                                               
+      block data bloc97                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab97/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,41200.,99600.,151750.,271050.,1.e29,                                  
+     2 0.,33050.,85350.,138200.,271050.,1.e29,                                  
+     3 0.,24650.,59750.,124650.,271050.,1.e29/                                  
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets for 1998                                                        
+c                                                                               
+      block data bloc98                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab98/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,42350.,102300.,155950.,278450.,1.e29,                                 
+     2 0.,33950., 87700.,142000.,278450.,1.e29,                                 
+     3 0.,25350., 61400.,128100.,278450.,1.e29/                                 
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
+c                                                                               
+      end                                                                       
+c                                                                               
+c  tax brackets for 1999                                                        
+c                                                                               
+      block data bloc99                                                         
+      implicit double precision (A-H,O-Z)                                       
+      common /tab99/ toptab(18),tmrtab(18),ibeg(3)                              
+      data ibeg /13,1,7/                                                        
+      data toptab /                                                             
+     1 0.,43050.,104050.,158550.,283150.,1.e29,                                 
+     2 0.,34550., 89150.,144400.,283150.,1.e29,                                 
+     3 0.,25750., 62450.,130250.,283150.,1.e29/                                 
+      data tmrtab /                                                             
+     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
+     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
+c                                                                               
+      end                                                                       
       block data blocexe
       implicit double precision(a-h,o-z) 
       logical isexe,agevars,depvars,ispuf
@@ -34529,6 +36026,59 @@ c
       data ispuf/.false./
       data isexe/.true./
       end
+      block data staten
+      character(len=20) states
+      common/cstates/states(0:55)
+      common/ifip/ifip2irs(0:56)
+      data states/'none',
+     & 'Alabama'       ,'Alaska'        ,'Arizona'     ,'Arkansas', 
+     & 'California'    ,'Colorado'      ,'Connecticut' ,'Delaware',
+     & 'DC'            ,'Florida'       ,'Georgia'     ,'Hawaii', 
+     & 'Idaho'         ,'Illinois'      ,'Indiana'     ,'Iowa',   
+     & 'Kansas'        ,'Kentucky'      ,'Louisiana'   ,'Maine', 
+     & 'Maryland'      ,'Massachusetts' ,'Michigan'    ,'Minnesota',
+     & 'Mississippi'   ,'Missouri'      ,'Montana'     ,'Nebraska',
+     & 'Nevada'        ,'New Hampshire' ,'New Jersey'  ,'New Mexico', 
+     & 'New York'      ,'North Carolina','North Dakota','Ohio', 
+     & 'Oklahoma'      ,'Oregon'        ,'Pennsylvania','Rhode Island', 
+     & 'South Carolina','South Dakota'  ,'Tennessee'   ,'Texas', 
+     & 'Utah'          ,'Vermont'       ,'Virginia'    ,'Washington',
+     & 'West Virginia' ,'Wisconsin'     ,'Wyoming'     , 4*' '/
+
+      data ifip2irs/
+     &  0, 1, 2, 0, 3, 4, 5, 0, 6, 7,
+     1  8, 9,10,11, 0,12,13,14,15,16,
+     2 17,18,19,20,21,22,23,24,25,26,
+     3 27,28,29,30,31,32,33,34,35,36,
+     4 37,38,39, 0,40,41,42,43,44,45,
+     5 46,47, 0,48,49,50,51/
+       end
+
+      block data bloct
+      implicit double precision (a-h,o-z)
+      common/xcom/t(55)
+      data t/55*0d0/
+      end
+      block data blocvars
+      parameter(nx=55)
+      character(len=16) vars(2,nx)
+      common/varsc/vars
+      data vars/
+     &  "taxsimid" ,"P", "year"     ,"P", "state"   ,"P","mstat"   ,"P",
+     5  "page"     ,"P", "sage"     ,"P", "depx"    ,"P","dep13"   ,"P",
+     9  "dep17"    ,"P", "dep18"    ,"P", "pwages"  ," ","swages"  ," ",
+     3  "dividends","P", "intrec"   ," ", "stcg"    ," ","ltcg"    ," ",
+     7  "otherprop"," ", "nonprop"  ," ", "pensions","P","gssi"    ,"P",
+     1  "ui"       ,"P", "transfers","P", "rentpaid","P","proptax" ,"P",
+     5  "otheritem"," ", "childcare","P", "mortgage","P","scorp"   ," ",
+     9  "pbusinc"  ," ", "pprofinc" ," ", "sbusinc" ," ","sprofinc"," ",
+     3  "idtl"     ,"P", "mtr"      ,"P", "pui"     ,"P","sui"     ,"P",
+     7  "dep6"     ,"P", "dep19"    ,"P", "opt1"    ,"P","opt1v"   ," ",
+     1  "opt2"     ,"P", "opt2v"    ," ", "age1"    ,"P","age2"    ,"P",
+     5  "age3"     ,"P", "age4"     ,"P", "age5"    ,"P","age6"    ,"P",
+     9  "age7"     ,"P", "age8"     ,"P", "age9"    ,"P","age10"   ,"P",
+     3  "psemp"    ," ", "ssemp"   ," ","statefip"," "/
+       end
 
       subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
       implicit double precision(a-h,o-z)
@@ -34771,7 +36321,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &  (vars(1,ii+jj),int(x(ii+jj)),jj=0,j)
       enddo
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260515'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 20260620'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -34981,14 +36531,31 @@ c disable eic if out of eligible age range.
         endif
         if(in(int(d(205)),iageeic,imaxage)) eicf=1.d0
         if(in(int(d(206)),iageeic,imaxage)) eicf=1.d0
-        if(d(205)+d(206).eq.0.d0)   eicf=1.d0
+        if(d(205)+d(206).eq.0.d0)           eicf=1.d0
       else
         eicf=1
       endif
 
       return
       end
-      subroutine eiccr(d,lawyr,agi,earny,earncr,rtbs)                        
+      subroutine testeic
+      implicit double precision(a-h,o-z)
+      dimension c(255),d(255)
+      data c/255*0/,d/255*0/
+      d(2)=1
+      d(7)=d(2)
+      law=2025
+      do i=1,70
+         d(11)=i*1000
+         d(8)=0
+         call eiccr(d,law,d(11),d(11),eic0,rtbs)
+         d(8)=1
+         call eiccr(d,law,d(11),d(11),eic1,rtbs)
+         write(*,*) int(d(11)),int(eic0),int(eic1)
+      enddo
+      stop
+      end
+      subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
 c remove code before eicage, move eligibility to top, return if not elig
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
@@ -34997,7 +36564,10 @@ c remove code before eicage, move eligibility to top, return if not elig
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension d(255)                                         
+      
       double precision modagi
+      namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
+     &  disqy,modagi,earny,peic,reic,earncr
 c                                                                               
 c    ***************************************************************************
 c       EITC   Earned Income Tax Credit Parameters                              
@@ -35016,7 +36586,7 @@ c  Marital status and sepret
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       
-      dylim = dy(lawyr)
+      dylim = dy(law)
 
 c    EARNED INCOME TAX CREDIT                                                   
 c    crmaxa = credit max      ymaxa = beginning of phaseout range               
@@ -35032,9 +36602,9 @@ c Indicator for EIC Phase-out
 
       ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
       ieic=max(0,ieic)
-      if(lawyr.le.1990) then 
+      if(law.le.1990) then 
          ieic=min(ieic,1)
-      elseif(lawyr.le.2008) then 
+      elseif(law.le.2008) then 
          ieic=min(ieic,2)
       else
          ieic=min(ieic,3)
@@ -35042,7 +36612,7 @@ c Indicator for EIC Phase-out
       
 c Modify AGI for losses.
       modagi = c(2)          
-      if(lawyr.le.2002) then                                                     
+      if(law.le.2002) then                                                     
          if(c(6).lt.0.) then 
             modagi = modagi - c(6)          
          elseif(c(8).lt.0.) then 
@@ -35051,21 +36621,21 @@ c Modify AGI for losses.
       endif          
       semp = c(219)+c(220)
       if(semp.lt.0) then 
-         if(lawyr.eq.1997) then 
+         if(law.eq.1997) then 
             modagi = modagi - .5*semp                   
-         elseif(in(lawyr,1997,2002)) then                          
+         elseif(in(law,1997,2002)) then                          
             modagi = modagi - .75*semp                                                
          endif
       endif
 
 c EITC parameters     
-      m=int(d(7))                                                          
-      rtbs = rtbase(lawyr,m)                                                 
-      rtlw = rtless(lawyr,m)                                                 
-      ym = ymax(ieic,ieic,m)                                                 
-      crm = crmax(lawyr,ieic,m)                                               
-      am = amax(lawyr,ieic,m)                                                 
-
+      m=int(d(7))                
+      nelig=min(3d0,d(203))                                          
+      rtbs = rtbase(law,nelig)                                                 
+      rtlw = rtless(law,nelig)                  
+      ym = ymax(law,ieic,m)                                                 
+      crm = crmax(law,ieic,m)                                               
+      am = amax(law,ieic,m)                                                 
 c Subsidy or flat portion of graph
       earncr=min(rtbs*earny,crm)
       if(earncr.lt.crm) then                     
@@ -35074,7 +36644,7 @@ c Subsidy or flat portion of graph
       endif                                 
 
 c Phaseout 
-      eicpo=0d0                                 
+      eicpo=0d0  
       if(modagi.gt.ym.or.earny.gt.ym) then                                  
          eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
          earncr= min(earncr,max(0.0d0,crm - eicpo)) 
@@ -35084,14 +36654,15 @@ c Phaseout
          endif                                                               
       endif
       reic=reic*100                                                          
-      if(lawyr.le.1993.and.ieic.eq.0)   earncr = 0.                                                           
-      if(earncr.le.0) stop 144                          
+      if(law.le.1993.and.ieic.eq.0)   earncr = 0.
+c      earncr=max(0d0,earncr)                                                           
+      if(earncr.lt.0) stop 144                          
       if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
-      if(d(105).gt.0.and.lawyr.ge.1991) earncr = 0.
-      if(sepret.eq.2.and.lawyr.ne.2021) earncr = 0.
+      if(d(105).gt.0.and.law.ge.1991) earncr = 0.
+      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
 
 c Disqualified Income for years 1997+                                           
-      if(lawyr.ge.1996) disqy=modagi-earny                                                 
+      if(law.ge.1996) disqy=modagi-earny                                                 
       c(179)=disqy        
       if(disqy.gt.dylim) then
           earncr=0                                               
@@ -35104,6 +36675,7 @@ c NJ needs eic before age cutoffs
 c age eligibility
       c(117) = peic                                                     
       c(118) = reic
+      if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
       subroutine eitcr(data,lawyr,agi,earny,earncr,rtbs)                        
@@ -35132,6 +36704,8 @@ c
       common/cineic/ineicdep                                               
       dimension xxx(1000)
 
+      namelist/eitcrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
+     &  disqy,modagi,earny,peic,reic,earncr
       disqy=0d0
 
 c  Marital status and sepret                                                    
@@ -35183,6 +36757,7 @@ c Number of earners: separate returns and dependent returns -- no EIC.
       if(lawyr.eq.1997.and.d17.lt.0) modagi = modagi - .5*d17                   
       if(lawyr.gt.1997.and.d17.lt.0.and.lawyr.le.2002)                          
      & modagi = modagi - .75*d17                                                
+
       rtbs=0d0
       if(nearn.eq.0) then                                                       
          earncr = 0.d0                                                          
@@ -35269,6 +36844,7 @@ c age eligibility
       endif                        
       bppeic = comnew(29) - (earny - bpeic)                                     
       comnew(162) = bppeic                                                      
+      if(int(extnd(30)).eq.160) write(*,eitcrnml)
       return                                                                    
       end                                                                       
       double precision function exem(law)
@@ -35289,6 +36865,63 @@ c age eligibility
 
       return
       end
+      block data bnmls
+      common/parms/exist,nmls
+      character(len=1024) nmls
+      logical exist
+      data nmls/" "/
+      end
+
+      subroutine getline(line,iend)
+      character(len=1024) line,nmls
+      common/parms/filenml,nmls
+      logical iend,filenml
+      
+      iend=.false.
+
+1     continue
+         read(*,100,end=99) line
+100      format(a1024)
+         if(line(1:1).eq.'#'  ) goto  1
+         if(line     .eq." "  ) goto  1
+         if(index(line,":").gt.0) goto 1    
+         if(index(line,"essage").gt.0) goto 1
+         if(line(1:2).eq.'--' ) goto 1
+         if(line(1:6).eq.'submit') goto 99
+         if(index(line,"params").gt.0) then 
+             nmls=line
+2            continue
+             if(index(line,"/").eq.0.and.
+     &          index(line,"end").eq.0) then
+               read(*,100,end=99) line
+               nmls=trim(nmls)//" "//trim(line)
+               goto 2
+             endif
+             goto 1
+         endif
+         return
+99    continue
+      iend=.true.
+      return
+      end                     
+
+      subroutine testgetline
+c      program test
+      logical iend,filenml
+      character(len=1024) a,b
+      common/parms/filenml,b
+1     continue
+         call getline(a,iend)
+         if(iend) goto 99
+         write(*,*) 'a=',trim(a)
+         write(*,*) 'b=',trim(b)
+      goto 1
+99    continue
+      write(*,*) 'finalb=',trim(b)
+      stop
+      end
+ 
+
       subroutine test
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -35348,18 +36981,18 @@ c
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
      9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
-     2seficap,seficas,totgh,totgw,sen,c214,sttax,dinc,salt,cglong,
-     2sent,sens,addsen,taxin1,comadd(33)  
+     2seficap,seficas,
+     2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,sent,sens,
+     2addsen,taxin1,comadd(33)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
-      dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
-      dimension pinta(1987:1991),dstded(1987:last),almspf(2013:last)            
-      dimension phas(1991:2012),zbrmin(1987:last),                              
-     & phctcm(2018:last),phctch(2018:last)                                      
-      dimension edphls(1998:last),edphhs(1998:last),hopelm(1998:last)           
-      dimension edphlm(1998:last),edphhm(1998:last),uithrs(1987:last)           
+      dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
+      dimension almspf(2024:last)            
+      dimension phctcm(2018:last),phctch(2018:last)                                      
+      dimension hopelm(1998:last)           
+
 c pass-through income deduction threshold                                       
-      dimension phin(2018:last,2),phout(2018:2023,2)
+      dimension phin(2024:last,2),phout(2018:2023,2)
       dimension cphas(7)
 c Premium Tax Credit -- form 8962 for yours 2014+
       dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
@@ -35390,69 +37023,22 @@ c apov alaska, hpov hawaii
       data phctcm/9*400000.d0/                                                  
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
-      data phin/                                                                
-     8   157500.d0,160700.d0,163300.d0,164900.d0,170050.d0,182100.d0,                   
-     4   191950.d0,197300d0,201800d0,
-     8   315000.d0,321400.d0,326600.d0,329800.d0,340100.d0,364200.d0,
+      data phin/
+     4   191950.d0,197300d0,201800d0,                                                                
      4   383900.d0,394600d0,402200d0/                   
-      data zbrmin/4*500.d0,550.d0,5*600.d0,650.d0,3*700.d0,                     
-     & 3*750.d0,2*800.d0,2*850.d0,  900.d0,4*950.d0,2*1000.d0,                  
-     & 4*1050.d0, 5*1100.d0,1300d0,1350d0,1350d0/                                                    
-      data pinta    /.65,.40,.20,.10,.00/                             
+
 c https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
 c excess taxable income abovewhich the 28 percent tax rate applies is:          
-      data almspf    /179500.d0,182500.d0,185400.d0,186300.d0,187800.d0,        
-     &                191100.d0,194800.d0,197900.d0,199900.d0,                  
-     2                206100.d0,220700.d0,232600.d0,239100d0,244500d0/              
+      data almspf/
+     4   232600.d0,239100d0,244500d0/              
                                   
 c https://crsreports.congress.gov/product/pdf/RL/RL34498
 c dependent standard deduction
-      data dstded   /      
-     7           600.d0,  600.d0,  600.d0,  650.d0,
-     1  650.d0,  700.d0,  700.d0,  750.d0,  750.d0,
-     6  800.d0,  800.d0,  850.d0,  850.d0,  850.d0,
-     1  900.d0,  900.d0,  950.d0,  950.d0, 1000.d0,
-     6 1000.d0, 1000.d0, 1050.d0, 1100.d0, 1150.d0,
-     1 1150.d0, 1150.d0, 1200.d0, 1200.d0, 1250.d0,
-     6 1250.d0, 1250.d0, 1300.d0, 1300.d0, 1300.d0,
-     1 1350.d0, 1400.d0, 1500.d0, 1550.d0,2*1d20/
-
-c ends in 2012
-      data phas  /100000.,105250.,108450.,111800.,114700.,117950.,              
-     &            121200.,124500.,126600.,128950.,132950.,137300.,              
-     &            139500.,142700.,145950.,150500.,156400.,159950.,              
-     &         2* 166800.,2*169550./                                            
 
       data bbrack /
-     &  750., 600., 750.,  750., 600., 750.,  750., 600., 750.,        
-     &  800., 650., 800.,  850., 650., 850.,  900., 700., 900.,        
-     &  900., 700., 900.,  950., 750., 950.,  950., 750., 950.,        
-     & 1000., 800.,1000., 1000., 800.,1000., 1050., 850.,1050.,        
-     & 1050., 850.,1050., 1100., 850.,1100., 1100., 900.,1100.,        
-     & 1150., 900.,1150., 1150., 950.,1150., 1200., 950.,1200.,        
-     & 1250.,1000.,1250., 1250.,1000.,1250., 1300.,1050.,1300.,        
-     & 1350.,1050.,1350., 1400.,1100.,1400., 1400.,1100.,1400.,        
-     & 1450.,1150.,1450., 1450.,1150.,1450., 1500.,1200.,1500.,        
-     & 1550.,1200.,1550., 1550.,1250.,1550., 1550.,1250.,1550.,        
-     & 1550.,1250.,1550., 1600.,1300.,1600., 1650.,1300.,1650.,        
-     & 1650.,1300.,1650., 1700.,1350.,1700., 1750.,1400.,1750.,        
-     3 1850.,1500.,1850., 1950.,1550.,1950., 2000.,1600.,2000.,
-     6 2050.,1650.,2050./                           
+     4 1950.,1550.,1950., 2000.,1600.,2000., 2050.,1650.,2050./                           
 
-      data edphls /4*40000.d0,2*41000.d0,42000.d0,43000.d0,45000.d0,            
-     &    47000.d0,  48000.d0,2*50000.d0,51000.d0,52000.d0,53000.d0,            
-     &    54000.d0,2*55000.d0,  56000.d0,57000.d0,58000.d0,7*59000.d0/          
-      data edphhs /4*50000.d0, 2*51000.d0,52000.d0,53000.d0,55000.d0,           
-     &    57000.d0,  58000.d0, 2*60000.d0,61000.d0,62000.d0,63000.d0,           
-     &    64000.d0,2*65000.d0,   66000.d0,67000.d0,68000.d0,7*69000.d0/         
-      data edphlm /4*80000.d0,   82000.d0,   83000.d0,   85000.d0,              
-     &    87000.d0,  90000.d0,   94000.d0,   96000.d0,2*100000.d0,              
-     &   102000.d0, 104000.d0,  107000.d0,  108000.d0,2*110000.d0,              
-     &   112000.d0, 114000.d0,  116000.d0, 7*118000.d0/                         
-      data edphhm /4*100000.d0, 102000.d0,  103000.d0,  105000.d0,              
-     &   107000.d0,  110000.d0, 114000.d0,  116000.d0,2*120000.d0,              
-     &   122000.d0,  124000.d0, 127000.d0,  128000.d0,  130000.d0,              
-     &   131000.d0,  132000.d0, 134000.d0,  136000.d0,7*138000.d0/              
+c Lifetime Learning Credit Form 8863
       data hopelm/8*1000.d0,2*1100.d0,1200.d0,2*2500.d0,16*2000.d0/             
       data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,         
      &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,         
@@ -35460,24 +37046,12 @@ c ends in 2012
      &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,5*8200.d0/                       
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
-     &     3* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,                  
-     &        31275.d0,    33125.d0,    34975.d0,    35475.d0,                  
-     &        36225.d0,    37225.d0,    39375.d0,    40400.d0,                  
-     &        41050.d0,    41700.d0,    41900.d0,    42250.d0,                  
-     &        54700.d0,    55850.d0,    56700.d0,    57300.d0,
-     &        59050.d0,    63250.d0,    66650.d0,    68500.d0,
-     6        70100.d0/                  
+     &        66650.d0,    68500.d0,    70100.d0/                  
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data amtsep/                                                              
-     &     3*155000.d0, 8*165000.d0, 2*173000.d0, 3*191000.d0,                  
-     &       200100.d0,   207500.d0,   214900.d0,   216900.d0,                  
-     &       219900.d0,   223900.d0,   232500.d0,   238550.d0,                  
-     &       242450.d0,   246250.d0,   247450.d0,   249450.d0,                  
-     &       718800.d0,   733700.d0,   745200.d0,   752800.d0,
-     &       776100.d0,   831150.d0,   875950.d0,   900500.d0,
-     6       920900.d0 /                               
+     4       875950.d0,   900500.d0,   920900.d0 /                               
+
       data amtage /16*14,2*18,10*24,9*0/                                        
-      data uithrs /22*0.d0,2400.d0,10*0.d0,10200.d0,6*0.d0/                     
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
 c that would have applied in 2019 (and retroactively in 2018) to certain children
       gencr = 0.                                                                
@@ -35497,14 +37071,12 @@ c  Marital status and sepret
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
       exema  = exem(lawyr)                                                    
-      zbrmia = zbrmin(lawyr) 
       zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
       hplm = hopelm(lawyr)                                  
-      dstdea = dstded(lawyr)                                                  
       exds = exclds(lawyr)                                  
       almspr = almsep(lawyr)                                
       amtsp = amtsep(lawyr)                                 
-
+      exemps=d(7)+d(8)
       capded = 0.                             
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      
@@ -35571,7 +37143,7 @@ c      d17=min(d17,eblf(law,d))
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
      & d(22)+d(23)+d(72)+schede+(d17-d(213))+                       
      & d(21)+d(24)+d(19)+d(224)+untax+busdis
-       
+
 c  Keoughs & ira                                                                
       retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
      & .15*max(d(145)-d(114),0.0d0)                                       
@@ -35658,20 +37230,27 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa   
+         ymod = agi+d(41)+.5*ssa 
+c      write(*,*)'d6',int(ymod)
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
+c      write(*,*)'d9',int(ssexcl)
          xlin9 = max(0.0d0,ymod-ssexcl)
+c       write(*,*)'d?',int(xlin9)
          xlin11 = max(0.0d0,xlin9 -                                         
-     &       filing(mstat,9000.,12000.,9000.,0.)) 
+     &       filing(mstat,9000.,12000.,9000.,0.))
+c       write(*,*)'d11',int(xlin11) 
          xlin13 = .5 *                                                      
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
-         xlin14 = min(xlin13, .5*ssa)                                       
+c        write(*,*)'d13',int(xlin13)
+         xlin14 = min(xlin13, .5*ssa)
+c        write(*,*)'d14',int(xlin14)                                       
          ssagi = min(.85*ssa, xlin14 + .85*xlin11)
          agi = agi + ssagi            
          ti = ti + ssagi                                                        
          if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1           
          if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
       endif        
+      
       pssa1=0.                                                                  
       pssa2=0.                                                                  
       if(pssa.eq.1.) then                                      
@@ -35686,7 +37265,7 @@ c SSB in agi
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
 
-c Deduction for Seniors
+c Enhanced Deduction for Seniors
       if(lawyr.ge.2025) then
           excess=twn(agix-75000*d(7),0d0,100000d0)
           po=excess*6000d0/100000d0
@@ -35779,64 +37358,35 @@ c Deductions phase-out indicator
       c141 = zbrack(1,lawyr)                                                   
 c   Zero bracket amount, includes calculations for dependent returns            
       earnkd=d(11)+max(0d0,d17-d(124))+450d0
-      if (d(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
 
 c zbrst for state purposes                                                      
       zbrst = zbr            
 
 c  Itemized Deductions                                                          
-      cded = 0.                                                                 
-      yad = agi                                                                 
-      excess = 0.                                                               
-      if(d(4).eq.-1.or.d(4).eq.3) zbr = 0.                                
-      if(d(4).eq.-2.or.d(4).eq.3) deduc = 0.                              
-      if(d(4).eq.1.and.sepret.eq.2) zbr = 0.                                 
-      if(d(4).eq.2.and.sepret.eq.2) then                                     
-         deduc = 0.                                                             
-         deducp = 0
-      endif                                                                     
-      zbr = max(0.0d0,zbr)
-      cas = 0.d0                                                                
-c 2021 take up to $300 ($600 for joint) cash contributions if stded             
-      if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
-         cded = 1.                                                              
-         yad = yad-deduc+zbr+cas                                                
-         excess = deduc-zbr-cas 
-      else if(d(4).eq.-3) then                                               
-c Always take deductions as max(item,zbr+cas) if d(4)=-3                     
-         ded = max(deduc,zbr+cas)          
-         if(ded.ne.zbr+cas) then                                                
-           cded = 1.                                                            
-         else                                                                   
-           cded = 0.                                                            
-         endif                                                                  
-         yad = agi-ded+zbr+cas                                                  
-      else                                                                      
-         deduc = 0.                                                             
-         yad = yad-cas                                                          
+      if(d(105).gt.0) then 
+        zbr=max(0d0,min(zbr,max(1350d0,earned+450)))
       endif
-      exemps = d(7)+d(8)                                                  
-      amex=0d0
-      ratio = 0.                                                                
-      exmphl = 0.                                                               
-      if (d(105).gt.0.) then                                                 
-         exemps = 0.d0                                                          
-      endif                                                                     
-      exphs=0d0                                                      
-      pexem = 0.                                                                
-
-c taxable income                                                                
-      if (d(105).eq.0.) then                                                 
-        taxin1 = yad-amex-zbr 
-      else                                                                      
-        depstd = dstdea                                                      
-        taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+450.)))
+ 
+      excess=deduc-zbr
+      if(int(d(4)).eq.-1) then
+         taxin1=agi-deduc
+         cded=1
+      elseif(int(d(4)).eq.-2) then 
+         taxy=agi-zbr
+         cded=0
+      else
+         if(excess.gt.0) then 
+            taxin1=agi-deduc
+            cded=1
+         else
+            taxin1=agi-zbr
+            cded=0
+         endif
       endif
-      taxinc = max(0d0,taxin1-addsen)
+        
       ptded = 0.d0       
                                                       
-c 2018+ pass-through income qualifies for 20% deduction                         
-c income after fica and phaseout for sstb + scorp only
+c Pass-Through Deduction (QBI)
       ptqbi  =max(0.d0,d(211))+max(0.d0,d(214))
      &  +max(0.d0,d(224))+max(0d0,d(17))
       ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
@@ -35848,41 +37398,26 @@ c income after fica and phaseout for sstb + scorp only
       qbirange=50000*d7
       if(lawyr.ge.2026) qbirange=75000*d7
       perc   =min(1.d0,max(0.d0,ptexcs/qbirange))
-      ptlim  =max(0.d0,.2d0*(taxinc-(capgn+d(12))))
+      ptlim  =max(0.d0,.2d0*(taxin1-(capgn+d(12))))
       ptded  =.2d0*(ptsst*(1.d0-perc)+ptqbi+d(213)-.5*sen)
       ptded  =max(0.d0,min(ptded,ptlim))
-      taxinc=max(0d0,taxinc-ptded)
-c Don't itemize unless this is a benefit                                        
-      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
-     &             d(4).eq.-2)then                                           
-         cded = 0.                                                              
+
+      taxinc=max(0d0,taxin1-ptded-addsen)
+
+c Zero intermediate itemizations if taking standard deduction                                        
+      if(cded.eq.0) then                   
          deduc= 0.                                                              
          edical = 0.                                                            
       endif                                
-      rsave=0
-      psave=0
-      tax2=0
-      saving=0
 
 c                                                                               
-c     Exemption surtax, only for 1988-1996                                      
+c Regular tax
 c                                                                               
-      tax3 = 0.                                                                 
-      rxmp = 0.                                                                 
-      pxmp = 0.                                                                 
-c                                                                               
-c Regular tax.  Use taxin3 to avoid changing the value of taxinc                
-c during tax table calculations.                                                
-c                                                                               
-      brac15=0.                                                                 
-      surtax = 0.                                                               
-      taxin3 = taxinc                                                           
-      tax11=0.                                                                  
        call tax01                                                             
-     &   (lawyr,taxin3,sepret,nfile,regrat,tax11,d,brac15,                   
+     &   (lawyr,taxinc,sepret,nfile,regrat,tax11,d,brac15,                   
      &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)                  
-c                                                                               
-      taxbc = max(0.0d0,tax11+tax2+tax3)+d(46)                                        
+                                                                               
+      taxbc = max(0.0d0,tax11)+d(46)                                        
       if(taxin1.lt.0) regrat=0.                                                 
       rgrate = regrat*100                                                       
 c rexem- additional rate because of exemptions phaseout                         
@@ -35982,7 +37517,7 @@ c Separate return: additional income 1990 +
       if(sepret.eq.2) then
          alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))    
       endif
-      if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)                         
+      if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
 c QBI deduction starts in 2018                                                  
       alminy=max(0.0d0,alminy-ptded)                         
@@ -36176,7 +37711,8 @@ c Elder credit
       endif                                                                     
 
 c    EARNED INCOME TAX CREDIT  
-      call eitcr(d,lawyr,agi,earny,earncr,rtbs)
+c      call eitcr(d,lawyr,agi,earny,earncrold,rtbs)
+      call eiccr(d,lawyr,agi,earny,earncr,rtbs)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
@@ -36266,12 +37802,8 @@ c You cannot claim edcred if filing status is married filing separately
       edcred = hope + life                                                 
       if(life.eq.0.0d0) hope = edcred                                      
       if(hope.eq.0.0d0) life = edcred                                      
-      phase1 = edphls(lawyr)                     
-      phase2 = edphhs(lawyr)                     
-      if(mstat.eq.2) then                                                    
-         phase1 = edphlm(lawyr)                   
-         phase2 = edphhm(lawyr)                   
-      endif                                                                  
+      phase1 = 80000*d(7)                  
+      phase2 = 90000*d(7)                     
       pedu = 0.                                                              
       redu = 0.                                                              
 c ARRA 2009+ phaseouts only for American Opportunity Credit(refundable)         
@@ -39606,6 +41138,13 @@ c     calculating marginal tax rate
 100   format(a2,1x,i8,a1,f4.2,a1,i7,a1,i6)
       return
       end
+      integer function m123(d)
+      double precision d(255)
+      integer msta(8)
+      data msta/1,2,1,3,1,1,1,1/
+      m123=msta(int(d(2)))
+      return
+      end
 c   ****************************************************************************
 c   copied from fed22a.for on 01.04.2023                                                                            
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
@@ -39685,10 +41224,6 @@ c on mstat and age. divide equally if both are young.
  
       mstat=d(2)
       if(mstat.eq.2) then
-         if(int(extnd(30)).eq.1) then 
-            pent=.5d0*y
-            pens=pent
-         else
             if(d(205).ge.iage.and.d(206).lt.iage) then 
                pent=y
                pens=0
@@ -39702,9 +41237,12 @@ c on mstat and age. divide equally if both are young.
                pens=0
                pent=0
             endif
-         endif
       else
-         pent=y
+         if(d(205).ge.iage) then 
+            pent=y
+         else
+            pent=0
+         endif
          pens=0
       endif
       return
@@ -39792,11 +41330,7 @@ c 3+ dependents
 
      3 .4d0,.4d0,.4d0,.4d0,8*.4d0,17*.45d0,las*.45d0 /
 
-      if(law.le.last) then 
-         rtbase=rtbasea(law,ndep)
-      else
-         rtbase=rtbasea(law,ndep) *xndxa(law)/xndxa(last)
-      endif
+      rtbase=rtbasea(min(last,law),ndep)
 
       return
       end
@@ -39816,11 +41350,8 @@ c 0 dependents
      2 .2106d0,.2106d0,.2106d0,.2106d0,.2106d0,25*.2106d0,las*.2106d0,         
      3 .1d0,.1d0,.1d0,.1d0,.1236d0,.1314d0,.1393d0,.1768d0,.2022d0,
      3 .2106d0,.2106d0,.2106d0,.2106d0,.2106d0,25*.2106d0,.2106d0/
-      if(law.le.last) then 
-         rtless=rtlessa(law,ndep)
-      else
-         rtless=rtlessa(law,ndep)*xndxa(law)/xndxa(last)
-      endif
+
+      rtless=rtlessa(min(law,last),ndep)
 
       return
       end
@@ -40082,6 +41613,8 @@ c subroutine divides agi into agih and agiw.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
@@ -40126,13 +41659,13 @@ c assignable income tinc,sinc
           agit = tinc+cinc
           agis = sinc+cinc
 
-          if(.false.) then
-             write(0,*)'ua',int(agi)
-             write(0,*)'ub',int(seih),int(seis)
-             write(0,*)'uc',int(secah),int(secas)
-             write(0,*)'ud',int(tinc),int(sinc),int(cinc)
-             write(0,*)'ue',int(agit),int(agis),int(agi)
-             write(0,*)'uf',int(agit+agis)
+          if(.true.) then
+             write(8,*)'ua',int(agi)
+             write(8,*)'ub',int(seih),int(seis)
+             write(8,*)'uc',int(secah),int(secas)
+             write(8,*)'ud',int(tinc),int(sinc),int(cinc)
+             write(8,*)'ue',int(agit),int(agis),int(agi)
+             write(8,*)'uf',int(agit+agis)
           endif
       else
           agit=agi
@@ -41647,7 +43180,8 @@ c11    continue
       namelist/tcalcnml/tax,taxstd,specitem
       if(d(2).eq.0.) return
       specitem=.false.
-    
+
+         
       i51=int(extnd(51))
 
 c Optimal choice, default
@@ -41668,10 +43202,8 @@ c try compulsory std
          ststd=st
          taxstd=cstd(1)+cstd(74)
          taxitm=citm(1)+citm(74)
-c         write(*,*)'dstd',int(taxstd),int(cstd(1)),int(cstd(74))
-c         write(*,*)'ditm',int(taxitm),int(citm(1)),int(citm(74))
          if(taxstd.le.taxitm) then 
-           c=ctsd
+           c=cstd
            st=ststd
            if(cstd(1).gt.citm(1)) specitem=.true.
          else
@@ -41708,7 +43240,7 @@ c Naive itemization
       endif
 
 
-      if(int(extnd(30)).eq.108) write(*,tcalcnml)
+      if(int(extnd(30)).eq.100) write(*,tcalcnml)
       return
       end
 
@@ -41739,6 +43271,24 @@ c tab(1,i) is top of bracket, tab(2,i) is rate, subtract tab(3,i)
       endif
       return
       end
+      double precision function twn(a,amin,amax)
+      implicit double precision(A-H,O-Z)
+      common /dindiv/ data(255)
+      if (amin.gt.amax) then
+        write(6,100) a,amin,amax,data(100),data(6)
+        call backtrace
+      continue
+      endif
+100   format(' Error in TWN',5G12.5)
+      twn = max(amin,min(amax,a))
+      return
+      end
+      double precision function trunc(value,modder)
+      implicit double precision(A-H,O-Z)
+      double precision value,modder
+      trunc = value-mod(value,modder)
+      return
+      end
       double precision function xndxa(law)                                                           
       implicit double precision (A-H,O-Z)
       parameter(last=2026)                                       
@@ -41757,7 +43307,7 @@ c inflation rate to 2025,2026 =1.03/year
       if(law.le.last) then 
          xndxa=xndxaa(law)
       else
-         xndxa=xndxaa(law)*1.03d0**(law-last)
+         xndxa=xndxaa(last)*1.03d0**(law-last)
       endif
       end                                                                       
       double precision function ymax(law,ndep,m)
@@ -41820,6 +43370,21 @@ c     Phaseout begins (year,#children)
      323650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
      326260.d0,28120.d0,29640d0,30470.d0,31160.d0/
 
+      if(ndep.gt.3) then 
+          write(*,*)'TAXSIM: ndep.gt.3',ndep
+          call backtrace
+          stop 144
+      endif
+      if(m.gt.2) then 
+          write(*,*)'TAXSIM: m.gt.2',m
+          call backtrace
+          stop 144
+      endif
+      if(law.lt.1987) then 
+          write(*,*)'TAXSIM: law.lt.1987',law
+          call backtrace
+          stop 144
+      endif
       if(law.le.last) then 
          ymax=ymaxa(law,ndep,m)
       else
@@ -41861,396 +43426,6 @@ c     Phaseout begins (year,#children)
       endif
 
       return
-      end
-
-
-        program taxsim
-compilation date 20260515
-      parameter(last=2025,las=1)
-      implicit double precision(a-h,o-z)
-      parameter(nx=55)
-      dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
-      logical lastrec,isexe,agevars,depvars,iend
-      integer list(nx),nuse,isgn
-      character(len=1024) line
-cftp  character(len=64) arg
-      character(len=16) vars(2,nx),dnames(nx)
-      common/varsc/vars
-      common/mrhc/mrh
-      common/ifip/ifip2irs(0:56)
-      common/ssa/ficavars(31)
-      common/state/t(25)
-      common/calc/s(25)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/fsrates/ficar,frate,srate
-      common/comexe/isexe,agevars,depvars,ispuf
-      common/nrecc/nrec
-      common/notpufc/notpuf
-      common/newshr/comnew(255)
-      common/comold/d(255)
-      common/dindiv/data(255)
-      common/xcom/x(nx)
-      data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
-      data eicage/15*100.,50*18.,las*18/
-      data ctcage/38*0.,23*17.,18.,3*17.,las*17/
-      data lastrec,iend/2*.false./
-c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
-c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
-
-cftp  call getarg(1,arg)
-cftp  if(arg.ne.'') open(5,file=arg)
-      nrec = 0
-      notpuf=1
-      if(isexe) then
-c      do 1 i=0,100
-c         extnd(i) = 0.
-c1     continue
-c      do 2 i=1,255
-c        d(i) =0.d0
-c        data(i) = 0.d0
-c        comnew(i) = 0.d0
-c2     continue 
-      d=0
-      c=0
-      data=0
-      extnd=0
-      else
-      endif
-      data(3) = 1.d0
-      data(96) = -1.d0
-      mtr = 85
-      if(isexe) call begin(line,list,nuse,nx,vars,dnames)
-      if(agevars.and.depvars) then 
-         write(*,*)'TAXSIM: Do not specify age1... and depNN'
-         write(*,*)'variables in the same Taxsim input csv'
-         write(*,*)'file. They are alternatives.'
-         stop
-      endif
-c      call getparm
-100   continue
-c If data is http web form, skip reading values
-c      if(x(1).lt.0)then
-c          write(*,*) 'Input line (131 chars):' 
-c          write(*,*) line(1:131)
-c          write(*,*) 'Becomes:'
-c          write(*,*) (i,' ',vars(1,i),"=",int(x(i)),i=1,nx)
-c      endif
-      if(list(1).gt.0.and.isexe) then
-        call getline(line,iend)
-        if(iend) goto 999
-        x=0d0
-        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
-      endif
-      data(255) = 1.
-      data(100) = x(1)
-      data(70) = 0.d0
-      data(101) = x(2)
-      lawyr = int(data(101))
-      data(103) = x(2)
-      data(3) = 1.d0
-      data(7) = 1.d0
-      data(8) = x(7)
-      data(105) = 0.
-      if(x(4).eq.1.or.x(4).eq.3) then
-c Head of Household is determined way below.
-        if(x(7).eq.0) then 
-           data(2) = 1.d0
-        else
-           data(2) = 1.d0
-        endif
-      elseif(x(4).eq.2) then 
-         data(2) = 2.d0
-         data(7) = 2.d0
-      elseif(x(4).eq.33) then
-         data(2) = 1.d0
-      elseif(x(4).eq.66.or.x(4).eq.6) then 
-         data(2) = 6.d0
-         data(3) = 2.d0
-      elseif(x(4).eq.8) then
-         data(2) = 1.d0
-         data(7) = 0.d0
-         data(105) = 1.d0
-      elseif(x(4).eq.0) then
-         data(2) = 0.
-      elseif(x(4).eq.5) then 
-         data(2) = 5.
-      else
-         write(*,*) 'Bad mstat',x(4),"x=",x
-         stop 4
-      endif
-      data(9) = 0.
-      if(x(5).ge.65) data(9) = 1.d0
-      if(x(6).ge.65) data(9) = data(9) + 1.d0
-      do ii=203,209
-         data(ii)=0.d0
-      enddo
-c      data(205) = max(x(5),x(6))
-c      if(int(data(205)).eq.0) then 
-c         if(int(data(5)).eq.8) then 
-c            data(205)=14d0
-c         else
-c            data(205)=40d0
-c         endif
-c      endif
-c      data(206) = min(x(5),x(6))
-      data(205)=x(5)
-      data(206)=x(6)
-      if(int(data(2)).eq.2.and.int(data(206)).eq.0) data(206)=40d0
-      data(17) = 0.d0
-      data(85) = x(11)
-      data(86) = x(12)
-      data(11)  = data(85) + data(86)
-      data(17)  = x(53)+x(54)
-      data(216) = x(54)
-      data(12) = 0.d0
-      data(24) = 0.d0
-      data(200) = 1.d0
-      data(201) = 0.d0
-      if(data(11).ne.0) then 
-        data(201)=data(86)/data(11)
-        data(200) = x(7)/data(11)
-      endif
-      data(12)  = x(13) + .001d0
-      data(176) = data(12)
-      data(14)  = x(14)
-      data(68)  = x(15)
-      data(70)  = x(16)
-      data(79)  = x(17)
-      data(21)  = x(18) 
-      data(20)  = x(19)
-      data(91)  = x(20)
-      data(180) = x(36)
-      data(82) = max(x(21),x(35)+x(36))
-      data(41)  = x(22)
-      data(160) = x(23)
-      data(51)  = x(24)
-      data(66)  = x(25)
-      data(64)  = x(26)
-      data(56)  = x(27)
-      data(210) = x(37)
-      if(agevars) then  
-         do 6 ii=43,52
-            data(200+ii)=x(ii)
-            if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)          data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(lawyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(lawyr)) data(203)=data(203)+1.d0
-              if(x(ii).lt.ctcage(lawyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(lawyr)) data(209)=data(209)+1.d0
-            endif
-6        continue
-      elseif(depvars) then
-c drf april 2024
-         data(207) = x(8)
-         data(208) = x(9)
-         data(203) = x(10) 
-         data(209) = data(8)-data(203)
-         data(210) = x(37)
-      else
-         if(x(26).gt.0d0) then 
-            data(207)=data(8)
-         else
-            data(207)=0d0
-         endif
-         data(203)=data(8)
-         data(208)=data(8)
-c drf april 2024
-c         data(210)=x(37)
-c drf nov 2025
-          data(210)=0
-      endif
-c Head of Household
-      if(int(data(7)).eq.1.and.data(8).gt.0) data(2)=4d0
-      data(213) = x(28)
-      data(211) = x(29)
-      data(212) = x(30)
-      data(214) = x(31)
-      data(215) = x(32)
-      if(x(39).gt.0) extnd(int(x(39)))=x(40)
-      if(x(41).gt.0) extnd(int(x(41)))=x(42)
-c uncomment this for production, include for mrh testing
-      mrh=0
-c set up for comparison to PSL or TaxAct
-      if(int(extnd(30)).ge.1) then 
-         extnd(51)=3d0
-         extnd(88)=1d0
-         extnd(27)=1d0
-         extnd(91)=1d0
-         mrh=1
-      endif
-c      if(extnd(51).eq.3) data(4)=-3d0
-      if(extnd(89).gt.0) then 
-        data(6) = 0.d0
-        data(211) = x(3)
-        data(212) = x(23)
-        data(160) = 0.d0
-        data(79)  = x(17) + data(211) + data(212)
-      endif
-      idtl = int(x(33))
-      if(x(34).ne.0) mtr = int(x(34))
-      data(159) = data(11) + data(12)  + data(19)  + data(20)
-     &          + data(93) + data(82)  + data(91)  + data(41)
-     &          + data(14) + data(23)
-     &          + max(0d0,
-     &            data(211) + data(213)  + data(214)
-     &          + data(215) + data(212)) + data( 17) + data(79) 
-     &          + max(data(68)+data(70),0.d0)
-
-      call check(lawyr,idtl,mtr,x,nx,data,vars)
-c FICA tax and rate
-
-c      do 111 i=1,31
-c        ficavars(i)=0.
-c111   continue
-      ficavars=0
-      call nlaw(data,lawyr)
-      call sstax(data,comnew,lawyr)
-      fica =  comnew(75)
-      if(data(2).eq.0) fica = 0.d0
-      if(mtr.eq.85) then
-         ficar = comnew(148)
-      elseif(mtr.eq.86) then
-         ficar = comnew(149)
-      elseif(mtr.eq.11) then
-         ficar = comnew(150)
-      else
-         ficar = 0.
-      endif
-      ficar = ficar*100
-c -1 is a special state code meaning do all states
-
-      if(x(3).eq.-1) then
-         is=1
-         if=51
-      elseif(x(3).eq.-3.d0) then
-         is=1
-         if=10
-      elseif(x(3).eq.0d0.and.x(55).lt.56) then 
-         is=ifip2irs(int(x(55)))
-         if=is
-      else
-         is=x(3)
-         if=is
-      endif
-      diff = .01d0
-      if(extnd(52).ne.0d0) diff=extnd(52)
-      datmtr = data(mtr)
-      data85 = data(85)
-      data86 = data(86)
-      dat159 = data(159)
-      data11 = data(11)
-      data(93) = 1.d0
-      do 11 istate=is,if
-         nrec=nrec+1
-         data(mtr) = datmtr
-         data(11) = data85 + data86
-         data(85) = data85
-         data(86) = data86      
-         data(159) = dat159
-         data(6) = istate
-         call tcalc (data,lawyr)
-        if(data(100).lt.-2) then
-            write(90,900)(data(i),i=1,220),
-     &       (comnew(i),i=1,220)
-900      format(22(10f12.2/)///22(10f12.2/)///)
-            write(90,*)
-     &'hy      rent    agi     exemp   stded   xitded  taxinc  pcred   c
-     &hcr    earncr  credit  rt'
-            write(90,'(a96)')
-            write(90,'(12f8.0)') s
-            write(90,'(27/)')
-         endif
-         do 8 i=1,255
-            d(i) = comnew(i)
-8        continue
-         s(1) = dat159
-         do 9 i=1,25
-            t(i) = s(i)
-9        continue
-         fold = comnew(1)
-         agiold = comnew(2)
-         tiold=comnew(29)
-         sold = comnew(74)
-         if(extnd(89).gt.0) sold=comnew(181)
-         frate = 0.
-         srate = 0.
-c         do 10 isgn=1,-1,-2
-          do 10 isgn=1,0
-           if(mtr .ne.0) then 
-              if(idtl.eq.5) then
-                fdiff = isgn*1.d0
-              else
-                fdiff = isgn*diff
-              endif
-            data(mtr) = datmtr + fdiff
-            if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
-            if(mtr.eq.11) then
-               if(data11.ne.0) then
-                  data(85) = data85 + fdiff*(data85/data11)
-                  data(86) = data86 + fdiff*(data86/data11)
-               else
-                  data(85) = fdiff/2.d0
-                  data(86) = fdiff/2.d0
-               endif
-            endif
-            data(11) = data(85) + data(86)
-            call tcalc(data,lawyr)
-
-            if(data(100).lt.-1) then
-               write(*,*) 'isgn=',isgn, ' data='
-               write(*,'(21(10f12.3/)//)') (data(i),i=1,220)
-               write(*,*) ' comnew='
-               write(*,'(21(10f12.3/)//)') (d(i),i=1,220)
-               write(*,'(6f11.3)') s
-            endif
-            tinew=comnew(29)
-            s(1) = data(159)
-            fnew  = comnew(1)
-            snew  = comnew(74)
-            frate =100.d0*(fnew - fold)/fdiff
-            srate =100.d0*(snew - sold)/fdiff
-            ftan  = comnew(72)
-            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
-         endif
-10       continue
-12       continue
-         srate = twn(srate,-99.d0,999.d0)
-         frate = twn(frate,-99.d0,999.d0)
-         if(isexe) then
-           call out
-     &   (mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
-         else
-c           return
-         endif
-         data(mtr) = datmtr
-11    continue
-      if(idtl.eq.6) then 
-         write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)
-1000  format(22(10f9.0/)///22(10f9.2/)/)
-      endif
-      if(lastrec) goto 999
-      if(idtl.eq.5) goto 999
-      goto 100
-998   continue
-      if(nrec.gt.0) then
-      write(*,*)'TAXSIM:Insufficient values in record ' 
-     & ,nrec+1
-      if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
-     & ,'but',i,'were found. At or near record ',x(1)
-      write(*,*) 'TAXSIM:Last good read was record ',data(100),
-     & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
-      write(*,*) (x(ii),ii=1,nuse)
-      endif
-993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
-      write(*,*)'TAXSIM:Record:','"',trim(line),'"'
-      write(*,*)'TAXSIM:Item:',i-1
-      stop 993
-999   continue
-      if(nrec.eq.0) then 
-        write(*,*) 'TAXSIM: No records read. Communication problem?' 
-      endif
-      call stop
       end
 c                                                                               
 c     This function returns appropriate values based on marital status.         
@@ -42571,23 +43746,6 @@ c
       if (tax.le.0.) rate = 0.                                                  
       return                                                                    
       end                                                                       
-      double precision function twn(a,amin,amax)
-      implicit double precision(A-H,O-Z)
-      common /dindiv/ data(255)
-      if (amin.gt.amax) then
-        write(6,100) a,amin,amax,data(100),data(6)
-      continue
-      endif
-100   format(' Error in TWN',5G12.5)
-      twn = max(amin,min(amax,a))
-      return
-      end
-      double precision function trunc(value,modder)
-      implicit double precision(A-H,O-Z)
-      double precision value,modder
-      trunc = value-mod(value,modder)
-      return
-      end
 c                                                                               
 c                                                                               
 c  initialization amtpi                                                         
@@ -42613,505 +43771,6 @@ c enders - continue gjtrra
 c wilhlc for Mark Wilhelm                                                       
       data wilhlc/0.0d0/                                                        
       data extnd /101*0.0d0/                                                    
-      end                                                                       
-c                                                                               
-c  tax brackets for 2000                                                        
-c                                                                               
-      block data bloc00                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab00/ toptab(18),tmrtab(18),ibeg(3)                              
-      data ibeg /13,1,7/                                                        
-      data toptab /                                                             
-     1 0.,43850.,105950.,161450.,288350.,1.e29,                                 
-     2 0.,35150., 90800.,147050.,288350.,1.e29,                                 
-     3 0.,26250., 63550.,132600.,288350.,1.e29/                                 
-      data tmrtab /                                                             
-     1 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
-     2 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0,                                     
-     3 0.d0,.15d0,.28d0,.31d0,.36d0,.396d0/                                     
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2001                                                            
-c                                                                               
-      block data bloc01                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab01/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.,12000.,45200.,109250.,166500.,297350.,1.e29,                          
-     2 0.,10000.,36250., 93650.,151650.,297350.,1.e29,                          
-     3 0., 6000.,27050., 65550.,136750.,297350.,1.e29/                          
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,                            
-     2 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0,                            
-     3 0.d0,.10d0,.15d0,.275d0,.305d0,.355d0,.391d0/                            
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2002                                                            
-c                                                                               
-      block data bloc02                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab02/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,12000.d0,46700.d0,112850.d0,171950.d0,307050.d0,1.e29,              
-     2 0.d0,10000.d0,37450.d0, 96700.d0,156600.d0,307050.d0,1.e29,              
-     3 0.d0, 6000.d0,27950.d0, 67700.d0,141250.d0,307050.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,                               
-     2 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0,                               
-     3 0.d0,.10d0,.15d0,.27d0,.30d0,.35d0,.386d0/                               
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2003                                                            
-c                                                                               
-      block data bloc03                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab03/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,14000.d0,56800.d0,114650.d0,174700.d0,311950.d0,1.e29,              
-     2 0.d0,10000.d0,38050.d0, 98250.d0,159100.d0,311950.d0,1.e29,              
-     3 0.d0, 7000.d0,28400.d0, 68800.d0,143500.d0,311950.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2004                                                            
-c                                                                               
-      block data bloc04                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab04/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,14300.d0,58100.d0,117250.d0,178650.d0,319100.d0,1.e29,              
-     2 0.d0,10200.d0,38900.d0,100500.d0,162700.d0,319100.d0,1.e29,              
-     3 0.d0, 7150.d0,29050.d0, 70350.d0,146750.d0,319100.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2005                                                            
-c                                                                               
-      block data bloc05                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab05/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,14600.d0,59400.d0,119950.d0,182800.d0,326450.d0,1.e29,              
-     2 0.d0,10450.d0,39800.d0,102800.d0,166450.d0,326450.d0,1.e29,              
-     3 0.d0, 7300.d0,29700.d0, 71950.d0,150150.d0,326450.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2006                                                            
-c                                                                               
-      block data bloc06                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab06/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.,15100.d0,61300.d0,123700.d0,188450.d0,336550.d0,1.e29,                
-     2 0.,10750.d0,41050.d0,106000.d0,171650.d0,336550.d0,1.e29,                
-     3 0., 7550.d0,30650.d0, 74200.d0,154800.d0,336550.d0,1.e29/                
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2007                                                            
-c                                                                               
-      block data bloc07                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab07/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.,15650.d0,63700.d0,128500.d0,195850.d0,349700.d0,1.e29,                
-     2 0.,11200.d0,42650.d0,110100.d0,178350.d0,349700.d0,1.e29,                
-     3 0., 7825.d0,31850.d0, 77100.d0,160850.d0,349700.d0,1.e29/                
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2008                                                            
-c                                                                               
-      block data bloc08                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab08/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.,16050.d0,65100.d0,131450.d0,200300.d0,357700.d0,1.e29,                
-     2 0.,11450.d0,43650.d0,112650.d0,182400.d0,357700.d0,1.e29,                
-     3 0., 8025.d0,32550.d0, 78850.d0,164550.d0,357700.d0,1.e29/                
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c                                                                               
-c  tax brackets 2009                                                            
-c                                                                               
-      block data bloc09                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab09/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,16700.d0,67900.d0,137050.d0,208850.d0,372950.d0,1.e29,              
-     2 0.d0,11950.d0,45500.d0,117450.d0,190200.d0,372950.d0,1.e29,              
-     3 0.d0, 8350.d0,33950.d0, 82250.d0,171550.d0,372950.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c                                                                               
-c                                                                               
-c  tax brackets 2010                                                            
-c                                                                               
-      block data bloc10                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab10/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,16750.d0,68000.d0,137300.d0,209250.d0,373650.d0,1.e29,              
-     2 0.d0,11950.d0,45550.d0,117650.d0,190550.d0,373650.d0,1.e29,              
-     3 0.d0, 8375.d0,34000.d0, 82400.d0,171850.d0,373650.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2011                                                            
-c                                                                               
-      block data bloc11                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab11/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,17000.d0,69000.d0,139350.d0,212300.d0,379150.d0,1.e29,              
-     2 0.d0,12150.d0,46250.d0,119400.d0,193350.d0,379150.d0,1.e29,              
-     3 0.d0, 8500.d0,34500.d0, 83600.d0,174400.d0,379150.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2012                                                            
-c                                                                               
-      block data bloc12                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab12/ toptab(21),tmrtab(21),ibeg(3)                              
-      data ibeg /15,1,8/                                                        
-      data toptab /                                                             
-     1 0.d0,17400.d0,70700.d0,142700.d0,217450.d0,388350.d0,1.e29,              
-     2 0.d0,12400.d0,47350.d0,122300.d0,198050.d0,388350.d0,1.e29,              
-     3 0.d0, 8700.d0,35350.d0, 85650.d0,178650.d0,388350.d0,1.e29/              
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,                                
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0/                                
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2013                                                            
-c                                                                               
-      block data bloc13                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab13/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,17850.d0,72500.d0,146400.d0,223050.d0,398350.d0,                    
-     1 450000.d0,1.e29,                                                         
-     2 0.d0,12750.d0,48600.d0,125450.d0,203150.d0,398350.d0,                    
-     2 425000.d0,1.e29,                                                         
-     3 0.d0, 8925.d0,36250.d0, 87850.d0,183250.d0,398350.d0,                    
-     3 400000.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2014                                                            
-c                                                                               
-      block data bloc14                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab14/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,18150.d0,73800.d0,148850.d0,226850.d0,405100.d0,                    
-     1 457600.d0,1.e29,                                                         
-     2 0.d0,12950.d0,49400.d0,127550.d0,206600.d0,405100.d0,                    
-     2 432200.d0,1.e29,                                                         
-     3 0.d0, 9075.d0,36900.d0, 89350.d0,186350.d0,405100.d0,                    
-     3 406750.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2015                                                            
-c                                                                               
-      block data bloc15                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab15/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,18450.d0,74900.d0,151200.d0,230450.d0,411500.d0,                    
-     1 464850.d0,1.e29,                                                         
-     2 0.d0,13150.d0,50200.d0,129600.d0,209850.d0,411500.d0,                    
-     2 439000.d0,1.e29,                                                         
-     3 0.d0, 9225.d0,37450.d0, 90750.d0,189300.d0,411500.d0,                    
-     3 413200.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2016                                                            
-c                                                                               
-      block data bloc16                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab16/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,18550.d0,75300.d0,151900.d0,231450.d0,413350.d0,                    
-     1 466950.d0,1.e29,                                                         
-     2 0.d0,13250.d0,50400.d0,130150.d0,210800.d0,413350.d0,                    
-     2 441000.d0,1.e29,                                                         
-     3 0.d0, 9275.d0,37650.d0, 91150.d0,190150.d0,413350.d0,                    
-     3 415050.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2017                                                            
-c                                                                               
-      block data bloc17                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab17/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,18650.d0,75900.d0,153100.d0,233350.d0,416700.d0,                    
-     1 470700.d0,1.e29,                                                         
-     2 0.d0,13350.d0,50800.d0,131200.d0,212500.d0,416700.d0,                    
-     2 444550.d0,1.e29,                                                         
-     3 0.d0, 9325.d0,37950.d0, 91900.d0,191650.d0,416700.d0,                    
-     3 418400.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     2 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0,                         
-     3 0.d0,.10d0,.15d0,.25d0,.28d0,.33d0,.35d0,.396d0/                         
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2018                                                            
-c                                                                               
-      block data bloc18                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab18/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,19050.d0,77400.d0,165000.d0,315000.d0,400000.d0,                    
-     1 600000.d0,1.e29,                                                         
-     2 0.d0,13600.d0,51800.d0, 82500.d0,157500.d0,200000.d0,                    
-     2 500000.d0,1.e29,                                                         
-     3 0.d0, 9525.d0,38700.d0, 82500.d0,157500.d0,200000.d0,                    
-     3 500000.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2019                                                            
-c                                                                               
-      block data bloc19                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab19/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,19400.d0,78950.d0,168400.d0,321450.d0,408200.d0,                    
-     1 612350.d0,1.e29,                                                         
-     2 0.d0,13850.d0,52850.d0, 84200.d0,160700.d0,204100.d0,                    
-     2 510300.d0,1.e29,                                                         
-     3 0.d0, 9700.d0,39475.d0, 84200.d0,160725.d0,204100.d0,                    
-     3 510300.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2020                                                            
-c                                                                               
-      block data bloc20                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab20/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,19750.d0,80250.d0,171050.d0,326600.d0,414700.d0,                    
-     1 622050.d0,1.e29,                                                         
-     2 0.d0,14100.d0,53700.d0, 85500.d0,163300.d0,207350.d0,                    
-     2 518400.d0,1.e29,                                                         
-     3 0.d0, 9875.d0,40125.d0, 85525.d0,163300.d0,207350.d0,                    
-     3 518400.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2021                                                            
-c                                                                               
-      block data bloc21                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab21/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,19900.d0,81050.d0,172750.d0,329850.d0,418850.d0,                    
-     1 628300.d0,1.e29,                                                         
-     2 0.d0,14200.d0,54200.d0, 86350.d0,164900.d0,209400.d0,                    
-     2 523600.d0,1.e29,                                                         
-     3 0.d0, 9950.d0,40525.d0, 86375.d0,164925.d0,209425.d0,                    
-     3 523600.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c                                                                               
-c  tax brackets 2022                                                            
-c                                                                               
-      block data bloc22                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab22/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,20550.d0,83550.d0,178150.d0,340100.d0,431900.d0,                    
-     1 647850.d0,1.e29,                                                         
-     2 0.d0,14650.d0,55900.d0, 89050.d0,170050.d0,215950.d0,                    
-     2 539900.d0,1.e29,                                                         
-     3 0.d0,10275.d0,41775.d0, 89075.d0,170050.d0,215950.d0,                    
-     3 539900.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c
-c                                                                               
-c  tax brackets 2023                                                            
-c                                                                               
-      block data bloc23                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab23/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     1 0.d0,22000.d0,89450.d0,190750.d0,364200.d0,462500.d0,                    
-     1 693750.d0,1.e29,                                                         
-     2 0.d0,15700.d0,59850.d0, 95350.d0,182100.d0,231250.d0,                    
-     2 578125.d0,1.e29,                                                         
-     3 0.d0,11000.d0,44725.d0, 95375.d0,182100.d0,231250.d0,                    
-     3 578125.d0,1.e29/                                                         
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c
-c                                                                               
-c  tax brackets 2024                                                           
-c                                                                               
-      block data bloc24                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab24/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     j 0d0,23200d0,94300d0,201050d0,383900d0,487450d0,731200d0,1d29,
-     h 0d0,16650d0,63100d0,100500d0,191950d0,243700d0,609350d0,1d29,
-     s 0d0,11600d0,47150d0,100525d0,191950d0,243725d0,609350d0,1d29/
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c
-c                                                                               
-c  tax brackets 2025                                                           
-c                                                                               
-      block data bloc25                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab25/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     j 0d0,23850d0,96950d0,206700d0,394600d0,501050d0,751600d0,1d29,
-     h 0d0,17000d0,64850d0,103350d0,197300d0,250500d0,626350d0,1d29,
-     s 0d0,11925d0,48475d0,103350d0,197300d0,250525d0,626350d0,1d29/
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
-      end                                                                       
-c
-c                                                                               
-c  tax brackets 2026                                                           
-c                                                                               
-      block data bloc26                                                         
-      implicit double precision (A-H,O-Z)                                       
-      common /tab26/ toptab(24),tmrtab(24),ibeg(3)                              
-      data ibeg /17,1,9/                                                        
-      data toptab /                                                             
-     j 0d0,24800d0,100800d0,211400d0,403550,512450d0,768700d0,1d29,
-     h 0d0,17700d0,67450d0,105700d0,201750d0,256200d0,640600d0,1d29,
-     s 0d0,12400d0,50400d0,105700d0,201775d0,256225d0,640600d0,1d29/
-      data tmrtab /                                                             
-     1 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     2 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0,                          
-     3 0.d0,.10d0,.12d0,.22d0,.24d0,.32d0,.35d0,.37d0/                          
-c                                                                               
       end                                                                       
 c                                                                               
 c  parameter initialization for AMT                                             
@@ -43998,34 +44657,6 @@ c remove spaces from a and write to standard out.
       enddo
       return
       end
-      block data staten
-      character(len=20) states
-      common/cstates/states(0:55)
-      common/ifip/ifip2irs(0:56)
-      data states/'none',
-     & 'Alabama'       ,'Alaska'        ,'Arizona'     ,'Arkansas', 
-     & 'California'    ,'Colorado'      ,'Connecticut' ,'Delaware',
-     & 'DC'            ,'Florida'       ,'Georgia'     ,'Hawaii', 
-     & 'Idaho'         ,'Illinois'      ,'Indiana'     ,'Iowa',   
-     & 'Kansas'        ,'Kentucky'      ,'Louisiana'   ,'Maine', 
-     & 'Maryland'      ,'Massachusetts' ,'Michigan'    ,'Minnesota',
-     & 'Mississippi'   ,'Missouri'      ,'Montana'     ,'Nebraska',
-     & 'Nevada'        ,'New Hampshire' ,'New Jersey'  ,'New Mexico', 
-     & 'New York'      ,'North Carolina','North Dakota','Ohio', 
-     & 'Oklahoma'      ,'Oregon'        ,'Pennsylvania','Rhode Island', 
-     & 'South Carolina','South Dakota'  ,'Tennessee'   ,'Texas', 
-     & 'Utah'          ,'Vermont'       ,'Virginia'    ,'Washington',
-     & 'West Virginia' ,'Wisconsin'     ,'Wyoming'     , 4*' '/
-
-      data ifip2irs/
-     &  0, 1, 2, 0, 3, 4, 5, 0, 6, 7,
-     1  8, 9,10,11, 0,12,13,14,15,16,
-     2 17,18,19,20,21,22,23,24,25,26,
-     3 27,28,29,30,31,32,33,34,35,36,
-     4 37,38,39, 0,40,41,42,43,44,45,
-     5 46,47, 0,48,49,50,51/
-       end
-
       function earnmin(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -44102,7 +44733,7 @@ c
       end                                                                       
       subroutine  cdates(cdatev)
       character(len=12) cdatev
-      cdatev="20260515"
+      cdatev="20260620"
       return
       end
       integer function im1(x)
@@ -44110,65 +44741,6 @@ c
       im1=max(1,int(x))
       return
       end
-      block data bnmls
-      common/parms/exist,nmls
-      character(len=1024) nmls
-      logical exist
-      data nmls/" "/
-      end
-
-      subroutine getline(line,iend)
-      character(len=1024) line,nmls
-      common/parms/filenml,nmls
-      logical iend,filenml
-      
-      iend=.false.
-
-1     continue
-         read(*,100,end=99) line
-100      format(a1024)
-c         write(*,*)'d:',line(1:6),":"
-         if(line(1:2).eq." d".and.line(3:3).lt.'A')goto 1
-         if(line(1:1).eq.'#'  ) goto  1
-         if(line     .eq." "  ) goto  1
-         if(index(line,":").gt.0) goto 1    
-         if(index(line,"essage").gt.0) goto 1
-         if(line(1:2).eq.'--' ) goto 1
-         if(line(1:6).eq.'submit') goto 99
-         if(index(line,"params").gt.0) then 
-             nmls=line
-2            continue
-             if(index(line,"/").eq.0.and.
-     &          index(line,"end").eq.0) then
-               read(*,100,end=99) line
-               nmls=trim(nmls)//" "//trim(line)
-               goto 2
-             endif
-             goto 1
-         endif
-         return
-99    continue
-      iend=.true.
-      return
-      end                     
-
-      subroutine testgetline
-c      program test
-      logical iend,filenml
-      character(len=1024) a,b
-      common/parms/filenml,b
-1     continue
-         call getline(a,iend)
-         if(iend) goto 99
-         write(*,*) 'a=',trim(a)
-         write(*,*) 'b=',trim(b)
-      goto 1
-99    continue
-      write(*,*) 'finalb=',trim(b)
-      stop
-      end
- 
-
       subroutine out(
      & mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
       implicit double precision(a-h,o-z)
@@ -44218,7 +44790,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cdate-'//'20260515'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cdate-'//'20260620'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -44490,23 +45062,393 @@ c         le n = 1024
         return
       endif
       end
-      block data blocvars
+
+
+        program taxsim
+compilation date 20260620
+      parameter(last=2025,las=1)
+      implicit double precision(a-h,o-z)
       parameter(nx=55)
-      character(len=16) vars(2,nx)
+      dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
+      logical lastrec,isexe,agevars,depvars,iend
+      integer list(nx),nuse,isgn
+      character(len=1024) line
+cftp  character(len=64) arg
+      character(len=16) vars(2,nx),dnames(nx)
       common/varsc/vars
-      data vars/
-     &  "taxsimid" ,"P", "year"     ,"P", "state"   ,"P","mstat"   ,"P",
-     5  "page"     ,"P", "sage"     ,"P", "depx"    ,"P","dep13"   ,"P",
-     9  "dep17"    ,"P", "dep18"    ,"P", "pwages"  ," ","swages"  ," ",
-     3  "dividends","P", "intrec"   ," ", "stcg"    ," ","ltcg"    ," ",
-     7  "otherprop"," ", "nonprop"  ," ", "pensions","P","gssi"    ,"P",
-     1  "ui"       ,"P", "transfers","P", "rentpaid","P","proptax" ,"P",
-     5  "otheritem"," ", "childcare","P", "mortgage","P","scorp"   ," ",
-     9  "pbusinc"  ," ", "pprofinc" ," ", "sbusinc" ," ","sprofinc"," ",
-     3  "idtl"     ,"P", "mtr"      ,"P", "pui"     ,"P","sui"     ,"P",
-     7  "dep6"     ,"P", "dep19"    ,"P", "opt1"    ,"P","opt1v"   ," ",
-     1  "opt2"     ,"P", "opt2v"    ," ", "age1"    ,"P","age2"    ,"P",
-     5  "age3"     ,"P", "age4"     ,"P", "age5"    ,"P","age6"    ,"P",
-     9  "age7"     ,"P", "age8"     ,"P", "age9"    ,"P","age10"   ,"P",
-     3  "psemp"    ," ", "ssemp"   ," ","statefip"," "/
-       end
+      common/mrhc/mrh
+      common/ifip/ifip2irs(0:56)
+      common/ssa/ficavars(31)
+      common/state/t(25)
+      common/calc/s(25)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/fsrates/ficar,frate,srate
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/nrecc/nrec
+      common/notpufc/notpuf
+      common/newshr/comnew(255)
+      common/comold/d(255)
+      common/dindiv/data(255)
+      common/xcom/x(nx)
+      data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
+      data eicage/15*100.,50*18.,las*18/
+      data ctcage/38*0.,23*17.,18.,3*17.,las*17/
+      data lastrec,iend/2*.false./
+c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
+c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
+
+cftp  call getarg(1,arg)
+cftp  if(arg.ne.'') open(5,file=arg)
+      nrec = 0
+      notpuf=1
+      if(isexe) then
+c      do 1 i=0,100
+c         extnd(i) = 0.
+c1     continue
+c      do 2 i=1,255
+c        d(i) =0.d0
+c        data(i) = 0.d0
+c        comnew(i) = 0.d0
+c2     continue 
+      d=0
+      c=0
+      data=0
+      extnd=0
+      else
+      endif
+      data(3) = 1.d0
+      data(96) = -1.d0
+      mtr = 85
+      if(isexe) call begin(line,list,nuse,nx,vars,dnames)
+      if(agevars.and.depvars) then 
+         write(*,*)'TAXSIM: Do not specify age1... and depNN'
+         write(*,*)'variables in the same Taxsim input csv'
+         write(*,*)'file. They are alternatives.'
+         stop
+      endif
+c      call getparm
+100   continue
+c If data is http web form, skip reading values
+c      if(x(1).lt.0)then
+c          write(*,*) 'Input line (131 chars):' 
+c          write(*,*) line(1:131)
+c          write(*,*) 'Becomes:'
+c          write(*,*) (i,' ',vars(1,i),"=",int(x(i)),i=1,nx)
+c      endif
+      if(list(1).gt.0.and.isexe) then
+        call getline(line,iend)
+        if(iend) goto 999
+        x=0d0
+        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
+      endif
+      data(255) = 1.
+      data(100) = x(1)
+      data(70) = 0.d0
+      data(101) = x(2)
+      lawyr = int(data(101))
+      data(103) = x(2)
+      data(3) = 1.d0
+      data(7) = 1.d0
+      data(8) = x(7)
+      data(105) = 0.
+      if(x(4).eq.1.or.x(4).eq.3) then
+c Head of Household is determined way below.
+        if(x(7).eq.0) then 
+           data(2) = 1.d0
+        else
+           data(2) = 1.d0
+        endif
+      elseif(x(4).eq.2) then 
+         data(2) = 2.d0
+         data(7) = 2.d0
+      elseif(x(4).eq.33) then
+         data(2) = 1.d0
+      elseif(x(4).eq.66.or.x(4).eq.6) then 
+         data(2) = 6.d0
+         data(3) = 2.d0
+      elseif(x(4).eq.8) then
+         data(2) = 1.d0
+         data(7) = 0.d0
+         data(105) = 1.d0
+      elseif(x(4).eq.0) then
+         data(2) = 0.
+      elseif(x(4).eq.5) then 
+         data(2) = 5.
+      else
+         write(*,*) 'Bad mstat',x(4),"x=",x
+         stop 4
+      endif
+      data(9) = 0.
+      if(x(5).ge.65) data(9) = 1.d0
+      if(x(6).ge.65) data(9) = data(9) + 1.d0
+      do ii=203,209
+         data(ii)=0.d0
+      enddo
+c      data(205) = max(x(5),x(6))
+c      if(int(data(205)).eq.0) then 
+c         if(int(data(5)).eq.8) then 
+c            data(205)=14d0
+c         else
+c            data(205)=40d0
+c         endif
+c      endif
+c      data(206) = min(x(5),x(6))
+      data(205)=x(5)
+      data(206)=x(6)
+      if(int(data(2)).eq.2.and.int(data(206)).eq.0) data(206)=40d0
+      data(17) = 0.d0
+      data(85) = x(11)
+      data(86) = x(12)
+      data(11)  = data(85) + data(86)
+      data(17)  = x(53)+x(54)
+      data(216) = x(54)
+      data(12) = 0.d0
+      data(24) = 0.d0
+      data(200) = 1.d0
+      data(201) = 0.d0
+      if(data(11).ne.0) then 
+        data(201)=data(86)/data(11)
+        data(200) = x(7)/data(11)
+      endif
+      data(12)  = x(13) + .001d0
+      data(176) = data(12)
+      data(14)  = x(14)
+      data(68)  = x(15)
+      data(70)  = x(16)
+      data(79)  = x(17)
+      data(21)  = x(18) 
+      data(20)  = x(19)
+      data(91)  = x(20)
+      data(180) = x(36)
+      data(82) = max(x(21),x(35)+x(36))
+      data(41)  = x(22)
+      data(160) = x(23)
+      data(51)  = x(24)
+      data(66)  = x(25)
+      data(64)  = x(26)
+      data(56)  = x(27)
+      data(210) = x(37)
+      if(agevars) then  
+         do 6 ii=43,52
+            data(200+ii)=x(ii)
+            if(x(ii).gt.0) then
+              if(x(ii).le.5.d0)          data(210)=data(210)+1.d0
+              if(x(ii).le.cccage(lawyr)) data(207)=data(207)+1.d0
+              if(x(ii).le.eicage(lawyr)) data(203)=data(203)+1.d0
+              if(x(ii).lt.ctcage(lawyr)) data(208)=data(208)+1.d0
+              if(x(ii).gt.eicage(lawyr)) data(209)=data(209)+1.d0
+            endif
+6        continue
+      elseif(depvars) then
+c drf april 2024
+         data(207) = x(8)
+         data(208) = x(9)
+         data(203) = x(10) 
+         data(209) = data(8)-data(203)
+         data(210) = x(37)
+      else
+         if(x(26).gt.0d0) then 
+            data(207)=data(8)
+         else
+            data(207)=0d0
+         endif
+         data(203)=data(8)
+         data(208)=data(8)
+c drf april 2024
+c         data(210)=x(37)
+c drf nov 2025
+          data(210)=0
+      endif
+c Head of Household
+      if(int(data(7)).eq.1.and.data(8).gt.0) data(2)=4d0
+      data(213) = x(28)
+      data(211) = x(29)
+      data(212) = x(30)
+      data(214) = x(31)
+      data(215) = x(32)
+      if(x(39).gt.0) extnd(int(x(39)))=x(40)
+      if(x(41).gt.0) extnd(int(x(41)))=x(42)
+c uncomment this for production, include for mrh testing
+      mrh=0
+c set up for comparison to PSL or TaxAct
+      if(int(extnd(30)).ge.1) then 
+         extnd(51)=3d0
+         extnd(88)=1d0
+         extnd(27)=1d0
+         extnd(91)=1d0
+         mrh=1
+      endif
+c      if(extnd(51).eq.3) data(4)=-3d0
+      if(extnd(89).gt.0) then 
+        data(6) = 0.d0
+        data(211) = x(3)
+        data(212) = x(23)
+        data(160) = 0.d0
+        data(79)  = x(17) + data(211) + data(212)
+      endif
+      idtl = int(x(33))
+      if(x(34).ne.0) mtr = int(x(34))
+      data(159) = data(11) + data(12)  + data(19)  + data(20)
+     &          + data(93) + data(82)  + data(91)  + data(41)
+     &          + data(14) + data(23)
+     &          + max(0d0,
+     &            data(211) + data(213)  + data(214)
+     &          + data(215) + data(212)) + data( 17) + data(79) 
+     &          + max(data(68)+data(70),0.d0)
+
+      call check(lawyr,idtl,mtr,x,nx,data,vars)
+c FICA tax and rate
+
+c      do 111 i=1,31
+c        ficavars(i)=0.
+c111   continue
+      ficavars=0
+      call nlaw(data,lawyr)
+      call sstax(data,comnew,lawyr)
+      fica =  comnew(75)
+      if(data(2).eq.0) fica = 0.d0
+      if(mtr.eq.85) then
+         ficar = comnew(148)
+      elseif(mtr.eq.86) then
+         ficar = comnew(149)
+      elseif(mtr.eq.11) then
+         ficar = comnew(150)
+      else
+         ficar = 0.
+      endif
+      ficar = ficar*100
+c -1 is a special state code meaning do all states
+
+      if(x(3).eq.-1) then
+         is=1
+         if=51
+      elseif(x(3).eq.-3.d0) then
+         is=1
+         if=10
+      elseif(x(3).eq.0d0.and.x(55).lt.56) then 
+         is=ifip2irs(int(x(55)))
+         if=is
+      else
+         is=x(3)
+         if=is
+      endif
+      diff = .01d0
+      if(extnd(52).ne.0d0) diff=extnd(52)
+      datmtr = data(mtr)
+      data85 = data(85)
+      data86 = data(86)
+      dat159 = data(159)
+      data11 = data(11)
+      data(93) = 1.d0
+      do 11 istate=is,if
+         nrec=nrec+1
+         data(mtr) = datmtr
+         data(11) = data85 + data86
+         data(85) = data85
+         data(86) = data86      
+         data(159) = dat159
+         data(6) = istate
+         call tcalc (data,lawyr)
+        if(data(100).lt.-2) then
+            write(90,900)(data(i),i=1,220),
+     &       (comnew(i),i=1,220)
+900      format(22(10f12.2/)///22(10f12.2/)///)
+            write(90,*)
+     &'hy      rent    agi     exemp   stded   xitded  taxinc  pcred   c
+     &hcr    earncr  credit  rt'
+            write(90,'(a96)')
+            write(90,'(12f8.0)') s
+            write(90,'(27/)')
+         endif
+         do 8 i=1,255
+            d(i) = comnew(i)
+8        continue
+         s(1) = dat159
+         do 9 i=1,25
+            t(i) = s(i)
+9        continue
+         fold = comnew(1)
+         agiold = comnew(2)
+         tiold=comnew(29)
+         sold = comnew(74)
+         if(extnd(89).gt.0) sold=comnew(181)
+         frate = 0.
+         srate = 0.
+c         do 10 isgn=1,-1,-2
+          do 10 isgn=1,0
+           if(mtr .ne.0) then 
+              if(idtl.eq.5) then
+                fdiff = isgn*1.d0
+              else
+                fdiff = isgn*diff
+              endif
+            data(mtr) = datmtr + fdiff
+            if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
+            if(mtr.eq.11) then
+               if(data11.ne.0) then
+                  data(85) = data85 + fdiff*(data85/data11)
+                  data(86) = data86 + fdiff*(data86/data11)
+               else
+                  data(85) = fdiff/2.d0
+                  data(86) = fdiff/2.d0
+               endif
+            endif
+            data(11) = data(85) + data(86)
+            call tcalc(data,lawyr)
+
+            if(data(100).lt.-1) then
+               write(*,*) 'isgn=',isgn, ' data='
+               write(*,'(21(10f12.3/)//)') (data(i),i=1,220)
+               write(*,*) ' comnew='
+               write(*,'(21(10f12.3/)//)') (d(i),i=1,220)
+               write(*,'(6f11.3)') s
+            endif
+            tinew=comnew(29)
+            s(1) = data(159)
+            fnew  = comnew(1)
+            snew  = comnew(74)
+            frate =100.d0*(fnew - fold)/fdiff
+            srate =100.d0*(snew - sold)/fdiff
+            ftan  = comnew(72)
+            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
+         endif
+10       continue
+12       continue
+         srate = twn(srate,-99.d0,999.d0)
+         frate = twn(frate,-99.d0,999.d0)
+         if(isexe) then
+           call out
+     &   (mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
+         else
+c           return
+         endif
+         data(mtr) = datmtr
+11    continue
+      if(idtl.eq.6) then 
+         write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)
+1000  format(22(10f9.0/)///22(10f9.2/)/)
+      endif
+      if(lastrec) goto 999
+      if(idtl.eq.5) goto 999
+      goto 100
+998   continue
+      if(nrec.gt.0) then
+      write(*,*)'TAXSIM:Insufficient values in record ' 
+     & ,nrec+1
+      if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
+     & ,'but',i,'were found. At or near record ',x(1)
+      write(*,*) 'TAXSIM:Last good read was record ',data(100),
+     & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
+      write(*,*) (x(ii),ii=1,nuse)
+      endif
+993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
+      write(*,*)'TAXSIM:Record:','"',trim(line),'"'
+      write(*,*)'TAXSIM:Item:',i-1
+      stop 993
+999   continue
+      if(nrec.eq.0) then 
+        write(*,*) 'TAXSIM: No records read. Communication problem?' 
+      endif
+      call stop
+      end

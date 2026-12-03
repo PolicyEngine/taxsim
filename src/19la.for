@@ -414,7 +414,9 @@ c scorp losses are passive no material participaton
                           
       scorp=alosslim(d(79)+d(213),313000*d(7)*xndxa(lawyr)/xndxa(2025))
       scorp=d(213)
-      schede = d(74)+d(75)+d(76)+d(77)+d(78)+scorp            
+c otherprop d(79) is Schedule 1 line 5 income (Schedule E), as in
+c law87
+      schede = d(74)+d(75)+d(76)+d(77)+d(78)+d(79)+scorp
       rent = d(73)                                                           
       if(rent.ge.0) schede = schede+rent                                        
 c extnd(86) : use d(142) instead of schede                                   
@@ -1360,7 +1362,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       if(agi.gt.thres) then                                                
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213))          
+c otherprop (rents, passive income) is net investment income, Form
+c 8960 line 4a, as in law87
+          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79))
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

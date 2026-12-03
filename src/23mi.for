@@ -629,7 +629,11 @@ c  regular property tax credit is refundable
       pcred=0.                                                                  
 c Non-negative total household resources
       busloss=-min(0d0,d(17))
-      hy = max(0.d0,d(159)+busloss)
+c MI-1040CR-7 line 24 (also MI-1040CR): net capital gains and losses,
+c losses not over $3,000 ($1,500 married filing separately). d(159)
+c leaves losses out.
+      caplos=max(-3000d0/sep,min(0d0,d(68)+d(70)))
+      hy = max(0.d0,d(159)+busloss+caplos)
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
 c percentage for 2012+ for senior claimants                                     

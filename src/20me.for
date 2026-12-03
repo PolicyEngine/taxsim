@@ -4,7 +4,7 @@
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
-      parameter (last=2025,las=1)                               
+      parameter (last=2026,las=2)                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -33,11 +33,12 @@ c no need to make a change in stdm in 2012 because state std = federal std
      &  crdnon,chcrn,encred,eicnon,xmpcrd,depnon,
      &  refcrd,eldcr,chcrr,stfc,ptfc,eicref,depref,base,
      &  pent,pens
+c metax77 runs only for law<=2021; its 2026 entries repeat 2025.
 c phaseda is line2 of itemized deduction worksheet over 83850.
-      data phaseda/1.d0,1.0238d0,1.0915d0,las*1.1586d0,1.1926/
+      data phaseda/1.d0,1.0238d0,1.0915d0,1.1586d0,2*1.1926/
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
       data ptfcb/4*2000.d0,2*2050.d0,2*2100.d0,2200.d0,2300d0,
-     4 2450d0,2550d0/
+     4 2450d0,2*2550d0/
 
       data ptfca/
      4  600.d0, 900.d0,.5d0,   900.d0,600.d0,.5d0,
@@ -45,7 +46,8 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
      8  750.d0,1200.d0,1.d0,  750.d0,1200.d0,1.d0,
      &  750.d0,1200.d0,1.d0, 1000.d0,1500.d0,1.d0,
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
-     4 1000.d0,2000.d0,1.d0, 1000d0,2000.d0,1d0/
+     4 1000.d0,2000.d0,1.d0, 1000d0,2000.d0,1d0,
+     6 1000d0,2000.d0,1d0/
       data ptfcp/6*.06d0,2*.05d0,3*.04d0,las*.04d0/
       data ptfcd/4*2.d0,7*1.d0,las*1d0/
       data eicr/
@@ -56,7 +58,7 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
 c Take value from worksheet for standard/itemized deduction line2
 c and divide by 80000.               
       data xmp18/1.d0, 1.018d0,1.03625d0,1.048125d0,1.073,1.1491d0,
-     4  1.215d0,1.25d0/                            
+     4  1.215d0,2*1.25d0/                            
 c Sales Tax Fairness income limits from tables in PTFC/STFC instructions.
 c               s        hoh      joint
       data sft/20000.d0,30000.d0,40000.d0,                                      
@@ -68,7 +70,8 @@ c               s        hoh      joint
      2         21850.d0,32800.d0,43700.d0,
      3         23300d0,34950d0,46600d0,
      4         24558d0,36837d0,49116d0,
-     5         25450d0,38200d0,50950d0/
+     5         25450d0,38200d0,50950d0,
+     6         25450d0,38200d0,50950d0/
 c                 s      1dep   2dep   3+deps                                      
       data sfcr/  100.d0,140.d0,160.d0,180.d0,                                  
      7            125.d0,175.d0,200.d0,225.d0,                                  
@@ -79,14 +82,15 @@ c                 s      1dep   2dep   3+deps
      2            130.d0,185.d0,210.d0,240.d0,                                  
      3            140.d0,200.d0,225.d0,255.d0,
      4            150d0,210d0,237d0,270d0,                                  
-     5            155d0,215d0,250d0,280d0/                                  
+     5            155d0,215d0,250d0,280d0,
+     6            155d0,215d0,250d0,280d0/                                  
 c Maximum Allowable Deduction from Maine Schedule 1S line P2
       data pended/14*6000.d0,8*10000.d0,25000d0,30000d0,45864d0,
-     5 48216d0/ 
+     5 2*48216d0/ 
 
 c Maine itemized deductions are limited to (from quick facts in tax booklet) 
       data xitmax/27500.d0,27950.d0,28350.d0,28450.d0,28600.d0,29050.d0,          
-     & 29550.d0,30050.d0,30400.d0,31150d0,33200d0,35000d0,36300d0/                                              
+     & 29550.d0,30050.d0,30400.d0,31150d0,33200d0,35000d0,2*36300d0/                                              
 
       data aif93/                                                               
      &        9*1.0375d0,1.05d0  ,1.0625d0,1.0875d0,1.125d0,                    
@@ -120,14 +124,14 @@ c Standard Deductions for married couples 2003+
      7          1000.0d0, 1200.0d0,9*1000.0d0,     .0d0, 4*2000.0d0,            
      3        4*2100.0d0, 2150.0d0,  2400.0d0, 2750.0d0,13*2850.0d0,            
      4        5*0.d0,4150.d0,4200.d0,2*4300.d0,4450.d0,4700d0,5000d0,
-     5        5150/
+     5        2*5150/
 c    *** missing values for 85, 86 and 89: guessed                              
       data hylim/4500.0d0, 3*5000.0d0, 5600.0d0, 3*6200.0d0,                    
      & 3*7400.0d0,7*0.0d0, 5000.0d0, 3*6000.0d0, 6700.0d0,                      
      & 3*7400.0d0,3*9200.0d0,7*0.0d0/                                           
       data child/
      & 9*.15d0,.16d0,.2d0,15*.25d0,3*.215d0,18*.25d0,.25d0,
-     5 .25d0/                 
+     5 2*.25d0/                 
       mst = int(d(2))                                                        
       sep = 1                                                                   
       credit=0.d0
@@ -633,7 +637,7 @@ c https://www.maine.gov/governor/mills/relief-checks
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
-      parameter (last=2025,las=1)                               
+      parameter (last=2026,las=2)                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -654,8 +658,10 @@ c guessed xmp,child,xitd,pended
       dimension aif17(2022:2023),tab17(2,3),tab24(2,3,2024:last)
       data aif17/1.089d0,1.161d0/
       data tab17/21100,5.8d0,50000,6.75d0,1.e20,7.15d0/
+c 2026: MRS 2026 rate schedule (36 MRSA 5111 sub-1-F, 5403 sub-1)
       data tab24/26060,5.8d0,61600,6.75d0,1d20,7.15d0,
-     &           26799,5.8d0,63499,6.75d0,1d20,7.15d0/
+     &           26799,5.8d0,63499,6.75d0,1d20,7.15d0,
+     &           27400,5.8d0,64850,6.75d0,1d20,7.15d0/
       
       dimension tab(2,8),xitmax(2022:last)                                                              
 c no need to make a change in stdm in 2012 because state std = federal std      
@@ -666,16 +672,20 @@ c no need to make a change in stdm in 2012 because state std = federal std
       double precision nmsta(2,3)                          
       dimension phaseda(2022:last)
 c phaseda is line2 of itemized deduction worksheet over 83850.
-      data phaseda/1.0238d0,1.0915d0,1.1586d0,1.1926/
+c 2026: MRS phase-out start $102,250 single (5124-C sub-2, 5403
+c sub-4) over 83850
+      data phaseda/1.0238d0,1.0915d0,1.1586d0,1.1926,1.2194d0/
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
-      data ptfcb/2200.d0,2300d0,2450d0,2550d0/
+      data ptfcb/2200.d0,2300d0,2450d0,2550d0,2600d0/
 
       dimension m124a(7)                                                  
       data m124a/1,3,1,2,1,1,1/
 
+c 2026: 5219-KK sub-2-D, $1,500 under 65 from 2026, $2,000 65+
       data ptfca/
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
-     4 1000.d0,2000.d0,1.d0, 1000d0,2000.d0,1d0/
+     4 1000.d0,2000.d0,1.d0, 1000d0,2000.d0,1d0,
+     6 1500d0,2000d0,1d0/
       data ptfcp/3*.04d0,las*.04d0/
       
       dimension ptbase(0:2,3,2022:last)
@@ -683,11 +693,15 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
      2 2200,2200,2200, 2800,2800,3450, 2800,3450,3450,
      3 2300,2300,2300, 3000,3000,3700, 3000,3700,3700,
      4 2450,2450,2450, 3200,3200,3900, 3200,3900,3900,
-     5 2550,2550,2550, 3300,3300,4050, 3300,4050,4050/
+     5 2550,2550,2550, 3300,3300,4050, 3300,4050,4050,
+c 2026: 5219-KK sub-1 A-1 2050/2650/3250 x COLA 1.279 (5403 sub-6),
+c rounded down to $50
+     6 2600,2600,2600, 3350,3350,4150, 3350,4150,4150/
 
 c Take value from worksheet for standard/itemized deduction line2
 c and divide by 80000.               
-      data xmp18/1.073,1.1491d0,1.215d0,1.25d0/                            
+c 2026: COLA from MRS 2026 phase-out starts (102,250/80,000 etc.)
+      data xmp18/1.073,1.1491d0,1.215d0,1.25d0,1.2786d0/                            
 
 c Sales Tax Fairness income limits from tables in PTFC/STFC instructions.
 c               s        hoh      joint
@@ -695,24 +709,32 @@ c               s        hoh      joint
      2         21850.d0,32800.d0,43700.d0,
      3         23300d0,34950d0,46600d0,
      4         24558d0,36837d0,49116d0,
-     5         25450d0,38200d0,50950d0/
+     5         25450d0,38200d0,50950d0,
+c 2026: 5213-A sub-4 20000/30000/40000 x 1.303 (5403 sub-5 C), down $50
+     6         26050d0,39050d0,52100d0/
 c                 s      1dep   2dep   3+deps                                      
       data sfcr/                                  
      2            130.d0,185.d0,210.d0,240.d0,                                  
      3            140.d0,200.d0,225.d0,255.d0,
      4            150d0,210d0,237d0,270d0,                                  
-     5            155d0,215d0,250d0,280d0/                                  
+     5            155d0,215d0,250d0,280d0,
+c 2026: 5213-A A-1 125, 175(+25,+50) x 1.279 (5403 sub-5 A), down $5
+     6            155d0,220d0,255d0,285d0/                                  
 
       dimension penmax(2022:last)
-      data penmax/25000,30000,45864,48216/
+c 2026: 5122 sub-2 M-2(2)(d)(iv), SSA maximum benefit at full
+c retirement age as of January 2026, 12 x $4,152
+      data penmax/25000,30000,45864,48216,49824/
 
 c Maximum Allowable Deduction from Maine Schedule 1S line P2
-      data pended/ 25000d0,30000d0,45864d0,48216d0/ 
+      data pended/ 25000d0,30000d0,45864d0,48216d0,49824d0/
 
 c Maine itemized deductions are limited to (from quick facts in tax booklet) 
-      data xitmax/31150d0,33200d0,35000d0,36300d0/                                              
+c 2026: 5125 sub-4 $28,350 x COLA 1.310 (5402 sub-1-B), down $50
+      data xitmax/31150d0,33200d0,35000d0,36300d0,37100d0/                                              
 
-      data xmp/4450,4700,5000,5150/
+c 2026: 5126-A $4,150 x 1.279 = 5,300 (MRS 2026 rate schedule)
+      data xmp/4450,4700,5000,5150,5300/
       mst = int(d(2))                                                        
       sep = 1                                  
       gcred=0                                 
@@ -741,6 +763,14 @@ c Workshet for pension income deduction
          else
             thres=125000*d(7)
          endif
+c 2026: 5122 sub-2 M-3 amounts x COLA 1.0236 (5403 sub-11), down $50
+         if(law.ge.2026) then
+            if(mst.eq.4) then
+               thres=191900
+            else
+               thres=127950*d(7)
+            endif
+         endif
          frac=twn((fagi-thres)/100000d0,0d0,1d0)
          penex=penex-frac*penex
       endif
@@ -759,6 +789,12 @@ c Standard Deductions and Exemptions
          stded=15000+2000*d(9)
          if(mst.eq.2) stded=30000+1600*d(9)
          if(mst.eq.4) stded=22500+2000*d(9)
+c 2026: 5124-C sub-1-C basic $15,700 (x1.5 HOH, x2 joint) plus
+c IRC 63(c)(3) additional amount (Rev. Proc. 2025-32 sec. 4.14)
+      elseif(law.eq.2026) then
+         stded=15700+2050*d(9)
+         if(mst.eq.2) stded=31400+1650*d(9)
+         if(mst.eq.4) stded=23550+2050*d(9)
       endif
 
 c Itemized Deductions                                                           
@@ -816,6 +852,12 @@ c before 1978, heads of household are taxed at the single rate
          call look(tab24(1,1,law),tinc,3,n,stat,1.d0,0.d0,rt,d)
       endif                                                                     
       statax = stat*texp                  
+c 5111 sub-7: 2% surcharge on taxable income over $1,000,000
+c single, $1,500,000 joint or HOH, $750,000 separate (2026+)
+      if(law.ge.2026) then
+         surthr=filing(mst,1.e6,1.5e6,1.5e6,7.5e5)
+         statax=statax+.02d0*max(0d0,taxinc-surthr)
+      endif
 c    Extra Tax                                                                  
       iratax=.15*d(42)                                        
       statax=statax+iratax                                                  
@@ -837,11 +879,19 @@ c Dependent Exemption Tax Credit (small children count twice for 600 each)
          depmax=300*d(208)
          exc=max(0d0,agi-200000d0*d(7))
          ctc = max(0.d0,depmax-exc*(7.5d0/1000.d0))
-      else
+      elseif(law.eq.2025) then
          depmax=305*(d(208)+numlt(5,d))
          thres=filing(mst,125000.,150000.,125000.,75000.)
          exc=max(0d0,agi-thres)
          ctc = max(0.d0,depmax-exc*(20d0/500.d0))
+      else
+c 2026: 5219-SS $300 x 1.0537 (5403 sub-9) = $315, doubled under
+c age 6 (sub-5); less $20 per $500 or fraction over 100,000 single,
+c 125,000 HOH, 150,000 joint x 1.0236 (5403 sub-10), down $50
+         depmax=315*(d(208)+numlt(6,d))
+         thres=filing(mst,102350.,153500.,127950.,76750.)
+         exc=max(0d0,agi-thres)
+         ctc = max(0.d0,depmax-ceil(exc/500d0)*20d0)
       endif
       
 c Child Care Credit (up to $500 refundable)                                     
@@ -864,6 +914,8 @@ c Assume renter pays own utilities.
          is65=min(int(d(9)),1)
          if(law.ge.2024.and.is65.ge.1) then 
             x8=4100
+c 2026: 5219-KK A-1(4) $4,000 x 1.0537 (5403 sub-6 B), down $50
+            if(law.ge.2026) x8=4200
          else
             x8=ptbase(numd,m124,law)
          endif

@@ -1,7 +1,7 @@
       subroutine hitax77(d,c, statax,law) 
 c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
-      parameter(last=2025,las=1)                        
+      parameter(last=2026,las=2)                        
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -204,7 +204,7 @@ c each line is for each marital status and all years
      6  10* 500.0d0, 2* 850.0d0,18* 950.0d0, 6*2000.0d0,10*2200.0d0,            
      6  2200.d0,4400d0,las*4400d0,
      7   5*1000.0d0, 5* 800.0d0, 2*1500.0d0,18*1650.0d0, 6*2920.0d0,            
-     7  10*3212.0d0, 3212.d0,6424d0,6424d0/                                                            
+     7  10*3212.0d0, 3212.d0,6424d0,las*6424d0/                                                            
       data xmp/3*750.d0,5*1000.d0,28*1040.d0,12*1144.d0,las*1144.d0/                
       data gencrd/4*   0.0d0,    100.0d0,     25.0d0,                           
      &            6*   1.0d0,    125.0d0,     60.0d0,                           
@@ -634,7 +634,7 @@ c the refundable credits, food/excise, renters and child care
       subroutine hitax23(d,c, statax,law) 
 c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
-      parameter(last=2025,las=1)                        
+      parameter(last=2026,las=2)                        
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -691,7 +691,10 @@ c arrays for changing excise tax exemption amounts
      2 2200,4400,2200,3212,4400,2200,3212,
      3 2200,4400,2200,3212,4400,2200,3212,
      4 4400,8800,4400,6424,8800,4400,6424,
-     5 4400,8800,4400,6424,8800,4400,6424/
+     5 4400,8800,4400,6424,8800,4400,6424,
+c 2026: HRS 235-2.4(a)(2)(F) (Act 46, SLH 2024): taxable years
+c beginning after December 31, 2025
+     6 8000,16000,8000,12000,16000,8000,12000/
 
       rt=0.                                                                     
       mst = int(d(2))                                                        

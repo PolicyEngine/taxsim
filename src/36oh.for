@@ -495,13 +495,15 @@ c      x10=d(12)+d(14)+d(17)+c(6)+c(8)+d(21)
       x12=250000/sep
       x13=min(x11,x12)
       x14=x11-x13
-      x15=max(0d0,min(x14,x13)-exemp)
-      statb=.03d0*x15
 
 c Taxable Income (IT-1040 2025)
       x3=c(2)-x13
       x3=agi-x13
       x5=x3-exemp
+c IT BUS line 15 (2021: line 13) taxable business income is the lesser
+c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
+      x15=max(0d0,min(x14,x5))
+      statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
 

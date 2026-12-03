@@ -345,8 +345,9 @@ c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
      &        66650.d0,    68500.d0,    70100.d0/                  
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
+c 2026: complete phase-out, Rev. Proc. 2025-32 sec. 4.10
       data amtsep/                                                              
-     4       875950.d0,   900500.d0,   920900.d0 /                               
+     4       875950.d0,   900500.d0,   640200.d0 /                               
 
       data amtage /16*14,2*18,10*24,9*0/                                        
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
@@ -814,6 +815,18 @@ c  no regular tax, only amt
 c AMT Exclusion Base Phaseout                                                   
       phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
      & *xndx/xndxa(2024)                                                       
+      amtpor=.25d0
+c 2026+: 55(d)(4) as amended by P.L. 119-21 sec. 70107: exemption
+c Rev. Proc. 2025-32 sec. 4.10 (Form 6251 line 5); phase-out starts at
+c $1,000,000 joint, $500,000 others, rate 50% (Exemption Worksheet
+c lines 1, 3 and 5)
+      if(lawyr.ge.2026) then
+         excl = filing(mstat,90100.,140200.,90100.,70100.)
+     &    *xndx/xndxa(2026)
+         phase = filing(mstat,500000.,1000000.,500000.,500000.)
+     &    *xndx/xndxa(2026)
+         amtpor=.5d0
+      endif
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
       xitamt = deducp - sttax                                              
@@ -844,7 +857,8 @@ c need to be adjusted
 c "d start here for update
 c Separate return: additional income 1990 +                                     
       if(sepret.eq.2) then
-         alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))    
+c 2026+: 50% of line 4 over $640,200 (Form 6251 instr. line 4)
+         alminy = alminy + min(almspr,amtpor*max(0.0d0,alminy-amtsp))
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
@@ -852,7 +866,7 @@ c QBI deduction starts in 2018
       alminy=max(0.0d0,alminy-ptded)                         
       pref = max(0.0d0,addprf-zbr)                                              
 c Exclusion Phase-out                                                           
-      phaout = .25*max(0.0d0,alminy-phase)                                      
+      phaout = amtpor*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)                                           
       nagep = amtage(lawyr)                                                 
       if(d(105).gt.0.0d0) then                                              
@@ -1280,7 +1294,7 @@ c Phase-out indicator for Almtax
       ralm = 0.                                                                 
       if(almtax.gt.0.and.d(105).ne.1) then                                   
          coeff=1.                                                               
-         if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
+         if(exclnt.gt.0.and.phaout.gt.0) coeff=1+amtpor
          if(alminc.lt.ltg) almrat = 0.                        
          ralm=coeff*almrat*100*dagidw                                           
          if(cded.gt.0) then                                                     

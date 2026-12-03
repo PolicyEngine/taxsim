@@ -264,14 +264,17 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-      d17 = d(211)+d(214)+d(212)+d(215)          
-      if(d(17).lt.0.or.d(17).gt.400) then 
-         d17=d17+d(17)
-      endif
+c Schedule C profit is income whatever its size (Schedule 1 line 3)
+c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
 
 c Form 461 Limitation on business losses
       businc=d17+schede
-      if(lawyr.ge.2021) then 
+c Before 2021 no 461(l) limit: all business income is in income
+c (Form 1040 Schedule 1 lines 3 and 5)
+      busallow=businc
+      busdis=0
+      if(lawyr.ge.2021) then
          buslim=buslima(lawyr)*d(7)  
          if(businc.lt.-buslim) then
             buslos=-businc

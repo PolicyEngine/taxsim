@@ -1,5 +1,5 @@
       subroutine aktax(d,c,statax,law)
-      parameter(last=2025,las=1)                                  
+      parameter(last=2026,las=2)                                  
 c Personal income tax repealed in 1980 after the oil boom.                      
       implicit double precision (A-H,O-Z)                                       
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -48,7 +48,10 @@ c https://en.wikipedia.org/wiki/Alaska_Permanent_Fund
      1 1281.00d0, 1174.00d0,  878.00d0,  900.00d0, 1884.00d0,
      5 2072.00d0, 1022.00d0, 1100.00d0, 1600.00d0, 1606.00d0,
      &  992.00d0, 1114.00d0, 3284.00d0, 1312.00d0, 1702.00d0,   
-     5 1000.00d0/
+     5 1000.00d0,
+c 2026: DOR release 26-004, "2026 Alaska Permanent Fund Dividend
+c (PFD) of $1,000.00" (HB 263); not used by aktax.
+     & 1000.00d0/
       statax=0.                                                                 
       rt=0.                                                                     
       mst = int(d(2))

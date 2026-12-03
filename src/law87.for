@@ -271,6 +271,10 @@ c Unemployment compensation exclusion -- ARRA 2009
 
 c Form 461 Limitation on business losses
       businc=d17+schede
+c Before 2021 there is no 461(l) limit. busallow and busdis were set
+c only in the block below, so earlier years read them unset.
+      busallow=businc
+      busdis=0
       if(lawyr.ge.2021) then 
          buslim=buslima(lawyr)*d(7)  
          if(businc.lt.-buslim) then

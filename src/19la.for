@@ -283,12 +283,15 @@ c sec. 70601(b), Rev. Proc. 2025-32 sec. 4.31: $256,000
       double precision life,hope,newcr                                          
       integer dyr,sepret,amtage(1990:last)                                   
       logical in,agevars,depvars,isexe,ispuf,x12yn
-      dimension topbrka(3,2024:last)
+      dimension topbrka(4,2024:last)
       dimension zbrmina(2024:last)
       data zbrmina/1300,1350,1350/                                                          
 
-      data topbrka/518900,583750,551350,533400,600050,266750,
-     6             545500,613700,579600/                                     
+c Form 6251 Part III line 25 (single, joint, head of household,
+c separate); Rev. Proc. 2023-34, 2024-40, 2025-32 sec. .03
+      data topbrka/518900,583750,551350,291850,
+     5             533400,600050,566700,300000,
+     6             545500,613700,579600,306850/
       namelist/qbinml/ptsst,ptfica,ptinc,ptstrt,ptexcs,perc,ptlim
      & ,ptded,taxinc
       namelist/nml2/ideps,chcmax,precrd,cphase,excess,xlin10,
@@ -937,9 +940,11 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(mstat.eq.4) then 
+         if(nfile.eq.3) then 
             topbrk=topbrka(3,lawyr)
-         elseif(mstat.eq.2) then 
+         elseif(sepret.eq.2) then 
+            topbrk=topbrka(4,lawyr)
+         elseif(nfile.eq.2) then 
             topbrk=topbrka(2,lawyr)
          else
             topbrk=topbrka(1,lawyr)

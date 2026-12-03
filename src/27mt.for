@@ -632,7 +632,7 @@ c        ydiff < x
       end
 
       subroutine mttax24(d,c,statax,law)
-      parameter(last=2025)
+      parameter(last=2026)
       implicit double precision(a-h,o-z)
       logical in,isold
       double precision line5,line6,line7,line9
@@ -648,17 +648,26 @@ c        ydiff < x
       namelist/mt27/wks5,wks8
       namelist/mtcg/
      & line1,gaina,gainb,ordinc,brk1,cg3,cgtax3,cg4,cgtax4,cgtax
-      data xmp/5500,5660/
+c 15-30-2120(3)(g) and (7) MCA: $5,500 times CPI-U June of the prior
+c year / June 2023, to the nearest $10; 2026: 322.561/305.109 -> 5,810
+      data xmp/5500,5660,5810/
       data tab/
      4 20500d0,4.7d0,0d0,  1d20,5.9d0,246d0,
      j 41000d0,4.7d0,0d0,  1d20,5.9d0,492d0,
      h 30750d0,4.7d0,0d0,  1d20,5.9d0,369d0,
      5 21000d0,4.7d0,0d0,  1d20,5.9d0,253d0,
      j 42200d0,4.7d0,0d0,  1d20,5.9d0,506d0,
-     h 31700d0,4.7d0,0d0,  1d20,5.9d0,380d0/
+     h 31700d0,4.7d0,0d0,  1d20,5.9d0,380d0,
+c 2026: 15-30-2103(1) MCA as amended by HB 337 (2025) sec. 1: 4.7% on
+c the first $47,500 ($95,000 joint, $71,250 head of household), 5.65%
+c on the excess; not indexed for 2026
+     6 47500d0,4.7d0,0d0,  1d20,5.65d0,451.25d0,
+     j 95000d0,4.7d0,0d0,  1d20,5.65d0,902.5d0,
+     h 71250d0,4.7d0,0d0,  1d20,5.65d0,676.875d0/
        data cgthres/
      4  20500d0,41000d0,30750d0,
-     5  21000d0,42200d0,31700d0/
+     5  21000d0,42200d0,31700d0,
+     6  47500d0,95000d0,71250d0/
 c Household Income Reduction Table (Form 2 instructions)
        data hirt/
      &  1999d0,   0d0,  2999d0,.006d0, 3999d0,.016d0,
@@ -728,6 +737,8 @@ c Property/Rent Credit (Schedule 2EC)
      
 c EIC
       earncr=.1*c(59)
+c 15-30-2318(2) MCA as amended by HB 337 (2025) sec. 3: 20% for 2026
+      if(law.ge.2026) earncr=.2*c(59)
 
       credit=pcred+earncr
       if(taxbc.gt.0) then

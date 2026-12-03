@@ -14,7 +14,7 @@ c guessed at 2024 chlim
 c energy efficiency rebate (d(38)) should probably be ignored.
 c salt seems confused
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in,sepc
       common/mrhc/mrh
@@ -34,7 +34,7 @@ c salt seems confused
       dimension d(255),c(255)          
 c      dimension pns(2024:last)        
 c      data pns/las*12500.d0/                               
-      data chlim/las*4000.d0/                                 
+      data chlim/4000.d0/
 
       data tab24/
      &  2000d0,  0d0,  5000d0,2.2d0, 10000d0,3.9d0,

@@ -1,0 +1,660 @@
+
+      subroutine nctax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then 
+         call nctax77(d,c,statax,law)
+      else 
+         call nctax22(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine nctax77(d,c,statax,law)
+c 2024 rt14 from str 8nov2023 page9
+c other values unchanged                                  
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255)                                           
+      dimension tab77(2,5), tabs89(2,2), tabh89(2,2), tabm89(2,2)               
+      dimension tabs91(2,3), tabh91(2,3), tabm91(2,3)                           
+      dimension tabs01(2,4), tabh01(2,4), tabm01(2,4)                           
+      dimension tabs07(2,4), tabh07(2,4), tabm07(2,4)                           
+      dimension tabs08(2,3), tabh08(2,3), tabm08(2,3)                           
+      dimension xemp(1990:1994),xexemp(1995:2013,2),child(1981:2013)            
+      dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993),                 
+     & stdm(1989:last),stds(1989:last),stdh(1989:last)                          
+      dimension ctc95(1995:2017),exem(1987:2013),eicr(2008:2013),               
+     &chd18(2,6,3),chd22(2,7,3)                                       
+      double precision hcred,wcred,lcred                                        
+c arrays tab..94 are for the child credit ,                                     
+c rates are the result of the sum rates for kids over 7 years old and           
+c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)                     
+      dimension tabm94(2,3),tabs94(2,3),tabh94(2,3),ch95(4),                    
+     &chlow(4),chhigh(4),rt14(2014:last)                                        
+      integer ch,sep,ifile(7)
+      data ifile/1,2,1,3,1,1,3/                                                            
+c eic rate for 2008-2013                                                        
+      data eicr/.035d0,4*.05d0,.045d0/                                          
+c standard deduction chart in D-401 instructions or 1989+ from tax form                                                  
+      data stdm/14*5000.d0,5500.d0,10*6000.d0,2*15000.d0,16500.d0,              
+     & 2*17500.d0,20000.d0,2*21500.d0,3*25500.d0,las*25500d0/                                          
+      data stds/25*3000.d0,2*7500.d0,8250.d0,2*8750.d0,10000.d0,                
+     & 2*10750.d0,3*12750.d0,las*12750d0/                                                              
+      data stdh/25*4400.d0,3*12000.d0,13200.d0,2*14000.d0,15000.d0,             
+     & 2*16125.d0,2*19125d0,las*19125d0/                                                              
+c 2018 new Child deduction                                                      
+      data chd18/
+     s   20000.d0,2500.d0, 30000.d0,2000.d0,40000.d0,1500.d0,          
+     s   50000.d0,1000.d0, 60000.d0, 500.d0,   1.e20,0.d0,   
+     m   40000.d0,2500.d0, 60000.d0,2000.d0,80000.d0,1500.d0,          
+     m  100000.d0,1000.d0,120000.d0, 500.d0,   1.e20,0.d0,             
+     h   30000.d0,2500.d0, 45000.d0,2000.d0,60000.d0,1500.d0,          
+     h   75000.d0,1000.d0, 90000.d0, 500.d0,   1.e20,0.d0/             
+
+      data chd22/
+     s   20000.d0,3000.d0, 30000.d0,2500.d0,40000.d0,2000.d0,          
+     s   50000.d0,1500.d0, 60000.d0,1000.d0,70000.d0, 500.d0,   
+     s   1.e20,      0.d0,             
+     m   40000.d0,3000.d0, 60000.d0,2500.d0, 80000.d0,2000.d0,          
+     m  100000.d0,1500.d0,120000.d0,1000.d0,140000.d0, 500.d0,   
+     m   1.e20,      0.d0,             
+     h   30000.d0,3000.d0, 45000.d0,2500.d0, 60000.d0,2000.d0,          
+     h   75000.d0,1500.d0, 90000.d0,1000.d0,105000.d0, 500.d0,   
+     h   1.e20,      0.d0/ 
+c "income tax rate of" in D-401 instructions           
+      data rt14 /.058d0,2*.0575d0,2*.05499d0,3*.0525d0,.0499d0,
+     3 .0475d0,.045d0,.0425/         
+      data exem /                                                               
+     &      1900.0d0,1950.0d0,2000.0d0,2050.0d0,  2150.0d0,  2300.0d0,          
+     &      2350.0d0,2450.0d0,2500.0d0,2550.0d0,  2650.0d0,  2700.0d0,          
+     &      2750.0d0,2800.0d0,2900.0d0,3000.0d0,  3050.0d0,  3100.0d0,          
+     &      3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,  3700.0d0,          
+     &      3800.0d0,3900.0d0/                                                  
+      data ctc95 /   8*60.0d0,    75.0d0, 14* 100.0d0/                          
+      data child / 4*2000.0d0,5*2200.0d0,16*2400.0d0,8*3000.0d0/                
+      data tabm94/25000.0d0,  .09d0,  40000.0d0,  .08d0,  1.e20,  .07d0/        
+      data tabs94/15000.0d0,  .09d0,  24000.0d0,  .08d0,  1.e20,  .07d0/        
+      data tabh94/20000.0d0,  .09d0,  32000.0d0,  .08d0,  1.e20,  .07d0/        
+      data ch95/  60000.0d0,  100000.0d0,  80000.0d0,  50000.0d0/               
+c new in 2014                                                                   
+      data chlow /20000.0d0,  40000.0d0, 32000.0d0,  20000.0d0/                 
+      data chhigh/50000.0d0, 100000.0d0, 80000.0d0,  50000.0d0/                 
+c                                                                               
+      data tab77 /2000.0d0,       3.0d0,   4000.0d0,      4.0d0,                
+     &      6000.0d0,       5.0d0,  10000.0d0,      6.0d0,                      
+     &         1.e20,       7.0d0 /                                             
+      data tabs89/12750.0d0, 6.0d0, 1.e20, 7.0d0/                               
+      data tabh89/17000.0d0, 6.0d0, 1.e20, 7.0d0/                               
+      data tabm89/21750.0d0, 6.0d0, 1.e20, 7.0d0/                               
+      data tabs91/12750.0d0, 6.0d0, 60000.0d0,  7.0d0,  1.e20, 7.75d0/          
+      data tabh91/17000.0d0, 6.0d0, 80000.0d0,  7.0d0,  1.e20, 7.75d0/          
+      data tabm91/21250.0d0, 6.0d0,100000.0d0,  7.0d0,  1.e20, 7.75d0/          
+      data tabs01/12750.0d0, 6.0d0 , 60000.0d0,  7.0d0,                         
+     & 120000.0d0, 7.75d0,   1.e20, 8.25d0/                                     
+      data tabh01/                                                              
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0, 160000.0d0, 7.75d0,            
+     &         1.e20, 8.25d0/                                                   
+      data tabm01/                                                              
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0, 200000.0d0, 7.75d0,            
+     &         1.e20, 8.25d0/                                                   
+      data tabs07/                                                              
+     &     12750.0d0, 6.0d0 , 60000.0d0,  7.0d0, 120000.0d0, 7.75d0,            
+     &         1.e20, 8.0d0/                                                    
+      data tabh07/                                                              
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0, 160000.0d0, 7.75d0,            
+     &         1.e20, 8.0d0/                                                    
+      data tabm07/                                                              
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0, 200000.0d0, 7.75d0,            
+     &         1.e20, 8.0d0/                                                    
+      data tabs08/                                                              
+     &     12750.0d0, 6.0d0 , 60000.0d0,  7.0d0,      1.e20, 7.75d0/            
+      data tabh08/                                                              
+     &     17000.0d0, 6.0d0 , 80000.0d0,  7.0d0,      1.e20, 7.75d0/            
+      data tabm08/                                                              
+     &     21250.0d0, 6.0d0 ,100000.0d0,  7.0d0,      1.e20, 7.75d0/            
+      data xmp / 3*2000.0d0, 9*2100.0d0, 5*0.0d0 /                              
+      data xmp2/ 3*1000.0d0, 9*1100.0d0, 5*0.0d0 /                              
+      data xmpc/ 3*600.0d0,700.0d0,8*800.0d0, 5*0.0d0/                          
+      data xemp/ 50.0d0, 150.0d0, 300.0d0, 350.0d0,  450.0d0/                   
+      data xexemp/                                                              
+     &    250.0d0,    50.0d0,   150.0d0,   200.0d0,   250.0d0, 300.0d0,         
+     &    400.0d0,   500.0d0,   550.0d0,   600.0d0,   700.0d0, 800.0d0,         
+     &    900.0d0,  1000.0d0,2*1150.0d0,  1200.0d0,2*2500.0d0,                  
+     &    500.0d0,   550.0d0,   650.0d0,   700.0d0,  750.0d0, 800.0d0,          
+     &    900.0d0,  1000.0d0,  1100.0d0,2*1200.0d0, 1300.0d0,1400.0d0,          
+     &   1500.0d0,2*1650.0d0,  1700.0d0,2*2000.0d0/                             
+      rt = 0.                                                                   
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c     AGI                                                                       
+      agi=c(2)                                                             
+      if(law.le.1988)agi=agi+ d(62)                                          
+c Social Security Benefits are not taxable in NC                                
+      if(law.ge.1984)agi=agi-c(79)                                         
+      if(law.le.1986) then                                                      
+        agi=agi+max(0.0d0,c(5)-c(6))+max(0.0d0,                       
+     &   d(12)-c(4))+ (d(82)-c(78))                             
+        if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
+      endif                                                                     
+      if(law.ge.1989) then                                                      
+        agi=agi-d(22)                                                        
+c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))          
+      endif                                                                     
+c need to check this see page 8 1991 form??????                                 
+c Inna's answer is that calculations of North Car. taxable income               
+c have nothing to do with agi (06/22/98)                                        
+      if(law.ge.1991) agi=agi-d(56)                                          
+      agix = max(0.d0,agi)                                                      
+      ch = 0                                                                    
+      if(d(8).gt.0.and.d(8).lt.2) ch = 1                                  
+      if(d(8).gt.1) ch = 2                                                   
+c      STATE TAXES BEFORE 1989                                                  
+c      must divide up income, deductions, etc                                   
+c      before 1989, no joint filing allowed                                     
+c      itemized deductions somewhat different from federal deductions           
+      if(law.le.1988) then                                                      
+c no carryover contributions allowed                                            
+        ag = max(0.0d0,agi)                                                     
+        char = min((d(58)+d(59)),.15*ag)                                  
+        proper=d(51)+d(53)+d(56)                                       
+        health=d(47)+d(48)+d(49)                                       
+        casu = d(61)                                                         
+        if(law.ge.1983) casu = max(0.0d0,d(61)-.1*ag)                        
+        xitded=char+proper+d(57)+casu+                                       
+     &          d(62)+d(63)+max(health-.05*ag,0.0d0)                      
+       if(law.le.1978) then                                                     
+        xitded=xitded+min(d(64),4800.0d0)                                    
+       else if(law.eq.1979.or.law.eq.1980) then                                 
+        xitded=xitded+min(d(64),ch*2000.d0)                                  
+       endif                                                                    
+       if(mst.eq.2) then                                                        
+c  calculate proportion of income for husbands and wives first                  
+c  with the figures given for certain credits; if there is no                   
+c  information in these, assign arbitrary fraction.                             
+         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)               
+         yw = agi - yh                                                          
+c  interest exclusion                                                           
+          if(law.ge.1980.and.law.le.1982) then                                  
+            yh=max(0.0d0,yh-min(100.0d0,d(14)/2))                            
+            yw=max(0.0d0,yw-min(100.0d0,d(14)/2))                            
+          endif                                                                 
+c  have to figure deductions and exemptions separately                          
+          xh=.5*xitded                                                          
+          xw=.5*xitded                                                          
+          eh=xmp2(law)                                                          
+          ew=xmp(law)                                                           
+          if(d(9).gt.1) then                                                 
+            oh=1.                                                               
+            ow=1.                                                               
+          else if(d(9).gt.0..and.d(9).lt.2.) then                         
+            oh=1.                                                               
+            ow=0.                                                               
+          else                                                                  
+            oh=0.                                                               
+            ow=0.                                                               
+          endif                                                                 
+          if(d(10).gt.1.) then                                               
+            bh=1.                                                               
+            bw=1.                                                               
+          else if(d(10).gt.0..and.d(10).lt.2.) then                       
+            bh=1.                                                               
+            bw=0.                                                               
+          else                                                                  
+            bh=0.                                                               
+            bw=0.                                                               
+          endif                                                                 
+c  also divided dependent exemptions                                            
+          ch=nint(d(8)*.5)                                                   
+          cw=d(8)-ch                                                         
+          eh=eh+((oh+bh)*xmp(law))+(ch*xmpc(law))                               
+          ew=ew+((ow+bw)*xmp(law))+(cw*xmpc(law))                               
+          if(law.le.1979) then                                                  
+            sth=min(.1*yh,500.0d0)                                              
+            stw=min(.1*yw,500.0d0)                                              
+          else if(law.ge.1980.and.law.le.1988) then                             
+            sth=min(.1*yh,550.0d0)                                              
+            stw=min(.1*yw,550.0d0)                                              
+          endif                                                                 
+c  husband and wife required to deduct the same way                             
+          if((xh+xw).gt.(sth+stw))then                                          
+            dedh=xh                                                             
+            dedw=xw                                                             
+          else                                                                  
+            dedh=sth                                                            
+            dedw=stw                                                            
+          endif                                                                 
+          taxyh=max(0.0d0,yh-dedh-eh)                                           
+          taxyw=max(0.0d0,yw-dedw-ew)                                           
+          call look(tab77,taxyh,5,n,staxh,1.0d00,0.0d0,hrt,d)                
+          call look(tab77,taxyw,5,n,staxw,1.0d00,0.0d0,wrt,d)                
+          taxinc = taxyh+taxyw                                                  
+          statax = staxh + staxw                                                
+       else                                                                     
+          if(law.ge.1980.and.law.le.1982) agi=(max(0.0d0,                       
+     &                             agi-min(100.0d0,d(14))))                  
+          if(law.le.1979) then                                                  
+            stded=min(.1*max(0.0d0,agi),500.0d0)                                
+          else                                                                  
+            stded=min(.1*max(0.0d0,agi),550.0d0)                                
+          endif                                                                 
+          deduc=max(stded,xitded)                                               
+          exemp=xmp(law)+(d(9)+d(10))*xmp2(law)+                          
+     &            (d(8)*xmpc(law))               
+          delta=filing(mst,20000.,40000.,15000.,20000.)
+          taxinc=max(0.0d0,agi-deduc-exemp)                                     
+          call look(tab77,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
+       endif                                                                    
+      endif                                                                     
+c STATE TAXES AFTER 1989                                                        
+c Standard Deduction                                                            
+c tax (not agi) calculation changes dramatically in 1989                        
+      if(law.ge.1989) then                                                      
+        if(mst.eq.1) then                                                       
+          stded=stds(law)                                                       
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          stded=stdh(law)                                                       
+        else                                                                    
+          stded=stdm(law)/sep                                                   
+        endif                                                                   
+c Additions for standard deductions for age 65 or older or blind                
+        xndx = 0.                                                               
+        if(law.le.2013)                                                         
+     &     xndx = (d(9)+d(10))*sorm(mst,750.0d0,600.0d0)                  
+        stded = stded+xndx                                                      
+c Standard deduction for dependents through 2013                                
+        if ((law.ge.1994.and.law.le.2013).and.d(105).gt.0.) then             
+         eary = c(37)                                                      
+         if (law.ge.1998.and.law.le.2011) eary = eary + 250                     
+         if (law.ge.2012) eary = eary + 300                                     
+         if(mst.eq.1)  then                                                     
+            stded = min(stded,max(500.0d0,eary))                                
+         else if(mst.eq.4.or.mst.eq.7) then                                     
+            stded = min(stded,max(500.0d0,eary))                                
+         else                                                                   
+            stded = min(stded,max(500.0d0,eary))                                
+         endif                                                                  
+        endif                                                                   
+c Itemized Deductions                                                           
+        if(law.le.2011) then                                                    
+          if(c(26).gt.0.) then                                             
+           deduc = min(d(50),max(c(24) - stded,0.0d0))                  
+           xitded = deduc                                                       
+          else                                                                  
+           deduc = max(c(3) - stded,0.0d0)                                 
+          endif                                                                 
+        else if(law.ge.2012.and.law.le.2013) then                               
+          if(c(26).gt.0) then                                              
+            deduc = c(24)-min(d(50),max(c(24)-stded,0.0d0))        
+            xitded = deduc                                                      
+          else                                                                  
+            deduc = stded                                                       
+          endif                                                                 
+        else if(law.ge.2014) then                                               
+c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
+c and are subject to certain limitations.                                       
+          retax = d(51)
+          if(law.ge.2018) retax = min(10.d3/sep,d(51))
+          xitded =                                                              
+     &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
+c New in 2015: N.C. itemized deductions now include medical and dental expenses.
+          if(law.ge.2015.and.law.lt.2020) xitded = xitded + c(20)          
+          if(law.ge.2020)                                                       
+     & xitded = xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
+          deduc = max(stded,xitded)                                             
+        endif                                                                   
+c no exemptions until 1990 and 2014+                                            
+        exemp = 0.d0                                                            
+        if(law.ge.1990.and.law.le.1994) then                                    
+           exemp=c(68)*xemp(law)                                           
+c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))            
+        elseif(law.ge.1995.and.law.le.2013) then                                
+c exemptions with federal AGI less than phaseout (Worksheet A)                  
+           exemp = c(68)*xexemp(law,1)                                     
+c NC phaseout                                                                   
+           exmphl = filing(mst,60000.,100000.,80000.,50000.)                    
+           if(c(2).gt.exmphl) then                                         
+c exemptions with federal AGI greater than phaseout (Worksheet B)               
+              exemp = c(68)*xexemp(law,2)                                  
+c Federal exemptions before phaseout                                            
+              fedxf = c(68) * exem(law)                                    
+c a taxpayer is required to complete the Deduct for Exempt W/sheet(fed)         
+              if(fedxf.gt.c(83).and.law.ne.2010) then                      
+                 exemp = xexemp(law,2)*c(83)/exem(law)                     
+c 2006-2009 only special rule for 1/3 and 2/3                                   
+                 if(law.ge.2006.and.law.le.2009) then                           
+                     if (law.eq.2006)                                           
+     &        fedphl = filing(mst,150500.,225750.,188150.,112875.)              
+                     if(law.eq.2007)                                            
+     &        fedphl = filing(mst,156400.,234600.,195500.,117300.)              
+                     if(law.eq.2008)                                            
+     &        fedphl = filing(mst,159950.,239950.,199950.,119975.)              
+                     if(law.eq.2009)                                            
+     &        fedphl = filing(mst,166800.,250200.,208500.,125000.)              
+                     if(c(2).gt.fedphl.and.                                
+     &                  c(2)-fedphl.le.122500.d0/sep) then                 
+                           if(law.eq.2006.or.law.eq.2007)                       
+     &                     exemp = .333*c(68)*xexemp(law,2)                
+                           if(law.eq.2009.or.law.eq.2008)                       
+     &                     exemp = .666*c(68)*xexemp(law,2)                
+                      endif                                                     
+                 endif                                                          
+              endif                                                             
+           endif                                                                
+        endif                                                                   
+c deduc - additions to a federal taxable income                                 
+c because of difference in ded and exp                                          
+        deduc = deduc+exemp                                                     
+                                                                                
+c next line is for taxsim exemption amount                                      
+        if(law.le.2011) exemp = c(83) - exemp                              
+c  if federal taxable income is less than zero, a taxpayer                      
+c  is required to enter negative amount                                         
+        if(c(26).gt.0.) then                                               
+          fedinc = c(2)-c(24)-c(83)                              
+        else                                                                    
+          fedinc = c(2)-c(3)-c(83)                               
+c         if(law.eq.2008.and.d(51).gt.0)                                     
+c    &fedinc=c(2)-(c(3)-min(d(51),500*d(7)))-c(83)         
+        endif                                                                   
+        pens = 0.                                                               
+c There are no longer deductions for retirement benefits in 2014+               
+        if(d(20)+d(72).gt.0.and.law.le.2013) then                         
+          pens = d(7)                                                        
+          if(d(9).gt.0) pens = d(9)                                       
+        endif                                                                   
+        taxinc = max(0.0d0,fedinc + deduc - d(22)-c(79)                 
+     &   - min(d(20)+d(72),pens*2000.)) 
+c For tax years beginning on or after January 1, 2012 and through December 31,20
+c there is a deduction available for taxpayers who include net business income i
+c as reported on the North Carolina individual income tax return.               
+c The law allows a deduction of up to $50,000 of net business income            
+c included in AGI that is not considered passive under the Internal Revenue Code
+c In the case of a married couple filing a joint return where both spouses repor
+c the maximum dollar amount applies separately to each spouse's net business inc
+c not to exceed a total of $100,000.                                            
+        adjbus = 0                                                              
+        if (law.eq.2012.or.law.eq.2013) adjbus =                                
+     &  min(d(7)*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))              
+        agi = c(2)-d(22)-c(79)-                                    
+     &  min(d(20)+d(72),pens*2000.)                                       
+c 2020 CARES Act                                                                
+        if(law.eq.2020) then                                                    
+           agi = agi + d(82) - c(78)                                    
+           if(c(26).lt.1.d0) agi = agi + min(300.d0,d(58))              
+        endif                                                                   
+        if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
+c 2018+ new Child Deduction                                                     
+        chded = 0.                                                              
+        mri=ifile(mst)
+        fedagi=max(0.d0,c(2)-.0015)
+        nkid=numlt(18,d)
+        if(law.ge.2018.and.law.le.2021) then
+          chded=tablki(chd18(1,1,mri),6,fedagi,d)*nkid
+        elseif(law.ge.2022) then
+          chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+        else
+          chded=0.d0
+        endif
+        taxinc = max(0.d0,taxinc - chded)                                       
+        if(law.le.1990) then                                                    
+         if(mst.eq.2.or.mst.eq.5) then                                          
+           call look(tabm89,taxinc,2,n,statax,1.0d00,-d(2),rt,d)          
+         else if(mst.eq.4.or.mst.eq.7) then                                     
+           call look(tabh89,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)             
+         else if(mst.eq.1) then                                                 
+           call look(tabs89,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)             
+         else                                                                   
+           call look(tabm89,taxinc,2,n,statax,1.0d00,-d(2),rt,d)          
+         endif                                                                  
+        else if(law.ge.1991.and.law.le.2000) then                               
+         if(mst.eq.4.or.mst.eq.7) then                                          
+           call look(tabh91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+         else if(mst.eq.1) then                                                 
+           call look(tabs91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+         else                                                                   
+           tax1 = taxinc * sep                                                  
+           call look(tabm91,tax1,3,n,stat1,1.0d00,0.0d0,rt,d)                
+           statax = stat1/sep                                                   
+         endif                                                                  
+        else if(law.ge.2001.and.law.le.2006) then                               
+         if(mst.eq.4.or.mst.eq.7) then                                          
+           call look(tabh01,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)             
+         else if(mst.eq.1) then                                                 
+           call look(tabs01,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)             
+         else                                                                   
+           tax1 = taxinc * sep                                                  
+           call look(tabm01,tax1,4,n,stat1,1.0d00,0.0d0,rt,d)                
+           statax = stat1/sep                                                   
+         endif                                                                  
+        else if(law.eq.2007) then                                               
+         if(mst.eq.4.or.mst.eq.7) then                                          
+           call look(tabh07,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)             
+         else if(mst.eq.1) then                                                 
+           call look(tabs07,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)             
+         else                                                                   
+           tax1 = taxinc * sep                                                  
+           call look(tabm07,tax1,4,n,stat1,1.0d00,0.0d0,rt,d)                
+           statax = stat1/sep                                                   
+         endif                                                                  
+        else if(law.ge.2008.and.law.le.2013) then                               
+         if(mst.eq.4.or.mst.eq.7) then                                          
+           call look(tabh08,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+         else if(mst.eq.1) then                                                 
+           call look(tabs08,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+         else                                                                   
+           tax1 = taxinc * sep                                                  
+           call look(tabm08,tax1,3,n,stat1,1.0d00,0.0d0,rt,d)                
+           statax = stat1/sep                                                   
+         endif                                                                  
+        else if(law.ge.2014) then                                               
+c flat 5.8% rate for 2014 and 5.75% rate for 2015 and 2016,5.499% for 2017      
+           statax = rt14(law)*taxinc
+        endif                                                                   
+      endif                                                                     
+                                                                                
+c income tax surtax -- 2009-2010                                                
+      if(law.ge.2009.and.law.le.2010) then                                      
+        if(mst.eq.1) then                                                       
+          if(taxinc.gt.60000.and.taxinc.le.150000) statax = 1.02*statax         
+          if(taxinc.gt.150000) statax = 1.03*statax                             
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          if(taxinc.gt.80000.and.taxinc.le.200000) statax = 1.02*statax         
+          if(taxinc.gt.200000) statax = 1.03*statax                             
+        else                                                                    
+          if(taxinc.gt.100000.d0/sep.and.taxinc.le.250000.d0/sep)               
+     &    statax = 1.02*statax                                                  
+          if(taxinc.gt.250000.d0/sep) statax = 1.03*statax                      
+        endif                                                                   
+      endif                                                                     
+      taxbc = statax
+c Credits                                                                       
+      credit = 0.                                                               
+      lcred = 0.                                                                
+      hcred = 0.                                                                
+      wcred = 0.                                                                
+c first credit to be taken, low income credit through 1988.                     
+      if(law.ge.1986.and.law.le.1988) then                                      
+        if(mst.ne.2)then                                                        
+          if(agi.le.5000)lcred=25.                                              
+          if(agi.le.10000.and.agi.gt.5000.)lcred=20.                            
+          if(agi.le.15000.and.agi.gt.10000.)lcred=15.                           
+          statax=max(statax-lcred,0.0d0)                                        
+          credit = credit + lcred                                               
+        else if(mst.eq.2)then                                                   
+          if(yh.le.5000)hcred=25.                                               
+          if(yh.le.10000.and.yh.gt.5000.)hcred=20.                              
+          if(yh.le.15000.and.yh.gt.10000.)hcred=15.                             
+          staxh=max(staxh-hcred,0.0d0)                                          
+          credit = credit + hcred                                               
+          if(yw.le.5000)wcred=25.                                               
+          if(yw.le.10000.and.yw.gt.5000.)wcred=20.                              
+          if(yw.le.15000.and.yw.gt.10000.)wcred=15.                             
+          staxw=max(staxw-wcred,0.0d0)                                          
+          credit = credit + wcred                                               
+        endif                                                                   
+      endif
+c child care credit                                                             
+c 2014+-NC no longer allows a tax credit for child care expenses                
+      chcr=0.                                                                   
+      if(law.ge.1981.and.law.le.1984) then                                      
+        chcr=.07*min(ch*child(law),d(64))                                    
+      else if(law.ge.1985.and.law.le.1989) then                                 
+        chcr=.07*min(ch*child(law),d(64))                                    
+      else if(law.ge.1990.and.law.le.2013) then                                 
+c for 1990 onward for kids under 7 years old % is higher than for kids over 7   
+c Assume kids are over 7 years old                                              
+        if(law.ge.1990.and.law.le.1993) then                                    
+           chcr = min(ch*child(law),d(64))*.1                                
+        else                                                                    
+c Credit for Child and Dependent Care Expenses  for 1994 - 2013                 
+c for head of household                                                         
+           if(mst.eq.4.or.mst.eq.7) then                                        
+             chcr = min(ch*child(law),d(64))*                                
+     &            tablki(tabh94,3,c(2),d)                               
+c for single                                                                    
+           else if(mst.eq.1) then                                               
+             chcr = min(ch*child(law),d(64))*                                
+     &                tablki(tabs94,3,c(2),d)                           
+c for married jointly and separately                                            
+           else                                                                 
+             chcr = min(ch*child(law),d(64))*                                
+     &              tablki(tabm94,3,c(2)*sep,d)                         
+           endif                                                                
+        endif                                                                   
+      endif                                                                     
+      statax = max(0.0d0,statax - chcr)                                         
+      credit = credit + chcr                                                    
+c Credit for solar heating, cooling, or hot water systems                       
+c This credit was repealed in 1992                                              
+      if(law.le.1991) then                                                      
+        ecred = min(1000.0d0,.25*d(38))                                      
+        if(law.le.1988.and.mst.eq.2) then                                       
+            if(staxh.gt.staxw)staxh = max(staxh-chcr,0.0d0)                     
+            if(staxw.ge.staxh)staxw = max(staxw-chcr,0.0d0)                     
+            if(staxh.gt.staxw)staxh = max(staxh-ecred,0.0d0)                    
+            if(staxw.ge.staxh)staxw = max(staxw-ecred,0.0d0)                    
+            statax = staxh+staxw                                                
+            rt = (hrt+wrt)/2.                                                   
+        endif                                                                   
+        statax = max(0.0d0,statax-ecred)                                        
+        credit = credit + ecred                                                 
+      endif                                                                     
+c  Tax Credit for children 1995-2017 repealed in 2018                           
+      chld = 0.                                                                 
+      if(law.ge.1995.and.law.le.2017) then                                      
+        ind = int(filing(mst,1.,2.,3.,4.))                                      
+        if(law.le.2013.and.c(2).lt.ch95(ind)) then                         
+          if(law.ge.1998) then                                                  
+             chld = d(208)*ctc95(law)                                        
+          else                                                                  
+             chld = d(8)*ctc95(law)                                          
+          endif                                                                 
+        endif                                                                   
+        if(law.ge.2014) then                                                    
+          if(c(2).le.chlow(ind)) chld = d(208)*125                      
+          if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
+     &    chld = d(208)*ctc95(law)                                           
+        endif
+        child=min(statax,child)                                                                   
+        statax = max(0.0d0,statax-chld)                                         
+        credit = credit + chld                                                  
+      endif                                                                     
+c Credit for charitable contributions since 1997                                
+c This credit can be claimed ONLY by taxpayers who claim                        
+c the standard deduction on their federal form                                  
+c Credit for Charitable contributions for those who do not itemize their        
+c deductions no longer in 2014                                                  
+      if((law.ge.1997.and.law.le.2013).and.c(26).lt.1.) then               
+         contr = max(0.0d0,d(58)+d(59) - .02*c(2))                   
+         if(law.le.1998) then                                                   
+            contr = .0275*contr                                                 
+         else                                                                   
+            contr = .07*contr                                                   
+         endif
+         contr=min(statax,contr)                                                                  
+         statax = max(0.0d0,statax - contr) 
+         credit = credit + contr                                                
+      endif                                                                     
+c EITC starting 2008 and through 2013                                           
+      earncr = 0.                                                               
+      if(law.ge.2008.and.law.le.2013) earncr = eicr(law) * c(59)           
+c new in  2014 -- no longer State Earned Income Tax Credit                      
+      statax = statax - earncr                                                  
+      credit = credit + earncr      
+      return                                                                    
+      end                                                                       
+      subroutine nctax22(d,c,statax,law)
+c 2024 rt14 from str 8nov2023 page9
+c other values unchanged                                  
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255)                                           
+      dimension rt14(2022:last) 
+      dimension chd22(2,7,3)                                       
+      integer ch,sep,ifile(7)
+      data ifile/1,2,1,3,1,1,3/                                                            
+
+      data chd22/
+     s   20000.d0,3000.d0, 30000.d0,2500.d0,40000.d0,2000.d0,          
+     s   50000.d0,1500.d0, 60000.d0,1000.d0,70000.d0, 500.d0,   
+     s   1.e20,      0.d0,             
+     m   40000.d0,3000.d0, 60000.d0,2500.d0, 80000.d0,2000.d0,          
+     m  100000.d0,1500.d0,120000.d0,1000.d0,140000.d0, 500.d0,   
+     m   1.e20,      0.d0,             
+     h   30000.d0,3000.d0, 45000.d0,2500.d0, 60000.d0,2000.d0,          
+     h   75000.d0,1500.d0, 90000.d0,1000.d0,105000.d0, 500.d0,   
+     h   1.e20,      0.d0/ 
+
+c "income tax rate of" in D-401 instructions           
+      data rt14 /.0499d0,.0475d0,.045d0,.0425d0/         
+
+      rt = 0.                                                                   
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+
+c     AGI                                                                       
+      agi=c(2)-c(79)-d(22)-d(56)                                         
+      agix = max(0.d0,agi)                                                      
+      ch = min(int(d(8)),2)                                                                    
+
+c standard deduction chart in D-401 instructions                                                  
+      if(mst.eq.1) then                                                       
+         stded=12750d0                                                       
+      else if(mst.eq.4.or.mst.eq.7) then                                      
+         stded=19125d0                                                       
+      else                                                                    
+         stded=25500d0/sep                                                   
+      endif                                                                   
+
+c Itemized Deductions                                                           
+c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
+c and are subject to certain limitations.                                       
+      retax =min(10.d3/sep,d(51))
+      xitded=min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
+      xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
+      deduc=max(stded,xitded)                                             
+
+      taxinc = max(0.0d0,c(2)-deduc-d(22)-c(79))                  
+
+c Child Deduction                                                     
+      chded = 0.                                                              
+      mri=ifile(mst)
+      fedagi=max(0.d0,c(2)-.0015)
+      nkid=numlt(18,d)
+      chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+      taxinc = max(0.d0,taxinc - chded)                                       
+      taxbc = rt14(law)*taxinc
+      statax=taxbc
+c Credits                                                                       
+      credit = 0.                                                               
+      return                                                                    
+      end                                                                       

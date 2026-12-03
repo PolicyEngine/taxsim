@@ -1,0 +1,665 @@
+
+      subroutine kstax77(d,c,statax,law)                                  
+c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
+c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
+      implicit double precision (A-H,O-Z)          
+      parameter(last=2025,las=1)                             
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/temp/ct                    
+      common/mrhc/mrh                                        
+      dimension tab(2,8),                                                       
+     & tabs88(2,2), tabj88(2,2)                                                 
+      dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),             
+     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:last)                    
+      dimension tab13(2,2),tab14(2,2),tab15(2,2),tab17(2,3),tab18(2,3)          
+      dimension tab24(2,2,2,2024:last)
+      dimension socmax(1977:1997),selfmx(1977:1997)                             
+      dimension d(255),c(255),xmp(1977:last),child(2,11)                
+      dimension ftabm(2,4), ftabs(2,5)                                          
+      dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
+      dimension aifstd(2021:last)            
+      dimension prc(2008:last),hyprc(2008:last),prop(1997:last),                
+     & hom08(2,22), hom98(2,23),pt(1997:last)                                   
+      double precision fedded,fedtax                                            
+      integer sep                                                               
+      logical in
+      data pt/10*600.d0,18*700.d0,las*700.d0/                                              
+      data prc/3*.45d0,14*.75d0,las*.75d0/                                                
+      data hyprc/16800.d0,2*17500.d0,17700.d0,18200.d0,18600.d0,                
+     &           18900.d0,  19100.d0,19200.d0,19500.d0,19800.d0,                
+     &           20300.d0,  20700.d0,20900.d0,22000.d0,23700d0,
+     4           24974d0,25380d0/                                  
+      data prop/7*25001.d0,26301.d0,27001.d0,28001.d0,29101.d0,                 
+     &              29701.d0,31301.d0,30801.d0,31201.d0,32401.d0,               
+     &              32901.d0,33401.d0,34001.d0,34101.d0,34451.d0,               
+     &              35000.d0,35700.d0,36300.d0,36600.d0,37750.d0,
+     3              40050d0,42212d0,43389d0/                        
+      data hom08/                                                               
+     &          6000.0d0, 1.0d0 , 7000.0d0, .96d0,  8000.0d0, .92d0,            
+     &          9000.0d0,  .88d0,10000.0d0, .84d0, 11000.0d0, .80d0,            
+     &         12000.0d0,  .76d0,13000.0d0, .72d0, 14000.0d0, .68d0,            
+     &         15000.0d0,  .64d0,16000.0d0, .60d0, 17000.0d0, .55d0,            
+     &         18000.0d0,  .50d0,19000.0d0, .45d0, 20000.0d0, .40d0,            
+     &         21000.0d0,  .35d0,22000.0d0, .30d0, 23000.0d0, .25d0,            
+     &         24000.0d0,  .20d0,25000.0d0, .15d0, 26000.0d0, .10d0,            
+     &             1.e20,  .05d0/                                               
+      data hom98/                                                               
+     &          3001.0d0, 1.0d0 , 4001.0d0, .88d0,  5001.0d0, .84d0,            
+     &          6001.0d0,  .8d0 , 7001.0d0, .76d0,  8001.0d0, .72d0,            
+     &          9001.0d0,  .68d0,10001.0d0, .64d0, 11001.0d0, .60d0,            
+     &         12001.0d0,  .56d0,13001.0d0, .52d0, 14001.0d0, .48d0,            
+     &         15001.0d0,  .44d0,16001.0d0, .40d0, 17001.0d0, .36d0,            
+     &         18001.0d0,  .32d0,19001.0d0, .28d0, 20001.0d0, .24d0,            
+     &         21001.0d0,  .20d0,22001.0d0, .16d0, 23001.0d0, .12d0,            
+     &         24001.0d0,  .08d0,    1.e20, .04d0/                              
+      data aifit/.7d0,.65d0,4*.5d0,.75d0,5*1.d0,las*1.d0/                                
+      data aifstd/3*1.0d0,1.03d0,1.06/
+      data agimax/                                                              
+     &           5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,                     
+     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,                     
+     &           2*17500.0d0,18350.0d0,12*30615.0d0,las*30615.d0/                             
+      data food/ 5*30.0d0,3*36.0d0,37.0d0, 38.0d0,39.0d0,                       
+     &             41.0d0,2*45.0d0,47.0d0,12*125.0d0,las*125.d0/                            
+c EIC rate 1998+                                                                
+      data eicr/                                                                
+     &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0,12*.17d0,las*.17d0/         
+      data aif  /   1.0d0, 1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,            
+     &          1.17950d0, 1.2120d0 ,  1.2450d0, 1.2660d0, 1.28950d0,           
+     &          1.32950d0, 1.3730d0 ,  1.3950d0, 1.4270d0, 1.45950d0,           
+     &          1.5050d0, 1.5640d0,    1.59950d0,  1.6680d0 /                   
+      data tab /                                                                
+     &          2000.0d0, 2.0d0,   3000.0d0, 3.5d0,  5000.0d0, 4.0d0,           
+     &          7000.0d0, 5.0d0,  10000.0d0, 6.5d0, 20000.0d0, 7.5d0,           
+     &         25000.0d0, 8.5d0,      1.e20, 9.0d0 /                            
+      data tabs88/                                                              
+     &            27500.0d0, 4.8d0,   1.e20, 6.1d0/                             
+      data tabj88/                                                              
+     &            35000.0d0, 4.05d0,  1.e20, 5.3d0/                             
+      data tabs90/                                                              
+     &            27500.0d0, 4.50d0,   1.e20, 5.95d0/                           
+      data tabj90/                                                              
+     &            35000.0d0, 3.65d0,  1.e20, 5.15d0/                            
+      data tabs92/                                                              
+     &            20000.0d0, 4.4d0, 30000.0d0, 7.5d0,  1.e20,  7.75d0/          
+      data tabj92/                                                              
+     &            30000.0d0, 3.5d0, 60000.0d0, 6.25d0, 1.e20,  6.45d0/          
+      data tabs97/                                                              
+     &            20000.0d0, 4.1d0, 30000.0d0, 7.50d0, 1.e20,  7.75d0/          
+      data tabs98/                                                              
+     &            15000.0d0, 3.5d0, 30000.0d0, 6.25d0, 1.e20,  6.45d0/          
+      data tab13/ 15000.0d0, 3.0d0, 1.e20, 4.9d0 /                              
+      data tab14/ 15000.0d0, 2.7d0, 1.e20, 4.8d0 /                              
+      data tab15/ 15000.0d0, 2.7d0, 1.e20, 4.6d0 /                              
+      data tab17/ 15000.0d0, 2.9d0, 30000.0d0, 4.90d0, 1.e20, 5.2d0/            
+      data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
+c  tab24(limeinxyz,incomebracket,filetype,year)
+      data tab24/ 
+     4 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
+     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
+      data ftabm/                                                               
+     &            20000.0d0, 4.75d0, 35000.0d0,5.0d0, 45000.0d0, 8.5d0,         
+     &                1.e20, 8.75d0/                                            
+      data ftabs/                                                               
+     &             2000.0d0, 4.75d0, 10000.0d0,5.6d0, 20000.0d0,5.75d0,         
+     &            30000.0d0, 8.50d0,     1.e20,8.75d0/                          
+      data xmp/2*750.0d0,9*1000.0d0,1950.0d0,9*2000.0d0,27*2250.0d0,
+     & las*2250.d0/            
+      data child/                                                               
+     &         5000.0d0, 1.0d0,  6000.0d0, .9d0,  7000.0d0, .8d0,               
+     &         8000.0d0, .7d0 ,  9000.0d0, .6d0, 10000.0d0, .5d0,               
+     &        11000.0d0, .4d0 , 12000.0d0, .3d0, 13000.0d0, .2d0,               
+     &        14000.0d0, .1d0 ,     1.e20, .0d0/                                
+      data socmax/                                                              
+     &         965.25d0, 1070.8d0, 1403.8d0, 1587.7d0, 1975.05d0,               
+     &        2170.8d0 , 2391.9d0, 2532.6d0, 13*1.e20/                          
+      data selfmx/                                                              
+     &         1303.5d0, 1433.7d0 , 1854.9d0, 2097.9d0,  2405.7d0,              
+     &         3029.4d0, 3337.95d0, 4271.4d0, 13*1.e20/                        
+      rt=0.                                                                     
+      mst = int(d(2))                                                        
+      txp = 1                                                                   
+      if(mst.eq.2) txp = 2                                                      
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+      fagi = c(2) -.002d0
+      agi=fagi-d(22)  
+      if(law.le.1987)agi=agi-xjobs(d,law)                                    
+
+      if(law.eq.2007.and.c(2).le.50000d0) then
+         agi=agi-c(79)
+      elseif(in(law,2008,2023).and.c(2).le.75000d0) then 
+         agi=agi-c(79)
+      elseif(law.ge.2024) then
+         agi=agi-c(79) 
+      endif
+
+c 2013-2016 Schedule S Part A -- income modifications                           
+      if(law.ge.2013.and.law.le.2016) then                                      
+        agi = agi + .5*c(175) - c(8) - d(17) - d(21)            
+      endif                  
+c Standard Deduction                                                            
+      if(law.le.1987) then                                                      
+        if(mst.ne.2.and.mst.ne.3.and.mst.ne.6) then                             
+          stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
+        else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then                          
+          stded=twn(.16*agi,2100.d0/sep,2800.d0/sep)                            
+        endif                                                                   
+      else if(in(law,1988,1997)) then                                 
+        stded=filing(mst,3000.,5000.,4400.,2500.)                               
+        xstd=d(9)+d(10)                                                   
+        xstd=xstd*sorm(mst,750.0d0,600.0d0)                                     
+        stded=stded+xstd                                                        
+      else if(in(law,1998,2020)) then                                                 
+        stded = filing(mst,3000.,6000.,4500.,3000.)                             
+        if(law.ge.2013.and.law.le.2020)                                         
+     &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
+      elseif(law.ge.2021) then
+        stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
+c Standard Deduction for Dependents                                             
+        if(d(105).gt.0.) stded = min(stded,max(500.0d0,c(37)))          
+c Standard Deduction for People 65 or Older and/or Blind                        
+        nxstd = int(d(9)+d(10))                                           
+        xstd = nxstd*sorm(mst,850.0d0,700.0d0)                                  
+        stded = stded+xstd                                                      
+      endif                                                                     
+c Federal tax deduction                                                         
+c the $5000/$10000 special tax limitation on the federal tax income deduction   
+c expired on December 31,1984.                                                  
+c in 1987 all taxpayers are allowed to deduct their federal income tax          
+      fedtax=max(0.0d0,c(1))                                               
+      if(law.le.1982.or.(law.ge.1987.and.law.le.1988)) then                     
+        fedded=fedtax                                                           
+      else if(law.eq.1983.or.law.eq.1984) then                                  
+        if(fedtax.le.5000.*d(7)) then                                        
+           fedded=fedtax                                                        
+        else if(fedtax.gt.5000*d(7).and.fedtax.le.10000*d(7)) then        
+           fedded=5000.*d(7)                                                 
+        else                                                                    
+           fedded=.5*fedtax                                                     
+        endif                                                                   
+      else if(law.ge.1985.and.law.le.1986) then                                 
+        fedded=fedtax*max(agi,0.0d0)/max(c(2),1.0d0)                       
+      else if(law.ge.1989) then                                                 
+        fedded=0.                                                               
+      endif                                                                     
+c Itemized Deductions                                                           
+c if you did not itemize your deductions on your federal return,                
+c you must take the stded on your Kansas return(through 2020)                   
+      xitded = 0.                                                               
+      ag = max(0.0d0,agi)                                                       
+      if(c(26).gt.0.and.law.le.2020) then                                  
+        if(law.le.1987) then                                                    
+          edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
+          soc=twn(socsec(d,c,law),0.0d0,socmax(law)*d(7))            
+          addtx=twn(c(175)+d(44),0.0d0,selfmx(law)*d(7))             
+          xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         
+          if(law.ge.1979.and.law.le.1986)                                       
+     &      xitded=xitded+min(c(25),100.*d(7))                          
+        else if(law.ge.1988.and.law.le.1990) then                               
+          xitded=max(0.d0,c(24)-d(50))                                  
+        else if(law.ge.1991.and.law.le.2009) then                               
+          if(c(2).le.100000.*aif(law)/sep) then                            
+             xitded=max(0.d0,c(24)-d(50))                               
+          else                                                                  
+             fline3 = max(0.0d0,                                                
+     &  c(24)-c(20)-max(d(61)-.1*ag,0.0d0))                        
+             if(fline3.gt.0.) then                                              
+               fline9 = min(.03*max(c(2)-100000.*aif(law),0.0d0),          
+     &           .8 *fline3)                                                    
+               sline1 = fline9/fline3                                           
+c fline3,fline9 - lines 3 and 9 of the federal it.ded. worksheet                
+c sline1        - the first line of the state it. ded. worksheet                
+               xitded = max(0.d0,c(24) -d(50)*(1-sline1))               
+             else                                                               
+               xitded=max(0.d0,c(24)-d(50))                             
+             endif                                                              
+          endif                                                                 
+        else if(law.ge.2010.and.law.le.2012) then                               
+             xitded = max(c(24)-d(50),0.0d0)                            
+        else if(law.ge.2013.and.law.le.2017) then                               
+             xitded = aifit(law)*                                               
+     &       max(c(30)-d(50)-c(23),0.0d0)                          
+     &    + c(23)                                                          
+                                                                                
+        else if(law.ge.2018) then                                               
+          txpaid = d(51)+d(54)                                            
+          xitded = aifit(law)*(c(20)+txpaid+d(56))+c(23)           
+        endif                                                                   
+      endif                                                                     
+      if(law.ge.2021) then                                                      
+        edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
+        xitded = edical + d(51)+d(54)+c(23)+d(56)                 
+      endif                                                                     
+      deduc=max(stded,xitded)                                                   
+
+c Exemptions                                                                    
+      if(law.le.2023) then
+         exemps = c(68)                                                       
+         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
+         exemp = exemps*xmp(law)
+      elseif(law.ge.2024) then
+         exemp=9180d0*d(7)+2320d0*d(8)
+         if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
+      endif                                                   
+
+c Taxable Income                                                                
+      taxinc=max(0.0d0,agi-deduc-exemp-fedded)
+c Calculation of Tax                                                            
+      if (law.le.1987) then                                                     
+       call look(tab,taxinc,8,n,statax,1.0d00,-d(2),rt,d)                 
+      else if(law.eq.1988.or.law.eq.1989)then                                   
+       if(mst.ne.2)                                                             
+     &  call look(tabs88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
+       if(mst.eq.2)                                                             
+     &  call look(tabj88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
+      else if(law.eq.1990.or.law.eq.1991) then                                  
+       if(mst.ne.2)                                                             
+     &  call look(tabs90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
+       if(mst.eq.2)                                                             
+     &  call look(tabj90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
+      else if(law.ge.1989.and.law.le.1991) then                                 
+c if claiming a deduct for fed inc tax....only lasts through 1991               
+        taxy=max(0.0d0,taxinc-fedtax)                                           
+        if(mst.ne.2)                                                            
+     &   call look(ftabs,taxy,5,n,ftax,1.0d00,0.0d0,rt,d)                    
+        if(mst.eq.2)                                                            
+     &   call look(ftabm,taxy,4,n,ftax,1.0d00,0.0d0,rt,d)                    
+        statax=min(statax,ftax)                                                 
+      else if(law.ge.1992.and.law.le.2012) then                                 
+        if(mst.ne.2) then                                                       
+           if(law.le.1996) then                                                 
+             call look(tabs92,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)           
+           else if(law.eq.1997) then                                            
+             call look(tabs97,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)           
+           else if(law.ge.1998) then                                            
+             call look(tabs98,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)           
+           endif                                                                
+        else                                                                    
+           call look(tabj92,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+        endif                                                                   
+      else if(law.eq.2013) then                                                 
+       call look(tab13,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
+      else if(law.eq.2014) then                                                 
+       call look(tab14,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
+      else if(law.eq.2015.or.law.eq.2016) then                                  
+       call look(tab15,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
+       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
+       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
+      else if(law.eq.2017) then                                                 
+       call look(tab17,taxinc,3,n,statax,1.0d00,-d(2),rt,d)               
+       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
+       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
+      else if(in(law,2018,2023)) then                                                 
+       call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
+          if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
+          if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
+      elseif(law.ge.2024) then 
+       call look(tab24(1,1,im1(d(7)),law),
+     &      taxinc,2,n,statax,1d0,0d0,rt,d)                          
+          if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
+          if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
+      endif                                                                     
+      taxbc=statax
+
+c Credits                                                                       
+c child care credit                                                             
+      chcr = 0.d0                                                               
+      chcare = c(53)
+      if(law.le.1987) then                                                      
+         chcr=chcare*tablki(child,11,agi,d)                                  
+      else if((law.ge.1988.and.law.le.2012)) then                
+         chcr=.25*chcare                                                        
+      else if(in(law,2013,2018)) then 
+         chcr=0d0
+      else if(law.eq.2019) then                                                 
+         chcr=.1875*chcare
+      elseif(in(law,2020,2023)) then
+         chcr=.25d0*chcare
+      elseif(law.ge.2024) then
+         chcr=.5d0*chcare                                                      
+      endif                                                                     
+
+c federal and kansas solar energy credits expire after 1986, but                
+c carryover should still be counted by d(38)                                 
+c the credit was limited to $1500. per dwelling for tax years 1984 and 1985     
+c the solar energy credit expired as December 31,1985                           
+      if(law.le.1979) then                                                      
+         encred=min(1000.0d0,d(38))                                          
+      else if(law.ge.1980.and.law.le.1985) then                                 
+         encred=min(1500.0d0,d(38))                                          
+      else                                                                      
+         encred=0.                                                              
+      endif                                                                     
+
+c Homestead and Food Sales Tax                                                  
+c food credit                                                                   
+      pcred=0                                                                   
+      if(law.eq.1977.or.law.eq.1978) then                                       
+        if(law.eq.1977) then                                                    
+           bound=8150.                                                          
+        else                                                                    
+           bound=9200.                                                          
+        endif                                                                   
+        if(d(159).le.bound) then                                             
+         pr1=d(51)+.12*d(160)                                             
+         if(d(159).le.3400.) then                                            
+            pcred = pr1                                                         
+         else if(d(159).gt.3400) then                                        
+            if(d(159).le.4200.) then                                         
+               claw =max(0.0d0,(d(159)-3400.)*.02)                           
+            else if(d(159).gt.4200.and.d(159).le.4600.)then               
+               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
+            else                                                                
+               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
+            endif                                                               
+            pcred=max(0.0d0,min(395.0d0,pr1-claw))                              
+c            if(pcred.lt.5.) pcred=0.                                           
+         endif
+        endif                                                                   
+c formulas interpolate the table in the booklet                                 
+      else if(law.ge.1979.and.law.le.1988.and.d(159).le.12800.)then          
+         pr1=d(51)+.15*d(160)                                             
+         if(d(159).le.3400.) then                                            
+            pcred = pr1                                                         
+         else if(d(159).gt.3400) then                                        
+            if(d(159).le.3500.) then                                         
+               claw =max(0.0d0,(d(159)-3400.)*.01)                           
+            else if(d(159).gt.3500.and.d(159).le.4000.)then               
+               claw = 1. + max(0.0d0,(d(159)-3500.)*.02)                     
+            else if(d(159).gt.4000.and.d(159).le.4600.)  then             
+               claw = 11.+ max(0.0d0,(d(159)-4000.)*.03)                     
+            else if(d(159).gt.4600.and.d(159).le.8600.)  then             
+               claw = 29.+ max(0.0d0,(d(159)-4600.)*.04)                     
+            else                                                                
+               claw = 189.+ max(0.0d0,(d(159)-8600.)*.05)                    
+            endif            
+c            pcred=max(0.0d0,min(395.0d0,int(pr1/5)*5.)-claw)                   
+c using int doesn't give us a monotone function                                 
+            pcred=max(0.0d0,min(395.0d0,pr1)-claw)                              
+c            if(pcred.lt.5.) pcred=0.                                           
+         endif                                                                  
+      else if(law.ge.1989.and.law.le.1994.and.d(159).le.15000.)then          
+         pr1=d(51)+.15*d(160)                                             
+         if(d(159).le.3400.) then                                            
+            pcred = pr1                                                         
+         else if(d(159).gt.3400) then                                        
+            if(d(159).le.4200.) then                                         
+               claw =max(0.0d0,(d(159)-3400.)*.02)                           
+            else if(d(159).gt.4200.and.d(159).le.4600.)  then             
+               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
+            else                                                                
+               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
+            endif                                                               
+c            pcred=max(0.0d0,min(490.0d0,int(pr1/10)*10.)-claw)                 
+            pcred=max(0.0d0,min(490.0d0,pr1)-claw)                              
+c            if(pcred.lt.5.) pcred=0.                                           
+         endif                  
+c Homestead refund                                                              
+      else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
+         pr1=d(51)+.15*d(160)                                             
+         if(d(159).le.3400.) then                                            
+            pcred = pr1                                                         
+         else if(d(159).gt.3400) then                                        
+            if(d(159).le.4200.) then                                         
+               claw =max(0.0d0,(d(159)-3400.)*.02)                           
+            else if(d(159).gt.4200.and.d(159).le.4600.)  then             
+               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
+            else                                                                
+               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
+            endif                                                               
+c            pcred=max(0.0d0,min(590.0d0,int(pr1/10)*10.)-claw)                 
+            pcred=max(0.0d0,min(590.0d0,pr1)-claw)                              
+c            if(pcred.lt.5.) pcred=0.                                           
+         endif               
+      else if(law.ge.1997) then                                                 
+c Kansas provides a homestead refund                                            
+         if(law.le.2007) then                                                   
+            ptax = min(pt(law),d(51)+.2*d(160))                           
+         else if(law.ge.2008.and.law.le.2012) then                              
+            ptax = min(pt(law),d(51)+.15*d(160))                          
+         else                                                                   
+            ptax = min(pt(law),d(51))                                        
+         endif                                                                  
+         if(law.le.2005) then                                                   
+            hhy = hy                                                            
+         else                                                                   
+            hhy = agi + c(59) + .5*d(91)                                
+         endif                                                                  
+         pmax = prop(law)
+         if(hhy.lt.pmax) then                                                   
+           if(law.le.2004) pcred = ptax*tablki(hom98,23,hhy,d)               
+           if(in(law,2005,2006)) pcred = ptax*tablki(hom08,22,hhy,d)               
+         endif               
+c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
+c Claimants who receive this property tax refund cannot claim a Homestead refund
+c removed because we don't know if house value is <$350,000
+c         if(d(9).gt.0.d0.and.d(51).gt.0.d0.and.law.ge.2008) then          
+c           if(hy.lt.hyprc(law)) pcred = prc(law)*d(51)                       
+c         endif                                                                  
+      endif                                                                     
+c Kansas food sales tax refund                                                  
+      fd=0.                                                                     
+      if(law.le.1985) then                                                      
+       if(d(159).le.10000.)                                                  
+     &      fd=20.*twn(d(9)+d(10),0.0d0,d(7)+d(8))                  
+      else if(law.ge.1986.and.law.le.1997) then                                 
+       if(d(159).lt.5000.)                                                   
+     &      fd=40.+30.*(d(7)+d(8)-1.)                                     
+       if(d(159).ge.5000..and.d(159).lt.10000.)                           
+     &      fd=30.+25.*(d(7)+d(8)-1.)                                     
+       if(d(159).ge.10000..and.d(159).le.13000.)                          
+     &      fd=20.+15.*(d(7)+d(8)-1.)                                     
+      else if(in(law,1998,2024)) then              
+         kids = int(d(8) + d(9) + d(10))
+         elders = 0
+         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+         if(kids.gt.0.or.elders.gt.0) then
+            if(law.le.2012) then
+               if(agi.le.agimax(law)) then
+                  fd = 2*food(law)*exemps
+               else if(agi.le.2*agimax(law)) then
+                  fd = food(law)*exemps
+               endif
+            else if(law.ge.2013) then
+               if(c(2).le.agimax(law)) then
+                  hoh = 0
+c                  if(mst.eq.4) hoh = 1
+                  fd = food(law) * (c(68) + hoh)
+               endif
+            endif
+         endif
+
+      endif                                                                     
+c Earned Income Credit  - new in 1998                                           
+c Kansas allows a State Earned Income Credit based on                           
+c a percentage of the federal EIC                                               
+c partial refundability of eic is gotten wrong.
+
+      earncr = 0.
+      if(law.ge.1998) earncr = eicr(law) * c(59)
+      if(earncr.gt.0) then 	
+         x4=earncr-(taxbc-min(taxbc,chcr))
+         if(x4.ge.0) then 
+            eicno=taxbc-chcr
+            eicref=x4
+         else
+            eicno=earncr
+            eicref=0
+         endif
+      else
+         x4=0
+         eicno=0
+         eicref=0
+      endif
+      credno=min(statax,chcr+encred+pcred+fd+eicno)
+      if(law.le.2012) then
+         statax = statax-credno
+      else if(law.ge.2013) then
+        statax = statax-credno-eicref
+         credit=credno+eicref
+      endif
+      rebate=0.d0                                                                          
+      return                                                                    
+      end                                                                       
+      subroutine kstax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2022) then
+         call kstax77(d,c,statax,law)
+      else
+         call kstax23(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine kstax23(d,c,statax,law)                                  
+c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
+      implicit double precision (A-H,O-Z)          
+      parameter(last=2025,las=1)                             
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension tab18(2,3)          
+      dimension tab24(2,2,2,2024:last)
+      dimension d(255),c(255)                
+      dimension aifstd(2023:last)            
+      dimension hyprc(2023:last),prop(2023:last)
+      double precision fedded,fedtax                                            
+      integer sep                                                               
+      logical in
+      data hyprc/  
+     3 23700d0,24974d0,25380d0/                                  
+      data prop/
+     3 40050d0,42212d0,43389d0/                        
+      data aifstd/1.0d0,1.03d0,1.03/
+
+      data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
+
+c  tab24(limeinxyz,incomebracket,filetype,year)
+      data tab24/ 
+     4 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
+     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
+
+      dimension hom08(2,22)
+      data hom08/
+     &          6000.0d0, 1.0d0 , 7000.0d0, .96d0,  8000.0d0, .92d0,
+     &          9000.0d0,  .88d0,10000.0d0, .84d0, 11000.0d0, .80d0,
+     &         12000.0d0,  .76d0,13000.0d0, .72d0, 14000.0d0, .68d0,
+     &         15000.0d0,  .64d0,16000.0d0, .60d0, 17000.0d0, .55d0,
+     &         18000.0d0,  .50d0,19000.0d0, .45d0, 20000.0d0, .40d0,
+     &         21000.0d0,  .35d0,22000.0d0, .30d0, 23000.0d0, .25d0,
+     &         24000.0d0,  .20d0,25000.0d0, .15d0, 26000.0d0, .10d0,
+     &             1.e20,  .05d0/
+
+      rt=0.                                                                     
+      mst = int(d(2))                                                        
+      txp = 1                                                                   
+      if(mst.eq.2) txp = 2                                                      
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+      agi=c(2)-d(22)
+      if(law.le.2023.and.c(2).le.75000d0) then 
+         agi=agi-c(79)
+      elseif(law.ge.2024) then
+         agi=agi-c(79) 
+      endif
+
+c Standard Deduction                                                            
+      stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
+      if(d(105).gt.0.) stded = min(stded,max(500.0d0,c(37)))          
+      nxstd = int(d(9)+d(10))                                           
+      xstd = nxstd*sorm(mst,850.0d0,700.0d0)                                  
+      stded = stded+xstd                                                      
+
+c Itemized Deductions                                                           
+c if you did not itemize your deductions on your federal return,                
+c you must take the stded on your Kansas return(through 2020)                   
+      agix = max(0.0d0,agi)                                                       
+      edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
+      xitded = edical + d(51)+d(54)+c(23)+d(56)                 
+      deduc=max(stded,xitded)                                                   
+
+c Exemptions                                                                    
+      if(law.le.2023) then
+         exemps = c(68)                                                       
+         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
+         exemp = exemps*2250
+      elseif(law.ge.2024) then
+         exemp=9180d0*d(7)+2320d0*d(8)
+         if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
+      endif                                                   
+c Taxable Income                                                                
+      taxinc=max(0.0d0,agi-deduc-exemp)
+
+c Calculation of Tax                                                            
+      if(law.eq.2023) then                                                 
+         call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
+         if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
+         if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
+      elseif(law.ge.2024) then 
+         id7=max(1d0,d(7))
+         call look(tab24(1,1,id7,law),taxinc,2,n,statax,1d0,0d0,rt,d)                          
+      endif                                                                     
+      taxbc=statax
+
+c Credits                                                                       
+
+c child care credit                                                             
+      chcr = 0.d0                                                               
+      chcare = c(53)
+      if(law.eq.2023) then
+         chcr=.25d0*chcare
+      elseif(law.ge.2024) then
+         chcr=.5d0*chcare                                                      
+      endif                                                                     
+
+c Homestead and Food Sales Tax                                                  
+      pcred=0                                                                   
+c Kansas provides a homestead refund 
+c removed because we don't know that house value<$350,000
+c      if(d(205).ge.55.or.d(206).ge.55) then  
+c         ptax=min(700d0,d(51))
+c         hhy=agi+c(59)+.5*d(91)
+c         pmax = prop(law)
+c         if(hhy.lt.pmax) then                                                   
+c            pcred = ptax*tablki(hom08,22,hhy,d)               
+c         endif                                                      
+c      endif
+c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
+c Claimants who receive this property tax refund cannot claim a Homestead refund
+      if(d(9).gt.0.d0.and.d(51).gt.0.d0) then          
+         if(hy.lt.hyprc(law)) pcred = .75*d(51)                       
+      endif                                                                  
+
+c Kansas food sales tax refund                                                  
+      fd=0.                                                                     
+      if(law.le.2024) then              
+         kids = int(d(8) + d(9) + d(10))
+         elders = 0
+         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+         if(kids.gt.0.or.elders.gt.0) then
+            if(c(2).le.30615) then
+               fd = 125*c(68)
+            endif
+         endif
+      endif 
+                                                                    
+c Earned Income Credit 
+c partial refundability of eic is gotten wrong.
+
+      earncr = .17*c(59)
+      credit = chcr + pcred + fd + earncr
+
+c KS EITC is only partially refundable in 2013+
+c KS Food Sales Tax Credit is non-refundable in 2013+
+      xnoref_eitc = min(earncr, max(0.d0, statax - chcr))
+      ref_eitc = earncr - xnoref_eitc
+      statax = max(0.d0, statax - chcr - xnoref_eitc - fd)
+      statax = statax - ref_eitc
+      rebate=0.d0                                                                          
+      return                                                                    
+      end                                                                       

@@ -1,0 +1,685 @@
+       double precision function amt_ia(xitded,stded,taxinc,ptax,btax,
+     &                                 alt1,alt2,rate)
+      implicit double precision (A-H,O-Z)
+      if(xitded.gt.stded) then
+         ainc = taxinc + ptax
+      else
+         ainc = taxinc
+      endif
+      if(ainc.gt.alt2) then
+         exc = max(0.0d0,alt1-0.25*(ainc-alt2))
+      else
+         exc = alt1
+      endif
+      amt_ia = max(0.0d0,rate*(ainc-exc)-btax)
+      return
+      end
+      subroutine iatax77(d,c,statax,law)                                  
+      implicit double precision (A-H,O-Z)
+      parameter(last=2024)                                       
+      common/nreccom/nrec
+      common/mrhc/mrh
+      common/trate/trate(1960:last)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension tab(2,13),tab87(2,9),tab98(2,9),tab19(2,9),                     
+     &chcr90(2,8),chcr93(2,6),chcr06(2,7),chcr21(2,7),
+     &eicr(1977:2022,2)                     
+      dimension aif(1977:2022),xmp(1977:2022)                                   
+      dimension alt1(7),alt2(7),rat(1985:2022)                                  
+      dimension d(255),c(255),stnd(1977:2022,3)                         
+     &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
+      dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
+      dimension dedbf(2019:2022)
+      data dedbf/2*.25d0,.5d0,.75d0/
+      integer sep                                                               
+      logical in,sepcmb
+      dimension qbifrac(2019:2024)
+      data qbifrac/.25,.25,.5,.75,.75,.75/
+      data exyr/21*.0898,3*.0853,.0853d0/                                               
+      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,               
+     & 3*1.0d0,1.d0 /                                                                
+      data aif92/                                                               
+     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                  
+     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                  
+     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,                  
+     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                  
+      data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0, .89d0/              
+      data pen /    3*3000.0d0,3*5000.0d0,21*6000.0d0,6000.d0/                          
+      data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,              
+     &              17500.0d0,  26000.0d0 /                                     
+      data alt2 /  112500.0d0, 150000.0d0,  75000.0d0,2*112500.0d0,             
+     &              75000.0d0, 112500.0d0 /                                     
+      data rat/.09d0,12*.075d0,.068d0,22*.067d0,.064d0,.064d0/                        
+      data eicr /13*1.e20, 20264.0d0 , 21250.0d0, 22370.0d0, 23050.0d0,         
+     1           28*1.e20,1.e20,                                                      
+     2           13*0.d0,.05d0,  .06d0,  15*.065d0,6*.07d0,              
+     2            .14d0 ,8*.15d0,.15d0/                                               
+      data tab /  1000.0d0,   .5d0,  2000.0d0, 1.25d0, 3000.0d0, 2.75d0,        
+     &            4000.0d0,  3.5d0,  7000.0d0, 5.0d0 , 9000.0d0, 6.0d0 ,        
+     &           15000.0d0,  7.0d0, 20000.0d0, 8.0d0 ,25000.0d0, 9.0d0 ,        
+     &           30000.0d0, 10.0d0, 40000.0d0,11.0d0 ,75000.0d0,12.0d0 ,        
+     &               1.e20, 13.0d0/                                             
+      data tab87/ 1000.0d0,  .4d0 ,  2000.0d0,  .8d0,  4000.0d0,2.7d0,          
+     &            9000.0d0, 5.0d0 , 15000.0d0, 6.8d0, 20000.0d0,7.2d0,          
+     &           30000.0d0, 7.55d0, 45000.0d0, 8.8d0,     1.e20,9.98d0/         
+c in 1998 tax rate was reduced on 10%                                           
+      data tab98/ 1000.0d0,  .36d0, 2000.0d0, .72d0,  4000.0d0,2.43d0,          
+     &            9000.0d0, 4.5d0 ,15000.0d0,6.12d0, 20000.0d0,6.48d0,          
+     &           30000.0d0, 6.8d0 ,45000.0d0,7.92d0,     1.e20,8.98d0/          
+c in 2019 tax rate was reduced                                                  
+      data tab19/ 1000.0d0,  .33d0, 2000.0d0, .67d0,  4000.0d0,2.25d0,          
+     &            9000.0d0, 4.14d0 ,15000.0d0,5.63d0,20000.0d0,5.96d0,          
+     &           30000.0d0, 6.25d0 ,45000.0d0,7.44d0,    1.e20,8.53d0/          
+      data chcr90/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,          
+     &            35000.0d0, .50d0, 40000.0d0, .40d0, 45000.0d0,.30d0,          
+     &            50000.0d0, .20d0,     1.e20,  .10d0/                          
+      data chcr93/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,          
+     &            35000.0d0, .50d0, 40000.0d0, .40d0,     1.e20,.0d0/           
+      data chcr06/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,          
+     &            35000.0d0, .50d0, 40000.0d0, .40d0, 45000.0d0,.30d0,          
+     &                1.e20, .0d0/                                              
+      data chcr21/10000.0d0, .75d0, 20000.0d0, .65d0, 25000.0d0,.55d0,          
+     &            35000.0d0, .50d0, 40000.0d0, .40d0, 90000.0d0,.30d0,          
+     &                1.e20, .0d0/                                              
+      data xmp/2*10.0d0,11.0d0,12.0d0,13.0d0,14.0d0,12*15.0d0,                  
+     &        27*40.0d0,40.d0/                                                        
+      data aif/                                                                 
+     &         2*1.0d0  , 8*1.023d0, 2*1.0d0, 1.016d0, 1.038d0,                 
+     &         4*1.060d0,   1.068d0, 1.089d0, 1.112d0, 1.136d0,                 
+     &           1.148d0,   1.162d0, 1.185d0, 1.211d0, 1.224d0,                 
+     &           1.242d0,   1.269d0, 1.30d0 , 1.343d0, 1.379d0,                 
+     &           1.407d0,   1.428d0, 1.439d0, 1.469d0, 1.494d0,                 
+     &           1.515d0,   1.539d0, 1.554d0, 1.573d0, 1.598d0,                 
+     &           1.638d0,   1.638d0, 1.676d0, 1.743d0/                                   
+      data stnd/ 2*.10d0,    8*.150d0,  35*1.0d0,1.d0,  
+     s         2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,          
+     i           1310.0d0,   1330.0d0,   1340.0d0, 1360.0d0, 1380.0d0,          
+     n           1410.0d0,   1440.0d0,   1460.0d0, 1470.0d0, 1500.0d0,          
+     g           1540.0d0,   1550.0d0,   1580.0d0, 1610.0d0, 1650.0d0,          
+     l           1700.0d0,   1750.0d0,   1780.0d0, 1810.0d0, 1830.0d0,          
+     e           1860.0d0,   1900.0d0,   1920.0d0, 1950.0d0, 1970.0d0,          
+     &           2000.0d0,   2030.0d0,   2080.0d0, 2110.0d0, 2130.0d0,          
+     &           2210.d0,
+     m         2*1000.0d0, 8*3000.0d0, 3*3030.0d0, 3100.0d0, 3160.0d0,          
+     a           3220.0d0,   3270.0d0,   3310.0d0, 3350.0d0, 3400.0d0,          
+     r           3480.0d0,   3550.0d0,   3590.0d0, 3630.0d0, 3700.0d0,          
+     r           3780.0d0,   3830.0d0,   3880.0d0, 3970.0d0, 4060.0d0,          
+     i           4200.0d0,   4310.0d0,   4390.0d0, 4460.0d0, 4500.0d0,          
+     e           4590.0d0,   4670.0d0,   4740.0d0, 4810.0d0, 4860.0d0,          
+     &           4920.0d0,   5000.0d0,   5120.0d0, 5210.0d0, 5240.0d0,
+     &           5450.d0/          
+c y levels for other and single filers which exempt them from taxes             
+      data exy/                                                                 
+     & 2*4000.0d0, 13*5000.0d0,  7500.0d0, 29*9000.0d0,9000.d0, 
+     & 2*4000.0d0,  8*5000.0d0,5*7500.0d0,   11500.0d0,  
+     & 29*13500.0d0,13500.d0/                                                      
+c only income brackets and a pnsion exclusion are indexed pre-1987.             
+c indexing is contingent on a general fund surplus.
+      if(mrh.eq.1) aif(2020)=1.666d0                             
+      xlin3 = 0.                                                                
+      xlin5 = 0.                                                                
+      rt = 0.                                                                   
+      addph = 0.       
+      sepcmb=.false.                                                         
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      nkid=int(d(8))                                                         
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      nfile = int(filing(mst,1.,2.,3.,2.))                                      
+      phas92=100000.d0/sep                                                      
+      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
+      if(law.ge.2013)                                                           
+     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+c     AGI                                                                       
+      agi=c(2)
+c IA allows fraction of qbid
+      if(mst.eq.2) then
+         seih = d(211) + d(212)
+         seih=c(219)
+         seit = seih + d(214) + d(215)
+         if(seit.gt.0.d0) then
+            seihfrac = seih / seit
+            seihfrac=seih/(c(219)+c(220))
+         else
+            seihfrac = 1.d0
+         endif
+         secah = c(175) * seihfrac
+         secaw = c(175) - secah
+      endif
+      seitot=c(219)+c(220)
+      if(seitot.gt.0) then 
+        seihfrac=c(219)/seitot
+      else
+        seihfrac=1
+      endif
+
+c 2020 up to $300 cash contribution is added back                               
+      if(law.eq.2020.and.c(26).lt.1.d0)agi=agi+min(300.d0,d(58))        
+c federal tax refunds are included in agi, but are not in the program           
+      agi = agi - d(22)
+c Iowa doesn't tax Social Security benefits in the same manner as IRS           
+      pha = 0.                                                                  
+      if(sep.eq.1) pha = 25000.                                                 
+      if(mst.eq.2) pha = 32000.                                                 
+      agi = agi - c(79)
+c 2014+ Iowa will fully exempt ssb                                              
+      if(law.le.2013.and.d(91).gt.0.d0) then                                 
+         exc = max(0.0d0,agi)                                                   
+         ssb = min(.5* max(0.0d0,.5*d(91)+exc-pha),.5*d(91))              
+c 2007-2013 -- Social Security Phase-out                                        
+         if(law.ge.2007.and.law.le.2013) ssb = ssb - ssbp(law)*ssb              
+         agi = agi + ssb                                                        
+         addph = c(79) - ssb  
+      endif                  
+      if(law.le.1987)agi = agi-xjobs(d,law)               
+      if(law.ge.1982.and.law.le.1984)agi = agi+c(32)     
+      txp = d(7)                                                             
+      if (law.eq.1981) then                                                     
+        agi = agi+divexc(d,c,law)-twn(d(12)+d(14),0.0d0,          
+     &   100.0d0*txp)                                                           
+      endif                                                                     
+c Iowa SECA ALD income adjustment
+c      agi = agi - 0.5 * c(175)
+c Iowa pension exclusion (assuming spouses are same age)
+      penexc = 0.d0
+      pension=d(20)+d(72)
+      if(max(d(205),d(206)).ge.55) then
+         if(in(law,1995,2022)) then
+            penexc = min(d(7)*pen(law),pension)
+         elseif(law.ge.2023) then
+            penexc=pension
+         endif
+         agi = agi - penexc
+      endif
+c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of
+c unemployment compensation
+      if(law.eq.2009.and.d(82).gt.0) then
+         agi = agi + min(d(82),d(7)*2400)
+      endif
+c Federal tax (before refund credits, less AddMedTax,SETax,ctc,chcr) is a deduction
+c [Note: federal tax includes NIIT=c(173) & deds for ctc]
+      if(law.le.2022) then 
+         fedded=c(52)-c(81)-c(93)-c(180)
+      endif
+          
+c Add! self employment tax
+      agi=agi+.5*c(175)
+
+c Standard Deduction                                                            
+      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
+        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
+      else                                                                      
+        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,3))                          
+      endif
+c charitable contribution deduction for non-itemizers                           
+      if(law.ge.1984.and.law.le.1986) then                                      
+        stded = stded+twn(.25*(d(58)+d(59)+d(60)),0.0d0,75.0d0)        
+      endif
+c Itemized Deduct                                                               
+      xitded=max(0.0d0,c(30)-d(50))
+      if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017).and.                   
+     & c(26).gt.0.) then                                                   
+       xlin3=c(24)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
+       xlin5=c(30)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
+       if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
+      endif                                                                     
+      if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
+      if(law.ge.2018.and.law.le.2019) then                                      
+c Itemized Deductions                                                           
+         agix = max(0.d0,agi)                                                   
+         cash = d(58)                                                        
+         asset = d(59)+d(60)                                              
+         alim50 = .5*agix                                                       
+         unchar = 0.                                                            
+         if (agi.lt.0.) then                                                    
+            cash = 0.                                                           
+            asset = 0.                                                          
+         else                                                                   
+            if (cash.gt.alim50) then                                            
+             cash = alim50                                                      
+             asset = 0.                                                         
+            else                                                                
+              unchar = alim50 - cash                                            
+            endif                                                               
+         endif                                                                  
+         asset = min(.3*agix,asset)                                             
+         char = max(0.0d0,min(alim50,cash+asset))                               
+         tmisc = max(0.0d0,d(63)-.02*agix)                                   
+         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
+         casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
+         persin = min(d(57),2000.0d0)                                        
+         busint = max(0.0d0,d(57)-persin)                                    
+         xid = max(0.0d0,d(12)+d(14)+c(6))                           
+         dedint = min(xid,busint)                                               
+         deduc1 = char+d(51)+d(54)+d(56)+                              
+     &   tmisc+busint+persin+d(66)+d(26)                                  
+         dedint = d(56)+busint+persin                                        
+         deduc2 = casu+edical+d(53)                                          
+         deducp = deduc1+deduc2                                                 
+         dlim1 = .03*max(0.0d0,agi-phas92)                                      
+         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168))                        
+         dedphs = min(dlim1,dlim2)                                              
+         deduc1 = deduc1 - dedphs                                               
+         xitded = max(0.0d0,deduc1+deduc2)                                      
+      elseif(law.ge.2020) then 
+        xitded = d(51)+d(54)+d(56)
+      endif
+c Deductions                                                                    
+      ided = int(d(4))                                                       
+c      if(ided.eq.-2) xitded = 0                                                 
+      deduc = max(stded,xitded)                 
+      if(law.ge.2019) then 
+          ptded=qbifrac(law)*c(181)
+      else
+          ptded=0
+      endif
+
+c Taxable Income             
+      taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
+c Tax Calculation   
+      if(mst.eq.2.and.agi.gt.0) then 
+         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         ptdedh=ptded*seihfrac
+         ptdedw=ptded*(1-seihfrac)
+         if(agiw.gt.0) then
+            stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
+            stdedw = stdedh 
+            xitdh = xitded*agih/agi
+            xitdw = xitded-xitdh
+            dedh = max(stdedh,xitdh)
+            dedw = max(stdedw,xitdw)
+            feddh = fedded*agih/agi
+            feddw = fedded - feddh
+            taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
+            taxinw = max(0.0d0,agiw-dedw-feddw-ptdedw)
+         else 
+            stdedh = stded                                                         
+            stdedw = 0                                                             
+            xitdh = xitded                                                         
+            xitdw = 0                                                              
+            dedh = max(stdedh,xitdh)                                               
+            dedw = 0                                                               
+            taxinh=taxinc                                                          
+            taxinw=0                                                               
+         endif
+      endif                          
+                                     
+      statj=1d20            
+      stath=1d20
+      statw=1d20
+      if(law.le.1986) then                                                      
+        call look(tab,taxinc,13,n,statax,aif(law),0.0d0,rt,d)                
+        if(agi.gt.0.and.mst.eq.2) then                                          
+        taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
+        taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
+          call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rt,d)               
+          call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rt,d)               
+          statax = min(statax,stath+statw)      
+        endif                                                                   
+      else if(law.ge.1987.and.law.le.1997) then                                 
+        call look(tab87,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
+        if(agi.gt.0.and.mst.eq.2) then                                          
+          call look(tab87,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
+          call look(tab87,taxinw,9,n,statw,aif(law),0.0d0,rt,d)              
+          statax = min(statax,stath+statw)                                      
+        endif                     
+      else if(law.ge.1998.and.law.le.2018) then                                 
+        call look(tab98,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
+        if(agi.gt.0.and.mst.eq.2) then                                          
+          call look(tab98,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
+          call look(tab98,taxinw,9,n,statw,aif(law),0.0d0,rt,d)              
+          if(law.le.2020) statax = min(statax,stath+statw)   
+        endif                                                                   
+      elseif(law.ge.2019) then                                                                       
+        call look(tab19,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
+        if(agi.gt.0.and.mst.eq.2) then                                          
+          call look(tab19,taxinc,9,n,statj,aif(law),0.0d0,rt,d)               
+          call look(tab19,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
+          call look(tab19,taxinw,9,n,statw,aif(law),0.0d0,rt,d)
+          if(statj.le.stath+statw) then
+             statax=statj
+          else
+             statax = stath+statw
+             stded=stdedh+stdedw
+             sepcmb=.true.
+          endif
+        endif                                                                   
+      endif 
+c Iowa Alternate Tax may reduce tax liability
+      altaxh=1d20
+      altaxw=1d20
+      if(law.ge.1987.and.mst.ne.1) then
+        if(law.le.1997) then
+           altax = max(0.0d0,(agi-exy(law,2))*.0998)
+        else
+           subtr = exy(law,2)
+           if(d(9).gt.0.and.law.ge.2007) then
+              if(law.le.2008) subtr = 24000.
+              if(law.ge.2009) subtr = 32000.
+           endif
+c          reportable social security benefits
+           repssb = 0.d0
+           if(d(91).gt.0.d0) then
+              xinc = c(2) - c(79)
+              thd = 25.d3
+              if(mst.eq.2) thd = 32.d3
+              repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
+           endif
+           subat=agi+penexc+repssb-subtr
+           altax = max(0.0d0,subat*exyr(law))
+        endif
+        statax = min(statax,altax)
+        if(law.ge.2021.and.agi.gt.0.and.mst.eq.2) then
+           statj = min(statj,altax)
+           altaxh = max(0d0,altax*agih/agi)
+           altaxw = max(0d0,altax-altaxh)
+           stath = min(stath,altaxh)
+           statw = min(statw,altaxw)
+        endif
+      endif
+c Iowa AMT (Alternative Minimum Tax)
+      if(law.le.1981) then
+         alty = 0.
+      else if(law.eq.1982) then
+         alty = c(70)*.25
+         statax = statax + alty
+      else if(law.eq.1983.or.law.eq.1984) then
+         alty = c(70)*.7
+         statax = statax + alty
+      else if(law.ge.1985.and.law.le.2020) then
+c        for years 1985+ AMT is calculated using Iowa Form 6251
+c        rat(law) is only a guess for 1986-1995 because of the absence
+c        of Form 6251 for these years
+         addprf = d(51)+c(20)+c(97)+d(81)-c(34)
+         alminy = taxinc+addprf
+         if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
+         exclnt = alt1(mst)
+         if(alminy.gt.alt2(mst)) then
+            exclnt = max(0.0d0,alt1(mst)-0.25*(alminy-alt2(mst)))
+         endif
+         alty = max(0.0d0,rat(law)*(alminy-exclnt)-statax)
+         statax = statax + alty
+      else
+         alty=0
+      endif
+      if(law.ge.2021) then
+         if(agi.gt.0.and.mst.eq.2) then
+            altyj = amt_ia(xitded,stded,taxinc,d(51),statj,
+     &                     alt1(2),alt2(2),rat(law))
+            statj = statj + altyj
+            ptaxh = d(51) * agih / agi
+            altyh = amt_ia(xitdh,stdedh,taxinh,ptaxh,stath,
+     &                    alt1(3),alt2(3),rat(law))
+            stath = stath + altyh
+            ptaxw = d(51) - ptaxh
+            altyw = amt_ia(xitdw,stdedw,taxinw,ptaxw,statw,
+     &                     alt1(3),alt2(3),rat(law))
+            statw = statw + altyw
+            statax = min(statj,stath+statw)
+         else
+            alty = amt_ia(xitded,stded,taxinc,d(51),statax,
+     &                    alt1(mst),alt2(mst),rat(law))
+            statax = statax + alty
+         endif
+      endif
+      taxbc=statax
+      if(d(7).gt.1) then
+         taxbc=min(statj,stath+statw,altaxh+altaxw)+alty
+      endif
+c Credits
+c Personal Exemption Credit                                                     
+      ndep=d(8)
+      if(law.le.1994) then                                                      
+         gcred = (xmp(law)+5.)*(d(7)+d(9)+d(10))
+         if(nfile.eq.3)gcred = gcred+xmp(law)+5.                                
+      else if(law.ge.1995.and.law.le.1997) then                                 
+         gcred = (xmp(law)/2.)*(d(7)+d(9)+d(10))
+         if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
+      else                                                                      
+         if(nfile.eq.3)gcred = gcred+xmp(law)
+         xm=xmp(law)
+         xma=xmp(law)/2
+         gcredh=xm
+         if(d(205).ge.65) gcredh=gcredh+xma
+         if(mst.eq.2) then 
+            gcredw=xm
+            if(d(206).ge.65) gcredw=gcredw+xma
+         else
+            gcredw=0
+         endif
+         if(sepcmb) then 
+            smgh=max(0d0,stath-gcredh)
+            smgw=max(0d0,statw-gcredw)
+            call xmpalloc(xm,ndep,smgh,smgh,dcred)
+            gcred=min(taxbc,gcredh+gcredw+dcred)
+         else
+            gcred=min(taxbc,gcredh+gcredw+ndep*xmp(law))
+         endif
+      endif
+      if(nfile.eq.3)gcred = gcred+xm
+
+c dependents filing their own returns: You may claim a $40 exemp crd even       
+c if you are claimed as a dependent on another person's Iowa return             
+      statax = max(0.0d0,statax - gcred)
+c alternative minimum tax                                                       
+      if(law.le.1981) then                                                      
+         alty = 0.                                                              
+      else if(law.eq.1982) then                                                 
+         alty = c(70)*.25                                                  
+      else if(law.eq.1983.or.law.eq.1984) then                                  
+         alty = c(70)*.7                                                   
+c for years 1985+ min tax is calculated using Form 6251                         
+c rat(law) is only a guess for 1986-1995 because of the absence                 
+c of the form  6251 for these years                                             
+      else if(law.ge.1985) then                                                 
+       addprf = d(51)+c(20)+c(97)+d(81)-c(34)              
+       alminy = taxinc + addprf     
+       if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
+       exclnt = alt1(mst)                                                       
+       if(alminy.gt.alt2(mst))                                                  
+     &  exclnt = max(0.0d0,alt1(mst) - .25*(alminy-alt2(mst)))                  
+       alty = max(0.0d0,rat(law)*(alminy-exclnt) - statax)                      
+      endif                                                                     
+      if((mst.eq.1.and.d(9).lt.1.d0.and.agi.le.exy(law,1)).or.               
+     &   (mst.eq.1.and.d(9).gt.0.d0.and.agi.le.24000.d0).or.                 
+     &   (mst.ne.1.and.d(9).lt.1.d0.and.agi.le.exy(law,2)).or.               
+     &   (mst.ne.1.and.d(9).gt.0.d0.and.agi.le.32000.d0)) alty = 0.d0        
+c      statax = statax + alty   
+c child care credit is refundable for 1990+                                     
+      posagi = max(agi,0.d0)
+      if(law.le.1981) then                                                      
+        chcr = c(176)*.05                                                  
+      else if(law.ge.1982.and.law.le.1985) then                                 
+        chcr = d(64)*.1                                                      
+      else if(law.ge.1986.and.law.le.1989) then                                 
+        chcr = c(176)*.45                                                  
+      else if(law.ge.1990.and.law.le.1992) then                                 
+        chcr = c(176)*tablki(chcr90,8,c(2),d)                      
+      else if(law.ge.1993.and.law.le.2005) then                                 
+        chcr = c(176)*tablki(chcr93,6,posagi,d)                         
+      else if(in(law,2006,2020)) then                                                 
+        chcr = c(176)*tablki(chcr06,7,posagi,d)                         
+      else if(law.ge.2021) then                                                 
+        chcr = c(176)*tablki(chcr21,7,posagi,d)                         
+      endif
+c Earned Income Credit started in 1990                                          
+      earncr = 0.                                                               
+      earned = c(37)                                                       
+      if(c(2).lt.eicr(law,1)) earncr = eicr(law,2)*c(59)
+c worksheet if additional calculation required                                  
+      if(law.eq.2009.and.mst.eq.2.and.earncr.gt.0) then                         
+c       write(*,*)'never',law,mst,earncr
+         if(nkid.eq.0) xlin2 = 10590.                                           
+         if(nkid.ge.1.and.d(8).le.2) xlin2 = 19540.                          
+         if(nkid.ge.3) xlin2 = 16420.                                           
+         xlin3 = max(0.0d0,earned - xlin2)                                      
+         if(nkid.eq.0) xlin5 = max(0.0d0,457. - xlin3*.0765)                    
+         if(nkid.eq.1) xlin5 = max(0.0d0,3043. - xlin3*.1598)                   
+         if(nkid.ge.2) xlin5 = max(0.0d0,5028. - xlin3*.2106)                   
+         earncr = .07*xlin5                                                     
+      endif
+c Taxpayers may be eligible for Federal EITC, but not eligible for IA           
+      eitc=earncr
+      if(law.eq.2010.and.mst.eq.2.and.earncr.gt.0) then                         
+          if(int(d(8)).eq.1.and.                                             
+     &  (earned.gt.16590.or.agi.gt.16590)) earncr = 0                           
+                if(int(d(8)).eq.2.and.                                       
+     &  (earned.gt.38665.or.agi.gt.38665)) earncr = 0                           
+                if(int(d(8)).eq.2.and.                                       
+     &  (earned.gt.43493.or.agi.gt.43493)) earncr = 0                           
+      endif
+c can't find evidence for following code
+       if(mrh.eq.1) then
+                if(int(d(8)).eq.0.and.                                       
+     &  (earned.gt.13460.or.agi.gt.13460)) earncr = 0                           
+                if(d(8).eq.1.and.                                            
+     &  (earned.gt.35535.or.agi.gt.35535)) earncr = 0                           
+                if(d(8).ge.2..and.                                           
+     &  (earned.gt.40363.or.agi.gt.40363)) earncr = 0
+      endif       
+      if(law.ge.2021) earncr=eitc
+      credit = gcred+chcr+earncr                                            
+      if(law.le.1989) statax = max(0.0d0, statax-chcr-earncr)
+      if(law.ge.1990.and.law.le.2006)                                           
+     &  statax = max(0.0d0,statax-earncr)-chcr
+c Tax reducing income for single taxpayers                                      
+c      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
+c Iowa single-filer tax reduction worksheet
+      if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
+         repssb = 0.d0
+         if(d(91).gt.0.d0) then
+            xinc = c(2) - c(79)
+            thd = 25.d3
+            repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
+         endif
+         xmodinc = agi + penexc + repssb
+         threshold = exy(law,1)
+         if(int(d(205)).ge.65) threshold = 24.d3
+         statax = min(max(0.d0,xmodinc-threshold),statax)
+      endif
+c Starting 2007 EIC  is refundable at 7% of the Federal EIC                     
+      if(law.ge.2007) statax = statax - earncr - chcr
+c low income have 0 tax 1992+   
+      if(statax.gt.0.and.law.ge.1992) then                                      
+         if(mst.eq.1.and.c(2).le.exy(law,1)) statax = 0.                   
+         if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
+      endif
+      credit=taxbc+amt-statax
+      return                                                                    
+      end                                                                       
+      subroutine iatax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2022) then
+         call iatax77(d,c,statax,law)
+      elseif(law.ge.2023) then
+         call iatax23(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine iatax23(d,c,statax,law)
+      parameter (last=2025,las=1)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      dimension altrate(2023:last)
+      dimension xmp(2,2023:last)
+      logical isold1,isold2
+      common/xcom/t(55)
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+
+      data xmp/   40d0,20d0,  40d0,20d0,  40d0,20d0/
+      data altrate/ 6d0,5.7d0,4.3d0/
+c Tax Brackets from "2023 Tax Calculation Worksheet 41-026"
+c for 2024 from str 8oct2023 page 9
+      dimension tt(2,9,2021:2024)
+      data tt/
+     1  1676d0, .33d0,  3352d0, .67d0,  6704d0,2.25d0,
+     & 15084d0,4.14d0, 25140d0,5.63d0, 33520d0,5.96d0,
+     & 50280d0,6.25d0, 75420d0,7.44d0,    1d20,8.53d0,
+     2  1743d0, .33d0,  3486d0, .67d0,  6972d0,2.25d0,
+     & 15687d0,4.14d0, 26145d0,5.63d0, 34860d0,5.96d0,
+     & 52290d0,6.25d0, 78435d0,7.44d0,    1d20,8.53, 
+     3  6000d0,4.40d0, 30000d0,4.82d0, 75000d0,5.7d0,
+     &    1d20,6.00d0, 10*1d10,
+     4  6210d0,4.40d0, 31050d0,4.82d0,1d20,5.70d0,12*1d10/
+
+
+c Child and Dependent Care parameters from TaxBook
+      dimension chcra(2,7)
+      data chcra/
+     3 10000d0, .75d0, 20000d0, .65d0, 25000d0, .55d0,
+     3 35000d0, .50d0, 40000d0, .40d0, 90000d0, .30d0,
+     3     1.d20, 0d0/
+
+      altax=0d0
+      m=int(d(2))
+
+c Step 3 Exemption Credit
+
+      exemp=xmp(1,law)*(d(7)+d(8))+xmp(2,law)*d(9)
+      if(m.eq.4) exemp=exemp+xmp(1,law)
+
+c Step 4 Iowa Taxable Income
+
+      agi=c(2)
+c IA allows a fraction of the qbid
+      agi=agi
+      pensions=d(20)+d(72)
+      pended=0d0
+      if(law.ge.2023) then
+         if(t(5).ge.55.or.t(6).ge.55.or.int(d(9)).eq.1) then
+            pended=pensions
+         endif
+      endif
+      addsen=c(221)
+      taxinc=c(29)-pended-c(79)+d(22)
+      taxinc=max(0d0,taxinc)
+
+c Step 5 Tax with income splitting
+
+      if(law.le.2024) then 
+         call look(tt(1,1,law),taxinc,4,n,regtax,1d0,-d(2),rt,d)
+      else
+         regtax=.038*taxinc
+      endif
+c Alternate Tax (See Instructions for Step 5)
+      
+      deduc=max(c(24),c(3))
+      if(m.eq.2.or.m.eq.4) then
+         altagi=taxinc+deduc+c(181)
+         altagi=taxinc+deduc+c(221)+c(181)
+         if(d(9).ge.1d0) then 
+            altinc=max(0d0,altagi-32000d0) 
+         else
+            altinc=max(0d0,altagi-13500d0)
+         endif
+         altax=(altrate(law)/100d0)*altinc
+      else  
+         y=taxinc+deduc+c(181)+c(221)
+         if(d(9).ge.1d0) then
+            altax=max(0d0,y-24000d0)
+         else  
+            altax=max(0d0,y-9000d0)
+         endif
+      endif
+
+c Non-refundable Credits
+
+c Refundable Credits
+      taxbc=min(regtax-exemp,altax)
+      chcr = c(176)*tablki(chcra,7,taxinc,d)
+      earncr=.15*c(59)
+      crdref=chcr+earncr
+      statax=max(0d0,taxbc)-crdref
+      credit=exemp+crdref+chcr
+      gcred=exemp
+      return
+      end

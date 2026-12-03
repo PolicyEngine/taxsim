@@ -1,0 +1,542 @@
+      subroutine uttax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2020) then
+         call uttax77(d,c,statax,law)
+      else  
+         call uttax21(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine uttax77(d,c,statax,law)                                  
+c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+      implicit double precision (A-H,O-Z)                                       
+      integer sep                                                               
+      logical in
+      parameter(last=2025,las=1)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255),aif92(1991:2007)                          
+      dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
+      dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
+      dimension tab01(2,6),tabm01(2,6)                                          
+      dimension tab06(2,6),tabm06(2,6),aif08(2008:last)                         
+      dimension pnsion(1977:2007,2),percen(1977:2007),                          
+     & xmp(2018:last),rate(2018:last)                                           
+      dimension msi(7),ylow(3,2008:last)
+c "social security credit worksheet" single/30000
+      dimension aif21(2021:last)
+      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
+      data msi/1,2,2,3,1,2,3/
+      data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
+     & 2046d0,las*2111d0/                                    
+      data rate/4*.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
+c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
+      data aif08/1.0d0,1.0426d0,1.0446d0,1.06d0,1.0857d0,1.114d0,               
+     4  1.1325d0,1.1504d0,1.1556111d0,1.164833d0,1.188d0,1.21675d0,             
+     &  1.2399d0,1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
+      data aif92/                                                               
+     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,            
+     &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,            
+     &   1.395d0,  1.427d0 , 1.4595d0, 1.5050d0, 1.5640d0/                      
+      data tabs /                                                               
+     &    750.0d0, 2.25d0, 1500.0d0, 3.25d0, 2250.0d0, 4.25d0,                  
+     &   3000.0d0, 5.25d0, 3750.0d0, 6.25d0, 4500.0d0, 7.250d0,                 
+     &      1.e20, 7.75d0 /                                                     
+      data tab82/                                                               
+     &    750.0d0, 2.75d0,  1500.0d0, 3.75d0,  2250.0d0, 4.75d0,                
+     &   3000.0d0, 5.75d0,  3750.0d0, 6.75d0,     1.e20, 7.75d0/                
+      data tabm/                                                                
+     &   1500.0d0, 2.75d0,  3000.0d0, 3.75d0,  4500.0d0, 4.75d0,                
+     &   6000.0d0, 5.75d0,  7500.0d0, 6.75d0,     1.e20, 7.75d0/                
+      data tab88/                                                               
+     &    750.0d0, 2.55d0,  1500.0d0, 3.5d0 ,  2250.0d0, 4.4d0,                 
+     &   3000.0d0, 5.35d0,  3750.0d0, 6.25d0,     1.e20, 7.2d0/                 
+      data tabm88/                                                              
+     &   1500.0d0, 2.55d0,  3000.0d0, 3.5d0 ,  4500.0d0, 4.4d0,                 
+     &   6000.0d0, 5.35d0,  7500.0d0, 6.25d0,     1.e20, 7.2d0/                 
+      data tab96/                                                               
+     &    750.0d0, 2.55d0,  1500.0d0, 3.5d0 ,  2250.0d0, 4.4d0,                 
+     &   3000.0d0, 5.35d0,  3750.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tabm96/                                                              
+     &   1500.0d0, 2.55d0,  3000.0d0, 3.5d0 ,  4500.0d0, 4.4d0,                 
+     &   6000.0d0, 5.35d0,  7500.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tab97/                                                               
+     &    750.0d0, 2.3d0 ,  1500.0d0, 3.3d0 ,  2250.0d0, 4.2d0,                 
+     &   3000.0d0, 5.2d0 ,  3750.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tabm97/                                                              
+     &   1500.0d0, 2.3d0 ,  3000.0d0, 3.3d0 ,  4500.0d0, 4.2d0,                 
+     &   6000.0d0, 5.2d0 ,  7500.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tab01/                                                               
+     &    863.0d0, 2.3d0 ,  1726.0d0, 3.3d0 ,  2588.0d0, 4.2d0,                 
+     &   3450.0d0, 5.2d0 ,  4313.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tabm01/                                                              
+     &   1726.0d0, 2.3d0 ,  3450.0d0, 3.3d0 ,  5176.0d0, 4.2d0,                 
+     &   6900.0d0, 5.2d0 ,  8626.0d0, 6.0d0 ,     1.e20, 7.0d0/                 
+      data tab06/                                                               
+     &   1000.0d0, 2.3d0 ,  2000.0d0, 3.3d0 ,  3000.0d0, 4.2d0,                 
+     &   4000.0d0, 5.2d0 ,  5500.0d0, 6.0d0 ,     1.e20, 6.98d0/                
+      data tabm06/                                                              
+     &   2000.0d0, 2.3d0 ,  4000.0d0, 3.3d0 ,  6000.0d0, 4.2d0,                 
+     &   8000.0d0, 5.2d0 , 11000.0d0, 6.0d0 ,     1.e20, 6.980d0/               
+      data pnsion/                                                              
+     &   10*4800.0d0,2500.0d0,20*4800.0d0,10*6000.0d0,3600.0d0,6000.0d0,        
+     &   19*7500.0d0/            
+c Qualified Exempt Taxpayer Worksheet
+      data ylow/
+     8  5480.d0,10900.d0, 8000.d0,  5700.d0,11400.d0, 8350.d0,
+     &  5700.d0,11400.d0, 8350.d0,  5950.d0,11900.d0, 8700.d0,
+     2  5950.d0,11900.d0, 8700.d0,  6100.d0,12200.d0, 8950.d0,
+     4  6200.d0,12400.d0, 9100.d0,  6300.d0,12600.d0, 9300.d0,
+     6  6300.d0,12600.d0, 9300.d0,  6350.d0,12700.d0, 9350.d0,
+     8 12000.d0,24000.d0,18350.d0, 12200.d0,24400.d0,18000.d0,
+     & 12400.d0,24800.d0,18650.d0, 12500.d0,25100.d0,18800.d0,
+     2 12950.d0,25900.d0,19400.d0, 13850d0 ,27700d0 ,20800d0,                                             
+     4 14600d0,  29200d0, 21923.d0, 15750d0,31500,23625/
+      data percen/10*1.0d0, .0d0, .33d0,19*.5d0/                                
+
+c      dimension ssbencra(2,2021:last)
+c      data ssbencra/
+c     1 30000,50000, 37000,62000, 31,000,45000,	
+c     4 75000,37500, 54000,90000/
+
+      rt=0.                                                                     
+      retded=0.
+      fedtax=0.
+      exemp=0.
+      deduc=0.
+      tx=0.
+      xcred=0d0
+      encr=0d0
+      credtx=0d0
+      ssbcrd=0d0
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      deduc = 0.                                                                
+      phas92=100000.d0/sep                                                      
+      if(law.ge.1992.and.law.le.2007)                                           
+     & phas92=100000.*aif92(law)/sep                                            
+c Algorithm mirors structure on actual tax form                                 
+      agi=c(2)                                                             
+c Exemptions                                                                    
+      if(law.lt.1987) then                                                      
+         exemp = 750*c(68)                                                 
+      else if(law.ge.1988.and.law.le.2017) then                                 
+         exemp = c(83)*.75d0                                               
+      else if(law.ge.2018) then                                                 
+         exemp  = d(8)*xmp(law)                                              
+      endif                                                                     
+      if (law.le.2007) then                                                     
+c Deductions                                                                    
+         xitded=max(0.0d0,c(24)*c(26)-d(50))                       
+         if(law.le.1986) then                                                   
+            stded=twn(.15*agi,1300.d0/sep,2000.d0/sep)*                         
+     &      (xif(law.gt.1980,-c(26)) + 1.)                                 
+         elseif(in(law,1987,2024)) then 
+            if(c(26).gt.0.0d0) then                                        
+              stded=0                                                           
+            else
+              stded=c(3)                                                   
+            endif                                                               
+         elseif(law.ge.2025) then                                                                    
+            if(c(26).gt.0.0d0) then                                        
+              stded=0                                                           
+            else
+              stded=c(177)                                                   
+            endif                                                               
+         endif                                                                  
+         deduc=max(xitded,stded)                                                
+c Federal Tax deduction                                                         
+         fedtax=max(0.0d0,c(70)+d(42)+d(39)+c(52)-              
+     &    c(58))*percen(law)                                               
+c State Tax refund included in Federal Income                                   
+         stref=d(22)                                                         
+c Retirement income deduction                                                   
+         retded = 0.                                                            
+         nold = int(d(9))                                                    
+         divren = d(12)+d(14)+d(73)                                    
+         retinc = d(20)+d(72)+c(79)+divren*min(1.0d0,d(9))        
+         if(law.ge.1988) then                                                   
+            if(mst.eq.1.or.mst.eq.5) then                                       
+               phase = 25000.d0                                                 
+            else                                                                
+               phase = 32000.d0/sep                                             
+            endif                                                               
+            ret = max(0.0d0,c(2) - phase)                                  
+            if(nold.eq.0.and.retinc.gt.0) then                                  
+c if a taxpayer or both a taxpayer and his wife are under the age 65,           
+c they are eligible for retirement income deduction only if they have           
+c qualifying income                                                             
+               quainc = min(retinc,pnsion(law,1))                               
+               retded = max(0.0d0,-.5*ret + d(7)*quainc)                     
+            else if(nold.eq.1) then                                             
+               retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
+            else if(nold.eq.2) then                                             
+               retded = max(0.0d0,-.5*ret + 2*pnsion(law,2))                    
+            endif                                                               
+c I can't distinguish if one of the spouses is 65 and older and                 
+c another one is under 65 with a qualifying income. So I got only               
+c a case when one spouse is 65 and older and another without                    
+c qualifying income                                                             
+         else                                                                   
+            divren = d(12)+d(14)+d(73)                                 
+            retinc = d(20)+d(72)+c(79)+                              
+     &       divren*min(1.0d0,d(9))                                          
+            if(nold.eq.0) then                                                  
+               retded=twn(retinc,0.0d0,d(7)*pnsion(law,1))                   
+            else if(nold.eq.1) then                                             
+               retded=twn(retinc,0.0d0,pnsion(law,2)+(d(7)-1)                
+     &          *pnsion(law,1))                                                 
+            else                                                                
+               retded=twn(retinc,0.0d0,d(7)*pnsion(law,2))                   
+            endif                                                               
+         endif                                                                  
+c State Tax Declaration Phaseout                                                
+         tx=0                                                                   
+         if(xitded.gt.stded) then                                               
+            if(law.ge.1993) then                                                
+               ag=max(0.0d0,c(2))                                          
+               xlin4=max(0.0d0,d(49)-.075*ag)                                
+               xlin8=d(50)+d(51)+d(46)                                 
+               xlin11=d(53)                                                  
+               xlin12=d(56)+d(53)+d(57)                                
+               xlin16=d(58)+d(59)+d(60)                                
+               xlin17=max(0.0d0,d(61)-.1*ag)                                 
+               xlin18=d(26)                                                  
+               xlin24=max(d(27)+d(63)-.02*ag,0.0d0)                       
+               xlin25=d(66)                                                  
+               xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+             
+     &          xlin25                                                          
+               xdiff=xtot-xlin4-xlin11-xlin17                                   
+               if(xdiff.gt.0.) then                                             
+                  xdiff2=c(2)-phas92                                       
+                  if(xdiff2.gt.0.) then                                         
+                     xconst=min(.8*xdiff,.03*xdiff2)                            
+                     xlin26=xtot-xconst                                         
+                     xprop=(xdiff-(xtot-xlin26))/xdiff                          
+                     tx=d(50) - xprop*d(50)                               
+                  endif                                                         
+               endif                                                            
+            endif                                                               
+         endif                                                                  
+         taxinc=max(0.0d0,agi-retded-stref-fedtax-exemp-deduc+tx)
+         if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) then                  
+           if(law.lt.1988) then                                                 
+             call look(tabm,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)              
+           else if(law.ge.1988.and.law.le.1995) then                            
+             call look(tabm88,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)            
+           else if(law.eq.1996) then                                            
+             call look(tabm96,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)            
+           else if(law.ge.1997.and.law.le.2000) then                            
+             call look(tabm97,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)            
+           else if(law.ge.2001.and.law.le.2005) then                            
+             call look(tabm01,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)            
+           else if(law.ge.2006.and.law.le.2007) then                            
+             call look(tabm06,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)            
+           endif                                                                
+         else                                                                   
+           if(law.lt.1982) then                                                 
+             call look(tabs,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)              
+           else if(law.ge.1982.and.law.le.1987) then                            
+             call look(tab82,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)             
+           else if(law.ge.1988.and.law.le.1995) then                            
+             call look(tab88,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)             
+           else if(law.eq.1996) then                                            
+             call look(tab96,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)             
+           else if(law.ge.1997.and.law.le.2000) then                            
+            call look(tab97,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)              
+           else if(law.ge.2001.and.law.le.2005) then                            
+            call look(tab01,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)              
+           else if(law.ge.2006.and.law.le.2007) then                            
+            call look(tab06,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)              
+           endif                                                                
+         endif                                                                  
+c 2007 alternative single rate tax                                              
+         if(law.eq.2007) then                                                   
+           stax = max(0.0d0,agi - stref)*.0535                                  
+           statax = min(stax,statax)                                            
+         endif   
+         if(law.ge.2008) then 
+            if(agi.lt.ylow(msi(mst),law)/sep) statax=0.d0
+         endif
+         taxbc=statax
+c  Non-refundable Credits                                                        
+c  Credit for energy systems installation                                       
+         encr=0.                                                                
+         if(law.ge.1980.and.law.le.1985) then                                   
+            encr = twn(d(38)*.6,0.0d0,1000.0d0)                              
+         else if(law.ge.1986) then                                              
+            encr = twn(d(38)*1.4,0.0d0,1500.0d0)                             
+         endif                                                                  
+         statax = max(0.0d0,statax-encr)                                        
+         if(law.eq.1988.and.statax.le.80)                                       
+     &     xcred=twn(.125*statax,0.0d0,10.0d0)                                  
+         statax = max(0.0d0,statax-xcred) 
+         credit=encr+xcred
+      else if(law.ge.2008) then                                                 
+c 2008+ Utah tax law changed. The dual tax calculation no longer applies        
+c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                          
+         taxinc = max(0.0d0,agi-d(22))                                       
+         rt = .05d0                                                             
+         if(law.ge.2018) rt = rate(law)                                         
+         statax = rt * taxinc                                                   
+         taxbc=statax
+c Taxpayer tax credit -- nonrefundable 2025 line numbers
+c xl15 itemized deductions other than UT state income tax or
+c      zbr before additional senior deduction
+c xl16 credit before phaseout
+c xl17 start of phaseout
+c xl18 income subject to phaseout
+c xl19 phaseout amount
+c credtx taxpayer tax credit                                          
+         credtx=0.d0 
+         if(c(26).gt.0.d0) then                                            
+            xl13=c(24)+exemp                                            
+            if(law.le.2017) then    
+               xl15 = max(0.0d0,xl13)
+            else if(law.ge.2018) then                                           
+               d50=d(50)
+               c24=c(24)
+               call nlaw(d,law)
+               xl14=c24-c(24)
+               d(50)=d50
+               call nlaw(d,law)
+            endif  
+            xl15=xl13-xl14
+         else 
+            xl13=c(3)+exemp
+            xl15=xl13
+         endif                                                                  
+         xl16 = max(0d0,.06*xl15)
+         if(mst.eq.4.or.mst.eq.7) then                                          
+            xl17 = 18000.*aif08(law)                                             
+         else                                                                   
+            xl17 = 12000.*aif08(law)*d(7)                                     
+         endif             
+         xl18=max(0d0,agi-xl17)                    
+         xl19 = .013d0*xl18
+         credtx=max(0d0,xl16-xl19)
+         
+c Retirement credit
+         ibyr1=99999
+         ibyr2=99999
+         if(d(205).gt.0) ibyr1=law-d(205)
+         if(d(206).gt.0) ibyr1=law-d(206)
+         retcrd = 0.d0
+         if(ibyr1.le.1952.or.ibyr2.le.1952) then
+           crdmax=0
+           if(c(205).le.0) crdmax=450
+           if(c(206).le.0) crdmax=crdmax+450           
+           if(mst.eq.1) then                                                    
+              phase = 25000.d0                                                  
+           else                                                                 
+              phase = 32000.d0/sep                                              
+           endif                                                                
+           phsout = max(0.0d0,agi - phase)*.025                                 
+           retcrd = max(0.0d0,crdmax - phsout)
+         endif
+
+c ignore age 62 requirement.
+c UT social security benefits credit (ignoring tax-exempt interest)
+c Why does taxact not include this credit?
+         ssbcrd = 0.d0
+         if(law.ge.2021.and.c(79).gt.0) then
+            aif=aif21(law)/aif21(2021)
+            x06 = agi
+            x07 = c(79) * rate(law)
+            x08 = aif*50000.d0 / sep
+            if(mst.eq.1) x08 = aif*30000.d0
+            x09 = max(0.d0,x06-x08)
+            x10 = x09 * 0.025d0
+            ssbcrd = max(0.d0,x07-x10)
+         endif
+         if(c(79).gt.0) then                                               
+           crdmax = 288 * (d(7)-d(9))   
+         endif
+         credit = max(retcrd,ssbcrd)
+      endif
+
+c Earned Income Credit
+      earncr=0d0                                                     
+      if(law.ge.2022) then 
+         earncr=.2*c(59)
+      endif
+
+c Child Tax Credit 
+      if(law.ge.2024) then 
+         if(numlt(4,d).ge.1) then
+            if(d(7).eq.2) then 
+               exc=max(0d0,agi-54000d0)
+            else
+               exc=max(0d0,agi-45000d0)
+            endif 
+            ctc=max(0d0,1000*numlt(4,d)-.1*exc)
+         endif
+      endif
+      credit=credit+earncr+ctc+credtx
+      statax=max(0d0,statax-credit)
+      return                                                                    
+      end                                                                       
+      subroutine uttax21(d,c,statax,law)                                  
+c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+      implicit double precision (A-H,O-Z)                                       
+      integer sep                                                               
+      logical in
+      parameter(last=2025,las=1)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255)
+      dimension aif08(2021:last),xmp(2021:last),rate(2021:last)                                           
+      dimension msi(7),ylow(3,2021:last)
+c "social security credit worksheet" single/30000
+      dimension aif21(2021:last)
+      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
+      data msi/1,2,2,3,1,2,3/
+      data xmp/
+     1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
+      data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
+c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
+      data aif08/
+     1 1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
+
+c Qualified Exempt Taxpayer Worksheet
+      data ylow/
+     1 12500,25100,18800,
+     2 12950,25900,19400, 
+     3 13850,27700,20800,                                             
+     4 14600, 29200,21923, 
+     5 las*15750,las*31500,las*23625/
+
+      rt=0.                                                                     
+      retded=0.
+      fedtax=0.
+      exemp=0.
+      deduc=0.
+      tx=0.
+      xcred=0d0
+      encr=0d0
+      credtx=0d0
+      ssbcrd=0d0
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      deduc = 0.                                                                
+
+c Algorithm mirors structure on actual tax form                                 
+      agi=c(2)                                                             
+
+c Exemptions                                                                    
+      exemp  = d(8)*xmp(law)                                              
+
+      if(agi.lt.ylow(msi(mst),law)/sep) then 
+         statax=0.d0
+         return
+      endif
+      taxinc = max(0.0d0,agi-d(22))                                       
+      rt = rate(law)                                         
+      statax = rt * taxinc                                                   
+      taxbc=statax
+c Taxpayer tax credit -- nonrefundable 2025 line numbers
+c xl15 itemized deductions other than UT state income tax or
+c      zbr before additional senior deduction
+c xl16 credit before phaseout
+c xl17 start of phaseout
+c xl18 income subject to phaseout
+c xl19 phaseout amount
+c gcred taxpayer tax credit                                          
+      if(c(26).gt.0.d0) then                                            
+         xl13=c(24)+exemp                                            
+         d50=d(50)
+         c24=c(24)
+         call nlaw(d,law)
+         xl14=c24-c(24)
+         d(50)=d50
+         call nlaw(d,law)
+         xl15=xl13-xl14
+      else 
+         xl13=c(3)+exemp
+         xl15=xl13
+      endif                                                                  
+      xl16 = max(0d0,.06*xl15)
+      if(mst.eq.4.or.mst.eq.7) then                                          
+         xl17 = 18000.*aif08(law)                                             
+      else                                                                   
+         xl17 = 12000.*aif08(law)*d(7)                                     
+      endif             
+      xl18=max(0d0,agi-xl17)                    
+      xl19 = .013d0*xl18
+      gcred=max(0d0,xl16-xl19)
+
+c Retirement credit
+      ibyr1=99999
+      ibyr2=99999
+      if(d(205).gt.0) ibyr1=law-d(205)
+      if(d(206).gt.0) ibyr2=law-d(206)
+      retcrd = 0.d0
+      if(ibyr1.le.1952.or.ibyr2.le.1952) then
+         crdmax=0
+         if(ibyr1.le.1952) crdmax=450
+         if(ibyr2.le.1952) crdmax=crdmax+450           
+         if(mst.eq.1) then                                                    
+            phase = 25000.d0                                                  
+         else                                                                 
+            phase = 32000.d0/sep                                              
+         endif                                                                
+         phsout = max(0.0d0,agi - phase)*.025                                 
+         retcrd = max(0.0d0,crdmax - phsout)
+      endif
+
+c ignore age 62 requirement.
+c UT social security benefits credit (ignoring tax-exempt interest)
+c Why does taxact not include this credit?
+      ssbcrd = 0.d0
+      if(c(79).gt.0) then
+         aif=aif21(law)/aif21(2021)
+         x06 = agi
+         x07 = c(79) * rate(law)
+         x08 = aif*50000.d0 / sep
+         if(mst.eq.1) x08 = aif*30000.d0
+         x09 = max(0.d0,x06-x08)
+         x10 = x09 * 0.025d0
+         ssbcrd = max(0.d0,x07-x10)
+      endif
+      credit = max(retcrd,ssbcrd)
+
+c Earned Income Credit
+      if(law.eq.2022) then 
+         earncr=.15d0*c(59)
+      elseif(law.ge.2023) then 
+         earncr=.2*c(59)
+      else
+         earncr=0d0
+      endif
+
+c Child Tax Credit 
+      if(law.ge.2024) then
+         ncage=4
+         if(law.ge.202) ncage=6 
+         if(numlt(ncage,d).ge.1) then
+            if(mst.eq.2) then 
+               exc=max(0d0,agi-54000d0)
+            elseif(mst.eq.4) then
+               exc=max(0d0,agi-43000)
+            else
+               exc=max(0d0,agi-27000d0)
+            endif 
+            ctc=max(0d0,1000*numlt(ncage,d)-.1*exc)
+         endif
+      else
+         ctc=0d0
+      endif
+      credit=max(retcrd,ssbcrd)+earncr+ctc+gcred
+      statax=max(0d0,statax-credit)
+      return                                                                    
+      end                                                                       

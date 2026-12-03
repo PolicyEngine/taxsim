@@ -1,0 +1,312 @@
+      subroutine out(
+     & mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
+      implicit double precision(a-h,o-z)
+      dimension data(255),x(nx)
+      character(len=20) states(0:55)
+      character(len=30) x0,x1
+      character(len=1024) line
+      character(len=63) lab1
+      character(len=262) lab2
+      character(len=4) statenum(0:51)
+      character(len=8) lab3(16)
+      character(len=1024) cdate
+      logical in,exist,specitem
+      character (len=1024) b
+      common/parms/exist,b
+      common/newshr/c(255)
+      common/calc/s(25)
+      common/state/t(25)
+      common/comold/d(255)
+      common/nrecc/nrec
+      common/specitemc/specitem
+      common/cstates/states
+      common/cfica/tr(4,2),xoasdi,th(4,2),hins,
+     & eoa(2),ehi(2),ev(4,2)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c        1         2         3         4         5         6         7         8         9        10        11        
+c23456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
+      data lab1/    
+     &'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica,'/
+      data lab2/'v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23 
+     &,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v
+     &40,v41,staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,car
+     &es,actc,'/
+      data statenum/"00  ",
+     & "01al","02ak","03az","04ar","05ca","06co","07ct","08de","09dc",
+     & "10fl","11ga","12hi","13id","14il","15in","16ia","17ks","18ky",
+     & "19la","20me","21md","22ma","23mi","24mn","25ms","26mo","27mt",
+     & "28ne","29nv","30nh","31nj","32nm","33ny","34nc","35nd","36oh",
+     & "37ok","38or","39pa","40ri","41sc","42sd","43tn","44tx","45ut",
+     & "46vt","47va","48wa","49wv","50wi","51wy"/
+      data lab3/ '      2L','  siitax','     agi','   exemp','   stded',
+     &  '  xitem','  taxinc','    ptax','    chcr','     eic',' credits'
+     &  ,'    rate',' staxbc','srebate','senergy','sctc'/
+
+      data nrecout/0/
+c keep space in comp date to protect it from m4 
+      data comp date/1d0/
+      if(nrec.eq.1) then
+         cdate='"cd'//'2026120313'//trim(adjustl(b(1:80)))//'"'
+         do i=1,1024
+            if(cdate(i:i).eq.'/') cdate(i:i)=' '
+         enddo
+      endif
+      spec1c=0.d0
+      spec2c=0.d0
+      spec1d=0.d0
+      spec2d=0.d0
+      if(extnd(23).ne.0.d0) then 
+        spec1c=c(195)
+        spec1d=d(195)
+      endif
+      if(data(6).ne.0) then
+         s(12) = s(12)*100.
+         t(12) = t(12)*100.
+      else
+         s(12) = 0.
+         t(12) = 0.
+      endif
+      d148=d(148)*100
+      d149=d(149)*100
+      tfica=d(190)
+      lawyr = int(data(101))
+      write(x0,'(f20.0)') x(1)
+      lenx1=1
+      x1=" "
+      do 1 i=1,30
+         if(x0(i:i).ne.' ') then 
+            x1(lenx1:lenx1)=x0(i:i)
+            lenx1=lenx1+1
+         endif
+1     continue
+      if(idtl.eq.0.or.idtl.eq.3) then
+         if(idtl.eq.0.and.nrec.eq.1) then
+             write(*,"(a)") lab1//trim(cdate)
+         endif
+         write(line,213) x1(1:lenx1),lawyr,int(data(6)),
+     &     fold,sold ,fica ,frate,srate,ficar,tfica,
+     &     '0'
+         call putlin(line,1024)
+      elseif(idtl.eq.2.or.idtl.eq.4) then
+         if(idtl.eq.2.and.nrec.eq.1) then
+           write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
+         endif
+         write(line,200) 
+     &   x1,int(data(101)),int(data(6)),fold,sold,
+     &   fica,frate,srate,ficar,tfica,
+     1   d(  2), d( 78), d( 79), d( 3),
+     &   d( 83), d( 39), d( 34), d( 24), d( 29), 
+     2   d( 28), d(174), d( 51), d( 81), d( 93), 
+     &   d( 53), d( 59), d( 69), d( 70), d( 52), 
+     3   d( 75), (s(i ),i=1,18), d(181), d(173),
+     4   d(180),d(186),d(93),'0'
+
+c leave "le n" to avoid false editor search matches
+c         le n = 1024
+         nrecout=nrecout+1
+         call putlin(line,1024)
+      elseif(idtl.eq.5) then
+         if(d(24).lt.d(177).and.d(26).eq.1) then
+            write(*,*)
+            write(*,*) 'This taxpayer reduced the sum of federal and'
+            write(*,*) 'and state income tax by itemizing, despite'
+            write(*,*) 'having few deductions to claim. '
+            write(*,*)
+         endif
+         write(*,*)  'Basic Output:               '
+         write(*,6) '   1. Record ID:                ',  x1
+         write(*,3) '   2. Year:                     ',  int(x(2))
+         if(x(3).gt.0) then
+           write(*,5) '   3. State (SOI code):         ',int(data(6)),
+     &     states(min(55,int(data(6))))
+         elseif(x(55).gt.0.) then 
+           write(*,5) '   3. State (FIPS code):        ',int(x(55)),
+     &     states(int(data(6)))
+         else
+           write(*,5) '      State not specified'
+         endif
+         write(*,2) '   4. Federal IIT Liability:    ',  fold
+         write(*,2) '   5. State IIT Liability:      ',  sold
+         write(*,2) '   6. SS Payroll Tax Liability: ',  fica
+         if(mtr.eq.85) then
+           write(*,*) 'Marginal Rates wrt  Earner'
+         elseif(mtr.eq.86) then
+           write(*,*) 'Marginal Rates wrt Secondary Earner'
+         elseif(mtr.eq.11) then 
+           write(*,*) 'Marginal Rates wrt Weighted Average Earnings'
+         elseif(mtr.eq.17) then
+           write(*,*) 'Marginal Rates wrt Other Income'
+         elseif(mtr.eq.70) then
+           write(*,*) 'Marginal Rates wrt Long-term Gains.'
+         elseif(mtr.eq.56) then
+           write(*,*) 'Marginal Rates wrt Mortgage and Other Deductions'
+         else
+           write(*,*) 'No marginal rates requested'
+         endif
+         write(*,2) '   7. Federal Marginal Rate:    ',  frate
+         write(*,2) '   8. State Marginal Rate:      ',  srate
+         if(mtr.eq.11) then
+           write(*,2) '   9. Weighted Payroll Tax Rate:',  ficar
+         elseif(mtr.eq.85) then
+           write(*,2) '   9. Taxpayer SS Rate:         ',  d148
+         elseif(mtr.eq.86) then
+           write(*,2) '   9. Spouse SS Rate:           ',  d149
+         else
+           write(*,2) '   9. No SS Tax on Other Income:',  0.
+         endif
+         write(*,2) ' '
+         write(*,*) 'Federal Tax Calculation:              Base        
+     &+$1'
+         write(*,2) '  10. Federal AGI               ',  d(2),c( 2)
+         write(*,2) '  11. UI in AGI 1979+           ',  d(78),c(78)
+         write(*,2) '  12. Social Security in AGI 84+',  d(79),c(79)
+         write(*,2) '  13. Zero Bracket Amount       ',  d( 3),c( 3)
+         write(*,2) '  14. Personal Exemptions       ',  d(83),c(83)
+         write(*,2) '  15. Exemption Phaseout 1991+  ',  d(39),c(39)
+         write(*,2) '  16. Deduction Phaseout 1991+  ',  d(34),c(34)
+         write(*,2) '  17. Itemized Deductions       ',  d(24),c(24)
+         if(c(208).gt.0d0)
+     &   write(*,2) '      Sales tax deduction       ',  c(208),d(208)
+         write(*,2) '      QBI deduction             ',  d(181),c(181)
+         write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
+         write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
+         if(data(101).eq.2000.)
+     &    write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
+         if(data(101).eq.2001)
+     &   write(*,21) '      (Includes 2001 Rate Reduction Credit)'
+         write(*,2) '  20. Exemption Surtax 1988-96  ',  d(174),c(174)
+         write(*,2) '  21. General Tax Credit 1975-8 ',  d(51),c(51)
+         write(*,2) '  22. Child Tax Credit 1998+    ',  d(81),c(81)
+         write(*,2) '      Additional CTC            ',  d(93),c(93)
+         if(lawyr.eq.2009.or.lawyr.eq.2010) then 
+           write(*,2) '      Make Work Pay Crdt 2009-10',  d(94),c(94)
+         endif
+         write(*,2) '  23  Refundable Part           ',  d(93),c(93)
+         write(*,2) '  24. Child Care Credit 1976+   ',  d(53),c(53)
+         write(*,2) '  25. Earned Income Credit 1975+',  d(59),c(59)
+         write(*,2) '  26. Alternative Min Income:   ',  d(69),c(69)
+         write(*,2) '  27. AMT                       ',  d(70),c(70)
+         if(lawyr.eq.2008) then 
+           write(*,2) '     2008 Recovery Rebate     ',d(202),c(202)
+         endif
+         if(lawyr.eq.2006.and.d(86)+c(86).gt.0)
+     &     write(*,2) '      Telephone Tax Refund      ',  d(86),c(86)
+           write(*,2) '  28. Income Tax Before Credits ',  d(52),c(52)
+           write(*,2) '      Total Credits             ',  d(58),c(58)
+         if(lawyr.ge.2013)
+     &     write(*,2) '      Net Investment Income Tax ',  d(173),c(173)
+           write(*,2) '  29. FICA                      ',  d(75),c(75)
+           write(*,2) '      Taxpayer share of FICA    ',d(190),c(190)
+         if(data(6).ne.0) then
+           write(*,2)
+           write(*,*) 'State Tax Calculation:      '
+           write(*,2) '  30. Household Income          ',t(1),s(1)
+           write(*,2) '  31. Rent                      ',t(2),s(2)
+           write(*,2) '  32. AGI                       ',t(3),s(3)
+           write(*,2) '  33. Exemptions                ',t(4),s(4)
+           write(*,2) '  34. Standard Deduction        ',t(5),s(5)
+           write(*,2) '  35. Itemized Deductions       ',t(6),s(6)
+           write(*,2) '      Federal tax deduction     ',t(19),s(19)
+           write(*,2) '  36. Taxable Income            ',t(7),s(7)
+           write(*,2) '      Tax before credits        ',t(13),s(13)
+           write(*,2) '      Bracket Rate              ',t(12),s(12)
+           write(*,2) '  37. Property Tax Credit       ',t(8),s(8)
+           write(*,2) '      Rent credit               ',t(20),s(20)
+           write(*,2) '  38. Child Care Credit         ',t(9),s(9)
+           write(*,2) '  39. EIC                       ',t(10),s(10)
+           write(*,2) '      Energy|Fuel Credit        ',t(15),s(15)
+           write(*,2) '      Child Tax Credit          ',t(16),s(16)
+           write(*,2) '  40. Total Credits             ',t(11),s(11)
+           write(*,2) '      Energy/Fuel credit        ',t(15),s(15)
+           write(*,2) '      General/Food/Low Inc crd  ',t(17),s(17)
+           write(*,2) '      AMT                       ',t(18),s(18)
+         endif
+         if(s(14).gt.0d0) then
+           write(*,*) ' '
+           write(*,2) '      Rebate                    ',t(14),s(14)
+         endif
+         if(lawyr.gt.2018) then 
+           write(*,*) ' '
+           write(*,*) 'TCJA 2018+'
+           write(*,2) '  42. QBI Deduction             ',d(181),c(181)
+         endif
+         if(lawyr.ge.2013) then
+           write(*,*) ' '
+           write(*,*) 'Additional Medicare Taxes 2013+' 
+           write(*,2) '  43. Net Investment Income Tax ',d(173),c(173)
+           write(*,2) '  44. Medicare Tax on Earnings  ',d(180),c(180)
+         endif
+           write(*,*) ' '
+         if(in(lawyr,2020,2021)) then
+           write(*,*) 'CARES act 2020-1 only '  
+           write(*,2) '  45. CARES Recovery Rebates    ',d(186),c(186)
+         endif
+         if(spec1d.ne.0.or.spec1c.ne.0)
+     &     write(*,2) '  46. Optional returned value #1  ',spec1d,spec1c
+         if(spec2d.ne.0.or.spec2c.ne.0)
+     &     write(*,2) '  47. Optional returned value #2  ',spec2d,spec2c
+      
+         write(*,*)
+         write(*,*) 'Decomposition of Federal Marginal Rate'
+         write(*,*) '   (taxpayer earned income)'
+         write(*,2)
+         write(*,*) 'Regular Income Tax'
+         write(*,2) '  Bracket rate from X,Y or Z      ',  d( 66)
+         write(*,2) '  Deduction Phaseout:             ',  d(102)
+         write(*,2) '  Exemption Phaseout:             ',  d(104)
+         write(*,2) '  Social Security Phasein:        ',  d(106)
+         write(*,2) '  Child Tax Credit:               ',  d(114)
+         write(*,2) '  Child Care Credit:              ',  d(116)
+         write(*,2) '  Refundable Part of CTC:         ',  d(144)
+         write(*,2) '  Earned Income Credit:           ',  d(118)
+         write(*,2) '  Surtax on 15% bracket:          ',  d(130)
+         write(*,2) '  Exemption Surtax:               ',  d(132)
+         write(*,2) '  Unemployment Insurance:         ',  d(134)
+         if(in(lawyr,1971,1981)) 
+     &   write(*,2) '  Max Tax on Earned Income:       ',  d(140)
+         write(*,2) '  Elderly Credit:                 ',  d( 54)
+         write(*,2) '  Dependent Care Credit:          ',  d( 53)
+         write(*,2) '  Percentage Std Deduction:       ',  d(138)
+         write(*,2) '  Medicare tax on Unearned Income:',  d(167)
+         write(*,2) '  Cares Recovery Rebates:         ',  d(187)
+         write(*,2)
+         write(*,*) 'Alternative Minimum Income Tax  '
+         write(*,2) '  AMT Bracket Rate          ', d(99)*100
+         write(*,2)'  AMT Phaseout          ',d(99)*100.d0*(d(9)-1.d0)
+         write(*,2)
+         if(d(119).eq.0) then 
+           write(*,*) 'Only Regular Tax Relevant'
+         else
+           write(*,*) 'Only AMT Rate Relevant'
+         endif
+         write(*,2) '  Total Marginal Rate:      ', d( 72)
+         write(*,2) '  FICA w Medicare (t,s):    ',  d148,d149
+         if(specitem) then 
+            write(*,*)' This taxpayer benefits from itemizing'
+            write(*,*)' on the Federal return even though they'
+            write(*,*)' have little to itemize. It saves them '
+            write(*,*)' state tax.' 
+         endif
+      elseif(idtl.eq.6) then 
+         if(data(6).eq.1d0) write(*,'(18a8)') lab3
+         write(*,100) statenum(int(data(6))),int(c(74)),
+     &     (int(s(i)),i=3,15),law,int(data(6))
+      endif
+      if(idtl.eq.5.and.x(1).lt.0) then
+         write(*,*)' data' 
+         write(*,800) (int(data(i)),i=1,220)
+         write(*,*)' comnew'
+         write(*,800) (int(d(i)),i=1,220)
+800      format(/22(10i8/)///)
+      endif
+100   format(a8,14i8)
+2     format( 3x,a31,f12.2,1x,f12.2)
+6     format( 3x,a32,a30)
+21    format( 3x,a43)
+3     format( 3x,a31,i11)
+5     format( 3x,a31,i11,8x,a20)
+213   format(a14,",",2(i8,","),6(f14.2,","),f14.2,",",a)
+200   format(a,",",2(i0 ,","),50( f0 .2,","),a8)
+      return
+      end

@@ -1,0 +1,1099 @@
+
+      subroutine taxlow21(agi,d,law,tlitt)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255)
+
+      dimension tlo21j1(1:43)
+      data tlo21j1 /
+     &       0.d0, 70.d0, 80.d0, 91.d0,101.d0,112.d0,122.d0,132.d0,
+     &     143.d0,153.d0,164.d0,174.d0,184.d0,195.d0,205.d0,216.d0,
+     &     226.d0,236.d0,247.d0,257.d0,268.d0,278.d0,288.d0,299.d0,
+     &     309.d0,320.d0,330.d0,340.d0,351.d0,361.d0,372.d0,382.d0,
+     &     392.d0,403.d0,413.d0,424.d0,434.d0,444.d0,455.d0,465.d0,
+     &     476.d0,486.d0,999.d9 /
+
+      dimension tlo21j2(1:60)
+      data tlo21j2 /
+     &       0.d0,100.d0,110.d0,120.d0,131.d0,141.d0,152.d0,162.d0,
+     &     172.d0,183.d0,193.d0,204.d0,214.d0,224.d0,235.d0,245.d0,
+     &     256.d0,453.d0,465.d0,477.d0,489.d0,501.d0,513.d0,525.d0,
+     &     537.d0,549.d0,561.d0,573.d0,585.d0,597.d0,609.d0,621.d0,
+     &     633.d0,645.d0,657.d0,669.d0,681.d0,693.d0,705.d0,717.d0,
+     &     729.d0,741.d0,753.d0,765.d0,777.d0,789.d0,801.d0,813.d0,
+     &     825.d0,837.d0,849.d0,861.d0,873.d0,885.d0,897.d0,909.d0,
+     &     921.d0,933.d0,945.d0,999.d9 /
+
+      dimension tlo21h1(1:43)
+      data tlo21h1 /
+     &       0.d0, 62.d0, 71.d0, 81.d0, 90.d0, 99.d0,109.d0,118.d0,
+     &     128.d0,137.d0,146.d0,156.d0,165.d0,175.d0,184.d0,193.d0,
+     &     203.d0,212.d0,222.d0,231.d0,240.d0,250.d0,259.d0,269.d0,
+     &     278.d0,287.d0,297.d0,306.d0,316.d0,325.d0,334.d0,344.d0,
+     &     353.d0,363.d0,372.d0,381.d0,391.d0,400.d0,410.d0,419.d0,
+     &     428.d0,438.d0,999.d9 /
+
+      dimension tlo21h2(1:41)
+      data tlo21h2 /
+     &       0.d0, 86.d0, 99.d0,111.d0,123.d0,136.d0,148.d0,161.d0,
+     &     173.d0,185.d0,198.d0,210.d0,223.d0,235.d0,247.d0,260.d0,
+     &     272.d0,285.d0,297.d0,309.d0,322.d0,334.d0,347.d0,359.d0,
+     &     371.d0,384.d0,396.d0,409.d0,421.d0,433.d0,446.d0,458.d0,
+     &     471.d0,483.d0,495.d0,508.d0,520.d0,533.d0,732.d0,746.d0,
+     &     999.d9 /
+      
+      mst=d(2)
+      tlitt=1d20
+      agix=max(0d0,agi)
+      exc=0
+      if(mst.eq.4) then
+         if(d(8).le.1) then  
+            if(agi.lt.18561) then  
+               tlitt=0   
+            elseif(agi.ge.18561.and.agi.le.22600.) then
+               tlitt= 62.+(agi-18561)*.093    
+            endif                       
+         else                        
+            if(agi.lt.22125) then                     
+               tlitt=0.            
+            elseif(agi.ge.22125.and.agi.le.26000) then   
+               tlitt=86.+(agi-22125)*.17  
+            endif                        
+         endif                   
+      elseif(mst.eq.2) then 
+         if(int(d(8)).le.1) then
+            if(agix.le.22015.d0) then
+               istep=1
+            elseif(agix.le.22100.d0) then
+               istep=2
+            else
+               exc=agix-22100.d0
+               istep=min(43,2+int(ceiling(exc/100.d0)))
+            endif
+            tlitt=tlo21j1(istep)
+         else
+            if(agix.le.26496.d0) then
+               istep = 1
+            elseif(agix.le.26500.d0) then
+               istep = 2
+            else
+               exc=agix-26500.d00
+               istep = min(60,2+int(ceiling(exc/100.d0)))
+            endif
+            tlitt=tlo21j2(istep)
+         endif
+      else
+         if(agi.lt.13054) then 
+            tlitt=0
+         elseif(agix.ge.13054.and.agi.le.15700) then
+            tlitt=27+(agi-13054)*.0688 
+         endif
+      endif        
+      return
+      end
+
+      subroutine crmarr124(d,c,taxinc,
+     & fedtax,statax,crmar,law,stded)            
+      implicit double precision (A-H,O-Z)                            
+      parameter (last=2025,las=1)           
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      
+      dimension crmax1(1999:last),eam(1999:last),ceil(1999:last)                
+      dimension d(255),c(255)
+      namelist/nml/exemp,earn,earnh,earns,xl10,xl11,xl15,fedtax,
+     & x1,x2,eamb,cel1,statm,crmar,seficah,seficaw
+
+c Schedule M1MA "computation of the marriage credit tax year"
+c guessed at crmax1 eam ceil 2024
+c  start of earn arrays                                                         
+      data eam/14000.d0,  14250.d0,15000.d0,  16000.d0,3*17000.d0,              
+     6 18000.d0,19000.d0,5*20000.d0,21000.d0,2*22000.d0,3*23000.d0,              
+     9 2*25000.d0,26000.d0,26000.d0,28000d0,30000,las*30000d0/                 
+c  start of taxinc arrays  (M1MA Marriage Credit Table for Line 8)                                                    
+      data ceil/ 25000.d0,  25680.d0,  26480.d0,2*28000.d0,29000.d0,            
+     5  30000.d0,31000.d0,2*32000.d0,3*34000.d0,  35000.d0,36000.d0,            
+     4 3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,40000d0,44000.d0,
+     4 2*44000.d0/                                
+c Maximum of marriage credit                                                    
+      data crmax1/  261.d0,  268.d0,276.d0,285.d0,290.d0,296.d0,303.d0,         
+     &313.d0,325.d0,332.d0,2*347.d0,352.d0,361.d0,1370.d0,1393.d0,              
+     &1415.d0,1421.d0,1433.d0,1462.d0,1508.d0,1533.d0,1548.d0,1596.d0,
+     3 1710d0,2*1802d0/                  
+      mst = int(d(2))
+c 1999 - marriage credit - non refundable                                       
+      crmar = 0.                                                                
+c total earned income,taxable pensions,taxable SSB,self-employment inc          
+c and farm income less the self-employment tax deduction                        
+      earn = 0.
+      if(mst.eq.2) then                                         
+c 2000+ expansion to include taxable pension and SS income
+c total earned income,taxable pensions,taxable SSB,self-employment inc
+c and farm income less the self-employment tax deduction
+        seihg = d(211) + d(212) + d(17) - d(216) -d(209)
+        seisg = d(214) + d(215) + d(216) - d(210)
+        seih = .9235*seihg
+        seis = .9235*seisg
+        earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
+        earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
+        earn = min(earnh, earns)
+      endif                                                                     
+c for 1999+
+      if(mst.eq.2) then                                         
+c one personal exemption and 1/2 of the married-joint stded                     
+          xl10 = stded/2                                                     
+c computed taxable income of spouse B                                           
+          xl11 = max(0.0d0,earn - xl10)                                         
+c the tax for computed taxable income of Spouse B                               
+c using the rate schedule for SINGLE                                            
+          call mnrate24(1,xl11,fedtax,law,x1,rt,d)                             
+c computed taxable income of spouse A                                           
+          xl15 = max(0.0d0,taxinc - xl11)                                       
+c the tax for computed taxable income of Spouse A                               
+c using the rate schedule for SINGLE                                            
+          call mnrate24(1,xl15,fedtax,law,x2,rt,d)                             
+c Marriage credit
+          eamb = eam(law)                                                       
+          cel1 = ceil(law)                                                      
+          statm = statax                                                        
+          if(taxinc.lt.cel1.or.earn.lt.eamb) statm = 0.                         
+          crmar = min(crmax1(law),max(0.0d0,statm-(x1+x2)))
+      endif       
+      return                                                                    
+      end                                                                       
+
+      subroutine oldnytax21(agi,y,mri,taxbc)
+      implicit double precision(a-h,o-z)
+      dimension tab(2,10,3),ws(9,3)
+      logical rin,tireg
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      namelist/nywks/agi,y,mri,e3,e4,e5,excess,e7,e8,e9,e10,taxbc
+      data tab/
+     s      8500.d0, 4.0d0 ,  11700.d0, 4.5d0 ,  13900.d0, 5.25d0,
+     2     21400.d0, 5.9d0 ,  80650.d0, 5.97d0, 215400.d0, 6.33d0,
+     1   1077550.d0, 6.85d0,  5.e6,     9.65d0,     25.e6,10.3d0, 
+     7         1d20,10.9d0,
+     h    12800.0d0, 4.0d0,  17650.0d0, 4.5d0 , 20900.0d0,  5.25d0,
+     &    32200.0d0, 5.9d0, 107650.0d0, 5.97d0,269300.0d0,  6.33d0,
+     &  1616450.0d0, 6.85d0, 5.e6,9.65d0, 25.e6,10.3d0, 1.e20,10.9d0,
+     m     17150.d0, 4.0d0 ,  23600.d0, 4.5d0 , 27900.d0,  5.25d0,
+     &     43000.d0, 5.9d0 , 161550.d0, 5.97d0,323200.d0,  6.33d0,
+     &   2155350.d0, 6.85d0, 5.e6,9.65d0, 25d6,10.3d0, 1d20,10.9d0/
+      data ws/
+     s 5*0d0,526d0,1646d0,3187d0,64317d0,
+     h 5*0d0,742d0,2143d0,47403d0,79905d0,
+     j 5*0d0,474d0,1056d0,2736d0,63086d0/
+      tb=min(y,tab(1,1,mri))*tab(2,1,mri)/100.d0
+      do i=2,9
+         ii=i
+         rate=tab(2,i,mri)/100.d0
+         if(y.gt.tab(1,i,mri)) then 
+            tb=tb+(tab(1,i,mri)-tab(1,i-1,mri))*rate
+         else
+            exit
+         endif
+      enddo
+      if(tab(1,ii-1,mri).lt.300000) then 
+         tilow=0
+      else
+         tilow=tab(1,ii-1,mri)
+      endif
+      tireg=rin(y,tilow,tab(1,ii,mri)) 
+      bgpo=max(107650d0,tab(1,ii-1,mri))
+      eopo=bgpo+50000
+
+c Progressive Rate Structure (low income)
+      if(y.le.tab(1,1,mri)) then 
+         taxbc=y*tab(2,1,mri)/100
+      elseif(agi.le.107560) then 
+         taxbc=tb+(y-tab(1,ii-1,mri))*tab(2,ii,mri)/100
+c Region not in phaseout (taxinc*rate, Line 3)
+      elseif(agi.gt.eopo.or.agi.lt.bgpo) then
+          taxbc=y*tab(2,ii,mri)/100
+c In phaseout
+      else
+            topup=max(0d0,(y-tab(1,ii-1,mri))*tab(2,ii,mri)/100.d0)
+            e3=y*tab(2,ii,mri)/100d0
+            e4=tb+topup
+            e5=e3-e4
+            if(tilow.le.0) then
+               excess=agi-107650
+            else
+               excess=agi-tab(1,ii,mri)
+            endif
+            frac=excess/50000
+            e7=e5*frac-ws(ii-1,mri)
+            e8=max(0d0,agi-tab(1,ii-1,mri))
+            e9=min(1d0,max(0d0,e8)/50000d0)
+            e10=e7*e9
+            taxbc=e4+ws(ii-1,mri)+e10
+         if(int(extnd(30)).eq.133) write(*,nywks)
+      endif
+      if(y.gt.tab(1,9,mri)) taxbc=y*tab(2,10,mri)/100
+      return 
+      end
+
+      subroutine dummy
+      dimension wfhdc24(4,26)
+      data wfhdc24/
+     A  2044, 8, 5, 5,  4088,18,15,15,  6132,28,25,25,
+     D  8176,38,35,35, 10220,48,45,45, 12264,53,50,50,
+     G 14308,58,55,55, 16352,63,60,60, 18396,68,65,65,
+     J 22484,73,70,70, 24528,69,66,66, 26572,64,61,61,
+     M 28616,59,56,56, 30660,53,50,50, 32704,48,45,45,
+     P 40880,45,42,42, 42924,43,40,40, 44968,38,35,35,
+     S 47012,33,30,30, 49056,28,25,25, 51100,18,15,15,
+     V 53144, 8, 5, 5, 57232, 6, 4, 4, 61320, 4, 4, 4,
+     X 61320, 0, 0, 0,  1d20, 0, 0, 0/
+       return 
+       end
+
+      double precision function actca(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+
+      dimension actcaa(2022:last)
+      data actcaa/1500d0,1600d0,3*1700d0/
+
+      if(law.le.last) then 
+         actca=actcaa(law)
+      else
+         actca=actcaa(last)
+      endif
+
+      return
+      end
+      double precision function actclim(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+
+      dimension actclima(2022:last)
+      data actclima/4500d0,4800d0,3*5100d0/
+
+      if(law.le.last) then 
+         actclim=actclima(law)
+      else
+         actclim=actclima(last)
+      endif
+
+      return
+      end
+      double precision function amax(law,ndep,m)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension amaxa(1987:last,0:3,1:2)
+      data amaxa/
+     7     0.d0,    0.d0,    0.d0,    0.d0,     0.d0,    0.d0,    0.d0,
+     4  9000.d0, 9234.d0, 9677.d0, 9770.d0, 10030.d0,10195.d0,10300.d0,
+     1 10710.d0,11060.d0,11233.d0,11490.d0, 11750.d0,12120.d0,12590.d0,
+     8 12880.d0,13440.d0,13460.d0,13740.d0, 13980.d0,14340.d0,14590.d0,
+     5 14820.d0,14880.d0,15010.d0,15270.d0, 15570.d0,15820.d0,21430.d0,
+     2 16480.d0, 17640d0,18591d0,19104d0,  19540d0,
+
+     1 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     1 23755.d0,24396.d0,25078.d0,25750.d0,26473.d0,26928.d0,27413.d0,
+     1 28281.d0,29201.d0,29666.d0,30338.d0,31030.d0,32001.d0,33241.d0,
+     1 33995.d0,35463.d0,35535.d0,36132.d0,36920.d0,37870.d0,38511.d0,
+     1 39131.d0,39296.d0,39617.d0,40320.d0,41094.d0,41756.d0,42158.d0,
+     1 43492.d0,46560d0,49084d0,   50434d0,51593d0,                            
+
+     2 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     2 32121.d0,33178.d0,33692.d0,34458.d0,35263.d0,36348.d0,37783.d0,
+     2 38646.d0,40295.d0,40363.d0,41044.d0,41952.d0,43038.d0,43756.d0,
+     2 44454.d0,44648.d0,45007.d0,45802.d0,46703.d0,47440.d0,47915.d0,
+     2 49399.d0,52918d0, 55768d0,57310d0,58629d0,                              
+
+     3 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     3 32121.d0,33178.d0,33692.d0,34458.d0,35263.d0,36348.d0,37783.d0,
+     3 38646.d0,43279.d0,43352.d0,43998.d0,45060.d0,46227.d0,46997.d0,
+     3 47747.d0,47955.d0,48340.d0,49194.d0,50162.d0,50594.d0,51464.d0,
+     3 53059.d0,56838d0,59899d0,61555d0,62974d0,                               
+
+     &     0.d0,    0.d0,      0.d0,    0.d0,    0.d0,    0.d0,    0.d0,
+     &  9000.d0, 9234.d0,   9677.d0, 9770.d0,10030.d0,10195.d0,10300.d0,
+     & 10710.d0,12060.d0,  12233.d0,12490.d0,13750.d0,14120.d0,14590.d0,
+     & 15880.d0,18440.d0,2*18470.d0,19190.d0,19680.d0,20020.d0,20330.d0,
+     & 20430.d0,20600.d0,  20950.d0,21370.d0,21710.d0,27380.d0,
+     & 22610.d0,24210d0,25511d0,26214d0,26820d0,                               
+
+     1 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     1 23755.d0,24396.d0,25078.d0,25760.d0,26473.d0,26910.d0,27450.d0,
+     1 28281.d0,30201.d0,30666.d0,31338.d0,33030.d0,34001.d0,35241.d0,
+     1 36995.d0,40463.d0,40545.d0,41132.d0,42130.d0,43210.d0,43941.d0,
+     1 44651.d0,44846.d0,45207.d0,46010.d0,46884.d0,47646.d0,48108.d0,
+     1 49622.d0,53120d0,56004d0,57554d0,  58863d0,                             
+
+     2 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     2 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
+     2 41646.d0,45295.d0,45373.d0,46044.d0,47162.d0,48378.d0,49186.d0,
+     2 49974.d0,50198.d0,50597.d0,51492.d0,52493.d0,53330.d0,53865.d0,
+     2 55529.d0,59478d0,62688d0,64430d0,   65899d0,                            
+
+     3 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
+     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
+     3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
+     3 53267.d0,53505.d0,53930.d0,54884.d0,55952.d0,56844.d0,57414.d0,
+     3 59187.d0,63398d0,66819d0,68675d0,70244d0/
+
+      if(law.le.last) then 
+         amax=amaxa(law,ndep,m)
+      else
+         amax=amaxa(law,ndep,m)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      block data blocexe
+      implicit double precision(a-h,o-z) 
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      data agevars/.false./
+      data depvars/.false./
+      data ispuf/.false./
+      data isexe/.true./
+      end
+      double precision function chmax(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension chmaxa(1998:last)
+
+      
+      data chmaxa /400.d0,2*500.d0,2*600.d0,15*1000.d0,7*2000.d0,
+     5 2*2200.d0/
+      if(law.le.last) then 
+         chmax=chmaxa(law)
+      else
+         chmax=chmaxa(law)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function crmax(law,ndep,m)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension crmaxa(1987:last,0:3,2)
+c eitc maximum credit
+      data crmaxa/
+     &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,
+     &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,
+     &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0, 457.d0, 457.d0,
+     &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,
+     &   529.d0, 538.d0,1502.d0,560.d0,600.d0,632.d0,    649.d0, 664.d0,       
+
+     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
+     1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
+     1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,
+     1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,4213.d0,4328.d0,4427.d0,       
+
+     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
+     2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,
+     2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,6960.d0,7152.d0,7316.d0,       
+
+     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
+     3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,
+     3  6557.d0,6660.d0,6728.d0,6935.d0,7430.d0,7830.d0,8046.d0,8231.d0,       
+
+     &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,
+     &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,
+     &   382.d0, 390.d0, 399.d0, 412.d0, 428.d0, 438.d0, 457.d0, 457.d0,
+     &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,
+     &   529.d0, 538.d0,1502.d0,560.d0,  600.d0, 632.d0, 649.d0, 664.d0,       
+
+     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
+     1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
+     1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,
+     1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,4213.d0,4328.d0,4427.d0,       
+
+     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
+     2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,
+     2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,6960.d0,7152.d0,7316.d0,       
+
+     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
+     3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
+     3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,
+     3  6557.d0,6660.d0,6728.d0,6935.d0,7430.d0,7830.d0,8046.d0,8231.d0/
+
+      if(law.le.last) then 
+         crmax=crmaxa(law,ndep,m)
+      else
+         crmax=crmaxa(law,ndep,m)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function dy(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension dya(1996:last)     
+       data dya/2200.d0,2250.d0,2300.d0,2350.d0,2400.d0,2450.d0,2550.d0,
+     3  2600.d0,2650.d0,2700.d0,2800.d0,2900.d0,2950.d0,2*3100.d0,
+     1  3150.d0,3200.d0,3300.d0,3350.d0,2*3400.d0,3450.d0,3500.d0,
+     9  3600.d0,3650.d0,10000.d0,1*10300.d0,11000d0,11600d0,11950d0,
+     6  12200d0/
+
+      if(law.le.1995) then 
+         dy=1d20
+      elseif(law.le.last) then 
+         dy=dya(law)
+      else
+         dy=dya(last)*xndxa(law)/xndxa(last)
+      endif
+      return
+      end
+      double precision function ealim(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension ealima(2001:last)
+
+      data ealima/10000.d0,10350.d0,10500.d0,10750.d0,11000.d0,11300.d0,
+     & 11750.d0,8500.d0,9*3000.d0,9*2500.d0/
+
+      if(law.le.last) then 
+         ealim=ealima(law)
+      else
+         ealim=ealima(law)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function eblf(lawyr,d)
+      parameter(last=2026)
+      dimension ebl(2017:last)
+      dimension d(255)
+      logical in
+      data ebl/
+     7 250000,250000,250000,1d20,262000,270000,289000,
+     4 305000,313000,256000/
+       if(in(law,2017,last)) then 
+          eblf=-ebl(law)*d(7)
+       else
+          eblf=-1d20
+       endif
+       return
+       end
+      subroutine testeic
+      implicit double precision(a-h,o-z)
+      dimension c(255),d(255)
+      data c/255*0/,d/255*0/
+      d(2)=1
+      d(7)=d(2)
+      law=2025
+      do i=1,70
+         d(11)=i*1000
+         d(8)=0
+         call eiccr(d,law,d(11),d(11),eic0,rtbs)
+         d(8)=1
+         call eiccr(d,law,d(11),d(11),eic1,rtbs)
+         write(*,*) int(d(11)),int(eic0),int(eic1)
+      enddo
+      stop
+      end
+      subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
+c remove code before eicage, move eligibility to top, return if not elig
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2026,las=1)
+      logical in,age19ok,age25ok
+      common /newshr/ c(255)                                               
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
+      dimension d(255)                                         
+      
+      double precision modagi
+      namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
+     &  disqy,modagi,earny,peic,reic,earncr
+c                                                                               
+c    ***************************************************************************
+c       EITC   Earned Income Tax Credit Parameters                              
+c       crmax :  maximum eitc (adjusted for inflation)                          
+c       ymax  :  beginning of eitc phaseout   (2001 levels are 2000 levels      
+c       rtbase:  phasein rate = rtbase         adjusted by assumed inflation    
+c       rtless:  phaseout rate = rtless        of 2 percent)                    
+c    ***************************************************************************
+c     (&=zero dependents,  1=one dependent,  2=two plus dependents)             
+                                                                               
+
+      disqy=0d0
+
+c  Marital status and sepret                                                    
+      mstat = int(d(2))                                                             
+      sepret=1                                                                  
+      if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
+      
+      dylim = dy(law)
+
+c    EARNED INCOME TAX CREDIT                                                   
+c    crmaxa = credit max      ymaxa = beginning of phaseout range               
+c    rtbase = credit rate    rtless = phaseout rate                             
+c    ieic = 0, 1, or 2 dependents.                                              
+c    after 1999, income limits are indexed by 3% but rates are left unchanged   
+c    data106 is children at home, data107 is children away from home            
+c    AGI and EARNED are limited by amax for eligibility of EIC                  
+      earncr = 0.                                                               
+c Indicator for EIC Phase-out                                                   
+      peic = 0.                                                                 
+      reic = 0                                                                  
+
+      ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
+      ieic=max(0,ieic)
+      ieic=numlt(19,d)
+      if(law.le.1990) then 
+         ieic=min(ieic,1)
+      elseif(law.le.2008) then 
+         ieic=min(ieic,2)
+      else
+         ieic=min(ieic,3)
+      endif
+
+c Modify AGI for losses.
+      modagi = c(2)          
+      if(law.le.2002) then                                                     
+         if(c(6).lt.0.) then 
+            modagi = modagi - c(6)          
+         endif
+      endif
+      if(law.ge.1997) then           
+         if(c(8).lt.0.) then 
+            modagi = modagi - c(8)
+         endif
+      endif
+      semp = c(219)+c(220)
+      if(semp.lt.0) then 
+         if(law.eq.1997) then 
+            modagi = modagi - .5*semp                   
+         elseif(in(law,1997,2002)) then                          
+            modagi = modagi - .75*semp                                                
+         endif
+      endif
+
+c EITC parameters     
+      m=int(d(7))                
+      nelig=min(3d0,d(203))                                          
+      rtbs = rtbase(law,nelig)                                                 
+      rtlw = rtless(law,nelig)                  
+      ym = ymaxf(law,ieic,m)                                                 
+      crm = crmax(law,ieic,m)                                               
+      am = amax(law,ieic,m)                                                 
+c Subsidy or flat portion of graph
+      earncr=min(rtbs*earny,crm)
+      if(earncr.lt.crm) then                     
+         peic = 1.                                                            
+         reic = -rtbs*c(91)                                              
+      endif                                 
+
+c Phaseout 
+      eicpo=0d0  
+      if(modagi.gt.ym.or.earny.gt.ym) then                                  
+         eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
+         earncr= min(earncr,max(0.0d0,crm - eicpo))
+         if(earncr.gt.0) then                                                
+              peic = 1.                                                         
+              reic = rtlw*c(91)
+         endif                                                               
+      endif
+      reic=reic*100                                                          
+      if(law.le.1993.and.ieic.eq.0)   earncr = 0.
+c      earncr=max(0d0,earncr)                                                           
+      if(earncr.lt.0) stop 144                          
+      if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
+      if(d(105).gt.0.and.law.ge.1991) earncr = 0.
+      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
+c Disqualified Income for years 1997+                                           
+      if(law.ge.1996) then 
+         disqy=modagi-earny-d(82)-d(20)-d(72)-c(79)+c(213)
+         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
+     &         max(0d0,c(6))+max(0d0,c(8))
+      endif
+      c(179)=disqy        
+      if(disqy.gt.dylim) then
+          earncr=0                                               
+          dyeic=1
+      else
+          dyeic=0
+      endif
+c 2020 Maine eic eligibility includes childless people 18-24 y.o.               
+c NJ needs eic before age cutoffs
+c age eligibility
+      c(117) = peic                                                     
+      c(118) = reic
+      if(int(extnd(30)).eq.160) write(*,eiccrnml)
+      return                                                                    
+      end                                                                       
+      double precision function exem(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension exema(1987:last)
+      data exema /
+     & 1900.d0,1950.d0,2000.d0,2050.d0,2150.d0,2300.d0,2350.d0,2450.d0,
+     & 2500.d0,2550.d0,2650.d0,2700.d0,2750.d0,2800.d0,2900.d0,3000.d0,
+     & 3050.d0,3100.d0,3200.d0,3300.d0,3400.d0,3500.d0,2*3650.d0,
+     & 3700.d0,3800.d0,3900.d0,3950.d0,4000.d0,2*4050.d0,9*0.d0/
+
+      if(law.le.last) then 
+         exem=exema(law)
+      else
+         exem=exema(last)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      subroutine test
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/newshr/c
+
+      write(*,*)'begin'
+      c=0d0
+      d=0d0
+1     continue
+      read(*,*,end=99) d(1:254)
+      do law=2025,2026
+        call law87(d,law)
+      write(*,*)'c1',law,int(c(1)),int(c(2))
+      enddo
+      goto 1
+99    continue
+      stop
+      end
+
+      subroutine logline(line)
+      character*1024 line
+      logical isexist
+      inquire(exist=isexist,file="/tmp/.taxsim.log")
+      if(isexist) then 
+         write(93,*)line
+         open(93,file="/tmp/.taxsim.log",position="append")
+      endif
+      return
+      end
+      integer function m123(d)
+      double precision d(255)
+      integer msta(8)
+      data msta/1,2,1,3,1,1,1,1/
+      m123=msta(int(d(2)))
+      return
+      end
+      subroutine optalloc(x,yh,ys,xh,xs)
+c     allocate x between xh and xs so as to reduce the larger of yh and ys
+c     taken from mrh_taxsimA.f
+      implicit double precision (A-H,O-Z)
+      xh = 0.d0
+      xs = 0.d0
+      if(x.le.0.d0) return
+      ydiff = abs(yh-ys)
+      if(ydiff.le.0.d0) then
+         xh = 0.5d0*x
+         xs = 0.5d0*x
+         return
+      endif
+      if(ydiff.ge.x) then
+         if(yh.gt.ys) then
+            xh = x
+         else
+            xs = x
+         endif
+      else
+c        ydiff < x
+         if(yh.gt.ys) then
+            xh = ydiff
+         else
+            xs = ydiff
+         endif
+         xx = x - ydiff
+         xh = xh+0.5d0*xx
+         xs = xs+0.5d0*xx
+      endif
+      return
+      end
+      subroutine penalloc(d,y,iage,pent,pens)
+c Allocate pension (y) income to taxpayer and spouse based
+c on mstat and age. divide equally if both are young or old.
+c Allocate all to >iage if other is >=iage
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+
+      dimension d(255)
+      namelist/penallocnml/y,iage,pent,pens
+      mstat=d(2)
+      if(mstat.eq.2) then
+            if(d(205).ge.iage.and.d(206).lt.iage) then 
+               pent=y
+               pens=0
+            elseif(d(205).lt.iage.and.d(206).ge.iage) then
+               pens=y
+               pent=0
+            elseif(d(205).ge.iage.and.d(206).ge.iage) then
+               pens=y/2
+               pent=pens
+            else
+               pens=y/2
+               pent=y/2
+            endif
+      else
+         pent=y
+         pens=0
+      endif
+c      write(*,penallocnml)
+      return
+      end       
+      double precision function refcha(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension refchaa(2001:last)
+  
+      data refchaa/21*1400d0,1500d0,1600d0,3*1700d0/
+      if(law.le.last) then 
+         refcha=refchaa(law)
+      else
+         refcha=refchaa(law)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function refchm(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension refchma(2001:last)
+      data refchma/21*4200d0,4500d0,4800d0,3*5100d0/
+
+      if(law.le.last) then 
+         refchm=refchma(law)
+      else
+         refchm=refchma(law)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function rtbase(law,ndep)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026,las=1)
+      dimension rtbasea(1987:last,0:3)
+
+      data rtbasea/
+c          1     2     3     4     5     6     7     8     9    10
+c 0 dependents
+     & .0d0,.00d0,.00d0,.00d0,.00d0,.00d0,.00d0,.0765d0,.0765d0,.0765d0,
+     7 .0765d0,.0765d0,.0765d0,.0765d0,20*.0765d0,.153d0,4*.0765,
+     4 las*.0765d0,
+c 1 dependent
+     1 .14d0,.14d0,.14d0,.14d0,.167d0,.176d0,.185d0,.26d0,.34d0,.34d0,         
+
+     1 .34d0,.34d0,.34d0,.34d0,25*.34d0,las*.34d0,                             
+
+c 2 dependents
+     2 .14d0,.14d0,.14d0,.14d0,.1703d0,.184d0,.195d0,.3d0,.36d0,.4d0,          
+
+     2 .4d0,.4d0,.4d0,.4d0,25*.4d0,las*.4d0,                                   
+
+c 3+ dependents
+     3 .14d0,.14d0,.14d0,.14d0,.1703d0,.184d0,.195d0,.3d0,.36d0,.4d0,          
+
+     3 .4d0,.4d0,.4d0,.4d0,8*.4d0,17*.45d0,las*.45d0 /
+
+      rtbase=rtbasea(min(last,law),ndep)
+
+      return
+      end
+      double precision function rtless(law,ndep)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026,las=1)
+      dimension rtlessa(1987:last,0:3)
+
+      data rtlessa/        
+c 0 dependents
+     & .0d0,.0d0,.0d0,.0d0,.0d0,.0d0,.0d0,.0765d0,.0765d0,.0765d0,
+     & .0765d0,.0765d0,.0765d0,.0765d0,20*.0765d0,.153d0,4*.0765d0,
+     4 .0765d0,
+     1 .1d0,.1d0,.1d0,.1d0,.1193d0,.1257d0,.1321d0,.1598d0,.1598d0,
+     1 30*.1598d0,las*.1598d0,
+     2 .1d0,.1d0,.1d0,.1d0,.1236d0,.1314d0,.1393d0,.1768d0,.2022d0,
+     2 .2106d0,.2106d0,.2106d0,.2106d0,.2106d0,25*.2106d0,las*.2106d0,         
+     3 .1d0,.1d0,.1d0,.1d0,.1236d0,.1314d0,.1393d0,.1768d0,.2022d0,
+     3 .2106d0,.2106d0,.2106d0,.2106d0,.2106d0,25*.2106d0,.2106d0/
+
+      rtless=rtlessa(min(law,last),ndep)
+
+      return
+      end
+      double precision function saltlimf(law)
+      parameter(last=2026)
+      dimension saltlim(2018:last)
+      data saltlim/7*10000d0,2*40000d0/
+      logical in
+      if(in(law,2018,last)) then
+        saltlimf=saltlim(law)
+      else
+        saltlimf=saltlim(last)
+      endif
+      return
+      end
+      subroutine testfullret
+      real*8 ssfra,age
+      age=65
+      law=2025
+      retage=ssfra(age,law)
+      write(*,*)'x',law,age,retage
+      age=66
+      retage=ssfra(age,law)
+      write(*,*)'x',law,age,retage
+      stop
+      end
+
+      double precision function ssfra(age,law)
+c return social security full retirement age based on
+c birthyear (if age is known) or guess 65 otherwise.
+      implicit double precision(a-h,o-z)
+      dimension fullretage(1955:1959)
+c      55      56      57   58      59    
+      data fullretage/
+     5 66.1666,66.3333,66.5,66.6666,66.8333/
+      if(age.gt.0) then 
+         ibirth=int(law-age)
+         if(ibirth.le.1954) then 
+            ssfra=65
+         elseif(ibirth.le.1959) then 
+            ssfra=fullretage(ibirth)
+         else
+            ssfra=67
+         endif
+      else
+         ssfra=65
+      endif
+      return
+      end
+      double precision function ssmax(law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension ssmaxa(1960:last)     
+c https://www.ssa.gov/oact/cola/cbb.html
+      data ssmaxa/
+     6   4800.d0,   4800.d0,   4800.d0,   4800.d0,   4800.d0,
+     6   4800.d0,   6600.d0,   6600.d0,   7800.d0,   7800.d0,
+     7   7800.d0,   7800.d0,   9000.d0,  10800.d0,  13200.d0,
+     7  14100.d0,  15300.d0,  16500.d0,  17700.d0,  22900.d0,
+     8  25900.d0,  29700.d0,  32400.d0,  35700.d0,  37800.d0,
+     8  39600.d0,  42000.d0,  43800.d0,  45000.d0,  48000.d0,
+     9  51300.d0,  53400.d0,  55500.d0,  57600.d0,  60600.d0,
+     9  61200.d0,  62700.d0,  65400.d0,  68400.d0,  72600.d0,
+     &  76200.d0,  80400.d0,  84900.d0,  87000.d0,  87900.d0,
+     &  90000.d0,  94200.d0,  97500.d0, 102000.d0, 106800.d0,
+     & 106800.d0, 106800.d0, 110100.d0, 113700.d0, 117000.d0,
+     & 118500.d0, 118500.d0, 127200.d0, 128400.d0, 132900.d0,
+     & 137700.d0, 142800.d0, 147000.d0, 160200.d0, 168600.d0,
+     5 176100.d0,  184500d0/
+
+
+      if(law.le.last) then 
+         ssmax=ssmaxa(law)
+      else
+         ssmax=ssmaxa(law)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      subroutine testtminus
+      implicit double precision(a-h,o-z)
+      dimension tab(3,7)
+      data tab/
+     &  2000d0,   0d0,   0.0d0,    5000d0, 2.20d0,   44d0,
+     & 10000d0, 3.9d0, 129.0d0,   20000d0, 4.80d0,  219d0,
+     & 25000d0, 5.2d0, 299.0d0,   60000d0, 5.55d0,  386d0,
+     &    1d20, 6.6d0,1016.5d0/
+
+1     continue
+        read(*,*,end=99,err=1)y
+        call tminus(tab,7,y,statax,rt)
+        write(*,'(f10.2)') sngl(statax),sngl(rt*y-statax)
+        goto 1
+99    continue
+      stop 
+      end
+      subroutine xmpalloc(xmpd,ndep,staxt,staxs,dcred)
+c allocate exemption credit optimally to separate/combined taxpayers 
+c input staxt,staxs - tax liability of taxpayer and spouse
+c output dcred - sum of allowable dcreds,  
+c input xmpd,ndep - credit per dep and # of deps
+c staxt,staxs - tax before credits
+
+      implicit double precision(a-h,o-z)
+
+      if(staxt.lt.0) write(*,*)'TAXSIM: error staxt in xmpalloc'
+      if(staxs.lt.0) write(*,*)'TAXSIM: error staxs in xmpalloc'
+      if(ndep.gt.15) write(*,*)'TAXSIM: error ndep in xmpalloc'
+      if(xmpd.lt.0) write(*,*)'TAXSIM: error xmpd in xmpalloc'
+      if(ndep.gt.0) then
+         taxt=staxt
+         taxs=staxs
+         dcredt=0
+         dcreds=0
+         do i=1,ndep
+            if(taxt.ge.taxs) then
+               dcredt=dcredt+xmpd
+               taxt=taxt-xmpd
+            else
+               dcreds=dcreds+xmpd
+               taxs=taxs-xmpd
+            endif
+         enddo
+         dcredt=min(dcredt,staxt)
+         dcreds=min(dcreds,staxs)
+         dcred=dcredt+dcreds
+      elseif(ndep.eq.0) then 
+         dcred=0
+      else
+         write(*,*)'TAXSIM: Error ndep in xmpalloc'
+      endif
+      return
+      end   
+      double precision function xndxa(law)                                                           
+      implicit double precision (A-H,O-Z)
+      parameter(last=2026)                                       
+c                                                                               
+c 12.03.2018 2018+ inflation rate 2.5% 
+c 10.24.2022 the inflation rate for 2022 and 2023 to 2.59048d0,2.77388d0
+c inflation rate to 2025,2026 =1.03/year
+        dimension xndxaa(1981:last)
+        data xndxaa/    .768d0, .815d0, .842d0, .879d0, .910d0, .927d0,           
+     &        2*1.d0,1.041d0,1.091d0,1.144d0,1.204d0,1.241d0,1.279d0,           
+     &       1.312d0,1.347d0,1.360d0,1.397d0,1.420d0,1.446d0,1.504d0,           
+     &       1.554d0,1.579d0,1.620d0,1.660d0,1.702d0,1.744d0,1.788d0,           
+     &       1.832d0,1.878d0,1.925d0,1.954d0,1.979d0,2.046d0,2.120d0,           
+     &       2.196d0,2.276d0,2.3329d0,2.3912225d0,2.451003d0,2.512278d0,        
+     &       2.59048d0,2.77388d0,2.92366952d0,3.01137,3.10173/        
+      if(law.le.last) then 
+         xndxa=xndxaa(law)
+      else
+         xndxa=xndxaa(last)*1.03d0**(law-last)
+      endif
+      end                                                                       
+      double precision function ymaxf(law,ndep,m)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension ymaxa(1987:last,0:3,1:2)
+c     Phaseout begins (year,#children)
+
+      data ymaxa/ 7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0,
+     &  5700.d0, 5800.d0, 5950.d0, 6050.d0, 6240.d0, 6390.d0, 6550.d0,
+     &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0, 7590.d0, 7750.d0,
+     &  7970.d0,  8110.d0, 8250.d0,8270.d0,8340.d0,8490.d0,8650.d0,
+     &  8790.d0,11610.d0,9160.d0,9800.d0,10330d0,10620.d0,10860.d0,            
+
+     1   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     1  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     1  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     1  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
+     1  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     1  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
+
+     2   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     2  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     2  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     2  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
+     2  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     2  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
+
+     3   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     3  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     3  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
+     3  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
+     3  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     3  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
+
+     &  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 5700.d0,
+     & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
+     & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,
+     &13540.d0,13750.d0,13820.d0,13930.d0,14170.d0,14450.d0,14680.d0,
+     &17550.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,                    
+
+     1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     113090.d0,14520.d0,14730.d0,15040.d0,16400.d0,16850.d0,17390.d0,
+     118740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
+     123650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     126260.d0,28120.d0,29640d0,30470.d0,31160.d0,                             
+
+     2 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     211000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     213090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
+     218740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
+     223650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     226260.d0,28120.d0,29640d0,30470.d0,31160.d0,                             
+
+     3 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
+     311000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     313090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
+     318740.d0,21420.d0,21460.d0,21790.d0,22300.d0,22870.d0,23260.d0,
+     323650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     326260.d0,28120.d0,29640d0,30470.d0,31160.d0/
+
+      if(ndep.gt.3) then 
+          write(*,*)'TAXSIM: ndep.gt.3',ndep
+          call backtrace
+          stop 144
+      endif
+      if(m.gt.2) then 
+          write(*,*)'TAXSIM: m.gt.2',m
+          call backtrace
+          stop 144
+      endif
+      if(law.lt.1987) then 
+          write(*,*)'TAXSIM: law.lt.1987',law
+          call backtrace
+          stop 144
+      endif
+      if(law.le.last) then 
+         ymaxf=ymaxa(law,ndep,m)
+      else
+         ymaxf=ymaxa(law,ndep,m)*xndxa(law)/xndxa(last)
+      endif
+
+      return
+      end
+      double precision function zbrack(m,law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+      dimension zbracka(3,1987:last)
+      data zbracka/
+     7      2540.d0, 3760.d0, 2540.d0,  3000.d0, 5000.d0, 4400.d0,
+     9      3100.d0, 5200.d0, 4550.d0,  3250.d0, 5450.d0, 4750.d0,
+     1      3400.d0, 5700.d0, 5000.d0,  3600.d0, 6000.d0, 5250.d0,
+     3      3700.d0, 6200.d0, 5450.d0,  3800.d0, 6350.d0, 5600.d0,
+     5      3900.d0, 6550.d0, 5750.d0,  4000.d0, 6700.d0, 5900.d0,
+     7      4150.d0, 6900.d0, 6050.d0,  4250.d0, 7100.d0, 6250.d0,
+     9      4300.d0, 7200.d0, 6350.d0,  4400.d0, 7350.d0, 6450.d0,
+     1      4550.d0, 7600.d0, 6650.d0,  4700.d0, 7850.d0, 6900.d0,
+     3      4750.d0, 9500.d0, 7000.d0,  4850.d0, 9700.d0, 7150.d0,
+     5      5000.d0,10000.d0, 7300.d0,  5150.d0,10300.d0, 7550.d0,
+     7      5350.d0,10700.d0, 7850.d0,  5450.d0,10900.d0, 8000.d0,
+     9      5700.d0,11400.d0, 8350.d0,  5700.d0,11400.d0, 8400.d0,
+     1      5800.d0,11600.d0, 8500.d0,  5950.d0,11900.d0, 8700.d0,
+     3      6100.d0,12200.d0, 8950.d0,  6200.d0,12400.d0, 9100.d0,
+     5      6300.d0,12600.d0, 9250.d0,  6300.d0,12600.d0, 9300.d0,
+     7      6350.d0,12700.d0, 9350.d0, 12000.d0,24000.d0,18000.d0,
+     9     12200.d0,24400.d0,18350.d0, 12400.d0,24800.d0,18650.d0,
+     1     12550.d0,25100.d0,18800.d0, 12950.d0,25900.d0,19400.d0,
+     3     13850.d0,27700.d0,20800.d0, 14600.d0,29200.d0,21900.d0,
+     5     15750.d0,31500.d0,23625.d0, 16100.d0,32200.d0,24150.d0/
+
+      if(law.le.last) then 
+         zbrack=zbracka(m,law)
+      else
+         zbrack=zbracka(m,last)*xndxa(law)/xndxa(last)
+      endif
+      return
+      end

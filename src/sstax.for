@@ -1,0 +1,165 @@
+      subroutine sstax(d,c,jlaw)
+c Don't let anything here depend on calculations in income tax calculator
+      implicit double precision(a-h,o-z)
+      parameter(last=2026)
+       namelist/nml/txpo,txph,seo,seh,toto,toth,wage,
+     & empo,wgrto,trate,hrate,ssmaxa,himax,strate,shrate
+      dimension d(255),c(255),j(4,2)
+      dimension wage(2),seg(2),sen(2),seo(2),seh(2),totn(2),
+     & empo(2),txpo(2),toto(2),emph(2),toth(2),txph(2),
+     & totg(2)
+      integer law,jlaw
+      common/himaxc /himax(1960:last)
+      common/tratec /trate(1960:last)
+      common/stratec/strate(1960:last)
+      common/hratec /hrate(1960:last)
+      common/shratec/shrate(1960:last)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data j/85,17,211,212,86,216,214,215/
+      d85=d(85)
+      sen=0
+      law=min(last,jlaw)
+      if(d(85)+d(86).eq.0d0) d(85)=d(11)
+      sepret = 1.d0
+      if(int(d(2)).eq.3.or.int(d(2)).eq.6) sepret=2.d0
+c c75=fica,c175=setax,c180=addmtx,c190=tfica
+      c( 75) = 0.d0
+      c(175) = 0.d0
+      c(180) = 0.d0
+      c(183) = 0.d0
+      c(184) = 0.d0
+      c(190) = 0.d0
+      emtx   = 0.d0
+c preserve d17 (temporarily make it taxpayer se, d216 is spouse)
+
+      d17=d(17)
+      d216=d(216)
+      d(17)=d17-d(216)
+
+c 3 taxes (txp,emp,se) calculated for 2 funds (o,h) and 2 taxpayers (k).
+c plus joint addmtx 
+
+c txp? taxpayer on wages
+c emp? employer on wages/wages paid
+c se?  taxpayer on self employment income
+c *h   health insurance 
+c *o   retirement benefit
+c k indexes spouses
+
+      do k=1,2
+         wage(k)  = max(0.d0,d(j(1,k)))
+         seg(k)   = 0.d0
+         sen(k)   = 0.d0
+         txpo(k)  = 0.d0
+         txph(k)  = 0.d0
+         empo(k)  = 0.d0 
+         emph(k)  = 0.d0
+         seo(k)   = 0.d0
+         seh(k)   = 0.d0
+         totg(k)  = 0.d0
+         totn(k)  = 0.d0
+         toto(k)  = 0.d0
+         toth(k)  = 0.d0
+         addmtx   = 0.d0
+
+c seg-income amount on se paychecks,sen-after .9235 haircut
+         iext=4
+         if(extnd(31).eq.1) then 
+            incr=1
+         else
+            incr=2
+         endif
+         incr=1
+         do i=2,iext,incr
+            seg(k)=seg(k)+max(0.d0,d(j(i,k)))
+         enddo
+         do i=2,iext,incr
+            if(extnd(88).gt.0) then            
+               if(i.eq.2.and.k.eq.1.and.d(17).gt.400.or.
+     &            i.eq.6.and.k.eq.2.and.d(216).gt.400) cycle
+            endif
+            if(law.le.1989) then 
+              sen(k)=seg(k)
+            elseif(law.ge.1990) then
+              sen(k)=.9235d0*seg(k)
+            endif
+         enddo
+         totg(k)=seg(k)+wage(k)
+         totn(k)=sen(k)+wage(k)
+
+c wage tax rate is taxpayer share only
+         wgrto= trate(law)- hrate(law)
+         serto=strate(law)-shrate(law)
+
+c OASDI
+c         empo(k)=wgrto*wage(k)
+         txpo(k)=wgrto*min(ssmax(jlaw),wage(k))
+         empo(k)=txpo(k)
+         headroom=max(0d0,ssmax(jlaw)-wage(k))
+         seo(k) =serto*min(max(0d0,sen(k)),headroom)
+         toto(k)=empo(k)+txpo(k)+seo(k)
+
+c HINS
+         emph(k)=hrate(law)*wage(k)
+         if(totn(k).lt.himax(law)) then 
+           txph(k)= hrate(law)*wage(k)
+           seh(k) =shrate(law)*sen(k) 
+         else
+           excess=totn(k)-himax(law)
+           exctxp=min(excess,wage(k))
+           excse =excess-exctxp
+           txph(k)=hrate(law)*himax(law)
+           seh(k)=shrate(law)*(sen(k)-excse)
+         endif
+         toth(k)=emph(k)+txph(k)+seh(k)
+c ADDMDX
+
+         if(law.ge.2013) then 
+            emtx=emtx+wage(k)+sen(k)
+         endif
+         c(75) = c(75)+toto(k)+toth(k)
+         c(175)= c(175)+seo(k)+seh(k)
+         c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
+      enddo
+      thres=200000.d0
+      if(d(2).eq.2) thres=250000.d0/sepret
+      addmtx=.009*max(0.d0,emtx-thres)
+c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
+      c(75)=c(75)+addmtx
+      c(190)=c(190)+addmtx
+      c(180)= addmtx
+      c(183)=txpo(1)+txph(1)+seo(1)+seh(1)
+      c(184)=txpo(2)+txph(2)+seo(2)+seh(2)
+      c(205)=totn(1)
+      c(206)=totn(2)
+      c(209)=seo(1)+seh(1)
+      c(210)=seo(2)+seh(2)
+      c(211)=totg(1)
+      c(212)=totg(2)
+      c(213)=seo(1)+seo(2)+seh(1)+seh(2)
+      c(219)=sen(1)
+      c(220)=sen(2)
+      c(228)=wage(1)+seg(1)
+      c(229)=wage(1)+seg(1)
+      d(17)=d17
+c      write(*,nml)    
+       if(.false.) then
+         write(*,*)'wage',int(wage)
+         write(*,*)'sen ',int(sen)
+         write(*,*)'txpo',int(txpo)
+         write(*,*)'txph',int(txph)
+         write(*,*)'empo',int(empo)
+         write(*,*)'emph',int(emph)
+         write(*,*)'seo ',int(seo)
+         write(*,*)'seh ',int(seh)
+         write(*,*)'c175',int(c(175))
+         write(*,*)'totg',int(totg)
+         write(*,*)'totn',int(totn)
+         write(*,*)'toto',int(toto)
+         write(*,*)'toth',int(toth)
+         write(*,*)'amtx',int(addmtx)
+c         write(*,'(26(10f8.0/))') c
+      endif
+      return
+      end

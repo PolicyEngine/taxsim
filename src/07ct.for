@@ -1,0 +1,249 @@
+      subroutine cttax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2023) then
+         call cttax77(d,c,statax,law)
+      elseif(law.ge.2024) then
+         call cttax24(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine cttax24(d,c,statax,law)
+c sources:
+c https://taxsim.nber.org/historical_state_tax_forms/CT/2024/2024-R-0130.pdf
+c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
+
+      parameter(last=2025,las=1)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      dimension basea(2,2,2024:last),pentab(2,10,2)
+      dimension xmp(4),tab24(2,7),pobrk1a(3,4)
+      equivalence(st,hy)
+      dimension st(25),num24st(25)   
+      
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+
+      namelist/ct07/law,agi,mst1,
+     & spo,excpe,row,exemp,
+     & taxinc,regtax,regtax2,
+     & recap1,exc2,recap2,exc3,
+     & recap3,exc4,recap4,recap,
+     & credno,credref,ii,ptc,
+     & proptax,m,proppos,exc,steps,
+     & pctpt,pcred
+
+      dimension propa(3,2024:last)
+      data  propa/
+     4 49500,70500,54500,
+     5 49500,70500,54500/
+     
+      data basea/
+     4 32000d0,44000d0,25000d0,34000d0,
+     5 32000d0,44000d0,25000d0,34000d0/
+
+      data pobrk1a/
+     & 56500d0,101500d0,250d0, 100500d0,145500d0,500d0,
+     & 50250d0, 72750d0,250d0,  78500d0,114500d0,400d0/
+
+      data pentab/
+     1  75000d0,  1d0,  77500d0,.850d0,  80000d0,.700d0,   
+     &  82500d0,.55d0,  85000d0,.400d0,  87500d0,.250d0,
+     &  90000d0,.10d0,  95000d0,.050d0, 100000d0,.025d0,
+     &     1d20,0d0,
+     2 100000d0,  1d0,  105000d0,.85d0, 110000d0,.700d0,
+     & 115000d0,.55d0,  120000d0,.40d0, 125000d0,.250d0,
+     & 130000d0,.10d0,  140000d0,.05d0, 150000d0,.025d0,
+     &     1d20,0d0/
+
+c MaximumExemptionThreshold,NoExemptionThreshold
+c sngl/joint/sep/hoh
+      data xmp/
+     & 15000,24000,12000,19000/
+
+      data tab24/
+     &  10000d0,2.00d0,  50000d0,4.5d0, 100000d0,5.50d0,
+     & 200000d0,6.00d0, 250000d0,6.5d0, 500000d0,6.90d0,     
+     &     1d20,6.99d0/
+
+      dimension ptca(3,28),ptcb(28)
+      data ptca/
+     7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
+     6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
+     4 20800d0, 32000d0,26000d0,  21300d0, 32500d0,26500d0,
+     4 22300d0, 33500d0,27500d0,  21800d0, 33000d0,27000d0,
+     3 25000d0, 40000d0,34500d0,  25500d0, 40500d0,34500d0,
+     2 26000d0, 41000d0,35000d0,  26500d0, 41500d0,35500d0,
+     1 31300d0, 50000d0,44000d0,  31800d0, 50500d0,44500d0,
+     & 32300d0, 51000d0,45000d0,  32800d0, 51500d0,45500d0,
+     & 33300d0, 52000d0,46000d0,  60000d0, 96000d0,74000d0,
+     & 60500d0, 96500d0,74500d0,  61000d0, 97000d0,75000d0,
+     & 61500d0, 97500d0,75500d0,  62000d0, 98000d0,76000d0,
+     & 62500d0, 98500d0,76500d0,  63000d0, 99000d0,77000d0,
+     & 63500d0, 99500d0,78000d0,  64000d0,100000d0,78000d0,
+     & 64500d0,100500d0,78500d0,  3*1d20/
+      data ptcb/
+     1 .75d0,.70d0,.65d0,.60d0,.55d0,.50d0,.45d0,
+     8 .40d0,.35d0,.30d0,.25d0,.20d0,.15d0,.14d0,
+     5 .13d0,.12d0,.11d0,.10d0,.09d0,.08d0,.07d0,
+     2 .06d0,.05d0,.04d0,.03d0,.02d0,.01d0,.00d0/
+
+      dimension mst2a(7),mst4a(7),mst5a(7),mst124(7)
+      data mst2a/1,2,1,1,1,1,1/
+      data mst4a/1,2,3,4,1,1,1/      
+      data mst5a/1,2,2,3,1,1,1/
+      data mst124/1,2,1,4,1,1,1/
+      
+      dimension thresa(4),rangea(4)
+      data thresa/75000d0,100000d0,75000d0,100000d0/
+      data rangea/25000d0, 50000d0,25000d0, 25000d0/
+
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amtplus,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      gcred=0
+      amtplus=0d0
+      mst=d(2)
+      mst1=mst124(mst)
+      mst2=mst2a(mst)
+      mst4=mst4a(mst)
+      mst5=mst5a(mst)      
+
+C Social Security and Pension Deductions
+c ssbded recomputed below - this may be unnecessary
+      thres=thresa(mst2)
+      fagi=c(2)
+      if(fagi.le.thres) then 
+         ssbded=c(79)
+         pended=d(20)+d(72)
+      else
+         agimod=c(2)+d(41)-c(79)
+         compinc=agimod+.5*d(91)
+         if(agimod.gt.basea(1,mst2,law)) then
+            base=basea(2,mst2,law)
+         else
+            base=basea(1,mst2,law)
+         endif
+         excess=max(0d0,compinc-base)
+         ssbded=max(0d0,c(79)-min(.25*d(91),excess))
+         range=rangea(mst4)
+         frac=tablki(pentab(1,1,mst2),10,fagi,d)
+         pended=frac*(d(20)+d(72))
+      endif
+
+c Social Security Benefit Deduction 
+      ff=0
+      if(d(91).gt.0) then
+         if(mst.eq.2.or.mst.eq.4) then 
+            thres=100000
+         else
+            thes=75000
+         endif
+         if(c(2).ge.thres) then    
+            aa=d(91)
+            bb=c(2)-c(79)+.5*d(91)-c(203)
+            cc=min(aa,bb)
+            dd=.25*cc
+            ee=c(79)
+            ff=ee-dd
+         else
+            ff=c(79)
+         endif
+      endif
+
+c AGI 
+      agi=c(2)+d(41)-ff-pended
+
+c Personal Exemption Phaseout starts at twice max exemption
+     
+      spo=2d0*xmp(mst1)
+      excpe=agi-spo-.02
+      row=max(0d0,excpe/1000d0)
+      if(int(extnd(88)).eq.1) then 
+         row=ceil(row) 
+      else
+         row=row+.5d0
+      endif
+      exemp=max(0d0,xmp(mst1)-row*1000d0)
+c Taxable Income
+      taxinc=agi-exemp
+      
+c Tax Before Credits
+      if(int(d(2)).eq.4) then 
+         hohinc=taxinc/1.6d0
+         call look(tab24,hohinc,7,n,regtax,1d0,1d0,rt,d)
+         regtax=1.6d0*regtax
+      elseif(int(d(2)).eq.2) then
+         taxin2=taxinc/2.d0
+         call look(tab24,taxin2,7,n,regtax,1d0,1d0,rt,d)
+         regtax=regtax*2.d0
+      else
+         call look(tab24,taxinc,7,n,regtax,1d0,1d0,rt,d)
+      endif
+c Addbacks of tax savings from lower initial rates
+c https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
+      if(int(d(2)).eq.4) then
+         exc1=max(0d0,agi-78000d0)
+         recap1=twn(exc1*50d0/5000d0,0d0,400d0)
+         exc2=max(0d0,agi-168000d0)
+         recap2=twn((40d0/8000d0)*exc2,0d0,400d0) 
+         exc3=max(0d0,agi-320000d0)
+         recap3=twn((140d0/8000d0)*exc3,0d0,4200d0)
+         exc4=max(0d0,agi-800000d0)
+         recap4=twn((80d0/8000d0)*exc4,0d0,720d0)
+      elseif(int(d(2)).eq.2) then
+         exc1=max(0d0,agi-100500)
+         recap1=twn(ceil(exc1/ 5000d0)* 50d0,0d0, 500d0)
+         exc2=max(0d0,agi-210000d0)
+         recap2=twn(ceil(exc2/10000d0)* 50d0,0d0, 500d0)
+         exc3=max(0d0,agi-400000d0)
+         recap3=twn(ceil(exc3/10000d0)*180d0,0d0,5400d0)
+         exc4=max(0d0,agi-1000000d0)
+         recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
+      else
+         exc1=max(0d0,agi-56500d0)
+         recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         exc2=max(0d0,agi-105000d0)
+         recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
+         exc3=max(0d0,agi-200000d0)
+         recap3=twn((90d0/5000d0)*exc3,0d0,2700d0)
+         exc4=max(0d0,agi-500000d0)
+         recap4=twn((50d0/5000d0)*exc4,0d0,450d0)
+      endif
+      recap=recap1+recap3+recap4
+      if(law.ge.2024) recap=recap+recap2
+
+c Tax before Credits
+      taxbc=regtax+recap
+
+c Personal Tax Credit Use (1-pofrac) times taxbc
+      do i=1,28
+         ii=i
+         if(agi.lt.ptca(mst5,i)) exit
+      enddo
+      ptc=taxbc*ptcb(ii)
+ 
+c Property Tax Credit
+      proptax=min(300d0,d(51))
+      m=mst5a(int(d(2)))
+      proppos=propa(m,law)
+      exc=max(0d0,agi-proppos)
+      steps=ceiling(exc/10000d0)
+      pctpt=twn(steps*.15d0,0d0,1d0)
+      pcred=(1d0-pctpt)*proptax
+
+c Earned Income Credit
+      earncr=.4d0*c(59)
+      if(law.ge.2025.and.c(59).gt.0.and.d(8)-d(209).gt.0) then
+         earncr=earncr+250
+      endif
+
+c Tax after Credits
+      credno=min(gcred+ptc+pcred,taxbc)
+      credref=earncr
+      statax=max(taxbc-credno,0d0)-credref
+      if(int(extnd(30)).eq.107) write(*,ct07)
+      return
+      end

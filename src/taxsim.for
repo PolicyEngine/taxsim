@@ -1,0 +1,404 @@
+
+
+        program taxsim
+compilation date 2026120313
+      parameter(last=2025,las=1)
+      implicit double precision(a-h,o-z)
+      parameter(nx=55)
+      dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
+      logical lastrec,isexe,agevars,depvars,iend
+      integer list(nx),nuse,isgn
+      character(len=1024) line
+cftp  character(len=64) arg
+      character(len=16) vars(2,nx),dnames(nx)
+      common/varsc/vars
+      common/mrhc/mrh
+      common/ifip/ifip2irs(0:56)
+      common/ssa/ficavars(31)
+      common/state/t(25)
+      common/calc/s(25)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/fsrates/ficar,frate,srate
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/nrecc/nrec
+      common/notpufc/notpuf
+      common/newshr/comnew(255)
+      common/comold/d(255)
+      common/dindiv/data(255)
+      common/xcom/x(nx)
+      data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
+      data eicage/15*100.,50*18.,las*18/
+      data ctcage/38*0.,23*17.,18.,3*17.,las*17/
+      data lastrec,iend/2*.false./
+c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
+c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
+
+cftp  call getarg(1,arg)
+cftp  if(arg.ne.'') open(5,file=arg)
+      nrec = 0
+      notpuf=1
+      if(isexe) then
+c      do 1 i=0,100
+c         extnd(i) = 0.
+c1     continue
+c      do 2 i=1,255
+c        d(i) =0.d0
+c        data(i) = 0.d0
+c        comnew(i) = 0.d0
+c2     continue 
+      d=0
+      c=0
+      data=0
+      extnd=0
+      else
+      endif
+      data(3) = 1.d0
+      data(96) = -1.d0
+      mtr = 85
+      if(isexe) call begin(line,list,nuse,nx,vars,dnames)
+      if(agevars.and.depvars) then 
+         write(*,*)'TAXSIM: Do not specify age1... and depNN'
+         write(*,*)'variables in the same Taxsim input csv'
+         write(*,*)'file. They are alternatives.'
+         stop
+      endif
+c      call getparm
+100   continue
+c If data is http web form, skip reading values
+c      if(x(1).lt.0)then
+c          write(*,*) 'Input line (131 chars):' 
+c          write(*,*) line(1:131)
+c          write(*,*) 'Becomes:'
+c          write(*,*) (i,' ',vars(1,i),"=",int(x(i)),i=1,nx)
+c      endif
+      if(list(1).gt.0.and.isexe) then
+        call getline(line,iend)
+        if(iend) goto 999
+        x=0d0
+        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
+      endif
+      data(255) = 1.
+      data(100) = x(1)
+      data(70) = 0.d0
+      data(101) = x(2)
+      lawyr = int(data(101))
+      data(103) = x(2)
+      data(3) = 1.d0
+      data(7) = 1.d0
+      data(8) = x(7)
+      data(105) = 0.
+      if(x(4).eq.1.or.x(4).eq.3) then
+c Head of Household is determined way below.
+        if(x(7).eq.0) then 
+           data(2) = 1.d0
+        else
+           data(2) = 1.d0
+        endif
+      elseif(x(4).eq.2) then 
+         data(2) = 2.d0
+         data(7) = 2.d0
+      elseif(x(4).eq.33) then
+         data(2) = 1.d0
+      elseif(x(4).eq.66.or.x(4).eq.6) then 
+         data(2) = 6.d0
+         data(3) = 2.d0
+      elseif(x(4).eq.8) then
+         data(2) = 1.d0
+         data(7) = 0.d0
+         data(105) = 1.d0
+      elseif(x(4).eq.0) then
+         data(2) = 0.
+      elseif(x(4).eq.5) then 
+         data(2) = 5.
+      else
+         write(*,*) 'Bad mstat',x(4),"x=",x
+         stop 4
+      endif
+      data(9) = 0.
+      if(x(5).ge.65) data(9) = 1.d0
+      if(x(6).ge.65) data(9) = data(9) + 1.d0
+      do ii=203,209
+         data(ii)=0.d0
+      enddo
+c      data(205) = max(x(5),x(6))
+c      if(int(data(205)).eq.0) then 
+c         if(int(data(5)).eq.8) then 
+c            data(205)=14d0
+c         else
+c            data(205)=40d0
+c         endif
+c      endif
+c      data(206) = min(x(5),x(6))
+      data(205)=x(5)
+      data(206)=x(6)
+      if(int(data(2)).eq.2.and.int(data(206)).eq.0) data(206)=40d0
+      data(17) = 0.d0
+      data(85) = x(11)
+      data(86) = x(12)
+      data(11)  = data(85) + data(86)
+      data(17)  = x(53)+x(54)
+      data(216) = x(54)
+      data(12) = 0.d0
+      data(24) = 0.d0
+      data(200) = 1.d0
+      data(201) = 0.d0
+      if(data(11).ne.0) then 
+        data(201)=data(86)/data(11)
+        data(200) = x(7)/data(11)
+      endif
+      data(12)  = x(13) + .001d0
+      data(176) = data(12)
+      data(14)  = x(14)
+      data(68)  = x(15)
+      data(70)  = x(16)
+      data(79)  = x(17)
+      data(21)  = x(18) 
+      data(20)  = x(19)
+      data(91)  = x(20)
+      data(180) = x(36)
+      data(82) = max(x(21),x(35)+x(36))
+      data(41)  = x(22)
+      data(160) = x(23)
+      data(51)  = x(24)
+      data(66)  = x(25)
+      data(64)  = x(26)
+      data(56)  = x(27)
+      data(210) = x(37)
+      if(agevars) then
+         do 6 ii=43,52
+            data(200+ii)=x(ii)
+            if(x(ii).gt.0) then
+              if(x(ii).le.5.d0)          data(210)=data(210)+1.d0
+              if(x(ii).le.cccage(lawyr)) data(207)=data(207)+1.d0
+              if(x(ii).le.eicage(lawyr)) data(203)=data(203)+1.d0
+              if(x(ii).lt.ctcage(lawyr)) data(208)=data(208)+1.d0
+              if(x(ii).gt.eicage(lawyr)) data(209)=data(209)+1.d0
+            endif
+6        continue
+      elseif(depvars) then
+c drf april 2024
+         data(207) = x(8)
+         data(208) = x(9)
+         data(203) = x(10) 
+         data(209) = data(8)-data(203)
+         data(210) = x(37)
+      else
+c         if(x(26).gt.0d0) then 
+            data(207)=data(8)
+c         else
+c            data(207)=0d0
+c         endif
+         data(203)=data(8)
+         data(208)=data(8)
+c drf april 2024
+c         data(210)=x(37)
+c drf nov 2025
+          data(210)=0
+          do ii=43,int(data(8)+42)
+             data(200+ii)=10
+          enddo
+      endif
+
+c Head of Household
+      if(int(data(7)).eq.1.and.data(8).gt.0) data(2)=4d0
+      data(213) = x(28)
+      data(211) = x(29)
+      data(212) = x(30)
+      data(214) = x(31)
+      data(215) = x(32)
+      if(x(39).gt.0) extnd(int(x(39)))=x(40)
+      if(x(41).gt.0) extnd(int(x(41)))=x(42)
+c uncomment this for production, include for mrh testing
+      mrh=0
+c set up for comparison to PSL or TaxAct
+      if(int(extnd(30)).ge.1) then 
+         extnd(51)=3d0
+         extnd(53)=3d0
+         extnd(54)=0
+         extnd(88)=1d0
+         extnd(27)=1d0
+         extnd(91)=1d0
+         mrh=1
+      else
+         extnd(54)=1
+      endif
+c      if(extnd(51).eq.3) data(4)=-3d0
+      if(extnd(89).gt.0) then 
+        data(6) = 0.d0
+        data(211) = x(3)
+        data(212) = x(23)
+        data(160) = 0.d0
+        data(79)  = x(17) + data(211) + data(212)
+      endif
+      idtl = int(x(33))
+      if(x(34).ne.0) mtr = int(x(34))
+      data(159) = data(11) + data(12)  + data(19)  + data(20)
+     &          + data(82)  + data(91)  + data(41)
+     &          + data(14) + data(23)
+     &          + max(0d0,
+     &            data(211) + data(213)  + data(214)
+     &          + data(215) + data(212)) + data( 17) + data(79) 
+     &          + max(data(68)+data(70),0.d0)
+      call check(lawyr,idtl,mtr,x,nx,data,vars)
+
+c FICA tax and rate
+
+c      do 111 i=1,31
+c        ficavars(i)=0.
+c111   continue
+      ficavars=0
+      call sstax(data,comnew,lawyr)
+      call nlaw(data,lawyr)
+      call sstax(data,comnew,lawyr)
+      fica =  comnew(75)
+      if(data(2).eq.0) fica = 0.d0
+      if(mtr.eq.85) then
+         ficar = comnew(148)
+      elseif(mtr.eq.86) then
+         ficar = comnew(149)
+      elseif(mtr.eq.11) then
+         ficar = comnew(150)
+      else
+         ficar = 0.
+      endif
+      ficar = ficar*100
+c -1 is a special state code meaning do all states
+
+      if(x(3).eq.-1) then
+         is=1
+         if=51
+      elseif(x(3).eq.-3.d0) then
+         is=1
+         if=10
+      elseif(x(3).eq.0d0.and.x(55).lt.56) then 
+         is=ifip2irs(int(x(55)))
+         if=is
+      else
+         is=x(3)
+         if=is
+      endif
+      diff = .01d0
+      if(extnd(52).ne.0d0) diff=extnd(52)
+      datmtr = data(mtr)
+      data85 = data(85)
+      data86 = data(86)
+      dat159 = data(159)
+      data11 = data(11)
+      data(93) = 1.d0
+      do 11 istate=is,if
+         nrec=nrec+1
+         data(mtr) = datmtr
+         data(11) = data85 + data86
+         data(85) = data85
+         data(86) = data86      
+         data(159) = dat159
+         data(6) = istate
+         call tcalc (data,lawyr)
+        if(data(100).lt.-2) then
+            write(90,900)(data(i),i=1,220),
+     &       (comnew(i),i=1,220)
+900      format(22(10f12.2/)///22(10f12.2/)///)
+            write(90,*)
+     &'hy      rent    agi     exemp   stded   xitded  taxinc  pcred   c
+     &hcr    earncr  credit  rt'
+            write(90,'(a96)')
+            write(90,'(12f8.0)') s
+            write(90,'(27/)')
+         endif
+         do 8 i=1,255
+            d(i) = comnew(i)
+8        continue
+         s(1) = dat159
+         do 9 i=1,25
+            t(i) = s(i)
+9        continue
+         fold = comnew(1)
+         agiold = comnew(2)
+         tiold=comnew(29)
+         sold = comnew(74)
+         if(extnd(89).gt.0) sold=comnew(181)
+         frate = 0.
+         srate = 0.
+c         do 10 isgn=1,-1,-2
+c          do 10 isgn=1,int(extnd(54))
+          do 10 isgn=0,int(extnd(54))
+           if(mtr .ne.0) then 
+              if(idtl.eq.5) then
+                fdiff = isgn*1.d0
+              else
+                fdiff = isgn*diff
+              endif
+            data(mtr) = datmtr + fdiff
+            if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
+            if(mtr.eq.11) then
+               if(data11.ne.0) then
+                  data(85) = data85 + fdiff*(data85/data11)
+                  data(86) = data86 + fdiff*(data86/data11)
+               else
+                  data(85) = fdiff/2.d0
+                  data(86) = fdiff/2.d0
+               endif
+            endif
+            data(11) = data(85) + data(86)
+
+            call tcalc(data,lawyr)
+            if(data(100).lt.-1) then
+               write(*,*) 'isgn=',isgn, ' data='
+               write(*,'(21(10f12.3/)//)') (data(i),i=1,220)
+               write(*,*) ' comnew='
+               write(*,'(21(10f12.3/)//)') (d(i),i=1,220)
+               write(*,'(6f11.3)') s
+            endif
+            tinew=comnew(29)
+            s(1) = data(159)
+            fnew  = comnew(1)
+            snew  = comnew(74)
+            if(fdiff.ne.0d0) then 
+               frate =100.d0*(fnew - fold)/fdiff
+               srate =100.d0*(snew - sold)/fdiff
+            endif
+            ftan  = comnew(72)
+            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
+         endif
+10       continue
+12       continue
+         srate = twn(srate,-99.d0,999.d0)
+         frate = twn(frate,-99.d0,999.d0)
+         if(isexe) then
+           call out
+     &   (mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
+         else
+c           return
+         endif
+         data(mtr) = datmtr
+11    continue
+      if(idtl.eq.6) then 
+         write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)
+1000  format(22(10f9.0/)///22(10f9.2/)/)
+      endif
+      if(lastrec) goto 999
+      if(idtl.eq.5) goto 999
+      goto 100
+998   continue
+      if(nrec.gt.0) then
+      write(*,*)'TAXSIM:Insufficient values in record ' 
+     & ,nrec+1
+      if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
+     & ,'but',i,'were found. At or near record ',x(1)
+      write(*,*) 'TAXSIM:Last good read was record ',data(100),
+     & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
+      write(*,*) (x(ii),ii=1,nuse)
+      endif
+993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
+      write(*,*)'TAXSIM:Record:','"',trim(line),'"'
+      write(*,*)'TAXSIM:Item:',i-1
+      call logline(line)
+      stop 993
+999   continue
+      if(nrec.eq.0) then 
+        write(*,*) 'TAXSIM: No records read. Communication problem?' 
+      endif
+      call stop
+      end
+

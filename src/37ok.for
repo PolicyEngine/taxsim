@@ -1,0 +1,724 @@
+      subroutine oktax77(d,c,statax,law)    
+c 2024 xyz,ded from 
+c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
+c 2024 sale,ymax guessed
+      implicit double precision (A-H,O-Z)   
+      parameter(last=2025,las=1)
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/times/z,p,txrate,h                                                 
+       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),ded(2,2007:last)                          
+      double precision fedtax, five                                             
+      integer sep                                                               
+      logical in
+      dimension                                                                 
+     & tabs79(2,18),tabm79(2,18),                                               
+     & tabs77(2,7) ,tabh77(2,7) ,tabm77(2,7),                                   
+     & tss90(2,8)  ,tmm90(2,8)  ,                                               
+     & tss99(2,8)  ,tmm99(2,8)  ,                                               
+     & tabs88(2,11),tabm88(2,11),                                               
+     & tabs90(2,11),tabm90(2,11),                                               
+     & ymax(1977:last),  sale(1999:last,2)                                      
+      dimension tss04(2,8),tmm04(2,8),tss56(2,8),tmm56(2,8)                                           
+      dimension tss07(2,7),tmm07(2,7),tss08(2,7),tmm08(2,7)                                           
+      dimension tss09(2,7),tmm09(2,7),tss12(2,7),tmm12(2,7)                                           
+      dimension tss14(2,6),tmm14(2,6),tss16(2,6),tmm16(2,6)
+      dimension tss22(2,6),tmm22(2,6),tss24(2,6),tmm24(2,6)
+      namelist/ok37/chcr,chtax,fctc,fagi,perc,chcare
+     &,hhy,bloss,gcred
+c "oklahoma standard deduction"  from schedule 511-e                                                       
+      data ded/                                                                 
+     7 4125.d0, 2750.d0, 4875.d0, 3250.d0, 6325.d0, 4250.d0,                                                
+     & 8400.d0, 5700.d0, 8500.d0, 5800.d0, 8700.d0, 5950.d0,                                                
+     3 8950.d0, 6100.d0, 9100.d0, 6200.d0, 9250.d0, 6300.d0,                                                
+     6 9300.d0, 6300.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,                                                
+     9 9350.d0, 6350.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,
+     2 9350.d0, 6350.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,
+     5 las*9350.d0, las*6350.d0/
+ 
+c "household limit is increased to" instructions 511-pkt
+      data sale/                                                                
+     1     15000.d0,  30000.d0,  20000.d0,  15000.d0, 12000.d0,                 
+     1     15000.d0,20*20000.d0, las*20000.d0,                                                
+     2     20000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,                 
+     2  20*50000.d0,las*50000.d0/                                                            
+      data tabs77/                                                              
+     &     1000.d0, .5d0, 2500.d0, 1.d0, 3750.d0, 2.d0,                         
+     &     5000.d0, 3.d0, 6250.d0, 4.d0, 7500.d0, 5.d0,                         
+     &        1.e20,6.d0/                                                       
+      data tabh77/                                                              
+     &     1500.0d0, .5d0, 3750.0d0, 1.0d0, 5625.0d0, 2.0d0,                    
+     &     7500.0d0,3.0d0, 9375.0d0, 4.0d0,11250.0d0, 5.0d0,                    
+     &        1.e20,6.0d0/                                                      
+      data tabm77/                                                              
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &    10000.0d0,3.0d0,12500.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &        1.e20,6.0d0/                                                      
+      data tabs79/                                                              
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
+     &     5000.0d0, 3.0d0, 6250.0d0, 4.0d0, 7500.0d0, 5.0d0,                   
+     &     9250.0d0, 6.0d0,11250.0d0, 7.0d0,13250.0d0, 8.0d0,                   
+     &    15250.0d0, 9.0d0,17500.0d0,10.0d0,21000.0d0,11.0d0,                   
+     &    27000.0d0,12.0d0,33000.0d0,13.0d0,39000.0d0,14.0d0,                   
+     &    43000.0d0,15.0d0,49000.0d0,16.0d0,    1.e20,17.0d0/                   
+      data tabm79/                                                              
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     9000.0d0, 3.0d0,10500.0d0, 4.0d0,12000.0d0, 5.0d0,                   
+     &    13500.0d0, 6.0d0,15000.0d0, 7.0d0,17000.0d0, 8.0d0,                   
+     &    23000.0d0, 9.0d0,29000.0d0,10.0d0,38000.0d0,11.0d0,                   
+     &    48000.0d0,12.0d0,58000.0d0,13.0d0,69000.0d0,14.0d0,                   
+     &    81000.0d0,15.0d0,94000.0d0,16.0d0,    1.e20,17.0d0/                   
+      data tabs88/                                                              
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
+     &     5000.0d0, 3.0d0, 6250.0d0, 4.0d0, 7500.0d0, 5.0d0,                   
+     &     9250.0d0, 6.0d0,11250.0d0, 7.0d0,13250.0d0, 8.0d0,                   
+     &    15250.0d0, 9.0d0,    1.e20,10.0d0/                                    
+      data tabm88/                                                              
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     9000.0d0, 3.0d0,10500.0d0, 4.0d0,12000.0d0, 5.0d0,                   
+     &    13500.0d0, 6.0d0,15000.0d0, 7.0d0,17000.0d0, 8.0d0,                   
+     &    23000.0d0, 9.0d0,    1.e20,10.0d0/                                    
+      data tabs90/                                                              
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
+     &     4900.0d0, 3.0d0, 6100.0d0, 4.0d0, 7500.0d0, 5.0d0,                   
+     &     9000.0d0, 6.0d0,10500.0d0, 7.0d0,12500.0d0, 8.0d0,                   
+     &    16000.0d0, 9.0d0,    1.e20,10.0d0/                                    
+      data tabm90/                                                              
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     8900.0d0, 3.0d0,10400.0d0, 4.0d0,12000.0d0, 5.0d0,                   
+     &    13250.0d0, 6.0d0,15000.0d0, 7.0d0,18000.0d0, 8.0d0,                   
+     &    24000.0d0, 9.0d0,    1.e20,10.0d0/                                    
+      data tss90/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
+     &    10000.0d0,6.0d0,    1.e20, 7.0d0/                                     
+      data tmm90/                                                               
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &    21000.0d0,6.0d0,    1.e20, 7.0d0/                                     
+      data tss99/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
+     &    10000.0d0,6.0d0,    1.e20, 6.75d0/                                    
+      data tmm99/                                                               
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &    21000.0d0,6.0d0,    1.e20, 6.75d0/                                    
+      data tss04/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
+     &    10000.0d0,6.0d0,    1.e20,7.0d0/                                      
+      data tmm04/                                                               
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
+     &    21000.0d0, 6.0d0,    1.e20, 7.0d0/                                    
+      data tss56/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
+     &    10000.0d0,6.0d0,    1.e20, 6.65d0/                                    
+      data tmm56/                                                               
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &    21000.0d0,6.0d0,    1.e20, 6.65d0/                                    
+      data tss07/                                                               
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
+     &     4900.0d0, 3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                   
+     &        1.e20, 6.25d0/                                                    
+      data tmm07/                                                               
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
+     &        1.e20, 6.25d0/                                                    
+      data tss08/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
+     &        1.e20,5.65d0/                                                     
+      data tmm08/                                                               
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
+     &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
+     &        1.e20, 5.65d0/                                                    
+      data tss09/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
+     &        1.e20,5.5d0/                                                      
+      data tmm09/                                                               
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &        1.e20,5.5d0/                                                      
+      data tss12/                                                               
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
+     &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
+     &        1.e20,5.25d0/
+      data tss16/
+     &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.d0,
+     &     4900.0d0,3.0d0, 7200.0d0, 4.0d0,    1.e20, 5.d0/                                                     
+      data tmm12/                                                               
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
+     &        1.e20,5.25d0/                                                     
+      data tmm16/
+     &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.d0,
+     &     9800.0d0,3.0d0,12200.0d0, 4.0d0,    1.e20, 5.d0/
+      data tss14 /1000.d0,  .5d0, 2500.d0,  1.d0, 3750.d0,  2.d0,
+     &            4900.d0,  3.d0, 7200.d0,  4.d0, 1.e20,    5.d0/
+      data tmm14 /2000.d0,  .5d0, 5000.d0,  1.d0, 7500.d0,  2.d0,
+     &            9800.d0,  3.d0,12200.d0,  4.d0,   1.e20,  5.d0/
+      data tss22 /1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
+     &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
+      data tmm22 /2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
+     &            9800.d0,2.75d0,12200.d0,3.75d0,   1.e20,4.75d0/ 
+      data tss24 /1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
+     &            4900.d0,2.75d0, 7200.d0,3.75d0,   1.d20,4.75d0/
+      data tmm24 /2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
+     &            9800.d0,2.75d0,14400.d0,3.75d0,  1.e20,4.75d0/ 
+      data ymax/                                                                
+     & 3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,27*12000.0d0,
+     4 12000d0,las*12000.d0/          
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt=0.                                                                     
+
+c     AGI                                                                       
+      agi=c(2)+divexc(d,c,law)                                     
+      if(law.ge.2017) agi = agi - d(22)                                      
+c Comments for interest and dividend deduction are given after                  
+c testing Taxcut and DC test                                                    
+c      if(law.le.1987) then                                                     
+c          agi=agi-twn(d(12)+d(14),0.0d0,100*d(7))                     
+c      elseif(law.ge.1988) then                                                 
+c          agi=agi-twn(d(14),0.0d0,100*d(7))                              
+c      endif                                                                    
+      if(law.ge.1978)agi=agi-min(100.*d(7),d(65))                         
+      if(law.ge.1981.and.law.le.1986)agi=agi-c(81)                         
+c Social Security Benefits are not taxable Oklahoma                             
+      if(law.ge.1985)agi=agi-c(79)                                         
+
+c Private Pension/Retirement exclusion                                          
+      penmax = 0.     
+      penlim = 1d20                                                          
+      pension=d(20)+d(72)
+      if(pension.gt.0) then 
+         if(in(law,1977,1998)) then 
+            penmax=2200
+         elseif(law.eq.1999) then 
+            penmax=3300
+         elseif(law.eq.2000) then 
+            penmax=4400
+         elseif(in(law,2001,2004)) then 
+            penmax=5500
+         elseif(law.eq.2005) then 
+            penmax=7500
+         elseif(law.eq.2006) then 
+            penmax=10000
+         elseif(law.eq.2007) then 
+            penmax=10000
+            penlim=50000
+         elseif(law.eq.2008) then 
+            penmax=10000
+            penlim=62500
+         elseif(law.eq.2009) then 
+            penmax=10000
+            penlim=100000
+         elseif(law.ge.2010) then 
+            penmax=10000
+         endif
+         penlim=penlim*d(7)
+         if(agi.lt.penlim) then 
+            call penalloc(d,pension,62,pent,pens)
+            pendedt=min(penmax,pent)
+            pendeds=min(penmax,pens)
+            pended=pendedt+pendeds
+            agi = max(agi-pended,0.0d0)
+         endif                                              
+      endif
+                                                                     
+c 2005+ capital gain deduction                                                  
+c      if(law.ge.2005) agi = agi - max(0.0d0,c(6))                         
+c 2009 unemployment compensation is taxed in full                               
+      if(law.eq.2009) agi = agi - c(78) + d(82)                         
+c Exemptions                                                                    
+      if(law.le.1981) then                                                      
+          exemp=(d(7)+d(8)+d(9)+d(10))*750.d0                       
+       elseif(law.ge.1982.and.law.le.1986) then                                 
+          exemp=(d(7)+d(8)+d(9)+d(10))*1000.d0                      
+       elseif(law.ge.1987) then                                                 
+          exemp=(d(7)+d(8)+d(10))*1000.d0                              
+          old=0.                                                                
+          if((mst.eq.2.or.mst.eq.3.or.mst.eq.5.or.mst.eq.6).and.                
+     &      c(2).le.25000.d0/sep) old=1.                                   
+          if(mst.eq.1.and.c(2).le.15000) old=1.                            
+          if((mst.eq.4.or.mst.eq.7).and.c(2).le.19000)old=1.               
+          exemp = exemp + (d(9)*old*1000.d0)                                 
+      endif                                                                     
+      if(d(105).gt.0.d0) exemp = 0.d0                                        
+
+c Federal Tax deduction                                                         
+      fedtax=0.                                                                 
+      if(law.le.1978) then                                                      
+          five=max(0.0d0,c(1)-500.)                                        
+          if(five.gt.0.) then                                                   
+             fedtax=500. + (five*.05)                                           
+          else                                                                  
+             fedtax=max(0.0d0,c(52))                                       
+          endif                                                                 
+          fedtax=min(fedtax,1700.0d0)                                           
+      elseif(law.ge.1979.and.law.le.2005) then                                  
+c          fedtax=max(0.0d0,c(52)-c(175)+d(34))                    
+           fedtax = max(0.0d0,c(1))                                        
+      endif                                                                     
+c     Deductions                                                                
+      if(law.le.2005) then                                                      
+        stded=twn(.15*agi,1000.d0/sep,2000.d0/sep)                              
+      elseif(law.eq.2006) then                                                  
+        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                               
+          stded = 2000.                                                         
+        else                                                                    
+          stded = 3000.                                                         
+        endif                                                                   
+      elseif(law.ge.2007) then                                                  
+        if(mst.eq.4.or.mst.eq.7) then                                           
+          stded = ded(1,law)                                                    
+        else                                                                    
+          stded = ded(2,law)*d(7)                                            
+        endif                                                                   
+      endif
+      perc1 = 1.                                                                
+      perc2 = 1.                                                                
+c New in 2006: a second tax table has been eliminated                           
+      if(law.le.2005) then                                                      
+        xitded = (c(30)-c(34))*c(26)                             
+        deduc=max(xitded,stded)                                                 
+        taxya=max(0.0d0,agi-perc1*(deduc+exemp))                                
+        if(c(2).gt.0) perc2 = min(1.0d0,max(0.0d0,agi/c(2)))          
+        taxyb=max(0.0d0,taxya-perc2*fedtax)                                     
+        if(law.le.1978) then                                                    
+          taxinc=taxyb                                                          
+          if(mst.eq.2.or.mst.eq.5) then                                         
+              call look(tabm77,taxyb,7,n,statax,1.0d00,0.0d0,rt,d)           
+            elseif(mst.eq.4.or.mst.eq.7) then                                   
+              call look(tabh77,taxyb,7,n,statax,1.0d00,0.0d0,rt,d)           
+            else                                                                
+              call look(tabs77,taxyb,7,n,statax,1.0d00,0.0d0,rt,d)           
+          endif                                                                 
+        elseif(law.ge.1979.and.law.le.1987) then                                
+          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                             
+              call look(tabs77,taxya,7,n,stax1,1.0d00,0.0d0,rt,d)            
+              call look(tabs79,taxyb,18,n,stax2,1.0d00,0.0d0,rt2,d)          
+          else                                                                  
+              call look(tabm77,taxya,7,n,stax1,1.0d00,0.0d0,rt,d)            
+              call look(tabm79,taxyb,18,n,stax2,1.0d00,0.0d0,rt2,d)          
+          endif                                                                 
+          if(stax2.lt.stax1) then                                               
+            statax = stax2                                                      
+            taxinc=taxyb                                                        
+            rt=rt2                                                              
+          else                                                                  
+            taxinc=taxya                                                        
+            statax = stax1                                                      
+          endif                                                                 
+        elseif(law.ge.1988.and.law.le.1989) then                                
+          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                             
+              call look(tabs77,taxya,7,n,stax1,1.0d00,0.0d0,rt,d)            
+              call look(tabs88,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
+          else                                                                  
+              call look(tabm77,taxya,7,n,stax1,1.0d00,0.0d0,rt,d)            
+              call look(tabm88,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
+          endif                                                                 
+          if(stax2.lt.stax1) then                                               
+            statax = stax2                                                      
+            taxinc=taxyb                                                        
+            rt=rt2                                                              
+          else                                                                  
+            taxinc=taxya                                                        
+            statax = stax1                                                      
+          endif                                                                 
+        else                                                                    
+          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                             
+              if(law.le.1998) then                                              
+                 call look(tss90,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              elseif (law.ge.1999.and.law.le.2002) then                         
+                 call look(tss99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              elseif (law.eq.2004) then                                         
+                 call look(tss04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              else if(law.eq.2003.or.law.eq.2005.or.law.eq.2006) then           
+                 call look(tss56,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              endif                                                             
+              call look(tabs90,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
+          else                                                                  
+              if(law.le.1998) then                                              
+                 call look(tmm90,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              else if(law.ge.1999.and.law.le.2002) then                         
+                 call look(tmm99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              else if(law.eq.2004) then                                         
+                 call look(tmm04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              else if(law.eq.2003.or.law.eq.2005.or.law.eq.2006) then           
+                 call look(tmm56,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              endif                                                             
+              call look(tabm90,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
+          endif                                                                 
+          if(stax2.lt.stax1) then                                               
+              rt=rt2                                                            
+              taxinc=taxyb                                                      
+              statax = stax2                                                    
+          else                                                                  
+              taxinc=taxya                                                      
+              statax = stax1                                                    
+          endif                                                                 
+        endif                                                                   
+      else if (law.ge.2006) then                                                
+       xitded = c(24)                                                      
+       if(law.le.2015) then                                                     
+          deduc = max(stded,xitded)                                             
+       else                                                                     
+          deduc = stded                                                         
+          if(c(26).gt.0.d0.and.c(30).gt.0.d0) then                    
+c 2016+ Federal itemized deductions must be adjusted by adding back             
+c "state and local sales or income taxes" to arrive at Oklahoma itemized deducti
+             xitded = c(24)                                                
+             if(law.le.2017.and.d(50).gt.0)xitded=max(0.d0,xitded-           
+     &         (d(50) - d(50)*c(34)/c(30)))                     
+c 2018+ Oklahoma itemized deductions will be capped at $17,000,                 
+c excluding char contr and med expenses which are not subject to 17k cap.       
+c If you claimed itemized deductions on your Federal return,                    
+c you must claim itemized deductions on your Oklahoma return.                   
+c This is true even if the OK itemized ded are less than the Oklahoma stded     
+             if(c(26).gt.0.and.law.ge.2018) then                                               
+                sttax = min(saltlimf(law)/sep,d(51)+d(50)+d(54))             
+                stt = max(0.d0,min(d(50),sttax - (d(51)+d(54))))                  
+                if(c(30)-stt-c(20)-c(23).gt.17000.d0) then        
+                   xitded = 17000.d0 + c(20) +c(23)                     
+                else                                                             
+                   xitded = c(30) - stt                                      
+                endif                                                            
+             endif                                                              
+             if(c(26).eq.1.d0) then 
+                deduc = xitded                                                     
+             else
+                deduc = stded
+                xitded=0
+             endif
+           endif                                                                
+       endif                                                                    
+       taxinc = 0.                                                              
+       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
+        if(law.eq.2006)then                                                     
+         call look(tss56,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.eq.2007) then                                               
+         call look(tss07,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.eq.2008) then                                               
+         call look(tss08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2009.and.law.le.2011) then                               
+         call look(tss09,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2012.and.law.le.2015) then                               
+         call look(tss12,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2014.and.law.le.2015) then                                               
+         call look(tss14,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
+        else if(in(law,2016,2021)) then
+         call look(tss16,taxinc,6,n,statax,1.d0,0.d0,rt,d)                 
+        else if(in(law,2022,2023)) then
+         call look(tss22,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+        else if(law.ge.2024) then
+         call look(tss24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+        endif                                                                   
+       else                                                                     
+        if(law.eq.2006)then                                                     
+         call look(tmm56,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.eq.2007) then                                               
+         call look(tmm07,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.eq.2008) then                                               
+         call look(tmm08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2009.and.law.le.2011) then                               
+         call look(tmm09,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2012.and.law.le.2015) then                               
+         call look(tmm12,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2014.and.law.le.2015) then                                               
+         call look(tmm14,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
+        else if(in(law,2016,2021)) then 
+         call look(tmm16,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)
+        else if (in(law,2022,2023)) then
+         call look(tmm22,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
+        else if(law.ge.2024) then                
+         call look(tmm24,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
+        endif                                                                   
+       endif                                                                    
+      endif                                                                     
+      taxbc=statax
+
+c Credits                                                                       
+c Child Care Credit   2008+(child care/child tax credit)                        
+c chcare the credit for child care expenses (CDCC) allowed by the IRS
+c IRS CDCC is fully refundable in 2021
+c chtax the child tax credit (CTC) allowed by the IRS
+c IRS CTC is fully refundable in 2021
+      chcr=0.                                                                   
+      chtax=c(81)
+      fctc=c(81)+c(93)
+      fagi = c(2) - .002d0
+      if(law.le.2007) then
+         chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
+      else if(law.ge.2008.and.fagi.le.100000.and.
+     &        fagi.gt.0.and.agi.ge.0)then
+         perc = min(1.d0,agi/c(2))
+         if(law.ne.2021) then
+            chcare = min(c(53),max(0.0d0,c(52)-d(34)))
+            chtax = fctc
+         else
+            chcare = c(53)
+            chtax = min(c(93),max(0.0d0,c(52)-d(34)-c(53))+c(93))
+         endif
+         chcr = max(.2*chcare,.05*chtax)*perc
+      endif
+      
+c Solar Energy Credit                                                           
+c what about solar energy credit?                                               
+c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.  
+      ecred = 0.                                                                
+      if(law.le.1994) then                                                      
+        ecred = min(3500.0d0,.35*d(38))                                      
+      elseif(law.ge.1995) then                                                  
+        ecred = min(7500.0d0,.3*min(25000.0d0,d(38)))                        
+      endif                                                                     
+c  Credit for property tax relief                                               
+      pcred=0.                                                                  
+c OK total gross household income includes federal EIC                          
+      hhy = max(0d0,hy + c(59)-.0015d0*mrh)                                                     
+      if(hhy.lt.ymax(law).and.(d(9).gt.0.or.d(10).gt.0))                  
+     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
+c  EITC - allowed in 2002
+c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       
+      earncr = 0 
+      fedeic=0                                                               
+      if(in(law,2002,2020).and.c(2).gt.0) then
+         fedeic=c(59)
+      elseif(law.ge.2020) then 
+         laweic=min(law,2020)
+         earny=c(37)
+         call eiccr(d,laweic,agi,earny,fedeic,rtbs)
+         call eiccr(d,law   ,agi,earny,dummy,rtbs)
+      endif
+      if(c(2).gt.0d0) then
+         earncr=.05*fedeic*agi/c(2)                                      
+      endif   
+c  Sales tax relief credit for those who have agi<120000.
+c Form 538-S                               
+      scred = 0.                                                                
+      if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)                         
+     & .and.hy.lt.12000) scred = 40.* (d(7)+d(8))
+      num = 1                                                                   
+      if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
+      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
+      if(in(law,1999,2002).or.law.ge.2004) then                     
+         hhy=c(2)+bloss+(c(84)-c(79))
+     & +d(41)+c(59)+earncr                                              
+         if(num.eq.1) then                                                       
+            if(hhy.le.sale(law,num)) scred = 40.* d(7)                        
+         elseif(num.eq.2) then                                                                    
+            if(hhy.le.sale(law,num)) scred = 40.*(d(7)+d(8))
+         else
+            stop 322               
+         endif   
+      endif    
+      if(d(105).gt.0.d0) scred = 0.d0                                        
+      credit = chcr + ecred + pcred + scred +earncr                             
+      if(law.le.2015.or.law.ge.2022) then                                                      
+        statax = max(0.0d0,statax-chcr-ecred)-pcred-scred-earncr                
+      else                                                                      
+c 2016-2021 earncr is non-refundable                                                
+        statax = max(0.0d0,statax-chcr-ecred-earncr)-pcred-scred               
+      endif                                                                     
+      if(int(extnd(30)).eq.137) write(*,ok37)
+      return                                                                    
+      end                                                                       
+      subroutine oktax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then
+         call oktax77(d,c,statax,law)
+      else
+         call oktax22(d,c,statax,law)
+      endif
+      return
+      end
+      
+      subroutine oktax22(d,c,statax,law)    
+c 2024 xyz,ded from 
+c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
+      implicit double precision (A-H,O-Z)   
+      parameter(last=2025,las=1)
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/times/z,p,txrate,h                                                 
+      namelist/ok37/agi,taxbc,statax,bloss,hhy,chcr,pcred,
+     & ctc,taxbref,crednon,gcred,
+     & earncr,credref
+      dimension d(255),c(255),ded(2,2022:last)                          
+      integer sep                                                               
+      logical in
+      dimension tss(2,6),tmm(2,6)
+
+c "oklahoma standard deduction"  from schedule 511-e                                                       
+      data ded/                                                                 
+     2 9350.d0,6350.d0,  9350.d0,6350.d0,  9350.d0,6350.d0,
+     5 las*9350.d0,las*6350.d0/
+ 
+      data tss/1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
+     &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
+      data tmm/2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
+     &            9800.d0,2.75d0,12200.d0,3.75d0,   1.e20,4.75d0/ 
+
+      dimension tss24(2,6)
+      data tss24/1000, .25,   2500, .75,   3750,1.75,
+     &           4900,2.75,   7200,3.75,  1.d20,4.75/
+
+      dimension tmh24(2,6)
+      data tmh24/2000, .25,  5000, .75,   7500,1.75,
+     &           9800,2.75, 12200,3.75,  1.d20,4.75/
+
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt=0.                                                                     
+
+c     AGI                                                                       
+      agi=c(2)+divexc(d,c,law)-d(22)-min(100.*d(7),d(65))-c(79)                         
+
+c Private Pension/Retirement exclusion                                          
+      pension=d(20)+d(72)
+      if(pension.gt.0) then 
+         penmax=10000
+         call penalloc(d,pension,55,pent,pens)
+         pendedt=min(penmax,pent)
+         pendeds=min(penmax,pens)
+         pended=pendedt+pendeds
+         agi = max(agi-pended,0.0d0)                                              
+      endif
+c Exemptions                                                                    
+      exemp=(d(7)+d(8)+d(10))*1000.d0                              
+      old=0.                                                                
+      if((mst.eq.2.or.mst.eq.3.or.mst.eq.5.or.mst.eq.6).and.                
+     &      c(2).le.25000.d0/sep) old=1.                                   
+      if(mst.eq.1.and.c(2).le.15000) old=1.                            
+      if((mst.eq.4.or.mst.eq.7).and.c(2).le.19000)old=1.               
+      exemp = exemp + (d(9)*old*1000.d0)                                 
+      if(d(105).gt.0.d0) exemp = 0.d0                                        
+
+c     Deductions                                                                
+      if(mst.eq.4.or.mst.eq.7) then                                           
+         stded = ded(1,law)                                                    
+      else                                                                    
+         stded = ded(2,law)*d(7)                                            
+      endif                                                                   
+      xitded=c(24)-c(201)
+      if(c(26).gt.0) then 
+         deduc=min(17000d0,xitded)+c(20)+c(23)
+      else
+         deduc=stded
+         xitded=0
+      endif
+      taxinc = 0.                                                              
+      if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+      if(law.le.2023) then
+         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
+            call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+         else                                                                     
+            call look(tmm,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
+         endif
+      else
+         if(mst.eq.2.or.mst.eq.4) then          
+            call look(tmh24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+         else
+            call look(tss24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+         endif
+      endif                                                                     
+      taxbc=statax
+
+c Credits                                                                       
+c Child Care Credit   2008+(child care/child tax credit)                        
+c chcare the credit for child care expenses (CDCC) allowed by the IRS
+c IRS CDCC is fully refundable in 2021
+c chtax the child tax credit (CTC) allowed by the IRS
+c IRS CTC is fully refundable in 2021
+      chcr=0.                                                                   
+      chtax=c(81)
+      fctc=c(81)+c(93)
+      fagi = c(2) - .002d0
+      if(fagi.le.100000.and.fagi.gt.0.and.agi.ge.0) then
+         x2=.2d0*c(53)
+         x3=min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))
+         x3=fctc
+         x4=.05*x3
+         x5=max(x2,x4)
+         x6=min(1.d0,agi/c(2))
+         ctc=x5*x6
+         if(chcr.gt.ctc) then 
+            ctc=0
+         else
+            chcr=0 
+         endif
+      endif
+      
+c Solar Energy Credit                                                           
+c what about solar energy credit?                                               
+c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.  
+      ecred = min(7500.0d0,.3*min(25000.0d0,d(38)))                        
+
+c  Credit for property tax relief                                               
+      pcred=0.                                                                  
+      hhy = max(0d0,hy + c(59))                                                     
+      if(hhy.lt.12000.and.(d(9).gt.0.or.d(10).gt.0))                  
+     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
+
+c  EITC
+c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       
+      earncr = 0 
+      fedeic=0          
+c TA and PE both ignore rule that eic is calculated with 2020 law,
+c so I am conforming to TA and PE                                       
+      m=d(7) 
+c OK uses 2020 federal calculation
+      call eiccr(d,2020,agi,c(37),earncr,rtbs)
+      earncr=.05*earncr
+c      if(max(d(205),d(206)).lt.25) earncr=0
+c      if(d(7).gt.1) then 
+c         if(min(d(205),d(206)).gt.65) earncr=0
+c      else
+c         if(d(205).gt.65) earncr=0
+c      endif
+c restore federal values in common block
+      call eiccr(d,law,c(2),c(37),dummy,rtbs)
+
+c Sales tax relief credit for those who have agi<120000.
+c Form 538-S                               
+      gcred = 0.                                                                
+      num = 1                                                                   
+      if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
+      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
+      hhy=c(2)+bloss+(c(84)-c(79))+d(41)
+c cash bases for EIC addition to match PE issue #867
+      hhy=hhy+c(59)+earncr
+      if(num.eq.1) then                                                       
+         if(hhy.le.20000) gcred = 40.* d(7)                        
+      elseif(num.eq.2) then                                                                    
+         if(hhy.le.50000) gcred = 40.*(d(7)+d(8))
+      else
+         stop 322               
+      endif   
+      if(d(105).gt.0.d0) gcred = 0.d0                                        
+c Credits        
+      credref=pcred+gcred+earncr
+      crednon=min(taxbc,chcr+ecred+ctc)
+      taxbref=max(0d0,taxbc-crednon)
+      credit = crednon+credref                             
+      statax=taxbc-credit
+      if(int(extnd(30)).eq.137) write(0,ok37)
+      return                                                                    
+      end                                                                       

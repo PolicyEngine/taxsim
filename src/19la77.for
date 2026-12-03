@@ -1,0 +1,257 @@
+      subroutine latax77(d,c,statax,law)                                  
+      implicit double precision (A-H,O-Z)            
+      parameter(last=2024)           
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      logical in
+      dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
+      dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
+      dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
+     &tab03h(2,3),tab02h(2,3),tab09m(2,3),tab09s(2,3),tab09h(2,3),               
+     &tab22s(2,3),tab22m(2,3),tab22h(2,4),tab22hp(3,3)
+      integer txp,sep                                                           
+      data eicr/11*.035d0,3*.05d0,.05d0/                                              
+      data tab77/                                                               
+     &          7500.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/                  
+      data tab80/                                                               
+     &         10000.0d0, 2.0d0,50000.0d0, 4.0d0,1.e20, 6.0d0/                  
+      data tab83s/                                                              
+     &          5000.0d0, 2.0d0, 6000.0d0, 3.3d0, 45000.0d0, 4.0d0,             
+     &         46000.0d0, 5.3d0,    1.e20, 6.0d0/                               
+      data tab83m/                                                              
+     &         10500.0d0, 2.0d0,11500.0d0, 3.3d0, 90500.0d0, 4.0d0,             
+     &         91500.0d0, 5.3d0,    1.e20, 6.0d0/                               
+      data tab03m/                                                              
+     &         16000.0d0, 2.0d0,41000.0d0, 4.0d0,     1.e20, 6.0d0/             
+      data tab03s/                                                              
+     &          8000.0d0, 2.0d0,20000.0d0, 4.0d0,     1.e20, 6.0d0/             
+      data tab03h/                                                              
+     &          3750.0d0, 2.0d0,17000.0d0, 4.0d0,     1.e20, 6.0d0/             
+      data tab02h/                                                              
+     &          2000.0d0, 2.75d0,41000.0d0,4.0d0,     1.e20, 6.0d0/             
+c      data tab09s/                                                              
+c     &          7500.0d0, 2.0d0,45500.0d0, 4.0d0,     1.e20, 6.0d0/             
+c      data tab09h/                                                              
+c     &          3500.0d0, 2.0d0,41000.0d0, 4.0d0,     1.e20, 6.0d0/             
+c      data tab09m/                                                              
+c     &         16000.0d0, 2.0d0,91000.0d0, 4.0d0,     1.e20, 6.0d0/             
+   
+c tax-brackdts.org claims this is for 2002-2022     
+c      data tab19s/12500.d0,2.d0,50000.d0,4.d0,1.e20,6.d0
+
+c https://revenue.louisiana.gov/individualincometax
+c note that we have to subtract exemption from these thresholds.
+       data tab09s/ 8000.d0,2.00d0, 45500.d0,4.00d0,1.d20,6.00d0/
+       data tab09m/16000.d0,2.00d0,910000.d0,4.00d0,1.d20,6.00d0/
+       data tab09h/ 8000.d0,2.00d0, 45500.d0,4.00d0,1.d20,6.00d0/
+       data tab22s/ 8000.d0,1.85d0, 45500.d0,3.50d0,1.d20,4.25d0/
+       data tab22m/16000.d0,1.85d0, 91000.d0,3.50d0,1.d20,4.25d0/
+       data tab22h/9000.d0,0.d0,12500.d0,1.85d0,914500.d0,3.50d0,
+     & 1.d20,4.25d0/
+       data tab22hp/8000.d0,1.85d0,0.d0,50000.d0,3.5d0,-206.25d0,
+     &  1.d20,4.25d0,-581.25d0/                  
+
+c Louisiana combines standard deduction and exemptions                          
+      data stxmp/                                                               
+     &             3*3500.0d0,3* 6000.0d0,39*4500.0d0,
+     &             4500.d0,                          
+     &             3*6000.0d0,3*12000.0d0,39*9000.0d0,
+     &             9000.d0/                          
+     
+      data xmpd/                                                                
+     &             3*400.0d0,42*1000.0d0,1000.d0/                                       
+      rt=0.                                                                     
+      mst=int(d(2))                                                          
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+      agi = c(2)                                                           
+c Annual retirement income exemption for taxpayers 65 and over.                 
+      penexc = 0.                                                               
+      if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
+c Taxable social security benefits                                              
+      ssi = 0                                                                   
+      if(law.ge.1985) ssi = c(79)                                          
+      subtr = ssi + penexc                                                      
+c federal tax applicable to exempt income Schedule E                            
+      fedtax = c(1)                                                        
+c c186 - CARES stimulus package                                                 
+      if(law.eq.2020) then 
+        fedtax=c(1)+c(186)                              
+      elseif(law.ge.2022) then 
+        fedtax=0.d0
+      endif
+      ftadd=0.d0
+      if(c(2).gt.0.d0.and.fedtax.gt.0.d0.and.subtr.gt.0.d0)then            
+         if(subtr.le.50000.d0) then                                             
+           ftadd1 = .25*max(0.d0,subtr-15000.d0)                                
+         else                                                                   
+           ftadd1 = 8750.d0 + .4*(subtr - 50000.d0)                             
+         endif                                                                  
+         perc = min(1.d0,subtr/c(2))                                       
+         ftadd2 = fedtax*perc                                                   
+         ftadd = min(ftadd1,ftadd2)                                             
+      endif                                                                     
+c (subtr-ftadd) <-- exempt income                                               
+      agi = agi - (subtr - ftadd)                                               
+      deduc = 0.                                                                
+      ided = int(d(4))                                                       
+      if(ided.eq.-2.and.law.eq.1999) c(26)=0.                              
+c Excess federal Itemized deductions                                            
+      if(c(26).gt.0.and.law.ge.1980) then                                  
+        if(mst.eq.1) then                                                       
+          nfile = 1                                                             
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          nfile = 3                                                             
+        else                                                                    
+          nfile = 2                                                             
+        endif                                                                   
+        if(law.ge.1987) then                                                    
+           fedbas = zbrack(nfile,law)/sep                                       
+        else                                                                    
+           fedbas = c(3)                                                   
+        endif                                                                   
+        if(in(law,1980,1999)) then                   
+              deduc = max(0.0d0,c(24)-fedbas)                              
+        else if(law.ge.2000.and.law.le.2001) then                               
+              deduc = .5*max(0.0d0,c(24)-fedbas)                           
+        else if(law.eq.2002) then                                               
+              deduc = .57*max(0.0d0,c(24)-fedbas)                          
+        else if(law.eq.2007) then                                               
+              deduc = .575*max(0.0d0,c(24) - fedbas)                       
+        else if(law.eq.2008) then                                               
+              pded = 0.d0                                                       
+              if(d(51).gt.0) pded = min(500.*d(7),d(51))               
+              deduc = .65 *max(0.0d0,c(24) - (fedbas+pded))                
+        else if(in(law,2009,2021)) then
+              deduc = max(0.0d0,c(24)-fedbas)                              
+        else if(law.ge.2022) then
+              deduc = max(0.d0,c(20)-fedbas)
+        endif                                                                   
+      endif   
+c Federal income tax deduction                                                  
+      if(law.le.1979) then                                                      
+         fedtax = max(0.0d0,c(28))                                         
+      else if(law.le.2021) then                                                                      
+         fedtax = max(0.0d0,c(52)-c(58))+
+     &        c(70)+c(173)
+      else
+         fedtax = 0.d0                 
+      endif                                                                     
+      taxinc = max(0.0d0,agi - deduc - fedtax)
+c Exemptions                                                                    
+c      txp = d(7)                                                            
+c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
+      txp = 1                                                                   
+      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) txp = 2
+      taxinc = max(0.0d0,taxinc - stxmp(law,txp))                               
+      exemp = stxmp(law,txp)                                                    
+c tax calculation                                                               
+      if(law.ge.1977.and.law.le.1979) then                                      
+           call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
+      else if(law.ge.1980.and.law.le.1982) then                                 
+           call look(tab80,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
+      else    
+         if(mst.eq.1.or.sep.eq.2) then                                          
+          if(law.le.2002)                                                       
+     &  call look(tab83s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
+          if(law.ge.2003.and.law.le.2008)                                       
+     &  call look(tab03s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
+          if(law.ge.2009.and.law.le.2021)                                                       
+     &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
+          if(law.ge.2022)
+     &  call look(tab22s,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
+         statax=max(0.0d0,                                                      
+     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
+         else if(mst.eq.2.or.mst.eq.5) then                                     
+          if(law.le.2002)                                                       
+     &  call look(tab83m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
+          if(law.ge.2003.and.law.le.2008)                                       
+     &  call look(tab03m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
+           if(law.ge.2009.and.law.le.2021)                                                      
+     &  call look(tab09m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
+         statax=max(0.0d0,                                                      
+     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
+          if(law.ge.2022)
+     &  call look(tab22m,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
+         statax=max(0.0d0,                                                      
+     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))      
+         else                                                                   
+c 1983-2002 ,hoh                                                                
+          if(law.le.2002) then                                                  
+           call look(tab02h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)             
+           statax=max(0.0d0,                                                    
+     &     statax-xmpd(law)*(.02*min(1.0d0,d(8)+d(9)+d(10))+           
+     & .04*max(0.0d0,d(8)+d(9)+d(10)-1)))                              
+          endif                                                                 
+c 2003+ , hoh                                                                   
+          if(law.ge.2003) then                                                  
+           if(law.le.2008)                                                      
+     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+           if(law.ge.2009.and.law.le.2021)
+     & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
+           if(law.ge.2022)
+     & call look(tab22h,taxinc,3,n,statax,1.0d0,0.d0,rt,d)
+c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
+           statax=max(0.0d0,                                                    
+     &     statax-xmpd(law)*(.02*min(3.0d0,d(8)+d(9)+d(10))+           
+     & .03*min(1.0d0,max(0.0d0,d(8)+d(9)+d(10)-4))+                    
+     & .04*max(0.0d0,d(8)+d(9)+d(10)-5)))                              
+          endif                                                                 
+         endif                                                                  
+      endif                                                                     
+      taxbc=statax
+c Credits                                                                       
+c credit for child education                                                    
+      edcr=0.                                                                   
+      if(((law.ge.1979.and.law.le.1985).or.                                     
+     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
+       edcr=25*d(8)                                                          
+      endif                                                                     
+      if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
+c 2017+ education credit is no longer available                                 
+c 10% of federal credits given                                                  
+c can't find doc for next 7 lines
+      if(law.le.1979) then                                                      
+         fedcr=0.                                                               
+      elseif(law.le.2002) then                                                                      
+         fedcr=.1*(d(34)+c(53)+c(54))
+      elseif(law.ge.2003) then
+         fedcr=.1*(d(34)+c(54))
+      endif                                                                     
+      if(law.ge.1986)fedcr=min(fedcr,25.0d0)                                    
+
+c Special Allowable Credit (part 4 schedule A 1980)
+      if(in(law,1980,1984)) then
+         fedcr=.1d0*(c(58)+c(59))
+      else
+         fedcr=0d0
+      endif
+
+c credits for blindness and other disabilties                                   
+      bcr=d(10)*100.                                                         
+c child care credit since 2003                                                  
+      chcr = 0.                                                                 
+      chcref = 0.                                                               
+      if(law.ge.2003) then                                                      
+        base = max(0.0d0,c(2))                                             
+        if(base.le.25000) chcref = .5*c(53)                                
+        if(base.gt.25000.and.base.le.35000) chcr = .3*c(53)                
+        if(base.gt.35000.and.base.le.60000) chcr = .1*c(53)                
+        if(base.gt.60000) chcr = min(.1*c(53),25.0d0)
+      endif                                                                     
+c credits can not exceed tax amounts - non-refundable                           
+      credit = fedcr+edcr+bcr+chcr                                              
+      statax=max(statax-credit,0.0d0)                                           
+c Earned income credit --  refundable and  since 2008                           
+      earncr = 0.                                                               
+      if(law.ge.2008) earncr = eicr(law) * c(59)                           
+      credit = credit + earncr + chcref                                         
+      statax = statax - earncr - chcref                
+c1     format(1x,10f8.0)                                                        
+c next line is only for chcr comparison                                         
+      if(law.ge.2003.and.chcref.gt.0) chcr = chcref
+      rebate=0.
+      return                                                                    
+      end                                                                       

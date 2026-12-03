@@ -1,0 +1,50 @@
+
+      subroutine tcalc2(d,lawyr)
+      implicit double precision(a-h,o-z)
+      common/calc/st(25)
+      dimension d(255)
+      common/newshr/c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/ssa/ficavars(31)
+      d(50)=0.
+      lawst = lawyr + int(extnd(79))
+c100   format(17(10f8.2/)/18(10f8.2/)////)
+      iters=3
+      if(extnd(91).gt.0.d0) iters=int(extnd(91))
+      do 10 i=1,iters
+        if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
+        call nlaw(d,lawyr)
+        c(74) = 0.
+        do 20 ii=1,25
+        st(ii) = 0.
+20      continue
+        if(d(6).ne.0) then
+          call statax(d,lawst,c)
+c Sales tax is a deduction if greater than state income tax
+          if(iters.gt.1) then 
+             c(208)=saletx(d,lawst)
+             if(c(208).gt.c(74)) then
+                d(50)=c(208)
+             else
+                c(208)=0d0
+                d(50)=c(74)
+             endif
+          endif
+        endif
+        if(d(100).eq.-2.and.i.eq.iters) then 
+          write(90,*) ' data and c after iter i=',i
+          write(90,1)(d(j),j=1,210),(c(j),j=1,180)
+          write(90,'(12f10.2)') st
+        endif
+10    continue
+c11    continue
+      do 112 i=1,31
+        ficavars(i)=0.
+112   continue
+      call sstax(d,c,lawyr)
+      if(d(100).le.-3)write(*,1)(d(i),i=1,210),(c(i),i=
+     & 1,180)
+1     format(21(10f10.2/)///18(10f10.2/)///)
+      return
+      end

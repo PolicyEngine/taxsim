@@ -1,0 +1,52 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: taxsim-linux
+            flags: -O2 -w -static
+          - os: macos-latest
+            name: taxsim-macos
+            flags: -O2 -w -static-libgfortran -static-libgcc
+          - os: windows-latest
+            name: taxsim-windows.exe
+            flags: -O2 -w -static
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+      - name: Build
+        env:
+          FC: gfortran
+          FFLAGS: ${{ matrix.flags }}
+        run: tools/build.sh build/${{ matrix.name }}
+      - name: Test (Linux is the reference platform)
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tests/run.py build/${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: build/${{ matrix.name }}
+      - name: Release on a version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/${{ matrix.name }}

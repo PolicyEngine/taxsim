@@ -1,0 +1,64 @@
+
+      subroutine splitagi(agi,exclh,excls,d,c,agit,agis)
+c subroutine divides agi into agih and agiw.
+c agi is what agi[ts] should sum to before exclusion
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/uisplitc/uisplit
+      logical uisplit
+      if(int(d(2)).eq.2) then
+          seih = d(212)+d(211)+d(17)-d(216)
+          seis = d(215)+d(214)+d(216)
+          seitot = seih+seis
+          secah = c(209)/2
+          secas = c(210)/2
+          if(uisplit) then 
+             pui=d(82)-d(180)
+             sui=d(180)
+             ui=d(82)
+          else
+             ui=d(82)
+             pui=ui/2d0
+             sui=ui/2d0
+          endif
+          pension=d(20)+d(72)+c(79)
+          if(d(205).ge.55.and.d(206).lt.55) then 
+             pent=pension
+             pens=0
+          elseif(d(205).lt.55.and.d(206).ge.55) then 
+             pent=0
+             pens=pension
+          else  
+             pent=pension/2
+             pens=pension/2
+          endif
+
+c assignable income tinc,sinc
+          tinc = d(85)+seih+pui-exclh+pent
+          sinc = d(86)+seis+sui-excls+pens
+          cinc =0.5d0*(agi-tinc-sinc+secah+secas)
+          agit = tinc+cinc-secah
+          agis = sinc+cinc-secas
+          if(.false.) then
+             open(8,file="fort.8")
+             write(*,*)'uui', int(pui),int(sui),int(c(78)),int(d(82))
+             write(*,*)'uagi ',int(agi)
+             write(*,*)'usei ',int(seih),int(seis)
+             write(*,*)'useca',int(secah),int(secas)
+             write(*,*)'upen',int(pent),int(pens)
+             write(*,*)'utinc',int(tinc),int(sinc),int(cinc)
+             write(*,*)'uagit',int(agit),int(agis),int(agi)
+             write(*,*)'uagi ',int(agit+agis)
+             write(*,*)'upen ',int(pent),int(pens)
+             write(*,*)'uexcl',int(exclh),int(excls)
+
+          endif
+      else
+          agit=agi
+          agis=0d0
+      endif
+      return
+      end

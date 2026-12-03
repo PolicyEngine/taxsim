@@ -1,0 +1,663 @@
+                                                   
+      subroutine ritax77(d,c,statax,law) 
+c check all last entries and return las to 1
+c so far only eitcr has been updated per str. drf 28sep2024                                 
+      implicit double precision(a-h,o-z)
+      parameter(last=2025,las=2)
+      logical in
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),rate(1977:2000),aif(2002:last)            
+      dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
+      dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
+      dimension tabs21(2,5),tabm21(2,5),tabs22(2,5),tabm22(2,5)
+      dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
+      dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
+      dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)                             
+      dimension tab11(2,3)                                                      
+      dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
+      dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
+     & ptr(1977:last),retlim(2017:last)                                                           
+      dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
+      dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:last),            
+     & tssi(2,2016:last),pen4ann(2,2017:last),chr(2001:last)                         
+      double precision ltg                                                      
+      integer sep                                                               
+      data tssi/
+     6  80000d0,100000d0,  80000d0,100000d0,  83550d0,104450d0,
+     9  85150d0,106400d0,  86350d0,107950d0,  88950d0,111200d0,
+     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
+     5 107000d0,133750d0/
+      data pen4ann/
+     7                     80000d0,100000d0,  81900d0,102400d0,
+     9  83450d0,104350d0,  84700d0,105850d0,  87200d0,109050d0,
+     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
+     5 107000d0,133750d0/
+
+      data xmp/3500.0d0,3650.0d0,3750.0d0, 3800.0d0, 3850.0d0,                  
+     & 2*3900.0d0,4000.0d0,4100.0d0,4150.0d0,4250.0d0,4350.d0,                          
+     3 4700d0,4950d0,5100/
+      data flrate/.08d0,.075d0,.07d0,.065d0,.06d0/                              
+      data chr/.255d0,22*.25d0,las*.25d0/                                                 
+      data phase/                                                               
+     3     112500.0d0,150000.0d0,112500.0d0,                                    
+     4     112500.0d0,150000.0d0,112500.0d0,                                    
+     5     115050.0d0,153450.0d0,115050.0d0,                                    
+     6     118850.0d0,158200.0d0,118850.0d0,                                    
+     7     123250.0d0,164350.0d0,123250.0d0,                                    
+     8     126100.0d0,168150.0d0,126100.0d0,                                    
+     9     131450.0d0,175300.0d0,131450.0d0,                                    
+     &     131700.0d0,175650.0d0,131700.0d0 /                                   
+      data brack/                                                               
+     3      28400.0d0, 47450.0d0, 38050.0d0,                                    
+     4      29050.0d0, 48500.0d0, 38900.0d0,                                    
+     5      29700.0d0, 49650.0d0, 39800.0d0,                                    
+     6      30650.0d0, 51200.0d0, 41050.0d0,                                    
+     7      31850.0d0, 53150.0d0, 42650.0d0,                                    
+     8      32550.0d0, 54400.0d0, 43650.0d0,                                    
+     9      33950.0d0, 56700.0d0, 45500.0d0/                                    
+      data excl /                                                               
+     3     35750.0d0,49000.0d0,35750.0d0,                                       
+     4     35750.0d0,49000.0d0,35750.0d0,                                       
+     5     36550.0d0,50100.0d0,36550.0d0,                                       
+     6     37700.0d0,51650.0d0,37700.0d0,                                       
+     7     39150.0d0,53700.0d0,39150.0d0,                                       
+     8     40050.0d0,54900.0d0,40050.0d0,                                       
+     9     41750.0d0,57250.0d0,41750.0d0,                                       
+     &     41850.0d0,57350.0d0,41850.0d0/                                       
+c "the rhode island percentage is" in instructions
+      data eicpr/                                                               
+     & 2*.05d0,    .1d0,   9*.15d0,.1d0,.125d0,6*.15d0,.15d0,
+     5 las*.16/                   
+      data stnds/                                                               
+     &     4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,                
+     &     5450.0d0,  5700.0d0,  5700.0d0,  7500.0d0,  7800.0d0,  
+     &     8000.0d0,  8100.0d0,  8275.0d0,  8300.0d0,  8375.0d0,  
+     &     8525.0d0,  8750.0d0,  8900.0d0,  9050.0d0,  9300.d0,
+     &    10000d0,    10550d0,  10900/                                      
+      data stndh/                                                               
+     &     7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,                
+     &     8000.0d0,  8350.0d0,  8400.0d0, 11250.0d0, 11700.0d0,                
+     &    12000.0d0, 12200.0d0, 12400.0d0, 12450.0d0, 12550.0d0,                
+     &    12800.0d0, 13100.0d0, 13350.0d0, 13550.0d0, 13950.d0,                           
+     3    15050,     15850d0,   16350/
+      data stndm/                                                               
+     &     7950.0d0,  8150.0d0,  8300.0d0,  8600.0d0,  8900.0d0,                
+     &     9100.0d0,  9500.0d0,  9550.0d0, 15000.0d0, 15600.0d0,                
+     &    16000.0d0, 16250.0d0, 16550.0d0, 16600.0d0, 16750.0d0,                
+     &    17050.0d0, 17500.0d0, 17800.0d0, 18100.0d0, 18600.d0,
+     3    20050d0,   21150d0,   21800/                           
+      data stndd/                                                               
+     &      750.0d0, 2*800.0d0, 2*850.0d0, 900.0d0,2*950.0d0/                   
+      data olds /                                                               
+     &     1150.0d0,  1200.0d0,2*1250.0d0,1300.0d0, 1350.0d0,                   
+     &   2*1400.0d0/                                                            
+      data oldm /                                                               
+     &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
+c search google for "rhode island recalculated inflation adjusted amount" 
+c divide top threshold by 125000                            
+      data aif/                                                                 
+     2     1.0d0, 1.016d0, 1.0385d0, 1.063d0, 1.0966d0,                         
+     7   1.138d0, 1.165d0, 1.2147d0, 1.216d0, 1.0000d0,                            
+     2   1.039d0, 1.066d0, 1.0840d0, 1.101d0, 1.1016d0,                      
+     7   1.115d0, 1.1408d0,1.1648d0, 1.186d0, 1.2044d0, 
+     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+c Property Tax Relief Claim Form RI1040H
+      data ptr/                                                                 
+     &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
+     &      305.d0,   320.d0,    335.d0,    350.d0,   365.d0,                    
+     &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
+     5  las*700.d0/                                        
+      data rate/                                                                
+     &     4*.19d0, .1924d0,  .219d0 ,  .2675d0, .255d0, .2315d0,               
+     &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,               
+     &      .260d0/                                                             
+      data retlim/6*15000d0,20000d0,las*50000/                                             
+      data tabs77/                                                              
+     &              1000.0d0, .03d0,  1500.0d0, .04d0,  2000.0d0, .05d0,        
+     &              2500.0d0, .06d0,  8000.0d0, .07d0,  1.e20, .0d0/            
+      data tabm77/                                                              
+     &              1500.0d0, .03d0,  2000.0d0, .04d0,  2500.0d0, .05d0,        
+     &              8000.0d0, .06d0,  1.e20, .0d0/                              
+      data tabs84/                                                              
+     &              1200.0d0, .03d0,  2000.0d0, .04d0,  2500.0d0, .05d0,        
+     &              3000.0d0, .06d0, 11000.0d0, .07d0,  1.e20, .0d0/            
+      data tabm84/                                                              
+     &              2000.0d0, .03d0,  2500.0d0, .04d0,  3000.0d0, .05d0,        
+     &             12500.0d0, .06d0,     1.e20, .0d0/                           
+      data tabs88/                                                              
+     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
+     &             12500.0d0, .06d0,     1.e20, .0d0/                           
+      data tabm88/                                                              
+     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
+     &             12500.0d0, .06d0,     1.e20, .0d0/                           
+      data tabs97/                                                              
+     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
+     &             18000.0d0, .06d0,     1.e20, .0d0/                           
+      data tabm97/                                                              
+     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
+     &             18000.0d0, .06d0,     1.e20, .0d0/                           
+      data tabs98/                                                              
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,        
+     &             25000.0d0, .06d0,     1.e20, .0d0/                           
+      data tabm98/                                                              
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,        
+     &             25000.0d0, .06d0,     1.e20, .0d0/                           
+      data tabs99/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
+     &             30000.d0,.06d0,  1.e20,0.d0/                                 
+      data tabm99/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
+     &             30000.d0,.06d0,  1.e20,0.d0/                                 
+      data tabs21/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
+     &             30000.d0,.06d0,  1.e20,0.d0/                                 
+      data tabm21/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
+     &             30000.d0,.06d0,  1.e20,0.d0/                                 
+      data tabs22/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
+     &             35000.d0,.06d0,  1.e20,0.d0/                                 
+      data tabm22/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
+     &             35000.d0,.06d0,  1.e20,0.d0/                                 
+      
+      data tab01s/                                                              
+     &      27050.0d0,3.825d0,  65550.0d0,7.14d0  , 136750.0d0,7.905d0,         
+     &     297350.0d0,9.180d0,      1.e20,10.098d0/                             
+      data tab01h/                                                              
+     &      36250.0d0,3.825d0,  93650.0d0,7.14d0  , 151650.0d0,7.905d0,         
+     &     297350.0d0,9.18d0 ,      1.e20,10.098d0/                             
+      data tab01m/                                                              
+     &      45200.0d0,3.825d0, 109250.0d0,7.14d0  , 166500.0d0,7.905d0,         
+     &     297350.0d0,9.18d0 ,      1.e20,10.098d0/                             
+      data tab02s/                                                              
+     &      27950.0d0,3.750d0,  67700.0d0,7.0d0  , 141250.0d0,7.75d0,           
+     &     307050.0d0,9.0d0  ,      1.e20,9.9d0/                                
+      data tab02h/                                                              
+     &      37450.0d0,3.750d0,  96700.0d0,7.0d0  , 156600.0d0,7.75d0,           
+     &     307050.0d0,9.0d0  ,      1.e20,9.90d0/                               
+      data tab02m/ 46700.d0,3.75d0,112850.d0,7.d0,171950.d0,7.75d0,             
+     &            307050.d0,9.0d0 ,    1.e20,9.9d0/                             
+      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
+      mst=int(d(2))                                                          
+      nfile=int(filing(mst,1.,2.,3.,2.))                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2
+c change to penalloc with age 66                                          
+c 2016+ modification worksheet: Taxable Social Security Income                  
+c DECREASING FEDERAL AGI                                                        
+      agi=c(2)       
+      if(law.ge.2016.and.c(79).gt.0.d0.and.d(9).gt.0.d0) then 
+         if(mst.eq.5) then                                                      
+           if(agi.lt.tssi(1,law))agi = agi - c(79)
+         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
+           if(int(d(9)).ge.1) then                                           
+              agi = agi - c(79)
+           endif                                                                
+         else if(mst.eq.1.or.mst.eq.4.or.mst.eq.4.or.sep.eq.2) then             
+           if(agi.lt.tssi(1,law)) agi = agi - c(79)
+         endif                                                                  
+      endif          
+      if(law.ge.2017) then                                                      
+c 2017 taxable retirement income up to $15k                                     
+         if(c(2).le.pen4ann(im1(d(7)),law)) then
+            pension=d(20)+d(72)
+            call penalloc(d,pension,66,pent,pens)
+            subt=min(pent,retlim(law))
+            subs=min(pens,retlim(law))
+         else
+            subt=0
+            subs=0   
+         endif 
+      endif              
+      agi = agi-(subt+subs)
+c 2009 unemployment compensation is taxed in full                               
+      if(law.eq.2009) agi = agi - c(78) + d(82)                         
+c 2020 CARES Act              
+      if(law.eq.2020) then                                                      
+         agi = agi + d(82) - c(78)                                      
+c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
+      endif             
+      earncr = 0.                                                               
+      ltg = max(0.0d0,c(6))  
+      if(law.le.2000) then                                                      
+        rt=rate(law)*c(72)/100.                                            
+
+c tax before credits less foreign tax credit, credit for child and dependent    
+c care expenses, credit for elderly, earned income credit                       
+        if(law.ge.1986) then                                                    
+c RI allows EITC in 1986                                                        
+              fedtax=max(0.0d0,c(52)-                                      
+     &        d(34)-c(53)-c(54)-c(59))                        
+        else                                                                    
+              fedtax=max(0.0d0,c(52)-                                      
+     &        d(34)-c(53)-c(54))                                   
+        endif      
+        statax=rate(law) * fedtax
+      else if(law.ge.2001.and.law.le.2010) then                                 
+        if(law.le.2002) then                                                    
+          taxinc = c(29)                                                   
+        else
+          if(mst.eq.1) then                                                     
+             stded = stnds(law) + (d(9)+d(10))*olds(law)                  
+          elseif(mst.eq.4.or.mst.eq.7) then                                     
+             stded = stndh(law) + (d(9)+d(10))*olds(law)                  
+          else                                                                  
+             stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
+          endif                                                                 
+          if(d(105).gt.0.0d0) then                                           
+              stded=min(stded,max(stndd(law),c(37)+250.))                  
+          endif                                                                 
+          xitded = max(0.d0,c(30)-c(34))                              
+          deduc = max(stded,xitded)                                             
+          taxinc = max(0.0d0,agi-deduc-c(83))                              
+        endif                                                                   
+                                                                    
+        if(mst.eq.1) then                                                       
+          if(law.eq.2001) then                                                  
+             call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)           
+          else if (law.ge.2002.and.law.le.2010) then                            
+             call look(tab02s,taxinc,5,n,statax,aif(law),0.0d0,rt,d)         
+          endif                                                                 
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          if(law.eq.2001) then                                                  
+             call look(tab01h,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)           
+          else if (law.ge.2002.and.law.le.2010) then                            
+             call look(tab02h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)         
+          endif                                                                 
+        else                                                                    
+          taxy1= taxinc*sep                                                     
+          if(law.eq.2001) then                                                  
+                call look(tab01m,taxy1,5,n,tax1,1.0d00,0.0d0,rt,d)           
+          else if (law.ge.2002.and.law.le.2010) then                            
+                call look(tab02m,taxy1,5,n,tax1,aif(law),0.0d0,rt,d)         
+          endif                                                                 
+          statax = tax1/sep                                                     
+        endif
+
+c Schedule D Tax Worksheet                                                      
+c 2001 and 2002 no code for tax computation                                     
+c using maximum capital gains rates because of complexity                       
+        tax25 = 0.d0                                                            
+        tax50 = 0.d0                                                            
+        if(ltg.gt.0.and.law.ge.2003.and.law.le.2009) then                       
+           taxnon = max(0.0d0,taxinc - ltg)                                     
+           if(mst.eq.1) then                                                    
+             call look(tab02s,taxnon,5,n,stanon,aif(law),0.0d0,rt,d)         
+           else if(mst.eq.4.or.mst.eq.7) then                                   
+             call look(tab02h,taxnon,5,n,stanon,aif(law),0.0d0,rt,d)         
+           else                                                                 
+             taxn1 = taxnon*sep                                                 
+             call look(tab02m,taxn1,5,n,staxn1,aif(law),0.0d0,rt,d)          
+             stanon = staxn1/sep                                                
+           endif                                                                
+           br  = min(taxinc,brack(nfile,law)/sep)                               
+           taxbr  = min(taxnon,br)                                              
+           taxy25 = br - taxbr                                                  
+           tax25 = .025*taxy25                                                  
+           taxy50 = min(ltg,taxinc)-taxy25                                      
+           tax50  = .05*taxy50                                                  
+           taxscd = stanon + tax25 + tax50                                      
+           statax = min(taxscd,statax)                                          
+        endif                                                                   
+      else if(law.ge.2011) then
+c 2011 changes: fewer tax brackets,                                             
+c a decrease in the top marginal income tax rate                                
+c higher standard deduction mounts for most taxpayers                           
+c the elimination of using federal itemized deductions                          
+c the elimination of additional st ded schedules                                
+        if(mst.eq.1) then                                                       
+            stded = stnds(law)                                                  
+        elseif(mst.eq.4.or.mst.eq.7) then                                       
+            stded = stndh(law)                                                  
+        else                                                                    
+            stded = stndm(law)                                                  
+        endif                                                                   
+        exemp = c(68)*xmp(law)                                  
+        divisor=aif(law)*(195d3-175d3)/4d0
+        divisor=50*int(divisor/50d0)
+        quot=(agi-aif(law)*175000d0)/divisor
+        if(law.eq.2021) quot=(agi-210750.002d0+.1d-4)/6000d0
+        ratio=max(0d0,quot)
+        if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+        ratio=max(.0d0,1-ratio*.2d0)
+        stded = ratio*stded                                         
+        exemp = ratio*exemp                
+        deduc = stded/sep                                                       
+        taxinc = max(0.0d0,agi-deduc-exemp)
+        call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+      endif
+c Rhode Island Alternative Minimum tax starts in 2001;                          
+c 2011 -- the elimination of AMT                                                
+      altax=0.                                                                  
+      if((law.ge.2001.and.law.le.2002).and.c(70).gt.0.0d0)                 
+     & altax=max(0.0d0,.25*c(70)-statax+.25*d(34))                      
+      if(law.ge.2003.and.law.le.2010) then                                      
+        exclnt = max(0.0d0, excl(nfile,law)/sep -                               
+     &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
+c Number of lines based on Form RI-6251 for the year 2003                       
+        alminy = max(0.0d0,c(69) - exclnt)                                 
+        if(ltg.lt.1) then                                                       
+         if(alminy.lt.175000.d0/sep) then                                       
+          xline4 = .065*alminy                                                  
+         else                                                                   
+          xline4 = max(0.0d0,.07*alminy - 875.d0/sep)                           
+         endif                                                                  
+         xline8 = max(0.0d0,xline4 - .25*d(164))                             
+         xline13 = max(0.0d0,statax - .25*d(34))                             
+         altax = max(0.0d0,xline8 - xline13 - statax)                           
+        else                                                                    
+         almnon = max(0.0d0,alminy - ltg)                                       
+         if(almnon.lt.175000.d0/sep) then                                       
+           amtnon = .065*almnon                                                 
+         else                                                                   
+           amtnon = max(0.0d0,.07*almnon - 875.d0/sep)                          
+         endif                                                                  
+         altax = max(0.0d0,amtnon + tax25 + tax50 - statax)                     
+        endif                                                                   
+      endif                                                                     
+      statax=statax+altax         
+c since 2006 RI Alternative Flat Tax                                            
+c 2011 - the elimination of Alternative flat tax method                         
+      if(law.ge.2006.and.law.le.2010) then                                      
+        fltax = flrate(law)*max(0.0d0,c(2))                                
+        statax = min(statax,fltax)                                              
+      endif                                                                     
+      taxbc=statax
+
+c Credits                                                                       
+      crinv=.5*d(33)                                                         
+      ecred=twn(.5*d(38),0.0d0,1000.0d0)                                     
+      pcred=0.                                                                  
+      ptax=0.                                                                   
+      frac=0.                                                                   
+
+c RI non-refundable credit for child and dependent care expenses
+      chcr = 0.d0
+      if(law.ge.2001) then
+         fcdcc = c(53)
+         if(law.ne.2021)
+     &        fcdcc = min(c(53),max(0.d0,c(52)-d(34)))
+         chcr = chr(law)*fcdcc
+         statax=max(0d0,statax-chcr)
+      endif
+
+c property tax relief credit  
+      hy=max(0d0,d(159))
+      if(d(9).gt.0.) then                                                    
+        ptax = d(51)+d(160)*.2                                            
+        if(c(68).gt.1) then           
+           if(law.le.1983.and.hy.lt.8000.) then                                 
+             frac = tablki(tabm77,5,hy,d)                                    
+           else if(law.ge.1984.and.law.le.1987.and.hy.lt.12500.) then           
+             frac = tablki(tabm84,5,hy,d)                                    
+           else if(law.ge.1988.and.law.le.1996.and.hy.lt.12500.) then           
+             frac = tablki(tabm88,5,hy,d)                                    
+           else if(law.eq.1997.and.hy.lt.18000.) then                           
+             frac = tablki(tabm97,5,hy,d)                                    
+           else if(law.eq.1998.and.hy.le.25000.) then                           
+             frac = tablki(tabm98,5,hy,d)                                    
+           else if(in(law,1999,2020).and.hy.lt.30000.) then                           
+             frac = tablki(tabm99,5,hy,d)
+           else if(law.eq.2021) then 
+             frac=tablki(tabm21,5,hy,d)
+           else if(in(law,2022,last)) then 
+             frac = tablki(tabm22,5,hy*(aif(2022)/aif(law)),d)
+          endif                                                                 
+        else          
+           if(law.le.1983.and.hy.lt.8000) then                                  
+             frac = tablki(tabs77,6,hy,d)                                    
+           else if(law.ge.1984.and.law.le.1987.and.hy.lt.11000.) then           
+             frac = tablki(tabs84,6,hy,d)                                    
+           else if(law.ge.1988.and.law.le.1996.and.hy.lt.12500.) then           
+             frac = tablki(tabs88,5,hy,d)                                    
+           else if(law.eq.1997.and.hy.lt.18000.) then                           
+             frac = tablki(tabs97,5,hy,d)                                    
+           else if(law.eq.1998.and.hy.lt.25000.) then                           
+             frac = tablki(tabs98,5,hy,d)                                    
+           else if(in(law,1999,2020).and.hy.lt.30000.) then                           
+             frac = tablki(tabs99,5,hy,d)
+           else if(law.eq.2021.and.hy.lt.30000) then 
+             frac = tablki(tabs21,5,hy,d)
+           else if(in(law,2022,last)) then
+             frac=tablki(tabs22,5,hy*(aif(2022)/aif(law)),d) 
+          endif                                                                 
+        endif
+        if(frac.gt.0.0d0) then
+           pcred=twn(ptax-frac*hy,0.0d0,ptr(law))
+        endif
+      endif         
+      if(statax.ge.100)statax=twn(statax-crinv,100.0d0,statax)
+      statax=max(0.0d0,statax-ecred)
+c refunds allowed                                                               
+c     changed 2/13/91; property tax accounting                                  
+c RI Earned Income Credit  2001-2002 - nonrefundable                            
+      if(law.eq.2001) earncr=.255*c(59)                                    
+      if(law.eq.2002) earncr=.25*c(59)                                     
+      if(law.le.2002) statax = max(0.0d0,statax-pcred-earncr)
+c 2003-2014, non-ref + refundable part of earncr                                
+      if(law.ge.2003) then                                                      
+        if(law.le.2014) then                                                    
+          earnon =  min(statax,.25*c(59))                                  
+          earref =  eicpr(law)* (.25*c(59)-earnon)                         
+          earncr = earnon + earref                                              
+        else                                                                    
+c 2015 refundable                                                               
+          earncr = eicpr(law)*c(59)                                        
+        endif                                                                   
+        statax = statax - earncr - pcred
+      endif                                                                     
+      if(law.ge.1986.and.law.le.2000) then                                      
+        fed = max(0.0d0,c(52)-d(34)-c(53)-c(54))              
+        if(fed.gt.c(59)) then                                              
+           earncr = rate(law)*c(59)                                        
+        else                                                                    
+           earncr = rate(law)*fed                                               
+        endif                                                                   
+      endif                                                                     
+      credit = pcred + ecred + crinv + earncr + chcr  
+c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+      rebate=0.d0
+      if(law.ge.2021.and.d(105).eq.0.d0) then
+         if(agi.lt.100000.d0*d(7)) then
+            rebate=250.d0*min(3,int(d(8)-d(209)))
+         endif
+      endif
+      rebate=rebatef(rebate,law,2021,2022)
+      statax=statax-rebate
+      return                                                                    
+      end                                                                       
+       subroutine ritax(d,c,statax,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      if(law.le.2021) then
+         call ritax77(d,c,statax,law)
+      else
+         call ritax22(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine ritax22(d,c,statax,law) 
+c check all last entries and return las to 1
+c so far only eitcr has been updated per str. drf 28sep2024                                 
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      logical in,isold
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      namelist/ri40/agi,divisor,exc,quot,ratio,stded,exemp,deduc
+     & ,taxinc,ssat,ssas,fra,pensubt,pensubs,subtr
+      dimension d(255),c(255),aif(2022:last)            
+      dimension tab11(2,3)                                                      
+      dimension stnds(2022:last),stndm(2022:last),stndh(2022:last)              
+      dimension stdpoa(2,2022:last)
+      dimension ptr(2022:last),retlim(2022:last)                                                           
+      dimension eicpr(2022:last)           
+      dimension xmp(2022:last),            
+     & tssi(2,2022:last),pen4ann(2,2022:last)                         
+      double precision ltg                                                      
+      integer sep                                                               
+
+c Form TI-1040H Property Tax Relief Claim
+      dimension tabs22(2,5),tabm22(2,5),tablim(2022:last)
+      data tabs22/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,
+     &             35000.d0,.06d0,  1.e20,0.d0/                             
+      data tabm22/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,            
+     &             35000.d0,.06d0,  1.e20,0.d0/
+      data tablim/35000,37870,39275,40730/
+
+      data tssi/
+     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
+     5 107000d0,133750d0/
+      data pen4ann/
+     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
+     5 107000d0,133750d0/
+
+      data xmp/
+     2 4350.d0, 4700d0,4950d0,5100/
+
+      data eicpr/                                                               
+     2  2*.15d0,.16d0,las*.16d0/                   
+      data stnds/                                                               
+     2 9300.d0, 10000d0,    10550d0,  10900/                                      
+      data stndh/                                                               
+     2 13950.d0,  15050,     15850d0,   16350/
+      data stndm/                                                               
+     2 18600.d0,   20050d0,   21150d0,   21800/
+
+      data stdpoa/
+     2 217050,6200,  233750,6700,  246450,7050, 254250,7250/                            
+
+c search google for "rhode island recalculated inflation adjusted amount" 
+c divide top threshold by 125000                            
+      data aif/                                                                 
+     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+
+      data ptr/                                                                 
+     2    600,   650, 675, las*700/                                        
+
+      data retlim/15000,20000,20000,las*50000/                                             
+
+      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
+
+      mst=int(d(2))                                                          
+      nfile=int(filing(mst,1.,2.,3.,2.))                                        
+      sep = 1
+
+      if(mst.eq.3.or.mst.eq.6) sep = 2
+c 2016+ modification worksheet: Taxable Social Security Income                  
+c DECREASING FEDERAL AGI                                                        
+      agi=c(2)       
+      fra=ssfra(d(205),law)
+      if(d(205).gt.0) then 
+c addfactor to compensate for jan v dec assumed birthdate
+         if(extnd(30).gt.0) then 
+            adf=.9999
+         else
+            adf=0
+         endif
+         isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
+      else
+         isold=d(9).ge.0
+      endif
+      call penalloc(d,c(79),int(fra),ssat,ssas)
+      sssub=0
+      if(isold.and.c(79).gt.0) then 
+         if(mst.eq.5.and.d(205)+adf.ge.fra) then                                                      
+           if(agi.lt.tssi(1,law)) sssub=ssat
+         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
+           if(d(205)+adf.ge.fra) sssub=ssat
+           if(d(206)+adf.ge.fra) sssub=ssat+ssas
+         elseif(agi.lt.tssi(1,law)) then 
+              if(d(205)+adf.ge.fra) sssub=ssat
+         endif 
+      endif
+c 2017 taxable retirement income up to $15k
+      penagilim=pen4ann(im1(d(7)),law)
+      if(isold.and.c(2).le.penagilim) then
+         pension=d(20)+d(72)
+         call penalloc(d,pension,int(fra),pent,pens)
+         pensubt=min(pent,retlim(law))
+         pensubs=min(pens,retlim(law))
+      else
+         pensubt=0
+         pensubs=0
+      endif 
+      subtr=sssub+pensubt+pensubs
+      agi=agi-subtr
+      earncr = 0.                                                               
+      ltg = max(0.0d0,c(6))  
+      if(mst.eq.1) then                                                       
+          stded = stnds(law)                                                  
+      elseif(mst.eq.4.or.mst.eq.7) then                                       
+          stded = stndh(law)                                                  
+      else                                                                    
+          stded = stndm(law)                                                  
+      endif                                                                   
+      exemp = c(68)*xmp(law)                                  
+      divisor=stdpoa(2,law)
+      exc=max(0d0,c(2)-stdpoa(1,law))
+      if(exc.gt.0d0) then 
+         quot=exc/divisor
+         ratio=max(0d0,quot)
+         if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+         ratio=max(.0d0,1-ratio*.2d0)
+         stded = ratio*stded                                         
+         exemp = ratio*exemp
+      else
+         quot=0
+         ratio=0
+      endif                
+      deduc = stded/sep                                                       
+      taxinc = max(0.0d0,agi-deduc-exemp)
+      call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+      taxbc=statax
+
+c Credits                                                                       
+      crinv=.5*d(33)                                                         
+      ecred=twn(.5*d(38),0.0d0,1000.0d0)                                     
+      pcred=0.                                                                  
+      ptax=0.                                                                   
+      frac=0.                                                                   
+
+c RI non-refundable credit for child and dependent care expenses
+      chcr = 0.d0
+      fcdcc = min(c(53),max(0.d0,c(52)-d(34)))
+      chcr = .25d0*fcdcc
+      statax=max(0d0,statax-chcr)
+
+c property tax relief credit  
+      hy=max(0d0,d(159))
+      if(d(9).gt.0.) then                                                    
+         ptax = d(51)+d(160)*.2                                            
+         pcredy=sngl(hy*tablim(2022)/tablim(law))
+         if(c(68).gt.1) then           
+            frac=tablki(tabm22,5,pcredy,d)
+         else          
+            frac=tablki(tabs22,5,pcredy,d) 
+         endif          
+         if(frac.gt.0.0d0) then
+            pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
+         endif
+      endif         
+      if(statax.ge.100)statax=twn(statax-crinv,100.0d0,statax)
+      statax=max(0.0d0,statax-ecred)
+
+c Refundable Credits                                                               
+      earncr = eicpr(law)*c(59)                                        
+      statax = statax - earncr - pcred
+      credit = pcred + ecred + crinv + earncr + chcr  
+c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+      rebate=0.d0
+      if(law.eq.2022.and.d(105).eq.0.d0) then
+         if(agi.lt.100000.d0*d(7)) then
+            rebate=250.d0*min(3,int(d(8)-d(209)))
+         endif
+      endif
+      rebate=rebatef(rebate,law,2021,2022)
+      statax=statax-rebate
+      if(int(extnd(30)).eq.140) write(*,ri40)
+      return                                                                    
+      end                                                                       

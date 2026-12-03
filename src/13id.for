@@ -1,0 +1,656 @@
+      subroutine idtax77(d,c,statax,law)                                  
+c guessed at gr,dstdadd,dstded
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      logical in
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255),xmp(1977:2012),gr(1977:last)              
+      dimension tab77(2,6),tab87(2,8),tab00(2,8),tab01(2,8),tab12(2,7),         
+     & aif01(2001:2022),tab18(2,7),tab21(2,5),tab22(2,4), 
+     & ageded(1993:last,2), dedj(1993:last),deds(1993:last),                    
+     & dedh(1993:last),dedw(1999:last),grsup(1977:last),
+     & dstdadd(1987:last) 
+      dimension chcrmax(2003:last),rate23(2023:last)
+      double precision itc                                                  
+      dimension suba(2023:last)
+      integer sep                                                               
+      dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
+      data suba/4489d0,4673d0,las*4811d0/
+c Max expenditure for child care per child
+      data chcrmax/19*3000d0,2*6000d0,12000d0,las*12000d0/
+c Standard deduction worksheet for Dependents
+      data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
+      data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
+     &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
+     &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
+      data rate23/5.8d0,5.695d0,las*5.3d0/
+      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
+c enter taxinc > $1000 value                                                    
+      data gr/23*15.d0,8*20.d0,30d0,
+     & 40.d0,50.d0,60.d0,70.d0,80.d0,90.d0,8*100.d0,120.d0,
+     4 120d0,155d0/
+      data grsup/5.d0,30*15.d0,17*20.d0,las*20.d0/
+      data aif01/                                                               
+     &           2*1.0d0, 2*1.086d0  ,   1.104d0,1.159d0,2*1.198d0,             
+     &           1.272d0,   1.32288d0,   1.338d0,1.38d0 ,  1.409d0,             
+     &           1.429d0,   1.452d0  ,   1.454d0,1.472d0,  1.504d0,             
+     &           1.541d0,   1.567d0  ,   1.588d0,1.662d0/                               
+      data aif92/                                                               
+     &         1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                
+     &         1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                
+     &         1.3730d0, 1.3950d0, 1.427d0,  1.4595d0, 1.505d0 ,                
+     &         1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                
+      data ageded/                                                              
+     s       900.0d0, 2*950.0d0, 2*1000.0d0, 2*1050.0d0, 2*1100.0d0,            
+     s    2*1150.0d0,  1200.0d0, 2*1250.0d0,   1300.0d0,   1350.0d0,            
+     s    2*1400.0d0,2*1450.0d0,   1500.0d0, 4*1550.0d0,   1600.0d0,            
+     s    2*1650.0d0,  1700.0d0,   1750.0d0,   1850.0d0,   1950.0d0,
+     5    1990d0,                                              
+     j       700.0d0, 2*750.0d0,  2*800.0d0,  3*850.0d0,  2*900.0d0,            
+     j     2*950.0d0,2*1000.0d0, 2*1050.0d0, 2*1100.0d0, 2*1150.0d0,            
+     j     2*1200.d0,3*1250.0d0, 3*1300.0d0,   1350.0d0, 1400.d0,
+     j     1500d0, 1581d0, 1622d0/                        
+c standard deductions                                                           
+      data dedj/                                                                
+     3       6200.0d0,   6350.0d0,  6550.0d0,  6700.0d0,  6900.0d0,             
+     8       7100.0d0,   7350.0d0,  8800.0d0,  9100.0d0,  9400.0d0,             
+     3       9500.0d0,   9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0,             
+     8      10900.0d0,2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0,             
+     4      12400.0d0,2*12600.0d0, 12700.0d0, 24000.0d0, 24400.0d0,             
+     &      24800.0d0,  25100.0d0, 25900.d0,  27700d0,   28200.0d0,
+     5      30000.0d0/                                              
+      data deds/                                                                
+     &       3700.0d0,  3800.0d0,  3900.0d0,  4000.0d0,  4150.0d0,              
+     &       4250.0d0,  4300.0d0,  4400.0d0,  4550.0d0,  4700.0d0,              
+     &       4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,              
+     &       5450.0d0,2*5700.0d0,  5800.0d0,  5950.0d0,  6100.0d0,              
+     &       6200.0d0,2*6300.0d0,  6350.0d0, 12000.0d0, 12200.0d0,              
+     &      12400.0d0, 12550.0d0, 12950.d0,  13850d0,   14600.0d0,
+     5      15000.0d0/                                         
+      data dedh/                                                                
+     &       5450.0d0,  5600.0d0,  5750.0d0,  5900.0d0,  6050.0d0,              
+     &       6250.0d0,  6350.0d0,  6450.0d0,  6650.0d0,  6900.0d0,              
+     &       7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,              
+     &       8000.0d0,  8350.0d0,  8400.0d0,  8500.0d0,  8700.0d0,              
+     &       8950.0d0,  9100.0d0,  9250.0d0,  9300.0d0,  9350.0d0,              
+     &      18000.0d0, 18350.0d0, 18650.0d0,  18800.0d0,19400.d0,
+     3      20800.0d0, 21900.0d0, 22500.0d0/                         
+c 2023-5 values guessed
+      data dedw/                                                                
+     &       7200.0d0,  7350.0d0,  7600.0d0,  7850.0d0,  9500.0d0,              
+     &       9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0, 10900.0d0,              
+     &    2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0, 12400.0d0,              
+     &    2*12600.0d0, 12700.0d0, 24000.0d0, 24400.0d0, 24800.0d0,              
+     1      25500.0d0, 25900.d0,  27700d0,29296d0,30099.0d0/ 
+      dimension stda(7,2010:last)
+      data stda/
+     &  5700, 8400,650,300, 950,1100,1400,
+     1  5800, 8500,650,300, 950,1150,1450,
+     2  5950, 8700,650,300, 950,1150,1450,
+     3  6100, 8950,650,350,1000,1200,1500,
+     4  6200, 9100,650,350,1000,1200,1550,
+     5  6300, 9250,700,350,1050,1250,1550,
+     6  6300, 9300,700,350,1050,1250,1550,
+     7  6350, 9350,700,350,1050,1250,1550,
+     8 12000,18000,700,350,1050,1300,1600,
+     9 12200,18350,750,350,1100,1300,1650,
+     & 12400,18650,750,350,1100,1300,1650,
+     1 12550,18800,750,350,1100,1350,1700,
+     2 12950,19400,750,400,1150,1400,1750,
+     3 13850,20800,850,400,1250,1500,1850,
+     4 14600,21900,850,450,1300,1550,1950,
+     5 15000,22500,900,450,1350,1600,2000/
+
+c  XYZ rate tables                                                              
+      data tab77 /                                                              
+     &       1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.5d0,                 
+     &       4000.0d0, 5.5d0, 5000.0d0, 6.5d0,    1.e20, 7.5d0 /                
+      data tab87 /                                                              
+     &       1000.0d0, 2.0d0, 2000.0d0, 4.0d0, 3000.0d0, 4.5d0,                 
+     &       4000.0d0, 5.5d0, 5000.0d0, 6.5d0, 7500.0d0, 7.5d0,                 
+     &      20000.0d0, 7.8d0,    1.e20, 8.2d0/                                  
+      data tab00 /                                                              
+     &       1000.0d0, 1.9d0, 2000.0d0, 3.9d0, 3000.0d0, 4.4d0,                 
+     &       4000.0d0, 5.4d0, 5000.0d0, 6.4d0, 7500.0d0, 7.4d0,                 
+     &      20000.0d0, 7.7d0,    1.e20, 8.1d0/                                  
+      data tab01 /                                                              
+     &       1000.0d0,  1.6d0, 2000.0d0, 3.6d0, 3000.0d0, 4.1d0,                
+     &       4000.0d0,  5.1d0, 5000.0d0, 6.1d0, 7500.0d0, 7.1d0,                
+     &      20000.0d0,  7.4d0,    1.e20, 7.8d0/                                 
+      data tab12 /                                                              
+     &       1000.0d0,  1.6d0, 2000.0d0, 3.6d0, 3000.0d0, 4.1d0,                
+     &       4000.0d0,  5.1d0, 5000.0d0, 6.1d0, 7500.0d0, 7.1d0,                
+     &          1.e20,  7.4d0/                                                  
+      data tab18 /                                                              
+     &       1000.0d0,  1.125d0, 2000.0d0, 3.125d0, 3000.0d0, 3.625d0,          
+     &       4000.0d0,  4.625d0, 5000.0d0, 5.625d0, 7500.0d0, 6.625d0,          
+     &          1.e20,  6.925d0/                                                
+      data tab21 /                                                              
+     &       1000.0d0, 1.d0, 3000.0d0, 3.1d0, 4000.0d0,  4.5d0,                 
+     &       5000.0d0, 5.5d0,  1.e20,  6.5d0/            
+c use single rate rate schedule from The TaxBook
+      data tab22/
+     & 1661.d0,1.d0,4986.d0,3.d0,8310.d0,4.5d0,1.d20,6.d0/                       
+                                                                                
+      data xmp/                                                                 
+     &        3* 750.0d0, 5*1000.0d0, 1040.0d0, 1080.0d0, 2*1900.0d0,           
+     &          2000.0d0,   2050.0d0, 2150.0d0, 2300.0d0,   2350.0d0,           
+     &          2450.0d0,   2500.0d0, 2550.0d0, 2650.0d0,   2700.0d0,           
+     &          2750.0d0,   2800.0d0, 2900.0d0, 3000.0d0,   3050.0d0,           
+     &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
+     &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      chcr=0d0
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt=0.                                                                     
+      nblage = int(d(9)+d(10))                                            
+      phas92=100000.d0/sep                                                      
+      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
+      if(law.ge.2013.and.law.le.2017)                                           
+     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+c     AGI                                                                       
+c Basically federal agi definition                                              
+      agi=c(2)                 
+      if(law.ge.1978) then                                                      
+c state tax refunds,alt energy costs                                            
+        agi = agi-d(22)-d(38)                                             
+c Child and dependent care expenses                                             
+        if(law.le.2002) then                                                         
+           agi=agi-min(d(64),c(37),2400.*min(2.0d0,d(8)))             
+        elseif(law.ge.2003) then                                                         
+           seinc=d(17)
+           if(mst.eq.2) then 
+              earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
+              earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
+           else
+              earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
+              earnw=earnh
+           endif
+           if(law.le.2022) then 
+              expense=min(d(64),3000.d0*min(2,numlt(13,d)))
+              chcrded=min(earnh,earnw,expense)
+           elseif(law.ge.2023) then
+              nkid=numlt(14,d)
+              expense=min(d(64),earnh,earnw)
+              chcrded=min(earnh,earnw,expense,chcrmax(law))
+           endif
+           agi=agi-chcrded
+        endif
+c Wages from jobs credit                                                        
+        if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
+        if(law.ge.1984)agi=agi-c(79)                                       
+      endif                                 
+c 2020 unemployment compensation taxes in full                                  
+      if(law.eq.2020) agi = agi+d(82)-c(78)
+c Deductions                                                                    
+      sitax=d(50)
+      usitded=c(30)
+      if(law.ge.2018) then
+         usitded = c(30)
+         sitax = d(50)
+         cap = 10000.d0/sep
+         retax = d(51)
+         usitax = sitax+retax
+         if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+      endif
+      xitded = max(0.d0,usitded-sitax)
+
+c State Tax Declaration Phaseout                                                
+c      xitded=max(0.d0,c(30)-d(50))
+      if(law.ge.1991.and.law.le.2017) then        
+         if(agi.gt.phas92.and.c(30).gt.0)                                  
+     &   xitded= max(0.d0,c(24)-d(50)*c(24)/c(30))            
+      endif
+
+c Standard deduction 
+      if(law.eq.1977) then                                                      
+         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
+            stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
+         else                                                                    
+            stded=twn(.16*agi,2100.0d0,2800.0d0)                                  
+         endif                                                                   
+      elseif(in(law,1978,1992)) then                                 
+         stded=c(3)                                                         
+         if(in(law,1982,1986)) stded=stded+c(23)                   
+         if(sep.eq.2) then                                                       
+            if(law.ge.1988.and.law.le.1989) then                                  
+               stded= stded-150.*nblage                                           
+            elseif(law.eq.1990) then                                              
+               stded= stded-150.*nblage+25.                                       
+            elseif(in(law,1991,1992)) then                              
+               stded= stded-200.*nblage                                           
+            endif                                                                 
+         endif                                                                   
+      elseif(in(law,1993,1998)) then                                 
+         if(mst.eq.1) then                                                       
+            stded=deds(law)                                                      
+         else if(mst.eq.4.or.mst.eq.7) then                                      
+            stded=dedh(law)                                                      
+         else                                                                    
+            stded=dedj(law)/sep                                                  
+         endif                                                                   
+      else if(in(law,1999,2007)) then                                                 
+         if(mst.eq.1) then                                                       
+            stded=deds(law)                                                      
+         else if(mst.eq.4.or.mst.eq.7) then                                      
+            stded=dedh(law)                                                      
+         else if(mst.eq.2) then                                                  
+            stded=dedj(law)                                                      
+         else                                                                    
+            stded=dedw(law)/sep                                                  
+         endif                                                                   
+      elseif(in(law,2008,2009)) then 
+            stded = stded + min(500.*d(7),d(51)) 
+      elseif(in(law,2010,2024)) then
+c worksheet is unclear. line 2 is not used.
+c line 4 is undocumented for non-dependent taxpayers
+         if(mst.eq.4) then
+            x1=stda(2,law)
+         else
+            x1=stda(1,law)*d(7)
+         endif
+         x2=-1
+         x3=max(stda(5,law),c(211)+stda(4,law))
+         if(d(105).gt.0d0) then 
+            x4=min(x1,x3)
+         else
+            x4=x1
+         endif
+         if(mst.eq.2) then 
+            stded=x4+stda(6,law)*(d(9)+d(10))
+         else
+            stded=x4+stda(7,law)*(d(9)+d(10))
+         endif
+      else
+         stded=c(3)
+      endif
+c nblage- number of age and blind exemptions                                    
+      if(nblage.ge.1.and.law.eq.1987) then                                      
+           if(mst.eq.1) then                                                    
+              stded=3750.+750.*(nblage-1)                                       
+           else if(mst.eq.2.or.mst.eq.5) then                                   
+              stded=5600.+600.*(nblage-1)                                       
+           else if(mst.eq.3.or.mst.eq.6) then                                   
+              stded=3100.+600.*(nblage-1)                                       
+           else                                                                 
+              stded=5100.+800.*(nblage-1)                                       
+           endif                                                                
+      elseif(nblage.ge.1.and.in(law,1993,2009)) then                                  
+           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                            
+              nmst=1                                                            
+           else                                                                 
+              nmst=2                                                            
+           endif                                                                
+           stded=stded+ageded(law,nmst)*nblage                                  
+      endif                                                                     
+      if(d(105).gt.0.and.in(law,1987,2009)) then 
+         stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
+      endif                                                                     
+
+c Enhanced deduction for seniors probably a mistake
+      if(.false.) then
+      if(law.le.2024) then 
+         age65ded=0d0
+         if(d(205).ge.65.or.d(9).gt.0) age65ded=6000d0
+         if(d(206).ge.65.or.d(9).eq.2) age65ded=age65ded+6000d0
+         excess=max(0d0,agi-75000*d(9))
+         age65ded=max(0d0,age65ded-.06*excess)
+      elseif(in(law,2025,2028)) then 
+         age65ded=c(221)
+      endif
+      else
+         age65ded=0
+      endif
+      deduc=max(xitded,stded)
+
+c Your Idaho exemption amount should be the same as your                        
+c federal exemption amount                                                      
+      exemp = c(83)
+c Taxable income                      
+      taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
+
+c 2018+ Qualified business income deduction                                     
+      if(law.ge.2018) taxinc = max(0.0d0,taxinc-c(181))                    
+c Tax before credits calculation                                                
+c Married filing jointly and Head of households have the same tax rate schedule 
+      txp = 1                
+      if(law.le.2022.and.
+     & (mst.eq.4.or.mst.eq.7.or.mst.eq.2.or.mst.eq.5)) txp = 2                  
+      tinc = taxinc/txp                                                         
+      if(law.le.1986) then                                                      
+        call look(tab77,tinc,6,n,stat,1.0d00,0.0d0,rt,d)                     
+      else if(law.ge.1987.and.law.le.1999) then                                 
+        call look(tab87,tinc,8,n,stat,1.0d00,0.0d0,rt,d)                     
+      else if(law.eq.2000) then                                                 
+        call look(tab00,tinc,8,n,stat,1.0d00,0.0d0,rt,d)                     
+      else if(law.ge.2001.and.law.le.2011) then                                 
+         call look(tab01,tinc,8,n,stat,aif01(law),0.0d0,rt,d)                
+      else if(law.ge.2012.and.law.le.2017) then                                 
+         call look(tab12,tinc,7,n,stat,aif01(law),0.0d0,rt,d)                
+      else if(law.ge.2018.and.law.le.2020) then                                 
+c all tax rates decreased by 0.475%                                             
+         call look(tab18,tinc,7,n,stat,aif01(law),0.0d0,rt,d)                
+      else if(law.eq.2021) then                                                 
+         call look(tab21,tinc,5,n,stat,aif01(law),0.0d0,rt,d)
+      else if(law.eq.2022) then
+         call look(tab22,tinc,4,n,stat,      1.d0,0.0d0,rt,d)                
+      else if(law.ge.2023) then
+         sub=suba(law)
+         if(d(2).eq.2.or.d(2).eq.4)sub=2d0*suba(law) 
+         rt=rate23(law)/100d0
+         stat=rt*max(0d0,taxinc-sub)
+      endif                                                                     
+      statax = stat * txp                                                       
+      taxbc = statax
+c  Credits                                                                      
+c nonref Child Tax Credit 2018+                                                 
+      ctc = 0.d0                                                             
+      if(law.ge.2018) then                                                      
+         ctc = 205.d0*numlt(17,d)       
+      endif                                                                     
+      ctc = min(ctc,statax)
+c  Grocery credit        
+      d78=d(7)+d(8)                                                       
+      gcred=0d0
+      if(.true.) then 
+         if(law.eq.1977) then
+            gcred = d78*15 + d(9)*5
+         else if(law.gt.1977.and.law.le.2000) then
+            gcred=(d(7)+d(8)+d(9))*15
+         else if(law.gt.2000.and.law.le.2007) then
+            gcred=(d78)*20+d(9)*15
+         else if(law.gt.2007) then
+            gcred = d78*gr(law)
+            if(taxinc.le.1000.and.law.le.2014) then
+               if(law.le.2013)gcred = gcred + d78*20
+               if(law.eq.2014)gcred = gcred + d78*10
+            endif
+            if(law.le.2024) gcred = gcred + d(9)*20
+            if(in(law,2012,2016)) then
+              if(sep.eq.2.and.d(9).lt.1d0) gcred = 0.d0
+            endif
+         endif
+      endif
+c no grocery credit for dependent returns                                       
+      if(d(105).gt.0.d0) gcred = 0.d0
+
+c Investment credit                                                             
+      itc=min(d(33),.5*statax)                                               
+      polc=0.                                                                   
+      if(law.ge.1979)polc=min(.5*d(65),5.*d(7))                           
+
+c Permanent Building Fund 
+      bfund=0d0
+      gy=hy-d(91)+c(79)
+      xlim=1d20
+      if(d(10).eq.0) then 
+         if(law.eq.1977) then 
+            gy=hy-d(91)+c(79)
+            xlim=0d0
+         elseif(in(law,1978,1980)) then
+            xlim=filing(mst,2300.,3400.,2300.,750.)
+         elseif(in(law,1981,2020)) then 
+            xlim=filing(mst,2300.,3400.,2300.,750.)
+            xlim=xlim+d(9)*1000d0
+         elseif(law.ge.2021) then      
+            xlim=filing(mst,12550.,25100.,18800.,12550.)
+            xage=filing(mst,1700.,1350.,1700.,1300.)
+            if(d(9).gt.0) xlim=xlim+xage*d(9)
+         endif
+         if(gy.gt.xlim) bfund=10d0           
+      endif                                                                     
+
+      credit = itc+polc+gcred+ctc
+      statax = statax+bfund-credit 
+      rebate=0.d0
+      if(in(law,2020,2021)) then
+         rebate=max( 50d0*(d(7)+d(8)),.09*statax)
+         rebate=rebatef(rebate,law,2020,2021)
+      elseif(in(law,2021,2022)) then
+         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
+         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
+         rebate=rebatef(rebate,law,2020,2022)
+      endif
+
+      statax=statax-rebate
+      return                                                                    
+      end                                                                       
+      subroutine idtax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2022) then 
+         call idtax77(d,c,statax,law)
+      else
+         call idtax22(d,c,statax,law)
+      endif
+      return 
+      end
+
+      subroutine idtax22(d,c,statax,law)                                  
+c guessed at gr,dstdadd,dstded
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      logical in
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension d(255),c(255),gr(2022:last)              
+      dimension tab22(2,4), 
+     & ageded(2022:last,2), dedj(2022:last),deds(2022:last),                    
+     & dedh(2022:last),dedw(2022:last),
+     & dstdadd(1987:last) 
+      dimension chcrmax(2003:last),rate23(2023:last)
+      double precision itc                                                  
+      dimension suba(2023:last)
+      integer sep                                                               
+      dimension dstded(1987:last)            
+ 
+c Filing requirement income for building fund
+      dimension pbfja(6,2021:2025)
+c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
+      data pbfja/
+     1 12550,14250,18800,20500,25100,27800,
+     2 12950,14700,19400,21450,25900,28700,
+     3 13850,15700,20800,22650,27700,30700,
+     4 14600,16550,21900,23850,29200,32200,
+     5 15000,17000,22500,24500,30000,33200/
+
+      data suba/4489d0,4673d0,las*4811d0/
+c Max expenditure for child care per child
+      data chcrmax/19*3000d0,6000d0,2*12000d0,las*12000d0/
+c Standard deduction worksheet for Dependents
+      data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
+      data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
+     &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
+     &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
+      data rate23/5.8d0,5.695d0,las*5.3d0/
+
+c enter taxinc > $1000 value                                                    
+      data gr/100.d0,120.d0,120d0,155d0/
+      data ageded/ 
+     s 1750.d0, 1850.d0, 1950d0, 1990d0,                                              
+     j 1400.d0, 1500.d0, 1581d0, 1622d0/                        
+c standard deductions                                                           
+      data dedj/                                                                
+     2 25900.d0,  27700d0,   28200.0d0, 30000.0d0/                                              
+      data deds/                                                                
+     2      12950.d0,  13850d0,   14600.0d0,
+     5      15000.0d0/                                         
+      data dedh/                                                                
+     2     19400.d0, 20800.0d0, 21900.0d0, 22500.0d0/                         
+c 2023-5 values guessed
+      data dedw/                                                                
+     2 25900.d0,  27700d0,29296d0,30099.0d0/ 
+      dimension stda(7,2022:last)
+      data stda/
+     2 12950,19400,750,400,1150,1400,1750,
+     3 13850,20800,850,400,1250,1500,1850,
+     4 14600,21900,850,450,1300,1550,1950,
+     5 15000,22500,900,450,1350,1600,2000/
+
+c  XYZ rate tables                                                              
+c use single rate rate schedule from The TaxBook
+      data tab22/
+     & 1661.d0,1.d0,4986.d0,3.d0,8310.d0,4.5d0,1.d20,6.d0/                       
+                                                                                
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      chcr=0d0
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt=0.                                                                     
+      nblage = int(d(9)+d(10))                                            
+
+c     AGI                                                                       
+c Basically federal agi definition                                              
+      agi=c(2)      
+c state tax refunds,alt energy costs                                            
+      agi = agi-d(22)-d(38)  
+c Child and dependent care expenses                                             
+      seinc=d(17)
+      if(mst.eq.2) then 
+         earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
+         earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
+      else
+         earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
+         earnw=earnh
+      endif
+      if(law.eq.2022) then 
+         expense=min(d(64),3000.d0*min(2,numlt(13,d)))
+         chcrded=min(earnh,earnw,expense)
+      elseif(law.ge.2023) then
+         nkid=numlt(14,d)
+         expense=min(d(64),earnh,earnw)
+         chcrded=min(earnh,earnw,expense,chcrmax(law))
+      endif
+      agi=agi-chcrded
+
+c Wages from jobs credit                                                        
+      agi=agi-c(79)                                       
+
+c Deductions                                                                    
+      sitax=d(50)
+      usitded=c(30)
+      sitax = d(50)
+      cap = 10000.d0/sep
+      retax = d(51)
+      usitax = sitax+retax
+      if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+      xitded = max(0.d0,usitded-sitax)
+
+c Standard deduction 
+c       worksheet is unclear. line 2 is not used.
+c line 4 is undocumented for non-dependent taxpayers
+      if(law.le.2024) then
+         if(mst.eq.4) then
+            x1=stda(2,law)
+         else
+            x1=stda(1,law)*d(7)
+         endif
+         x2=-1
+         x3=max(stda(5,law),c(211)+stda(4,law))
+         if(d(105).gt.0d0) then
+            x4=min(x1,x3)
+         else
+            x4=x1
+         endif
+         if(mst.eq.2) then 
+            stded=x4+stda(6,law)*(d(9)+d(10))
+         else
+            stded=x4+stda(7,law)*(d(9)+d(10))
+         endif
+      else
+         stded=c(3)
+      endif  
+ 
+c Enhanced deduction for seniors
+      if(in(law,2025,2028)) then 
+         age65ded=c(221)
+      else
+         age65ded=0
+      endif
+      deduc=max(xitded,stded)
+
+c Your Idaho exemption amount should be the same as your                        
+c federal exemption amount                                                      
+      exemp = c(83)
+c Taxable income                      
+      taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
+c 2018+ Qualified business income deduction                                     
+      taxinc = max(0.0d0,taxinc-c(181))                    
+
+c Tax before credits calculation                                                
+c Married filing jointly and Head of households have the same tax rate schedule 
+      txp = 1                
+      if(law.le.2022.and.
+     & (mst.eq.4.or.mst.eq.7.or.mst.eq.2.or.mst.eq.5)) txp = 2                  
+      tinc = taxinc/txp                                                         
+      if(law.eq.2022) then
+         call look(tab22,tinc,4,n,stat,      1.d0,0.0d0,rt,d)                
+      else if(law.ge.2023) then
+         sub=suba(law)
+         if(d(2).eq.2.or.d(2).eq.4)sub=2d0*suba(law) 
+         rt=rate23(law)/100d0
+         stat=rt*max(0d0,taxinc-sub)
+      endif                                                                     
+      statax = stat * txp                                                       
+      taxbc = statax
+c  Credits                                                                      
+c nonref Child Tax Credit 2018+                                                 
+      ctc = 205.d0*numlt(17,d)       
+      ctc = min(ctc,statax)
+c  Grocery credit        
+      d78=d(7)+d(8)                                                       
+      gcred = d78*gr(law)
+      if(law.le.2024) then
+         gcred=gcred+d(9)*20
+      endif
+
+c no grocery credit for dependent returns                                       
+      if(d(105).gt.0.d0) gcred = 0.d0
+
+c Investment credit                                                             
+      itc=min(d(33),.5*statax)                                               
+      polc=min(.5*d(65),5.*d(7))                           
+
+c Permanent Building Fund 
+      bfund=0d0
+      gy=int(d(159))-d(91)+c(79)
+      if(d(10).eq.0) then 
+         if(mst.eq.2) then 
+            if(d(9).le.0) then 
+               xlim=pbfja(5,law)
+            else
+               xlim=pbfja(6,law)
+            endif
+         elseif(mst.eq.4) then
+            if(d(9).le.0) then 
+               xlim=pbfja(3,law)
+            else
+               xlim=pbfja(4,law)
+            endif
+         else
+            if(d(9).le.0) then 
+               xlim=pbfja(1,law)
+            else
+               xlim=pbfja(2,law)
+            endif
+         endif
+         if(gy.gt.xlim) bfund=10d0           
+      endif                                                                     
+      credit = itc+polc+gcred+ctc
+      statax = statax+bfund-credit 
+      rebate=0.d0
+      if(in(law,2021,2022)) then
+         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
+         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
+         rebate=rebatef(rebate,law,2020,2022)
+      endif
+
+      statax=statax-rebate
+      return                                                                    
+      end                                                                       

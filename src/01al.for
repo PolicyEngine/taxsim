@@ -1,0 +1,229 @@
+      subroutine altax(d,c,statax,law)      
+c law same in 2025 as 2023
+c https://al-us.icalculator.com/income-tax-calculator/2024.html
+      parameter(last=2025,las=2)
+      implicit double precision (a-h,o-z)
+      integer sep
+      logical in
+      dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
+      dimension std77(1977:2006,2),std07(2007:last,4,3)
+      dimension d(255),c(255)                                          
+      dimension ifile(7)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data tab /1000.0d0,1.5d0,3000.d0,3.d0,5000.d0,4.5d0,
+     & 1.e20,5.d0/                                                             
+      data ifile/1,2,3,3,2,1,1/
+      data tab82/500.0d0, 2.0d0, 3000.0d0, 4.0d0, 1.e20, 5.0d0/        
+      data std77/5*.1d0,25*.2d0,5*1000.d0,25*2000./
+c  (single,joint,hoh)(po start,po end,maxstd,minstd)
+      data std07/
+     s  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
+     b  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
+     x  15* 2500d0,   3000d0,   3000d0,las*3000d0,
+     m  15* 2000d0,   2500d0,   2500d0,las*2500d0,
+     j  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
+     2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
+     x  15* 7500d0,   8500d0,   8500d0,las* 8500d0,
+     m  15* 4001d0,   5000d0,   5000d0,las* 5000d0,
+     h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
+     2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
+     x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
+     m  15* 2000d0,   2500d0,   2500d0,las* 2500d0/
+
+c first row start agi of reduced xmp, 2nd row further reduction.
+      data xmp/14*20000d0, 20000d0,2* 50000d0,las* 50000,
+     &         14*50000d0,100000d0,2*100000d0,las*100000/
+      rt=0.                                                                     
+      mst = int(d(2))
+      sep = 1
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+c no dividend exclusion                                                         
+c Unemployment income is exempt from state taxes                                
+c state tax refund is not taxable                                               
+      agi=c(2)+divexc(d,c,law)-c(78)-d(22)
+
+c Private pensions taxable???
+      pension=d(20)+d(72)
+      pent=0
+      pens=0
+      if(law.ge.2023.and.d(9).gt.0) then 
+         if(d(7).eq.1.and.d(9).eq.1) then
+            pent=twn(d(20)+d(72),0d0,6000d0)
+         else
+            call penalloc(d,pension,55,penta,pensa)
+            if(d(205).ge.65) pent=twn(penta,0d0,6000d0)
+            if(d(206).ge.65) pens=twn(pensa,0d0,6000d0)
+         endif
+      endif
+      agi=agi-pent-pens
+
+c setax for 2011-2
+      if(law.eq.2011.or.law.eq.2012) then                                       
+         if(c(175).le.14204.) then                                         
+           agi = agi + .5751*(c(175)+d(44))                             
+         else                                                                  
+           agi = agi + .5*(c(175)+d(44)) + 1067                         
+         endif                                                                 
+      else                                                                      
+         agi = agi + .5*(c(175)+d(44))                                  
+      endif                      
+
+c The Capital Gains are treated similar to Federal Taxes,                       
+c except that all gains are taxable and all losses are deductible in the year in
+      if(c(6).lt.0) agi = agi + c(5) - c(6)
+      if(law.le.1981) then                                                      
+        alimon=d(23)+d(62)                                                
+        agi=agi-alimon                                                          
+        agi=agi+c(12)+c(14)                                           
+      endif 
+      if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
+c All social security income is exempt from state taxes                         
+      if(law.ge.1984) agi=agi-c(79)                                         
+      if(law.ge.1987) agi=agi-d(26)
+
+c Standard Deduction
+      if(law.le.2006) then
+         stded = twn(std77(law,1)*agi,0.d0,d(7)*std77(law,2))
+      else
+         j=ifile(int(d(2)))
+         if(mst.eq.3) j=2
+         law2=min(law,2023)
+         law2=law
+         stdpos=std07(law2,1,j)/sep
+         stdpoe=std07(law2,2,j)/sep
+         stdmax=std07(law2,3,j)/sep
+         stdmin=std07(law2,4,j)/sep
+         if(int(extnd(88)).eq.1) then
+            stdydf=(stdpoe-stdpos)/20d0
+            stdcdf=(stdmax-stdmin)/20d0
+            nsteps=int(max(0d0,(agi-stdpos)/stdydf)) 
+            clawback=stdcdf*nsteps
+            stded =max(stdmin,stdmax-clawback)
+         else
+            stdpor=((stdmax-stdmin)/(stdpoe-stdpos))
+            excess=max(0d0,agi-stdpos)
+            stded=stdmax-min(excess,stdpoe-stdpos)*stdpor
+         endif
+      endif
+
+c XITDED
+      ag=max(0d0,agi)
+      if(law.le.1982) then
+        xitded = d(56)+d(57)+c(23)+d(61)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      else
+        xitded = d(56)+d(57)+c(23)+max(0.0d0,d(61)-.1*ag)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      endif
+      if(law.le.1991) then
+         xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
+     &       d(49)+min(150.0d0,d(47))-.03*ag)
+      else if(law.ge.1992) then
+         xitded=xitded+max(0.0d0,d(49)-.04*ag)
+      endif
+      if(law.ge.1982) then
+         xitded=xitded+d(51)+d(54)+c(190)
+      else
+         xitded=xitded-max(0.0d0,c(23)-ag*.15)
+      endif 
+c fica is an itemized deduction, not part of fedtax
+c we use line 18 of form 8959 but line 24 is what PE and TA want
+
+      if(law.ge.2009) then 
+c        amtxded=c(190)
+c        xitded=xitded+amtxded
+      endif
+c   accounts for deduction of fed inc tax                                       
+c   tax based on withholding; don't count for credits                           
+      if(law.le.1999) then 
+         fedtax=max(c(1),0.0d0)                                
+      elseif(in(law,2000,2008)) then 
+         fedtax =max(0d0,c(52)+c(70)-c(58))
+c 2009+ Federal Income Tax deduction worksheet                                  
+      elseif(law.ge.2009) then 
+         chcr=c(53)
+         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(93)+c(59)+chcr))
+      endif
+
+c Child Tax credit, eic recomputed for 2020                  
+      if(law.eq.2021.and..false.) then
+         d101 = law                                                              
+         d103 = law                                                              
+         d(101) = 2020                                                        
+         d(103) = 2020                                                        
+         call nlaw(d,2020)                                                    
+         fedtax=max(0d0,c(52)+c(63)-(c(81)+c(59)+chcr))
+         d(101) = d101                                                        
+         d(103) = d103                                                        
+         call nlaw(d,2021)                                                    
+      endif 
+      deduc=max(stded,xitded)
+c This ignores the ctc phaseout
+      if(law.ge.2021) then 
+         ctc=min(c(81),2000*d(208))
+         call eiccr(d,2020,c(2),d(11),earncr,rtbs)
+         fedtax=max(0d0,c(52)+c(63)-(ctc+earncr+chcr))
+         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
+      endif
+
+c     EXEMPTIONS         
+      if(int(d(2)).eq.2.or.int(d(2)).eq.4) then                     
+        exemp=3000.                                                             
+      else                                                                      
+        exemp=1500.                                                             
+      endif                                                                     
+c Dependent Exemptions                                                          
+      if(law.le.2005) then 
+         exemp=exemp+300*d(8)
+      else if(law.eq.2006) then
+c see 
+c https://codes.findlaw.com/al/title-40-revenue-and-taxation/al-code-sect-40-18-19/
+c for 300 number in 2006 - don't know where 500 came from.
+c         exemp=exemp+500*d(8)
+          exemp=exemp+300*d(8)
+      else      
+        e88 = 1.d0 - extnd(88)
+        if(agi.le.xmp(law2,1)) then
+           xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
+        elseif(agi.le.xmp(law2,2)) then
+           po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
+           xmpdep = 500.d0*(1.d0-po)
+        else   
+           xmpdep =  300.d0 
+        endif
+        xmpdep = max(xmpdep,0.d0)
+        exemp=exemp + xmpdep*d(8) 
+      endif          
+      taxinc = max(0.0d0,agi-deduc-exemp-fedtax)
+      if(law.le.1981) then                                                      
+        call look(tab, taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
+      else if(law.ge.1982) then                                                 
+        taxy = taxinc             
+        if(mst.eq.2) taxy = taxinc/2                                            
+        call look(tab82,taxy,3,n,stat,1.0d00, 0.0d0,rt,d)                    
+        statax = stat
+        if(mst.eq.2) statax =stat*2
+      endif                                                                     
+c deduction for solar energy credit; non-refundable                             
+      solcrd=0.                                                                 
+      if(law.ge.1981.and.law.le.1986)solcrd=d(38)                            
+      taxbc=statax
+      statax=max(0.0d0,statax-solcrd)
+      credit = solcrd                                                           
+      return                                                                    
+      end                                                                       
+      double precision function alosslim(x,xlim)
+c returns x, but not less than maximum loss xlim (expressed as positive)
+      double precision x,xlim
+      if(x.ge.0) then 
+         alosslim=x
+      else
+         alosslim=max(x,-xlim)
+      endif
+      return
+      end

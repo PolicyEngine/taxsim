@@ -1,0 +1,717 @@
+      subroutine vttax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then 
+         call vttax77(d,c,statax,law)
+      else
+         call vttax22(d,c,statax,law) 
+      endif
+      return
+      end
+      subroutine vttax77(d,c,statax,law)                                  
+c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      logical in
+      dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
+      double precision lowcr                                                    
+      dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
+      dimension tab77(2,7),rate(1977:2000),ntab(1977:last),tab85(2,9)           
+      dimension tab87(2,4), tab86(2,5), phone(1986:2022), tab91(2,3)            
+      dimension tab95(2,4), tab01s(2,5), tab01h(2,5),tab01m(2,5)                
+      dimension tab98(2,4), tab02s(2,5), tab02h(2,5),tab02m(2,5)                
+     &,tab09s(2,5), tab09h(2,5),tab09m(2,5)                                     
+     &,tab10s(2,5), tab10h(2,5),tab10m(2,5)                                     
+     &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
+     &,erate(1988:last),ssbx(3,2018:last)
+      dimension aif10(2010:2017)                                                
+      dimension tab06(2,3),xmp(2018:last),std(2018:last),                       
+     & aif18(2018:2022),oldstd(2018:last)                                       
+      dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
+      dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
+      dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
+      integer sep                                                               
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
+c xmp "vermont personal exemption deduction" in instructions 
+      data xmp/4150.d0,4250.d0,2*4350.d0,4500.d0,4850d0,
+     4 5112d0,las*5300d0/
+c std,oldstd, "from the chart below" in instructions                                       
+      data std/6000.d0,6200.d0,6250.d0,6350.d0,6500.d0,7000d0,
+     4 7378d0,las*7650d0/                                 
+      data oldstd/3*1000.d0,1050.d0,1050.d0,1150d0,1212d0,
+     5 las*1250d0/                                            
+c erate from "earned income tax credit" on schedult in-112
+      data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
+     3 las*.38d0/                        
+      data aif10/1.0d0,1.015d0, 1.04d0, 1.066d0, 1.085d0, 1.1015d0,             
+     &  1.107d0,1.115d0/                                                        
+      data aif / 1.0d0,1.016d0, 1.04d0,1.0630d0,1.09660d0,                      
+     & 1.1395348830d0,1.16457960d0/
+c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
+c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
+c "social security exemption worksheet"  form IN111 instructions
+c This is confusing 
+      data ssbx/
+     8 55d3,70d3,1d4,
+     9 55d3,70d3,1d4,
+     & 55d3,70d3,1d4,
+     1 55d3,70d3,1d4,
+     2 60d3,75d3,1d4,
+     3 60d3,75d3,1d4,
+     4 60d3,75d3,1d4,
+     5 60d3,75d3,1d4/
+      data tab77 /                                                              
+     &     4000.0d0, .040d0,  8000.0d0, .045d0, 12000.0d0, .05d0,               
+     &    16000.0d0, .055d0, 20000.0d0, .060d0, 25000.0d0, .07d0,               
+     &        1.e20, .0d0 /                                                     
+      data tab85/                                                               
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,              
+     &    16000.0d0, .050d0, 20000.0d0, .055d0, 24000.0d0, .06d0 ,              
+     &    28000.0d0, .065d0, 32000.0d0, .070d0,     1.e20, .0d0/                
+      data tab86/                                                               
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,              
+     &    32000.0d0, .050d0,     1.e20, .0d0 /                                  
+      data tab87/                                                               
+     &     4000.0d0, .035d0,  8000.0d0, .040d0, 12000.0d0, .045d0,              
+     &        1.e20, .050d0/                                                    
+      data tab95/                                                               
+     &     5000.0d0, .035d0, 10000.0d0, .040d0, 15000.0d0, .045d0,              
+     &        1.e20, .050d0/                                                    
+      data tab98/                                                               
+     &     5000.0d0, .035d0, 10000.0d0, .040d0, 25000.0d0, .045d0,              
+     &        1.e20, .050d0/                                                    
+      data tab06/                                                               
+     &    10000.0d0, .020d0, 25000.0d0, .045d0, 1.e20, .05d0/                   
+      data tab01s/                                                              
+     &    27050.0d0, 3.60d0, 65550.0d0,6.720d0,136750.0d0, 7.440d0,             
+     &   297350.0d0, 8.64d0,     1.e20,9.50d0/                                  
+      data tab01h/                                                              
+     &    36250.0d0, 3.60d0, 93650.0d0,6.720d0,151650.0d0, 7.440d0,             
+     &   297350.0d0, 8.64d0,     1.e20,9.50d0/                                  
+      data tab01m/                                                              
+     &    45200.0d0, 3.6d0 , 109250.0d0,6.720d0,166500.0d0, 7.440d0,            
+     &   297350.0d0, 8.64d0, 1.e20, 9.50d0/                                     
+      data tab02s/                                                              
+     &    27950.0d0, 3.6d0, 67700.0d0, 7.20d0 ,141250.0d0, 8.50d0 ,             
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/                                  
+      data tab02m/                                                              
+     &    46700.0d0, 3.6d0,112850.0d0, 7.20d0,171950.0d0, 8.50d0 ,              
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/                                  
+      data tab02h/                                                              
+     &    37450.0d0, 3.6d0, 96700.0d0, 7.20d0,156600.0d0, 8.50d0 ,              
+     &   307050.0d0, 9.0d0,    1.e20 , 9.50d0/                                  
+      data tab09s/                                                              
+     &    33950.0d0, 3.55d0, 82250.0d0,7.0d0, 171550.0d0, 8.250d0,              
+     &   372950.0d0, 8.90d0,    1.e20 ,9.4d0/                                   
+      data tab09m/                                                              
+     &    56700.0d0, 3.55d0,137050.0d0,7.0d0, 208850.0d0, 8.250d0,              
+     &   372950.0d0, 8.90d0,    1.e20 ,9.4d0/                                   
+      data tab09h/ 45500.d0, 3.55d0,117450.d0,7.d0  ,190200.d0, 8.25d0,         
+     &            372950.d0, 8.9d0 , 1.e20 ,9.4d0/                              
+      data tab10s/ 34000.d0, 3.55d0, 82400.d0,6.8d0 ,171850.d0, 7.8d0,          
+     &            373650.d0, 8.8d0 , 1.e20 ,8.95d0/                             
+      data tab10m/ 56800.d0, 3.55d0,137300.d0,6.8d0 ,209250.d0, 7.8d0,          
+     &            373650.d0, 8.8d0 , 1.e20 ,8.95d0/                             
+      data tab10h/ 45550.d0, 3.55d0,117650.d0,6.8d0 ,190550.d0, 7.8d0,          
+     &            373650.d0, 8.8d0 , 1.e20 ,8.95d0/                             
+      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+
+      data tab23s/
+     s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+      data tab23j/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
+     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+      data tab23h/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
+     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+
+      data tab24s/
+     s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
+     4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
+      data tab24j/
+     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
+     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+      data tab24h/
+     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
+     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+
+      data tab25s/
+     s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
+     4 249700d0, 7.60d0, 2802.50d0,       1d20,8.75d0,   5674.05d0/  
+      data tab25j/
+     j  82500d0, 3.35d0,    0.00d0,    199450d00,6.60d0,  2681.25d0,
+     3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
+      data tab25h/
+     h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+
+c The Vermont legislature reduced each of the income tax rates in               
+c the 2009 session, retroactive to January 1,2009                               
+c rates:    3.55%,7%,8.25%,8.9%,9.4%                                            
+c brackets:  0.,33950.,82250.,171550.,372950.                                   
+      data rate/                                                                
+     &   2*.25d0,3*.23d0,  .24d0, 2*.26d0, 2*.265d0, .258d0, .23d0,             
+     &   2*.25d0,3*.28d0,6*.25d0,   .24d0 /                                     
+      data ntab/ 8*7, 9, 5, 19*4,19*3,las*3/                                     
+      data phone/72.d0,2*86.4d0,9*108.d0,4*126.d0,156.d0,4*162.d0,              
+     &        5*156.d0,10*111.d0,las*111.d0/                                               
+      data tab91/3400.d0,28.d0,13100.d0,31.d0,1.e20,34.d0/                      
+      data yl/ 4*13000.0d0,14735.0d0,2*15096.0d0,16500.0d0,  17200.0d0,         
+     &           17553.0d0,18130.0d0,  18568.0d0,18988.0d0,  19408.0d0,         
+     &           19688.0d0,20318.0d0,  20895.0d0,21210.0d0,  21858.0d0,         
+     &           22453.0d0,23100.0d0,  23958.0d0,24500.0d0,2*25498.0d0,         
+     &           25743.0d0,26478.0d0,  27143.0d0,27528.0d0,2*27898.0d0,         
+     &           5*28035.0d0,las*28035/                                                   
+      data young/16875.0d0,17415.0d0,17910.0d0,18180.0d0,  18735.0d0,           
+     &           19245.0d0,19800.0d0,20535.0d0,21000.0d0,2*21855.0d0,           
+     &           22065.0d0,22695.0d0,23265.0d0,23596.0d0,2*23895.0d0,           
+     &           5*24030.0d0,las*24030/                                                   
+      data crlw82/ 52.0d0, 1.0d0,  68.0d0, .90d0,  84.0d0, .80d0,               
+     &             99.0d0, .70d0, 115.0d0, .60d0, 130.0d0, .50d0,               
+     &            145.0d0, .40d0, 162.0d0, .30d0, 178.0d0, .20d0,               
+     &            195.0d0, .10d0,   1.e20, .0d0/                                
+      data crlw77/ 50.0d0, 1.0d0,  65.0d0, .90d0,  80.0d0, .80d0,               
+     &             95.0d0, .70d0, 110.0d0, .60d0, 125.0d0, .50d0,               
+     &            140.0d0, .40d0, 155.0d0, .30d0, 170.0d0, .20d0,               
+     &            185.0d0, .10d0,   1.e20, .0d0/                                
+c                                                                               
+      mst = int(d(2))                                                        
+      agi = c(2)
+      sep = 1                                  
+      gcred=0d0                                 
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt = 0.                                                                   
+      taxinc=c(29)
+      if(law.le.2000) then                                                      
+          adj=c(53)+c(54)+d(33)                                         
+          taxinc=max(0.0d0,c(28)+c(70)+d(39)+d(42)-adj)              
+      else if(in(law,2001,2017)) then                                 
+          taxinc=c(29)                                                        
+          if(in(law,2002,2007)) then 
+              taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
+          elseif(in(law,2008,2009)) then                     
+             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),c(29)))             
+          elseif(law.eq.2010) then
+             taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
+          elseif(in(law,2011,2017)) then                                                     
+             taxinc=max(0.0d0,taxinc-min(5000.d0,max(0.0d0,c(6))))               
+          endif
+          if(c(26).gt.0.d0.and.law.ge.2015) then                              
+             addd50 = min(c(24) - c(3),d(50))                          
+             taxinc = taxinc + addd50                                               
+             dedadj=max(0.0d0,c(24)-(c(20)+c(23)+d(50)))-2.5*c(177)             
+             addit = max(0.d0,dedadj)
+             taxinc = taxinc + addit                                               
+          endif       
+          if(law.eq.2017) taxinc = max(0.d0,taxinc - d(22))                     
+      else if(law.ge.2018) then                                                 
+          taxinc=taxinc-min(5000.0d0,max(0.0d0,c(6)))                
+
+c Social Security Exemption Worksheet                                                      
+         ssbded = 0.d0                                                             
+         if(c(79).gt.0.d0) then                                              
+            if(mst.eq.2) then                                                      
+               phb = ssbx(2,law)                                                        
+            else                                                                   
+               phb = ssbx(1,law)                                                       
+            endif
+            ratio=twn((phb-agi)/1d4,0d0,1d0)
+            ratio=ceil(ratio*100d0-.5d0)/100.
+            ssbded=ratio*c(79)
+         endif                
+         cgded=max(0d0,min(c(6),5000d0))
+         agi = c(2) - d(22) - cgded - ssbded
+
+         exemp = xmp(law)*c(68)                                              
+         stded = std(law)                                                         
+         if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
+         if(mst.eq.2.or.mst.eq.5) stded = stded*2 
+         if(law.ge.2022.and.mst.gt.1) stded=stded+50d0
+         stded = stded + oldstd(law)*(d(9)+d(10))                           
+         taxinc = max(0.d0,agi - exemp - stded)
+      endif
+
+
+      if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then                     
+         statax = taxinc*rate(law)                                              
+         rt = rate(law)*c(66)/100                                          
+      else if(law.ge.1991.and.law.le.1993) then                                 
+        call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+      else if(law.eq.2001) then                                                 
+        if(mst.eq.1) then                                                       
+          call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          call look(tab01h,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
+        else                                                                    
+          taxy = taxinc*sep                                                     
+          call look(tab01m,taxy,5,n,statx,1.0d00,0.0d0,rt,d)                 
+          statax = statx/sep                                                    
+        endif                                                                   
+      else if(law.ge.2002.and.law.le.2008) then                                 
+        if(mst.eq.1) then                                                       
+          call look(tab02s,taxinc,5,n,statax,aif(law),0.0d0,rt,d)            
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          call look(tab02h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)            
+        else                                                                    
+          taxy = taxinc*sep                                                     
+          call look(tab02m,taxy,5,n,statx,aif(law),0.0d0,rt,d)               
+          statax = statx/sep                                                    
+        endif                                                                   
+      else if(law.eq.2009) then                                                 
+        if(mst.eq.1) then                                                       
+          call look(tab09s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          call look(tab09h,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
+        else                                                                    
+          taxy = taxinc*sep                                                     
+          call look(tab09m,taxy,5,n,statx,1.0d00,0.0d0,rt,d)                 
+          statax = statx/sep                                                    
+        endif                                                                   
+      else if(law.ge.2010.and.law.le.2017) then                                 
+        if(mst.eq.1) then                                                       
+          call look(tab10s,taxinc,5,n,statax,aif10(law),0.0d0,rt,d)          
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          call look(tab10h,taxinc,5,n,statax,aif10(law),0.0d0,rt,d)          
+        else                                                                    
+          taxy = taxinc*sep                                                     
+          call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,d)             
+          statax = statx/sep                                                    
+        endif                                                                   
+      else if(in(law,2018,2022)) then                                                 
+        if(mst.eq.1) then                                                       
+          call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+        else if(mst.eq.4.or.mst.eq.7) then                                      
+          call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+        else                                                                    
+          taxy = taxinc*sep                                                     
+          call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
+          statax = statx/sep                                                    
+        endif                                                                   
+      elseif(law.eq.2023) then
+        if(mst.eq.1) then 
+           call tminus(tab23s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab23h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab23j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      elseif(law.eq.2024) then
+        if(mst.eq.1) then 
+           call tminus(tab24s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab24h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab24j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      elseif(law.ge.2025) then 
+        if(mst.eq.1) then 
+           call tminus(tab25s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab25h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab25j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      endif                  
+                                              
+c If c2>$150k, enter the amount that is higher:    
+c 1) 3% of c(2) or                        
+c 2) tax calculated on Vermont Taxable Income applicable rate sch       
+      if(law.ge.2018.and.c(2).gt.150000.d0) then
+         amt=max(0d0,.03*c(2)-statax)
+         statax=statax+amt
+      endif               
+      taxbc=statax 
+
+cNon-refundable credits                                                         
+c Low Income Credit looks as repealed in 1991                                   
+      lowcr = 0.                                                                
+      if((law.le.1990.and.law.ge.1982).and.d(159).le.7000.) then             
+        lowcr = statax * tablki(crlw82,11,statax,d)                          
+      else if(((law.le.1981.and.law.ge.1978).and.d(159).le.7000.).           
+     &  or.(law.eq.1977.and.d(9).gt.0.and.d(159).lt.6000.))then           
+        lowcr = statax * tablki(crlw77,11,statax,d)                          
+      endif                                                                     
+c Students who are Vermont Residents. Maximum credit is $10.                    
+c The student himself must be a taxpayer                                        
+c This credit looks like repealed in 1989                                       
+      studcr = 0.                                                               
+      if(d(105).lt.1.0d0.and.law.le.1988)studcr = min(10.0d0,statax)         
+
+c Refundable Credits                                                            
+c Homeowner or Renter Refund claim                                              
+      frac = 0.                                                                 
+      ptax = .2*d(160)+d(51)                                              
+      pcred = 0.                                                                
+      if(law.le.1984.and.d(9).gt.0.) then                                    
+          frac = tablki(tab77,ntab(law),d(159),d)                         
+          pcred = twn(ptax-frac*d(159),0.0d0,500.0d0)                        
+      else if(law.eq.1985.and.d(9).gt.0.) then                               
+          frac = tablki(tab85,ntab(law),d(159),d)                         
+          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
+      else if(law.eq.1986.and.d(9).gt.0.) then                               
+          frac = tablki(tab86,ntab(law),d(159),d)                         
+          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
+      else if((law.ge.1987.and.law.le.1990).and.d(9).gt.0.) then             
+          frac = tablki(tab87,ntab(law),d(159),d)                         
+          ptax = d(51) + .24*d(160)                                       
+          if(law.le.1989) then                                                  
+            pcred = max(ptax-frac*d(159),0.0d0)                              
+          else if(law.eq.1990)then                                              
+            pcred = twn(ptax-frac*d(159),0.0d0,2000.0d0)                     
+            if(d(159).ge.60001) pcred = 0.                                   
+          endif                                                                 
+      else if((law.ge.1991.and.law.le.1994).and.d(9).gt.0.) then             
+          frac = tablki(tab87,ntab(law),d(159),d)                         
+          ptax = d(51) + .20*d(160)                                       
+          pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
+          if(d(159).gt.45000.)  pcred = 0.                                   
+      else if(law.ge.1995) then                                                 
+c Renter's Rebate Claim                                                         
+          ptax = .21*d(160)                                                  
+          vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
+     &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
+     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
+     &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
+          if(law.le.1997.and.d(9).gt.0.) then                                
+             frac = tablki(tab95,ntab(law),vthy,d)                           
+             if(vthy.le.44000.) then                                            
+                pcred = twn(ptax-frac*vthy,0.0d0,1500.0d0)                      
+             else if(vthy.gt.44000..and.vthy.le.47000.)then                     
+                pcred = 1500.-.5*(vthy-44000.)                                  
+             endif                                                              
+c          else if(law.ge.1998.and.law.le.2020) then                                             
+          else if(in(law,1998,1999)) then                                             
+c code commented out to conform to mrh. can't confirm calculation.
+c does not have to be over 62 y.o. (?) 1998+                                    
+             if(law.le.2005) frac=tablki(tab98,ntab(law),vthy,d)             
+             if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
+             pcred = max(ptax-frac*vthy,0.0d0)
+          else if(law.eq.2020) then
+             if(vthy.lt.(32800.d0+(d(68)-1.d0))*4142.d0) then
+                pcred = .1d0*min(2500.d0,d(160))
+             endif      
+          else if (law.ge.2021) then 
+             pcred=0d0                            
+          endif                                                                 
+          if(vthy.gt.47000.) pcred = 0.                                         
+
+      endif
+c property tax credit is applied to on income tax forms, but 
+c is a credit on the property tax itself, not on the income tax
+c so mrh doesn't consider it.
+       if(law.eq.2021.and.mrh.eq.1) pcred=0d0
+c old age telephone credit, for young people since 2000                         
+c removed per suggestion mrh 2022
+
+c earned income credit                                                          
+      earncr = 0.                                                               
+      if(law.ge.1988) earncr = erate(law)*c(59)                            
+      chcr = 0.                                                                 
+      chcref = 0.                                                               
+c chcr -- non-refundable credit                                                 
+c      base = min(c(53),max(0.0d0,c(52)-d(34)))                    
+      base = c(53)                                                         
+      chcr = .24* base                                                          
+      if(law.ge.2003.and.law.le.2021) then                                                      
+c 2003+ Low-Income Child and dependent care credit (refundable)                 
+        if((mst.eq.2.and.c(2).le.39999.d0).or.                             
+     &     (mst.ne.2.and.c(2).le.29999.d0)) then 
+           chcref = .5 * base
+        else
+           chcref=0d0
+        endif            
+        if(chcref.gt.0.d0) chcr = 0.
+      else
+        chcref=.72d0*base                                            
+        chcr=0.d0
+      endif                   
+
+c 2018+ non-refundable crd 5% of the first $20k of char contr                   
+      contr = 0.d0                                                              
+      if(law.ge.2018) contr = .05*min(20000.d0,c(23))
+
+c Child Care Cpmtribution Wprksheet IN-111
+c https://tax.vermont.gov/business/child-care-contribution
+      if(law.le.2023) then 
+          ccsecon=0d0
+      elseif(law.eq.2024) then 
+          ccsecon=max(0d0,.5d0*.0011d0*d(17))
+      elseif(law.ge.2025) then
+          ccsecon=max(0d0,.0011d0*d(17))
+      endif
+
+      statax=statax+ccsecon
+      credit=lowcr+studcr+chcr+contr
+      statax = max(statax-credit,0.0d0)
+      ctcrd=0.d0
+      if(law.ge.2022) then 
+        excess=max(0.d0,agi-125000.d0)
+        numkid=numlt(6,d)
+        ctcrd=max(0.d0,1000.d0-(.02*excess))*numkid
+      endif
+      refcrd=pcred+chcref+ctcrd+earncr
+      statax = statax-refcrd    
+      credit=credit+refcrd                
+c only for Child care credit comparasing to have the amount in /calc/           
+      if(chcref.gt.0) chcr = chcref                                             
+
+      return                                                                    
+      end                                                                       
+      subroutine vttax22(d,c,statax,law)                                  
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      logical in
+      dimension d(255),c(255)              
+      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
+      dimension xmp(2022:last),std(2022:last),                       
+     & aif18(2022:2022),oldstd(2022:last)                                       
+      dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
+      dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
+      dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
+c Retirement Income Exemption Worksheet page 16 in 202 instructions
+      dimension sse(4,2022:last)
+      data sse/
+     2 60000,75000,50000,65000,   60000,75000,50000,65000,
+     4 60000,75000,50000,65000,   65000,80000,55000,70000/
+      integer sep                                                               
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      namelist/vt46/ ratio,bhb,ssbded,
+     & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
+      data aif18/1.0906/                                
+c xmp "vermont personal exemption deduction" in instructions 
+      data xmp/4500.d0,4850d0,5112d0,las*5300d0/
+c std,oldstd, "from the chart below" in instructions                                       
+      data std/6500.d0,7000d0,7378d0,las*7650d0/                                 
+      data oldstd/1050.d0,1150d0,1212d0,las*1250d0/                                            
+
+c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
+c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
+c "social security exemption worksheet"  form IN111 instructions
+c This is confusing 
+
+      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
+     &            1.e20 ,8.75d0/                                                
+
+      data tab23s/
+     s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+      data tab23j/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
+     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+      data tab23h/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
+     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+
+      data tab24s/
+     s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
+     4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
+      data tab24j/
+     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
+     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+      data tab24h/
+     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
+     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+
+      data tab25s/
+     s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
+     4 249700d0, 7.60d0, 2802.50d0,       1d20,8.75d0,   5674.05d0/  
+      data tab25j/
+     j  82500d0, 3.35d0,    0.00d0,    199450d00,6.60d0,  2681.25d0,
+     3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
+      data tab25h/
+     h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+
+      mst = int(d(2))                                                        
+      agi = c(2)
+      sep = 1                                  
+      gcred=0d0                                 
+      chcref=0
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      rt = 0.
+c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
+      x2=min(c(6),d(70))
+      x4=x2
+      x8=max(0d0,d(70))
+      x9=min(x8,5000d0)
+      cgded=max(0d0,x9)
+      dedf=0d0
+c see issue #573
+      if(c(24).gt.0d0) then
+         ftaxinc=c(29)
+      else
+         ftaxinc=c(67)-c(83)-c(177)
+      endif     
+
+c Social Security Exemption Worksheet                                                      
+      ssbded = 0.d0                                                             
+      if(c(79).gt.0.d0) then                                              
+         if(mst.eq.2) then                                                      
+            phb = sse(2,law)                                                       
+         else                                                                   
+            phb = sse(1,law)                                                       
+         endif
+         ratio=twn((phb-agi)/1d4,0d0,1d0)
+         ratio=ceil(ratio*100d0-.5d0)/100.
+         ratio=anint(ratio*100d0)/100d0
+         ssbded=ratio*c(79)
+      endif                                                                    
+      agi = c(2) - d(22) - cgded - ssbded
+      exemp = xmp(law)*c(68)                                              
+
+c Standard Deduction
+      stded = std(law)
+      if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
+      if(mst.eq.2.or.mst.eq.5) stded = stded*2 
+
+c for over 65 y.o./blind                                                        
+      stded = stded + oldstd(law)*(d(9)+d(10))                           
+      taxinc = max(0.d0,agi - exemp - stded)
+      if(law.eq.2022) then                                                 
+         if(mst.eq.1) then                                                       
+            call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+         else if(mst.eq.4.or.mst.eq.7) then                                      
+            call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+         else                                                                    
+            taxy = taxinc*sep                                                     
+            call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
+            statax = statx/sep                                                    
+         endif                                                                   
+      elseif(law.eq.2023) then
+        if(mst.eq.1) then 
+           call tminus(tab23s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab23h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab23j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      elseif(law.eq.2024) then
+        if(mst.eq.1) then 
+           call tminus(tab24s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab24h(1,1),4,taxinc,statax,rt)
+        else
+           taxy=taxinc*sep
+           call tminus(tab24j(1,1),4,taxy,statax,rt)
+           statax=statax/sep
+        endif     
+      elseif(law.ge.2025) then 
+        if(mst.eq.1) then 
+           call tminus(tab25s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab25h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab25j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      endif                  
+                                              
+c If c2>$150k, enter the amount that is higher:    
+c 1) 3% of c(2) or                        
+c 2) tax calculated on Vermont Taxable Income applicable rate sch       
+      if(c(2).gt.150000.d0) then
+         amt=max(0d0,.03*c(2)-statax)
+         statax=statax+amt
+      endif               
+      taxbc=statax 
+
+c Refundable Credits                                                            
+c Homeowner or Renter Refund claim                                              
+      frac = 0.                                                                 
+      ptax = .2*d(160)+d(51)                                              
+      pcred = 0.                                                                
+c Renter's Rebate Claim                                                         
+      ptax = .21*d(160)                                                  
+      vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
+     &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
+     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
+     &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
+
+c Child and dependent care credit                                                
+      base = c(53)                                                         
+      if(law.ge.2022) then 
+         chcref=.72*base
+      else
+         chcref=.24*base                                                          
+      endif
+
+c 2018+ non-refundable crd 5% of the first $20k of char contr                   
+      contr = .05*min(20000.d0,c(23))
+
+c earned income credit
+      notelig=d(8)-d(209) 
+      if(law.le.2024) then                                                          
+          earncr=.38*c(59)
+      elseif(law.ge.2025) then 
+          if(notelig.le.0) then 
+             earncr=c(59)
+          else
+             earncr=.38*c(59)
+          endif
+      endif 
+      chcr = 0.                                                                 
+                                                              
+
+c Child Care Cpmtribution Wprksheet IN-111
+c https://tax.vermont.gov/business/child-care-contribution
+      if(extnd(30).eq.0) then 
+         if(law.le.2023) then 
+             ccsecon=0d0
+         elseif(law.eq.2024) then 
+             ccsecon=max(0d0,.5d0*.0011d0*(c(219)+c(220)))
+         elseif(law.ge.2025) then
+             ccsecon=max(0d0,.0011d0*(c(219)+c(220)))
+         endif
+      else
+         ccsecon=0
+      endif
+
+      statax=statax+ccsecon
+      credit=contr
+      statax = max(statax-credit,0.0d0)
+      ctc=0.d0
+      excess=max(0.d0,agi-125000.d0)
+      if(law.le.2024) then
+         numkid=numlt(6,d)
+      else
+         numkid=numlt(7,d)
+      endif
+      ctc=max(0.d0,1000.d0-(.02*excess))*numkid
+      refcrd=pcred+chcref+ctc+earncr
+      statax = statax-refcrd    
+      credit=credit+refcrd                
+c only for Child care credit comparasing to have the amount in /calc/           
+      if(chcref.gt.0) chcr = chcref 
+      if(int(extnd(30)).eq.146) write(*,vt46)
+      return                                                                    
+      end                                                                       

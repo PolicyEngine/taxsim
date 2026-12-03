@@ -1,0 +1,57 @@
+# TAXSIM source
+
+Fortran source of NBER TAXSIM-35 (`taxsimtest`), by Daniel Feenberg, split into
+one file per state for review and testing.
+
+**Private.** The source header says: "It is copyright 2023 by NBER and Daniel
+Feenberg. Please do not pass along to other users." Do not make this repository
+public or share the code outside PolicyEngine until Dan agrees and a license is
+chosen.
+
+## Snapshot
+
+`src/` comes from `http://taxsim.nber.org/out2psl/taxsim.f`, compiled by Dan as
+2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
+so a later download can contain unfinished work or debug output.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/` | One file per state (`01al.for` ... `51wy.for`), shared routines (`00util.for`, `misc.for`, ...) and the main program (`taxsim.for`) |
+| `tools/split.py` | Splits a single-file `taxsim.f` into `src/` |
+| `tools/units.tsv` | Which file each subroutine or function goes to |
+| `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
+| `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
+| `tests/expected/` | Snapshot of this build's output for each case |
+| `tests/pe/` | PolicyEngine output for each case (for comparison only) |
+| `tests/run.py` | Runs the cases, fails on any change from the snapshot, and counts rows that agree with PolicyEngine |
+
+## Build and test
+
+```bash
+tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran-14 MACOSX_DEPLOYMENT_TARGET=15.0)
+python3 tests/run.py
+```
+
+`cat src/*.for` rebuilds a program that gives the same output as Dan's
+`taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
+
+## Updating from a new taxsim.f
+
+```bash
+curl -o /tmp/taxsim.f http://taxsim.nber.org/out2psl/taxsim.f
+python3 tools/split.py /tmp/taxsim.f
+tools/build.sh && python3 tests/run.py
+```
+
+`git diff src/` then shows Dan's changes state by state.
+
+## Changing the code
+
+1. Change the files in `src/`.
+2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
+3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
+
+CI builds Linux, macOS and Windows on every push and uploads the executables as
+run artifacts. A version tag also attaches them to a GitHub Release.

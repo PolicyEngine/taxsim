@@ -1,0 +1,155 @@
+
+      subroutine statax(d,lawyr,c)
+c subroutine calls appropirate state routine based on d(6)                                      
+      implicit double precision (A-H,O-Z)                                       
+      parameter(lastat=2025,last=2026)                                                    
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
+      common/calc/s(25)
+      dimension d(255),c(255)                                           
+      dimension ds(255),coms(255)                                               
+c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
+
+      s=0
+      s(1)=d(159)
+      s(2)=d(160)
+      c(74)=0.                                                             
+      id=int(abs(d(6))) 
+      if(id.le.0.or.id.gt.51) return                                            
+
+      if(lawyr.lt.1977) then                                                    
+        write(*,*) 
+     &  'TAXSIM: State Tax Calculator available for years 1977+',
+     & int(d(100)),lawyr              
+        stop 77                                                                   
+      endif                                                                     
+
+      flate = 1.                                                                
+      law = lawyr                                                               
+      if(int(extnd(21)).gt.1) law = int(extnd(21))
+
+      if(lawyr.gt.lastat) then 
+         flate = xndxa(law)/xndxa(lastat)                                        
+         law = lastat                                                            
+      else
+         flate=1d0
+         law=lawyr
+      endif
+                                                                                  
+c Optionally deflate data and federal caculations to lastat       
+      ds=d
+      coms=c
+      if(lawyr.gt.lastat) then 
+         do i=11,99                                                            
+            ds(i) = d(i)/flate                                                  
+            ds(i+100) = d(i+100)/flate                                          
+         enddo
+         coms = c/flate                      
+         coms([26,65,72,73])=c([26,65,72,73])  
+      endif
+
+c change law to lawyr for updated states
+      select case(id)
+      case(1)                                                                                
+      call altax(ds,coms,stax,law)                                              
+      case(2)                                                                  
+      call aktax(ds,coms,stax,law)                                              
+      case(3)                                                                  
+      call aztax(ds,coms,stax,law)                                              
+      case(4)
+      call artax(ds,coms,stax,law)                                              
+      case(5)
+      call catax(ds,coms,stax,law)           
+      case(6)
+      call cotax(ds,coms,stax,law)
+      case(7)
+      call cttax(ds,coms,stax,law)                                              
+      case(8)
+      call detax(ds,coms,stax,law)                                              
+      case(9)
+      call dctax(ds,coms,stax,law)                                              
+      case(10)
+      call fltax(ds,coms,stax,law)
+      case(11)
+      call gatax(ds,coms,stax,law)                                              
+      case(12)
+      call hitax(ds,coms,stax,law)                                              
+      case(13)
+      call idtax(ds,coms,stax,law)                                              
+      case(14)
+      call iltax(ds,coms,stax,law)                                              
+      case(15)
+      call intax(ds,coms,stax,law)                                              
+      case(16)
+      call iatax(ds,coms,stax,law)                                              
+      case(17)
+      call kstax(ds,coms,stax,law)                                              
+      case(18)
+      call kytax(ds,coms,stax,law)                                              
+      case(19)
+      call latax(ds,coms,stax,law)                                              
+      case(20)
+      call metax(ds,coms,stax,law)                                              
+      case(21)
+      call mdtax(ds,coms,stax,law)                                              
+      case(22)
+      call matax(ds,coms,stax,law)                                              
+      case(23)
+      call mitax(ds,coms,stax,law)                                              
+      case(24)
+      call mntax(ds,coms,stax,law)                                              
+      case(25)
+      call mstax(ds,coms,stax,law)                                              
+      case(26)
+      call motax(ds,coms,stax,law)                                              
+      case(27)
+      call mttax(ds,coms,stax,law)                                              
+      case(28)
+      call netax(ds,coms,stax,law)                                              
+      case(30)
+      call nhtax(ds,coms,stax,law)                                              
+      case(31)
+      call njtax(ds,coms,stax,law)                                              
+      case(32)
+      call nmtax(ds,coms,stax,law)                                              
+      case(33)
+      call nytax(ds,coms,stax,law)                                              
+      case(34)
+      call nctax(ds,coms,stax,law)                                              
+      case(35)
+      call ndtax(ds,coms,stax,law)                                              
+      case(36)
+      call ohtax(ds,coms,stax,law)                                              
+      case(37)
+      call oktax(ds,coms,stax,law)                                              
+      case(38)
+      call ortax(ds,coms,stax,law)                                              
+      case(39)
+      call patax(ds,coms,stax,law)                                              
+      case(40)
+      call ritax(ds,coms,stax,law)                                              
+      case(41)
+      call sctax(ds,coms,stax,law)                                              
+      case(43)
+      call tntax(ds,coms,stax,law)                                              
+      case(45)
+      call uttax(ds,coms,stax,law)                                              
+      case(46)
+      call vttax(ds,coms,stax,law)                                              
+      case(47)
+      call vatax(ds,coms,stax,law)                                              
+      case(48)
+      call watax(ds,coms,stax,law)
+      case(49)
+      call wvtax(ds,coms,stax,law)                                              
+      case(50)
+      call witax(ds,coms,stax,law)
+      case default
+      stax=0.d0
+      end select
+      c(74) = stax*flate
+      do i=1,25
+         s(i)=s(i)*flate
+      enddo    
+      return                                                                    
+      end                                                                       

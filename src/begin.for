@@ -1,0 +1,148 @@
+
+      subroutine begin(line,list,nuse,nx,vars,dnames)
+      implicit double precision(a-z)
+      integer nx,i,j,list(nx),nuse,iostat,ispost
+
+c fill namelist taxdat in common xcom from nmls OR list
+c from line of var names.
+ 
+c nnames number of known vars in names
+c dnames list of names in data first line
+c nlist max number of vars in data
+c x(i) = z(list(i)) converts ith data element into appropriate place in x
+c z(0) must be zero for this to work for missing data elements
+      character(len=16) dnames(nx)
+      character(len=1024) line,nmls,uparms,params
+      character(len=16) vars(2,nx)
+      character(len=1) c
+      logical isexe,agevars,depvars,ispuf,iend,exist,uisplit
+      common/parms/exist,uparms      
+      common/uisplitc/uisplit
+      common/comexe/isexe,agevars,depvars,ispuf
+      namelist /taxdat/ params, fileToUpload,
+     &  taxsimid,  year  ,    state ,   mstat ,  page,
+     6  sage    ,  depx  ,    dep13 ,   dep17 ,  dep18,
+     1  pwages  ,  swages,    dividend, intrec,  stcg,
+     6  ltcg    ,  otherprop, nonprop,  pension, gssi,
+     2  ui      ,  transfers, rentpaid, proptax, otheritem,
+     6  childcare, mortgage,  scorp ,   pbusinc, pprofinc,
+     3  sbusinc  , sprofinc,  idtl,     mtr,     pui,
+     6  sui     ,  dep6  ,    dep19 ,   opt1,    opt1v,
+     4  opt2    ,  opt2v ,    age1  ,   age2,    age3,
+     6  age4    ,  age5  ,    age6  ,   age7,    age8,
+     4  age9    ,  age10 ,    psemp ,   ssemp ,  statefip
+        common/xcom/
+     &  taxsimid, year  ,    state ,   mstat ,  page,
+     &  sage    , depx  ,    dep13 ,   dep17 ,  dep18,
+     1  pwages  , swages,    dividend, intrec,  stcg,
+     &  ltcg    , otherprop, nonprop,  pension, gssi,
+     2  ui      , transfers, rentpaid, proptax, otheritem,
+     &  childc  , mortgage,  scorp ,   pbusinc, pprofinc,
+     3  sbusinc , sprofinc,  idtl,     mtr,     pui,
+     &  sui     , dep6  ,    dep19 ,   opt1,    opt1v,
+     4  opt2    , opt2v ,    age1  ,   age2,    age3,
+     &  age4    , age5  ,    age6  ,   age7,    age8,
+     5  age9    , age10 ,    psemp   , ssemp ,  statefip
+      data ispost/0/
+      pui=0
+      sui=0
+      line=" "
+      nmls=" "
+      params=" "
+      do 1 i=1,nx
+         dnames(i) = " "
+         list(i) = 0
+1     continue
+      line='                                                  '
+      nuse=nx
+      call getline(line,iend)
+      call logline(line)
+      agevars=.false.
+      uisplit=.false.
+      depvars=.false.
+
+c Here for http GET input:
+      if(index(line,'&idtl=').gt.0) then
+         nmls(1:8) = '&taxdat '
+         i=1
+         do 3 j=10,1014
+            if(line(i:i).eq.'&') then
+              nmls(j:j)=","
+              i=i+1
+            elseif(line(i:i+2).eq.'%22') then
+              nmls(j:j)='"'
+              i=i+3
+            elseif(line(i:i+2).eq.'%3D') then
+              nmls(j:j)='='
+              i=i+3
+            else
+              nmls(j:j)=line(i:i)
+              i=i+1
+            endif
+         if(line(i:i).eq." ") goto 4
+3        continue
+4        continue
+         do i=10,1024
+            if(nmls(i:i).eq.' ') then
+              nmls(i:i)="/"
+              exit
+            else if(nmls(i:i).eq."+") then
+               nmls(i:i)=" "
+            endif
+         enddo
+         if(age1+age2+age3.gt.0) agevars=.true.
+c         write(*,*)'nmls',nmls
+c         open(status="scratch",unit=10)
+c         write(10,*) nmls
+c         read(10,taxdat)
+         read(nmls,taxdat)
+         uparms="$params " // trim(params) // "/"
+         return
+      elseif(index(line,"mstat").gt.0.and.
+     &       index(line,"year").gt.0) then
+c Here for CSV file. Collect only
+c variable list from first line of csv. Write csv header.
+         read(line,*,end=7) dnames
+7        continue
+c delete UTF-8 BOM
+         if(dnames(1)(1:1).eq.char(239))dnames(1)=dnames(1)(4:16)
+         do 9 i=1,nx
+            if(dnames(i).eq.' ') goto 99
+            do 8 j=1,nx
+               if(dnames(i)(1:3).eq."age") agevars=.true.
+               if(dnames(i)(1:3).eq."sui") uisplit=.true.
+               if(dnames(i)(1:3).eq."dep".and.
+     &            dnames(i)(1:4).ne."depx") depvars=.true.
+               if(dnames(i).eq.vars(1,j)) then 
+                  list(i) = j
+               endif
+               if(dnames(i).eq.'taxact')  list(i)=nx
+               if(dnames(i).eq.'twol')  list(i)=nx
+               if(dnames(i).eq.'issue')  list(i)=nx
+               if(dnames(i).eq."dummy")  list(i)=nx
+8             continue
+            if(list(i).eq.0) then 
+               write(*,*) "TAXSIM: ERROR '",trim(dnames(i)),
+     &         "' is not a taxsimtest input variable."
+
+               do 11 j=1,16
+                  c=dnames(i)(j:j)
+                  if(c.ge.' '.and.c.le.'~') goto 11
+                  write(*,*) "TAXSIM: Name with unprintable character"
+                  write(*,'(a22,z2)') "TAXSIM: Hex value is:",c
+11             continue
+               stop 901
+             endif
+9        continue
+99       continue
+         nuse = i-1
+      else      
+         write(*,*) 'TAXSIM: Version of  2026120313'
+         write(*,*) 'TAXSIM: Need at least mstat and year'
+         write(*,*) 'line(1:131)='
+         write(*,*) line(1:131)
+         if(index(line,"ersion").gt.0) stop
+         stop 25
+      endif
+      return
+      end

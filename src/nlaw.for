@@ -1,0 +1,67 @@
+c   ****************************************************************************
+c   copied from fed22a.for on 01.04.2023                                                                            
+c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
+c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
+c   Modified 06/10/2022  extnd(91)          National Bureau of Economic Research
+c   use extnd if you need :25 through 36,62, and 67 (10.01.2022)                
+c   12/16/2019 updates for Social Security maximum tax earnings                 
+c   03/27/2020 updates for qbi (d211) and sstb (d212)                           
+c   01/11/2021 recovery credit (EEPE1 & EEPE2)                                  
+c   01/12/2021 2021 tax actual numbers                                          
+c   02/04/2021 cash contributions updates for CARES                             
+c   03/23/2021 unemployment income exclusion update for 2020                    
+c   04/15/2021 < $150k AGI limit for the unemployment compensation exclusion    
+c   04/21/2021 exact amounts for QBID phaseouts for 2019(including separate retu
+c   05/20/2021 additional part of non-refundable 2021 CTC                       
+c   11/14/2021 data(216) se income of Secondary Taxpayer, data(17) total se inco
+c   11/18/2021 2022 actual numbers https://taxfoundation.org/2022-tax-brackets/ 
+c   11/19/2021 2021 disqualified invest income is up to $10000(from $3650 in 202
+c   01/20/2022 2021 Recovery Rebate Credit                                      
+c   09/12/2022 2014+ Premium Tax Credit
+c   11/22/2022 2023 actual numbers https://taxfoundation.org/2023-tax-brackets/
+c   01/04/2023 improvement for sstax -- c(198) setax for QBI; c(199) setax for SSTB  
+c   ****************************************************************************
+c                                                                               
+      subroutine nlaw(data,lawyr)                                     
+      parameter(last=2026)          
+      implicit double precision (A-H,O-Z)                                       
+      common /newshr/ comnew(255)                                               
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
+      dimension data(255)                                                       
+      logical in
+      integer lawyr                                                             
+      do 1 i=1,255                                                              
+      comnew(i)=0.                                                              
+1     continue                                                                  
+      if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
+         write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
+        stop 666                                                                
+      endif
+      call sstax(data,comnew,lawyr)                                                    
+      mstat = int(data(2))                                                           
+      if (mstat.lt.1.or.mstat.gt.7) then                                        
+c        write(*,*) 'Marital Status must be in range [1..7] '                      
+c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)           
+      continue                                                                  
+      endif                                                                     
+c      data(3) = 1.                                                             
+c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
+      i = int(extnd(49))                                                             
+      if(i.gt.0) then                                                           
+        datai = data(i)                                                         
+        data(i) = 0.                                                            
+      endif                                                                     
+      if(lawyr.le.1976) then 
+          call law60(data,lawyr)
+      elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
+          call law79(data,lawyr)
+      elseif(in(lawyr,1987,2023)) then
+          call law87(data,lawyr)
+      else
+          call law24(data,lawyr)
+      endif              
+      if(comnew(29).eq.0d0) comnew(100)=0.                                       
+      if(i.gt.0) data(i) = datai                                                
+      return                                                                    
+      end                                                                       

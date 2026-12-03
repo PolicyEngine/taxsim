@@ -1,0 +1,372 @@
+      subroutine intax77(d,c,statax,law)                                  
+c guessed at 2024 eicrate, Need to fix eitc 2011+
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      integer sep                                                               
+      logical in
+      double precision modagi                                                   
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),eld1(2,4), eld2(2,4)                      
+      dimension ptab(2,9),rate(1977:last),eicrate(2021:last)                                       
+      dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
+      dimension rtbase(2011:2022,0:2), rtless(2011:2022,0:2)                    
+c EITC parameters 2011-2020                                                         
+      data crmax/                                                               
+     &  42.0d0,  43.0d0,44.0d0,2*45.0d0,2*46.0d0,47.d0,2*48.d0,
+     &  49.d0,las*56.d0,         
+     1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,         
+     1   317.0d0, 323.0d0,311.d0,las*313.d0,                                               
+     2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,         
+     2   525.0d0, 533.0d0,538.d0,las*616.d0/                                               
+      data ymax/                                                                
+     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,              
+     &  8650.0d0, 8900.0d0, 8950.d0,las*9250.d0,                                            
+     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,             
+     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,                                  
+     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,             
+     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/                                  
+
+      data rtbase/
+     & 12*.006885d0,
+     1 12*.030600d0,
+     2 12*.036000d0/
+      data rtless/
+     & 12*.006885d0,
+     1 12*.014382d0,
+     2 12*.018954d0/
+
+      data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,                   
+     & 25.0d0,1.e20,0.0d0/                                                      
+      data eld2/ 1000.0d0,100.0d0,3000.0d0, 50.0d0,10000.0d0,                   
+     & 40.0d0,1.e20,0.0d0/           
+c added top bracket without access to any docs                                           
+      data ptab/ 500.0d0, .750d0, 1000.0d0, .70d0, 1500.0d0, .50d0,             
+     & 2000.0d0, .40d0, 2500.0d0,.30d0, 3000.0d0, .250d0, 4000.0d0,             
+     &.20d0, 5000.0d0, .10d0,1d20,0d0 /                                                  
+      data rate/3*.02d0,3*.019d0,4*.03d0,.032d0,27*.034d0,2*.033d0,             
+     & 5*.0323d0,.0323d0,.0315d0,.0305d0,las*.03d0/
+      data eicrate/.09d0,3*.1d0,las*.1d0/                                                               
+
+      rt = rate(law)                                                            
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+      agi = max(0.0d0,c(2)-d(22))                                       
+c Social Security Benefits are not taxable in Indiana                           
+      agi = agi - c(79)      
+c 2020 unemployment compensation                                                
+      if(law.eq.2020) agi = agi + d(82) - c(78)                         
+c 2020 fed. stded+ cash $300 contribution                                       
+      if(law.eq.2020.and.c(26).lt.1.d0)                                    
+     & agi = agi + min(300.d0,d(58)) 
+      if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
+     & d(7))                                                                 
+c 2009 you must add back the unemployment compensation                          
+c not included on your federal tax return                                       
+      if(law.eq.2009.and.d(82).gt.0.0d0)                                     
+     & agi = agi + min(d(82),d(7)*2400.0d0)                               
+c Nontaxable portion of unemployment compensation                               
+      if(d(82).gt.0.0d0) then                                                
+         untax = 12000.                                                         
+         if(mst.eq.2) untax = 18000.                                            
+         if(law.le.2008) then                                                   
+           xlin6 = min(c(78),.5*max(0.0d0,c(2)-untax))                
+           unded = c(78) - xlin6                                           
+         else                                                                   
+           xlin7 = .5*max(0.0d0,c(2)+d(82)-c(78)-untax)            
+           unded = max(0.0d0,d(82) - xlin7)                                  
+         endif                                                                  
+         agi = agi - unded                                                      
+      endif                  
+c Rent deduction                                                                
+      dedr = 0.                                                                 
+      if(law.ge.1979.and.law.le.1998) then                                      
+         dedr = min(d(160),1500.0d0)                                         
+      else if(law.ge.1999.and.law.le.2002) then                                 
+         dedr = min(d(160),2000.0d0)                                         
+      else if(law.ge.2003.and.law.le.2007) then                                 
+         dedr = min(d(160),2500.0d0)                                         
+      else if(law.ge.2008) then                                                 
+         dedr = min(d(160),3000.0d0)                                         
+      endif                  
+      if(sep.eq.2) dedr = dedr/sep                                              
+c New in 1999 Homeowner's Residential Property Tax Deduction                    
+      dedown = 0.                                                               
+      if(law.ge.1999) dedown = min(d(51),2500.0d0)                           
+      if(sep.eq.2) dedown = dedown/sep 
+                                         
+c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
+      dedei = 0.                                                                
+      if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
+     &    agi.lt.12000.and.                                                     
+     &    .8*max(0.0d0,agi).lt.d(11)+d(17))                               
+     &           dedei = 12000. - max(0.0d0,agi)                                
+c Deductions                                                                    
+      deduc = dedr + dedei+dedown                  
+c Exemptions                                                                    
+      exemp=0.                                                                  
+c Additional exemptions for elderly are correct                                 
+      if(law.le.1979) then                                                      
+        exemp=(d(7)+d(9))*1000.+(d(8)+d(10))*500.                   
+      else if(law.ge.1980.and.law.le.1984) then                                 
+        exemp=(c(68)+d(9))*500.                                         
+        if(mst.eq.2) then                                                       
+          xtra1=twn((agi/3)-500.d0,0.0d0,500.0d0)                               
+          xtra2=twn(((agi*2)/3)-500.d0,0.0d0,500.0d0)                           
+          xtra=xtra1+xtra2                                                      
+        else if(mst.ne.2) then                                                  
+          xtra=twn(agi-500.d0,0.0d0,500.0d0)                                    
+        endif                                                                   
+        exemp=exemp+xtra                                                        
+      else if(law.eq.1985.or.law.eq.1986) then                                  
+        exemp=c(68)*1000.d0                                                
+      else if(law.ge.1987) then                                                 
+        exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+c Beginning in 1997 , an additional exemption of $500 is allowed for            
+c For 1999,an additional exemption of $500 for elder with fedagi < $40k         
+        if(law.ge.1999) exemp = exemp+                                          
+     &      xif(c(2).lt.40000.,500.0d0)*d(9)                            
+      endif               
+c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
+      neic=int(d(8)-d(209))
+      if(d(255).eq.0.d0) neic=int(d(8))     
+      if(law.eq.1997.or.law.eq.1998) then                                       
+         exemp = exemp + 500.*neic                                           
+      elseif(law.ge.1999) then
+         exemp = exemp + 1500.*neic
+      endif                         
+c Calculation of Tax                                                            
+      taxinc=max(0.0d0,agi-deduc-exemp)                                         
+      statax=taxinc*rate(law)                                                   
+      if(law.eq.1979)statax=statax*.85                                          
+      taxbc=statax
+c Credits                                                                       
+c Credit before 1981                                                            
+      ptax=d(51)+.2*d(160)                                                
+      pcred=0.                                                                  
+      if(law.le.1980.and.d(9).gt.0)pcred=twn(tablki(ptab,9,                  
+     &               d(159),d)*ptax,0.0d0,500.0d0)                        
+c Elderly credits for all years                                                 
+      ecred=0.                                                                  
+      if(d(9).gt.0.and.c(2).lt.10000) then                              
+        if(law.le.1980)ecred=xif(d(159).lt.15000.,25.0d0)                    
+        if(law.le.1979)ecred=ecred+2./15.*c(54)                            
+        if(law.eq.1980)ecred=ecred+19./150.*c(54)                          
+        if(law.ge.1981.and.law.le.1984) then                                    
+          ecred=tablki(eld1,4,c(2),d)                                   
+          if(d(9).gt.1..and.mst.eq.2) ecred=ecred+25.                        
+        endif                                                                   
+        if(law.ge.1985) then                                                    
+          ecred=tablki(eld2,4,c(2),d)
+          if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
+        endif                                                                   
+      endif                                                                     
+c 60    continue 
+                                                               
+c Since 1999, Earned Income Credit: Schedule IN-EIC.                            
+      earncr = 0.
+      earny=c(37)                         
+      if(law.ge.1999.and.law.le.2002                                            
+     &   . and.d(8).gt.0.and.(c(37).ge..8*c(65)                    
+     &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
+         if(c(59).gt.0) earncr = .034*(12000.-max(0.0d0,c(65)))                       
+      else if(law.ge.2003.and.law.le.2008) then           
+         earncr =  .06*c(59)                                                 
+      else if(law.ge.2009.and.law.le.2010) then                              
+         d8 = d(8)                                                         
+         if(d8.gt.2) then                                                     
+           d(8) = 2                                                        
+           call nlaw(d,law)                                                
+         endif                                                                
+         d(8) = d8
+         call nlaw(d,law)
+         earncr =  .09*c(59)                                               
+c Earned income credit change 2011 (Is this right???)                                             
+      elseif(in(law,2011,2020)) then
+c        IN EITC decoupled beginning in 2011
+         earncr = 0.d0
+         ieic = int(min(2.0d0,d(8)))
+         elig = 1.d0
+         if(c(59).le.0.d0) elig = 0.d0
+         if(law.eq.2021) then
+            disqy =  d(179)
+         if(mrh.eq.1) disqy =  max(0.0d0,c(6))+c(4)+d(14)+
+     &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
+     &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
+     &    max(0.0d0,d(79))+max(0.0d0,d(19))
+            if(disqy.gt.3650.d0) elig = 0.d0
+         endif
+         if(ieic.eq.0) then
+c           childless adults younger than 25 or older than 64 are ineligible
+c           n205 -- the age of the older taxpayer
+c           n206 -- the age of the younger taxpayer
+            n205 = int(d(205))
+            n206 = int(d(206))
+            if(mst.eq.2) then
+               if((n206.lt.25.and.n205.lt.25).or.
+     &            (n206.gt.64.and.n205.gt.64)) elig = 0.d0
+            else
+               if(n205.lt.25.or.n205.gt.64) elig = 0.d0
+            endif
+         endif
+         crm = crmax(law,ieic)
+         ym = ymax(law,ieic)
+         rtbs = rtbase(law,ieic)
+         rtlw = rtless(law,ieic)
+         earny = c(37)
+         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
+         earncr = elig * min(rtbs*earny,crm)
+         eicpo=0.d0
+         if (modagi.gt.ym.or.earny.gt.ym) then
+            eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
+            earncr = min(earncr, max(0.0d0,crm-eicpo))
+         endif
+      elseif(law.eq.2021) then 
+         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
+         if(d(8)-d(209).ge.2) then
+            eicagimax=47900
+         elseif(d(8)-d(209).ge.1) then
+            eicagimax=42100
+         else
+            eicagimax=15900
+         endif
+         if(modagi.lt.eicagimax) earncr=.09*c(59)
+      elseif(law.gt.2021) then 
+         if(c(179).le.3800) then 
+            d7=d(7)
+            d8=d(8)
+            d(7)=1
+            d(8)=min(d(8),2d0)
+            call eiccr(d,law,agi,earny,earncr,rtbs)
+            earncr=eicrate(law)*earncr
+            d(7)=d7
+            d(8)=d8
+            call eiccr(d,law,agi,earny,dummy,rtbs)
+         endif
+      endif
+      credit = pcred + ecred + earncr
+c  negative tax is refunded; 2/13/91 new accounting for refundable credit
+      statax = statax - credit 
+c 2012 year only -- Automatic Taxpayer Refund Credit
+      if(law.eq.2012.and.statax.gt.0) then
+         credit = credit + 111*d(7)
+         statax = statax - 111*d(7)
+      endif                                   
+c  negative tax is refunded; 2/13/91 new accounting for refundable crdt         
+      if(law.ge.1980.and.law.le.1994)                                           
+     & statax = statax-min(d(38),max(statax,0.0d0))                          
+c The Solar and Wind Energy Carry-Over Credit has been repealed since 1995.     
+c Therefore, no additional carryover credits are allowed.
+c Rebate
+      if(law.ge.2020.and.d(105).eq.0.d0) then
+         rebate=325.d0*d(7)
+         rebate=rebatef(rebate,law,2020,2022)
+      else
+         rebate=0d0
+      endif
+      statax=statax-rebate
+      return                                                                    
+      end                                                                       
+      subroutine intax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2022) then
+         call intax77(d,c,statax,law)
+      else
+         call intax23(d,c,statax,law)
+      endif
+      return
+      end
+
+      subroutine intax23(d,c,statax,law)                                  
+      implicit double precision (A-H,O-Z)                                       
+      parameter(last=2025,las=1)
+      integer sep                                                               
+      logical in
+      double precision modagi                                                   
+      common/mrhc/mrh
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      dimension eld2(2,4)                     
+      dimension rta(2023:last)
+      data rta/3.15,3.05,3.00/
+      data eld2/ 1000.0d0,100.0d0,3000.0d0, 50.0d0,10000.0d0,
+     & 40.0d0,1.e20,0.0d0/
+       
+      rt = rta(law)/100d0                                                            
+      mst = int(d(2))                                                        
+      sep = 1                                                                   
+      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+c AGI                                                                           
+      agi = max(0.0d0,c(2)-d(22)) 
+                                      
+c Social Security Benefits are not taxable in Indiana                           
+      agi = agi - c(79)      
+
+c Nontaxable portion of unemployment compensation                               
+      if(d(82).gt.0.0d0) then                                                
+         untax = 12000.                                                         
+         if(mst.eq.2) untax = 18000.                                            
+         xlin7 = .5*max(0.0d0,c(2)+d(82)-c(78)-untax)            
+         unded = max(0.0d0,d(82) - xlin7)                                  
+         agi = agi - unded                                                      
+      endif                  
+
+c Rent deduction                                                                
+      dedr = min(d(160),3000.0d0)                                         
+      if(sep.eq.2) dedr = dedr/sep                                              
+
+c Homeowner's Residential Property Tax Deduction                    
+      dedown = min(d(51),2500.0d0)                           
+      if(sep.eq.2) dedown = dedown/sep 
+                                         
+c Deductions                                                                    
+      deduc = dedr+dedown
+                  
+c Exemptions                                                                    
+      exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+      exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
+
+c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
+      neic=int(d(8)-d(209))
+      if(d(255).eq.0.d0) neic=int(d(8))     
+      exemp = exemp + 1500.*neic
+
+c Calculation of Tax                                                            
+      taxinc=max(0.0d0,agi-deduc-exemp)                                         
+      statax=taxinc*rt                                                   
+      taxbc=statax
+
+c Credits                                                                       
+
+c Elderly credits for all years                                                 
+      ecred=0.                                                                  
+      if(d(9).gt.0.and.c(2).lt.10000) then                              
+         ecred=tablki(eld2,4,c(2),d)
+         if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
+      endif                                                                   
+
+c Earned Income Credit: Schedule IN-EIC.                            
+      earncr=.1*c(59)
+      credit=ecred+earncr
+      statax = statax - credit
+
+c Rebate
+      if(d(105).eq.0.d0) then
+         rebate=325.d0*d(7)
+         rebate=rebatef(rebate,law,2020,2022)
+      else
+         rebate=0d0
+      endif
+      return                                                                    
+      end                                                                       

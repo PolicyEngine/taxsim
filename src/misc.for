@@ -566,7 +566,8 @@ c Modify AGI for losses.
             modagi = modagi - c(6)          
          endif
       endif
-      if(law.ge.1997) then           
+c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
+      if(in(law,1997,2001)) then           
          if(c(8).lt.0.) then 
             modagi = modagi - c(8)
          endif

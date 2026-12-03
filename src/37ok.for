@@ -228,7 +228,16 @@ c Private Pension/Retirement exclusion
          endif
          penlim=penlim*d(7)
          if(agi.lt.penlim) then 
-            call penalloc(d,pension,62,pent,pens)
+c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
+c "individual sixty-five (65) years of age or older"; from 2005 for
+c any "individual", no age test. Who owns the household pension is a
+c convention: give it to a spouse 55+ when the other is under 55, as
+c oktax22 and splitagi (62 here split a 58/47 couple's pension).
+            if(law.ge.2005) then
+               call penalloc(d,pension,55,pent,pens)
+            else
+               call penalloc(d,pension,62,pent,pens)
+            endif
             pendedt=min(penmax,pent)
             pendeds=min(penmax,pens)
             pended=pendedt+pendeds

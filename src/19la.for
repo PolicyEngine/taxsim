@@ -775,6 +775,9 @@ c (199A(e)(1): QBI deduction figured without regard to section 68)
            deduc=deduc-red68
            taxinc=max(0d0,taxin1+red68-ptded-addsen)
         endif
+c c227: section 68 reduction, for states that start from the
+c federal itemized deductions "limited and reduced" by the IRC
+        c227=red68
 c Zero intermediate itemizations if taking standard deduction                                        
       if(cded.eq.0) then                   
          deduc= 0.                                                              

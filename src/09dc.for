@@ -2,7 +2,7 @@
       subroutine dctax77(d,c, statax,law)
 c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd,prop,pagi,prlim
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -35,8 +35,10 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
      2 24999,51999,57600,78500,1250,
      3 24999,51999,61300,83700,1325,
      4 24999,51999,63900,87100,1375,
-     5 24999,51999,66000,90000,1425/
-      data zbrmindep/7*350d0,450d0/
+     5 24999,51999,66000,90000,1425,
+     6 24999,51999,66000,90000,1425/
+c dctax77 runs only for law<=2023; its 2026 entries repeat 2025
+      data zbrmindep/7*350d0,2*450d0/
 c      dimension astd(2018:2025)
 c      data astd/65,70,64,64,64,62,65,64/
 
@@ -45,37 +47,38 @@ c      data astd/65,70,64,64,64,62,65,64/
      8  1000,750000, 1000,150000,
      &  1010,151900, 1020,153400,
      2  1020,157200, 1115,167400, 
-     4  1160,174300, 1200,180100/
+     4  1160,174300, 1200,180100, 1200,180100/
 
                       
       data reic/
      & .1d0,4*.25d0,3*.35d0,7*.4d0,7*.4d0,2*.7d0,.85d0,
-     5 1.00d0/
+     5 2*1.00d0/
       data crmaxd 
      & /503.d0,506.d0,510.d0,519.d0,529.d0,538.d0,1502.d0,560.d0,
-     3 600,632d0,649d0/         
+     3 600,632d0,2*649d0/         
 c amaxd,ymaxd guessed for 2025
       data amaxd/24040.d0,24254.d0, 24630.d0,24982.d0,25477.d0,25833.d0,        
-     & 37455.d0,27136.d0,28963,2*30019d0/                                                                
+     & 37455.d0,27136.d0,28963,3*30019d0/                                                                
       data ymaxd/18111.d0,18292.d0, 18622.d0,18862.d0,19239.d0,19489.d0,        
-     & 19743.d0,20532.d0,21888,2*22566d0/                                                                
+     & 19743.d0,20532.d0,21888,3*22566d0/                                                                
       data dyd /
      & 2*3400.d0,3450.d0,3500.d0,3600.d0,3650.d0,10000.d0,10300.d0,
-     3 11000d0,11600d0,11950d0/             
+     3 11000d0,11600d0,2*11950d0/             
       data bbrack/1600.d0,1300.d0,1600.d0, 1650.d0,1300.d0,1650.d0,             
      &            1650.d0,1300.d0,1650.d0, 1700.d0,1350.d0,1700.d0,
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
-     4            1950.d0,1550.d0,1950.d0, 2000.d0,1600.d0,2000.d0/
-      data zbrmin/1050.d0,3*1100.d0,1150.d0,1250d0,1270d0,1350d0/
+     4            1950.d0,1550.d0,1950.d0, 2000.d0,1600.d0,2000.d0,
+     6            2000.d0,1600.d0,2000.d0/
+      data zbrmin/1050.d0,3*1100.d0,1150.d0,1250d0,1270d0,2*1350d0/
 c prop, and pagi need correcting for 2022+                                            
 c Schedule H Homeowner and Renter Property Tax Credit          
 c 2025 values guessed                         
       data prop/2*40000.d0,50000.d0,50500.d0,51000.d0,55000.d0,55700.d0,        
-     1            56200d0,57600d0,57600d0,2*63900d0/                                                     
+     1            56200d0,57600d0,57600d0,3*63900d0/                                                     
       data pagi  /3*60000.d0,61900.d0,62600.d0,75000.d0,75900.d0,               
-     1            76700.d0,78600.d0,78600,2*87100d0/                             
+     1            76700.d0,78600.d0,78600,3*87100d0/                             
       data prlim  
-     4 /3*1000.d0,2*1025.d0,2*1200.d0,1225.d0,1250.d0,1325d0,2*1375d0/
+     4 /3*1000.d0,2*1025.d0,2*1200.d0,1225.d0,1250.d0,1325d0,3*1375d0/
       data tab77 /  1000.0d0, 2.0d0,  2000.0d0, 3.0d0,  3000.0d0, 4.0d0,        
      & 4000.0d0,  5.0d0,                                                        
      &  5000.0d0, 6.0d0, 10000.0d0, 7.0d0, 13000.0d0, 8.0d0, 17000.0d0,         
@@ -702,7 +705,7 @@ c  Property tax credit is a refund
       subroutine dctax24(d,c, statax,law)
 c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -725,27 +728,41 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       dimension chcrklim(2,2024:last)
       namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
       data chcrklim/
-     4  1160,174300,1200,180100/
+     4  1160,174300,1200,180100,
+c 2026: OTR Notice of Oct. 1, 2026, Tax Changes (47-1806.15)
+     6  1225,184300/
 
-      data zbrmindep/350d0,450d0/                      
-      data reic/ .7d0,1.00d0/
-      data crmaxd/ 632d0,649d0/         
+c 2026 dependent minimum and earned-income add-on, IRC 63(c)(5),
+c Rev. Proc. 2025-32 sec. 4.14(2)
+      data zbrmindep/350d0,2*450d0/                      
+c 2026: 47-1806.04(f)(1)(B-2)(ii), 85% for 2026-2028 (D.C. Law
+c 26-189, sec. 7112(i))
+      data reic/ .7d0,1.00d0,.85d0/
+c 2026 childless: .0765 x federal earned income amount $8,680 and
+c 32(i) limit $12,200 (Rev. Proc. 2025-32 sec. 4.06); phase-out
+c start 23,288 x DC CPI-U Aug-Jul 2025/2024 (319.533/312.142), an
+c estimate until OTR publishes the 2026 D-40 figure
+      data crmaxd/ 632d0,649d0,664d0/         
 c amaxd,ymaxd guessed for 2025
-      data amaxd/30019d0,30941/                                                                
-      data ymaxd/22566,23288d0/                                                                
-      data dyd /11600d0,11950d0/             
+      data amaxd/30019d0,30941,31669d0/                                                                
+      data ymaxd/22566,23288d0,23839d0/                                                                
+      data dyd /11600d0,11950d0,12200d0/             
       data bbrack/
-     4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
-      data zbrmin/1270d0,1350d0/
+     4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0,
+     6            2050.d0,1650.d0,2050.d0/
+      data zbrmin/1270d0,2*1350d0/
 
 c Schedule H Homeowner and Renter Property Tax Credit          
 
 c Schedule H
       data prop/ 
      4 25000,52000,63900,87100,1375,
-     5 25000,52000,66000,90000,1425/
+     5 25000,52000,66000,90000,1425,
+c 2026: OTR Notice of Oct. 1, 2026 (max $1,475; $67,600, seniors
+c $92,100); 25,000 and 52,000 are fixed in 47-1806.06(a)(2)(D)
+     6 25000,52000,67600,92100,1475/
                                                      
-      data prlim/2*1375d0/
+      data prlim/2*1375d0,1475d0/
       data tab22/10000.d0,4.d0,  40000.d0,6.d0,  60000.d0,6.5d0,
      &          250000.d0,8.5d0,500000.d0,9.25d0,1.e6, 9.75d0,
      &          1e20,    10.75d0/        
@@ -775,13 +792,24 @@ C  AGI
 c  Standard Deduction                                                           
       if(law.le.2024) then 
          stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
-      else
+      elseif(law.eq.2025) then
          if(mst.eq.2) then 
             stded=30000+d(9)*1600
          elseif(mst.eq.4) then 
             stded=22500+d(9)*2000
          else
             stded=15000+d(9)*1600
+            if(mst.eq.1) stded=stded+d(9)*400
+         endif
+      else
+c 2026: 47-1801.04(3A)(A)(ii) basic amounts (OTR: $15,000, $22,500,
+c $30,000 for 2026) plus IRC 63(c)(3) ($1,650; $2,050 unmarried)
+         if(mst.eq.2) then 
+            stded=30000+d(9)*1650
+         elseif(mst.eq.4) then 
+            stded=22500+d(9)*2050
+         else
+            stded=15000+d(9)*1650
             if(mst.eq.1) stded=stded+d(9)*400
          endif
       endif
@@ -806,6 +834,8 @@ c allowable itemized deductions for agi>200k/sep
          endif                                                                    
          deduc = xitded                                                           
       endif                                                                     
+c 2026+: 47-1803.04(e)(6) allows the IRC 151(d)(5)(C) senior deduction
+      if(law.ge.2026) deduc=deduc+c(221)
 
 c  Taxpayer MUST itemize deductions if he itemized on his Fed Return            
       ided = int(d(4))                                                       

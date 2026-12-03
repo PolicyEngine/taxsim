@@ -579,9 +579,12 @@ c "oklahoma standard deduction"  from schedule 511-e
       data tss24/1000, .25,   2500, .75,   3750,1.75,
      &           4900,2.75,   7200,3.75,  1.d20,4.75/
 
+c 68 O.S. 2355(C)(2) 2024-2025 joint and head of household: 3.75%
+c on the next $4,600 above $9,800, so 4.75% starts at $14,400
+c (2024 Form 511 p.38: $4,373 plus 0.0475 over $100,000)
       dimension tmh24(2,6)
       data tmh24/2000, .25,  5000, .75,   7500,1.75,
-     &           9800,2.75, 12200,3.75,  1.d20,4.75/
+     &           9800,2.75, 14400,3.75,  1.d20,4.75/
 
       mst = int(d(2))                                                        
       sep = 1                                                                   

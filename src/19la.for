@@ -696,7 +696,19 @@ c  Itemized Deductions
         zbr=max(0d0,min(zbr,max(zbrmina(law),earned+450)))
       endif
  
-      excess=deduc-zbr
+c 2026+ section 68 as amended by P.L. 119-21 sec. 70111: itemized
+c deductions less 2/37 of the lesser of the itemized deductions or
+c taxable income (without section 68, plus the itemized deductions)
+c over the start of the 37% bracket (Schedule A line 18). For the
+c choice of the standard deduction the QBI deduction is ignored.
+      top37=0d0
+      ded68=deduc
+      if(lawyr.ge.2026) then
+         top37=filing(mstat,640600.,768700.,640600.,384350.)
+     &    *xndx/xndxa(2026)
+         ded68=deduc-2d0/37d0*min(deduc,max(0d0,agi-addsen-top37))
+      endif
+      excess=ded68-zbr
       if(int(d(4)).eq.-1) then
          taxin1=agi-deduc
          cded=1
@@ -752,6 +764,15 @@ c trades or businesses is at least $1,000; scorp is passive here
          
 c Taxinc
         taxinc=max(0d0,taxin1-ptded-addsen)
+c section 68 reduction with taxable income net of the QBI deduction
+c (199A(e)(1): QBI deduction figured without regard to section 68)
+        red68=0d0
+        if(lawyr.ge.2026.and.cded.gt.0) then
+           red68=2d0/37d0*min(deduc,
+     &           max(0d0,taxin1+deduc-ptded-addsen-top37))
+           deduc=deduc-red68
+           taxinc=max(0d0,taxin1+red68-ptded-addsen)
+        endif
 c Zero intermediate itemizations if taking standard deduction                                        
       if(cded.eq.0) then                   
          deduc= 0.                                                              

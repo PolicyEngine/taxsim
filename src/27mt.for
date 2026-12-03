@@ -542,18 +542,19 @@ c property tax credit is refundable
 c https://mtrevenue.gov/montana-department-of-revenue-to-start-issuing-individual-income-tax-rebates-in-july/
       rebate=0d0
       if(law.ge.2021) then
+c 2023 HB 192 sec. 2: the lesser of the 2021 Form 2 line 20 tax
+c (tax after nonrefundable credits, before the line 23b EITC) and
+c $1,250 for a married taxpayer filing a separate return. Spouses
+c filing separately on the same form are separate taxpayers: use
+c each column's tax as filed (taxh, taxw: standard or itemized as
+c chosen above).
          if(cmbsep) then
-            call eiccr(d,law,agih,c(205),earncrt,rtbs)
-            earncrt=earncrt*eicr(law)
-            statt=taxhi-earncrt
-            rebatet=min(1250d0,statt)
+            rebatet=min(1250d0,taxh)
             rebatet=rebatef(rebatet,law,2021,2023)
-            call eiccr(d,law,agiw,c(206),earncrs,rtbs)
-            earncrs=earncrs*eicr(law)
-            stats=taxwi-earncrs
-            rebates=min(1250d0,stats)
+            rebates=min(1250d0,taxw)
             rebates=rebatef(rebates,law,2021,2023)
-            statax=statax-rebatet-rebates
+            rebate=rebatet+rebates
+            statax=statax-rebate
          else
             rebate=rebatef(1250*d(7),law,2021,2023)
             rebate=min(rebate,taxbc-crdnon)

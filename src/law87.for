@@ -819,7 +819,10 @@ c income after fica and phaseout for sstb + scorp only
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxinc-ptstrt)
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
+c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
+c (d)(3); Form 8995-A Part III
+        ptrng  =50000.d0*max(1,int(d(7)))
+        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxinc-(ptcapgn+d(12))))
 c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split

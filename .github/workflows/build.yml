@@ -41,6 +41,12 @@ jobs:
       - name: Test (Linux is the reference platform)
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/run.py build/${{ matrix.name }}
+      - name: Check for unset local variables (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          FC: gfortran
+          FFLAGS: ${{ matrix.flags }}
+        run: cp build/${{ matrix.name }} build/taxsim && tools/uninit_check.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

@@ -371,16 +371,25 @@ c Real Property Tax Credit IT-214
             pcred=0
          endif
       elseif(law.ge.2025) then 
-         if(fagi.lt.18000) then 
+c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
+         if(fagi.le.18000) then 
             prate=tablki(pratea,8,fagi,d)
             po=prate*max(0d0,fagi)
-            ptax=d(51)+.25*d(160)
+c Line 13: "If line 13 [average monthly adjusted rent] is more
+c than $450, stop; you do not qualify for this credit."
+            if(d(160).le.12*450) then 
+               ptax=d(51)+.25*d(160)
+            else
+               ptax=d(51)
+            endif
             if(d(9).gt.0) then 
                pmax=tablki(pmaxeld,8,fagi,d)
             else
                pmax=tablki(pmaxyng,5,fagi,d)
             endif
-            pcred=max(0d0,min(pmax,ptax-po))
+c Line 19: "If line 19 is equal to or more than line 18, stop";
+c otherwise line 20 is the whole amount from table A or B
+            if(ptax.gt.po) pcred=pmax
          endif
       endif
 

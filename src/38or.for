@@ -1077,7 +1077,10 @@ c 2023 OR-40 inst p.19: 44.28 percent of 2022 liability.
          rebate=rebatef(.44280d0*taxbc,law,2022,2023)
      &         +rebatef(.09863d0*taxbc,law,2024,2025)
       endif
-      extnd(27)=extnd27    
+c extnd27 is never set, so this line reset extnd(27) (rebate year
+c option) to 0 after the first call, and the kicker moved to the
+c year paid even when extnd(27)=1 asked for the eligibility year.
+c     extnd(27)=extnd27
       statax = statax - rebate   
       if(int(extnd(30)).eq.138) write(*,or38)
       return                                                                    

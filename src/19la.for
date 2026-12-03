@@ -323,9 +323,10 @@ c apov alaska, hpov hawaii
       data phctcm/9*400000.d0/                                                  
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
+c 199A(e)(2) threshold; 2026: Rev. Proc. 2025-32 sec. 4.26
       data phin/
-     4   191950.d0,197300d0,201800d0,                                                                
-     4   383900.d0,394600d0,402200d0/                   
+     4   191950.d0,197300d0,201750d0,                                                                
+     4   383900.d0,394600d0,403500d0/                   
 
 c https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
 c excess taxable income abovewhich the 28 percent tax rate applies is:          
@@ -712,6 +713,7 @@ c Pass-Through Deduction (QBI)
         ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2026) ptstrt=201775.d0
         ptexcs =max(0d0,taxin1-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III. $75,000 ($150,000 joint) for
@@ -734,6 +736,13 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
+c 2026+ minimum deduction, 199A(i) as amended by P.L. 119-21 sec.
+c 70105(b): $400 if QBI from active (materially participating)
+c trades or businesses is at least $1,000; scorp is passive here
+        if(lawyr.ge.2026) then
+           qbiact=d(17)+d(211)+d(214)-sebus+(ptsst-sesst)*(1d0-perc)
+           if(qbiact.ge.1000d0) ptded=max(ptded,400d0)
+        endif
          
 c Taxinc
         taxinc=max(0d0,taxin1-ptded-addsen)

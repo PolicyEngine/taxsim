@@ -3,7 +3,9 @@
 c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision(a-h,o-z)
-      parameter(last=2025,las=2)
+      parameter(last=2026,las=3)
+c ritax77 runs only through law 2021 (see ritax); its 2026 entries
+c repeat 2025 so the arrays fill to last.
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -30,16 +32,16 @@ c so far only eitcr has been updated per str. drf 28sep2024
      6  80000d0,100000d0,  80000d0,100000d0,  83550d0,104450d0,
      9  85150d0,106400d0,  86350d0,107950d0,  88950d0,111200d0,
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     5 107000d0,133750d0, 107000d0,133750d0/
       data pen4ann/
      7                     80000d0,100000d0,  81900d0,102400d0,
      9  83450d0,104350d0,  84700d0,105850d0,  87200d0,109050d0,
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     5 107000d0,133750d0, 107000d0,133750d0/
 
       data xmp/3500.0d0,3650.0d0,3750.0d0, 3800.0d0, 3850.0d0,                  
      & 2*3900.0d0,4000.0d0,4100.0d0,4150.0d0,4250.0d0,4350.d0,                          
-     3 4700d0,4950d0,5100/
+     3 4700d0,4950d0,5100,5100/
       data flrate/.08d0,.075d0,.07d0,.065d0,.06d0/                              
       data chr/.255d0,22*.25d0,las*.25d0/                                                 
       data phase/                                                               
@@ -77,19 +79,19 @@ c "the rhode island percentage is" in instructions
      &     5450.0d0,  5700.0d0,  5700.0d0,  7500.0d0,  7800.0d0,  
      &     8000.0d0,  8100.0d0,  8275.0d0,  8300.0d0,  8375.0d0,  
      &     8525.0d0,  8750.0d0,  8900.0d0,  9050.0d0,  9300.d0,
-     &    10000d0,    10550d0,  10900/                                      
+     &    10000d0,    10550d0,  10900, 10900/                                      
       data stndh/                                                               
      &     7000.0d0,  7150.0d0,  7300.0d0,  7550.0d0,  7850.0d0,                
      &     8000.0d0,  8350.0d0,  8400.0d0, 11250.0d0, 11700.0d0,                
      &    12000.0d0, 12200.0d0, 12400.0d0, 12450.0d0, 12550.0d0,                
      &    12800.0d0, 13100.0d0, 13350.0d0, 13550.0d0, 13950.d0,                           
-     3    15050,     15850d0,   16350/
+     3    15050,     15850d0,   16350, 16350/
       data stndm/                                                               
      &     7950.0d0,  8150.0d0,  8300.0d0,  8600.0d0,  8900.0d0,                
      &     9100.0d0,  9500.0d0,  9550.0d0, 15000.0d0, 15600.0d0,                
      &    16000.0d0, 16250.0d0, 16550.0d0, 16600.0d0, 16750.0d0,                
      &    17050.0d0, 17500.0d0, 17800.0d0, 18100.0d0, 18600.d0,
-     3    20050d0,   21150d0,   21800/                           
+     3    20050d0,   21150d0,   21800, 21800/                           
       data stndd/                                                               
      &      750.0d0, 2*800.0d0, 2*850.0d0, 900.0d0,2*950.0d0/                   
       data olds /                                                               
@@ -104,7 +106,7 @@ c divide top threshold by 125000
      7   1.138d0, 1.165d0, 1.2147d0, 1.216d0, 1.0000d0,                            
      2   1.039d0, 1.066d0, 1.0840d0, 1.101d0, 1.1016d0,                      
      7   1.115d0, 1.1408d0,1.1648d0, 1.186d0, 1.2044d0, 
-     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+     2   1.2404d0,1.3356d0,1.4084d0,1.4532d0,1.4532d0/
 c Property Tax Relief Claim Form RI1040H
       data ptr/                                                                 
      &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
@@ -480,7 +482,7 @@ c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%
 c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in,isold
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -506,37 +508,45 @@ c Form TI-1040H Property Tax Relief Claim
      &             35000.d0,.06d0,  1.e20,0.d0/                             
       data tabm22/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,            
      &             35000.d0,.06d0,  1.e20,0.d0/
-      data tablim/35000,37870,39275,40730/
+c 2026 (not yet published): RIGL 44-33-9(2), 2025 x CPI-U Sep 2025/
+c Sep 2024 (324.800/315.301), rounded up to $5. Same for ptr.
+      data tablim/35000,37870,39275,40730,41960/
 
+c 2026 (not yet published): $80,000/$100,000 (RIGL 44-30-12(c)(8)) x
+c CPI-U average of 12 months to Aug 2026 over 12 months to Aug 2016,
+c rounded down to $50 -- the Division's method, which reproduces its
+c published 2018-2025 limits (BLS published no Oct 2025 CPI).
       data tssi/
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     5 107000d0,133750d0, 110500d0,138100d0/
       data pen4ann/
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     5 107000d0,133750d0, 110500d0,138100d0/
 
+c 2026 xmp, stnds/h/m, stdpoa and aif: ADV 2025-22 (Nov 3, 2025)
       data xmp/
-     2 4350.d0, 4700d0,4950d0,5100/
+     2 4350.d0, 4700d0,4950d0,5100,5250/
 
       data eicpr/                                                               
      2  2*.15d0,.16d0,las*.16d0/                   
       data stnds/                                                               
-     2 9300.d0, 10000d0,    10550d0,  10900/                                      
+     2 9300.d0, 10000d0,    10550d0,  10900, 11200/                                      
       data stndh/                                                               
-     2 13950.d0,  15050,     15850d0,   16350/
+     2 13950.d0,  15050,     15850d0,   16350, 16800/
       data stndm/                                                               
-     2 18600.d0,   20050d0,   21150d0,   21800/
+     2 18600.d0,   20050d0,   21150d0,   21800, 22400/
 
       data stdpoa/
-     2 217050,6200,  233750,6700,  246450,7050, 254250,7250/                            
+     2 217050,6200,  233750,6700,  246450,7050, 254250,7250,
+     6 261000,7450/                            
 
 c search google for "rhode island recalculated inflation adjusted amount" 
 c divide top threshold by 125000                            
       data aif/                                                                 
-     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+     2   1.2404d0,1.3356d0,1.4084d0,1.4532d0,1.4916d0/
 
       data ptr/                                                                 
-     2    600,   650, 675, las*700/                                        
+     2    600,   650, 675, 700, 725/                                        
 
       data retlim/15000,20000,20000,las*50000/                                             
 

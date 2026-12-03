@@ -2,7 +2,7 @@
 c 2024 rates https://www.dor.ms.gov/individual/tax-rates
 c guessed xmp,old,aif13                        
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyh,taxyw,taxh,taxw
@@ -11,7 +11,7 @@ c guessed xmp,old,aif13
       dimension d(255),c(255)                            
 c All updates from instructions               
       dimension xmp(1977:last,2),old(1977:last),dep(1977:last)                  
-      dimension aif92(1991:2012),aif13(2013:2025)                               
+      dimension aif92(1991:2012),aif13(2013:last)                               
       dimension tab77(2,2),tab83(2,3),tab18(2,4),tab19(2,4)                     
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
@@ -45,7 +45,9 @@ c Additional Exemptions from form 80-100
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
       data tab23/ 10000d0,0d0,1d20,5.0d0, 10000d0,0d0,1d20,4.7d0/
 c Schedule of Tax Computation in form 80-100
-      data tab25/10000d0,0d0, 1d20,4.4d0/
+c 2026: 4% over $10,000, Sec. 27-7-5(1)(b)(ii)3 (HB 1, 2025)
+      data tab25/10000d0,0d0, 1d20,4.4d0,
+     &           10000d0,0d0, 1d20,4.0d0/
                                                                                 
       rt=0.                                                                     
       mst = int(d(2))                                                        
@@ -228,7 +230,7 @@ c ms allows optimal assignment of exemp
       subroutine mstax22(d,c,statax,law)          
 c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyh,taxyw,taxh,taxw
@@ -250,7 +252,9 @@ c All updates from instructions
       data tab23/ 10000d0,0d0,1d20,5.0d0, 10000d0,0d0,1d20,4.7d0/
 
 c Schedule of Tax Computation in form 80-100
-      data tab25/10000d0,0d0, 1d20,4.4d0/
+c 2026: 4% over $10,000, Sec. 27-7-5(1)(b)(ii)3 (HB 1, 2025)
+      data tab25/10000d0,0d0, 1d20,4.4d0,
+     &           10000d0,0d0, 1d20,4.0d0/
                                                                                 
       rt=0.                                                                     
       mst = int(d(2))                                                        

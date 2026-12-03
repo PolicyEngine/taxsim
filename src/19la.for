@@ -647,7 +647,13 @@ c and Personal property taxes are now capped at $10K on Sch A
       endif
       sttax=d(51)+max(d52,d(50))+d(54)
       salt=sttax 
-      if(lawyr.ge.2025) then 
+c 2026+: 164(b)(7)(B), P.L. 119-21 sec. 70120(b): the applicable
+c limitation amount less 30% of MAGI over $505,000 (half the threshold
+c and half the limit for a separate return), not below $10,000
+      if(lawyr.ge.2026) then
+         excess=max(0d0,agix-505000d0/sepret)
+         stxlim=max(10000d0,saltlimf(lawyr)-.3d0*excess)/sepret
+      elseif(lawyr.ge.2025) then 
          excess=twn(agix-500000d0,0d0,100000d0)
          po=excess*30000d0/100000d0
          stxlim=(saltlimf(lawyr)-po)/sepret

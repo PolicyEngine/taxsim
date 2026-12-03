@@ -4,7 +4,9 @@ c rate from str13mar2024
 c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
 c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
-      parameter(last=2025,las=1)                
+c mitax77 runs only through law 2020 (see mitax); its 2026 entries
+c repeat 2025 so the arrays fill.
+      parameter(last=2026,las=2)                
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -23,7 +25,7 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       dimension pcra(2,12),pcralim(2012:last),pc18(2,11)
       dimension mxobyr(2020:last)
 c birth year from worksheet 2:tier 2 and tier 3 Michigan standard deduction
-      data mxobyr/1953,1954,1956,1957,1958,1959/                
+      data mxobyr/1953,1954,1956,1957,1958,1959,1959/                
 c earned income tax credit from MI-1040 Instructions                           
       data reic/0.1d0,3*0.2d0,11*0.06d0,2*.3d0,las*.30d0/     
       data pcra /                                                               
@@ -32,13 +34,14 @@ c earned income tax credit from MI-1040 Instructions
      & 29001.d0,.68d0,30001.d0,.64d0,50001.d0,.60d0,    1d20,.00d0/
 c limit on total household resources MI-1040 Instructions
       data pcralim/6*50000d0,3*60000d0,60600d0,2*67300d0,69700d0,
-     5 71500/                            
+     5 71500,71500/                            
       data pc18 /                                                               
      & 51001.d0, 1.d0,52001.d0,.9d0,53001.d0,.8d0,54001.d0,.7d0,                
      & 55001.d0, .6d0,56001.d0,.5d0,57001.d0,.4d0,58001.d0,.3d0,                
      & 59001.d0, .2d0,60001.d0,.1d0,1.e20,0.d0/           
 c maximum homestead credit from MI-1040 instructions                      
-      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0,1800d0,1900d0/
+      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0,1800d0,1900d0,
+     & 1900d0/
 c : Retirement and Pension Benefits Subtraction for Section D of Form 4884
 c benefits up to from MI-1040 instructions
       data pended/                                                              
@@ -57,7 +60,7 @@ c senior citizens born prior to 1946 MI-1040 instructions
      &   8828.d0, 9128.d0, 9420.d0, 9690.d0,2*10058.d0,10218.d0,                
      &  10545.d0,10767.d0,10929.d0,11104.d0,  11115.d0,11259.d0,                
      &  11495.d0,11771.d0,11983.d0,12127.d0,  12697.d0,13712d0,
-     4  14274d0,14688d0/                                   
+     4  14274d0,14688d0,14688d0/                                   
 c multiply the amount on line (from MI-1040 Instructions)
       data rate/                                                                
      &           5*.046d0, .051d0 ,  .0635d0,  .0585d0,  .0533d0,               
@@ -81,7 +84,7 @@ c "enter" form form 4884 section a "Tier 1" taxpayers born before 1946.
       data pallow/                                                              
      &                    5*1.e20,  65000.0d0,  68500.0d0,  70950.0d0,          
      &               27*73650.0d0,6*41000.0d0,  3*51000.0d0,51600.0d0,
-     2               56961.d0,58300d0,60700d0,65897d0/          
+     2               56961.d0,58300d0,60700d0,65897d0,65897d0/          
       data proptb /                                                             
      &          3000.0d0,      .0d0,   4000.0d0,     .01d0,                     
      &          5000.0d0,     .02d0,   6000.0d0,     .03d0,                     
@@ -429,7 +432,7 @@ c rate from str13mar2024
 c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
 c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
-      parameter(last=2025,las=1)                
+      parameter(last=2026,las=2)                
       integer sep                                                               
       logical in,is65
       common/mrhc/mrh
@@ -455,11 +458,15 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       dimension pcra(2,12),pcratb(2021:last),pcrmax(2021:last)
       dimension mxobyr(2021:last)
       dimension x47a(2021:last)
-      data x47a/1.d0,.9d0,.56d0,.52d0,.6d0/
+c x47a, hhcrda, hhalta: 2026 repeats 2025. The 2026 MI-1040CR-7
+c is not yet published; MCL 206.527a(1)(b) has Treasury reset the
+c standard allowance from the poverty guidelines each year, and the
+c proration depends on the year's federal funds.
+      data x47a/1.d0,.9d0,.56d0,.52d0,.6d0,.6d0/
 
 c birth year from worksheet 2:tier 2 and tier 3 Michigan standard deduction
       data mxobyr/
-     1 1954,1956,1957,1958,1959/                
+     1 1954,1956,1957,1958,1959,1959/                
 c earned income tax credit from MI-1040 Instructions                           
       data reic/
      1 2*0.06d0,2*.3d0,las*.30d0/     
@@ -467,8 +474,9 @@ c earned income tax credit from MI-1040 Instructions
      & 21001.d0, 1.d0,22001.d0,.96d0,23001.d0,.92d0,24001.d0,.88d0,             
      & 25001.d0,.84d0,26001.d0,.80d0,27001.d0,.76d0,28001.d0,.72d0,             
      & 29001.d0,.68d0,30001.d0,.64d0,50001.d0,.60d0,    1d20,.00d0/
+c 2026 THR limit: pcrb(2026)+9000, as in 2021-2025
       data pcratb/
-     1 60600,63000,67300,69700,71500/
+     1 60600,63000,67300,69700,71500,73100/
 
       dimension hhcrda(4,2021:last)
       data hhcrda/
@@ -476,7 +484,8 @@ c earned income tax credit from MI-1040 Instructions
      2 524,182,14957,5200,
      3 562,198,16043,5657,
      4 581,208,16586,5943,
-     5 604,212,17243,6057/
+     5 604,212,17243,6057,
+     6 604,212,17243,6057/
 
 c Home Heating Alternate Credit MI-1040CR Book
       dimension hhalta(0:4,2021:last)
@@ -485,34 +494,45 @@ c Home Heating Alternate Credit MI-1040CR Book
      2 3340, 18592,25018,31449,34227,
      3 3500, 17534,23595,29661,31818,
      4 3606, 18111,24371,30636,32782,
-     5 3765, 18592,25018,31449,34227/
+     5 3765, 18592,25018,31449,34227,
+     6 3765, 18592,25018,31449,34227/
 
 c maximum homestead credit from MI-1040 instructions                      
-      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0,1800d0,1900d0/
+c 2026: MCL 206.520(15) 1900*1.026 (CPI-U 2025) = 1949, to the
+c nearest 100 = 1900
+      data pmax/58*1200.d0,4*1500.d0,1600.d0,1700d0,1800d0,1900d0,
+     & 1900d0/
 c : Retirement and Pension Benefits Subtraction for Section D of Form 4884
 c benefits up to from MI-1040 instructions
 
       dimension penpcta(2021:last)
-      data penpcta/1,1,.25,.5,.75/
+c 2026+: MCL 206.30(10)(d), no phase-in limit (not used)
+      data penpcta/1,1,.25,.5,.75,1/
       data pended/                                                              
-     1  54404.0d0,56961.d0,61518d0,64040.0d0,las*65897/
+c 2026: 67610 single, Form 446 (2026) p.2; MCL 206.30(1)(f)(iv)
+c CPI index: 65897*1.026 = 67610
+     1  54404.0d0,56961.d0,61518d0,64040.0d0,65897d0,67610d0/
 c see page 3 of instructions for oldded
 c senior citizens born prior to 1946 MI-1040 instructions                               
       data oldded/
-     1 12127.d0,12697.d0,13712d0,14274d0,las*14688d0/                                   
+c 2026: MCL 206.30(1)(p) CPI index, 14688*1.026 = 15070 (the 1.026
+c that gives the Form 446 (2026) pension limit 67610)
+     1 12127.d0,12697.d0,13712d0,14274d0,14688d0,15070d0/                                   
 c multiply the amount on line (from MI-1040 Instructions)
       data rate/                                                                
      & 2*.0425d0,.0405d0,.0425d0,las*.0425/                                           
 
       data xmp/                                                                 
-     1 4900.0d0,5000d0,5400d0,5600d0,las*5800d0/           
+c 2026: 5900, Form 446 (2026) p.1 "Personal Exemption Amount: $5,900"
+     1 4900.0d0,5000d0,5400d0,5600d0,5800d0,5900d0/           
 c "enter" form form 4884 section a "Tier 1" taxpayers born before 1946.
       data pcrb/                                                              
-     1 51600,54000,58300,60700,las*62500/
+c 2026: MCL 206.520(8) 62500*1.026 = 64125, to the nearest 100
+     1 51600,54000,58300,60700,62500,64100/
       data ptaxrnta/3000,0, 4000,.01d0, 5000,.02d0,
      & 6000,.03d0, 1d20,.032d0/          
       data pcrmax/
-     1 1500,1600,1700,1800,1900/  
+     1 1500,1600,1700,1800,1900,1900/  
       data proptb /                                                             
      &          3000.0d0,      .0d0,   4000.0d0,     .01d0,                     
      &          5000.0d0,     .02d0,   6000.0d0,     .03d0,                     
@@ -571,6 +591,11 @@ c Standard Deduction (3 tiers)
             stded = 0                              ! Tier 1
          elseif(byr.le.1952) then
             stded = line7                          ! Tier 2: no ssagi here
+         elseif(byr.le.law-67.and.law.ge.2026.and.law.le.2028) then
+c MCL 206.30(9)(e) as amended by PA 24 of 2025: for 2026-2028 the
+c Social Security subtraction is allowed with the Tier 3 deduction;
+c only the personal exemption is not.
+            stded = max(0d0,line7 - exemp)
          elseif(byr.le.law-67) then
             stded = max(0d0,line7 - c(79) - exemp)  ! Tier 3: lines 8-11
          endif
@@ -593,8 +618,11 @@ c this and the Tier 2/3 standard deduction (Worksheet 2).
          if(ibyr.le.1958) penpct=.25
       elseif(law.eq.2024) then 
          if(ibyr.le.1962) penpct=.5
-      elseif(law.ge.2025) then 
+      elseif(law.eq.2025) then 
          if(ibyr.le.1966) penpct=.75
+      elseif(law.ge.2026) then
+c MCL 206.30(10)(d): 2026+ everyone, up to the (1)(f)(iv) maximum
+         penpct=1
       endif
       penlim=penpct*pended(law)*d(7)
       penex=min(penlim,pension)
@@ -750,9 +778,9 @@ c Tier 1; the joint-return cap is double; the Michigan standard
 c deduction for Tier 2/3 at age 67 is a separate alternative and the
 c taxpayer takes the larger. Years after the last table year use the
 c last cap without indexing.
-c Caps are pended() from 23mi77.for (1994-2025).
+c Caps are pended() from 23mi77.for (1994-2025); 2026 from Form 446.
       implicit double precision (a-h,o-z)
-      parameter(ifirst=1994,ilast=2025)
+      parameter(ifirst=1994,ilast=2026)
       dimension cap(ifirst:ilast)
       data cap/
      &        13125.0d0,  30945.0d0,  31920.0d0,  32880.0d0,
@@ -762,7 +790,7 @@ c Caps are pended() from 23mi77.for (1994-2025).
      &        45842.0d0,  47309.0d0,  48302.0d0,  49027.0d0,
      &        49811.0d0,  49861.0d0,  50509.0d0,  51570.0d0,
      &        52808.0d0,  53759.0d0,  54404.0d0,  56961.0d0,
-     &        61518.0d0,  64840.0d0,  65897.0d0/
+     &        61518.0d0,  64840.0d0,  65897.0d0,  67610.0d0/
 
       subtr=0d0
       if(pension.le.0d0) return

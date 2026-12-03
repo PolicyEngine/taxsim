@@ -234,12 +234,6 @@ c 2025 propterty tax credit - Table 1, table A, table B
       data pmaxyng/5000,75, 9000,70, 14000,60, 18000,50,
      & 1d20,1d20/   
 
-c Child and dependent credit Table 10 of IT-216 instructions
-      dimension chcra(3,9)
-      data chcra/
-     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
-     & 50000,1.033,1.000,  55000,1.162,0.863,  60000,0.927,0.601,
-     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
 
       logical oldt,olds,in
       dimension ptaba(2,8)
@@ -407,34 +401,10 @@ c 2021 NYS eic for individuals with No Qualifying Children
       earncr = max(0.0d0,.3d0*eitc-min(hcred,max(0d0,taxbc)))
 
 c Child and Dependent Care Credit
-      do index=1,9
-         ii=index
-         if(agi.lt.chcra(1,index)) exit
-      enddo
-      if(ii.eq.1) then
-         percen=1.1
-      elseif(ii.eq.9) then
-         percen=.2
-      else
-         range=chcra(1,ii)-chcra(1,ii-1)
-         delta=chcra(2,ii)-chcra(3,ii)
-         excess=agi-chcra(1,ii-1)
-         ratio=excess/range
-         percen=chcra(2,ii)-excess*delta/range
-      endif
-c New York child and dependent care credit: phase-down formula
-c Source: N.Y. Tax Law §606(c)(1), (1-a), (1-b), Claude Code
-      if(law.ge.2018) then
-          if(agi.ge.50000.and.agi.lt.55000.) then
-            percen = percen*1.1682d0
-          else if(agi.ge.55000.and.agi.lt.60000.) then
-            percen = percen*1.2733d0
-          else if(agi.ge.60000.and.agi.lt.65000.) then
-            percen = percen*2.322d0
-          else if(agi.ge.65000.and.agi.lt.150000.) then
-            percen = percen*3.d0
-          endif
-      endif
+c IT-216 line 13: decimal from the NYS child and dependent care
+c credit limitation table (the table includes the 606(c)(1-b)
+c factors, so no further multiplier is applied)
+      percen=pnycdc(agi)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -718,3 +688,35 @@ c          write(*,*)3,rated*100,brkd,save
 2      format(e8.1,',',f5.2,',',i7,',')
        stop
        end
+
+      double precision function pnycdc(agi)
+c IT-216 (2018-2025) line 13, "New York State child and dependent
+c care credit limitation table" in the instructions: $25,000 or
+c less 1.100; 25,000-40,000 falls to 1.001; 40,000-50,000 1.000;
+c 50,000-55,000 1.162 to 0.863; 55,000-60,000 0.927 to 0.601;
+c 60,000-65,000 1.070 to 0.476; 65,000-150,000 0.600; over
+c 150,000 0.200. Linear between the nodes (the table uses $200
+c steps).
+      implicit double precision(a-h,o-z)
+      dimension chcra(3,10)
+      data chcra/
+     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
+     & 40000,1.033,1.000,  50000,1.000,1.000,
+     & 55000,1.162,0.863,  60000,0.927,0.601,
+     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
+      do index=1,10
+         ii=index
+         if(agi.lt.chcra(1,index)) exit
+      enddo
+      if(ii.eq.1) then
+         pnycdc=1.1
+      elseif(ii.eq.10) then
+         pnycdc=.2
+      else
+         range=chcra(1,ii)-chcra(1,ii-1)
+         delta=chcra(2,ii)-chcra(3,ii)
+         excess=agi-chcra(1,ii-1)
+         pnycdc=chcra(2,ii)-excess*delta/range
+      endif
+      return
+      end

@@ -157,7 +157,7 @@ c tax rates for NY State Tax
      & 50000.d0,.5d0,1.d20,.25d0/
 
       dimension chcrm(0:6)
-      data chcrm/0,3000,6000,75000,8500,9000,9500/
+      data chcrm/0,3000,6000,7500,8500,9000,9500/
       
 c Itemized deduction limitation 
 c beginning of new supplementary tax parameters for 2021+
@@ -1373,14 +1373,17 @@ c beginning with tax year 1996
          endif   
          chcr = c(176)*percen*c(73)
       elseif(law.ge.2006) then
-         if(law.ge.2021) then 
-            phaseout=.01*ceil((agi-13000)/2000)
-            chr=max(.20d0,.35d0-phaseout,0d0)
+         if(law.ge.2018) then 
+c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
+c less .01 for each $2,000 or part over $15,000, not below .20
+            phaseout=.01*ceil((c(2)-15000)/2000)
+            chr=max(.20d0,min(.35d0,.35d0-phaseout))
          endif
          if(law.le.2017) then 
             ndep=min(d(207),2d0)
          elseif(law.ge.2018) then 
-            ndep=min(d(207),6d0)
+c IT-216 line 5: 9,000 if five or more qualifying persons
+            ndep=min(d(207),5d0)
          endif        
          chcrmax=chcrm(ndep)
          chcrmin=min(c(205),d(64))
@@ -1390,8 +1393,8 @@ c beginning with tax year 1996
          if(law.le.2017) then 
             frac=twn(1.1d0-.0000225d0*excess,0d0,.9d0)
          else
-            if(agi.ge.65000.and.agi.le.150000) frac=.6
-            if(agi.gt.150000) frac=.2
+c IT-216 line 13: NYS child and dependent care credit limitation table
+            frac=pnycdc(agi)
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
       endif           

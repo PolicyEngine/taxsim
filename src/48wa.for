@@ -46,7 +46,9 @@ c https://github.com/PolicyEngine/policyengine-us/issues/7398
       mst=int(d(7))
 c The WFTC income limit (eicok below) must not skip the capital gains
 c tax (RCW 82.87.040) or leave statax unset from the previous record.
-      eicok=c(179).lt.dy(lim).and.agi.lt.wftca(ndep,mst,law)
+c Federal EITC eligibility includes the 26 USC 32(i) investment income
+c limit for the tax year (dy(law)); lim was never set.
+      eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
       if(law.ge.2022.and.eicok) then
          call eicage(2022,d,eicf)
          okt=in(int(d(205)),25,64).or.d(8).gt.0.or.d(9).gt.0

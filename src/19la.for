@@ -280,19 +280,24 @@ c Premium Tax Credit -- form 8962 for yours 2014+
       dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
       double precision  iramaxa(2024:last)
       dimension buslima(2021:last)
-      data buslima/262000,270000,289000,305000,313000,313000/
+c 461(l)(3)(A)(ii)(II); 2026 re-based to 2024 by P.L. 119-21
+c sec. 70601(b), Rev. Proc. 2025-32 sec. 4.31: $256,000
+      data buslima/262000,270000,289000,305000,313000,256000/
       data iramaxa/6500d0,7000d0,7500d0/                                                             
 
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
       double precision life,hope,newcr                                          
       integer dyr,sepret,amtage(1990:last)                                   
       logical in,agevars,depvars,isexe,ispuf,x12yn
-      dimension topbrka(3,2024:last)
+      dimension topbrka(4,2024:last)
       dimension zbrmina(2024:last)
       data zbrmina/1300,1350,1350/                                                          
 
-      data topbrka/518900,583750,551350,533400,600050,266750,
-     6             545500,613700,579600/                                     
+c Form 6251 Part III line 25 (single, joint, head of household,
+c separate); Rev. Proc. 2023-34, 2024-40, 2025-32 sec. .03
+      data topbrka/518900,583750,551350,291850,
+     5             533400,600050,566700,300000,
+     6             545500,613700,579600,306850/
       namelist/qbinml/ptsst,ptfica,ptinc,ptstrt,ptexcs,perc,ptlim
      & ,ptded,taxinc
       namelist/nml2/ideps,chcmax,precrd,cphase,excess,xlin10,
@@ -324,9 +329,10 @@ c apov alaska, hpov hawaii
       data phctcm/9*400000.d0/                                                  
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
+c 199A(e)(2) threshold; 2026: Rev. Proc. 2025-32 sec. 4.26
       data phin/
-     4   191950.d0,197300d0,201800d0,                                                                
-     4   383900.d0,394600d0,402200d0/                   
+     4   191950.d0,197300d0,201750d0,                                                                
+     4   383900.d0,394600d0,403500d0/                   
 
 c https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
 c excess taxable income abovewhich the 28 percent tax rate applies is:          
@@ -344,13 +350,16 @@ c Lifetime Learning Credit Form 8863
       data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,         
      &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,         
      &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0,         
-     &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,5*8200.d0/                       
+     &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,4*8200.d0,
+c 2026: Rev. Proc. 2025-32 sec. 4.11, earned income plus $9,750
+     &       9750.d0/
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
      &        66650.d0,    68500.d0,    70100.d0/                  
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
+c 2026: complete phase-out, Rev. Proc. 2025-32 sec. 4.10
       data amtsep/                                                              
-     4       875950.d0,   900500.d0,   920900.d0 /                               
+     4       875950.d0,   900500.d0,   640200.d0 /                               
 
       data amtage /16*14,2*18,10*24,9*0/                                        
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
@@ -443,6 +452,21 @@ c Form 461 Limitation on business losses
       else
          busallow=businc
          busdis=0
+      endif
+c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
+c part of the 461(l) excess business loss (Form 461 line 16) that
+c falls on the Schedule E losses in net investment income is not a
+c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
+c the excess in proportion to the Schedule E losses (each item) over
+c all business losses (each Schedule C and Schedule E item), as law87
+      eblnii=0
+      if(busdis.gt.0.and.extnd(86).eq.0) then
+         eblinv=max(0d0,-d(79))+max(0d0,-d(213))
+         eblbus=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
+     &         +max(0d0,-d(77))+max(0d0,-d(78))+eblinv
+     &         +max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &         +max(0d0,-d(21))
+         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
       endif
       d17 = d(17)+d(211)+d(214)+d(212)+d(215)
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
@@ -631,7 +655,13 @@ c and Personal property taxes are now capped at $10K on Sch A
       endif
       sttax=d(51)+max(d52,d(50))+d(54)
       salt=sttax 
-      if(lawyr.ge.2025) then 
+c 2026+: 164(b)(7)(B), P.L. 119-21 sec. 70120(b): the applicable
+c limitation amount less 30% of MAGI over $505,000 (half the threshold
+c and half the limit for a separate return), not below $10,000
+      if(lawyr.ge.2026) then
+         excess=max(0d0,agix-505000d0/sepret)
+         stxlim=max(10000d0,saltlimf(lawyr)-.3d0*excess)/sepret
+      elseif(lawyr.ge.2025) then 
          excess=twn(agix-500000d0,0d0,100000d0)
          po=excess*30000d0/100000d0
          stxlim=(saltlimf(lawyr)-po)/sepret
@@ -674,7 +704,19 @@ c  Itemized Deductions
         zbr=max(0d0,min(zbr,max(zbrmina(law),earned+450)))
       endif
  
-      excess=deduc-zbr
+c 2026+ section 68 as amended by P.L. 119-21 sec. 70111: itemized
+c deductions less 2/37 of the lesser of the itemized deductions or
+c taxable income (without section 68, plus the itemized deductions)
+c over the start of the 37% bracket (Schedule A line 18). For the
+c choice of the standard deduction the QBI deduction is ignored.
+      top37=0d0
+      ded68=deduc
+      if(lawyr.ge.2026) then
+         top37=filing(mstat,640600.,768700.,640600.,384350.)
+     &    *xndx/xndxa(2026)
+         ded68=deduc-2d0/37d0*min(deduc,max(0d0,agi-addsen-top37))
+      endif
+      excess=ded68-zbr
       if(int(d(4)).eq.-1) then
          taxin1=agi-deduc
          cded=1
@@ -697,6 +739,7 @@ c Pass-Through Deduction (QBI)
         ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2026) ptstrt=201775.d0
         ptexcs =max(0d0,taxin1-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III. $75,000 ($150,000 joint) for
@@ -719,9 +762,28 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
+c 2026+ minimum deduction, 199A(i) as amended by P.L. 119-21 sec.
+c 70105(b): $400 if QBI from active (materially participating)
+c trades or businesses is at least $1,000; scorp is passive here
+        if(lawyr.ge.2026) then
+           qbiact=d(17)+d(211)+d(214)-sebus+(ptsst-sesst)*(1d0-perc)
+           if(qbiact.ge.1000d0) ptded=max(ptded,400d0)
+        endif
          
 c Taxinc
         taxinc=max(0d0,taxin1-ptded-addsen)
+c section 68 reduction with taxable income net of the QBI deduction
+c (199A(e)(1): QBI deduction figured without regard to section 68)
+        red68=0d0
+        if(lawyr.ge.2026.and.cded.gt.0) then
+           red68=2d0/37d0*min(deduc,
+     &           max(0d0,taxin1+deduc-ptded-addsen-top37))
+           deduc=deduc-red68
+           taxinc=max(0d0,taxin1+red68-ptded-addsen)
+        endif
+c c227: section 68 reduction, for states that start from the
+c federal itemized deductions "limited and reduced" by the IRC
+        c227=red68
 c Zero intermediate itemizations if taking standard deduction                                        
       if(cded.eq.0) then                   
          deduc= 0.                                                              
@@ -803,6 +865,18 @@ c  no regular tax, only amt
 c AMT Exclusion Base Phaseout                                                   
       phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
      & *xndx/xndxa(2024)                                                       
+      amtpor=.25d0
+c 2026+: 55(d)(4) as amended by P.L. 119-21 sec. 70107: exemption
+c Rev. Proc. 2025-32 sec. 4.10 (Form 6251 line 5); phase-out starts at
+c $1,000,000 joint, $500,000 others, rate 50% (Exemption Worksheet
+c lines 1, 3 and 5)
+      if(lawyr.ge.2026) then
+         excl = filing(mstat,90100.,140200.,90100.,70100.)
+     &    *xndx/xndxa(2026)
+         phase = filing(mstat,500000.,1000000.,500000.,500000.)
+     &    *xndx/xndxa(2026)
+         amtpor=.5d0
+      endif
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
       xitamt = deducp - sttax                                              
@@ -833,7 +907,8 @@ c need to be adjusted
 c "d start here for update
 c Separate return: additional income 1990 +                                     
       if(sepret.eq.2) then
-         alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))    
+c 2026+: 50% of line 4 over $640,200 (Form 6251 instr. line 4)
+         alminy = alminy + min(almspr,amtpor*max(0.0d0,alminy-amtsp))
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
@@ -841,7 +916,7 @@ c QBI deduction starts in 2018
       alminy=max(0.0d0,alminy-ptded)                         
       pref = max(0.0d0,addprf-zbr)                                              
 c Exclusion Phase-out                                                           
-      phaout = .25*max(0.0d0,alminy-phase)                                      
+      phaout = amtpor*max(0.0d0,alminy-phase)
       exclnt = max(0.0d0,excl-phaout)                                           
       nagep = amtage(lawyr)                                                 
       if(d(105).gt.0.0d0) then                                              
@@ -912,9 +987,11 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(mstat.eq.4) then 
+         if(nfile.eq.3) then 
             topbrk=topbrka(3,lawyr)
-         elseif(mstat.eq.2) then 
+         elseif(sepret.eq.2) then 
+            topbrk=topbrka(4,lawyr)
+         elseif(nfile.eq.2) then 
             topbrk=topbrka(2,lawyr)
          else
             topbrk=topbrka(1,lawyr)
@@ -975,16 +1052,37 @@ c Child care credit
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
-      chr = .01*max(20.0d0,35d0-chcrsub) 
-      if(int(extnd(88)).eq.1) chr=real(int((chr+.0001)*100))/100d0 
+      chr = .01*max(20.0d0,35d0-chcrsub)
+c 2026+ applicable percentage, 21(a)(2) as amended by P.L. 119-21
+c sec. 70405(a): 50% less 1 point per $2,000 of AGI over $15,000
+c (not below 35%), then less 1 point per $2,000 ($4,000 joint) of
+c AGI over $75,000 ($150,000 joint) (not below 20%)
+      chcrs2=0d0
+      chstp2=filing(mstat,2000.,4000.,2000.,2000.)
+      if(lawyr.ge.2026) then
+         chcrs2=ceiling(max(0d0,agi-filing(mstat,75000.,150000.,
+     &      75000.,75000.))/chstp2)
+         chr = .01*max(20d0,max(35d0,50d0-chcrsub)-chcrs2)
+      endif
+      if(int(extnd(88)).eq.1) chr=real(int((chr+.0001)*100))/100d0
       chcr = chr*child
       chcrst = chcr
 
-c Indicator for Child Care Credit Phaseout!                                     
-      pchild = 0.                                                               
-      rchild=0.                                                                 
-      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0d0) pchild = 1.                            
-      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.                       
+c Indicator for Child Care Credit Phaseout!
+      pchild = 0.
+      rchild=0.
+      if(lawyr.ge.2026) then
+         if(chr.gt..35.and.chr.lt..5.and.chcr.gt.0d0) then
+            pchild = 1.
+            rchild = 100*.01*dagidw*child/2000.
+         elseif(chr.gt..2.and.chcrs2.gt.0.and.chcr.gt.0d0) then
+            pchild = 1.
+            rchild = 100*.01*dagidw*child/chstp2
+         endif
+      else
+      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0d0) pchild = 1.
+      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
+      endif
       chcr = max(0.0d0,1 - extnd(57))*chcr  
       rfchcr = 0                                                                
       if(extnd(73).gt.0) then                                                   
@@ -1248,7 +1346,7 @@ c Phase-out indicator for Almtax
       ralm = 0.                                                                 
       if(almtax.gt.0.and.d(105).ne.1) then                                   
          coeff=1.                                                               
-         if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
+         if(exclnt.gt.0.and.phaout.gt.0) coeff=1+amtpor
          if(alminc.lt.ltg) almrat = 0.                        
          ralm=coeff*almrat*100*dagidw                                           
          if(cded.gt.0) then                                                     
@@ -1389,7 +1487,7 @@ c when d213 is available, schede won't include d213.
 c  So leave only 'schede' then(06.18.2019)                                      
 c otherprop (rents, passive income) is net investment income, Form
 c 8960 line 4a, as in law87
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79))
+          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

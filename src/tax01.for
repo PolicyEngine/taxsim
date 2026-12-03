@@ -40,8 +40,25 @@
       common /newshr/comnew(255)                                                
       common /cgrt/ cgrat1,cgrate                                               
       dimension ibeg(3),toptab(24),tmrtab(24)              
+c 1(j)(5)(B) maximum zero rate and maximum 15% rate amounts
+c (single, joint, head of household, separate), Rev. Proc. 2022-38,
+c 2023-34, 2024-40 and 2025-32 sec. .03
+      dimension cg0a(2023:last,4),cg15a(2023:last,4)
+      data cg0a/ 44625d0, 47025d0, 48350d0, 49450d0,
+     &           89250d0, 94050d0, 96700d0, 98900d0,
+     &           59750d0, 63000d0, 64750d0, 66200d0,
+     &           44625d0, 47025d0, 48350d0, 49450d0/
+      data cg15a/492300d0,518900d0,533400d0,545500d0,
+     &           553850d0,583750d0,600050d0,613700d0,
+     &           523050d0,551350d0,566700d0,579600d0,
+     &           276900d0,291850d0,300000d0,306850d0/
       integer sepret                                                            
       at28 = 0.                                                                 
+c 2023+ capital gains rate amounts: published table, indexed after
+      icgs = 2+2*(sepret-1)
+      icgy = max(2023,min(lawyr,last))
+      cgx = 1d0
+      if(lawyr.ge.2023) cgx = xndx/xndxa(icgy)
       x2012 = 1.973                                                             
       x2013 = 2.0223                                                            
       nmax = 21                                                                 
@@ -368,7 +385,7 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 40000.d0                                   
           if(lawyr.eq.2021) brac15 = 40400.d0                                   
           if(lawyr.eq.2022) brac15 = 41675.d0   
-          if(lawyr.ge.2023) brac15 = 44625*xndx/xndxa(2023) 
+          if(lawyr.ge.2023) brac15 = cg0a(icgy,1)*cgx
       else if(nfile.eq.3) then                                                  
           brac15 = toptab(10)                                                   
           if(lawyr.ge.2013.and.lawyr.le.2017) brac15 = toptab(11)               
@@ -377,7 +394,7 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 53600.d0                                   
           if(lawyr.eq.2021) brac15 = 54100.d0                                   
           if(lawyr.eq.2022) brac15 = 55800.d0 
-          if(lawyr.ge.2023) brac15 = 59750*xndx/xndxa(2023)
+          if(lawyr.ge.2023) brac15 = cg0a(icgy,3)*cgx
       else                                                                      
           if(lawyr.le.2017) brac15 = toptab(3)/sepret                           
           if(lawyr.eq.2018) brac15 = 77200.d0/sepret                            
@@ -385,7 +402,7 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 80000.d0/sepret                            
           if(lawyr.eq.2021) brac15 = 80800.d0/sepret                            
           if(lawyr.eq.2022) brac15 = 83350.d0/sepret
-          if(lawyr.ge.2023) brac15 = (89250.d0/sepret)*xndx/xndxa(2023)         
+          if(lawyr.ge.2023) brac15 = cg0a(icgy,icgs)*cgx
       endif                                                                     
 c Capital Gain rates definition                                                 
       cgrat1 = .1*cgmul                                                         
@@ -581,7 +598,7 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 441450.d0                                   
           if(lawyr.eq.2021)topbrk = 445850.d0                                   
           if(lawyr.eq.2022)topbrk = 459750.d0 
-          if(lawyr.ge.2023)topbrk = 492300*xndx/xndxa(2023)
+          if(lawyr.ge.2023) topbrk = cg15a(icgy,1)*cgx
         else if(nfile.eq.3) then                                                
           if(lawyr.le.2017)topbrk = toptab(15)                                  
           if(lawyr.eq.2018)topbrk = 452400.d0                                   
@@ -589,7 +606,7 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 469050.d0                                   
           if(lawyr.eq.2021)topbrk = 473750.d0                                   
           if(lawyr.eq.2022)topbrk = 488500.d0
-          if(lawyr.ge.2023)topbrk = 523050*xndx/xndxa(2023)                     
+          if(lawyr.ge.2023) topbrk = cg15a(icgy,3)*cgx
         else                                                                    
           if(lawyr.le.2017)topbrk = toptab(7)/sepret                            
           if(lawyr.eq.2018)topbrk = 479000.d0/sepret                            
@@ -597,7 +614,7 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 496600.d0/sepret                            
           if(lawyr.eq.2021)topbrk = 501600.d0/sepret                            
           if(lawyr.eq.2022)topbrk = 517200.d0/sepret
-          if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/xndxa(2023)         
+          if(lawyr.ge.2023) topbrk = cg15a(icgy,icgs)*cgx
         endif                                                                   
         if(taxin9.gt.topbrk) then                                               
            addtax = .05*cglong                                                  

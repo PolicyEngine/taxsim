@@ -285,7 +285,23 @@ c (Form 1040 Schedule 1 lines 3 and 5)
             busdis=0
          endif
       endif
-      ti = d(11)+divall+d(14)+d(20)+                             
+c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
+c part of the 461(l) excess business loss (Form 461 line 16) that
+c falls on the Schedule E losses in net investment income is not a
+c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
+c the excess in proportion to the Schedule E losses (each item) over
+c all business losses (each Schedule C and Schedule E item).
+      eblnii=0
+      if(busdis.gt.0.and.extnd(86).eq.0) then
+         eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
+     &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
+     &         +max(0d0,-d(213))
+         eblbus=eblinv+max(0d0,-(d(17)-d(216)+d(211)))
+     &         +max(0d0,-(d(216)+d(214)))
+     &         +max(0d0,-d(212))+max(0d0,-d(215))
+         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
+      endif
+      ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
      & d(21)+d(24)+d(19)+d(224)
       ti=ti+busallow 
@@ -2013,7 +2029,7 @@ c  So leave only 'schede' then(06.18.2019)
                dinc=max(0.0d0,d(14)+d(12)+capgn)
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
-               if(extnd(31).eq.0)dinc=dinc+schede
+               if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted  

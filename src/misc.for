@@ -836,7 +836,8 @@ c 0 dependents
       double precision function saltlimf(law)
       parameter(last=2026)
       dimension saltlim(2018:last)
-      data saltlim/7*10000d0,2*40000d0/
+c 164(b)(7)(A) as added by P.L. 119-21 sec. 70120(b): 2026 $40,400
+      data saltlim/7*10000d0,40000d0,40400d0/
       logical in
       if(in(law,2018,last)) then
         saltlimf=saltlim(law)

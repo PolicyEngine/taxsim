@@ -2,7 +2,7 @@
 c 2024 rates https://www.kiplinger.com/state-by-state-guide-taxes/nebraska
 c guessed cred,st,addst,aif14
       implicit double precision (A-H,O-Z)     
-      parameter(last=2025,las=1)                                  
+      parameter(last=2026,las=2)                                  
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -74,7 +74,9 @@ c Nebraska Personal Exemption Credit form 1040N page 2 in 2022
      &            97.d0,   99.d0, 101.d0, 103.d0, 106.d0,  111.d0,              
      &           113.d0,2*118.d0, 120.d0, 123.d0, 126.d0,  128.d0,              
      &           130.d0,  131.d0, 132.d0, 134.d0, 137.d0,  140.d0,              
-     &           142.d0,  146.d0, 157.d0, 166.d0, 171d0/
+     &           142.d0,  146.d0, 157.d0, 166.d0, 2*171d0/
+c netax77 runs only through law 2023 (see netax); the 2026 entries
+c of cred, st and addst repeat 2025 so the arrays fill to last.
 c Standard deduction from page 1 of tax form in 2022                                                        
       data st/                                                                  
      8          6750.d0,13500.d0, 9900.d0,                                      
@@ -84,7 +86,8 @@ c Standard deduction from page 1 of tax form in 2022
      2          7350.d0,14700.d0,10750.d0,                                      
      3          7900d0,15800d0,11600d0,
      4          8350d0,16700d0,12250d0,
-     5          8600d0,17200d0,12600d0/
+     5          8600d0,17200d0,12600d0,
+     6          8600d0,17200d0,12600d0/
 
 c calculate from first difference of stdded with 1 or 0 boxes checked
       data addst/                                                               
@@ -95,7 +98,8 @@ c calculate from first difference of stdded with 1 or 0 boxes checked
      2          1700.d0,1400.d0,1700.d0,                                        
      3          1850d0,1500d0,1850d0,
      4          1950d0,1581d0,1950d0,
-     5          2000d0,1600d0,2000d0/
+     5          2000d0,1600d0,2000d0,
+     6          2000d0,1600d0,2000d0/
                                                                            
 c     the fractions below are multiplied by a primary rate, contained           
 c       in the adj array                                                        
@@ -974,7 +978,7 @@ c only for comparison -- should be the last line before return
 
       subroutine netax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)     
-      parameter(last=2025,las=1)                                  
+      parameter(last=2026,las=2)                                  
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -991,28 +995,41 @@ c only for comparison -- should be the last line before return
       dimension tabh(2,4,2024:last),tabj(2,4,2024:last)                      
 
 c Nebraska Personal Exemption Credit form 1040N page 2 in 2022                     
-      data cred/ 166.d0, 171d0/
+c 2026: $176, draft 2026 Form 1040N line 18 (Neb. Rev. Stat.
+c 77-2716.01(1)(b), CPI-U indexed)
+      data cred/ 166.d0, 171d0, 176d0/
 
 c Standard deduction from page 1 of tax form in 2022                                                        
       data st/                                                                  
      4          8350d0,16700d0,12250d0,
-     5          8600d0,17200d0,12600d0/
+     5          8600d0,17200d0,12600d0,
+c 2026: draft 2026 Form 1040N line 6
+     6          8850d0,17700d0,12950d0/
 
 c calculate from first difference of stdded with 1 or 0 boxes checked
+c 2026: 77-2716.01(3) $1,600 single/HOH, $1,300 married, indexed by
+c CPI-U (12 months to Aug 2025 over 12 months to Aug 2017 = 1.31149),
+c rounded down to $50; same factor gives the line 6 amounts above.
       data addst/                                                               
      4          1950d0,1600d0,1950d0,
-     5          2000d0,1650d0,2000d0/
+     5          2000d0,1650d0,2000d0,
+     6          2050d0,1700d0,2050d0/
                                                                            
 c https://ne-us.icalculator.com/income-tax-rates/2025.html
+c 2026: draft 2026 Tax Calculation Schedule (8-460-2026); rates three
+c and four are both 4.55% in 2026 (Neb. Rev. Stat. 77-2715.03(2)).
       data tabs/
      4 3900,2.46d0,23370,3.51d0,37670,5.01d0,1d20,5.84d0,
-     5 4030,2.46d0,24120,3.51d0,38870,5.01d0,1d20,5.2d0/
+     5 4030,2.46d0,24120,3.51d0,38870,5.01d0,1d20,5.2d0,
+     6 4130,2.46d0,24760,3.51d0,39900,4.55d0,1d20,4.55d0/
       data tabj/
      4 7790,2.46d0,46760,3.51d0,75340,5.01d0,1d20,5.84d0,
-     5 8040,2.46d0,48250,3.51d0,77730,5.01d0,1d20,5.20d0/
+     5 8040,2.46d0,48250,3.51d0,77730,5.01d0,1d20,5.20d0,
+     6 8250,2.46d0,49530,3.51d0,79800,4.55d0,1d20,4.55d0/
       data tabh/
      4 7270,2.46d0,37400,3.51d0,55850,5.01d0,1d20,5.84d0,
-     5 7510,2.46d0,38590,3.51d0,57630,5.01d0,1d20,5.2d0/
+     5 7510,2.46d0,38590,3.51d0,57630,5.01d0,1d20,5.2d0,
+     6 7700,2.46d0,39620,3.51d0,59160,4.55d0,1d20,4.55d0/
 
       dimension ssbdeda(3,2021:2023)
       data ssbdeda/ 
@@ -1105,7 +1122,14 @@ c $1,000 per child to $150,000. povertf counts additional persons.
          exc1=max(0d0,agi-15000d0)
          perc1=0
          perc2=0
-         perc1=max(28d0,35d0-ceil(exc1/2000d0))
+c 1040N line 42: percent of the federal credit under IRC 21. From
+c 2026 IRC 21(a)(2) (P.L. 119-21 sec. 70405) starts at 50%, less one
+c point per $2,000 over $15,000, not below 35%.
+         if(law.ge.2026) then
+            perc1=max(35d0,50d0-ceil(exc1/2000d0))
+         else
+            perc1=max(28d0,35d0-ceil(exc1/2000d0))
+         endif
          frac1=perc1/100d0
          exc2=max(0d0,agi-22000d0)
          perc2=max(30d0,100d0-10d0*ceil(exc2/1000d0))

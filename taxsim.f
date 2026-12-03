@@ -1,5 +1,5 @@
 c This is the fixed format Fortran-90 source code for TAXSIM 
-c as compiled 2026112217. It is copyright 2023 by NBER and
+c as compiled 2026120317. It is copyright 2023 by NBER and
 c Daniel Feenberg. Please do not pass along to other users.
 c Refer potential users to feenberg@nber.org for their own
 c copy.
@@ -3325,7 +3325,7 @@ c
       if(law.le.1986) then                                                      
 c AGI                                                                           
         totinc=d(11)+d(14)+d(12)+d(73)+d(74)+d(75)+           
-     &  d(77)-d(78)+d(21)+d(20)+d(23)+d(24)+d(19)+         
+     &  d(77)+d(21)+d(20)+d(23)+d(24)+d(19)+         
      &  xif(law.le.1982,d(71))+d(79)-d(80)+d(17)                    
         kghmax=2500.                                                            
         einc=d(17)+d(75)+d(79)-d(80)+d(24)+d(21)+             
@@ -3731,7 +3731,7 @@ c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)
         if(law.eq.1998) excl = filing(mst,42945.,57260.,42945.,28630.)          
         if(law.eq.1999) excl = filing(mst,44062.,58749.,44062.,29374.)          
         if(law.eq.2000) excl = filing(mst,45692.,60923.,45692.,30461.)          
-        if(law.eq.2001) excl = filing(mst,48114.,64152.,45692.,30461.)          
+        if(law.eq.2001) excl = filing(mst,48114.,64152.,45692.,32075.)          
         if(law.eq.2002) excl = filing(mst,48836.,65114.,48836.,32556.)          
         if(law.eq.2003) excl = filing(mst,49910.,66547.,49910.,33272.)          
         if(law.eq.2004) excl = filing(mst,51457.,68610.,51457.,34303.)          
@@ -3748,7 +3748,7 @@ c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)
         if(law.eq.2015) excl = filing(mst,65721.,87627.,65721.,43812.)          
         if(law.eq.2016) excl = filing(mst,67101.,89467.,67101.,44732.)          
         if(law.eq.2017) excl = filing(mst,68846.,91793.,68846.,45895.)          
-        if(law.eq.2018) excl = filing(mst,71531.,95373.,71531.,44685.)          
+        if(law.eq.2018) excl = filing(mst,71531.,95373.,71531.,47687.)          
         if(law.eq.2019) excl = filing(mst,73748.,98330.,73748.,49163.)          
         if(law.eq.2020) excl = filing(mst,74777.,99702.,74777.,49851.)          
         if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         
@@ -3890,6 +3890,10 @@ c no CA eitc for dependent returns
          call caeic2(d,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
          if(disqy.ge.dylim(law)) earncr = 0.
+      endif
+c no CA eitc for unmarried childless child
+      if(law.ge.2018) then 
+          if(d(8).eq.0.and.in(int(d(205)),1,17)) earncr=0
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
       if(law.ge.2019.and.((earncr.gt.0).or.(law.ge.2022))) then                     
@@ -7493,7 +7497,7 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
         call look(tab87,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.ge.1988.and.law.le.1999) then                                
         call look(tab88,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2000) then                                                
+       else if(law.eq.2000) then                                                
         call look(tab00,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.ge.2001.and.law.le.2004) then                                
         call look(tab01,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
@@ -7528,20 +7532,20 @@ c New in 2000 + earned income credit
       if(in(law,2000,2014)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         if(d(8).gt.0d0) earncr=reic(law)*c(59)
-      endif 
-c 2015+ special rule for childless people 
-      if(law.ge.2015.and.d(8).eq.0.d0) then                                  
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then 
-            if(in(law,2015,2020)) then
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)         
-            else if(law.eq.2021) then                                               
-               earncr=min(cr,.1530*earned)-.0848*max(0.0d0,agimax-ym)          
-            elseif(law.ge.2022) then 
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)        
+         if(numlt(19,d).gt.0) then 
+            earncr=reic(law)*c(59)
+         else                        ! if childless                                 
+            am = amaxd(law)                                                        
+            cr = crmaxd(law)                                                       
+            ym = ymaxd(law)
+            if(agimax.le.am) then 
+               if(in(law,2015,2020)) then
+                  earncr=min(cr,.0765*earned)-.0848*max(0d0,agimax-ym)         
+               else if(law.eq.2021) then                                               
+                  earncr=min(cr,.1530*earned)-.0848*max(0d0,agimax-ym)          
+               elseif(law.ge.2022) then 
+                  earncr=min(cr,.0765*earned)-.0848*max(0d0,agimax-ym)        
+               endif
             endif
          endif
 
@@ -7904,7 +7908,7 @@ c you are eligible for pcred
 
       if(d(8).gt.0d0) earncr=reic(law)*c(59)
 c 2015+ special rule for childless people 
-      if(d(8).eq.0.d0) then                                  
+      if(numlt(19,d).ge.0) then                                  
          am = amaxd(law)                                                        
          cr = crmaxd(law)                                                       
          ym = ymaxd(law)
@@ -36723,7 +36727,7 @@ c delete UTF-8 BOM
 99       continue
          nuse = i-1
       else      
-         write(*,*) 'TAXSIM: Version of  2026112217'
+         write(*,*) 'TAXSIM: Version of  2026120317'
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)
@@ -37982,7 +37986,7 @@ c
        end
       subroutine  cdates(cdatev)
       character(len=10) cdatev
-      cdatev="2026112217"
+      cdatev="2026120317"
       return
       end
 
@@ -38227,7 +38231,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &  (vars(1,ii+jj),int(x(ii+jj)),jj=0,j)
       enddo
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      
-      write(*,*) 'TAXSIM: Taxsimtest version of    : 2026112217'
+      write(*,*) 'TAXSIM: Taxsimtest version of    : 2026120317'
       endif
       if(idtl.eq.5) then 
         write(*,*)
@@ -38248,9 +38252,9 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
         write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
         write(*,7) ' 7. Dependent Ages         ',  
-     &     (int(x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(ii)),ii=43,42+int(x(7)))
         write(*,7) '    Birth years            ',
-     &     (int(x(2)-x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(2)-x(ii)),ii=43,42+int(x(7)))
         write(*,7) ' 8. #deps for CCC/CTC/EIC: ',  int(data(207)),
      &     int(data(208)),int(data(203))
         write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)
@@ -42062,7 +42066,8 @@ c Form 461 Limitation on business losses
       endif
       ti = d(11)+divall+d(14)+d(20)+                             
      & d(22)+d(23)+d(72)+capgn+                      
-     & d(21)+d(24)+d(19)+d(224)
+     & d(21)+d(24)+d(19)+d(224)+
+     & d(211)+d(212)+d(214)+d(215)
       ti=ti+busallow 
       if(lawyr.ne.2020) ti = ti + untax
 c  Keoughs & ira                                                                
@@ -44169,6 +44174,7 @@ c age variables available
       if(agevars) then 
          do i=43,52
             if(t(i).gt.0.and.t(i).lt.iage) numlt=numlt+1
+           write(*,*)'da',int(t(i)),i,iage,numlt
          enddo
 c depNN variables available
       elseif(depvars) then 
@@ -44498,7 +44504,7 @@ c2345678901234567890123456789012345678901234567890123456789012345678901234567890
 c keep space in comp date to protect it from m4 
       data comp date/1d0/
       if(nrec.eq.1) then
-         cdate='"cd'//'2026112217'//trim(adjustl(b(1:80)))//'"'
+         cdate='"cd'//'2026120317'//trim(adjustl(b(1:80)))//'"'
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -47496,7 +47502,7 @@ c
 
 
         program taxsim
-compilation date 2026112217
+compilation date 2026120317
       parameter(last=2025,las=1)
       implicit double precision(a-h,o-z)
       parameter(nx=55)

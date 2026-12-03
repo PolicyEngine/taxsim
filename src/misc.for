@@ -96,7 +96,7 @@
       subroutine crmarr124(d,c,taxinc,
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
-      parameter (last=2025,las=1)           
+      parameter (last=2026,las=2)           
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       
@@ -115,12 +115,14 @@ c  start of taxinc arrays  (M1MA Marriage Credit Table for Line 8)
       data ceil/ 25000.d0,  25680.d0,  26480.d0,2*28000.d0,29000.d0,            
      5  30000.d0,31000.d0,2*32000.d0,3*34000.d0,  35000.d0,36000.d0,            
      4 3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,40000d0,44000.d0,
-     4 2*44000.d0/                                
+     4 3*44000.d0/                                
 c Maximum of marriage credit                                                    
       data crmax1/  261.d0,  268.d0,276.d0,285.d0,290.d0,296.d0,303.d0,         
      &313.d0,325.d0,332.d0,2*347.d0,352.d0,361.d0,1370.d0,1393.d0,              
      &1415.d0,1421.d0,1433.d0,1462.d0,1508.d0,1533.d0,1548.d0,1596.d0,
-     3 1710d0,2*1802d0/                  
+c 2026: the M1MA table is not yet published; eam, ceil and crmax1
+c carry 2025 forward
+     3 1710d0,3*1802d0/                  
       mst = int(d(2))
 c 1999 - marriage credit - non refundable                                       
       crmar = 0.                                                                

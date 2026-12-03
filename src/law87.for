@@ -1615,7 +1615,8 @@ c and $200,000 for all other taxpayers, 440k and 240k for 2021
             ctcred=0 
             chcred=chcr1
           else
-             ctcred=precrd-reduc
+c CTC worksheet line 6: if line 5 is not less than line 1, no credit
+             ctcred=max(0d0,precrd-reduc)
              chcred=ctcred
           endif
          if(precrd.gt.0.and.precrd.lt.xlin10) then                              
@@ -1885,9 +1886,10 @@ c  of 10 percent of earned income in excess of $10,000
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
          if(lawyr.le.2017) then                                                  
-            chcr1 = min(precrd-chcred,tenpct)                                    
-            if(ideps.gt.2.and.tenpct.lt.precrd-chcred) then                           
-            chcr1=min(precrd-chcred,max(tenpct,max(0d0,ssmtax-earncr))) 
+c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
+            chcr1 = min(ctcred-chcred,tenpct)
+            if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
+            chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
          endif
          if(lawyr.ge.2018.and.lawyr.ne.2021.and.agix.le.cphase) then

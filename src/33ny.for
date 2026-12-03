@@ -460,11 +460,9 @@ c Empire State Child Tax Credit
       if(law.le.2024) then 
           call nyctc18(d,c,law,ctc)
       else
-          numkid4=numlt(4,d)
-          ctc4=1000*numkid4
-          numkid417=numlt(17,d)-numkid4
-          ctc417=333*numkid417
-          ctc=ctc4+ctc417
+c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
+c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
+          call nyctc(ctc,d,c,law,int(d(7)),agi)
       endif
 
 c Inflation Refund 

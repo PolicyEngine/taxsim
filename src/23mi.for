@@ -615,11 +615,16 @@ c      subtr=subtr*d(7)
 
       subtr = max(stded, penex)    ! "claim the most beneficial subtraction"
 
+c Schedule 1 dividend/interest/capital gains deduction for those born
+c before 1946 (line 26 in 2021, line 28 in 2024). Worksheet: limit
+c (single, doubled on a joint return) less the pension subtraction
+c and the amount used for the federal elderly credit; the deduction
+c is the smaller of that and the interest, dividends and gains, and
+c is added to the pension subtraction.
       if(iobyr.lt.1946) then 
-         if(oldded(law).gt.subtr) then 
-            capinc=d(12)+d(14)+c(6)
-            subtr=min(capinc,oldded(law))
-         endif
+         capinc=d(12)+d(14)+c(6)
+         divlim=max(0d0,oldded(law)*d(7)-subtr-c(54)/0.15d0)
+         subtr=subtr+max(0d0,min(capinc,divlim))
       endif
 c      subtr=subtr+c(79)
 c  Computation of Taxable Income and Tax

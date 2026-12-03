@@ -44,7 +44,8 @@ c https://github.com/PolicyEngine/policyengine-us/issues/7398
       earned=0
       ndep=min(numlt(19,d),3)
       mst=int(d(7))
-      if(agi.gt.wftca(ndep,mst,law)) return
+c The WFTC income limit (eicok below) must not skip the capital gains
+c tax (RCW 82.87.040) or leave statax unset from the previous record.
       eicok=c(179).lt.dy(lim).and.agi.lt.wftca(ndep,mst,law)
       if(law.ge.2022.and.eicok) then
          call eicage(2022,d,eicf)

@@ -9,7 +9,9 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
+c last=2026: 2026 entries repeat 2025; cotax77 runs only through
+c law 2021 (see the dispatch routine)
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -44,13 +46,19 @@ c DR 0104CN_2024
      5   15000,3273,  20000,3048,  25000,2823,  30000,2598, 
      &   35000,2373,  40000,2148,  45000,1923,  50000,1698, 
      &   55000,1473,  60000,1248,  65000,1023,  70000, 798, 
+     &   75000, 573,  80000, 348,  85000, 123,  1d20 ,   0,
+     6   15000,3273,  20000,3048,  25000,2823,  30000,2598,
+     &   35000,2373,  40000,2148,  45000,1923,  50000,1698,
+     &   55000,1473,  60000,1248,  65000,1023,  70000, 798,
      &   75000, 573,  80000, 348,  85000, 123,  1d20 ,   0/
-      data age5fatcj/10000d0,11000d0/
+      data age5fatcj/10000d0,2*11000d0/
  
       data ctca/
      4 25000d0,1200d0, 50000d0,600d0, 75000d0,200d0, 1d20,0d0,
      j 35000d0,1200d0, 60000d0,600d0, 85000d0,200d0, 1d20,0d0,
      5 26000d0,1200d0, 51000d0,600d0, 77000d0,200d0, 1d20,0d0,
+     j 36000d0,1200d0, 61000d0,600d0, 87000d0,200d0, 1d20,0d0,
+     6 26000d0,1200d0, 51000d0,600d0, 77000d0,200d0, 1d20,0d0,
      j 36000d0,1200d0, 61000d0,600d0, 87000d0,200d0, 1d20,0d0/
       data coctc/1500d0,1600d0/
 c single amount only - joint is just double
@@ -63,10 +71,12 @@ c single amount only - joint is just double
      4  53000d0,177d0,  105000d0,240d0, 166000d0,277d0,
      & 233000d0,323d0,  302000d0,350d0,     1d20,565d0,
      5  54000d0, 20d0,  110000d0, 26d0, 176000d0, 30d0,
+     & 250000d0, 36d0,  329000d0, 38d0,     1d20, 62d0,
+     6  54000d0, 20d0,  110000d0, 26d0, 176000d0, 30d0,
      & 250000d0, 36d0,  329000d0, 38d0,     1d20, 62d0/  
 
       data rate/22*.05,.0475,19*.0463,.045,.0455,.045,
-     2  2*.044d0,.0425d0,.044d0/
+     2  2*.044d0,.0425d0,2*.044d0/
 c source for 2023-4 reic is str 6dec2023page4 and 29may2024                                       
       data reic/.085d0,2*.1d0,13*0.d0,7*.1d0,.2d0,2*.5d0,las*.5d0/
       data ch96/25000.d0,.5d0,35000.d0,.3d0,60000.d0,.1d0,1.e20,0.d0/           
@@ -599,7 +609,7 @@ c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
       logical in,age55t,age55s,age65t,age65s
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       external tablki
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
@@ -630,6 +640,11 @@ c DR 0104CN_2024
      4 25000d0,1200d0, 50000d0,600d0, 75000d0,200d0, 1d20,0d0,
      j 35000d0,1200d0, 60000d0,600d0, 85000d0,200d0, 1d20,0d0,
      5 26000d0,1200d0, 51000d0,600d0, 77000d0,200d0, 1d20,0d0,
+     j 36000d0,1200d0, 61000d0,600d0, 87000d0,200d0, 1d20,0d0,
+c 2026 limits unchanged: DOR CTC/EITC FAQ "available for families with
+c adjusted gross income under $77,000" ($87,000 joint); C.R.S.
+c 39-22-129(4.5), (8) adjusts only if the rounded limit rises $1,000
+     6 26000d0,1200d0, 51000d0,600d0, 77000d0,200d0, 1d20,0d0,
      j 36000d0,1200d0, 61000d0,600d0, 87000d0,200d0, 1d20,0d0/
 
       data fat5pca/
@@ -640,8 +655,15 @@ c DR 0104CN_2024
      5   15000,3273,  20000,3048,  25000,2823,  30000,2598, 
      &   35000,2373,  40000,2148,  45000,1923,  50000,1698, 
      &   55000,1473,  60000,1248,  65000,1023,  70000, 798, 
-     &   75000, 573,  80000, 348,  85000, 123,  1d20 ,   0/
-      data fatagiadj/10000d0,11000d0/
+     &   75000, 573,  80000, 348,  85000, 123,  1d20 ,   0,
+c 2026: no FATC. C.R.S. 39-22-130(6)(f): adjustment factor "Less than
+c three percent, no credit is allowed"; LCS memo R26-322 (Mar 2026)
+c p.3: factor for FY 2026-27 is below 3%, FATC unavailable for 2026
+     6   15000,0,  20000,0,  25000,0,  30000,0,
+     &   35000,0,  40000,0,  45000,0,  50000,0,
+     &   55000,0,  60000,0,  65000,0,  70000,0,
+     &   75000,0,  80000,0,  85000,0,  1d20 ,0/
+      data fatagiadj/10000d0,2*11000d0/
 
       dimension fat616pca(2,16,2024:last)
       data fat616pca/
@@ -652,7 +674,12 @@ c DR 0104CN_2024
      5 15000,2455, 20000,2286, 25000,2117, 30000,1949, 
      & 35000,1780, 40000,1611, 45000,1442, 50000,1274, 
      & 55000,1105, 60000, 936, 65000, 767, 70000, 598, 
-     & 75000, 430, 80000, 261, 85000,  92,  1d20,   0/
+     & 75000, 430, 80000, 261, 85000,  92,  1d20,   0,
+c 2026: no FATC, C.R.S. 39-22-130(6)(f) (see fat5pca)
+     6 15000,0, 20000,0, 25000,0, 30000,0,
+     & 35000,0, 40000,0, 45000,0, 50000,0,
+     & 55000,0, 60000,0, 65000,0, 70000,0,
+     & 75000,0, 80000,0, 85000,0,  1d20,0/
 
       data coctc/1500d0,1600d0/
 c single amount only - joint is just double
@@ -663,11 +690,20 @@ c single amount only - joint is just double
      4  53000d0,177d0,  105000d0,240d0, 166000d0,277d0,
      & 233000d0,323d0,  302000d0,350d0,     1d20,565d0,
      5  54000d0, 20d0,  110000d0, 26d0, 176000d0, 30d0,
-     & 250000d0, 36d0,  329000d0, 38d0,     1d20, 62d0/  
+     & 250000d0, 36d0,  329000d0, 38d0,     1d20, 62d0,
+c 2026: no sales tax refund. LCS Sept 2026 forecast p.9: revenue "fell
+c short of the Referendum C cap by $175.9 million ... no refunds will
+c be paid to taxpayers for tax year 2026"
+     6 10*-1d20, 1d20,0d0/
 
-      data rate/2*.044d0,.0425d0,.044d0/
+c 2026: 4.40%, C.R.S. 39-22-104(1.7)(c); no 39-22-627 temporary
+c reduction since FY 2025-26 had no TABOR surplus (LCS Sept 2026)
+      data rate/2*.044d0,.0425d0,2*.044d0/
 c source for 2023-4 reic is str 6dec2023page4 and 29may2024                                       
-      data reic/.2d0,2*.5d0,las*.5d0/
+c 2026: 25%, C.R.S. 39-22-123.5(2.7)(c)(II)(C) "on or after January 1,
+c 2026, twenty-five percent"; (3.5)(c) increase needs an adjustment
+c factor of 3% or more (below 3% for 2026, LCS memo R26-322 p.3)
+      data reic/.2d0,3*.5d0,.25d0/
       mst = int(d(2))               
       sep = 1
       deduc=0.d0                                                                   
@@ -690,6 +726,12 @@ c Addback to taxable income
          deduc=max(c(3),c(24))
          dedadd=max(0d0,deduc-12000)
          if(mst.eq.2) dedadd=max(0d0,deduc-16000)
+c 2026: C.R.S. 39-22-104(3)(p.7)(I) (Proposition MM, Nov 2025):
+c deductions exceeding $1,000 single, $2,000 joint
+         if(law.ge.2026) then
+            dedadd=max(0d0,deduc-1000)
+            if(mst.eq.2) dedadd=max(0d0,deduc-2000)
+         endif
       else
          dedadd=0
       endif
@@ -815,7 +857,13 @@ c Colorado Child Care Credit 1996+ refundable
       endif
       x3=min(x2e,x2f)
       x4=c(02)
-      if(agi.le.60000) then
+      if(agi.le.60000.and.law.ge.2026) then
+c 2026: C.R.S. 39-22-119(1.7)(b): "seventy percent of the federal
+c credit allowed pursuant to section 21 ... calculated without regard
+c to the limitation imposed by section 26"; the low-income credit of
+c 39-22-119.5(3)(a) ends "before January 1, 2026"
+         chcr=.7d0*c(197)
+      elseif(agi.le.60000) then
          x5=c(197)
          x6=c(52)
          if(extnd(30).eq.6) then

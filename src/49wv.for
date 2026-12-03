@@ -4,7 +4,7 @@ c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in,aged
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -29,50 +29,51 @@ c      dimension altmin(1977:1998)
 c Social Security Benefits (IT140 line32 in 2022)
       data sspctlo/ .35d0,.65d0,3*1.d0,las* 1d0/
       data sspcthi/ .00d0,.00d0,3*0.d0,las*.65d0/
+c wvtax77 runs only through law 2021; 2026 entries repeat 2025
 c Homestead Excess Property Tax Credit 1 person
 c "determine if your income falls" in instructions
       data pbase /                                                              
      &    15600.d0, 2*16245.d0, 16335.d0,33510.d0,34470.d0,35010.d0,            
      &    35310.d0,  35640.d0,  36180.d0,36420.d0,37470.d0,38280.d0,            
-     &    38649.d0,  40770.d0,  43740d0,46102d0,46950/                                                             
+     &    38649.d0,  40770.d0,  43740d0,46102d0,2*46950/                                                             
 c Homestead Excess Property Tax Credit each additional person                                                 
       data pdep /                                                               
      &    5400.d0, 2*5610.d0, 5730.d0,11880.d0,12060.d0,12180.d0,               
      &    12480.d0,  12420.d0, 12540.d0,12960.d0,13260.d0,13440.d0,             
-     &    13620.d0,  14160.d0, 15420d0, 16253d0,16500/                                                           
+     &    13620.d0,  14160.d0, 15420d0, 16253d0,2*16500/                                                           
 c family tax credit tables (start of phaseout) from form it140
       data fcp1/10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0,            
      &          11490.0d0,11670.0d0,  11770.0d0,11880.0d0,12060.0d0,            
      &          12140.0d0,12490.0d0,  12760.0d0, 12880.d0,13590.d0,
-     3          14580d0, 15060d0,15650 /
+     3          14580d0, 15060d0,2*15650 /
       data fcp2/13690.0d0,14000.0d0,2*14570.0d0,14710.0d0,15130.0d0,            
      &          15510.0d0,15730.0d0,  15930.0d0,16020.0d0,16240.0d0,            
      &          16460.0d0,16910.0d0,2*17420.0d0,18310.d0,19720d0,
-     4          20440d0, 21150/ 
+     4          20440d0, 2*21150/ 
       data fcp3/17170.0d0,17600.0d0,2*18310.0d0,18530.0d0,19090.0d0,            
      &          19530.0d0,19790.0d0,  20090.0d0,20160.0d0,20420.0d0,            
      &          20780.0d0,21330.0d0,  21720.0d0,21960.0d0,23030.d0,
-     3          24860d0,25820d0,26650/                      
+     3          24860d0,25820d0,2*26650/                      
       data fcp4/20650.0d0,21200.0d0,2*22050.0d0,22350.0d0,23050.0d0,            
      &          23550.0d0,23850.0d0,  24250.0d0,24300.0d0,24600.0d0,            
      &          25100.0d0,25750.0d0,  26200.0d0,26500.0d0,27750.d0,
-     3          30000d0,31200d0,32150/                      
+     3          30000d0,31200d0,2*32150/                      
       data fcp5/24130.0d0,24800.0d0,2*25790.0d0,28170.0d0,27010.0d0,            
      &          27570.0d0,27910.0d0,  28410.0d0,28440.0d0,28780.0d0,            
      &          29420.0d0,36580.0d0,  30680.0d0,31040.0d0,32470.d0,
-     3          35140d0,36580d0,37650/   
+     3          35140d0,36580d0,2*37650/   
       data fcp6/27610.0d0,28400.0d0,2*29530.0d0,29990.0d0,30970.0d0,            
      &          31590.0d0,31970.0d0,  32570.0d0,32580.0d0,32960.0d0,            
      &          33740.0d0,34590.0d0,  35160.0d0,35580.0d0,37190.d0,
-     3          40280d0,41960d0,43150/                      
+     3          40280d0,41960d0,2*43150/                      
       data fcp7/31090.0d0,32000.0d0,2*33270.0d0,33810.0d0,34930.0d0,            
      &          35610.0d0,36030.0d0,2*36730.0d0,37140.0d0,38060.0d0,            
      &          39010.0d0,39640.0d0,            40120.0d0,41910.d0,
-     3          45420d0,47340d0,48650/                                
+     3          45420d0,47340d0,2*48650/                                
       data fcp8/34570.0d0,35600.0d0,2*37010.0d0,37630.0d0,38890.0d0,            
      &          39630.0d0,40090.0d0,2*40890.0d0,41320.0d0,42380.0d0,            
      &          43430.0d0,44120.0d0,            44660.0d0,46630.d0,
-     3          50560d0,52720d0,54150/                                
+     3          50560d0,52720d0,2*54150/                                
       data tab77/                                                               
      &      2000.0d0,  2.10d0,   4000.0d0,  2.3d0,  6000.0d0,  2.8d0,           
      2      8000.0d0,  3.20d0,  10000.0d0,  3.5d0, 12000.0d0,  4.0d0,           
@@ -123,8 +124,10 @@ c family tax credit tables (start of phaseout) from form it140
      &     60000.0d0,4.72d0,      1.e20,5.12d0,     
      4       10000d0,2.36d0,    25000d0,3.15d0,  40000d0,3.540d0,
      &       60000d0,4.72d0,       1d20,5.12d0/
+c wvtax77 runs only through law 2021; 2026 entries repeat 2025
       data tab25/
-     5 10000,2.22d0,25000,2.96d0,40000,3.33d0,60000,4.44d0,1d20,4.82d0/
+     5 10000,2.22d0,25000,2.96d0,40000,3.33d0,60000,4.44d0,1d20,4.82d0,
+     6 10000,2.22d0,25000,2.96d0,40000,3.33d0,60000,4.44d0,1d20,4.82d0/
 c "exemption allowance is" in instructions
       data xmp/6*600.0d0,700.0d0,3*800.0d0,38*2000.0d0,las*2000.d0/                      
       data surtax/ 1.090d0, 1.120d0, 1.060d0/                                   
@@ -370,7 +373,7 @@ c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in,aged
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -390,15 +393,18 @@ c guessed at fcp* pbase,ssperc,xmp
 c Social Security Benefits (IT140 line32 in 2022)
 c Homestead Excess Property Tax Credit 1 person
 c "determine if your income falls" in instructions
-      data pbase/40770, 43740,46102,46950/                                                             
+c 2026: 300 percent of the 2026 HHS poverty guideline (11-21-23(b)(2))
+      data pbase/40770, 43740,46102,46950,47880/
 c Homestead Excess Property Tax Credit each additional person                                                 
-      data pdep/14160, 15420, 16253,16500/                                                           
+      data pdep/14160, 15420, 16253,16500,17040/
 c family tax credit tables (start of phaseout) from form it140
+c 2026: 2026 HHS poverty guidelines (11-21-22a(a), 11-21-22b)
       data fcpa/
      2 13590,18310,23030,27750,32470,37190,41910,46630,
      3 14580,19720,24860,30000,35140,40280,45420,50560,
      4 15060,20440,25820,31200,36580,41960,47340,52720,
-     5 15650,21150,26650,32150,37650,43150,48650,54150/
+     5 15650,21150,26650,32150,37650,43150,48650,54150,
+     6 15960,21640,27320,33000,38680,44360,50040,55720/
 
       data tab/
      2      5000,3.00d0,  12500,4.00d0,  20000,4.5d0,
@@ -408,10 +414,14 @@ c family tax credit tables (start of phaseout) from form it140
      4      5000,2.36d0,  12500,3.15d0,  20000,3.54d0,
      &     30000,4.72d0,   1d20,5.12d0,
      5      5000,2.22d0,  12500,2.96d0,  20000,3.33d0,
-     &     30000,4.44d0,   1d20,4.82d0/
+     &     30000,4.44d0,   1d20,4.82d0,
+c 2026: SB 392 (2026), 11-21-4j(b), married filing separately table
+     6      5000,2.11d0,  12500,2.81d0,  20000,3.16d0,
+     &     30000,4.22d0,   1d20,4.58d0/
     
       dimension ssfraca(2,2021:last)
-      data ssfraca/.65,0, 1,0, 1,0, 1,.35, 1,.65/ 
+c 2026: 100 percent above the AGI limit, 11-21-12(c)(8)(E),(F)
+      data ssfraca/.65,0, 1,0, 1,0, 1,.35, 1,.65, 1,1/
 
 c "exemption allowance is" in instructions
       mst = int(d(2))                                                        

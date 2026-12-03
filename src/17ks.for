@@ -3,7 +3,7 @@
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       implicit double precision (A-H,O-Z)          
-      parameter(last=2025,las=1)                             
+      parameter(last=2026,las=2)                             
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -27,15 +27,16 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       logical in
       data pt/10*600.d0,18*700.d0,las*700.d0/                                              
       data prc/3*.45d0,14*.75d0,las*.75d0/                                                
+c kstax77 runs only through law 2022; 2026 entries repeat 2025
       data hyprc/16800.d0,2*17500.d0,17700.d0,18200.d0,18600.d0,                
      &           18900.d0,  19100.d0,19200.d0,19500.d0,19800.d0,                
      &           20300.d0,  20700.d0,20900.d0,22000.d0,23700d0,
-     4           24974d0,25380d0/                                  
+     4           24974d0,2*25380d0/                                  
       data prop/7*25001.d0,26301.d0,27001.d0,28001.d0,29101.d0,                 
      &              29701.d0,31301.d0,30801.d0,31201.d0,32401.d0,               
      &              32901.d0,33401.d0,34001.d0,34101.d0,34451.d0,               
      &              35000.d0,35700.d0,36300.d0,36600.d0,37750.d0,
-     3              40050d0,42212d0,43389d0/                        
+     3              40050d0,42212d0,2*43389d0/
       data hom08/                                                               
      &          6000.0d0, 1.0d0 , 7000.0d0, .96d0,  8000.0d0, .92d0,            
      &          9000.0d0,  .88d0,10000.0d0, .84d0, 11000.0d0, .80d0,            
@@ -55,7 +56,7 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
      &         21001.0d0,  .20d0,22001.0d0, .16d0, 23001.0d0, .12d0,            
      &         24001.0d0,  .08d0,    1.e20, .04d0/                              
       data aifit/.7d0,.65d0,4*.5d0,.75d0,5*1.d0,las*1.d0/                                
-      data aifstd/3*1.0d0,1.03d0,1.06/
+      data aifstd/3*1.0d0,1.03d0,2*1.06/
       data agimax/                                                              
      &           5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,                     
      &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,                     
@@ -97,7 +98,8 @@ c EIC rate 1998+
 c  tab24(limeinxyz,incomebracket,filetype,year)
       data tab24/ 
      4 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
-     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
+     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
+     6 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
       data ftabm/                                                               
      &            20000.0d0, 4.75d0, 35000.0d0,5.0d0, 45000.0d0, 8.5d0,         
      &                1.e20, 8.75d0/                                            
@@ -518,7 +520,7 @@ c partial refundability of eic is gotten wrong.
       subroutine kstax23(d,c,statax,law)                                  
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
-      parameter(last=2025,las=1)                             
+      parameter(last=2026,las=2)                             
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -530,18 +532,26 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
+c hyprc 2026: 120% of the 2026 HHS poverty guideline for two
+c persons (K.S.A. 79-32,263(b)), 1.2*21640
       data hyprc/  
-     3 23700d0,24974d0,25380d0/                                  
+     3 23700d0,24974d0,25380d0,25968d0/
+c prop is not read (homestead refund code is commented out below);
+c 2026 repeats 2025
       data prop/
-     3 40050d0,42212d0,43389d0/                        
-      data aifstd/1.0d0,1.03d0,1.03/
+     3 40050d0,42212d0,2*43389d0/
+c 2026: K.S.A. 79-32,119(c)(2) $3,605/$8,240/$6,180, not indexed
+      data aifstd/1.0d0,1.03d0,2*1.03/
 
       data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
 
 c  tab24(limeinxyz,incomebracket,filetype,year)
+c 2026: K.S.A. 79-32,110(a)(1)(B),(2)(B); no 79-32,110c reduction
+c for 2026 (KDOR Notice 25-06)
       data tab24/ 
      4 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
-     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
+     5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
+     6 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
 
       dimension hom08(2,22)
       data hom08/

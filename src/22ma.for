@@ -2,7 +2,7 @@
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -39,12 +39,13 @@ c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023
       dimension ctca(2021:last)
       dimension stthres(2023:last)
 
-      data stthres/1000000d0,1053750d0,1083150d0/
+c matax77 runs only through law 2021; 2026 repeats 2025.
+      data stthres/1000000d0,1053750d0,1083150d0,1083150d0/
       data ctca/240,240,310d0,440d0,las*440d0/
       data cbmax/385.d0, 790.d0, 810.d0, 820.d0, 850.d0, 870.d0, 900.d0,        
      &           930.d0, 960.d0, 970.d0, 980.d0,1000.d0,1030.d0,1050.d0,        
      &         2*1070.d0,1080.d0,1100.d0,1130.d0,1150.d0,1170.d0,               
-     2         1200.d0,2590d0,2729d0,2820d0/                                                       
+     2         1200.d0,2590d0,2729d0,2820d0,2820d0/                                                       
 c do not forget to change cbmax,hymax(s),(m),(h) for years 2022 and 23          
       data povert/12760.d0,4*12880.d0/                                          
       data uithrs/5*10200.d0/                                                   
@@ -53,7 +54,7 @@ c hymax[shm] from Schedule CB
      &   46000.d0,48000.d0,49000.d0,2*51000.d0,52000.d0,                        
      &   53000.d0,55000.d0,56000.d0,3*57000.d0,                                 
      8   58000.d0,60000.d0,61000.d0,62000.d0,64000d0,69000d0,
-     4   72000d0,75000d0/                                 
+     4   72000d0,75000d0,75000d0/                                 
       data hymaxh/51000.d0,53000.d0,54000.d0,55000.d0,56000.d0,                 
      &   58000.d0,60000.d0,62000.d0,2*64000.d0,65000.d0,                        
      &   67000.d0,69000.d0,70000.d0,2*71000.d0,72000.d0,                        
@@ -63,7 +64,7 @@ c hymax[shm] from Schedule CB
      &   70000.d0,72000.d0,74000.d0,2*77000.d0,78000.d0,                        
      &   80000.d0,82000.d0,84000.d0,85000.d0,2*86000.d0,                        
      8   88000.d0,90000.d0,92000.d0,93000.d0,96000d0,103000d0,
-     4  109000d0,112000d0/
+     4  109000d0,112000d0,112000d0/
 c                                                                               
       data eicr/4*.1d0,15*.15d0,3*.23d0,4*.3d0,2*.4d0,las*.4d0/                                 
       data txph/2*3400.0d0,4520.0d0,4065.0d0,7385.0d0,3*6800.0d0,               
@@ -95,14 +96,14 @@ c
       data sslim/5*1.e20, 2170.80d0, 42*2000.0d0,las*2000d0/                               
       data nts/                                                                 
      s  7*3000.0d0, 3600.0d0, 4400.0d0,  6000.0d0, 38*8000.0d0,
-     5  8000d0,                 
+     5  8000d0,8000d0,
      m  7*5000.0d0, 6100.0d0, 7200.0d0, 10000.0d0, 8*12000.0d0,
      m 11000.0d0,12120.0d0,11665.0d0,14965.0d0,3*14400.0d0,                     
      m 3*12700.0d0,13125.0d0,13550.0d0,13975.0d0,17*14400.0d0,
-     5 14400d0/                  
+     5 14400d0,14400d0/
       data tab89/ 12*.05d0, .05375d0,.0595d0,.0625d0,8*.0595d0,                 
      & .0585d0,0.056d0,10*.053d0,2*.0525d0,.052d0, .0515d0,3*.051d0,            
-     & .0505d0,5*.05d0,.05d0/                                                         
+     & .0505d0,5*.05d0,.05d0,.05d0/                                                         
 c   condition for receiving extra exemptions                                    
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -725,7 +726,7 @@ c rebate should be based on prior year tax
 c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -756,14 +757,20 @@ c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023
      & hymaxs(2022:last),hymaxh(2022:last),hymaxm(2022:last)                    
       dimension ctca(2022:last)
       dimension stthres(2023:last)
-      data stthres/1000000d0,1053750d0,1083150d0/
+c 2026: DOR Tax Rates page (upd. Dec 30, 2025): "Tax year 2026: For
+c income exceeding $1,107,750, there is an additional surtax of 4%."
+      data stthres/1000000d0,1053750d0,1083150d0,1107750d0/
+c 2026: G.L. c.62 s.6(x) "$440 for each such dependent"; s.6(h) "40
+c per cent"; s.3(B)(b) exemptions are at their caps $4,400/$8,800
       data ctca/240,310d0,440d0,las*440d0/
-      data cbmax/1200.d0,2590d0,2730d0,2820d0/                                                       
+c 2026: TIR 26-6 (11/17/2026) max credit $2,890; total income limits
+c $77,000 single, $96,000 head of household, $115,000 joint
+      data cbmax/1200.d0,2590d0,2730d0,2820d0,2890d0/                                                       
 c do not forget to change cbmax,hymax(s),(m),(h) for years 2022 and 23          
 c hymax[shm] from Schedule CB                                                                               
-      data hymaxs/64000d0, 69000d0, 72000d0,las* 75000d0/                                 
-      data hymaxh/80000d0, 86000d0, 91000d0,las* 94000d0/                                 
-      data hymaxm/96000d0,103000d0,109000d0,las*112000d0/
+      data hymaxs/64000d0, 69000d0, 72000d0, 75000d0, 77000d0/                                 
+      data hymaxh/80000d0, 86000d0, 91000d0, 94000d0, 96000d0/                                 
+      data hymaxm/96000d0,103000d0,109000d0,112000d0,115000d0/
 c                                                                               
       data eicr/.3d0,2*.4d0,las*.4d0/                                 
       data xmps  /3*4400.0d0,las*4400d0/                  

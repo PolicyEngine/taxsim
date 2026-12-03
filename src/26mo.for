@@ -1,7 +1,9 @@
 c property tax/renters credit needs examination.does it do renters right?
       subroutine motax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+c motax77 runs only through law 2021 (see motax); its 2026 entries
+c repeat 2025 so the arrays fill.
+      parameter(last=2026,las=2)
       namelist/mo26/seit,agit,seis,agis,seitot,aldt,alds,
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & rtf,stded,fsded,ficaded,taxt,taxs,
@@ -27,7 +29,7 @@ c property tax/renters credit needs examination.does it do renters right?
       data stdeda/
      1  12550,18800,1350,1350,  12950,19400,1750,1400,  
      3  13850,20800,1850,1570,  14600,21900,2000,1600,
-     5  15750,23625,2000,1600/
+     5  15750,23625,2000,1600,  15750,23625,2000,1600/
       
 
       data top19/3*5.4d0,5.3d0,4.95d0/
@@ -38,7 +40,7 @@ c maximum social security benefit amount
       data ssmax/ 32500.d0,3*33703.d0,34141.d0,35234.d0,                        
      &            35939.d0,36442.d0,2*36976.d0,37089.d0,                        
      &            37720.d0,38437.d0,39014.d0,39365.d0,
-     2            41373d0,44683d0,46381d0,47633d0/                          
+     2            41373d0,44683d0,46381d0,47633d0,47633d0/
       data aif92/                                                               
      &         1.0d0, 1.0525d0, 1.0845d0, 1.118d0,  1.147d0 ,                   
      &     1.17950d0, 1.2120d0, 1.2450d0, 1.266d0,  1.2895d0,                   
@@ -66,6 +68,8 @@ c maximum social security benefit amount
      4 1273d0,    0d0,2546d0,2d0,3819d0,2.5d0,5092d0,    3d0,
      & 6365d0,  3.5d0,7638d0,4d0,8911d0,4.5d0,  1d20, 4.80d0,
      5 1313d0,    0d0,2626d0,2d0,3939d0,2.5d0,5252d0, 3.00d0,
+     & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0,
+     6 1313d0,    0d0,2626d0,2d0,3939d0,2.5d0,5252d0, 3.00d0,
      & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0/
 
       data ztax/ 100.d0, 102.d0, 104.d0, 106.d0, 108.d0, 111.d0/
@@ -82,7 +86,7 @@ c This value is not used in code.
      7           6000.d0, 6324.d0,2*6621.6d0, 4486.d0,4624.d0,                  
      3           7049.d0, 7254.d0, 2*7347.d0, 7886.d0,7961.d0,                  
      9           8240.d0, 8537.d0,   8614.d0, 9114.d0,9933d0,
-     4          las*10469d0 /                                   
+     4          10469d0 /                                   
       data addm/ 12*500.d0,   36*2000.d0,las*2000.d0/
 c ymax,pmax from form MO-PTS                                       
       data ymax/   5*8500.d0, 2*10000.d0,  11000.d0,   11500.d0,                
@@ -464,7 +468,7 @@ c  changed for new accounting of prop tax
 
       subroutine motax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       namelist/mo/seit,agit,seis,agis,seitot,aldt,alds,
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & fedded,rtf,stded,fsded,ficaded,taxt,taxs,
@@ -487,15 +491,22 @@ c  changed for new accounting of prop tax
       dimension stdeda(4,2022:last)
 
       dimension disqa(2023:last)
-      data disqa/4050,4300,4400/
+c investment income limit on form MO-WFTC; RSMo 143.177 uses the
+c federal EITC as of 1/1/2021: 26 USC 32(i)(1) 2200 indexed from 1995
+c under 32(j). 2026 from the Rev. Proc. 2025-32 one-child earned
+c income amount 13020=6330*cola: 2200*cola=4524, down to 4500.
+      data disqa/4050,4300,4400,4500/
 
       data stdeda/
      2  12950,19400,1750,1400,  13850,20800,1850,1500,  
-     4  14600,21900,2000,1600,  15750,23625,2000,1600/
+     4  14600,21900,2000,1600,  15750,23625,2000,1600,
+c 2026 (not used: stded=c(3)) from Rev. Proc. 2025-32 sec. 4.14
+     6  16100,24150,2050,1650/
       
 c ssmax from MO-A part3 section A line 7
 c maximum social security benefit amount                                        
-      data ssmax/41373d0,44683d0,46381d0,47633d0/                          
+c ssmax is not used in motax22; 2026 repeats 2025 (no 2026 MO-A yet)
+      data ssmax/41373d0,44683d0,46381d0,47633d0,47633d0/                          
 
       data motab22/   111d0,0d0, 1121d0,1.5d0, 2242d0,2d0, 
      & 3363d0,2.5d0, 4484d0,3d0, 5605d0,3.5d0, 6726d0,4d0,
@@ -507,10 +518,16 @@ c maximum social security benefit amount
      4 1273d0,    0d0,2546d0,2d0,3819d0,2.5d0,5092d0,    3d0,
      & 6365d0,  3.5d0,7638d0,4d0,8911d0,4.5d0,  1d20, 4.80d0,
      5 1313d0,    0d0,2626d0,2d0,3939d0,2.5d0,5252d0, 3.00d0,
-     & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0/
+     & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0,
+c 2026 from Form 4282 (2026 withholding formula) p.12; RSMo 143.011.4
+c top rate stays 4.7 percent
+     6 1348d0,    0d0,2696d0,2d0,4044d0,2.5d0,5392d0, 3.00d0,
+     & 6740d0,  3.5d0,8088d0,4d0,9436d0,4.5d0,  1d20, 4.70d0/
 
 c ymax,pmax from form MO-PTS                                       
-      data ymax/27200.d0,2*30000d0,las*30000d0/
+c 2026: RSMo 135.030.1(1) as amended by HB 594 & 508 (2025), single
+c renter limit; the other 2026 limits are set below.
+      data ymax/27200.d0,3*30000d0,38200d0/
                            
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -703,8 +720,37 @@ c owners have preferences since 2008
       endif                                                                     
 c                                                                               
       ptcmax=min(d(51)+.2*d(160),750d0)                                
-
-      if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
+      if(law.ge.2026) then
+c 2026+ HB 594 & 508 (2025). RSMo 135.010(5): spouse exemption 5800
+c if the homestead was owned and occupied all year, else 2800.
+c RSMo 135.030.1(1): upper limits 38200/42200 single, 41000/48000
+c combined (renter/owner). 135.030.3(1): rent equivalent up to 1055,
+c total up to 1550, 1/16 percent per 495 from 0 to 2 percent.
+         hy1=d(159)-.0015d0
+         ymax1=ymax(law)
+         if(d(51).gt.0.and.d(160).eq.0) ymax1=42200d0
+         if(mst.eq.2) then
+            ymax1=41000d0
+            if(d(51).gt.0.and.d(160).eq.0) ymax1=48000d0
+            if(d(51).gt.0.and.d(160).eq.0) then
+               hy1=max(0d0,hy1-5800d0)
+            else
+               hy1=max(0d0,hy1-2800d0)
+            endif
+         endif
+         ptcmax=min(d(51)+min(.2d0*d(160),1055d0),1550d0)
+         if(hy1.gt.ymax1) ptcmax=0d0
+         if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
+            excessy=max(0.d0,hy1-base)
+            if(extnd(88).eq.1.) then
+               steps=ceiling(excessy/495d0)
+            else
+               steps=excessy/495d0
+            endif
+            poamt=min(.02d0,.0625d-2*steps)*hy1
+            pcred=max(0.d0,ptcmax-poamt)
+         endif
+      elseif(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
          excessy = max(0.d0, hy1 - base)
          step = 300.d0
          if(extnd(88).eq.1.) then 
@@ -717,12 +763,15 @@ c
       endif
       earncr=0
 
-      if(law.ge.2023.and.c(179).lt.disqa(law)) then 
+c disqa starts in 2023: test law first (no short circuit in Fortran)
+      if(law.ge.2023) then
+       if(c(179).lt.disqa(law)) then 
          if(law.eq.2023) then  
             earncr=min(statax,.1*c(59))
          elseif(law.ge.2024) then
             earncr=min(statax,.2*c(59))
          endif
+       endif
       endif
       credit = pcred+earncr                         
 c  changed for new accounting of prop tax                                       

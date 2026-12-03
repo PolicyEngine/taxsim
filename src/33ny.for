@@ -22,14 +22,17 @@
       else
           numkid=numlt(17,d)
       endif
-      a1=numkid*1000
-      a2=c(2)
+c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
+      a1=numfed*1000
+c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
+      a2=anint(c(2))
       a3=a3a(int(d(7)))
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return
 c      endif
-      a4=max(0d0,ceil(a2-a3)/1000)*1000
+c IT-213 Worksheet A line 4: increase the excess to the next multiple of $1,000
+      a4=max(0d0,dble(ceiling((a2-a3)/1000d0)))*1000d0
       a5=.05*a4
       a6=max(0d0,a1-a5)
       a7=c(52)+c(70)
@@ -77,6 +80,8 @@ c      endif
       endif
       f14=numkid
       f15=100*f14
+c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
+      if(a2.gt.a3) f15=0
       f16=max(f13,f15)
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)

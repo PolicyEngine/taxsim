@@ -1067,7 +1067,10 @@ c            agi24=agip*povert(1,2024)/povert(1,law)
             else
                pct=0d0
             endif
-            if(irow.le.23) then 
+c ORS 315.264(2) table: through 250-260% of poverty (row 22) the
+c under-3 column is 3-6 plus 2 and 6-13 is 3-6 less 3; at 260-280%
+c (row 23) under 3 and 3-6 are both 6 percent and 6-13 is 4 percent
+            if(irow.le.22) then 
                if(numlt(3,d).gt.0) then
                   pct=pct+2d0
                elseif(numlt(6,d).gt.0) then
@@ -1075,6 +1078,8 @@ c            agi24=agip*povert(1,2024)/povert(1,law)
                else
                   pct=pct-3d0
                endif
+            elseif(irow.eq.23) then
+               if(numlt(6,d).eq.0) pct=pct-2d0
             endif
             wfhdc=expens*pct/100d0
          endif

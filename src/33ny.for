@@ -598,6 +598,10 @@ c      if(int(extnd(30)).eq.133) write(*,nyctca)
       endif
       rba4=wkst(3,jj)
       bai5=wkst(4,jj)
+c Worksheets 1, 7 and 12, line 3: taxable income times the
+c worksheet rate (wkst(5,1), e.g. 6% for head of household), not
+c the rate of the bracket that holds taxable income
+      if(jj.eq.1.and.wkst(5,1).gt.0) flattax=taxinc*wkst(5,1)/100d0
       excagi=max(0d0,agi-thres)
       x8=min(excagi,50000d0)/50000d0
       if(int(bai5).eq.0) bai5=(flattax-progtax3)

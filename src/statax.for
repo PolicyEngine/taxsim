@@ -2,7 +2,7 @@
       subroutine statax(d,lawyr,c)
 c subroutine calls appropirate state routine based on d(6)                                      
       implicit double precision (A-H,O-Z)                                       
-      parameter(lastat=2025,last=2026)                                                    
+      parameter(lastat=2026,last=2026)                                                    
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)

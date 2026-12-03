@@ -1,7 +1,7 @@
       subroutine intax77(d,c,statax,law)                                  
 c guessed at 2024 eicrate, Need to fix eitc 2011+
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       double precision modagi                                                   
@@ -18,18 +18,18 @@ c guessed at 2024 eicrate, Need to fix eitc 2011+
 c EITC parameters 2011-2020                                                         
       data crmax/                                                               
      &  42.0d0,  43.0d0,44.0d0,2*45.0d0,2*46.0d0,47.d0,2*48.d0,
-     &  49.d0,las*56.d0,         
+     &  49.d0,56.d0,         
      1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,         
-     1   317.0d0, 323.0d0,311.d0,las*313.d0,                                               
+     1   317.0d0, 323.0d0,311.d0,313.d0,                                               
      2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,         
-     2   525.0d0, 533.0d0,538.d0,las*616.d0/                                               
+     2   525.0d0, 533.0d0,538.d0,616.d0/                                               
       data ymax/                                                                
      &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,              
-     &  8650.0d0, 8900.0d0, 8950.d0,las*9250.d0,                                            
+     &  8650.0d0, 8900.0d0, 8950.d0,9250.d0,                                            
      1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,             
-     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,                                  
+     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,20200.d0,                                  
      2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,             
-     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/                                  
+     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,20200.d0/                                  
 
       data rtbase/
      & 12*.006885d0,
@@ -286,7 +286,7 @@ c Rebate
 
       subroutine intax23(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       double precision modagi                                                   
@@ -299,7 +299,9 @@ c Rebate
       dimension d(255),c(255)
       dimension eld2(2,4)                     
       dimension rta(2023:last)
-      data rta/3.15,3.05,3.00/
+c 2026: Indiana DOR, Rates, Fees & Penalties: "The Indiana Individual
+c adjusted gross income tax rate for 2026 is 2.95%" (IC 6-3-2-1)
+      data rta/3.15,3.05,3.00,2.95/
       data eld2/ 1000.0d0,100.0d0,3000.0d0, 50.0d0,10000.0d0,
      & 40.0d0,1.e20,0.0d0/
        

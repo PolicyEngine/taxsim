@@ -1300,8 +1300,11 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
           addprf = stded                                                       
       endif            
       totprf = addprf + d(81) - d(116)                                  
-      alminy = totprf + taxinc + (max(0.0d0,d(17)) +                       
-     &  max(0.0d0,-d(21)) + max(0.0d0,c(8)) + reduce)                    
+c Schedule P (540) Part I line 17 AMTI exclusion (trade or business
+c income, Sch C d(17) and Sch E c(8)) and line 18 itemized deductions
+c limitation (reduce) are subtracted from AMTI, not added
+      alminy = totprf + taxinc + max(0.0d0,-d(21)) - (max(0.0d0,d(17))
+     &  + max(0.0d0,c(8)) + reduce)
 
 c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
       if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         

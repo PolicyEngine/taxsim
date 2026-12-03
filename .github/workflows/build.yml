@@ -16,13 +16,13 @@ jobs:
         include:
           - os: ubuntu-latest
             name: taxsim-linux
-            flags: -O2 -w -static
+            flags: -O0 -w -static
           - os: macos-latest
             name: taxsim-macos
-            flags: -O2 -w -static-libgfortran -static-libgcc
+            flags: -O0 -w -static-libgfortran -static-libgcc
           - os: windows-latest
             name: taxsim-windows.exe
-            flags: -O2 -w -static
+            flags: -O0 -w -static
     runs-on: ${{ matrix.os }}
     defaults:
       run:

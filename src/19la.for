@@ -1068,7 +1068,10 @@ c Form 8812
          x12=max(0d0,x8-x11)
          x12yn=.true.
 c Credit limit worksheet
-         xa3=taxbc
+c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
+c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
+c line 3 = line 1 - line 2 (xlin10)
+         xa3=xlin10
          xb1=x12
          xb2=numlt(17,d)*1700
          xb3=earny

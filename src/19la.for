@@ -344,7 +344,9 @@ c Lifetime Learning Credit Form 8863
       data exclds /6*1000.d0,2*1300.d0,5000.d0,5100.d0,5200.d0,5350.d0,         
      &       5500.d0,5600.d0,  5750.d0,5850.d0,6050.d0,6250.d0,6400.d0,         
      &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0,         
-     &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,5*8200.d0/                       
+     &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,4*8200.d0,
+c 2026: Rev. Proc. 2025-32 sec. 4.11, earned income plus $9,750
+     &       9750.d0/
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
      &        66650.d0,    68500.d0,    70100.d0/                  

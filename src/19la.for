@@ -274,7 +274,9 @@ c Premium Tax Credit -- form 8962 for yours 2014+
       dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
       double precision  iramaxa(2024:last)
       dimension buslima(2021:last)
-      data buslima/262000,270000,289000,305000,313000,313000/
+c 461(l)(3)(A)(ii)(II); 2026 re-based to 2024 by P.L. 119-21
+c sec. 70601(b), Rev. Proc. 2025-32 sec. 4.31: $256,000
+      data buslima/262000,270000,289000,305000,313000,256000/
       data iramaxa/6500d0,7000d0,7500d0/                                                             
 
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           

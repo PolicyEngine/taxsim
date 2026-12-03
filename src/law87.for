@@ -822,7 +822,17 @@ c income after fica and phaseout for sstb + scorp only
         perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxinc-(ptcapgn+d(12))))
-        ptded  =.2d0*((ptsst-sen/2)*(1.d0-perc)+ptbus)
+c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
+c each spouse's SE tax by SE income between SSTB and other QBI,
+c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
+        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        sesst=0d0
+        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        sesst=sesst/2d0
+        sebus=sen/2d0-sesst
+        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
         taxinc=max(0d0,taxinc-ptded)
       endif

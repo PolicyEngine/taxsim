@@ -601,7 +601,22 @@ c must have earned income of at least $500.
       call penalloc(d,pension,55,pent,pens)
       agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
       agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
-      agiex=c(2)-exemp-c(79)                                                  
+c 2021+ Schedule of Credits line 12 instructions: amounts deducted on
+c the Schedule of Adjustments are not "qualifying income", and these
+c include business income. Take each spouse's share of the business
+c income deduction (x13 in ohtax21) out of qualifying income.
+      if(law.ge.2021) then
+         bush=d(17)-d(216)+d(211)+d(212)
+         busw=d(216)+d(214)+d(215)
+         busall=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
+         busded=min(max(0d0,min(busall,agi)),250000d0)
+         buspos=max(0d0,bush)+max(0d0,busw)+max(0d0,c(8))
+         if(buspos.gt.0d0) then
+            agih=agih-busded*max(0d0,bush)/buspos
+            agiw=agiw-busded*max(0d0,busw)/buspos
+         endif
+      endif
+      agiex=c(2)-exemp-c(79)
       gcred=0d0  
 
 c Joint Filing Credit

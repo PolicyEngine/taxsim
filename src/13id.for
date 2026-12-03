@@ -1,7 +1,7 @@
       subroutine idtax77(d,c,statax,law)                                  
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -25,13 +25,14 @@ c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
-     &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
+     &  3*1100.d0,1150.d0,1250d0,1317d0,2*1350d0/                                                              
       data rate23/5.8d0,5.695d0,las*5.3d0/
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
+c idtax77 is called only for law<=2022; its 2026 entries repeat 2025
 c enter taxinc > $1000 value                                                    
       data gr/23*15.d0,8*20.d0,30d0,
      & 40.d0,50.d0,60.d0,70.d0,80.d0,90.d0,8*100.d0,120.d0,
-     4 120d0,155d0/
+     4 120d0,2*155d0/
       data grsup/5.d0,30*15.d0,17*20.d0,las*20.d0/
       data aif01/                                                               
      &           2*1.0d0, 2*1.086d0  ,   1.104d0,1.159d0,2*1.198d0,             
@@ -48,11 +49,11 @@ c enter taxinc > $1000 value
      s    2*1150.0d0,  1200.0d0, 2*1250.0d0,   1300.0d0,   1350.0d0,            
      s    2*1400.0d0,2*1450.0d0,   1500.0d0, 4*1550.0d0,   1600.0d0,            
      s    2*1650.0d0,  1700.0d0,   1750.0d0,   1850.0d0,   1950.0d0,
-     5    1990d0,                                              
+     5    2*1990d0,                                              
      j       700.0d0, 2*750.0d0,  2*800.0d0,  3*850.0d0,  2*900.0d0,            
      j     2*950.0d0,2*1000.0d0, 2*1050.0d0, 2*1100.0d0, 2*1150.0d0,            
      j     2*1200.d0,3*1250.0d0, 3*1300.0d0,   1350.0d0, 1400.d0,
-     j     1500d0, 1581d0, 1622d0/                        
+     j     1500d0, 1581d0, 2*1622d0/                        
 c standard deductions                                                           
       data dedj/                                                                
      3       6200.0d0,   6350.0d0,  6550.0d0,  6700.0d0,  6900.0d0,             
@@ -61,7 +62,7 @@ c standard deductions
      8      10900.0d0,2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0,             
      4      12400.0d0,2*12600.0d0, 12700.0d0, 24000.0d0, 24400.0d0,             
      &      24800.0d0,  25100.0d0, 25900.d0,  27700d0,   28200.0d0,
-     5      30000.0d0/                                              
+     5      2*30000.0d0/                                              
       data deds/                                                                
      &       3700.0d0,  3800.0d0,  3900.0d0,  4000.0d0,  4150.0d0,              
      &       4250.0d0,  4300.0d0,  4400.0d0,  4550.0d0,  4700.0d0,              
@@ -69,7 +70,7 @@ c standard deductions
      &       5450.0d0,2*5700.0d0,  5800.0d0,  5950.0d0,  6100.0d0,              
      &       6200.0d0,2*6300.0d0,  6350.0d0, 12000.0d0, 12200.0d0,              
      &      12400.0d0, 12550.0d0, 12950.d0,  13850d0,   14600.0d0,
-     5      15000.0d0/                                         
+     5      2*15000.0d0/                                         
       data dedh/                                                                
      &       5450.0d0,  5600.0d0,  5750.0d0,  5900.0d0,  6050.0d0,              
      &       6250.0d0,  6350.0d0,  6450.0d0,  6650.0d0,  6900.0d0,              
@@ -77,14 +78,14 @@ c standard deductions
      &       8000.0d0,  8350.0d0,  8400.0d0,  8500.0d0,  8700.0d0,              
      &       8950.0d0,  9100.0d0,  9250.0d0,  9300.0d0,  9350.0d0,              
      &      18000.0d0, 18350.0d0, 18650.0d0,  18800.0d0,19400.d0,
-     3      20800.0d0, 21900.0d0, 22500.0d0/                         
+     3      20800.0d0, 21900.0d0, 2*22500.0d0/                         
 c 2023-5 values guessed
       data dedw/                                                                
      &       7200.0d0,  7350.0d0,  7600.0d0,  7850.0d0,  9500.0d0,              
      &       9700.0d0, 10000.0d0, 10300.0d0, 10700.0d0, 10900.0d0,              
      &    2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0, 12400.0d0,              
      &    2*12600.0d0, 12700.0d0, 24000.0d0, 24400.0d0, 24800.0d0,              
-     1      25500.0d0, 25900.d0,  27700d0,29296d0,30099.0d0/ 
+     1      25500.0d0, 25900.d0,  27700d0,29296d0,2*30099.0d0/ 
       dimension stda(7,2010:last)
       data stda/
      &  5700, 8400,650,300, 950,1100,1400,
@@ -102,7 +103,8 @@ c 2023-5 values guessed
      2 12950,19400,750,400,1150,1400,1750,
      3 13850,20800,850,400,1250,1500,1850,
      4 14600,21900,850,450,1300,1550,1950,
-     5 15000,22500,900,450,1350,1600,2000/
+     5 15000,22500,900,450,1350,1600,2000,
+     6 15000,22500,900,450,1350,1600,2000/
 
 c  XYZ rate tables                                                              
       data tab77 /                                                              
@@ -433,7 +435,7 @@ c Permanent Building Fund
       subroutine idtax22(d,c,statax,law)                                  
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -451,47 +453,56 @@ c guessed at gr,dstdadd,dstded
       dimension dstded(1987:last)            
  
 c Filing requirement income for building fund
-      dimension pbfja(6,2021:2025)
+      dimension pbfja(6,2021:last)
 c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
+c 2026: IRC 6012(a)(1) gross income = 2026 basic standard deduction
+c plus additional aged amounts, Rev. Proc. 2025-32 sec. 4.14
       data pbfja/
      1 12550,14250,18800,20500,25100,27800,
      2 12950,14700,19400,21450,25900,28700,
      3 13850,15700,20800,22650,27700,30700,
      4 14600,16550,21900,23850,29200,32200,
-     5 15000,17000,22500,24500,30000,33200/
+     5 15000,17000,22500,24500,30000,33200,
+     6 16100,18150,24150,26200,32200,35500/
 
-      data suba/4489d0,4673d0,las*4811d0/
+c 2026: 63-3024(3) indexing, 2500 x CPI-U 2025 (321.943) / CPI-U
+c 1998 (163.0) = 4937.78, rounded as in the 2023-2025 schedules
+      data suba/4489d0,4673d0,4811d0,4938d0/
 c Max expenditure for child care per child
       data chcrmax/19*3000d0,6000d0,2*12000d0,las*12000d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
-     &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
+     &  3*1100.d0,1150.d0,1250d0,1317d0,2*1350d0/                                                              
       data rate23/5.8d0,5.695d0,las*5.3d0/
 
 c enter taxinc > $1000 value                                                    
-      data gr/100.d0,120.d0,120d0,155d0/
+c 63-3024A(1): $155 for tax year 2025 and each year thereafter
+      data gr/100.d0,120.d0,120d0,155d0,155d0/
+c ageded, dedj, deds, dedh, dedw, dstded and stda are not used
+c after 2024; the 2026 entries repeat 2025
       data ageded/ 
-     s 1750.d0, 1850.d0, 1950d0, 1990d0,                                              
-     j 1400.d0, 1500.d0, 1581d0, 1622d0/                        
+     s 1750.d0, 1850.d0, 1950d0, 2*1990d0,                                              
+     j 1400.d0, 1500.d0, 1581d0, 2*1622d0/                        
 c standard deductions                                                           
       data dedj/                                                                
-     2 25900.d0,  27700d0,   28200.0d0, 30000.0d0/                                              
+     2 25900.d0,  27700d0,   28200.0d0, 2*30000.0d0/                                              
       data deds/                                                                
      2      12950.d0,  13850d0,   14600.0d0,
-     5      15000.0d0/                                         
+     5      2*15000.0d0/                                         
       data dedh/                                                                
-     2     19400.d0, 20800.0d0, 21900.0d0, 22500.0d0/                         
+     2     19400.d0, 20800.0d0, 21900.0d0, 2*22500.0d0/                         
 c 2023-5 values guessed
       data dedw/                                                                
-     2 25900.d0,  27700d0,29296d0,30099.0d0/ 
+     2 25900.d0,  27700d0,29296d0,2*30099.0d0/ 
       dimension stda(7,2022:last)
       data stda/
      2 12950,19400,750,400,1150,1400,1750,
      3 13850,20800,850,400,1250,1500,1850,
      4 14600,21900,850,450,1300,1550,1950,
-     5 15000,22500,900,450,1350,1600,2000/
+     5 15000,22500,900,450,1350,1600,2000,
+     6 15000,22500,900,450,1350,1600,2000/
 
 c  XYZ rate tables                                                              
 c use single rate rate schedule from The TaxBook
@@ -602,6 +613,8 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
+c 63-3029L(1): credit allowed only for years before January 1, 2026
+      if(law.ge.2026) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       

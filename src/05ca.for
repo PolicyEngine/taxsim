@@ -1045,6 +1045,11 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
 c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
       dimension yclim(2022:last)
       data yclim/32490d0,33497d0,34602d0,35640d0/
+c CalEITC worksheet line 5 thresholds (0, 1, 2+ children), FTB 3514
+      dimension eiclow(0:2,2021:last)
+      data eiclow/3922d0,5890d0,8268d0, 4248d0,6379d0,8954d0,
+     &  4380d0,6577d0,9232d0, 4525d0,6794d0,9537d0,
+     &  4661d0,6998d0,9823d0/
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -1393,6 +1398,9 @@ c no CA eitc for dependent returns
          call caeic2(d,c(2),law,eicagi)
          call caeic2(d,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
+c CalEITC worksheet Part II: federal AGI (line 3) below the threshold,
+c leave line 5 blank and take the earned income credit (line 2)
+         if(c(2).lt.eiclow(min(ieic,2),law)) earncr=eicearn
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            

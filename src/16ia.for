@@ -589,7 +589,7 @@ c low income have 0 tax 1992+
       end
 
       subroutine iatax23(d,c,statax,law)
-      parameter (last=2025,las=1)
+      parameter (last=2026,las=2)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension altrate(2023:last)
@@ -601,8 +601,11 @@ c low income have 0 tax 1992+
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
 
-      data xmp/   40d0,20d0,  40d0,20d0,  40d0,20d0/
-      data altrate/ 6d0,5.7d0,4.3d0/
+c 2026: Iowa Code 2026 sec. 422.5 keeps the 3.8% rate (1.a) and the
+c "alternate state individual income tax rate of four and three-tenths
+c percent" (3.b); the 422.12 exemption credits are not indexed
+      data xmp/   40d0,20d0,  40d0,20d0,  40d0,20d0,  40d0,20d0/
+      data altrate/ 6d0,5.7d0,4.3d0,4.3d0/
 c Tax Brackets from "2023 Tax Calculation Worksheet 41-026"
 c for 2024 from str 8oct2023 page 9
       dimension tt(2,9,2021:2024)

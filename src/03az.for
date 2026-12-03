@@ -1,7 +1,7 @@
       subroutine aztax77(d,c,statax,law)
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
-      parameter(last=2025,las=1)                      
+      parameter(last=2026,las=2)                      
       integer sep                                                              
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -116,7 +116,9 @@ c Arizona Standard Deduction Amounts from Form 140 instructions
       data std/ 5*3500.d0,6*3600.d0,4*4050.d0,4125.d0,4247.d0,                   
      & 4373.d0,4521.d0,2*4677.d0,4703.d0,4833.d0,4945.d0,5009.d0,               
      & 5091.d0,5099.d0,  5183.d0,5312.d0, 12200.d0,
-     & 12400.d0,12550.d0,12950.d0,13850d0,14600d0,15750d0/           
+     & 12400.d0,12550.d0,12950.d0,13850d0,14600d0,15750d0,
+c 2026 is not used here (aztax23 computes 2024+)
+     & 15750d0/
 c Tax Law is the same for 1995 and 1996                                         
 c indexing covers everything.                                                   
       mst = int(d(2))                                                        
@@ -409,7 +411,7 @@ c Credit For Increased Excise Taxes  2001+  refunadable
       subroutine aztax23(d,c,statax,law)
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
-      parameter(last=2025,las=1)                      
+      parameter(last=2026,las=2)                      
       integer sep                                                              
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -434,7 +436,11 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
 c Family Income Tax Credit from Arizona Form 140 instructions worksheet II.
 c Arizona Standard Deduction Amounts from Form 140 instructions
       data std/                   
-     3  13850d0,14600d0,15750d0/
+     3  13850d0,14600d0,15750d0,
+c 2026: A.R.S. 43-1041(H) indexes the $15,750 "in the same manner in
+c which the federal basic standard deduction is adjusted"; the 2026
+c federal amount is $16,100 (Rev. Proc. 2025-32 sec. 4.14(1)).
+     6  16100d0/
       dimension fagm(4),fagh(5)
       data fagm/     20000.0d0,  23600.0d0, 27300.0d0, 31000.0d0/
       data fagh/     20000.0d0,  20135.0d0, 23800.0d0, 25200.0d0,
@@ -461,6 +467,11 @@ c Exemptions
 
 c AGI (includes exemptions in Arizona)                                                                          
       agi=c(2)-d(22)-c(79)-cgded-exemp
+c 2026+: A.R.S. 43-1022(34) (Laws 2026, ch. 140) subtracts the section
+c 21 child and dependent care expenses "that exceeds the amount of the
+c federal credit": c(204) expenses after the section 21 limits, c(53)
+c the federal credit
+      if(law.ge.2026) agi=agi-max(0d0,c(204)-c(53))
 
 c Standard Deduction
       coef = 1.d0                                                            
@@ -476,8 +487,21 @@ c what is the difference here between this & medical expenses--see 1992?
       xitded=c(30)                                                       
       xitded = xitded+max(0.0d0,-c(20)+health)            
 
+c 2026+: A.R.S. 43-1042(D) (Laws 2026, ch. 140): "In lieu of the
+c amount of the federal itemized deduction for state and local taxes
+c allowed under section 164(b)(7) ... may deduct up to $10,000"
+      if(law.ge.2026) xitded=xitded-c(215)+min(10000d0,c(215))
 c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+.25*c(23),xitded) 
+      if(law.le.2025) then
+         deduc = max(stded+.25*c(23),xitded) 
+      else
+c 2026+: A.R.S. 43-1041(I)(2): increase by "the total amount of a
+c taxpayer's charitable contributions", not more than $1,000 ($2,000
+c for a married couple filing a joint return)
+         chrinc=min(c(23),1000d0)
+         if(mst.eq.2) chrinc=min(c(23),2000d0)
+         deduc = max(stded+chrinc,xitded) 
+      endif
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else
@@ -531,6 +555,9 @@ c Form 140 Instructions table 1.
       pofrac=0d0                                              
       ctc=25*d(8)                                                 
       ctc=ctc+75*numlt(17,d)                         
+c 2026+: A.R.S. 43-1073.01(B)(1) (Laws 2026, ch. 140): "$125 for each
+c dependent who is under seventeen years of age"
+      if(law.ge.2026) ctc=ctc+25*numlt(17,d)
       cphase = 200000.d0*d(7)
       if(c(2).gt.cphase) then                                            
          excess = c(2)-cphase

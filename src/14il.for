@@ -14,7 +14,7 @@ c rate,xmp,ctc for 2024 from
 c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-2024-for-Illinois                        
 c guessed eirt
       implicit double precision (A-H,O-Z)        
-      parameter(last=2025,las=1)                               
+      parameter(last=2026,las=2)                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -26,7 +26,9 @@ c guessed eirt
      & 21*.030d0,4*.050d0,2*.0375d0,.043549d0,7*.0495d0,las*.0495/                        
       data xmp/21*1000.0d0,1300.0d0,1650.0d0,12*2000.0d0,2050.d0,               
      & 2100.d0,2125.d0,2150.d0,2*2175.d0,2225.d0,2275.d0,2325.d0,               
-     & 2375.d0,2425.d0,2425d0,2775d0,2850d0/                                                                 
+     & 2375.d0,2425.d0,2425d0,2775d0,2850d0,
+c 2026 not used here (iltax21 computes 2021+)
+     & 2925d0/                                                                 
       rt=rate(law)                                                              
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
@@ -122,7 +124,7 @@ c rate,xmp,ctc for 2024 from
 c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-2024-for-Illinois                        
 c guessed eirt
       implicit double precision (A-H,O-Z)        
-      parameter(last=2025,las=1)                               
+      parameter(last=2026,las=2)                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -131,7 +133,10 @@ c guessed eirt
       data eirt/
      1 2*.18d0,2*.2d0,las*.2d0/
       data xmp/
-     1 2375.d0,2425.d0,2425d0,2775d0,2850d0/                                                                 
+     1 2375.d0,2425.d0,2425d0,2775d0,2850d0,
+c 2026: IDOR Informational Bulletin FY 2026-15: "The personal exemption
+c amount for tax year 2026 will increase to $2,925."
+     6 2925d0/                                                                 
 
       rt=.0495                                                              
 

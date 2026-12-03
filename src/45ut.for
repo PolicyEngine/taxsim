@@ -14,7 +14,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -30,7 +30,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       dimension msi(7),ylow(3,2008:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
-      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
+      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0,1.8d0/         
       data msi/1,2,2,3,1,2,3/
       data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
      & 2046d0,las*2111d0/                                    
@@ -96,7 +96,9 @@ c Qualified Exempt Taxpayer Worksheet
      8 12000.d0,24000.d0,18350.d0, 12200.d0,24400.d0,18000.d0,
      & 12400.d0,24800.d0,18650.d0, 12500.d0,25100.d0,18800.d0,
      2 12950.d0,25900.d0,19400.d0, 13850d0 ,27700d0 ,20800d0,                                             
-     4 14600d0,  29200d0, 21923.d0, 15750d0,31500,23625/
+     4 14600d0,  29200d0, 21923.d0, 15750d0,31500,23625,
+c 2026 not used here (uttax21 computes 2021+)
+     6 16100d0,32200d0,24150d0/
       data percen/10*1.0d0, .0d0, .33d0,19*.5d0/                                
 
 c      dimension ssbencra(2,2021:last)
@@ -387,7 +389,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -398,14 +400,26 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
-      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
+c 2026: the 59-10-1042 thresholds are unchanged ($54,000 single,
+c $90,000 joint); the 2026 TC-40 "What's new" lists no change to them
+      data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0,1.8d0/         
       data msi/1,2,2,3,1,2,3/
       data xmp/
-     1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
-      data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
+     1 1750.d0,1802.d0,1941d0,2046d0,2111d0,
+c 2026: 2026 TC-40 instructions (draft 12/1/26) line 9: "The Utah
+c personal exemption is $2,167 per dependent"
+     6 2167d0/
+c 2026: UCA 59-10-104(2)(b) as amended by S.B. 60 (2026): "4.45%",
+c with "retrospective operation for a taxable year beginning on or
+c after January 1, 2026"
+      data rate/.0495d0,.0485d0,.0465d0,.0455d0,.045d0,.0445d0/ 
 c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
       data aif08/
-     1 1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
+     1 1.258d0,1.299d0,1.3952d0,1.471d0,1.5177d0,
+c 2026: TC-40 instructions (draft 12/1/26) line 15 base phase-out
+c amount: single $18,696, joint $37,392, head of household $28,045;
+c 18,696/12,000 = 1.558
+     6 1.558d0/
 
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -413,7 +427,11 @@ c Qualified Exempt Taxpayer Worksheet
      2 12950,25900,19400, 
      3 13850,27700,20800,                                             
      4 14600, 29200,21923, 
-     5 las*15750,las*31500,las*23625/
+     5 15750,31500,23625,
+c 2026: TC-40 instructions (draft 12/1/26), Qualified Exempt Taxpayer
+c Worksheet line 2: "Single: Enter $16,100 ... Head of Household:
+c Enter $24,150 ... Married filing joint: Enter $32,200"
+     6 16100,32200,24150/
 
       rt=0.                                                                     
       retded=0.
@@ -436,7 +454,10 @@ c Algorithm mirors structure on actual tax form
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)                                              
 
-      if(agi.lt.ylow(msi(mst),law)/sep) then 
+      ylowx=ylow(msi(mst),law)/sep
+c 2026 worksheet line 3 adds the federal enhanced deduction for seniors
+      if(law.ge.2026) ylowx=ylowx+c(221)
+      if(agi.lt.ylowx) then 
          statax=0.d0
          return
       endif
@@ -524,7 +545,18 @@ c Child Tax Credit
          ncage=4
          if(law.ge.202) ncage=6 
          if(numlt(ncage,d).ge.1) then
-            if(mst.eq.2) then 
+            if(law.ge.2026) then
+c 2026: UCA 59-10-1047(4) as amended by H.B. 290 (2026): reduced by
+c $.10 per dollar above "$30,500" separate, "$49,000" single or head of
+c household, "$61,000" joint
+               if(mst.eq.2.or.mst.eq.5) then
+                  exc=max(0d0,agi-61000d0)
+               elseif(sep.eq.2) then
+                  exc=max(0d0,agi-30500d0)
+               else
+                  exc=max(0d0,agi-49000d0)
+               endif
+            elseif(mst.eq.2) then 
                exc=max(0d0,agi-54000d0)
             elseif(mst.eq.4) then
                exc=max(0d0,agi-43000)

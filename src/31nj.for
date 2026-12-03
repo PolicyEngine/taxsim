@@ -2,7 +2,7 @@
 c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
 c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep
       logical in,notax,elig,eic253
       dimension d(255),c(255)
@@ -22,7 +22,8 @@ c 2025 guessed at retmaxa
       dimension eicrt(2000:last)
       dimension eicmin(2007:last)
 c if so, enter $ in NJ1040 instructions
-      data eicmin/13*0,215d0,601d0,224d0,240d0,253d0,260d0/ 
+c 2026 values in njtax77 repeat 2025; njtax21 computes 2021+
+      data eicmin/13*0,215d0,601d0,224d0,240d0,253d0,260d0,260d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/
@@ -114,6 +115,8 @@ c Single
      4 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
      5  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
      5 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+     6  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     6 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
 c Joint
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      5 150000., 5.525, 500000., 6.37,   1.d20, 8.97,    1d20, 0.00,
@@ -136,7 +139,9 @@ c Joint
      4  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      4 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
-     5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
+     5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
+     6  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     6 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
 
       data pcred98/35d0,40d0,60d0,3*100d0,   5*150d0/
       data propmin/25.d0, 37.5d0, 27*50.d0,las*50.d0/
@@ -156,7 +161,9 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
      4             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
      4             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
      5             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
-     5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0/
+     5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
+     6             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
+     6             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0/
 c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
@@ -483,7 +490,7 @@ c NJEITC Earned Income Credit since 2000
       subroutine njtax21(d,c,statax,law)
 c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep
       logical in,notax
       dimension d(255),c(255)
@@ -493,7 +500,11 @@ c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       dimension chcr21(2,6)
       dimension eicmin(2021:last)
 c if so, enter $ in NJ1040 instructions
-      data eicmin/601d0,224d0,240d0,253d0,260d0/ 
+c 2026: the NJ-1040 line 58 amount for filers who meet every federal
+c EIC test but age is 40% of the federal maximum credit with no child
+c (2025: "enter $260" = .4 x $649); the 2026 federal maximum is $664
+c (Rev. Proc. 2025-32 sec. 3.06), so .4 x $664 = $265.60, rounded $266
+      data eicmin/601d0,224d0,240d0,253d0,260d0,266d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/
@@ -527,6 +538,8 @@ c Single
      4 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
      5  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
      5 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
+     6  20000., 1.40,  35000., 1.75,  40000., 3.50,  75000., 5.525,
+     6 500000., 6.37,1000000., 8.97,   1.d20,10.75,    1d20, 0.d00,
 c Joint
      1  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      1 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
@@ -537,7 +550,9 @@ c Joint
      4  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      4 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
-     5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
+     5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
+     6  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
+     6 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
 
 c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 
@@ -550,7 +565,14 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
      4             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
      4             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
      5             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
-     5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0/
+     5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
+c 2026-2028: N.J.S.54A:4-17.1 as amended by P.L.2026, c.26: "In
+c taxable years 2026, 2027, and 2028 ... $30,000 or under $1,250 over
+c $30,000 but not over $40,000 $1,000 over $40,000 but not over $50,000
+c $750 over $50,000 but not over $60,000 $500 over $60,000 but not over
+c $80,000 $250"
+     6             30000.d0,1250.d0,40000.d0,1000.d0,50000.d0,750.d0,
+     6             60000.d0,500.d0,80000.d0,250.d0,1.d20,0.d0/
 c NJEITC on form NJ-1040
       sep=1
       child=0d0

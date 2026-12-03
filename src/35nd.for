@@ -2,7 +2,7 @@
 c 2024 bracets from https://taxnews.ey.com/news/2023-0849-north-dakota-law-lowers-personal-income-tax-rates-retroactive-to-january-1-2023#
 c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -33,22 +33,35 @@ c for crmax earmax timax and ded
       data crmax/
      7   300.0d0,  305.0d0, 2*280.0d0,  234.0d0,  241.0d0, 198.0d0,
      4   200.0d0,  185.0d0,   186.0d0,  188.0d0,  192.0d0, 195.0d0,
-     &   198.0d0,  201.0d0,   208.d0,   297d0,    303.0d0, 312.0d0/
+     &   198.0d0,  201.0d0,   208.d0,   297d0,    303.0d0, 312.0d0,
+c 2026: NDCC 57-38-01.28(1) indexes the maximum "at the time and rate
+c adjustments are made to rate schedules"; the 2026 schedules rise by
+c 304,850/298,075 (joint top bracket, Form ND-1ES 2026), so 312 x
+c 1.0227 = 319 (estimate until the 2026 ND-1 booklet is published)
+     6   319.0d0/
       data earmax/
      7   30154d0, 30854d0,  32212d0,  32312d0,  32776d0,
      2   33575d0, 34494d0,  35045d0,  35555d0,  35705d0,
      7   35955d0, 38055d0,  38756d0,  39430d0,  39830d0,
-     2   40979d0, 43980d0,  46355d0,  47550d0/
+     2   40979d0, 43980d0,  46355d0,  47550d0,
+c 2026 screening thresholds repeat 2025 (lower than the 2026 values, so
+c the exact credit formula below still decides every case)
+     6   47550d0/
       data timax/
      7   53254d0, 54454d0,  56812d0,  56912d0,  57775d0,
      2   59175d0, 60744d0,  61950d0,  62705d0,  63005d0,
      7   63505d0, 64755d0,  66006d0,  67312d0,  67812d0,
-     2   69812d0, 74862d0,  78904d0,  81036d0/
+     2   69812d0, 74862d0,  78904d0,  81036d0,
+     6   81036d0/
       data ded/
      7    8750d0,  8950d0, 2*9350d0,   9500d0,  9750d0,
      3   10000d0, 10150d0,  10300d0,  10350d0, 10400d0,
      8   12000d0, 12200d0,  12400d0,  12550d0, 12950d0,
-     3   13850d0, 14598d0,  15750d0/
+     3   13850d0, 14598d0,  15750d0,
+c 2026: 57-38-01.28(4)(b): one exemption under 151(d) (zero) plus one
+c half of the 63(c)(2)(A) standard deduction, $32,200/2 (Rev. Proc.
+c 2025-32 sec. 4.14(1))
+     6   16100d0/
 
       data aif/                                                                 
      &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,                 
@@ -111,7 +124,17 @@ c 2015+
      & 1.e20,2.9d0/ 
       dimension aif23(2023:last)
 c Use top bracket threshold for MFJ
-      data aif23/275101d0,289976d0,298076d0/
+      data aif23/275101d0,289976d0,298076d0,304851d0/
+c 2026: Form ND-1ES (2026), "2026 Forms ND-1 and ND-EZ Tax Rate
+c Schedules": single 0% to $49,575, 1.95% to $250,400, then 2.50%;
+c joint 82,800 / 304,850; separate 41,400 / 152,425; head of household
+c 66,400 / 277,600
+      dimension tab26(2,3,4)
+      data tab26/
+     3 49575d0,0d0,250400d0,1.95d0,1d20,2.5d0, 
+     m 82800d0,0d0,304850d0,1.95d0,1d20,2.5d0,
+     c 41400d0,0d0,152425d0,1.95d0,1d20,2.5d0,
+     h 66400d0,0d0,277600d0,1.95d0,1d20,2.5d0/
       dimension tab23(2,3,4)
       data tab23/
      3 44725d0,0d0,225975d0,1.95d0,1d20,2.5d0, 
@@ -358,11 +381,15 @@ c 2015-2022
               endif
 2015        continue
             call look(tab15,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
-         elseif(law.ge.2023) then 
+         elseif(in(law,2023,2025)) then 
             m=mst
             if(mst.gt.4)m=1
             call look(tab23(1,1,m),taxinc,3,n,statax,
      &           aif23(law)/aif23(2023),0d0,rt,d)
+         elseif(law.ge.2026) then 
+            m=mst
+            if(mst.gt.4)m=1
+            call look(tab26(1,1,m),taxinc,3,n,statax,1d0,0d0,rt,d)
         endif
       endif
       taxbc=statax
@@ -433,9 +460,11 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
      &  call look(tab13,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,d)                   
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,d)
-             if(law.ge.2023) then
+             if(in(law,2023,2025)) then
                 aif2=aif23(law)/aif23(2023)  
                 call look(tab23(1,1,1),taxin3,3,n,tax3,aif2,0d0,rt,d)
+             elseif(law.ge.2026) then
+                call look(tab26(1,1,1),taxin3,3,n,tax3,1d0,0d0,rt,d)
              endif
              taxin4 = max(taxinc-taxin3,0.0d0) 
              if(law.le.2008)                                                    
@@ -448,9 +477,11 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
      &  call look(tab13,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)                   
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)
-             if(law.ge.2023) then
+             if(in(law,2023,2025)) then
                  aif2=aif23(law)/aif23(2023)  
                  call look(tab23(1,1,1),taxin4,3,n,tax4,aif2,0d0,rt,d)
+             elseif(law.ge.2026) then
+                 call look(tab26(1,1,1),taxin4,3,n,tax4,1d0,0d0,rt,d)
              endif
              crdmar = max(0.0d0,taxbc-tax3-tax4)
              crdmar = min(crmax(law),crdmar)                                    

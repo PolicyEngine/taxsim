@@ -11,7 +11,7 @@
 
       subroutine latax21(d,c,statax,law)
       implicit double precision (a-h,o-z)
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -34,7 +34,9 @@ c     Louisiana combines standard deduction and exemptions
       data xmpd/4*1000d0,las*1000d0/
       data xmpeld/4*6000,las*12000/
       dimension retmaxa(2021:last)
-      data retmaxa/4*6000,las*12000/
+c 2026: LDR Revenue Information Bulletin 26-019, "Retirement Exemption
+c $12,000 2.7% $12,324" (R.S. 47:44.1 CPI-U adjustment)
+      data retmaxa/4*6000,12000,12324/
  
       data tab21/
      1 12500d0,2.00d0,50000d0,4.00d0,1.d20,6.00d0,
@@ -123,6 +125,10 @@ c Tax Table Income Income
          taxinc=max(0d0,agi-fedtax)
       else
          stded=12500
+c 2026: LDR RIB 26-019, "Standard Deduction (Single Individual/Married
+c Filing Separately) $12,500 2.7% $12,838" and $25,676 for joint, head
+c of household and surviving spouse (R.S. 47:294 CPI-U adjustment)
+         if(law.ge.2026) stded=12838
          if(mst.eq.2.or.mst.eq.4) stded=stded*2
          taxinc=agi-stded
       endif

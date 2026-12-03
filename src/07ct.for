@@ -14,7 +14,7 @@ c sources:
 c https://taxsim.nber.org/historical_state_tax_forms/CT/2024/2024-R-0130.pdf
 c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
 
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension basea(2,2,2024:last),pentab(2,10,2)
@@ -35,13 +35,19 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
      & pctpt,pcred
 
       dimension propa(3,2024:last)
+c 2026: CGS 12-704c (2025 revision; not amended in the 2025 or 2026
+c sessions) keeps the thresholds, e.g. (c)(1)(D) "unmarried individual
+c whose Connecticut adjusted gross income exceeds forty-nine thousand
+c five hundred dollars"
       data  propa/
      4 49500,70500,54500,
-     5 49500,70500,54500/
+     5 49500,70500,54500,
+     6 49500,70500,54500/
      
       data basea/
      4 32000d0,44000d0,25000d0,34000d0,
-     5 32000d0,44000d0,25000d0,34000d0/
+     5 32000d0,44000d0,25000d0,34000d0,
+     6 32000d0,44000d0,25000d0,34000d0/
 
       data pobrk1a/
      & 56500d0,101500d0,250d0, 100500d0,145500d0,500d0,

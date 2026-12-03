@@ -57,7 +57,7 @@ c child care needs a look at for 2024
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
-      parameter (last=2025,las=1)
+      parameter (last=2026,las=2)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -76,7 +76,8 @@ c actual table isn't linear, should find true formula or estimate
       data std22/
      & 11790d0,16750d0,114750d0,  21820d0,24250d0,134750d0,
      & 10370d0,11750d0, 63750d0,  15230d0,16750d0,114750d0/
-      data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
+c 2026: 1.1526 x 15,110/14,680 (first single bracket, 2026 Form 1-ES)
+      data aif22/1d0,1.083d0,1.1223d0,1.1526,1.18636/
 
 c Standard Deduction 
 c https://taxsim.nber.org/historical_state_tax_forms/WI/0002%20-%20Individual%20Income%20Tax%20(Informational%20Paper%202).pdf
@@ -97,9 +98,18 @@ c startofphaseout,maxstd,phaseoutrate
      5 19550, 13560, .12000d0,
      j 28210, 25110, .19778d0,  
      d 13390, 11930, .19778d0,
-     h 19550, 17520, .12000d0/
+     h 19550, 17520, .12000d0,
+c 2026: 2026 Form 1-ES instructions, "2026 Standard Deduction":
+c single $13,960 less 12% of the amount over $20,120; joint $25,840
+c less 19.778% over $29,040; separate $12,280 less 19.778% over $13,780;
+c head of household $18,030 less 22.515% over $20,120 up to $58,827,
+c then the single schedule
+     6 20120, 13960, .12000d0,
+     j 29040, 25840, .19778d0,  
+     d 13780, 12280, .19778d0,
+     h 20120, 18030, .12000d0/
 
-       data stdha/54500,56500,57210/
+       data stdha/54500,56500,57210,58827/
 
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
@@ -110,7 +120,8 @@ c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
       data tuia/
      2 60380d0,72460d0,96600d0,120760d0,48300d0,60380/
-      data tuimax/6976d0,6974d0,7161d0,7649/
+c 2026: not yet published; 7,649 x 1.0293 (bracket indexing) = 7,873
+      data tuimax/6976d0,6974d0,7161d0,7649,7873/
 
       dimension tab(3,4,3,2022:last)
 c s is for separate, & for sngl, j for joint
@@ -138,10 +149,20 @@ c s is for separate, & for sngl, j for joint
      j   19580d0,3.50d0,     0d0,  67300d0,4.40d0,  176.22d0,
      &  431061d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
      s    9790d0,3.50d0,     0d0,  33650d0,4.40d0,   88.11d0,
-     &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0/
+     &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0,
+c 2026: 2026 Form 1-ES instructions, "2026 Tax Rate Schedules": single
+c and head of household 3.5% to 15,110, 4.4% to 51,950, 5.3% to
+c 332,720, then 7.65%; joint 20,150 / 69,260 / 443,630; separate
+c 10,080 / 34,630 / 221,820 (subtractions keep the schedule continuous)
+     6   15110d0,3.50d0,     0d0,  51950d0,4.40d0,  135.99d0,
+     &  332720d0,5.30d0,603.54d0,     1d20,7.65d0, 8422.46d0,
+     j   20150d0,3.50d0,     0d0,  69260d0,4.40d0,  181.35d0,
+     &  443630d0,5.30d0,804.69d0,     1d20,7.65d0,11230.995d0,
+     s   10080d0,3.50d0,     0d0,  34630d0,4.40d0,   90.72d0,
+     &  221820d0,5.30d0,402.39d0,     1d20,7.65d0, 5615.16d0/
 c Capital Loss Limit
-      dimension cglim(2022:2025)
-      data cglim/500d0,3*3000d0/
+      dimension cglim(2022:last)
+      data cglim/500d0,4*3000d0/
 
       sep=d(3)
       aif=aif22(law)
@@ -319,8 +340,15 @@ c Homestead Credit
          hcrd=0d0
       endif
       gcred=hcrd
-      if(law.ge.2025.and.spec67) then
+      if(law.eq.2025.and.spec67) then
          statax=taxbc
+      elseif(law.ge.2026.and.spec67) then
+c 2026: 2025 Wis. Act 174 sec. 7, 71.05(6)(b)54m.d.: the claimant "may
+c not claim any credit ... listed under s. 71.07"; the homestead credit
+c (s. 71.54) remains
+         credref=hcrd
+         statax=taxbc-credref
+         credit=credref
       else
          credref=earncr+hcrd
          crednon=min(crednon,taxbc)

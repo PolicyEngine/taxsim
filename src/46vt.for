@@ -11,7 +11,7 @@
       subroutine vttax77(d,c,statax,law)                                  
 c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
       double precision lowcr                                                    
@@ -65,7 +65,9 @@ c This is confusing
      2 60d3,75d3,1d4,
      3 60d3,75d3,1d4,
      4 60d3,75d3,1d4,
-     5 60d3,75d3,1d4/
+     5 60d3,75d3,1d4,
+c 2026 not used here (vttax22 computes 2022+)
+     6 60d3,75d3,1d4/
       data tab77 /                                                              
      &     4000.0d0, .040d0,  8000.0d0, .045d0, 12000.0d0, .05d0,               
      &    16000.0d0, .055d0, 20000.0d0, .060d0, 25000.0d0, .07d0,               
@@ -166,18 +168,18 @@ c brackets:  0.,33950.,82250.,171550.,372950.
      &   2*.25d0,3*.28d0,6*.25d0,   .24d0 /                                     
       data ntab/ 8*7, 9, 5, 19*4,19*3,las*3/                                     
       data phone/72.d0,2*86.4d0,9*108.d0,4*126.d0,156.d0,4*162.d0,              
-     &        5*156.d0,10*111.d0,las*111.d0/                                               
+     &        5*156.d0,10*111.d0,111.d0/                                               
       data tab91/3400.d0,28.d0,13100.d0,31.d0,1.e20,34.d0/                      
       data yl/ 4*13000.0d0,14735.0d0,2*15096.0d0,16500.0d0,  17200.0d0,         
      &           17553.0d0,18130.0d0,  18568.0d0,18988.0d0,  19408.0d0,         
      &           19688.0d0,20318.0d0,  20895.0d0,21210.0d0,  21858.0d0,         
      &           22453.0d0,23100.0d0,  23958.0d0,24500.0d0,2*25498.0d0,         
      &           25743.0d0,26478.0d0,  27143.0d0,27528.0d0,2*27898.0d0,         
-     &           5*28035.0d0,las*28035/                                                   
+     &           5*28035.0d0,28035/                                                   
       data young/16875.0d0,17415.0d0,17910.0d0,18180.0d0,  18735.0d0,           
      &           19245.0d0,19800.0d0,20535.0d0,21000.0d0,2*21855.0d0,           
      &           22065.0d0,22695.0d0,23265.0d0,23596.0d0,2*23895.0d0,           
-     &           5*24030.0d0,las*24030/                                                   
+     &           5*24030.0d0,24030/                                                   
       data crlw82/ 52.0d0, 1.0d0,  68.0d0, .90d0,  84.0d0, .80d0,               
      &             99.0d0, .70d0, 115.0d0, .60d0, 130.0d0, .50d0,               
      &            145.0d0, .40d0, 162.0d0, .30d0, 178.0d0, .20d0,               
@@ -477,7 +479,7 @@ c only for Child care credit comparasing to have the amount in /calc/
       end                                                                       
       subroutine vttax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       dimension d(255),c(255)              
       dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
@@ -490,7 +492,11 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
       dimension sse(4,2022:last)
       data sse/
      2 60000,75000,50000,65000,   60000,75000,50000,65000,
-     4 60000,75000,50000,65000,   65000,80000,55000,70000/
+     4 60000,75000,50000,65000,   65000,80000,55000,70000,
+c 2026: 32 V.S.A. 5830e(a) unchanged: no exclusion at or above
+c "$65,000.00" (single, separate, head of household) or "$80,000.00"
+c (joint), full exclusion at or below $55,000 / $70,000
+     6 65000,80000,55000,70000/
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -502,10 +508,19 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
       data aif18/1.0906/                                
 c xmp "vermont personal exemption deduction" in instructions 
-      data xmp/4500.d0,4850d0,5112d0,las*5300d0/
+c 2026: 32 V.S.A. 5811(21)(D) indexes the $4,150 exemption, the $6,000
+c / $9,000 / $12,000 standard deduction and the $1,000 additional
+c deduction from 2018 "by using the Consumer Price Index and the same
+c methodology as used for adjustments under 26 U.S.C. 1(f)(3)" (CPI-U).
+c The 2026 amounts are not yet published. CPI-U Sep 2024-Aug 2025
+c average 319.205 / Sep 2016-Aug 2017 average 243.392 = 1.31149,
+c rounded down to $50 (this reproduces the 2024 and 2025 amounts):
+c exemption 5,400; standard 7,850 single, 11,800 head of household,
+c 15,700 joint; additional 1,300
+      data xmp/4500.d0,4850d0,5112d0,5300d0,5400d0/
 c std,oldstd, "from the chart below" in instructions                                       
-      data std/6500.d0,7000d0,7378d0,las*7650d0/                                 
-      data oldstd/1050.d0,1150d0,1212d0,las*1250d0/                                            
+      data std/6500.d0,7000d0,7378d0,7650d0,7850d0/                                 
+      data oldstd/1050.d0,1150d0,1212d0,1250d0,1300d0/                                            
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
@@ -545,6 +560,22 @@ c This is confusing
       data tab25j/
      j  82500d0, 3.35d0,    0.00d0,    199450d00,6.60d0,  2681.25d0,
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
+
+c 2026: 2026 Form IN-114 Instructions, "2026 Preliminary Vermont Tax
+c Rates": single 3.35% to 50,750, 6.60% to 122,850, 7.60% to 256,300,
+c then 8.75%; joint 84,700 / 204,750 / 312,050; head of household
+c 68,000 / 175,500 / 284,150. Subtractions keep the schedule
+c continuous, as for 2023-2025.
+      dimension tab26s(3,4),tab26j(3,4),tab26h(3,4)
+      data tab26s/
+     s  50750d0, 3.35d0,       0d0,   122850d0,6.60d0, 1649.375d0,
+     6 256300d0, 7.60d0, 2877.875d0,      1d20,8.75d0, 5825.325d0/
+      data tab26j/
+     j  84700d0, 3.35d0,       0d0,   204750d0,6.60d0, 2752.75d0,
+     6 312050d0, 7.60d0, 4800.25d0,       1d20,8.75d0, 8388.825d0/
+      data tab26h/
+     h  68000d0, 3.35d0,       0d0,   175500d0,6.60d0, 2210.00d0,
+     6 284150d0, 7.60d0, 3965.00d0,       1d20,8.75d0, 7232.725d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
      3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
@@ -589,6 +620,7 @@ c Social Security Exemption Worksheet
 c Standard Deduction
       stded = std(law)
       if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
+      if(law.ge.2026.and.(mst.eq.4.or.mst.eq.7)) stded=11800d0
       if(mst.eq.2.or.mst.eq.5) stded = stded*2 
 
 c for over 65 y.o./blind                                                        
@@ -624,7 +656,7 @@ c for over 65 y.o./blind
            call tminus(tab24j(1,1),4,taxy,statax,rt)
            statax=statax/sep
         endif     
-      elseif(law.ge.2025) then 
+      elseif(law.eq.2025) then 
         if(mst.eq.1) then 
            call tminus(tab25s(1,1),4,taxinc,statax,rt)
         elseif(mst.eq.4.or.mst.eq.7) then
@@ -632,6 +664,16 @@ c for over 65 y.o./blind
         else
             taxy=taxinc*sep
             call tminus(tab25j(1,1),4,taxy,statax,rt)
+            statax=statax/sep
+        endif     
+      elseif(law.ge.2026) then 
+        if(mst.eq.1) then 
+           call tminus(tab26s(1,1),4,taxinc,statax,rt)
+        elseif(mst.eq.4.or.mst.eq.7) then
+           call tminus(tab26h(1,1),4,taxinc,statax,rt)
+        else
+            taxy=taxinc*sep
+            call tminus(tab26j(1,1),4,taxy,statax,rt)
             statax=statax/sep
         endif     
       endif                  
@@ -652,10 +694,11 @@ c Homeowner or Renter Refund claim
       pcred = 0.                                                                
 c Renter's Rebate Claim                                                         
       ptax = .21*d(160)                                                  
+c vthy is not used in vttax22; socsec's rate table ends in 2025
       vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
      &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
      &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
-     &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
+     &    socsec(d,c,min(law,2025))+max(0.0d0,d(12)+d(14)-10000)
 
 c Child and dependent care credit                                                
       base = c(53)                                                         

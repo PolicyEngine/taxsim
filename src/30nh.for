@@ -1,6 +1,6 @@
       subroutine nhtax(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)    
-      parameter(last=2025,las=1)                                   
+      parameter(last=2026,las=2)                                   
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw

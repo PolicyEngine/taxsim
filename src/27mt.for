@@ -360,7 +360,29 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)              
+         if(law.ge.1991) then
+c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
+c spouse's exclusion is the first retcap of own pension, less $2 for
+c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
+c (joint FAGI, retexc above) is for the joint return only. Pension
+c and federal AGI by column as in splitagi.
+            retcap=3600d0
+            retagi=30000d0
+            if(law.ge.2010) then
+               retcap=retcap*aifret(law)
+               retagi=retagi*aifret(law)
+            endif
+            penh=(d(20)+d(72))/2d0
+            if(d(205).ge.55.and.d(206).lt.55) penh=d(20)+d(72)
+            if(d(205).lt.55.and.d(206).ge.55) penh=0d0
+            penw=d(20)+d(72)-penh
+            call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
+            exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
+            exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
+            call splitagi(agi+retexc-exh-exw,exh,exw,d,c,agih,agiw)
+         else
+            call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         endif
          stdedw = 0                                                               
          if(law.le.1978) then                                                     
             stdedh= min(500.0d0,.1*max(.0d0,agih))                                 

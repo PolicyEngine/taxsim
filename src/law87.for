@@ -1996,7 +1996,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
                dinc=max(0.0d0,d(14)+d(12)+capgn)
-               if(extnd(31).eq.0)dinc=dinc+schede+d(211)+d(214)          
+c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
+c net investment income (Form 8960), as law24
+               if(extnd(31).eq.0)dinc=dinc+schede
               
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted  

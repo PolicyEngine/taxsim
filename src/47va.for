@@ -152,6 +152,11 @@ c Age 65 and older deduction worksheet
          if(max(d(205),d(206)).ge.65) then
              if(ibyrt.ge.1939.and.iaget.ge.65) x1=x1+1
              if(ibyrs.ge.1939.and.iages.ge.65) x1=x1+1
+c 2021 Form 760 instr. p.18: born on or before Jan 1, 1939, each
+c spouse may claim $12,000 with no income test
+             x1f=0
+             if(ibyrt.lt.1939.and.iaget.ge.65) x1f=x1f+1
+             if(ibyrs.lt.1939.and.iages.ge.65) x1f=x1f+1
              if(x1.eq.0) then 
                 x14=12000*x1 
              else
@@ -178,6 +183,7 @@ c Age 65 and older deduction worksheet
                      x14=(x12-x11)
                  endif
              endif                                        ! end income related
+             x14=x14+12000*x1f
              agi = agi-x14
          endif                                            ! end age65
       endif                                               ! end age deduction
@@ -555,6 +561,12 @@ c Age deduction for 1990 and onward
       x15t=0
       x15s=0
       if(d(9).gt.0) then      
+c Form 760 instr. (2022 p.17): born on or before Jan 1, 1939, each
+c spouse may claim $12,000 with no income test; the worksheet
+c counts only those born Jan 2, 1939 or later
+         nfull=0
+         if(d(205).ge.65.and.law-int(d(205)).lt.1939) nfull=nfull+1
+         if(d(206).ge.65.and.law-int(d(206)).lt.1939) nfull=nfull+1
          if(d(7).gt.1) then
             call splitagi(c(2),0d0,0d0,d,c,agit,agis)
             call penalloc(d,c(79),55,ssbent,ssbens)
@@ -569,11 +581,11 @@ c Age deduction for 1990 and onward
             else
                x11=x8-x9
             endif
-            x12=d(9)*12000
+            x12=(d(9)-nfull)*12000
             x13=max(0d0,x12-x11)
             x15t=x13/2
             x15s=x13/2
-            elded=x15t+x15s
+            elded=x15t+x15s+12000*nfull
          else
             x8=c(2)-c(79)
             x9=ylimita(1)
@@ -585,6 +597,7 @@ c Age deduction for 1990 and onward
             x12=12000
             x13=max(0d0,x12-x11)
             elded=x13
+            if(nfull.gt.0) elded=12000
          endif
       else
          elded=0

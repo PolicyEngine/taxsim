@@ -984,16 +984,37 @@ c Child care credit
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
-      chr = .01*max(20.0d0,35d0-chcrsub) 
-      if(int(extnd(88)).eq.1) chr=real(int((chr+.0001)*100))/100d0 
+      chr = .01*max(20.0d0,35d0-chcrsub)
+c 2026+ applicable percentage, 21(a)(2) as amended by P.L. 119-21
+c sec. 70405(a): 50% less 1 point per $2,000 of AGI over $15,000
+c (not below 35%), then less 1 point per $2,000 ($4,000 joint) of
+c AGI over $75,000 ($150,000 joint) (not below 20%)
+      chcrs2=0d0
+      chstp2=filing(mstat,2000.,4000.,2000.,2000.)
+      if(lawyr.ge.2026) then
+         chcrs2=ceiling(max(0d0,agi-filing(mstat,75000.,150000.,
+     &      75000.,75000.))/chstp2)
+         chr = .01*max(20d0,max(35d0,50d0-chcrsub)-chcrs2)
+      endif
+      if(int(extnd(88)).eq.1) chr=real(int((chr+.0001)*100))/100d0
       chcr = chr*child
       chcrst = chcr
 
-c Indicator for Child Care Credit Phaseout!                                     
-      pchild = 0.                                                               
-      rchild=0.                                                                 
-      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0d0) pchild = 1.                            
-      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.                       
+c Indicator for Child Care Credit Phaseout!
+      pchild = 0.
+      rchild=0.
+      if(lawyr.ge.2026) then
+         if(chr.gt..35.and.chr.lt..5.and.chcr.gt.0d0) then
+            pchild = 1.
+            rchild = 100*.01*dagidw*child/2000.
+         elseif(chr.gt..2.and.chcrs2.gt.0.and.chcr.gt.0d0) then
+            pchild = 1.
+            rchild = 100*.01*dagidw*child/chstp2
+         endif
+      else
+      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0d0) pchild = 1.
+      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.
+      endif
       chcr = max(0.0d0,1 - extnd(57))*chcr  
       rfchcr = 0                                                                
       if(extnd(73).gt.0) then                                                   

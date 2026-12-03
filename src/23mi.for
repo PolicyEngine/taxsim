@@ -541,8 +541,9 @@ c fuelc3 is first line of table A in BOOK_MI-1040CR-7.pdf
 c     AGI               
 
 c Additions to income                                                           
+c Schedule 1 line 2: the federal deduction for self-employment tax
       secaded=c(213)/2
-      agi=c(2)+min(d(65),d(7)*50.)
+      agi=c(2)+secaded+min(d(65),d(7)*50.)
 
 c Social Security benefits are not taxable in Michigan 1984+                         
 c      ssben=c(79)

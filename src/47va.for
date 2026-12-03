@@ -440,6 +440,9 @@ c Form 760ADJ
          rebate=rebatef(200d0*d(7),law,2024,2025)
          if(extnd(27).eq.2) rebate=0d0
       endif
+c 2022 Approp. Act item 3-5.22: rebate only up to the tax liability
+c after deductions, subtractions and credits
+      rebate=min(rebate,max(0d0,taxbc-crednot))
       crednot=min(taxbc,crednot+rebate)
       credit=crednot+credref
       statax = taxbc-credit

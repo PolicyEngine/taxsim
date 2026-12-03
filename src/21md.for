@@ -3,7 +3,7 @@ c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
 c no source for 2024 stdm,pex just guessed
       implicit double precision (A-H,O-Z)  
-      parameter(last=2025,las=1) 
+      parameter(last=2026,las=2)
       common/mrhc/mrh                                    
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,ptcr,amt,fedtax,
@@ -30,10 +30,10 @@ c      data refmax/530d0,530d0,530d0,600d0,600d0/
 c guessed at std[sm] for 2025                       
       data stds/                                                                
      9 1500d0,2250d0, 1550d0,2300d0, 1550d0,2350d0, 1600d0,2400d0,
-     3 1700d0,2550d0, 1800d0,2700d0,2*3350d0/
+     3 1700d0,2550d0, 1800d0,2700d0,2*3350d0,2*3400d0/
       data stdm/                                                                
      9 3050d0,4550d0, 3100d0,4650d0, 3100.d0,4700.d0, 3200.d0,4850.d0,
-     3 3450d0,5150d0, 3650d0,5450d0,2*6700d0/                                        
+     3 3450d0,5150d0, 3650d0,5450d0,2*6700d0,2*6850d0/
       data eicr/                                                                
      &         2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,7*.25d0,.255d0,.26d0,          
      &         .27d0,2*.28d0,2*.45d0,.5d0,2*.45d0,las*.45d0/                                        
@@ -100,7 +100,7 @@ c from pension exclusion computation worksheet
      &          24500.0d0, 26100.0d0, 26300.0d0, 27100.0d0, 27800.0d0,          
      &          29000.0d0, 29200.0d0, 29400.0d0, 29900.0d0, 30600.0d0,          
      &          31100.0d0, 33100.0d0, 34300.0d0, 34300d0,   36200.d0,
-     4          39500d0, 41200d0/                                
+     4          39500d0, 41200d0, 41200d0/
       data xmp/                                                                 
      &        10*800.0d0, 2*1000.0d0, 2*1100.0d0, 7*1200.0d0, 1750.0d0,         
      &        2*1850.0d0,   2100.0d0, 6*2400.0d0, 17*3200.0d0,
@@ -534,7 +534,7 @@ c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
 c no source for 2024 stdm,pex just guessed
       implicit double precision (A-H,O-Z)  
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh                                    
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -559,13 +559,19 @@ c no source for 2024 stdm,pex just guessed
 
       data chra/
      2 102601,159501, 103651,161101, 109301,169901,
-     5 112101,174301/
+c 2026: 10-716(f) amounts not yet published by the Comptroller;
+c the 2025 amounts are carried forward
+     5 112101,174301, 112101,174301/
 
 c guessed at std[sm] for 2025                       
+c 2026: 10-217(b) $3,350 ($6,700 joint, head of household, surviving
+c spouse) plus the 10-217(c) 1(f)(3) adjustment from calendar year 2024
+c (C-CPI-U Sep 2024-Aug 2025 / Sep 2023-Aug 2024 = 1.02422), increase
+c rounded down to $50: $3,400 and $6,850
       data stds/
-     2  1600,2400,  1700,2550,  1800,2700, 3350,3350/
+     2  1600,2400,  1700,2550,  1800,2700, 3350,3350, 3400,3400/
       data stdm/                                                                
-     2  3200,4850,  3450,5150, 3650,5450, 6700,6700/
+     2  3200,4850,  3450,5150, 3650,5450, 6700,6700, 6850,6850/
       data eicr/                                                                
      2  .45d0,2*.45d0,las*.45d0/                                        
       data eicnr/
@@ -607,12 +613,15 @@ c Rates for 2022-2024
 c maximum allowable exclusion 
 c from pension exclusion computation worksheet 
       data pex/                                                                 
-     2  34300d0,   36200.d0,  39500d0, 41200d0/                                
+c 2026: 10-209(c) amount not yet published by the Comptroller;
+c the 2025 amount is carried forward
+     2  34300d0,   36200.d0,  39500d0, 41200d0, 41200d0/
 
       data pov1/                                                                
-     2        13590d0,    14580d0,    15060.0d0,  las*15650d0/                   
+c 2026: HHS 2026 poverty guidelines, $15,960 plus $5,680 per person
+     2        13590d0,    14580d0,    15060.0d0,  15650d0, 15960d0/
       data pov2/                                                                
-     2        4720d0,      5140d0,     5380d0,las*5500d0/                   
+     2        4720d0,      5140d0,     5380d0, 5500d0, 5680d0/
       dimension xmp12(2,6,2),ixmp(7)
 
       data xmp12/
@@ -626,7 +635,8 @@ c from pension exclusion computation worksheet
 c     Worksheet 21b in Resident booklet
       dimension chcra(2,2022:last)
       data chcra/
-     2 55750,83650, 56300,84500, 59400,89100, 60900,91400/
+     2 55750,83650, 56300,84500, 59400,89100, 60900,91400,
+     6 60900,91400/
 
       mst = int(d(2))                                                        
       txp = d(7)                                                             
@@ -722,6 +732,10 @@ c Itemized Deductions
       d50=d(50)                                                           
       if(c(26).gt.0) then 
          xitded = max(0d0,c30-c(201)-xitdedpo)    
+c 2026+: federal itemized deductions "limited and reduced as required
+c under the Internal Revenue Code" (10-218(b)(1)): less the section 68
+c reduction, c(227)
+         if(law.ge.2026) xitded = max(0d0,c30-c(201)-c(227)-xitdedpo)
       else
          xitded=0
       endif

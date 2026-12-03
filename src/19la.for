@@ -1311,7 +1311,8 @@ c      if(x12.le.taxbc) chcr1=0
          x21=tfica
          x22=0
          x23=x21+x22
-         x24=0
+c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
+         x24=earncr
          x25=x23-x24
          x26=max(x20,x25)
          x27=min(x17,x26)

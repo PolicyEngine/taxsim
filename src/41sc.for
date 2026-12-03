@@ -13,7 +13,7 @@
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp,earmax and eicr need updating for 2024
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -41,7 +41,7 @@ c Worksheet for South Carolina Dependent Exemption
      & 3400.d0,3400.d0,3400.d0,3500.d0,3650.d0,
      1 3650.d0,3700.d0,3700.d0,3900.d0,3950.d0,
      & 4000.d0,4050.d0,4050.d0,4110.d0,4190.d0,
-     2 4260.d0,4300.d0,las*4430.d0/
+     2 4260.d0,4300.d0,4430.d0/
      
 c Worksheet for Two Wage Earner Credit
       data earmax/
@@ -53,7 +53,7 @@ c Worksheet for Two Wage Earner Credit
       data aif02/                                                               
      &    .9625d0,  2*1.d0,  1.025d0,  1.054d0,  1.0708d0, 1.0958d0,            
      9   1.1125d0,1.1417d0,  1.15d0 ,  1.167d0,  1.1875d0,2*1.2d0,              
-     6   1.21666d0,1.22083d0,1.2375d0, 3*1.279d0, las*1.279d0/                            
+     6   1.21666d0,1.22083d0,1.2375d0, 3*1.279d0, 1.279d0/                            
       data aif92/1.d0,                                                          
      &           1.0525d0, 1.0845d0, 1.118d0, 1.147d0 , 1.1795d0,               
      &           1.212d0 , 1.245d0 , 1.266d0, 1.2895d0, 1.3295d0,               
@@ -408,7 +408,7 @@ c https://dor.sc.gov/rebate-2022
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp,earmax and eicr need updating for 2024
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -423,10 +423,13 @@ c xmp,earmax and eicr need updating for 2024
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
-     & taxinc,tx,twocrd
+     & taxinc,tx,twocrd,sciad
 c Worksheet for South Carolina Dependent Exemption                                
+c 2026: 12-6-1140(13) C-CPI-U adjustment, rounded to $10; the 2026
+c factor of the SCDOR 2026 brackets (17,830 -> 18,230, SC1040ES 2026)
+c gives 4,930 x 1.0224 = 5,040. Not yet published by SCDOR.
       data xmp/
-     2 4430.d0,4610d0,4790d0,las*4930d0/
+     2 4430.d0,4610d0,4790d0,4930d0,5040d0/
 
 c Worksheet for Two Wage Earner Credit
       data earmax/
@@ -438,10 +441,14 @@ c Worksheet for Two Wage Earner Credit
      2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,
      3 3330d0,0d0,0d0, 16680d0,3d0, 99.9d0, 1d20,6.4d0,667d0,
      4 3460d0,0d0,0d0, 17330d0,3d0,104.0d0, 1d20,6.2d0, 659d0,
-     5 3560d0,0d0,0d0, 17830d0,3d0,106.8d0, 1d20,6.0d0,641.7d0/ 
+     5 3560d0,0d0,0d0, 17830d0,3d0,106.8d0, 1d20,6.0d0,641.7d0,
+c 2026: 12-6-510(C)(1) (2026 Act 110, H.4216): under $30,000 1.99%;
+c $30,000 or more 5.21% minus $966
+     6 30000d0,1.99d0,0d0, 1d20,5.21d0,966d0, 1d20,5.21d0,966d0/
 
       dimension child6a(2022:last)
-      data child6a/ 4430,4610,4790,4930/
+c 12-6-1160: child under 6 deduction equals the dependent exemption
+      data child6a/ 4430,4610,4790,4930,5040/
 c brackets, deductions and exemptions are indexed.                              
 
       mst = int(d(2))                                                        
@@ -537,6 +544,23 @@ c CapGain,SocSec,Pension,PE
       ssben=c(79)
       subtr=dedgan+exemp+child6x+age65x+pended+ssben            
       taxinc=max(0.0d0,c(29)+add-subtr)
+      if(law.ge.2026) then
+c 2026 Act 110 (H.4216): 12-6-50(21) does not adopt IRC 63(b)-(g)
+c (standard and itemized deductions); federal AGI is the starting
+c point. SCIAD, 12-6-1140(15): $15,000 single and separate, $22,500
+c head of household, $30,000 joint and surviving spouse, reduced by
+c (AGI - 40,000)/55,000, (AGI - 60,000)/82,500, (AGI - 80,000)/110,000;
+c a reduction not a multiple of $10 is rounded down to $10.
+         sciad=filing(mst,15000.,30000.,22500.,15000.)
+         sciadp=filing(mst,40000.,80000.,60000.,40000.)
+         sciadw=filing(mst,55000.,110000.,82500.,55000.)
+         fract=min(1d0,max(0d0,(c(2)-sciadp)/sciadw))
+         sciadr=10d0*aint(sciad*fract/10d0)
+         if(fract.ge.1d0) sciadr=sciad
+         sciad=sciad-sciadr
+         add=d(22)
+         taxinc=max(0.0d0,c(2)+add-subtr-sciad)
+      endif
       call tminus(tab22(1,1,law),3,taxinc,statax,rt)
       taxbc=statax
 
@@ -567,6 +591,8 @@ c Two wage earner Credit (married couple)
       endif
 c 2018+ new SC EITC non-refundable                                              
       earncr = eicr(law)*c(59)                           
+c 2026: 125% of federal EITC, not to exceed $200, 12-6-3632 (H.4216 s.7)
+      if(law.ge.2026) earncr=min(200d0,earncr)
 
 c Total non-refundable credits                             
       earncr=min(statax,earncr)

@@ -1056,7 +1056,9 @@ c Low income comphrehensive tax rebate form RC-5
      & 36000,  17,  40,  45,  63,  74,  86,
      &  1d20,  6*0d0/
                                              
-      data lflate/1d0,1.042d0,1d20/                        
+c 7-2-14(F): 2023 rebate = 2021 table times CPI Sep 2022 / Sep 2021
+c (296.808/274.310=1.082, as in nmtax77); fits the 2023 RC-5 Table 1
+      data lflate/1d0,1.082d0,1d20/
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
      & 20137.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 

@@ -2,7 +2,7 @@
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
 c guessed fed,xcred,surtax,aifst,agimax,eicr                                   
       implicit double precision (A-H,O-Z)
-      parameter(last=2025,las=1)                                       
+      parameter(last=2026,las=2)                                       
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -62,8 +62,9 @@ c additional per person.
      2 13590.d0,4720.d0,
      3 14580.d0,5140.d0,
      4 15060d0,5380d0,
-     5 las*15650d0,las*5500d0/
-c    6 15960d0,5680/                                                      
+     5 15650d0,5500d0,
+c ortax77 runs only through law 2021; 2026 repeats 2025.
+     6 15650d0,5500d0/
 c agimax,povert are on schdule OR-WFHDC
 c "agi limit" first row, row2-row1 from OR-WFHDC
        data agimax/                                                             
@@ -76,7 +77,9 @@ c "agi limit" first row, row2-row1 from OR-WFHDC
      2 54930.d0,14160.d0,                                                       
      3 59160.d0,15420.d0,
      4 62355.d0,16253.d0, 
-     5 63450.d0,16500.d0/
+     5 63450.d0,16500.d0,
+c ortax77 runs only through law 2021; 2026 repeats 2025.
+     6 63450.d0,16500.d0/
       dimension wftab(25,2:8)
 c From 2024 Publication OR-WFHDC-TB household size 2
       data wftab/ 
@@ -213,7 +216,9 @@ c 2020+
      2 3750d0,4.75d0, 9450d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      3 4050d0,4.75d0,10200d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      4 4300d0,4.75d0,10750d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
-     5 4400d0,4.75d0,11050d0,6.75d0,125d3,8.75d0,1.d20,9.90d0/
+     5 4400d0,4.75d0,11050d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
+c ortax77 runs only through law 2021; 2026 repeats 2025.
+     6 4400d0,4.75d0,11050d0,6.75d0,125d3,8.75d0,1.d20,9.90d0/
       data tabm87/                                                              
      &      4200.0d0, 5.0d0,  10300.0d0,  7.0d0,      1.e20, 9.0d0/             
       data tabs87/                                                              
@@ -271,7 +276,9 @@ c "this is your exemption credit"
      &      151.0d0, 154.0d0, 159.0d0, 165.0d0, 169.0d0, 176.0d0,               
      9      177.0d0, 179.0d0, 183.0d0, 188.0d0, 191.0d0, 194.0d0,               
      6      195.0d0, 197.0d0, 201.0d0, 206.0d0, 210.0d0, 213.0d0,
-     2      219.0d0, 236.0d0, 249.0d0, 256.0d0/                      
+     2      219.0d0, 236.0d0, 249.0d0, 256.0d0,
+c ortax77 runs only through law 2021; 2026 repeats 2025.
+     6      256.0d0/
       data xcrmin/ 55.0d0, 56.0d0,2*58.0d0,59.0d0,60.0d0/                       
       data surtax/8*1.0d0,.9230d0,1.0d00,.8340d0,1.0d0,                         
      & 3*.9020d0,33*1.0d0,las*1.d0/                                                      
@@ -769,7 +776,7 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       subroutine ortax22(d,c,statax,law)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
-      parameter(last=2025,las=1)                                       
+      parameter(last=2026,las=2)                                       
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -797,7 +804,10 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension stdeda(3,2022:last)
       data stdeda/
      2 2420,4840,3895,  2605,5210,4195, 2745,5495,4420,
-     5 2835,5670,4560/
+     5 2835,5670,4560,
+c 2026: 150-206-436 (Rev. 12-31-25) p.6 "$2,910[S]", "$5,820[M]";
+c HOH is ORS 316.695(1)(c)(B)-(C) $2,640 indexed (CPI ratio 1.775)
+     6 2910,5820,4685/
 
       dimension fedlima(2,6,2022:last)
       data fedlima/
@@ -808,13 +818,19 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
      4 125000,8250, 130000,6600, 135000,4950,
      & 140000,3300, 145000,1650,   1d20,   0,
      5 125000,8500, 130000,6800, 135000,5100,
-     & 140000,3400, 145000,1700,   1d20,   0/
+     & 140000,3400, 145000,1700,   1d20,   0,
+c 2026: 150-206-436 (Rev. 12-31-25) p.7 [S] PHASE OUT
+     6 125000,8750, 130000,7000, 135000,5250,
+     & 140000,3500, 145000,1750,   1d20,   0/
 
        dimension aif24(2022:last)
 c Ratios of agi last limit for 8 exemptions to 2024 value
-       data aif24/1.1306,1.0420,1.0,.9735/
+c 2026: 158160/(3*55720), 2026 HHS guideline for 8, 91 FR 1797
+       data aif24/1.1306,1.0420,1.0,.9735,.9462/
 
-      data ctca/0,1000,1000,1050/
+c 2026: ORS 315.273(5) $1,000 x CPI 1.0910, increase rounded down
+c to $50: 1050; phase-out start $25,000 indexed: 27250
+      data ctca/0,1000,1000,1050,1050/
 
       data ipct612/ 5, 15, 25, 35, 45, 50, 55, 60, 65, 70,
      &          70, 66, 61, 56, 50, 45, 42, 42, 42, 42,
@@ -824,12 +840,13 @@ c Ratios of agi last limit for 8 exemptions to 2024 value
      j 69,64,59,53,48,45,43,38,33,28,
      u 18,8,6,4,0,6*0/
 c "income limit for full credit" OR-40 instructions   
-      data ctcspo/25000d0,2*25750d0,las*31550d0/
+      data ctcspo/25000d0,2*25750d0,31550d0,27250d0/
 
 c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
-      data eicr/3*.09d0,las*.09/                               
-      data eicr022/3*.12,las*.12/
+c 2026: SB 1507 (2026) sec. 3, Or Laws 2026 c.142: 14 and 17 percent
+      data eicr/3*.09d0,.09,.14d0/                               
+      data eicr022/3*.12,.12,.17d0/
 c Working Family Household and Dependent Care Credit.
 c see http://aspe.hhs.gov/poverty-guidelines 2nd number is 
 c additional per person. 
@@ -837,15 +854,18 @@ c additional per person.
      2 13590.d0,4720.d0,
      3 14580.d0,5140.d0,
      4 15060d0,5380d0,
-     5 las*15650d0,las*5500d0/
-c    6 15960d0,5680/                                                      
+     5 15650d0,5500d0,
+c 2026 HHS poverty guidelines, 91 FR 1797 (Jan 15, 2026)
+     6 15960d0,5680d0/
 c agimax,povert are on schdule OR-WFHDC
 c "agi limit" first row, row2-row1 from OR-WFHDC
        data agimax/                                                             
      2 54930.d0,14160.d0,                                                       
      3 59160.d0,15420.d0,
      4 62355.d0,16253.d0, 
-     5 63450.d0,16500.d0/
+     5 63450.d0,16500.d0,
+c 2026: 300 percent of 2026 HHS guidelines (2 persons; increment)
+     6 64920.d0,17040.d0/
       dimension wftab(25,2:8)
 c From 2024 Publication OR-WFHDC-TB household size 2
       data wftab/ 
@@ -886,22 +906,26 @@ c From 2024 Publication OR-WFHDC-TB household size 2
      &131800d0,137072d0,147616d0,158160d0,    1d20/                   
                                                      
       data aifst/                                                               
-     &  1.480d0, 1.5884d0, 1.67967,las*1.72866/     
+     &  1.480d0, 1.5884d0, 1.67967,1.72866,1.77439/     
  
       data tab22/                                                               
      2 3750d0,4.75d0, 9450d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      3 4050d0,4.75d0,10200d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      4 4300d0,4.75d0,10750d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
-     5 4400d0,4.75d0,11100d0,6.75d0,125d3,8.75d0,1.d20,9.90d0/
+     5 4400d0,4.75d0,11100d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
+c 2026: 150-206-436 (Rev. 12-31-25) p.6; OR-ESTIMATE 2026 chart S
+     6 4550d0,4.75d0,11400d0,6.75d0,125d3,8.75d0,1.d20,9.90d0/
 
 c        1      2      3      4      5      6      7     8                      
 
 c Federal Tax Liability Subtraction AGI Phaseout. Table 5 page 14 2022.                                          
       data fed /                                                                
-     1  7050.0d0, 7250.d00, 7800.0D0, 8250.0d0,las*8500.0d0/                     
+     1  7050.0d0, 7250.d00, 7800.0D0, 8250.0d0,8500.0d0,8750.0d0/                     
 c "this is your exemption credit" 
       data xcred/                                                               
-     2      219.0d0, 236.0d0, 249.0d0, 256.0d0/                      
+     2      219.0d0, 236.0d0, 249.0d0, 256.0d0,
+c 2026: 150-206-436 (Rev. 12-31-25) p.6 "(263 x allowances)"
+     6      263.0d0/
 
       dimension m123a(7)
       data m123a/1,2,1,3,1,1,1/

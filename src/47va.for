@@ -720,7 +720,9 @@ c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
       x14=c(59)
       x15=.2*x14
       x16a=max(x13,x15)
-      x16b=.15*x14
+c Schedule ADJ line 16b: refundable 15% of federal EIC, 20% for
+c 2025 (2025 Form 760 instr. p.31: "Line 16b Multiply Line 14 by 20%")
+      x16b=eicr(law)*x14
       x17=max(min(taxbc-twocrd,x15),x16b)
       earncr=max(x13,x17)
       encred=0

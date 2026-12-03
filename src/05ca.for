@@ -1042,6 +1042,9 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
      5   1189d0,27425d0,21.67d0/      
+c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
+      dimension yclim(2022:last)
+      data yclim/32490d0,33497d0,34602d0,35640d0/
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -1398,8 +1401,13 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
             if(disqy.ge.dylim(law)) young = 0.
-            if(d(11).gt.30000*aif(law)) young=0
-            if(sum(d(219:220)).lt.-30000*aif(law)) young=0
+c FTB 3514 Step 8: CA earned income zero or less, no YCTC if wages
+c (line 23a) or the total net loss, Form 540 line 17 (line 23b),
+c exceed the limit
+            if(c(37).le.0d0.and.law.ge.2022) then
+               if(d(11).gt.yclim(law)) young=0
+               if(-c(2).gt.yclim(law)) young=0
+            endif
          endif                                                                
       endif                               
       ctc=young

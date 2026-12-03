@@ -2,7 +2,7 @@
       subroutine gatax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -19,8 +19,8 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
      & 15000.d0,8.d0,20000.d0,5.d0,1.e20,0.d0/                                                
       data stold/11*700.d0,27*1300.d0,las*1300.d0/                                          
       data std/                                                                 
-     1 31*2300.d0,4*4600.d0,2*5400d0,2*12000d0,                                                    
-     2 31*3000.d0,4*6000.d0,2*7100d0,2*24000d0/                                                    
+     1 31*2300.d0,4*4600.d0,2*5400d0,3*12000d0,
+     2 31*3000.d0,4*6000.d0,2*7100d0,3*24000d0/                                                    
       data tabs/   750.d0,   1.d0,  2250.d0,  2.d0,  3750.d0,                   
      & 3.d0,  5250.d0,  4.d0, 7000.d0, 5.d0, 1.e20,  6.d0/                      
       data tabm/  1000.d0,   1.d0,  3000.d0,  2.d0,  5000.d0,                   
@@ -295,7 +295,7 @@ c Georgia Resident Itemizer Tax Credit
       subroutine gatax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       namelist/ga11/gritc,x5t,x5s,x14t,x14s,x15t,x15s,x16t,x16s,
@@ -309,7 +309,7 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       dimension perch(2024:last)                                                          
       double precision lic(2,6)                                                 
       dimension rtmxerna(2023:last)
-      data rtmxerna/4000,5000,5000/
+      data rtmxerna/4000,5000,5000,5000/
 
       data perch/
      4 0.3d0,las*.5d0/                                          
@@ -367,6 +367,8 @@ c  Social Security Benefits (taxable portion)
 
 c  EXEMPTIONS                                                                   
       exemp=4000d0*d(8)
+c 2026 dependent exemption $5,000, 48-7-26(b) (HB 463, 2026, s. 2-2)
+      if(law.ge.2026) exemp=5000d0*d(8)
 
 c Standard Deductions                                                           
       if(nfile.ne.2) then                                                     
@@ -374,6 +376,15 @@ c Standard Deductions
       else                                                                    
          stded = 24000/sep                                                
       endif                                                                   
+c 2026 $30,000 joint, $15,000 single, HOH, separate,
+c 48-7-27(a)(1)(B) (HB 463, 2026, s. 2-3)
+      if(law.ge.2026) then
+         if(nfile.ne.2) then
+            stded = 15000
+         else
+            stded = 30000/sep
+         endif
+      endif
 
 c ITEMIZED DEDUCTIONS                                                           
       xitded=c(24)                            
@@ -382,8 +393,11 @@ c ITEMIZED DEDUCTIONS
       taxinc = max(0.0d0,agi-deduc-exemp)                                       
       if(law.eq.2024) then 
           statax=.0539d0*taxinc
-      elseif(law.ge.2025) then 
+      elseif(law.eq.2025) then 
           statax=.0519d0*taxinc
+      elseif(law.ge.2026) then
+c 2026 4.99%, 48-7-20(a.1)(1) (HB 463, 2026, s. 2-1)
+          statax=.0499d0*taxinc
       endif                                                                     
       taxbc=statax
 
@@ -408,10 +422,15 @@ c Georgia Resident Itemizer Tax Credit
          gritc=0d0
       endif
 
-      statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
+c Qualifying child credit, 48-7-29.27 (HB 136, 2025): $250 for each
+c qualifying child under age 6, taxable years from 2026, nonrefundable
+      ctc=0d0
+      if(law.ge.2026) ctc=250d0*numlt(6,d)
+
+      statax=max(0.0d0,statax-chcr-solar-ycred-gritc-ctc)
 
 c Credits
-      credit = chcr + solar + ycred +gritc
+      credit = chcr + solar + ycred +gritc+ctc
       if(statax.gt.0d0) then 
          reb=250d0*d(7)
          if(nfile.eq.3) reb=375d0

@@ -14,7 +14,7 @@
 c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -66,8 +66,9 @@ c 2018 new Child deduction
      h   75000.d0,1500.d0, 90000.d0,1000.d0,105000.d0, 500.d0,   
      h   1.e20,      0.d0/ 
 c "income tax rate of" in D-401 instructions           
+c 2026: 3.99%, G.S. 105-153.7(a) "After 2025" (S.L. 2023-134)
       data rt14 /.058d0,2*.0575d0,2*.05499d0,3*.0525d0,.0499d0,
-     3 .0475d0,.045d0,.0425/         
+     3 .0475d0,.045d0,.0425,.0399d0/
       data exem /                                                               
      &      1900.0d0,1950.0d0,2000.0d0,2050.0d0,  2150.0d0,  2300.0d0,          
      &      2350.0d0,2450.0d0,2500.0d0,2550.0d0,  2650.0d0,  2700.0d0,          
@@ -592,7 +593,7 @@ c new in  2014 -- no longer State Earned Income Tax Credit
 c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -614,7 +615,8 @@ c other values unchanged
      h   1.e20,      0.d0/ 
 
 c "income tax rate of" in D-401 instructions           
-      data rt14 /.0499d0,.0475d0,.045d0,.0425d0/         
+c 2026: 3.99%, G.S. 105-153.7(a) "After 2025" (S.L. 2023-134)
+      data rt14 /.0499d0,.0475d0,.045d0,.0425d0,.0399d0/
 
       rt = 0.                                                                   
       mst = int(d(2))                                                        

@@ -438,6 +438,21 @@ c Form 461 Limitation on business losses
          busallow=businc
          busdis=0
       endif
+c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
+c part of the 461(l) excess business loss (Form 461 line 16) that
+c falls on the Schedule E losses in net investment income is not a
+c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
+c the excess in proportion to the Schedule E losses (each item) over
+c all business losses (each Schedule C and Schedule E item), as law87
+      eblnii=0
+      if(busdis.gt.0.and.extnd(86).eq.0) then
+         eblinv=max(0d0,-d(79))+max(0d0,-d(213))
+         eblbus=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
+     &         +max(0d0,-d(77))+max(0d0,-d(78))+eblinv
+     &         +max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &         +max(0d0,-d(21))
+         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
+      endif
       d17 = d(17)+d(211)+d(214)+d(212)+d(215)
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
      & d(22)+d(23)+d(72)+schede+d17+                       
@@ -1383,7 +1398,7 @@ c when d213 is available, schede won't include d213.
 c  So leave only 'schede' then(06.18.2019)                                      
 c otherprop (rents, passive income) is net investment income, Form
 c 8960 line 4a, as in law87
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79))
+          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

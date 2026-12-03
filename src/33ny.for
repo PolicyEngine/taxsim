@@ -109,7 +109,7 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/xcom/x(55)
       dimension d(255),c(255)
-      dimension tab22(3,9,3),tab24(3,9,3)
+      dimension tab22(3,9,3),tab24(3,9,3),tab26(3,9,3)
 
       data tab22/
      s     8500., 4.00,     0.00,     11700.,  4.5,   42.50,
@@ -145,7 +145,53 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      h  5000000,  9.65, 48336.53,  25000000,10.30, 80836.53,
      h     1d20, 10.90,230836.53/
 
-      dimension wkst22(5,7,3),wkst24(5,7,3)
+c 2026: IT-2105-I (2026) p.10, "New York State tax rates": 3.90%,
+c 4.40%, 5.15%, 5.40%, 5.90%, 6.85%, 9.65%, 10.3%, 10.9% at the 2024
+c bracket limits (third column: rate x limit - tax, as tab24)
+      data tab26/
+     s     8500,  3.90,        0,     11700, 4.40,    42.50, 
+     s    13900,  5.15,   130.25,     80650, 5.40,   165.00, 
+     s   215400,  5.90,   568.25,   1077550, 6.85,  2614.55,
+     s  5000000,  9.65, 32785.95,  25000000,10.30, 65285.95,
+     s     1d20, 10.90,215285.95,
+     j    17150., 3.90,     0.00,    23600.,4.40,     85.75,
+     j    27900., 5.15,   262.75,   161550.,5.40,   332.50,
+     j   323200., 5.90,  1140.25,  2155350.,6.85,  4210.65,
+     j  5000000., 9.65, 64560.45, 25000000.,10.30,97060.45,
+     j  1d20    ,10.90,247060.45,
+     h    12800,  3.90,     0.00,     17650, 4.40,    64.00,
+     h    20900,  5.15,  196.375,    107650, 5.40,  248.625,
+     h   269300,  5.90,  786.875,   1616450, 6.85, 3345.225,
+     h  5000000,  9.65,48605.825,  25000000,10.30,81105.825,
+     h     1d20, 10.90,231105.825/
+
+      dimension wkst22(5,7,3),wkst24(5,7,3),wkst26(5,7,3)
+c 2026: IT-2105-I (2026) tax computation worksheets 1-16: worksheet 1
+c "Multiply line 2 by 5.40%", 2 base 333 / benefit 807, 3 1,140 /
+c 3,071, 4 4,211 / 60,350, 5 64,561 / 32,500; 7 "by 5.90%", 8 567 /
+c 2,047, 9 2,614 / 30,172, 10 32,786 / 32,500; 12 "by 5.90%", 13 787 /
+c 2,559 (taxable income over $269,300 but not more than $1,616,450),
+c 14 3,346 / 45,260, 15 48,606 / 32,500
+      data wkst26/
+     s       7,  215400,     0,      0,  5.9,
+     8       8, 1077550,   567,   2047,    0,
+     9       9,     5d6,  2614,  30172,    0,
+     O      10,    1d20, 32786,  32500,    0,
+     1      11,    1d20,     0,      0, 10.9,
+     &    10*0,
+     j       1,  161550,     0,      0,  5.4,
+     2       2,  323200,   333,    807,    0,
+     3       3, 2155350,  1140,   3071,    0,
+     4       4,     5d6,  4211,  60350,    0,
+     5       5,    1d20, 64561,  32500,    0,
+     6       6,    1d20,     0,      0, 10.9,
+     &     5*0,
+     h      12,  269300,     0,      0,  5.9,
+     3      13, 1616450,   787,   2559,    0,
+     4      14,     5d6,  3346,  45260,    0,
+     5      15,    1d20, 48606,  32500,    0,
+     6      16,       0,     0,      0, 10.9,
+     &    10*0/
 c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
       data wkst24/
      s       7,  215400,     0,      0,  6.0,
@@ -193,11 +239,16 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
       data stda/8000,16050,11200,8000/
 
 c Itemized deduction limitation (s,j,h)
-      dimension dedsopa(3,2021:2025)
+      dimension dedsopa(3,2021:2026)
+c 2026: not yet published. The amounts are the pre-TCJA IRC 68(b)
+c thresholds ($250,000 / $300,000 / $275,000 for 2013, indexed by
+c CPI-U from 2012 and rounded down to $50; this reproduces 2025).
+c CPI-U Sep 2024-Aug 2025 average 319.205 / Sep 2011-Aug 2012 average
+c 228.149 = 1.39911
       data dedsopa/
      1 282400,228850,310600,  290850,349000,319950,
      3 313200,375850,344500,  330200,396250,363250,
-     5 340700,408850,374800/ 
+     5 340700,408850,374800,  349750,419700,384750/ 
       dimension dedadjsopa(3)
       data dedadjsopa/100000,200000,150000/
 
@@ -316,8 +367,15 @@ c Tax Before Credits with Worksheets 1-16.
       write(8,*)' taxsimid=',d(100)
       if(law.le.2022) then 
          call nyminus(tab22(1,1,m),9,wkst22(1,1,m),7,agi,taxinc,taxbc) 
-      else
+      elseif(law.le.2025) then
          call nyminus(tab24(1,1,m),9,wkst24(1,1,m),7,agi,taxinc,taxbc) 
+      else
+c 2026: married filing separately (m=4) uses the single schedule and
+c worksheets 7-11 (IT-2105-I "Single and married filing separately")
+         mtab=m
+         if(m.eq.4) mtab=1
+         call nyminus(tab26(1,1,mtab),9,wkst26(1,1,mtab),7,agi,taxinc,
+     &      taxbc) 
       endif
 c Filing Requirement
       if(d(105).eq.1) then
@@ -434,6 +492,27 @@ c factors, so no further multiplier is applied)
          expense=min(chcrlim,c(205),d(64))
       endif
       chcr = c(73)*expense*percen
+      if(law.ge.2026) then
+c 2026+: Tax Law 606(c-2) (L.2026 S.9009-C/A.10009-C, Part A, sec. 2)
+c replaces the federal-based credit: qualifying expenses up to $3,000
+c / 6,000 / 7,500 / 8,500 / 9,000 for 1/2/3/4/5+ qualifying
+c individuals and up to earned income (lesser spouse if joint) times
+c the applicable percentage, "fifty-five percent ... of fifteen
+c thousand dollars or less", "reduced by twenty-five hundred
+c thousandths of a percentage point for each dollar" of NYAGI over
+c $15,000, not below four percent; "reduced by twenty dollars for each
+c one thousand dollars" of NYAGI over $750,000. A married individual
+c filing separately is not an eligible taxpayer (2)(A)(ii).
+         if(mst.eq.2) then 
+            expense=max(0d0,min(chcrlim,c(205),c(206),d(64)))
+         else
+            expense=max(0d0,min(chcrlim,c(205),d(64)))
+         endif
+         pct26=max(.04d0,.55d0-.0000025d0*max(0d0,agi-15000d0))
+         chcr=expense*pct26
+         chcr=max(0d0,chcr-20d0*aint(max(0d0,agi-750000d0)/1000d0))
+         if(sep.eq.2) chcr=0d0
+      endif
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 

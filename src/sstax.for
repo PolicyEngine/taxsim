@@ -87,6 +87,9 @@ c seg-income amount on se paychecks,sen-after .9235 haircut
          enddo
          totg(k)=seg(k)+wage(k)
          totn(k)=sen(k)+wage(k)
+c Schedule SE line 4c: no SE tax if net earnings are under $400
+         sent=sen(k)
+         if(sent.lt.400.d0) sent=0.d0
 
 c wage tax rate is taxpayer share only
          wgrto= trate(law)- hrate(law)
@@ -97,26 +100,26 @@ c         empo(k)=wgrto*wage(k)
          txpo(k)=wgrto*min(ssmax(jlaw),wage(k))
          empo(k)=txpo(k)
          headroom=max(0d0,ssmax(jlaw)-wage(k))
-         seo(k) =serto*min(max(0d0,sen(k)),headroom)
+         seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)
 
 c HINS
          emph(k)=hrate(law)*wage(k)
-         if(totn(k).lt.himax(law)) then 
+         if(sent+wage(k).lt.himax(law)) then 
            txph(k)= hrate(law)*wage(k)
-           seh(k) =shrate(law)*sen(k) 
+           seh(k) =shrate(law)*sent
          else
-           excess=totn(k)-himax(law)
+           excess=sent+wage(k)-himax(law)
            exctxp=min(excess,wage(k))
            excse =excess-exctxp
            txph(k)=hrate(law)*himax(law)
-           seh(k)=shrate(law)*(sen(k)-excse)
+           seh(k)=shrate(law)*(sent-excse)
          endif
          toth(k)=emph(k)+txph(k)+seh(k)
 c ADDMDX
 
          if(law.ge.2013) then 
-            emtx=emtx+wage(k)+sen(k)
+            emtx=emtx+wage(k)+sent
          endif
          c(75) = c(75)+toto(k)+toth(k)
          c(175)= c(175)+seo(k)+seh(k)

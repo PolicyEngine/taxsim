@@ -264,14 +264,17 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-      d17 = d(211)+d(214)+d(212)+d(215)          
-      if(d(17).lt.0.or.d(17).gt.400) then 
-         d17=d17+d(17)
-      endif
+c Schedule C profit is income whatever its size (Schedule 1 line 3)
+c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
 
 c Form 461 Limitation on business losses
       businc=d17+schede
-      if(lawyr.ge.2021) then 
+c Before 2021 no 461(l) limit: all business income is in income
+c (Form 1040 Schedule 1 lines 3 and 5)
+      busallow=businc
+      busdis=0
+      if(lawyr.ge.2021) then
          buslim=buslima(lawyr)*d(7)  
          if(businc.lt.-buslim) then
             buslos=-businc
@@ -816,10 +819,23 @@ c income after fica and phaseout for sstb + scorp only
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxinc-ptstrt)
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
+c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
+c (d)(3); Form 8995-A Part III
+        ptrng  =50000.d0*max(1,int(d(7)))
+        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxinc-(ptcapgn+d(12))))
-        ptded  =.2d0*((ptsst-sen/2)*(1.d0-perc)+ptbus)
+c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
+c each spouse's SE tax by SE income between SSTB and other QBI,
+c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
+        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        sesst=0d0
+        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        sesst=sesst/2d0
+        sebus=sen/2d0-sesst
+        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
         taxinc=max(0d0,taxinc-ptded)
       endif
@@ -1599,7 +1615,8 @@ c and $200,000 for all other taxpayers, 440k and 240k for 2021
             ctcred=0 
             chcred=chcr1
           else
-             ctcred=precrd-reduc
+c CTC worksheet line 6: if line 5 is not less than line 1, no credit
+             ctcred=max(0d0,precrd-reduc)
              chcred=ctcred
           endif
          if(precrd.gt.0.and.precrd.lt.xlin10) then                              
@@ -1869,9 +1886,10 @@ c  of 10 percent of earned income in excess of $10,000
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
          if(lawyr.le.2017) then                                                  
-            chcr1 = min(precrd-chcred,tenpct)                                    
-            if(ideps.gt.2.and.tenpct.lt.precrd-chcred) then                           
-            chcr1=min(precrd-chcred,max(tenpct,max(0d0,ssmtax-earncr))) 
+c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
+            chcr1 = min(ctcred-chcred,tenpct)
+            if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
+            chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
          endif
          if(lawyr.ge.2018.and.lawyr.ne.2021.and.agix.le.cphase) then
@@ -1993,7 +2011,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
                dinc=max(0.0d0,d(14)+d(12)+capgn)
-               if(extnd(31).eq.0)dinc=dinc+schede+d(211)+d(214)          
+c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
+c net investment income (Form 8960), as law24
+               if(extnd(31).eq.0)dinc=dinc+schede
               
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted  

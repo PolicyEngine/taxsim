@@ -1175,7 +1175,8 @@ c reported older taxpayer age
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))                          
         else                                                                    
 c not reported primary taxpayer age but is a dependent                          
-           if(d(105).gt.0.0d0)                                               
+c (no 59(j) limit after 2017, 55(d)(4)(A)(iii): amtage is 0)
+           if(d(105).gt.0.0d0.and.nagep.gt.0)
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))                          
         endif                                                                   
       endif                                                                     

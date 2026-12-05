@@ -821,7 +821,9 @@ c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)                                      
       exclnt = max(0.0d0,excl-phaout)                                           
       nagep = amtage(lawyr)                                                 
-      if(d(105).gt.0.0d0) then                                              
+c 59(j) limit for a child: 55(d)(4)(A)(iii) says 59(j) does not
+c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
+      if(d(105).gt.0.0d0.and.nagep.gt.0) then
           exclnt = max(0.0d0,min(exclnt,exds+earned))                          
       endif                                                                   
       alminc = max(0.0d0,alminy-exclnt)                                         

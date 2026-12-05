@@ -485,8 +485,8 @@ c      endif
       logical in
       dimension d(255),c(255)                                           
       double precision tab(2,4)             
-      dimension xph19(7)                     
-      dimension cli(2022:last),clidep(2022:last),aifded(2022:last)                
+      dimension ixph(7),xphy(4,2022:last)
+      dimension cli(2022:last),clidep(2022:last)
       dimension ylimita(2)
       dimension eicr(2022:last)
       namelist/va47/ylimit,penagi,agit,agis,eldedt,eldeds,crlow,
@@ -501,11 +501,14 @@ c      endif
 c "age 65 and older deduction worksheet" in instructions
       data ylimita/50000d0,75000d0/
                                                                                 
-      data xph19/271700.d0,326050.d0,163025.d0,298850.d0,326050.d0,             
-     &  163025.d0,298850.d0/                                                    
-c "limited deduction worksheet" on schedule a single/278450
-      data aifded/
-     2 1.0548d0,1.13142d0,1.1623d0,1.1948d0/        
+c Schedule A instructions, Line 17 (Pease) thresholds by federal
+c status: single, joint or QSS, head of household, separate
+      data xphy/286600d0,343950d0,315300d0,171975d0,
+     3 307400d0,368900d0,338150d0,184450d0,
+     4 323650d0,388400d0,356000d0,194200d0,
+     5 332700d0,399200d0,365950d0,199600d0/
+c xphy column for mst 1-7 (6 = separate, 5 = QSS, 7 = HOH)
+      data ixph/1,2,4,3,2,4,3/
                                                                                 
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
 
@@ -609,7 +612,7 @@ c Itemized Deductions
          casu = max(0.d0,casu-0.1d0*agix)
          xlin2 = casu+c(20)+d(53)
          xitded = xlin1+xlin2
-         agithd = xph19(mst)*aifded(law)
+         agithd = xphy(ixph(mst),law)
          if(c(2).gt.agithd) then
             xlin3 = xlin1-xlin2
             if(xlin3.gt.0.d0) then

@@ -36,7 +36,9 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
      3 24999,51999,61300,83700,1325,
      4 24999,51999,63900,87100,1375,
      5 24999,51999,66000,90000,1425/
-      data zbrmindep/7*350d0,450d0/
+c Dependent filer worksheet line 2 (D-40 booklets 2018-2024):
+c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
+      data zbrmindep/4*350d0,2*400d0,2*450d0/
 c      dimension astd(2018:2025)
 c      data astd/65,70,64,64,64,62,65,64/
 
@@ -66,7 +68,7 @@ c amaxd,ymaxd guessed for 2025
      &            1650.d0,1300.d0,1650.d0, 1700.d0,1350.d0,1700.d0,
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
      4            1950.d0,1550.d0,1950.d0, 2000.d0,1600.d0,2000.d0/
-      data zbrmin/1050.d0,3*1100.d0,1150.d0,1250d0,1270d0,1350d0/
+      data zbrmin/1050.d0,3*1100.d0,1150.d0,1250d0,1300d0,1350d0/
 c prop, and pagi need correcting for 2022+                                            
 c Schedule H Homeowner and Renter Property Tax Credit          
 c 2025 values guessed                         
@@ -251,9 +253,13 @@ c  Standard Deduction
         stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
         if(d(105).gt.0) then                                                 
 c   stded calculations for dependent returns                                    
+c D-40 Standard Deduction Worksheet for Dependent Filers: line 4a is
+c the smaller of line 2 (the larger of zbrmin and earned income plus
+c zbrmindep) and line 3 (basic amount); line 4b adds the aged/blind.
            earnkd = d(11)+max(0.0d0,d(17)-d(124))
-           earnkd = earnkd + xbrmindep                                             
-           stded = min(stded,max(zbrmin(law),earnkd))                           
+           earnkd = earnkd + zbrmindep(law)
+           stded = min(zbrack(nfile,law)/sep,max(zbrmin(law),earnkd))
+     &           + bbrack(nfile,law)*blind
         endif                                                                   
       endif                                                                     
       deduc = stded                                                             
@@ -727,7 +733,9 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       data chcrklim/
      4  1160,174300,1200,180100/
 
-      data zbrmindep/350d0,450d0/                      
+c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
+c income plus $450. 2025 has no dependent worksheet.
+      data zbrmindep/450d0,450d0/
       data reic/ .7d0,1.00d0/
       data crmaxd/ 632d0,649d0/         
 c amaxd,ymaxd guessed for 2025
@@ -736,7 +744,7 @@ c amaxd,ymaxd guessed for 2025
       data dyd /11600d0,11950d0/             
       data bbrack/
      4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
-      data zbrmin/1270d0,1350d0/
+      data zbrmin/1300d0,1350d0/
 
 c Schedule H Homeowner and Renter Property Tax Credit          
 
@@ -785,11 +793,15 @@ c  Standard Deduction
             if(mst.eq.1) stded=stded+d(9)*400
          endif
       endif
-      if(d(105).gt.0) then                                                 
+c Dependent filers: 2024 D-40 worksheet lines 2-4c (see dctax77).
+c From 2025 D.C. Code 47-1801.04(3A) and (44)(A)(v) give dependent
+c filers the full basic standard deduction ($15,000, 2025 D-40 p. 4).
+      if(d(105).gt.0.and.law.le.2024) then
 c   stded calculations for dependent returns                                    
           earnkd = d(11)+max(0.0d0,d(17)-d(124))
-          earnkd = earnkd + xbrmindep                                             
-          stded = min(stded,max(zbrmin(law),earnkd))                           
+          earnkd = earnkd + zbrmindep(law)
+          stded = min(zbrack(nfile,law)/sep,max(zbrmin(law),earnkd))
+     &          + bbrack(nfile,law)*blind
       endif                                                                   
       deduc = stded                                                             
 

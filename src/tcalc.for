@@ -50,8 +50,9 @@ c         write(*,100) (int(citm(i)),i=1,200)
          return
       endif
 
-c Compulsory standard
-      if(i51.eq.1) then
+c Compulsory standard (options page: "set to 2 for compulsory standard
+c deduction for all taxpayers")
+      if(i51.eq.2) then
          ds=d
          ds(50:63)=0
          ds(65:66)=0
@@ -61,8 +62,9 @@ c Compulsory standard
          ststd=st
       endif
 
-c Compulsory itemization
-      if(i51.eq.2) then 
+c Compulsory itemization (options page: "51 Set to 1 for compulsory
+c itemization for all taxpayers")
+      if(i51.eq.1) then 
          ds=d
          ds(4)=-1
          call tcalc2(ds,lawyr)

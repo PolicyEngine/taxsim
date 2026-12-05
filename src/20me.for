@@ -731,8 +731,11 @@ c Workshet for pension income deduction
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens) 
       call penalloc(d,d(91)  ,55,ssbt,ssbs)
-      if(d(205).le.54) pent=0
-      if(d(206).le.54) pens=0
+c No general age test: Schedule 1S excludes only 457(b) amounts before
+c age 55 and distributions subject to the federal 10% early tax, and
+c TAXSIM treats pensions as ordinary pensions federally (#42).
+c     if(d(205).le.54) pent=0
+c     if(d(206).le.54) pens=0
       penex=min(pent,max(0d0,penmax(law)-ssbt))
      &     +min(pens,max(0d0,penmax(law)-ssbs))    
       if(law.ge.2025) then 

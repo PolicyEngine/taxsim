@@ -2329,11 +2329,12 @@ c      statax = statax/sep
 
       dimension exdepmaxa(3,2022:last)
 c joint,hoh,single
+c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
       data exdepmaxa/
      2 309050,257550,206050,
      3 330950,275800,220650,
      4 348850,290700,232550,
-     5 358550,298800,279050/
+     5 358550,298800,239050/
                                            
 
       common/xcom/x(55)

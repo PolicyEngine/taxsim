@@ -560,8 +560,10 @@ c Indicator for EIC Phase-out
       endif
 
 c Modify AGI for losses.
+c Modified AGI (32(c)(5)) ends after 2001: EGTRRA sec. 303(d) and
+c 303(i) use AGI from 2002, so no loss add-backs from 2002.
       modagi = c(2)          
-      if(law.le.2002) then                                                     
+      if(law.le.2001) then                                                     
          if(c(6).lt.0.) then 
             modagi = modagi - c(6)          
          endif
@@ -575,7 +577,7 @@ c Modify AGI for losses.
       if(semp.lt.0) then 
          if(law.eq.1997) then 
             modagi = modagi - .5*semp                   
-         elseif(in(law,1997,2002)) then                          
+         elseif(in(law,1997,2001)) then                          
             modagi = modagi - .75*semp                                                
          endif
       endif

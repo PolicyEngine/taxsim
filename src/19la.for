@@ -623,8 +623,10 @@ c and Personal property taxes are now capped at $10K on Sch A
       endif
       sttax=d(51)+max(d52,d(50))+d(54)
       salt=sttax 
+c Schedule A line 5e worksheet lines 5-10: the threshold is $500,000
+c ($250,000 if married filing separately), 164(b)(7)(B)(i)
       if(lawyr.ge.2025) then 
-         excess=twn(agix-500000d0,0d0,100000d0)
+         excess=twn(agix-500000d0/sepret,0d0,100000d0)
          po=excess*30000d0/100000d0
          stxlim=(saltlimf(lawyr)-po)/sepret
       else

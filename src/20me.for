@@ -833,12 +833,14 @@ c  Credits
       endif
 
 c Dependent Exemption Tax Credit (small children count twice for 600 each) 
+c Form 1040ME line 13a counts every dependent for the federal child tax
+c credit or the credit for other dependents: all depx, not only dep17
       if(law.le.2024) then 
-         depmax=300*d(208)
+         depmax=300*d(8)
          exc=max(0d0,agi-200000d0*d(7))
          ctc = max(0.d0,depmax-exc*(7.5d0/1000.d0))
       else
-         depmax=305*(d(208)+numlt(5,d))
+         depmax=305*(d(8)+numlt(5,d))
          thres=filing(mst,125000.,150000.,125000.,75000.)
          exc=max(0d0,agi-thres)
          ctc = max(0.d0,depmax-exc*(20d0/500.d0))

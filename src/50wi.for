@@ -294,6 +294,21 @@ c Credit for Child and Dependent Care Expenses
          child=min(max(0d0,earn),chcrexpmax,d(64))
          chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
          chr=.01*max(20.0d0,35d0-chcrsub)
+c 2026+: 2026 Schedule WI-2441 line 11 follows IRC 21(a)(2) as amended
+c by P.L. 119-21: .50 less .01 per $2,000 over $15,000 (not below .35),
+c then less .01 per $2,000 ($4,000 joint) over $75,000 ($150,000
+c joint), not below .20
+         if(law.ge.2026) then
+            if(int(d(7)).eq.2) then
+               wicth=150000d0
+               wicst=4000d0
+            else
+               wicth=75000d0
+               wicst=2000d0
+            endif
+            wics2=ceiling(max(0d0,agi-wicth)/wicst)
+            chr=.01*max(20d0,max(35d0,50d0-chcrsub)-wics2)
+         endif
          chcr=chr*child
       else
         chcr=0d0

@@ -1614,7 +1614,10 @@ c 2021 CTC is refundable and does not depend on taxbc
 c Additional Child Tax Credit                                                   
          cssmax = ssmax(lawyr)                                                  
          ssmtax = .0765*min(cssmax,ssearn)                                      
-         ssmtax=tfica
+c Form 8812 / Schedule 8812: withheld social security and Medicare
+c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
+c Schedule 1 line 27/14/15), not the full SE tax in tfica
+         ssmtax=tfica-.5d0*setax
 c consult inna about this 
          xline8=0
          if(lawyr.eq.2011.or.lawyr.eq.2012)                                     

@@ -1288,8 +1288,10 @@ c      if(x12.le.taxbc) chcr1=0
       endif
       x20=.15*x19
       if(x4.ge.3) then 
-         x21=tfica
-         x22=0
+c Sch 8812 line 21: withheld social security and Medicare taxes;
+c line 22: Schedule 1 line 15, the deductible part of SE tax
+         x21=tfica-setax
+         x22=.5d0*setax
          x23=x21+x22
          x24=0
          x25=x23-x24

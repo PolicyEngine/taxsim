@@ -1372,6 +1372,10 @@ c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax
             if(lawyr.eq.2022)topbrk = 517200.d0/sepret
             if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/
      &   xndxa(2023)         
+c Form 6251 (2023) line 25: $276,900 if married filing separately
+c (Rev. Proc. 2022-38 sec. 3.03), not half the joint amount
+            if(lawyr.ge.2023.and.sepret.eq.2)
+     &      topbrk = 276900.d0*xndx/xndxa(2023)
           endif                                                                 
 c amt income calculation (form 6251)                                            
           schd7 = max(0.0d0, taxinc - ltg)                                      

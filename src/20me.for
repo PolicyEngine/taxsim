@@ -838,10 +838,13 @@ c Dependent Exemption Tax Credit (small children count twice for 600 each)
          exc=max(0d0,agi-200000d0*d(7))
          ctc = max(0.d0,depmax-exc*(7.5d0/1000.d0))
       else
-         depmax=305*(d(208)+numlt(5,d))
-         thres=filing(mst,125000.,150000.,125000.,75000.)
+c 2025 worksheet lines 1-4: $305, $610 if under 6 at year end
+c (5219-SS sub-5); lines 7-10: less $20 per $500 or fraction over
+c 100,000 single, 125,000 HOH, 150,000 joint, 75,000 separate
+         depmax=305*(d(208)+numlt(6,d))
+         thres=filing(mst,100000.,150000.,125000.,75000.)
          exc=max(0d0,agi-thres)
-         ctc = max(0.d0,depmax-exc*(20d0/500.d0))
+         ctc = max(0.d0,depmax-ceil(exc/500d0)*20d0)
       endif
       
 c Child Care Credit (up to $500 refundable)                                     

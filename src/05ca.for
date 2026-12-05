@@ -1,10 +1,11 @@
       subroutine catax77(d,c,statax,law)                                 
 
+c catax77 runs only for law<=2020; its 2026 entries repeat 2025
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
 c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       dimension d(255),c(255),aif(1977:last)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -36,7 +37,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.67d0, 1189d0,27425d0,21.67d0/
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -51,7 +52,8 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      2  4950.d0,10800.d0,16300.d0,16400.d0,
      3  5150.d0,11200.d0,16750.d0,16950.d0,
      4  5428.d0,11804.d0,17654.d0,17865.d0,
-     5  5591.d0,12158.d0,18184.d0,18401.d0/                   
+     5  5591.d0,12158.d0,18184.d0,18401.d0,
+     6  5591.d0,12158.d0,18184.d0,18401.d0/
 c from FTB 3514 instructions eic value at clawback inflection point                 
       data em/                                                                  
      7 100.d0,248.d0,249.d0,269.d0,                                             
@@ -60,37 +62,37 @@ c from FTB 3514 instructions eic value at clawback inflection point
      & 200.d0,506.d0,509.d0,502.d0,                                             
      1 212.d0,536.d0,535.d0,534.d0,
      2 232.d0,3*578.d0,237.d0,3*595.d0,
-     4 245.d0,3*627.d0,252.d0,3*646.d0/
+     4 245.d0,3*627.d0,252.d0,3*646.d0,252.d0,3*646.d0/
 
 c Earned Income Tax Credit Investment Income Limit Form 3514 instructions                                             
 c https://ca.db101.org/ca/programs/work_benefits/eitc/program2.htm
       data dylim /3400.d0,3471.d0,3561.d0,3699.d0,3828.d0,3882.d0,              
-     1 4053.d0,4389.d0,4525d0,4674d0,4814d0/                                                                 
+     1 4053.d0,4389.d0,4525d0,4674d0,2*4814d0/                                                                 
       data crmax/  
      &  214d0, 217d0, 223d0, 232d0, 240d0, 243d0, 255d0, 275d0, 285d0,
-     4  300d0,302d0,
+     4  300d0,2*302d0,
      1 1428d0,1452d0,1495d0,1554d0,1605d0,1626d0,1698d0,1843d0,1900d0,                                                      
-     4 1505d0,2016d0,
+     4 1505d0,2*2016d0,
      2 2358d0,2406d0,2467d0,2539d0,2651d0,2691d0,2809d0,3037d0,3137d0,                                                      
-     4 2485d0,3339d0,
+     4 2485d0,2*3339d0,
      3 2653d0,2706d0,2775d0,2885d0,2982d0,3027d0,3160d0,3417d0,3529d0,
-     4 2796d0,3756d0/
+     4 2796d0,2*3756d0/
 
 c from form FTB Form 3514 instructions, twice income at max eic value
 c 2021 values of amax from mrh
       data amax/ 
      &  6580.d0, 6718.d0, 6858.d0, 7150.d0, 7510.d0,
      &  7510.d0, 7510.d0, 8500.d0, 8800.d0, 9275.d0,
-     &  9553.d0,
+     &  2*9553.d0,
      1  9880.d0,10088.d0,10298.d0,11750.d0,11128.d0,
      1 11250.d0,11128.d0,13750.d0,13100.d0,13807.d0,
-     1 14221.d0,
+     1 2*14221.d0,
      2 13870.d0,14162.d0,14458.d0,15250.d0,15622.d0,
      2 15850.d0,15622.d0,17950.d0,18500.d0,19500.d0,
-     2 20085.d0,
+     2 2*20085.d0,
      3 13870.d0,14162.d0,14458.d0,16150.d0,15622.d0,
      3 15850.d0,15622.d0,17950.d0,18500.d0,19500.d0,
-     3 20085.d0/
+     3 2*20085.d0/
 
 c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)            
       data amax17/                                                              
@@ -102,18 +104,19 @@ c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)
      2  30000.d0,30000.d0,30000.d0,30000.d0,                                    
      3  30000.d0,30000.d0,30000.d0,30000.d0,
      4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
+     5  30000.d0,30000.d0,30000.d0,30000.d0,
+     6  30000.d0,30000.d0,30000.d0,30000.d0/
                                                                                 
       data aif12 / 1.0d0,1.017d0,1.0394d0,1.0529d0,1.075d0,1.103d0,             
      &   1.14610d0, 1.1814d0, 1.198d0, 1.25d0,1.35525d0,1.396544d0,
-     4   1.44262d0, 1.486d0/                                   
+     4   1.44262d0, 2*1.486d0/                                   
 c Form 540 Instructions for Renters Credit divide by 25000.
       data aifrent/   1.0d0     ,  1.026d0  ,  1.063960d0,  1.12036d0,          
      &1.137160d0,     1.162160d0,  1.19820d0,  1.231760d0,  1.29088d0,          
      &1.330880d0,     1.357440d0,  1.37648d0,  1.388880d0,2*1.42636d0,          
      &1.478200d0,     1.510720d0,  1.53036d0,  1.562480d0,  1.60312d0,          
      8 1.665640d0,     1.717280d0,  1.74132d0,  1.817920d0, 1.96800d0,     
-     3 2.029800d0,     2.096400d0,  2.09640d0/                                 
+     3 2.029800d0,     2.096400d0,  2*2.09640d0/                                 
 c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
       data aifded/  1.0d0    ,  1.0360d0 ,  1.06190d0,  1.07464d0,              
      5 1.09936d0,    1.11695d0,  1.14152d0,  1.16777d0,  1.19813d0,              
@@ -122,7 +125,7 @@ c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
      & 1.62185d0,    1.66565d0,  1.69730d0,  1.72615d0,  1.76413d0,              
      5 1.78706d0,    1.82459d0,  1.87203d0,  1.94504d0,  2.00534d0,              
      & 2.03341d0,    2.12288d0,  2.299d0,    2.29910d0,  2.44857d0,
-     5 2.52202d0/                                                 
+     5 2*2.52202d0/                                                 
 c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c need to multiply tax brackets by infl. adj. factor                            
       data tab77s/2000.0d0,  1.0d0,  3500.0d0,  2.0d0,5000.0d0,3.0d0,           
@@ -209,14 +212,14 @@ c
       data xmpdep/253.d0,227.d0,235.d0,247.d0,251.d0,257.d0,                    
      &     265.d0,272.d0,285.d0,294.d0,309.d0,98.0d0,99.d0,315.d0,              
      &     321.d0,326.d0,333.d0,337.d0,344.d0,353.d0,367.d0,378.d0,             
-     &     383.d0,400.d0,433.d0,446d0,461d0,475d0/                           
+     &     383.d0,400.d0,433.d0,446d0,461d0,2*475d0/                           
 c Current expemption from form 540/$50.                            
       data xmpaif/10*0.0d0, 1.020d0, 1.040d0, 1.10d0, 1.160d0, 1.20d0,          
      & 1.240d0, 1.280d0, 1.30d0, 1.320d0,1.340d0,1.360d0,1.40d0,1.440d0,        
      & 1.50d0,1.580d0,1.60d0,1.640d0,1.70d0,1.740d0,1.820d0,1.880d0,            
      & 1.98d0,1.960d0,1.980d0,2.040d0,2.08d0,2.12d0,2.160d0,2.180d0,            
      6 2.22d0,2.28d0,2.36d0,2.44d0,2.48d0,2.58d0,2.8,2.88,2.98,
-     5 3.06d0/                               
+     5 2*3.06d0/                               
 c     in order to get correct revenue estimates, must take account of           
 c     the fact that the inflation factors vary slightly                         
 c From tax brackets
@@ -229,7 +232,7 @@ c From tax brackets
      & 3.670d0,  3.769d0, 3.841d0, 3.906d0, 3.992d0,                            
      & 4.044d0,  4.129d0, 4.236d0, 4.401d0, 4.537d0,                            
      & 4.601d0,  4.803d0, 5.202d0, 5.363d0, 5.540d0,
-     5 5.706d0/                                                       
+     5 2*5.706d0/                                                       
       data aiftab/ 1.0d0, 1.0520d0, 1.10d0, 1.3190d0, 1.430d0, 1.0d0,           
      & .9870d0, 1.0320d0, 1.08570d0, 1.1250d0, 1.0d0,1.0480d0,                  
      &1.10140d0,1.1530d0, 1.0d0,1.0360d0,1.0620d0, 1.0750d0,                    
@@ -909,7 +912,7 @@ c age restriction on EITC
       end
 
       subroutine caeic2(d,y,law,earncr)
-      parameter (last=2025)
+      parameter (last=2026)
       implicit double precision(a-h,o-z)
       double precision max_income,max_credit
       common/mrhc/mrh
@@ -935,7 +938,10 @@ c apc= ? (just inflated Lal's numbers for 2024 to get 2025)
      8 16750.d0,24950.d0,24950.d0,
      9 3*30000d0,3*30000d0,3*30000d0,
      2 3*30000d0,3*30950d0,3*31950d0,
-     5 3*32900d0/
+     5 3*32900d0,
+c 2026: FTB 3514 for 2026 not yet published; 2025 amounts x 1.034
+c (CCPI June 2025-June 2026, FTB Tax News Oct. 2026), estimate
+     6 3*34000d0/
 
        data crmax/
      5  214.d0  ,1428.d0,2358.d0,2653.d0,
@@ -948,14 +954,15 @@ c apc= ? (just inflated Lal's numbers for 2024 to get 2025)
      2  275.d0,1843.d0,3037.d0,3417.d0,
      3  285.d0,1900.d0,3137.d0,3529.d0,
      4  294.d0,1958.d0,3239.d0,3634.d0,
-     5  302.d0,2016.d0,3339.d0,3756.d0/
+     5  302.d0,2016.d0,3339.d0,3756.d0,
+     6  312.d0,2085.d0,3453.d0,3884.d0/
 
        data apc/     4*0.d0,
      7 100.d0,250.d0,100.d0,250.d0,
      9 200.d0,505.d0,200.d0,512.d0,
      1 212.d0,534.d0,229.d0,579.d0,
      3 232.d0,597.d0,245.d0,629.d0,
-     5 252.d0,615.d0/
+     5 252.d0,615.d0, 261.d0,636.d0/
 
 c crmax largest value in column
 c amax  last row of column with positive amount
@@ -1011,7 +1018,7 @@ c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit of
 c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       dimension d(255),c(255)
       dimension aif(2021:last)                            
       dimension xmpaif(2021:last)            
@@ -1041,15 +1048,17 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.67d0,
+c 2026: 2025 amounts x 1.034 (FTB 3514 2026 not yet published)
+     6   1229d0,28357d0,21.67d0/
 c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
       dimension yclim(2022:last)
-      data yclim/32490d0,33497d0,34602d0,35640d0/
+      data yclim/32490d0,33497d0,34602d0,35640d0,36852d0/
 c CalEITC worksheet line 5 thresholds (0, 1, 2+ children), FTB 3514
       dimension eiclow(0:2,2021:last)
       data eiclow/3922d0,5890d0,8268d0, 4248d0,6379d0,8954d0,
      &  4380d0,6577d0,9232d0, 4525d0,6794d0,9537d0,
-     &  4661d0,6998d0,9823d0/
+     &  4661d0,6998d0,9823d0, 4819d0,7236d0,10157d0/
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -1060,22 +1069,27 @@ c CalEITC worksheet line 5 thresholds (0, 1, 2+ children), FTB 3514
      2  4950.d0,10800.d0,16300.d0,16400.d0,
      3  5150.d0,11200.d0,16750.d0,16950.d0,
      4  5428.d0,11804.d0,17654.d0,17865.d0,
-     5  5591.d0,12158.d0,18184.d0,18401.d0/                   
+     5  5591.d0,12158.d0,18184.d0,18401.d0,
+c ym, em, crmax, amax, amax17 are overwritten by caeic2 from 2021;
+c their 2026 entries repeat 2025
+     6  5591.d0,12158.d0,18184.d0,18401.d0/
 c from FTB 3514 instructions eic value at clawback inflection point                 
       data em/                                                                  
      1 212.d0,536.d0,535.d0,534.d0,
      2 232.d0,3*578.d0,237.d0,3*595.d0,
-     4 245.d0,3*627.d0,252.d0,3*646.d0/
+     4 245.d0,3*627.d0,252.d0,3*646.d0,252.d0,3*646.d0/
 
 c Earned Income Tax Credit Investment Income Limit Form 3514 instructions                                             
 c https://ca.db101.org/ca/programs/work_benefits/eitc/program2.htm
       data dylim/              
-     1 4053.d0,4389.d0,4525d0,4674d0,4814d0/                                                                 
+     1 4053.d0,4389.d0,4525d0,4674d0,4814d0,
+c 2026: 4,814 x 1.034 (estimate)
+     6 4978d0/                                                                 
 
       data crmax/
      1      255,1698,2809,3160,  275,1843,3037,3417,
      3      285,1900,3137,3529,  300,1505,2485,2796,
-     5      302,2016,3339,3756/  
+     5      302,2016,3339,3756,  302,2016,3339,3756/  
   
 
 c from form FTB Form 3514 instructions, twice income at max eic value
@@ -1086,7 +1100,8 @@ c 2021 values of amax from mrh
      2 8500, 12750, 17950, 17950,
      3 8800, 13100, 18500, 18500,
      4 9275, 13807, 19500, 19500,
-     5 9553, 14221, 20085, 20085/
+     5 9553, 14221, 20085, 20085,
+     6 9553, 14221, 20085, 20085/
 
 c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)            
       data amax17/                                                              
@@ -1094,14 +1109,19 @@ c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)
      2  30000.d0,30000.d0,30000.d0,30000.d0,                                    
      3  30000.d0,30000.d0,30000.d0,30000.d0,
      4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
+     5  30000.d0,30000.d0,30000.d0,30000.d0,
+     6  30000.d0,30000.d0,30000.d0,30000.d0/
                                                                                 
 c Form 540 Instructions for Renters Credit divide by 25000.
+c 2026 values in catax21: FTB Tax News, October 2026 (renter's credit
+c AGI limits, standard deduction, exemption credits, rate schedules)
       data renta/             
-     & 90896,98440,101492,104842,107988/
+     & 90896,98440,101492,104842,107988,111660/
 c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
       data aifded/                
-     1 2.12288d0,  2.299908d0,    2.37035d0,  2.44857d0,    2.52202d0/                                                 
+     1 2.12288d0,  2.299908d0,    2.37035d0,  2.44857d0,    2.52202d0,
+c 2026: 252,202 x 1.034 (FTB has not published 2026), estimate
+     6 2.60777d0/                                                 
 c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c need to multiply tax brackets by infl. adj. factor                            
 
@@ -1122,7 +1142,10 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4 432787,10.3d0, 721314,11.3d0,   1d20,12.3d0,                               
      5  11079, 1.0d0,  26264, 2.0d0,  41452, 4.0d0,  
      5  57542, 6.0d0,  72724, 8.0d0, 371749, 9.3d0,
-     5 445771,10.3d0, 742953,11.3d0,   1d20,12.3d0/                               
+     5 445771,10.3d0, 742953,11.3d0,   1d20,12.3d0,
+     6  11456, 1.0d0,  27157, 2.0d0,  42861, 4.0d0,
+     6  59498, 6.0d0,  75197, 8.0d0, 384109, 9.3d0,
+     6 460927,10.3d0, 768213,11.3d0,   1d20,12.3d0/                               
  
       data tabh/    
      1  18663, 1.0d0,  44217, 2.0d0,  56999, 4.0d0,
@@ -1139,17 +1162,20 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4 588593,10.3d0, 980987,11.3d0,   1d20,12.3d0,                               
      5  22173, 1.0d0,  52530, 2.0d0,  67716, 4.0d0,
      5  83805, 6.0d0,  98990, 8.0d0, 505209, 9.3d0,
-     5 606251,10.3d0,1010417,11.3d0,   1d20,12.3d0/
+     5 606251,10.3d0,1010417,11.3d0,   1d20,12.3d0,
+     6  22927, 1.0d0,  54316, 2.0d0,  70018, 4.0d0,
+     6  86654, 6.0d0, 102356, 8.0d0, 522385, 9.3d0,
+     6 626864,10.3d0,1044771,11.3d0,   1d20,12.3d0/
 
                                                                            
       data xmpdep/
-     &    400, 433, 446, 461, 475/                           
+     &    400, 433, 446, 461, 475, 491/                           
 c Current expemption from form 540/$50.                            
-      data xmpaif/2.58d0, 2.8d0, 2.88d0, 2.98d0, 3.06d0/                               
+      data xmpaif/2.58d0, 2.8d0, 2.88d0, 2.98d0, 3.06d0, 3.16d0/                               
 
 c From tax brackets
       data aif/  
-     & 4.803d0, 5.202d0, 5.363d0, 5.540d0, 5.706d0/                                                       
+     & 4.803d0, 5.202d0, 5.363d0, 5.540d0, 5.706d0, 5.900d0/                                                       
 
       data amtaxh/8000.0d0, 0.0d0, 10000.0d0,                                   
      & 0.50d0, 11500.0d0, 1.00d0, 13000.0d0, 1.50d0,                            
@@ -1430,7 +1456,7 @@ c Mental Health Services Tax
       end                                                                       
 
       subroutine caeic2a(d,y,lawmrh,earncr)
-      parameter (last=2025)
+      parameter (last=2026)
       implicit double precision(a-h,o-z)
       double precision max_income,max_credit
       common/mrhc/mrh
@@ -1456,7 +1482,10 @@ c apc= ? (just inflated Lal's numbers for 2024 to get 2025)
      8 16750.d0,24950.d0,24950.d0,
      9 3*30000d0,3*30000d0,3*30000d0,
      2 3*30000d0,3*30950d0,3*31950d0,
-     5 3*32900d0/
+     5 3*32900d0,
+c 2026: FTB 3514 for 2026 not yet published; 2025 amounts x 1.034
+c (CCPI June 2025-June 2026, FTB Tax News Oct. 2026), estimate
+     6 3*34000d0/
 
        data crmax/
      5  214.d0  ,1428.d0,2358.d0,2653.d0,
@@ -1469,14 +1498,15 @@ c apc= ? (just inflated Lal's numbers for 2024 to get 2025)
      2  275.d0,1843.d0,3037.d0,3417.d0,
      3  285.d0,1900.d0,3137.d0,3529.d0,
      4  294.d0,1958.d0,3239.d0,3634.d0,
-     5  302.d0,2016.d0,3339.d0,3756.d0/
+     5  302.d0,2016.d0,3339.d0,3756.d0,
+     6  312.d0,2085.d0,3453.d0,3884.d0/
 
        data apc/     4*0.d0,
      7 100.d0,250.d0,100.d0,250.d0,
      9 200.d0,505.d0,200.d0,512.d0,
      1 212.d0,534.d0,229.d0,579.d0,
      3 232.d0,597.d0,245.d0,629.d0,
-     5 252.d0,615.d0/
+     5 252.d0,615.d0, 261.d0,636.d0/
 
 c crmax largest value in column
 c amax  last row of column with positive amount

@@ -1,7 +1,7 @@
       subroutine altax(d,c,statax,law)      
 c law same in 2025 as 2023
 c https://al-us.icalculator.com/income-tax-calculator/2024.html
-      parameter(last=2025,las=2)
+      parameter(last=2026,las=3)
       implicit double precision (a-h,o-z)
       integer sep
       logical in

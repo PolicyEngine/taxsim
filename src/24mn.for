@@ -2269,7 +2269,7 @@ c rrrent needs attention
       end
       subroutine mnrate24(mst,taxinc,fedtax,law,statax,rate,d)                 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       dimension d(255)                                                       
       integer filer,sep                                                         
 
@@ -2280,7 +2280,12 @@ c rrrent needs attention
      h 39010,5.35d0, 156760,6.8d0, 256880,7.85d0, 1d20,9.85d0,
      5 32570,5.35d0, 106990,6.8d0, 198630,7.85d0, 1d20,9.85d0,
      j 47620,5.35d0, 189180,6.8d0, 330410,7.85d0, 1d20,9.85d0,
-     h 40100,5.35d0, 161130,6.8d0, 264050,7.85d0, 1d20,9.85d0/
+     h 40100,5.35d0, 161130,6.8d0, 264050,7.85d0, 1d20,9.85d0,
+c 2026: MN DOR Tax Year 2026 Inflation-Adjusted Amounts, 290.06
+c subd. 2c (12/1/2025)
+     6 33310,5.35d0, 109430,6.8d0, 203150,7.85d0, 1d20,9.85d0,
+     j 48700,5.35d0, 193480,6.8d0, 337930,7.85d0, 1d20,9.85d0,
+     h 41010,5.35d0, 164800,6.8d0, 270060,7.85d0, 1d20,9.85d0/
       
 c regular tax. until 1985 a single schedule with separate                       
 c accounting for husbands and wives. in 1985 joint filing is                    
@@ -2323,7 +2328,7 @@ c      statax = statax/sep
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
 
@@ -2333,7 +2338,9 @@ c joint,hoh,single
      2 309050,257550,206050,
      3 330950,275800,220650,
      4 348850,290700,232550,
-     5 358550,298800,279050/
+     5 358550,298800,279050,
+c 2026: 290.0121 subd. 2 disallowed exemption amounts (MN DOR 2026)
+     6 366700,305600,244500/
                                            
 
       common/xcom/x(55)
@@ -2363,16 +2370,18 @@ c  start of earn arrays
       dimension eam(2024:last)                                                         
       data eam/              
      4 28000d0,las*30000d0/                 
+c 2026 limitation amounts: 290.0122 subd. 2, 290.0123 subd. 5
+c (MN DOR 2026): 244,400 / 337,800, 80% limitation 1,107,750
       data stdpo23/
      3  220650d0,304970d0,  232500d0,321350d0,
-     5  238950d0,330300d0/
+     5  238950d0,330300d0,  244400d0,337800d0/
 c First phaseout threshold
       data dedlima/190050d0,194650d0,197850d0,199850d0,
-     2 206050d0,220650d0,232500d0,238950d0/
+     2 206050d0,220650d0,232500d0,238950d0,244400d0/
 c worksheet A standard deduction limitation
-      data dedrnga/84320d0,88850d0,91350/
+      data dedrnga/84320d0,88850d0,91350,93400d0/
 c 80% Limitation
-      data dedb/1000000d0,1053750d0,1083150d0/
+      data dedb/1000000d0,1053750d0,1083150d0,1107750d0/
 c Schedule M1MT, Alternative Minimum Tax                                        
       dimension phase(3),excl(2024:last,3),perc(2024:last)                      
       dimension aif21(2024:last)             
@@ -2390,36 +2399,41 @@ c cymax max hy for Child and Dependent Care credit Form M1CD
       dimension sssub(2,3,2024:last)
       dimension aif23(2024:last)
 c child and wfc phase-out threshold over 29500
-      data aif23/1.0537,1.08305/ 
+c 2026: 290.0661 subd. 4, 32,680 / 29,500 (joint 38,770)
+      data aif23/1.0537,1.08305,1.1078d0/
       dimension eica(2024:last)
-      data eica/9220,9480d0/
+      data eica/9220,9480d0,9690d0/
 
 c alternate subtraction (not indexed)
       data sssub/
      4 78000d0,100000d0, 69250d0,88630d0, 4560d0,5840d0,
-     5 84490d0,108320d0, 69250d0,88630d0, 4560d0,5840d0/
+     5 84490d0,108320d0, 69250d0,88630d0, 4560d0,5840d0,
+c 2026: 290.0132 subd. 26 (MN DOR 2026); alternate amounts not indexed
+     6 86410d0,110780d0, 69250d0,88630d0, 4560d0,5840d0/
 
 c personal exemption
       data exem18/
      8 4150d0, 4250d0, 4300d0,
-     1 4350d0, 4450d0, 4800d0,5050d0,las*5200d0/
+     1 4350d0, 4450d0, 4800d0,5050d0,5200d0,5300d0/
 
 c Social Security Subtractions Worksheet for Line 12                                            
 c phaseout start single, joint
-      data phssb/ 82190,105380,   84490,108320/
+      data phssb/ 82190,105380,   84490,108320,  86410,110780/
 
 c social security benefits 
 c alternative subtraction, maximum subtraction 
-      data ssb17/  5840, 4560,    5840,  4560/
+      data ssb17/  5840, 4560,    5840,  4560,    5840,  4560/
                                   
 
 c disallowed exemption amout over 299750
-      data aif21/1.18350d0,1.1961/
-      data perc/ 2*0/                         
+      data aif21/1.18350d0,1.1961,1.1961/
+      data perc/ 3*0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 
 c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
 cAMT Exemption check sep filing why here and /sep in code?
-      data excl/  69532,71470d0,  92710,95300,  69532,71740/                    
+c 2026: 290.091 subd. 3 AMT exemption (MN DOR 2026)
+      data excl/  69532,71470d0,73100,  92710,95300,97470,
+     &            69532,71740,73100/                    
       dimension wfcpor(2014:2022,0:3)
       
 c wfc phaseout rate (law,nkid)
@@ -2432,19 +2446,22 @@ c wfc phaseout rate (law,nkid)
 c standard deductions for 2022 from instructions for line 7 of form M1                                                                                
       data stnd/
 c single 0 boxes"enter on line 4"                                                                
-     1  14575,14950d0,
+c 2026 column: 290.0123 subd. 1 (MN DOR 2026)
+     1  14575,14950d0,15300,
 c qualified widow
-     2  29150,29900d0,                                        
+     2  29150,29900d0,30600,
 c c head of household
-     3  21900,22500,          
+     3  21900,22500,23000,
 c additional standard deduction for aged or blind single, head of household       
 c difference between 1 and 2 boxes   
-     4  1950,2000,            
+     4  1950,2000,2000,
 c additional standard deduction for aged or blind married of surviving spouse      
 c difference between 1 and 2 boxes, sep==2
-     5  1550,1550d0/          
+     5  1550,1550d0,1600/          
 
       data wfcnumo/0d0,925d0,2100d0,2500d0/
+      dimension wfc26(0:3)
+      data wfc26/0d0,1020d0,2330d0,2770d0/
       data ylow  /                                                              
      & 4400.d0,5200.d0,6000.d0, 6700.d0,  7300.d0, 7800.d0,                     
      & 4800.d0,5800.d0,6900.d0, 7800.d0,  8400.d0, 8900.d0,                     
@@ -2462,7 +2479,7 @@ c                mj,both     mj,one    s          mc
      &           18000.0d0, 14500.0d0, 14500.0d0,  9000.0d0/                    
       data seless/ 2*.75d0,   2*.76d0,   2*1.0d0,   3*.75d0,                    
      &               .60d0,  38*1.0d0,las*1.d0/                                          
-      data semax/  2*1.e20 /
+      data semax/  3*1.e20 /
 
 c Homestead Schedule income threshold frac copay 
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/ho-schedule-24.pdf
@@ -2490,7 +2507,8 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted
       dimension rntdepa(0:5)
       data rntdepa/0,7070,13635,19695,25250,30300/
       dimension rntagea(2024:last)
-      data rntagea/5050,5200/
+c 2026: not yet published; 2025 amount carried forward
+      data rntagea/5050,5200,5200/
       dimension rntcra(4,23,2024:last),rnta(2,23)
       data rntcra/
      &  6480, 0.010, 0.95, 2640,   8610, 0.010, 0.90, 2640,
@@ -2516,14 +2534,29 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted
      & 64260, 0.020, 0.55, 2040,  66480, 0.020, 0.55, 1830,
      & 68720, 0.020, 0.55, 1550,  70920, 0.020, 0.50, 1360,
      & 73140, 0.020, 0.50, 1220,  75350, 0.020, 0.50,  680,
-     & 77570, 0.020, 0.50,  270,   1d20, 0.000, 0.00,    0/
+     & 77570, 0.020, 0.50,  270,   1d20, 0.000, 0.00,    0,
+c 2026: 290.0693 subd. 3 renter's credit table (MN DOR 2026)
+     &  6820, 0.010, 0.95, 2780,   9060, 0.010, 0.90, 2780,
+     & 11320, 0.011, 0.90, 2700,  15880, 0.012, 0.90, 2640,
+     & 20410, 0.013, 0.85, 2560,  22670, 0.014, 0.85, 2490,
+     & 24920, 0.014, 0.80, 2430,  29470, 0.015, 0.80, 2360,
+     & 31740, 0.016, 0.80, 2290,  34000, 0.017, 0.75, 2290,
+     & 38540, 0.018, 0.75, 2290,  40800, 0.019, 0.70, 2290,
+     & 47590, 0.020, 0.70, 2290,  54390, 0.020, 0.65, 2290,
+     & 63470, 0.020, 0.60, 2290,  65720, 0.020, 0.55, 2080,
+     & 68000, 0.020, 0.55, 1870,  70280, 0.020, 0.55, 1590,
+     & 72530, 0.020, 0.50, 1390,  74810, 0.020, 0.50, 1250,
+     & 77070, 0.020, 0.50,  690,  79330, 0.020, 0.50,  270,
+     &  1d20, 0.000, 0.00,    0/
 
 
 
 c child and dependent care form M1CD line 8
-      data cded/  62410,64150/                   
+c 2026: 290.067 subd. 1 phase-out threshold $65,610 (MN DOR 2026);
+c cymax = threshold + 600/.05 and + 1200/.05
+      data cded/  62410,64150,65610/                   
 
-      data cymax/ 74410,86410, 76150,88150/                             
+      data cymax/ 74410,86410, 76150,88150, 77610,89610/                             
 
       rt = 0.
       addxmp=0.  
@@ -2667,8 +2700,11 @@ c for the standard deduction for married taxpayers
       endif           
       if(sep.eq.2) stded = stded/sep                                     
       if(d(105).gt.0.d0) then
-         if(law.eq.2024) then                                                  
-            stded = min(stded,max(1300.d0,c(37)+400.d0))                   
+         if(law.eq.2024.or.law.eq.2026) then
+c 2026: 290.0123 subd. 3, $1,300 and $350 (MN DOR 2026)
+            xadd=400d0
+            if(law.eq.2026) xadd=350d0
+            stded = min(stded,max(1300.d0,c(37)+xadd))
          else
             stded = min(stded,max(1250.d0,c(37)+350.d0))                   
          endif
@@ -2839,9 +2875,13 @@ c qualifying older student would have to be in school, we don't have that
           enddo
 c line6
           earncr2=earncr1+wfcnumo(numo)
+c 2026: 290.0671 subd. 1 older-child amounts (MN DOR 2026)
+          if(law.ge.2026) earncr2=earncr1+wfc26(numo)
 c line8
           num18=numlt(18,d)
           ctc=1750d0*num18
+c 2026: 290.0661 subd. 3 maximum credit $1,800 (MN DOR 2026)
+          if(law.ge.2026) ctc=1800d0*num18
 c line9
           a9=earncr2+ctc
 c line10
@@ -2919,7 +2959,11 @@ c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          endif
          frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
          chcr = frac * exps
-         if(fagi.gt.cded(law)) then
+c 2026: 290.067 subd. 1(a), "The credit is reduced by five percent of
+c adjusted gross income in excess of $65,610" (2026 c 128 art 1 s 26)
+         if(law.ge.2026) then
+            chcr=max(0d0,chcr-.05d0*over)
+         elseif(fagi.gt.cded(law)) then
             ncccr=min(d(207),2d0)
             chcrh=max(0d0,600d0*ncccr-.05*over)
             chcr=min(chcr,chcrh)

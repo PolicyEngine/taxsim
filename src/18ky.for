@@ -2,7 +2,7 @@
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
 c adjustment retire just extended as is.
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -54,17 +54,17 @@ c to back calculate calculate aiff[1-4]
      5              1.0d0,1.029d0,1.067d0,1.091d0,2*1.136d0,1.1465d0,           
      2     1.179d0, 1.2d0, 1.226d0,1.242d0,1.248636d0,1.2657833d0,              
      8     1.2829306d0,1.318d0,1.3437d0,
-     1     1.3577d0,1.4270d0,1.5370,las*1.59314d0/                                 
+     1     1.3577d0,1.4270d0,1.5370,1.59314d0/                                 
       data aiff3/                                                               
      5              1.0d0,1.0317d0,1.067d0,1.0938d0,2*1.138d0,1.1516d0,         
      2     1.1865d0,1.214d0, 1.23d0 ,1.249d0,1.2529521d0,1.2691112d0,           
      8     1.2914853d0,1.326d0,1.3499d0,
-     1     1.3648d0,1.4313d0,1.5450d0,las*1.60472d0/                                
+     1     1.3648d0,1.4313d0,1.5450d0,1.60472d0/                                
       data aiff4/                                                               
      5              1.0d0,1.0336d0,1.067d0,1.0996d0,2*1.13953d0,1.155d0,        
      2     1.191d0,1.217d0, 1.23d0 ,1.253d0,1.2558139d0,1.2713178d0,            
      8     1.2971d0,1.3310d0,1.3540d0,
-     1     1.3694d0,1.4341d0,1.5503d0,las*1.61240d0/                                    
+     1     1.3694d0,1.4341d0,1.5503d0,1.61240d0/                                    
       data tab/                                                                 
      &           3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,                  
      &           8000.0d0,5.0d0,   1.e20,6.0d0/                                 
@@ -85,7 +85,9 @@ c contains rates and limits for non-itemizer charitable deduction
      &           1970.0d0, 2050.0d0, 2100.0d0, 2190.0d0, 2210.0d0,              
      &           2240.0d0, 2290.0d0, 2360.0d0, 2400.0d0, 2440.0d0,              
      &           2460.0d0, 2480.0d0, 2530.0d0, 2590.0d0, 2650.0d0,              
-     1           2690.0d0, 2770.d0,  2980d0,   3160d0,   3270/                                                      
+     1           2690.0d0, 2770.d0,  2980d0,   3160d0,   3270,
+c 2026 standard deduction $3,360, KY DOR release 4 Sep 2025 (KRS 141.081)
+     2           3360d0/                                                      
       data fam051 /                                                             
      &            9570.0d0, 1.0d0, 9953.0d0, .9d0, 10336.0d0, .8d0,             
      &           10718.0d0, .70d0,11101.0d0, .6d0, 11484.0d0, .5d0,             
@@ -371,7 +373,7 @@ c and have family size of three or less
       subroutine kytax22(d,c,statax,law)                                  
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -383,12 +385,15 @@ c str 8nov2024 provided 2024 stded and rate. aif* generated from fed
       dimension rate(2022:last)
       dimension ded(2022:last)                        
       dimension fam22(5,11,2022:last),fam(2,11)
-      data rate/.05d0,.045d0,.04d0,las*.04d0/                        
+c 2026: 3.5%, KRS 141.020(2)(d) as amended by 2025 Ky. Acts ch. 1 (HB 1)
+      data rate/.05d0,.045d0,2*.04d0,.035d0/
 
 c use top of column numbers in form ITC by first number in fam05l1-4]
 c to back calculate calculate aiff[1-4]              
       data ded/                                                                 
-     2  2770.d0,  2980d0,   3160d0,   3270/                                                      
+     2  2770.d0,  2980d0,   3160d0,   3270,
+c 2026 standard deduction $3,360, KY DOR release 4 Sep 2025 (KRS 141.081)
+     6  3360d0/                                                      
 
       data fam22/
      2 13590, 18310, 23030, 27750, 100,
@@ -434,7 +439,21 @@ c to back calculate calculate aiff[1-4]
      & 19876, 26861, 33846, 40831,  30,
      & 20345, 27495, 34645, 41795,  20,
      & 20815, 28130, 35445, 42760,  10,
-     &  1d20,  1d20,  1d20,  1d20,   0/     
+     &  1d20,  1d20,  1d20,  1d20,   0,
+c 2026: KRS 141.066(1)(a),(e) threshold = HHS poverty guideline for
+c family size 1-4 (2026: 15,960 21,640 27,320 33,000, 91 FR 1797),
+c rows at 104/108/112/116/120/124/127/130/133% of it, (3)(c)
+     6 15960, 21640, 27320, 33000, 100,
+     & 16598, 22506, 28413, 34320,  90,
+     & 17237, 23371, 29506, 35640,  80,
+     & 17875, 24237, 30598, 36960,  70,
+     & 18514, 25102, 31691, 38280,  60,
+     & 19152, 25968, 32784, 39600,  50,
+     & 19790, 26834, 33877, 40920,  40,
+     & 20269, 27483, 34696, 41910,  30,
+     & 20748, 28132, 35516, 42900,  20,
+     & 21227, 28781, 36336, 43890,  10,
+     &  1d20,  1d20,  1d20,  1d20,   0/
      
       excli=.15*twn(d(14)-d(57),0.0d0,450*d(7))                        
       fedtax=max(0.0d0,c(1)-c(175)-                                   

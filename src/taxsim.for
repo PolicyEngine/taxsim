@@ -2,7 +2,7 @@
 
         program taxsim
 compilation date 2026120313
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)

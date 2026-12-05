@@ -3,7 +3,7 @@ c 2024 xyz,ded from
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -38,7 +38,7 @@ c "oklahoma standard deduction"  from schedule 511-e
      6 9300.d0, 6300.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,                                                
      9 9350.d0, 6350.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,
      2 9350.d0, 6350.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,
-     5 las*9350.d0, las*6350.d0/
+     5 9350.d0, 6350.d0, 9350.d0, 6350.d0/
  
 c "household limit is increased to" instructions 511-pkt
       data sale/                                                                
@@ -228,7 +228,16 @@ c Private Pension/Retirement exclusion
          endif
          penlim=penlim*d(7)
          if(agi.lt.penlim) then 
-            call penalloc(d,pension,62,pent,pens)
+c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
+c "individual sixty-five (65) years of age or older"; from 2005 for
+c any "individual", no age test. Who owns the household pension is a
+c convention: give it to a spouse 55+ when the other is under 55, as
+c oktax22 and splitagi (62 here split a 58/47 couple's pension).
+            if(law.ge.2005) then
+               call penalloc(d,pension,55,pent,pens)
+            else
+               call penalloc(d,pension,62,pent,pens)
+            endif
             pendedt=min(penmax,pent)
             pendeds=min(penmax,pens)
             pended=pendedt+pendeds
@@ -549,7 +558,7 @@ c 2016-2021 earncr is non-refundable
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -568,7 +577,7 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
 c "oklahoma standard deduction"  from schedule 511-e                                                       
       data ded/                                                                 
      2 9350.d0,6350.d0,  9350.d0,6350.d0,  9350.d0,6350.d0,
-     5 las*9350.d0,las*6350.d0/
+     5 9350.d0,6350.d0,  9350.d0,6350.d0/
  
       data tss/1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
      &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
@@ -585,6 +594,14 @@ c (2024 Form 511 p.38: $4,373 plus 0.0475 over $100,000)
       dimension tmh24(2,6)
       data tmh24/2000, .25,  5000, .75,   7500,1.75,
      &           9800,2.75, 14400,3.75,  1.d20,4.75/
+
+c 68 O.S. 2355(D) as amended by HB 2764 (2025), tax year 2026:
+c 0% on the first $3,750 ($7,500 joint and head of household),
+c 2.5% on the next $1,150 ($2,300), 3.5% on the next $2,300
+c ($4,600), 4.5% on the remainder
+      dimension tss26(2,4),tmh26(2,4)
+      data tss26/3750,0, 4900,2.5,  7200,3.5,  1.d20,4.5/
+      data tmh26/7500,0, 9800,2.5, 14400,3.5,  1.d20,4.5/
 
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -635,11 +652,17 @@ c     Deductions
          else                                                                     
             call look(tmm,taxinc,6,n,statax,1.0d0,0.0d0,rt,d) 
          endif
-      else
+      elseif(law.le.2025) then
          if(mst.eq.2.or.mst.eq.4) then          
             call look(tmh24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
          else
             call look(tss24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+         endif
+      else
+         if(mst.eq.2.or.mst.eq.4) then          
+            call look(tmh26,taxinc,4,n,statax,1.d0,0.d0,rt,d)
+         else
+            call look(tss26,taxinc,4,n,statax,1.d0,0.d0,rt,d)
          endif
       endif                                                                     
       taxbc=statax

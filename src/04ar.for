@@ -42,7 +42,7 @@ c .false.  for deduction
       end
       subroutine taxlow(agi,d,law,tlitt)
       implicit double precision(a-h,o-z)
-      parameter(last=2025)
+      parameter(last=2026)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255)
@@ -64,7 +64,10 @@ c should replace start with 2nd value.
      4 14265,17000,27,216, 20282,24600,65,469, 24176,28200, 92,588,
      j 24057,28201,75,511, 24057,28201,75,511, 28935,35100,108,765,
      5 14701,17500,33,222, 20820,25300,67,481, 24818,29000, 94,603,
-     j 24695,29000,77,524, 24695,29000,77,524, 29722,36100,111,790/ 
+     j 24695,29000,77,524, 24695,29000,77,524, 29722,36100,111,790,
+c 2026: DFA low income tables not yet published; 2025 carried
+     6 14701,17500,33,222, 20820,25300,67,481, 24818,29000, 94,603,
+     j 24695,29000,77,524, 24695,29000,77,524, 29722,36100,111,790/
       namelist/ar04/agi,idep,start,finish,stax,ftax,yrange,exc,rate
      & ,tlitt,bias
       bias=0
@@ -130,10 +133,11 @@ c      end
       double precision function atcqif(taxinc,law)
 c Additional Tax Credit for Qualified Indiviuals (Timely filing)
       implicit double precision(a-h,o-z)
-      parameter(last=2025)
+      parameter(last=2026)
       dimension atca(2,2022:last)
       data atca/
-     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26900,60/
+c 2026: not yet published; 2025 carried
+     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26900,60, 26900,60/
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
@@ -148,14 +152,14 @@ c Additional Tax Credit for Qualified Indiviuals (Timely filing)
 c lowa is wrong - why defined for 2022+ but not used
 c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax-rates-explained/
       implicit double precision(a-h,o-z)
-      parameter(last=2025)
+      parameter(last=2026)
       logical spec65,in
       dimension d(255),c(255)
       dimension stda(2021:last)
       dimension icrda(4,2,2022:2023)
       dimension pcra(2021:last)
       dimension tab21(3,12),tab22(3,52),tab23(3,50),
-     &          tab24(3,37),tab25(3,37)
+     &          tab24(3,37),tab25(3,37),tab26(3,35)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -166,10 +170,14 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
      & deducc,agih,agiw,excess,pos,por,fcrdmax,fcrdpo,fcrd,
      & excessh,excessw,fcrdj,fcrdh,fcrdw
 
-      data stda/2200d0,2270d0,2340d0,2410d0,2470d0/
+c 2026: 26-51-430(c): prior amount times the cost-of-living adjustment
+c for the current calendar year (capped 3%), nearest $10: 2,470 x 1.03
+c = 2,544 -> 2,540. DFA 2026 figure not yet published.
+      data stda/2200d0,2270d0,2340d0,2410d0,2470d0,2540d0/
      
 c 
-      data pcra/5*29d0/
+c 2026: $29, DFA Withholding Tax Formula, Tax Year 2026
+      data pcra/6*29d0/
 
       data icrda/
      2 150,10,1000,87000, 300,20,2000,174000, 
@@ -252,6 +260,29 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
      & 97600,3.90,119.30,  97700,3.90,109.30,  97800,3.90, 99.30,
      & 1d20, 3.90, 89.30/      
 
+c 2026: Act 1 of 2026 (1st Ex. Sess., HB 1001), 26-51-201(a)(4):
+c 3.7% top rate; over the (A) limit 2% on the first bracket and 3.7%
+c above, less the (C) bracket adjustment ($290 down by $10 per $100).
+c (a)(5),(d): the tables are indexed by the 2026 cost-of-living
+c adjustment, CPI-U 12 months to Aug 2026 over 12 months to Aug 2025,
+c capped at 3% (= 3%), rounded to $100: 5,600 11,200 16,000 26,400
+c 94,700 4,700 -> 5,800 11,500 16,500 27,200 97,500 4,800. Minus
+c adjustments as in DFA's cards. DFA 2026 card not yet published.
+c TI<=, rate, minus adjustment
+      data tab26/
+     & 5799,0.00,0.00,  11499,2.00,115.98,  16499,3.00,230.97,
+     & 27199,3.40,296.97,  97500,3.70,378.56,  97600,3.70,371.60,
+     & 97700,3.70,361.60,  97800,3.70,351.60,  97900,3.70,341.60,
+     & 98000,3.70,331.60,  98100,3.70,321.60,  98200,3.70,311.60,
+     & 98300,3.70,301.60,  98400,3.70,291.60,  98500,3.70,281.60,
+     & 98600,3.70,271.60,  98700,3.70,261.60,  98800,3.70,251.60,
+     & 98900,3.70,241.60,  99000,3.70,231.60,  99100,3.70,221.60,
+     & 99200,3.70,211.60,  99300,3.70,201.60,  99400,3.70,191.60,
+     & 99500,3.70,181.60,  99600,3.70,171.60,  99700,3.70,161.60,
+     & 99800,3.70,151.60,  99900,3.70,141.60,  100000,3.70,131.60,
+     & 100100,3.70,121.60,  100200,3.70,111.60,  100300,3.70,101.60,
+     & 100400,3.70,91.60,  1d20,3.70,81.60/
+
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
@@ -326,6 +357,8 @@ c Tax
             else
                taxreg=.039d0*(taxinc-100000)+3809
             endif
+         case(2026)
+            call tminus(tab26,35,taxinc,taxreg,rt)
       end select
       if(law.eq.2021) then 
          call taxlow21(agi,d,law,tlitt)
@@ -367,6 +400,9 @@ c no adjustment for seca
              case(2025)
                 call tminus(tab25,37,taxinh,taxh,rt)
                 call tminus(tab25,37,taxinw,taxw,rt)
+             case(2026)
+                call tminus(tab26,35,taxinh,taxh,rt)
+                call tminus(tab26,35,taxinw,taxw,rt)
           end select
           taxcmb=taxh+taxw
           atcqih=atcqif(taxinh,law)

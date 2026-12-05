@@ -12,7 +12,7 @@
       subroutine ohtax77(d,c,statax,law)
 c rates from 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       logical in
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -421,7 +421,7 @@ c (based on TaxACT test in 2015)
       end                                                                       
       subroutine ohtax21(d,c,statax,law) 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -435,7 +435,7 @@ c (based on TaxACT test in 2015)
      &,x10,x11,x12,x13,x14,x15,statb,x3,x4,x5,x6,x7
       dimension d(255),c(255)
       dimension bus15(2,6),sentab(2,6)                          
-      dimension tab21(3,5),tab22(3,5),tab23(3,4),tab24(3,3,2024:2025)
+      dimension tab21(3,5),tab22(3,5),tab23(3,4),tab24(3,3,2024:last)
 
       dimension xmp(2,4,2021:last)
       data xmp/
@@ -443,7 +443,11 @@ c (based on TaxACT test in 2015)
      2 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
      3 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
      4 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
-     5 40000,2400,  80000,2150,  750000,1900,  1d20,   0/
+     5 40000,2400,  80000,2150,  750000,1900,  1d20,   0,
+c 2026: ORC 5747.025(A) (HB 96): the exemption is allowed if "modified
+c adjusted gross income is less than ... five hundred thousand dollars
+c for taxable years beginning in 2026 or thereafter"
+     6 40000,2400,  80000,2150,  500000,1900,  1d20,   0/
 
 c eicr from line 13 instructions                                                
 c business income deduction 
@@ -468,7 +472,11 @@ c xmp line 4 Ohio IT 1040
 
       data tab24/
      4  26050,0d0,0d0,  1d5,2.75d0,355.68d0,  1d20, 3.500d0, 1105.68d0,
-     5  26050,0d0,0d0,  1d5,2.75d0,374.37d0,  1d20, 3.125d0,  730.68d0/
+     5  26050,0d0,0d0,  1d5,2.75d0,374.37d0,  1d20, 3.125d0,  730.68d0,
+c 2026: ORC 5747.02(A)(3)(c) (HB 96): "For taxable years beginning in
+c 2026 and thereafter, $332.00 plus 2.75% of the amount in excess of
+c $26,050": .0275 x 26,050 - 332.00 = 384.375 is subtracted
+     6  26050,0d0,0d0, 1d20,2.75d0,384.375d0, 1d20,2.75d0,384.375d0/
    
 c Retirement income Credit
       data sentab/500.0d0, 0.0d0, 1500.0d0, 25.0d0, 3000.0d0,                   
@@ -581,7 +589,7 @@ c (based on TaxACT test in 2015)
       implicit double precision (A-H,O-Z)                                       
       double precision jcred                                                    
       dimension d(255),c(255)
-      dimension crtab(2,3),crt83(2,6),crt84(2,4),crt25(2,5)
+      dimension crtab(2,3),crt83(2,6),crt84(2,4),crt25(2,5),crt26(2,5)
       logical in
       common/mrhc/mrh          
       common/xcom/x(55)
@@ -596,6 +604,11 @@ c (based on TaxACT test in 2015)
       data crt84/ 25000.,.2,50000.,.15,75000.,.1,1.e20,.05/
       data crt25/ 
      & 25000.,.2, 50000.,.15, 75000.,.1, 750000,.05, 1d20,0d0/
+c 2026: ORC 5747.05(E)(2) (HB 96): no credit unless "modified adjusted
+c gross income is ... less than five hundred thousand dollars for
+c taxable years beginning in 2026 or thereafter"
+      data crt26/ 
+     & 25000.,.2, 50000.,.15, 75000.,.1, 500000,.05, 1d20,0d0/
       namelist/join36/agih,agiw,agiex,exemp,gcred,jcred,frac,statax
 c in order to receive two-earner joint deduction, each spouse                   
 c must have earned income of at least $500.
@@ -630,8 +643,11 @@ c Joint Filing Credit
             jcred=max(0.0d0,tablki(crt83,6,taxinc,d)*statax)                           
          elseif(in(law,1984,2024)) then
             jcred=max(0.0d0,tablk(crt84,4,agiex,d)*statax) 
-         elseif(law.ge.2025) then 
+         elseif(law.eq.2025) then 
             frac=tablk(crt25,5,agiex,d)
+            jcred=max(0.0d0,frac*statax)
+         elseif(law.ge.2026) then 
+            frac=tablk(crt26,5,agiex,d)
             jcred=max(0.0d0,frac*statax)
          endif 
       endif 

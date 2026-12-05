@@ -21,7 +21,9 @@ c vals - list of parameter values through time
 
       subroutine vatax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
+c last=2026: 2026 entries repeat 2025; vatax77 runs only through
+c law 2021 (see the dispatch routine)
       integer sep                                                               
       common/mrhc/mrh
       common/sttaxc/sttax
@@ -42,7 +44,7 @@ c most(law) has to be updated every year
       dimension ichild(5),vchild(5)
       dimension eicr(2022:last)
 c 
-      data eicr/3*.15d0,.2d0/
+      data eicr/3*.15d0,2*.2d0/
 
       data ichild/  1979,  1983,  2003,  2021,  2022/
       data vchild/2000d0,2400d0,3000d0,8000d0,3000d0/
@@ -56,7 +58,7 @@ c "age 65 and older deduction worksheet" in instructions
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
 c "limited deduction worksheet" on schedule a single/278450
       data aifded/2*1.0d0,1.0248d0,1.0548d0,1.13142d0,1.1623d0,
-     5 1.1948d0/        
+     5 1.1948d0,1.1948d0/        
                                                                                 
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
 c most is threshold of top tax bracket
@@ -78,12 +80,12 @@ c :poverty guideline table" in instructions
      &     9800.0d0,10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0,        
      &    11490.0d0,11670.0d0,11770.0d0,  11880.0d0,12060.0d0,12140.0d0,        
      &    12490.0d0,12760.0d0,12880.0d0,13950.d0,14580d0,15367d0,
-     5    15650.d0/                                        
+     5    2*15650.d0/                                        
       data cli1/                                                                
      &     2900.0d0, 3020.0d0, 3080.0d0,   3140.0d0, 3180.0d0, 3260.0d0,        
      &     3400.0d0, 3480.0d0, 3600.0d0, 2*3740.0d0, 3820.0d0, 3960.0d0,        
      &     4020.0d0, 4060.0d0,2*4160.d0,   4180.0d0, 4320.0d0, 4420.0d0,        
-     &     4480.0d0, 4540.0d0, 4720.d0,    5140d0,    5418d0, 5500d0/                                                  
+     &     4480.0d0, 4540.0d0, 4720.d0,    5140d0,    5418d0,2*5500d0/                                                  
 c on form 760
       data xmp/   
      & 10*600.0d0, 700.0d0, 17*800.0d0,3*900.0d0,17*930.0d0,las*930.d0/         
@@ -482,7 +484,7 @@ c      endif
 
       subroutine vatax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2026,las=2)
       integer sep                                                               
       common/mrhc/mrh
       common/sttaxc/sttax
@@ -505,7 +507,9 @@ c      endif
      & agit,dedt,agis,deds,taxint,taxins,taxymin,elded,
      & taxyoth,halftacy,taxyles,taxybig,taxbig,taxles,spa
 
-      data eicr/3*.15d0,.2d0/
+c 2026: 20%, Code of Va. 58.1-339.8 B 3 b ("on and after January 1,
+c 2025 but before January 1, 2027 ... 20 percent")
+      data eicr/3*.15d0,2*.2d0/
 
 c "age 65 and older deduction worksheet" in instructions
       data ylimita/50000d0,75000d0/
@@ -514,15 +518,20 @@ c "age 65 and older deduction worksheet" in instructions
      &  163025.d0,298850.d0/                                                    
 c "limited deduction worksheet" on schedule a single/278450
       data aifded/
-     2 1.0548d0,1.13142d0,1.1623d0,1.1948d0/        
+     2 1.0548d0,1.13142d0,1.1623d0,1.1948d0,
+c 2026: draft 2026 Schedule A line 17, single $340,750/271700
+     6 1.2541d0/        
                                                                                 
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
 
 c :poverty guideline table" in instructions
       data cli /                                                                
-     2 13950.d0,14580d0,15060d0,15650.d0/                                        
+c 2026: HHS 2026 poverty guidelines, 48 states ($15,960; $5,680 for
+c each additional person); 58.1-339.8 B 1 uses the guidelines "published
+c during such taxable year"
+     2 13950.d0,14580d0,15060d0,15650.d0,15960d0/                                        
       data clidep/                                                                
-     2 4720.d0,5140d0,5418d0,5500d0/                                                  
+     2 4720.d0,5140d0,5418d0,5500d0,5680d0/                                                  
 
 c on form 760
       rt = 0.                                                                   

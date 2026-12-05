@@ -5,7 +5,7 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
 c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
-      parameter (last=2025,las=1)                                       
+      parameter (last=2026,las=2)                                       
       logical in,in1825
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -46,9 +46,9 @@ c guessed at 2024 lflate (for working family credit)
      &             1.d20,25d0/
 c amount of credit per qualifying child is from PIT-RC table 4
 c divided by 600.
-      data aif23/1.d0,1.035d0,1.06166/
+      data aif23/1.d0,1.035d0,1.06166,1.06166/
 c biggest low income credit over ...
-      data aif24/1.d0,1.02442d0/
+      data aif24/1.d0,1.02442d0,1.02442d0/
 c exlow from form PIT-1 line 14 instructions                                    
       data exlow/27110.0d0,40667.0d0,                                           
      7           36667.0d0,55000.0d0,                                           
@@ -69,7 +69,8 @@ c exlow from form PIT-1 line 14 instructions
      2           36667.0d0,55000.0d0,                                           
      3           36667.0d0,55000.0d0,                                           
      4           36667.0d0,55000.0d0,                                           
-     5           36667.0d0,55000.0d0/                                           
+     5           36667.0d0,55000.0d0,
+     6           36667.0d0,55000.0d0/                                           
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
       data eicr/.08d0,11*.1d0,4*.2d0,2*.25d0,las*.25d0/                                     
       data tab77m/  2000.0d0, 0.80d0,  4000.0d0, 1.0d0,  6000.0d0,              
@@ -407,6 +408,31 @@ c Low income comphrehensive tax rebate form RC-5
      & 34000,  28,  44,  56,  72,  89, 100,
      & 36000,  16,  39,  44,  61,  72,  34,
      &  1d20,  6*0d0,
+     &  1000, 224, 298, 373, 448, 522, 597,
+     &  1500, 252, 362, 465, 580, 655, 775,
+     &  2500, 252, 362, 465, 580, 655, 810,
+     &  7500, 252, 362, 465, 580, 655, 839,
+     &  8000, 235, 356, 448, 568, 660, 839,
+     &  9000, 212, 327, 431, 551, 660, 804,
+     & 10000, 195, 287, 390, 488, 586, 764,
+     & 11500, 166, 241, 316, 413, 511, 689,
+     & 13000, 149, 212, 270, 339, 419, 551,
+     & 14500, 132, 195, 252, 316, 362, 448,
+     & 16500, 120, 178, 212, 270, 327, 385,
+     & 18000, 114, 149, 189, 241, 287, 344,
+     & 19500, 103, 132, 166, 206, 252, 298,
+     & 21000,  91, 120, 160, 189, 212, 264,
+     & 23000,  91, 120, 160, 189, 212, 264,
+     & 24500,  86, 114, 137, 166, 195, 224,
+     & 26000,  74, 103, 132, 160, 178, 206,
+     & 27500,  63,  91, 120, 149, 160, 195,
+     & 29500,  57,  86, 114, 132, 149, 178,
+     & 31000,  45,  63,  91, 114, 132, 149,
+     & 32500,  40,  57,  74,  91, 114, 120,
+     & 34000,  28,  45,  57,  74,  91, 103,
+     & 36000,  17,  40,  45,  63,  74,  86,
+     &  1d20,  6*0d0,
+c 2026 not used here (nmtax22 computes 2022+): repeat 2025
      &  1000, 224, 298, 373, 448, 522, 597,
      &  1500, 252, 362, 465, 580, 655, 775,
      &  2500, 252, 362, 465, 580, 655, 810,
@@ -907,7 +933,7 @@ c rebate 3 is from 7-2-7.6
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
-      parameter (last=2025,las=1)                                       
+      parameter (last=2026,las=2)                                       
       logical in,in1825
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -934,9 +960,18 @@ c guessed at 2024 lflate (for working family credit)
      &             1.d20,25d0/
 c amount of credit per qualifying child is from PIT-RC table 4
 c divided by 600.
-      data aif23/1.d0,1.035d0,1.06166/
+c 2026 is not used: ctc26 below holds the FYI-109 table
+      data aif23/1.d0,1.035d0,1.06166,1d0/
 c biggest low income credit over ...
-      data aif24/1.d0,1.02442d0/
+      data aif24/1.d0,1.02442d0,1.02442d0/
+c 2026: TRD FYI-109 (10/2026) p.3, "Tax Year 2026 Child Income Tax
+c Credit Income Table": $0-25,000 $656; 25,001-50,000 437; 50,001-
+c 75,000 218; 75,001-100,000 109; 100,001-200,000 82; 200,001-350,000
+c 54; over 350,000 27 (7-2-18.34(D), rounded down to the dollar)
+      dimension ctc26(2,7)
+      data ctc26/ 25000d0,656d0,  50000d0,437d0, 75000d0,218d0,
+     &          100000d0,109d0, 200000d0, 82d0,350000d0, 54d0,
+     &             1.d20,27d0/
 c exlow from form PIT-1 line 14 instructions                                    
 
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
@@ -1054,6 +1089,32 @@ c Low income comphrehensive tax rebate form RC-5
      & 32500,  40,  57,  74,  91, 114, 120,
      & 34000,  28,  45,  57,  74,  91, 103,
      & 36000,  17,  40,  45,  63,  74,  86,
+     &  1d20,  6*0d0,
+c 2026: TRD FYI-109 (10/2026) p.2, "2026 Low-Income Comprehensive Tax
+c Rebate Table" (7-2-14(F) NMSA 1978 inflation adjustment)
+     &  1000, 230, 307, 384, 461, 538, 615,
+     &  1500, 260, 372, 479, 597, 674, 799,
+     &  2500, 260, 372, 479, 597, 674, 834,
+     &  7500, 260, 372, 479, 597, 674, 864,
+     &  8000, 242, 367, 461, 586, 680, 864,
+     &  9000, 219, 337, 444, 568, 680, 828,
+     & 10000, 201, 296, 402, 503, 603, 787,
+     & 11500, 171, 248, 325, 426, 526, 710,
+     & 13000, 153, 219, 278, 349, 432, 568,
+     & 14500, 136, 201, 260, 325, 372, 461,
+     & 16500, 124, 183, 219, 278, 337, 396,
+     & 18000, 118, 153, 195, 248, 296, 355,
+     & 19500, 106, 136, 171, 213, 260, 307,
+     & 21000,  94, 124, 165, 195, 219, 272,
+     & 23000,  94, 124, 165, 195, 219, 272,
+     & 24500,  88, 118, 142, 171, 201, 230,
+     & 26000,  76, 106, 136, 165, 183, 213,
+     & 27500,  65,  94, 124, 153, 165, 201,
+     & 29500,  59,  88, 118, 136, 153, 183,
+     & 31000,  47,  65,  94, 118, 136, 153,
+     & 32500,  41,  59,  76,  94, 118, 124,
+     & 34000,  29,  47,  59,  76,  94, 106,
+     & 36000,  17,  41,  47,  65,  76,  88,
      &  1d20,  6*0d0/
                                              
 c 7-2-14(F): 2023 rebate = 2021 table times CPI Sep 2022 / Sep 2021
@@ -1264,7 +1325,11 @@ c Since 2007 -- Working families tax credit
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
          nkid=numlt(19,d)
-         ctc=tablki(ctca,7,c(2)-.1,d)*nkid*aif23(law)
+         if(law.le.2025) then
+            ctc=tablki(ctca,7,c(2)-.1,d)*nkid*aif23(law)
+         else
+            ctc=tablki(ctc26,7,c(2)-.1,d)*nkid
+         endif
       else
          ctc=0d0
       endif

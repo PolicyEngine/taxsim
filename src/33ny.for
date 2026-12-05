@@ -142,6 +142,8 @@ c      endif
 
       dimension wkst22(5,7,3),wkst24(5,7,3)
 c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
+c Head of household worksheet 13 covers taxable income up to and
+c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
       data wkst24/
      s       7,  215400,     0,      0,  6.0,
      8       8, 1077550,   568,   1831,    0,
@@ -157,7 +159,7 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
      6       6,    1d20,     0,      0, 10.9,
      &     5*0,
      h      12,  269300,     0,      0,  6.0,
-     3      13, 1641450,   787,   2289,    0,
+     3      13, 1616450,   787,   2289,    0,
      4      14,     5d6,  3076,  45261,    0,
      5      15,    1d20, 48337,  32500,    0,
      6      16,       0,     0,      0, 10.9,
@@ -178,7 +180,7 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
      6       6,    1d20,     0,      0, 10.9,
      &     5*0,
      h      12,  269300,     0,      0, 6.25,
-     3      13, 1641450,   752,   1616,    0,
+     3      13, 1616450,   752,   1616,    0,
      4      14,     5d6,  2368,  45261,    0,
      5      15,    1d20, 47629,  32500,    0,
      6      16,       0,     0,      0, 10.9,

@@ -87,7 +87,11 @@ c LA federal income tax deduction
       if(law.le.2021) then
          fedtax=c(52)+c(173)
          fedtax=c(01)+c(93)+c(59)+c(186)
-         fedtax=c(52)+c(70)+c(173)-(c(53)+d(34)+c(56))
+c 2021 IT-540 Line 9 worksheet: Form 1040 line 22 (tax plus AMT less
+c the nonrefundable credits c(58), incl. the credit for other
+c dependents; the 2021 child care credit is refundable and is not in
+c line 22) plus the NIIT c(173).
+         fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
       else
          fedtax=0d0
       endif

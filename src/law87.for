@@ -1622,7 +1622,8 @@ c consult inna about this
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
-            excess200K=max(0d0,agi-200000*d(7))
+c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
+            excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
             chcred=max(0d0,precrd-.05d0*excess200K)
             fica2500=.15*max(0d0,earned-2500d0)
             if(fica2500.lt.actclim(lawyr)) then

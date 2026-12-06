@@ -2487,8 +2487,11 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-01/m1pr_inst_21.pdf
 c Table for Renter's worksheet step
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/renter-schedule-24.pdf
 c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted-amounts-ty-2024.pdf
-      dimension rntdepa(0:5)
-      data rntdepa/0,7070,13635,19695,25250,30300/
+c Schedule M1RENT line 7 dependent subtraction (2025: M1RENT
+c instructions, line 7 table)
+      dimension rntdepa(0:5,2024:last)
+      data rntdepa/0,7070,13635,19695,25250,30300,
+     &             0,7280,14040,20280,26000,31200/
       dimension rntagea(2024:last)
       data rntagea/5050,5200/
       dimension rntcra(4,23,2024:last),rnta(2,23)
@@ -2959,7 +2962,7 @@ c Renter's Tax Credit
          else
             rntage=0
          endif
-         rntdep=rntdepa(min(5,int(d(8))))
+         rntdep=rntdepa(min(5,int(d(8))),law)
          step2=max(0d0,c(2))-rntdep-rntage
          do ii=1,23
             rnta(1,ii)=rntcra(1,ii,law)

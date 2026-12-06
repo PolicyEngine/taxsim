@@ -592,7 +592,8 @@ c  start of earn arrays
 c  start of taxinc arrays  (M1MA Marriage Credit Table for Line 8)                                                    
       data ceil/ 25000.d0,  25680.d0,  26480.d0,2*28000.d0,29000.d0,            
      &  30000.d0,31000.d0,2*32000.d0,3*34000.d0,  35000.d0,36000.d0,            
-     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,40000d0,44000.d0,
+c M1MA line 7: 2022 $42,000, 2023 $44,000
+     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,42000d0,44000.d0,
      4 las*44000.d0/                                
 c Maximum of marriage credit                                                    
       data crmax1/  261.d0,  268.d0,276.d0,285.d0,290.d0,296.d0,303.d0,         
@@ -1862,7 +1863,11 @@ c        ndx=nint(min(law-1976.,4.0d0))
       credit=credit+crlow
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2021 $12,525), so pass that deduction for 2019+
+      stmfj = stded
+      if(law.ge.2019) stmfj = stnd(law,2)
+      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stmfj) 
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.
@@ -2768,7 +2773,9 @@ c credit for elderly and disabled
 
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2024 $14,575, 2025 $14,950)
+      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stnd(law,2)) 
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
       taxbc=statax
       credit = credit + crmar                

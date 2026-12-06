@@ -498,7 +498,9 @@ c Net Capital gains deduction
         elseif(in(law,2006,2019)) then      
            cgded = min(c(6),max(1000.0d0,.5*c(6)))
         elseif(law.ge.2020) then                                         
-           cgded = min(c(6),max(1000.0d0,.4*c(6)))                     
+c 7-2-34(D): net capital gain as in IRC 1222(11), LTCG over net STCL
+           ancg = max(0d0,min(d(70),d(70)+d(68))+d(18))
+           cgded = min(ancg,max(1000.0d0,.4*ancg))
         endif  
       endif                                                                     
       cgded = cgded/sep                                                         
@@ -1076,10 +1078,13 @@ c Social Security Benefits are not taxable in NM 1984-1989,2022+
       endif
 
 c Net Capital gains deduction                                                   
+c 7-2-34: net capital gain as in IRC 1222(11), LTCG over net STCL;
+c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
+      ancg = max(0d0,min(d(70),d(70)+d(68))+d(18))
       if(law.le.2024) then 
-         cgded = max(1000d0/sep,.4*c(6))                     
+         cgded = max(min(ancg,1000d0/sep),.4*ancg)
       else
-         cgded = twn(c(6),0d0,2500d0)                    
+         cgded = twn(ancg,0d0,2500d0)                    
       endif
       if(c(6).gt.0) then 
         agi=agi-cgded

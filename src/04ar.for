@@ -271,10 +271,13 @@ c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens)
       penexc=0d0
+      penexh=0d0
+      penexs=0d0
       refcrd=0d0
       if(pension.gt.0d0.and..not.spec65) then
-         penexc=min(pent,6000d0)
-         if(d(7).gt.1)penexc=penexc+min(pens,6000d0)
+         penexh=min(pent,6000d0)
+         if(d(7).gt.1)penexs=min(pens,6000d0)
+         penexc=penexh+penexs
       endif
       if(spec65) penexc=0d0
 
@@ -341,7 +344,9 @@ c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
 c no adjustment for seca
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c Line 18B: each spouse's pension, less his or her own $6,000
+c exemption, goes in that spouse's column (status 4)
+         call splitagi(agi,penexh,penexs,d,c,agih,agiw)
           if(xitded.lt.stded) then 
              hdedpc=.5
           else

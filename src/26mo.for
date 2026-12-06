@@ -302,6 +302,9 @@ c  don't want to double count for itemizers
       rtf=0.d0
 c should look at this again c(1) version is from mrh
       fedtax=max(0.0d0,c(52)+c(70))
+c 2021+ MO-1040 line 9: Form 1040 line 22 (after nonrefundable
+c credits) minus the earned income credit (line 27/27a)
+      if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(law.ge.2019) then      
         if(extnd(88).eq.1.or.extnd(30).eq.1.or.extnd(30).eq.126) then
@@ -616,7 +619,9 @@ c  subtract other taxes because they are included in c(1);
 c  don't want to double count for itemizers                                     
       rtf=0.d0
 c should look at this again c(1) version is from mrh
-      fedtax = max(0.d0,c(52)+c(70))
+c MO-1040 line 9: Form 1040 line 22 (after nonrefundable credits)
+c minus the earned income credit (line 27/27a)
+      fedtax = max(0.d0,c(52)+c(70)-c(58)-c(59))
 
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(extnd(88).eq.1.or.extnd(30).eq.1) then

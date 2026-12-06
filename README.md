@@ -3,10 +3,23 @@
 Fortran source of NBER TAXSIM-35 (`taxsimtest`), by Daniel Feenberg, split into
 one file per state for review and testing.
 
-**Private.** The source header says: "It is copyright 2023 by NBER and Daniel
-Feenberg. Please do not pass along to other users." Do not make this repository
-public or share the code outside PolicyEngine until Dan agrees and a license is
-chosen.
+## Copyright and license
+
+Daniel Feenberg wrote the TAXSIM code, and the National Bureau of Economic
+Research (NBER) provided it to PolicyEngine under the
+[April 2025 MOU](https://www.policyengine.org/us/research/policyengine-nber-mou-taxsim).
+NBER and Daniel Feenberg hold copyright on the code, and PolicyEngine published
+this repository with Daniel Feenberg's permission.
+
+**No open-source license applies yet (all rights reserved).** You may read the
+code here, but you may not copy, modify or redistribute it until NBER and Daniel
+Feenberg add a license. PolicyEngine and NBER are discussing a license, and NBER
+and Daniel Feenberg keep every right they had before.
+
+NBER hosts the official TAXSIM service and documentation at
+[taxsim.nber.org](https://taxsim.nber.org). PolicyEngine maintains this
+repository in cooperation with Daniel Feenberg to review and test changes with
+pull requests and automated tests.
 
 ## Snapshot
 

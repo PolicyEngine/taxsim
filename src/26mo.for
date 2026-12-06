@@ -56,7 +56,9 @@ c maximum social security benefit amount
      & 2.5d0,  4352.d0, 3.d0, 5440.d0, 3.5d0, 6528.d0, 4.d0,
      & 7616.d0, 4.5d0,  8704.d0, 5.d0,   1.e20, 5.4d0/
 
-      data motab22/   111d0,0d0, 1121d0,1.5d0, 2242d0,2d0, 
+c 2022 MO-1040 tax chart: $0 to $111 tax is $0 (ztax test below);
+c at least $112, 1.5% of all MO taxable income, so no 0% band.
+      data motab22/   111d0,1.5d0, 1121d0,1.5d0, 2242d0,2d0, 
      & 3363d0,2.5d0, 4484d0,3d0, 5605d0,3.5d0, 6726d0,4d0,
      & 7847d0,4.5d0, 8968d0,5d0,   1d20,5.3d0/
      
@@ -497,7 +499,9 @@ c ssmax from MO-A part3 section A line 7
 c maximum social security benefit amount                                        
       data ssmax/41373d0,44683d0,46381d0,47633d0/                          
 
-      data motab22/   111d0,0d0, 1121d0,1.5d0, 2242d0,2d0, 
+c 2022 MO-1040 tax chart: $0 to $111 tax is $0 (ztax test below);
+c at least $112, 1.5% of all MO taxable income, so no 0% band.
+      data motab22/   111d0,1.5d0, 1121d0,1.5d0, 2242d0,2d0, 
      & 3363d0,2.5d0, 4484d0,3d0, 5605d0,3.5d0, 6726d0,4d0,
      & 7847d0,4.5d0, 8968d0,5d0,   1d20,5.3d0/
      

@@ -1092,8 +1092,9 @@ c Form 540 Instructions for Renters Credit divide by 25000.
       data renta/             
      & 90896,98440,101492,104842,107988/
 c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
+c 2022: single $229,908 (540 booklet line 32, Schedule CA line 29)
       data aifded/                
-     1 2.12288d0,  2.299908d0,    2.37035d0,  2.44857d0,    2.52202d0/                                                 
+     1 2.12288d0,  2.29908d0,    2.37035d0,  2.44857d0,    2.52202d0/                                                 
 c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c need to multiply tax brackets by infl. adj. factor                            
 

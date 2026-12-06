@@ -1487,15 +1487,13 @@ c  exemptions phaseout needs to be checked.
            else if(mst.eq.2.or.mst.eq.5.or.sep.eq.2) then                          
                 ph13 = 1.5*100000.d0*aif91(law)/sep                                
            endif                                                                   
-        elseif(law.ge.2021) then
-           if(mst.eq.2) then
-              ph13 = 299750.d0
-           else if (mst.eq.4) then
-              ph13 = 249800.d0
-           else
-              ph13 = 199850.d0
-           endif
-           ph13=ph13*aif21(law)
+c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
+        elseif(law.eq.2021) then
+           ph13 = filing(mst,199850.,299750.,249800.,149875.)
+        elseif(law.eq.2022) then
+           ph13 = filing(mst,206050.,309050.,257550.,154525.)
+        elseif(law.ge.2023) then
+           ph13 = filing(mst,220650.,330950.,275800.,165475.)
         endif
         phded = ph13                                                           
         excess = max(0.0d0,c(2)-ph13)                                      

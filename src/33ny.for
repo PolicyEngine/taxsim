@@ -22,14 +22,17 @@
       else
           numkid=numlt(17,d)
       endif
-      a1=numkid*1000
-      a2=c(2)
+c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
+      a1=numfed*1000
+c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
+      a2=anint(c(2))
       a3=a3a(int(d(7)))
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return
 c      endif
-      a4=max(0d0,ceil(a2-a3)/1000)*1000
+c IT-213 Worksheet A line 4: increase the excess to the next multiple of $1,000
+      a4=max(0d0,dble(ceiling((a2-a3)/1000d0)))*1000d0
       a5=.05*a4
       a6=max(0d0,a1-a5)
       a7=c(52)+c(70)
@@ -77,6 +80,8 @@ c      endif
       endif
       f14=numkid
       f15=100*f14
+c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
+      if(a2.gt.a3) f15=0
       f16=max(f13,f15)
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)
@@ -229,12 +234,6 @@ c 2025 propterty tax credit - Table 1, table A, table B
       data pmaxyng/5000,75, 9000,70, 14000,60, 18000,50,
      & 1d20,1d20/   
 
-c Child and dependent credit Table 10 of IT-216 instructions
-      dimension chcra(3,9)
-      data chcra/
-     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
-     & 50000,1.033,1.000,  55000,1.162,0.863,  60000,0.927,0.601,
-     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
 
       logical oldt,olds,in
       dimension ptaba(2,8)
@@ -372,16 +371,25 @@ c Real Property Tax Credit IT-214
             pcred=0
          endif
       elseif(law.ge.2025) then 
-         if(fagi.lt.18000) then 
+c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
+         if(fagi.le.18000) then 
             prate=tablki(pratea,8,fagi,d)
             po=prate*max(0d0,fagi)
-            ptax=d(51)+.25*d(160)
+c Line 13: "If line 13 [average monthly adjusted rent] is more
+c than $450, stop; you do not qualify for this credit."
+            if(d(160).le.12*450) then 
+               ptax=d(51)+.25*d(160)
+            else
+               ptax=d(51)
+            endif
             if(d(9).gt.0) then 
                pmax=tablki(pmaxeld,8,fagi,d)
             else
                pmax=tablki(pmaxyng,5,fagi,d)
             endif
-            pcred=max(0d0,min(pmax,ptax-po))
+c Line 19: "If line 19 is equal to or more than line 18, stop";
+c otherwise line 20 is the whole amount from table A or B
+            if(ptax.gt.po) pcred=pmax
          endif
       endif
 
@@ -402,34 +410,10 @@ c 2021 NYS eic for individuals with No Qualifying Children
       earncr = max(0.0d0,.3d0*eitc-min(hcred,max(0d0,taxbc)))
 
 c Child and Dependent Care Credit
-      do index=1,9
-         ii=index
-         if(agi.lt.chcra(1,index)) exit
-      enddo
-      if(ii.eq.1) then
-         percen=1.1
-      elseif(ii.eq.9) then
-         percen=.2
-      else
-         range=chcra(1,ii)-chcra(1,ii-1)
-         delta=chcra(2,ii)-chcra(3,ii)
-         excess=agi-chcra(1,ii-1)
-         ratio=excess/range
-         percen=chcra(2,ii)-excess*delta/range
-      endif
-c New York child and dependent care credit: phase-down formula
-c Source: N.Y. Tax Law §606(c)(1), (1-a), (1-b), Claude Code
-      if(law.ge.2018) then
-          if(agi.ge.50000.and.agi.lt.55000.) then
-            percen = percen*1.1682d0
-          else if(agi.ge.55000.and.agi.lt.60000.) then
-            percen = percen*1.2733d0
-          else if(agi.ge.60000.and.agi.lt.65000.) then
-            percen = percen*2.322d0
-          else if(agi.ge.65000.and.agi.lt.150000.) then
-            percen = percen*3.d0
-          endif
-      endif
+c IT-216 line 13: decimal from the NYS child and dependent care
+c credit limitation table (the table includes the 606(c)(1-b)
+c factors, so no further multiplier is applied)
+      percen=pnycdc(agi)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -455,11 +439,9 @@ c Empire State Child Tax Credit
       if(law.le.2024) then 
           call nyctc18(d,c,law,ctc)
       else
-          numkid4=numlt(4,d)
-          ctc4=1000*numkid4
-          numkid417=numlt(17,d)-numkid4
-          ctc417=333*numkid417
-          ctc=ctc4+ctc417
+c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
+c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
+          call nyctc(ctc,d,c,law,int(d(7)),agi)
       endif
 
 c Inflation Refund 
@@ -616,6 +598,10 @@ c      if(int(extnd(30)).eq.133) write(*,nyctca)
       endif
       rba4=wkst(3,jj)
       bai5=wkst(4,jj)
+c Worksheets 1, 7 and 12, line 3: taxable income times the
+c worksheet rate (wkst(5,1), e.g. 6% for head of household), not
+c the rate of the bracket that holds taxable income
+      if(jj.eq.1.and.wkst(5,1).gt.0) flattax=taxinc*wkst(5,1)/100d0
       excagi=max(0d0,agi-thres)
       x8=min(excagi,50000d0)/50000d0
       if(int(bai5).eq.0) bai5=(flattax-progtax3)
@@ -715,3 +701,35 @@ c          write(*,*)3,rated*100,brkd,save
 2      format(e8.1,',',f5.2,',',i7,',')
        stop
        end
+
+      double precision function pnycdc(agi)
+c IT-216 (2018-2025) line 13, "New York State child and dependent
+c care credit limitation table" in the instructions: $25,000 or
+c less 1.100; 25,000-40,000 falls to 1.001; 40,000-50,000 1.000;
+c 50,000-55,000 1.162 to 0.863; 55,000-60,000 0.927 to 0.601;
+c 60,000-65,000 1.070 to 0.476; 65,000-150,000 0.600; over
+c 150,000 0.200. Linear between the nodes (the table uses $200
+c steps).
+      implicit double precision(a-h,o-z)
+      dimension chcra(3,10)
+      data chcra/
+     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
+     & 40000,1.033,1.000,  50000,1.000,1.000,
+     & 55000,1.162,0.863,  60000,0.927,0.601,
+     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
+      do index=1,10
+         ii=index
+         if(agi.lt.chcra(1,index)) exit
+      enddo
+      if(ii.eq.1) then
+         pnycdc=1.1
+      elseif(ii.eq.10) then
+         pnycdc=.2
+      else
+         range=chcra(1,ii)-chcra(1,ii-1)
+         delta=chcra(2,ii)-chcra(3,ii)
+         excess=agi-chcra(1,ii-1)
+         pnycdc=chcra(2,ii)-excess*delta/range
+      endif
+      return
+      end

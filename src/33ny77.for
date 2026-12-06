@@ -1308,12 +1308,14 @@ c     household credit: not refundable.
             else
               hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
               numex=int(d(7)+d(8))-1
-              if(fedagi.lt.20000d0) then
+c IT-201 household credit table 2: each extra person adds $15 up to
+c $20,000, $10 up to $25,000 and $5 up to $32,000 ("but not over")
+              if(fedagi.le.20000d0) then
                  hcred=hcred+15*numex/sep
-              elseif(fedagi.lt.25000d0) then
+              elseif(fedagi.le.25000d0) then
                  hcred=hcred+10*numex/sep
-              elseif(fedagi.ge.25000d0.and.fedagi.lt.32000d0) then
-c                 hcred=0d0
+              elseif(fedagi.le.32000d0) then
+                 hcred=hcred+5*numex/sep
               endif
             endif
          endif                                                                 

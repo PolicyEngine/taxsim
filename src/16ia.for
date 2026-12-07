@@ -213,7 +213,9 @@ c nonrefundable credits c(58) reduce the deduction.
       endif
           
 c Add! self employment tax
-      agi=agi+.5*c(175)
+c 2021-2022 IA 1040 line 17 subtracts the deductible part of SE tax,
+c as in federal AGI (2021, 2022 Expanded Instr. p.24): no add-back.
+      if(law.le.2020) agi=agi+.5*c(175)
 
 c Standard Deduction                                                            
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 

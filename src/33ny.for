@@ -318,10 +318,17 @@ c Taxable Income
 c Tax Before Credits with Worksheets 1-16.
       write(8,*)
       write(8,*)' taxsimid=',d(100)
+c Married filing separately uses the single rate schedule and tax
+c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
+c married filing separately - filing status 1 and 3").
+      mtab=m
+      if(m.eq.4) mtab=1
       if(law.le.2022) then 
-         call nyminus(tab22(1,1,m),9,wkst22(1,1,m),7,agi,taxinc,taxbc) 
+         call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
+     &        taxbc)
       else
-         call nyminus(tab24(1,1,m),9,wkst24(1,1,m),7,agi,taxinc,taxbc) 
+         call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
+     &        taxbc)
       endif
 c Filing Requirement
       if(d(105).eq.1) then

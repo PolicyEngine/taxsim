@@ -605,7 +605,7 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
-      logical in,age55t,age55s,age65t,age65s
+      logical in,age55t,age55s,age65t,age65s,ss55all
       parameter(last=2025,las=1)
       external tablki
       common/xcom/t(55)
@@ -717,7 +717,15 @@ c Social Security Exclusion
       age65s=d(206).ge.65.or.d(9).ge.1
       ssben=c(79)
       call penalloc(d,ssben,55,ssbent,ssbens)
+c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
+c rises to the taxable social security if AGI is at most $75,000
+c ($95,000 if filing jointly)
+      ss55lim=75000d0
+      if(mst.eq.2) ss55lim=95000d0
+      ss55all=law.ge.2025.and.agi.le.ss55lim
       if(age65t) then
+         ssat=ssbent
+      elseif(age55t.and.ss55all) then  
          ssat=ssbent
       elseif(age55t) then  
          ssat=min(20000d0,ssbent)
@@ -725,6 +733,8 @@ c Social Security Exclusion
          ssat=0
       endif
       if(age65s) then
+         ssas=ssbens
+      elseif(age55s.and.ss55all) then  
          ssas=ssbens
       elseif(age55s) then  
          ssas=min(20000d0,ssbens)

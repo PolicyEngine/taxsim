@@ -343,8 +343,9 @@ c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
      &        66650.d0,    68500.d0,    70100.d0/                  
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
+c 2025: Form 6251 (2025) instructions line 4, $900,350
       data amtsep/                                                              
-     4       875950.d0,   900500.d0,   920900.d0 /                               
+     4       875950.d0,   900350.d0,   920900.d0 /                               
 
       data amtage /16*14,2*18,10*24,9*0/                                        
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
@@ -806,12 +807,18 @@ c https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-ye
 c                                                                               
 c  no regular tax, only amt                                                     
       almtax = 0.                                                               
-      excl = filing(mstat,85700.,133300.,85700.,66650.) 
-     & *xndx/xndxa(2024)
-
-c AMT Exclusion Base Phaseout                                                   
-      phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
-     & *xndx/xndxa(2024)                                                       
+c Form 6251 Exemption Worksheet lines 1 and 3 (exemption and the
+c start of its phase-out); Rev. Proc. 2023-34 and 2024-40 sec. 3.11.
+c Years after 2025 are indexed from 2025.
+      if(lawyr.eq.2024) then
+         excl = filing(mstat,85700.,133300.,85700.,66650.)
+         phase = filing(mstat,609350.,1218700.,609350.,609350.)
+      else
+         excl = filing(mstat,88100.,137000.,88100.,68500.)
+     &    *xndx/xndxa(2025)
+         phase = filing(mstat,626350.,1252700.,626350.,626350.)
+     &    *xndx/xndxa(2025)
+      endif
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
       xitamt = deducp - sttax                                              

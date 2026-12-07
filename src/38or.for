@@ -43,7 +43,9 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
      j 69,64,59,53,48,45,43,38,33,28,
      u 18,8,6,4,0,6*0/
 c "income limit for full credit" OR-40 instructions   
-      data ctcspo/25000d0,2*25750d0,las*31550d0/
+c Kids Credit worksheet "Phaseout amount" (2023 line 4 $25,000,
+c 2024 line 4 $25,750, 2025 line 5 $26,550); credit ends $5,000 above
+      data ctcspo/2*25000d0,25750d0,las*26550d0/
 
 c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
@@ -824,7 +826,9 @@ c Ratios of agi last limit for 8 exemptions to 2024 value
      j 69,64,59,53,48,45,43,38,33,28,
      u 18,8,6,4,0,6*0/
 c "income limit for full credit" OR-40 instructions   
-      data ctcspo/25000d0,2*25750d0,las*31550d0/
+c Kids Credit worksheet "Phaseout amount" (2023 line 4 $25,000,
+c 2024 line 4 $25,750, 2025 line 5 $26,550); credit ends $5,000 above
+      data ctcspo/2*25000d0,25750d0,las*26550d0/
 
 c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   

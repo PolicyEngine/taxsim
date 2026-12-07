@@ -1081,7 +1081,9 @@ c can receive credits: No Tax Status or Limited Income Credit
       endif                                                                   
 
 c Massachusetts AGI                                                             
-      agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))  
+c add back the Mass. bank interest deduction (AGI worksheet line 4);
+c the deduction is repealed from 2024, and line 4 is reserved
+      agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),bnkintded)
 
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        

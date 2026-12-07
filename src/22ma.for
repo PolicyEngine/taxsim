@@ -665,7 +665,8 @@ c Child and Family Credit (CFTC) (Replaces dependent care credit)
       if(law.ge.2021) then 
         num=min(2,numlt(13,d))
         chcr=min(c(204),num*ctca(law))
-        ctc=num*180
+c Form 1 line 46: $180 per dependent under age 12, not to exceed two
+        ctc=min(2,numlt(12,d))*180
         if(chcr.gt.ctc) then 
            ctc=0
         else
@@ -1138,7 +1139,8 @@ c children under age13,or disapbled... Line 46 in 2022.
       numctc=numlt(13,d)
       if(in(law,2021,2022)) then                                                      
          chcr=min(min(2,numctc)*ctca(law),c(204))
-         ctc = numctc*180.d0
+c Form 1 line 46: $180 per dependent under age 12, not to exceed two
+         ctc = min(2,numlt(12,d))*180.d0
          if(ctc.gt.chcr) then
             chcr=0
          else

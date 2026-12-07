@@ -2293,8 +2293,12 @@ c optional.
       if(mst.eq.2.or.mst.eq.5)filer = 2                                         
       if(mst.eq.4.or.mst.eq.7)filer = 3
 c      taxy=taxinc*sep
-      call look(tab24(1,1,filer,law),taxinc,4,n,statax,1d0,0d0,rt,d)           
-c      statax = statax/sep                                                    
+c 290.06 subd 2c(a): separate returns use one-half of the joint
+c brackets (DOR: 23,165 / 92,020 / 160,725 in 2024; 23,810 / 94,590 /
+c 165,205 in 2025)
+      if(sep.eq.2) filer = 2
+      call look(tab24(1,1,filer,law),taxinc*sep,4,n,statax,1d0,0d0,rt,d)
+      statax = statax/sep
       return                                                                    
       end                                                                       
       subroutine mntest24
@@ -2329,11 +2333,12 @@ c      statax = statax/sep
 
       dimension exdepmaxa(3,2022:last)
 c joint,hoh,single
+c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
       data exdepmaxa/
      2 309050,257550,206050,
      3 330950,275800,220650,
      4 348850,290700,232550,
-     5 358550,298800,279050/
+     5 358550,298800,239050/
                                            
 
       common/xcom/x(55)
@@ -2419,7 +2424,13 @@ c disallowed exemption amout over 299750
       data phase/112500.d0,150000.d0,112500.d0/                                 
 c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
 cAMT Exemption check sep filing why here and /sep in code?
-      data excl/  69532,71470d0,  92710,95300,  69532,71740/                    
+c 2024-2025 Schedule M1MT exemption, DOR inflation-adjusted amounts
+c (290.091 subd 3): single and head of household 69,530 / 71,470
+      data excl/  69530,71470d0,  92710,95300,  69530,71470/                    
+c M1MT line 21 married filing separately (DOR inflation-adjusted
+c amounts, 290.091 subd 3): 46,360 (2024), 47,660 (2025)
+      dimension exclms(2024:last)
+      data exclms/46360d0,47660d0/
       dimension wfcpor(2014:2022,0:3)
       
 c wfc phaseout rate (law,nkid)
@@ -2530,6 +2541,8 @@ c child and dependent care form M1CD line 8
       xl15=0.
       mst = min(2,int(d(2)))
       if(int(d(2)).eq.4) mst=4
+c married filing separately keeps mst=6 (sep=2), not the joint return
+      if(int(d(2)).eq.6) mst=6
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
       sep = 1                                                                   
       nkid=min(3,int(d(8)))                                                         
@@ -2544,7 +2557,9 @@ c 2020 CARES act
       okssexc=0.                                                              
 
 c Schedule M1R Age 63 or Older/Diabled Subtraction
-      if(d(9).gt.0) then
+c M1R: separate filers qualify only if they lived apart all year; a
+c TAXSIM record cannot say so, so mstat 6 gets no M1R subtraction
+      if(d(9).gt.0.and.mst.ne.6) then
          if(                   int(d(9)).eq.1) sspos=14500d0
          if(int(d(2)).eq.2.and.int(d(9)).eq.2) sspos=18000d0
          if(int(d(2)).eq.3.and.int(d(9)).eq.1) sspos= 9000d0
@@ -2563,9 +2578,11 @@ c Schedule M1R Age 63 or Older/Diabled Subtraction
       endif
       if(c(79).gt.0d0) then 
          m=max(1,int(d(7)))
+c 290.0132 subd 26: separate filers use half the joint amounts
+         if(mst.eq.6) m=2
          x1=agi
 c         x2=sssub(m,1,law)
-         x2=phssb(m,law)
+         x2=phssb(m,law)/sep
          x3=x1-x2
          x4=rup(x3/(4000d0/sep),1d0)
          x5=.1d0*x4
@@ -2581,10 +2598,10 @@ c x9 should be ti
          x14=0d0
          x15=x11+x13+x14
          x19=x15
-         x20=sssub(m,2,law)
+         x20=sssub(m,2,law)/sep
          x21=x19-x20
          x22=.2d0*x21
-         x23=sssub(m,3,law)
+         x23=sssub(m,3,law)/sep
          x24=x23-x22
          x25=x10
          x26=0d0
@@ -2640,7 +2657,7 @@ c  exemptions before phaseout
 c 2019+ exemptions are only allowed for dependents                              
       exemp = exem18(law)*d(8)
 c  exemptions phaseout needs to be checked.                                                  
-      if(mst.eq.2) then
+      if(mst.eq.2.or.mst.eq.6) then
          phded = exdepmaxa(1,law)/sep
       else if (mst.eq.4) then
          phded = exdepmaxa(2,law)
@@ -2665,7 +2682,11 @@ c for the standard deduction for married taxpayers
       else                                                                  
          stded = stnd(law,3)+ stnd(law,4)*num                                      
       endif           
-      if(sep.eq.2) stded = stded/sep                                     
+c stnd(law,1) is the single and married separate amount (290.0123);
+c separate filers add the married amount per box (M1 instructions
+c line 4 table: 2024 16,125, 2025 16,500 with one box)
+c      if(sep.eq.2) stded = stded/sep                                     
+      if(mst.eq.6) stded = stnd(law,1)+ stnd(law,5)*num
       if(d(105).gt.0.d0) then
          if(law.eq.2024) then                                                  
             stded = min(stded,max(1300.d0,c(37)+400.d0))                   
@@ -2673,9 +2694,10 @@ c for the standard deduction for married taxpayers
             stded = min(stded,max(1250.d0,c(37)+350.d0))                   
          endif
       endif
-      stdx1=max(0d0,agi-stdpo23(1,law))
-      stdx1=min(stdx1,stdpo23(2,law)-stdpo23(1,law))
-      stdx2=max(0d0,agi-stdpo23(2,law))
+c 290.0123 subd 5(c): separate filers use half the AGI amounts
+      stdx1=max(0d0,agi-stdpo23(1,law)/sep)
+      stdx1=min(stdx1,(stdpo23(2,law)-stdpo23(1,law))/sep)
+      stdx2=max(0d0,agi-stdpo23(2,law)/sep)
       stdpo=.03*stdx1+.1*stdx2
       stdpo=min(stdpo,.8*stded)
       if(agi.ge.1d6) stdpo=.8*stded
@@ -2693,8 +2715,9 @@ c itemized deduction limitation
       if(c(2).gt.dedb(law)) then 
          dedphs=.8d0*xitded
       else
-         dedlim=dedlima(law)
-         dedrng=dedrnga(law)
+c 290.0122 subd 2(c): separate filers use half the AGI amounts
+         dedlim=dedlima(law)/sep
+         dedrng=dedrnga(law)/sep
          exc1=min(dedrng,max(0d0,c(2)-dedlim))                                              
          exc2=max(0d0,c(2)-dedlim-dedrng)
          dedphs=min(exc1*.03d0+exc2*.1d0,.8d0*xitded)
@@ -2744,15 +2767,23 @@ c MARK
       char  = max(0.0d0,c(23) - perc(law)*(max(0.0d0,c(2))))        
       alminy = c(2) + min(.025*max(0.0d0,c(2)),c(20)) -        
      &  c(20) - d(53) - char -  d(61) - d(22)                     
-      alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
-     &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
-      xln21 = excl(law,nfile)/sep                                             
-      xln22 = phase(nfile)/sep                                                
+      xln21 = excl(law,nfile)
+      xln22 = phase(nfile)
+c M1MT lines 21-22 for married filing separately: own exemption,
+c half the joint phase-out start ($75,000)
+      if(mst.eq.6) then
+         xln21 = exclms(law)
+         xln22 = phase(2)/sep
+      endif
+      alminc = max(0.0d0,alminy - max(0.0d0,xln21 -
+     &   .25*max(alminy - xln22,0.0d0)))
       xln23 = alminy - xln22                                                  
       xln24 = .25*xln23                                                       
       xln25 = xln21 - xln24   
       almtax = max(0.0d0,.0675*alminc - statax)                             
-      statax = statax + almtax
+c M1MT line 29 goes on Form M1 line 11; add it below, after the
+c marriage credit, which uses the table tax (M1MA line 17)
+      amt = almtax
       taxbc=statax
 c Non-Refundable Credits                                                        
       gcred=0.                                                                
@@ -2770,6 +2801,8 @@ c 1999+ marriage credit
 c crmarr1 smoothes the result , stat16c.for contains tables                     
       call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stded) 
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
+c Form M1 line 12: table tax (line 10) plus AMT (line 11)
+      statax = statax + almtax
       taxbc=statax
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   

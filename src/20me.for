@@ -731,8 +731,11 @@ c Workshet for pension income deduction
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens) 
       call penalloc(d,d(91)  ,55,ssbt,ssbs)
-      if(d(205).le.54) pent=0
-      if(d(206).le.54) pens=0
+c No general age test: Schedule 1S excludes only 457(b) amounts before
+c age 55 and distributions subject to the federal 10% early tax, and
+c TAXSIM treats pensions as ordinary pensions federally (#42).
+c     if(d(205).le.54) pent=0
+c     if(d(206).le.54) pens=0
       penex=min(pent,max(0d0,penmax(law)-ssbt))
      &     +min(pens,max(0d0,penmax(law)-ssbs))    
       if(law.ge.2025) then 
@@ -833,15 +836,20 @@ c  Credits
       endif
 
 c Dependent Exemption Tax Credit (small children count twice for 600 each) 
+c Form 1040ME line 13a counts every dependent for the federal child tax
+c credit or the credit for other dependents: all depx, not only dep17
       if(law.le.2024) then 
-         depmax=300*d(208)
+         depmax=300*d(8)
          exc=max(0d0,agi-200000d0*d(7))
          ctc = max(0.d0,depmax-exc*(7.5d0/1000.d0))
       else
-         depmax=305*(d(208)+numlt(5,d))
-         thres=filing(mst,125000.,150000.,125000.,75000.)
+c 2025 worksheet lines 1-4: $305, $610 if under 6 at year end
+c (5219-SS sub-5); lines 7-10: less $20 per $500 or fraction over
+c 100,000 single, 125,000 HOH, 150,000 joint, 75,000 separate
+         depmax=305*(d(8)+numlt(6,d))
+         thres=filing(mst,100000.,150000.,125000.,75000.)
          exc=max(0d0,agi-thres)
-         ctc = max(0.d0,depmax-exc*(20d0/500.d0))
+         ctc = max(0.d0,depmax-ceil(exc/500d0)*20d0)
       endif
       
 c Child Care Credit (up to $500 refundable)                                     

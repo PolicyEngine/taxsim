@@ -264,18 +264,17 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-      d17 = d(211)+d(214)+d(212)+d(215)          
-      if(d(17).lt.0.or.d(17).gt.400) then 
-         d17=d17+d(17)
-      endif
+c Schedule C profit is income whatever its size (Schedule 1 line 3)
+c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
 
 c Form 461 Limitation on business losses
       businc=d17+schede
-c Before 2021 there is no 461(l) limit. busallow and busdis were set
-c only in the block below, so earlier years read them unset.
+c Before 2021 no 461(l) limit: all business income is in income
+c (Form 1040 Schedule 1 lines 3 and 5)
       busallow=businc
       busdis=0
-      if(lawyr.ge.2021) then 
+      if(lawyr.ge.2021) then
          buslim=buslima(lawyr)*d(7)  
          if(businc.lt.-buslim) then
             buslos=-businc
@@ -286,7 +285,23 @@ c only in the block below, so earlier years read them unset.
             busdis=0
          endif
       endif
-      ti = d(11)+divall+d(14)+d(20)+                             
+c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
+c part of the 461(l) excess business loss (Form 461 line 16) that
+c falls on the Schedule E losses in net investment income is not a
+c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
+c the excess in proportion to the Schedule E losses (each item) over
+c all business losses (each Schedule C and Schedule E item).
+      eblnii=0
+      if(busdis.gt.0.and.extnd(86).eq.0) then
+         eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
+     &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
+     &         +max(0d0,-d(213))
+         eblbus=eblinv+max(0d0,-(d(17)-d(216)+d(211)))
+     &         +max(0d0,-(d(216)+d(214)))
+     &         +max(0d0,-d(212))+max(0d0,-d(215))
+         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
+      endif
+      ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
      & d(21)+d(24)+d(19)+d(224)
       ti=ti+busallow 
@@ -820,10 +835,23 @@ c income after fica and phaseout for sstb + scorp only
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxinc-ptstrt)
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
+c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
+c (d)(3); Form 8995-A Part III
+        ptrng  =50000.d0*max(1,int(d(7)))
+        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxinc-(ptcapgn+d(12))))
-        ptded  =.2d0*((ptsst-sen/2)*(1.d0-perc)+ptbus)
+c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
+c each spouse's SE tax by SE income between SSTB and other QBI,
+c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
+        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        sesst=0d0
+        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        sesst=sesst/2d0
+        sebus=sen/2d0-sesst
+        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
         taxinc=max(0d0,taxinc-ptded)
       endif
@@ -1175,7 +1203,8 @@ c reported older taxpayer age
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))                          
         else                                                                    
 c not reported primary taxpayer age but is a dependent                          
-           if(d(105).gt.0.0d0)                                               
+c (no 59(j) limit after 2017, 55(d)(4)(A)(iii): amtage is 0)
+           if(d(105).gt.0.0d0.and.nagep.gt.0)
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))                          
         endif                                                                   
       endif                                                                     
@@ -1372,6 +1401,10 @@ c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax
             if(lawyr.eq.2022)topbrk = 517200.d0/sepret
             if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/
      &   xndxa(2023)         
+c Form 6251 (2023) line 25: $276,900 if married filing separately
+c (Rev. Proc. 2022-38 sec. 3.03), not half the joint amount
+            if(lawyr.ge.2023.and.sepret.eq.2)
+     &      topbrk = 276900.d0*xndx/xndxa(2023)
           endif                                                                 
 c amt income calculation (form 6251)                                            
           schd7 = max(0.0d0, taxinc - ltg)                                      
@@ -1443,6 +1476,11 @@ c     &child = max(0.0d0,min(child,d(85),d(86)))
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
+c Form 2441 lines 4-5: a loss from self-employment reduces earned income
+         seh=d(17)+d(211)+d(212)
+         sew=d(216)+d(214)+d(215)
+         if(seh.lt.0d0) earnh=d(85)+seh
+         if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chr = 0.                                                                  
@@ -1603,7 +1641,8 @@ c and $200,000 for all other taxpayers, 440k and 240k for 2021
             ctcred=0 
             chcred=chcr1
           else
-             ctcred=precrd-reduc
+c CTC worksheet line 6: if line 5 is not less than line 1, no credit
+             ctcred=max(0d0,precrd-reduc)
              chcred=ctcred
           endif
          if(precrd.gt.0.and.precrd.lt.xlin10) then                              
@@ -1614,7 +1653,10 @@ c 2021 CTC is refundable and does not depend on taxbc
 c Additional Child Tax Credit                                                   
          cssmax = ssmax(lawyr)                                                  
          ssmtax = .0765*min(cssmax,ssearn)                                      
-         ssmtax=tfica
+c Form 8812 / Schedule 8812: withheld social security and Medicare
+c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
+c Schedule 1 line 27/14/15), not the full SE tax in tfica
+         ssmtax=tfica-.5d0*setax
 c consult inna about this 
          xline8=0
          if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
@@ -1622,7 +1664,8 @@ c consult inna about this
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
-            excess200K=max(0d0,agi-200000*d(7))
+c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
+            excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
             chcred=max(0d0,precrd-.05d0*excess200K)
             fica2500=.15*max(0d0,earned-2500d0)
             if(fica2500.lt.actclim(lawyr)) then
@@ -1873,9 +1916,10 @@ c  of 10 percent of earned income in excess of $10,000
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
          if(lawyr.le.2017) then                                                  
-            chcr1 = min(precrd-chcred,tenpct)                                    
-            if(ideps.gt.2.and.tenpct.lt.precrd-chcred) then                           
-            chcr1=min(precrd-chcred,max(tenpct,max(0d0,ssmtax-earncr))) 
+c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
+            chcr1 = min(ctcred-chcred,tenpct)
+            if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
+            chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
          endif
          if(lawyr.ge.2018.and.lawyr.ne.2021.and.agix.le.cphase) then
@@ -1997,7 +2041,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
                dinc=max(0.0d0,d(14)+d(12)+capgn)
-               if(extnd(31).eq.0)dinc=dinc+schede+d(211)+d(214)          
+c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
+c net investment income (Form 8960), as law24
+               if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted  

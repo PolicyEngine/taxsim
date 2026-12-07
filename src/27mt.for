@@ -285,7 +285,8 @@ c indexed to inflation, but not in the same way as the brackets
 c Itemized Deduction                                                            
 c 2008 is different because of Federal Economic Stimulus Package                
       xitded=max(0.d0,c(30)-d(50))
-      fitaxc=min(5000d0*d(7),max(0d0,c(52)-c(54)))
+      fitaxu=max(0d0,c(52)-c(54))
+      fitaxc=min(5000d0*d(7),fitaxu)
       if(law.le.2004) then                                                      
          xitded=xitded+max(.0d0,c(1))                                       
       elseif(in(law,2005,2007).or.law.ge.2009) then                                                         
@@ -293,6 +294,7 @@ c 2008 is different because of Federal Economic Stimulus Package
          if(law.ne.2021) cnonref = cnonref+c(53)
          fitaxp = max(0.d0,c(52)-cnonref)
          fitaxp=max(0d0,c(1))
+         fitaxu=fitaxp
          fitaxc=min(5000d0*d(7),fitaxp)
          xitded = xitded+min(5.d3*d(7),fitaxp)
       elseif(law.eq.2008) then                                                         
@@ -360,7 +362,29 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)              
+         if(law.ge.1991) then
+c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
+c spouse's exclusion is the first retcap of own pension, less $2 for
+c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
+c (joint FAGI, retexc above) is for the joint return only. Pension
+c and federal AGI by column as in splitagi.
+            retcap=3600d0
+            retagi=30000d0
+            if(law.ge.2010) then
+               retcap=retcap*aifret(law)
+               retagi=retagi*aifret(law)
+            endif
+            penh=(d(20)+d(72))/2d0
+            if(d(205).ge.55.and.d(206).lt.55) penh=d(20)+d(72)
+            if(d(205).lt.55.and.d(206).ge.55) penh=0d0
+            penw=d(20)+d(72)-penh
+            call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
+            exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
+            exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
+            call splitagi(agi+retexc-exh-exw,exh,exw,d,c,agih,agiw)
+         else
+            call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         endif
          stdedw = 0                                                               
          if(law.le.1978) then                                                     
             stdedh= min(500.0d0,.1*max(.0d0,agih))                                 
@@ -388,8 +412,10 @@ c        : allocate fitaxc in proportion to agih and agiw
          zih = 0.d0
          ziw = 0.d0
          if(pagic.gt.0.d0) then
-            zih = min(5.d3,fitaxc*pagih/pagic)
-            ziw = min(5.d3,fitaxc*pagiw/pagic)
+c           each spouse's share of the federal tax paid, before the
+c           $5,000 per-spouse limit (not the $10,000 joint cap)
+            zih = min(5.d3,fitaxu*pagih/pagic)
+            ziw = min(5.d3,fitaxu*pagiw/pagic)
          endif
 c        : allocate remaining itemized deductions in optimal way
          vic = max(0.d0,xitded-fitaxc)
@@ -542,18 +568,19 @@ c property tax credit is refundable
 c https://mtrevenue.gov/montana-department-of-revenue-to-start-issuing-individual-income-tax-rebates-in-july/
       rebate=0d0
       if(law.ge.2021) then
+c 2023 HB 192 sec. 2: the lesser of the 2021 Form 2 line 20 tax
+c (tax after nonrefundable credits, before the line 23b EITC) and
+c $1,250 for a married taxpayer filing a separate return. Spouses
+c filing separately on the same form are separate taxpayers: use
+c each column's tax as filed (taxh, taxw: standard or itemized as
+c chosen above).
          if(cmbsep) then
-            call eiccr(d,law,agih,c(205),earncrt,rtbs)
-            earncrt=earncrt*eicr(law)
-            statt=taxhi-earncrt
-            rebatet=min(1250d0,statt)
+            rebatet=min(1250d0,taxh)
             rebatet=rebatef(rebatet,law,2021,2023)
-            call eiccr(d,law,agiw,c(206),earncrs,rtbs)
-            earncrs=earncrs*eicr(law)
-            stats=taxwi-earncrs
-            rebates=min(1250d0,stats)
+            rebates=min(1250d0,taxw)
             rebates=rebatef(rebates,law,2021,2023)
-            statax=statax-rebatet-rebates
+            rebate=rebatet+rebates
+            statax=statax-rebate
          else
             rebate=rebatef(1250*d(7),law,2021,2023)
             rebate=min(rebate,taxbc-crdnon)
@@ -626,16 +653,17 @@ c        ydiff < x
       namelist/mtcg/
      & line1,gaina,gainb,ordinc,brk1,cg3,cgtax3,cg4,cgtax4,cgtax
       data xmp/5500,5660/
+c 2025: Form 2 instructions rate tables, single top $21,100 less $253
       data tab/
      4 20500d0,4.7d0,0d0,  1d20,5.9d0,246d0,
      j 41000d0,4.7d0,0d0,  1d20,5.9d0,492d0,
      h 30750d0,4.7d0,0d0,  1d20,5.9d0,369d0,
-     5 21000d0,4.7d0,0d0,  1d20,5.9d0,253d0,
+     5 21100d0,4.7d0,0d0,  1d20,5.9d0,253d0,
      j 42200d0,4.7d0,0d0,  1d20,5.9d0,506d0,
      h 31700d0,4.7d0,0d0,  1d20,5.9d0,380d0/
        data cgthres/
      4  20500d0,41000d0,30750d0,
-     5  21000d0,42200d0,31700d0/
+     5  21100d0,42200d0,31700d0/
 c Household Income Reduction Table (Form 2 instructions)
        data hirt/
      &  1999d0,   0d0,  2999d0,.006d0, 3999d0,.016d0,

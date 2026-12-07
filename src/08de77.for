@@ -160,12 +160,17 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       pension=d(20)+d(72)
       call penalloc(d,pension,60,pent,pens)
       cret=d(12)+d(14)+c(6)
-      if(d(7).gt.1) then 
-          pent=pent+cret/2
-          pens=pens+cret/2
-      else
-          pent=pent+cret
+c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
+c dividends, capital gains) counts only for a person age 60 or older;
+c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
+      crett=cret
+      crets=0d0
+      if(d(7).gt.1) then
+          crett=cret/2
+          crets=cret/2
       endif
+      if(tage.ge.60d0) pent=pent+crett
+      if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       agilow=agi.lt.10000*d(7)
       if(tage.ge.60d0) then 
          retdedt=min(pent,12500.d0)
@@ -188,7 +193,11 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       retded=retdedt+retdeds
 c Married Filing Combined Return
       if(mst.eq.2) then
-         call splitagi(agi,retdedt,retdeds,d,c,agit,agis)
+c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
+c column before line 12 Delaware AGI (filing status 4), so split the
+c AGI net of the exclusion; splitagi then takes retdedt/retdeds from
+c the right spouse.
+         call splitagi(agi-retded,retdedt,retdeds,d,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0

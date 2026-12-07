@@ -56,7 +56,9 @@ c maximum social security benefit amount
      & 2.5d0,  4352.d0, 3.d0, 5440.d0, 3.5d0, 6528.d0, 4.d0,
      & 7616.d0, 4.5d0,  8704.d0, 5.d0,   1.e20, 5.4d0/
 
-      data motab22/   111d0,0d0, 1121d0,1.5d0, 2242d0,2d0, 
+c 2022 MO-1040 tax chart: $0 to $111 tax is $0 (ztax test below);
+c at least $112, 1.5% of all MO taxable income, so no 0% band.
+      data motab22/   111d0,1.5d0, 1121d0,1.5d0, 2242d0,2d0, 
      & 3363d0,2.5d0, 4484d0,3d0, 5605d0,3.5d0, 6726d0,4d0,
      & 7847d0,4.5d0, 8968d0,5d0,   1d20,5.3d0/
      
@@ -302,6 +304,9 @@ c  don't want to double count for itemizers
       rtf=0.d0
 c should look at this again c(1) version is from mrh
       fedtax=max(0.0d0,c(52)+c(70))
+c 2021+ MO-1040 line 9: Form 1040 line 22 (after nonrefundable
+c credits) minus the earned income credit (line 27/27a)
+      if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(law.ge.2019) then      
         if(extnd(88).eq.1.or.extnd(30).eq.1.or.extnd(30).eq.126) then
@@ -497,7 +502,9 @@ c ssmax from MO-A part3 section A line 7
 c maximum social security benefit amount                                        
       data ssmax/41373d0,44683d0,46381d0,47633d0/                          
 
-      data motab22/   111d0,0d0, 1121d0,1.5d0, 2242d0,2d0, 
+c 2022 MO-1040 tax chart: $0 to $111 tax is $0 (ztax test below);
+c at least $112, 1.5% of all MO taxable income, so no 0% band.
+      data motab22/   111d0,1.5d0, 1121d0,1.5d0, 2242d0,2d0, 
      & 3363d0,2.5d0, 4484d0,3d0, 5605d0,3.5d0, 6726d0,4d0,
      & 7847d0,4.5d0, 8968d0,5d0,   1d20,5.3d0/
      
@@ -616,7 +623,9 @@ c  subtract other taxes because they are included in c(1);
 c  don't want to double count for itemizers                                     
       rtf=0.d0
 c should look at this again c(1) version is from mrh
-      fedtax = max(0.d0,c(52)+c(70))
+c MO-1040 line 9: Form 1040 line 22 (after nonrefundable credits)
+c minus the earned income credit (line 27/27a)
+      fedtax = max(0.d0,c(52)+c(70)-c(58)-c(59))
 
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(extnd(88).eq.1.or.extnd(30).eq.1) then

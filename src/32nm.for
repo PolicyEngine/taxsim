@@ -45,8 +45,9 @@ c guessed at 2024 lflate (for working family credit)
      &          100000d0,100d0, 200000d0, 75d0,350000d0, 50d0,
      &             1.d20,25d0/
 c amount of credit per qualifying child is from PIT-RC table 4
-c divided by 600.
-      data aif23/1.d0,1.035d0,1.06166/
+c 7-2-18.34(D),(J): 2024+ amounts times CPI-U Sep of prior year
+c over CPI-U Sep 2022 (296.808), rounded down to the dollar
+      data aif23/1.d0,1.03700d0,1.06231d0/
 c biggest low income credit over ...
       data aif24/1.d0,1.02442d0/
 c exlow from form PIT-1 line 14 instructions                                    
@@ -846,7 +847,7 @@ c Since 2007 -- Working families tax credit
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
          nkid=numlt(17,d)
-         ctc=tablki(ctca,7,c(2),d)*nkid*aif23(law)
+         ctc=aint(tablki(ctca,7,c(2),d)*aif23(law))*nkid
       else
          ctc=0d0
       endif
@@ -935,8 +936,9 @@ c guessed at 2024 lflate (for working family credit)
      &          100000d0,100d0, 200000d0, 75d0,350000d0, 50d0,
      &             1.d20,25d0/
 c amount of credit per qualifying child is from PIT-RC table 4
-c divided by 600.
-      data aif23/1.d0,1.035d0,1.06166/
+c 7-2-18.34(D),(J): 2024+ amounts times CPI-U Sep of prior year
+c over CPI-U Sep 2022 (296.808), rounded down to the dollar
+      data aif23/1.d0,1.03700d0,1.06231d0/
 c biggest low income credit over ...
       data aif24/1.d0,1.02442d0/
 c exlow from form PIT-1 line 14 instructions                                    
@@ -1269,7 +1271,7 @@ c Since 2007 -- Working families tax credit
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
          nkid=numlt(19,d)
-         ctc=tablki(ctca,7,c(2)-.1,d)*nkid*aif23(law)
+         ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
       else
          ctc=0d0
       endif

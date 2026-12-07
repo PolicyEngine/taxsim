@@ -1380,6 +1380,11 @@ c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
 c less .01 for each $2,000 or part over $15,000, not below .20
             phaseout=.01*ceil((c(2)-15000)/2000)
             chr=max(.20d0,min(.35d0,.35d0-phaseout))
+         elseif(law.le.2017) then
+c IT-216 line 10 (2006-2017): decimal from the Table for line 10 on
+c federal AGI (line 9): .35 up to $15,000, .01 less for each $2,000
+c over $15,000, not less than .20.
+            chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
          endif
          if(law.le.2017) then 
             ndep=min(d(207),2d0)
@@ -1393,7 +1398,13 @@ c IT-216 line 5: 9,000 if five or more qualifying persons
          frac=twn(1.1d0-.000005*twn(agi-25000d0,0d0,40000d0),0d0,.9d0)
          excess=twn(agi-25000d0,0d0,40000d0)
          if(law.le.2017) then 
-            frac=twn(1.1d0-.0000225d0*excess,0d0,.9d0)
+c IT-216 line 13 (2006-2017) on New York AGI: 1.10 up to $25,000,
+c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
+            if(agi.lt.40000d0) then
+               frac=1d0+.1d0*twn(40000d0-agi,0d0,15000d0)/15000d0
+            else
+               frac=.2d0+.8d0*twn(65000d0-agi,0d0,15000d0)/15000d0
+            endif
          else
 c IT-216 line 13: NYS child and dependent care credit limitation table
             frac=pnycdc(agi)

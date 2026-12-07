@@ -2419,7 +2419,9 @@ c disallowed exemption amout over 299750
       data phase/112500.d0,150000.d0,112500.d0/                                 
 c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
 cAMT Exemption check sep filing why here and /sep in code?
-      data excl/  69532,71470d0,  92710,95300,  69532,71740/                    
+c 2024-2025 Schedule M1MT exemption, DOR inflation-adjusted amounts
+c (290.091 subd 3): single and head of household 69,530 / 71,470
+      data excl/  69530,71470d0,  92710,95300,  69530,71470/                    
       dimension wfcpor(2014:2022,0:3)
       
 c wfc phaseout rate (law,nkid)

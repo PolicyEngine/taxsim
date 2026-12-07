@@ -196,12 +196,14 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
       dimension stda(4)
       data stda/8000,16050,11200,8000/
 
-c Itemized deduction limitation (s,j,h)
-      dimension dedsopa(3,2021:2025)
+c Itemized deduction limitation (s,j,h,separate): IT-196-I Table 1
+c and line 40 worksheet line 6. Married filing separately has its own
+c amount (2022: $174,500), not half the single amount.
+      dimension dedsopa(4,2021:2025)
       data dedsopa/
-     1 282400,228850,310600,  290850,349000,319950,
-     3 313200,375850,344500,  330200,396250,363250,
-     5 340700,408850,374800/ 
+     1 282400,338850,310600,169400,  290850,349000,319950,174500,
+     3 313200,375850,344500,187900,  330200,396250,363250,198100,
+     5 340700,408850,374800,204400/ 
       dimension dedadjsopa(3)
       data dedadjsopa/100000,200000,150000/
 
@@ -247,8 +249,6 @@ c 2025 propterty tax credit - Table 1, table A, table B
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
-      mdedsopa=m
-      if(m.eq.4)mdedsopa=1
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
 c Pension Exclusion
@@ -280,7 +280,7 @@ c Itemized Deductions
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       stat=  d(51)+d(54)
       sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
-      dedsop= dedsopa(mdedsopa,law)/sep
+      dedsop= dedsopa(m,law)
       excess=max(0d0,c(2)-dedsop)
       dedphs=min(.8d0*c(24),.03d0*excess)
       xitded=c(30)-c(20)+edical+stat+stmisc-sttax-dedphs
@@ -289,12 +289,17 @@ c Itemized Deductions
 
 c Itemized deduction adjustment
       if(agi.gt.100000.and.agi.le.475000) then
-         phasit=filing(m,100000.,200000.,150000.,100000.)
+c IT-196-I worksheet 3 line 2: status 1 or 3 $100,000, status 4
+c $150,000, status 2 or 5 $200,000 (Tax Law 615(f)(1)). filing()
+c takes the mstat code, not the column index m.
+         phasit=filing(mst,100000.,200000.,150000.,100000.)
          procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
          adjust = .25*xitded*procen
       else if(agi.gt.475000.and.agi.le.525000) then
+c IT-196-I worksheet 4: line 5 = 25% of line 45 (line 3) plus the
+c phased 25% (line 4) (Tax Law 615(f)(1) plus (f)(2)).
          procen = (agi-475000.)/50000.
-         adjust = .25*xitded*procen
+         adjust = .25*xitded + .25*xitded*procen
       else if(agi.gt.525000.and.agi.le.1000000) then
          adjust = .5*xitded
       elseif(agi.gt.1000000) then 

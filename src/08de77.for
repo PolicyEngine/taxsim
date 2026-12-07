@@ -191,7 +191,11 @@ c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
       retded=retdedt+retdeds
 c Married Filing Combined Return
       if(mst.eq.2) then
-         call splitagi(agi,retdedt,retdeds,d,c,agit,agis)
+c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
+c column before line 12 Delaware AGI (filing status 4), so split the
+c AGI net of the exclusion; splitagi then takes retdedt/retdeds from
+c the right spouse.
+         call splitagi(agi-retded,retdedt,retdeds,d,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0

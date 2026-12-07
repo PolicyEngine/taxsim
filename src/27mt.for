@@ -285,7 +285,8 @@ c indexed to inflation, but not in the same way as the brackets
 c Itemized Deduction                                                            
 c 2008 is different because of Federal Economic Stimulus Package                
       xitded=max(0.d0,c(30)-d(50))
-      fitaxc=min(5000d0*d(7),max(0d0,c(52)-c(54)))
+      fitaxu=max(0d0,c(52)-c(54))
+      fitaxc=min(5000d0*d(7),fitaxu)
       if(law.le.2004) then                                                      
          xitded=xitded+max(.0d0,c(1))                                       
       elseif(in(law,2005,2007).or.law.ge.2009) then                                                         
@@ -293,6 +294,7 @@ c 2008 is different because of Federal Economic Stimulus Package
          if(law.ne.2021) cnonref = cnonref+c(53)
          fitaxp = max(0.d0,c(52)-cnonref)
          fitaxp=max(0d0,c(1))
+         fitaxu=fitaxp
          fitaxc=min(5000d0*d(7),fitaxp)
          xitded = xitded+min(5.d3*d(7),fitaxp)
       elseif(law.eq.2008) then                                                         
@@ -410,8 +412,10 @@ c        : allocate fitaxc in proportion to agih and agiw
          zih = 0.d0
          ziw = 0.d0
          if(pagic.gt.0.d0) then
-            zih = min(5.d3,fitaxc*pagih/pagic)
-            ziw = min(5.d3,fitaxc*pagiw/pagic)
+c           each spouse's share of the federal tax paid, before the
+c           $5,000 per-spouse limit (not the $10,000 joint cap)
+            zih = min(5.d3,fitaxu*pagih/pagic)
+            ziw = min(5.d3,fitaxu*pagiw/pagic)
          endif
 c        : allocate remaining itemized deductions in optimal way
          vic = max(0.d0,xitded-fitaxc)

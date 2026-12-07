@@ -86,6 +86,8 @@ c should replace start with 2nd value.
 
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
+c the low income table stops at finish, as in the opt1=30 branch
+          if(agi.gt.finish) tlitt=1d20
       else
          if(agi.lt.start) then 
             tlitt=0d0

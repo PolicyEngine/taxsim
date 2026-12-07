@@ -687,7 +687,7 @@ c zbrst for state purposes
 
 c  Itemized Deductions
       if(d(105).gt.0) then 
-        zbr=max(0d0,min(zbr,max(zbrmina(law),earned+450)))
+        zbr=max(0d0,min(zbr,max(zbrmina(lawyr),earned+450)))
       endif
  
       excess=deduc-zbr

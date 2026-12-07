@@ -86,6 +86,8 @@ c should replace start with 2nd value.
 
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
+c the low income table stops at finish, as in the opt1=30 branch
+          if(agi.gt.finish) tlitt=1d20
       else
          if(agi.lt.start) then 
             tlitt=0d0
@@ -202,8 +204,9 @@ c     4 150,10,1000,94438, 300,20,2000,188877/
      & 91600,4.90,197.20, 91700,4.90,187.20, 91800,4.90,177.20, 
      & 1d20,4.90,167.20/
 
+c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
       data tab23/
-     &  5200,0.00,  0.00,  10599,2.00,105.98,  15099,3.00,211.97, 
+     &  5299,0.00,  0.00,  10599,2.00,105.98,  15099,3.00,211.97, 
      & 24999,3.40,272.37,  89600,4.70,597.35,  89700,4.70,583.70, 
      & 89800,4.70,573.70,  89900,4.70,563.70,  90000,4.70,553.70, 
      & 90200,4.70,543.70,  90300,4.70,533.70,  90400,4.70,523.70, 
@@ -271,10 +274,13 @@ c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens)
       penexc=0d0
+      penexh=0d0
+      penexs=0d0
       refcrd=0d0
       if(pension.gt.0d0.and..not.spec65) then
-         penexc=min(pent,6000d0)
-         if(d(7).gt.1)penexc=penexc+min(pens,6000d0)
+         penexh=min(pent,6000d0)
+         if(d(7).gt.1)penexs=min(pens,6000d0)
+         penexc=penexh+penexs
       endif
       if(spec65) penexc=0d0
 
@@ -341,7 +347,9 @@ c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
 c no adjustment for seca
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c Line 18B: each spouse's pension, less his or her own $6,000
+c exemption, goes in that spouse's column (status 4)
+         call splitagi(agi,penexh,penexs,d,c,agih,agiw)
           if(xitded.lt.stded) then 
              hdedpc=.5
           else

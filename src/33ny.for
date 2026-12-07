@@ -128,6 +128,8 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      h  5000000., 9.65, 47628.78,  25000000.,10.30, 80128.78,
      h  1d20    ,10.90, 230128.78/
 
+c Head of household 4.5% bracket ends at $17,650 (IT-201-I 2023
+c p. 46, 2024 and 2025 p. 33, HOH tax rate schedule).
       data tab24/
      s     8500,  4.00,        0,     11700, 4.50,    42.50, 
      s    13900,  5.25,   130.25,     80650, 5.50,   165.00, 
@@ -139,7 +141,7 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      j   323200., 6.00,  1140.25,  2155350.,6.85,  3887.45,
      j  5000000., 9.65, 64237.25, 25000000.,10.30,96737.25,
      j  1d20    ,10.90,248737.25,
-     h    12800,  4.00,     0.00,     17700, 4.50,    64.00,
+     h    12800,  4.00,     0.00,     17650, 4.50,    64.00,
      h    20900,  5.25,   196.38,    107650, 5.50,   248.63,
      h   269300,  6.00,   786.88,   1616450, 6.85,  3075.93,
      h  5000000,  9.65, 48336.53,  25000000,10.30, 80836.53,
@@ -147,6 +149,8 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
 
       dimension wkst22(5,7,3),wkst24(5,7,3)
 c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
+c Head of household worksheet 13 covers taxable income up to and
+c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
       data wkst24/
      s       7,  215400,     0,      0,  6.0,
      8       8, 1077550,   568,   1831,    0,
@@ -162,7 +166,7 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
      6       6,    1d20,     0,      0, 10.9,
      &     5*0,
      h      12,  269300,     0,      0,  6.0,
-     3      13, 1641450,   787,   2289,    0,
+     3      13, 1616450,   787,   2289,    0,
      4      14,     5d6,  3076,  45261,    0,
      5      15,    1d20, 48337,  32500,    0,
      6      16,       0,     0,      0, 10.9,
@@ -183,7 +187,7 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
      6       6,    1d20,     0,      0, 10.9,
      &     5*0,
      h      12,  269300,     0,      0, 6.25,
-     3      13, 1641450,   752,   1616,    0,
+     3      13, 1616450,   752,   1616,    0,
      4      14,     5d6,  2368,  45261,    0,
      5      15,    1d20, 47629,  32500,    0,
      6      16,       0,     0,      0, 10.9,
@@ -192,12 +196,14 @@ c columns are worksheet#,rec-base-amt,incr-ben-amt,mult-by
       dimension stda(4)
       data stda/8000,16050,11200,8000/
 
-c Itemized deduction limitation (s,j,h)
-      dimension dedsopa(3,2021:2025)
+c Itemized deduction limitation (s,j,h,separate): IT-196-I Table 1
+c and line 40 worksheet line 6. Married filing separately has its own
+c amount (2022: $174,500), not half the single amount.
+      dimension dedsopa(4,2021:2025)
       data dedsopa/
-     1 282400,228850,310600,  290850,349000,319950,
-     3 313200,375850,344500,  330200,396250,363250,
-     5 340700,408850,374800/ 
+     1 282400,338850,310600,169400,  290850,349000,319950,174500,
+     3 313200,375850,344500,187900,  330200,396250,363250,198100,
+     5 340700,408850,374800,204400/ 
       dimension dedadjsopa(3)
       data dedadjsopa/100000,200000,150000/
 
@@ -243,8 +249,6 @@ c 2025 propterty tax credit - Table 1, table A, table B
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
-      mdedsopa=m
-      if(m.eq.4)mdedsopa=1
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
 c Pension Exclusion
@@ -276,7 +280,7 @@ c Itemized Deductions
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       stat=  d(51)+d(54)
       sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
-      dedsop= dedsopa(mdedsopa,law)/sep
+      dedsop= dedsopa(m,law)
       excess=max(0d0,c(2)-dedsop)
       dedphs=min(.8d0*c(24),.03d0*excess)
       xitded=c(30)-c(20)+edical+stat+stmisc-sttax-dedphs
@@ -285,12 +289,17 @@ c Itemized Deductions
 
 c Itemized deduction adjustment
       if(agi.gt.100000.and.agi.le.475000) then
-         phasit=filing(m,100000.,200000.,150000.,100000.)
+c IT-196-I worksheet 3 line 2: status 1 or 3 $100,000, status 4
+c $150,000, status 2 or 5 $200,000 (Tax Law 615(f)(1)). filing()
+c takes the mstat code, not the column index m.
+         phasit=filing(mst,100000.,200000.,150000.,100000.)
          procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
          adjust = .25*xitded*procen
       else if(agi.gt.475000.and.agi.le.525000) then
+c IT-196-I worksheet 4: line 5 = 25% of line 45 (line 3) plus the
+c phased 25% (line 4) (Tax Law 615(f)(1) plus (f)(2)).
          procen = (agi-475000.)/50000.
-         adjust = .25*xitded*procen
+         adjust = .25*xitded + .25*xitded*procen
       else if(agi.gt.525000.and.agi.le.1000000) then
          adjust = .5*xitded
       elseif(agi.gt.1000000) then 
@@ -314,10 +323,17 @@ c Taxable Income
 c Tax Before Credits with Worksheets 1-16.
       write(8,*)
       write(8,*)' taxsimid=',d(100)
+c Married filing separately uses the single rate schedule and tax
+c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
+c married filing separately - filing status 1 and 3").
+      mtab=m
+      if(m.eq.4) mtab=1
       if(law.le.2022) then 
-         call nyminus(tab22(1,1,m),9,wkst22(1,1,m),7,agi,taxinc,taxbc) 
+         call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
+     &        taxbc)
       else
-         call nyminus(tab24(1,1,m),9,wkst24(1,1,m),7,agi,taxinc,taxbc) 
+         call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
+     &        taxbc)
       endif
 c Filing Requirement
       if(d(105).eq.1) then

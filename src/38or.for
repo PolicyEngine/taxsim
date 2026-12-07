@@ -43,7 +43,9 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
      j 69,64,59,53,48,45,43,38,33,28,
      u 18,8,6,4,0,6*0/
 c "income limit for full credit" OR-40 instructions   
-      data ctcspo/25000d0,2*25750d0,las*31550d0/
+c Kids Credit worksheet "Phaseout amount" (2023 line 4 $25,000,
+c 2024 line 4 $25,750, 2025 line 5 $26,550); credit ends $5,000 above
+      data ctcspo/2*25000d0,25750d0,las*26550d0/
 
 c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
@@ -737,16 +739,19 @@ c Oregon Kids Credit
       if(statax.gt.0) statax=statax*surtax(law)
 c The Oregon surplus credit (kicker) -- refundable                              
 c https://digitalcollections.library.oregon.gov/nodes/view/197628
-      rebate=.056*taxbc
-      rebate=rebatef(rebate,law,2016,2017)
-      rebate=.17171*taxbc
-      rebate=rebatef(rebate,law,2018,2019)
-      rebate=.17341*taxbc
+c Add the kickers, so a later one does not overwrite an earlier one.
+c 2017 OR-40-FY p.18 line 36: 5.6 percent of 2016 liability.
+c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
+c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       if(extnd(30).gt.0) then
          rebate=0 
+         if(law.eq.2017) rebate=.056*taxbc
+         if(law.eq.2019) rebate=.17171*taxbc
          if(law.eq.2021) rebate=.17341*taxbc
       else
-         rebate=rebatef(rebate,law,2020,2021)
+         rebate=rebatef(.056*taxbc,law,2016,2017)
+     &         +rebatef(.17171*taxbc,law,2018,2019)
+     &         +rebatef(.17341*taxbc,law,2020,2021)
       endif
 
       statax = statax - rebate   
@@ -821,7 +826,9 @@ c Ratios of agi last limit for 8 exemptions to 2024 value
      j 69,64,59,53,48,45,43,38,33,28,
      u 18,8,6,4,0,6*0/
 c "income limit for full credit" OR-40 instructions   
-      data ctcspo/25000d0,2*25750d0,las*31550d0/
+c Kids Credit worksheet "Phaseout amount" (2023 line 4 $25,000,
+c 2024 line 4 $25,750, 2025 line 5 $26,550); credit ends $5,000 above
+      data ctcspo/2*25000d0,25750d0,las*26550d0/
 
 c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
@@ -1069,10 +1076,15 @@ c a surplus and the amount to be returned to taxpayers as a kicker
          if(law.eq.2023) rebate=.44280d0*taxbc
          if(law.eq.2025) rebate=.09863d0*taxbc 
       else          
+c Add the kickers, so the 2024-25 call does not overwrite 2022-23.
+c 2023 OR-40 inst p.19: 44.28 percent of 2022 liability.
          rebate=rebatef(.44280d0*taxbc,law,2022,2023)
-         rebate=rebatef(.09863d0*taxbc,law,2024,2025)                                                  
+     &         +rebatef(.09863d0*taxbc,law,2024,2025)
       endif
-      extnd(27)=extnd27    
+c extnd27 is never set, so this line reset extnd(27) (rebate year
+c option) to 0 after the first call, and the kicker moved to the
+c year paid even when extnd(27)=1 asked for the eligibility year.
+c     extnd(27)=extnd27
       statax = statax - rebate   
       if(int(extnd(30)).eq.138) write(*,or38)
       return                                                                    

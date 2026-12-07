@@ -665,7 +665,8 @@ c Child and Family Credit (CFTC) (Replaces dependent care credit)
       if(law.ge.2021) then 
         num=min(2,numlt(13,d))
         chcr=min(c(204),num*ctca(law))
-        ctc=num*180
+c Form 1 line 46: $180 per dependent under age 12, not to exceed two
+        ctc=min(2,numlt(12,d))*180
         if(chcr.gt.ctc) then 
            ctc=0
         else
@@ -1081,7 +1082,12 @@ c can receive credits: No Tax Status or Limited Income Credit
       endif                                                                   
 
 c Massachusetts AGI                                                             
-      agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))  
+c add back the Mass. bank interest deduction (AGI worksheet line 4);
+c the deduction is repealed from 2024, and line 4 is reserved.
+c AGI worksheet line 5 takes Schedule B interest and dividends after
+c the capital loss offsets (xl33), with or without a loss
+      agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
+     &    +min(d(14),bnkintded)
 
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
@@ -1133,7 +1139,8 @@ c children under age13,or disapbled... Line 46 in 2022.
       numctc=numlt(13,d)
       if(in(law,2021,2022)) then                                                      
          chcr=min(min(2,numctc)*ctca(law),c(204))
-         ctc = numctc*180.d0
+c Form 1 line 46: $180 per dependent under age 12, not to exceed two
+         ctc = min(2,numlt(12,d))*180.d0
          if(ctc.gt.chcr) then
             chcr=0
          else

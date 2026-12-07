@@ -2781,7 +2781,9 @@ c half the joint phase-out start ($75,000)
       xln24 = .25*xln23                                                       
       xln25 = xln21 - xln24   
       almtax = max(0.0d0,.0675*alminc - statax)                             
-      statax = statax + almtax
+c M1MT line 29 goes on Form M1 line 11; add it below, after the
+c marriage credit, which uses the table tax (M1MA line 17)
+      amt = almtax
       taxbc=statax
 c Non-Refundable Credits                                                        
       gcred=0.                                                                
@@ -2799,6 +2801,8 @@ c 1999+ marriage credit
 c crmarr1 smoothes the result , stat16c.for contains tables                     
       call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stded) 
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
+c Form M1 line 12: table tax (line 10) plus AMT (line 11)
+      statax = statax + almtax
       taxbc=statax
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   

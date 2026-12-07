@@ -19,7 +19,7 @@ jobs:
             flags: -O0 -w -static
           - os: macos-latest
             name: taxsim-macos
-            flags: -O0 -w -static-libgfortran -static-libgcc
+            flags: -O0 -w -static-libgfortran -static-libgcc -static-libquadmath
           - os: windows-latest
             name: taxsim-windows.exe
             flags: -O0 -w -static
@@ -36,6 +36,7 @@ jobs:
       - name: Build
         env:
           FC: gfortran
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
           FFLAGS: ${{ matrix.flags }}
         run: tools/build.sh build/${{ matrix.name }}
       - name: Test (Linux is the reference platform)

@@ -160,7 +160,10 @@ c spouse may claim $12,000 with no income test
              if(x1.eq.0) then 
                 x14=12000*x1 
              else
-                 x8=agi-c(79)
+c Age deduction worksheet line 8 AFAGI: FAGI less taxable social
+c security (58.1-322.03 5 b). agi has c(79) and Virginia
+c subtractions removed already, so start again from c(2).
+                 x8=c(2)-c(79)
                  if(mst.eq.2) then 
                      x9 = 75.d3
                  else

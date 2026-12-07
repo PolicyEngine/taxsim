@@ -414,7 +414,9 @@ c scorp losses are passive no material participaton
                           
       scorp=alosslim(d(79)+d(213),313000*d(7)*xndxa(lawyr)/xndxa(2025))
       scorp=d(213)
-      schede = d(74)+d(75)+d(76)+d(77)+d(78)+scorp            
+c otherprop d(79) is Schedule 1 line 5 income (Schedule E), as in
+c law87
+      schede = d(74)+d(75)+d(76)+d(77)+d(78)+d(79)+scorp
       rent = d(73)                                                           
       if(rent.ge.0) schede = schede+rent                                        
 c extnd(86) : use d(142) instead of schede                                   
@@ -690,11 +692,26 @@ c Pass-Through Deduction (QBI)
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxin1-ptstrt)
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
+c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
+c (d)(3); Form 8995-A Part III. $75,000 ($150,000 joint) for
+c 2026+, P.L. 119-21 sec. 70105(a)
+        ptrng  =50000.d0*max(1,int(d(7)))
+        if(lawyr.ge.2026) ptrng=75000.d0*max(1,int(d(7)))
+        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxin1-addsen-(ptcapgn+d(12))))
 c        ptded  =.2d0*((ptsst)*(1.d0-perc)+ptbus-sen/2)
-        ptded  =.2d0*((ptsst-sen/2)*(1.d0-perc)+ptbus)
+c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
+c each spouse's SE tax by SE income between SSTB and other QBI,
+c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
+        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        sesst=0d0
+        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        sesst=sesst/2d0
+        sebus=sen/2d0-sesst
+        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
          
 c Taxinc
@@ -1051,7 +1068,10 @@ c Form 8812
          x12=max(0d0,x8-x11)
          x12yn=.true.
 c Credit limit worksheet
-         xa3=taxbc
+c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
+c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
+c line 3 = line 1 - line 2 (xlin10)
+         xa3=xlin10
          xb1=x12
          xb2=numlt(17,d)*1700
          xb3=earny
@@ -1360,7 +1380,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       if(agi.gt.thres) then                                                
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213))          
+c otherprop (rents, passive income) is net investment income, Form
+c 8960 line 4a, as in law87
+          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79))
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

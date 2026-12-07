@@ -649,16 +649,17 @@ c        ydiff < x
       namelist/mtcg/
      & line1,gaina,gainb,ordinc,brk1,cg3,cgtax3,cg4,cgtax4,cgtax
       data xmp/5500,5660/
+c 2025: Form 2 instructions rate tables, single top $21,100 less $253
       data tab/
      4 20500d0,4.7d0,0d0,  1d20,5.9d0,246d0,
      j 41000d0,4.7d0,0d0,  1d20,5.9d0,492d0,
      h 30750d0,4.7d0,0d0,  1d20,5.9d0,369d0,
-     5 21000d0,4.7d0,0d0,  1d20,5.9d0,253d0,
+     5 21100d0,4.7d0,0d0,  1d20,5.9d0,253d0,
      j 42200d0,4.7d0,0d0,  1d20,5.9d0,506d0,
      h 31700d0,4.7d0,0d0,  1d20,5.9d0,380d0/
        data cgthres/
      4  20500d0,41000d0,30750d0,
-     5  21000d0,42200d0,31700d0/
+     5  21100d0,42200d0,31700d0/
 c Household Income Reduction Table (Form 2 instructions)
        data hirt/
      &  1999d0,   0d0,  2999d0,.006d0, 3999d0,.016d0,

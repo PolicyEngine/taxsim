@@ -356,7 +356,9 @@ c          call look(tab25(1,1,m12),taxinc,10,n,statax,1d0,0d0,rt,d)
           else
              call tminus(tab25s,10,taxinc,statax,rt)
           endif
-          if(c(2).gt.350000) statax=statax+max(0d0,.02d0*c(5))
+c Tax-General 10-105(a)(3): 2% of IRC 1222(11) net capital gain
+          if(c(2).gt.350000) statax=statax+.02d0*max(0d0,
+     &       min(d(70)+d(18),d(70)+d(18)+d(68)))
       endif                    
 
                                                     
@@ -738,6 +740,7 @@ c Exemptions amount
       taxinc = max(0.0d0,agi-deduc-exemp)
 
 c Tax Calcuation
+      cgtax=0d0
       if(law.le.2024) then 
          if(mst.eq.2.or.mst.eq.4.or.mst.eq.5) then 
            call look(tbam,taxinc,8,n,taxbc,1d0,0d0,rt,d)
@@ -750,16 +753,16 @@ c Tax Calcuation
           else
              call tminus(tab25s,10,taxinc,taxbc,rt)
           endif
-          if(c(2).gt.350000) taxbc=taxbc+max(0d0,.02d0*c(5))
+c 2% Capital Gains Surtax, Tax-General 10-105(a)(3) and (4): 2% of
+c the "net capital gain, as defined and determined under the Internal
+c Revenue Code" in Maryland AGI when federal AGI exceeds $350,000.
+c IRC 1222(11): net long-term gain over net short-term loss, so a
+c net short-term gain is not in the base (Technical Bulletin 58).
+          if(c(2).gt.350000) cgtax=.02d0*max(0d0,
+     &       min(d(70)+d(18),d(70)+d(18)+d(68)))
+          taxbc=taxbc+cgtax
       endif               
 
-c 2% Capital Gains Surtax
-      cgtax=0d0
-      if(law.ge.2025) then
-         if(c(2).gt.350000) then 
-           cgtax=.02*max(0d0,c(6))
-         endif     
-      endif
                                          
 c Credits
 

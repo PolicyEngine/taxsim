@@ -236,7 +236,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
       do ii=1,nx,4
          j=3
          if(ii+3.gt.nx) j=nx-(ii)
-         write(*,'(a7,1x,4(a9,i6,1x))')' TAXSIM:',
+         write(*,'(a8,1x,4(a9,i6,1x))')' TAXSIM:',
      &  (vars(1,ii+jj),int(x(ii+jj)),jj=0,j)
       enddo
       write(*,*) 'TAXSIM: Abandoning processing    :',ierr      

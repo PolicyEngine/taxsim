@@ -370,14 +370,11 @@ c	  write(0,*) 'taxinc statax',taxinc,statax
             call look(tab24,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)
           endif                                                 
       endif  
-      if(statax.lt.stath+statw) then 
-         taxbc=statax
-         sepcmb=.false.
-         stath=1d20
-      else
-         taxbc=stath+statw
-         sepcmb=.true.
-      endif
+c combined separate (status 4) is chosen below, after the personal
+c and child care credits, which status 4 limits
+      taxbc=statax
+      sepbc=stath+statw
+      sepcmb=.false.
 c allocate person exemption credit
       if(law.le.1995) then
          pcrd=0d0 
@@ -398,7 +395,7 @@ c allocate person exemption credit
          gcred=gcred+pcrd 
          gcreds=gcreds+pcrd
       endif
-      if(sepcmb) then 
+      if(sepbc.lt.1d19) then 
          depmaxst=int((stath-gcredt)/110)
          depmaxss=int((statw-gcreds)/110)
          depst=min(d(8),depmaxst)
@@ -410,30 +407,28 @@ c allocate person exemption credit
       endif
       statax=max(0d0,statax-gcred)
 
-c select minimum tax liability
-      mfs=.false.
-      if(mst.eq.2) then
-         statax=min(statax,stath+statw)
-         if(statax.gt.stath+statw) mfs=.true.
-      endif
       pecred=taxbc-statax
       statax=max(0.0d0,statax)
-
-      if(mfs) then
-         stath=max(0d0,stath)
-         statw=max(0d0,statw)
-         statax=stath+statw
-         if(int(extnd(30)).eq.2.and.int(xa(33)).eq.5) then 
-         endif
-      endif
 
 c Child Care Credit since 1987                                                  
          chcr=c(53)*xmp(law,3)                                                
          if(law.ge.1999) chcr = min(chcr,chlim(law))                               
-         if(sepcmb) then 
-            chcr=min(chcr,stath,statw)
-         endif         
          statax=max(0d0,statax-chcr)
+
+c Line 30: on a combined separate return the child care credit is
+c applied only against the tax of the spouse with the lower taxable
+c income. Choose joint or combined separate by the tax after the
+c personal and child care credits.
+      if(sepbc.lt.1d19) then 
+         chcrs=min(chcr,stath,statw)
+         stats=stath+statw-chcrs
+         if(stats.lt.statax) then 
+            sepcmb=.true.
+            taxbc=sepbc
+            statax=stats
+            chcr=chcrs
+         endif
+      endif
 
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               

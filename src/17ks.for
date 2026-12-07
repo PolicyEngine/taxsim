@@ -241,7 +241,7 @@ c Exemptions
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*xmp(law)
       elseif(law.ge.2024) then
-         exemp=9180d0*d(7)+2320d0*d(8)
+         exemp=9160d0*d(7)+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 
@@ -589,7 +589,8 @@ c Exemptions
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*2250
       elseif(law.ge.2024) then
-         exemp=9180d0*d(7)+2320d0*d(8)
+c K-40 2024+: $9,160 each filer ($18,320 joint), $2,320 per dependent
+         exemp=9160d0*d(7)+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                

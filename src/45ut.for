@@ -520,16 +520,19 @@ c Earned Income Credit
       endif
 
 c Child Tax Credit 
+c 59-10-1047(1)(e): 2024 child under 4 (2023 ch 462), 2025 under 6
+c (2025 ch 407, retrospective to 2025).
       if(law.ge.2024) then
          ncage=4
-         if(law.ge.202) ncage=6 
+         if(law.ge.2025) ncage=6 
          if(numlt(ncage,d).ge.1) then
+c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             if(mst.eq.2) then 
                exc=max(0d0,agi-54000d0)
-            elseif(mst.eq.4) then
-               exc=max(0d0,agi-43000)
-            else
+            elseif(mst.eq.3.or.mst.eq.6) then
                exc=max(0d0,agi-27000d0)
+            else
+               exc=max(0d0,agi-43000d0)
             endif 
             ctc=max(0d0,1000*numlt(ncage,d)-.1*exc)
          endif

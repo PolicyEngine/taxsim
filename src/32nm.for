@@ -1223,7 +1223,8 @@ c Low Income Comprehensive Tax Rebate
                l24(1,i) = low24(0,i,law)                                                 
                l24(2,i) = low24(ncred,i,law)
             enddo                
-            ycred=tablki(l24,24,modagi,d)
+c PIT-RC Table 1 rows are "but not over": a row's top is in that row
+            ycred=tablki(l24,24,modagi-.01d0,d)
          endif                                                                    
       endif          
       if(d(105).gt.0.d0) ycred = 0.d0

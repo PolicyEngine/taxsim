@@ -487,6 +487,7 @@ c https://cnycentral.com/news/local/ny-inflation-refund-checks-how-much-you-coul
       
       refno=gcred+edcred
       refcrd=pcred+ctc+earncr+chcr+rebate
+      credit=refno+refcrd
       statax=max(0d0,taxbc-refno)-refcrd
       return
       end

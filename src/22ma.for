@@ -591,7 +591,14 @@ c can receive credits: No Tax Status or Limited Income Credit
       endif                                                                     
 
 c Massachusetts AGI                                                             
-      agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))   
+c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
+c interest and dividends after the capital loss offsets (xl33)
+      if(law.ge.2021) then
+        agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
+     &      +min(d(14),100*d(7))
+      else
+        agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+      endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
       if(law.ge.1984.and.law.le.1994) then                                      

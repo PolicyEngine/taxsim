@@ -129,13 +129,11 @@ c         x1=retmax
          else
             penex=0
          endif
-c         write(*,*)'d1',sngl(frac),int(x1),int(x2),int(x3)
 c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
             x4567=d(11)+max(0d0,d(17))+max(c(8),0d0)
             
-c          write(*,*)'d2',int(x4567)
             if(x4567.gt.3000) then 
                retoth=0
             else
@@ -147,7 +145,6 @@ c          write(*,*)'d2',int(x4567)
       endif
       agi=agi-penex-retoth
       agip=max(0d0,agi) 
-c      write(*,*)'d3',int(agi),int(penex),int(retoth)
 c Exemptions
       exemp=1000d0*(d(7)+d(8)+d(9)+d(10))
       exemp=exemp+d(8)*500d0
@@ -238,7 +235,6 @@ c NJEITC Earned Income Credit since 2000
          earncr=.4d0*c(188)
       endif
       call eicage(law,d,eicf)
-      write(*,*)'d1',int(earncr),int(c(188))
       if(c(188).gt.0.and.eicf.le.0) then
          eicp=0
          eics=0
@@ -249,7 +245,6 @@ c NJEITC Earned Income Credit since 2000
             if(c(206).gt.0.and.d(206).ge.18) then
                eics=max(eicmin(law),c(206)*.4d0)             
             endif
-          write(*,*)'d2',int(eicp),int(eics)
          endif
          earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
          earnmin=min(earnmin,eicmin(law))

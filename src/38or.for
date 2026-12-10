@@ -3,6 +3,7 @@ c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
 c guessed fed,xcred,surtax,aifst,agimax,eicr                                   
       implicit double precision (A-H,O-Z)
       parameter(last=2025,las=1)                                       
+      logical in
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -659,7 +660,8 @@ c Working Family Child Care Credit(refundable)
       numhh = int(max(1.0d0,min(8.0d0,c(68))))                             
 c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund               
       famcr = 0.                                                                
-      if(law.ge.1997.and.law.le.2015.and.sep.eq.1) then                         
+c ORS 315.262(1)(f): qualifying child must be under 13 (d(207))
+      if(in(law,1997,2015).and.sep.eq.1.and.d(207).gt.0.d0) then
         if(c(37).ge.wfei(law).and.                                         
      &       d(12)+d(14)+max(0.0d0,c(6)).lt.wfdiv(law)) then         
         do 1 i=1,6                                                              
@@ -675,6 +677,7 @@ c non-refundable credits
          credit=credit+earncr                                                    
          if(law.le.2002) credit=credit+famcr                                     
       endif
+      chcr=famcr
       statax=max(0.0d0,statax-credit)
       if(law.ge.2003) then                                                      
           statax = statax - famcr                                               
@@ -733,7 +736,7 @@ c Oregon Kids Credit
       else
          ctc=0d0
       endif
-      statax=statax-wfhdc-ctc   
+      statax=statax-wfhdc-ctc 
       credit = credit + wfhdc+ctc
       surt=statax*(1d0-surtax(law))
       if(statax.gt.0) statax=statax*surtax(law)

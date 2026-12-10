@@ -1,3 +1,14 @@
+      subroutine nytax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then 
+         call nytax77(d,c,statax,law)
+      else
+         call nytax22(d,c,statax,law)
+      endif
+      c(74)=statax
+      return 
+      end
 
       subroutine nyctc18(d,c,law,ctc)
       implicit double precision(a-h,o-z)
@@ -88,18 +99,6 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       return
       end
       
-
-      subroutine nytax(d,c,statax,law)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      if(law.le.2021) then 
-         call nytax77(d,c,statax,law)
-      else
-         call nytax22(d,c,statax,law)
-      endif
-      c(74)=statax
-      return 
-      end
 
       subroutine nytax22(d,c,statax,law)
       implicit double precision(a-h,o-z)

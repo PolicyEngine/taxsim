@@ -674,7 +674,7 @@ c age eligibility
       end
 
       subroutine logline(line)
-      character*1024 line
+      character(len=1024) line
       logical isexist
       inquire(exist=isexist,file="/tmp/.taxsim.log")
       if(isexist) then 
@@ -846,7 +846,7 @@ c 0 dependents
       return
       end
       subroutine testfullret
-      real*8 ssfra,age
+      double precision ssfra,age
       age=65
       law=2025
       retage=ssfra(age,law)

@@ -1183,7 +1183,7 @@ c
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
       if(d(105).gt.0.) then                     
-         stded = min(stded, max(c(37),800.))                                
+         stded = min(stded, max(c(37),800.d0))                                
       endif         
       reduce = 0.d0                                                           
       agi = c(2)                                                         

@@ -25,8 +25,8 @@
      & ctc
       data a2,a3,a4,a5,a6,a7,a8,a9,a10,
      & wc1,wc2,wc3,wc4,wc5,wc6,wc7,wc8,wc9,
-     & f6,f7,f8,f9,f10,f11,f12,f13,f14,f14,f15,f16
-     & /30*-9/ 
+     & f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16
+     & /29*-9/ 
       numfed=numlt(17,d)
       if(law.le.2022) then 
           numkid=numfed-numlt(4,d)

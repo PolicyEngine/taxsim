@@ -231,6 +231,15 @@ c      if(extnd(51).eq.3) data(4)=-3d0
         data(160) = 0.d0
         data(79)  = x(17) + data(211) + data(212)
       endif
+c The preliminary federal result stands if tcalc skips the record,
+c no itemization method matches, or tcalc2 runs zero iterations.
+c Start it without the previous state or its tax deduction.
+      i51=int(extnd(51))
+      if(data(2).eq.0.or.i51.lt.0.or.i51.gt.3.or.
+     &   (extnd(91).gt.0.and.extnd(91).lt.1)) then
+         data(6)=0
+         data(50)=0
+      endif
       idtl = int(x(33))
       if(x(34).ne.0) mtr = int(x(34))
       data(159) = data(11) + data(12)  + data(19)  + data(20)

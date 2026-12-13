@@ -614,12 +614,15 @@ c Phaseout
          endif                                                               
       endif
       reic=reic*100                                                          
-      if(law.le.1993.and.ieic.eq.0)   earncr = 0.
 c      earncr=max(0d0,earncr)                                                           
       if(earncr.lt.0) stop 144                          
-      if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
-      if(d(105).gt.0.and.law.ge.1991) earncr = 0.
-      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
+c An ineligible filer gets no credit and so no phase-in or phase-out
+c rate (peic, reic feed the marginal rates and some states' credits).
+      inelig=0
+      if(law.le.1993.and.ieic.eq.0) inelig=1
+      if(d(202).lt.0.or.d(197).lt.0.) inelig=1
+      if(d(105).gt.0.and.law.ge.1991) inelig=1
+      if(sepret.eq.2.and.law.ne.2021) inelig=1
 c Disqualified Income for years 1997+                                           
       if(law.ge.1996) then 
          disqy=modagi-earny-d(82)-d(20)-d(72)-c(79)+c(213)
@@ -628,10 +631,15 @@ c Disqualified Income for years 1997+
       endif
       c(179)=disqy        
       if(disqy.gt.dylim) then
-          earncr=0                                               
+          inelig=1
           dyeic=1
       else
           dyeic=0
+      endif
+      if(inelig.eq.1) then
+         earncr=0d0
+         peic=0d0
+         reic=0d0
       endif
 c 2020 Maine eic eligibility includes childless people 18-24 y.o.               
 c NJ needs eic before age cutoffs

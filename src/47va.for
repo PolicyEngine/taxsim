@@ -19,6 +19,37 @@ c vals - list of parameter values through time
       return    
       end
 
+c Va. Code 58.1-322.03(1)(b), Form 760 line 11 (2018-2025).
+      double precision function vastded(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),single(2018:2025)
+      data single /3000d0,3*4500d0,2*8000d0,8500d0,8750d0/
+
+      if(d(105).gt.0d0) then
+c A dependent who does not itemize can deduct only earned income.
+         vastded=0d0
+         if(c(26).eq.0d0)
+     &      vastded=min(single(law),max(0d0,c(211)))
+      else
+         vastded=single(law)*d(7)
+      endif
+      end
+
+c Virginia Tax, July 2019 law changes and Appropriation Acts
+c 2022 item 3-5.22, 2023 item 3-5.28 and 2025 item 258.
+      double precision function varebate(law,mst,liability)
+      implicit double precision(a-h,o-z)
+      double precision liability
+c rebatef selects the eligibility or payment year. In payment mode
+c this return's tax after credits stands in for prior-year liability.
+      varebate=rebatef(110d0,law,2018,2019)
+     &        +rebatef(250d0,law,2021,2022)
+     &        +rebatef(200d0,law,2022,2023)
+     &        +rebatef(200d0,law,2024,2025)
+      if(mst.eq.2) varebate=2d0*varebate
+      varebate=min(varebate,max(0d0,liability))
+      end
+
       subroutine vatax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -123,6 +154,8 @@ c Social security benefits in AGI - are not taxable in Virginia
       if(law.ge.1984) agi = agi-c(79)                                      
 c Unemployment Compensation Benefits are not taxable                            
       agi = agi - c(78)
+c Va. Code 58.1-321(A)(1) tests income before the age deduction.
+      filingagi=agi
 c Qualifying Retirement income sutraction for 1989                              
       retiry = d(20)+d(72)
       elder=0d0 
@@ -208,16 +241,10 @@ c Standard Deductions
         endif                                                                   
       else if(law.ge.1989.and.law.le.2004) then                                 
         stded = sorm(mst,3000.0d0,5000.0d0/sep)                                 
-      else if(law.ge.2005.and.law.le.2018) then                                 
+      else if(law.le.2017) then
         stded = 3000.*d(7)                                                  
-      else if(law.ge.2019.and.law.le.2021) then                                                 
-        stded = 4500.*d(7)           
-      else if(in(law,2022,2023)) then 
-        stded = 8000.d0*d(7)
-      else if(law.eq.2024) then 
-        stded=8500d0*d(7)                                        
-      elseif(law.ge.2025) then 
-        stded=8750*d(7)
+      else
+        stded = vastded(d,c,law)
       endif                      
 c Itemized Deductions                                                           
       if(law.le.2017) then                                                      
@@ -312,6 +339,7 @@ c Child and Dependent Care expenses
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc = max(stded,xitded)+child 
 c Exemptions                                                                    
+c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       if(law.le.2004) then                                                      
        exemp = (d(7)+d(8)+d(9)+d(10))*xmp(law)                      
       else                                                                      
@@ -324,6 +352,9 @@ c Taxable Income
 c Calculation of State Tax                                                      
       tab(1,3) = most(law)                                                      
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
+      if(law.ge.2018.and.d(105).gt.0d0) then
+         if(filingagi.lt.vagi(law)) statax=0d0
+      endif
       if(mst.eq.2) then                                                         
         agimod  = agi - d(11)                                                
         agiw = .5*agimod + d(86) + elder/2d0                                             
@@ -442,16 +473,7 @@ c Form 760ADJ
          crednot=crednot
          credref=eicref
       endif
-      rebate=0d0
-      if(law.ge.2021.and.law.le.2022) then 
-         rebate=rebatef(250d0*d(7),law,2021,2022)
-      elseif(law.ge.2024.and.law.le.2025) then
-         rebate=rebatef(200d0*d(7),law,2024,2025)
-         if(extnd(27).eq.2) rebate=0d0
-      endif
-c 2022 Approp. Act item 3-5.22: rebate only up to the tax liability
-c after deductions, subtractions and credits
-      rebate=min(rebate,max(0d0,taxbc-crednot))
+      rebate=varebate(law,mst,taxbc-crednot)
       crednot=min(taxbc,crednot+rebate)
       credit=crednot+credref
       statax = taxbc-credit
@@ -552,7 +574,7 @@ c Qualifying Retirement income sutraction for 1989
 c Age deduction for 1990 and onward                                             
       retiry = d(20)+d(72)
 
-      ylimit=ylimita(int(d(7)))                                                    
+      ylimit=ylimita(max(1,int(d(7))))
       fagi=agi-c(79)
       x8=0
       x8t=0
@@ -613,12 +635,8 @@ c counts only those born Jan 2, 1939 or later
 c Standard Deductions      
       if(int(c(26)).eq.1) then 
          stded=0d0                                                     
-      elseif(in(law,2022,2023)) then 
-         stded = 8000.d0*d(7)
-      elseif(law.eq.2024) then 
-         stded=8500d0*d(7)                                        
-      elseif(law.gt.2024) then 
-         stded=8750*d(7)
+      else
+         stded=vastded(d,c,law)
       endif                      
 
 c Itemized Deductions                                                           
@@ -664,6 +682,7 @@ c Child and Dependent Care expenses
       deduc = max(stded,xitded)+child 
 
 c Exemptions                                                                    
+c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       exemp = (d(7)+d(8))*930d0+(d(9)+d(10))*800d0               
 
 c Taxable Income                                                                
@@ -673,8 +692,12 @@ c Calculation of State Tax
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
 
 
-c No tax status
-      if(agi.lt.11950*d(7)) statax=0
+c Va. Code 58.1-321(A)(1), Form 760 line 9.
+      if(d(105).gt.0d0) then
+         if(agi+elded.lt.11950d0) statax=0d0
+      elseif(agi.lt.11950d0*d(7)) then
+         statax=0d0
+      endif
 
 c CREDITS
       taxbc=statax
@@ -702,7 +725,7 @@ c Spouse Tax Adjustment since 2000
          spa=max(0d0,taxbc-sum)
          twocrd=spa
          twocrd = min(259.d0,twocrd)   
-         statax = max(0.d0,taxbc - twocrd-rebate)
+         statax = max(0.d0,taxbc - twocrd)
          if(int(extnd(30)).eq.147)write(*,vaspa) 
       endif        
 
@@ -736,14 +759,7 @@ c 2025 (2025 Form 760 instr. p.31: "Line 16b Multiply Line 14 by 20%")
       statax=statax-earncr
       credit=earncr+twocrd+crlow
 c Rebate
-      rebate=0d0
-      if(in(law,2021,2022)) then 
-         rebate=rebatef(250d0*d(7),law,2021,2022)
-      elseif(in(law,2022,2025)) then
-         rebate=rebatef(200d0*d(7),law,2024,2025)
-         if(extnd(27).eq.2) rebate=0d0
-      endif
-      rebate=min(max(0d0,statax),rebate)
+      rebate=varebate(law,mst,statax)
       statax=statax-rebate
       if(int(extnd(30)).eq.147) write(*,va47)
       return                                                                    

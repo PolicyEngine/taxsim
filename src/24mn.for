@@ -1305,9 +1305,14 @@ c schedule M1CD part 4
       data aif01/1.0d0,1.020d0,1.040d0,1.060d0,1.090d0,1.1330d0,                
      & 1.170d0,1.21060d0/                                     
 
-      dimension ssbenmina(2,1994:1996)
-      data ssbenmina/3000,3750,1800,2250,800,1000/
-                  
+c 1994-96 M1R minimum caps and AGI phaseout thresholds.
+c Same order as eld94: both joint, one joint, single/HOH, separate.
+      dimension sscap(4,1994:1996),ssphase(4)
+      data sscap/3750,3000,3000,1875,
+     &           2250,1800,1800,1125,
+     &           1000, 800, 800, 500/
+      data ssphase/75000,60000,60000,37500/
+
 c indexing covers brackets,standard deduction and general credit.               
       rt = 0.
       addxmp=0.  
@@ -1350,10 +1355,10 @@ c     true after 1987**********************
          penexc=0.                                                              
       endif          
 
-c Schedule M1R Age 63 or Older/Diabled Subtraction
+c The separate Social Security subtraction starts in 2017.
       ssbenadj=0
-      if(in(law,1988,2022)) then 
-         if(.true..or.d(205).ge.63.or.d(206).ge.63) then 
+      if(in(law,2017,2022)) then
+         if(c(79).gt.0) then
             x1=c(2)
             x2=c(79)
             x3=x1-x2
@@ -1420,24 +1425,6 @@ c Schedule M1R Age 63 or Older/Diabled Subtraction
           x30=max(x28,x29)
           ssbenadj=x30
       endif
-      if(in(law,1988,1989)) then 
-          ssbenadj=min(ssbenadj,c(29))   ! capped at fed taxinc
-      elseif(in(law,1994,1996)) then 
-          ssbas=25000                    ! don't tax 85% region
-          if(mst.eq.2) ssbas=32000
-          if(mst.eq.3) ssbas=0
-          ss93=.5*min(d(91),max(0d0,c(152)-ssbas))
-          ssxtra=max(0d0,c(79)-ss93)
-          ssbenadj=ssbenadj+ssxtra       ! minimum subtraction
-          ssbenmin=ssbenmina(int(d(9)),law)
-          ssbenadj=max(ssbenmin,ssbenadj)
-      elseif(law.ge.2023) then 
-      else
-          ssbenmin=0
-          ss93=0
-          ssxtra=0
-      endif
-      
 
 c     use old ira and keough limits for some years                              
       if(law.ge.1982.and.law.le.1984) then                                      
@@ -1455,22 +1442,41 @@ c prorated by minnesota agi / federal agi
       if(law.le.1984)agi=agi-fedtax                                             
 c  Form M1R deduction for the elderly and disabled                                       
       eldded=0.                                                                 
-      yless=0.
-      num=int(d(9)+d(10))                                                 
-      ndx=2
-      if(d(2).eq.2.and.num.ge.2) ndx=1
-      if(d(2).eq.4)              ndx=3
-      if(d(2).eq.3.or.d(2).eq.6) ndx=4
-      pension=d(20)+d(72)
-      if(law.ge.1988.and.num.gt.0) then                      
-c income limits                    
-        if(law.le.1993) then                                                    
-           if(c(2).le.eld88(ndx,1)) then                                   
-             eldded=eld88(ndx,2)-(c(84)-c(79))                        
-             yless=max(0.0d0,c(2)-eld88(ndx,3))/2.                         
-             eldded=max(0.0d0,eldded-yless)                        
-           endif                                                                
-        else                                                                    
+      num=int(d(9)+d(10))
+      if(in(law,1988,2016).and.d(9).gt.0) then
+c Minn. Stat. 290.0802, subd. 2. TAXSIM has ages but no disability
+c income. Use the separate schedule assuming spouses lived apart.
+         ndx=3
+         if(d(2).eq.2) ndx=merge(1,2,d(9).ge.2)
+         if(d(2).eq.3.or.d(2).eq.6) ndx=4
+         if(law.le.1993) then
+            eldbase=eld88(ndx,2)
+            eldlim=eld88(ndx,3)
+         else
+            eldbase=eld94(ndx,2)
+            eldlim=eld94(ndx,3)
+         endif
+c Taxable pensions already enter federal AGI. Only nontaxable
+c benefits reduce the base directly (M1R lines 4-8).
+         untaxed=d(91)-c(79)
+         yless=.5d0*max(0d0,c(2)-eldlim)
+         eldded=max(0d0,eldbase-untaxed-yless)
+         if(law.eq.1988) eldded=min(eldded,max(0d0,c(29)))
+c 1994 Minn. Laws ch. 587, art. 1, secs. 15-16. The alternative
+c covers only the increase over the old 50% inclusion, up to
+c a phased cap. Use federal provisional income and base amount.
+         if(in(law,1994,1996).and.c(79).gt.0) then
+            ss93=.5d0*min(d(91),max(0d0,c(152)-c(203)))
+            ssxtra=max(0d0,c(79)-ss93)
+            steps=aint(max(0d0,c(2)-ssphase(ndx))/1000d0)
+            cap=sscap(ndx,law)*max(0d0,1d0-.2d0*steps)
+            eldded=max(eldded,min(ssxtra,cap))
+         endif
+      elseif(law.ge.2017.and.num.gt.0) then
+           ndx=2
+           if(d(2).eq.2.and.num.ge.2) ndx=1
+           if(d(2).eq.4)              ndx=3
+           if(d(2).eq.3.or.d(2).eq.6) ndx=4
            if(c(2).le.eld94(ndx,1)) then                                   
              a3=filing(mst,9600.,12000.,9600.,6000.)
              a7=d(91)-c(79)
@@ -1482,7 +1488,6 @@ c income limits
              a13=max(0d0,a8-a12)
              eldded=a13
            endif                                                                
-        endif                                                                   
       endif
 
 c   Since 1987 line 1 in Minnesota Form M-1 is Federal Taxable Income.          

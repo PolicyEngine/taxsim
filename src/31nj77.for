@@ -7,7 +7,6 @@ c 2025 guessed at retmaxa
       logical in,notax,elig,eic253
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
-      dimension penpoa(2,4,2)
       dimension taxnoa(1993:2001)
       dimension tab7790(2,3),tab91(2,6,2),tab9103(2,6,2)
       dimension rate(6,2,1993:1996)
@@ -51,10 +50,6 @@ c if so, enter $ in NJ1040 instructions
       data tabrnt/
      & 20000d0,1750d0,50000d0,1400d0,1.d20,1000d0/
      
-      data penpoa/
-     s 100.d3,1.d0,125.d3,.375d0,150.d3,.1875d0,1d20,0.d0,
-     m 100.d3,1.d0,125.d3,.500d0,150.d3,.2500d0,1d20,0.d0/
-
       data taxnoa/3000d0,5*7500d0,3*10000d0/
  
       data tab7790/20000.d0,2.0d0,50000.d0,2.5d0,1.e20, .0d0/

@@ -128,7 +128,7 @@ c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
 c Worksheet D line 1: the cap up to $100,000, else frac of line 27
          x1=frac*agi
          if(frac.ge.1d0) x1=retmax
-c Line 28a: lesser of line 20a and line 1 (cap), 54A:6-10(b)(1)
+c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1)
          x2=min(frac*pension,x1)
          x3=x1-x2
          if(agi.lt.150000) then 

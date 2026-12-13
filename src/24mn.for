@@ -679,6 +679,12 @@ c Marriage credit
       dimension tab77(2,13),tb77(2,13),aif(1977:1998)                           
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)              
       integer filer,sep                                                         
+      dimension tabms(2,4),brkms(3,2018:2023)
+c M1 rate schedules. From 2019 halve the rounded joint brackets.
+c The inflation factors for the other tables are approximate.
+      data brkms/
+     8 18930,75190,133350, 19385,77010,134505, 19705,78285,136735,
+     1 19905,79070,138100, 20525,81530,142405, 21975,87305,152485/
       data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/                                  
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,          
      & 1.d0,1.0165d0,1.0267722d0,1.0587d0,1.13359,1.1948d0/                                                  
@@ -824,17 +830,33 @@ c top brackets vary from year to year before 1985
           statax=taxb                                                           
           rate=rtb                                                              
         endif                                                                   
-      else if(law.eq.1987) then                                                 
-       if(filer.eq.1)                                                           
-     &  call look(tab87s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                
+      else if(law.eq.1987) then
+c 1985-87 use the single schedule for separate returns. In 1987
+c the second break is $9,000 (290.06 subd. 2c(b)).
+       if(sep.eq.2) then
+         tabms=tab87s
+         tabms(1,2)=9000d0
+         call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+       else if(filer.eq.1) then
+         call look(tab87s,taxinc,4,n,statax,1d0,0d0,rt,d)
+       endif
         if(filer.eq.2)                                                          
      &   call look(tab87j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.3)                                                          
      &   call look(tab87h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         rate=rt                                                                 
       else if(law.ge.1988.and.law.le.1990) then                                 
-        if(filer.eq.1)                                                          
-     &   call look(tab88s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
+c 290.06 subd. 2c(a): half brackets. The extra 0.5% stops
+c at $82,500 in 1988 and $127,500 in 1989-90 (1989 ch. 28).
+        if(sep.eq.2) then
+          tabms=tab88j
+          tabms(1,1:3)=tab88j(1,1:3)/sep
+          if(law.ge.1989) tabms(1,3)=127500d0
+          tabms(2,4)=8d0
+          call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+        else if(filer.eq.1) then
+          call look(tab88s,taxinc,4,n,statax,1d0,0d0,rt,d)
+        endif
         if(filer.eq.2)                                                          
      &   call look(tab88j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.3)                                                          
@@ -849,10 +871,10 @@ c xyz table for years 1991-1998
           tab91h(j,i)=tb91h(j,i)                                                
 12      continue                                                                
 13      continue                                                                
-        if(filer.eq.1)                                                          
-     &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
-        if(filer.eq.2)                                                          
-     &   call look(tab91j,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
+        if(filer.eq.1.and.sep.eq.1)
+     &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)
+        if(filer.eq.2.or.sep.eq.2)
+     &   call look(tab91j,taxinc,3,n,statax,aif(law)/sep,0d0,rt,d)
         if(filer.eq.3)                                                          
      &   call look(tab91h,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
         rate=rt                                                                 
@@ -878,6 +900,12 @@ c xyz table for years 1991-1998
           statax = statax/sep                                                   
         endif                                                                   
         rate=rt                                                                 
+      else if(sep.eq.2.and.law.ge.2018) then
+        tabms=tab19j
+        if(law.eq.2018) tabms=tab13j
+        tabms(1,1:3)=brkms(:,law)
+        call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+        rate=rt
       else if(law.ge.2013.and.law.le.2018) then                                 
         if(mst.eq.1)                                                            
      &   call look(tab13s,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
@@ -972,7 +1000,10 @@ c block /fed/ with these names, never filled, used to hide them)
       data dedb/1000000d0,1053750d0/
       common/temp/count                                                         
 c Schedule M1MT, Alternative Minimum Tax                                        
-      dimension phase(3),excl(2001:lamn,3),perc(2001:lamn)                      
+      dimension phase(3),excl(2001:lamn,3),perc(2001:lamn)
+c M1MT line 21 rounds the separate exemption independently.
+      dimension exclms(2018:2023)
+      data exclms/37880d0,38800d0,39440d0,39840d0,41080d0,43990d0/
 c stadd 2011-2013 only                                                          
       dimension aif01(2001:2008),stadd(2011:2013),aif91(2013:2022) 
       dimension aif21(2021:lamn)             
@@ -1314,7 +1345,9 @@ c indexing covers brackets,standard deduction and general credit.
       xl15=0.
       mst = min(2,int(d(2)))
       if(int(d(2)).eq.4) mst=4
-      nfile = int(filing(int(d(2)),1.,2.,3.,1.))
+      if(int(d(2)).eq.6) mst=6
+c Separate returns use the married column with divisor sep.
+      nfile = int(filing(mst,1.,2.,3.,2.))
       sep = 1                                                                   
       nkid=min(3,int(d(8)))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -1384,7 +1417,8 @@ c Schedule M1R Age 63 or Older/Diabled Subtraction
       elseif(law.ge.2023) then
           x1=c(2)
           m=max(1,int(d(7)))
-          x2=sssub(m,1,law)
+          if(sep.eq.2) m=2
+          x2=sssub(m,1,law)/sep
           x3=x1-x2 
           x4=rup(x3/(4000d0/sep),1d0)
           x5=.1d0*x4
@@ -1425,7 +1459,7 @@ c Schedule M1R Age 63 or Older/Diabled Subtraction
       elseif(in(law,1994,1996)) then 
           ssbas=25000                    ! don't tax 85% region
           if(mst.eq.2) ssbas=32000
-          if(mst.eq.3) ssbas=0
+          if(sep.eq.2) ssbas=0
           ss93=.5*min(d(91),max(0d0,c(152)-ssbas))
           ssxtra=max(0d0,c(79)-ss93)
           ssbenadj=ssbenadj+ssxtra       ! minimum subtraction
@@ -1498,30 +1532,26 @@ c federal one fell to zero
         if(law.eq.2018) exemp = c(68)*exem18(law)
 c 2019+ exemptions are only allowed for dependents                              
         if(law.ge.2019) exemp = exem18(law)*d(8)
-c  exemptions phaseout needs to be checked.                                                  
-c Married filing separately (mst is 2 here) has half the joint
-c threshold and steps of $1,250; 290.0131 subd. 13
-        ms = int(d(2))
-        sepx = 1d0
-        if(ms.eq.3.or.ms.eq.6) sepx = 2d0
+c Separate returns have half the joint threshold and $1,250
+c steps (290.0131 subd. 13).
         if(law.le.2020) then  
            ph13 = 100000.d0*aif91(law)
            if(mst.eq.4.or.mst.eq.7) then                                           
                 ph13 = 1.25*100000.d0*aif91(law)                                   
-           else if(mst.eq.2.or.mst.eq.5) then                          
-                ph13 = 1.5*100000.d0*aif91(law)/sepx
+           else if(mst.eq.2.or.sep.eq.2) then
+                ph13 = 1.5*100000.d0*aif91(law)/sep
            endif                                                                   
 c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
         elseif(law.eq.2021) then
-           ph13 = filing(ms,199850.,299750.,249800.,149875.)
+           ph13 = filing(mst,199850.,299750.,249800.,149875.)
         elseif(law.eq.2022) then
-           ph13 = filing(ms,206050.,309050.,257550.,154525.)
+           ph13 = filing(mst,206050.,309050.,257550.,154525.)
         elseif(law.ge.2023) then
-           ph13 = filing(ms,220650.,330950.,275800.,165475.)
+           ph13 = filing(mst,220650.,330950.,275800.,165475.)
         endif
         phded = ph13                                                           
         excess = max(0.0d0,c(2)-ph13)                                      
-        ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sepx)))
+        ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))
         amphs =  ratio * exemp                                                  
         exemp = exemp - amphs                                                   
         if (d(105).gt.0.) exemp = 0.
@@ -1570,11 +1600,11 @@ c 2018 stded calculation
           if(nfile.eq.1) then                                                   
             stded = stnd(law,1)+ stnd(law,4)*num                                
           else if(nfile.eq.2) then                                              
-            stded = stnd(law,2)+ stnd(law,5)*num                                
+c Halve only the base. Each age/blind box gets the full increment.
+            stded = stnd(law,2)/sep + stnd(law,5)*num
           else                                                                  
             stded = stnd(law,3)+ stnd(law,4)*num                                
           endif           
-          if(sep.eq.2) stded = stded/sep                                        
           if(d(105).gt.0.d0)                                                 
      &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
@@ -1585,9 +1615,9 @@ c 2018 stded calculation
          dedpo = min(0.03d0*excess,0.8d0*stded)
          stded=max(0.d0,stded-dedpo)
       elseif(law.ge.2023) then
-         stdx1=max(0d0,agi-stdpo23(1,law))
-         stdx1=min(stdx1,stdpo23(2,law)-stdpo23(1,law))
-         stdx2=max(0d0,agi-stdpo23(2,law))
+         stdx1=max(0d0,agi-stdpo23(1,law)/sep)
+         stdx1=min(stdx1,(stdpo23(2,law)-stdpo23(1,law))/sep)
+         stdx2=max(0d0,agi-stdpo23(2,law)/sep)
          stdpo=.03*stdx1+.1*stdx2
          stdpo=min(stdpo,.8*stded)
          if(agi.ge.1d6) stdpo=.8*stded
@@ -1619,6 +1649,13 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
        dedphs = min(dlim1,dlim2)                                                
        deduc1 = deduc1 - dedphs                                                 
        xitded = max(0.0d0,deduc1+deduc2)                                        
+      else if(law.ge.2018.and.sep.eq.2) then
+c M1SA: replace federal SALT with allowable property taxes.
+c Minnesota first capped these at $5,000 for MFS in 2019.
+        salt = min(10000d0/sep,d(50)+d(51)+d(54))
+        prop = d(51)+d(54)
+        if(law.ge.2019) prop=min(10000d0/sep,prop)
+        xitded = max(0d0,c(30)-salt+prop)
       else if(law.ge.2018.and.law.le.2019) then                                 
         salt = d(51) + d(50) + d(54)                                   
         xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)                     
@@ -1648,15 +1685,20 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
       dedphs=0d0
 c itemized deduction limitation             
       if(in(law,2018,2022)) then 
-         dedlim=dedlima(law)         
-         exc1=max(0d0,c(2)-dedlim)                              
-         dedphs=min(.8*(c(30)-c(20)),.03*exc1)          
+         dedlim=dedlima(law)/sep
+         exc1=max(0d0,c(2)-dedlim)
+         affected=c(30)-c(20)
+         if(sep.eq.2) then
+            affected=xitded-c(20)
+            if(law.eq.2018) affected=affected+d(50)
+         endif
+         dedphs=min(.8*affected,.03*exc1)
       elseif(law.ge.2023) then 
          if(c(2).gt.dedb(law)) then 
             dedphs=.8d0*xitded
          else
-            dedlim=dedlima(law)
-            dedrng=dedrnga(law)
+            dedlim=dedlima(law)/sep
+            dedrng=dedrnga(law)/sep
             exc1=min(dedrng,max(0d0,c(2)-dedlim))                                              
             exc2=max(0d0,c(2)-dedlim-dedrng)
             dedphs=min(exc1*.03d0+exc2*.1d0,.8d0*xitded)
@@ -1738,7 +1780,7 @@ c line 2 of 2011-2012 Schedule M1M -- worksheet line-by-line
 c if your AGI exceeds the applicable threshold, you are requered                
 c to add back the amount that WOULD HAVE BEEN LIMITED under PRIOR               
 c federal law for itemized deductions and exemptions                            
-       if(c(26).eq.1.and.c(2).gt.ph(law)) then                        
+       if(c(26).eq.1.and.c(2).gt.ph(law)/sep) then
         xl2 = c(20) + max(0.0d0,d(61) - .1*c(2))                   
         xl4 = .8*max(0.0d0,c(24) - xl2)                                    
         xl8 = .03*max(0.0d0,c(2) - ph(law)/sep)                            
@@ -1768,7 +1810,8 @@ c line 3 of 2011 Schedule M1M
        else                                                                     
          phamex = 1.25*ph(law)                                                  
        endif                                                                    
-       if(c(2).gt.phamex) then                                             
+c In 2013 the separate exemption was already phased out above.
+       if(c(2).gt.phamex.and.(law.lt.2013.or.sep.eq.1)) then
         if(c(2) - phamex.le.122500.d0/sep) then                            
           xxxl7 = .02*(c(2) - phamex)/(2500.d0/sep)                        
           addxmp = xxxl7*c(83)                                             
@@ -1816,15 +1859,11 @@ c Since 2001, Alternative Minimum Tax (Schedule M1MT)
         char  = max(0.0d0,c(23) - perc(law)*(max(0.0d0,c(2))))        
         alminy = c(2) + min(.025*max(0.0d0,c(2)),c(20)) -        
      &  c(20) - d(53) - char -  d(61) - d(22)-subss                     
-        alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
-     &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
-        xln21 = excl(law,nfile)/sep                                             
-        xln22 = phase(nfile)/sep                                                
-        xln23 = alminy - xln22                                                  
-        xln24 = .25*xln23                                                       
-        xln25 = xln21 - xln24   
-c        alminc=max(0d0,alminy-xln25)
-c       alminc = alminy - xln25                                                 
+        xln21 = excl(law,nfile)/sep
+        if(sep.eq.2.and.law.ge.2018) xln21=exclms(law)
+        xln22 = phase(nfile)/sep
+        alminc = max(0d0,alminy-max(0d0,xln21 -
+     &           .25*max(alminy-xln22,0d0)))
         if(law.le.2012) then                                                    
           almtax = max(0.0d0,.064*alminc - statax)                              
         else                                                                    
@@ -2174,7 +2213,9 @@ c line15
        elseif(law.ge.2023) then
           earncr=0d0
        endif
-      if(d(105).gt.0.d0) earncr = 0.d0                                         
+c M1WFC / M1CWFC: separate filers without a qualifying child
+c cannot claim this credit. taxsim recodes parents to HOH.
+      if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
       if(law.ge.1996) then 
         if(c(179).gt.dy(law)) earncr=0d0
       endif

@@ -826,7 +826,11 @@ c Income part MA Form 1
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
 c Form 1 line 7 uses Schedule E, including otherprop and scorp.
-      d17 = d(17)+d(211)+c(8)+d(214)+d(212)+d(215)
+c Option 89 folds pbusinc and pprofinc into otherprop (taxsim.for),
+c and they are counted here already, so take them out of Schedule E.
+      sche=c(8)
+      if(extnd(89).gt.0.and.extnd(86).eq.0) sche=sche-d(211)-d(212)
+      d17 = d(17)+d(211)+sche+d(214)+d(212)+d(215)
       d17=d17+c(226)
       b1inc=d(11)+d17+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)

@@ -1620,38 +1620,35 @@ c remove it once. The max with stded below applies the combined cap.
        dlim1 = .03d0*max(0d0,c(2)-dedlim)
        dlim2 = .8d0*max(0d0,c(30)-excluded)
        xitded = max(0d0,c(30)-sttax-min(dlim1,dlim2))
-      else if(law.ge.2018.and.law.le.2019) then                                 
-        salt = d(51) + d(50) + d(54)                                   
-        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)                     
-        disalt = min(max(0.d0,xitded - stded),d(50) + d(54))              
-        disagi = 0.d0                                                           
-        if(c(2).gt.phded) then                                             
-          casu = max(0.0d0,d(61)-100.)                                       
-          casu = max(0.0d0,casu-.1*max(0.d0,c(2)))                         
-          dedphs = min(.8*(xitded-c(20)-casu),                             
-     &                    .03*(c(2)-phded))                                
-          alostd = disalt + dedphs                                              
-          exces = max(0.0d0,xitded - stded)                                     
-          if(alostd.le.exces) then                                              
-             wxln16 = max(0.d0,xitded - dedphs)                                 
-          else                                                                  
-             wxln16 = xitded - max(0.d0,exces - disalt)                         
-          endif                                                                 
-          disagi = xitded - wxln16                                              
-        endif                                                                   
-        xitded = xitded - (disalt + disagi)                                     
-      else if(law.ge.2020) then                                                 
-        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))                    
-        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
+      else if(law.eq.2018) then
+c 2018 M1SA: line 26 counts all state and local taxes. Line 27 adds
+c back income tax, at most line 26 less the standard deduction. The
+c line 28 limit is applied once, below.
+        salt = d(51) + d(50) + d(54)
+        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)
+        xbase = xitded
+        disalt = min(max(0.d0,xitded - stded),d(50) + d(54))
+        xitded = xitded - disalt
+      else if(law.ge.2019) then
+c 2019+ M1SA: property taxes up to $10,000 ($5,000 separate), no
+c income or sales tax.
+        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))
+        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))
         subtr = stt
         xitded = c(30) - subtr
+        xbase = xitded
       endif
       dedphs=0d0
 c itemized deduction limitation             
       if(in(law,2018,2022)) then 
-         dedlim=dedlima(law)         
-         exc1=max(0d0,c(2)-dedlim)                              
-         dedphs=min(.8*(c(30)-c(20)),.03*exc1)          
+c M1SA limit worksheet: 80% of the items other than medical,
+c investment interest and casualty or gambling losses.
+         dedlim=dedlima(law)
+         if(int(d(2)).eq.6) dedlim = dedlim/2
+         exc1=max(0d0,c(2)-dedlim)
+         casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+         excluded = c(20)+d(53)+casu+d(57)+d(168)
+         dedphs=min(.8d0*max(0d0,xbase-excluded),.03d0*exc1)
       elseif(law.ge.2023) then 
          if(c(2).gt.dedb(law)) then 
             dedphs=.8d0*xitded

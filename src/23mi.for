@@ -718,6 +718,8 @@ c only regularly non-refundable credit
       credref=hhcrd+pcred+earncr
       credit=credref          
       statax=taxbc-credit
+c senergy: the home heating credit included in statax, as in mitax77
+      solcrd=hhcrd
       if(int(extnd(30)).eq.123) write(*,mi23)
       return
       end

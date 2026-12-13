@@ -1537,6 +1537,9 @@ c deductions
         stded=min((2000*stdaif(law))/sep,.1*ag)                                 
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
+c tcalc tries forced itemization with c(3) zero. M1 and M1M
+c still use the standard deduction before that election.
+       if(in(law,2013,2017)) stded = c(177)
 c MN doesn't adopt the federal increase (only for 2005)                         
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
@@ -1604,21 +1607,19 @@ c  Itemized Deductions
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
       else if(law.ge.2013.and.law.le.2017) then                                 
-c       xitded = c(30)*c(26)                                          
-c 2013+ differences between federal and state xitded ded phaseout               
-       sttax = d(50)                                                         
-       if(law.eq.2013) sttax = max(sttax,d(52))                              
-       casu = max(0.0d0,d(61)-100.)                                          
-       casu = max(0.0d0,casu-.1*max(0.d0,c(2)))                            
-c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+                   
-       deduc1 = c(23)+d(51)+d(54)+d(56)+                          
-     & c(97)+d(66)                                                      
-       deduc2 = casu+c(20)+d(53)                                        
-       dlim1 = .03*max(0.0d0,c(2)-ph13)                                    
-       dlim2 = .8*max(0.0d0,deduc1-d(168))                                   
-       dedphs = min(dlim1,dlim2)                                                
-       deduc1 = deduc1 - dedphs                                                 
-       xitded = max(0.0d0,deduc1+deduc2)                                        
+c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
+c reduce Schedule A below the standard deduction. Start before the
+c federal limit, c(30). Include state tax in the 80% base, then
+c remove it once. The max with stded below applies the combined cap.
+       sttax = d(50)
+       if(law.eq.2013) sttax = max(sttax,d(52))
+       casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+       excluded = c(20)+d(53)+casu+d(57)+d(168)
+       dedlim = ph(law)
+       if(int(d(2)).eq.6) dedlim = dedlim/2
+       dlim1 = .03d0*max(0d0,c(2)-dedlim)
+       dlim2 = .8d0*max(0d0,c(30)-excluded)
+       xitded = max(0d0,c(30)-sttax-min(dlim1,dlim2))
       else if(law.ge.2018.and.law.le.2019) then                                 
         salt = d(51) + d(50) + d(54)                                   
         xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)                     
@@ -1692,7 +1693,7 @@ c Form M1 -- line 2 state income tax addition for itemizers
         endif                                                                   
       endif                                                                     
       add = 0.                                                                  
-      if(c(26).gt.0.and.law.le.2017) then                                  
+      if(c(26).gt.0.and.law.le.2012) then
          if(law.ge.1988) then                                                   
            add=min(max(c(24)-stnd(law,nfile)/sep-oldd,0.0d0),              
      &      d(50))                                                           
@@ -1738,7 +1739,7 @@ c line 2 of 2011-2012 Schedule M1M -- worksheet line-by-line
 c if your AGI exceeds the applicable threshold, you are requered                
 c to add back the amount that WOULD HAVE BEEN LIMITED under PRIOR               
 c federal law for itemized deductions and exemptions                            
-       if(c(26).eq.1.and.c(2).gt.ph(law)) then                        
+       if(law.le.2012.and.c(26).eq.1.and.c(2).gt.ph(law)) then
         xl2 = c(20) + max(0.0d0,d(61) - .1*c(2))                   
         xl4 = .8*max(0.0d0,c(24) - xl2)                                    
         xl8 = .03*max(0.0d0,c(2) - ph(law)/sep)                            

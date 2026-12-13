@@ -1040,7 +1040,7 @@ c 2022 guessed from ratio of top bracket to 2021
 c 2022 worksheet for line 4 standard deduction limitation                                    
       data ph /169550.d0,173650.d0,178150.d0,181150.d0,184000.d0,               
      &         184850.d0,186350.d0,190050.d0,194650.d0,197850.d0,               
-     &         199850.d0,20650.d0/                                                       
+     &         199850.d0,206050.d0/                                                       
       data fuel/ 22730.d0,33220.d0,27980.d0/                                    
       data perc/      .0d0,  .013d0,3* .01d0, 18*.0d0,0.d0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 

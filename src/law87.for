@@ -817,10 +817,11 @@ c taxable income
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))             
-        elseif(in(lawyr,2013,2024)) then                                                                     
+        elseif(in(lawyr,2013,2021)) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
-        elseif(lawyr.ge.2024) then 
+c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
+        elseif(lawyr.ge.2022) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+400.)))
         endif                                                                   

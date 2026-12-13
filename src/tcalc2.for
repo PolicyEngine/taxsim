@@ -24,11 +24,14 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
-             if(c(208).gt.c(74)) then
+c Schedule A line 5a excludes refunds of prior years' taxes.
+c Keep Georgia's surplus refund in net tax c(74) only.
+             d(50)=c(74)
+             if(int(abs(d(6))).eq.11) d(50)=d(50)+st(14)
+             if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else
                 c(208)=0d0
-                d(50)=c(74)
              endif
           endif
         endif

@@ -259,11 +259,9 @@ c table(1,i) threshold, table(2,i) amount up to threshold
          tablki = table(2,num)              
       else if(num.lt.n) then                                                    
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
-         if(table(2,num).gt.table(2,num-1)) then                                
-           tablki = (1-w)*table(2,num-1) + w*table(2,num)
-         else                                                                   
-           tablki = (1-w)*table(2,num) + w*table(2,num-1)
-         endif                        
+c From table(2,num-1) at the lower threshold to table(2,num) at the
+c upper one, rising or falling
+         tablki = (1-w)*table(2,num-1) + w*table(2,num)
       else if(num.eq.n) then                                                    
          tablki=table(2,n)                                   
       endif 

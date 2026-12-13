@@ -34,7 +34,8 @@ c Georgia unemployment income limits
 c Federal unemployment income limits                                            
       data fmp/ 12000.0d0, 18000.0d0, 3*20000.0d0, 0.0d0, 12000.0d0/            
 c Retirement exclusion                                                          
-      data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,4*8000.0d0,                   
+c 1989 $8,000; 1990-1993 $10,000; O.C.G.A. 48-7-27(a)(5)(A)(i)-(ii)
+      data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,8000.0d0,3*10000.0d0,
      & 10000.0d0,11000.0d0,4*12000.0d0,                                         
      & 13000.0d0,13500.0d0,14000.0d0,14500.0d0,3*15000.0d0,25000.0d0,           
      & 30000.0d0,4*35000.0d0,13*65000.0d0,las*65000.d0/                                      

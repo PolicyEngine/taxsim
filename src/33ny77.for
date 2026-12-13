@@ -646,6 +646,8 @@ c Standard Deduction ----------------
            stded=stds(law)                                                      
         else if(mst.eq.4.or.mst.eq.7) then                                      
            stded=stdh(law)                                                      
+c no head of household amount before 1987: use the single amount
+           if(stded.eq.0d0) stded=stds(law)
         else                                                                    
            stded=stdm(law)                                                      
 c          if(law.ge.2001.and.sep.eq.2) stded=6500.                             
@@ -1696,6 +1698,8 @@ c https://www.tax.ny.gov/pit/empire-child-credit-payments.htm
          rebate=0d0
       endif
       statax=statax-rebate
+c the rebate is in v40, as in nytax for 2022 and later
+      credit=credit+rebate
       return                                                                    
       end                                                                       
       subroutine nytax21(d,agi,taxinc,mst,statax)

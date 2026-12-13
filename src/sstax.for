@@ -106,18 +106,12 @@ c         empo(k)=wgrto*wage(k)
          seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)
 
-c HINS
-         emph(k)=hrate(law)*wage(k)
-         if(sent+wage(k).lt.himax(law)) then 
-           txph(k)= hrate(law)*wage(k)
-           seh(k) =shrate(law)*sent
-         else
-           excess=sent+wage(k)-himax(law)
-           exctxp=min(excess,wage(k))
-           excse =excess-exctxp
-           txph(k)=hrate(law)*himax(law)
-           seh(k)=shrate(law)*(sent-excse)
-         endif
+c HINS: before 1994 HI had its own wage base (himax). Wages use it
+c first, for both shares; SE earnings are taxed only on what is left
+         wagh=min(wage(k),himax(law))
+         emph(k)=hrate(law)*wagh
+         txph(k)=hrate(law)*wagh
+         seh(k) =shrate(law)*min(sent,max(0d0,himax(law)-wage(k)))
          toth(k)=emph(k)+txph(k)+seh(k)
 c ADDMDX
 

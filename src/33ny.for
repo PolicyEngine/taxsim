@@ -342,6 +342,9 @@ c Filing Requirement
 C Credits, Non-Refundable
 
 C Household Credit
+c Married filing separately (table 3, from both spouses' AGI) is not
+c modelled and gets no household credit
+      hcred=0d0
       if(d(105).eq.0) then
          if(m.eq.1) then 
             hcred=tablki(hhca(1,1,1),9,c(2),d)

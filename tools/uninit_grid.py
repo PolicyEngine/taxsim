@@ -1,0 +1,64 @@
+"""Write a TAXSIM input grid that reaches most state code paths.
+
+Every state and year from 1977 to 2025, with households chosen to reach
+the paths where a local variable was once read before it was set:
+retirees with pensions and social security, joint returns with
+self-employment income, families with children, itemizers.
+
+Usage: python tools/uninit_grid.py > build/uninit-grid.csv
+"""
+
+import csv
+import sys
+
+COLUMNS = [
+    "taxsimid", "year", "state", "mstat", "page", "sage", "depx",
+    "age1", "age2", "age3", "pwages", "swages", "psemp", "ssemp",
+    "dividends", "intrec", "ltcg", "pensions", "gssi", "rentpaid",
+    "proptax", "mortgage", "otheritem", "childcare", "idtl",
+]
+
+HOUSEHOLDS = [
+    # Single worker
+    dict(mstat=1, page=40, pwages=30000),
+    # Single parent of three, wages
+    dict(mstat=1, page=40, depx=3, age1=5, age2=8, age3=12,
+         pwages=60000, childcare=4000),
+    # Head of household, low wages, two children
+    dict(mstat=1, page=30, depx=2, age1=3, age2=9, pwages=18000,
+         rentpaid=9000),
+    # Joint, wages and spouse self-employment
+    dict(mstat=2, page=40, sage=40, depx=1, age1=6, pwages=40000,
+         ssemp=30000),
+    # Single retiree
+    dict(mstat=1, page=70, pwages=3200, intrec=800, pensions=24000,
+         gssi=16000, rentpaid=9600, proptax=1600),
+    # Joint retirees, itemizing
+    dict(mstat=2, page=70, sage=66, intrec=5000, dividends=3000,
+         ltcg=4000, pensions=40000, gssi=30000, proptax=7000,
+         mortgage=9000, otheritem=6000),
+    # Joint, high income, itemizing
+    dict(mstat=2, page=50, sage=48, depx=2, age1=10, age2=14,
+         pwages=180000, swages=90000, proptax=15000, mortgage=20000,
+         otheritem=8000),
+    # Single, self-employed
+    dict(mstat=1, page=58, psemp=35000, intrec=1200),
+]
+
+
+def main():
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(COLUMNS)
+    taxsimid = 0
+    for year in range(1977, 2026):
+        for state in range(1, 52):
+            for household in HOUSEHOLDS:
+                taxsimid += 1
+                row = dict.fromkeys(COLUMNS, 0)
+                row.update(household, taxsimid=taxsimid, year=year,
+                           state=state, idtl=2)
+                writer.writerow([row[c] for c in COLUMNS])
+
+
+if __name__ == "__main__":
+    main()

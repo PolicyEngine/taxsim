@@ -448,7 +448,6 @@ c Personal Exemption Credit
          gcred = (xmp(law)/2.)*(d(7)+d(9)+d(10))
          if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
       else                                                                      
-         if(nfile.eq.3)gcred = gcred+xmp(law)
          xm=xmp(law)
          xma=xmp(law)/2
          gcredh=xm
@@ -467,8 +466,9 @@ c Personal Exemption Credit
          else
             gcred=min(taxbc,gcredh+gcredw+ndep*xmp(law))
          endif
+c Head of household: one more credit (before 1998, added above)
+         if(nfile.eq.3)gcred = gcred+xm
       endif
-      if(nfile.eq.3)gcred = gcred+xm
 
 c dependents filing their own returns: You may claim a $40 exemp crd even       
 c if you are claimed as a dependent on another person's Iowa return             

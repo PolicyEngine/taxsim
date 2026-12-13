@@ -277,6 +277,8 @@ c CO subractions from federal taxable income: pension subtraction
         if(law.ge.2021) then
 c Pension/Retirement Exclusion
            pension=d(20)+d(72)+c(79)
+c Taxable social security is in pension, under the same cap
+           ssat=0d0
            eldt55=d(205).ge.55
            elds55=d(206).ge.55
            eldt65=d(205).ge.65

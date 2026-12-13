@@ -295,6 +295,8 @@ c xl18 income subject to phaseout
 c xl19 phaseout amount
 c credtx taxpayer tax credit                                          
          credtx=0.d0 
+c xl14 stays 0 before 2018: state income tax is not taken out
+         xl14=0d0
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
             if(law.le.2017) then    

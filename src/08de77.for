@@ -209,6 +209,10 @@ c     DEDUCTIONS
 c     when 1987 data is in use; after 1988 separate filers are allowed          
 c     different passive real estate losses than fed 
       stdmfc=0d0                            
+c Each spouse's standard deduction for the combined separate
+c calculation is set only from 2000
+      stdedh=0d0
+      stdedw=0d0
       if(law.le.1987) then                                                      
         stded=min(d(7)*1000.d0/sep,.1*max(0.0d0,agi))                        
         stdmfc=stded/2
@@ -236,6 +240,7 @@ c additional standard deduction for old people or blind
       stdaddh = 0.d0
       stdaddw = 0.d0
       stdadd  =0d0
+      stdx=0d0
       if(law.ge.1987.and.law.le.1998) then                                      
          stdx=1000.                                               
       elseif (law.ge.1999) then                                                 

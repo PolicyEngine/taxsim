@@ -109,6 +109,9 @@ c GA retirement income exclusion is available to those 62+ or disabled
             sriex14=min(d(86),rtmxern)+(d(20)+d(72)+rty)/2d0
          else
          endif 
+c Before 2021 one cap applies at every age from 62
+         rtmaxt=rtmax(law)
+         rtmaxs=rtmax(law)
          if(law.ge.2021) then 
             if(in(iageh,62,64)) then 
                rtmaxt=35000

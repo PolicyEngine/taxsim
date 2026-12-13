@@ -126,6 +126,7 @@ c Unemployment Compensation Benefits are not taxable
 c Qualifying Retirement income sutraction for 1989                              
       retiry = d(20)+d(72)
       elder=0d0 
+      x14=0d0
       iaget=d(205)  
       iages=d(206)            
       if(law.eq.1989) then                                                    
@@ -362,6 +363,9 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
+c No per-spouse subtractions are allocated here
+         exclt=0d0
+         excls=0d0
          call splitagi(agi,exclt,excls,d,c,agit,agis)
          dedt=930
          deds=930

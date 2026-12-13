@@ -71,9 +71,12 @@ c seg-income amount on se paychecks,sen-after .9235 haircut
             incr=2
          endif
          incr=1
+c Schedule SE lines 1a-3 combine every business's profit or loss, so
+c a loss in one offsets another's profit before the floor at zero
          do i=2,iext,incr
-            seg(k)=seg(k)+max(0.d0,d(j(i,k)))
+            seg(k)=seg(k)+d(j(i,k))
          enddo
+         seg(k)=max(0.d0,seg(k))
          do i=2,iext,incr
             if(extnd(88).gt.0) then            
                if(i.eq.2.and.k.eq.1.and.d(17).gt.400.or.

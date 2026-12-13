@@ -2210,8 +2210,9 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
                else                                                                  
                   ncccr = int(min(d(8),2.0d0))                                     
                endif                                                                 
-               child = min(d(64),2400.0d0*ncccr,c(205))                                  
-               if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
+c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
+c a self-employment loss reduces earned income
+               child = min(d(64),2400.0d0*ncccr,c(204))
                chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
                cost = chr*child                                                     
             endif             
@@ -2239,11 +2240,9 @@ c lines 7-9)
                endif
             elseif(law.ge.2021) then
                cost = min(d(64), min(d(207),2.d0)*3000.d0)
-               if(int(d(2)).eq.2) then
-                  exps = min(cost, c(205), c(206))
-               else
-                  exps = min(cost, c(205))
-               endif
+c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
+c a self-employment loss reduces earned income
+               exps = min(cost, c(204))
                fagi = c(2)
                if(fagi.gt.15000.d0) then
                   steps = ceil((fagi - 15000.d0) / 2000.d0)
@@ -2987,8 +2986,9 @@ c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of
              else                                                                  
                  ncccr = int(min(d(8),2.0d0))                                     
              endif                                                                 
-             child = min(d(64),3000.0d0*ncccr,c(205))                                  
-             if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
+c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
+c a self-employment loss reduces earned income
+             child = min(d(64),3000.0d0*ncccr,c(204))
              chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
              cost = chr*child
          else
@@ -2996,11 +2996,7 @@ c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of
          endif             
          over = max(0.d0,c(2) - cded(law))                               
 c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
-         if(int(d(2)).eq.2) then
-            exps = min(child, c(205), c(206))
-         else
-            exps = min(child, c(205))
-         endif
+         exps = child
          fagi = c(2)
          
          if(fagi.gt.15000.d0) then

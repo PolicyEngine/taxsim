@@ -1666,7 +1666,8 @@ c consult inna about this
          if(lawyr.ge.2022) then 
 c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
             excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
-            chcred=max(0d0,precrd-.05d0*excess200K)
+            ctcred=max(0d0,precrd-.05d0*excess200K)
+            chcred=ctcred
 c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
 c The $4,500 ($4,800 in 2023) test on line 16b only decides who may
 c use Part II-B for the refundable part.
@@ -1920,12 +1921,11 @@ c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
             if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
             chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
-         endif
-         if(lawyr.ge.2018.and.lawyr.ne.2021.and.agix.le.cphase) then
-c max for aditional child tax credit -- refch	
-            
-            refch = refcha(lawyr)                                                       
-            xl5 = min(precrd - chcred,refch*ideps)                                
+         else
+c Schedule 8812: cap the unused credit after phaseout per child
+c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
+            refch = refcha(lawyr)
+            xl5 = min(max(0d0,ctcred-chcred),refch*ideps)
             xl8 = tenpct  
             if(ideps*refch.lt.refchm(lawyr)) then            
                chcr1 = min(xl5,xl8)

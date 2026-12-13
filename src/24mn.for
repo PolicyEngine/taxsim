@@ -1386,7 +1386,8 @@ c     true after 1987**********************
 c Schedule M1R Age 63 or Older/Diabled Subtraction
       ssbenadj=0
       if(in(law,1988,2022)) then 
-         if(.true..or.d(205).ge.63.or.d(206).ge.63) then 
+c The separate Social Security subtraction starts in 2017.
+         if(sep.eq.1.or.law.ge.2017) then
             x1=c(2)
             x2=c(79)
             x3=x1-x2
@@ -1456,10 +1457,11 @@ c Schedule M1R Age 63 or Older/Diabled Subtraction
       endif
       if(in(law,1988,1989)) then 
           ssbenadj=min(ssbenadj,c(29))   ! capped at fed taxinc
-      elseif(in(law,1994,1996)) then 
+c As in mntax24, no evidence that the spouses lived apart all
+c year means no M1R, including the 1994-96 minimum (290.0802).
+      elseif(in(law,1994,1996).and.sep.eq.1) then
           ssbas=25000                    ! don't tax 85% region
           if(mst.eq.2) ssbas=32000
-          if(sep.eq.2) ssbas=0
           ss93=.5*min(d(91),max(0d0,c(152)-ssbas))
           ssxtra=max(0d0,c(79)-ss93)
           ssbenadj=ssbenadj+ssxtra       ! minimum subtraction
@@ -1496,7 +1498,7 @@ c  Form M1R deduction for the elderly and disabled
       if(d(2).eq.4)              ndx=3
       if(d(2).eq.3.or.d(2).eq.6) ndx=4
       pension=d(20)+d(72)
-      if(law.ge.1988.and.num.gt.0) then                      
+      if(law.ge.1988.and.num.gt.0.and.sep.eq.1) then
 c income limits                    
         if(law.le.1993) then                                                    
            if(c(2).le.eld88(ndx,1)) then                                   
@@ -1712,7 +1714,7 @@ c and less 50% of agi above xl10.
                                                   
       xl3=filing(mst,9600.,12000.,9600.,6000.)
       excess=xl3-(d(92)-c(79))
-      if(d(9)+d(10).gt.0.and.excess.gt.0.d0) then 
+      if(sep.eq.1.and.d(9)+d(10).gt.0.and.excess.gt.0.d0) then
          xl10=filing(mst,14500.,14500.,14500.,9000.)
          if(d(9).gt.1.d0.or.d(10).gt.1.d0)xl10=18000.d0
          spec65=max(0.d0,excess-.5d0*(agi-xl10))

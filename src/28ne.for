@@ -1078,17 +1078,22 @@ c Non-Refundable Child Care Tax Credit
 c refundable child and dependent care expenses credit
 
       num6=numlt(6,d)
-      hy=d(159)
-      povert=povertf(law,ic68)
-      if(hy.lt.povert) then
-         chcrref=2000*num6
-      elseif(hy.lt.75000.and.d(64).gt.0) then
-         chcrref=2000*num6
-      elseif(hy.lt.150000.and.d(64).gt.0) then
-         chcrref=1000*num6
-      else
-         chcrref=0
+c 2024 Form 1040N line 46, child care tax credit for parent or legal
+c guardian (Neb. Rev. Stat. 77-7203): only for a child 5 or younger
+c in licensed or subsidized child care (childcare expenses here) or
+c when total household income (federal MAGI, here federal AGI) is at
+c or below the poverty level. $2,000 per child to $75,000 of income,
+c $1,000 per child to $150,000. povertf counts additional persons.
+      povert=povertf(law,ic68-1)
+      chcr46=0
+      if(d(64).gt.0.or.fagi.le.povert) then
+         if(fagi.le.75000) then
+            chcr46=2000*num6
+         elseif(fagi.le.150000) then
+            chcr46=1000*num6
+         endif
       endif
+      if(extnd(30).lt.1) chcr46=0
       if(agi.le.29000) then 
          numelig=num6
          if(mst.eq.2) then 
@@ -1107,20 +1112,10 @@ c refundable child and dependent care expenses credit
          frac2=perc2/100d0
          chcrref=frac1*frac2*care      
          if(int(extnd(30)).eq.128) write(*,ne28a)
-      elseif(agi.lt.75000) then
-         if(extnd(30).lt.1) then 
-            chcrref=0
-         else
-            chcrref=2000*num6
-         endif
-      elseif(agi.lt.150000) then 
-         if(extnd(30).lt.1) then 
-            chcrref=0
-         else
-            chcrref=1000*num6
-         endif
+c line 40 (AGI $29,000 or less) and line 46 are separate credits
+         chcrref=chcrref+chcr46
       else
-         chcrref=0
+         chcrref=chcr46
       endif
 
       statax1=max(taxbc-credno,0.0d0)

@@ -163,11 +163,47 @@ c Child Tax credit, eic recomputed for 2020
          call nlaw(d,2021)                                                    
       endif 
       deduc=max(stded,xitded)
-c This ignores the ctc phaseout
-      if(law.ge.2021) then 
-         ctc=min(c(81),2000*d(208))
-         call eiccr(d,2020,c(2),d(11),earncr,rtbs)
-         fedtax=max(0d0,c(52)+c(63)-(ctc+earncr+chcr))
+      if(law.eq.2021) then 
+c 2021 Federal Income Tax Deduction Worksheet (Form 40 booklet p.31):
+c the greater of Part I and Part II (Act 2022-37).
+c Part I: line 22 tax plus NIIT, less EIC and the refundable child tax
+c credit. The 2021 child care credit is refundable (Schedule 3 line
+c 13g), so it is in neither line 22 nor lines 4a-4d.
+         part1=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)))
+c Part II: tax recomputed with 2020 child tax, child care and earned
+c income credits. Line 1e: tax before these credits.
+         base=max(0d0,c(52)+c(70))
+c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
+         nkcc=int(min(d(207),2.0d0))
+         ccx20=min(d(64),3000d0*nkcc)
+         if(int(d(2)).eq.2) then
+            ccx20=max(0d0,min(ccx20,c(205),c(206)))
+         else
+            ccx20=max(0d0,min(ccx20,c(37)))
+         endif
+         chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
+         if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
+         cc20=min(base,chr20*ccx20)
+c Line 3: 2020 child tax credit, $2,000 per child, reduced by $50 per
+c $1,000 (or fraction) of AGI over $400,000 joint, $200,000 otherwise
+         if(int(d(2)).eq.2) then
+            ctcth=400000d0
+         else
+            ctcth=200000d0
+         endif
+         ctc20=max(0d0,2000d0*d(208)
+     &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
+         ctcnr=min(ctc20,max(0d0,base-cc20))
+c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
+         actc20=min(ctc20-ctcnr,1400d0*d(208),
+     &      .15d0*max(0d0,c(37)-2500d0))
+c Line 8b: 2020 earned income credit
+         call eiccr(d,2020,c(2),d(11),eic20,rtbs)
+c Lines 6, 7, 13, 14
+         part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
+     &      -(eic20+actc20))
+         fedtax=max(part1,part2)
+      else if(law.ge.2022) then 
          fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
       endif
 

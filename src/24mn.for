@@ -953,8 +953,11 @@ c has no upper age
       if(law.eq.2021) hi=999
       nold=int(d(205))
       nyng=int(d(206))
+c unknown ages count as eligible, as for the federal EIC and the
+c 2023+ credit
       mnwfca=(nold.ge.lo.and.nold.le.hi).or.
-     &       (nyng.ge.lo.and.nyng.le.hi)
+     &       (nyng.ge.lo.and.nyng.le.hi).or.
+     &       d(205)+d(206).eq.0d0
       return
       end
 

@@ -2233,7 +2233,10 @@ c lines 7-9)
                chcr=min(cost,max(0.0d0,cmax(law,deps)-.052*deps*over))
             else if(law.ge.2017.and.law.le.2020) then
                alo=c(73)*c(204)                                               
-               if(over.le.50000.d0) then                                             
+c 290.067 subd. 1(h): above the AGI threshold, cded, the credit is
+c the smaller of the federal credit and $600/$1,200 less 5% of the
+c excess
+               if(over.le.0.d0) then
                  chcr = alo
                else 
                  chcr=min(alo,max(0.d0,cmax(law,deps)-(.05*over)))

@@ -127,8 +127,9 @@ c  Social Security Benefits (taxable portion)
       if(law.ge.1988)agi = agi - c(79)                 
       
 c  EXEMPTIONS                                                                   
-c If you are a dependent on someone's federal return,                           
-c you should claim one exemption for yourself on your Georgia return.           
+c A federal dependent (d(105)=1) claims a Georgia personal
+c exemption even though d(7)=0. See 2022 IT-511, page 13.
+      filers=d(7)+d(105)
       if(law.le.1986) then                                                      
        exemp=d(7)*1500.d0+(d(8)+old)*xmp(law)                             
        if(law.le.1986.and.nfile.eq.3.and.d(8).gt.0)                          
@@ -138,14 +139,14 @@ c you should claim one exemption for yourself on your Georgia return.
       else if(law.ge.1994.and.law.le.1997) then                                 
        exemp=d(7)*1500.d0 + d(8)*xmp(law)                                 
       else if(law.ge.1998.and.law.le.2002) then                                 
-       exemp=xmp(law)*(d(7) + d(8))                                       
+       exemp=xmp(law)*(filers + d(8))
       else if(law.ge.2003.and.law.le.2012) then                                 
-       exemp=xmp(law)*d(7) + d(8)*3000.d0                                 
+       exemp=xmp(law)*filers + d(8)*3000.d0
       else if(in(law,2013,2022)) then                                                 
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-           exemp=xmp(law)*d(7) + d(8)*3000.d0                             
+           exemp=xmp(law)*filers + d(8)*3000.d0
         else                                                                    
-           exemp=3700.d0*d(7) + d(8)*3000.d0                              
+           exemp=3700.d0*filers + d(8)*3000.d0
         endif    
       elseif(law.eq.2023) then 
         if(mst.eq.1) then 
@@ -417,7 +418,8 @@ c the liability year's Form 500 line 16 (before credits), filing
 c status and earnings with those of the modeled year. Divide the
 c caps by flate because statax scales projected dollars back up.
       cap=250d0*d(7)
-      if(nfile.eq.3) cap=375d0
+c Separate filers retain d(3)=2 even when recoded as heads.
+      if(nfile.eq.3.and.d(3).ne.2d0) cap=375d0
 c HB 1302 excludes all claimed dependents (d(7)=0). HB 162,
 c HB 112 and HB 1000 allow dependents with earned income.
       hb1302=twn(taxbc,0d0,cap/flate)

@@ -134,10 +134,11 @@ c and farm income less the self-employment tax deduction
 c 2000+ expansion to include taxable pension and SS income
 c total earned income,taxable pensions,taxable SSB,self-employment inc
 c and farm income less the self-employment tax deduction
-        seihg = d(211) + d(212) + d(17) - d(216) -d(209)
-        seisg = d(214) + d(215) + d(216) - d(210)
-        seih = .9235*seihg
-        seis = .9235*seisg
+c M1MA line 2: Schedule SE line 3 (profit or loss, no 92.35% factor)
+c less the SE tax deduction, half of each spouse's SE tax (c(209),
+c c(210); d(209) and d(210) are dependent counts)
+        seih = d(211) + d(212) + d(17) - d(216) - .5d0*c(209)
+        seis = d(214) + d(215) + d(216) - .5d0*c(210)
         earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
         earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
         earn = min(earnh, earns)

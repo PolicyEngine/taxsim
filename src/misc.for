@@ -578,7 +578,9 @@ c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
             modagi = modagi - c(8)
          endif
       endif
-      semp = c(219)+c(220)
+c Use signed SE income as in law87. sstax excludes losses from
+c c(219) and c(220) when computing payroll tax.
+      semp = d(17)+d(211)+d(214)+d(212)+d(215)
       if(semp.lt.0) then 
          if(law.eq.1997) then 
             modagi = modagi - .5*semp                   

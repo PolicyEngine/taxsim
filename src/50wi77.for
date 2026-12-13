@@ -421,9 +421,10 @@ c
 c     AGI                                                                       
       agi=c(2)                                                             
       txp=d(7)                                                               
-c 2020 CARES Act                                                                
+c Schedule I restores the 2020 ARPA unemployment exclusion.
       if(law.eq.2020) agi = agi + d(82) - c(78)                         
-c 2021 unemplyment compensation subraction worksheet Sch SB                     
+      fagiwi = agi
+c Schedule SB unemployment compensation subtraction worksheet
       if(law.eq.2021) then                                                      
          xl5 = 12000.d0                                                          
          if(mst.eq.2) xl5 = 18000.d0                                             
@@ -435,8 +436,8 @@ c 2021 unemplyment compensation subraction worksheet Sch SB
          phas = 0.                                                                 
          if(mst.eq.2.or.mst.eq.5) phas = 18000.                                    
          if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.                        
-         if(d(82).gt.0.and.law.ne.2020) agi = agi - d(82) +                  
-     &       min(d(82),.5*max(0.0d0,c(2)-phas-c(79)-d(22)))           
+         if(d(82).gt.0) agi = agi - d(82) +
+     &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
       endif
 c different capital loss rules                                                  
       if(c(5).le.0.0d0) then                                               
@@ -1071,8 +1072,25 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c 1984-1985 Wisconsin EIC - 30% of federal EIC                                  
-      ieic = min(3,int(d(8)))
+c Form 1 uses the federal EIC qualifying child count.
+      if(law.ge.2019.and.law.le.2022) then
+         ieic = max(0,min(3,numlt(19,d)))
+      else
+         ieic = min(3,int(d(8)))
+      endif
+c For 2020, the Schedule I add-back can only reduce the federal
+c EIC through its phaseout. Use AGI before the SB subtraction.
+      eicfed = c(59)
+      if(law.eq.2020.and.d(82).gt.c(78).and.
+     &   eicfed.gt.0.d0.and.ieic.gt.0) then
+         mwi = int(d(7))
+         eicrate = rtless(law,min(3,int(d(203))))
+         eicstart = ymaxf(law,ieic,mwi)
+         eicmax = crmax(law,ieic,mwi)
+         eicpo = eicrate*max(0.d0,fagiwi-eicstart)
+         eicfed = min(eicfed,max(0.d0,eicmax-eicpo))
+      endif
+c 1984-1985 Wisconsin EIC - 30% of federal EIC
       if(law.eq.1984.or.law.eq.1985)  then                                      
          earncr=.3*c(59)                                                   
 c for 1989-1993 % depends on number of children                                 
@@ -1089,7 +1107,7 @@ c Only in 1994 Schedule EICW exists.
      &          earncr= max(0.0d0,earncr-.008*(max(agi,earned)-12570))          
                 if (mst.eq.3.or.mst.eq.6.or.d(105).gt.0.0d0)earncr=0.        
             elseif(law.ge.1995) then                                            
-                    earncr=.04*c(59)                                       
+                    earncr=.04*eicfed
             endif                                                               
          elseif(ieic.eq.2) then                                                 
 c the number of qualifying children = 2                                         
@@ -1105,7 +1123,7 @@ c the number of qualifying children = 2
             elseif(law.ge.1996.and.law.le.2010) then                            
                     earncr=.14*c(59)                                       
             elseif(law.ge.2011) then                                            
-                    earncr=.11*c(59)                                       
+                    earncr=.11*eicfed
             endif                                                               
          elseif(ieic.ge.3) then                                                 
 c the number of qualifying children = 3 and more                                
@@ -1121,7 +1139,7 @@ c the number of qualifying children = 3 and more
             elseif(law.ge.1996.and.law.le.2010) then                            
                     earncr=.43*c(59)                                       
             else                                                                
-                    earncr=.34*c(59)                                       
+                    earncr=.34*eicfed
             endif                                                               
          endif                                                                  
       endif                                                                     

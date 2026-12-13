@@ -1076,14 +1076,15 @@ c Phase-out indicator for Child Tax Credit
       precrd = 0.                                                               
       famcr = 0.                                                                
       xlin10 = max(0.0d0,taxbca-chcr-elder)                              
-      ideps = numlt(17,d)                                                     
-      ideps=d(208) 
+c d(208) holds dep17 or the count of children under 17 from ages.
+c With count inputs numlt(17,d) returns dep18, the EITC count.
+      ideps=d(208)
       chcmax=chmax(lawyr)                                                  
 
 c Form 8812
       x1=agi
       x3=x1
-      x4=numlt(17,d)
+      x4=ideps
       x5=x4*chcmax
       precrd=x5
       x7=500*(d(8)-x4)
@@ -1110,7 +1111,7 @@ c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
 c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
-         xb2=numlt(17,d)*1700
+         xb2=x4*1700
          xb3=earny
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)

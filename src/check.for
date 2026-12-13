@@ -1,7 +1,10 @@
 
       subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
       implicit double precision(a-h,o-z)
-      parameter(last=2026)
+c Last law year that TAXSIM accepts. PolicyEngine covers later years
+c (PolicyEngine/taxsim#46). The cccage/ctcage/eicage arrays in
+c taxsim.for end at 2025, so later years must not reach them.
+      parameter(last=2025)
       dimension x(nx),data(255)
       character(len=20) states(0:55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -74,7 +77,8 @@ c        endif
          write(*,*) 'TAXSIM: Bad value for mstat',data(2)
          ierr=3
       endif
-      if(lawyr.ge.1998) then
+c The dependent counts come from the age arrays, which end at last.
+      if(lawyr.ge.1998.and.lawyr.le.last) then
 c drf april 2023
          if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'

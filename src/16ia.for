@@ -202,12 +202,20 @@ c unemployment compensation
       endif
 c Federal tax (before refund credits, less AddMedTax,SETax,ctc,chcr) is a deduction
 c [Note: federal tax includes NIIT=c(173) & deds for ctc]
+c IA 1040 lines 27-31 (2021 Expanded Instr. pp.40-42): federal income
+c tax includes the NIIT (c(173)), which is not added back on line 28;
+c c(52) holds neither it nor the Additional Medicare tax c(180).
+c Line 27 (2021 p.39, 2022 p.39) does not add back refunds from the
+c refundable credits (2021 CTC, ACTC, EITC, ...), so only the
+c nonrefundable credits c(58) reduce the deduction.
       if(law.le.2022) then 
-         fedded=c(52)-c(81)-c(93)-c(180)
+         fedded=max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
           
 c Add! self employment tax
-      agi=agi+.5*c(175)
+c 2021-2022 IA 1040 line 17 subtracts the deductible part of SE tax,
+c as in federal AGI (2021, 2022 Expanded Instr. p.24): no add-back.
+      if(law.le.2020) agi=agi+.5*c(175)
 
 c Standard Deduction                                                            
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 

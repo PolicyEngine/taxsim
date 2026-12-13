@@ -72,7 +72,8 @@ c exlow from form PIT-1 line 14 instructions
      4           36667.0d0,55000.0d0,                                           
      5           36667.0d0,55000.0d0/                                           
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
-      data eicr/.08d0,11*.1d0,4*.2d0,2*.25d0,las*.25d0/                                     
+      data eicr/.08d0,11*.1d0,2*.17d0,2*.2d0,
+     &          2*.25d0,las*.25d0/
       data tab77m/  2000.0d0, 0.80d0,  4000.0d0, 1.0d0,  6000.0d0,              
      & 1.40d0,  8000.0d0, 1.80d0,                                               
      & 10000.0d0, 2.20d0, 12000.0d0, 2.60d0, 14000.0d0, 3.0d0,                  
@@ -855,42 +856,8 @@ c Since 2023 Child Tax Credit
       statax = statax-refcrd
       credit=refcrd                
 
-c https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf
-
-      rebate1=0
-      rebate2=0
-      rebate3=0
-      rebate4=0
-      if(law.eq.2020.and.earncr.gt.0.and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-             if(agi.le.31200) then 
-                rebate1=600
-             endif
-         else
-             if(agi.le.39000) then 
-                rebate1=600
-             endif
-         endif
-      endif
-c rebate 4 is from 7-2-7.7
-c rebate 3 is from 7-2-7.6
-      if(in(law,2021,2023).and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-            if(agi.lt.75000*d(7)) rebate2=250
-            rebate3=2*250
-            rebate4=500
-         else
-            if(agi.lt.150000) rebate2=500
-            rebate3=2*500
-            rebate4=1000
-         endif
-      endif
-      rebate1=rebatef(rebate1,law,2020,2021)
-      rebate2=rebatef(rebate2,law,2021,2022)
-      rebate3=rebatef(rebate3,law,2021,2023)
-      rebate4=rebatef(rebate4,law,2021,2023)
-      rebate=rebate1+rebate2+rebate3+rebate4
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       
@@ -1279,20 +1246,8 @@ c Since 2023 Child Tax Credit
       refcrd=earncr+pcred+ycred+chcr+ctc
       statax = statax-refcrd
       credit=refcrd                
-c https://www.tax.newmexico.gov/rebates/
-      rebate=0.d0
-      if(d(105).eq.0.d0) then 
-         if(agi.lt.75000*d(7)) then 
-            if(mst.eq.1.or.mst.eq.3) then 
-              rebate=500d0
-            else
-              rebate=1000d0
-            endif
-         endif
-      endif
-      rebate22=rebatef(rebate,law,2021,2022)
-      rebate=rebate22
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       

@@ -2201,8 +2201,8 @@ c line15
        elseif(law.ge.2023) then
           earncr=0d0
        endif
-c M1WFC / M1CWFC: separate filers without a qualifying child
-c cannot claim this credit. taxsim recodes parents to HOH.
+c M1WFC / M1CWFC follow 26 U.S.C. 32(d): TAXSIM assumes separate
+c filers did not live apart, so they cannot claim this credit.
       if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
       if(law.ge.1996) then 
         if(c(179).gt.dy(law)) earncr=0d0
@@ -2211,7 +2211,9 @@ c cannot claim this credit. taxsim recodes parents to HOH.
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
+c assumed not to live apart) gets no credit.
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=hy
          if(law.gt.2017) cdcy=c(2)
          if(cdcy.lt.cymax(law,deps)) then
@@ -2995,7 +2997,9 @@ c      if(extnd(30).eq.124) then
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
+c assumed not to live apart) gets no credit.
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=c(2)
          cost=0.                                                                
          if(cdcy.lt.cymax(deps,law)) then

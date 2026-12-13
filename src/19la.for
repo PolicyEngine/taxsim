@@ -549,7 +549,9 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa 
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
+         ymod = agi+.5*ssa
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
          xlin9 = max(0.0d0,ymod-ssexcl)
          xlin11 = max(0.0d0,xlin9 -                                         

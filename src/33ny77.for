@@ -1239,7 +1239,10 @@ c     1987-1988 the maximum tax on personl service income is replaced
 c     with an extra tax on unearned income                                      
       unytax = 0.                                                               
       if(law.eq.1987.or.law.eq.1988) then                                      
-        unearn=d(12)+d(14)+c(5)+d(82)                             
+c TSB-M-87(12)I: NYAGI less earned income, capital gain net income,
+c employer pensions, IRAs and alimony; rents and other property
+c income (d79) stay in
+        unearn=max(0d0,d(12)+d(14)+d(79)+d(82))
 c     unearned income also includes certain lump sum distributions, but         
 c       can't measure                                                           
         if(law.eq.1987)pcent=.03                                                

@@ -1,7 +1,8 @@
       subroutine mncred(d,c,law)                                        
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,lamn=2024,las=2)
-      common /fed/ zbrack(3,1987:last),exem(1987:last)                          
+c zbrack and exem are the federal functions in misc.for (a common
+c block /fed/ with these names, never filled, used to hide them)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -574,7 +575,8 @@ c To qualify for pcred you can't be claimed as a dependent by another taxpayer
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
       parameter (last=2024,lamn=2024,las=1)           
-      common /fed/ zbrack(3,1987:last),exem(1987:last)                          
+c zbrack and exem are the federal functions in misc.for (a common
+c block /fed/ with these names, never filled, used to hide them)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       
@@ -610,10 +612,22 @@ c and farm income less the self-employment tax deduction
 c 2000+ expansion to include taxable pension and SS income
 c total earned income,taxable pensions,taxable SSB,self-employment inc
 c and farm income less the self-employment tax deduction
-        seihg = d(211) + d(212) + d(17) - d(216) -d(209)
-        seisg = d(214) + d(215) + d(216) - d(210)
-        seih = .9235*seihg
-        seis = .9235*seisg
+c M1MA line 2: Schedule SE line 3 (profit or loss, no 92.35% factor)
+c less the SE tax deduction, half of each spouse's SE tax (c(209),
+c c(210); d(209) and d(210) are dependent counts). 2011-2012 use that
+c year's Schedule SE line 13, as the federal deduction does
+        sdh = .5d0*c(209)
+        sds = .5d0*c(210)
+        if(law.eq.2011.or.law.eq.2012) then
+          sdh = .5751d0*c(209)
+          sds = .5751d0*c(210)
+          if(c(209).gt..133d0*ssmax(law))
+     &       sdh = .5d0*c(209)+.133d0*.0751d0*ssmax(law)
+          if(c(210).gt..133d0*ssmax(law))
+     &       sds = .5d0*c(210)+.133d0*.0751d0*ssmax(law)
+        endif
+        seih = d(211) + d(212) + d(17) - d(216) - sdh
+        seis = d(214) + d(215) + d(216) - sds
         earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
         earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
         earn = min(earnh, earns)
@@ -934,7 +948,8 @@ c xyz table for years 1991-1998
       common/xcom/x(55)
       common/mrhc/mrh
       common/spec65c/spec65
-      common /fed/ zbrack(3,1987:last),exem(1987:last)                          
+c zbrack and exem are the federal functions in misc.for (a common
+c block /fed/ with these names, never filled, used to hide them)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1477,7 +1492,10 @@ c   Minnesota taxinc is the same if it had been calculated from Fed. taxinc
       if(law.ge.1987.and.law.le.2012) exemp=c(83)                          
       if(law.ge.2013) then                                                      
 c  exemptions before phaseout                                                   
-        if(law.le.2018) exemp = c(68)*exem(law)                            
+        if(law.le.2017) exemp = c(68)*exem(law)
+c 2018: Minnesota kept the pre-TCJA exemption ($4,150) after the
+c federal one fell to zero
+        if(law.eq.2018) exemp = c(68)*exem18(law)
 c 2019+ exemptions are only allowed for dependents                              
         if(law.ge.2019) exemp = exem18(law)*d(8)
 c  exemptions phaseout needs to be checked.                                                  

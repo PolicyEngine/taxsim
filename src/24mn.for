@@ -1905,6 +1905,10 @@ c the Minnesota Working Family Credit
 c 2019+ WFC does not depend of EIC eligiblity                                   
         base(1) = c(37)                                                    
         base(2) = c(2)                                                     
+c 1998-2001: the credit phases out on modified AGI, in the meaning of
+c IRC 32(c) (290.0671 subd. 1a; Laws 1998 c 389 art 6 s 8); from 2002
+c subd. 1a uses AGI (Laws 1Sp2001 c 5 art 10 s 8)
+        if(in(law,1998,2001)) base(2) = eicmagi(d,law)
 c 2020 Cares                                                                    
         if(law.eq.2020) base(2) = base(2) +d(82) - c(78)                
         if(law.eq.1998) then                                                    
@@ -1916,7 +1920,7 @@ c 2020 Cares
              if(base(i).lt.10000.)                                              
      &            workcr(i) = max(0.0d0,51. - .012* (base(i)-5600.))            
 95        continue                                                              
-          if(c(2).le.5570.) then                                           
+          if(base(2).le.5570.) then                                           
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -1933,7 +1937,7 @@ c 2020 Cares
              if(base(i).lt.26500.and.base(i).ge.14600.)                         
      &           workcr(i) = 568. - .048*(base(i)-14600.)                       
 96        continue                                                              
-          if(c(2).le.14560.) then                                          
+          if(base(2).le.14560.) then                                          
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -1950,7 +1954,7 @@ c 2020 Cares
              if(base(i).lt.30100.and.base(i).ge.17300)                          
      &            workcr(i) = 1127. - .088*(base(i)-17300.)                     
 97        continue                                                              
-          if(c(2).le.17280) then                                           
+          if(base(2).le.17280) then                                           
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2045,7 +2049,7 @@ c Taxpayer with no children
      &            * (base(i)-wfc00))                                            
              endif                                                              
 98        continue                                                              
-          if(c(2).le.wfc00) then                                           
+          if(base(2).le.wfc00) then                                           
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2071,7 +2075,7 @@ c Taxpayer with one child
      &   workcr(i) = max(0.0d0,fc1(law,2) - rwfc1(law,3)                        
      &            * (base(i)-wfc11))                                            
 99        continue                                                              
-          if(c(2).le.wfc11) then                                           
+          if(base(2).le.wfc11) then                                           
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2099,7 +2103,7 @@ c Taxpayer with two or more children
      &   workcr(i) = max(0.0d0,fc2(law,2) - rwfc2(law,3)                        
      &                      *(base(i)-wfc22))                                   
 100       continue                                                              
-          if(c(2).le.wfc22)then                                            
+          if(base(2).le.wfc22)then                                            
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    

@@ -563,34 +563,9 @@ c Indicator for EIC Phase-out
          ieic=min(ieic,3)
       endif
 
-c Modify AGI for losses.
-c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
-c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
-      modagi = c(2)
-      if(in(law,1996,2001)) then
-         if(c(6).lt.0.) then
-            modagi = modagi - c(6)
-         endif
-c Schedule E losses from estates, trusts and nonbusiness rents and
-c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
-c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
-c are business losses, at the percentage below.
-         sche = c(8)
-         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
-         if(sche.lt.0.) then
-            modagi = modagi - sche
-         endif
-c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
-c computed separately for sole proprietorships (signed SE income, as
-c in law87; sstax drops losses from c(219) and c(220)) and for other
-c businesses (32(c)(5)(B)(iv)).
-         blpct = .75d0
-         if(law.le.1997) blpct = .5d0
-         semp = d(17)+d(211)+d(214)+d(212)+d(215)
-         if(semp.lt.0) modagi = modagi - blpct*semp
-         if(int(extnd(86)).eq.0.and.d(213).lt.0)
-     &      modagi = modagi - blpct*d(213)
-      endif
+c Modified AGI for the phase-out (32(c)(5)); Minnesota's working
+c family credit uses the same measure for 1998-2001.
+      modagi = eicmagi(d,law)
 
 c EITC parameters     
       m=int(d(7))                
@@ -661,6 +636,44 @@ c age eligibility
          exem=exema(last)*xndxa(law)/xndxa(last)
       endif
 
+      return
+      end
+      double precision function eicmagi(d,law)
+c AGI modified for losses, as section 32(c)(5) defines it for the EITC
+c phase-out. Plain AGI outside 1996-2001.
+      implicit double precision (A-H,O-Z)
+      logical in
+      common /newshr/ c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255)
+c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
+c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
+      eicmagi = c(2)
+      if(in(law,1996,2001)) then
+         if(c(6).lt.0.) then
+            eicmagi = eicmagi - c(6)
+         endif
+c Schedule E losses from estates, trusts and nonbusiness rents and
+c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
+c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
+c are business losses, at the percentage below.
+         sche = c(8)
+         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
+         if(sche.lt.0.) then
+            eicmagi = eicmagi - sche
+         endif
+c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
+c computed separately for sole proprietorships (signed SE income, as
+c in law87; sstax drops losses from c(219) and c(220)) and for other
+c businesses (32(c)(5)(B)(iv)).
+         blpct = .75d0
+         if(law.le.1997) blpct = .5d0
+         semp = d(17)+d(211)+d(214)+d(212)+d(215)
+         if(semp.lt.0) eicmagi = eicmagi - blpct*semp
+         if(int(extnd(86)).eq.0.and.d(213).lt.0)
+     &      eicmagi = eicmagi - blpct*d(213)
+      endif
       return
       end
       subroutine test

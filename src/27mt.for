@@ -3,7 +3,7 @@ c guessed at 2024 values for tabt1,aifret,retlim,minst,st,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
-      namelist/mt27/cnonref,fitaxp,fitaxc,xitded
+      namelist/mt27/fitaxu,fitaxc,xitded
      &,exemph,exempw,yh,yw,exempd,exempdh,exempdw,taxyhs,taxyws,stdedh,
      & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
      & yaftw,age65ded,crdnon
@@ -25,7 +25,7 @@ c
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
-      logical in,cmbsep
+      logical cmbsep
       integer sep  
       dimension pcrdmaxa(1994:last)
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
@@ -283,24 +283,19 @@ c indexed to inflation, but not in the same way as the brackets
       if(law.ge.1981) stded = min(st(law)*txp,.2*max(.0d0,agi))
       if(law.ge.1996) stded = max(minst(law)*txp,stded)
 c Itemized Deduction                                                            
-c 2008 is different because of Federal Economic Stimulus Package                
       xitded=max(0.d0,c(30)-d(50))
-      fitaxu=max(0d0,c(52)-c(54))
+c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
+c Use federal tax after nonrefundable credits (taxaft in law87)
+c before EITC, refundable child credits and recovery rebates.
+c In law79 only the EITC is subtracted from that liability.
+      fitaxu=c(154)
+      if(law.lt.1987) fitaxu=max(0d0,c(1)+c(59))
       fitaxc=min(5000d0*d(7),fitaxu)
-      if(law.le.2004) then                                                      
-         xitded=xitded+max(.0d0,c(1))                                       
-      elseif(in(law,2005,2007).or.law.ge.2009) then                                                         
-         cnonref = c(54)
-         if(law.ne.2021) cnonref = cnonref+c(53)
-         fitaxp = max(0.d0,c(52)-cnonref)
-         fitaxp=max(0d0,c(1))
-         fitaxu=fitaxp
-         fitaxc=min(5000d0*d(7),fitaxp)
-         xitded = xitded+min(5.d3*d(7),fitaxp)
-      elseif(law.eq.2008) then                                                         
-         fitaxp=max(0.0d0,c(1)-600*d(7)-300*d(8))       
-         xitded=xitded+min(5000d0*d(7),fitaxp)
-      endif                                   
+      if(law.le.2004) then
+         xitded=xitded+fitaxu
+      else
+         xitded=xitded+fitaxc
+      endif
       if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017)) then                  
           xitemp = c(30)-d(50)                                          
           reduce = max(0d0,min(.8*xitemp,.03*(agi-phas92)))                              
@@ -405,7 +400,7 @@ c and federal AGI by column as in splitagi.
          xitdh=0.                                                                 
          xitdw=0.                                                                 
 c        allocate itemized deductions among spouses
-c        : allocate fitaxc in proportion to agih and agiw
+c        : allocate fitaxu in proportion to agih and agiw
          pagih = max(0.d0,agih)
          pagiw = max(0.d0,agiw)
          pagic = pagih+pagiw

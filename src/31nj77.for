@@ -194,38 +194,27 @@ c AGI
        ti=agi
 
 c Pension Exclusion
+c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       penmax=0d0
       if(law.le.2003)       penmax=penex99(mst,max(law,1999))
-      if(agi.lt.150000d0) then 
-         if(in(law,2004,2016)) penmax=penex99(mst,2003)
-         if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
-      endif
-      frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
+      if(in(law,2004,2016)) penmax=penex99(mst,2003)
+      if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
+c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
+c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
+      if(law.ge.2005.and.agi.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
-c A fraction is excluded, up to a maximum
-      penmax=penmax*frac
+c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
-         if(frac.lt.1) then
-            penmax=frac*pension
-            othmax=frac*(c(2)-c(79))
-         else
-            if(d(7).eq.2) then
-               penmax=100000
-               othmax=100000
-            else
-               penmax=75000
-               othmax=75000
-            endif
-         endif
          penex=min(penmax,pension)
-         unused=max(0d0,othmax-penex)
+         unused=max(0d0,penmax-penex)
          earned=d(11)
          do i=211,215
             earned=d(i)+earned
          enddo
-         agip=max(0d0,agi)
+c Only income not already excluded; NJ-1040 line 29 is not negative
+         agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 
            retoth=min(unused,agip)
          endif

@@ -15,7 +15,7 @@ c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       integer sep
       logical in,notax
       dimension d(255),c(255)
-      dimension penpoa(2,4,2),penex17(7)
+      dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
       dimension child22(2,6,2022:last)
       dimension chcr21(2,6)
@@ -39,9 +39,11 @@ c if so, enter $ in NJ1040 instructions
       data penex17/
      & 75000d0,100000d0,50000d0,2*75000d0,50000d0,75000d0/  
       
+c Columns: single/HoH/QW, joint, separate; 54A:6-10(b)(1)
       data penpoa/
      s 100.d3,1.d0,125.d3,.375d0,150.d3,.1875d0,1d20,0.d0,
-     m 100.d3,1.d0,125.d3,.500d0,150.d3,.2500d0,1d20,0.d0/
+     m 100.d3,1.d0,125.d3,.500d0,150.d3,.2500d0,1d20,0.d0,
+     p 100.d3,1.d0,125.d3,.250d0,150.d3,.1250d0,1d20,0.d0/
 
        data tab15/
 c Single
@@ -117,15 +119,20 @@ c AGI
          endif
       endif
       if(max(d(205),d(206)).ge.62) then
-         frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
+c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
+         ipo=max(1,int(d(7)))
+         if(sep.eq.2) ipo=3
+         frac=tablki(penpoa(1,1,ipo),4,agi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
+c Worksheet D line 1: the cap up to $100,000, else frac of line 27
          x1=frac*agi
-c         x1=retmax
-         x2=frac*pension
+         if(frac.ge.1d0) x1=retmax
+c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1)
+         x2=min(frac*pension,x1)
          x3=x1-x2
          if(agi.lt.150000) then 
-            penex=frac*pension
+            penex=x2
          else
             penex=0
          endif
@@ -137,7 +144,8 @@ c other retirement exclusion
             if(x4567.gt.3000) then 
                retoth=0
             else
-               retoth=x3
+c Only income not already excluded; NJ-1040 line 29 is not negative
+               retoth=min(x3,max(0d0,agi-penex))
             endif
          else
             retoth=0

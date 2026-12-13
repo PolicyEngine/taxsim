@@ -359,7 +359,10 @@ c          do 10 isgn=1,int(extnd(54))
                srate =100.d0*(snew - sold)/fdiff
             endif
             ftan  = comnew(72)
-            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
+c Stop once a perturbed pass gives plausible rates; the isgn=0 pass
+c is unperturbed and leaves frate and srate at 0
+            if(fdiff.ne.0d0.and.abs(frate).lt.100.and.abs(srate).lt.25)
+     &         goto 12
          endif
 10       continue
 12       continue

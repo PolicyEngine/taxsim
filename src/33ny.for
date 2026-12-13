@@ -1,3 +1,14 @@
+      subroutine nytax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      if(law.le.2021) then 
+         call nytax77(d,c,statax,law)
+      else
+         call nytax22(d,c,statax,law)
+      endif
+      c(74)=statax
+      return 
+      end
 
       subroutine nyctc18(d,c,law,ctc)
       implicit double precision(a-h,o-z)
@@ -88,18 +99,6 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       return
       end
       
-
-      subroutine nytax(d,c,statax,law)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      if(law.le.2021) then 
-         call nytax77(d,c,statax,law)
-      else
-         call nytax22(d,c,statax,law)
-      endif
-      c(74)=statax
-      return 
-      end
 
       subroutine nytax22(d,c,statax,law)
       implicit double precision(a-h,o-z)
@@ -321,8 +320,6 @@ c Taxable Income
       deduc=max(stded,xitded)
       taxinc=max(0d0,agi-deduc-exemp)
 c Tax Before Credits with Worksheets 1-16.
-      write(8,*)
-      write(8,*)' taxsimid=',d(100)
 c Married filing separately uses the single rate schedule and tax
 c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
@@ -487,6 +484,7 @@ c https://cnycentral.com/news/local/ny-inflation-refund-checks-how-much-you-coul
       
       refno=gcred+edcred
       refcrd=pcred+ctc+earncr+chcr+rebate
+      credit=refno+refcrd
       statax=max(0d0,taxbc-refno)-refcrd
       return
       end
@@ -624,7 +622,6 @@ c the rate of the bracket that holds taxable income
       x9=bai5*x8
       statax=progtax3+rba4+x9
       if(int(extnd(30)).eq.133) write(8,nml)
-      write(8,nml)
       return
       end
 

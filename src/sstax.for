@@ -71,9 +71,12 @@ c seg-income amount on se paychecks,sen-after .9235 haircut
             incr=2
          endif
          incr=1
+c Schedule SE lines 1a-3 combine every business's profit or loss, so
+c a loss in one offsets another's profit before the floor at zero
          do i=2,iext,incr
-            seg(k)=seg(k)+max(0.d0,d(j(i,k)))
+            seg(k)=seg(k)+d(j(i,k))
          enddo
+         seg(k)=max(0.d0,seg(k))
          do i=2,iext,incr
             if(extnd(88).gt.0) then            
                if(i.eq.2.and.k.eq.1.and.d(17).gt.400.or.
@@ -103,18 +106,13 @@ c         empo(k)=wgrto*wage(k)
          seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)
 
-c HINS
-         emph(k)=hrate(law)*wage(k)
-         if(sent+wage(k).lt.himax(law)) then 
-           txph(k)= hrate(law)*wage(k)
-           seh(k) =shrate(law)*sent
-         else
-           excess=sent+wage(k)-himax(law)
-           exctxp=min(excess,wage(k))
-           excse =excess-exctxp
-           txph(k)=hrate(law)*himax(law)
-           seh(k)=shrate(law)*(sent-excse)
-         endif
+c HINS: before 1994 HI had a wage base (himax): the OASDI base through
+c 1990, its own base 1991-93. Wages use it first, for both shares; SE
+c earnings are taxed only up to the base less the year's wages
+         wagh=min(wage(k),himax(law))
+         emph(k)=hrate(law)*wagh
+         txph(k)=hrate(law)*wagh
+         seh(k) =shrate(law)*min(sent,max(0d0,himax(law)-wage(k)))
          toth(k)=emph(k)+txph(k)+seh(k)
 c ADDMDX
 

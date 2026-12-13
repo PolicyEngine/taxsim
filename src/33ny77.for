@@ -635,16 +635,19 @@ c New York State AGI ----------------
 
 c Standard Deduction ----------------                                           
       if(law.le.1984) then                                                      
-        if(mst.eq.1)stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
-        if(mst.ne.1) then                                                       
-          stded=twn(stdr(law)*agi,stdm(law),stdmax(law))                        
-          stded=stded/sep                                                       
-        endif                                                                   
+          if(mst.eq.1.or.mst.eq.4) then 
+             stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
+          elseif(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then 
+             stded=twn(stdr(law)*agi,stdm(law),stdmax(law))                        
+             stded=stded/sep                                                       
+          endif                                                                   
       else if(law.ge.1985) then                                                 
         if(mst.eq.1.or.sep.eq.2) then                                           
            stded=stds(law)                                                      
         else if(mst.eq.4.or.mst.eq.7) then                                      
            stded=stdh(law)                                                      
+c no head of household amount before 1987: use the single amount
+           if(stded.eq.0d0) stded=stds(law)
         else                                                                    
            stded=stdm(law)                                                      
 c          if(law.ge.2001.and.sep.eq.2) stded=6500.                             
@@ -1237,8 +1240,11 @@ c     subtract the 'extra' tax on personal income over a certain level
 c     1987-1988 the maximum tax on personl service income is replaced           
 c     with an extra tax on unearned income                                      
       unytax = 0.                                                               
-      if(law.eq.1987.and.law.eq.1988) then                                      
-        unearn=d(12)+d(14)+c(5)+d(82)                             
+      if(law.eq.1987.or.law.eq.1988) then                                      
+c TSB-M-87(12)I: NYAGI less earned income, capital gain net income,
+c employer pensions, IRAs and alimony; rents and other property
+c income (d79) stay in
+        unearn=max(0d0,d(12)+d(14)+d(79)+d(82))
 c     unearned income also includes certain lump sum distributions, but         
 c       can't measure                                                           
         if(law.eq.1987)pcent=.03                                                
@@ -1503,7 +1509,7 @@ c Empire State child credit - refundable
          if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
       enddo
       if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(5,d)
+      numctc=numlt(17,d)-numlt(4,d)
       eschcr = 0.d0
       precrd=0d0                                                             
       cphase = 110000.d0/sep                                                    
@@ -1692,6 +1698,8 @@ c https://www.tax.ny.gov/pit/empire-child-credit-payments.htm
          rebate=0d0
       endif
       statax=statax-rebate
+c the rebate is in v40, as in nytax for 2022 and later
+      credit=credit+rebate
       return                                                                    
       end                                                                       
       subroutine nytax21(d,agi,taxinc,mst,statax)

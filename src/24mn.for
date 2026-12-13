@@ -1034,7 +1034,7 @@ c need actual 2024 values for phssb and ssb17
      4      615536d0,4806d0/                                  
 c 2022 guessed from ratio of top bracket to 2021                 
       data aif91/1.7815d0, 1.8115d0, 1.84d0 ,  1.8485d0, 1.8635d0,              
-     &           1.9050d0, 1.9465d0, 1.9785d0, 1.9985d0,2.116d0/                        
+     &           1.9005d0, 1.9465d0, 1.9785d0, 1.9985d0,2.116d0/                        
       data aif21/1.d0,1.0302d0,1.1741d0,1.18350d0/
       data stadd/1950.0d0,2000.0d0,2050.0d0/
 c 2022 worksheet for line 4 standard deduction limitation                                    
@@ -1499,24 +1499,29 @@ c federal one fell to zero
 c 2019+ exemptions are only allowed for dependents                              
         if(law.ge.2019) exemp = exem18(law)*d(8)
 c  exemptions phaseout needs to be checked.                                                  
+c Married filing separately (mst is 2 here) has half the joint
+c threshold and steps of $1,250; 290.0131 subd. 13
+        ms = int(d(2))
+        sepx = 1d0
+        if(ms.eq.3.or.ms.eq.6) sepx = 2d0
         if(law.le.2020) then  
-           ph13 = 100000.d0*aif91(law)/sep                                         
+           ph13 = 100000.d0*aif91(law)
            if(mst.eq.4.or.mst.eq.7) then                                           
                 ph13 = 1.25*100000.d0*aif91(law)                                   
-           else if(mst.eq.2.or.mst.eq.5.or.sep.eq.2) then                          
-                ph13 = 1.5*100000.d0*aif91(law)/sep                                
+           else if(mst.eq.2.or.mst.eq.5) then                          
+                ph13 = 1.5*100000.d0*aif91(law)/sepx
            endif                                                                   
 c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
         elseif(law.eq.2021) then
-           ph13 = filing(mst,199850.,299750.,249800.,149875.)
+           ph13 = filing(ms,199850.,299750.,249800.,149875.)
         elseif(law.eq.2022) then
-           ph13 = filing(mst,206050.,309050.,257550.,154525.)
+           ph13 = filing(ms,206050.,309050.,257550.,154525.)
         elseif(law.ge.2023) then
-           ph13 = filing(mst,220650.,330950.,275800.,165475.)
+           ph13 = filing(ms,220650.,330950.,275800.,165475.)
         endif
         phded = ph13                                                           
         excess = max(0.0d0,c(2)-ph13)                                      
-        ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))                             
+        ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sepx)))
         amphs =  ratio * exemp                                                  
         exemp = exemp - amphs                                                   
         if (d(105).gt.0.) exemp = 0.

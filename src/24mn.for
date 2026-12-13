@@ -942,15 +942,15 @@ c xyz table for years 1991-1998
       logical function mnwfca(d,law)
 c 290.0671 subd. 1(a), 2019-2022: with no qualifying child, a filer
 c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
-c s 10) or by meeting the federal section 32 age test, which in 2021
-c has no upper age
+c s 10). Minnesota's section 32 is the code as of 2018 (290.01
+c subd. 31; 290.0111 adopts no ARPA EIC change), whose 25-64 test
+c adds no one.
       implicit double precision(a-h,o-z)
       dimension d(255)
       integer law,lo,hi,nold,nyng
       lo=21
       if(law.ge.2021) lo=19
       hi=64
-      if(law.eq.2021) hi=999
       nold=int(d(205))
       nyng=int(d(206))
 c unknown ages count as eligible, as for the federal EIC and the

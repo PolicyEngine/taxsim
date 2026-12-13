@@ -117,7 +117,7 @@ c AGI
          endif
       endif
       if(max(d(205),d(206)).ge.62) then
-         frac=tablki(penpoa(1,1,int(d(7))),4,agi,d)
+         frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
          x1=frac*agi

@@ -200,7 +200,7 @@ c Pension Exclusion
          if(in(law,2004,2016)) penmax=penex99(mst,2003)
          if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
       endif
-      frac=tablki(penpoa(1,1,int(d(7))),4,agi,d)
+      frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
 
 c Retirement Income Exclusion
 c A fraction is excluded, up to a maximum

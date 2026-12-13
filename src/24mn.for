@@ -939,11 +939,30 @@ c xyz table for years 1991-1998
       stop
       end   
 
+      logical function mnwfca(d,law)
+c 290.0671 subd. 1(a), 2019-2022: with no qualifying child, a filer
+c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
+c s 10) or by meeting the federal section 32 age test, which in 2021
+c has no upper age
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      integer law,lo,hi,nold,nyng
+      lo=21
+      if(law.ge.2021) lo=19
+      hi=64
+      if(law.eq.2021) hi=999
+      nold=int(d(205))
+      nyng=int(d(206))
+      mnwfca=(nold.ge.lo.and.nold.le.hi).or.
+     &       (nyng.ge.lo.and.nyng.le.hi)
+      return
+      end
+
       subroutine mntax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
-      logical in,is1964
+      logical in,is1964,mnwfca
 
       common/xcom/x(55)
       common/mrhc/mrh
@@ -1978,13 +1997,7 @@ c starting 2023 no kids valid only for ages 19-64.
             if(mst.ne.2) wbase = w02(law2022) 
             work = max(0.0d0,work - .02*max(0.0d0,wmax-wbase))                  
 c           determine age eligiblity for MN WFC filers with no kids
-            nold = int(d(205))
-            noldelig = 0
-            if(nold.ge.19.and.nold.le.64) noldelig = 1
-            nyng = int(d(206))
-            nyngelig = 0
-            if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-            if(noldelig.eq.0.and.nyngelig.eq.0) work = 0.d0
+            if(.not.mnwfca(d,law)) work = 0.d0
          else if(nkid.eq.1) then                                               
             work = wf1(law2022)                                                     
             if(base(1).le.w11(law2022)) work = .0935*base(1)                        
@@ -2120,13 +2133,7 @@ c Taxpayer with two or more children
 
 c determine age eligiblity for MN WFC filers with no kids
           if(nkid.eq.0) then 
-             nold = int(d(205))
-             noldelig = 0
-             if(nold.ge.19.and.nold.le.64) noldelig = 1
-             nyng = int(d(206))
-             nyngelig = 0
-             if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-             if(noldelig.eq.0.and.nyngelig.eq.0) earncr = 0.d0
+             if(.not.mnwfca(d,law)) earncr = 0.d0
           endif
 c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
 c M1CWFC); unknown ages count as eligible, as for the federal EIC

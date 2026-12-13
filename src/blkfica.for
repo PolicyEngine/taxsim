@@ -19,12 +19,12 @@
      9   9e10 ,   9e10 ,   9e10 ,   9e10 ,   9e10 ,                             
      &   9e10 ,   9e10 ,   9e10 , 24* 9e10/                                     
 c                                                                               
-c  trate is the total tax rate (OASDI plus HI)                                  
+c  trate is the employee rate, OASDI plus HI; sstax charges the employer
+c  the same rate, except 2011-2012
 c  hrate is the HI rate                                                         
 c  note that in 1984, employer contribution was only 6.7%                       
-c  trate is the employee rate. 2011-2012: employee OASDI 4.2% (5.65% with
-c  HI), employer 6.2%, SE 10.4% (13.3% with HI); P.L. 111-312 sec. 601
-c  and P.L. 112-96 sec. 1001. sstax charges the employer 6.2% then
+c  2011-2012: employee OASDI 4.2% (5.65% with HI), employer 6.2%, SE
+c  10.4% (13.3% with HI); P.L. 111-312 sec. 601 and P.L. 112-96 sec. 1001
 c                                                                               
       data trate/                                                               
      6  .03000, .03000, .03125, .03625, .03625,                                 

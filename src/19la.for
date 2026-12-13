@@ -998,8 +998,9 @@ c Child care credit
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
-c Form 2441 lines 4-5: a loss from self-employment reduces earned income
-         seh=d(17)+d(211)+d(212)
+c Form 2441 lines 4-5 count each spouse's own self-employment loss.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew

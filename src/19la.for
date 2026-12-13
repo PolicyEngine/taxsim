@@ -87,7 +87,11 @@ c LA federal income tax deduction
       if(law.le.2021) then
          fedtax=c(52)+c(173)
          fedtax=c(01)+c(93)+c(59)+c(186)
-         fedtax=c(52)+c(70)+c(173)-(c(53)+d(34)+c(56))
+c 2021 IT-540 Line 9 worksheet: Form 1040 line 22 (tax plus AMT less
+c the nonrefundable credits c(58), incl. the credit for other
+c dependents; the 2021 child care credit is refundable and is not in
+c line 22) plus the NIIT c(173).
+         fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
       else
          fedtax=0d0
       endif
@@ -343,8 +347,9 @@ c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
       data almsep/                                                              
      &        66650.d0,    68500.d0,    70100.d0/                  
 c https://www.irs.gov/pub/irs-pdf/i6251.pdf line 4 instruction
+c 2025: Form 6251 (2025) instructions line 4, $900,350
       data amtsep/                                                              
-     4       875950.d0,   900500.d0,   920900.d0 /                               
+     4       875950.d0,   900350.d0,   920900.d0 /                               
 
       data amtage /16*14,2*18,10*24,9*0/                                        
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
@@ -414,7 +419,9 @@ c scorp losses are passive no material participaton
                           
       scorp=alosslim(d(79)+d(213),313000*d(7)*xndxa(lawyr)/xndxa(2025))
       scorp=d(213)
-      schede = d(74)+d(75)+d(76)+d(77)+d(78)+scorp            
+c otherprop d(79) is Schedule 1 line 5 income (Schedule E), as in
+c law87
+      schede = d(74)+d(75)+d(76)+d(77)+d(78)+d(79)+scorp
       rent = d(73)                                                           
       if(rent.ge.0) schede = schede+rent                                        
 c extnd(86) : use d(142) instead of schede                                   
@@ -435,6 +442,21 @@ c Form 461 Limitation on business losses
       else
          busallow=businc
          busdis=0
+      endif
+c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
+c part of the 461(l) excess business loss (Form 461 line 16) that
+c falls on the Schedule E losses in net investment income is not a
+c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
+c the excess in proportion to the Schedule E losses (each item) over
+c all business losses (each Schedule C and Schedule E item), as law87
+      eblnii=0
+      if(busdis.gt.0.and.extnd(86).eq.0) then
+         eblinv=max(0d0,-d(79))+max(0d0,-d(213))
+         eblbus=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
+     &         +max(0d0,-d(77))+max(0d0,-d(78))+eblinv
+     &         +max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &         +max(0d0,-d(21))
+         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
       endif
       d17 = d(17)+d(211)+d(214)+d(212)+d(215)
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
@@ -623,8 +645,10 @@ c and Personal property taxes are now capped at $10K on Sch A
       endif
       sttax=d(51)+max(d52,d(50))+d(54)
       salt=sttax 
+c Schedule A line 5e worksheet lines 5-10: the threshold is $500,000
+c ($250,000 if married filing separately), 164(b)(7)(B)(i)
       if(lawyr.ge.2025) then 
-         excess=twn(agix-500000d0,0d0,100000d0)
+         excess=twn(agix-500000d0/sepret,0d0,100000d0)
          po=excess*30000d0/100000d0
          stxlim=(saltlimf(lawyr)-po)/sepret
       else
@@ -663,7 +687,7 @@ c zbrst for state purposes
 
 c  Itemized Deductions
       if(d(105).gt.0) then 
-        zbr=max(0d0,min(zbr,max(zbrmina(law),earned+450)))
+        zbr=max(0d0,min(zbr,max(zbrmina(lawyr),earned+450)))
       endif
  
       excess=deduc-zbr
@@ -690,11 +714,26 @@ c Pass-Through Deduction (QBI)
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxin1-ptstrt)
-        perc   =min(1.d0,max(0.d0,ptexcs/50000.d0))
+c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
+c (d)(3); Form 8995-A Part III. $75,000 ($150,000 joint) for
+c 2026+, P.L. 119-21 sec. 70105(a)
+        ptrng  =50000.d0*max(1,int(d(7)))
+        if(lawyr.ge.2026) ptrng=75000.d0*max(1,int(d(7)))
+        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
         ptcapgn=max(0d0,min(glong,glong+gshort))
         ptlim  =max(0.d0,.2d0*(taxin1-addsen-(ptcapgn+d(12))))
 c        ptded  =.2d0*((ptsst)*(1.d0-perc)+ptbus-sen/2)
-        ptded  =.2d0*((ptsst-sen/2)*(1.d0-perc)+ptbus)
+c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
+c each spouse's SE tax by SE income between SSTB and other QBI,
+c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
+        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        sesst=0d0
+        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        sesst=sesst/2d0
+        sebus=sen/2d0-sesst
+        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
          
 c Taxinc
@@ -774,12 +813,18 @@ c https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-ye
 c                                                                               
 c  no regular tax, only amt                                                     
       almtax = 0.                                                               
-      excl = filing(mstat,85700.,133300.,85700.,66650.) 
-     & *xndx/xndxa(2024)
-
-c AMT Exclusion Base Phaseout                                                   
-      phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
-     & *xndx/xndxa(2024)                                                       
+c Form 6251 Exemption Worksheet lines 1 and 3 (exemption and the
+c start of its phase-out); Rev. Proc. 2023-34 and 2024-40 sec. 3.11.
+c Years after 2025 are indexed from 2025.
+      if(lawyr.eq.2024) then
+         excl = filing(mstat,85700.,133300.,85700.,66650.)
+         phase = filing(mstat,609350.,1218700.,609350.,609350.)
+      else
+         excl = filing(mstat,88100.,137000.,88100.,68500.)
+     &    *xndx/xndxa(2025)
+         phase = filing(mstat,626350.,1252700.,626350.,626350.)
+     &    *xndx/xndxa(2025)
+      endif
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
       xitamt = deducp - sttax                                              
@@ -821,7 +866,9 @@ c Exclusion Phase-out
       phaout = .25*max(0.0d0,alminy-phase)                                      
       exclnt = max(0.0d0,excl-phaout)                                           
       nagep = amtage(lawyr)                                                 
-      if(d(105).gt.0.0d0) then                                              
+c 59(j) limit for a child: 55(d)(4)(A)(iii) says 59(j) does not
+c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
+      if(d(105).gt.0.0d0.and.nagep.gt.0) then
           exclnt = max(0.0d0,min(exclnt,exds+earned))                          
       endif                                                                   
       alminc = max(0.0d0,alminy-exclnt)                                         
@@ -949,6 +996,11 @@ c Child care credit
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
+c Form 2441 lines 4-5: a loss from self-employment reduces earned income
+         seh=d(17)+d(211)+d(212)
+         sew=d(216)+d(214)+d(215)
+         if(seh.lt.0d0) earnh=d(85)+seh
+         if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
@@ -1051,7 +1103,10 @@ c Form 8812
          x12=max(0d0,x8-x11)
          x12yn=.true.
 c Credit limit worksheet
-         xa3=taxbc
+c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
+c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
+c line 3 = line 1 - line 2 (xlin10)
+         xa3=xlin10
          xb1=x12
          xb2=numlt(17,d)*1700
          xb3=earny
@@ -1288,10 +1343,13 @@ c      if(x12.le.taxbc) chcr1=0
       endif
       x20=.15*x19
       if(x4.ge.3) then 
-         x21=tfica
-         x22=0
+c Sch 8812 line 21: withheld social security and Medicare taxes;
+c line 22: Schedule 1 line 15, the deductible part of SE tax
+         x21=tfica-setax
+         x22=.5d0*setax
          x23=x21+x22
-         x24=0
+c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
+         x24=earncr
          x25=x23-x24
          x26=max(x20,x25)
          x27=min(x17,x26)
@@ -1360,7 +1418,9 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       if(agi.gt.thres) then                                                
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213))          
+c otherprop (rents, passive income) is net investment income, Form
+c 8960 line 4a, as in law87
+          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

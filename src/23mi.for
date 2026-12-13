@@ -495,7 +495,7 @@ c benefits up to from MI-1040 instructions
       dimension penpcta(2021:last)
       data penpcta/1,1,.25,.5,.75/
       data pended/                                                              
-     1  54404.0d0,56961.d0,61518d0,64840.0d0,las*65897/
+     1  54404.0d0,56961.d0,61518d0,64040.0d0,las*65897/
 c see page 3 of instructions for oldded
 c senior citizens born prior to 1946 MI-1040 instructions                               
       data oldded/
@@ -541,8 +541,9 @@ c fuelc3 is first line of table A in BOOK_MI-1040CR-7.pdf
 c     AGI               
 
 c Additions to income                                                           
+c Schedule 1 line 2: the federal deduction for self-employment tax
       secaded=c(213)/2
-      agi=c(2)+min(d(65),d(7)*50.)
+      agi=c(2)+secaded+min(d(65),d(7)*50.)
 
 c Social Security benefits are not taxable in Michigan 1984+                         
 c      ssben=c(79)
@@ -577,49 +578,41 @@ c Standard Deduction (3 tiers)
          stded = 0                              ! under 67: not ssagi
       endif
 
-      if(in(law,2021,2022)) then 
+c Retirement and pension subtraction, Form 4884 (key person = older
+c spouse). Born before 1946 (Section A): benefits up to pended.
+c 2021-2022: none for those born after 1945 (Tier 2/3 standard
+c deduction instead). 2023-2025 Worksheet 3.3 (Section D): 25% of
+c pended for born 1946-1958 (2023), 50% for 1946-1962 (2024), 75%
+c for 1946-1966 (2025); those who reached 67 take the larger of
+c this and the Tier 2/3 standard deduction (Worksheet 2).
+      ibyr=iobyr
+      penpct=0
+      if(ibyr.le.1945) then 
          penpct=1
       elseif(law.eq.2023) then 
-         if(in(ibyr,1953,1954)) penpct=.25
+         if(ibyr.le.1958) penpct=.25
       elseif(law.eq.2024) then 
-         if(in(ibyr,1953,1958)) penpct=.5
-      elseif(law.eq.2025) then 
-         if(in(ibyr,1953,1962)) penpct=.75
+         if(ibyr.le.1962) penpct=.5
+      elseif(law.ge.2025) then 
+         if(ibyr.le.1966) penpct=.75
       endif
       penlim=penpct*pended(law)*d(7)
-      if(ibyr.le.1945) then 
-          penex=min(penlim,pension)
-      elseif(ibyr.le.1952) then 
-          if(law.le.2022) then
-             if(ioage.le.66) then  
-                penex=20000*d(7)
-             else
-                penex=stded
-             endif
-          else
-             penex=min(penlim,pension)
-          endif
-      else
-          if(law.le.2022) then 
-             if(ioage.le.66) then
-                penex=0
-             else
-                penex=stded
-             endif
-          else
-             penex=max(penlim,pension)
-          endif
-      endif                    
+      penex=min(penlim,pension)
 c      call miretsub(law,pension,ioage,subtr)
 c      subtr=subtr*d(7)      
 
       subtr = max(stded, penex)    ! "claim the most beneficial subtraction"
 
+c Schedule 1 dividend/interest/capital gains deduction for those born
+c before 1946 (line 26 in 2021, line 28 in 2024). Worksheet: limit
+c (single, doubled on a joint return) less the pension subtraction
+c and the amount used for the federal elderly credit; the deduction
+c is the smaller of that and the interest, dividends and gains, and
+c is added to the pension subtraction.
       if(iobyr.lt.1946) then 
-         if(oldded(law).gt.subtr) then 
-            capinc=d(12)+d(14)+c(6)
-            subtr=min(capinc,oldded(law))
-         endif
+         capinc=d(12)+d(14)+c(6)
+         divlim=max(0d0,oldded(law)*d(7)-subtr-c(54)/0.15d0)
+         subtr=subtr+max(0d0,min(capinc,divlim))
       endif
 c      subtr=subtr+c(79)
 c  Computation of Taxable Income and Tax
@@ -636,7 +629,11 @@ c  regular property tax credit is refundable
       pcred=0.                                                                  
 c Non-negative total household resources
       busloss=-min(0d0,d(17))
-      hy = max(0.d0,d(159)+busloss)
+c MI-1040CR-7 line 24 (also MI-1040CR): net capital gains and losses,
+c losses not over $3,000 ($1,500 married filing separately). d(159)
+c leaves losses out.
+      caplos=max(-3000d0/sep,min(0d0,d(68)+d(70)))
+      hy = max(0.d0,d(159)+busloss+caplos)
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
 c percentage for 2012+ for senior claimants                                     

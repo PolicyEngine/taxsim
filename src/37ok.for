@@ -291,6 +291,9 @@ c     Deductions
       elseif(law.ge.2007) then                                                  
         if(mst.eq.4.or.mst.eq.7) then                                           
           stded = ded(1,law)                                                    
+        elseif(law.ge.2018.and.d(105).gt.0.d0) then
+c Form 511, line 10: dependents get the full single deduction.
+          stded = ded(2,law)
         else                                                                    
           stded = ded(2,law)*d(7)                                            
         endif                                                                   
@@ -626,6 +629,9 @@ c Exemptions
 c     Deductions                                                                
       if(mst.eq.4.or.mst.eq.7) then                                           
          stded = ded(1,law)                                                    
+      elseif(d(105).gt.0.d0) then
+c Form 511, line 10: dependents get the full single deduction.
+         stded = ded(2,law)
       else                                                                    
          stded = ded(2,law)*d(7)                                            
       endif                                                                   

@@ -119,11 +119,11 @@ mttax24	27mt.for
 mttax77	27mt.for
 netax	28ne.for
 netax24	28ne.for
-netax77	28ne.for
+netax77	28ne77.for
 nhtax	30nh.for
 njtax	31nj.for
 njtax21	31nj.for
-njtax77	31nj.for
+njtax77	31nj77.for
 nmtax	32nm.for
 nmtax22	32nm.for
 nmtax77	32nm.for
@@ -134,6 +134,7 @@ nyminus	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
+pnycdc	33ny.for
 nytax21	33ny77.for
 nytax22x	33ny77.for
 nytax23	33ny77.for

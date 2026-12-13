@@ -560,7 +560,9 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
      &    chld = d(208)*ctc95(law)                                           
         endif
-        child=min(statax,child)                                                                   
+c The credit is nonrefundable. (child is the child care limit table;
+c assigning it here capped every year's limit at this row's tax.)
+        chld=min(statax,chld)
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
       endif                                                                     

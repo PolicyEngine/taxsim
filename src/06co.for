@@ -10,6 +10,8 @@ c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+c mrh is 1 under option 30 (set in taxsim.for), as in the other states
+      common/mrhc/mrh
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,

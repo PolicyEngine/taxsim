@@ -5,10 +5,15 @@ the paths where a local variable was once read before it was set:
 retirees with pensions and social security, joint returns with
 self-employment income, families with children, itemizers.
 
-Usage: python tools/uninit_grid.py > build/uninit-grid.csv
+Usage: python tools/uninit_grid.py [--order forward|reverse|shuffle]
+           > build/uninit-grid.csv
+The same rows in another order test that no row depends on the rows
+before it.
 """
 
+import argparse
 import csv
+import random
 import sys
 
 COLUMNS = [
@@ -47,8 +52,11 @@ HOUSEHOLDS = [
 
 
 def main():
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(COLUMNS)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--order", choices=["forward", "reverse", "shuffle"],
+                        default="forward")
+    order = parser.parse_args().order
+    rows = []
     taxsimid = 0
     for year in range(1977, 2026):
         for state in range(1, 52):
@@ -57,7 +65,14 @@ def main():
                 row = dict.fromkeys(COLUMNS, 0)
                 row.update(household, taxsimid=taxsimid, year=year,
                            state=state, idtl=2)
-                writer.writerow([row[c] for c in COLUMNS])
+                rows.append([row[c] for c in COLUMNS])
+    if order == "reverse":
+        rows.reverse()
+    elif order == "shuffle":
+        random.Random(0).shuffle(rows)
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(COLUMNS)
+    writer.writerows(rows)
 
 
 if __name__ == "__main__":

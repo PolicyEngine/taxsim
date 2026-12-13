@@ -1,8 +1,5 @@
       function numlt(iage,d)
 c returns number of dependents with ageN.lt.iage
-c if all ages are zero, return number eligible
-c for EIC, recalling that that may be depx if
-c dep18 is unspecified in input file.
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/xcom/t(55)
@@ -16,19 +13,24 @@ c age variables available
          do i=43,52
             if(t(i).gt.0.and.t(i).lt.iage) numlt=numlt+1
          enddo
-c depNN variables available
-      elseif(depvars) then 
-         if(iage.lt.6) then 
+c Treat dep6, dep13 and dep17 as counts below those ages.
+c Missing columns read as zero, including dep6. Counts based on
+c a different eligibility age (e.g. the 2021 CTC) cannot be split.
+c For intervening cutoffs keep using the next available count,
+c e.g. dep6 for under 3 or 4, and dep13 for under 7 or 12.
+      elseif(depvars) then
+         if(iage.le.6) then
             numlt=int(d(210))
-         elseif(iage.lt.13) then 
+         elseif(iage.le.13) then
             numlt=int(d(207))
-         elseif(iage.lt.17) then 
+         elseif(iage.le.17) then
             numlt=int(d(208))
-         elseif(iage.lt.18) then 
-            numlt=int(d(8)-d(209)) 
-         elseif(iage.le.19) then 
+c dep18 is the EIC count through age 18. It cannot separate
+c ages 17 and 18, so keep using it for both cutoffs.
+         elseif(iage.le.19) then
             numlt=int(d(203))
          else
+c No finer breakdown of older dependents is available.
             numlt=d(8)
          endif
 c no age information

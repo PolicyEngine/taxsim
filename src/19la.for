@@ -9,6 +9,33 @@
       return
       end
 
+c R.S. 47:101(A)(1) exempts federal nonfilers from Louisiana tax.
+c Apply IRS Pub. 501, Tables 1-2, to nonblind singles under 65 with
+c only wages and taxable interest. Other income can require filing.
+      logical function la_nonfiler(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      la_nonfiler=.false.
+      if(law.lt.2018.or.law.gt.2025) return
+      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
+      if(min(d(11),d(14)).lt.0d0) return
+      if(any(d(17:24).ne.0d0).or.any(d(211:216).ne.0d0)) return
+      if(any(d((/41,68,70,72,79,82,91/)).ne.0d0)) return
+c taxsim.for adds .001 to dividends even when none were received.
+      if(d(12).ne.0.001d0) return
+      gross=d(11)+d(14)
+c Use the federal standard deduction before forced itemization.
+c law87 saves it in zbrst. law24 applies the dependent cap to zbr.
+      threshold=c(177)
+      if(law.ge.2024) threshold=c(3)
+      if(d(105).gt.0d0) then
+         la_nonfiler=gross.le.threshold
+      else
+         la_nonfiler=gross.lt.threshold
+      endif
+      return
+      end
+
       subroutine latax21(d,c,statax,law)
       implicit double precision (a-h,o-z)
       parameter(last=2025,las=1)
@@ -23,7 +50,7 @@
       namelist/la19b/agi,subtr,penexc,ftadd,ftadd1,ftadd2,taxinc
       namelist/la19a/exc,taxinc,
      & aa,ab,ac1,ac2,ac3,ad,ae,af,aft,ag,agt,ah,aht,taxbc,tax1,tax2,tax3
-      logical in
+      logical in,la_nonfiler
       dimension d(255),c(255)
       dimension xmpt(2021:last),xmpd(2021:last),xmpeld(2021:last)
       dimension tab21(2,3,2021:2024)
@@ -78,11 +105,6 @@ c Excess Itemized Deductions
          xitded=max(0d0,c(20)-zbrack(nfile,law)/sep)
       endif
 
-c Exemptions
-      exemp=xmpt(law)*d(7)+xmpd(law)*(d(8)+d(9))
-      if(int(d(2)).eq.4) exemp=exemp+4500d0
-
-
 c LA federal income tax deduction
       if(law.le.2021) then
          fedtax=c(52)+c(173)
@@ -128,7 +150,7 @@ c Tax Table Income Income
       else
          stded=12500
          if(mst.eq.2.or.mst.eq.4) stded=stded*2
-         taxinc=agi-stded
+         taxinc=max(0d0,agi-stded)
       endif
       if(int(extnd(30)).eq.119) write(*,la19b)
 
@@ -136,36 +158,39 @@ c Tax Table Tax from Form 540B Tax Computation Worksheet
 c https://www.revenue.louisiana.gov/taxforms/6935(11_02)F.pdf
 c From form IT-540b Non-Resident Tax
       if(law.le.2024) then
+c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
+c Apply the combined allowance against the lowest bracket.
+         units=max(1d0,d(7))
          aa=taxinc
-         ab=min(tab21(1,1,law)*d(7),aa)
-         if(d(2).eq.4) then
-            ac1=9000
-         else
-            ac1=4500*d(7)
-         endif
-         ac2=(d(8)+d(9))*1000
+         ab=min(tab21(1,1,law)*units,aa)
+         ac1=xmpt(law)*units
+         if(mst.eq.4) ac1=2*xmpt(law)
+         ac2=xmpd(law)*(d(8)+d(9))
          ac3=ac1+ac2
+         exemp=ac3
          ad=1
          ae=ac3*ad
          af=ab-ae
          aft=af*tab21(2,1,law)/100d0
          if(aa-ab.gt.0d0) then 
-            ag=min(aa-ab,(tab21(1,2,law)-tab21(1,1,law))*d(7))
+            ag=min(aa-ab,(tab21(1,2,law)-tab21(1,1,law))*units)
             agt=ag*tab21(2,2,law)/100d0
          else
             agt=0
          endif
-         if(aa-tab21(1,2,law)*d(7).gt.0d0) then 
-            ah=aa-tab21(1,2,law)*d(7)
+         if(aa-tab21(1,2,law)*units.gt.0d0) then
+            ah=aa-tab21(1,2,law)*units
             aht=ah*tab21(2,3,law)/100d0
          else
             aht=0
          endif
-         taxbc=aft+agt+aht
+         taxbc=max(0d0,aft+agt+aht)
          if(int(extnd(30)).eq.119) write(*,la19a)
       else
+         exemp=0d0
          taxbc=.03*taxinc
       endif
+      if(la_nonfiler(d,c,law)) taxbc=0d0
 
 c Nonrefundable Credits
       agip=max(c(2)-.02,0d0)

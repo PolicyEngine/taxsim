@@ -686,12 +686,18 @@ c Child Care Cpmtribution Wprksheet IN-111
 c https://tax.vermont.gov/business/child-care-contribution
 c Worksheet line 1 is Schedule SE line 6 (c219+c220); 2024 line 4
 c excludes half for income earned before July 1, 2024.
+c The base is each person's self-employment income under 26 USC 1402
+c (32 VSA 10552(5)), which excludes net earnings under $400.
+      secc1=c(219)
+      secc2=c(220)
+      if(secc1.lt.400d0) secc1=0d0
+      if(secc2.lt.400d0) secc2=0d0
       if(law.le.2023) then 
           ccsecon=0d0
       elseif(law.eq.2024) then 
-          ccsecon=max(0d0,.5d0*.0011d0*(c(219)+c(220)))
+          ccsecon=max(0d0,.5d0*.0011d0*(secc1+secc2))
       elseif(law.ge.2025) then
-          ccsecon=max(0d0,.0011d0*(c(219)+c(220)))
+          ccsecon=max(0d0,.0011d0*(secc1+secc2))
       endif
 
       credit=contr

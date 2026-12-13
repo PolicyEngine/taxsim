@@ -127,8 +127,9 @@ c  Social Security Benefits (taxable portion)
       if(law.ge.1988)agi = agi - c(79)                 
       
 c  EXEMPTIONS                                                                   
-c If you are a dependent on someone's federal return,                           
-c you should claim one exemption for yourself on your Georgia return.           
+c A federal dependent (d(105)=1) claims a Georgia personal
+c exemption even though d(7)=0. See 2022 IT-511, page 13.
+      filers=d(7)+d(105)
       if(law.le.1986) then                                                      
        exemp=d(7)*1500.d0+(d(8)+old)*xmp(law)                             
        if(law.le.1986.and.nfile.eq.3.and.d(8).gt.0)                          
@@ -138,14 +139,14 @@ c you should claim one exemption for yourself on your Georgia return.
       else if(law.ge.1994.and.law.le.1997) then                                 
        exemp=d(7)*1500.d0 + d(8)*xmp(law)                                 
       else if(law.ge.1998.and.law.le.2002) then                                 
-       exemp=xmp(law)*(d(7) + d(8))                                       
+       exemp=xmp(law)*(filers + d(8))
       else if(law.ge.2003.and.law.le.2012) then                                 
-       exemp=xmp(law)*d(7) + d(8)*3000.d0                                 
+       exemp=xmp(law)*filers + d(8)*3000.d0
       else if(in(law,2013,2022)) then                                                 
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-           exemp=xmp(law)*d(7) + d(8)*3000.d0                             
+           exemp=xmp(law)*filers + d(8)*3000.d0
         else                                                                    
-           exemp=3700.d0*d(7) + d(8)*3000.d0                              
+           exemp=3700.d0*filers + d(8)*3000.d0
         endif    
       elseif(law.eq.2023) then 
         if(mst.eq.1) then 
@@ -265,34 +266,23 @@ c Georgia Resident Itemizer Tax Credit
         statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
       endif                                                                     
       credit = chcr + solar + ycred +gritc
-      if(law.ge.2020.and.taxbc.gt.0d0) then 
-         reb=250d0*d(7)
-         if(nfile.eq.3) reb=375d0
-         rebate=twn(taxbc,0d0,reb)
-         if(    in(law,2021,2022)) then
-            rebate=rebatef(rebate,law,2021,2022)
-         elseif(in(law,2022,2023)) then 
-            rebate=rebatef(rebate,law,2022,2023)
-         elseif(in(law,2023,2024)) then
-            rebate=rebatef(rebate,law,2023,2024)
-         else
-            rebate=0d0
-         endif
+      if(law.ge.2021.and.taxbc.gt.0d0) then
+         rebate=gasurplus(d,c,nfile,taxbc,law,1d0)
          statax=statax-rebate
       endif
       return                                                                    
       end                                                                       
-      subroutine gatax(d,c,statax,law)
+      subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       if(law.le.2023) then
          call gatax77(d,c,statax,law)
       else
-         call gatax24(d,c,statax,law)
+         call gatax24(d,c,statax,law,lawyr,flate)
       endif
       return
       end
-      subroutine gatax24(d,c,statax,law)                                  
+      subroutine gatax24(d,c,statax,law,lawyr,flate)
       implicit double precision (A-H,O-Z)                                       
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       parameter(last=2025,las=1)
@@ -412,17 +402,34 @@ c Georgia Resident Itemizer Tax Credit
 
 c Credits
       credit = chcr + solar + ycred +gritc
-      if(statax.gt.0d0) then 
-         reb=250d0*d(7)
-         if(nfile.eq.3) reb=375d0
-         rebate=twn(taxbc,0d0,reb)
-         if(law.ge.2024) then
-            rebate=rebatef(rebate,law,2023,2024)
-         else
-            rebate=0d0
-         endif
+      if(taxbc.gt.0d0) then
+         rebate=gasurplus(d,c,nfile,taxbc,lawyr,flate)
          statax=statax-rebate
       endif
       if(int(extnd(30)).eq.111) write(*,ga11)
       return                                                                    
       end                                                                       
+
+      double precision function gasurplus(d,c,nfile,taxbc,law,flate)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+c Georgia Code 48-7-20.1 through 20.4. A single return approximates
+c the liability year's Form 500 line 16 (before credits), filing
+c status and earnings with those of the modeled year. Divide the
+c caps by flate because statax scales projected dollars back up.
+      cap=250d0*d(7)
+c Separate filers retain d(3)=2 even when recoded as heads.
+      if(nfile.eq.3.and.d(3).ne.2d0) cap=375d0
+c HB 1302 excludes all claimed dependents (d(7)=0). HB 162,
+c HB 112 and HB 1000 allow dependents with earned income.
+      hb1302=twn(taxbc,0d0,cap/flate)
+      if(d(105).gt.0d0.and.c(205).gt.0d0) cap=250d0
+      base=twn(taxbc,0d0,cap/flate)
+c Book in the payment year by default. Option 27=1 uses the second
+c required return year. Liability years are 2020, 2021, 2023, 2024.
+      gasurplus=rebatef(hb1302,law,2021,2022)
+     &         +rebatef(base,law,2022,2023)
+     &         +rebatef(base,law,2024,2025)
+     &         +rebatef(base,law,2025,2026)
+      return
+      end

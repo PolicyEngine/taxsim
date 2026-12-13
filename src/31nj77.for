@@ -7,7 +7,6 @@ c 2025 guessed at retmaxa
       logical in,notax,elig,eicunder25
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
-      dimension penpoa(2,4,2)
       dimension taxnoa(1993:2001)
       dimension tab7790(2,3),tab91(2,6,2),tab9103(2,6,2)
       dimension rate(6,2,1993:1996)
@@ -48,10 +47,6 @@ c 2025 guessed at retmaxa
       data tabrnt/
      & 20000d0,1750d0,50000d0,1400d0,1.d20,1000d0/
      
-      data penpoa/
-     s 100.d3,1.d0,125.d3,.375d0,150.d3,.1875d0,1d20,0.d0,
-     m 100.d3,1.d0,125.d3,.500d0,150.d3,.2500d0,1d20,0.d0/
-
       data taxnoa/3000d0,5*7500d0,3*10000d0/
  
       data tab7790/20000.d0,2.0d0,50000.d0,2.5d0,1.e20, .0d0/
@@ -191,38 +186,27 @@ c AGI
        ti=agi
 
 c Pension Exclusion
+c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       penmax=0d0
       if(law.le.2003)       penmax=penex99(mst,max(law,1999))
-      if(agi.lt.150000d0) then 
-         if(in(law,2004,2016)) penmax=penex99(mst,2003)
-         if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
-      endif
-      frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
+      if(in(law,2004,2016)) penmax=penex99(mst,2003)
+      if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
+c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
+c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
+      if(law.ge.2005.and.agi.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
-c A fraction is excluded, up to a maximum
-      penmax=penmax*frac
+c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
-         if(frac.lt.1) then
-            penmax=frac*pension
-            othmax=frac*(c(2)-c(79))
-         else
-            if(d(7).eq.2) then
-               penmax=100000
-               othmax=100000
-            else
-               penmax=75000
-               othmax=75000
-            endif
-         endif
          penex=min(penmax,pension)
-         unused=max(0d0,othmax-penex)
+         unused=max(0d0,penmax-penex)
          earned=d(11)
          do i=211,215
             earned=d(i)+earned
          enddo
-         agip=max(0d0,agi)
+c Only income not already excluded; NJ-1040 line 29 is not negative
+         agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 
            retoth=min(unused,agip)
          endif

@@ -87,6 +87,7 @@ c in 2019 tax rate was reduced
      &                1.e20, .0d0/                                              
       data xmp/2*10.0d0,11.0d0,12.0d0,13.0d0,14.0d0,12*15.0d0,                  
      &        27*40.0d0,40.d0/                                                        
+      parameter (aif20=1.638d0)
       data aif/                                                                 
      &         2*1.0d0  , 8*1.023d0, 2*1.0d0, 1.016d0, 1.038d0,                 
      &         4*1.060d0,   1.068d0, 1.089d0, 1.112d0, 1.136d0,                 
@@ -94,7 +95,7 @@ c in 2019 tax rate was reduced
      &           1.242d0,   1.269d0, 1.30d0 , 1.343d0, 1.379d0,                 
      &           1.407d0,   1.428d0, 1.439d0, 1.469d0, 1.494d0,                 
      &           1.515d0,   1.539d0, 1.554d0, 1.573d0, 1.598d0,                 
-     &           1.638d0,   1.638d0, 1.676d0, 1.743d0/                                   
+     &           1.638d0,     aif20, 1.676d0, 1.743d0/
       data stnd/ 2*.10d0,    8*.150d0,  35*1.0d0,1.d0,  
      s         2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,          
      i           1310.0d0,   1330.0d0,   1340.0d0, 1360.0d0, 1380.0d0,          
@@ -119,7 +120,9 @@ c y levels for other and single filers which exempt them from taxes
      & 29*13500.0d0,13500.d0/                                                      
 c only income brackets and a pnsion exclusion are indexed pre-1987.             
 c indexing is contingent on a general fund surplus.
-      if(mrh.eq.1) aif(2020)=1.666d0                             
+c DATA is saved between calls. Restore the default 2020 index
+c when this return does not request option 30.
+      aif(2020)=merge(1.666d0,aif20,mrh.eq.1)
       xlin3 = 0.                                                                
       xlin5 = 0.                                                                
       rt = 0.                                                                   

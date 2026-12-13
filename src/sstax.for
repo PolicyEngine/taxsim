@@ -102,6 +102,9 @@ c OASDI
 c         empo(k)=wgrto*wage(k)
          txpo(k)=wgrto*min(ssmax(jlaw),wage(k))
          empo(k)=txpo(k)
+c 2011-2012: the payroll tax holiday cut only the employee's OASDI rate
+         if(law.eq.2011.or.law.eq.2012)
+     &      empo(k)=.062d0*min(ssmax(jlaw),wage(k))
          headroom=max(0d0,ssmax(jlaw)-wage(k))
          seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)

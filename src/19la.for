@@ -549,8 +549,8 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-c 86(b)(2): modified AGI adds only tax-exempt interest (no input) to AGI,
-c not nontaxable transfers (d(41))
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
          xlin9 = max(0.0d0,ymod-ssexcl)

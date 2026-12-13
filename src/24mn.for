@@ -592,7 +592,8 @@ c  start of earn arrays
 c  start of taxinc arrays  (M1MA Marriage Credit Table for Line 8)                                                    
       data ceil/ 25000.d0,  25680.d0,  26480.d0,2*28000.d0,29000.d0,            
      &  30000.d0,31000.d0,2*32000.d0,3*34000.d0,  35000.d0,36000.d0,            
-     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,40000d0,44000.d0,
+c M1MA line 7: 2022 $42,000, 2023 $44,000
+     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,42000d0,44000.d0,
      4 las*44000.d0/                                
 c Maximum of marriage credit                                                    
       data crmax1/  261.d0,  268.d0,276.d0,285.d0,290.d0,296.d0,303.d0,         
@@ -1860,7 +1861,11 @@ c        ndx=nint(min(law-1976.,4.0d0))
       credit=credit+crlow
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2021 $12,525), so pass that deduction for 2019+
+      stmfj = stded
+      if(law.ge.2019) stmfj = stnd(law,2)
+      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stmfj) 
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.
@@ -2496,8 +2501,11 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-01/m1pr_inst_21.pdf
 c Table for Renter's worksheet step
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/renter-schedule-24.pdf
 c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted-amounts-ty-2024.pdf
-      dimension rntdepa(0:5)
-      data rntdepa/0,7070,13635,19695,25250,30300/
+c Schedule M1RENT line 7 dependent subtraction (2025: M1RENT
+c instructions, line 7 table)
+      dimension rntdepa(0:5,2024:last)
+      data rntdepa/0,7070,13635,19695,25250,30300,
+     &             0,7280,14040,20280,26000,31200/
       dimension rntagea(2024:last)
       data rntagea/5050,5200/
       dimension rntcra(4,23,2024:last),rnta(2,23)
@@ -2797,7 +2805,9 @@ c credit for elderly and disabled
 
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2024 $14,575, 2025 $14,950)
+      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stnd(law,2)) 
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
 c Form M1 line 12: table tax (line 10) plus AMT (line 11)
       statax = statax + almtax
@@ -2990,7 +3000,7 @@ c Renter's Tax Credit
          else
             rntage=0
          endif
-         rntdep=rntdepa(min(5,int(d(8))))
+         rntdep=rntdepa(min(5,int(d(8))),law)
          step2=max(0d0,c(2))-rntdep-rntage
          do ii=1,23
             rnta(1,ii)=rntcra(1,ii,law)

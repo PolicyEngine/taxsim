@@ -2105,10 +2105,10 @@ c determine age eligiblity for MN WFC filers with no kids
              if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
              if(noldelig.eq.0.and.nyngelig.eq.0) earncr = 0.d0
           endif
-c 2023+: a filer with no qualifying child needs a filer aged 19-64
-c (Schedule M1CWFC)
+c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
+c M1CWFC); unknown ages count as eligible, as for the federal EIC
        elseif(law.ge.2023.and.(nkid.ge.1.or.in(int(d(205)),19,64)
-     &        .or.in(int(d(206)),19,64))) then
+     &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
 c line numbers from Form m1cwfc for 2024
 c line2
           earned=min(eica(law),c(37))
@@ -2119,7 +2119,10 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts
+             if(int(x(i)).eq.18) numo=numo+1
           enddo
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3))
@@ -2834,7 +2837,8 @@ c 2020 Cares
 c starting 2023 no kids valid only for ages 19-64.
       law2022=min(law,2022)                                                         
       wmax = max(base(1),base(2))  
-      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64)) then
+      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64).or.
+     &   d(205)+d(206).eq.0d0) then
          is1964=.true.
       else
          is1964=.false.
@@ -2884,7 +2888,10 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts
+             if(int(x(i)).eq.18) numo=numo+1
           enddo
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3),law)

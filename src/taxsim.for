@@ -331,8 +331,8 @@ c -1 is a special state code meaning do all states
          if(extnd(89).gt.0) sold=comnew(181)
          frate = 0.
          srate = 0.
-c         do 10 isgn=1,-1,-2
-c          do 10 isgn=1,int(extnd(54))
+c isgn=0 is the base pass. isgn=1 (none under option 30) adds diff to
+c the rate variable, and the rates are the forward differences.
           do 10 isgn=0,int(extnd(54))
            if(mtr .ne.0) then 
               if(idtl.eq.5) then
@@ -365,15 +365,14 @@ c          do 10 isgn=1,int(extnd(54))
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
+            if(extnd(89).gt.0) snew=comnew(181)
             if(fdiff.ne.0d0) then 
                frate =100.d0*(fnew - fold)/fdiff
                srate =100.d0*(snew - sold)/fdiff
             endif
             ftan  = comnew(72)
-            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
          endif
 10       continue
-12       continue
          srate = twn(srate,-99.d0,999.d0)
          frate = twn(frate,-99.d0,999.d0)
          if(isexe) then

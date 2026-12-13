@@ -588,7 +588,9 @@ c is eligible.
       earncr = 0.d0                                                            
       if(law.ge.2018.and.law.le.2022) then                                      
         earncr =  .2d0*c(59)                                               
-        earncr = min(earncr,max(0.d0,statax-exc))
+c N-11 line 34: nonrefundable credits limited to line 27 tax minus
+c the refundable credits, food/excise, renters and child care
+        earncr = min(earncr,max(0.d0,statax-exc-rcred-chcr))
       elseif(law.ge.2023) then 
         earncr=.4*c(59)
       endif

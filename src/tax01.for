@@ -368,7 +368,11 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 40000.d0                                   
           if(lawyr.eq.2021) brac15 = 40400.d0                                   
           if(lawyr.eq.2022) brac15 = 41675.d0   
-          if(lawyr.ge.2023) brac15 = 44625*xndx/xndxa(2023) 
+c Maximum zero rate amounts, Rev. Proc. 2022-38, 2023-34, 2024-40, 2025-32
+          if(lawyr.eq.2023) brac15 = 44625.d0
+          if(lawyr.eq.2024) brac15 = 47025.d0
+          if(lawyr.eq.2025) brac15 = 48350.d0
+          if(lawyr.ge.2026) brac15 = 49450*xndx/xndxa(2026)
       else if(nfile.eq.3) then                                                  
           brac15 = toptab(10)                                                   
           if(lawyr.ge.2013.and.lawyr.le.2017) brac15 = toptab(11)               
@@ -377,7 +381,10 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 53600.d0                                   
           if(lawyr.eq.2021) brac15 = 54100.d0                                   
           if(lawyr.eq.2022) brac15 = 55800.d0 
-          if(lawyr.ge.2023) brac15 = 59750*xndx/xndxa(2023)
+          if(lawyr.eq.2023) brac15 = 59750.d0
+          if(lawyr.eq.2024) brac15 = 63000.d0
+          if(lawyr.eq.2025) brac15 = 64750.d0
+          if(lawyr.ge.2026) brac15 = 66200*xndx/xndxa(2026)
       else                                                                      
           if(lawyr.le.2017) brac15 = toptab(3)/sepret                           
           if(lawyr.eq.2018) brac15 = 77200.d0/sepret                            
@@ -385,7 +392,11 @@ c brac15 definition
           if(lawyr.eq.2020) brac15 = 80000.d0/sepret                            
           if(lawyr.eq.2021) brac15 = 80800.d0/sepret                            
           if(lawyr.eq.2022) brac15 = 83350.d0/sepret
-          if(lawyr.ge.2023) brac15 = (89250.d0/sepret)*xndx/xndxa(2023)         
+c the separate-return amounts are half the joint amounts in 2023-2026
+          if(lawyr.eq.2023) brac15 = 89250.d0/sepret
+          if(lawyr.eq.2024) brac15 = 94050.d0/sepret
+          if(lawyr.eq.2025) brac15 = 96700.d0/sepret
+          if(lawyr.ge.2026) brac15 = (98900.d0/sepret)*xndx/xndxa(2026)
       endif                                                                     
 c Capital Gain rates definition                                                 
       cgrat1 = .1*cgmul                                                         
@@ -581,7 +592,11 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 441450.d0                                   
           if(lawyr.eq.2021)topbrk = 445850.d0                                   
           if(lawyr.eq.2022)topbrk = 459750.d0 
-          if(lawyr.ge.2023)topbrk = 492300*xndx/xndxa(2023)
+c Maximum 15-percent rate amounts, same Rev. Procs.
+          if(lawyr.eq.2023)topbrk = 492300.d0
+          if(lawyr.eq.2024)topbrk = 518900.d0
+          if(lawyr.eq.2025)topbrk = 533400.d0
+          if(lawyr.ge.2026)topbrk = 545500*xndx/xndxa(2026)
         else if(nfile.eq.3) then                                                
           if(lawyr.le.2017)topbrk = toptab(15)                                  
           if(lawyr.eq.2018)topbrk = 452400.d0                                   
@@ -589,7 +604,10 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 469050.d0                                   
           if(lawyr.eq.2021)topbrk = 473750.d0                                   
           if(lawyr.eq.2022)topbrk = 488500.d0
-          if(lawyr.ge.2023)topbrk = 523050*xndx/xndxa(2023)                     
+          if(lawyr.eq.2023)topbrk = 523050.d0
+          if(lawyr.eq.2024)topbrk = 551350.d0
+          if(lawyr.eq.2025)topbrk = 566700.d0
+          if(lawyr.ge.2026)topbrk = 579600*xndx/xndxa(2026)
         else                                                                    
           if(lawyr.le.2017)topbrk = toptab(7)/sepret                            
           if(lawyr.eq.2018)topbrk = 479000.d0/sepret                            
@@ -597,7 +615,18 @@ c non-gain taxable income for 2004
           if(lawyr.eq.2020)topbrk = 496600.d0/sepret                            
           if(lawyr.eq.2021)topbrk = 501600.d0/sepret                            
           if(lawyr.eq.2022)topbrk = 517200.d0/sepret
-          if(lawyr.ge.2023)topbrk = (553850.d0/sepret)*xndx/xndxa(2023)         
+c separate returns: 276,900 (2023), 291,850 (2024), 300,000 (2025),
+c 306,850 (2026), not half the joint amount
+          if(lawyr.eq.2023)topbrk = 553850.d0
+          if(lawyr.eq.2024)topbrk = 583750.d0
+          if(lawyr.eq.2025)topbrk = 600050.d0
+          if(lawyr.ge.2026)topbrk = 613700*xndx/xndxa(2026)
+          if(sepret.eq.2) then
+             if(lawyr.eq.2023)topbrk = 276900.d0
+             if(lawyr.eq.2024)topbrk = 291850.d0
+             if(lawyr.eq.2025)topbrk = 300000.d0
+             if(lawyr.ge.2026)topbrk = 306850*xndx/xndxa(2026)
+          endif
         endif                                                                   
         if(taxin9.gt.topbrk) then                                               
            addtax = .05*cglong                                                  

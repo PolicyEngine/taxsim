@@ -495,13 +495,15 @@ c      x10=d(12)+d(14)+d(17)+c(6)+c(8)+d(21)
       x12=250000/sep
       x13=min(x11,x12)
       x14=x11-x13
-      x15=max(0d0,min(x14,x13)-exemp)
-      statb=.03d0*x15
 
 c Taxable Income (IT-1040 2025)
       x3=c(2)-x13
       x3=agi-x13
       x5=x3-exemp
+c IT BUS line 15 (2021: line 13) taxable business income is the lesser
+c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
+      x15=max(0d0,min(x14,x5))
+      statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
 
@@ -601,7 +603,22 @@ c must have earned income of at least $500.
       call penalloc(d,pension,55,pent,pens)
       agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
       agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
-      agiex=c(2)-exemp-c(79)                                                  
+c 2021+ Schedule of Credits line 12 instructions: amounts deducted on
+c the Schedule of Adjustments are not "qualifying income", and these
+c include business income. Take each spouse's share of the business
+c income deduction (x13 in ohtax21) out of qualifying income.
+      if(law.ge.2021) then
+         bush=d(17)-d(216)+d(211)+d(212)
+         busw=d(216)+d(214)+d(215)
+         busall=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
+         busded=min(max(0d0,min(busall,agi)),250000d0)
+         buspos=max(0d0,bush)+max(0d0,busw)+max(0d0,c(8))
+         if(buspos.gt.0d0) then
+            agih=agih-busded*max(0d0,bush)/buspos
+            agiw=agiw-busded*max(0d0,busw)/buspos
+         endif
+      endif
+      agiex=c(2)-exemp-c(79)
       gcred=0d0  
 
 c Joint Filing Credit

@@ -90,11 +90,13 @@ c 2012-2013
        data tab12 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,             
      & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
      & 5.550d0,1.e20, 6.750d0/                                                  
-c 2014-2023                                                                         
+c 2014-2023
+c 30 Del.C. 1102(a)(14) rates; subtraction = rate x bracket bottom less
+c tax below it: 5.55% x 25,000 - 1,001 = 386.50 (was 386)
        data tab14/
      &  2000d0,   0d0,   0.0d0,    5000d0, 2.20d0,   44d0, 
      & 10000d0, 3.9d0, 129.0d0,   20000d0, 4.80d0,  219d0, 
-     & 25000d0, 5.2d0, 299.0d0,   60000d0, 5.55d0,  386d0,
+     & 25000d0, 5.2d0, 299.0d0,   60000d0, 5.55d0,386.5d0,
      &    1d20, 6.6d0,1016.5d0/
 c 2024+
        data tab24/
@@ -158,12 +160,17 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       pension=d(20)+d(72)
       call penalloc(d,pension,60,pent,pens)
       cret=d(12)+d(14)+c(6)
-      if(d(7).gt.1) then 
-          pent=pent+cret/2
-          pens=pens+cret/2
-      else
-          pent=pent+cret
+c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
+c dividends, capital gains) counts only for a person age 60 or older;
+c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
+      crett=cret
+      crets=0d0
+      if(d(7).gt.1) then
+          crett=cret/2
+          crets=cret/2
       endif
+      if(tage.ge.60d0) pent=pent+crett
+      if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       agilow=agi.lt.10000*d(7)
       if(tage.ge.60d0) then 
          retdedt=min(pent,12500.d0)
@@ -186,7 +193,11 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       retded=retdedt+retdeds
 c Married Filing Combined Return
       if(mst.eq.2) then
-         call splitagi(agi,retdedt,retdeds,d,c,agit,agis)
+c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
+c column before line 12 Delaware AGI (filing status 4), so split the
+c AGI net of the exclusion; splitagi then takes retdedt/retdeds from
+c the right spouse.
+         call splitagi(agi-retded,retdedt,retdeds,d,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0
@@ -361,14 +372,11 @@ c	  write(0,*) 'taxinc statax',taxinc,statax
             call look(tab24,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)
           endif                                                 
       endif  
-      if(statax.lt.stath+statw) then 
-         taxbc=statax
-         sepcmb=.false.
-         stath=1d20
-      else
-         taxbc=stath+statw
-         sepcmb=.true.
-      endif
+c combined separate (status 4) is chosen below, after the personal
+c and child care credits, which status 4 limits
+      taxbc=statax
+      sepbc=stath+statw
+      sepcmb=.false.
 c allocate person exemption credit
       if(law.le.1995) then
          pcrd=0d0 
@@ -389,7 +397,7 @@ c allocate person exemption credit
          gcred=gcred+pcrd 
          gcreds=gcreds+pcrd
       endif
-      if(sepcmb) then 
+      if(sepbc.lt.1d19) then 
          depmaxst=int((stath-gcredt)/110)
          depmaxss=int((statw-gcreds)/110)
          depst=min(d(8),depmaxst)
@@ -401,30 +409,28 @@ c allocate person exemption credit
       endif
       statax=max(0d0,statax-gcred)
 
-c select minimum tax liability
-      mfs=.false.
-      if(mst.eq.2) then
-         statax=min(statax,stath+statw)
-         if(statax.gt.stath+statw) mfs=.true.
-      endif
       pecred=taxbc-statax
       statax=max(0.0d0,statax)
-
-      if(mfs) then
-         stath=max(0d0,stath)
-         statw=max(0d0,statw)
-         statax=stath+statw
-         if(int(extnd(30)).eq.2.and.int(xa(33)).eq.5) then 
-         endif
-      endif
 
 c Child Care Credit since 1987                                                  
          chcr=c(53)*xmp(law,3)                                                
          if(law.ge.1999) chcr = min(chcr,chlim(law))                               
-         if(sepcmb) then 
-            chcr=min(chcr,stath,statw)
-         endif         
          statax=max(0d0,statax-chcr)
+
+c Line 30: on a combined separate return the child care credit is
+c applied only against the tax of the spouse with the lower taxable
+c income. Choose joint or combined separate by the tax after the
+c personal and child care credits.
+      if(sepbc.lt.1d19) then 
+         chcrs=min(chcr,stath,statw)
+         stats=stath+statw-chcrs
+         if(stats.lt.statax) then 
+            sepcmb=.true.
+            taxbc=sepbc
+            statax=stats
+            chcr=chcrs
+         endif
+      endif
 
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               

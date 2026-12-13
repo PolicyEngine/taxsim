@@ -228,7 +228,16 @@ c Private Pension/Retirement exclusion
          endif
          penlim=penlim*d(7)
          if(agi.lt.penlim) then 
-            call penalloc(d,pension,62,pent,pens)
+c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
+c "individual sixty-five (65) years of age or older"; from 2005 for
+c any "individual", no age test. Who owns the household pension is a
+c convention: give it to a spouse 55+ when the other is under 55, as
+c oktax22 and splitagi (62 here split a 58/47 couple's pension).
+            if(law.ge.2005) then
+               call penalloc(d,pension,55,pent,pens)
+            else
+               call penalloc(d,pension,62,pent,pens)
+            endif
             pendedt=min(penmax,pent)
             pendeds=min(penmax,pens)
             pended=pendedt+pendeds
@@ -579,9 +588,12 @@ c "oklahoma standard deduction"  from schedule 511-e
       data tss24/1000, .25,   2500, .75,   3750,1.75,
      &           4900,2.75,   7200,3.75,  1.d20,4.75/
 
+c 68 O.S. 2355(C)(2) 2024-2025 joint and head of household: 3.75%
+c on the next $4,600 above $9,800, so 4.75% starts at $14,400
+c (2024 Form 511 p.38: $4,373 plus 0.0475 over $100,000)
       dimension tmh24(2,6)
       data tmh24/2000, .25,  5000, .75,   7500,1.75,
-     &           9800,2.75, 12200,3.75,  1.d20,4.75/
+     &           9800,2.75, 14400,3.75,  1.d20,4.75/
 
       mst = int(d(2))                                                        
       sep = 1                                                                   

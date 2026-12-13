@@ -192,6 +192,18 @@ c Age 65 and older deduction since 1997 (other than military income only)
            retded = retd2 + retded                                              
          endif                                                                  
       endif     
+c 12-6-1170(A),(B): per person as in sctax22 (2021)
+      if(law.ge.2021) then
+         call penalloc(d,d(20)+d(72),55,pent,pens)
+         pendt=twn(pent,0d0,3000d0)
+         if(d(205).ge.65) pendt=twn(pent,0d0,10000d0)
+         pends=0d0
+         if(d(206).gt.0) pends=twn(pens,0d0,3000d0)
+         if(d(206).ge.65) pends=twn(pens,0d0,10000d0)
+         retded=pendt+pends
+         if(d(205).ge.65) retded=retded+max(0d0,15000d0-pendt)
+         if(d(206).ge.65) retded=retded+max(0d0,15000d0-pends)
+      endif
       agi = agi - retded
 c Social Security amount if taxed by Federal                                    
       if(law.ge.1984) agi=agi-c(79)
@@ -475,12 +487,11 @@ c retirement exclusion
       pended = pendedt+pendeds                                                               
 
 c Age 65 and older Exemption since 1997 (other than military income only)       
-      if(d(9).gt.0) then                                                     
-         retmax = 15000.d0*d(9)                                            
-         age65x = retmax-pended
-      else
-         age65x=0                                              
-      endif     
+c 12-6-1170(B): each person 65+ gets $15,000 less the retirement
+c deduction that person claims under (A), not the couple's total
+      age65x=0
+      if(d(205).ge.65) age65x=max(0d0,15000d0-pendedt)
+      if(d(206).ge.65) age65x=age65x+max(0d0,15000d0-pendeds)
  
       statax=0d0
       if(law.le.1983.and.d(9).gt.0) then                                     

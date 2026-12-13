@@ -106,8 +106,9 @@ c         empo(k)=wgrto*wage(k)
          seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)
 
-c HINS: before 1994 HI had its own wage base (himax). Wages use it
-c first, for both shares; SE earnings are taxed only on what is left
+c HINS: before 1994 HI had a wage base (himax): the OASDI base through
+c 1990, its own base 1991-93. Wages use it first, for both shares; SE
+c earnings are taxed only up to the base less the year's wages
          wagh=min(wage(k),himax(law))
          emph(k)=hrate(law)*wagh
          txph(k)=hrate(law)*wagh

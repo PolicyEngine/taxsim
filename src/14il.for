@@ -185,11 +185,10 @@ c Since 2000 Education Expense Credit - non-refundable
 
 c EIC
       if(d(105).eq.0) then 
-         if(law.le.2023) then
-            call eiccr(d,law,agi,c(37),earncr,rtbs)
-            call eicage(law,d,eicf)
-            earncr=eicf*earncr*eirt(law)
-         else
+c 35 ILCS 5/212(b-10) extends the credit to ages 18-24 and 65+.
+         earncr=eirt(law)*c(59)
+         if(law.ge.2023.and.numlt(19,d).eq.0.and.
+     &      max(d(205),d(206)).ge.18) then
             earncr=eirt(law)*c(188)
          endif
       endif      

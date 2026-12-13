@@ -21,7 +21,7 @@ c no source for 2024 stdm,pex just guessed
      & eicnr(1998:last)
 c ,refmax(2020:last)                   
       integer sep                                                               
-      logical in
+      logical in,eicunder25
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -370,12 +370,17 @@ c Earned Income Credit - non-refundable 18A1
       eicref=0
       eicno=0
       if(law.ge.1987) then
-          eicno = 0.5d0*c(59)
-c 18a1
+c Tax-General 10-704 (2018 Ch. 612) waives the minimum age.
+c Use the same base for both portions of the Maryland credit.
+          eicme=c(59)
+          if(law.ge.2018.and.eicunder25(d,1)) eicme=c(188)
+          eicno = 0.5d0*eicme
+c Keep the 2020-21 worksheet split by filing status and dependents.
+c The minimum-age waiver above applies to both worksheets.
       x3=0
       if(in(law,2020,2021).and.int(d(8)).eq.0.and.mst.eq.1) then
               x1=taxbc
-              x2=min(530d0,c(59))
+              x2=min(530d0,eicme)
               eicno=x2
               if(x1.ge.x2) then 
                  x3=x1-x2
@@ -401,7 +406,7 @@ c Poverty Level credit since 1997 - nonrefundable
               if(law.ge.1997.and.d(105).lt.1.) then                                  
                   xlin3 = pov1(law)+pov2(law)*(c(68)-1)                              
                   xlin4 = max(fagi,c(37))                                       
-          if(xlin4.lt.xlin3.and.taxbc.gt.c(59)/2) then 
+                  if(xlin4.lt.xlin3.and.taxbc.gt.eicme/2) then
                       ptcr = .05*c(37)
                   endif                               
               endif
@@ -414,11 +419,11 @@ c refundable Earned Income Credit 21a
               if(in(law,1998,2008)) then
                   if(d(8).gt.0d0) eicref=eicr(law)*c(59)
               else if(in(law,2009,2019)) then
-                  eicref = eicr(law)*c(59)
+                  eicref = eicr(law)*eicme
               elseif(in(law,2020,2023)) then
                   if(x3.le.0) then
                       if(d(8).gt.0.or.d(7).gt.1) then
-                          eicref=max(0d0,eicr(law)*c(59)-taxbc)
+                          eicref=max(0d0,eicr(law)*eicme-taxbc)
                       else
                           eicref=ptcr
                       endif
@@ -550,7 +555,7 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(2022:last),eicr(2022:last),
      & eicnr(2022:last)
       integer sep                                                               
-      logical in,povelig,ageob
+      logical in,povelig,eicunder25
       dimension chra(2,2022:last)
       namelist/md21/xitdedpo,stded,deduc,c30,d50,cgtax
      & ,earncr,disqy,pretax,refcr,tanreic,subt,subs,penexc
@@ -800,37 +805,33 @@ c Senior Tax Credit 2022+
 c Earned Income Credit
       povelig=.false.
       eicno=0
-      eicme=c(188)
+      eicme=c(59)
       eicref=0
       if(d(105).lt.1.and.c(179).lt.dy(law)) then 
-c         if(d(205).gt.0.and.d(205).lt.25.and.d(8).eq.0) then
-         ageob=in(int(d(205)),0,25).or.d(205).ge.65
-         if(ageob.and.d(8).eq.0)then
-            eicme=c(188)
-         else
-            eicme=max(0d0,c(59))
-         endif
+c Tax-General 10-704 waives only the federal minimum age.
+         if(eicunder25(d,1)) eicme=c(188)
+         neic=numlt(19,d)
          povelig=.false.
          eicno=0
          x1=0
          x2=0
          x3=0
 c worksheet 18A
-         if(d(7).eq.2.or.d(8)-d(209).gt.0) then
+         if(d(7).eq.2.or.neic.gt.0) then
             x1=taxbc 
-            x2=eicnr(law)*c(59)
+            x2=eicnr(law)*eicme
             x3=max(0d0,x1-x2)
             if(x3.gt.0) povelig=.true.
             eicno=x2
          endif
 
 c worksheet 18A.1
-         if(d(7).eq.1.and.d(8).eq.0d0) then
+         if(d(7).eq.1.and.neic.eq.0) then
             x1=taxbc
             if(law.le.2022) then
-               x2=min(530d0,c(188))
+               x2=min(530d0,eicme)
             else
-               x2=c(188)
+               x2=eicme
             endif
 c line 3 = tax less EIC. If >= 0 EIC is nonrefundable and filer may
 c qualify for poverty credit; else excess EIC is refundable (issue 1497)
@@ -845,8 +846,8 @@ c qualify for poverty credit; else excess EIC is refundable (issue 1497)
             endif
          endif
 c worksheet 21A
-         if(mst.eq.2.or.d(8)-d(209).gt.0d0) then 
-            x1=eicr(law)*c(188)
+         if(mst.eq.2.or.neic.gt.0) then
+            x1=eicr(law)*eicme
             x2=taxbc
             x3=max(0d0,x1-x2)
             if(x3.gt.0) then 

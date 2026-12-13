@@ -71,7 +71,7 @@ c change law to lawyr for updated states
       case(10)
       call fltax(ds,coms,stax,law)
       case(11)
-      call gatax(ds,coms,stax,law)                                              
+      call gatax(ds,coms,stax,law,lawyr,flate)
       case(12)
       call hitax(ds,coms,stax,law)                                              
       case(13)

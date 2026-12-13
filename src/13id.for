@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,idmustfile
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -250,6 +250,9 @@ c worksheet is unclear. line 2 is not used.
 c line 4 is undocumented for non-dependent taxpayers
          if(mst.eq.4) then
             x1=stda(2,law)
+         elseif(law.ge.2018.and.d(105).gt.0d0) then
+c Form 40 dependent worksheet uses the single cap even with d(7)=0.
+            x1=stda(1,law)
          else
             x1=stda(1,law)*d(7)
          endif
@@ -401,18 +404,23 @@ c Permanent Building Fund
             xage=filing(mst,1700.,1350.,1700.,1300.)
             if(d(9).gt.0) xlim=xlim+xage*d(9)
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(idmustfile(d,law,stded,gy.gt.xlim)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
+c Idaho Code 63-3024B. Approximate prior Form 40 line 20 with
+c current income tax before credits and the building fund charge.
+      filers=max(1d0,d(7))
+      people=filers+d(8)
       rebate=0.d0
       if(in(law,2020,2021)) then
-         rebate=max( 50d0*(d(7)+d(8)),.09*statax)
+         rebate=max(50d0*people,.09d0*taxbc)
          rebate=rebatef(rebate,law,2020,2021)
-      elseif(in(law,2021,2022)) then
-         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
-         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
+      elseif(law.eq.2022) then
+c The special session minimum is $300 per return, $600 joint.
+         rebate=max(75d0*people,.12d0*taxbc)
+     &         +max(300d0*filers,.10d0*taxbc)
          rebate=rebatef(rebate,law,2020,2022)
       endif
 
@@ -434,7 +442,7 @@ c Permanent Building Fund
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,idmustfile
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -548,6 +556,8 @@ c line 4 is undocumented for non-dependent taxpayers
       if(law.le.2024) then
          if(mst.eq.4) then
             x1=stda(2,law)
+         elseif(d(105).gt.0d0) then
+            x1=stda(1,law)
          else
             x1=stda(1,law)*d(7)
          endif
@@ -640,17 +650,36 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(idmustfile(d,law,stded,gy.gt.xlim)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
       rebate=0.d0
-      if(in(law,2021,2022)) then
-         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
-         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
-         rebate=rebatef(rebate,law,2020,2022)
-      endif
-
-      statax=statax-rebate
       return                                                                    
       end                                                                       
+
+      logical function idmustfile(d,law,stded,fallback)
+c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
+c for singles under 65 with only wages and taxable interest.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical fallback
+      idmustfile=fallback
+      if(law.lt.2018.or.law.gt.2025) return
+      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
+      if(min(d(11),d(14)).lt.0d0) return
+c taxsim.for adds .001 to dividends even when there are none.
+      if(d(12).ne.0.001d0) return
+      if(any(d(17:24).ne.0d0).or.any(d(211:216).ne.0d0)) return
+      if(any(d((/41,68,70,72,79,82,91/)).ne.0d0)) return
+
+c The dependent tests reduce to gross income above the worksheet
+c deduction. Other singles must file at the threshold itself.
+      gross=d(11)+d(14)
+      if(d(105).gt.0d0) then
+         idmustfile=gross.gt.stded
+      else
+         idmustfile=gross.ge.stded
+      endif
+      return
+      end

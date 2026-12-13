@@ -2981,7 +2981,9 @@ c      if(extnd(30).eq.124) then
      & int(a9),int(wfcpo)
       endif
       endif
-      if(d(105).gt.0.d0) earncr = 0.d0 
+c 290.0671 subd. 1 follows 26 U.S.C. 32(d): TAXSIM assumes separate
+c filers did not live apart, so they cannot claim this credit.
+      if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
       disqy=d(12)+d(14)+d(68)+d(70)                                        
       if(disqy.gt.dy(law)) earncr=0
 *********************************************************************************

@@ -588,7 +588,8 @@ c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
       endif
 
 c EITC parameters     
-      m=int(d(7))                
+c A dependent has d(7)=0 but uses the single-filer column.
+      m=max(1,int(d(7)))
       nelig=min(3d0,d(203))                                          
       rtbs = rtbase(law,nelig)                                                 
       rtlw = rtless(law,nelig)                  

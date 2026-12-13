@@ -566,28 +566,30 @@ c Indicator for EIC Phase-out
 c Modify AGI for losses.
 c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
 c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
-      modagi = c(2)          
-      if(in(law,1996,2001)) then                                               
-         if(c(6).lt.0.) then 
-            modagi = modagi - c(6)          
+      modagi = c(2)
+      if(in(law,1996,2001)) then
+         if(c(6).lt.0.) then
+            modagi = modagi - c(6)
          endif
-      endif
-c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
-      if(in(law,1996,2001)) then           
-         if(c(8).lt.0.) then 
-            modagi = modagi - c(8)
+c Schedule E losses from estates, trusts and nonbusiness rents and
+c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
+c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
+c are business losses, at the percentage below.
+         sche = c(8)
+         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
+         if(sche.lt.0.) then
+            modagi = modagi - sche
          endif
-      endif
-c Use signed SE income as in law87. sstax excludes losses from
-c c(219) and c(220) when computing payroll tax.
-      semp = d(17)+d(211)+d(214)+d(212)+d(215)
-      if(semp.lt.0) then 
-c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b))
-         if(in(law,1996,1997)) then 
-            modagi = modagi - .5*semp                   
-         elseif(in(law,1998,2001)) then                          
-            modagi = modagi - .75*semp                                                
-         endif
+c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
+c computed separately for sole proprietorships (signed SE income, as
+c in law87; sstax drops losses from c(219) and c(220)) and for other
+c businesses (32(c)(5)(B)(iv)).
+         blpct = .75d0
+         if(law.le.1997) blpct = .5d0
+         semp = d(17)+d(211)+d(214)+d(212)+d(215)
+         if(semp.lt.0) modagi = modagi - blpct*semp
+         if(int(extnd(86)).eq.0.and.d(213).lt.0)
+     &      modagi = modagi - blpct*d(213)
       endif
 
 c EITC parameters     

@@ -2105,7 +2105,10 @@ c determine age eligiblity for MN WFC filers with no kids
              if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
              if(noldelig.eq.0.and.nyngelig.eq.0) earncr = 0.d0
           endif
-       elseif(law.ge.2023.and.(nkid.ge.1.or.d(9).eq.0)) then
+c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
+c M1CWFC); unknown ages count as eligible, as for the federal EIC
+       elseif(law.ge.2023.and.(nkid.ge.1.or.in(int(d(205)),19,64)
+     &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
 c line numbers from Form m1cwfc for 2024
 c line2
           earned=min(eica(law),c(37))
@@ -2116,10 +2119,13 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-c             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
-          earncr2=earncr1+wfcnumo(numo)
+          earncr2=earncr1+wfcnumo(min(numo,3))
 c line8
           ctc=1750d0*numlt(18,d)
 c line9
@@ -2133,7 +2139,8 @@ c line12
           excess=max(0d0,a10-thres)
 c line13
           wfcpor23=.12d0
-          if(numo.gt.0.and.int(d(208)).ne.0) wfcpor23=.09d0
+c 9% when there are older children but no line 8 child under 18
+          if(numo.gt.0.and.numlt(18,d).eq.0) wfcpor23=.09d0
 c line14
           wfcpo=wfcpor23*excess
 c line15
@@ -2141,6 +2148,8 @@ c line15
           ctc=max(0d0,a9-earncr)
           ctc=0d0
           if(a10.lt.thres) earncr=a9
+       elseif(law.ge.2023) then
+          earncr=0d0
        endif
       if(d(105).gt.0.d0) earncr = 0.d0                                         
       if(law.ge.1996) then 
@@ -2385,7 +2394,7 @@ c Schedule M1MT, Alternative Minimum Tax
       dimension phase(3),excl(2024:last,3),perc(2024:last)                      
       dimension aif21(2024:last)             
 
-      dimension wfcnumo(0:3)                                                           
+      dimension wfcnumo(0:3,2024:last),thrcw(2,2024:last)                                                           
       dimension cded(2024:last)                
       dimension stnd(2024:last,5),base(2),workcr(2)                             
       dimension cmax(1977:last,2), seless(1977:last)         
@@ -2458,7 +2467,9 @@ c additional standard deduction for aged or blind married of surviving spouse
 c difference between 1 and 2 boxes, sep==2
      5  1550,1550d0/          
 
-      data wfcnumo/0d0,925d0,2100d0,2500d0/
+c Schedule M1CWFC line 5 (older children) and line 11 (joint, other)
+      data wfcnumo/0d0,970d0,2210d0,2630d0, 0d0,1000d0,2270d0,2710d0/
+      data thrcw/36880d0,31090d0, 37910d0,31950d0/
       data ylow  /                                                              
      & 4400.d0,5200.d0,6000.d0, 6700.d0,  7300.d0, 7800.d0,                     
      & 4800.d0,5800.d0,6900.d0, 7800.d0,  8400.d0, 8900.d0,                     
@@ -2826,7 +2837,8 @@ c 2020 Cares
 c starting 2023 no kids valid only for ages 19-64.
       law2022=min(law,2022)                                                         
       wmax = max(base(1),base(2))  
-      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64)) then
+      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64).or.
+     &   d(205)+d(206).eq.0d0) then
          is1964=.true.
       else
          is1964=.false.
@@ -2876,10 +2888,13 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
-          earncr2=earncr1+wfcnumo(numo)
+          earncr2=earncr1+wfcnumo(min(numo,3),law)
 c line8
           num18=numlt(18,d)
           ctc=1750d0*num18
@@ -2888,8 +2903,8 @@ c line9
 c line10
           a10=max(c(2),c(37))
 c line11
-          thres=aif23(law)*29500d0
-          if(int(d(2)).eq.2) thres=aif23(law)*35000d0
+          thres=thrcw(2,law)
+          if(int(d(2)).eq.2) thres=thrcw(1,law)
 c line12
           excess=max(0d0,a10-thres)
 c line13
@@ -2899,7 +2914,9 @@ c line14
           wfcpo=wfcpor23*excess
 c line15
           earncr=max(0d0,a9-wfcpo)
-          ctc=max(0d0,a9-earncr)
+c Line 15 is one credit, reported whole in earncr (v39) as in 2023;
+c the line 14 phase-out is not a credit, so sctc stays 0
+          ctc=0d0
           if(a10.lt.thres) earncr=a9
        if(d(100).eq.6724524) then 
 c      if(extnd(30).eq.124) then 

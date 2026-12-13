@@ -825,7 +825,8 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)+d(211)+d(213)+d(214)+d(212)+d(215) 
+c Form 1 line 7 uses Schedule E, including otherprop and scorp.
+      d17 = d(17)+d(211)+c(8)+d(214)+d(212)+d(215)
       d17=d17+c(226)
       b1inc=d(11)+d17+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)

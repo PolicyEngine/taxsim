@@ -117,7 +117,7 @@ c AGI
          endif
       endif
       if(max(d(205),d(206)).ge.62) then
-         frac=tablki(penpoa(1,1,int(d(7))),4,agi,d)
+         frac=tablki(penpoa(1,1,max(1,int(d(7)))),4,agi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
          x1=frac*agi
@@ -146,7 +146,7 @@ c other retirement exclusion
       agi=agi-penex-retoth
       agip=max(0d0,agi) 
 c Exemptions
-      exemp=1000d0*(d(7)+d(8)+d(9)+d(10))
+      exemp=1000d0*(max(1d0,d(7))+d(8)+d(9)+d(10))
       exemp=exemp+d(8)*500d0
 
 c Itemized deductions

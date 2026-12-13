@@ -677,7 +677,8 @@ c non-refundable credits
          credit=credit+earncr                                                    
          if(law.le.2002) credit=credit+famcr                                     
       endif
-      chcr=famcr
+c v38: dependent care credit plus the Working Family credit
+      chcr=chcr+famcr
       statax=max(0.0d0,statax-credit)
       if(law.ge.2003) then                                                      
           statax = statax - famcr                                               
@@ -725,7 +726,7 @@ c corrected for 2021
             wfhdc=expens*pct/100d0
          endif
       endif
-      chcr=wfhdc
+      if(law.ge.2016) chcr=wfhdc
 
 c Oregon Kids Credit
       if(law.ge.2023) then 

@@ -139,7 +139,8 @@ c
      & 1.e20, 6.99d0/                                                           
       data tab93j/4000.d0,2.62d0,30000.d0,3.65d0,46750.d0,5.24d0,               
      & 1.e20, 6.99d0/                                                           
-      data tab93h/3800.d0,2.62d0,24100.d0,3.65d0,35000.d0,5.24d0,               
+c head of household 1993: $3,800-24,000 (NE DOR bracket history)
+      data tab93h/3800.d0,2.62d0,24000.d0,3.65d0,35000.d0,5.24d0,               
      & 1.e20, 6.99d0/                                                           
       data tab98s/2400.d0,2.51d0,17000.d0,3.49d0,26500.d0,5.01d0,               
      & 1.e20, 6.68d0/                                                           
@@ -951,7 +952,6 @@ c 2006 a Nebraska Earned Income Credit - refundable
 c NE tax limited by US tax
       statax=max(0d0,min(statax,c(137)))
       statax=statax - chcref 
-      if(law.ge.1998.and.c(2).le.29000) credit = credit+chcref
       credit = credit + earncr + chcref  
 c only for comparison -- should be the last line before return                  
       if(chcref.gt.0) chcr = chcref    

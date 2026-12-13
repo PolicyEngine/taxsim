@@ -50,6 +50,14 @@ python3 tests/run.py
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
+## CSV options
+
+The header names the columns for the run. Each row starts with the run's
+defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
+number leaves that pair unused. To use an option on several rows, repeat it
+on each one. Settings selected by option 30 also apply only to that row.
+An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
 ## Updating from a new taxsim.f
 
 ```bash

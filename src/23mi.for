@@ -181,20 +181,14 @@ c Social Security benefits are not taxable in Michigan 1984+
          ssben=0d0
       endif
 
-c Additions to income                                                           
-      if(law.ge.1998.and.law.ne.2011.and.law.ne.2012) then                           
-        ficaded=.5d0*c(175)   
+c Add back the federal SE deduction, including the payroll holiday.
+      if(law.eq.2011.or.law.eq.2012) then
+        ficaded=c(214)
+      else if(law.ge.1998) then
+        ficaded=.5d0*c(175)
       else
         ficaded=0d0
       endif
-      if(law.eq.2011.or.law.eq.2012) then                                       
-c 2011-2012 : 5.65% instead of 7.65%                                            
-          if(c(175).le.14204.) then                                        
-             ficaded=.5751*c(175)                                        
-          else                                                                  
-             ficaded=.5*c(175)+1067                                    
-          endif                                                                 
-      endif                  
 
 c MI AGI SchR income subtraction for elderly
       if(law.ge.2017) agi = agi - c(54)/0.15d0

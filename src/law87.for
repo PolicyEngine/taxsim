@@ -345,31 +345,15 @@ c Other adjustments
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
       if(extnd(87).gt.0) setax = d(43)                                       
-c Earned income                                                                 
-      earny = max(0.0d0,d(11)+d17+d(21)-.5*setax)
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           earny=max(0.0d0,                                                     
-     &     d(11)+(d17-d(213))+d(21)-.5751*setax)                       
-          else                                                                  
-           earny = max(0.0d0,d(11) + (d17-d(213)) + d(21)-             
-     &     .5*setax-.133*.0751*ssmax(lawyr))                                    
-          endif                                                                 
-      endif                                                                     
+c sstax computes the 2011-2012 SE deduction separately by spouse.
+      seded = .5d0*setax
+      if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
+c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
+      earny = max(0.0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
-      if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012)                     
-     & adjust = adjust+.5*setax
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           adjust = adjust + .5751*setax                                        
-          else                                                                  
-           adjust = adjust + .5*setax + .133*.0751*ssmax(lawyr)                 
-          endif                                                                 
-      endif                                                                     
+      if(lawyr.ge.1990) adjust = adjust+seded
       agi = ti-adjust
 c rate (such as .2 times secondary earnings) (extnd(69))                        
 c maximum earning eligible for deduction     (extnd(70))                        
@@ -1651,16 +1635,9 @@ c CTC worksheet line 6: if line 5 is not less than line 1, no credit
          endif                                                                  
 c 2021 CTC is refundable and does not depend on taxbc                           
 c Additional Child Tax Credit                                                   
-         cssmax = ssmax(lawyr)                                                  
-         ssmtax = .0765*min(cssmax,ssearn)                                      
-c Form 8812 / Schedule 8812: withheld social security and Medicare
-c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
-c Schedule 1 line 27/14/15), not the full SE tax in tfica
+c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
+c in 2011-2012. tfica includes the full SE tax.
          ssmtax=tfica-.5d0*setax
-c consult inna about this 
-         xline8=0
-         if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
-     &         ssmtax = .0565*min(cssmax,ssearn)                                      
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 

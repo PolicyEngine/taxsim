@@ -2287,7 +2287,18 @@ c Net Investment Income Tax (NIIT)
       endif
       statax = max(0.0d0,statax+niit-credit)                                        
       statax = statax-chcr-earncr-pcred-edcred-energy
-      credit = credit+chcr+earncr+pcred+edcred+energy+ctc
+c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Use this return as
+c a proxy for 2021 when reporting the payment in 2023. Form M1
+c uses whole dollars. nkid counts all dependents up to three.
+      rebate=0d0
+      if((law.eq.2021.or.law.eq.2023).and.d(105).eq.0) then
+         units=merge(2d0,1d0,int(d(2)).eq.2)
+         if(anint(c(2)).le.75000d0*units) then
+            rebate=rebatef(260d0*(units+nkid),law,2021,2023)
+         endif
+      endif
+      statax=statax-rebate
+      credit = credit+chcr+earncr+pcred+edcred+energy+ctc+rebate
       return                                                                    
       end                                                                       
 c owner needs attention

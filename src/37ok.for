@@ -414,6 +414,9 @@ c This is true even if the OK itemized ded are less than the Oklahoma stded
                 xitded=0
              endif
            endif                                                                
+c Form 511, line 10: a federal itemizer itemizes in Oklahoma even with
+c zero itemized deductions, as the 2022+ routine does.
+           if(c(26).eq.1.d0.and.c(30).le.0.d0.and.law.ge.2018) deduc=0d0
        endif                                                                    
        taxinc = 0.                                                              
        if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)

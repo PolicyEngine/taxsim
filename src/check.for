@@ -9,9 +9,8 @@ c taxsim.for end at 2025, so later years must not reach them.
       character(len=20) states(0:55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/newshr/comnew(255)
       common/parms/exist,uparms
-      character(len=8) mslab(8)
+      character(len=8) mslab(0:8)
       logical in,exist
       dimension idtla(0:7)
       character(len=1024) uparms
@@ -23,7 +22,7 @@ c taxsim.for end at 2025, so later years must not reach them.
       logical isexe,agevars,depvars,ispuf
       character(len=16) vars(2,nx)
       character(len=10) cdatev
-      data mslab/'Single','Married',' ','HoH',3*' ','Separate'/
+      data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
 6       format(100(10f8.0/))
@@ -31,8 +30,6 @@ c taxsim.for end at 2025, so later years must not reach them.
         write(*,*)
      & "NBER TAXSIM @(#) $Version of: " , cdatev,' With TCJA',
      & ' and BBB.'
-        lawyr=-99
-        call statax(data,lawyr,comnew)
         
 c        if(uparms(9:9).ne."/") then 
 c           write(*,'(a)')'User modifications to tax law'
@@ -170,8 +167,10 @@ c      endif
           ierr=15
       endif
 
-      if(data(6).ne.0.d0.and.
-     &   (x(2).lt.1977)) then
+c The state loop has not set data(6) yet. Check this row's SOI
+c request (including -1 for all states) or state FIPS code.
+      if(lawyr.lt.1977.and.
+     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif

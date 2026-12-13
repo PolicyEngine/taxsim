@@ -1726,7 +1726,10 @@ c Schedule M1M -- adiitions and subtractions to taxable income
          subss= min(c(79),xl18)
       endif                                                      
       taxinc = taxinc - subrac + add
-      if(law.ge.2011.and.law.le.2013) then                                      
+c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
+c deductions and exemptions are computed above (Laws 2014, ch. 150,
+c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, retroactive to 2013).
+      if(law.ge.2011.and.law.le.2012) then
 c line 1 of 2011-2013 Schedule M1M                                              
 c If you took standard deduction on your federal return and                     
 c are filing married/sep or widow, you are required to add back                 
@@ -1739,7 +1742,7 @@ c line 2 of 2011-2012 Schedule M1M -- worksheet line-by-line
 c if your AGI exceeds the applicable threshold, you are requered                
 c to add back the amount that WOULD HAVE BEEN LIMITED under PRIOR               
 c federal law for itemized deductions and exemptions                            
-       if(law.le.2012.and.c(26).eq.1.and.c(2).gt.ph(law)) then
+       if(c(26).eq.1.and.c(2).gt.ph(law)) then
         xl2 = c(20) + max(0.0d0,d(61) - .1*c(2))                   
         xl4 = .8*max(0.0d0,c(24) - xl2)                                    
         xl8 = .03*max(0.0d0,c(2) - ph(law)/sep)                            

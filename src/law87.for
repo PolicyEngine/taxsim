@@ -2104,8 +2104,9 @@ c 2020-1 Refundable Recovery Rebate Credit
         phcare = 75000.d0 * ncare                                               
         if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
         if(lawyr.eq.2020) then                                                  
-          eip1 = 1200.d0*ncare + 500*d(207)                                  
-          eip2 =  600.d0*ncare + 600*d(207)                                  
+c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
+          eip1 = 1200.d0*ncare + 500*d(208)                                  
+          eip2 =  600.d0*ncare + 600*d(208)                                  
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         

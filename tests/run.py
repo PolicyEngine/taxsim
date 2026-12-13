@@ -68,6 +68,40 @@ def check_verbose(exe):
             sys.exit(f"Verbose report changed after Michigan for {request}")
 
 
+def check_ptc(exe, case):
+    """The CSV omits the federal PTC and the total marginal rate shown by idtl=5."""
+    with open(case) as f:
+        records = list(csv.DictReader(f))
+    # taxsim.for dumps the base result (comnew) to stdout for IDs below -1.
+    # Stay above -2 to avoid tcalc2.for's separate unit 90 file.
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=records[0].keys(), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(dict(r, taxsimid="-1.5") for r in records)
+    out = subprocess.run([exe], input=buf.getvalue(), capture_output=True,
+                         text=True, check=True).stdout
+    # taxsim.for prints one block per marginal-rate pass (isgn=0 is the
+    # base pass, isgn=1 adds the rate difference); keep the base pass.
+    results = []
+    for block in out.split("isgn=")[1:]:
+        head, _, rest = block.partition("comnew=")
+        if int(head.split()[0]) == 0:
+            results.append(rest.split())
+    if len(results) != len(records):
+        sys.exit(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
+
+    # Each trio adds the same amount as transfers or as Social Security.
+    # CSV leaves the premium d(222) at zero, so compare changes in the
+    # /newshr/ values from law87 and law24 for otherwise identical filers.
+    for i in range(0, len(records), 3):
+        for slot, label in [(191, "ptcr"), (193, "rptcr"), (72, "total marginal rate")]:
+            base, transfers, gssi = (float(r[slot - 1]) for r in results[i:i + 3])
+            if transfers != base or gssi == base:
+                ids = ", ".join(r["taxsimid"] for r in records[i:i + 3])
+                sys.exit(f"PTC rows {ids} {label} should change only for Social Security "
+                         f"(base {base}, transfers {transfers}, Social Security {gssi})")
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv
@@ -77,6 +111,8 @@ def main():
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
+        if name == "ptc-magi-transfers.csv":
+            check_ptc(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:

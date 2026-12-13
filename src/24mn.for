@@ -592,7 +592,8 @@ c  start of earn arrays
 c  start of taxinc arrays  (M1MA Marriage Credit Table for Line 8)                                                    
       data ceil/ 25000.d0,  25680.d0,  26480.d0,2*28000.d0,29000.d0,            
      &  30000.d0,31000.d0,2*32000.d0,3*34000.d0,  35000.d0,36000.d0,            
-     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,40000d0,44000.d0,
+c M1MA line 7: 2022 $42,000, 2023 $44,000
+     &3*37000.d0,2*38000.d0,39000.d0,2*40000.d0,42000d0,44000.d0,
      4 las*44000.d0/                                
 c Maximum of marriage credit                                                    
       data crmax1/  261.d0,  268.d0,276.d0,285.d0,290.d0,296.d0,303.d0,         
@@ -1487,15 +1488,13 @@ c  exemptions phaseout needs to be checked.
            else if(mst.eq.2.or.mst.eq.5.or.sep.eq.2) then                          
                 ph13 = 1.5*100000.d0*aif91(law)/sep                                
            endif                                                                   
-        elseif(law.ge.2021) then
-           if(mst.eq.2) then
-              ph13 = 299750.d0
-           else if (mst.eq.4) then
-              ph13 = 249800.d0
-           else
-              ph13 = 199850.d0
-           endif
-           ph13=ph13*aif21(law)
+c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
+        elseif(law.eq.2021) then
+           ph13 = filing(mst,199850.,299750.,249800.,149875.)
+        elseif(law.eq.2022) then
+           ph13 = filing(mst,206050.,309050.,257550.,154525.)
+        elseif(law.ge.2023) then
+           ph13 = filing(mst,220650.,330950.,275800.,165475.)
         endif
         phded = ph13                                                           
         excess = max(0.0d0,c(2)-ph13)                                      
@@ -1862,7 +1861,11 @@ c        ndx=nint(min(law-1976.,4.0d0))
       credit=credit+crlow
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2021 $12,525), so pass that deduction for 2019+
+      stmfj = stded
+      if(law.ge.2019) stmfj = stnd(law,2)
+      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stmfj) 
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.
@@ -2102,7 +2105,10 @@ c determine age eligiblity for MN WFC filers with no kids
              if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
              if(noldelig.eq.0.and.nyngelig.eq.0) earncr = 0.d0
           endif
-       elseif(law.ge.2023.and.(nkid.ge.1.or.d(9).eq.0)) then
+c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
+c M1CWFC); unknown ages count as eligible, as for the federal EIC
+       elseif(law.ge.2023.and.(nkid.ge.1.or.in(int(d(205)),19,64)
+     &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
 c line numbers from Form m1cwfc for 2024
 c line2
           earned=min(eica(law),c(37))
@@ -2113,10 +2119,13 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-c             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
-          earncr2=earncr1+wfcnumo(numo)
+          earncr2=earncr1+wfcnumo(min(numo,3))
 c line8
           ctc=1750d0*numlt(18,d)
 c line9
@@ -2130,7 +2139,8 @@ c line12
           excess=max(0d0,a10-thres)
 c line13
           wfcpor23=.12d0
-          if(numo.gt.0.and.int(d(208)).ne.0) wfcpor23=.09d0
+c 9% when there are older children but no line 8 child under 18
+          if(numo.gt.0.and.numlt(18,d).eq.0) wfcpor23=.09d0
 c line14
           wfcpo=wfcpor23*excess
 c line15
@@ -2138,6 +2148,8 @@ c line15
           ctc=max(0d0,a9-earncr)
           ctc=0d0
           if(a10.lt.thres) earncr=a9
+       elseif(law.ge.2023) then
+          earncr=0d0
        endif
       if(d(105).gt.0.d0) earncr = 0.d0                                         
       if(law.ge.1996) then 
@@ -2382,7 +2394,7 @@ c Schedule M1MT, Alternative Minimum Tax
       dimension phase(3),excl(2024:last,3),perc(2024:last)                      
       dimension aif21(2024:last)             
 
-      dimension wfcnumo(0:3)                                                           
+      dimension wfcnumo(0:3,2024:last),thrcw(2,2024:last)                                                           
       dimension cded(2024:last)                
       dimension stnd(2024:last,5),base(2),workcr(2)                             
       dimension cmax(1977:last,2), seless(1977:last)         
@@ -2455,7 +2467,9 @@ c additional standard deduction for aged or blind married of surviving spouse
 c difference between 1 and 2 boxes, sep==2
      5  1550,1550d0/          
 
-      data wfcnumo/0d0,925d0,2100d0,2500d0/
+c Schedule M1CWFC line 5 (older children) and line 11 (joint, other)
+      data wfcnumo/0d0,970d0,2210d0,2630d0, 0d0,1000d0,2270d0,2710d0/
+      data thrcw/36880d0,31090d0, 37910d0,31950d0/
       data ylow  /                                                              
      & 4400.d0,5200.d0,6000.d0, 6700.d0,  7300.d0, 7800.d0,                     
      & 4800.d0,5800.d0,6900.d0, 7800.d0,  8400.d0, 8900.d0,                     
@@ -2498,8 +2512,11 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-01/m1pr_inst_21.pdf
 c Table for Renter's worksheet step
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/renter-schedule-24.pdf
 c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted-amounts-ty-2024.pdf
-      dimension rntdepa(0:5)
-      data rntdepa/0,7070,13635,19695,25250,30300/
+c Schedule M1RENT line 7 dependent subtraction (2025: M1RENT
+c instructions, line 7 table)
+      dimension rntdepa(0:5,2024:last)
+      data rntdepa/0,7070,13635,19695,25250,30300,
+     &             0,7280,14040,20280,26000,31200/
       dimension rntagea(2024:last)
       data rntagea/5050,5200/
       dimension rntcra(4,23,2024:last),rnta(2,23)
@@ -2799,7 +2816,9 @@ c credit for elderly and disabled
 
 c 1999+ marriage credit                                                         
 c crmarr1 smoothes the result , stat16c.for contains tables                     
-      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stded) 
+c M1MA line 10 is one-half of the unreduced married-joint standard
+c deduction (2024 $14,575, 2025 $14,950)
+      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stnd(law,2)) 
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
 c Form M1 line 12: table tax (line 10) plus AMT (line 11)
       statax = statax + almtax
@@ -2818,7 +2837,8 @@ c 2020 Cares
 c starting 2023 no kids valid only for ages 19-64.
       law2022=min(law,2022)                                                         
       wmax = max(base(1),base(2))  
-      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64)) then
+      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64).or.
+     &   d(205)+d(206).eq.0d0) then
          is1964=.true.
       else
          is1964=.false.
@@ -2868,10 +2888,13 @@ c line5
 c qualifying older student would have to be in school, we don't have that
           numo=0
           do i=43,52
-             if(in(int(x(i)),18,21)) numo=numo+1
+c Qualifying older child (M1DQC): age 18, or a student under 24.
+c TAXSIM has no student input, so as for the federal EIC (eicage 18)
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
-          earncr2=earncr1+wfcnumo(numo)
+          earncr2=earncr1+wfcnumo(min(numo,3),law)
 c line8
           num18=numlt(18,d)
           ctc=1750d0*num18
@@ -2880,8 +2903,8 @@ c line9
 c line10
           a10=max(c(2),c(37))
 c line11
-          thres=aif23(law)*29500d0
-          if(int(d(2)).eq.2) thres=aif23(law)*35000d0
+          thres=thrcw(2,law)
+          if(int(d(2)).eq.2) thres=thrcw(1,law)
 c line12
           excess=max(0d0,a10-thres)
 c line13
@@ -2891,7 +2914,9 @@ c line14
           wfcpo=wfcpor23*excess
 c line15
           earncr=max(0d0,a9-wfcpo)
-          ctc=max(0d0,a9-earncr)
+c Line 15 is one credit, reported whole in earncr (v39) as in 2023;
+c the line 14 phase-out is not a credit, so sctc stays 0
+          ctc=0d0
           if(a10.lt.thres) earncr=a9
        if(d(100).eq.6724524) then 
 c      if(extnd(30).eq.124) then 
@@ -2992,7 +3017,7 @@ c Renter's Tax Credit
          else
             rntage=0
          endif
-         rntdep=rntdepa(min(5,int(d(8))))
+         rntdep=rntdepa(min(5,int(d(8))),law)
          step2=max(0d0,c(2))-rntdep-rntage
          do ii=1,23
             rnta(1,ii)=rntcra(1,ii,law)

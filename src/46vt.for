@@ -684,21 +684,27 @@ c earned income credit
 
 c Child Care Cpmtribution Wprksheet IN-111
 c https://tax.vermont.gov/business/child-care-contribution
-      if(extnd(30).eq.0) then 
-         if(law.le.2023) then 
-             ccsecon=0d0
-         elseif(law.eq.2024) then 
-             ccsecon=max(0d0,.5d0*.0011d0*(c(219)+c(220)))
-         elseif(law.ge.2025) then
-             ccsecon=max(0d0,.0011d0*(c(219)+c(220)))
-         endif
-      else
-         ccsecon=0
+c Worksheet line 1 is Schedule SE line 6 (c219+c220); 2024 line 4
+c excludes half for income earned before July 1, 2024.
+c The base is each person's self-employment income under 26 USC 1402
+c (32 VSA 10552(5)), which excludes net earnings under $400.
+      secc1=c(219)
+      secc2=c(220)
+      if(secc1.lt.400d0) secc1=0d0
+      if(secc2.lt.400d0) secc2=0d0
+      if(law.le.2023) then 
+          ccsecon=0d0
+      elseif(law.eq.2024) then 
+          ccsecon=max(0d0,.5d0*.0011d0*(secc1+secc2))
+      elseif(law.ge.2025) then
+          ccsecon=max(0d0,.0011d0*(secc1+secc2))
       endif
 
-      statax=statax+ccsecon
       credit=contr
+c IN-111 line 20 = line 16 - credits, not below 0; line 21 (child
+c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
+      statax=statax+ccsecon
       ctc=0.d0
       excess=max(0.d0,agi-125000.d0)
       if(law.le.2024) then

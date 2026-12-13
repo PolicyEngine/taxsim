@@ -1669,10 +1669,9 @@ c consult inna about this
 c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
             excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
             chcred=max(0d0,precrd-.05d0*excess200K)
-            fica2500=.15*max(0d0,earned-2500d0)
-            if(fica2500.lt.actclim(lawyr)) then
-               chcred=min(chcred,actclim(lawyr))
-            endif
+c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
+c The $4,500 ($4,800 in 2023) test on line 16b only decides who may
+c use Part II-B for the refundable part.
          endif
 
 c Education Credit                                                              
@@ -2107,8 +2106,9 @@ c 2020-1 Refundable Recovery Rebate Credit
         phcare = 75000.d0 * ncare                                               
         if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
         if(lawyr.eq.2020) then                                                  
-          eip1 = 1200.d0*ncare + 500*d(207)                                  
-          eip2 =  600.d0*ncare + 600*d(207)                                  
+c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
+          eip1 = 1200.d0*ncare + 500*d(208)                                  
+          eip2 =  600.d0*ncare + 600*d(208)                                  
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         

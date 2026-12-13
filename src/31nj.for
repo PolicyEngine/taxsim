@@ -146,7 +146,7 @@ c other retirement exclusion
       agi=agi-penex-retoth
       agip=max(0d0,agi) 
 c Exemptions
-      exemp=1000d0*(d(7)+d(8)+d(9)+d(10))
+      exemp=1000d0*(max(1d0,d(7))+d(8)+d(9)+d(10))
       exemp=exemp+d(8)*500d0
 
 c Itemized deductions

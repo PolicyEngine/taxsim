@@ -2193,8 +2193,13 @@ c child care credit: refundable
                cost=c(204)                                                     
             else if(law.eq.1982.or.law.eq.1983) then                                
                cost=.2*c(204)                                                  
-            else if((law.ge.1984.and.law.le.2012).or.law.ge.2014)then            
-               cost=c(204)                                                      
+            else if(law.ge.1984.and.law.le.1986) then
+c 290.067 subd. 1 (Laws 1984 c 514 art 2 s 15): the federal dependent
+c care credit before the tax limit, which law79 keeps in c(53)
+               cost=c(53)
+            else if((law.ge.1987.and.law.le.2012).or.law.ge.2014)then
+c Form 2441 line 9: the federal rate times the qualifying expenses
+               cost=c(73)*c(204)
             else if(law.eq.2013) then                                               
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
@@ -2218,8 +2223,13 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
             endif
             if(law.le.1982) then
                chcr=max(0.0d0,cost-(.05*over))  
-            else if(law.ge.1983.and.law.le.2016) then                               
+            else if(law.eq.1983) then
                chcr=max(0.0d0,cost-(.052*deps*over))
+            else if(law.ge.1984.and.law.le.2016) then
+c 290.067 subd. 2: income reduces the maximum credit, and the credit
+c is the smaller of that maximum and the federal credit (2016 M1CD
+c lines 7-9)
+               chcr=min(cost,max(0.0d0,cmax(law,deps)-.052*deps*over))
             else if(law.ge.2017.and.law.le.2020) then
                alo=c(73)*c(204)                                               
                if(over.le.50000.d0) then                                             

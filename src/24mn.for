@@ -2121,8 +2121,8 @@ c qualifying older student would have to be in school, we don't have that
           do i=43,52
 c Qualifying older child (M1DQC): age 18, or a student under 24.
 c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts
-             if(int(x(i)).eq.18) numo=numo+1
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3))
@@ -2890,8 +2890,8 @@ c qualifying older student would have to be in school, we don't have that
           do i=43,52
 c Qualifying older child (M1DQC): age 18, or a student under 24.
 c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts
-             if(int(x(i)).eq.18) numo=numo+1
+c only age 18 counts (an age of 18.5 is past eicage there too)
+             if(x(i).eq.18d0) numo=numo+1
           enddo
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3),law)

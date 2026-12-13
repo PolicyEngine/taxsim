@@ -1667,10 +1667,9 @@ c consult inna about this
 c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
             excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
             chcred=max(0d0,precrd-.05d0*excess200K)
-            fica2500=.15*max(0d0,earned-2500d0)
-            if(fica2500.lt.actclim(lawyr)) then
-               chcred=min(chcred,actclim(lawyr))
-            endif
+c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
+c The $4,500 ($4,800 in 2023) test on line 16b only decides who may
+c use Part II-B for the refundable part.
          endif
 
 c Education Credit                                                              

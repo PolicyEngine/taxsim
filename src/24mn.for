@@ -1338,7 +1338,9 @@ c indexing covers brackets,standard deduction and general credit.
       if(int(d(2)).eq.4) mst=4
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
       sep = 1                                                                   
-      nkid=min(3,int(d(8)))                                                         
+c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
+c 32(c), as for the federal EIC (d(203)); an adult dependent isn't
+      nkid=min(3,int(d(203)))
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          
@@ -2068,7 +2070,7 @@ c Taxpayer with no children
           endif
          endif                                                                  
 c Taxpayer with one child                                                       
-         if(nkid.gt.0.and.d(8).lt.2) then                                    
+         if(nkid.eq.1) then
           wfc11 = wfc1(law,4)                                                   
           if(mst.eq.2) then                                                     
            if((law.ge.2002.and.law.le.2011).or.law.eq.2013)                     
@@ -2607,7 +2609,9 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       if(int(d(2)).eq.6) mst=6
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
       sep = 1                                                                   
-      nkid=min(3,int(d(8)))                                                         
+c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
+c 32(c), as for the federal EIC (d(203)); an adult dependent isn't
+      nkid=min(3,int(d(203)))
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          

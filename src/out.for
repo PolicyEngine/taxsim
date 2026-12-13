@@ -89,6 +89,7 @@ c keep space in comp date to protect it from m4
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
+c State detail from t, the base pass; s holds the marginal-rate pass
          if(idtl.eq.2.and.nrec.eq.1) then
            write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
          endif
@@ -99,7 +100,7 @@ c keep space in comp date to protect it from m4
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
-     3   d( 75), (s(i ),i=1,18), d(181), d(173),
+     3   d( 75), (t(i ),i=1,18), d(181), d(173),
      4   d(180),d(186),d(93),'0'
 
 c leave "le n" to avoid false editor search matches
@@ -167,7 +168,7 @@ c         le n = 1024
          write(*,2) '  16. Deduction Phaseout 1991+  ',  d(34),c(34)
          write(*,2) '  17. Itemized Deductions       ',  d(24),c(24)
          if(c(208).gt.0d0)
-     &   write(*,2) '      Sales tax deduction       ',  c(208),d(208)
+     &   write(*,2) '      Sales tax deduction       ',  d(208),c(208)
          write(*,2) '      QBI deduction             ',  d(181),c(181)
          write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
          write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)

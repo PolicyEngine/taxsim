@@ -1071,7 +1071,7 @@ c 2022 guessed from ratio of top bracket to 2021
 c 2022 worksheet for line 4 standard deduction limitation                                    
       data ph /169550.d0,173650.d0,178150.d0,181150.d0,184000.d0,               
      &         184850.d0,186350.d0,190050.d0,194650.d0,197850.d0,               
-     &         199850.d0,20650.d0/                                                       
+     &         199850.d0,206050.d0/                                                       
       data fuel/ 22730.d0,33220.d0,27980.d0/                                    
       data perc/      .0d0,  .013d0,3* .01d0, 18*.0d0,0.d0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 
@@ -1569,6 +1569,9 @@ c deductions
         stded=min((2000*stdaif(law))/sep,.1*ag)                                 
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
+c tcalc tries forced itemization with c(3) zero. M1 and M1M
+c still use the standard deduction before that election.
+       if(in(law,2013,2017)) stded = c(177)
 c MN doesn't adopt the federal increase (only for 2005)                         
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
@@ -1636,65 +1639,46 @@ c  Itemized Deductions
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
       else if(law.ge.2013.and.law.le.2017) then                                 
-c       xitded = c(30)*c(26)                                          
-c 2013+ differences between federal and state xitded ded phaseout               
-       sttax = d(50)                                                         
-       if(law.eq.2013) sttax = max(sttax,d(52))                              
-       casu = max(0.0d0,d(61)-100.)                                          
-       casu = max(0.0d0,casu-.1*max(0.d0,c(2)))                            
-c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+                   
-       deduc1 = c(23)+d(51)+d(54)+d(56)+                          
-     & c(97)+d(66)                                                      
-       deduc2 = casu+c(20)+d(53)                                        
-       dlim1 = .03*max(0.0d0,c(2)-ph13)                                    
-       dlim2 = .8*max(0.0d0,deduc1-d(168))                                   
-       dedphs = min(dlim1,dlim2)                                                
-       deduc1 = deduc1 - dedphs                                                 
-       xitded = max(0.0d0,deduc1+deduc2)                                        
-      else if(law.ge.2018.and.sep.eq.2) then
-c M1SA: replace federal SALT with allowable property taxes.
-c Minnesota first capped these at $5,000 for MFS in 2019.
-        salt = min(10000d0/sep,d(50)+d(51)+d(54))
-        prop = d(51)+d(54)
-        if(law.ge.2019) prop=min(10000d0/sep,prop)
-        xitded = max(0d0,c(30)-salt+prop)
-      else if(law.ge.2018.and.law.le.2019) then                                 
-        salt = d(51) + d(50) + d(54)                                   
-        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)                     
-        disalt = min(max(0.d0,xitded - stded),d(50) + d(54))              
-        disagi = 0.d0                                                           
-        if(c(2).gt.phded) then                                             
-          casu = max(0.0d0,d(61)-100.)                                       
-          casu = max(0.0d0,casu-.1*max(0.d0,c(2)))                         
-          dedphs = min(.8*(xitded-c(20)-casu),                             
-     &                    .03*(c(2)-phded))                                
-          alostd = disalt + dedphs                                              
-          exces = max(0.0d0,xitded - stded)                                     
-          if(alostd.le.exces) then                                              
-             wxln16 = max(0.d0,xitded - dedphs)                                 
-          else                                                                  
-             wxln16 = xitded - max(0.d0,exces - disalt)                         
-          endif                                                                 
-          disagi = xitded - wxln16                                              
-        endif                                                                   
-        xitded = xitded - (disalt + disagi)                                     
-      else if(law.ge.2020) then                                                 
-        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))                    
-        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
+c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
+c reduce Schedule A below the standard deduction. Start before the
+c federal limit, c(30). Include state tax in the 80% base, then
+c remove it once. The max with stded below applies the combined cap.
+       sttax = d(50)
+       if(law.eq.2013) sttax = max(sttax,d(52))
+       casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+       excluded = c(20)+d(53)+casu+d(57)+d(168)
+       dedlim = ph(law)/sep
+       dlim1 = .03d0*max(0d0,c(2)-dedlim)
+       dlim2 = .8d0*max(0d0,c(30)-excluded)
+       xitded = max(0d0,c(30)-sttax-min(dlim1,dlim2))
+      else if(law.eq.2018) then
+c 2018 M1SA: line 26 counts all state and local taxes. Line 27 adds
+c back income tax, at most line 26 less the standard deduction. The
+c line 28 limit is applied once, below.
+        salt = d(51) + d(50) + d(54)
+        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)
+        xbase = xitded
+        disalt = min(max(0.d0,xitded - stded),d(50) + d(54))
+        xitded = xitded - disalt
+      else if(law.ge.2019) then
+c 2019+ M1SA: property taxes up to $10,000 ($5,000 separate), no
+c income or sales tax.
+        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))
+        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))
         subtr = stt
         xitded = c(30) - subtr
+        xbase = xitded
       endif
       dedphs=0d0
 c itemized deduction limitation             
       if(in(law,2018,2022)) then 
+c M1SA limit worksheet: 80% of the items other than medical,
+c investment interest and casualty or gambling losses.
          dedlim=dedlima(law)/sep
          exc1=max(0d0,c(2)-dedlim)
-         affected=c(30)-c(20)
-         if(sep.eq.2) then
-            affected=xitded-c(20)
-            if(law.eq.2018) affected=affected+d(50)
-         endif
-         dedphs=min(.8*affected,.03*exc1)
+         casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+         excluded = c(20)+d(53)+casu+d(57)+d(168)
+         dedphs=min(.8d0*max(0d0,xbase-excluded),.03d0*exc1)
       elseif(law.ge.2023) then 
          if(c(2).gt.dedb(law)) then 
             dedphs=.8d0*xitded
@@ -1736,7 +1720,7 @@ c Form M1 -- line 2 state income tax addition for itemizers
         endif                                                                   
       endif                                                                     
       add = 0.                                                                  
-      if(c(26).gt.0.and.law.le.2017) then                                  
+      if(c(26).gt.0.and.law.le.2012) then
          if(law.ge.1988) then                                                   
            add=min(max(c(24)-stnd(law,nfile)/sep-oldd,0.0d0),              
      &      d(50))                                                           
@@ -1769,7 +1753,10 @@ c Schedule M1M -- adiitions and subtractions to taxable income
          subss= min(c(79),xl18)
       endif                                                      
       taxinc = taxinc - subrac + add
-      if(law.ge.2011.and.law.le.2013) then                                      
+c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
+c deductions and exemptions are computed above (Laws 2014, ch. 150,
+c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, retroactive to 2013).
+      if(law.ge.2011.and.law.le.2012) then
 c line 1 of 2011-2013 Schedule M1M                                              
 c If you took standard deduction on your federal return and                     
 c are filing married/sep or widow, you are required to add back                 
@@ -1812,8 +1799,7 @@ c line 3 of 2011 Schedule M1M
        else                                                                     
          phamex = 1.25*ph(law)                                                  
        endif                                                                    
-c In 2013 the separate exemption was already phased out above.
-       if(c(2).gt.phamex.and.(law.lt.2013.or.sep.eq.1)) then
+       if(c(2).gt.phamex) then                                             
         if(c(2) - phamex.le.122500.d0/sep) then                            
           xxxl7 = .02*(c(2) - phamex)/(2500.d0/sep)                        
           addxmp = xxxl7*c(83)                                             

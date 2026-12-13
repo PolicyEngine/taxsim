@@ -1504,7 +1504,7 @@ c Empire State child credit - refundable
          if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
       enddo
       if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(5,d)
+      numctc=numlt(17,d)-numlt(4,d)
       eschcr = 0.d0
       precrd=0d0                                                             
       cphase = 110000.d0/sep                                                    

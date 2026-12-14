@@ -457,28 +457,25 @@ c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
           call nyctc(ctc,d,c,law,int(d(7)),agi)
       endif
 
-c Inflation Refund 
-c https://cnycentral.com/news/local/ny-inflation-refund-checks-how-much-you-could-get
-      if(law.eq.2023) then
-         if(m.eq.2) then
-            if(agi.le.150000) then 
+c Tax Law 606(qqq): 2025 inflation refund based on the 2023 IT-201.
+c In payment year mode this record stands in for the 2023 return.
+      rebate=0d0
+      if((law.eq.2023.or.law.eq.2025).and.d(105).eq.0d0) then
+         rbagi=anint(agi)
+c x(4) retains surviving spouse status after conversion to HOH.
+         if(m.eq.2.or.x(4).eq.5d0) then
+            if(rbagi.le.150000d0) then
                rebate=400
-            elseif(agi.le.300000) then 
+            elseif(rbagi.le.300000d0) then
                rebate=300
-            else
-               rebate=0
             endif
          else
-            if(agi.le.75000) then 
+            if(rbagi.le.75000d0) then
                rebate=200
-            elseif(agi.le.150000) then 
+            elseif(rbagi.le.150000d0) then
                rebate=150
-            else
-               rebate=0
             endif
          endif
-      else
-         rebate=0
       endif
       rebate=rebatef(rebate,law,2023,2025)
       

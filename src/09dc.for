@@ -450,7 +450,13 @@ c to avoid notches we interpolate % of household income
                  endif
               endif
            endif                                         
-           pcred=max(0d0,min(pcred,pcreda(5,law)))
+c Schedule H's maximum credit applies to every claimant, 70 or
+c over included: prlim through 2018, pcreda from 2019.
+           if(law.le.2018) then
+              pcred=max(0d0,min(pcred,prlim(law)))
+           else
+              pcred=max(0d0,min(pcred,pcreda(5,law)))
+           endif
       endif
 c if you are under 65 and not climed as a dependent on another return,          
 c you are eligible for pcred                                                    

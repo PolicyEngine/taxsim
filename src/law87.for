@@ -44,13 +44,14 @@ c
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
      9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
-     &sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,
+     &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
      & comadd(26)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
+      common/tratec/trate(1960:2026)
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
       dimension pinta(1987:1991),dstded(1987:last),almspf(2013:last)            
       dimension phas(1991:2012),zbrmin(1987:last),                              
@@ -1813,7 +1814,7 @@ c
       if(lawyr.ge.2000) then                                                    
         crdlst = max(0.0d0,credit - taxbc - almtax)                             
       else                                                                      
-        crdlst = max(0.0d0,chcr + elder + precrd - taxbc)                       
+        crdlst = max(0.0d0,chcr + elder + ctcred - taxbc)
       endif                          
 c Phase-out Indicator for SS Benefits                                           
       rssa=0.                                                                   
@@ -1913,6 +1914,10 @@ c  of 10 percent of earned income in excess of $10,000
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
+c Part II-B: employee payroll taxes less EIC. Keep the rate of
+c this alternative in c(207) even when another limit binds.
+c Use the same employee rate as sstax, including 2011-2012.
+         if(ideps.gt.2) rpay = -100*trate(lawyr) - reic
          earlim = ealim(lawyr)                                                   
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
@@ -1947,8 +1952,9 @@ c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
 c If the refund uses the entire phased-down balance, another
 c dollar of wages shifts credit from refundable to nonrefundable.
             if(chcr1.eq.ctcred-chcred.and.chcred.gt.0) then
-               raddcr = rgrate                                                       
-               if(lawyr.ge.2000.and.almtax.gt.0.and.ralm.gt.0)raddcr = ralm         
+               raddcr = rgrate
+c Under AMT, ralm is the change relative to the regular rate.
+               if(almtax.gt.0.and.d(105).ne.1) raddcr = rrate + ralm
                if(chcred.eq.xlin10)  raddcr = raddcr + rchild
                zz=ideps*chcmax                        
                if(pcht.eq.1.or.(precrd.lt.zz.and.agi.gt.cphase))           
@@ -1959,8 +1965,7 @@ c earnings rate or the Part II-B payroll tax rate, as applicable.
                if(chcr1.eq.tenpct) then
                   raddcr = -eapct(lawyr)*100
                else if(chcr1.eq.ssmtax-earncr) then
-                  raddcr = -7.65 - reic
-                  if(in(lawyr,2011,2012)) raddcr = -5.65 - reic
+                  raddcr = rpay
                endif
             endif                                                                  
             paddcr = 1                                                             
@@ -2079,16 +2084,14 @@ c the investment income to be deducted
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
-      if(crdlst.gt.0.or.                                                        
-     & (lawyr.le.1999.and.precrd.gt.0.and.                                      
-     &   precrd+chcr+elder+edcred+d(34).ge.taxbc).or.                        
-     & (lawyr.ge.2000.and.lawyr.ne.2021.and.ctcred.gt.0.and.
+c Only the phased-down credit can exhaust tax. taxbca includes
+c AMT starting in 2000.
+      if(crdlst.gt.0.or.
+     & (lawyr.ne.2021.and.ctcred.gt.0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
-         if(lawyr.ge.2000) credit = taxbca                                      
-c        write(0,*) '4 credit', int(credit)                                     
-         if(lawyr.lt.2000) credit = taxbc                                       
+         credit = taxbca
          if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw                       
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          

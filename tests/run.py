@@ -20,30 +20,81 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def check_actc_rates(exe):
-    # Only idtl=5 prints the decomposition. Compare it to the $1 wage
-    # difference in the same report, away from $1,000 phaseout steps.
+    # idtl=5 prints both the local rates and the $1 wage difference.
     for columns, three, one in (
         ("age1,age2,age3", "5,8,12", "5,0,0"),
         ("dep13,dep17,dep18,dep6", "3,3,3,1", "1,1,1,1"),
     ):
         header = ("taxsimid,year,state,mstat,page,sage,pwages,pensions,"
-                  f"otheritem,depx,{columns},idtl,opt1,opt1v\n")
-        for case, actc, total in (
-            (f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12),
-            (f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65),
-            (f"2023,0,1,45,0,20000,180500,200500,1,{one}", 0, 0),
-            (f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15),
-            (f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12),
-        ):
-            batch = header + f"1,{case},5,88,1\n"
+                  f"otheritem,depx,{columns},intrec,idtl,opt1,opt1v,opt2,opt2v\n")
+
+        def check(case, actc, total, *, eic=0, credit=0, interest=0, amt=0,
+                  refund=None, difference=None):
+            batch = header + f"1,{case},{interest},5,88,1,{68 if amt else 0},{amt}\n"
             out = subprocess.check_output([exe], input=batch, text=True)
-            for label, expected in (("7. Federal Marginal Rate", total),
-                                    ("Refundable Part of CTC", actc),
-                                    ("Total Marginal Rate", total)):
-                values = [float(line.split()[-1]) for line in out.splitlines()
-                          if line.strip().startswith(label + ":")]
+            # Amounts have base and +$1 columns. Rates have just one.
+            checks = [
+                ("7. Federal Marginal Rate:", -1, total if difference is None else difference),
+                ("Refundable Part of CTC:", -1, actc),
+                ("Earned Income Credit:", -1, eic),
+                ("Total Marginal Rate:", -1, total),
+                ("25. Earned Income Credit", -2, credit),
+            ]
+            if refund is not None:
+                checks.append(("Additional CTC", -2, refund))
+            for label, index, expected in checks:
+                values = [float(line.split()[index]) for line in out.splitlines()
+                          if line.strip().startswith(label)]
                 if values != [expected]:
                     sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+
+        check(f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12)
+        check(f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65)
+        check(f"2023,0,1,45,0,20000,180500,200500,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15)
+        check(f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12)
+
+        # taxsim.for adds .001 to dividends. At $46,560 AGI the EIC
+        # phaseout is exactly $3,995. A cent below, +$1 crosses it.
+        check(f"2023,0,1,45,0,1000,45559.999,50000,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,1000,45559.989,50000,1,{one}", 0, 15.98,
+              eic=15.98, difference=0.16)
+
+        # Part II-B subtracts a positive EIC ($71.64) from $191.25
+        # of payroll tax. Excess investment income instead bars the EIC.
+        check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=71.64, refund=119.61)
+        for year in (2001, 2013, 2020, 2022, 2023):
+            check(f"{year},0,1,45,0,2500,0,0,3,{three}", -7.65, -7.65,
+                  interest=4000 if year < 2022 else 12000, refund=191.25)
+
+        # Option 68 leaves $22,100 after each year's AMT exemption.
+        # $5,950 less 26% of $22,100 leaves $204 refundable.
+        for year, adjustment in ((2018, 81500), (2019, 83800), (2020, 85500),
+                                 (2022, 90200), (2023, 98600)):
+            check(f"{year},0,2,45,45,80000,320500,350500,3,{three}", 26, 26,
+                  amt=adjustment, refund=204)
+
+
+def check_actc_payroll_holiday(exe):
+    # Before #182 the holiday override zeros the payroll amount. Check
+    # the Part II-B rate independently via taxsim.for's base-pass dump
+    # (ID below -1), then the applied rate against the $1 difference.
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
+              "pwages,pensions,otheritem,idtl,opt1,opt1v\n")
+    for year in (2011, 2012):
+        batch = header + f"-1.5,{year},0,1,45,3,5,8,12,2500,51000,40000,5,88,1\n"
+        out = subprocess.check_output([exe], input=batch, text=True)
+        base = out.split("comnew=", 1)[1].split()
+        # c(207), c(118), c(144) and c(72) are the payroll alternative,
+        # EIC, applied ACTC and total marginal rates, respectively.
+        rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
+        difference = next(float(line.split()[-1]) for line in out.splitlines()
+                          if "7. Federal Marginal Rate:" in line)
+        expected = (-5.65, 0, difference, difference)
+        if rates != expected:
+            sys.exit(f"Expected payroll, EIC, ACTC and total rates {expected}, "
+                     f"got {rates} for:\n{batch}")
 
 
 def rows(text):
@@ -233,6 +284,7 @@ def main():
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
+    check_actc_payroll_holiday(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
         if name == "ptc-magi-transfers.csv":

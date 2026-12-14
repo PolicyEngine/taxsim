@@ -20,8 +20,12 @@ c taxsim.for end at 2025, so later years must not reach them.
       common/cstates/states
       common/comexe/isexe,agevars,depvars,ispuf
       logical isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       character(len=16) vars(2,nx)
       character(len=10) cdatev
+      integer depidx(4)
+      data depidx/37,8,9,10/
       data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
@@ -74,31 +78,48 @@ c        endif
          write(*,*) 'TAXSIM: Bad value for mstat',data(2)
          ierr=3
       endif
-c The dependent counts come from the age arrays, which end at last.
-      if(lawyr.ge.1998.and.lawyr.le.last) then
-c drf april 2023
-         if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
+c Bound dep6, dep13, dep17 and dep18 by depx in every year, before
+c comparing age bands. Omitted CSV fields are zero.
+      if(depvars) then
+         do j=1,4
+            i=depidx(j)
+            if(x(i).gt.x(7)) then
+               write(*,*) 'TAXSIM: ',trim(vars(1,i)),
+     &            ' exceeds depx:',x(i),x(7)
+               ierr=7
+            endif
+         enddo
+      elseif(data(203).gt.data(8)) then
+         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
+     & int(data(203)),int(data(8))
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.'
+         ierr=7
+      endif
+      if(ierr.eq.0.and.lawyr.ge.1998.and.lawyr.le.last) then
+c Compare against the next supplied wider count. An omitted column
+c cannot impose a zero limit on a narrower one.
+         eiclim=data(203)
+         ctclim=data(208)
+         if(depvars) then
+            if(.not.has18) eiclim=data(8)
+            if(.not.has17) ctclim=eiclim
+         endif
+         if(lawyr.ne.2021.and.data(207).gt.ctclim) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'
-     &     ,data(207),data(208),lawyr
+     &     ,data(207),ctclim,lawyr
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
             ierr=5
          endif
 
-         if(data(208).gt.data(203)) then
+         if(data(208).gt.eiclim) then
             write(*,*) 'TAXSIM: More CTC elegible than EIC elegible'
-     &     ,data(208),data(203)
+     &     ,data(208),eiclim
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
            ierr=6
          endif
-      endif
-      if(data(203).gt.data(8)) then
-         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
-     & int(data(203)),int(data(8))
-         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
-     &    ,'to age1..age9 variables.' 
-         ierr=7
       endif
 
       if(data(8).gt.15.or.data(208).gt.25) then
@@ -220,6 +241,14 @@ c        if(x(11)*x(12).ne.0) then
           write(*,*)'TAXSIM: idtl=',idtl, 'is not one of 0,2-6'
           ierr=24
       endif
+c Match the subscript guard in taxsim before truncating to an integer.
+      do ii=39,41,2
+         if(x(ii).ge.ubound(extnd,1)+1) then
+            write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
+     &                 ' = ',x(ii)
+            ierr=25
+         endif
+      enddo
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1
@@ -265,10 +294,12 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
         write(*,1) ' 4. Marital Status:        ',  x(4),mslab(ms)
         write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
-        write(*,7) ' 7. Dependent Ages         ',  
-     &     (int(x(ii)),ii=43,42+int(x(8)))
+c Only age1 through age10 exist, even when dep13 is larger.
+        nages=int(min(x(8),10d0))
+        write(*,7) ' 7. Dependent Ages         ',
+     &     (int(x(ii)),ii=43,42+nages)
         write(*,7) '    Birth years            ',
-     &     (int(x(2)-x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(2)-x(ii)),ii=43,42+nages)
         write(*,7) ' 8. #deps for CCC/CTC/EIC: ',  int(data(207)),
      &     int(data(208)),int(data(203))
         write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)

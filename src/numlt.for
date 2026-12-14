@@ -1,8 +1,5 @@
       function numlt(iage,d)
 c returns number of dependents with ageN.lt.iage
-c if all ages are zero, return number eligible
-c for EIC, recalling that that may be depx if
-c dep18 is unspecified in input file.
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/xcom/t(55)
@@ -10,26 +7,33 @@ c dep18 is unspecified in input file.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf,iend,exist
       common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       numlt=0
 c age variables available
       if(agevars) then 
          do i=43,52
             if(t(i).gt.0.and.t(i).lt.iage) numlt=numlt+1
          enddo
-c depNN variables available
-      elseif(depvars) then 
-         if(iage.lt.6) then 
-            numlt=int(d(210))
-         elseif(iage.lt.13) then 
-            numlt=int(d(207))
-         elseif(iage.lt.17) then 
-            numlt=int(d(208))
-         elseif(iage.lt.18) then 
-            numlt=int(d(8)-d(209)) 
-         elseif(iage.le.19) then 
-            numlt=int(d(203))
+      elseif(depvars) then
+c A narrower count sets a lower bound. Missing fields in d are zero.
+         n6  = int(d(210))
+         n13 = max(n6,int(d(207)))
+         n17 = max(n13,int(d(208)))
+c Use the first supplied count covering the cutoff. Below age 6
+c keep the old dep6 estimate (zero if absent), e.g. NY under 4.
+         if(iage.lt.6.or.(iage.eq.6.and.has6)) then
+            numlt=n6
+         elseif(iage.le.13.and.has13) then
+            numlt=n13
+         elseif(iage.le.17.and.has17) then
+            numlt=n17
+c dep18 is the EIC count through age 18. Fall back to depx.
+         elseif(iage.le.19) then
+            n18=merge(d(203),d(8),has18)
+            numlt=max(n17,n18)
          else
-            numlt=d(8)
+            numlt=int(d(8))
          endif
 c no age information
       else
@@ -40,4 +44,19 @@ c no age information
          endif
       endif
       return
+      end
+
+      integer function nfedctc(d)
+c Keep the supplied dep17 (including zero) or the age-based count
+c (which includes 17-year-olds in 2021). Only estimate a missing
+c column for the federal credit, leaving raw state inputs intact.
+      implicit none
+      double precision d(255)
+      integer numlt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
+      nfedctc=int(d(208))
+      if(depvars.and..not.has17) nfedctc=numlt(17,d)
       end

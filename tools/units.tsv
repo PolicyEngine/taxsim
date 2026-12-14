@@ -182,6 +182,7 @@ vatax	47va.for
 vatax22	47va.for
 vatax77	47va.for
 watax	48wa.for
+wvhomestead	49wv.for
 wvtax	49wv.for
 wvtax22	49wv.for
 wvtax77	49wv.for
@@ -305,6 +306,7 @@ ymaxf	misc.for
 zbrack	misc.for
 newtax	newtax.for
 nlaw	nlaw.for
+nfedctc	numlt.for
 numlt	numlt.for
 out	out.for
 params	params.for

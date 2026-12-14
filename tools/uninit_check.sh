@@ -22,6 +22,11 @@ python3 tools/uninit_grid.py > build/uninit-grid.csv
 status=0
 for f in tests/cases/*.csv build/uninit-grid.csv; do
   build/taxsim < "$f" > build/out-default.csv
+  # Each case and grid here expects one output record per input row.
+  if [ "$(wc -l < "$f")" -ne "$(wc -l < build/out-default.csv)" ]; then
+    echo "ROW COUNT: $(basename "$f") lost or gained records"
+    exit 1
+  fi
   for v in zero inf neg one; do
     build/taxsim-$v < "$f" > build/out-$v.csv
     if ! cmp -s build/out-default.csv build/out-$v.csv; then
@@ -35,9 +40,12 @@ done
 # depend on the rows before it
 python3 tools/uninit_grid.py --order reverse > build/uninit-grid-reverse.csv
 python3 tools/uninit_grid.py --order shuffle > build/uninit-grid-shuffle.csv
-build/taxsim < build/uninit-grid.csv | sort > build/out-forward.csv
+# The grid was the last input above. Keep TAXSIM outside pipelines so
+# set -e sees a nonzero exit even if every row was written.
+sort build/out-default.csv > build/out-forward.csv
 for o in reverse shuffle; do
-  build/taxsim < build/uninit-grid-$o.csv | sort > build/out-$o.csv
+  build/taxsim < build/uninit-grid-$o.csv > build/out-raw.csv
+  sort build/out-raw.csv > build/out-$o.csv
   if ! cmp -s build/out-forward.csv build/out-$o.csv; then
     echo "ROW ORDER: grid rows change when run in $o order"
     diff build/out-forward.csv build/out-$o.csv | head -6

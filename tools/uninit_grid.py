@@ -57,15 +57,24 @@ def main():
                         default="forward")
     order = parser.parse_args().order
     rows = []
-    taxsimid = 0
+
+    def add(year, state, **household):
+        row = dict.fromkeys(COLUMNS, 0)
+        row.update(household, taxsimid=len(rows) + 1, year=year,
+                   state=state, idtl=2)
+        rows.append([row[c] for c in COLUMNS])
+
     for year in range(1977, 2026):
         for state in range(1, 52):
             for household in HOUSEHOLDS:
-                taxsimid += 1
-                row = dict.fromkeys(COLUMNS, 0)
-                row.update(household, taxsimid=taxsimid, year=year,
-                           state=state, idtl=2)
-                rows.append([row[c] for c in COLUMNS])
+                add(year, state, **household)
+
+    # The nonfiler must have empty state results. The federal-only
+    # return is valid before 1977 even after a state request.
+    add(2020, 34, mstat=1, page=40, pwages=60000)
+    add(2020, 34, mstat=0, page=40)
+    add(1976, 0, mstat=1, page=40, pwages=30000)
+
     if order == "reverse":
         rows.reverse()
     elif order == "shuffle":

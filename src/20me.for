@@ -19,7 +19,7 @@ c guessed xmp,child,xitd,pended
      &,aif17(2017:2023),xmp18(2018:last)
       dimension tab88(2,4),tab89(2,4),tab91(2,5),eicr(2000:last)                
       dimension tab(2,8),tab93(2,4),tab13(2,3),tab16(2,3),tab17(2,3),           
-     & stdm(2003:2017), old(2003:2017),olds(2016:2017),
+     & stdm(2003:2017), old(2003:2017),olds(1989:2021),
      & xitmax(2013:last),tab77(2,8),tab22(2,3),tab24(2,3)                                                               
 c no need to make a change in stdm in 2012 because state std = federal std      
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
@@ -99,7 +99,10 @@ c Standard Deductions for married couples 2003+
      &       12400.d0,12600.d0,2*23200.d0/                                      
       data old/4*1000.d0,2*1050.d0,2*1100.d0,1150.d0,3*1200.d0,                 
      &         3*1250.d0/                                                       
-      data olds/2*1550.d0/                                                      
+c IRC 63(f), additional deduction for an unmarried filer.
+      data olds/750,800,850,2*900,2*950,2*1000,2*1050,2*1100,
+     & 2*1150,1200,2*1250,1300,1350,2*1400,2*1450,1500,
+     & 4*1550,1600,2*1650,1700/
       data tab77/2000.d0,1.d0,4000.d0,2.d0,6000.d0,4.d0,8000.d0,6.d0,           
      & 10000.d0,7.d0,15000.d0,8.d0,25000.d0,9.d0,1.e20,10.d0/                   
       data tab88/6000.d0,2.d0,10000.d0,4.d0,16250.d0,6.d0,1.e20,8.0d0/          
@@ -148,28 +151,32 @@ c fed and maine have different div and int exclusions in 1981
 c Social Security benefits are not taxable in Maine                             
       ssben=c(79)
       if(law.ge.1984) agi=agi-c(79)
-c New in 2000 : Pension Benefits Income Deduction up to $6000                   
-c for taxpayer and his spouse; 2014+ up to $10000        
-      pension=d(20)+d(72)
-      call penalloc(d,pension,55,pent,pens)
-      if(d(205).lt.0.and.d(9).lt.1) then 
-         y1t=0
-      else
+c 36 M.R.S. 5122(2)(M) through (M-2). Social Security reduces
+c each recipient's pension limit, $6,000 and $10,000 from 2014.
+      if(law.ge.2000) then
+         pension=d(20)+d(72)
+         call penalloc(d,pension,55,pent,pens)
          y1t=min(10000d0,pent)
-      endif
-      if(d(206).lt.0.and.d(9).lt.2) then 
-         y1s=0
-      else
          y1s=min(10000d0,pens)
-      endif
-      y2=pended(law)
-      y3=d(91)/max(1d0,d(7))
-      y4=max(0d0,y2-y3)
-      y5t=min(y1t,y4)
-      y5s=min(y1s,y4)
-      if(law.ge.2000)  then 
+         if(d(205).lt.0.and.d(9).lt.1) y1t=0d0
+         if(d(206).lt.0.and.d(9).lt.2) y1s=0d0
+         y2=pended(law)
+         y3=d(91)/max(1d0,d(7))
+         y4=max(0d0,y2-y3)
+         y5t=min(y1t,y4)
+         y5s=min(y1s,y4)
          agi=agi-y5s-y5t
-      endif                                             
+      else
+         pent=0d0
+         pens=0d0
+         y1t=0d0
+         y1s=0d0
+         y2=0d0
+         y3=0d0
+         y4=0d0
+         y5t=0d0
+         y5s=0d0
+      endif
 
 c Standard Deductions and Exemptions                                            
       if(law.le.1982) then                                                      
@@ -217,6 +224,13 @@ c stded for 2018+ rewritten below!
       if(law.ge.2018) then 
          stded=c(3)
       endif
+c 36 M.R.S. 5124-A and 5124-C follow IRC 63. Limit the dependent's
+c basic deduction before adding age and blindness. In 2016-17
+c section 5124-B sets a separate Maine basic amount.
+      if(d(105).gt.0d0.and.(in(law,1989,2015).or.
+     &   in(law,2018,2021))) then
+         stded=min(c(177),zbrack(1,law))+(d(9)+d(10))*olds(law)
+      endif
 c  no income taxes from ANY jurisdiction are allowed as itemized deds           
 c  eventually decided not to subtract d(55)                                  
 c Itemized Deductions                                                           
@@ -242,7 +256,7 @@ c  standard deduc from itemized deducs in 1988
                if(d(206).ge.65) nelder = nelder + 1
                sdbase = filing(mst,12550.,25100.,18800.,12550.)
                sdeldr = filing(mst, 1700., 1350., 1700., 1350.)
-               stded = sdbase + nelder * sdeldr
+               if(d(105).eq.0d0) stded=sdbase+nelder*sdeldr
                xitded=0.d0
                if(int(c(26)).eq.1) then
                   xitded=min(xitmax(law),d(51)+d(54)+d(56))
@@ -378,8 +392,9 @@ c before 1978, heads of household are taxed at the single rate
       endif                                                                     
 c      if(law.ge.1989) statax = stat*texp                                       
       statax = stat*texp                                                       
-c Low-Income Tax Credit 1997-2012                                               
-      if((law.ge.1997.and.law.le.2002).and.taxinc.le.2000.) statax=0.           
+c 36 M.R.S. 5219-N excludes dependents from the low-income credit.
+      if(in(law,1997,2002).and.d(105).eq.0d0.and.taxinc.le.2000d0)
+     &   statax=0d0
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    

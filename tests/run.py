@@ -351,6 +351,26 @@ def check_options(exe):
                      f"{result.stdout}{result.stderr}")
 
 
+def check_property_tax_options(exe):
+    # 2008 Form 1040, line 40 worksheet. The preliminary calculation
+    # stands for a skipped return, zero iterations or no matching trial.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,mortgage,intrec,idtl,opt1,opt1v\n"
+    owner = "1,2008,0,1,40,30000,2500,0,0,2,0,0\n"
+    for second in (
+        "2,2008,0,0,40,30000,0,0,0,2,0,0\n",
+        "2,2008,0,1,40,30000,0,0,0,2,91,0.5\n",
+        "2,2008,0,1,40,30000,0,0,0,2,51,4\n",
+        "2,2008,0,1,40,30000,2500,0,0,2,49,51\n",
+    ):
+        for pair in (owner + second, second + owner):
+            batch = header + pair
+            result = rows(subprocess.check_output([exe], input=batch, text=True))
+            for key, expected in (("1", 5950), ("2", 5450)):
+                actual = num(result.get(key, {}), "v13")
+                if actual != expected:
+                    sys.exit(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
+
+
 def check_get(exe):
     # Ten encoded equals signs let the decoder reach byte 1024. Keep
     # &idtl= literal for GET detection and put the wages at the very end.
@@ -875,6 +895,7 @@ def main():
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_federal_year(exe)
     check_options(exe)
+    check_property_tax_options(exe)
     check_get(exe)
     check_state_year(exe)
     check_dependent_counts(exe)

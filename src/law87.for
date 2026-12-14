@@ -196,7 +196,7 @@ c 2008-2009 real property tax deduction, IRC 63(c)(1)(C) and (c)(7):
 c up to $500 ($1,000 joint) for those who don't itemize. 63(c)(5)
 c limits only a dependent's basic standard deduction, so the caps
 c below leave propsd out.
-       if(lawyr.eq.2008.or.lawyr.eq.2009)
+       if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
      &  propsd=min(d51,max(1d0,d(7))*500d0)
        zbr = zbr + propsd
 c 2009 and 2010 additional Motor Vehicle Tax paid                               

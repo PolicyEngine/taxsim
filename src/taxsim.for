@@ -28,6 +28,7 @@ cftp  character(len=64) arg
       common/newshr/comnew(255)
       common/comold/d(255)
       common/dindiv/data(255)
+      common/data51/d51
       common/xcom/x(nx)
       double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -174,6 +175,7 @@ c      data(206) = min(x(5),x(6))
       data(41)  = x(22)
       data(160) = x(23)
       data(51)  = x(24)
+      d51=data(51)
       data(66)  = x(25)
       data(64)  = x(26)
       data(56)  = x(27)

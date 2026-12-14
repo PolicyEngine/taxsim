@@ -2192,89 +2192,56 @@ c line15
         if(c(179).gt.dy(law)) earncr=0d0
       endif
 
-c child care credit: refundable                                                 
-      chcr=0.                                                                   
-      deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+c 290.067 follows federal eligibility (IRC 44A, then 21).
+c Separate calculations on one MN form through 1984 still required
+c federal eligibility. TAXSIM assumes spouses did not live apart.
+      chcr=0d0
+      deps=min(2,int(d(207)))
+      if(deps.gt.0.and.d(3).ne.2) then
          cdcy=hy
-         if(law.gt.2017) cdcy=c(2)
+         if(law.ge.2017) cdcy=c(2)
          if(cdcy.lt.cymax(law,deps)) then
-            cost=0.                                                                
-            if(law.le.1980) then                                                    
-               cost=c(204)/2.                                                         
-            else if(law.eq.1981) then                                               
-               cost=c(204)                                                     
-            else if(law.eq.1982.or.law.eq.1983) then                                
-               cost=.2*c(204)                                                  
-            else if(law.ge.1984.and.law.le.1986) then
-c 290.067 subd. 1 (Laws 1984 c 514 art 2 s 15): the federal dependent
-c care credit before the tax limit, which law79 keeps in c(53)
-               cost=c(53)
-            else if((law.ge.1987.and.law.le.2012).or.law.ge.2014)then
-c Form 2441 line 9: the federal rate times the qualifying expenses
-               cost=c(73)*c(204)
-            else if(law.eq.2013) then                                               
-c Schedule M1CD 2013                                                            
-c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
-               ncccr = 0                                                             
-               if(d(207).gt.0) then                                               
-                  ncccr = int(min(d(207),2.0d0))                                  
-               else                                                                  
-                  ncccr = int(min(d(8),2.0d0))                                     
-               endif                                                                 
-c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
-c a self-employment loss reduces earned income
-               child = min(d(64),2400.0d0*ncccr,c(204))
-               chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
-               cost = chr*child                                                     
-            endif             
-            if(law.ge.2017) then                                                    
-               over = max(0.d0,c(2) - cded(law))                               
-            else                                                                    
-               over=max(0.0d0,hy-cded(law))  
+            over=max(0d0,cdcy-cded(law))
+            if(law.le.1983) then
+               cost=c(204)
+               if(law.le.1980) cost=cost/2
+               if(law.ge.1982) cost=.2*cost
                cost=min(cost,cmax(law,deps))
-            endif
-            if(law.le.1982) then
-               chcr=max(0.0d0,cost-(.05*over))  
-            else if(law.eq.1983) then
-               chcr=max(0.0d0,cost-(.052*deps*over))
-            else if(law.ge.1984.and.law.le.2016) then
-c 290.067 subd. 2: income reduces the maximum credit, and the credit
-c is the smaller of that maximum and the federal credit (2016 M1CD
-c lines 7-9)
-               chcr=min(cost,max(0.0d0,cmax(law,deps)-.052*deps*over))
-            else if(law.ge.2017.and.law.le.2020) then
-               alo=c(73)*c(204)                                               
-c 290.067 subd. 1(h): above the AGI threshold, cded, the credit is
-c the smaller of the federal credit and $600/$1,200 less 5% of the
-c excess
-               if(over.le.0.d0) then
-                 chcr = alo
-               else 
-                 chcr=min(alo,max(0.d0,cmax(law,deps)-(.05*over)))
-               endif
-            elseif(law.ge.2021) then
-               cost = min(d(64), min(d(207),2.d0)*3000.d0)
-c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
-c a self-employment loss reduces earned income
-               exps = min(cost, c(204))
-               fagi = c(2)
-               if(fagi.gt.15000.d0) then
-                  steps = ceil((fagi - 15000.d0) / 2000.d0)
+               if(law.le.1982) then
+                  chcr=max(0d0,cost-.05*over)
                else
-                  steps = 0.d0
+                  chcr=max(0d0,cost-.052*deps*over)
                endif
-               frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
-               chcr = frac * exps
-               if(fagi.gt.cded(law)) then
-                  ncccr=min(2,numlt(13,d))
-                  chcrh=max(0d0,600d0*ncccr-.05*over)
-                  chcr=min(chcr,chcrh)
+            else
+c Form 2441 before the tax limit. c(204) includes the earned-income
+c limit with each spouse's own self-employment loss.
+               if(law.le.1986) then
+                  cost=c(53)
+               elseif(law.eq.2013) then
+                  child=min(2400d0*deps,c(204))
+                  chr=.01*max(20d0,30-max((agi-10000)/2000,0d0))
+                  cost=chr*child
+               elseif(law.ge.2021) then
+c Minnesota excludes the 2021 ARPA expansion (2023 c 1 s 25).
+                  child=min(3000d0*deps,c(204))
+                  steps=ceil(max(0d0,c(2)-15000d0)/2000d0)
+                  cost=child*max(.20d0,.35d0-.01d0*steps)
+               else
+                  cost=c(73)*c(204)
+               endif
+c 290.067 subd. 2 through 2016 reduces the maximum, not expenses.
+c From 2017 subd. 1(h) limits the credit only above the threshold.
+               chcr=cost
+               if(law.le.2016) then
+                  cap=cmax(law,deps)-.052*deps*over
+                  chcr=min(cost,max(0d0,cap))
+               elseif(over.gt.0d0) then
+                  cap=cmax(law,deps)-.05d0*over
+                  chcr=min(cost,max(0d0,cap))
                endif
             endif
-         endif                                                                    
-      endif               
+         endif
+      endif
 
 c pcred calculation removed per mrh pointing out it isn't on M1 form.                                                            
 c      call mncred(d,c,law)                                              
@@ -2434,8 +2401,7 @@ c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
       namelist/homnml/step1,step2,step3,aifhom,step4,step5
      & ,step6,step7,step8,homcr,pcred
       namelist/nml24/ agi,deduc,exemp,ssbenadj,taxinc
-      namelist/mnchcr24/chcr,deps,cdcy,cost,ncccr,child,
-     & chr,over,steps,frac,chcrh
+      namelist/mnchcr24/chcr,deps,cdcy,child,over,steps,frac,chcrh
 c  start of earn arrays
       dimension eam(2024:last)                                                         
       data eam/              
@@ -2999,46 +2965,20 @@ c when a dependent changes d(2) to head of household.
       disqy=d(12)+d(14)+d(68)+d(70)                                        
       if(disqy.gt.dy(law)) earncr=0
 *********************************************************************************
-c child care credit: refundable                                                 
-      chcr=0.                                                                   
-      deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
-         cdcy=c(2)
-         cost=0.                                                                
-         if(cdcy.lt.cymax(deps,law)) then
-c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-             ncccr = 0  
-             if(d(207).gt.0) then                                               
-                 ncccr = int(min(d(207),2.0d0))                                  
-             else                                                                  
-                 ncccr = int(min(d(8),2.0d0))                                     
-             endif                                                                 
-c Form 2441 lines 4-5: c(204) carries the earned-income limit, where
-c a self-employment loss reduces earned income
-             child = min(d(64),3000.0d0*ncccr,c(204))
-             chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
-             cost = chr*child
-         else
-             child=0
-         endif             
-         over = max(0.d0,c(2) - cded(law))                               
-c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
-         exps = child
-         fagi = c(2)
-         
-         if(fagi.gt.15000.d0) then
-            steps = ceil((fagi - 15000.d0) / 2000.d0)
-         else
-            steps = 0.d0
-         endif
-         frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
-         chcr = frac * exps
-         if(fagi.gt.cded(law)) then
-            ncccr=min(d(207),2d0)
-            chcrh=max(0d0,600d0*ncccr-.05*over)
-            chcr=min(chcr,chcrh)
-         endif
-      endif                                                                     
+c 290.067 and IRC 21(e): d(3) retains separate filing status.
+      chcr=0d0
+      deps=min(2,int(d(207)))
+      cdcy=c(2)
+      child=0d0
+      if(deps.gt.0.and.d(3).ne.2) then
+         if(cdcy.lt.cymax(deps,law)) child=min(3000d0*deps,c(204))
+      endif
+      steps=ceil(max(0d0,cdcy-15000d0)/2000d0)
+      frac=max(.20d0,.35d0-.01d0*steps)
+      chcr=frac*child
+      over=max(0d0,cdcy-cded(law))
+      chcrh=max(0d0,600d0*deps-.05d0*over)
+      if(over.gt.0d0) chcr=min(chcr,chcrh)
 
 c Homestead Credit Refund Table
  

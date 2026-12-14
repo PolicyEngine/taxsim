@@ -88,9 +88,10 @@ three rates at zero.
 
 For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
 self-employment income and `70` selects long-term capital gains. With `mtr=11`,
-TAXSIM splits the increase in proportion to each spouse's wages, or equally
-if total wages are zero. A $100 increase changes wages of
-−$1,000 and $1,000 to −$950 and $1,050.
+the entire increase goes to the primary taxpayer unless the return is joint
+(`mstat=2`). On joint returns, TAXSIM splits the increase in proportion to
+each spouse's wages, or equally if total wages are zero. For example, a
+$100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
 ## Updating from a new taxsim.f
 

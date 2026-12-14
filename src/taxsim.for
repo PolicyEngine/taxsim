@@ -336,7 +336,11 @@ c Option 30 leaves only the base pass.
             data(mtr) = datmtr + fdiff
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
-               if(data11.ne.0) then
+c Only joint returns split the increase between two earners.
+               if(x(4).ne.2.d0) then
+                  data(85) = data85 + fdiff
+                  data(86) = data86
+               elseif(data11.ne.0) then
                   data(85) = data85 + fdiff*(data85/data11)
                   data(86) = data86 + fdiff*(data86/data11)
                else

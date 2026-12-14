@@ -99,6 +99,30 @@ def check_all_state_ficar(exe):
         sys.exit(f"Expected 6.00% FICA in all 51 states, got {rates}")
 
 
+def verbose_rates(report):
+    labels = ("7. Federal Marginal Rate", "8. State Marginal Rate",
+              "9. FICA Marginal Rate", "FICA (selected mtr)")
+    return [line.split()[-1] for line in report.splitlines()
+            if line.strip().startswith(labels)]
+
+
+def check_combined_wages(exe):
+    # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
+    # base after $92,350 of net earnings. Only a joint return puts
+    # another $25,000 under the spouse's cap. Medicare covers all $50,000.
+    header = "year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,idtl\n"
+    for mstat in (1, 2, 3, 6, 8, 33, 66):
+        request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
+        out = subprocess.check_output([exe], input=request + "2\n", text=True)
+        report = subprocess.check_output([exe], input=request + "5\n", text=True)
+        rate = "12.68" if mstat == 2 else "6.48"
+        csv_rates = [r["ficar"] for r in csv.DictReader(io.StringIO(out))]
+        verbose = verbose_rates(report)[2:]
+        if csv_rates != [rate] or verbose != [rate, rate]:
+            sys.exit(f"Expected {rate}% FICA for mstat={mstat}, "
+                     f"got CSV {csv_rates} and verbose {verbose}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
     header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v\n"
@@ -116,13 +140,26 @@ def check_verbose(exe):
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
-        labels = ("7. Federal Marginal Rate", "8. State Marginal Rate",
-                  "9. FICA Marginal Rate", "FICA (selected mtr)")
-        rates = [line.split()[-1] for line in alone.splitlines()
-                 if line.strip().startswith(labels)]
+        rates = verbose_rates(alone)
         expected = [federal, state, fica, fica]
         if rates != expected:
             sys.exit(f"Expected verbose rates {expected}, got {rates} for {request}")
+
+    # The default cent stays below the 2024 wage base. The $1 detail
+    # crosses it halfway, unless option 30 suppresses the marginal pass.
+    for options, federal, rate, agi, fica in (
+        ("0,0", "24.00", "15.30", "168600.50", "25795.81"),
+        ("52,1", "24.00", "9.10", "168600.50", "25795.81"),
+        ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
+    ):
+        request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
+        report = subprocess.check_output([exe], input=header + request, text=True)
+        rates = verbose_rates(report)
+        detail = [line.split()[-2:] for line in report.splitlines()
+                  if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
+        expected = [["168599.50", agi], ["25795.72", fica]]
+        if rates != [federal, "0.00", rate, rate] or detail != expected:
+            sys.exit(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
 
 
 def check_ptc(exe, case):
@@ -262,6 +299,7 @@ def main():
     check_statefip(exe)
     check_all_state_ficar(exe)
     check_verbose(exe)
+    check_combined_wages(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

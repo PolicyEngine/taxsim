@@ -1,64 +1,102 @@
 #!/usr/bin/env python3
-"""Split Dan Feenberg's single-file taxsim.f into src/*.for, one file per state.
+"""Split a fixed-form taxsim.f into a new directory using tools/units.tsv."""
 
-Usage: python3 tools/split.py path/to/taxsim.f
+import argparse
+import re
+from collections import defaultdict
+from pathlib import Path
 
-Each program unit (subroutine, function, program) goes to the file that
-tools/units.tsv names for it. Comment lines just above a unit travel with it.
-A unit that is not in units.tsv goes to the state file named by its first two
-letters when they are a state code (for example "aztax23" -> 03az.for), or to
-misc.for; new assignments are appended to units.tsv so the next split is the
-same. `cat src/*.for` rebuilds a program that compiles to the same output.
-"""
-import collections, os, re, sys
-
+MAP = Path(__file__).with_name("units.tsv")
 UNIT = re.compile(
-    r"^\s{6}\s*(?:(?:double precision|real|integer|logical)\s+)?"
-    r"(subroutine|function|program|block data)\s*(\w*)", re.I)
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAP = os.path.join(ROOT, "tools", "units.tsv")
-STATES = ("al ak az ar ca co ct de dc fl ga hi id il in ia ks ky la me md ma mi mn "
-          "ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa "
-          "wv wi wy").split()
-STATE_FILE = {s: f"{i + 1:02d}{s}.for" for i, s in enumerate(STATES)}
+    rb"^\s{6,}(?:(?:recursive|pure|elemental)\s+)?"
+    rb"(?:(?:double\s+precision|real|integer|logical|complex|character)"
+    rb"(?:\s*\*\s*\d+|\s*\([^)]*\))?\s+)?"
+    rb"(?:subroutine|function|program|block\s*data)\b\s*(\w*)", re.I
+)
+
+# Leading comments and blanks travel with the next unit. At these two
+# boundaries both files have blank lines, so cat loses the split point.
+TRAILING_BLANKS = {"njtax77": 2, "taxsim": 1}
 
 
-def is_code(line):
-    return line[:1] not in "cC*!" and line.strip() != ""
+def read_map():
+    owners = {}
+    for number, row in enumerate(MAP.read_text().splitlines(), 1):
+        match = re.fullmatch(r"(\w+)\t([\w-]+\.for)", row)
+        if not match:
+            raise ValueError(f"{MAP}:{number}: expected a unit, a tab and a .for filename")
+        name, filename = match.groups()
+        name = name.lower()
+        if name in owners:
+            raise ValueError(f"{MAP}:{number}: duplicate mapping for {name}")
+        owners[name] = filename
+    return owners
 
 
-def main(path):
-    lines = open(path, errors="surrogateescape").read().split("\n")
-    starts = [i for i, l in enumerate(lines) if is_code(l) and UNIT.match(l)]
-    bounds = []
-    for k, s in enumerate(starts):
-        j, prev = s, (starts[k - 1] if k else -1)
-        while j - 1 > prev and not is_code(lines[j - 1]):
-            j -= 1
-        bounds.append(j)
-    bounds[0] = 0
-    owner = dict(l.rstrip("\n").split("\t") for l in open(MAP)) if os.path.exists(MAP) else {}
-    files, added = collections.defaultdict(list), []
-    for k, b in enumerate(bounds):
-        end = bounds[k + 1] if k + 1 < len(bounds) else len(lines)
-        m = UNIT.match(lines[starts[k]])
-        name = (m.group(2) or m.group(1)).lower()
-        if name not in owner:
-            owner[name] = STATE_FILE.get(name[:2], "misc.for") if name != "taxsim" else "taxsim.for"
-            added.append(name)
-        files[owner[name]].append("\n".join(lines[b:end]))
-    src = os.path.join(ROOT, "src")
-    for f in os.listdir(src):
-        if f.endswith(".for"):
-            os.remove(os.path.join(src, f))
-    for f, parts in files.items():
-        with open(os.path.join(src, f), "w", errors="surrogateescape") as out:
-            out.write("\n".join(parts) + "\n")
-    with open(MAP, "w") as out:
-        for name in sorted(owner, key=lambda n: (owner[n], n)):
-            out.write(f"{name}\t{owner[name]}\n")
-    print(f"{len(starts)} units -> {len(files)} files; new in units.tsv: {', '.join(added) or 'none'}")
+def is_comment_or_blank(line):
+    return line[:1] in b"cC*" or line.lstrip().startswith(b"!") or not line.strip()
+
+
+def split(lines, owners):
+    seen = {}
+    starts = []
+    for i, line in enumerate(lines):
+        match = UNIT.match(line)
+        if not match:
+            continue
+        name = match[1].decode("ascii").lower()
+        if not name:
+            raise ValueError(f"line {i + 1}: unnamed program unit")
+        if name in seen:
+            raise ValueError(f"line {i + 1}: duplicate unit {name} (first on line {seen[name]})")
+        if name not in owners:
+            raise ValueError(f"line {i + 1}: unit {name} is missing from {MAP}")
+        seen[name] = i + 1
+
+        start = 0
+        if starts:
+            start = i
+            while start and is_comment_or_blank(lines[start - 1]):
+                start -= 1
+            previous = starts[-1][0]
+            for _ in range(TRAILING_BLANKS.get(previous, 0)):
+                if lines[start].strip():
+                    break
+                start += 1
+        starts.append((name, start))
+
+    missing = owners.keys() - seen.keys()
+    if missing:
+        raise ValueError("mapped units missing from input: " + ", ".join(sorted(missing)))
+    if not starts:
+        raise ValueError("no program units found in input")
+
+    files = defaultdict(list)
+    for i, (name, start) in enumerate(starts):
+        end = starts[i + 1][1] if i + 1 < len(starts) else len(lines)
+        files[owners[name]].extend(lines[start:end])
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="joined taxsim.f")
+    parser.add_argument("destination", type=Path, help="new directory for .for files")
+    args = parser.parse_args()
+    try:
+        owners = read_map()
+        with args.source.open("rb") as source:
+            files = split(source.readlines(), owners)
+        args.destination.mkdir(parents=True)
+        for filename, lines in files.items():
+            with (args.destination / filename).open("xb") as out:
+                out.writelines(lines)
+    except FileExistsError as error:
+        parser.error(f"{error.filename} already exists. Choose a new directory.")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(f"{len(owners)} units -> {len(files)} files in {args.destination}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main()

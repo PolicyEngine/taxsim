@@ -68,12 +68,33 @@ def check_verbose(exe):
             sys.exit(f"Verbose report changed after Michigan for {request}")
 
 
+def check_deduction_limit(exe):
+    # This Oklahoma return cycles. Only the automatic run should warn,
+    # and its CSV row should match the explicit 20th pass.
+    batch = (
+        "taxsimid,year,state,mstat,page,sage,pwages,opt1,opt1v\n"
+        "5546,1992,37,2,40,40,100000,0,0\n"
+        "5547,1992,37,2,40,40,100000,91,20\n"
+    )
+    result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
+    lines = result.stdout.splitlines()
+    if (
+        len(lines) != 3
+        or set(rows(result.stdout)) != {"5546", "5547"}
+        or lines[1].split(",")[1:] != lines[2].split(",")[1:]
+        or result.stderr.count("TAXSIM warning") != 1
+        or "taxsimid=5546" not in result.stderr
+    ):
+        sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_state_year(exe)
     check_verbose(exe)
+    check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)

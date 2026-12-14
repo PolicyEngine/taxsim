@@ -58,6 +58,23 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+By default, TAXSIM compares the standard and itemized deductions and
+keeps the lower combined federal and state income tax. For each choice
+it runs at least two passes and stops when both the state income tax
+and the state tax deduction change by at most half a cent from the
+previous pass.
+
+If either amount still changes by more than half a cent after 20 passes,
+TAXSIM uses the last result for that choice and writes a warning to stderr
+(Fortran unit 0). The warning identifies the record number, `taxsimid`,
+year and state. It appears once per record, even if both choices or a
+marginal rate calculation reach the limit. CSV output stays on stdout.
+
+Set option 91 to a positive integer for a fixed number of passes without
+early stopping or the 20-pass limit. For example, `opt1=91` and `opt1v=3`
+reproduce the old three-pass calculation. Option 30 still forces one pass
+when set to 1 or higher.
+
 ## Updating from a new taxsim.f
 
 ```bash

@@ -11,6 +11,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),rate(1977:2000),aif(2002:last)            
+      dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
       dimension tabs21(2,5),tabm21(2,5),tabs22(2,5),tabm22(2,5)
@@ -116,11 +117,18 @@ c Property Tax Relief Claim Form RI1040H
      &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
      5  las*700.d0/                                        
       data rate/                                                                
-c 44-30-2: 17% for years ending by 12/31/1977, 19% from 1978
+c 44-30-2: 17% for years ending by 12/31/1977, 19% from 1978;
+c 27.5% from January 1, 1991; 1992 and 1993 below
      &     .17d0, 3*.19d0, .1924d0, .219d0, .2675d0, .255d0, .2315d0,           
-     &     .2221d0, .2346d0,4*.2296d0,6*.2750d0, .270d0, .2650d0,               
+     &     .2221d0, .2346d0,3*.2296d0,7*.2750d0, .270d0, .2650d0,               
      &      .260d0/                                                             
       data retlim/6*15000d0,20000d0,las*50000/                                             
+c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
+      data r93mid/31172d0,35929d0,17964d0,33385d0/
+      data r93exc/31172d0,35928d0,17964d0,33385d0/
+      data r93top/79772d0,75528d0,37764d0,77485d0/
+      data r93pay/9300d0,22689d0,10822d0,21732d0,5073d0,10528d0,
+     &  10008d0,22158d0/
       data tabs77/                                                              
      &              1000.0d0, .03d0,  1500.0d0, .04d0,  2000.0d0, .05d0,        
      &              2500.0d0, .06d0,  8000.0d0, .07d0,  1.e20, .0d0/            
@@ -237,6 +245,23 @@ c RI allows EITC in 1986
      &        d(34)-c(53)-c(54))                                   
         endif      
         statax=rate(law) * fedtax
+c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
+        if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)
+     &    +.2975d0*max(0d0,fedtax-15000d0)
+c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
+        if(law.eq.1993) then
+          j93=1
+          if(mst.eq.2.or.mst.eq.5) j93=2
+          if(sep.eq.2) j93=3
+          if(mst.eq.4.or.mst.eq.7) j93=4
+          if(fedtax.gt.r93top(j93)) then
+            statax=r93pay(2,j93)+.2505d0*(fedtax-r93top(j93))
+          elseif(fedtax.gt.r93mid(j93)) then
+            statax=r93pay(1,j93)+.2755d0*(fedtax-r93exc(j93))
+          elseif(fedtax.gt.15000d0) then
+            statax=4125d0+.32d0*(fedtax-15000d0)
+          endif
+        endif
       else if(law.ge.2001.and.law.le.2010) then                                 
         if(law.le.2002) then                                                    
           taxinc = c(29)                                                   

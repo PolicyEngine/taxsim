@@ -21,6 +21,8 @@ cftp  character(len=64) arg
       double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
       common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       common/nrecc/nrec
       common/notpufc/notpuf
       common/newshr/comnew(255)
@@ -56,7 +58,15 @@ c2     continue
       endif
       data(3) = 1.d0
       data(96) = -1.d0
-      if(isexe) call begin(line,list,nuse,nx,vars,dnames)
+      if(isexe) then
+         call begin(line,list,nuse,nx,vars,dnames)
+c Use the parsed CSV header for the whole run, including rows with
+c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+         has6  = any(dnames(:nuse).eq.'dep6')
+         has13 = any(dnames(:nuse).eq.'dep13')
+         has17 = any(dnames(:nuse).eq.'dep17')
+         has18 = any(dnames(:nuse).eq.'dep18')
+      endif
       if(agevars.and.depvars) then 
          write(*,*)'TAXSIM: Do not specify age1... and depNN'
          write(*,*)'variables in the same Taxsim input csv'

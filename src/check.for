@@ -20,8 +20,12 @@ c taxsim.for end at 2025, so later years must not reach them.
       common/cstates/states
       common/comexe/isexe,agevars,depvars,ispuf
       logical isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       character(len=16) vars(2,nx)
       character(len=10) cdatev
+      integer depidx(4)
+      data depidx/37,8,9,10/
       data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
@@ -74,31 +78,48 @@ c        endif
          write(*,*) 'TAXSIM: Bad value for mstat',data(2)
          ierr=3
       endif
-c The dependent counts come from the age arrays, which end at last.
-      if(lawyr.ge.1998.and.lawyr.le.last) then
-c drf april 2023
-         if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
+c Bound dep6, dep13, dep17 and dep18 by depx in every year, before
+c comparing age bands. Omitted CSV fields are zero.
+      if(depvars) then
+         do j=1,4
+            i=depidx(j)
+            if(x(i).gt.x(7)) then
+               write(*,*) 'TAXSIM: ',trim(vars(1,i)),
+     &            ' exceeds depx:',x(i),x(7)
+               ierr=7
+            endif
+         enddo
+      elseif(data(203).gt.data(8)) then
+         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
+     & int(data(203)),int(data(8))
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.'
+         ierr=7
+      endif
+      if(ierr.eq.0.and.lawyr.ge.1998.and.lawyr.le.last) then
+c Compare against the next supplied wider count. An omitted column
+c cannot impose a zero limit on a narrower one.
+         eiclim=data(203)
+         ctclim=data(208)
+         if(depvars) then
+            if(.not.has18) eiclim=data(8)
+            if(.not.has17) ctclim=eiclim
+         endif
+         if(lawyr.ne.2021.and.data(207).gt.ctclim) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'
-     &     ,data(207),data(208),lawyr
+     &     ,data(207),ctclim,lawyr
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
             ierr=5
          endif
 
-         if(data(208).gt.data(203)) then
+         if(data(208).gt.eiclim) then
             write(*,*) 'TAXSIM: More CTC elegible than EIC elegible'
-     &     ,data(208),data(203)
+     &     ,data(208),eiclim
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
            ierr=6
          endif
-      endif
-      if(data(203).gt.data(8)) then
-         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
-     & int(data(203)),int(data(8))
-         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
-     &    ,'to age1..age9 variables.' 
-         ierr=7
       endif
 
       if(data(8).gt.15.or.data(208).gt.25) then

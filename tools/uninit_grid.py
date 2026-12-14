@@ -62,12 +62,20 @@ def main():
         row = dict.fromkeys(COLUMNS, 0)
         row.update(household, taxsimid=len(rows) + 1, year=year,
                    state=state, idtl=2)
+        if state == 49 and 2008 <= year <= 2015 and row["page"] >= 65:
+            row["proptax"] = 0
         rows.append([row[c] for c in COLUMNS])
 
     for year in range(1977, 2026):
         for state in range(1, 52):
             for household in HOUSEHOLDS:
                 add(year, state, **household)
+
+    # Rhode Island has no retirement subtraction in 1977, even
+    # immediately after a high-income Pennsylvania joint return.
+    add(1977, 39, mstat=2, page=40, pwages=500000)
+    add(1977, 40, mstat=1, page=40, pwages=50000)
+    add(2008, 45, mstat=1, page=40, pwages=50000, mortgage=35000)
 
     # The nonfiler must have empty state results. The federal-only
     # return is valid before 1977 even after a state request.

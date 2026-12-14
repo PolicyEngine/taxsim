@@ -980,9 +980,17 @@ c or gambling losses from the 80% limit (290.0122 subd. 2(d)).
       excluded = medical+d(53)+casu+d(57)+d(168)
       end
 
+c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
+c Minnesota election is independent of the federal one. Only
+c nonitemizers get half of allowable contributions above $500.
+      double precision function mndeduc(stded,xitded,gifts)
+      implicit double precision(a-h,o-z)
+      mndeduc = max(xitded,stded+.5d0*max(0d0,gifts-500d0))
+      end
+
       subroutine mntax77(d,c,statax,law)
       implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      double precision mndeduc,niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -1718,7 +1726,8 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
          endif 
       endif                                                                   
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      deduc=max(stded,xitded) 
+      deduc=max(stded,xitded)
+      if(law.ge.2018) deduc=mndeduc(stded,xitded,c(23))
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -1761,7 +1770,7 @@ c Form M1 -- line 2 state income tax addition for itemizers
 c     subrac=d(22)+eldded                                                    
       subrac= eldded
       
-      if(law.ge.1999.and.stded.gt.xitded)                                       
+      if(in(law,1999,2017).and.stded.gt.xitded)
      &   subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)             
 c Schedule M1M -- adiitions and subtractions to taxable income
       subss=0d0
@@ -2384,7 +2393,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      double precision mndeduc,niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2783,7 +2792,7 @@ c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      deduc=max(stded,xitded) 
+      deduc=mndeduc(stded,xitded,c(23))
 
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
@@ -2810,13 +2819,6 @@ c Form M1 -- line 2 state income tax addition for itemizers
       oldd=stnd(law,5)*old                                                  
       if(nfile.eq.1.or.nfile.eq.3) oldd=old*stnd(law,4)                     
       add = 0.                                                                  
-      subrac= eldded
-
-c New charitable contribution subtraction for nonitemizers in MN in 1999        
-      if(stded.gt.xitded)                                       
-     &   subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)             
-c Schedule M1M -- adiitions and subtractions to taxable income
-
       taxinc = taxinc + add
       taxinc = max(0.0d0, taxinc)
       call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         

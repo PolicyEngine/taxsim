@@ -452,5 +452,3 @@ c NJEITC Earned Income Credit since 2000
       endif
       return
       end
-
-

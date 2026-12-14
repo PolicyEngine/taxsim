@@ -14,9 +14,9 @@ UNIT = re.compile(
     rb"(?:subroutine|function|program|block\s*data)\b\s*(\w*)", re.I
 )
 
-# Leading comments and blanks travel with the next unit. At these two
-# boundaries both files have blank lines, so cat loses the split point.
-TRAILING_BLANKS = {"njtax77": 2, "taxsim": 1}
+# Comments and blank lines between units travel with the next unit, so a file
+# that ended with a blank line would lose it. tests/test_split.py checks that
+# no file in src/ does.
 
 
 def read_map():
@@ -58,11 +58,6 @@ def split(lines, owners):
             start = i
             while start and is_comment_or_blank(lines[start - 1]):
                 start -= 1
-            previous = starts[-1][0]
-            for _ in range(TRAILING_BLANKS.get(previous, 0)):
-                if lines[start].strip():
-                    break
-                start += 1
         starts.append((name, start))
 
     missing = owners.keys() - seen.keys()

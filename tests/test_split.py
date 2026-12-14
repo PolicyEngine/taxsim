@@ -53,6 +53,18 @@ class SplitTest(unittest.TestCase):
                 + "".join(f"  remove: {row}\n" for row in remove)
             )
 
+    def test_files_end_with_code(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from split import is_comment_or_blank
+
+        for f in sorted((ROOT / "src").glob("*.for")):
+            lines = f.read_bytes().splitlines(keepends=True)
+            if lines and is_comment_or_blank(lines[-1]):
+                self.fail(
+                    f"src/{f.name} ends with a blank or comment line. The splitter "
+                    "gives those lines to the next file; move them there or delete them."
+                )
+
     def test_round_trip(self):
         original = ROOT / "src"
         mapping = (ROOT / "tools/units.tsv").read_bytes()

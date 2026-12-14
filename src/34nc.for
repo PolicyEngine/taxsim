@@ -550,15 +550,15 @@ c  Tax Credit for children 1995-2017 repealed in 2018
         ind = int(filing(mst,1.,2.,3.,4.))                                      
         if(law.le.2013.and.c(2).lt.ch95(ind)) then                         
           if(law.ge.1998) then                                                  
-             chld = d(208)*ctc95(law)                                        
+             chld = nfedctc(d)*ctc95(law)
           else                                                                  
              chld = d(8)*ctc95(law)                                          
           endif                                                                 
         endif                                                                   
         if(law.ge.2014) then                                                    
-          if(c(2).le.chlow(ind)) chld = d(208)*125                      
+          if(c(2).le.chlow(ind)) chld = nfedctc(d)*125
           if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
-     &    chld = d(208)*ctc95(law)                                           
+     &    chld = nfedctc(d)*ctc95(law)
         endif
         child=min(statax,child)                                                                   
         statax = max(0.0d0,statax-chld)                                         

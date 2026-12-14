@@ -1500,10 +1500,9 @@ c College Tuition Credit
       endif     
 
 c Empire State child credit - refundable                                        
-c IT-213 line 4 uses the federal CTC count (dep17 for count inputs).
-c Line 5 excludes age 17 even in 2021. With counts, numlt(17,d)
-c can return the larger EITC count, so limit it to line 4.
-      nfed = int(d(208))
+c IT-213 line 4 includes age 17 in 2021. Line 5 still excludes
+c ages under 4 and over 16 when individual ages are available.
+      nfed = nfedctc(d)
       numctc = min(nfed,numlt(17,d))-numlt(4,d)
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    

@@ -392,7 +392,7 @@ c Credits (all are non-refundable)
 c Child and Dependent Care Credit
       if(law.eq.2021) then
          chr=.01*max(20d0,35d0-max((agi-15000d0)/2000d0,0d0))
-         chrmax=min(d(207),2d0)*3000
+         chrmax=min(2,numlt(13,d))*3000d0
          if(d(7).eq.1) then 
            earnmin=c(205)
          else

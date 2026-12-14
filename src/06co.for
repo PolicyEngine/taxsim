@@ -897,7 +897,7 @@ c Colorado Child Care Credit 1996+ refundable
          if(x4.le.25000.1.and.x6.le.0) then
             x10=.25
             x11=x3*x10
-            x12=min(x11,min(2d0,d(207))*500)
+            x12=min(x11,500d0*min(2,numlt(13,d)))
             chcr=x12
             if(extnd(30).eq.106) then
                write(*,*)'x8',x8

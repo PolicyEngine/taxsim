@@ -236,7 +236,7 @@ c Child Care
          earnmin=c(205) 
       endif
       if(law.eq.2021) then 
-         expense=min(d(64),8000*min(d(207),2d0))
+         expense=min(d(64),8000d0*min(2,numlt(13,d)))
          if(c(2).le.25000) then 
             x8=.5
          else
@@ -247,8 +247,7 @@ c Child Care
          if(agip.le.25000d0) then 
             excess=max(0d0,agip-15000d0)
             frac=.35d0-.05d0*excess/10000d0
-            if(d(207).gt.0) then 
-               expense=min(d(64),3000d0*d(207))
+            if(numlt(13,d).gt.0) then
                expense=c(204)
                chcref=min(earnmin,.5d0*frac*expense)
             endif
@@ -1036,7 +1035,7 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,numlt(13,d))
       child = min(d(64),3000.0d0*ncccr)                                    
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))    

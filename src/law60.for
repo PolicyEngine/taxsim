@@ -630,7 +630,7 @@ c  Child care credit   chr = 20% for 1976-1979
       chcr = 0.                                                                 
       chwage = 0.                                                               
       chmax = 0.                                                                
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         

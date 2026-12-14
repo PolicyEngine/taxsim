@@ -1466,7 +1466,7 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
       if(lawyr.le.2002) then                                                    
         child = min(d(64),2400.0d0*ncccr)                                    
       else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
@@ -2109,9 +2109,9 @@ c even when dependents make mstat head of household in taxsim.
         if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
         phcare = 75000.d0 * phmult
         if(lawyr.eq.2020) then                                                  
-c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
-          eip1 = 1200.d0*ncare + 500*d(208)                                  
-          eip2 =  600.d0*ncare + 600*d(208)                                  
+c Sections 6428 and 6428A use the same under-17 count as the CTC.
+          eip1 = 1200.d0*ncare + 500*ideps
+          eip2 =  600.d0*ncare + 600*ideps
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
@@ -2157,8 +2157,9 @@ c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
         if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
 c In 2008 only joint returns double the $75,000 threshold.
            b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
-           b08crd=min(max(0.d0,taxbc-chcr-chcred),600.d0*d(7))
-           c08crd=300.d0*d(208)
+c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
+           b08crd=min(taxnon+chcred,600.d0*d(7))
+           c08crd=300.d0*ideps
            t08crd=max(0.d0,b08crd+c08crd-b08po)
            tax=tax-t08crd
         endif

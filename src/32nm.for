@@ -815,7 +815,8 @@ c NM cdcc: child day care credit only since 1981
                if(earnh.gt.0.d0) iselig = 1
             endif
             if(iselig.eq.1) then
-               child = min(int(d(207)),4)
+c PIT-RC line 20 counts dependents under 15.
+               child = min(numlt(15,d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
                allowexp = min(0.4d0*avgexp, 480.d0)
@@ -1210,7 +1211,7 @@ c cdcc: child day care credit
             if(earnh.gt.0.d0) iselig = 1
          endif
          if(iselig.eq.1) then
-            child = min(int(d(207)),4)
+            child = min(numlt(15,d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
             if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)

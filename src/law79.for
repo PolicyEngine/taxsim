@@ -581,7 +581,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
       if(lawyr.le.1981) then                                                    
         chmax=2000.*ncccr                                                       
       else                                                                      

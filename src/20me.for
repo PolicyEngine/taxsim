@@ -406,7 +406,8 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       endif
       if(in(law,2020,2021)) then
          iaget=int(d(205))                                         
-         if(d(203).eq.0.and.in(iaget,18,24)) earncr=eicr(law)*c(188)
+         if(numlt(19,d).eq.0.and.in(iaget,18,24))
+     &      earncr=eicr(law)*c(188)
       endif                                     
 c Dependent Exemption Tax Credit                                
 c 2018+ a tax credit up to $300 for each qualifying child and dependent of the  
@@ -825,14 +826,12 @@ c    Extra Tax
       taxbc = statax
 
 c  Credits                                                                      
-      if(d(203).ge.1) then 
+      if(numlt(19,d).gt.0) then
          earncr=.25d0*c(59)
+      elseif(in(int(d(205)),18,25)) then
+         earncr=.5d0*c(188)
       else
-         if(in(int(d(205)),18,25).and.d(203).le.0d0) then 
-            earncr=.5d0*c(188)
-         else
-            earncr=.5d0*c(59)
-         endif
+         earncr=.5d0*c(59)
       endif
 
 c Dependent Exemption Tax Credit (small children count twice for 600 each) 

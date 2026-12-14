@@ -130,6 +130,63 @@ def check_dependent_counts(exe):
             sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
 
 
+def check_credit_counts(exe):
+    # Run each example twice. A missing count needs a different CSV
+    # header, since a zero in a named column is an explicit answer.
+    def check(year, state, wages, counts, keep, field, expected, **extras):
+        partial = {name: counts[name] for name in keep.split()}
+        for columns in (partial, counts):
+            detail = 5 if field == "2008 Recovery Rebate" else 2
+            row = dict(taxsimid=1, year=year, state=state, mstat=1, page=40,
+                       pwages=wages, idtl=detail, **extras, **columns)
+            batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+            out = subprocess.check_output([exe], input=batch, text=True)
+            if detail == 5:
+                # Only the verbose report shows the 2008 rebate separately.
+                actual = next((float(line.split()[-2]) for line in out.splitlines()
+                               if line.strip().startswith(field)), None)
+            else:
+                actual = num(rows(out).get("1", {}), field)
+            if actual != expected:
+                sys.exit(f"Expected {field} {expected} for:\n{batch}{out}")
+
+    young = dict(depx=1, dep6=1, dep13=1, dep17=1, dep18=1)
+    twelve = dict(young, dep6=0)
+    fourteen = dict(twelve, dep13=0)
+    eighteen = dict(fourteen, dep17=0)
+    # Maine and Vermont apply 25% and 38% of the one-child federal EITC.
+    # An 18-year-old still qualifies even with an explicit dep17 of zero.
+    for counts, keep in ((young, "depx dep6"), (eighteen, "depx dep17")):
+        check(2024, 20, 20000, counts, keep, "v39", 1053.25)
+        check(2025, 46, 20000, counts, keep, "v39", 1644.64)
+    check(2021, 33, 50000, twelve, "depx dep13 dep18", "sctc", 330)
+
+    # WI 908 has two CTC children and one other dependent. Only the
+    # 2021 rebate includes the third dependent. Assume no prior payments.
+    mixed = dict(depx=3, dep6=0, dep13=0, dep17=2, dep18=2)
+    check(2020, 50, 18000, mixed, "depx dep18", "cares", 4000, pui=10000)
+    check(2021, 50, 18000, mixed, "depx dep18", "cares", 5600, pui=10000)
+    check(2020, 0, 18000, eighteen, "depx dep17 dep18", "cares", 1800)
+    check(2008, 0, 23000, young, "depx dep6 dep18", "2008 Recovery Rebate", 900)
+
+    # Exercise both federal routines and independent state expense caps.
+    check(2023, 0, 33000, young, "depx dep6 dep18", "v24", 780, childcare=3000)
+    check(2024, 0, 29900, young, "depx dep6 dep18", "actc", 1700, childcare=3000)
+    check(2024, 0, 29900, fourteen, "depx dep13 dep18", "v24", 0, childcare=3000)
+    check(2024, 6, 20000, young, "depx dep6 dep18", "v38", 500, childcare=3000)
+    check(2024, 41, 50000, young, "depx dep6 dep18", "v38", 210, childcare=3000)
+    check(2022, 7, 50000, young, "depx dep6 dep18", "srebate", 250)
+    check(2017, 34, 30000, young, "depx dep6 dep18", "v40", 125)
+
+    # IRC section 21 covered children under 15 through 1988.
+    batch = ("taxsimid,year,state,mstat,page,pwages,depx,age1,childcare,idtl\n"
+             "1,1988,0,1,40,30000,1,14,2000,2\n"
+             "2,1989,0,1,40,30000,1,14,2000,2\n")
+    out = subprocess.check_output([exe], input=batch, text=True)
+    if [num(r, "v24") for r in rows(out).values()] != [400, 0]:
+        sys.exit(f"Wrong child care age cutoff for:\n{batch}{out}")
+
+
 def check_statefip(exe):
     # A conflict stops the run even when both codes name valid states.
     header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
@@ -388,6 +445,7 @@ def main():
     check_combined_wages(exe)
     if "--inputs-only" in sys.argv:
         return
+    check_credit_counts(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

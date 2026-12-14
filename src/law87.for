@@ -344,7 +344,9 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
-      if(extnd(87).gt.0) setax = d(43)                                       
+c Save the SE tax included in tfica before option 87 replaces setax.
+      actc_seca = setax
+      if(extnd(87).gt.0) setax = d(43)
 c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
@@ -1641,7 +1643,7 @@ c 2021 CTC is refundable and does not depend on taxbc
 c Additional Child Tax Credit                                                   
 c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
 c in 2011-2012. tfica includes the full SE tax.
-         ssmtax=tfica-.5d0*setax
+         ssmtax=tfica-.5d0*actc_seca
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 

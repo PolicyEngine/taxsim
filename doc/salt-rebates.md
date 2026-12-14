@@ -1,0 +1,72 @@
+# State rebates and Schedule A
+
+[IRC §164(a)(3)](https://uscode.house.gov/us/usc/119-120/t26/s164/) and
+[Schedule A line 5a](https://www.irs.gov/instructions/i1040sca) measure tax
+paid. A prior-year refund received this year does not reduce that amount.
+[Notice 2023-56](https://www.irs.gov/pub/irs-drop/n-23-56.pdf) addresses
+the separate question of income recognition.
+
+TAXSIM estimates payments from liability. The state routines subtract
+`srebate` (`st(14)`) in arriving at net state tax (`c(74)`). In
+`tcalc2.for` restore separate payments before comparing income and sales
+tax. Leave current-return credits in net tax for that comparison. This
+distinction applies in both eligibility and payment mode. Changing when
+TAXSIM books a payment does not turn it into a return credit.
+
+## Separate payments
+
+Years show the eligibility record and the payment year. Some state
+routines reach only one of them. The table identifies the programs,
+without validating TAXSIM's estimates of prior-year liability.
+
+| State | Years | Basis for adding back the payment |
+|---|---|---|
+| AZ | 2021 → 2023 | The [Families Tax Rebate, §3](https://www.azleg.gov/legtext/56leg/1r/laws/0147.htm) uses the [2021 Form 140 dependent credit](https://azdor.gov/sites/default/files/2023-08/FORMS_INDIVIDUAL_2021_140f.pdf#page=2) to qualify for a separate payment. |
+| CO | 2021 → 2022 | [SB 22-233 §2](https://leg.colorado.gov/bill_files/101940/download#page=3) authorized separate Colorado Cash Back warrants. [DR 1702](https://tax.colorado.gov/sites/tax/files/documents/DR%201702_2022.pdf) distinguishes this payment from the regular sales tax refund on [DR 0104](https://tax.colorado.gov/sites/default/files/documents/DR_0104_2022.pdf). |
+| CT | 2021 → 2022 | The [Child Tax Rebate, PA 22-118 §411](https://www.cga.ct.gov/2022/act/Pa/pdf/2022PA-00118-R00HB-05506-PA.pdf#page=548) required a [separate application](https://portal.ct.gov/-/media/drs/publications/tssb/2022/tssb-2022-5.pdf). |
+| DE | 2020 → 2022 | [HB 360 §1](https://www.legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=510752#page=2) calls the relief rebate a retroactive credit but directs a separate payment independent of [PIT-RES liability](https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-01_PaperInteractive.pdf#page=2). |
+| GA | 2021 → 2022, 2022 → 2023, 2024 → 2025, 2025 → 2026 | The state automatically refunds earlier [Form 500](https://dor.georgia.gov/2025-hb-1000-surplus-tax-refund-faqs) liability under [HB 1302](https://gov.georgia.gov/document/2022-signed-legislation/hb-1302/download), [HB 162](https://gov.georgia.gov/document/2023-signed-legislation/hb-162/download), [HB 112](https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download) and [HB 1000](https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download). |
+| HI | 2021 → 2022 | [Act 115 §3](https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2022/SLH2022_Act115.pdf#page=2) bars applying this [general refund](https://tax.hawaii.gov/act-115-ref/) against tax liability. |
+| ID | 2020 → 2021, 2020 → 2022 | [§63-3024B(2)–(4)](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/) provides a 2021 check based on [2019 Form 40](https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_09-30-2019.pdf) and two 2022 checks based on [2020 Form 40](https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_12-03-2020.pdf). Only payment mode reaches the latter branch. |
+| IL | 2021 → 2022 | [PA 102-0700 §§208.5, 212.1](https://www.ilga.gov/ftp/Public%20Acts/102/102-0700.htm) pays individual and [residential property rebates](https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2022/individual/il-1040-ptr-instr.pdf) separately. The regular Schedule ICR credit still reduces tax. |
+| IN | 2020 → 2022 | [DOR Bulletin 110, IC 4-10-22](https://www.in.gov/dor/files/ib110.pdf) distinguishes both automatic payments ($125 and $200) from the [IT-40 Schedule 5 line 11](https://forms.in.gov/Download.aspx?id=15430#page=31) credit for other filers. Only the automatic payments enter `srebate`. |
+| ME | 2021 → 2022, 2025 → 2026 | The [relief checks, Part L](https://legislature.maine.gov/legis/bills/getPDF.asp?item=3&paper=HP1482&snum=130#page=175) use [2021 Form 1040ME](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_dwnldff.pdf). The [affordability payments, Part T](https://legislature.maine.gov/legis/bills/getPDF.asp?item=37&paper=HP1491&snum=132#page=157) are [separate checks](https://www.maine.gov/revenue/affordability). State law year currently stops at 2025 for ME. |
+| MD | 2019 → 2021 | [RELIEF Act §6](https://mgaleg.maryland.gov/2021RS/Chapters_noln/CH_39_sb0496e.pdf#page=21) makes separate economic impact payments based on the 2019 EITC. The modeled branch is dormant because `earncr` stays zero. |
+| MA | 2021 → 2022 | Although Chapter 62F calls this a credit, [TIR 22-11 §IV(a)](https://www.mass.gov/technical-information-release/tir-22-11-credit-allowed-when-net-state-tax-revenues-exceed-allowable-state-tax-revenues) directs the state to refund the reduction in prior-year liability. The [auditor confirms separate refunds](https://www.mass.gov/doc/audit-report-determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-fy-2024/download#page=5). |
+| MT | 2021 → 2023 | [HB 192 §2 as amended](https://leg.mt.gov/bills/2023/billpdf/HB0816.pdf#page=4) refunds [2021 Form 2 line 20](https://mtrevenue.gov/wp-content/uploads/dlm_uploads/2024/12/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1) tax. |
+| NM | 2020 → 2021 | [SB 1 §2](https://www.nmlegis.gov/Sessions/21%20Regular/final/SB0001.pdf#page=3) pays a [separate rebate](https://www.tax.newmexico.gov/wp-content/uploads/2021/03/Working-Families-Rebate_SSC.pdf) to eligible working families credit recipients. |
+| NM | 2021 → 2022 and 2023 | [HB 163 §4](https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf#page=13) is [off the return](https://www.tax.newmexico.gov/wp-content/uploads/2022/03/Rebate-release.pdf). [Special HB 2 §1](https://www.nmlegis.gov/Sessions/22%20Special/final/HB0002.pdf) paid [two installments in 2022](https://www.tax.newmexico.gov/wp-content/uploads/2022/08/Final-rebate-release.pdf). [HB 547 §11](https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.pdf#page=31) paid [another in 2023](https://www.tax.newmexico.gov/wp-content/uploads/2023/04/Rebate-release-April.pdf). The older routine groups all three in eligibility mode and tags both later programs 2023. The newer routine has its own 2022 payment only. |
+| NY | 2021 → 2022, 2023 → 2025 | [Tax Law §606](https://www.nysenate.gov/legislation/laws/TAX/606) authorizes [child and earned income supplements](https://www.tax.ny.gov/legal/2022/pit-corp-changes.htm) and, in (qqq), advances the entire inflation credit as an overpayment. [2025 IT-201 line 25](https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm) addresses possible income inclusion. Both programs currently reach eligibility mode only. |
+| RI | 2021 → 2022 | [§44-30-103](https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-VI/44-30-103.htm) bases the [mailed child rebate](https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf) on RI-1040 Schedule E. |
+| SC | 2021 → 2022 | [Act 228 §6 and DOR IL 22-18](https://dor.sc.gov/income-tax-one-time-individual-income-tax-refund-rebate-tax-year-2021#page=2) authorize a separate refund based on 2021 SC1040 tax. Currently only eligibility mode produces a rebate. |
+| VA | 2021 → 2022, 2024 → 2025 | [2022 item 3-5.22](https://budget.lis.virginia.gov/item/2022/2/HB30/Chapter/3/3-5.22/) and [2025 item 258 GG](https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/258/) provide additional refunds after calculating [Form 760](https://www.tax.virginia.gov/forms/search?search=760+instructions) liability net of credits. |
+
+Minnesota's 2023 [direct rebate](https://www.revenue.state.mn.us/direct-tax-rebate-2021)
+is also a separate payment. [2023 Laws ch. 64, art. 1 §49](https://www.revisor.mn.gov/laws/2023/0/64/)
+provides for automatic payment from 2021 records. When booked in
+`srebate` and deducted from net state tax, it needs no federal adjustment
+beyond the generic add-back. The same applies to New York's inflation
+refund when its payment-year branch is enabled.
+
+## Current-return credit
+
+Oregon's entire `srebate` is its kicker. [ORS 291.349(5)(c)–(f)](https://www.oregonlegislature.gov/bills_laws/ors/ors291.html)
+uses prior-year tax to size the credit, applies it against current tax and
+refunds any excess. The 2016, 2018, 2020, 2022 and 2024 bases correspond to
+the [2017](https://www.oregon.gov/obtp/Documents/Oregon%20Pub%2017%20-%202017%20Tax%20Year.pdf#page=7),
+[2019](https://www.oregon.gov/dor/forms/FormsPubs/publication-or-40-fy_101-043_2019.pdf#page=17),
+[2021](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2021.pdf#page=18),
+[2023](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=19)
+and [2025](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18)
+returns. If Oregon adds a separate payment in this field, split the
+amounts for the federal calculation.
+
+## Regression cases
+
+In `ga-surplus-salt.csv` rows 3–4 the separate $750 Colorado payment
+leaves the deduction at $28,324.35 and federal tax at $11,517.14.
+In `salt-rebates.csv` each odd row is active and each following row
+suppresses the rebate. Rows 1–38 use eligibility mode. Rows 39–44 use
+payment mode, including Idaho at the SALT cap. Oregon pairs 29–30 and
+41–42 must differ in both federal tax and itemized deductions. All
+other pairs should match on those two outputs.

@@ -24,10 +24,11 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
-c Schedule A line 5a excludes refunds of prior years' taxes.
-c Keep Georgia's surplus refund in net tax c(74) only.
+c Schedule A line 5a: separate rebate payments reduce net tax
+c (c(74)), but not income tax paid. Oregon's st(14) is entirely
+c the current OR-40 kicker credit (ORS 291.349(5)(e)-(f)).
              d(50)=c(74)
-             if(int(abs(d(6))).eq.11) d(50)=d(50)+st(14)
+             if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else

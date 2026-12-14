@@ -10,18 +10,87 @@ files YYYY-SS-NNN.pe.csv). These stay outside the repository.
 
 Prints, for fiitax and siitax: records changed, moved toward / away from
 PolicyEngine, and agreement (|diff| < $1) before and after. Lists the records
-that moved away. Exit status 1 if any record moved away.
+that moved away. Fail if either build fails, records are missing, no records
+were compared, or any record moved away.
 """
-import argparse, collections, csv, glob, io, json, os, subprocess, sys
+import argparse, collections, csv, glob, io, json, math, os, subprocess, sys
+from decimal import Decimal, InvalidOperation
 
 H = os.path.expanduser("~")
 BATCHES = os.environ.get("CENSUS_BATCHES", f"{H}/taxsim-discrepancy-audit/rerun-20261011/batches")
-PE = os.environ.get("CENSUS_PE", os.path.realpath(f"{H}/taxsim-discrepancy-audit/delta/LATEST") + "/batches")
+PE = os.environ.get("CENSUS_PE", f"{H}/taxsim-discrepancy-audit/delta/LATEST/batches")
 
 
-def rows(text):
-    lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
-    return {str(int(float(r["taxsimid"]))): r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
+def by_id(records, label):
+    result = {}
+    for row in records:
+        raw = row.get("taxsimid")
+        try:
+            number = Decimal(str(raw))
+        except InvalidOperation:
+            raise ValueError(f"{label}: invalid taxsimid {raw!r}") from None
+        if not number.is_finite() or number != number.to_integral_value():
+            raise ValueError(f"{label}: invalid taxsimid {raw!r}")
+        t = int(number)
+        if t in result:
+            raise ValueError(f"{label}: duplicate taxsimid {t}")
+        result[t] = row
+    return result
+
+
+def csv_rows(source, label):
+    reader = csv.DictReader(source, strict=True)
+    header = reader.fieldnames or []
+    if len(header) != len(set(header)):
+        raise ValueError(f"{label}: duplicate CSV columns")
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValueError(f"{label}: wrong column count on line {reader.line_num}")
+        yield row
+
+
+def run(exe, label, text):
+    result = subprocess.run([exe], input=text, capture_output=True, text=True, timeout=60)
+    if result.returncode or result.stderr:
+        raise ValueError(f"{label} build ({exe}) exited {result.returncode}, "
+                         f"stderr: {result.stderr.strip()}")
+    return by_id(csv_rows(io.StringIO(result.stdout), label), label)
+
+
+def batch(path, stem, old, new):
+    with open(path) as source:
+        inputs = [r["input"] for r in json.load(source)]
+    if not inputs:
+        raise ValueError("empty input batch")
+    expected = by_id(inputs, "input").keys()
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, inputs[0].keys())
+    writer.writeheader()
+    writer.writerows(inputs)
+    before = run(old, "old", buf.getvalue())
+    after = run(new, "new", buf.getvalue())
+    with open(os.path.join(PE, stem + ".pe.csv")) as reference:
+        pe = by_id(csv_rows(reference, "PolicyEngine"), "PolicyEngine")
+
+    problems = []
+    for label, rows in (("old", before), ("new", after), ("PolicyEngine", pe)):
+        missing = expected - rows.keys()
+        extra = rows.keys() - expected
+        if missing:
+            problems.append(f"{label} missing IDs {sorted(missing)}")
+        if extra:
+            problems.append(f"{label} unexpected IDs {sorted(extra)}")
+        for t, row in rows.items():
+            for field in ("fiitax", "siitax"):
+                try:
+                    value = float(row.get(field))
+                except (TypeError, ValueError):
+                    value = math.nan
+                if not math.isfinite(value):
+                    problems.append(f"{label} id {t} invalid {field}")
+    if problems:
+        raise ValueError(", ".join(problems))
+    return before, after, pe
 
 
 def main():
@@ -37,16 +106,14 @@ def main():
         stem = os.path.basename(p)[:-5]; y, s = stem[:4], stem[5:7]
         if (states and s not in states) or (years and y not in years):
             continue
-        recs = json.load(open(p)); f = list(recs[0]["input"].keys())
-        buf = io.StringIO(); w = csv.DictWriter(buf, f); w.writeheader()
-        for r in recs: w.writerow(r["input"])
-        o = rows(subprocess.run([a.old], input=buf.getvalue(), capture_output=True, text=True).stdout)
-        n = rows(subprocess.run([a.new], input=buf.getvalue(), capture_output=True, text=True).stdout)
-        pe = {str(int(float(q["taxsimid"]))): q for q in csv.DictReader(open(os.path.join(PE, stem + ".pe.csv")))}
+        try:
+            o, n, pe = batch(p, stem, a.old, a.new)
+        except (OSError, csv.Error, ValueError, KeyError, subprocess.TimeoutExpired) as err:
+            sys.exit(f"{stem}: {err}")
         for t in o:
             st["records"] += 1
             for k in o[t]:
-                if not k.startswith("cd20") and o[t][k] != n.get(t, {}).get(k):
+                if not k.startswith("cd20") and o[t][k] != n[t].get(k):
                     changed_cols[k] += 1
             for side in ("fiitax", "siitax"):
                 x, z, c = float(o[t][side]), float(n[t][side]), float(pe[t][side])
@@ -59,6 +126,8 @@ def main():
                     else:
                         st[side + " away"] += 1
                         away.append((stem, t, side, x, z, c))
+    if not st["records"]:
+        sys.exit("No records compared. Check CENSUS_BATCHES and the state/year filters.")
     for k in sorted(st): print(f"{k}: {st[k]}")
     print("columns changed:", dict(changed_cols.most_common(15)))
     for r in away[: a.show]:

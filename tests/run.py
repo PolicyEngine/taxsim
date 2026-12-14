@@ -1,34 +1,130 @@
 #!/usr/bin/env python3
-"""Run every test case through a TAXSIM build.
+"""Check TAXSIM output against tests/expected and report PolicyEngine agreement.
 
-Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
+Usage: python3 tests/run.py [path/to/taxsim] [--update]
 
-For each tests/cases/<name>.csv it:
-  1. compares the output with tests/expected/<name>.csv (the snapshot of the
-     current build). Any change in any column fails the run, so an edit cannot
-     change results without the change being visible.
-  2. reports how many rows agree with PolicyEngine (tests/pe/<name>.csv) on
-     fiitax and siitax within $1. This is the scoreboard for fixes; it never
-     fails the run, because PolicyEngine is a comparison, not ground truth.
-
-After an intended change, refresh the snapshot with --update and commit the
-new tests/expected files together with the source change.
+Only validated runs can refresh snapshots. PolicyEngine is advisory: count rows
+within $1 on both fiitax and siitax, and report missing comparisons separately.
 """
-import csv, glob, io, os, subprocess, sys
+import argparse
+import csv
+import io
+import math
+import re
+import subprocess
+import sys
+from collections import defaultdict, deque
+from itertools import zip_longest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TESTS = Path(__file__).resolve().parent
+TIMEOUT = 10
+
+# src/out.for appends a compile-date column to either of these headers.
+BASIC = "taxsimid year state fiitax siitax fica frate srate ficar tfica".split()
+DETAIL = BASIC + [f"v{i}" for i in range(10, 42)] + (
+    "staxbc srebate senergy sctc sptcr samt qbid niit addmed cares actc".split()
+)
+# SOI state codes follow FIPS order, omitting the gaps (src/staten.for).
+FIPS = [i for i in range(57) if i not in (3, 7, 14, 43, 52)]
 
 
-def rows(text):
-    lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
-    return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
+def integer(value):
+    # TAXSIM formats identifiers as e.g. "6846.". Don't truncate fractions.
+    if not value or not re.fullmatch(r"[+-]?\d+(?:\.0*)?", value.strip()):
+        raise ValueError(f"expected integer, got {value!r}")
+    return int(value.split(".")[0])
 
 
-def num(r, k):
+def identity(row):
+    return tuple(integer(row[k]) for k in ("taxsimid", "year", "state"))
+
+
+def layout(text):
+    """Map each (input position, emitted state) to its required CSV identity."""
+    keys = {}
+    columns = None
+    for pos, row in enumerate(csv.DictReader(io.StringIO(text), strict=True), 1):
+        detail = integer(row.get("idtl") or "0")
+        fields = {0: BASIC, 2: DETAIL}.get(detail)
+        if fields is None or (columns and fields != columns):
+            raise ValueError(f"input row {pos}: unsupported or mixed idtl {detail}")
+        columns = fields
+        state = integer(row.get("state") or "0")
+        fips = integer(row.get("statefip") or "0")
+        # src/taxsim.for uses the FIPS lookup only for codes below 56.
+        if not state and fips < 56 and fips in FIPS:
+            state = FIPS.index(fips)
+        tid, year = integer(row["taxsimid"]), integer(row["year"])
+        states = range(1, 52) if state == -1 else (state,)
+        for emitted in states:
+            keys[pos, emitted] = (tid, year, emitted)
+    if not keys:
+        raise ValueError("no input rows")
+    return columns, keys
+
+
+def label(position, expected):
+    tid, year, state = expected
+    return f"row {position} (taxsimid {tid}, year {year}, state {state})"
+
+
+def run(exe, text, keys=None, *, rejection=False):
     try:
-        return float(r.get(k, "nan"))
-    except (TypeError, ValueError):
-        return float("nan")
+        result = subprocess.run([exe], input=text, capture_output=True, text=True,
+                                timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"timed out after {TIMEOUT}s") from None
+    status = 1 if rejection else 0
+    # gfortran writes STOP 1 for the deliberate pre-1977 rejection.
+    expected_stop = rejection and result.stderr.strip() == "STOP 1"
+    if result.returncode != status or (result.stderr and not expected_stop):
+        where = ""
+        if keys:
+            # The first missing output identifies the input that stopped a batch.
+            done = max(0, len(result.stdout.splitlines()) - 1)
+            if done < len(keys):
+                key = list(keys)[done]
+                where = label(key[0], keys[key]) + ": "
+        raise ValueError(f"{where}exit status {result.returncode}, "
+                         f"stderr: {result.stderr.strip() or '(empty)'}")
+    return result.stdout
+
+
+def rows(text, columns=None):
+    reader = csv.reader(io.StringIO(text), strict=True)
+    header = next(reader, [])
+    if (header[:-1] not in (BASIC, DETAIL)
+            or not re.fullmatch(r"cd20\d{8}", header[-1])
+            or (columns and header[:-1] != columns)):
+        raise ValueError(f"missing or unexpected TAXSIM header: {header}")
+    for n, values in enumerate(reader, 1):
+        if len(values) != len(header):
+            raise ValueError(f"output row {n}: expected {len(header)} columns, got {len(values)}")
+        for field, value in zip(header, values):
+            try:
+                valid = math.isfinite(float(value))
+            except ValueError:
+                valid = False
+            if not valid:
+                raise ValueError(f"output row {n}: invalid {field} {value!r}")
+        # Ignore the build stamp when comparing snapshots.
+        yield dict(zip(header[:-1], values))
+
+
+def validated(text, columns, keys):
+    result = {}
+    for key, row in zip_longest(keys, rows(text, columns)):
+        if key is None:
+            raise ValueError(f"unexpected extra output row {identity(row)}")
+        expected = keys[key]
+        if row is None:
+            raise ValueError(f"missing {label(key[0], expected)}")
+        if identity(row) != expected:
+            raise ValueError(f"expected {label(key[0], expected)}, got {identity(row)}")
+        result[key] = row
+    return result
 
 
 def check_state_year(exe):
@@ -46,14 +142,16 @@ def check_state_year(exe):
     ):
         for previous in ("", michigan):
             batch = header + previous + request + "\n"
-            result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-            if (
-                result.returncode != 1
-                or "State tax calculator available 1977+ only" not in result.stdout
-                or set(rows(result.stdout)) != ({"1"} if previous else set())
-            ):
-                sys.exit(f"Expected a pre-1977 state rejection for:\n{batch}"
-                         f"{result.stdout}{result.stderr}")
+            out = run(exe, batch, rejection=True)
+            prefix, message, rest = out.partition("State tax calculator available 1977+ only")
+            if not message or any(not line.lstrip().startswith("TAXSIM:")
+                                  for line in rest.splitlines() if line.strip()):
+                raise ValueError(f"Expected a pre-1977 state rejection for:\n{batch}{out}")
+            data = prefix.removesuffix("TAXSIM: ").rstrip()
+            if previous:
+                validated(data, *layout(header + previous))
+            elif data:
+                raise ValueError(f"Unexpected output before rejection: {data}")
 
 
 def check_verbose(exe):
@@ -62,47 +160,115 @@ def check_verbose(exe):
     michigan = "1,2021,23,1,40,0,2,56\n"
     for mstat in (0, 1):
         request = f"2,2024,5,{mstat},40,90000,5,0\n"
-        alone = subprocess.check_output([exe], input=header + request, text=True)
-        after = subprocess.check_output([exe], input=header + michigan + request, text=True)
+        alone = run(exe, header + request)
+        after = run(exe, header + michigan + request)
         if "Basic Output" not in alone or not after.endswith(alone):
-            sys.exit(f"Verbose report changed after Michigan for {request}")
+            raise ValueError(f"Verbose report changed after Michigan for {request}")
+        validated(after.removesuffix(alone), *layout(header + michigan))
+
+
+def differences(path, new):
+    old = list(rows(path.read_text())) if path.exists() else []
+    for before, item in zip_longest(old, new.items()):
+        if item is None:
+            yield f"{path.name}: removed {identity(before)}"
+            continue
+        (pos, _), after = item
+        name = f"{path.name} {label(pos, identity(after))}"
+        if before is None:
+            yield f"{name}: added"
+            continue
+        diff = [f"{k} {before.get(k)} -> {after.get(k)}"
+                for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)]
+        if diff:
+            yield name + ": " + ", ".join(diff)
+
+
+def score(path, new):
+    # A PE row can score only one occurrence, even if the inputs repeat an ID.
+    pe = defaultdict(deque)
+    with path.open() as source:
+        for row in csv.DictReader(source):
+            try:
+                pe[identity(row)].append(row)
+            except (KeyError, ValueError):
+                continue  # An unidentifiable reference cannot score an input.
+    agree = scored = 0
+    for row in new.values():
+        matches = pe[identity(row)]
+        if not matches:
+            continue
+        ref = matches.popleft()
+        try:
+            errors = [abs(float(row[k]) - float(ref[k])) for k in ("fiitax", "siitax")]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not all(map(math.isfinite, errors)):
+            continue
+        scored += 1
+        agree += max(errors) < 1
+    return agree, scored
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--update"]
-    update = "--update" in sys.argv
-    exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", nargs="?", type=Path, default=TESTS.parent / "build/taxsim")
+    parser.add_argument("--update", action="store_true")
+    args = parser.parse_args()
+    exe = args.exe.resolve()
+    cases = sorted((TESTS / "cases").glob("*.csv"))
+    if not cases:
+        sys.exit("No test cases found")
+    pending, changed, scores = {}, [], []
+    total = scored = agree = 0
+    for case in cases:
+        try:
+            text = case.read_text()
+            columns, keys = layout(text)
+            out = run(exe, text, keys)
+            new = validated(out, columns, keys)
+            path = TESTS / "expected" / case.name
+            diff = list(differences(path, new))
+            if diff:
+                changed.extend(diff)
+                pending[path] = out
+            total += len(new)
+            pe = TESTS / "pe" / case.name
+            if pe.exists():
+                n, count = score(pe, new)
+                agree += n
+                scored += count
+                scores.append(f"{case.name}: {n}/{count} rows agree with PolicyEngine, "
+                              f"{len(new) - count} unscored")
+        except (OSError, ValueError, csv.Error, KeyError) as err:
+            sys.exit(f"{case.name}: {err}")
+
     check_state_year(exe)
     check_verbose(exe)
-    changed, agree, total = [], 0, 0
-    for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
-        name = os.path.basename(case)
-        out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
-        exp_path = os.path.join(ROOT, "tests", "expected", name)
-        if update:
-            open(exp_path, "w").write(out)
-        new, old = rows(out), rows(open(exp_path).read())
-        for t in sorted(set(new) | set(old), key=lambda x: int(x)):
-            a, b = old.get(t, {}), new.get(t, {})
-            diff = [k for k in set(a) | set(b) if not k.startswith("cd20") and a.get(k) != b.get(k)]
-            if diff:
-                changed.append(f"{name} row {t}: " + ", ".join(
-                    f"{k} {a.get(k)} -> {b.get(k)}" for k in sorted(diff)))
-        pe_path = os.path.join(ROOT, "tests", "pe", name)
-        if os.path.exists(pe_path):
-            pe = rows(open(pe_path).read())
-            n = sum(1 for t in new if t in pe and all(
-                abs(num(new[t], k) - num(pe[t], k)) < 1 for k in ("fiitax", "siitax")))
-            total += len(new)
-            agree += n
-            print(f"{name}: {n}/{len(new)} rows agree with PolicyEngine")
-    print(f"TOTAL: {agree}/{total} rows agree with PolicyEngine")
-    if changed:
-        print("\nOutput changed from tests/expected:")
-        print("\n".join(changed))
-        sys.exit(0 if update else 1)
-    print("Output matches tests/expected.")
+    for line in scores:
+        print(line)
+    print(f"TOTAL: {agree}/{scored} rows agree with PolicyEngine, "
+          f"{scored - agree} disagree, {total - scored} unscored")
+    if not changed:
+        print("Output matches tests/expected.")
+        return
+    print("\nOutput changed from tests/expected:")
+    print("\n".join(changed), flush=True)
+    if not args.update:
+        sys.exit(1)
+    # Finish writing every replacement before swapping any snapshot into place.
+    expected = TESTS / "expected"
+    expected.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=expected) as tmp:
+        for path, out in pending.items():
+            (Path(tmp) / path.name).write_text(out)
+        for path in pending:
+            (Path(tmp) / path.name).replace(path)
+    print(f"Updated {len(pending)} snapshots.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, csv.Error) as err:
+        sys.exit(str(err))

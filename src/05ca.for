@@ -610,7 +610,7 @@ c c(176) = total amount of the federal cccr before avail
         if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*c(176)             
         if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*c(176)
       else if(law.ge.2021) then 
-         ncccr = int(min(d(207),2.0d0))
+         ncccr = min(2,numlt(13,d))
          chmax=min(3000.d0*ncccr,6000.d0)
          chexp = min(d(64),chmax)
          earnh = max(0.d0, d(85) + d(211) + d(212))
@@ -1272,7 +1272,7 @@ c New in 2000 : Child and dependent care expenses credit
       chcr=0.  
       fagi=c(2)                                                            
 c c(176) = total amount of the federal cccr before avail                   
-      ncccr = int(min(d(207),2.0d0))
+      ncccr = min(2,numlt(13,d))
       chmax=min(3000.d0*ncccr,6000.d0)
       chexp = min(d(64),chmax)
       if(sep.eq.2) chexp=0

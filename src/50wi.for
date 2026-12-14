@@ -273,7 +273,7 @@ c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
       elseif(law.ge.2024.and.d(2).ne.6) then
-         chcrexpmax=10000*min(d(207),2d0)
+         chcrexpmax=10000d0*min(2,numlt(13,d))
          if(d(7).gt.1) then
             earn=min(c(205),c(206))
          else

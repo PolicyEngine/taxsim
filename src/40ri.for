@@ -19,6 +19,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)                             
       dimension tab11(2,3)                                                      
       dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
+      dimension stndsep(2003:2010)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
      & ptr(1977:last),retlim(2017:last)                                                           
       dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
@@ -90,7 +91,10 @@ c "the rhode island percentage is" in instructions
      &    16000.0d0, 16250.0d0, 16550.0d0, 16600.0d0, 16750.0d0,                
      &    17050.0d0, 17500.0d0, 17800.0d0, 18100.0d0, 18600.d0,
      3    20050d0,   21150d0,   21800/                           
-      data stndd/                                                               
+c RI-1040 separate amounts before the 2011 reform. In 2010 the
+c separate amount stayed at $4,750 when the joint amount rose.
+      data stndsep/3975,4075,4150,4300,4450,4550,4750,4750/
+      data stndd/
      &      750.0d0, 2*800.0d0, 2*850.0d0, 900.0d0,2*950.0d0/                   
       data olds /                                                               
      &     1150.0d0,  1200.0d0,2*1250.0d0,1300.0d0, 1350.0d0,                   
@@ -240,6 +244,8 @@ c RI allows EITC in 1986
              stded = stnds(law) + (d(9)+d(10))*olds(law)                  
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
+          elseif(sep.eq.2.and.d(8).gt.0) then
+             stded = stndsep(law) + (d(9)+d(10))*oldm(law)
           else                                                                  
              stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
           endif                                                                 
@@ -321,7 +327,14 @@ c the elimination of additional st ded schedules
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
         exemp = ratio*exemp                
-        deduc = stded/sep                                                       
+c RI-1040 worksheets for 2011-21 use the single amount for
+c separate returns. Half the joint amount is $25 too high in 2014.
+        if(sep.eq.2.and.d(8).gt.0) then
+           stded = ratio*stnds(law)
+           deduc = stded
+        else
+           deduc = stded/sep
+        endif
         taxinc = max(0.0d0,agi-deduc-exemp)
         call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
       endif
@@ -611,6 +624,8 @@ c 2017 taxable retirement income up to $15k
          ratio=0
       endif                
       deduc = stded/sep                                                       
+c Report the deduction actually used on a separate return.
+      if(sep.eq.2.and.d(8).gt.0) stded=deduc
       taxinc = max(0.0d0,agi-deduc-exemp)
       call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
       taxbc=statax

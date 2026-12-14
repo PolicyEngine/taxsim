@@ -43,7 +43,7 @@ c try compulsory std
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
-         if(taxstd.le.taxitm) then 
+         if(taxstd.le.taxitm) then
            c=cstd
            st=ststd
            if(cstd(1).gt.citm(1)) specitem=.true.

@@ -168,7 +168,7 @@ c Taxable refunds
       agi  = fagi-d(22)
 c Child and dependent care expenses                                             
 c  subtraction from agi -- child care expenses                                  
-      chnum=min(2.d0,d(207))
+      chnum=min(2,nfedcare(d))
       if(sep.eq.2) chnum=0
       chexp=0.d0
       if(in(law,1978,2002)) then 
@@ -678,7 +678,7 @@ c Taxable refunds
        
 c Child and dependent care expenses                                             
 c  subtraction from agi -- child care expenses                                  
-      chnum=min(2.d0,d(207))
+      chnum=min(2,numlt(13,d))
       if(sep.eq.2) chnum=0
       chexp=min(3000.d0*chnum,d(64))
       if(mst.eq.2) then 

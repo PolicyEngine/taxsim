@@ -809,13 +809,13 @@ c NM cdcc: child day care credit only since 1981
             iselig = 0
             earnh = c(205)
             if(mst.eq.2) then
-               earns = d(206)
+               earns = c(206)
                if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
             else
                if(earnh.gt.0.d0) iselig = 1
             endif
             if(iselig.eq.1) then
-               child = min(int(d(207)),4)
+               child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
                allowexp = min(0.4d0*avgexp, 480.d0)
@@ -861,6 +861,22 @@ c One-time payments are applied after federal itemization.
       gcred=ycred
       return                                                                    
       end                                                                       
+
+      integer function nmcare(d)
+c PIT-RC counts children under 15. The dep17 band also covers
+c ages 15 and 16, so count only children known to be younger
+c from dep13 or dep6. With ages, use the actual cutoff.
+      implicit none
+      double precision d(255)
+      integer numlt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(depvars) then
+         nmcare=int(max(d(207),d(210)))
+      else
+         nmcare=numlt(15,d)
+      endif
+      end
 
       subroutine nmtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
@@ -1210,7 +1226,7 @@ c cdcc: child day care credit
             if(earnh.gt.0.d0) iselig = 1
          endif
          if(iselig.eq.1) then
-            child = min(int(d(207)),4)
+            child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
             if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)

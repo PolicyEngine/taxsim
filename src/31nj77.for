@@ -420,7 +420,7 @@ c strictly below the bracket end, so include its final cent.
          fpct=.01d0*max(20,35-ceiling(
      &        max(0d0,yf-15000d0)/2000d0))
          fcare=min(c(53),fpct*c(204))
-         chcrnref=min(taxbc,pct*fcare,500d0*min(2d0,d(207)))
+         chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
       elseif(in(law,2018,2019)) then
          chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
       elseif(law.ge.2021) then

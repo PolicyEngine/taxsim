@@ -69,17 +69,18 @@ c Here for http GET input:
             if(line(i:i).eq.'&') then
               nmls(j:j)=","
               i=i+1
-            elseif(line(i:i+2).eq.'%22') then
+            elseif(line(i:min(i+2,len(line))).eq.'%22') then
               nmls(j:j)='"'
               i=i+3
-            elseif(line(i:i+2).eq.'%3D') then
+            elseif(line(i:min(i+2,len(line))).eq.'%3D') then
               nmls(j:j)='='
               i=i+3
             else
               nmls(j:j)=line(i:i)
               i=i+1
             endif
-         if(line(i:i).eq." ") goto 4
+            if(i.gt.len(line)) goto 4
+            if(line(i:i).eq." ") goto 4
 3        continue
 4        continue
          do i=10,1024

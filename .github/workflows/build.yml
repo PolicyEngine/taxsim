@@ -42,6 +42,11 @@ jobs:
       - name: Test (Linux is the reference platform)
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/run.py build/${{ matrix.name }}
+      - name: Test HHS poverty guidelines directly
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
+          build/test-povertf
       - name: Check for unset local variables (Linux)
         if: matrix.os == 'ubuntu-latest'
         env:

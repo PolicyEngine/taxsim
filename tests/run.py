@@ -31,6 +31,21 @@ def num(r, k):
         return float("nan")
 
 
+def check_federal_year(exe):
+    # A positive age1 exercises the age tables before year validation.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for year in (1959, 2026, 2027):
+        batch = header + f"1,{year},0,1,40,1,8,24000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or "Federal tax calculator available" not in result.stdout
+            or rows(result.stdout)
+        ):
+            sys.exit(f"Expected a federal year rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -72,6 +87,7 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
+    check_federal_year(exe)
     check_state_year(exe)
     check_verbose(exe)
     changed, agree, total = [], 0, 0

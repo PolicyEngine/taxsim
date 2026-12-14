@@ -3,7 +3,7 @@ c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      logical in,aged
+      logical in
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -339,13 +339,7 @@ c 2008+  Homestead Excess Property tax credit (refundable)
          if(mst.eq.2) pagi = pagi + pdep(law)                                    
          if(c(2).lt.pagi) then                                                   
             pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
-            aged=d(9).gt.0.or.d(205).ge.65.or.d(206).ge.65
-            if(aged.and.pcred.gt.0) then
-               agilim=1.5*povertf(law,int(c(68)-1))
-               if(agi.le.agilim) then
-c                  pcred=pcred+min(pcred,300d0)
-               endif
-            endif
+c Senior citizens refundable credit can't be modeled without more info.
          endif
       endif                                                                     
       statax = statax - pcred                         

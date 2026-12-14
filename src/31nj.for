@@ -248,10 +248,12 @@ c must be below the limit.
 c The continuous phaseout can leave a positive c(188) at the cutoff.
       call eicage(law,d,eicf)
       eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+      earned=max(0d0,d(11)+d17-.5d0*c(175))
       if(d(3).eq.2.and.numlt(19,d).eq.0) then
          earncr=0d0
       elseif(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18
-     &   .and.c(37).ge.1d0.and.max(c(2),c(37)).lt.eiclim) then
+     &   .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
          earncr=eicmin(law)
       endif
 

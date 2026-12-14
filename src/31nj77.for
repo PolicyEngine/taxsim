@@ -437,10 +437,12 @@ c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.
 c Pub. 596 requires at least $1 of earned income.
 c d(3) retains separate status even if d(2) became head of household.
             eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+            earned=max(0d0,d(11)+d17-.5d0*c(175))
             if(d(3).eq.2.and.numlt(19,d).eq.0) then
                earncr=0d0
             elseif(c(188).gt.0.and.c(59).eq.0.and.eicunder25(d,21)
-     &        .and.c(37).ge.1d0.and.max(c(2),c(37)).lt.eiclim) then
+     &        .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
                earncr=215d0
             endif
          endif

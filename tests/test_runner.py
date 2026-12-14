@@ -111,6 +111,14 @@ if '1976' in data or 'mtr' in data:
         self.reject(script + f"sys.stdout.write({(HEADER + row(tax=20))!r})", "b.csv")
         self.assertEqual(second.read_text(), HEADER + row(tid=8))
 
+    def test_reports_every_failing_case(self):
+        self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
+        self.snapshot.with_name("b.csv").write_text(HEADER + row(tid=8))
+        result = self.invoke(self.runner, self.fake("sys.exit(3)"))
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("a.csv: ", result.stderr)
+        self.assertIn("b.csv: ", result.stderr)
+
     def test_duplicate_id_replaces_an_expected_row(self):
         self.case.write_text(INPUT + "7,2024,5,1,0\n8,2024,5,1,0\n")
         self.snapshot.write_text(HEADER + row() + row(tid=8))

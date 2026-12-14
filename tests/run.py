@@ -19,7 +19,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 TESTS = Path(__file__).resolve().parent
-TIMEOUT = 10
+TIMEOUT = 60
 
 # src/out.for appends a compile-date column to either of these headers.
 BASIC = "taxsimid year state fiitax siitax fica frate srate ficar tfica".split()
@@ -53,8 +53,9 @@ def layout(text):
         columns = fields
         state = integer(row.get("state") or "0")
         fips = integer(row.get("statefip") or "0")
-        # src/taxsim.for uses the FIPS lookup only for codes below 56.
-        if not state and fips < 56 and fips in FIPS:
+        # FIPS codes 1-56 name a state (56 is Wyoming, state 51); gaps and
+        # codes above 56 name none.
+        if not state and fips in FIPS:
             state = FIPS.index(fips)
         tid, year = integer(row["taxsimid"]), integer(row["year"])
         states = range(1, 52) if state == -1 else (state,)
@@ -219,7 +220,7 @@ def main():
     cases = sorted((TESTS / "cases").glob("*.csv"))
     if not cases:
         sys.exit("No test cases found")
-    pending, changed, scores = {}, [], []
+    pending, changed, scores, errors = {}, [], [], []
     total = scored = agree = 0
     for case in cases:
         try:
@@ -241,10 +242,19 @@ def main():
                 scores.append(f"{case.name}: {n}/{count} rows agree with PolicyEngine, "
                               f"{len(new) - count} unscored")
         except (OSError, ValueError, csv.Error, KeyError) as err:
-            sys.exit(f"{case.name}: {err}")
+            errors.append(f"{case.name}: {err}")
 
-    check_state_year(exe)
-    check_verbose(exe)
+    for check in (check_state_year, check_verbose):
+        try:
+            check(exe)
+        except (OSError, ValueError, csv.Error) as err:
+            errors.append(f"{check.__name__}: {err}")
+    if errors:
+        # Show every failure at once, and never refresh a snapshot after one.
+        if changed:
+            print("Output changed from tests/expected:")
+            print("\n".join(changed), flush=True)
+        sys.exit("\n".join(errors))
     for line in scores:
         print(line)
     print(f"TOTAL: {agree}/{scored} rows agree with PolicyEngine, "

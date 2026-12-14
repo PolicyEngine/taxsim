@@ -635,11 +635,13 @@ c      earncr=max(0d0,earncr)
       if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
       if(d(105).gt.0.and.law.ge.1991) earncr = 0.
       if(sepret.eq.2.and.law.ne.2021) earncr = 0.
-c Disqualified Income for years 1997+                                           
-      if(law.ge.1996) then 
-         disqy=modagi-earny-d(82)-d(20)-d(72)-c(79)+c(213)
-         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
-     &         max(0d0,c(6))+max(0d0,c(8))
+c Like pprofinc and sprofinc, pbusinc and sbusinc are active
+c earnings excluded from disqualified income under 26 USC 32(i)(2).
+c Schedule E income c(8) already includes scorp (d(213)), so it isn't
+c added again (whether active S corporation income counts at all is
+c #161).
+      if(law.ge.1996) then
+         disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
       if(disqy.gt.dylim) then

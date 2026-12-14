@@ -231,9 +231,12 @@ c calculation is set only from 2000
           stdmfc=stded/2                                                       
         endif                                                                   
       else if(law.ge.2000) then 
-        stded =3250.*d(7)                                                   
+        stded=3250d0*d(7)
         stdedh=3250d0
         stdedw=3250d0                                                         
+c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
+c Keep the historical calculation before the years reviewed.
+        if(law.ge.2018.and.d(105).gt.0d0) stded=stdedh
       endif         
 
 c additional standard deduction for old people or blind                         
@@ -460,7 +463,8 @@ c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic
          endif
       endif           
 
-      rebate=rebatef(d(7)*300.d0,law,2020,2022)
+c 83 Del. Laws ch. 290 includes eligible dependent filers.
+      rebate=rebatef(300d0*max(1d0,d(7)),law,2020,2022)
       statax=statax-rebate
       if(int(extnd(30)).eq.108) write(*,de08)
       return                                                                    

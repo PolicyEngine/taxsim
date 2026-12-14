@@ -218,6 +218,7 @@ c Taxable Income
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
+      if(d(2).eq.6.and.d(8).gt.0) m=3
       excess=max(0d0,agi-stda(1,m,law))
       if(m.eq.4.and.agi.lt.stdha(law)) then
          por=stdpoa(4)
@@ -238,8 +239,14 @@ c Sliding Scale Standard Deduction
 
 C Tax Calculation
       m=msts(int(d(2)))
-      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
-      tax=tax
+      if(m.eq.3.and.d(8).gt.0.and.law.eq.2023) then
+c Use the rates directly. The second subtraction in the legacy
+c separate table has exponent 9 ($9,210 x 0.009 is $82.89).
+         call look(tab(1:2,:,m,law),taxinc,4,n,tax,1d0,0d0,rt,d)
+      else
+         call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
+      endif
+
       taxbc=tax
 
 c Married Couple Tax Credit
@@ -265,8 +272,8 @@ c Property Tax/Rent Credit
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
-      elseif(law.ge.2024) then
-         chcrexpmax=10000*min(d(207),2d0)
+      elseif(law.ge.2024.and.d(2).ne.6) then
+         chcrexpmax=10000d0*min(2,numlt(13,d))
          if(d(7).gt.1) then
             earn=min(c(205),c(206))
          else

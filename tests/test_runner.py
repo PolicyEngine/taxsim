@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUT = "taxsimid,year,state,mstat,idtl\n"
 HEADER = 'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica,"cd2026120313"\n'
 
+DETAIL = (HEADER.split('"')[0] + ",".join(f"v{i}" for i in range(10, 42))
+          + ',staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,cares,actc,"cd2026120313"\n')
+MICHIGAN = DETAIL + "1.,2021,23" + ",0" * 51 + "\n"
+
 
 def row(tid=7, state=5, tax=10):
     return f"{tid}.,2024,{state},{tax},2,0,0,0,0,0,0\n"
@@ -94,6 +98,29 @@ except OSError as err:
         ]:
             with self.subTest(output=output):
                 self.reject(f"sys.stdout.write({output!r})", reason)
+
+    def test_wrong_or_extra_rejection_diagnostic_blocks_updates(self):
+        self.configure(("check_state_year",))
+        for terminal in ("Abandoning processing : 21", "Abandoning processing : 160",
+                         "Another error\n TAXSIM: Abandoning processing : 16"):
+            with self.subTest(terminal=terminal):
+                self.reject(f"""
+if "1976" not in data:
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+    sys.exit(0)
+if "1,2021,23" in data:
+    sys.stdout.write({MICHIGAN!r})
+print(" TAXSIM: State tax calculator available 1977+ only")
+print(" TAXSIM: Logical Record Number :", int("1,2021,23" in data))
+print(" TAXSIM: Law Year : 1976")
+print(" TAXSIM: State id (SOI/FIPS) : 5 0")
+print(" TAXSIM: Data record, as converted:")
+print(" TAXSIM: taxsimid 2 year 1976 state 5 mstat 0")
+print(" TAXSIM:", {terminal!r})
+print(" TAXSIM: Taxsimtest version of : 2026120313")
+print("STOP 1", file=sys.stderr)
+sys.exit(1)
+""", "pre-1977")
 
     def test_timeout(self):
         self.configure(setup="run.TIMEOUT = 0.2")

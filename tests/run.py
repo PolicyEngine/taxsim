@@ -422,14 +422,24 @@ def check_state_year(exe):
         for previous in ("", michigan):
             batch = header + previous + request + "\n"
             out = run(exe, batch, rejection=True)
-            prefix, message, rest = out.partition("State tax calculator available 1977+ only")
-            if not message or any(not line.lstrip().startswith("TAXSIM:")
-                                  for line in rest.splitlines() if line.strip()):
-                raise ValueError(f"Expected a pre-1977 state rejection for:\n{batch}{out}")
-            data = prefix.removesuffix("TAXSIM: ").rstrip()
+            data, _, error = out.partition("TAXSIM:")
+            lines = [" ".join(line.split()) for line in error.splitlines() if line.strip()]
+            # src/check.for prints the converted record, then the reason and version.
+            # A second diagnostic must not be mistaken for part of the data dump.
+            if (len(lines) < 8
+                    or lines[0] != "State tax calculator available 1977+ only"
+                    or lines[1] != f"TAXSIM: Logical Record Number : {int(bool(previous))}"
+                    or lines[2] != "TAXSIM: Law Year : 1976"
+                    or not re.fullmatch(r"TAXSIM: State id \(SOI/FIPS\) : -?[0-9]+ [0-9]+", lines[3])
+                    or lines[4] != "TAXSIM: Data record, as converted:"
+                    or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3,4}", line)
+                           for line in lines[5:-2])
+                    or lines[-2] != "TAXSIM: Abandoning processing : 16"
+                    or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
+                raise ValueError(f"Expected pre-1977 state rejection (code 16) for:\n{batch}{out}")
             if previous:
-                validated(data, *layout(header + previous))
-            elif data:
+                validated(data.rstrip(), *layout(header + previous))
+            elif data.strip():
                 raise ValueError(f"Unexpected output before rejection: {data}")
 
 

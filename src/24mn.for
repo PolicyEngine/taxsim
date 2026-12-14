@@ -964,7 +964,7 @@ c 2023+ credit
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
-      logical in,is1964,mnwfca
+      logical in,is1964,mnwfca,stepped
 
       common/xcom/x(55)
       common/mrhc/mrh
@@ -1287,7 +1287,10 @@ c                mj,both     mj,one    s          mc
       data cred  /  21.0d0,  40.0d0,  55.0d0,  60.0d0,  66.0d0,                 
      & 67.0d0,  68.0d0, 2* 70.0d0,  73.0d0/                                     
       data plmax /  2*25.0d0,8*50.0d0/                                          
-c shild and dependent care form M1CD line 8
+c M1CD. Keep the historical thresholds for the smooth calculation.
+c The 1987-93 tables use the amounts below (indexing from 1991).
+      dimension cdstep(1987:1993)
+      data cdstep/2*12200d0,2*13350d0,13990d0,14730d0,15180d0/
       data cded/                                                                
      &         4*12000.0d0, 2*15000.0d0, 14000.0d0, 5*10000.0d0,                
      &         5*13351.0d0,   15640.0d0, 16050.0d0,   16500.0d0,                
@@ -2198,10 +2201,17 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       chcr=0d0
       deps=min(2,int(d(207)))
       if(deps.gt.0.and.d(3).ne.2) then
-         cdcy=hy
-         if(law.ge.2017) cdcy=c(2)
-         if(cdcy.lt.cymax(law,deps)) then
+c Discard the .001 dividend added by taxsim before testing brackets.
+         fagi=anint(c(2)*100d0)/100d0
+         cdcy=anint(hy*100d0)/100d0
+         stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
+c The original 1984-86 table and the 2017+ phaseout use AGI.
+         if(law.ge.2017.or.(stepped.and.law.le.1986)) cdcy=fagi
+c The stepped maximum falls to zero after the last inclusive band.
+         if(stepped.or.cdcy.lt.cymax(law,deps)) then
             over=max(0d0,cdcy-cded(law))
+            if(stepped.and.in(law,1987,1993))
+     &         over=max(0d0,cdcy-cdstep(law))
             if(law.le.1983) then
                cost=c(204)
                if(law.le.1980) cost=cost/2
@@ -2215,16 +2225,18 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
             else
 c Form 2441 before the tax limit. c(204) includes the earned-income
 c limit with each spouse's own self-employment loss.
-               if(law.le.1986) then
-                  cost=c(53)
-               elseif(law.eq.2013) then
+c Laws 2014 c 150 art 1 s 17 freezes IRC 21 at June 1, 2001
+c for 2013. M1CD uses whole percentage points on $2,400/person.
+               if(law.eq.2013.or.(stepped.and.law.le.2002)) then
                   child=min(2400d0*deps,c(204))
-                  chr=.01*max(20d0,30-max((agi-10000)/2000,0d0))
-                  cost=chr*child
-               elseif(law.ge.2021) then
+                  steps=ceiling(max(0d0,fagi-10000d0)/2000d0)
+                  cost=child*max(.20d0,.30d0-.01d0*steps)
+               elseif(law.le.1986) then
+                  cost=c(53)
+               elseif(law.ge.2021.or.int(extnd(88)).eq.1) then
 c Minnesota excludes the 2021 ARPA expansion (2023 c 1 s 25).
                   child=min(3000d0*deps,c(204))
-                  steps=ceil(max(0d0,c(2)-15000d0)/2000d0)
+                  steps=ceil(max(0d0,fagi-15000d0)/2000d0)
                   cost=child*max(.20d0,.35d0-.01d0*steps)
                else
                   cost=c(73)*c(204)
@@ -2233,7 +2245,21 @@ c 290.067 subd. 2 through 2016 reduces the maximum, not expenses.
 c From 2017 subd. 1(h) limits the credit only above the threshold.
                chcr=cost
                if(law.le.2016) then
-                  cap=cmax(law,deps)-.052*deps*over
+                  if(.not.stepped) then
+                     red=.052d0*over
+                  elseif(law.le.1986) then
+c 1984 c 514 art 2 s 16: $660 from $10,001 through $11,000.
+                     red=0d0
+                     if(over.gt.0d0) red=60d0+
+     &                  10d0*ceil(max(0d0,over-1000d0)/200d0)
+                  elseif(law.le.1988) then
+c 1987 c 268 art 1 s 36
+                     red=12d0*ceil(over/200d0)
+                  else
+c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
+                     red=18d0*ceil(over/350d0)
+                  endif
+                  cap=cmax(law,deps)-red*deps
                   chcr=min(cost,max(0d0,cap))
                elseif(over.gt.0d0) then
                   cap=cmax(law,deps)-.05d0*over
@@ -2966,9 +2992,8 @@ c when a dependent changes d(2) to head of household.
       if(disqy.gt.dy(law)) earncr=0
 *********************************************************************************
 c 290.067 and IRC 21(e): d(3) retains separate filing status.
-      chcr=0d0
       deps=min(2,int(d(207)))
-      cdcy=c(2)
+      cdcy=anint(c(2)*100d0)/100d0
       child=0d0
       if(deps.gt.0.and.d(3).ne.2) then
          if(cdcy.lt.cymax(deps,law)) child=min(3000d0*deps,c(204))

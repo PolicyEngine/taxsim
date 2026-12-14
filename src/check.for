@@ -1,5 +1,5 @@
 
-      subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
+      subroutine check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
       implicit double precision(a-h,o-z)
 c Last law year that TAXSIM accepts. PolicyEngine covers later years
 c (PolicyEngine/taxsim#46). The cccage/ctcage/eicage arrays in
@@ -42,18 +42,18 @@ c        endif
          iext1 = int(x(4))
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
+        elseif(mtr.eq.11) then
+          write(*,*) 'Marginal tax rate wrt combined wages.'
         elseif(mtr.eq.17) then
-          write(*,*) 'Marginal tax rate wrt non-wage income.'
+          write(*,*) 'Marginal tax rate wrt self-employment income.'
         elseif(mtr.eq.86) then
           write(*,*) 'Marginal tax rate wrt spouse earning.'
         elseif(mtr.eq.70) then
           write(*,*) 'Marginal rate wrt long-term gains.'
         elseif(mtr.eq.56) then
           write(*,*) 'Marginal rate wrt Mortgage Interest Paid.'
-        elseif(mtr.eq.56) then
-          write(*,*) 'Marginal rate wrt Other deductions.'
         else
-          write(*,*) 'Marginal rate not requested.'
+          write(*,*) 'Marginal rate for mtr code',mtr
         endif
       endif
 
@@ -167,10 +167,25 @@ c      endif
           ierr=15
       endif
 
+c Codes 1-56 map to SOI codes, with 0 for unassigned codes. IPUMS
+c codes 57-86 (state groups, Puerto Rico) name no single state, so
+c they leave the state unspecified. An error stops the whole run.
+      ifipsoi = 0
+      if(in(int(x(55)),1,56)) ifipsoi = ifip2irs(int(x(55)))
+      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
+         write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
+         write(*,*)'TAXSIM:',
+     &     'https://usa.ipums.org/usa-action/variables/STATEFIP'
+         ierr=20
+      elseif(in(int(x(55)),1,56).and.x(3).ne.0.and.
+     &       x(3).ne.ifipsoi) then
+         write(*,*) 'TAXSIM: State and statefip disagree.',x(3),x(55)
+         ierr=21
+      endif
+
 c The state loop has not set data(6) yet. Check this row's SOI
 c request (including -1 for all states) or state FIPS code.
-      if(lawyr.lt.1977.and.
-     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
+      if(lawyr.lt.1977.and.(x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif
@@ -179,19 +194,6 @@ c request (including -1 for all states) or state FIPS code.
           write(*,*) 'TAXSIM: ',x(3),' is not a valid SOI state code'
           write(*,*) 'TAXSIM: See http://taxsim.nber.org/statesoi.html'
           ierr=18
-      endif
-   
-
-      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
-      write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
-      write(*,*)'TAXSIM:',
-     &  'https://usa.ipums.org/usa-action/variables/STATEFIP'
-      ierr=20
-      endif
-
-      if(in(int(x(55)),1,56).and.x(3).ne.0.d0) then 
-        write(*,*)'TAXSIM: State and statefip both nonzero.',x(3),x(55)
-        ierr=21
       endif
 
       if(x(4).ne.2d0) then 
@@ -218,6 +220,14 @@ c        if(x(11)*x(12).ne.0) then
           write(*,*)'TAXSIM: idtl=',idtl, 'is not one of 0,2-6'
           ierr=24
       endif
+c Match the subscript guard in taxsim before truncating to an integer.
+      do ii=39,41,2
+         if(x(ii).ge.ubound(extnd,1)+1) then
+            write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
+     &                 ' = ',x(ii)
+            ierr=25
+         endif
+      enddo
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1
@@ -255,7 +265,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &    states(min(55,int(x(3))))
         elseif(x(55).gt.0.) then
           write(*,4) ' 3. State (FIPS code):        ',int(x(55)),
-     &    states(ifip2irs(int(x(55))))
+     &    states(ifipsoi)
         else
           write(*,4) ' 3. State not specified'
         endif
@@ -263,10 +273,12 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
         write(*,1) ' 4. Marital Status:        ',  x(4),mslab(ms)
         write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
-        write(*,7) ' 7. Dependent Ages         ',  
-     &     (int(x(ii)),ii=43,42+int(x(8)))
+c Only age1 through age10 exist, even when dep13 is larger.
+        nages=int(min(x(8),10d0))
+        write(*,7) ' 7. Dependent Ages         ',
+     &     (int(x(ii)),ii=43,42+nages)
         write(*,7) '    Birth years            ',
-     &     (int(x(2)-x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(2)-x(ii)),ii=43,42+nages)
         write(*,7) ' 8. #deps for CCC/CTC/EIC: ',  int(data(207)),
      &     int(data(208)),int(data(203))
         write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)

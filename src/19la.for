@@ -666,9 +666,9 @@ c Miscelleneous deduction
       misc = 0d0                                       
       pmisc=0                                                                   
 
-c Medical Deduction                                                             
-      edical = d(47)+d(48)+d(49)                                       
-      edical = max(0.0d0,edical-.1*agix)                                     
+c Schedule A lines 1-4. IRC 213(a) allows expenses above 7.5%
+c of AGI for both regular tax and AMT.
+      edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
 
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           
@@ -830,9 +830,9 @@ c rcasu -additional rate because of casualty and theft losses
 c rdical -additional rate because of medical expenses amount                    
       rdical = 0.                                                               
       pdical = 0.                                                               
-      if(d(47)+d(48)+d(49).gt.0.075*agix.and.cded.gt.0) then           
-        pdical = 1                                                              
-        rdical = .075*rgrate*dagidw                                             
+      if(edical.gt.0.and.cded.gt.0) then
+        pdical = 1
+        rdical = .075d0*rgrate*dagidw
       endif                                                                     
 c rchar - additional rate because of charitable contributions                   
       rchar = 0.                                                                
@@ -851,7 +851,7 @@ c Marginal rate for disability
       if(pdisab.eq.1)  rdisab=rgrate                                            
       ddeddw=0                                                                  
       if(cded.gt.0)                                                             
-     &ddeddw=(pdical*.075+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+               
+     &ddeddw=(pdical*.075d0+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw                                  
 c                                                                               
 c Alternative Minimum Tax                                                       
@@ -1346,13 +1346,6 @@ c Phase-out indicator for Almtax
             ralm=coeff*100*almrat*
      &        (dagidw+ddeddw-.02*pmisc*dagidw-                   
      &        (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)                               
-            if(pdical.eq.1) then                                                  
-               if(.025*agix.lt.edical) then                                        
-                  ralm=ralm+coeff*.025*dagidw*100*almrat                             
-               else                                                                
-                  ralm=ralm-coeff*.075*dagidw*100*almrat                             
-               endif                                                               
-            endif
          endif                                                                 
       endif                                                                  
       if(taxbca.lt.credit) ralm=ralm-                                        

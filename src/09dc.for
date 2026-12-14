@@ -12,6 +12,10 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd,prop,pagi,prlim
       common/mrhc/mrh
       common/xcom/xa(55)
       common/times/zitem,ptax,txrate,h                                          
+c Property tax as entered. tcalc zeroes d(51) on the pass that
+c takes the standard deduction; Schedule H and the 2008-09
+c non-itemizer deduction don't depend on itemizing.
+      common/data51/d51
       dimension prop1(2,7), prop2(2,5), xmp(1977:last)                          
 c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)          
       dimension ylowj(0:4,1987:2017),xtra(1987:2017)                            
@@ -223,7 +227,7 @@ c  Standard Deduction
       else if(law.eq.2006.or.law.eq.2007) then                                  
         stded = 2500.d0/sep                                                     
       else if(law.eq.2008.or.law.eq.2009) then                                  
-        stded = 4000.d0/sep + min(d(51),d(7)*500.)                        
+        stded = 4000.d0/sep + min(d51,d(7)*500.)
       else if(law.ge.2010.and.law.le.2012) then                                 
         stded = 4000.d0/sep                                                     
       else if(law.eq.2013) then                                                 
@@ -406,7 +410,7 @@ c  refund credit  property tax credit
       nqu = 0                                                                   
       if(d(9)+d(10).gt.0.d0) nqu = 1                                      
       if(law.le.2013.and.hy.le.20000) then                                      
-           ptax=max(.15*d(160),d(51))                                     
+           ptax=max(.15*d(160),d51)
            if(nqu.gt.0) then                                                    
 c          pcred=max(0.0d0,                                                     
 c     &     (ptax-tablki(prop2,5,hy,d)*hy))                                  
@@ -424,7 +428,7 @@ c to avoid notches we interpolate % of household income
       else if(law.ge.2014) then                                                 
            nqu = 0
            if(max(d(205),d(206)).ge.70) nqu = 1
-           ptax=d(51)+0.2*d(160)
+           ptax=d51+0.2*d(160)
            agix = max(0.0d0,c(2)) - 0.0015d0
            pagix = pagi(law)
            if((nqu.eq.1.and.agix.le.pagix).or.
@@ -724,6 +728,10 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       common/mrhc/mrh
       common/xcom/xa(55)
       common/times/zitem,ptax,txrate,h                                          
+c Property tax as entered. tcalc zeroes d(51) on the pass that
+c takes the standard deduction; Schedule H and the 2008-09
+c non-itemizer deduction don't depend on itemizing.
+      common/data51/d51
       dimension prop1(2,7), prop2(2,5), xmp(2024:last)                          
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension crmaxd(2024:last),amaxd(2024:last),ymaxd(2024:last), 
@@ -879,7 +887,7 @@ c  Credit for child care expenses and Keep Child Care Affordable
 c  refund credit property tax credit                                           
       pcred = 0.                                                                
       nqu = 0              
-      ptax=d(51)+0.2*d(160)
+      ptax=d51+0.2*d(160)
       maxage=max(d(205),d(206))                                                     
       if(maxage.ge.70) nqu = 1
       agix=max(0d0,c(2))

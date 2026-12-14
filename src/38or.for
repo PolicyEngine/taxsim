@@ -660,8 +660,9 @@ c Working Family Child Care Credit(refundable)
       numhh = int(max(1.0d0,min(8.0d0,c(68))))                             
 c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund               
       famcr = 0.                                                                
-c ORS 315.262(1)(f): qualifying child must be under 13 (d(207))
-      if(in(law,1997,2015).and.sep.eq.1.and.d(207).gt.0.d0) then
+c ORS 315.262(1)(f) requires a qualifying child under 13.
+      ncccr = min(2,numlt(13,d))
+      if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
         if(c(37).ge.wfei(law).and.                                         
      &       d(12)+d(14)+max(0.0d0,c(6)).lt.wfdiv(law)) then         
         do 1 i=1,6                                                              
@@ -689,10 +690,10 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
-      if(law.ge.2016.and.d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
+     &   d(64).gt.0.d0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
-            ncccr = int(min(d(207),2.0d0))
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
             if(mst.eq.2) then
@@ -1027,10 +1028,10 @@ c non-refundable credits
       statax = statax - earncr             
       credit = credit + earncr          
       wfhdc = 0.d0
-      if(d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      ncccr = min(2,numlt(13,d))
+      if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
-            ncccr = int(min(d(207),2.0d0))
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
             if(mst.eq.2) then
@@ -1067,6 +1068,7 @@ c            agi24=agip*povert(1,2024)/povert(1,law)
 
 c Oregon Kids Credit
       numkid=numlt(6,d)
+      if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
       factor=twn((agi-(ctcspo(law)))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)

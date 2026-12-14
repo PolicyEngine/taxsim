@@ -13,7 +13,7 @@ c guessed xmp,child,xitd,pended
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer txp,sep                                                           
-      logical in
+      logical in,eicunder25
       dimension d(255), c(255), std(7),aif93(1993:2012)                 
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)              
      &,aif17(2017:2023),xmp18(2018:last)
@@ -404,9 +404,8 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       if(law.ge.2000.) then
          earncr = eicr(law)*c(59)
       endif
-      if(in(law,2020,2021)) then
-         iaget=int(d(205))                                         
-         if(d(203).eq.0.and.in(iaget,18,24)) earncr=eicr(law)*c(188)
+      if(in(law,2020,2021).and.eicunder25(d,18)) then
+         earncr=eicr(law)*c(188)
       endif                                     
 c Dependent Exemption Tax Credit                                
 c 2018+ a tax credit up to $300 for each qualifying child and dependent of the  
@@ -648,7 +647,7 @@ c guessed xmp,child,xitd,pended
      & x3p,x4p,x5p
 
       integer txp,sep                                                           
-      logical in
+      logical in,eicunder25
       dimension d(255), c(255)               
       dimension xmp(2022:last),xmp18(2022:last)                
       dimension aif17(2022:2023),tab17(2,3),tab24(2,3,2024:last)
@@ -825,14 +824,13 @@ c    Extra Tax
       taxbc = statax
 
 c  Credits                                                                      
-      if(d(203).ge.1) then 
+c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
+      if(numlt(19,d).gt.0) then
          earncr=.25d0*c(59)
+      elseif(eicunder25(d,18)) then
+         earncr=.5d0*c(188)
       else
-         if(in(int(d(205)),18,25).and.d(203).le.0d0) then 
-            earncr=.5d0*c(188)
-         else
-            earncr=.5d0*c(59)
-         endif
+         earncr=.5d0*c(59)
       endif
 
 c Dependent Exemption Tax Credit (small children count twice for 600 each) 

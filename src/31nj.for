@@ -189,13 +189,8 @@ c Calculate tax assuming property tax will be credit
 
 c Credits
 
-c  1990+ Homestead Property Tax credit
-   
-      ptax=d(51)+.18*d(160)
-c hack to allow pcred for non-itemizers
-      if(d51.gt.0.and.d(51).eq.0) then 
-         ptax=d51+.18*d(160)
-      endif
+c NJ-1040 Worksheet G counts home tax paid and 18% of rent.
+      ptax=d51+.18*d(160)
 
 c No tax status, still gets refundable credits
       thres=10000*m
@@ -208,16 +203,9 @@ c NJ-1040 line 29.
          notax=agi.le.thres
       endif
 
-c Taxpayers under age 65 and not totally and permanently disabled
-      pcred=0
-      if(.not.notax) then 
-         if(d(51).gt.0.and.agi.lt.40000) then
-            pcred = 90.d0/sep
-         elseif(d(160).gt.0) then
-            pcred = 150.d0/sep
-         endif
-      else
-         pcred=0
+      pcred=0d0
+      if(.not.notax.and.d51.eq.0d0.and.d(160).gt.0d0) then
+         pcred=150d0/sep
       endif
 
 c Property Tax as a deduction
@@ -237,7 +225,9 @@ c taxid/taxic taxable income with deduction/credit
             pcred=0d0
          else 
             taxinc=taxic
-            if(extnd(30).gt.0) pcred = 50d0/sep
+c NJ-1040 Worksheet H gives owners $50 ($25 separate) if
+c the deduction saves less, regardless of gross income.
+            if(d51.gt.0d0.or.extnd(30).gt.0) pcred=50d0/sep
             taxbc=taxc
          endif
          if(notax) then

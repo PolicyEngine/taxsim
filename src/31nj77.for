@@ -21,6 +21,7 @@ c 2025 guessed at retmaxa
       dimension eicrt(2000:last)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/data51/d51
       common/calc/
      &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,
@@ -276,24 +277,32 @@ c Old property/renter deduction or credit
 c P.L. 1985 c.304 sec. 8. At or below the filing threshold, each
 c spouse gets half the flat refund only for property tax or rent.
          if(notax) then
-            if(d(51).gt.0) then
+            if(d51.gt.0) then
                pcred=65d0/sep
             elseif(d(160).gt.0) then
                pcred=35d0/sep
             endif
          elseif(sep.eq.2.or.agi.gt.3000d0) then
-            if(d(51).gt.0) then
+c P.L. 1985 c.304 secs. 3-6 allow at least the owner minimum.
+            if(d51.gt.0) then
                floor=tablki(tabown,3,taxic,d)/sep
-               pded=max(floor,d(51))
+               pded=max(floor,d51)
             elseif(d(160).gt.0.or.sep.eq.1) then
                floor=tablki(tabrnt,3,taxic,d)/sep
                pded=max(floor,.18*d(160))
             endif
             excess=max(0d0,pded+rded-taxic) 
             pcred=.02*excess
+c P.L. 1985 c.304 secs. 3 and 6 deduct the owner amount
+c before computing tax and refund only the excess.
+            if(d51.gt.0d0) then
+               taxic=max(0d0,taxic-pded)
+               taxinc=taxic
+            endif
          endif   
       elseif(law.le.1989) then
-         if(d(51).gt.0d0) then 
+c P.L. 1976 c.72 distinguishes homeowners from tenants.
+         if(d51.gt.0d0) then
             pcred=65d0
          else
             pcred=35d0
@@ -324,13 +333,14 @@ c Credits
 
 c  1990+ Homestead Property Tax credit
    
-      ptax=d(51)+.18*d(160)
+c P.L. 1990 c.61 bases the rebate on home tax or equivalent rent.
+      ptax=d51+.18*d(160)
       
       elig=in(law,1990,2003).or.(in(law,2004,2008).and.d(160).gt.0d0) 
       if(elig) then
          if(d(9)+d(10).gt.0) then
             xcess = max(0.0d0,ptax - .05 * agi)
-            if(d(51).gt.0) then
+            if(d51.gt.0) then
                if(agi.le.35000) then
                   pcred = twn(xcess,150d0,500d0)/sep
                   if(law.ge.2001) pcred=twn(xcess,150d0,775d0)/sep
@@ -363,7 +373,8 @@ c  1990+ Homestead Property Tax credit
          else if(d(9)+d(10).lt.1.) then
 
 c Taxpayers under age 65 and not totally and permanently disabled
-            if(d(51).gt.0.and.agi.lt.40000) pcred = 90.d0/sep
+c NJ-1040 (1994) distinguishes owner and tenant rebates.
+            if(d51.gt.0.and.agi.lt.40000) pcred = 90.d0/sep
             if(d(160).gt.0) then
                if(law.le.1998.and.agi.lt.40000)  pcred = 30.d0/sep
                if(law.eq.1999.and.agi.lt.100000) pcred = 40.d0/sep
@@ -376,7 +387,11 @@ c Taxpayers under age 65 and not totally and permanently disabled
 
 c Property Tax as a credit
 c taxid/taxic taxable income with deduction/credit
-      if(law.ge.1996.and.ptax.gt.2) then
+c NJ-1040 Worksheet H compares deduction savings with the credit.
+c N.J.S.A. 54A:3A-20 limits nonfiler credits to the elderly,
+c blind or disabled.
+      if(law.ge.1996.and.ptax.gt.2.and.
+     &   (.not.notax.or.d(9)+d(10).gt.0d0)) then
          pded =min(dedmin(law)/sep,procen(law)*ptax)
          taxid = max(0.0d0,taxic-pded)
          if(in(law,1996,2003)) then 

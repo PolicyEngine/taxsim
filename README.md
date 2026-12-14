@@ -169,7 +169,7 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 1. Change the files in `src/`. A new external routine needs a row in
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
-3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
+3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files. Updating existing snapshots requires a filesystem that supports an atomic directory swap on Linux or macOS.
 
 CI builds Linux, macOS and Windows on every push and uploads the executables as
 run artifacts. A version tag also attaches them to a GitHub Release.

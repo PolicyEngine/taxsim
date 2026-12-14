@@ -8,15 +8,17 @@ within $1 on both fiitax and siitax, and report missing comparisons separately.
 """
 import argparse
 import csv
+import ctypes
 import io
 import math
+import os
 import re
+import shutil
 import subprocess
 import sys
 from collections import defaultdict, deque
 from itertools import zip_longest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 TESTS = Path(__file__).resolve().parent
 TIMEOUT = 60
@@ -939,6 +941,60 @@ def score(path, new):
     return agree, scored
 
 
+# The helper owns the directory. Even os._exit() or SIGKILL in the runner
+# closes the pipe, letting the helper clean up the unpublished or old set.
+STAGING_HELPER = """
+import sys
+from tempfile import TemporaryDirectory
+with TemporaryDirectory(dir=sys.argv[1]) as tmp:
+    print(tmp, flush=True)
+    sys.stdin.read()
+"""
+
+
+def exchange(left, right):
+    """Swap two nonempty directories in one filesystem operation."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    a, b = os.fsencode(left), os.fsencode(right)
+    if sys.platform == "darwin":
+        result = libc.renamex_np(a, b, 2)  # RENAME_SWAP
+    elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        # AT_FDCWD, RENAME_EXCHANGE
+        result = libc.renameat2(-100, a, -100, b, 2)
+    else:
+        raise OSError("Atomic snapshot updates require renameat2 or renamex_np")
+    if result:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), right)
+
+
+def update_snapshots(pending):
+    expected = TESTS / "expected"
+    with subprocess.Popen([sys.executable, "-c", STAGING_HELPER, str(TESTS)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          text=True, start_new_session=True) as helper:
+        name = helper.stdout.readline().rstrip("\n")
+        if not name:
+            raise OSError("Could not create snapshot staging directory")
+        tmp = Path(name)
+        staged = tmp / "expected"
+        if expected.exists():
+            # Only replace links in the private copy. Never write through them.
+            shutil.copytree(expected, staged, symlinks=True, copy_function=os.link)
+        else:
+            staged.mkdir()
+        for path, out in pending.items():
+            (tmp / path.name).write_text(out)
+        for path in pending:
+            (tmp / path.name).replace(staged / path.name)
+        if expected.exists():
+            exchange(staged, expected)
+        else:
+            staged.replace(expected)
+    if helper.returncode:
+        raise OSError("Snapshots updated but could not clean up staging directory")
+
+
 INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
@@ -1007,14 +1063,7 @@ def main():
     print("\n".join(changed), flush=True)
     if not args.update:
         sys.exit(1)
-    # Finish writing every replacement before swapping any snapshot into place.
-    expected = TESTS / "expected"
-    expected.mkdir(exist_ok=True)
-    with TemporaryDirectory(dir=expected) as tmp:
-        for path, out in pending.items():
-            (Path(tmp) / path.name).write_text(out)
-        for path in pending:
-            (Path(tmp) / path.name).replace(path)
+    update_snapshots(pending)
     print(f"Updated {len(pending)} snapshots.")
 
 

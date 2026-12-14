@@ -124,6 +124,62 @@ except OSError as err:
                 output = HEADER + "".join(row(state=s, tax=20) for s in states)
                 self.reject(f"sys.stdout.write({output!r})", "statefip")
 
+    def update_pair(self, setup=""):
+        self.configure(setup=setup)
+        self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
+        self.snapshot.with_name("b.csv").write_text(HEADER + row(tid=8))
+        self.snapshot.with_name("unchanged").write_text("keep")
+        exe = self.executable(f"""
+if '8,2024' in data:
+    sys.stdout.write({(HEADER + row(tid=8, tax=20))!r})
+else:
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+""")
+        return self.invoke(self.runner, exe, "--update")
+
+    def check_pair(self, tax):
+        tests = self.snapshot.parent.parent
+        self.assertEqual({p.name for p in tests.iterdir()},
+                         {"cases", "expected", "pe", "runner.py"})
+        self.assertEqual({p.name: p.read_text() for p in self.snapshot.parent.iterdir()}, {
+            "a.csv": HEADER + row(tax=tax),
+            "b.csv": HEADER + row(tid=8, tax=tax),
+            "unchanged": "keep",
+        })
+
+    def test_update_replaces_the_set(self):
+        result = self.update_pair()
+        self.assertEqual(result.returncode, 0, result)
+        self.check_pair(20)
+
+    def test_second_write_or_replacement_fails(self):
+        for method in ("write_text", "replace"):
+            with self.subTest(method=method):
+                result = self.update_pair(f"""
+original = Path.{method}
+def fail_second(path, *args, **kwargs):
+    if path.name == "b.csv":
+        raise OSError("injected {method} failure")
+    return original(path, *args, **kwargs)
+Path.{method} = fail_second
+""")
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn(f"injected {method} failure", result.stderr)
+                self.check_pair(10)
+
+    def test_abrupt_exit_during_second_replacement(self):
+        result = self.update_pair("""
+import os
+original = Path.replace
+def interrupt(path, target):
+    if target.name == "b.csv":
+        os._exit(9)
+    return original(path, target)
+Path.replace = interrupt
+""")
+        self.assertEqual(result.returncode, 9, result)
+        self.check_pair(10)
+
     def test_late_crash_preserves_earlier_snapshot(self):
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
         second = self.snapshot.with_name("b.csv")

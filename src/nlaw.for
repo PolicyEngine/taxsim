@@ -58,6 +58,10 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
+c With AMT and a positive ACTC (paddcr), measure the change in
+c the refund after law87 returns.
+          if(comnew(70).gt.0.and.comnew(143).eq.1.and.
+     &       data(105).ne.1) call actcamtrate(data,lawyr)
       else
           call law24(data,lawyr)
       endif              

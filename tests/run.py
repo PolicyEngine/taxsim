@@ -20,6 +20,54 @@ import csv, glob, io, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_report(exe, batch, checks):
+    out = subprocess.check_output([exe], input=batch, text=True)
+    for label, index, expected in checks:
+        values = [float(line.split()[index]) for line in out.splitlines()
+                  if line.strip().startswith(label)]
+        if values != [expected]:
+            sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+    return out
+
+
+def check_care_credit_limit(exe):
+    # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
+    # AMT. With the CTC phased out, check total credits (c(58)) too.
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,"
+              "childcare,proptax,otheritem,idtl")
+    for year, prop, other, regular, amt, utah in (
+        (1999, 44250, 67500, 0, 1950, 25.01),
+        (1998, 44400, 67500, 0, 1950, 24.15),
+        # At $2,040 taxable income both years' 1040 tax tables and
+        # the continuous schedule give $306, below $480 of care.
+        (1999, 0, 109710, 306, 0, 130.31),
+        (1998, 0, 109860, 306, 0, 128.73),
+    ):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,{year},45,2,45,45,1,5,60000,60000,2400,{prop},{other},5,30,1\n")
+        check_report(exe, batch, [
+            ("28. Income Tax Before Credits", -2, regular),
+            ("24. Child Care Credit", -2, regular),
+            ("Total Credits", -2, regular),
+            ("27. AMT", -2, amt),
+            ("Federal tax deduction", -2, amt / 2),
+            ("5. State IIT Liability:", -1, utah),
+            # 26% tentative minimum tax less 15% regular tax.
+            ("Total Marginal Rate:", -1, 11 if amt else 0),
+        ])
+
+    # Without option 30 the state deduction feeds back into federal
+    # tax for three passes. The credit cap must hold at +$0.01 too.
+    for options in ("0,0", "88,1"):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,1999,45,2,45,45,1,5,60000,60000,2400,39750,70000,2,{options}\n")
+        row = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
+        actual = tuple(float(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
+        expected = (1016.09, 107.29, 11.59, 3.96)
+        if actual != expected:
+            sys.exit(f"Expected {expected}, got {actual} for:\n{batch}")
+
+
 def check_actc_rates(exe):
     # idtl=5 prints both the local rates and the $1 wage difference.
     for columns, three, one in (
@@ -32,7 +80,6 @@ def check_actc_rates(exe):
         def check(case, actc, total, *, eic=0, credit=0, interest=0, amt=0,
                   refund=None, difference=None):
             batch = header + f"1,{case},{interest},5,88,1,{68 if amt else 0},{amt}\n"
-            out = subprocess.check_output([exe], input=batch, text=True)
             # Amounts have base and +$1 columns. Rates have just one.
             checks = [
                 ("7. Federal Marginal Rate:", -1, total if difference is None else difference),
@@ -43,11 +90,7 @@ def check_actc_rates(exe):
             ]
             if refund is not None:
                 checks.append(("Additional CTC", -2, refund))
-            for label, index, expected in checks:
-                values = [float(line.split()[index]) for line in out.splitlines()
-                          if line.strip().startswith(label)]
-                if values != [expected]:
-                    sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+            check_report(exe, batch, checks)
 
         check(f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12)
         check(f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65)
@@ -77,25 +120,76 @@ def check_actc_rates(exe):
                   amt=adjustment, refund=204)
 
 
-def check_actc_payroll_holiday(exe):
-    # Before #182 the holiday override zeros the payroll amount. Check
-    # the Part II-B rate independently via taxsim.for's base-pass dump
-    # (ID below -1), then the applied rate against the $1 difference.
-    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
-              "pwages,pensions,otheritem,idtl,opt1,opt1v\n")
-    for year in (2011, 2012):
-        batch = header + f"-1.5,{year},0,1,45,3,5,8,12,2500,51000,40000,5,88,1\n"
-        out = subprocess.check_output([exe], input=batch, text=True)
+def check_actc_amt(exe):
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,scorp,otheritem,"
+              "intrec,childcare,depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    for wages, case, adjustment, refund, rate in (
+        # Form 6251 Part III: $3,700 of gains taxed at 15%.
+        (26700, "0,93000,0,0,0,0,1,5,0,0", 99750, 1445, 15),
+        # Form 8995 line 14: $0.80 of the next dollar taxed at 26%.
+        (20000, "0,0,75000,32500,0,0,3,5,8,12", 98600, 254, 20.80),
+        # Form 2441 lines 4-8: $0.25 more care credit against $0.26 AMT.
+        (2000, "20000,0,0,0,12000,3000,3,5,8,12", 115500, 520, 1),
+    ):
+        def request(pay):
+            return header + f"-1.5,2023,0,2,45,45,{pay},{case},5,88,1,68,{adjustment}\n"
+
+        out = check_report(exe, request(wages), [
+            ("Refundable Part of CTC:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+            ("7. Federal Marginal Rate:", -1, rate),
+        ])
+        # ID -1.5 dumps c(93) to three decimals. The normal +$1
+        # column rounds the QBI example's $253.792 to $253.79.
+        higher = subprocess.check_output([exe], input=request(wages + 1), text=True)
+        base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
+        difference = round(100 * (base - extra), 2)
+        if (base, difference) != (refund, rate):
+            sys.exit(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
+
+
+def check_actc_payroll(exe):
+    def check(batch, payroll, applied, difference=None):
+        out = check_report(exe, batch, [
+            ("7. Federal Marginal Rate:", -1, applied if difference is None else difference),
+        ])
         base = out.split("comnew=", 1)[1].split()
         # c(207), c(118), c(144) and c(72) are the payroll alternative,
         # EIC, applied ACTC and total marginal rates, respectively.
         rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
-        difference = next(float(line.split()[-1]) for line in out.splitlines()
-                          if "7. Federal Marginal Rate:" in line)
-        expected = (-5.65, 0, difference, difference)
+        expected = (payroll, 0, applied, applied)
         if rates != expected:
             sys.exit(f"Expected payroll, EIC, ACTC and total rates {expected}, "
                      f"got {rates} for:\n{batch}")
+
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
+              "pwages,pensions,otheritem,idtl,opt1,opt1v\n")
+    for year in (2011, 2012):
+        batch = header + f"-1.5,{year},0,1,45,3,5,8,12,2500,51000,40000,5,88,1\n"
+        check(batch, -5.65, -5.65)
+
+    # 2023 Pub. 15 and Form 8959. The losses keep the earnings
+    # alternative below payroll tax at both wage thresholds.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v\n")
+    for wages, loss, children, rate in (
+        (160199, -81000, 8, -7.65),
+        (160200, -81000, 8, -1.45),
+        (161000, -81000, 8, -1.45),
+        (249999, -170000, 9, -1.45),
+        (250000, -170000, 9, -2.35),
+        (250001, -170000, 9, -2.35),
+    ):
+        counts = ",".join([str(children)] * 4)
+        check(header + f"-1.5,2023,0,2,45,45,{wages},{loss},50000,{counts},0,5,88,1\n",
+              rate, rate)
+    # One cent below the base, only the first cent of the $1
+    # difference is subject to OASDI. The local rate is still 7.65%.
+    check(header + "-1.5,2023,0,2,45,45,160199.99,-81000,50000,8,8,8,8,0,5,88,1\n",
+          -7.65, -7.65, difference=-1.51)
+    # With only three children the unused balance binds instead.
+    check(header + "-1.5,2023,0,2,45,45,161000,-81000,50000,3,3,3,3,0,5,88,1\n",
+          -1.45, 12)
 
 
 def rows(text):
@@ -442,7 +536,9 @@ def main():
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
-    check_actc_payroll_holiday(exe)
+    check_care_credit_limit(exe)
+    check_actc_amt(exe)
+    check_actc_payroll(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
         if name == "ptc-magi-transfers.csv":

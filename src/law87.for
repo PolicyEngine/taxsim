@@ -51,7 +51,6 @@ c
      & comadd(26)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
-      common/tratec/trate(1960:2026)
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
       dimension pinta(1987:1991),dstded(1987:last),almspf(2013:last)            
       dimension phas(1991:2012),zbrmin(1987:last),                              
@@ -1815,6 +1814,13 @@ c
         crdlst = max(0.0d0,credit - taxbc - almtax)                             
       else                                                                      
         crdlst = max(0.0d0,chcr + elder + ctcred - taxbc)
+c In 1998-99 oldcr includes care before the Form 2441 limit.
+c Form 1040 line 49 caps credits at regular tax even with no CTC.
+c Apply the cap before ralm to avoid subtracting that rate twice.
+        if(lawyr.ge.1998.and.credit.gt.taxbc) then
+           crdlst = max(crdlst,credit-taxbc)
+           credit = taxbc
+        endif
       endif                          
 c Phase-out Indicator for SS Benefits                                           
       rssa=0.                                                                   
@@ -1916,8 +1922,7 @@ c  of 10 percent of earned income in excess of $10,000
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
 c Part II-B: employee payroll taxes less EIC. Keep the rate of
 c this alternative in c(207) even when another limit binds.
-c Use the same employee rate as sstax, including 2011-2012.
-         if(ideps.gt.2) rpay = -100*trate(lawyr) - reic
+         if(ideps.gt.2) rpay = -actcpayrate(d,lawyr,ssmtax) - reic
          earlim = ealim(lawyr)                                                   
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
@@ -1948,13 +1953,13 @@ c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
        
          raddcr = 0.                                                             
          chcr1 = (1 - extnd(15))*chcr1
-         if(chcr1.gt.0) then                                                     
+         if(chcr1.gt.0) paddcr = 1
+c Under AMT, nlaw measures the refund change directly.
+         if(paddcr.eq.1.and.(almtax.eq.0.or.d(105).eq.1)) then
 c If the refund uses the entire phased-down balance, another
 c dollar of wages shifts credit from refundable to nonrefundable.
             if(chcr1.eq.ctcred-chcred.and.chcred.gt.0) then
                raddcr = rgrate
-c Under AMT, ralm is the change relative to the regular rate.
-               if(almtax.gt.0.and.d(105).ne.1) raddcr = rrate + ralm
                if(chcred.eq.xlin10)  raddcr = raddcr + rchild
                zz=ideps*chcmax                        
                if(pcht.eq.1.or.(precrd.lt.zz.and.agi.gt.cphase))           
@@ -1968,7 +1973,6 @@ c earnings rate or the Part II-B payroll tax rate, as applicable.
                   raddcr = rpay
                endif
             endif                                                                  
-            paddcr = 1                                                             
             rate=rate+raddcr                                                       
          endif                                                                   
       endif                                                                     
@@ -2176,3 +2180,40 @@ c In 2008 only joint returns double the $75,000 threshold.
       endif
       return                                      
       end                                                                       
+
+c Schedule 8812 Part II-B. Use the same employee and half-SE tax
+c as ssmtax, including the per-worker OASDI limit, payroll holiday
+c and Additional Medicare Tax. A cent keeps the rate local even
+c for wages just below a threshold.
+      double precision function actcpayrate(d,lawyr,ssmtax)
+      implicit double precision (a-h,o-z)
+      dimension d(255),wages(255),paytax(255)
+      parameter (step=.01d0)
+      wages = d
+      wages(85) = d(85) + step
+      wages(11) = d(11) + step
+      call sstax(wages,paytax,lawyr)
+      actcpayrate = 100d0*(paytax(190)-.5d0*paytax(175)-ssmtax)/step
+      end
+
+c The AMT bracket alone misses preferential gains, the QBI income
+c limit and changes in eligible care expenses. Recompute the ACTC
+c at $1 more primary wages, holding the state deduction fixed.
+      subroutine actcamtrate(d,lawyr)
+      implicit double precision (a-h,o-z)
+      common /newshr/ c(255)
+      dimension d(255),wages(255),base(255)
+      base = c
+      wages = d
+      wages(85) = d(85) + 1d0
+      wages(11) = d(11) + 1d0
+      wages(159) = d(159) + 1d0
+      c = 0d0
+      call sstax(wages,c,lawyr)
+      call law87(wages,lawyr)
+c Restore the base return, changing only the ACTC and total rates.
+      raddcr = 100d0*(base(93)-c(93))
+      c = base
+      c(144) = raddcr
+      c(72) = c(72) + raddcr
+      end

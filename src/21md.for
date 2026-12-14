@@ -363,14 +363,22 @@ c Tax-General 10-105(a)(3): 2% of IRC 1222(11) net capital gain
 
                                                     
       taxbc = statax
-       
+
+c Tax-General 10-809. Worksheet 21A starts with zero tax for
+c exempt filers. For ordinary single, joint and HOH returns compare
+c gross income before losses with the federal filing threshold
+c (c(177) is the standard deduction before forced itemization).
+      if(in(law,2018,2019).and.d(3).ne.2.and.d(105).eq.0) then
+          gross=c(65)-min(0d0,c(6))-min(0d0,c(8))
+     &         -min(0d0,d(17)+d(211)+d(212)+d(214)+d(215))
+          if(gross.lt.c(177)) taxbc=0d0
+      endif
+
 c Credits
 c Earned Income Credit
       earncr=0d0
       eicref=0d0
       eicno=0d0
-      ptcr=0d0
-      x3=0d0
       if(law.ge.1987) then
           eicbase=c(59)
           neic=numlt(19,d)
@@ -389,16 +397,7 @@ c The 2021 booklet sends married couples to 18A and 21A.
           if(neic.eq.0.and.d(3).ne.2.and.(law.eq.2020.or.
      &       (law.eq.2021.and.d(7).eq.1))) then
               eicno=min(530d0,eicbase)
-              x3=taxbc-eicno
-              eicref=max(0d0,-x3)
-c Poverty level credit
-              if(x3.ne.0d0.and.d(105).lt.1.) then
-                  xlin3=pov1(law)+pov2(law)*(c(68)-1)
-                  xlin4=max(fagi,c(37))
-                  if(xlin4.lt.xlin3.and.taxbc.gt.eicbase/2) then
-                      ptcr=.05*c(37)
-                  endif
-              endif
+              eicref=max(0d0,eicno-taxbc)
           elseif(law.ge.2018) then
 c Worksheet 21A refunds only the excess over pretax Maryland tax.
               eicref=max(0d0,eicr(law)*eicbase-taxbc)
@@ -407,6 +406,16 @@ c Worksheet 21A refunds only the excess over pretax Maryland tax.
           elseif(law.ge.1998.and.d(8).gt.0d0) then
               eicref=eicr(law)*eicbase
           endif
+      endif
+
+c Worksheet 18B. The poverty level credit can only offset tax
+c remaining after the nonrefundable EIC from 18A or 18A.1.
+      ptcr=0d0
+      x3=taxbc-eicno
+      if(law.ge.2018.and.x3.gt.0d0.and.d(105).lt.1) then
+          xlin3=pov1(law)+pov2(law)*(c(68)-1)
+          xlin4=max(fagi,c(37))
+          if(xlin4.lt.xlin3) ptcr=min(x3,.05d0*c(37))
       endif
 
 c Maryland child tax credit worksheet (21c)
@@ -482,7 +491,7 @@ c 2019+ refundadable part of child care credit
       else
          rebate=0.d0
       endif
-      credno=eldcr+eicno
+      credno=eldcr+eicno+ptcr
       credref=eicref+chref
       if(law.eq.2021) then 
          credref=credref+chcr

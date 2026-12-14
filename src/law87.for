@@ -292,6 +292,8 @@ c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
 c the excess in proportion to the Schedule E losses (each item) over
 c all business losses (each Schedule C and Schedule E item).
       eblnii=0
+c Option 86 supplies only the Schedule E total.
+      eblinv=max(0d0,-schede)
       if(busdis.gt.0.and.extnd(86).eq.0) then
          eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
@@ -449,7 +451,9 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa                                             
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
+         ymod = agi+.5*ssa
          if(lawyr.eq.2020) ymod = ymod + d(82)                               
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
          if(extnd(17).ne.0.0d0) ssexcl =                                        
@@ -817,10 +821,11 @@ c taxable income
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))             
-        elseif(in(lawyr,2013,2024)) then                                                                     
+        elseif(in(lawyr,2013,2021)) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
-        elseif(lawyr.ge.2024) then 
+c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
+        elseif(lawyr.ge.2022) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+400.)))
         endif                                                                   
@@ -831,9 +836,25 @@ c 2018+ pass-through income qualifies for 20% deduction
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
+c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
+c Split the 461(l) disallowance by loss before netting profits
+c or applying the SSTB percentage. Of the Schedule E losses in
+c eblinv, only the S corporation loss is in ptbus.
+        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+        if(busdis.gt.0.and.sstloss.gt.0) then
+          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &             +max(0d0,-d(211))+max(0d0,-d(214))
+          disfrac=busdis/(sstloss+otherloss+eblinv)
+          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
+          ptsst=ptsst+disfrac*sstloss
+          ptbus=ptbus+disfrac*otherloss
+        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
         ptexcs =max(0d0,taxinc-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III
@@ -1476,8 +1497,9 @@ c     &child = max(0.0d0,min(child,d(85),d(86)))
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
-c Form 2441 lines 4-5: a loss from self-employment reduces earned income
-         seh=d(17)+d(211)+d(212)
+c Form 2441 lines 4-5 count each spouse's own self-employment loss.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew

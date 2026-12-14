@@ -942,9 +942,8 @@ c xyz table for years 1991-1998
       logical function mnwfca(d,law)
 c 290.0671 subd. 1(a), 2019-2022: with no qualifying child, a filer
 c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
-c s 10). Minnesota's section 32 is the code as of 2018 (290.01
-c subd. 31; 290.0111 adopts no ARPA EIC change), whose 25-64 test
-c adds no one.
+c s 10). Laws 2023 c 1 ss 5, 27 exclude IRC 32(n) from Minnesota's
+c retroactive conformity for the 2021 working family credit.
       implicit double precision(a-h,o-z)
       dimension d(255)
       integer law,lo,hi,nold,nyng
@@ -1344,8 +1343,9 @@ c indexing covers brackets,standard deduction and general credit.
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
       sep = 1                                                                   
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
-c 32(c), as for the federal EIC (d(203)); an adult dependent isn't
-      nkid=min(3,int(d(203)))
+c 32(c). Without student or disability data, count ages under 19.
+      numkid=numlt(19,d)
+      nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          
@@ -2046,7 +2046,7 @@ c 2014-2018 The Minnesota Working Family Credit calculation was simplified
             work = wf2(law)                                                     
             if(base(1).le.w21(law)) work = .11*base(1)                          
             if(mst.eq.2) wbase = wj22(law)                                      
-            if(mst.ne.2) wbase = w12(law)                                       
+            if(mst.ne.2) wbase = w22(law)
             work = max(0.0d0,work - .1082*max(0.0d0,wmax-wbase))                
           endif                                                                 
         else if(law.ge.1999.and.law.le.2013) then                               
@@ -2147,7 +2147,7 @@ c determine age eligiblity for MN WFC filers with no kids
           if(nkid.eq.0) then 
              if(.not.mnwfca(d,law)) earncr = 0.d0
           endif
-c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
+c 2023+: with no qualifying child, a filer must be 19-64 (Schedule
 c M1CWFC); unknown ages count as eligible, as for the federal EIC
        elseif(law.ge.2023.and.(nkid.ge.1.or.in(int(d(205)),19,64)
      &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
@@ -2157,19 +2157,13 @@ c line2
 c line4
           earncr1=.04*earned
 c line5
-          numkid=int(d(8)-d(209))
-c qualifying older student would have to be in school, we don't have that
-          numo=0
-          do i=43,52
-c Qualifying older child (M1DQC): age 18, or a student under 24.
-c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts (an age of 18.5 is past eicage there too)
-             if(x(i).eq.18d0) numo=numo+1
-          enddo
+c M1DQC: qualifying older children have attained age 18.
+          num18=numlt(18,d)
+          numo=numkid-num18
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3))
 c line8
-          ctc=1750d0*numlt(18,d)
+          ctc=1750d0*num18
 c line9
           a9=earncr2+ctc
 c line10
@@ -2182,7 +2176,7 @@ c line12
 c line13
           wfcpor23=.12d0
 c 9% when there are older children but no line 8 child under 18
-          if(numo.gt.0.and.numlt(18,d).eq.0) wfcpor23=.09d0
+          if(numo.gt.0.and.num18.eq.0) wfcpor23=.09d0
 c line14
           wfcpo=wfcpor23*excess
 c line15
@@ -2629,8 +2623,9 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
       sep = 1                                                                   
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
-c 32(c), as for the federal EIC (d(203)); an adult dependent isn't
-      nkid=min(3,int(d(203)))
+c 32(c). Without student or disability data, count ages under 19.
+      numkid=numlt(19,d)
+      nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          
@@ -2952,19 +2947,12 @@ c line2
 c line4
           earncr1=.04*earned
 c line5
-          numkid=int(d(8)-d(209))
-c qualifying older student would have to be in school, we don't have that
-          numo=0
-          do i=43,52
-c Qualifying older child (M1DQC): age 18, or a student under 24.
-c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts (an age of 18.5 is past eicage there too)
-             if(x(i).eq.18d0) numo=numo+1
-          enddo
+c M1DQC: qualifying older children have attained age 18.
+          num18=numlt(18,d)
+          numo=numkid-num18
 c line6
           earncr2=earncr1+wfcnumo(min(numo,3),law)
 c line8
-          num18=numlt(18,d)
           ctc=1750d0*num18
 c line9
           a9=earncr2+ctc
@@ -3005,8 +2993,9 @@ c      if(extnd(30).eq.124) then
       endif
       endif
 c 290.0671 subd. 1 follows 26 U.S.C. 32(d): TAXSIM assumes separate
-c filers did not live apart, so they cannot claim this credit.
-      if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
+c filers did not live apart. d(3) retains the original status even
+c when a dependent changes d(2) to head of household.
+      if(d(105).gt.0.d0.or.d(3).eq.2) earncr = 0.d0
       disqy=d(12)+d(14)+d(68)+d(70)                                        
       if(disqy.gt.dy(law)) earncr=0
 *********************************************************************************

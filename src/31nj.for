@@ -8,12 +8,25 @@
       endif
       return
       end
+
+      logical function njsepnotax(law,agi)
+      implicit double precision(a-h,o-z)
+c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
+c in 1994-98, 1999, 2000 and from 2001, regardless of dependents.
+      dimension thres(1993:2001)
+      data thres/1500d0,5*3750d0,5000d0,7500d0,10000d0/
+c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
+      iyear=max(1993,min(law,2001))
+      njsepnotax=anint(100d0*agi).le.100d0*thres(iyear)
+      return
+      end
+
       subroutine njtax21(d,c,statax,law)
 c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax
+      logical in,notax,njsepnotax
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -182,13 +195,10 @@ c hack to allow pcred for non-itemizers
       endif
 
 c No tax status, still gets refundable credits
-      thres=10000*m
-      if(mst.eq.6.and.d(8).gt.0) then
-c NJ-1040 line 29. The separate schedule already gives $10,000.
-c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
-         notax=anint(100d0*agi).le.100d0*thres
+      if(sep.eq.2) then
+         notax=njsepnotax(law,agi)
       else
-         notax=agi.le.thres/sep
+         notax=agi.le.10000*m
       endif
 
 c Taxpayers under age 65 and not totally and permanently disabled

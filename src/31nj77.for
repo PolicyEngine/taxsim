@@ -4,7 +4,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,elig,eic253
+      logical in,notax,elig,eic253,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -251,14 +251,13 @@ c Taxable Income with no property tax deduction
 
 c No tax status, still gets refundable credits
       notax=.false.
-      if(law.ge.1993) then
+      if(sep.eq.2) then
+        notax=njsepnotax(law,agi)
+      elseif(law.ge.1993) then
         thres=taxnoa(min(law,2001))
         if(law.eq.2000) thres=thres*m*.75d0
         if(law.ge.2001) thres=thres*m
-        if(agi.le.thres/sep) then
-           statax=0d0
-           notax=.true.
-        endif
+        notax=agi.le.thres
       endif
 
 c Old property/renter deduction or credit
@@ -266,11 +265,19 @@ c Old property/renter deduction or credit
       rded=0d0
       pcred=0d0
       if(in(law,1985,1989)) then 
-         if(agi.gt.3000d0/sep) then
+c P.L. 1985 c.304 sec. 8. At or below the filing threshold, each
+c spouse gets half the flat refund only for property tax or rent.
+         if(notax) then
+            if(d(51).gt.0) then
+               pcred=65d0/sep
+            elseif(d(160).gt.0) then
+               pcred=35d0/sep
+            endif
+         elseif(sep.eq.2.or.agi.gt.3000d0) then
             if(d(51).gt.0) then
                floor=tablki(tabown,3,taxic,d)/sep
                pded=max(floor,d(51))
-            else
+            elseif(d(160).gt.0.or.sep.eq.1) then
                floor=tablki(tabrnt,3,taxic,d)/sep
                pded=max(floor,.18*d(160))
             endif
@@ -445,7 +452,8 @@ c NJEITC Earned Income Credit since 2000
       else
         credit=refno+ref
       endif
-      if(notax) then 
+c Through 1984 use the capped credit even when no tax is due.
+      if(notax.and.law.ge.1985) then
          statax=min(taxbc-ref-pcred,0.d0)
       else
          statax=taxbc-credit

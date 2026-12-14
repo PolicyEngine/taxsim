@@ -49,9 +49,10 @@ c tax (RCW 82.87.040) or leave statax unset from the previous record.
 c Federal EITC eligibility includes the 26 USC 32(i) investment income
 c limit for the tax year (dy(law)); lim was never set.
       eicok=.false.
-c WAC 458-20-285 waives the living-apart test starting in 2023.
+c In 2022 a separate filer needs a qualifying child and proof of
+c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
       if(law.ge.2022.and.mst.gt.0.and.
-     &   .not.(law.eq.2022.and.d(2).eq.6.and.d(8).gt.0)) then
+     &   .not.(law.eq.2022.and.d(2).eq.6)) then
          eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
       endif
       if(eicok) then

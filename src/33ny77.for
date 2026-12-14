@@ -109,6 +109,7 @@ c taxbc add lines 3,4,9
       subroutine nytax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
+      common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1291,7 +1292,13 @@ c     household credit: not refundable.
          if(law.ge.1978.and.law.le.1985) then                                    
             hcred=(tablki(htab1,5,fedagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
-         else if(law.ge.1986.and.law.le.1989) then                                               
+         else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
+c The per-person schedule began in 1986. Federal AGI replaced
+c New York AGI in 1987 (TSB-M-87(9)I).
+            hhagi=fedagi
+            if(law.eq.1986) hhagi=agi
+            hcred=hhsepny(law,hhagi,int(d(8)),hhca)
+         else if(law.ge.1986.and.law.le.1989) then
             if(mst.eq.1) then                                                     
                hcred = tablki(htabs,7,fedagi,d)                                 
             else                                                                  

@@ -28,6 +28,7 @@ cftp  character(len=64) arg
       common/comold/d(255)
       common/dindiv/data(255)
       common/xcom/x(nx)
+      double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -76,8 +77,10 @@ c      endif
       if(list(1).gt.0.and.isexe) then
         call getline(line,iend)
         if(iend) goto 999
-        x=0d0
-        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
+        csvrow=0d0
+        read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
+c Keep the ignored column slot out of /xcom/.
+        x=csvrow(1:nx)
       endif
       data(255) = 1.
       data(100) = x(1)
@@ -395,10 +398,10 @@ c           return
       write(*,*)'TAXSIM:Insufficient values in record ' 
      & ,nrec+1
       if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
-     & ,'but',i,'were found. At or near record ',x(1)
+     & ,'but',i,'were found. At or near record ',csvrow(1)
       write(*,*) 'TAXSIM:Last good read was record ',data(100),
      & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
-      write(*,*) (x(ii),ii=1,nuse)
+      write(*,*) (csvrow(ii),ii=1,nuse)
       endif
 993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
       write(*,*)'TAXSIM:Record:','"',trim(line),'"'

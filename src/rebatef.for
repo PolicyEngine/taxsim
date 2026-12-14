@@ -70,8 +70,9 @@ c d(3) preserves separate status even with dependents.
 c Use law87 wages and net self-employment less half the SE tax.
 c Alimony (nonprop) belongs in AGI only, pending the EIC fix #189.
       semp=q(17)+q(211)+q(214)+q(212)+q(215)
-      earned=dnint(max(0d0,q(11)+semp-.5d0*f(175)))
-      eicy=max(earned,dnint(f(2)))
+      earned=dollars(max(0d0,q(11)+semp-.5d0*f(175)))
+      fagi=dollars(f(2))
+      eicy=max(earned,fagi)
       if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
 c Keep the other eiccr exclusions, including investment income.
@@ -108,6 +109,8 @@ c the larger of earnings and AGI. The last band ends at eiclim.
             fade=rtless(iy,nkids)*(eicmid-start)
             fedeic=min(fedeic,peak-fade)
          endif
+c Keep fractional cents in the table formula until the final
+c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
          fedeic=dnint(max(0d0,fedeic))
       endif
 
@@ -118,13 +121,13 @@ c Golden State Stimulus I and II (WIC 8150 and 8150.2).
 c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
          gsep=1d0
          if(separate) gsep=2d0
-         ga=dnint(s(3))
+         ga=dollars(s(3))
          gl=75000d0/gsep
          gs1=0d0
 c FTB 3514 (2020) includes $30,000 in every child-count column.
          if(eicok.and.earned.ge.1d0.and.eicy.lt.30001d0) gs1=600d0
          gs2=0d0
-         if(ga.ge.1d0.and.ga.le.gl.and.dnint(q(11)).le.gl) then
+         if(ga.ge.1d0.and.ga.le.gl.and.dollars(q(11)).le.gl) then
             if(gs1.eq.0d0) gs2=600d0
             if(q(8).gt.0d0) gs2=gs2+500d0
          endif
@@ -144,7 +147,7 @@ c Middle Class Tax Refund (FTB Bulletin 22.13), from October 2022.
       case(21)
 c Maryland RELIEF Act (2021 Ch. 39 sec. 6), 2019 state EIC.
 c Form 502 Worksheet 18A, line 2.
-         if(dnint(.50d0*fedeic).lt.1d0) return
+         if(dollars(.50d0*fedeic).lt.1d0) return
          paid=300d0*r21
          if(wide) paid=500d0*r21
 
@@ -164,14 +167,13 @@ c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(iy.eq.2020) then
 c NM 2021 SB 1 sec. 2 requires the 2020 working families credit.
 c PIT-1 uses whole dollars for both line 25 and AGI.
-            if(dnint(.17d0*fedeic).lt.1d0) return
+            if(dollars(.17d0*fedeic).lt.1d0) return
             rlim=31200d0
             if(wide) rlim=39000d0
-            if(dnint(f(2)).le.rlim) paid=600d0*r21
+            if(fagi.le.rlim) paid=600d0*r21
          else
-c Two 2022 HB 2 installments plus the income-tested HB 163
-c payment. HB 547 adds one uncapped rebate in 2023.
-            fagi=dnint(100d0*f(2))/100d0
+c Two 2022 HB 2 installments plus HB 163 sec. 4 if whole-dollar
+c 2021 PIT-1 AGI is below the limit. HB 547 is uncapped in 2023.
             unit=250d0
             rlim=75000d0
             if(wide) then
@@ -183,4 +185,12 @@ c payment. HB 547 adds one uncapped rebate in 2023.
          endif
       end select
       return
+
+      contains
+c Round return amounts to cents first so floating-point error
+c cannot push a half dollar below the rounding threshold.
+      double precision function dollars(x)
+      double precision, intent(in) :: x
+      dollars=dnint(dnint(100d0*x)/100d0)
+      end function dollars
       end

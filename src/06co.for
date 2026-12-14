@@ -444,7 +444,7 @@ c        stref = 800d0
       else
         stref = 0d0
       endif                                                                     
-      strbt = stref*d(7)
+      if(stref.gt.0d0) strbt=stref*ncotabor(d,c,law,taxinc,altax)
 
 c 1999-2001 Colorado Child Tax Credit                                           
 c child credit only for children under age 5                                    
@@ -601,14 +601,52 @@ c      endif
       return
       end
 
-      subroutine cotax22(d,c,statax,law)                                  
+      integer function ncotabor(d,c,law,taxinc,altax)
+c CRS 39-22-120, 39-22-2003(1),(3) and 39-22-2005 (2023).
+c Assume full-year Colorado residents filing on time. TAXSIM has
+c no withholding or estimated payments (1997), so assume no claim
+c for a refund of those payments. Wages alone do not establish one.
+      implicit none
+      integer law
+      double precision d(255),c(255),taxinc,altax,gross,cutoff,exem
+      logical required
+c Section 39-22-104 regular tax starts above $10 in the DR 0104
+c tables. Both joint filers share this liability before credits.
+      required=anint(taxinc).gt.10d0
+      if(law.le.2000) then
+c Before HB 01-1001, mandatory filing also qualified (39-22-601).
+c This included liability for any Colorado income tax, even AMT.
+         required=required.or.anint(altax).gt.0d0
+c Use federal total income before losses as a proxy for gross income
+c and Form 1040 filing charts A and B. c(177) is the standard
+c deduction before itemizing, already limited for dependent returns.
+         gross=anint(c(65)-min(0d0,c(6))-min(0d0,c(8))
+     &        -min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)))
+         if(d(105).gt.0d0) then
+            required=required.or.gross.gt.anint(c(177))
+         else
+            cutoff=c(177)+exem(law)*d(7)
+            if(d(3).eq.2d0) cutoff=exem(law)
+            required=required.or.gross.ge.cutoff
+         endif
+      endif
+c Age 18 on the prior December 31 is 19 at tax year end. Assume
+c an omitted primary age is adult unless filing as a dependent.
+      ncotabor=0
+      if(required.or.d(205).ge.19d0.or.
+     &   (d(205).eq.0d0.and.d(105).eq.0d0)) ncotabor=1
+      if(d(2).eq.2d0.and.(required.or.d(206).ge.19d0))
+     &   ncotabor=ncotabor+1
+      end
+
+      subroutine cotax22(d,c,statax,law)
 c shouldn't use d210 for ctc since age of eligibility is different.
 c for 2022 changed child care,added 2014-2020 low income childcare
 c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
-      logical in,age55t,age55s,age65t,age65s,ss55all
+      logical in,age55t,age55s,age65t,age65s,ss55all,exact
       parameter(last=2025,las=1)
       external tablki
       common/xcom/t(55)
@@ -664,19 +702,20 @@ c DR 0104CN_2024
      & 75000, 430, 80000, 261, 85000,  92,  1d20,   0/
 
       data coctc/1500d0,1600d0/
-c single amount only - joint is just double
+c DR 0104 state sales tax refund per qualifying filer (2025 line 38).
       data tabor/
      2  48000.d0,153.d0,  95000.d0,208.d0, 151000.d0,234.d0,
      & 209000.d0,285.d0, 268000.d0,300.d0,     1.d20,486.d0,
      3 10*-1d20, 1d20,800d0,
      4  53000d0,177d0,  105000d0,240d0, 166000d0,277d0,
      & 233000d0,323d0,  302000d0,350d0,     1d20,565d0,
-     5  54000d0, 20d0,  110000d0, 26d0, 176000d0, 30d0,
-     & 250000d0, 36d0,  329000d0, 38d0,     1d20, 62d0/  
+     5  52000d0, 19d0,  105000d0, 25d0, 168000d0, 29d0,
+     & 233000d0, 35d0,  299000d0, 37d0,     1d20, 59d0/
 
       data rate/2*.044d0,.0425d0,.044d0/
 c source for 2023-4 reic is str 6dec2023page4 and 29may2024                                       
       data reic/.2d0,2*.5d0,las*.5d0/
+      exact=int(extnd(88)).gt.0
       mst = int(d(2))               
       sep = 1
       deduc=0.d0                                                                   
@@ -786,26 +825,34 @@ c     Credits
       stref=0.                                                                     
       chcr = 0.                                                                 
 
-c Senior Housing Credit
-c most elderly will not be eligible according to this:. 
-c https://tax.colorado.gov/income-qualified-senior-housing-income-tax-credit                             
-c no credit in 2023
+c Senior Housing Credit, CRS 39-22-544(4) and (4.5).
+c No inputs identify a disqualifying 39-3-203 exemption, Article 31
+c grant eligibility (full credit), or the 2024 part-year percentage.
+c Assume full-year residence, no exemption and no grant override.
+c Assume separate filers share a home and could file jointly.
       if(d(9).gt.0.and.(law.eq.2022.or.law.eq.2024)) then
-         shcpos=25000
-         exc=max(0d0,c(2)-shcpos)
-         if(law.eq.2022) then 
-            shcmax=1000
-            shcagimax=75000
+c d(3) preserves separate status after the head of household
+c assignment for returns with dependents.
+         if(d(3).eq.2d0) sep=2
+c DR 0104 uses completed $500 bands. Smooth by default.
+         shcagi=c(2)
+         if(exact) shcagi=anint(shcagi)
+         exc=max(0d0,shcagi-25000d0)/500d0
+         if(exact) exc=aint(exc)
+         shcagimax=75000d0
+         if(law.eq.2022) then
+            shcmax=1000d0/sep
+            shcstep=10d0/sep
+         elseif(mst.eq.2) then
+            shcmax=800d0
+            shcstep=4d0
+            shcagimax=125000d0
          else
-            shcmax=800
-            shcagimax=125000
-         endif   
-         if(c(2).lt.shcagimax) then
-            if(law.le.2022) then  
-                shcpo=exc*10d0/(500d0*sep)
-            else
-                shcpo=exc* 8d0/(500d0*sep)
-            endif
+            shcmax=800d0/sep
+            shcstep=8d0/sep
+         endif
+         if(shcagi.le.shcagimax) then
+            shcpo=exc*shcstep
             shcred=max(0d0,shcmax-shcpo)
          else
             shcred=0
@@ -954,19 +1001,27 @@ c Earned Income Credit 1999-2001 and 2015+
 
 c TABOR (Sales Tax) Credit
       agimod=agi+d(91)-c(79)
-      taborcr=d(7)*tablki(tabor(1,1,law),6,agimod,d)
-
-c Income Qualified Senior Housing Credit 
-c https://www.douglas.co.us/documents/hb24-1052-senior-housing-income-tax-credit.pdf/
-c this should apply separately to mfs-combined returns
-c ignored in PE???
+c DR 0104 (2024 lines 31-34) adds whole-dollar entries. Retain
+c unrounded modified AGI for interpolation between thresholds.
+      tabagi=anint(agi)+anint(d(91)-c(79))
+c DR 0104 includes the upper dollar of each tier. Even when
+c smoothing, tablki jumps to tier 6 at the upper limit of tier 5.
+      if(exact.or.tabagi.ge.tabor(1,5,law)) then
+         do itab=1,5
+            if(tabagi.le.tabor(1,itab,law)) exit
+         enddo
+         taborcr=tabor(2,itab,law)
+      else
+         taborcr=tablki(tabor(1,1,law),6,agimod,d)
+      endif
+      taborcr=ncotabor(d,c,law,taxinc,altax)*taborcr
       gcred=gcred+taborcr
       credit = propcr+fuelcr+foodcr+itc+encr
       taxbc=statax
       statax=max(0.0d0,statax-credit)
       statax=statax-(earncr+chcr+ctc+shcred+taborcr)
       statax=statax-strbt
-      credit = credit + earncr + chcr + ctc+strbt
+      credit = credit + earncr + chcr + ctc + shcred + gcred
       rebate=rebatef(750d0*d(7),law,2021,2022)
       statax=statax-rebate
       if(int(extnd(30)).eq.106) write(*,co06)

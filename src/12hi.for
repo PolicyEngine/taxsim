@@ -3,7 +3,7 @@ c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in
+      logical in, rentok
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -267,6 +267,7 @@ c DEDUCTIONS
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
       if(law.eq.1986) stded=stded + d(58)+d(59)
+      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -530,7 +531,10 @@ c   credits which can be included in a refund
 c   actual law treats surviving spouse as joint return                          
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if((d(160).ge.1000.).and.                                              
+c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
+      rentok=d(160).ge.1000d0
+      if(law.ge.2018) rentok=d(105).eq.0d0.and.d(160).gt.1000d0
+      if(rentok.and.
      &   ((law.le.1988.and.agi.lt.20000).or.                                    
      &    (law.ge.1989.and.agi.lt.30000)))rcred= rtab(law)*xnum                 
 c renters credit 30% of fed credit (1990)                                       
@@ -633,6 +637,18 @@ c No nonrefundable credits on this path
       return
       end
 
+      double precision function hidepstd(d,c,full)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
+c signed business income less half the SE tax. The federal c(37)
+c also includes nonprop, which can be a deductible IRA contribution.
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      earned=d(11)+semp-.5d0*c(175)
+      hidepstd=min(full,max(500d0,earned))
+      return
+      end
+
       subroutine hitax23(d,c, statax,law) 
 c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
@@ -724,6 +740,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mst,law)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
       xitded = c(30)+c(201)
       if(mst.eq.4.or.mst.eq.7) then                                           
@@ -828,7 +845,9 @@ c Child care credit
       chcr = crate*cexp
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if(d(160).ge.1000..and.agi.lt.30000)rcred=50*xnum                 
+c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
+      if(d(105).eq.0d0.and.d(160).gt.1000d0.and.agi.lt.30000)
+     &   rcred=50*xnum
 
       fedagi = max(0.0d0,c(2)) 
       if(law.ge.2023) then 

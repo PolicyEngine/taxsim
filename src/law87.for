@@ -2104,8 +2104,11 @@ c 2020-1 Refundable Recovery Rebate Credit
       if(lawyr.ge.2020.and.d(105).lt.1.d0) then                              
         ncare = 1                                                               
         if(mstat.eq.2) ncare = 2                                                
-        phcare = 75000.d0 * ncare                                               
-        if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
+c Sections 6428, 6428A and 6428B. A separate return keeps d(3)=2
+c even when dependents make mstat head of household in taxsim.
+        phmult = ncare
+        if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
+        phcare = 75000.d0 * phmult
         if(lawyr.eq.2020) then                                                  
 c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
           eip1 = 1200.d0*ncare + 500*d(208)                                  
@@ -2117,8 +2120,7 @@ c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
-          phmax = 80000.d0*ncare                                                
-          if(mstat.eq.4.or.mstat.eq.7) phmax = 80000.d0*1.5                     
+          phmax = 80000.d0 * phmult
           if(agi.lt.phmax) then                                                 
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
             if(agi.gt.phcare) then                                              
@@ -2154,6 +2156,7 @@ c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
       if(lawyr.eq.2008) then
         c08y=d(11)+d(91)
         if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
+c In 2008 only joint returns double the $75,000 threshold.
            b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
            b08crd=min(max(0.d0,taxbc-chcr-chcred),600.d0*d(7))
            c08crd=300.d0*d(208)

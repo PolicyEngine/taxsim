@@ -277,8 +277,10 @@ c Standard Deduction
 c Itemized Deductions 
       stmisc=max(0.0d0,d(63)-.02*agix)
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
-      stat=  d(51)+d(54)
-      sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
+c IT-196 line 41(A) excludes line 5 income or general sales tax.
+c Replace the federal SALT in c(30) with uncapped property taxes.
+      sttax=c(215)          ! Tax Law 615(a), (c)(1)
+      stat=d(51)+d(54)      ! IT-196 lines 6 and 7
       dedsop= dedsopa(m,law)
       excess=max(0d0,c(2)-dedsop)
       dedphs=min(.8d0*c(24),.03d0*excess)

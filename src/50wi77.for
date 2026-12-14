@@ -421,9 +421,10 @@ c
 c     AGI                                                                       
       agi=c(2)                                                             
       txp=d(7)                                                               
-c 2020 CARES Act                                                                
+c Schedule I restores the 2020 ARPA unemployment exclusion.
       if(law.eq.2020) agi = agi + d(82) - c(78)                         
-c 2021 unemplyment compensation subraction worksheet Sch SB                     
+      fagiwi = agi
+c Schedule SB unemployment compensation subtraction worksheet
       if(law.eq.2021) then                                                      
          xl5 = 12000.d0                                                          
          if(mst.eq.2) xl5 = 18000.d0                                             
@@ -435,8 +436,15 @@ c 2021 unemplyment compensation subraction worksheet Sch SB
          phas = 0.                                                                 
          if(mst.eq.2.or.mst.eq.5) phas = 18000.                                    
          if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.                        
-         if(d(82).gt.0.and.law.ne.2020) agi = agi - d(82) +                  
-     &       min(d(82),.5*max(0.0d0,c(2)-phas-c(79)-d(22)))           
+c For 2020 assume separate filers lived together. If dependents
+c changed mst, limit the worksheet loss to $1,500 (IRC 1211(b)).
+c Leave agi paired with the full c(6) add-back on Schedule WD.
+         if(law.eq.2020.and.d(3).eq.2.d0) then
+            phas = 0.d0
+            fagiwi = fagiwi + max(0.d0,-c(6)-1500.d0)
+         endif
+         if(d(82).gt.0) agi = agi - d(82) +
+     &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
       endif
 c different capital loss rules                                                  
       if(c(5).le.0.0d0) then                                               
@@ -455,11 +463,6 @@ c to r1,000 per taxpayer
               agi=agi + min(caplss-(.5*xnet),0.0d0)                             
             endif                                                               
           endif                                                                 
-        else if(law.ge.1987) then                                               
-          caplss = abs(c(6))                                               
-          ag = max(0.0d0,agi)                                                   
-          closswi = min(caplss,500.0d0,ag)                                      
-          agi = agi + caplss - closswi       
         endif                                                                   
       else if(c(5).gt.0.0d0) then
 c long term gains taxable in full before 1982                                   
@@ -525,7 +528,15 @@ c new in 2011 Child Care Expenses subtraction
          endif
          agi = agi - child                                                      
       endif   
-c Standard Deduction                                                            
+c Schedule WD line 28 uses Wisconsin ordinary income. Restore
+c the federal loss after the other Wisconsin adjustments. The
+c $500 limit through 2022 also applies to separate returns.
+      if(law.ge.1987.and.c(6).lt.0.d0) then
+         caplss = -c(6)
+         agi = agi + caplss
+         agi = agi - min(caplss,500.d0,max(0.d0,agi))
+      endif
+c Standard Deduction
       if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
       if(law.ge.1979)depadd=tablki(dept79,9,agi,d)                           
       if(law.le.1978) then                                                      
@@ -1071,8 +1082,29 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c 1984-1985 Wisconsin EIC - 30% of federal EIC                                  
-      ieic = min(3,int(d(8)))
+c Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
+c Match eiccr's count for the federal maximum and thresholds,
+c retaining a third child for Wisconsin even in 1995. numlt
+c uses ages under 19 (no student input for ages 19-23), or
+c dep18, else depx. The federal rate count d(203) misses 18.5.
+      if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
+         ieic = max(0,min(3,numlt(19,d)))
+      else
+         ieic = min(3,int(d(8)))
+      endif
+c For 2020, the Schedule I add-back can only reduce the federal
+c EIC through its phaseout. Use AGI before the SB subtraction.
+      eicfed = c(59)
+      if(law.eq.2020.and.d(82).gt.c(78).and.
+     &   eicfed.gt.0.d0.and.ieic.gt.0) then
+         mwi = int(d(7))
+         eicrate = rtless(law,ieic)
+         eicstart = ymaxf(law,ieic,mwi)
+         eicmax = crmax(law,ieic,mwi)
+         eicpo = eicrate*max(0.d0,fagiwi-eicstart)
+         eicfed = min(eicfed,max(0.d0,eicmax-eicpo))
+      endif
+c 1984-1985 Wisconsin EIC - 30% of federal EIC
       if(law.eq.1984.or.law.eq.1985)  then                                      
          earncr=.3*c(59)                                                   
 c for 1989-1993 % depends on number of children                                 
@@ -1089,7 +1121,7 @@ c Only in 1994 Schedule EICW exists.
      &          earncr= max(0.0d0,earncr-.008*(max(agi,earned)-12570))          
                 if (mst.eq.3.or.mst.eq.6.or.d(105).gt.0.0d0)earncr=0.        
             elseif(law.ge.1995) then                                            
-                    earncr=.04*c(59)                                       
+                    earncr=.04*eicfed
             endif                                                               
          elseif(ieic.eq.2) then                                                 
 c the number of qualifying children = 2                                         
@@ -1105,7 +1137,7 @@ c the number of qualifying children = 2
             elseif(law.ge.1996.and.law.le.2010) then                            
                     earncr=.14*c(59)                                       
             elseif(law.ge.2011) then                                            
-                    earncr=.11*c(59)                                       
+                    earncr=.11*eicfed
             endif                                                               
          elseif(ieic.ge.3) then                                                 
 c the number of qualifying children = 3 and more                                
@@ -1121,7 +1153,7 @@ c the number of qualifying children = 3 and more
             elseif(law.ge.1996.and.law.le.2010) then                            
                     earncr=.43*c(59)                                       
             else                                                                
-                    earncr=.34*c(59)                                       
+                    earncr=.34*eicfed
             endif                                                               
          endif                                                                  
       endif                                                                     
@@ -1139,6 +1171,9 @@ c        apply investment income limit that is lower than federal limit
      &     max(0.0d0,d(79))+max(0.0d0,d(19))
          if(disqy.gt.xlimit) earncr = 0.d0
       endif
+c Form 1 disallows the EIC on a separate return, including
+c in 2021-22 when federal law allows some separated spouses.
+      if(d(3).eq.2.d0) earncr = 0.d0
 
 c 7.  Married couple Credit when both spouses are employed since 1986           
 c still non-refundable                                                          

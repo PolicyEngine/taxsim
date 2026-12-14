@@ -60,12 +60,15 @@ gasurplus	11ga.for
 gatax	11ga.for
 gatax24	11ga.for
 gatax77	11ga.for
+hidepstd	12hi.for
 hitax	12hi.for
 hitax23	12hi.for
 hitax77	12hi.for
 idtax	13id.for
 idtax22	13id.for
 idtax77	13id.for
+idbasic	13id.for
+idmustfile	13id.for
 iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
@@ -83,6 +86,8 @@ kytax	18ky.for
 kytax22	18ky.for
 kytax77	18ky.for
 latax	19la.for
+la_nonfiler	19la.for
+la_base_nonfiler	19la.for
 latax21	19la.for
 law24	19la.for
 latax77	19la77.for
@@ -170,6 +175,8 @@ vttax	46vt.for
 vttax22	46vt.for
 vttax77	46vt.for
 pby	47va.for
+varebate	47va.for
+vastded	47va.for
 vatax	47va.for
 vatax22	47va.for
 vatax77	47va.for

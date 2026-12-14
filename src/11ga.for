@@ -88,7 +88,7 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,4000d0,x5t,x5s,x14t,x14s)
+         call ga_retirement(d,c,law,agi,4000d0,x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
          if(law.ge.2012) then
@@ -238,17 +238,61 @@ c Low-Income Credit does not exist 1987-1991
       return                                                                    
       end                                                                       
 
-      subroutine ga_retirement(d,c,rtmxern,x5t,x5s,x14t,x14s)
+      subroutine ga_retirement(input,c,law,agi,rtmxern,
+     &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255),losst,losss,losse
+      dimension d(255),c(255),buslim(2018:2020)
+      data buslim/250000d0,255000d0,259000d0/
+c Option 49 omits an input when computing federal AGI.
+      d=input
+      i=int(extnd(49))
+      if(i.gt.0) d(i)=0d0
+      if(i.eq.11) d(85:86)=0d0
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
-      earnedt=d(85)+d(17)-d(216)+d(211)+d(212)
-      earneds=d(86)+d(216)+d(214)+d(215)
-c Treat unallocated investments as jointly held. Include signed
-c capital gains and Schedule E income before flooring line 14.
+      selft=d(17)-d(216)
+      selfs=d(216)
+      earnedt=d(85)+selft+d(211)+d(212)
+      earneds=d(86)+selfs+d(214)+d(215)
+c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
+c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
+      excess=c(226)
+c Georgia retained the pre-CARES Act section 461(l) limit when
+c suspended federally. The original Form 461 includes wages.
+      if(law.ge.2018.and.law.le.2020) then
+         threshold=buslim(law)*merge(2,1,d(2).eq.2)
+         excess=max(0d0,-(earnedt+earneds+c(8))-threshold)
+         agi=agi+excess-c(226)
+      endif
+c Allocate the disallowance by loss before netting profits, as
+c for Form 8960. Form 461 in law24 includes d(21) in place of
+c the business and professional inputs included by law87.
+      if(excess.gt.0d0) then
+         losst=max(0d0,-selft)
+         losss=max(0d0,-selfs)
+         other=max(0d0,-d(21))
+         if(input(103).lt.2024) then
+            losst=max(0d0,-selft-d(211))+max(0d0,-d(212))
+            losss=max(0d0,-selfs-d(214))+max(0d0,-d(215))
+            other=0d0
+         endif
+         losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
+         if(extnd(86).gt.0) losse=max(0d0,-c(8))
+         if(law.ge.2018.and.law.le.2020)
+     &      losse=losse+max(0d0,-c(151))
+         total=losst+losss+losse+other
+         if(total.gt.0d0) then
+            earnedt=earnedt+excess*losst/total
+            earneds=earneds+excess*losss/total
+            shared=shared+excess*losse/total
+         endif
+      endif
+c Treat unallocated investments as jointly held.
       if(d(2).eq.2) shared=shared/2d0
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
@@ -309,7 +353,7 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,rtmxern,x5t,x5s,x14t,x14s)
+      call ga_retirement(d,c,law,agi,rtmxern,x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s
       x16t=35000d0
@@ -362,6 +406,7 @@ c Low-Income Credit does not exist 1987-1991
       solar=min(d(38),1000.0d0)                                              
 
 c Georgia Resident Itemizer Tax Credit, O.C.G.A. 48-7-27.1.
+      filers=d(7)+d(105)
       gritc=0d0
       if(itemize) gritc=min(taxbc,300d0*filers)
 

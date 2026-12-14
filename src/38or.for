@@ -980,31 +980,7 @@ c A dependent files as one taxpayer with no regular exemption.
       num=int(txp)
       if(mst.eq.4) num=2
       taxy=taxinc/num
-      row=dnint(dnint(100d0*taxy)/100d0)
-      if(d(105).gt.0d0.and.row.lt.50000d0) then
-c OR-40 line 20, column S. Use the midpoint of each income range
-c and round the tax in each rate bracket to whole dollars.
-         if(row.lt.20d0) then
-            row=10d0
-         elseif(row.lt.50d0) then
-            row=35d0
-         elseif(row.lt.100d0) then
-            row=75d0
-         else
-            row=100d0*int(row/100d0)+50d0
-         endif
-         statx=0d0
-         prev=0d0
-         do i=1,3
-            upper=tab22(1,i,law)
-            rt=tab22(2,i,law)/100d0
-            statx=statx+dnint((min(row,upper)-prev)*rt)
-            if(row.le.upper) exit
-            prev=upper
-         enddo
-      else
-         call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
-      endif
+      call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  
 

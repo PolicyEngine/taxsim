@@ -162,8 +162,13 @@ c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
         if(law.ge.2018.and.d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
-          if(dnint(100d0*unearned).gt.0d0)
-     &      stded=min(stded,max(500d0,c(37)))
+          if(dnint(100d0*unearned).gt.0d0) then
+c Worksheet II line 1 uses earnings before IRA contributions.
+c Exclude negative nonprop before the zero floor in law87's c(37).
+            semp=d(17)+d(211)+d(214)+d(212)+d(215)
+            earned=d(11)+semp+max(0d0,d(21))-.5d0*c(175)
+            stded=min(stded,max(500d0,earned))
+          endif
         endif
       elseif(law.ge.2021) then
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
@@ -171,7 +176,10 @@ c separately so losses cannot mask income. Ignore the .001 dividend.
 c Add the age or blindness amount after any dependent limit.
       if(law.ge.2018) then
         nxstd = int(d(9)+d(10))                                           
-        xstd = nxstd*sorm(mst,850.0d0,700.0d0)                                  
+c Separate filers with dependents have mst=4 but retain d(3)=2.
+        mstadd=mst
+        if(law.le.2020.and.d(3).eq.2d0) mstadd=6
+        xstd = nxstd*sorm(mstadd,850.0d0,700.0d0)
         stded = stded+xstd                                                      
       endif                                                                     
 c Federal tax deduction                                                         

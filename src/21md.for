@@ -369,10 +369,10 @@ c Earned Income Credit - non-refundable 18A1
       earncr = 0d0
       eicref=0
       eicno=0
+      x3=0
       if(law.ge.1987) then
           eicno = 0.5d0*c(59)
 c 18a1
-      x3=0
       if(in(law,2020,2021).and.int(d(8)).eq.0.and.mst.eq.1) then
               x1=taxbc
               x2=min(530d0,c(59))

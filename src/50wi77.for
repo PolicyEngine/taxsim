@@ -436,9 +436,13 @@ c Schedule SB unemployment compensation subtraction worksheet
          phas = 0.                                                                 
          if(mst.eq.2.or.mst.eq.5) phas = 18000.                                    
          if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.                        
-c For 2020 assume separate filers lived together. d(3) retains
-c the separate status even if dependents changed mst.
-         if(law.eq.2020.and.d(3).eq.2.d0) phas = 0.d0
+c For 2020 assume separate filers lived together. If dependents
+c changed mst, limit the worksheet loss to $1,500 (IRC 1211(b)).
+c Leave agi paired with the full c(6) add-back on Schedule WD.
+         if(law.eq.2020.and.d(3).eq.2.d0) then
+            phas = 0.d0
+            fagiwi = fagiwi + max(0.d0,-c(6)-1500.d0)
+         endif
          if(d(82).gt.0) agi = agi - d(82) +
      &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
       endif
@@ -525,7 +529,8 @@ c new in 2011 Child Care Expenses subtraction
          agi = agi - child                                                      
       endif   
 c Schedule WD line 28 uses Wisconsin ordinary income. Restore
-c the federal loss after the other Wisconsin adjustments.
+c the federal loss after the other Wisconsin adjustments. The
+c $500 limit through 2022 also applies to separate returns.
       if(law.ge.1987.and.c(6).lt.0.d0) then
          caplss = -c(6)
          agi = agi + caplss
@@ -1077,8 +1082,11 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c Use the federal qualifying child count for the years checked
-c in Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
+c Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
+c Match eiccr's count for the federal maximum and thresholds,
+c retaining a third child for Wisconsin even in 1995. numlt
+c uses ages under 19 (no student input for ages 19-23), or
+c dep18, else depx. The federal rate count d(203) misses 18.5.
       if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
          ieic = max(0,min(3,numlt(19,d)))
       else

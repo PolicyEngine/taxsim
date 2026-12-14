@@ -139,12 +139,14 @@ c s is for separate, & for sngl, j for joint
      &  431061d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
      s    9790d0,3.50d0,     0d0,  33650d0,4.40d0,   88.11d0,
      &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0/
-c Capital Loss Limit
-      dimension cglim(2022:2025)
-      data cglim/500d0,3*3000d0/
-
       sep=d(3)
       aif=aif22(law)
+
+c From 2023 Schedule WD line 28 and IRC 1211(b) have the same
+c limit. Undo any excess federal loss from a head of household
+c recode before computing Wisconsin subtractions.
+      caplim=3000d0/sep
+      fagi=c(2)+max(0d0,-c(6)-caplim)
       
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
@@ -160,7 +162,7 @@ c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
       if(numold.gt.0) then
          if(law.ge.2025.and.spec67) then 
             retded=min(24000d0*numold,retinc)
-         elseif(c(2).lt.15000*numold) then
+         elseif(fagi.lt.15000*numold) then
             retded=min(5000d0*numold,retinc)
          else
             retded=0
@@ -175,7 +177,6 @@ c Unemployment compensation worksheet
          phos=12000d0
       endif
       ui=d(82)
-      fagi=c(2)
       excess=max(0d0,fagi-(c(79)+phos+d(22)))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
@@ -196,12 +197,12 @@ c Child Care Deduction
 
 c Capital gains and losses
       sb=chcrded+uided+tuided+c(79)+retded
-      agi=c(2)
+      agi=fagi
       if(c(5).lt.0d0) then
 c Schedule WD limits the loss to ordinary income before losses.
-          caplosus=abs(c(6))
+          caplosus=min(-c(6),caplim)
           agipos=max(0d0,agi+caplosus-sb)
-          caploswi=min(caplosus,cglim(law),agipos)
+          caploswi=min(caplosus,agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
           capgn=min(d(70),c(5))

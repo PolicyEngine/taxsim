@@ -58,6 +58,14 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+## Filing status (`mstat`)
+
+Use `mstat=6` for married filing separately, with or without dependents.
+TAXSIM has no input for spouses living apart, so a separate return with
+dependents does not claim the earned income or dependent care credit.
+A married person who qualifies as head of household under 26 U.S.C.
+§ 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
 ## Updating from a new taxsim.f
 
 ```bash

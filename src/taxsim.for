@@ -204,8 +204,12 @@ c drf nov 2025
           enddo
       endif
 
-c Head of Household
-      if(int(data(7)).eq.1.and.data(8).gt.0) data(2)=4d0
+c A married filer considered unmarried (7703(b)) supplies mstat=1.
+c Keep the existing surviving-spouse conversion before check.
+c Only input 6 with dependents changes. Where old separate-return
+c rules differ, keep childless calculations compatible (issue 145).
+      if(int(data(7)).eq.1.and.data(8).gt.0.and.x(4).ne.6)
+     &   data(2)=4d0
       data(213) = x(28)
       data(211) = x(29)
       data(212) = x(30)

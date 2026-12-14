@@ -391,7 +391,7 @@ c      unused=max(0.d0,(deduc-max(agi,0.d0)))
       ajnt=1.                                                                   
       if(mst.eq.2.or.mst.eq.5)ajnt=2.                                           
       hoh = 0                                                                   
-      if(d(7).eq.1.and.numlt(19,d).gt.0) hoh = 1                                          
+      if(mst.eq.4.and.numlt(19,d).gt.0) hoh = 1
       if(law.le.1981) then                                                      
         do 20 i=1,10                                                            
           tab1s(1,i)=nint(tab77s(1,i)*aiftab(law)/10)*10.*ajnt                  
@@ -1263,6 +1263,7 @@ c c(176) = total amount of the federal cccr before avail
       ncccr = int(min(d(207),2.0d0))
       chmax=min(3000.d0*ncccr,6000.d0)
       chexp = min(d(64),chmax)
+      if(sep.eq.2) chexp=0
       earnh = max(0.d0, d(85) + d(211) + d(212))
       earns = max(0.d0, d(86) + d(214) + d(215))
       if(mst.eq.2) then
@@ -1340,7 +1341,7 @@ c Due to a tax law change, renter's credit was eliminated in 1993.
 c 1998 -- a credit is back                                                      
       rcred = 0.                                                                
 
-      if(d(7).eq.2.or.d(8).gt.0) then
+      if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
          renty=renta(law)
          if(int(agi).le.renty) rcred = 120*renter(d,c)
       else
@@ -1395,7 +1396,7 @@ c no CA eitc for separate return
       if(sep.eq.2) earncr = 0.
 c no CA eitc for dependent returns
       if(d(105).gt.0.d0) earncr = 0.
-      if(law.ge.2021) then 
+      if(law.ge.2021.and.(sep.eq.1.or.d(8).eq.0)) then
          call caeic2(d,c(2),law,eicagi)
          call caeic2(d,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
@@ -1405,7 +1406,7 @@ c leave line 5 blank and take the earned income credit (line 2)
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(earncr.gt.0.or.(law.ge.2022)) then                     
+      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
          if(d(210).gt.0.d0) then                     
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)

@@ -262,6 +262,9 @@ c                 handle federal $10K SALT cap
                      if(ioage.ge.65) fsded = fsded + 1.35d3
                      iyage = int(d(206))
                      if(iyage.ge.65) fsded = fsded + 1.35d3
+                  else if(sep.eq.2.and.d(8).gt.0) then
+                     fsded=12550d0
+                     if(ioage.ge.65) fsded=fsded+1350d0
                   else if(mst.eq.4) then
                      fsded = 18.8d3
                      if(ioage.ge.65) fsded = fsded + 1.7d3
@@ -826,6 +829,7 @@ c child credit only for children under age 5
 c Colorado Child Care Credit 1996+ refundable                                   
       chcr = 0.d0
       x2e=d(64)
+      if(sep.eq.2) x2e=0
       if(mst.eq.2) then
           x2f=min(c(205),c(206))
       else

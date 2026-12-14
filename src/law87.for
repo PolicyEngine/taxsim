@@ -1462,6 +1462,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = int(min(d(207),2.0d0))                                              
+c Section 21(e)(2) requires a joint return for married filers.
+      if(sepret.eq.2) ncccr=0
       if(lawyr.le.2002) then                                                    
         child = min(d(64),2400.0d0*ncccr)                                    
       else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
@@ -1581,7 +1583,8 @@ c Phase-out indicator for Child Tax Credit
          ideps = numlt(17,d)                                                      
          ideps=d(208)
          if(egtrra.eq.0) then                                                   
-           precrd = 500*ideps                                                   
+           precrd = 500*ideps
+           if(lawyr.eq.1998.and.sepret.eq.2) precrd=chmax(lawyr)*ideps
          else                                                                   
 
 c Accelerated Increase in Child Tax Credit                                      
@@ -1911,6 +1914,8 @@ c  of 10 percent of earned income in excess of $10,000
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
          xline8 = max(0.0d0,precrd-ctcred)                                 
+c Form 8812: only unused credit after the separate phaseout.
+         if(sepret.eq.2) xline8=max(0d0,ctcred-chcred)
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 

@@ -128,6 +128,8 @@ c ADDMDX
       enddo
       thres=200000.d0
       if(d(2).eq.2) thres=250000.d0/sepret
+c Form 8959, line 5. Preserve the legacy childless result.
+      if(sepret.eq.2.and.d(8).gt.0) thres=125000.d0
       addmtx=.009*max(0.d0,emtx-thres)
 c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(75)=c(75)+addmtx

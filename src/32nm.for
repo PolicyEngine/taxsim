@@ -875,7 +875,7 @@ c https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf
 c rebate 4 is from 7-2-7.7
 c rebate 3 is from 7-2-7.6
       if(in(law,2021,2023).and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
+         if(mst.eq.1.or.mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) then
             if(agi.lt.75000*d(7)) rebate2=250
             rebate3=2*250
             rebate4=500
@@ -1283,7 +1283,7 @@ c https://www.tax.newmexico.gov/rebates/
       rebate=0.d0
       if(d(105).eq.0.d0) then 
          if(agi.lt.75000*d(7)) then 
-            if(mst.eq.1.or.mst.eq.3) then 
+            if(mst.eq.1.or.mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) then
               rebate=500d0
             else
               rebate=1000d0

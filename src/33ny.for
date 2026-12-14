@@ -37,7 +37,10 @@ c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
       a2=anint(c(2))
-      a3=a3a(int(d(7)))
+c IT-213 uses filing status, including the $55,000 separate limit.
+c Preserve the dependent-return calculation (no phaseout).
+      a3=a3a(int(d(2)))
+      if(d(7).eq.0) a3=a2
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return
@@ -342,18 +345,19 @@ c Filing Requirement
 C Credits, Non-Refundable
 
 C Household Credit
+      hcred=0d0
       if(d(105).eq.0) then
          if(m.eq.1) then 
             hcred=tablki(hhca(1,1,1),9,c(2),d)
-         elseif(m.eq.2.or.m.eq.3) then 
+         elseif(m.eq.2.or.m.eq.3.or.(m.eq.4.and.d(8).gt.0)) then
             hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
             ih=d(7)+d(8)-1
             if(c(2).le.20000) then 
-               hcred=hcred+15*ih
+               hcred=hcred+15*ih/sep
             elseif(c(2).le.25000) then 
-               hcred=hcred+10*ih
+               hcred=hcred+10*ih/sep
             elseif(c(2).le.32000) then 
-               hcred=hcred+5*ih
+               hcred=hcred+5*ih/sep
             else
                hcred=0
             endif
@@ -447,6 +451,7 @@ c factors, so no further multiplier is applied)
          expense=min(chcrlim,c(205),d(64))
       endif
       chcr = c(73)*expense*percen
+      if(mst.eq.6) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
@@ -454,7 +459,7 @@ c Empire State Child Tax Credit
       else
 c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
 c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
-          call nyctc(ctc,d,c,law,int(d(7)),agi)
+          call nyctc(ctc,d,c,law,mst,agi)
       endif
 
 c Tax Law 606(qqq): 2025 inflation refund based on the 2023 IT-201.

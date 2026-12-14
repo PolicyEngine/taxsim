@@ -496,6 +496,7 @@ c Child care credit
          endif
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
 
 c The General Income Tax Credit is not available in 1996+                       
       gencr = 0.                                                                
@@ -562,13 +563,13 @@ c Refundable Food/Excise Credit in 2008
         exc = (d(8)+d(7))*tablki(food08,8,fedagi,d)                    
       elseif(in(law,2016,2022)) then                                                  
 c The Refundable Food/Excise Tax Credit is amended for 2016+                    
-        if(mst.ne.1) then                                                       
+        if(mst.ne.1.and.(sep.eq.1.or.d(8).eq.0)) then
             exc = (d(8)+d(7))*tablki(fd16,8,fedagi,d)
         else                                                                    
             exc = (d(8)+d(7))*tablki(fds16,6,fedagi,d)                 
         endif 
       elseif(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+        if(mst.ne.1.and.(sep.eq.1.or.d(8).eq.0)) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
@@ -824,13 +825,14 @@ c Child care credit
          crate = 0.15d0
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
       if(d(160).ge.1000..and.agi.lt.30000)rcred=50*xnum                 
 
       fedagi = max(0.0d0,c(2)) 
       if(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+        if(mst.ne.1.and.(sep.eq.1.or.d(8).eq.0)) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 

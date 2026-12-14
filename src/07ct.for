@@ -106,6 +106,7 @@ c sngl/joint/sep/hoh
       amtplus=0d0
       mst=d(2)
       mst1=mst124(mst)
+      if(mst.eq.6.and.d(8).gt.0) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
       mst5=mst5a(mst)      
@@ -160,7 +161,7 @@ c Personal Exemption Phaseout starts at twice max exemption
       spo=2d0*xmp(mst1)
       excpe=agi-spo-.02
       row=max(0d0,excpe/1000d0)
-      if(int(extnd(88)).eq.1) then 
+      if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
       else
          row=row+.5d0
@@ -204,7 +205,12 @@ c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
          exc1=max(0d0,agi-56500d0)
-         recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         if(mst1.eq.3) then
+            exc1=max(0d0,agi-pobrk1a(1,3))
+            recap1=twn(ceil(exc1/2500)*25,0d0,250d0)
+         else
+            recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         endif
          exc2=max(0d0,agi-105000d0)
          recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
          exc3=max(0d0,agi-200000d0)
@@ -221,7 +227,12 @@ c Tax before Credits
 c Personal Tax Credit Use (1-pofrac) times taxbc
       do i=1,28
          ii=i
-         if(agi.lt.ptca(mst5,i)) exit
+         if(mst1.eq.3) then
+c Separate filers use half the joint credit thresholds.
+            if(agi-.002d0.lt.ptca(2,i)/2) exit
+         else
+            if(agi.lt.ptca(mst5,i)) exit
+         endif
       enddo
       ptc=taxbc*ptcb(ii)
  

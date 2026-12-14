@@ -230,7 +230,7 @@ c Child and dependent care credit
       chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
 
 c Child tax credit
-      if(law.ge.2022) then
+      if(law.ge.2022.and.sep.eq.1) then
          ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
       else
          ctc=0

@@ -623,7 +623,13 @@ c      earncr=max(0d0,earncr)
       if(earncr.lt.0) stop 144                          
       if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
       if(d(105).gt.0.and.law.ge.1991) earncr = 0.
-      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
+c No living-apart input for the 32(d)(2) exception. Preserve the
+c existing 2021 calculation for returns without dependents.
+      if(sepret.eq.2.and.(law.ne.2021.or.d(8).gt.0)) then
+         earncr = 0
+         peic = 0
+         reic = 0
+      endif
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't

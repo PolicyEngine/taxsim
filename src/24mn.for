@@ -783,7 +783,8 @@ c optional.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       filer = 1                                                                 
       if(mst.eq.2.or.mst.eq.5)filer = 2                                         
-      if(mst.eq.4.or.mst.eq.7)filer = 3                                         
+      if(mst.eq.4.or.mst.eq.7)filer = 3
+      if(sep.eq.2) filer=2
       if(law.le.1984) then                                                      
         do 9 i=1,13                                                             
         do 8 j=1,2                                                              
@@ -812,8 +813,8 @@ c top brackets vary from year to year before 1985
           call look(tb85as,txinca,11,n,taxa,aif(law),0.0d0,rta,d)            
           call look(tb85bs,txincb,11,n,taxb,aif(law),0.0d0,rtb,d)            
         else if(filer.eq.2) then                                                
-          call look(tb85am,txinca,9,n,taxa,aif(law),0.0d0,rta,d)             
-          call look(tb85bm,txincb,16,n,taxb,aif(law),0.0d0,rtb,d)            
+          call look(tb85am,txinca*sep,9,n,taxa,aif(law),0.0d0,rta,d)
+          call look(tb85bm,txincb*sep,16,n,taxb,aif(law),0.0d0,rtb,d)
         endif                                                                   
         if(taxa.lt.taxb) then                                                   
           taxinc=txinca                                                         
@@ -828,7 +829,7 @@ c top brackets vary from year to year before 1985
        if(filer.eq.1)                                                           
      &  call look(tab87s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                
         if(filer.eq.2)                                                          
-     &   call look(tab87j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
+     &   call look(tab87j,taxinc*sep,4,n,statax,1.0d00,0.0d0,rt,d)
         if(filer.eq.3)                                                          
      &   call look(tab87h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         rate=rt                                                                 
@@ -836,7 +837,7 @@ c top brackets vary from year to year before 1985
         if(filer.eq.1)                                                          
      &   call look(tab88s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.2)                                                          
-     &   call look(tab88j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
+     &   call look(tab88j,taxinc*sep,4,n,statax,1.0d00,0.0d0,rt,d)
         if(filer.eq.3)                                                          
      &   call look(tab88h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         rate=rt                                                                 
@@ -852,7 +853,7 @@ c xyz table for years 1991-1998
         if(filer.eq.1)                                                          
      &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
         if(filer.eq.2)                                                          
-     &   call look(tab91j,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
+     &   call look(tab91j,taxinc*sep,3,n,statax,aif(law),0.0d0,rt,d)
         if(filer.eq.3)                                                          
      &   call look(tab91h,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
         rate=rt                                                                 
@@ -912,6 +913,7 @@ c xyz table for years 1991-1998
      &   call look(tab21h,taxinc,4,n,statax,aif21(law),0.0d0,rt,d)           
         rate=rt    
       endif                                                                     
+      if(law.ge.1985.and.law.le.1998) statax=statax/sep
       if(law.le.1983) statax=statax*surtax(law)
       return                                                                    
       end                                                                       
@@ -1320,6 +1322,12 @@ c indexing covers brackets,standard deduction and general credit.
       mst = min(2,int(d(2)))
       if(int(d(2)).eq.4) mst=4
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
+c Separate returns with dependents use half the joint brackets
+c and limits. Leave the legacy childless calculation unchanged.
+      if(d(2).eq.6.and.d(8).gt.0) then
+         mst=6
+         nfile=2
+      endif
       sep = 1                                                                   
       nkid=min(3,int(d(8)))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -1504,7 +1512,7 @@ c federal one fell to zero
 c 2019+ exemptions are only allowed for dependents                              
         if(law.ge.2019) exemp = exem18(law)*d(8)
 c  exemptions phaseout needs to be checked.                                                  
-c Married filing separately (mst is 2 here) has half the joint
+c Married filing separately has half the joint
 c threshold and steps of $1,250; 290.0131 subd. 13
         ms = int(d(2))
         sepx = 1d0
@@ -1513,7 +1521,7 @@ c threshold and steps of $1,250; 290.0131 subd. 13
            ph13 = 100000.d0*aif91(law)
            if(mst.eq.4.or.mst.eq.7) then                                           
                 ph13 = 1.25*100000.d0*aif91(law)                                   
-           else if(mst.eq.2.or.mst.eq.5) then                          
+           else if(mst.eq.2.or.mst.eq.5.or.sep.eq.2) then
                 ph13 = 1.5*100000.d0*aif91(law)/sepx
            endif                                                                   
 c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
@@ -1579,7 +1587,7 @@ c 2018 stded calculation
           else                                                                  
             stded = stnd(law,3)+ stnd(law,4)*num                                
           endif           
-          if(sep.eq.2) stded = stded/sep                                        
+          if(sep.eq.2) stded=stnd(law,1)+stnd(law,5)*num
           if(d(105).gt.0.d0)                                                 
      &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
@@ -2181,7 +2189,8 @@ c line15
        elseif(law.ge.2023) then
           earncr=0d0
        endif
-      if(d(105).gt.0.d0) earncr = 0.d0                                         
+      if(d(105).gt.0.d0) earncr = 0.d0
+      if(sep.eq.2) earncr=0
       if(law.ge.1996) then 
         if(c(179).gt.dy(law)) earncr=0d0
       endif
@@ -2189,7 +2198,7 @@ c line15
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=hy
          if(law.gt.2017) cdcy=c(2)
          if(cdcy.lt.cymax(law,deps)) then
@@ -2981,11 +2990,12 @@ c      if(extnd(30).eq.124) then
       if(d(105).gt.0.d0) earncr = 0.d0 
       disqy=d(12)+d(14)+d(68)+d(70)                                        
       if(disqy.gt.dy(law)) earncr=0
+      if(sep.eq.2.and.d(8).gt.0) earncr=0
 *********************************************************************************
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=c(2)
          cost=0.                                                                
          if(cdcy.lt.cymax(deps,law)) then

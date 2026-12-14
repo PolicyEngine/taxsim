@@ -1416,6 +1416,7 @@ c IT-216 line 13: NYS child and dependent care credit limitation table
             frac=pnycdc(agi)
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
+         if(sep.eq.2) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 

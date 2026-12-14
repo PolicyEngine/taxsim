@@ -18,11 +18,16 @@ c age variables available
          enddo
 c depNN variables available
       elseif(depvars) then 
-         if(iage.lt.6) then 
+c For separate returns with dependents, match the named count at
+c its own cutoff. In particular, numlt(17) needs dep17 for the
+c child credit. Other returns retain the original approximations.
+         limit=iage
+         if(d(2).eq.6.and.iage.le.17) limit=iage-1
+         if(limit.lt.6) then
             numlt=int(d(210))
-         elseif(iage.lt.13) then 
+         elseif(limit.lt.13) then
             numlt=int(d(207))
-         elseif(iage.lt.17) then 
+         elseif(limit.lt.17) then
             numlt=int(d(208))
          elseif(iage.lt.18) then 
             numlt=int(d(8)-d(209)) 

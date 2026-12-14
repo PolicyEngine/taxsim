@@ -15,9 +15,6 @@ c phaseout needs explaining possible fix.
      & tab11s(2,6),tab11h(2,6),tab11m(2,6),                                     
      & tab15s(2,7),tab15h(2,7),tab15m(2,7)                                      
 c Tax Recapture                                                                 
-      dimension rmaxh(2011:last),rmaxs(2011:last),                              
-     &          ragih(2011:last),ragis(2011:last),                              
-     &          rateh(2011:last),rates(2011:last)                               
       dimension ma(7),br11(4,3),br15(4,2,3)
       dimension xmps(1991:last),                                                
      & phses(1997:2025),phseh(1997:2025),phsej(1997:2025),prop2(2,8)            
@@ -71,7 +68,7 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
      1   9*12000d0,12250d0,12750d0,  12500d0,4*12625d0,12750d0,
      9   4*13000d0,13500d0,14000d0,2*14500d0,8*15000d0,
      4   las*15000d0/
-c replace old rmax (benefit recovery) code.
+c CT-1040TCS Table D. Tax recapture by filing status.
       data ma/1,2,1,3,1,1,1/
       data br11/
      u 200000d0, 75d0, 5000d0,2250d0,
@@ -85,12 +82,6 @@ c replace old rmax (benefit recovery) code.
      h 320000d0,140d0, 8000d0,4200d0,
      3 800000d0, 80d0, 8000d0, 720d0/
       
-      data rmaxs/4*2250.d0,9*3150.d0,las*3150.d0/                                           
-      data rmaxh/4*3600.d0,9*4920.d0,las*4920.d0/                                           
-      data ragis/5*200000.d0,8*200000.d0,las*200000d0/                                                  
-      data ragih/5*320000.d0,8*320000.d0,las*320000d0/                                                  
-      data rateh/4*.015d0,9*.0175d0,las*.0175d0/                                            
-      data rates/4*.015d0,9*.0180d0,las*.0180d0/                                            
 c arrays for Tax Table B through 1994 :Personal Tax Credit Percentages          
       data ptc91s/12001.0d0,1.0d0, 15001.0d0,.75d0,20001.0d0,.35d0,               
      &          25001.0d0,.15d0, 48001.0d0,.10d0,1.e20,.0d0/                    
@@ -211,7 +202,6 @@ c  arrays for conn cap gains,interest,& dividends
       mstat=mst                                                
       stax=0d0
       xtax=0d0
-      rtax=0d0
       sep = 1                                                                   
       divtax=0d0
       cgtax=0d0
@@ -256,7 +246,13 @@ c mst = 1,3,6 and c(2)< $50K (75k for 2019)
 c if c(2) is above , ssb are phased out.                                   
       nssb = 1                                                                  
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb = 2                 
-      if(c(79).gt.0.and.law.ge.1985) then                                  
+c Connecticut taxes federally taxable Social Security in 1991-93.
+c From 1994 the 1993 federal rule caps the taxable portion at half
+c the lesser of benefits and excess provisional income (c(218)).
+      if(in(law,1991,1994)) then
+         if(law.eq.1994.and.c(79).gt.0d0)
+     &      agi=agi-max(0d0,c(79)-.5d0*min(d(91),c(218)))
+      elseif(c(79).gt.0.and.law.ge.1985) then
         ssbmax = ssblim(law,nssb)
         if (fagi.lt.ssbmax) then                                                 
             agi=agi-c(79)
@@ -286,7 +282,14 @@ c social security benefit adjustment worksheet
 c Exemptions
       if(law.le.1990) then
           exemp=(d(7)+d(9)+d(10))*100.
-      elseif(law.ge.1991) then
+      elseif(law.le.1994) then
+c CT-1040TCS Table A. Each $1,000 or fraction above twice the
+c personal exemption reduces it by $1,000 (PA 91-3, sec. 53).
+         ctagi=anint(100d0*agi)/100d0
+         xmp=filing(mst,12000.,24000.,19000.,12000.)
+         steps=ceiling(max(0d0,ctagi-2*xmp)/1000d0)
+         exemp=max(0d0,xmp-1000d0*steps)
+      else
          if(mst.eq.2) then
             exemp=twn(24000d0-max(0d0,(agi-47000d0)),0d0,24000d0)
          elseif(mst.eq.4.or.mst.eq.7)then
@@ -328,8 +331,11 @@ c a 60% deduction is allowed at CT tax returns
       if(law.le.1990) then                                                      
         cgtax=max(0.0d0,(gain-exemp)*.07)                                       
       else if(law.eq.1991) then                                                 
-        cgtax=max(0.0d0,min(.034*agi,                                           
-     &               (gain-100.*(d(7)+d(9)+d(10)))*.0475))             
+c Schedule 394, lines 1-3 and 19-22. Each filer gets $100 plus
+c $100 for age and $100 for blindness. The tax cap uses line 1.
+        agi394=fagi-c(79)
+        cgex=100d0*(max(1d0,d(7))+d(9)+d(10))
+        cgtax=max(0d0,min(.034d0*fagi,(gain-cgex)*.0475d0))
       endif                                                                     
       divint=d(12)+d(14)
 c Calculation of Tax                                                            
@@ -361,10 +367,10 @@ c Calculation of Tax
       if(law.ge.1991) then                                                                      
          taxinc= max(0.0d0,agi - exemp)
          if(law.ge.1991.and.law.le.1995)then                                    
-            rt=0.045                                                            
+            rt=.045d0
             if(law.eq.1991) then                                                
-              call cttab(tab91,14,agi,divint,divtax,rt)                         
-              rt=0.015                                                          
+              call cttab(tab91,14,agi394,divint,divtax,rt)
+              rt=.015d0
             endif                                                               
             xtax = taxinc * rt                                                  
          elseif(law.eq.1996) then                                               
@@ -433,13 +439,6 @@ c              stax = min(stax2,.004*max(0.0d0,agi-stax1))
            stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
         endif
               endif
-c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax                      
-        rtax1 = min(rates(law)*max(0.d0,agi-ragis(law)),rmaxs(law))
-        if(mst.eq.4) then 
-          rtax=rup(rtax1,70d0)
-        else
-          rtax=rup(rtax1,90d0*d(7))
-        endif
             endif                                                               
             if(mst.eq.4.or.mst.eq.7) then                                       
               if(law.le.2014) then                                              
@@ -455,8 +454,6 @@ c 2011 3% tax rate phase out add-back - stax
         endif
         stax=(staxpo(3,mst)/10d0)*(agi-staxpo(1,mst))/staxpo(2,mst)
         stax=twn(stax,0d0,staxpo(3,mst))
-c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
-        rtax = min(rateh(law)*max(0.d0,agi-ragih(law)),rmaxh(law))
             endif              
             if(mst.eq.5.or.mst.eq.2) then                                       
               if(law.le.2014) then                                              
@@ -470,33 +467,37 @@ c 2011 3% tax rate phase out add-back - stax
                  steps=rup(agi-100500.d0,5000.d0)
                  stax=min(400.d0,40*steps/5000.d0)
               endif
-c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
-              rtax = min(rates(law)*max(0.0d0,agi-2*ragis(law)),                
-     &       2*rmaxs(law))      
             endif                                                               
          endif                                                                  
       endif
       m=ma(int(d(2)))
       brtax=0d0
+c Table D includes the upper endpoint of each recapture band.
+      recagi=agi
+      if(int(extnd(88)).eq.1) recagi=anint(100d0*agi)/100d0
       if(in(law,2011,2014)) then 
-         steps=max(0d0,ceil((agi-br11(1,m))/br11(3,m)))
+         steps=max(0d0,ceil((recagi-br11(1,m))/br11(3,m)))
          brtax=min(br11(4,m),steps*br11(2,m))
       elseif(law.ge.2015) then 
          do i=1,2
-            steps=max(0d0,ceil((agi-br15(1,i,m))/br15(3,i,m)))
+            steps=max(0d0,ceil((recagi-br15(1,i,m))/br15(3,i,m)))
             brtax=brtax+min(br15(4,i,m),steps*br15(2,i,m))
          enddo
       endif
+      rtax=brtax
       xtax=xtax+stax+brtax
 c Personal Tax Credits                                                          
 c credp - fraction rate---
       ptc(2,:)=ptcr(:)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
+c CT-1040TCS Table B. The upper endpoints are inclusive and the
+c joint and surviving spouse thresholds are twice the single ones.
+         ptcagi=ceiling(ctagi/filing(mst,1.,2.,1.,1.))
          if(mst.eq.4.or.mst.eq.7) then
-            credp=tablki(ptc91h,6,agi,d)                 
+            credp=tablk(ptc91h,6,ptcagi,d)
          else
-            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
+            credp=tablk(ptc91s,6,ptcagi,d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then
@@ -525,7 +526,16 @@ c credp - fraction rate---
          inctax=xtax-ytax
          statax=inctax
       endif
-      if(law.eq.1991) statax = statax + cgtax + divtax
+c Schedule 394 exempts seniors with under $10,000 excluding gains
+c and waives total dividends, interest and gains tax under $10.
+      if(law.eq.1991) then
+         if(d(9).gt.0d0.and.agi394-gain.lt.10000d0) then
+            cgtax=0d0
+            divtax=0d0
+         endif
+         if(anint(100d0*(cgtax+divtax)).ge.1000d0)
+     &      statax=statax+cgtax+divtax
+      endif
 c---------------------------  
       amcred =0.
       xprefs=0d0                                                                

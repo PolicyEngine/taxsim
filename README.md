@@ -52,13 +52,16 @@ To check array bounds, run each case row in a fresh process so a failure
 on one return leaves the remaining rows testable.
 
 ```bash
+python3 tests/test_bounds.py
 FFLAGS="-O0 -w -fcheck=bounds" tools/build.sh build/bounds
 python3 tests/bounds.py build/bounds
 ```
 
 `tests/bounds-known.json` lists temporary exceptions by issue or PR, exact
-runtime error, case file and `taxsimid`. Remove an entry when its row passes
-or leaves the suite. The check fails on stale entries and new errors.
+runtime error, case file and `taxsimid`. List each file and `taxsimid` pair
+only once. The runner accepts a listed row only if it exits with code 2
+and prints exactly one runtime error matching the entry. Remove an entry
+when its row passes or leaves the suite. Both cases fail the check.
 
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.

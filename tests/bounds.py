@@ -12,12 +12,17 @@ TIMEOUT = 60
 
 def main(exe):
     known = json.loads((TESTS / "bounds-known.json").read_text())
-    expected = {
-        (name, str(row_id)): (issue, group["error"])
-        for issue, group in known.items()
-        for name, ids in group["taxsimids"].items()
-        for row_id in ids
-    }
+    expected = {}
+    for issue, group in known.items():
+        for name, ids in group["taxsimids"].items():
+            for row_id in ids:
+                key = (name, str(row_id))
+                if key in expected:
+                    print(f"Duplicate exception for {name} taxsimid {row_id} "
+                          f"({expected[key][0]} and {issue}).")
+                    return 1
+                expected[key] = (issue, group["error"])
+
     total = matched = failures = 0
     for case in sorted((TESTS / "cases").glob("*.csv")):
         with case.open() as f:
@@ -40,12 +45,14 @@ def main(exe):
                     failures += 1
                     continue
                 exception = expected.pop((case.name, row_id), None)
+                errors = [line for line in result.stderr.splitlines()
+                          if "Fortran runtime error:" in line]
                 if exception:
                     issue, error = exception
-                    if result.returncode == 2 and error in result.stderr.splitlines():
+                    if result.returncode == 2 and errors == [error]:
                         matched += 1
                         continue
-                if result.returncode or "Fortran runtime error:" in result.stderr:
+                if result.returncode or errors:
                     print(f"{label} exited with {result.returncode}")
                     print(result.stderr or result.stdout)
                     failures += 1

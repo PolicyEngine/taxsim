@@ -77,6 +77,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test the bounds runner
+        run: python3 tests/test_bounds.py
       - uses: fortran-lang/setup-fortran@v1
         with:
           compiler: gcc

@@ -1502,11 +1502,22 @@ c New York State earned income credit - refundable
       if(law.ge.2020) then                                                      
         earny = c(37)
         call eiccr(d,law,agieic,earny,eitc,rtbs)
-c 2021 NYS EIC for individuals with No Qualifying Children                      
-        if(law.eq.2021.and.mst.eq.1.and.d(208).lt.1.d0) then                 
-          agieic = agieic*.99d0                                                 
-          call eiccr(d,2020,agieic,earny,eitc,rtbs)                          
-          eitc = 1.01*eitc
+c NY Tax Law 606(d), 607(a): IT-215-I (2021), line 10 worksheet.
+c Keep eiccr's eligibility checks (including separate returns).
+c Without an EIC child use the pre-ARP age test and the indexed
+c 2021 amounts in Rev. Proc. 2020-45 sec. 3.07. Reproduce the two
+c IT-215-I lookups (pp. 5-7) at $50 band midpoints. Use earnings
+c for phase-in and the higher of earnings and NY recomputed FAGI
+c for phase-out. Round once, before applying NY's 30% share.
+        if(law.eq.2021.and.numlt(19,d).eq.0.and.eitc.gt.0d0) then
+          call eicage(2020,d,eicf)
+          eicstart=8880d0
+          if(mst.eq.2) eicstart=14820d0
+          earnmid=50d0*aint(earny/50d0)+25d0
+          highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
+          eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))
+          eitc=eicf*anint(.0765d0*max(0d0,eicbase))
+          if(earny.lt.1d0) eitc=0d0
         endif                                                                   
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+

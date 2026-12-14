@@ -11,7 +11,7 @@
       end
       subroutine sctax77(d,c,statax,law)  
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
-c xmp,earmax and eicr need updating for 2024
+c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in
@@ -47,7 +47,9 @@ c Worksheet for Two Wage Earner Credit
       data earmax/
      & 31*30000.d0,33333.d0,36667.d0,40000.d0,43333.d0,46667.d0,
      3 2*50000d0,las*50000d0/              
-      data eicr/.2083d0,.4167d0,.625d0,.833d0,1.0417,2*1.25d0,
+c SC Act 40 of 2017 sec. 16 (12-6-3632). SCDOR IL 17-15 p. 8
+c gives the rounded percentages for 2018-23. See also sctax22.
+      data eicr/.2083d0,.4167d0,.625d0,.8333d0,1.0417d0,2*1.25d0,
      4 las*1.25d0/                                  
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif02/                                                               
@@ -418,7 +420,7 @@ c https://dor.sc.gov/rebate-2022
       end                                                                       
       subroutine sctax22(d,c,statax,law)  
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
-c xmp,earmax and eicr need updating for 2024
+c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in
@@ -444,7 +446,8 @@ c Worksheet for Two Wage Earner Credit
       data earmax/
      2 46667.d0,2*50000d0,las*50000d0/              
 
-      data eicr/1.0417,2*1.25d0,las*1.25d0/                                  
+c SC TC-60 for 2022 uses 104.17%, then 125% from 2023.
+      data eicr/1.0417d0,2*1.25d0,las*1.25d0/
 
       data tab22/
      2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,

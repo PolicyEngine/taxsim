@@ -803,6 +803,46 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_eitc_limits(exe, case):
+    # fed-eitc-thresholds uses the amounts cited above amax in misc.for.
+    # 1-112: at phase-out + $0/$1, v25 is the maximum less 0/one
+    # phase-out increment (7.65, 15.98 or 21.06 cents per dollar).
+    # 113-154: at the earned income amount, $1 more and $1,050,
+    # use min(rate * wages, published maximum). At 7.65%, $1,050
+    # distinguishes a double precision rate from a REAL literal.
+    # 155-216: at the published end and $1 more, the rounded maximum
+    # can leave a residual. E.g. 1996: 323 - .0765 * (9500 - 5280)
+    # = .17. Check the table limit itself via eiccr's option 30 dump
+    # because the continuous federal calculation does not use it.
+    # 217: 2002 single, 376 - .0765 * (9001 - 6150) = 157.8985.
+    first, last = 155, 216
+    with open(case) as f:
+        records = [r for r in csv.DictReader(f) if first <= int(r["taxsimid"]) <= last]
+    limits = {int(r["taxsimid"]): int(r["pwages"]) - (int(r["taxsimid"]) - first) % 2
+              for r in records}
+    if len(limits) != last - first + 1:
+        sys.exit("Missing EITC completed phase-out cases")
+    batch = io.StringIO()
+    writer = csv.DictWriter(batch, fieldnames=[*records[0], "opt1", "opt1v"],
+                            lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(dict(r, opt1=30, opt1v=160) for r in records)
+    out = subprocess.check_output([exe], input=batch.getvalue(), text=True)
+    # There can be several federal passes before each output row.
+    reported = set()
+    for line in out.splitlines():
+        if line.strip().startswith("AM="):
+            reported.add(float(line.split("=")[1].split(",")[0]))
+        if line[:1].isdigit():
+            row = int(float(line.split(",")[0]))
+            limit = limits.pop(row)
+            if reported != {limit}:
+                sys.exit(f"EITC row {row} expected amax {limit}, got {reported}")
+            reported.clear()
+    if limits:
+        sys.exit(f"Missing EITC completed phase-out results for {list(limits)}")
+
+
 def check_eitc(exe):
     # Only idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
@@ -840,8 +880,6 @@ def check_eitc(exe):
     ]
     for year, (limit, table_credit) in enumerate(limits, 1996):
         # Allow $1 for rounding the maximum credit and the IRS table entry.
-        # ymaxf also starts phase-out $10/$10/$40 late in these three years.
-        offset = {2010: 10, 2012: 10, 2015: 40}.get(year, 0)
         for delta in (-1, 0, 1):
             phase_in = f"{year},0,1,35,1,18,2025,{limit + delta},0,0"
             phase_out = f"{year},0,1,35,1,18,21025,{limit + delta},0,0"
@@ -850,7 +888,7 @@ def check_eitc(exe):
                 check(phase_out, 0, 0)
             else:
                 check(phase_in, 689, -34, tolerance=0.50)
-                check(phase_out, table_credit, 15.98, tolerance=1 + 0.1598 * (offset - delta))
+                check(phase_out, table_credit, 15.98, tolerance=1 - 0.1598 * delta)
 
     # TAXSIM uses continuous slopes. The corresponding 2000 Pub. 596
     # table credits (p. 49) are $637, $581 and $781.
@@ -896,6 +934,8 @@ def main():
         name = os.path.basename(case)
         if name == "ptc-magi-transfers.csv":
             check_ptc(exe, case)
+        if name == "fed-eitc-thresholds.csv":
+            check_eitc_limits(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:

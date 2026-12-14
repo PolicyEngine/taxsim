@@ -25,10 +25,11 @@ c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
 c Schedule A line 5a excludes refunds of prior years' taxes.
-c Keep Georgia's surplus refund and Minnesota's direct rebate
-c in net tax c(74) only.
+c Keep Georgia's surplus refund, Minnesota's direct rebate and
+c Alabama's 2023 rebate (st(14)) in net tax c(74) only.
              d(50)=c(74)
-             if(int(abs(d(6))).eq.11.or.int(abs(d(6))).eq.24)
+             isoi=int(abs(d(6)))
+             if(isoi.eq.11.or.isoi.eq.24.or.isoi.eq.1)
      &          d(50)=d(50)+st(14)
              if(c(208).gt.d(50)) then
                 d(50)=c(208)

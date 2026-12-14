@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 TESTS = Path(__file__).resolve().parent
+TIMEOUT = 60
 
 
 def main(exe):
@@ -28,9 +29,16 @@ def main(exe):
                 row_id = next(csv.reader([row]))[id_column]
                 label = f"{case.name} taxsimid {row_id}"
                 total += 1
-                result = subprocess.run(
-                    [exe], input=header + row, capture_output=True, text=True
-                )
+                try:
+                    result = subprocess.run(
+                        [exe], input=header + row, capture_output=True,
+                        text=True, timeout=TIMEOUT,
+                    )
+                except subprocess.TimeoutExpired:
+                    expected.pop((case.name, row_id), None)
+                    print(f"{label} did not finish in {TIMEOUT} seconds")
+                    failures += 1
+                    continue
                 exception = expected.pop((case.name, row_id), None)
                 if exception:
                     issue, error = exception

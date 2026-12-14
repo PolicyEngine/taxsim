@@ -108,6 +108,10 @@ def check_actc_rates(exe):
         # of payroll tax. Excess investment income instead bars the EIC.
         check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -28.71, -7.65,
               eic=21.06, credit=71.64, refund=119.61)
+        # The EIC runs out within $1 but survives the first cent.
+        # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
+        check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=0.03, refund=191.22, amt=43000)
         for year in (2001, 2013, 2020, 2022, 2023):
             check(f"{year},0,1,45,0,2500,0,0,3,{three}", -7.65, -7.65,
                   interest=4000 if year < 2022 else 12000, refund=191.25)
@@ -123,6 +127,14 @@ def check_actc_rates(exe):
 def check_actc_amt(exe):
     header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,scorp,otheritem,"
               "intrec,childcare,depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    # Form 6251 Part III: only the first cent faces 15%. The next
+    # 99 cents face 26%, so the verbose $1 difference is 25.89%.
+    batch = header + "1,2023,0,2,45,45,26749.99,0,93000,0,0,0,0,1,5,0,0,5,88,1,68,99750\n"
+    check_report(exe, batch, [
+        ("Refundable Part of CTC:", -1, 15),
+        ("Total Marginal Rate:", -1, 15),
+        ("7. Federal Marginal Rate:", -1, 25.89),
+    ])
     for wages, case, adjustment, refund, rate in (
         # Form 6251 Part III: $3,700 of gains taxed at 15%.
         (26700, "0,93000,0,0,0,0,1,5,0,0", 99750, 1445, 15),
@@ -185,11 +197,37 @@ def check_actc_payroll(exe):
               rate, rate)
     # One cent below the base, only the first cent of the $1
     # difference is subject to OASDI. The local rate is still 7.65%.
-    check(header + "-1.5,2023,0,2,45,45,160199.99,-81000,50000,8,8,8,8,0,5,88,1\n",
-          -7.65, -7.65, difference=-1.51)
+    for options in ("0,0", "68,110000"):
+        check(header.rstrip() + ",opt2,opt2v\n"
+              f"-1.5,2023,0,2,45,45,160199.99,-81000,50000,8,8,8,8,0,5,88,1,{options}\n",
+              -7.65, -7.65, difference=-1.51)
     # With only three children the unused balance binds instead.
     check(header + "-1.5,2023,0,2,45,45,161000,-81000,50000,3,3,3,3,0,5,88,1\n",
           -1.45, 12)
+
+    # Option 49 suppresses primary wages only after computing payroll.
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,"
+              "idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,70000"):
+        check(header + f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,85,{options}\n",
+              -7.65, -7.65)
+
+    # The AMT probe must then zero those wages for Form 2441 line 4.
+    # Without eligible care expenses, all 26% of AMT reduces the ACTC.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,childcare,"
+              "depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    check(header + "-1.5,2023,0,2,45,45,2000,20000,12000,3000,3,5,8,12,5,49,85,68,115500\n",
+          -7.65, 26)
+
+    # Schedule 8812 worksheet line 7 counts half of Form 8959 line 13.
+    # Below $250,000 the next dollar increases the spouse's SE tax.
+    # The $1 report still reflects the separate refund amount issue.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,110000"):
+        for wages, rate in ((249999, -1.90), (250000, -2.35)):
+            check(header + f"-1.5,2023,0,2,45,45,{wages},-170000,1000,50000,"
+                  f"9,9,9,9,0,5,88,1,{options}\n", rate, rate, difference=-2.35)
 
 
 def rows(text):

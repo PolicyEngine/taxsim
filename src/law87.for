@@ -1919,9 +1919,9 @@ c  of 10 percent of earned income in excess of $10,000
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
-c Part II-B: employee payroll taxes less EIC. Keep the rate of
-c this alternative in c(207) even when another limit binds.
-         if(ideps.gt.2) rpay = -actcpayrate(d,lawyr,ssmtax) - reic
+c Part II-B: nlaw put the payroll component in rpay (c(207))
+c before option 49. Subtract the EIC even if another limit binds.
+         if(ideps.gt.2) rpay = rpay - reic
          earlim = ealim(lawyr)                                                   
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
@@ -2180,38 +2180,54 @@ c In 2008 only joint returns double the $75,000 threshold.
       return                                      
       end                                                                       
 
-c Schedule 8812 Part II-B. Use the same employee and half-SE tax
-c as ssmtax, including the per-worker OASDI limit, payroll holiday
-c and Additional Medicare Tax. A cent keeps the rate local even
-c for wages just below a threshold.
-      double precision function actcpayrate(d,lawyr,ssmtax)
+c Both ACTC probes start with the same payroll inputs as nlaw.
+      subroutine actcprobe(d,lawyr,step,base,wages,paytax)
       implicit double precision (a-h,o-z)
-      dimension d(255),wages(255),paytax(255)
-      parameter (step=.01d0)
+      dimension d(255),base(255),wages(255),paytax(255)
       wages = d
       wages(85) = d(85) + step
       wages(11) = d(11) + step
+      wages(159) = d(159) + step
+      paytax = 0d0
       call sstax(wages,paytax,lawyr)
-      actcpayrate = 100d0*(paytax(190)-.5d0*paytax(175)-ssmtax)/step
+c Schedule 8812 worksheet (2023, p. 9) counts half of Form 8959
+c line 13. Slot 180 includes both lines 7 and 13. Remove half
+c the change in line 13 from the probe, leaving base tax intact.
+      if(lawyr.ge.2013) then
+         pay = max(0d0,d(85)) + max(0d0,d(86))
+         extra = max(0d0,wages(85)) + max(0d0,wages(86))
+         sebase = base(180) - addmedtax(d,pay)
+         seprobe = paytax(180) - addmedtax(wages,extra)
+         paytax(190) = paytax(190) - .5d0*(seprobe-sebase)
+      endif
+      end
+
+c Schedule 8812 Part II-B: employee tax plus half of regular SE
+c tax. Measure the change before option 87 can replace setax.
+      double precision function actcpayrate(d,lawyr,base)
+      implicit double precision (a-h,o-z)
+      dimension d(255),base(255),wages(255),paytax(255)
+      parameter (step=.01d0)
+      call actcprobe(d,lawyr,step,base,wages,paytax)
+      actcpayrate = 100d0*((paytax(190)-base(190))
+     &              -.5d0*(paytax(175)-base(175)))/step
       end
 
 c The AMT bracket alone misses preferential gains, the QBI income
 c limit and changes in eligible care expenses. Recompute the ACTC
-c at $1 more primary wages, holding the state deduction fixed.
-      subroutine actcamtrate(d,lawyr)
+c at one cent more primary wages, holding the state deduction fixed.
+      subroutine actcamtrate(d,lawyr,i)
       implicit double precision (a-h,o-z)
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
+      parameter (step=.01d0)
       base = c
-      wages = d
-      wages(85) = d(85) + 1d0
-      wages(11) = d(11) + 1d0
-      wages(159) = d(159) + 1d0
-      c = 0d0
-      call sstax(wages,c,lawyr)
+      call actcprobe(d,lawyr,step,base,wages,c)
+c Apply option 49 after payroll, as on the base return.
+      if(i.gt.0) wages(i) = 0d0
       call law87(wages,lawyr)
 c Restore the base return, changing only the ACTC and total rates.
-      raddcr = 100d0*(base(93)-c(93))
+      raddcr = 100d0*(base(93)-c(93))/step
       c = base
       c(144) = raddcr
       c(72) = c(72) + raddcr

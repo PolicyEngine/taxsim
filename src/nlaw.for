@@ -47,7 +47,12 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
       endif                                                                     
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
-      i = int(extnd(49))                                                             
+      i = int(extnd(49))
+c Like sstax, the ACTC payroll probe needs the original inputs.
+c Option 49 can suppress the qualifying child count itself.
+      if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
+     &   i.ne.208.and.data(208).ge.3)
+     &   comnew(207) = -actcpayrate(data,lawyr,comnew)
       if(i.gt.0) then                                                           
         datai = data(i)                                                         
         data(i) = 0.                                                            
@@ -61,7 +66,10 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
 c With AMT and a positive ACTC (paddcr), measure the change in
 c the refund after law87 returns.
           if(comnew(70).gt.0.and.comnew(143).eq.1.and.
-     &       data(105).ne.1) call actcamtrate(data,lawyr)
+     &       data(105).ne.1) then
+             if(i.gt.0) data(i) = datai
+             call actcamtrate(data,lawyr,i)
+          endif
       else
           call law24(data,lawyr)
       endif              

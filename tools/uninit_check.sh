@@ -19,15 +19,55 @@ $FC $FLAGS -finit-real=-inf -finit-integer=-77777 -finit-logical=false \
 $FC $FLAGS -finit-real=zero -finit-integer=1 -finit-logical=true \
   build/taxsim.f -o build/taxsim-one
 python3 tools/uninit_grid.py > build/uninit-grid.csv
+
+# TAXSIM writes integer IDs with a trailing decimal point. Check the
+# sequence before sorting so diagnostics or repeated rows cannot mask
+# a missing result. The other builds must match this output byte for byte.
+check_ids() {
+  awk -F, '
+    function fail(msg) {
+      print "RECORDS: " ARGV[1] ": " msg
+      failed = 1
+      exit 1
+    }
+    /^[[:space:]]*(#|$)/ { next }
+    FILENAME == ARGV[1] && !incol {
+      for (i = 1; i <= NF; i++) if ($i == "taxsimid") incol = i
+      if (!incol) fail("missing input taxsimid header")
+      next
+    }
+    FILENAME == ARGV[2] && !width {
+      if ($1 != "taxsimid") fail("missing output taxsimid header")
+      width = NF
+      next
+    }
+    {
+      input = FILENAME == ARGV[1]
+      id = input ? $incol : $1
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", id)
+      if (id !~ /^-?[0-9]+([.]0*)?$/) fail("invalid taxsimid " id)
+      sub(/[.]0*$/, "", id)
+      if (input) {
+        if (seen[id]++) fail("duplicate input taxsimid " id)
+        ids[++n] = id
+      } else {
+        if (NF != width) fail("malformed output for taxsimid " id)
+        if (++m > n) fail("extra output taxsimid " id)
+        if (("id" id) != ("id" ids[m]))
+          fail("expected taxsimid " ids[m] ", got " id)
+      }
+    }
+    END {
+      if (!failed && !width) fail("missing output header")
+      if (!failed && m < n) fail("missing output taxsimid " ids[m+1])
+    }
+  ' "$1" "$2"
+}
+
 status=0
 for f in tests/cases/*.csv build/uninit-grid.csv; do
   build/taxsim < "$f" > build/out-default.csv
-  # One output record per input row; TAXSIM skips # comments and blanks.
-  rows=$(grep -v '^#' "$f" | grep -c '[^[:space:]]')
-  if [ "$rows" -ne "$(wc -l < build/out-default.csv)" ]; then
-    echo "ROW COUNT: $(basename "$f") lost or gained records"
-    exit 1
-  fi
+  check_ids "$f" build/out-default.csv
   for v in zero inf neg one; do
     build/taxsim-$v < "$f" > build/out-$v.csv
     if ! cmp -s build/out-default.csv build/out-$v.csv; then
@@ -46,6 +86,7 @@ python3 tools/uninit_grid.py --order shuffle > build/uninit-grid-shuffle.csv
 sort build/out-default.csv > build/out-forward.csv
 for o in reverse shuffle; do
   build/taxsim < build/uninit-grid-$o.csv > build/out-raw.csv
+  check_ids build/uninit-grid-$o.csv build/out-raw.csv
   sort build/out-raw.csv > build/out-$o.csv
   if ! cmp -s build/out-forward.csv build/out-$o.csv; then
     echo "ROW ORDER: grid rows change when run in $o order"

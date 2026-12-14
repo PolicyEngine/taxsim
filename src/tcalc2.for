@@ -1,5 +1,5 @@
 
-      subroutine tcalc2(d,lawyr)
+      subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
       dimension d(255)
@@ -72,6 +72,12 @@ c Both candidates and the marginal rate runs share a record number.
         lastwarn=nrec
       endif
 c11    continue
+c Schedule A excludes prior-year refunds from the current state
+c tax deduction. Apply these payments only after the SALT iteration.
+      if(paid.gt.0d0) then
+         st(14)=st(14)+paid
+         c(74)=c(74)-paid
+      endif
       do 112 i=1,31
         ficavars(i)=0.
 112   continue

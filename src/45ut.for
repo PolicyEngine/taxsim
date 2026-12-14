@@ -297,12 +297,9 @@ c credtx taxpayer tax credit
          credtx=0.d0 
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-c Utah Code 59-10-1018 excludes deducted state and local
-c income tax from itemized deductions, but allows sales tax.
-            if(law.le.2017) then
-               xl14=0d0
-               if(d(50).gt.saletx(d,law)) xl14=d(50)
-            else
+            if(law.le.2017) then    
+               xl15 = max(0.0d0,xl13)
+            else if(law.ge.2018) then                                           
                d50=d(50)
                c24=c(24)
                call nlaw(d,law)

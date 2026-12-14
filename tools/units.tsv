@@ -266,6 +266,9 @@ inpc87	inpc87.for
 itablt	itablt.for
 law60	law60.for
 law79	law79.for
+actcamtrate	law87.for
+actcpayrate	law87.for
+actcprobe	law87.for
 law87	law87.for
 lawus	lawus.for
 look	look.for
@@ -324,6 +327,7 @@ saletx	saletx.for
 setage	setage.for
 setup	setup.for
 splitagi	splitagi.for
+addmedtax	sstax.for
 sstax	sstax.for
 statax	statax.for
 staten	staten.for

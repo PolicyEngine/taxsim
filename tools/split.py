@@ -10,11 +10,16 @@ MAP = Path(__file__).with_name("units.tsv")
 # Fixed form ignores spaces in keywords and identifiers. Match a whole
 # statement only where a definition can begin.
 UNIT = re.compile(
-    rb"(?:program|blockdata|"
+    rb"(?:program|blockdata|(?:recursive|pure|impure|elemental)*subroutine)"
+    rb"([a-z]\w*)(?:\([\w,*]*\))?"
+)
+# Only functions can have a type prefix. Without the argument list,
+# "integer function b" can declare the variable functionb in an unnamed main.
+FUNCTION = re.compile(
     rb"(?:recursive|pure|impure|elemental|"
     rb"(?:doubleprecision|real|integer|logical|complex|character)"
-    rb"(?:\*(?:\d+|\(\*\))|\([^()]*\))?)*(?:subroutine|function))"
-    rb"([a-z]\w*)(?:\(.*\)(?:result\(\w+\))?)?"
+    rb"(?:\*(?:\d+|\(\*\))|\([^()]*\))?)*"
+    rb"function([a-z]\w*)\((?:[a-z]\w*(?:,[a-z]\w*)*)?\)(?:result\([a-z]\w*\))?"
 )
 END = re.compile(rb"end(?:(?:program|blockdata|subroutine|function)\w*)?")
 
@@ -95,7 +100,7 @@ def unit_headers(lines):
             depth -= 1
             need_header = True
         elif need_header:
-            match = UNIT.fullmatch(statement)
+            match = UNIT.fullmatch(statement) or FUNCTION.fullmatch(statement)
             if not match:
                 raise ValueError(f"line {i + 1}: unnamed or unsupported program unit")
             if depth == 0:

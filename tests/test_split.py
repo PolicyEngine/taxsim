@@ -176,6 +176,9 @@ class SplitTest(unittest.TestCase):
     def test_unsupported_statements_stop_the_import(self):
         first = b"      subroutine a\n      end\n"
         for source, error in (
+            (first + b"      integer function b\n      end\n", "line 3: unnamed"),
+            (first + b"      integer subroutine b\n      end\n", "line 3: unnamed"),
+            (first + b"      real function b(2)\n      end\n", "line 3: unnamed"),
             (first + b"      print *,1\n      end\n", "line 3: unnamed"),
             (first + b"      block data\n      end\n", "line 3: unnamed"),
             (first + b"      subroutine b; end; subroutine c\n      end\n",

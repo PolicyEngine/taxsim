@@ -38,6 +38,18 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
      & 290850,349000,319950,174500, 313200,375850,344500,187900,
      & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
+c Tax Law 615(g). Above $1 million only the specified share of
+c gifts before the overall limitation survives (IT-196 line 19).
+c Through 2017 New York requires federal itemization.
+      stateagi=anint(100d0*agi)/100d0
+      if(law.ge.2009.and.stateagi.gt.1000000d0) then
+         xitded=.50d0*c(23)
+         if(law.ge.2010.and.law.lt.2030.and.stateagi.gt.1d7)
+     &      xitded=.25d0*c(23)
+         if(law.lt.2018.and.c(26).eq.0d0) xitded=0d0
+         return
+      endif
+
       mst=int(d(2))
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
@@ -73,7 +85,6 @@ c successive 25% reductions of the amount after subtractions.
          if(law.ge.2018) rate=rate+.25d0
       else
          rate=.5d0
-         if(law.ge.2022.and.agi.gt.1000000d0) rate=1d0
       endif
       xitded=max(0d0,xitded-xitded*rate)
       return

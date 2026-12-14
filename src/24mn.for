@@ -1547,8 +1547,9 @@ c MN doesn't adopt the federal increase (only for 2005)
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1300.d0/sep                                            
-       if((law.eq.2008.or.law.eq.2009).and.d(51).gt.0) stded =               
-     &  stded - min(d(51),500.d0*txp)                                        
+c Minn. Stat. 290.01, subd. 19a(14)-(15) adds back both
+c federal real property and motor vehicle standard deductions.
+       if(in(law,2008,2010)) stded=stded-c(230)-c(231)
        if(law.eq.2013.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 2050.d0/sep                                            
        if(law.eq.2012.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   

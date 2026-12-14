@@ -390,6 +390,24 @@ def check_dependent_additions(exe):
             sys.exit(f"Expected v13={deduction}, v18={3300-deduction}, got {actual} for:\n{batch}")
 
 
+def check_vehicle_addition(exe):
+    # The verbose marginal pass adds $1 to d(55). Schedule L adds
+    # this after the dependent limit. Idaho uses the full amount,
+    # Minnesota and Nebraska exclude both taxes, DC accepts property.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr,opt1,opt1v\n"
+    for year, prop in ((2009, 100), (2010, 0)):
+        federal = 1300 + 1400 + prop
+        for state, standard in ((13, federal + 1), (24, 2700), (28, 2700), (9, 4000 + prop)):
+            for option in (0, 1, 3):
+                batch = header + f"1,{year},{state},8,66,1000,100,5000,5,55,51,{option}\n"
+                check_report(exe, batch, [
+                    ("13. Zero Bracket Amount", -2, federal),
+                    ("13. Zero Bracket Amount", -1, federal + 1),
+                    ("18. Federal Taxable Income", -1, 6000 - federal - 1),
+                    ("34. Standard Deduction", -1, standard),
+                ])
+
+
 def check_get(exe):
     # Ten encoded equals signs let the decoder reach byte 1024. Keep
     # &idtl= literal for GET detection and put the wages at the very end.
@@ -916,6 +934,7 @@ def main():
     check_options(exe)
     check_property_tax_options(exe)
     check_dependent_additions(exe)
+    check_vehicle_addition(exe)
     check_get(exe)
     check_state_year(exe)
     check_dependent_counts(exe)

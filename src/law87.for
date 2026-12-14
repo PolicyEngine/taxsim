@@ -50,7 +50,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     & comadd(26)  
+     & propsd,autosd,baseage,comadd(23)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -669,7 +669,10 @@ c The taxable income limit uses earned income net of SE tax.
          zbr=min(zbr,max(zbrmia,earnkd+depadd))
          depred=max(0d0,zbr-max(dstdea,earned+depadd))
       endif
-      zbr=zbr+agesd+propsd+autosd
+c States may allow the basic and age or blindness amounts
+c even when the taxpayer itemizes on the federal return.
+      baseage=zbr+agesd
+      zbr=baseage+propsd+autosd
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -869,6 +872,12 @@ c Don't itemize unless this is a benefit
          deduc= 0.                                                              
          edical = 0.                                                            
       endif                                
+c Only standard filers claim the property and vehicle additions
+c in c(230) and c(231). The amount in c(232) is pre-election.
+      if(cded.gt.0.or.zbr.le.0d0) then
+         propsd=0d0
+         autosd=0d0
+      endif
 c  surtax on 15% rate savings, only for 1988-90                                 
 c  difference4                                                                  
       rsave = 0.                                                                

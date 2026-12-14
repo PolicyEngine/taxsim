@@ -223,7 +223,9 @@ c  Standard Deduction
       else if(law.eq.2006.or.law.eq.2007) then                                  
         stded = 2500.d0/sep                                                     
       else if(law.eq.2008.or.law.eq.2009) then                                  
-        stded = 4000.d0/sep + min(d(51),d(7)*500.)                        
+c D-40 line 17 includes real estate taxes claimed as part of
+c the federal standard deduction.
+        stded = 4000.d0/sep + c(230)
       else if(law.ge.2010.and.law.le.2012) then                                 
         stded = 4000.d0/sep                                                     
       else if(law.eq.2013) then                                                 

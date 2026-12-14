@@ -142,8 +142,10 @@ Follow the [export and import steps](doc/GITHUB.md#working-in-one-taxsimf)
 to join the files from a named commit such as `origin/main`. Keep the full
 commit ID and the SHA-256 of the exported `taxsim.f` with the file.
 
-Start the import from that commit. Run
-`python3 tools/split.py returned.f build/candidate` with a new destination.
+Keep the current splitter checked out. Set `work` to the printed exchange
+directory and save the edit there as `returned.f`. The first split in the
+guide runs `python3 tools/split.py "$work/returned.f" "$work/candidate"`.
+Each split needs a new destination.
 The splitter requires each unit in `tools/units.tsv` exactly once and rejects
 unknown units. Rejoin the candidate files and compare the bytes with the
 returned file. Split again, compare the two directories and review the changes

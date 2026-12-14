@@ -78,32 +78,34 @@ or commit if needed. The archive takes the source from that commit even if
 you have local edits.
 
 ```bash
-git fetch origin
-base=$(git rev-parse --verify 'origin/main^{commit}')
-mkdir -p build
-work=$(mktemp -d build/exchange.XXXXXX)
-git archive "$base" src | tar -x -C "$work"
 export LC_ALL=C
-cat "$work"/src/*.for > "$work/taxsim.f"
-printf '%s\n' "$base" > "$work/commit.txt"
-(cd "$work" && shasum -a 256 taxsim.f > taxsim.f.sha256)
-echo "$work"
+git fetch origin &&
+  base=$(git rev-parse --verify 'origin/main^{commit}') &&
+  mkdir -p build &&
+  work=$(mktemp -d build/exchange.XXXXXX) &&
+  git archive --output="$work/src.tar" "$base" src &&
+  tar -xf "$work/src.tar" -C "$work" &&
+  cat "$work"/src/*.for > "$work/taxsim.f" &&
+  test -s "$work/taxsim.f" &&
+  printf '%s\n' "$base" > "$work/commit.txt" &&
+  (cd "$work" && shasum -a 256 taxsim.f > taxsim.f.sha256) &&
+  echo "$work"
 ```
 
-Keep the printed directory. Send `taxsim.f`, `commit.txt` and `taxsim.f.sha256`
-together. Keep the original export and save the edited file as `returned.f`
-in that directory.
+Continue only if the last command prints the exchange directory. Send
+`taxsim.f`, `commit.txt` and `taxsim.f.sha256` together. Keep the original
+export and save the edited file as `returned.f` in that directory.
 
 ### Check the return before replacing src/
 
-Start with a clean working tree. In a new shell, set `work` to the directory
-printed above. Check the original export and branch from the saved commit.
-Stop if any command fails.
+Start with a clean tree on a branch with the current splitter and map.
+Stay on that branch even for an older export. Older versions of
+`tools/split.py` ignore the destination and overwrite `src/`. In a new shell,
+set `work` to the printed directory. Stop if any command fails.
 
 ```bash
 export LC_ALL=C
 (cd "$work" && shasum -a 256 -c taxsim.f.sha256) &&
-  git switch -c import-taxsim "$(cat "$work/commit.txt")" &&
   python3 tools/split.py "$work/returned.f" "$work/candidate" &&
   cat "$work"/candidate/*.for > "$work/rejoined.f" &&
   cmp "$work/returned.f" "$work/rejoined.f" &&
@@ -111,23 +113,35 @@ export LC_ALL=C
   diff -qr "$work/candidate" "$work/second"
 ```
 
-For an intentional addition, removal or rename, update `tools/units.tsv`
-by hand. Each row has a unit name, a tab and a
+The map must match the returned version. An older commit or another branch
+may have different routines. For an intentional addition, removal or rename,
+edit `tools/units.tsv` by hand. Each row has a unit name, a tab and a
 `.for` filename. Resolve duplicate definitions in the returned file.
-Retry from the first split with fresh directory names. If `cmp` fails,
-check whether the return changed the order of the units.
+Retry with fresh directory names. If `cmp` fails, check the order of the units.
 
-Review `diff -ru src "$work/candidate"` for the intended edits and any stray
-debugging `write` statements. Once both checks pass and you accept the diff,
-keep a backup as you replace the tree.
+Review `diff -ru "$work/src" "$work/candidate"` against the exported source.
+Also review `git diff --no-index "$work/taxsim.f" "$work/returned.f"` for
+the exact edits, including any stray debugging `write` statements.
+
+Only replace the tree after both checks pass and you accept the diff. The
+following commands require the current joined source to match the export.
+If it has changed, port the reviewed edits to a new branch from your current
+version, keeping any newer routines and their map rows.
 
 ```bash
-mv src "$work/before" && mv "$work/candidate" src
-git status --short
-python3 tests/test_split.py && tools/build.sh && python3 tests/run.py
+export LC_ALL=C
+git diff --quiet HEAD -- src &&
+  cat src/*.for > "$work/current.f" &&
+  cmp "$work/taxsim.f" "$work/current.f" &&
+  test -d "$work/candidate" && test ! -e "$work/before" &&
+  git switch -c import-taxsim &&
+  mv src "$work/before" && mv "$work/candidate" src &&
+  git status --short
 ```
 
-Continue at step 5 above. Include any map changes in the same commit.
+The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
+`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above and
+include any map changes in the same commit.
 
 ## Useful commands
 

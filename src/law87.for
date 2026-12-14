@@ -22,6 +22,8 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
+c Property tax as entered; tcalc zeroes d(51) on the standard pass.
+      common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -185,13 +187,18 @@ c  Marital status and sepret
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
+      propsd=0d0
       if(lawyr.le.lawend) then                                                  
         exema  = exem(lawyr)                                                    
         zbrmia = zbrmin(lawyr)                                                  
         zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind               
-c if you paid real estate taxes in 2008 or in 2009                              
-       if(lawyr.eq.2008.or.lawyr.eq.2009)                                       
-     &  zbr = zbr + min(d(51),d(7)*500.)                                  
+c 2008-2009 real property tax deduction, IRC 63(c)(1)(C) and (c)(7):
+c up to $500 ($1,000 joint) for those who don't itemize. 63(c)(5)
+c limits only a dependent's basic standard deduction, so the caps
+c below leave propsd out.
+       if(lawyr.eq.2008.or.lawyr.eq.2009)
+     &  propsd=min(d51,max(1d0,d(7))*500d0)
+       zbr = zbr + propsd
 c 2009 and 2010 additional Motor Vehicle Tax paid                               
        if((lawyr.ge.2009.and.lawyr.le.2010).and.d(55).gt.0)                  
      &  zbr = zbr + d(55)   
@@ -658,7 +665,7 @@ c   Zero bracket amount, includes calculations for dependent returns
       if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
       if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
       if(lawyr.ge.2022) earnkd = earnkd+400. 
-      if (d(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+      if (d(105).gt.0.)zbr = min(zbr-propsd,max(zbrmia,earnkd))+propsd
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -806,7 +813,8 @@ c taxable income
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))             
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))             
+           taxin1 = agi-max(deduc,min(zbr-propsd,
+     &        max(depstd,earned+300.))+propsd)
         elseif(in(lawyr,2013,2021)) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))

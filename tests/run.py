@@ -20,6 +20,260 @@ import csv, glob, io, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_report(exe, batch, checks):
+    out = subprocess.check_output([exe], input=batch, text=True)
+    for label, index, expected in checks:
+        values = [float(line.split()[index]) for line in out.splitlines()
+                  if line.strip().startswith(label)]
+        if values != [expected]:
+            sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+    return out
+
+
+def check_care_credit_limit(exe):
+    # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
+    # AMT. With the CTC phased out, check total credits (c(58)) too.
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,"
+              "childcare,proptax,otheritem,idtl")
+    for year, prop, other, regular, amt, utah in (
+        (1999, 44250, 67500, 0, 1950, 25.01),
+        (1998, 44400, 67500, 0, 1950, 24.15),
+        # At $2,040 taxable income both years' 1040 tax tables and
+        # the continuous schedule give $306, below $480 of care.
+        (1999, 0, 109710, 306, 0, 130.31),
+        (1998, 0, 109860, 306, 0, 128.73),
+    ):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,{year},45,2,45,45,1,5,60000,60000,2400,{prop},{other},5,30,1\n")
+        check_report(exe, batch, [
+            ("28. Income Tax Before Credits", -2, regular),
+            ("24. Child Care Credit", -2, regular),
+            ("Total Credits", -2, regular),
+            ("27. AMT", -2, amt),
+            ("Federal tax deduction", -2, amt / 2),
+            ("5. State IIT Liability:", -1, utah),
+            # 26% tentative minimum tax less 15% regular tax.
+            ("Total Marginal Rate:", -1, 11 if amt else 0),
+        ])
+
+    # Without option 30 the state deduction feeds back into federal
+    # tax for three passes. The credit cap must hold at +$0.01 too.
+    for options in ("0,0", "88,1"):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,1999,45,2,45,45,1,5,60000,60000,2400,39750,70000,2,{options}\n")
+        row = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
+        actual = tuple(float(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
+        expected = (1016.09, 107.29, 11.59, 3.96)
+        if actual != expected:
+            sys.exit(f"Expected {expected}, got {actual} for:\n{batch}")
+
+
+def check_actc_rates(exe):
+    # idtl=5 prints both the local rates and the $1 wage difference.
+    for columns, three, one in (
+        ("age1,age2,age3", "5,8,12", "5,0,0"),
+        ("dep13,dep17,dep18,dep6", "3,3,3,1", "1,1,1,1"),
+    ):
+        header = ("taxsimid,year,state,mstat,page,sage,pwages,pensions,"
+                  f"otheritem,depx,{columns},intrec,psemp,idtl,opt1,opt1v,opt2,opt2v\n")
+
+        def check(case, actc, total, *, eic=0, credit=0, interest=0, amt=0,
+                  refund=None, difference=None, se=0, option="88,1"):
+            batch = header + f"1,{case},{interest},{se},5,{option},{68 if amt else 0},{amt}\n"
+            # Amounts have base and +$1 columns. Rates have just one.
+            checks = [
+                ("7. Federal Marginal Rate:", -1, total if difference is None else difference),
+                ("Refundable Part of CTC:", -1, actc),
+                ("Earned Income Credit:", -1, eic),
+                ("Total Marginal Rate:", -1, total),
+                ("25. Earned Income Credit", -2, credit),
+            ]
+            if refund is not None:
+                checks.append(("Additional CTC", -2, refund))
+            check_report(exe, batch, checks)
+
+        check(f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12)
+        check(f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65)
+        check(f"2023,0,1,45,0,20000,180500,200500,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15)
+        check(f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12)
+
+        # taxsim.for adds .001 to dividends. At $46,560 AGI the EIC
+        # phaseout is exactly $3,995. A cent below, +$1 crosses it.
+        check(f"2023,0,1,45,0,1000,45559.999,50000,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,1000,45559.989,50000,1,{one}", 0, 15.98,
+              eic=15.98, difference=0.16)
+
+        # Part II-B subtracts a positive EIC ($71.64) from $191.25
+        # of payroll tax. Excess investment income instead bars the EIC.
+        check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=71.64, refund=119.61)
+        # The EIC runs out within $1 but survives the first cent.
+        # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
+        check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=0.03, refund=191.22, amt=43000)
+
+        # Option 49 removes combined wages after payroll. Neither the
+        # phase-out nor the phase-in changes the EIC on the wage probe.
+        high = f"2023,0,1,45,0,2500,54800,0,3,{three}"
+        low = f"2023,0,1,45,0,2500,12000,0,3,{three}"
+        for high_amt, low_amt in ((0, 0), (43000, 70000)):
+            check(high, -7.65, -7.65, se=1000, option="49,11", amt=high_amt,
+                  credit=233.93, refund=27.96)
+            check(low, -7.65, -7.65, option="49,11", amt=low_amt, refund=191.25)
+            # At the OASDI cap the SE deduction falls by 6.2 cents
+            # per dollar. The EIC rises by 45% of that, even with 49=11.
+            check(f"2023,0,1,45,0,160000,12000,0,3,{three}", 0, -2.79,
+                  se=1000, option="49,11", amt=low_amt,
+                  eic=-2.79, credit=438.39, refund=4800)
+
+        # Restoring wages exhausts the first EIC. The second control
+        # starts with zero ACTC at the $2,500 threshold, so only the
+        # verbose +$1 calculation currently includes its 15% phase-in.
+        check(high, -7.65, -7.65, se=1000, option="0,0", amt=43000, refund=261.90)
+        check(low, 0, -45, eic=-45, credit=1125, option="0,0", amt=70000,
+              refund=0, difference=-60)
+
+        # Exercise both active slopes away from the boundaries. Removing
+        # primary wages alone (49=85) still leaves combined wages in AGI.
+        phaseout = f"2023,0,1,45,0,2500,53300,0,3,{three}"
+        phasein = f"2023,0,1,45,0,2501,12000,0,3,{three}"
+        # Here the EIC exceeds payroll tax, leaving no ACTC to probe.
+        check(phaseout, 0, 0, se=1000, option="49,11", amt=43000,
+              credit=418.21, refund=0)
+        check(phasein, -7.65, -7.65, option="49,11", amt=70000, refund=191.33)
+        for option in ("0,0", "49,85"):
+            check(phaseout, -28.71, -7.65, se=1000, option=option, amt=43000,
+                  eic=21.06, credit=23.33)
+            check(phasein, -15, -60, option=option, amt=70000, eic=-45, credit=1125.45)
+
+        for year in (2001, 2013, 2020, 2022, 2023):
+            check(f"{year},0,1,45,0,2500,0,0,3,{three}", -7.65, -7.65,
+                  interest=4000 if year < 2022 else 12000, refund=191.25)
+
+        # Option 68 leaves $22,100 after each year's AMT exemption.
+        # $5,950 less 26% of $22,100 leaves $204 refundable.
+        for year, adjustment in ((2018, 81500), (2019, 83800), (2020, 85500),
+                                 (2022, 90200), (2023, 98600)):
+            check(f"{year},0,2,45,45,80000,320500,350500,3,{three}", 26, 26,
+                  amt=adjustment, refund=204)
+
+
+def check_actc_amt(exe):
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,scorp,otheritem,"
+              "intrec,childcare,depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    # Form 6251 Part III: only the first cent faces 15%. The next
+    # 99 cents face 26%, so the verbose $1 difference is 25.89%.
+    batch = header + "1,2023,0,2,45,45,26749.99,0,93000,0,0,0,0,1,5,0,0,5,88,1,68,99750\n"
+    check_report(exe, batch, [
+        ("Refundable Part of CTC:", -1, 15),
+        ("Total Marginal Rate:", -1, 15),
+        ("7. Federal Marginal Rate:", -1, 25.89),
+    ])
+    for wages, case, adjustment, refund, rate in (
+        # Form 6251 Part III: $3,700 of gains taxed at 15%.
+        (26700, "0,93000,0,0,0,0,1,5,0,0", 99750, 1445, 15),
+        # Form 8995 line 14: $0.80 of the next dollar taxed at 26%.
+        (20000, "0,0,75000,32500,0,0,3,5,8,12", 98600, 254, 20.80),
+        # Form 2441 lines 4-8: $0.25 more care credit against $0.26 AMT.
+        (2000, "20000,0,0,0,12000,3000,3,5,8,12", 115500, 520, 1),
+    ):
+        def request(pay):
+            return header + f"-1.5,2023,0,2,45,45,{pay},{case},5,88,1,68,{adjustment}\n"
+
+        out = check_report(exe, request(wages), [
+            ("Refundable Part of CTC:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+            ("7. Federal Marginal Rate:", -1, rate),
+        ])
+        # ID -1.5 dumps c(93) to three decimals. The normal +$1
+        # column rounds the QBI example's $253.792 to $253.79.
+        higher = subprocess.check_output([exe], input=request(wages + 1), text=True)
+        base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
+        difference = round(100 * (base - extra), 2)
+        if (base, difference) != (refund, rate):
+            sys.exit(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
+
+
+def check_actc_payroll(exe):
+    def check(batch, payroll, applied, difference=None):
+        out = check_report(exe, batch, [
+            ("7. Federal Marginal Rate:", -1, applied if difference is None else difference),
+        ])
+        base = out.split("comnew=", 1)[1].split()
+        # c(207), c(118), c(144) and c(72) are the payroll alternative,
+        # EIC, applied ACTC and total marginal rates, respectively.
+        rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
+        expected = (payroll, 0, applied, applied)
+        if rates != expected:
+            sys.exit(f"Expected payroll, EIC, ACTC and total rates {expected}, "
+                     f"got {rates} for:\n{batch}")
+
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
+              "pwages,pensions,otheritem,idtl,opt1,opt1v\n")
+    for year in (2011, 2012):
+        batch = header + f"-1.5,{year},0,1,45,3,5,8,12,2500,51000,40000,5,88,1\n"
+        check(batch, -5.65, -5.65)
+
+    # 2023 Pub. 15 and Form 8959. The losses keep the earnings
+    # alternative below payroll tax at both wage thresholds.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v\n")
+    for wages, loss, children, rate in (
+        (160199, -81000, 8, -7.65),
+        (160200, -81000, 8, -1.45),
+        (161000, -81000, 8, -1.45),
+        (249999, -170000, 9, -1.45),
+        (250000, -170000, 9, -2.35),
+        (250001, -170000, 9, -2.35),
+    ):
+        counts = ",".join([str(children)] * 4)
+        check(header + f"-1.5,2023,0,2,45,45,{wages},{loss},50000,{counts},0,5,88,1\n",
+              rate, rate)
+    # Without a dep17 column law87 counts children with numlt(17).
+    check(header.replace("dep17,", "") +
+          "-1.5,2023,0,2,45,45,160199,-81000,50000,8,8,8,0,5,88,1\n",
+          -7.65, -7.65)
+    # One cent below the base, only the first cent of the $1
+    # difference is subject to OASDI. The local rate is still 7.65%.
+    for options in ("0,0", "68,110000"):
+        check(header.rstrip() + ",opt2,opt2v\n"
+              f"-1.5,2023,0,2,45,45,160199.99,-81000,50000,8,8,8,8,0,5,88,1,{options}\n",
+              -7.65, -7.65, difference=-1.51)
+    # With only three children the unused balance binds instead.
+    check(header + "-1.5,2023,0,2,45,45,161000,-81000,50000,3,3,3,3,0,5,88,1\n",
+          -1.45, 12)
+
+    # Option 49 suppresses primary wages only after computing payroll.
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,"
+              "idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,70000"):
+        check(header + f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,85,{options}\n",
+              -7.65, -7.65)
+        # With combined wages suppressed, the Part II-B alternative
+        # must also exclude the analytical EIC phase-in.
+        check(header.replace("intrec", "pensions") +
+              f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,11,{options}\n",
+              -7.65, -7.65)
+
+    # The AMT probe must then zero those wages for Form 2441 line 4.
+    # Without eligible care expenses, all 26% of AMT reduces the ACTC.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,childcare,"
+              "depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    check(header + "-1.5,2023,0,2,45,45,2000,20000,12000,3000,3,5,8,12,5,49,85,68,115500\n",
+          -7.65, 26)
+
+    # Schedule 8812 worksheet line 7 counts half of Form 8959 line 13.
+    # Below $250,000 the next dollar increases the spouse's SE tax.
+    # The $1 report still reflects the separate refund amount issue.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,110000"):
+        for wages, rate in ((249999, -1.90), (250000, -2.35)):
+            check(header + f"-1.5,2023,0,2,45,45,{wages},-170000,1000,50000,"
+                  f"9,9,9,9,0,5,88,1,{options}\n", rate, rate, difference=-2.35)
+
+
 def rows(text):
     lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
     return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
@@ -450,6 +704,10 @@ def main():
     check_deduction_passes(exe)
     check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
+    check_actc_rates(exe)
+    check_care_credit_limit(exe)
+    check_actc_amt(exe)
+    check_actc_payroll(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
         if name == "ptc-magi-transfers.csv":

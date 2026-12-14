@@ -689,7 +689,8 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
-      if(law.ge.2016.and.d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      if(law.ge.2016.and.sep.eq.1.and.d(207).gt.0
+     &    .and.d(64).gt.0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
             ncccr = int(min(d(207),2.0d0))
@@ -1027,7 +1028,7 @@ c non-refundable credits
       statax = statax - earncr             
       credit = credit + earncr          
       wfhdc = 0.d0
-      if(d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      if(sep.eq.1.and.d(207).gt.0.and.d(64).gt.0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
             ncccr = int(min(d(207),2.0d0))
@@ -1067,6 +1068,7 @@ c            agi24=agip*povert(1,2024)/povert(1,law)
 
 c Oregon Kids Credit
       numkid=numlt(6,d)
+      if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
       factor=twn((agi-(ctcspo(law)))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)

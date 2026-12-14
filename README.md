@@ -139,6 +139,14 @@ early stopping or the 20-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
 
+## Filing status (`mstat`)
+
+Use `mstat=6` for married filing separately, with or without dependents.
+TAXSIM has no input for spouses living apart, so a separate return with
+dependents does not claim the earned income or dependent care credit.
+A married person who qualifies as head of household under 26 U.S.C.
+§ 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
 ## Updating from a new taxsim.f
 
 ```bash

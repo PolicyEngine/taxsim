@@ -886,6 +886,7 @@ c refundable child care expenses credit after 1998
                earnmin=c(205)
             endif
             x6=min(d(64),earnmin,8000*min(2d0,d(207)))
+            if(sep.eq.2) x6=0
             if(law.eq.2021) then 
                x8=.5
             else

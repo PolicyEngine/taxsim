@@ -1,4 +1,4 @@
-      subroutine catax77(d,c,statax,law)                                 
+      subroutine catax77(d,c,statax,law,eicok)
 
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
 c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
@@ -20,11 +20,11 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
      &tab12(2,9),ts12(8),th12(8)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
-     &lowcr,noncr                                                               
+     &lowcr,noncr,line5da,line5ea
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in
+      logical in,overlim,eicok
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -377,11 +377,12 @@ c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))
           reduce = min(.8*xitded,.06d0*(c(2)-phaded))
           xitded = xitded-reduce                                                
         endif     
-c CA doesn't limit SALT deduction. Part II Schedule CA
+c Schedule CA (540), Part II, line 5e, column C. Keep cents
+c as the state tax feeds back into the next deduction pass.
         if(c(201).gt.0d0) then 
            line5da=d(50)+d(51)+d(54)
-           line5ea=min(10000,line5da)
-           xitded=xitded+max(0,line5da-line5ea)
+           line5ea=min(10000d0,line5da)
+           xitded=xitded+max(0d0,line5da-line5ea)
         endif     
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -391,7 +392,9 @@ c      unused=max(0.d0,(deduc-max(agi,0.d0)))
       ajnt=1.                                                                   
       if(mst.eq.2.or.mst.eq.5)ajnt=2.                                           
       hoh = 0                                                                   
-      if(d(7).eq.1.and.numlt(19,d).gt.0) hoh = 1                                          
+c R&TC 17042 and IRC 2(b) allow older qualifying persons,
+c including a dependent parent. Use TAXSIM's federal status.
+      if(mst.eq.4) hoh = 1
       if(law.le.1981) then                                                      
         do 20 i=1,10                                                            
           tab1s(1,i)=nint(tab77s(1,i)*aiftab(law)/10)*10.*ajnt                  
@@ -610,7 +613,7 @@ c c(176) = total amount of the federal cccr before avail
         if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*c(176)             
         if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*c(176)
       else if(law.ge.2021) then 
-         ncccr = int(min(d(207),2.0d0))
+         ncccr = min(2,numlt(13,d))
          chmax=min(3000.d0*ncccr,6000.d0)
          chexp = min(d(64),chmax)
          earnh = max(0.d0, d(85) + d(211) + d(212))
@@ -796,6 +799,7 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
       endif
       credit = noncr + rcred + chcr
 c 2015+ refundable California Earned Income Tax Credit(EITC)
+      eicok=.false.
       earncr = 0.d0
       young = 0.d0
       base=0d0
@@ -839,11 +843,21 @@ c em1 - amount of EIC based on ym1 earned income
               if(earned.gt.0.d0) earncr = base2 * tgbeta
             endif
           endif
-          if(disqy.ge.dylim(law)) earncr = 0.
-c no CA eitc for separate return
-          if(sep.eq.2) earncr = 0.
-c no CA eitc for dependent returns
-          if(d(105).gt.0.d0) earncr = 0.
+          overlim=disqy.ge.dylim(law)
+c 2020 FTB 3514 step 2 allows exactly $3,882. Ignore the .001
+c added to dividends when testing the limit for both credits.
+          if(law.eq.2020)
+     &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
+c Return the tests other than earnings and AGI for GSS I.
+c The 2020 table still pays $1 where the formula reaches zero.
+          eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
+          if(law.eq.2020) then
+             if(d(3).eq.2d0) eicok=.false.
+             age=max(d(205),d(206))
+             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0)
+     &          eicok=.false.
+          endif
+          if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
          call caeic2(d,agi,law,eicagi)
@@ -856,7 +870,7 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
          if(d(210).gt.0.d0) then                     
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
-            if(disqy.ge.dylim(law)) young = 0.
+            if(overlim) young=0d0
          endif                                                                
       endif                               
       ctc=young
@@ -997,8 +1011,9 @@ c alt_po_pc        - 2nd phaseout ratio
       subroutine catax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical eicok
       if(law.le.2020) then
-         call catax77(d,c,statax,law)
+         call catax77(d,c,statax,law,eicok)
       else
          call catax21(d,c,statax,law)
       endif
@@ -1260,9 +1275,10 @@ c New in 2000 : Child and dependent care expenses credit
       chcr=0.  
       fagi=c(2)                                                            
 c c(176) = total amount of the federal cccr before avail                   
-      ncccr = int(min(d(207),2.0d0))
+      ncccr = min(2,numlt(13,d))
       chmax=min(3000.d0*ncccr,6000.d0)
       chexp = min(d(64),chmax)
+      if(sep.eq.2) chexp=0
       earnh = max(0.d0, d(85) + d(211) + d(212))
       earns = max(0.d0, d(86) + d(214) + d(215))
       if(mst.eq.2) then
@@ -1340,7 +1356,7 @@ c Due to a tax law change, renter's credit was eliminated in 1993.
 c 1998 -- a credit is back                                                      
       rcred = 0.                                                                
 
-      if(d(7).eq.2.or.d(8).gt.0) then
+      if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
          renty=renta(law)
          if(int(agi).le.renty) rcred = 120*renter(d,c)
       else
@@ -1390,11 +1406,6 @@ c em1 - amount of EIC based on ym1 earned income
          base2 = max(0.0d0,amax17(ieic,law) - max(posagi,earned))
          if(earned.gt.0.d0) earncr = base2 * tgbeta
       endif
-      if(disqy.ge.dylim(law)) earncr = 0.
-c no CA eitc for separate return
-      if(sep.eq.2) earncr = 0.
-c no CA eitc for dependent returns
-      if(d(105).gt.0.d0) earncr = 0.
       if(law.ge.2021) then 
          call caeic2(d,c(2),law,eicagi)
          call caeic2(d,earned,law,eicearn)
@@ -1404,8 +1415,17 @@ c leave line 5 blank and take the earned income credit (line 2)
          if(c(2).lt.eiclow(min(ieic,2),law)) earncr=eicearn
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
+c FTB 3514 Step 1. The exception requires a qualifying child
+c and separation facts that TAXSIM cannot establish.
+      if(sep.eq.2) earncr=0d0
+c Apply the 2021-22 childless restrictions after the worksheet.
+      if(in(law,2021,2022).and.ieic.eq.0) then
+         if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
+         age=max(d(205),d(206))
+         if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
+      endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(earncr.gt.0.or.(law.ge.2022)) then                     
+      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
          if(d(210).gt.0.d0) then                     
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)

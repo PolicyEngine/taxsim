@@ -24,7 +24,7 @@ def main(exe):
             header = f.readline()
             id_column = next(csv.reader([header])).index("taxsimid")
             for row in f:
-                if not row.strip():
+                if not row.strip() or row.startswith("#"):
                     continue
                 row_id = next(csv.reader([row]))[id_column]
                 label = f"{case.name} taxsimid {row_id}"

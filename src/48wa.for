@@ -50,7 +50,10 @@ c Federal EITC eligibility includes the 26 USC 32(i) investment income
 c limit for the tax year (dy(law)); lim was never set.
 c The WFTC table starts in 2022 and has no dependent column (mst=0).
       eicok=.false.
-      if(law.ge.2022.and.in(mst,1,2)) then
+c In 2022 a separate filer needs a qualifying child and proof of
+c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
+      if(law.ge.2022.and.in(mst,1,2).and.
+     &   .not.(law.eq.2022.and.d(2).eq.6)) then
          eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
       endif
       if(eicok) then

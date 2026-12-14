@@ -939,6 +939,24 @@ c xyz table for years 1991-1998
       stop
       end   
 
+c Option 79 shifts only the Minnesota year. Separate gross Schedule A
+c into items other than SALT, full SALT and its property component
+c using the federal year. Through 2017 c(215) covers income or sales
+c tax alone. From 2018 c(215) includes property under the federal
+c cap, and c(217) holds the full amount before the cap.
+      subroutine mnsalt(d,c,other,salt,prop)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      prop = d(51)+d(54)
+      other = c(30)-c(215)
+      if(int(d(101)).lt.2018) then
+         other = other-prop
+         salt = c(215)+prop
+      else
+         salt = c(217)
+      endif
+      end
+
 c M1SA limitation worksheet, 290.0122 subd. 2(d). Exclude medical
 c expenses, investment interest and casualty or gambling losses.
       double precision function mnitemcap(data,c,base,iskip)
@@ -1622,6 +1640,7 @@ c 2018 stded calculation
          stded=stded-stdpo
       endif
 c  Itemized Deductions                                                          
+      if(law.ge.2013) call mnsalt(d,c,other,salt,prop)
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1634,33 +1653,26 @@ c  Itemized Deductions
       else if(law.ge.2013.and.law.le.2017) then                                 
 c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
 c reduce Schedule A below the standard deduction. Start before the
-c federal limit, c(30). Include state tax in the 80% base, then
-c remove it once. The max with stded below applies the combined cap.
-c c(215): the income or sales tax the federal return deducted
-       sttax = c(215)
+c federal limit. Include full SALT in the 80% base and keep only
+c property in the deduction. The max with stded applies the cap.
        dedlim = ph(law)
        if(int(d(2)).eq.6) dedlim = dedlim/2
        dlim1 = .03d0*max(0d0,c(2)-dedlim)
-       dlim2 = mnitemcap(d,c,c(30),int(extnd(49)))
-       xitded = max(0d0,c(30)-sttax-min(dlim1,dlim2))
+       dlim2 = mnitemcap(d,c,other+salt,int(extnd(49)))
+       xitded = max(0d0,other+prop-min(dlim1,dlim2))
       else if(law.eq.2018) then
 c 2018 M1SA: line 26 counts all state and local taxes. Line 27 adds
 c back income tax, at most line 26 less the standard deduction. The
 c line 28 limit is applied once, below.
-c c(215) is the state and local tax the federal return deducted
-c (after the cap) and c(217) the full amount, so line 26 follows
-c the federal sales tax election and the federal cap option.
 c Personal property tax (line 7) stays deductible.
-        xitded = max(0d0,c(30)-c(215)+c(217))
+        xitded = max(0d0,other+salt)
         xbase = xitded
-        disalt = min(max(0d0,xitded-stded),max(0d0,c(217)-d(51)-d(54)))
+        disalt = min(max(0d0,xitded-stded),max(0d0,salt-prop))
         xitded = xitded - disalt
       else if(law.ge.2019) then
 c 2019+ M1SA: property taxes up to $10,000 ($5,000 separate), no
 c income or sales tax.
-c Remove the tax the federal return deducted, c(215), whatever its
-c cap, and add real and personal property tax up to Minnesota's.
-        xitded = max(0d0,c(30)-c(215)+min(10000d0/sepx,d(51)+d(54)))
+        xitded = max(0d0,other+min(10000d0/sepx,prop))
         xbase = xitded
       endif
       dedphs=0d0
@@ -2785,9 +2797,9 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
 
 c  Itemized Deductions                                                          
 c 290.0122 subd. 3: real and personal property tax up to $10,000
-c ($5,000 separate); no income or sales tax. Remove what the federal
-c return deducted, c(215), under whatever federal cap applies.
-      xitded = max(0d0,c(30)-c(215)+min(10000d0/sep,d(51)+d(54)))
+c ($5,000 separate), no income or sales tax.
+      call mnsalt(d,c,other,salt,prop)
+      xitded = max(0d0,other+min(10000d0/sep,prop))
 c itemized deduction limitation
       dedphs=mnitemcap(d,c,xitded,int(extnd(49)))
       if(c(2).le.dedb(law)) then

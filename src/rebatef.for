@@ -14,3 +14,183 @@
       endif
       return
       end
+
+c Apply qualifying-year law to the supplied household and income.
+c Assume timely filing and qualifying residency. The next ordinary
+c calculation resets /newshr/ and /calc/ before using them again.
+      subroutine priorrebate(d,law,paid)
+      implicit double precision(a-h,o-z)
+      dimension d(255),q(255)
+      common/newshr/f(255)
+      common/calc/s(25)
+      logical wide,separate,in,eicok
+c Earned income amounts, Rev. Procs. 2018-57 and 2019-44 sec. 3.07.
+c crmax already rounds the maximum credit before phaseout.
+      dimension earncap(0:3,2019:2020)
+      data earncap/6920d0,10370d0,2*14570d0,
+     &             7030d0,10540d0,2*14800d0/
+
+      paid=0d0
+      id=int(abs(d(6)))
+      if(id.ne.5.and.id.ne.21.and.id.ne.31.and.id.ne.32)
+     &   return
+      if(d(105).ne.0d0) return
+
+c rebatef selects payment year, eligibility year, or neither.
+      iy=2020
+      if(id.eq.21) iy=2019
+      r21=rebatef(1d0,law,iy,2021)
+      r22=0d0
+      r23=0d0
+      if(id.eq.5) r22=rebatef(1d0,law,2020,2022)
+      if(id.eq.32) then
+         r22=rebatef(1d0,law,2021,2022)
+         r23=rebatef(1d0,law,2021,2023)
+         if(r22+r23.gt.0d0) iy=2021
+      endif
+      if(r21+r22+r23.eq.0d0) return
+
+      q=d
+      q(101)=iy
+      q(103)=iy
+      q(50)=0d0
+c Remove taxsim's .001 dividend from the qualifying return only.
+      q(12)=dnint(100d0*q(12))/100d0
+      q(176)=q(12)
+c d(3) preserves separate status even with dependents.
+      separate=q(3).eq.2d0.or.q(2).eq.3d0.or.q(2).eq.6d0
+      if(separate) q(2)=6d0
+      mst=int(q(2))
+      wide=mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7
+      call nlaw(q,iy)
+      s=0d0
+      s(1)=q(159)
+      s(2)=q(160)
+
+c Use law87 wages and net self-employment less half the SE tax.
+c Alimony (nonprop) belongs in AGI only, pending the EIC fix #189.
+      semp=q(17)+q(211)+q(214)+q(212)+q(215)
+      earned=dollars(max(0d0,q(11)+semp-.5d0*f(175)))
+      fagi=dollars(f(2))
+      eicy=max(earned,fagi)
+      if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
+c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
+c Keep the other eiccr exclusions, including investment income.
+         if(separate.or.f(179).gt.dy(iy)) return
+         if(q(202).lt.0d0.or.q(197).lt.0d0) return
+         nkids=min(3,int(q(203)))
+         eiclim=amax(iy,nkids,int(q(7)))
+c The 2020 nonjoint 3+ entry in amax transposes two digits.
+         if(iy.eq.2020.and.nkids.eq.3.and.mst.ne.2) eiclim=50954d0
+         if(earned.lt.1d0.or.eicy.ge.eiclim) return
+c Count EIC children, independently of eicage's treatment of
+c adult dependents (#128). As in eicage, zero ages mean unknown.
+c Maryland waives the minimum age only (2018 Ch. 611).
+         if(q(203).eq.0d0.and.q(205)+q(206).gt.0d0) then
+            minage=25
+            if(id.eq.21) minage=0
+            if(.not.in(int(q(205)),minage,64).and.
+     &         (mst.ne.2.or..not.in(int(q(206)),minage,64))) return
+         endif
+
+c IRS Pub. 596 EIC tables. Bands overlapping the maximum pay it.
+c Otherwise use the $50 midpoint for earnings and phase out on
+c the larger of earnings and AGI. The last band ends at eiclim.
+         rate=rtbase(iy,nkids)
+         cap=earncap(nkids,iy)
+         peak=rate*cap
+         earnband=50d0*int(earned/50d0)
+         fedeic=peak
+         if(earnband+50d0.le.cap) fedeic=rate*(earnband+25d0)
+         band=50d0*int(eicy/50d0)
+         start=ymaxf(iy,nkids,int(q(7)))
+         if(band.ge.start) then
+            eicmid=(band+min(band+50d0,eiclim))/2d0
+            fade=rtless(iy,nkids)*(eicmid-start)
+            fedeic=min(fedeic,peak-fade)
+         endif
+c Keep fractional cents in the table formula until the final
+c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
+         fedeic=dnint(max(0d0,fedeic))
+      endif
+
+      select case(id)
+      case(5)
+         call catax77(q,f,xtax,iy,eicok)
+c Golden State Stimulus I and II (WIC 8150 and 8150.2).
+c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
+         gsep=1d0
+         if(separate) gsep=2d0
+         ga=dollars(s(3))
+         gl=75000d0/gsep
+         gs1=0d0
+c FTB 3514 (2020) includes $30,000 in every child-count column.
+         if(eicok.and.earned.ge.1d0.and.eicy.lt.30001d0) gs1=600d0
+         gs2=0d0
+         if(ga.ge.1d0.and.ga.le.gl.and.dollars(q(11)).le.gl) then
+            if(gs1.eq.0d0) gs2=600d0
+            if(q(8).gt.0d0) gs2=gs2+500d0
+         endif
+         paid=r21*(gs1+gs2/gsep)
+c Middle Class Tax Refund (FTB Bulletin 22.13), from October 2022.
+         mult=1
+         if(wide) mult=2
+         amt=0d0
+         if(ga.le.250000d0*mult) amt=200d0
+         if(ga.le.125000d0*mult) amt=250d0
+         if(ga.le.75000d0*mult) amt=350d0
+         nunits=1
+         if(mst.eq.2) nunits=2
+         if(q(8).gt.0d0) nunits=nunits+1
+         paid=paid+r22*amt*nunits
+
+      case(21)
+c Maryland RELIEF Act (2021 Ch. 39 sec. 6), 2019 state EIC.
+c Form 502 Worksheet 18A, line 2.
+         if(dollars(.50d0*fedeic).lt.1d0) return
+         paid=300d0*r21
+         if(wide) paid=500d0*r21
+
+      case(31)
+c NJ 54A:9-30. Use the qualifying-child count as a proxy for
+c section 152(c). NJ-1040 line 50 precedes refundable credits.
+         if(q(203).le.0d0) return
+         call njtax77(q,f,xtax,iy)
+         gross=dnint(100d0*s(3))/100d0
+         rlim=75000d0
+         if(wide) rlim=150000d0
+         bal=dnint(100d0*(s(13)-s(9)))/100d0
+         if(gross.le.rlim.and.bal.ge.1d0)
+     &      paid=r21*min(500d0,bal)
+
+      case(32)
+         if(iy.eq.2020) then
+c NM 2021 SB 1 sec. 2 requires the 2020 working families credit.
+c PIT-1 uses whole dollars for both line 25 and AGI.
+            if(dollars(.17d0*fedeic).lt.1d0) return
+            rlim=31200d0
+            if(wide) rlim=39000d0
+            if(fagi.le.rlim) paid=600d0*r21
+         else
+c Two 2022 HB 2 installments plus HB 163 sec. 4 if whole-dollar
+c 2021 PIT-1 AGI is below the limit. HB 547 is uncapped in 2023.
+            unit=250d0
+            rlim=75000d0
+            if(wide) then
+               unit=500d0
+               rlim=150000d0
+            endif
+            paid=r22*2d0*unit+r23*2d0*unit
+            if(fagi.lt.rlim) paid=paid+r22*unit
+         endif
+      end select
+      return
+
+      contains
+c Round return amounts to cents first so floating-point error
+c cannot push a half dollar below the rounding threshold.
+      double precision function dollars(x)
+      double precision, intent(in) :: x
+      dollars=dnint(dnint(100d0*x)/100d0)
+      end function dollars
+      end

@@ -979,7 +979,7 @@ c still includes the medical amount above the 10% floor.
 
       subroutine mntax77(d,c,statax,law)
       implicit double precision (A-H,O-Z)                                       
-      double precision mnitemcap
+      double precision mnitemcap,niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -1023,11 +1023,11 @@ c Exemption phaseout thresholds: single, joint, head, separate
      & 197850.,296750.,247300.,148375., 199850.,299750.,249800.,149875.,
      & 206050.,309050.,257550.,154525., 220650.,330950.,275800.,165475./
       dimension aif21(2021:lamn)             
-      dimension wfc0(1999:2013,2),wfc1(1999:2013,4),wfc2(1999:2013,4)           
+      dimension wfc0(1998:2013,2),wfc1(1998:2013,4),wfc2(1998:2013,4)
 c wfcj for 2002-2013                                                            
       dimension wfcj(2002:2013,0:2)                                             
-      dimension rwfc0(1999:2013),rwfc1(1999:2013,3),rwfc2(1999:2013,3)          
-      dimension fc0(1999:2013),fc1(1999:2013,2),fc2(1999:2013,2)                
+      dimension rwfc0(1998:2013),rwfc1(1998:2013,3),rwfc2(1998:2013,3)
+      dimension fc0(1998:2013),fc1(1998:2013,2),fc2(1998:2013,2)
 c working family credit 2014-2020                                               
       dimension wf0(2014:2022),w01(2014:2022),w02(2014:2022),
      &wj02(2014:2022)
@@ -1087,7 +1087,7 @@ c 2022 guessed from ratio of top bracket to 2021
 c 2022 worksheet for line 4 standard deduction limitation                                    
       data ph /169550.d0,173650.d0,178150.d0,181150.d0,184000.d0,               
      &         184850.d0,186350.d0,190050.d0,194650.d0,197850.d0,               
-     &         199850.d0,206050.d0/                                                       
+     &         199850.d0,206050.d0/
       data fuel/ 22730.d0,33220.d0,27980.d0/                                    
       data perc/      .0d0,  .013d0,3* .01d0, 18*.0d0,0.d0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 
@@ -1109,10 +1109,15 @@ c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
      3          55710.0d0,   56820.0d0,    58190.0d0,  59150.0d0,               
      3          59750.0d0,   61610.d0,     65970d0 ,   69532d0/                    
 c year 1999     2000     2001     2002     2003     2004     2005               
+c 1998 values are the statutory amounts in 290.0671 subd. 1 (Laws 1998
+c c 389 art 6 s 7); inflation adjustment (subd. 7) starts in 1999.
+c Maximum credits (fc0, fc1, fc2) for 1998 are rate times amount.
       data wfc0/                                                                
+     & 4460.0d0,
      & 4540.0d0,4620.0d0,4760.0d0,4960.0d0,4960.0d0,5110.0d0,5230.0d0,          
      1 5390.0d0,5600.0d0,5730.0d0,5980.0d0,5990.0d0,6080.0d0,6220.0d0,          
      1 6380.0d0,                                                                 
+     & 5570.0d0,
      & 5660.0d0,5770.0d0,5950.0d0,6150.0d0,6240.0d0,6390.0d0,6530.0d0,          
      2 6740.0d0,7000.0d0,7160.0d0,7460.0d0,7480.0d0,7590.0d0,7770.0d0,          
      2 7970.0d0/                                                                
@@ -1126,38 +1131,46 @@ c year 2002     2003     2004     2005     2006     2007     2008
      3 25190.0d0,26270.0d0,26310.0d0,28610.0d0,2*30060.0d0/                     
 c year 1999        2000       2001       2002       2003      2004              
       data wfc1 /                                                               
+     a  6680.0d0,
      a  6790.0d0,  6920.0d0,  7140.0d0,  7370.0d0,  7490.0d0, 7660.0d0,         
      a  7830.0d0,  8080.0d0,  8390.0d0,  8580.0d0,  8950.0d0, 8970.0d0,         
      a  9100.0d0,  9320.0d0,  9560.0d0,                                         
+     b 11650.0d0,
      b 11850.0d0, 12060.0d0, 12460.0d0, 12870.0d0, 13080.0d0,13370.0d0,         
      b 13680.0d0, 14100.0d0, 14650.0d0, 14990.0d0, 15630.0d0,15650.0d0,         
      b 15890.0d0, 16270.0d0, 16690.0d0,                                         
+     c 12990.0d0,
      c 13210.0d0, 13450.0d0, 13870.0d0, 14320.0d0, 14560.0d0,14880.0d0,         
      c 15230.0d0, 15700.0d0, 16310.0d0, 16690.0d0, 17400.0d0,17430.0d0,         
      c 17690.0d0, 18120.0d0, 18580.0d0,                                         
+     d 14560.0d0,
      d 14810.0d0, 15080.0d0, 15550.0d0, 16060.0d0, 16320.0d0,16690.0d0,         
      d 17070.0d0, 17600.0d0, 18290.0d0, 18710.0d0, 19510.0d0,2*19540.0d0        
      d,20310.0d0, 20830.0d0/                                                    
       data wfc2 /                                                               
+     a   9390.0d0,
      a   9550.0d0, 9720.0d0, 10020.0d0, 10350.0d0, 10520.0d0, 10760.0d0,        
      a  11000.0d0,11350.0d0, 11790.0d0, 12060.0d0, 12570.0d0, 12600.0d0,        
      a  12780.0d0,13090.0d0, 13430.0d0,                                         
+     b  14350.0d0,
      b  14590.0d0,14860.0d0, 15320.0d0, 15830.0d0, 16100.0d0, 16440.0d0,        
      b  16820.0d0,17350.0d0, 18020.0d0, 18440.0d0, 19220.0d0, 19260.0d0,        
      b  19540.0d0,20020.0d0, 20530.0d0,                                         
+     c  16230.0d0,
      c  16500.0d0,16800.0d0, 17320.0d0, 17890.0d0, 18190.0d0, 18590.0d0,        
      c  19020.0d0,19610.0d0, 20380.0d0, 20840.0d0, 21730.0d0, 21770.0d0,        
      c  22090.0d0,22630.0d0, 23210.0d0,                                         
+     d  17280.0d0,
      d  17570.0d0,17890.0d0, 18450.0d0, 19050.0d0, 19360.0d0, 19800.0d0,        
      d  20250.0d0,20880.0d0, 21700.0d0, 22190.0d0, 23140.0d0, 23180.0d0,        
      d  23530.0d0,24100.0d0, 24720.0d0/                                         
-      data rwfc0 /  .011475d0, 14*.019125d0/                                    
-      data rwfc1 /  .07450d0,  14*.0850d0 ,                                     
-     &              .0850d0 ,  14*.0850d0 ,                                     
-     &              .05130d0,  14*.05730d0/                                     
-      data rwfc2 /  .0880d0, 14*.10d0,                                          
-     &                .20d0, 14*.20d0,                                          
-     &             .09380d0, 14*.1030d0/                                        
+      data rwfc0 / 2*.011475d0, 14*.019125d0/
+      data rwfc1 /  .0680d0, .07450d0,  14*.0850d0 ,
+     &              2*.0850d0 ,  14*.0850d0 ,
+     &              .0477d0, .05130d0,  14*.05730d0/
+      data rwfc2 /  .080d0, .0880d0, 14*.10d0,
+     &              2*.20d0, 14*.20d0,
+     &             .088d0, .09380d0, 14*.1030d0/
 
       dimension wfcmax(2014:2022,0:3),wfcspo(2014:2022,0:3,2)
       dimension wfcr(2014:2022,0:3),wfcpor(2014:2022,0:3)
@@ -1207,20 +1220,25 @@ c wfc phaseout rate (law,nkid)
      3 5*10.82d0,3*10.50d0,10.50d0/
 
       data fc0 /                                                                
+     &        51.1785d0,
      &        52.0d0,  88.0d0,  91.0d0,  94.0d0,  96.0d0,  98.0d0,              
      &       100.0d0, 103.0d0, 107.0d0, 110.0d0, 114.0d0, 115.0d0,              
      &       116.0d0, 119.0d0, 122.0d0/                                         
       data fc1 /                                                                
+     &       454.24d0,
      &       505.0d0, 588.0d0, 607.0d0, 626.0d0, 637.0d0, 651.0d0,              
      &       665.0d0, 687.0d0, 713.0d0, 729.0d0, 761.0d0, 762.0d0,              
      &       774.0d0, 792.0d0, 820.0d0,                                         
+     &       568.14d0,
      &       620.0d0, 706.0d0, 727.0d0, 750.0d0, 762.0d0, 779.0d0,              
      &       797.0d0, 823.0d0, 854.0d0, 874.0d0, 911.0d0, 914.0d0,              
      &       927.0d0, 949.0d0, 973.0d0/                                         
       data fc2 /                                                                
+     &        751.2d0,
      &        840.0d0, 972.0d0,1002.0d0,1035.0d0,1052.0d0,1076.0d0,             
      &       1100.0d0,1135.0d0,1179.0d0,1206.0d0,1257.0d0,1260.0d0,             
      &       1278.0d0,1309.0d0,1343.0d0,                                        
+     &       1127.2d0,
      &       1222.0d0,1360.0d0,1402.0d0,1447.0d0,1472.0d0,1506.0d0,             
      &       1540.0d0,1587.0d0,1651.0d0,1686.0d0,1759.0d0,1762.0d0,             
      &       1788.0d0,1831.0d0,1879.0d0 /                                       
@@ -1941,58 +1959,13 @@ c the Minnesota Working Family Credit
 c 2019+ WFC does not depend of EIC eligiblity                                   
         base(1) = c(37)                                                    
         base(2) = c(2)                                                     
+c 1998-2001: the credit phases out on modified AGI, in the meaning of
+c IRC 32(c) (290.0671 subd. 1a; Laws 1998 c 389 art 6 s 8); from 2002
+c subd. 1a uses AGI (Laws 1Sp2001 c 5 art 10 s 8)
+        if(in(law,1998,2001)) base(2) = eicmagi(d,law)
 c 2020 Cares                                                                    
         if(law.eq.2020) base(2) = base(2) +d(82) - c(78)                
-        if(law.eq.1998) then                                                    
-         if(nkid.lt.1) then                                                     
-          do 95 i = 1,2                                                         
-             workcr(i) = 0.                                                     
-             if (base(i).le.4400.) workcr(i) = 0.012*base(i)                    
-             if(base(i).le.5600.)  workcr(i) = 51.                              
-             if(base(i).lt.10000.)                                              
-     &            workcr(i) = max(0.0d0,51. - .012* (base(i)-5600.))            
-95        continue                                                              
-          if(c(2).le.5570.) then                                           
-             work = workcr(1)                                                   
-          else                                                                  
-             work = min(workcr(1),workcr(2))                                    
-          endif                                                                 
-         endif                                                                  
-         if(nkid.eq.1) then                                                     
-          do 96 i = 1,2                                                         
-             workcr(i) = 0.                                                     
-             if (base(i).lt.6700.) workcr(i) = 0.068*base(i)                    
-             if(base(i).lt.11700.and.base(i).ge.6700) workcr(i) = 454.          
-             if(base(i).lt.13000.and.base(i).ge.11700)                          
-     &           workcr(i) =.086* (base(i)-11700.) + 454.                       
-             if(base(i).lt.14600.and.base(i).ge.13000.) workcr(i) = 568.        
-             if(base(i).lt.26500.and.base(i).ge.14600.)                         
-     &           workcr(i) = 568. - .048*(base(i)-14600.)                       
-96        continue                                                              
-          if(c(2).le.14560.) then                                          
-             work = workcr(1)                                                   
-          else                                                                  
-             work = min(workcr(1),workcr(2))                                    
-          endif                                                                 
-         endif                                                                  
-         if(nkid.gt.1) then                                                     
-          do 97 i = 1,2                                                         
-             workcr(i) = 0.                                                     
-             if (base(i).lt.9400.) workcr(i) = 0.08*base(i)                     
-             if(base(i).lt.14400.and.base(i).ge.9400) workcr(i) = 751.          
-             if(base(i).lt.16200.and.base(i).ge.14400)                          
-     &           workcr(i) =.2* (base(i)-14400.) + 751.                         
-             if(base(i).lt.17300.and.base(i).ge.16200) workcr(i) =1127.         
-             if(base(i).lt.30100.and.base(i).ge.17300)                          
-     &            workcr(i) = 1127. - .088*(base(i)-17300.)                     
-97        continue                                                              
-          if(c(2).le.17280) then                                           
-             work = workcr(1)                                                   
-          else                                                                  
-             work = min(workcr(1),workcr(2))                                    
-          endif                                                                 
-         endif                                                                  
-        else if(in(law,2019,last)) then                                               
+        if(in(law,2019,last)) then
 c 2019+                
 c starting 2023 no kids valid only for ages 19-64.
           law2022=min(law,2022)                                                         
@@ -2062,7 +2035,7 @@ c 2014-2018 The Minnesota Working Family Credit calculation was simplified
             if(mst.ne.2) wbase = w12(law)                                       
             work = max(0.0d0,work - .1082*max(0.0d0,wmax-wbase))                
           endif                                                                 
-        else if(law.ge.1999.and.law.le.2013) then                               
+        else if(law.ge.1998.and.law.le.2013) then
 c Taxpayer with no children                                                     
          if(nkid.lt.1) then                                                     
           wfc00=wfc0(law,2)                                                     
@@ -2081,7 +2054,7 @@ c Taxpayer with no children
      &            * (base(i)-wfc00))                                            
              endif                                                              
 98        continue                                                              
-          if(c(2).le.wfc00) then                                           
+          if(base(2).le.wfc00) then
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2107,7 +2080,7 @@ c Taxpayer with one child
      &   workcr(i) = max(0.0d0,fc1(law,2) - rwfc1(law,3)                        
      &            * (base(i)-wfc11))                                            
 99        continue                                                              
-          if(c(2).le.wfc11) then                                           
+          if(base(2).le.wfc11) then
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2135,7 +2108,7 @@ c Taxpayer with two or more children
      &   workcr(i) = max(0.0d0,fc2(law,2) - rwfc2(law,3)                        
      &                      *(base(i)-wfc22))                                   
 100       continue                                                              
-          if(c(2).le.wfc22)then                                            
+          if(base(2).le.wfc22)then
              work = workcr(1)                                                   
           else                                                                  
              work = min(workcr(1),workcr(2))                                    
@@ -2237,12 +2210,7 @@ c child care credit: refundable
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
 c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
-               ncccr = 0                                                             
-               if(d(207).gt.0) then                                               
-                  ncccr = int(min(d(207),2.0d0))                                  
-               else                                                                  
-                  ncccr = int(min(d(8),2.0d0))                                     
-               endif                                                                 
+               ncccr = min(2,numlt(13,d))
                child = min(d(64),2400.0d0*ncccr,c(205))                                  
                if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
                chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
@@ -2266,7 +2234,8 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
                  chcr=min(alo,max(0.d0,cmax(law,deps)-(.05*over)))
                endif
             elseif(law.ge.2021) then
-               cost = min(d(64), min(d(207),2.d0)*3000.d0)
+               ncccr = min(2,numlt(13,d))
+               cost = min(d(64), ncccr*3000.d0)
                if(int(d(2)).eq.2) then
                   exps = min(cost, c(205), c(206))
                else
@@ -2281,7 +2250,6 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
                frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
                chcr = frac * exps
                if(fagi.gt.cded(law)) then
-                  ncccr=min(2,numlt(13,d))
                   chcrh=max(0d0,600d0*ncccr-.05*over)
                   chcr=min(chcr,chcrh)
                endif
@@ -2412,7 +2380,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision mnitemcap
+      double precision mnitemcap,niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -3016,15 +2984,10 @@ c child care credit: refundable
       deps=int(min(d(8),2.0d0))                                              
       if(deps.gt.0.0d0) then
          cdcy=c(2)
-         cost=0.                                                                
+         ncccr = min(2,numlt(13,d))
+         cost=0.
          if(cdcy.lt.cymax(deps,law)) then
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-             ncccr = 0  
-             if(d(207).gt.0) then                                               
-                 ncccr = int(min(d(207),2.0d0))                                  
-             else                                                                  
-                 ncccr = int(min(d(8),2.0d0))                                     
-             endif                                                                 
              child = min(d(64),3000.0d0*ncccr,c(205))                                  
              if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
              chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
@@ -3033,7 +2996,6 @@ c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of
              child=0
          endif             
          over = max(0.d0,c(2) - cded(law))                               
-c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          if(int(d(2)).eq.2) then
             exps = min(child, c(205), c(206))
          else
@@ -3049,7 +3011,6 @@ c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
          chcr = frac * exps
          if(fagi.gt.cded(law)) then
-            ncccr=min(d(207),2d0)
             chcrh=max(0d0,600d0*ncccr-.05*over)
             chcr=min(chcr,chcrh)
          endif

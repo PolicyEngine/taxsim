@@ -626,7 +626,12 @@ c rate (peic, reic feed the marginal rates and some states' credits).
       inelig=0
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
-      if(d(105).gt.0.and.law.ge.1991) inelig=1
+c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
+c only if also a qualifying child. As in numlt(19,d), assume no
+c student or disability exception without those inputs.
+      if(d(105).gt.0.and.law.ge.1991) then
+         if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
+      endif
       if(sepret.eq.2.and.law.ne.2021) inelig=1
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
@@ -637,7 +642,9 @@ c #161).
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
-      if(disqy.gt.dylim) then
+c Compare cents so the .001 added to dividends in taxsim.for
+c does not push income at the inclusive 32(i) limit over it.
+      if(anint(disqy*100d0).gt.dylim*100d0) then
           inelig=1
           dyeic=1
       else

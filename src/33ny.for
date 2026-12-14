@@ -37,7 +37,8 @@ c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
       a2=anint(c(2))
-      a3=a3a(int(d(7)))
+c A dependent's return (d(7)=0) uses the single threshold.
+      a3=a3a(max(1,int(d(7))))
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return

@@ -1,4 +1,16 @@
-      subroutine mdtax77(d,c,statax,law)                                 
+c Maryland 2018 Ch. 611 waives the federal minimum age for
+c otherwise eligible workers. Retain the upper age limit.
+      double precision function eicmd19(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      eicmd19=c(188)
+      if(d(105).ne.0d0.or.d(3).eq.2d0) eicmd19=0d0
+      if(d(203).eq.0d0.and.d(205).ge.65d0.and.
+     &   (d(2).ne.2d0.or.d(206).ge.65d0)) eicmd19=0d0
+      return
+      end
+
+      subroutine mdtax77(d,c,statax,law)
 c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
 c no source for 2024 stdm,pex just guessed
@@ -21,7 +33,8 @@ c no source for 2024 stdm,pex just guessed
      & eicnr(1998:last)
 c ,refmax(2020:last)                   
       integer sep                                                               
-      logical in,eicunder25
+      common/uisplitc/uisplit
+      logical in,uisplit
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -194,11 +207,30 @@ c Taxable Social Security
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 
-c two-income married couple subraction                                          
+c RELIEF Act (2021 Ch. 39). Assume qualifying UI. Subtract only
+c benefits included in FAGI, after the 2020 federal exclusion.
+      uided=0d0
+      puiex=0d0
+      suiex=0d0
+      if(in(law,2020,2021).and.d(82).gt.0d0) then
+         uilim=filing(mst,75000.,100000.,100000.,75000.)
+         if(d(3).eq.2d0.or.d(105).gt.0d0) uilim=75000d0
+         if(dnint(100d0*c(2))/100d0.le.uilim) then
+            uided=max(0d0,c(78))
+            agi=agi-uided
+c splitagi allocates gross UI, including federally excluded UI.
+c Remove it from both spouses before the two-income subtraction.
+            suiex=d(82)/2d0
+            if(uisplit) suiex=d(180)
+            puiex=d(82)-suiex
+         endif
+      endif
+
+c two-income married couple subtraction
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)                       
       if (mst.eq.2.and.c(2).gt.0.d0) then                                  
         twoear = 0.                                                             
-        call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+        call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
         subtr = d(22) + penexc + chexp + c(79)                          
         twoh = max(0.0d0,agih - .5*subtr)                                       
         twow = max(0.0d0,agiw - .5*subtr)         
@@ -363,59 +395,78 @@ c Tax-General 10-105(a)(3): 2% of IRC 1222(11) net capital gain
 
                                                     
       taxbc = statax
-
-c Tax-General 10-809. Worksheet 21A starts with zero tax for
-c exempt filers. For ordinary single, joint and HOH returns compare
-c gross income before losses with the federal filing threshold
-c (c(177) is the standard deduction before forced itemization).
-      if(in(law,2018,2019).and.d(3).ne.2.and.d(105).eq.0) then
-          gross=c(65)-min(0d0,c(6))-min(0d0,c(8))
-     &         -min(0d0,d(17)+d(211)+d(212)+d(214)+d(215))
-          if(gross.lt.c(177)) taxbc=0d0
-      endif
-
+       
 c Credits
-c Earned Income Credit
-      earncr=0d0
-      eicref=0d0
-      eicno=0d0
+c Earned Income Credit - non-refundable 18A1                                         
+      earncr = 0d0
+      eicref=0
+      eicno=0
       if(law.ge.1987) then
           eicbase=c(59)
-          neic=numlt(19,d)
-          if(law.ge.2018) then
-c Tax-General 10-704 (2018 Ch. 612) waives the minimum age.
-              if(eicunder25(d,1)) eicbase=c(188)
-c d(3) survives HOH recoding. The 2021 separated-spouse
-c exception requires a qualifying child (IRC 32(d)).
-              if(d(3).eq.2.and.(law.lt.2021.or.neic.eq.0))
-     &            eicbase=0d0
+          if(in(law,2019,2020)) eicbase=eicmd19(d,c)
+          eicno = 0.5d0*eicbase
+c 18a1
+      x3=0
+      if(in(law,2020,2021).and.int(d(8)).eq.0.and.mst.eq.1) then
+              x1=taxbc
+              x2=min(530d0,eicbase)
+              eicno=x2
+              if(x1.ge.x2) then 
+                 x3=x1-x2
+              else
+                 x3=x2-x1
+                 eicref=x3
+              endif
+      endif
+c18a
+          if(d(7).eq.2.or.d(8).gt.0) then
+              if(earncr.gt.taxbc) then
+                  ptcr=earncr-taxbc
+                  eicref=min(earncr,taxbc)
+              else
+                  ptcr=0
+                  eicref=taxbc-earncr
+              endif
           endif
-          eicno=0.5d0*eicbase
 
-c Worksheet 18A.1 applies without a qualifying child in 2020.
-c The 2021 booklet sends married couples to 18A and 21A.
-          if(neic.eq.0.and.d(3).ne.2.and.(law.eq.2020.or.
-     &       (law.eq.2021.and.d(7).eq.1))) then
-              eicno=min(530d0,eicbase)
-              eicref=max(0d0,eicno-taxbc)
-          elseif(law.ge.2018) then
-c Worksheet 21A refunds only the excess over pretax Maryland tax.
-              eicref=max(0d0,eicr(law)*eicbase-taxbc)
-          elseif(law.ge.2009) then
-              eicref=eicr(law)*eicbase
-          elseif(law.ge.1998.and.d(8).gt.0d0) then
-              eicref=eicr(law)*eicbase
+c Poverty Level credit since 1997 - nonrefundable                               
+          if(x3.gt.0) then 
+              ptcr = 0.
+              if(law.ge.1997.and.d(105).lt.1.) then                                  
+                  xlin3 = pov1(law)+pov2(law)*(c(68)-1)                              
+                  xlin4 = max(fagi,c(37))                                       
+          if(xlin4.lt.xlin3.and.taxbc.gt.c(59)/2) then 
+                      ptcr = .05*c(37)
+                  endif                               
+              endif
           endif
       endif
 
-c Worksheet 18B. The poverty level credit can only offset tax
-c remaining after the nonrefundable EIC from 18A or 18A.1.
-      ptcr=0d0
-      x3=taxbc-eicno
-      if(law.ge.2018.and.x3.gt.0d0.and.d(105).lt.1) then
-          xlin3=pov1(law)+pov2(law)*(c(68)-1)
-          xlin4=max(fagi,c(37))
-          if(xlin4.lt.xlin3) ptcr=min(x3,.05d0*c(37))
+c refundable Earned Income Credit 21a
+          if(x3.le.0) then 
+              eicref = 0.
+              if(in(law,1998,2008)) then
+                  if(d(8).gt.0d0) eicref=eicr(law)*c(59)
+              else if(in(law,2009,2018)) then
+                  eicref = eicr(law)*c(59)
+              elseif(law.eq.2019) then
+c Worksheets 18A and 21A: only the excess over tax is refundable.
+                  eicref=max(0d0,eicr(law)*eicbase-taxbc)
+              elseif(in(law,2020,2023)) then
+                  if(x3.le.0) then
+                      if(d(8).gt.0.or.d(7).gt.1) then
+                          eicref=max(0d0,eicr(law)*eicbase-taxbc)
+                      else
+                          eicref=ptcr
+                      endif
+              endif
+          elseif(law.ge.2024) then 
+              if(mst.eq.2.or.int(d(8)).gt.0) then
+                  eicref=max(0d0,eicr(law)*c(188))
+              else
+                  eicref=max(0d0,c(188))
+              endif
+          endif
       endif
 
 c Maryland child tax credit worksheet (21c)
@@ -484,14 +535,9 @@ c 2019+ refundadable part of child care credit
         if(c(2).le.fagim) chref = max(0.d0,chcr - taxbc)                   
       endif               
 
-      if(law.ge.2019.and.earncr.gt.0) then 
-         if(d(7).eq.1) rebate=300
-         if(d(7).eq.2) rebate=500
-         rebate=rebatef(rebate,law,2019,2021)
-      else
-         rebate=0.d0
-      endif
-      credno=eldcr+eicno+ptcr
+c The 2019-return RELIEF payment is calculated in priorrebate.
+      rebate=0d0
+      credno=eldcr+eicno
       credref=eicref+chref
       if(law.eq.2021) then 
          credref=credref+chcr
@@ -536,7 +582,7 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(2022:last),eicr(2022:last),
      & eicnr(2022:last)
       integer sep                                                               
-      logical in,povelig,eicunder25
+      logical in,povelig,ageob
       dimension chra(2,2022:last)
       namelist/md21/xitdedpo,stded,deduc,c30,d50,cgtax
      & ,earncr,disqy,pretax,refcr,tanreic,subt,subs,penexc
@@ -786,35 +832,37 @@ c Senior Tax Credit 2022+
 c Earned Income Credit
       povelig=.false.
       eicno=0
-      eicme=c(59)
+      eicme=c(188)
       eicref=0
       if(d(105).lt.1.and.c(179).lt.dy(law)) then 
-c Tax-General 10-704 waives only the federal minimum age.
-         if(eicunder25(d,1)) eicme=c(188)
-         neic=numlt(19,d)
-c A separate filer without a qualifying child cannot claim EIC.
-         if(d(3).eq.2.and.neic.eq.0) eicme=0d0
+c         if(d(205).gt.0.and.d(205).lt.25.and.d(8).eq.0) then
+         ageob=in(int(d(205)),0,25).or.d(205).ge.65
+         if(ageob.and.d(8).eq.0)then
+            eicme=c(188)
+         else
+            eicme=max(0d0,c(59))
+         endif
          povelig=.false.
          eicno=0
          x1=0
          x2=0
          x3=0
 c worksheet 18A
-         if(d(7).eq.2.or.neic.gt.0) then
+         if(d(7).eq.2.or.d(8)-d(209).gt.0) then
             x1=taxbc 
-            x2=eicnr(law)*eicme
+            x2=eicnr(law)*c(59)
             x3=max(0d0,x1-x2)
             if(x3.gt.0) povelig=.true.
             eicno=x2
          endif
 
 c worksheet 18A.1
-         if(d(7).eq.1.and.neic.eq.0) then
+         if(d(7).eq.1.and.d(8).eq.0d0) then
             x1=taxbc
             if(law.le.2022) then
-               x2=min(530d0,eicme)
+               x2=min(530d0,c(188))
             else
-               x2=eicme
+               x2=c(188)
             endif
 c line 3 = tax less EIC. If >= 0 EIC is nonrefundable and filer may
 c qualify for poverty credit; else excess EIC is refundable (issue 1497)
@@ -829,8 +877,8 @@ c qualify for poverty credit; else excess EIC is refundable (issue 1497)
             endif
          endif
 c worksheet 21A
-         if(mst.eq.2.or.neic.gt.0) then
-            x1=eicr(law)*eicme
+         if(mst.eq.2.or.d(8)-d(209).gt.0d0) then 
+            x1=eicr(law)*c(188)
             x2=taxbc
             x3=max(0d0,x1-x2)
             if(x3.gt.0) then 

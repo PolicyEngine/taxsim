@@ -2,6 +2,7 @@
 """Run every test case through a TAXSIM build.
 
 Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
+       Add --inputs-only to run just the input and report checks.
 
 For each tests/cases/<name>.csv it:
   1. compares the output with tests/expected/<name>.csv (the snapshot of the
@@ -34,8 +35,8 @@ def num(r, k):
 def check_federal_year(exe):
     # A positive age1 exercises the age tables before year validation.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
-    for year in (1959, 2026, 2027):
-        batch = header + f"1,{year},0,1,40,1,8,24000,2\n"
+    for year, age in ((1959, 8), (2026, 6), (2026, 8), (2027, 8)):
+        batch = header + f"1,{year},0,1,40,1,{age},24000,2\n"
         result = subprocess.run([exe], input=batch, capture_output=True, text=True)
         if (
             result.returncode != 1
@@ -44,6 +45,37 @@ def check_federal_year(exe):
         ):
             sys.exit(f"Expected a federal year rejection for:\n{batch}"
                      f"{result.stdout}{result.stderr}")
+
+
+def check_options(exe):
+    # Accept the last slot, then stop at the unsupported request.
+    for field, option in (("opt1", 101), ("opt2", 112)):
+        batch = (f"taxsimid,year,state,mstat,page,pwages,{field},{field}v\n"
+                 "1,1960,0,1,40,24000,100,1\n"
+                 f"2,1960,0,1,40,24000,{option},1\n"
+                 "3,1960,0,1,40,24000,0,0\n")
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or f"Unsupported option {field} = {option}" not in " ".join(result.stdout.split())
+            or set(rows(result.stdout)) != {"1"}
+        ):
+            sys.exit(f"Expected an option rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_get(exe):
+    # Ten encoded equals signs let the decoder reach byte 1024. Keep
+    # &idtl= literal for GET detection and put the wages at the very end.
+    fields = ("taxsimid=1&year=2025&state=0&mstat=1&page=40&depx=0"
+              "&swages=0&intrec=0&rentpaid=0&dividend=0")
+    short = fields + "&idtl=5&pwages=24000"
+    prefix = fields.replace("=", "%3D") + "&idtl=5&pwages="
+    full = prefix.ljust(1024 - len("24000"), "+") + "24000"
+    expected = subprocess.check_output([exe], input=short + "\n", text=True)
+    actual = subprocess.check_output([exe], input=full + "\n", text=True)
+    if "Basic Output" not in expected or actual != expected:
+        sys.exit("The 1024-character GET did not reproduce the short report")
 
 
 def check_state_year(exe):
@@ -81,6 +113,15 @@ def check_verbose(exe):
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
+
+    batch = ("year,mstat,page,depx,dep13,dep17,dep18,pwages,idtl\n"
+             "2025,1,40,14,14,14,14,24000,5\n")
+    report = subprocess.check_output([exe], input=batch, text=True)
+    # Ten age slots, but all fourteen dependents count for the credits.
+    expected = ("7. Dependent Ages " + "0 " * 10 + "Birth years " + "2025 " * 10
+                + "8. #deps for CCC/CTC/EIC: 14 14 14")
+    if expected not in " ".join(report.split()) or "Basic Output" not in report:
+        sys.exit(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
 def check_ptc(exe, case):
@@ -213,12 +254,16 @@ def check_eitc(exe):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--update"]
+    args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_federal_year(exe)
+    check_options(exe)
+    check_get(exe)
     check_state_year(exe)
     check_verbose(exe)
+    if "--inputs-only" in sys.argv:
+        return
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

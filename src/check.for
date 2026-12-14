@@ -218,6 +218,14 @@ c        if(x(11)*x(12).ne.0) then
           write(*,*)'TAXSIM: idtl=',idtl, 'is not one of 0,2-6'
           ierr=24
       endif
+c Match the subscript guard in taxsim before truncating to an integer.
+      do ii=39,41,2
+         if(x(ii).ge.ubound(extnd,1)+1) then
+            write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
+     &                 ' = ',x(ii)
+            ierr=25
+         endif
+      enddo
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1
@@ -263,10 +271,12 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
         write(*,1) ' 4. Marital Status:        ',  x(4),mslab(ms)
         write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
-        write(*,7) ' 7. Dependent Ages         ',  
-     &     (int(x(ii)),ii=43,42+int(x(8)))
+c Only age1 through age10 exist, even when dep13 is larger.
+        nages=int(min(x(8),10d0))
+        write(*,7) ' 7. Dependent Ages         ',
+     &     (int(x(ii)),ii=43,42+nages)
         write(*,7) '    Birth years            ',
-     &     (int(x(2)-x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(2)-x(ii)),ii=43,42+nages)
         write(*,7) ' 8. #deps for CCC/CTC/EIC: ',  int(data(207)),
      &     int(data(208)),int(data(203))
         write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)

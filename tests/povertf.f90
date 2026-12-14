@@ -3,22 +3,52 @@
 program test_povertf
   implicit none
   double precision, external :: povertf
-  integer :: people
-  ! 81 FR 4036, including the first household above eight persons.
-  integer, parameter :: hhs2016(9) = [11880, 16020, 20160, 24300, 28440, &
-                                      32580, 36730, 40890, 45050]
+  integer :: year, people
+  double precision :: actual
+  logical :: projecting
+  common /projection_test/ projecting
 
-  do people = 1, size(hhs2016)
-    if (povertf(2016, people - 1) /= hhs2016(people)) error stop '2016 guideline'
+  ! HHS annual guidelines for the contiguous states and DC, households of 1-10.
+  ! https://aspe.hhs.gov/POVERTY/figures-fed-reg.shtml
+  ! 81 FR 4036 (2016) through Federal Register document 2026-00755.
+  ! Sizes 9 and 10 use each notice's increment above eight persons.
+  integer, parameter :: hhs(10, 2016:2026) = reshape([ &
+    11880, 16020, 20160, 24300, 28440, 32580, 36730, 40890, 45050, 49210, & ! 2016
+    12060, 16240, 20420, 24600, 28780, 32960, 37140, 41320, 45500, 49680, & ! 2017
+    12140, 16460, 20780, 25100, 29420, 33740, 38060, 42380, 46700, 51020, & ! 2018
+    12490, 16910, 21330, 25750, 30170, 34590, 39010, 43430, 47850, 52270, & ! 2019
+    12760, 17240, 21720, 26200, 30680, 35160, 39640, 44120, 48600, 53080, & ! 2020
+    12880, 17420, 21960, 26500, 31040, 35580, 40120, 44660, 49200, 53740, & ! 2021
+    13590, 18310, 23030, 27750, 32470, 37190, 41910, 46630, 51350, 56070, & ! 2022
+    14580, 19720, 24860, 30000, 35140, 40280, 45420, 50560, 55700, 60840, & ! 2023
+    15060, 20440, 25820, 31200, 36580, 41960, 47340, 52720, 58100, 63480, & ! 2024
+    15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150, 59650, 65150, & ! 2025
+    15960, 21640, 27320, 33000, 38680, 44360, 50040, 55720, 61400, 67080  & ! 2026
+  ], [10, 11])
+
+  projecting = .false.
+  do year = lbound(hhs, 2), ubound(hhs, 2)
+    do people = 1, size(hhs, 1)
+      actual = povertf(year, people - 1)
+      if (actual /= hhs(people, year)) then
+        print *, 'Year, persons, expected, got', year, people, hhs(people, year), actual
+        error stop 'HHS guideline'
+      end if
+    end do
   end do
-  ! First and last years with uniform increments (2017-02076, 2026-00755).
-  if (povertf(2017, 1) /= 16240) error stop '2017 two persons'
-  if (povertf(2026, 0) /= 15960) error stop '2026 one person'
-  if (povertf(2026, 1) /= 21640) error stop '2026 two persons'
+
+  ! TAXSIM projects the last published amount at 3% annually (src/misc.for).
+  projecting = .true.
+  if (abs(povertf(2027, 0) - 16438.80d0) > 1d-6) error stop '2027 projection'
+  if (abs(povertf(2028, 9) - 71165.172d0) > 1d-6) error stop '2028 projection'
 end program
 
-! The published amounts should never require an inflation projection.
+! Use a non-unit base so the projection must divide by the 2026 index.
 double precision function xndxa(law)
-  integer law
-  error stop 'unexpected projection'
+  implicit none
+  integer :: law
+  logical :: projecting
+  common /projection_test/ projecting
+  if (.not. projecting .or. law < 2026) error stop 'unexpected projection'
+  xndxa = 100d0 * 1.03d0**(law - 2026)
 end function

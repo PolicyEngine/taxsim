@@ -1,4 +1,4 @@
-      subroutine wvtax77(d,c,statax,law)                                  
+      subroutine wvtax77(d,c,statax,law,homestead)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
@@ -335,33 +335,39 @@ c Family Tax Credit is a new credit in 2007
          statax = max(0.d0,statax - famcrd-chcr)
       endif
 
-c 2008+  Homestead Excess Property tax credit (refundable)                      
-      if(law.ge.2008) then                                                      
-         xlin4 = max(0d0,c(2) + d(91) - c(79))                               
+c Homestead excess property tax credit income limit
+      if(law.ge.2008) then
          pagi = pbase(law)+d(8)*pdep(law)                                     
          if(mst.eq.2) pagi = pagi + pdep(law)                                    
-         if(c(2).lt.pagi) then                                                   
-            pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
+         if(c(2).lt.pagi) pcred=homestead
 c Senior citizens refundable credit can't be modeled without more info.
-         endif
       endif                                                                     
       statax = statax - pcred                         
       credit = credit + famcrd + pcred                                          
       return                                                                    
       end                                                                       
       
-      subroutine wvtax(d,c,statax,law)
+      subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/data51/d51
+c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
+c Use the payment saved before tcalc clears itemized deductions.
+c Divide by flate to match the income amounts for projected years.
+      homestead=0d0
+      if(law.eq.2008.or.(law.ge.2009.and.c(70).le.0d0)) then
+         xlin4=max(0d0,c(2)+d(91)-c(79))
+         homestead=min(1000d0,max(0d0,d51/flate-.04d0*xlin4))
+      endif
       if(law.le.2021) then
-         call wvtax77(d,c,statax,law)
+         call wvtax77(d,c,statax,law,homestead)
       else
-         call wvtax22(d,c,statax,law)
+         call wvtax22(d,c,statax,law,homestead)
       endif
       return
       end
 
-      subroutine wvtax22(d,c,statax,law)                                  
+      subroutine wvtax22(d,c,statax,law,homestead)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
@@ -525,13 +531,10 @@ c Family Tax Credit is a new credit in 2007
       endif
       statax = max(0.d0,statax - famcrd-chcr)
          
-c Homestead Excess Property tax credit (refundable)                      
-      xlin4 = max(0d0,c(2) + d(91) - c(79))                               
+c Homestead excess property tax credit income limit
       pagi = pbase(law)+d(8)*pdep(law)                                     
       if(mst.eq.2) pagi = pagi + pdep(law)                                    
-      if(c(2).lt.pagi) then                                                   
-         pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
-      endif
+      if(c(2).lt.pagi) pcred=homestead
 
 c Senior citizens refundable credit can't be modeled without more info      
       if(.false..and.d(9).gt.0d0.and.pcred.gt.0) then 

@@ -47,6 +47,12 @@ jobs:
         run: |
           gfortran -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
           build/test-povertf
+      - name: Check input bounds including rejected requests and verbose reports
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran -O0 -w -fcheck=bounds build/taxsim.f -o build/bounds
+          python3 tests/run.py build/bounds --inputs-only
+          build/bounds < tests/cases/dependent-age-slots.csv
       - name: Check for unset local variables (Linux)
         if: matrix.os == 'ubuntu-latest'
         env:

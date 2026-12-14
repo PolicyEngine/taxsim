@@ -79,6 +79,41 @@ qualifying children from older dependents included in `dep18`. The
 estimate leaves the raw counts unchanged for formulas that read them
 directly.
 
+`state` uses SOI codes and `statefip` uses state FIPS codes. Both must be
+integers and default to zero. A `state` outside −1 to 51 stops the run.
+Output uses SOI codes.
+
+- With `state=0`, an assigned FIPS code from 1 to 56 selects the state.
+  Wyoming (`statefip=56`) appears as `state=51`. Zero, unassigned codes
+  within 1–56 and IPUMS codes 57–86 (including Puerto Rico, 72) give no
+  state. Values below 0 or above 86 stop the run.
+- With `state` from 1 to 51, any `statefip` from 1 to 56 must map to that
+  state. All agreeing pairs work, including California (5/6), Michigan
+  (23/26) and Wyoming (51/56). A mismatch or an unassigned code in that
+  range stops the run. TAXSIM ignores other FIPS values, so `state=5`
+  with `statefip=87` still selects California.
+- `state=-1` requests all 51 jurisdictions. Any FIPS code from 1 to 56
+  conflicts with that request and stops the run. Other FIPS values are
+  ignored.
+
+Before 1977, only `state=0` with `statefip=0` or 57–86 is allowed.
+
+`fica` includes employee and employer payroll taxes, self-employment tax
+and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times
+the change in unrounded `fica` divided by the increase in the item selected
+by `mtr`. The increase defaults to $0.01. A nonzero option 52 sets it in
+dollars. CSV uses this increase for all three rates. The verbose report
+(`idtl=5`) uses it for `ficar` and uses $1 for `frate`, `srate` and the
+side-by-side calculations. Option 30 skips the increase and leaves all
+three rates at zero.
+
+For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
+self-employment income and `70` selects long-term capital gains. With `mtr=11`,
+the entire increase goes to the primary taxpayer unless the return is joint
+(`mstat=2`). On joint returns, TAXSIM splits the increase in proportion to
+each spouse's wages, or equally if total wages are zero. For example, a
+$100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
+
 ## Updating from a new taxsim.f
 
 ```bash

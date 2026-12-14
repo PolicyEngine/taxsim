@@ -2,6 +2,7 @@
 """Run every test case through a TAXSIM build.
 
 Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
+       Add --inputs-only to run just the input and report checks.
 
 For each tests/cases/<name>.csv it:
   1. compares the output with tests/expected/<name>.csv (the snapshot of the
@@ -31,6 +32,52 @@ def num(r, k):
         return float("nan")
 
 
+def check_federal_year(exe):
+    # A positive age1 exercises the age tables before year validation.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for year, age in ((1959, 8), (2026, 6), (2026, 8), (2027, 8)):
+        batch = header + f"1,{year},0,1,40,1,{age},24000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or "Federal tax calculator available" not in result.stdout
+            or rows(result.stdout)
+        ):
+            sys.exit(f"Expected a federal year rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_options(exe):
+    # Accept the last slot, then stop at the unsupported request.
+    for field, option in (("opt1", 101), ("opt2", 112)):
+        batch = (f"taxsimid,year,state,mstat,page,pwages,{field},{field}v\n"
+                 "1,1960,0,1,40,24000,100,1\n"
+                 f"2,1960,0,1,40,24000,{option},1\n"
+                 "3,1960,0,1,40,24000,0,0\n")
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or f"Unsupported option {field} = {option}" not in " ".join(result.stdout.split())
+            or set(rows(result.stdout)) != {"1"}
+        ):
+            sys.exit(f"Expected an option rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_get(exe):
+    # Ten encoded equals signs let the decoder reach byte 1024. Keep
+    # &idtl= literal for GET detection and put the wages at the very end.
+    fields = ("taxsimid=1&year=2025&state=0&mstat=1&page=40&depx=0"
+              "&swages=0&intrec=0&rentpaid=0&dividend=0")
+    short = fields + "&idtl=5&pwages=24000"
+    prefix = fields.replace("=", "%3D") + "&idtl=5&pwages="
+    full = prefix.ljust(1024 - len("24000"), "+") + "24000"
+    expected = subprocess.check_output([exe], input=short + "\n", text=True)
+    actual = subprocess.check_output([exe], input=full + "\n", text=True)
+    if "Basic Output" not in expected or actual != expected:
+        sys.exit("The 1024-character GET did not reproduce the short report")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -40,6 +87,7 @@ def check_state_year(exe):
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
+        "2,1976,0,1,40,90000,2,56,0,0",
         "2,1976,5,1,40,90000,2,0,51,4",
         "2,1976,5,1,40,90000,2,0,91,0.5",
         "2,1976,5,1,40,90000,2,0,0,0",
@@ -82,16 +130,118 @@ def check_dependent_counts(exe):
             sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
 
 
+def check_statefip(exe):
+    # A conflict stops the run even when both codes name valid states.
+    header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
+    invalid = "is not a valid FIPS state code"
+    for state, fips, message in (
+        (5, 26, "State and statefip disagree"),
+        (5, 56, "State and statefip disagree"),
+        (5, 3, "State and statefip disagree"),
+        (0, 1.5, "State code must be integer"),
+        (0, -1, invalid),
+        (0, 87, invalid),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
+            sys.exit(f"Expected a state code rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+    # A nonzero state must match FIPS 1-56 and wins outside that range.
+    for state, fips, expected in (
+        (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),
+        (0, 56, 51), (51, 56, 51), (5, 6, 5), (23, 26, 23),
+        (5, -1, 5), (5, 87, 5),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        got = [float(r["state"]) for r in rows(result.stdout).values()]
+        if result.returncode != 0 or got != [expected]:
+            sys.exit(f"Expected state {expected} for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_all_state_ficar(exe):
+    # All states share one taxsimid, so rows() would keep only the last.
+    request = ("year,state,mstat,pwages,swages,mtr,idtl\n"
+               "2024,-1,2,180000,60000,11,2\n")
+    out = subprocess.check_output([exe], input=request, text=True)
+    rates = [(int(r["state"]), r["ficar"]) for r in csv.DictReader(io.StringIO(out))]
+    # The taxpayer's 75% share faces 2.90% and the spouse's 25% faces 15.30%.
+    if rates != [(state, "6.00") for state in range(1, 52)]:
+        sys.exit(f"Expected 6.00% FICA in all 51 states, got {rates}")
+
+
+def verbose_rates(report):
+    labels = ("7. Federal Marginal Rate", "8. State Marginal Rate",
+              "9. FICA Marginal Rate", "FICA (selected mtr)")
+    return [line.split()[-1] for line in report.splitlines()
+            if line.strip().startswith(labels)]
+
+
+def check_combined_wages(exe):
+    # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
+    # base after $92,350 of net earnings. Only a joint return puts
+    # another $25,000 under the spouse's cap. Medicare covers all $50,000.
+    header = "year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,idtl\n"
+    for mstat in (1, 2, 3, 6, 8, 33, 66):
+        request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
+        out = subprocess.check_output([exe], input=request + "2\n", text=True)
+        report = subprocess.check_output([exe], input=request + "5\n", text=True)
+        rate = "12.68" if mstat == 2 else "6.48"
+        csv_rates = [r["ficar"] for r in csv.DictReader(io.StringIO(out))]
+        verbose = verbose_rates(report)[2:]
+        if csv_rates != [rate] or verbose != [rate, rate]:
+            sys.exit(f"Expected {rate}% FICA for mstat={mstat}, "
+                     f"got CSV {csv_rates} and verbose {verbose}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
-    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
-    michigan = "1,2021,23,1,40,0,2,56\n"
-    for mstat in (0, 1):
-        request = f"2,2024,5,{mstat},40,90000,5,0\n"
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v\n"
+    michigan = "1,2021,23,1,40,0,2,56,0,0\n"
+    for request, federal, state, fica in (
+        ("2,2024,5,0,40,90000,5,0,0,0\n", "0.00", "0.00", "0.00"),
+        ("2,2024,5,1,40,90000,5,0,0,0\n", "22.00", "9.30", "15.30"),
+        # ficar.csv row 16 crosses the $168,600 wage base halfway.
+        ("16,2024,0,1,0,168550,5,85,52,100\n", "24.00", "0.00", "9.10"),
+        # Cross federal and California brackets. Only FICA uses the full
+        # increase in verbose mode, so the income rates stay at their +$1 values.
+        ("3,2024,5,1,40,50000,5,85,52,150000\n", "12.00", "6.00", "12.70"),
+    ):
         alone = subprocess.check_output([exe], input=header + request, text=True)
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
+        rates = verbose_rates(alone)
+        expected = [federal, state, fica, fica]
+        if rates != expected:
+            sys.exit(f"Expected verbose rates {expected}, got {rates} for {request}")
+
+    # The default cent stays below the 2024 wage base. The $1 detail
+    # crosses it halfway, unless option 30 suppresses the marginal pass.
+    for options, federal, rate, agi, fica in (
+        ("0,0", "24.00", "15.30", "168600.50", "25795.81"),
+        ("52,1", "24.00", "9.10", "168600.50", "25795.81"),
+        ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
+    ):
+        request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
+        report = subprocess.check_output([exe], input=header + request, text=True)
+        rates = verbose_rates(report)
+        detail = [line.split()[-2:] for line in report.splitlines()
+                  if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
+        expected = [["168599.50", agi], ["25795.72", fica]]
+        if rates != [federal, "0.00", rate, rate] or detail != expected:
+            sys.exit(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
+
+    batch = ("year,mstat,page,depx,dep13,dep17,dep18,pwages,idtl\n"
+             "2025,1,40,14,14,14,14,24000,5\n")
+    report = subprocess.check_output([exe], input=batch, text=True)
+    # Ten age slots, but all fourteen dependents count for the credits.
+    expected = ("7. Dependent Ages " + "0 " * 10 + "Birth years " + "2025 " * 10
+                + "8. #deps for CCC/CTC/EIC: 14 14 14")
+    if expected not in " ".join(report.split()) or "Basic Output" not in report:
+        sys.exit(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
 def check_ptc(exe, case):
@@ -224,12 +374,20 @@ def check_eitc(exe):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--update"]
+    args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
+    check_federal_year(exe)
+    check_options(exe)
+    check_get(exe)
     check_state_year(exe)
     check_dependent_counts(exe)
+    check_statefip(exe)
+    check_all_state_ficar(exe)
     check_verbose(exe)
+    check_combined_wages(exe)
+    if "--inputs-only" in sys.argv:
+        return
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

@@ -19,6 +19,33 @@ import csv, glob, io, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_actc_rates(exe):
+    # Only idtl=5 prints the decomposition. Compare it to the $1 wage
+    # difference in the same report, away from $1,000 phaseout steps.
+    for columns, three, one in (
+        ("age1,age2,age3", "5,8,12", "5,0,0"),
+        ("dep13,dep17,dep18,dep6", "3,3,3,1", "1,1,1,1"),
+    ):
+        header = ("taxsimid,year,state,mstat,page,sage,pwages,pensions,"
+                  f"otheritem,depx,{columns},idtl,opt1,opt1v\n")
+        for case, actc, total in (
+            (f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12),
+            (f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65),
+            (f"2023,0,1,45,0,20000,180500,200500,1,{one}", 0, 0),
+            (f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15),
+            (f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12),
+        ):
+            batch = header + f"1,{case},5,88,1\n"
+            out = subprocess.check_output([exe], input=batch, text=True)
+            for label, expected in (("7. Federal Marginal Rate", total),
+                                    ("Refundable Part of CTC", actc),
+                                    ("Total Marginal Rate", total)):
+                values = [float(line.split()[-1]) for line in out.splitlines()
+                          if line.strip().startswith(label + ":")]
+                if values != [expected]:
+                    sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+
+
 def rows(text):
     lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
     return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
@@ -36,6 +63,7 @@ def main():
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     changed, agree, total = [], 0, 0
+    check_actc_rates(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout

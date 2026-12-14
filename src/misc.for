@@ -610,6 +610,11 @@ c Phaseout
          if(earncr.gt.0) then                                                
               peic = 1.                                                         
               reic = rtlw*c(91)
+c High AGI can exhaust the EIC even at low wages. Its phase-in
+c rate then contributes neither to Part II-B nor to total tax.
+         else if(eicpo.ge.crm) then
+              peic = 0d0
+              reic = 0d0
          endif                                                               
       endif
       reic=reic*100                                                          

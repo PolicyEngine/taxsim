@@ -1917,9 +1917,10 @@ c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
          if(lawyr.le.2017) then                                                  
 c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
-            chcr1 = min(ctcred-chcred,tenpct)
-            if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
-            chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
+            xl5 = ctcred-chcred
+            chcr1 = min(xl5,tenpct)
+            if(ideps.gt.2.and.tenpct.lt.xl5) then
+               chcr1=min(xl5,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
          else
 c Schedule 8812: cap the unused credit after phaseout per child
@@ -1942,18 +1943,24 @@ c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
          raddcr = 0.                                                             
          chcr1 = (1 - extnd(15))*chcr1
          if(chcr1.gt.0) then                                                     
-            if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then                        
+c If the refund uses the entire phased-down balance, another
+c dollar of wages shifts credit from refundable to nonrefundable.
+            if(chcr1.eq.ctcred-chcred.and.chcred.gt.0) then
                raddcr = rgrate                                                       
                if(lawyr.ge.2000.and.almtax.gt.0.and.ralm.gt.0)raddcr = ralm         
                if(chcred.eq.xlin10)  raddcr = raddcr + rchild
                zz=ideps*chcmax                        
                if(pcht.eq.1.or.(precrd.lt.zz.and.agi.gt.cphase))           
      &            raddcr = raddcr + 5.                                                  
-            else if(chcr1.lt.precrd-chcred) then                                   
-                raddcr = - eapct(lawyr)*100                                           
-            else if(chcr1.eq.ssmtax-earncr) then                                   
-                raddcr = -7.65 - reic                                                 
-                if(lawyr.eq.2011.or.lawyr.eq.2012) raddcr = -5.65 - reic              
+c At the per-child cap the refund is flat. Below it, use the
+c earnings rate or the Part II-B payroll tax rate, as applicable.
+            else if(chcr1.lt.xl5) then
+               if(chcr1.eq.tenpct) then
+                  raddcr = -eapct(lawyr)*100
+               else if(chcr1.eq.ssmtax-earncr) then
+                  raddcr = -7.65 - reic
+                  if(in(lawyr,2011,2012)) raddcr = -5.65 - reic
+               endif
             endif                                                                  
             paddcr = 1                                                             
             rate=rate+raddcr                                                       
@@ -2072,8 +2079,8 @@ c the investment income to be deducted
       if(crdlst.gt.0.or.                                                        
      & (lawyr.le.1999.and.precrd.gt.0.and.                                      
      &   precrd+chcr+elder+edcred+d(34).ge.taxbc).or.                        
-     & (lawyr.ge.2000.and.lawyr.ne.2021.and.precrd.gt.0.and.                    
-     &   precrd+chcr+elder+edcred+d(34).ge.taxbca).or.                       
+     & (lawyr.ge.2000.and.lawyr.ne.2021.and.ctcred.gt.0.and.
+     &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
          if(lawyr.ge.2000) credit = taxbca                                      

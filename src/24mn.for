@@ -939,47 +939,50 @@ c xyz table for years 1991-1998
       stop
       end   
 
-c Option 79 shifts only the Minnesota year. Separate gross Schedule A
-c into items other than SALT, full SALT and its property component
-c using the federal year. Through 2017 c(215) covers income or sales
-c tax alone. From 2018 c(215) includes property under the federal
-c cap, and c(217) holds the full amount before the cap.
-      subroutine mnsalt(d,c,other,salt,prop)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      prop = d(51)+d(54)
-      other = c(30)-c(215)
-      if(int(d(101)).lt.2018) then
-         other = other-prop
-         salt = c(215)+prop
-      else
-         salt = c(217)
-      endif
-      end
-
-c M1SA limitation worksheet, 290.0122 subd. 2(d). Exclude medical
-c expenses, investment interest and casualty or gambling losses.
-      double precision function mnitemcap(data,c,base,iskip)
+c M1SA starts with gross items before the federal limitation.
+c Option 79 shifts only Minnesota's year. Use the federal year
+c and option 49 omission to identify the amounts on Schedule A.
+      subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded)
       implicit double precision(a-h,o-z)
       dimension data(255),c(255),d(255)
       double precision medical
-c Match nlaw's option 49 omission when reconstructing expenses.
       d = data
       if(iskip.gt.0) d(iskip) = 0d0
-      medical = c(20)
-c Law24 clears c(20) on a federal standard return, but c(30)
-c still includes the medical amount above the 10% floor.
-      if(int(data(101)).ge.2024.and.c(26).eq.0d0) then
-         medical = max(0d0,d(47)+d(48)+d(49)-.1*max(0d0,c(2)))
+      ifed = int(data(101))
+c Minnesota allows original real and personal property tax.
+c Through 1986 Schedule A includes both income and sales tax.
+c From 1987 c(215) holds the tax deducted, including property
+c from 2018, when c(217) gives the total before the SALT cap.
+      prop = data(51)+data(54)
+      fedprop = d(51)+d(54)
+      tax = c(215)
+      if(ifed.le.1986) tax = d(50)+d(52)
+      if(ifed.lt.2018) then
+         other = c(30)-tax-fedprop
+         salt = tax+prop
+      else
+         other = c(30)-tax
+         salt = c(217)+(prop-fedprop)
       endif
+c M1SA lines 1-4 and 290.0122 subd. 6 use a 10% floor. The
+c federal medical amount in c(30) survives in c(230) even when
+c the federal standard deduction clears c(20) from 1987 on.
+      medical = c(20)
+      if(ifed.ge.1987) medical = c(230)
+      if(law.ge.2018) then
+         other = other-medical
+         medical = max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,c(2)))
+         other = other+medical
+      endif
+c Exclude medical expenses, investment interest and casualty
+c or gambling losses from the 80% limit (290.0122 subd. 2(d)).
       casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
       excluded = medical+d(53)+casu+d(57)+d(168)
-      mnitemcap = .8d0*max(0d0,base-excluded)
       end
 
       subroutine mntax77(d,c,statax,law)
       implicit double precision (A-H,O-Z)                                       
-      double precision mnitemcap,niit
+      double precision niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -1657,7 +1660,8 @@ c 290.0123 subd. 5: halve the AGI bands for separate returns.
          stded=stded-stdpo
       endif
 c  Itemized Deductions                                                          
-      if(law.ge.2013) call mnsalt(d,c,other,salt,prop)
+      if(law.ge.2013) call mnitems(d,c,law,int(extnd(49)),
+     &                             other,salt,prop,excluded)
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1675,7 +1679,7 @@ c property in the deduction. The max with stded applies the cap.
        dedlim = ph(law)
        if(int(d(2)).eq.6) dedlim = dedlim/2
        dlim1 = .03d0*max(0d0,c(2)-dedlim)
-       dlim2 = mnitemcap(d,c,other+salt,int(extnd(49)))
+       dlim2 = .8d0*max(0d0,other+salt-excluded)
        xitded = max(0d0,other+prop-min(dlim1,dlim2))
       else if(law.eq.2018) then
 c 2018 M1SA: line 26 counts all state and local taxes. Line 27 adds
@@ -1695,7 +1699,7 @@ c income or sales tax.
       dedphs=0d0
 c itemized deduction limitation
       if(law.ge.2018) then
-         dedphs=mnitemcap(d,c,xbase,int(extnd(49)))
+         dedphs=.8d0*max(0d0,xbase-excluded)
          dedlim=dedlima(law)/sepx
       endif
       if(in(law,2018,2022)) then
@@ -1778,7 +1782,7 @@ c Schedule M1M -- adiitions and subtractions to taxable income
       taxinc = taxinc - subrac + add
 c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
 c deductions and exemptions are computed above (Laws 2014, ch. 150,
-c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, retroactive to 2013).
+c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, effective 2013).
       if(law.ge.2011.and.law.le.2012) then
 c line 1 of 2011-2013 Schedule M1M                                              
 c If you took standard deduction on your federal return and                     
@@ -2380,7 +2384,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision mnitemcap,niit
+      double precision niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2766,10 +2770,10 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
 c  Itemized Deductions                                                          
 c 290.0122 subd. 3: real and personal property tax up to $10,000
 c ($5,000 separate), no income or sales tax.
-      call mnsalt(d,c,other,salt,prop)
+      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,excluded)
       xitded = max(0d0,other+min(10000d0/sep,prop))
 c itemized deduction limitation
-      dedphs=mnitemcap(d,c,xitded,int(extnd(49)))
+      dedphs=.8d0*max(0d0,xitded-excluded)
       if(c(2).le.dedb(law)) then
 c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedlim=dedlima(law)/sep

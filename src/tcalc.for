@@ -20,6 +20,7 @@ c nlaw has refreshed c even when no state calculation runs.
       d51=d(51)
 
 c Optimal choice, default
+c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 
 c try compulsory itemize
          ds=d
@@ -27,6 +28,7 @@ c try compulsory itemize
          call tcalc2(ds,lawyr)
          citm=c
          stitm=st
+         taxitm=citm(1)+citm(74)
 c try compulsory std
          ds=d
          ds(50:63)=0
@@ -36,7 +38,6 @@ c try compulsory std
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
-         taxitm=citm(1)+citm(74)
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))

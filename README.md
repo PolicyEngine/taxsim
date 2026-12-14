@@ -119,6 +119,25 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+By default, TAXSIM compares the standard and itemized deductions and
+keeps the lower combined federal and state income tax. For each choice
+it runs at least two passes and stops early only when federal income tax,
+state income tax and the state tax deduction all match the previous
+pass exactly. The default marginal rates use a one-cent wage increase,
+so a $0.000001 tax error can shift a rate by 0.01 percentage points.
+
+At 20 passes TAXSIM keeps the last result for that choice. To allow for
+floating-point roundoff, it warns on stderr (Fortran unit 0) if any of
+the three amounts still changes by $0.00000001 or more between passes
+19 and 20. The warning identifies the record number, `taxsimid`,
+year and state. It appears once per record, even if both choices or a
+marginal rate calculation reach the limit. CSV output stays on stdout.
+
+Set option 91 to a positive integer for a fixed number of passes without
+early stopping or the 20-pass limit. For example, `opt1=91` and `opt1v=3`
+reproduce the old three-pass calculation. Option 30 still forces one pass
+when set to 1 or higher.
+
 ## Updating from a new taxsim.f
 
 ```bash

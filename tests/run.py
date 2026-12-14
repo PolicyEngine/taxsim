@@ -373,6 +373,39 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_deduction_limit(exe):
+    # Force Oklahoma's naive election (51=3). Repeat the ID around a
+    # fixed run to check that warnings are once per record, not per ID.
+    # California nearly settles before alternating across a whole dollar.
+    # Minnesota's last bits affect srate rounding but should not warn.
+    batch = (
+        "taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,opt2,opt2v\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,91,20\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,91,20\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,0,0\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,91,20\n"
+    )
+    result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
+    lines = result.stdout.splitlines()
+    warning = "TAXSIM warning: no convergence after 20 passes for record "
+    if (
+        len(lines) != 8
+        or set(rows(result.stdout)) != {"5546", "4", "5012"}
+        or not (lines[1] == lines[2] == lines[3])
+        or lines[4] != lines[5]
+        or lines[6] != lines[7]
+        or result.stderr.splitlines() != [
+            warning + "1 taxsimid=5546. year=1992 state=37",
+            warning + "3 taxsimid=5546. year=1992 state=37",
+            warning + "4 taxsimid=4. year=2020 state=5",
+        ]
+    ):
+        sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
     update = "--update" in sys.argv
@@ -389,6 +422,7 @@ def main():
     if "--inputs-only" in sys.argv:
         return
     check_eitc(exe)
+    check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)

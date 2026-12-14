@@ -40,6 +40,18 @@ c try compulsory std
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
+c 2018 M1SA instructions, p. 2: Minnesota can itemize with the
+c federal standard deduction. Let federal choose with expenses
+c intact. On ties keep the original choice below.
+         if(int(abs(d(6))).eq.24.and.
+     &      lawyr+int(extnd(79)).ge.2018) then
+            ds=d
+            call tcalc2(ds,lawyr)
+            if(c(1)+c(74).lt.min(taxstd,taxitm)) then
+               specitem=.false.
+               return
+            endif
+         endif
          if(taxstd.le.taxitm) then 
            c=cstd
            st=ststd

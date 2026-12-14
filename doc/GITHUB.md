@@ -31,8 +31,8 @@ git pull
 git switch -c fix-ny-2026-rates
 
 # 3. Edit the files in src/  (for example src/33ny.for)
-#    A new subroutine or function also needs a row in tools/units.tsv:
-#    its name, a tab and the file it is in. CI fails without it.
+#    A new external routine also needs a row in tools/units.tsv.
+#    Give its name, a tab and the file it is in. CI fails without it.
 
 # 4. Build and test
 tools/build.sh            # makes build/taxsim
@@ -142,6 +142,19 @@ git diff --quiet HEAD -- src &&
 The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
 `tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above and
 include any map changes in the same commit.
+
+### What the round trip checks
+
+An identical joined file can still have different boundaries. For example,
+splitting `main` at `457a945` with the map from PR #217 moved two blank lines
+from `31nj77.for` to `32nm.for` and one from `taxsim.for` to `tcalc.for`.
+The joined bytes were identical, and a second split matched all 161 files
+from the first pass.
+
+On 2026-12-14 we checked 24 other open PRs. With each branch's extra rows
+added to that map, 8 preserved the joined bytes and 16 lacked at least one
+mapped routine. With a map built from each branch's own definitions, all 24
+preserved the joined bytes. None reproduced every original file byte for byte.
 
 ## Useful commands
 

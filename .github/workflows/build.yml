@@ -41,7 +41,9 @@ jobs:
         run: tools/build.sh build/${{ matrix.name }}
       - name: Test (Linux is the reference platform)
         if: matrix.os == 'ubuntu-latest'
-        run: python3 tests/run.py build/${{ matrix.name }}
+        run: |
+          python3 tests/test_runner.py
+          python3 tests/run.py build/${{ matrix.name }}
       - name: Check for unset local variables (Linux)
         if: matrix.os == 'ubuntu-latest'
         env:

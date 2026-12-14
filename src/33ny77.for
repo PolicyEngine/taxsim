@@ -661,24 +661,19 @@ c Itemized Deductions
         if(law.le.1990) then                                                    
            xitded = max(0.d0,c(24) - d(50))                             
         else                                                                    
-c Tax Law 615(c)(1) excludes income tax and, from 2010, elected
-c sales tax. Before 2018 property taxes are separate in c(30).
-           sttax = d(50)
-           if(law.ge.2010) sttax = c(215)
-c IT-201-D lines 8-10: prorate for the federal limitation.
-           xitded = max(0.d0,
-     &     (c(30) - sttax)*c(24)/c(30))
+c IT-201-D lines 8-10 prorate the subtraction for the federal
+c limitation. Tax Law 615(c)(1) excludes sales tax from 2010.
+           base = c(30)-d(50)
+           if(law.ge.2010) call nysalt(d,c,base,sttax)
+           xitded = max(0d0,base*c(24)/c(30))
         endif                                                                   
       endif                                                                     
       if(law.ge.2018) then                                                      
 c 2018+ itemized deductions                                                     
          stmisc = max(0.0d0,d(63)-.02*agix)                                  
          edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
-c IT-196 line 41(A) excludes line 5 income or general sales tax.
-c Replace the federal SALT in c(30) with uncapped property taxes.
-         sttax = c(215)        ! Tax Law 615(a), (c)(1)
-         stat = d(51)+d(54)    ! IT-196 lines 6 and 7
-         xitded = c(30)-c(20)+edical+stat+stmisc-sttax
+         call nysalt(d,c,base,sttax)
+         xitded = base-c(20)+edical+stmisc
 c 2018+ limitation                                                              
          if(mst.eq.1) then                                                      
             phase = phites(law)                                                 

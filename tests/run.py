@@ -85,10 +85,61 @@ def rejection(exe, batch, message, control=None):
         raise ValueError(f"Unexpected output before rejection: {prefix}")
 
 
-def check_report(exe, batch, checks):
+def validate_report(out, tid, year, state):
+    # Input Data echoes the ID too. Validate the calculation itself, through
+    # the final two F12.2 rates. Debug dumps can follow them (src/out.for).
+    parts = out.split("Basic Output:")
+    if len(parts) != 2:
+        raise ValueError("Missing or duplicate verbose report")
+    lines = [" ".join(line.split()) for line in parts[1].splitlines() if line.strip()]
+    if (len(lines) < 3 or lines[0] != f"1. Record ID: {tid}."
+            or lines[1] != f"2. Year: {year}"
+            or (state and not lines[2].startswith(f"3. State (SOI code): {state} "))
+            or (not state and lines[2] != "State not specified")):
+        raise ValueError(f"Expected verbose report for ID {tid}, year {year}, state {state}")
+
+    # Field 23 has no period. The state and later-law sections are conditional.
+    expected = list(range(4, 41 if state else 30))
+    if year > 2018:
+        expected.append(42)
+    if year >= 2013:
+        expected.extend((43, 44))
+    if year in (2020, 2021):
+        expected.append(45)
+    fields = []
+    for line in lines[3:]:
+        if line == "Decomposition of Federal Marginal Rate":
+            break
+        match = re.match(r"([0-9]{1,2})\.? ", line)
+        if match:
+            field = int(match[1])
+            fields.append(field)
+            for value in line.split()[-(2 if field >= 10 else 1):]:
+                number(value)
+    else:
+        raise ValueError("Missing verbose rate decomposition")
+    if fields != expected:
+        raise ValueError(f"Incomplete verbose calculation for ID {tid}: fields {fields}")
+    rates = [line for line in lines if line.startswith(("Total Marginal Rate:", "FICA (selected mtr):"))]
+    if (len(rates) != 2
+            or not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", rates[0])
+            or not re.fullmatch(r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}", rates[1])):
+        raise ValueError("Incomplete verbose final rates")
+
+
+def report_for(exe, batch):
+    row = next(csv.DictReader(io.StringIO(batch)))
     out = run(exe, batch)
+    # F20.0 rounds the special -1.5 diagnostic ID to -2.
+    validate_report(out, round(number(row.get("taxsimid", "0"))),
+                    integer(row["year"]), integer(row.get("state", "0")))
+    return out
+
+
+def check_report(exe, batch, checks):
+    out = report_for(exe, batch)
     for label, index, expected in checks:
-        values = [float(line.split()[index]) for line in out.splitlines()
+        values = [number(line.split()[index]) for line in out.splitlines()
                   if line.strip().startswith(label)]
         if values != [expected]:
             raise ValueError(f"Expected {label} {expected}, got {values} for:\n{batch}")
@@ -286,7 +337,7 @@ def check_actc_amt(exe):
         ])
         # ID -1.5 dumps c(93) to three decimals. The normal +$1
         # column rounds the QBI example's $253.792 to $253.79.
-        higher = run(exe, request(wages + 1))
+        higher = report_for(exe, request(wages + 1))
         base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
         difference = round(100 * (base - extra), 2)
         if (base, difference) != (refund, rate):
@@ -401,7 +452,8 @@ def check_get(exe):
     full = prefix.ljust(1024 - len("24000"), "+") + "24000"
     expected = run(exe, short + "\n")
     actual = run(exe, full + "\n")
-    if "Basic Output" not in expected or actual != expected:
+    validate_report(expected, 1, 2025, 0)
+    if actual != expected:
         raise ValueError("The 1024-character GET did not reproduce the short report")
 
 
@@ -484,7 +536,7 @@ def check_credit_counts(exe):
                        pwages=wages, depx=len(ages), idtl=detail, **extras, **columns)
             batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
             if detail == 5:
-                out = run(exe, batch)
+                out = report_for(exe, batch)
                 # The verbose report shows the base and the +$1 trial.
                 actual = next((float(line.split()[-2]) for line in out.splitlines()
                                if line.strip().startswith(field)), None)
@@ -722,7 +774,7 @@ def check_combined_wages(exe):
     for mstat in (1, 2, 3, 6, 8, 33, 66):
         request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
         out = run_csv(exe, request + "2\n")
-        report = run(exe, request + "5\n")
+        report = report_for(exe, request + "5\n")
         rate = "12.68" if mstat == 2 else "6.48"
         csv_rates = [r["ficar"] for r in out.values()]
         verbose = verbose_rates(report)[2:]
@@ -744,9 +796,9 @@ def check_verbose(exe):
         # increase in verbose mode, so the income rates stay at their +$1 values.
         ("3,2024,5,1,40,50000,5,85,52,150000\n", "12.00", "6.00", "12.70"),
     ):
-        alone = run(exe, header + request)
+        alone = report_for(exe, header + request)
         after = run(exe, header + michigan + request)
-        if "Basic Output" not in alone or not after.endswith(alone):
+        if not after.endswith(alone):
             raise ValueError(f"Verbose report changed after Michigan for {request}")
         validated(after.removesuffix(alone), *layout(header + michigan))
         rates = verbose_rates(alone)
@@ -762,7 +814,7 @@ def check_verbose(exe):
         ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
     ):
         request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
-        report = run(exe, header + request)
+        report = report_for(exe, header + request)
         rates = verbose_rates(report)
         detail = [line.split()[-2:] for line in report.splitlines()
                   if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
@@ -772,11 +824,11 @@ def check_verbose(exe):
 
     batch = ("year,mstat,page,depx,dep13,dep17,dep18,pwages,idtl\n"
              "2025,1,40,14,14,14,14,24000,5\n")
-    report = run(exe, batch)
+    report = report_for(exe, batch)
     # Ten age slots, but all fourteen dependents count for the credits.
     expected = ("7. Dependent Ages " + "0 " * 10 + "Birth years " + "2025 " * 10
                 + "8. #deps for CCC/CTC/EIC: 14 14 14")
-    if expected not in " ".join(report.split()) or "Basic Output" not in report:
+    if expected not in " ".join(report.split()):
         raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
@@ -848,12 +900,12 @@ def check_eitc(exe):
 
     def check(row, credit, rate, ri=None, tolerance=0):
         request = header + f"1,{row},5\n"
-        report = run(exe, request)
+        report = report_for(exe, request)
 
         def value(label, column=-1):
             for line in report.splitlines():
                 if line.strip().startswith(label):
-                    return float(line.split()[column])
+                    return number(line.split()[column])
             raise ValueError(f"Missing {label} for {request}")
 
         # The first of the two dollar amounts is the base return (v25).

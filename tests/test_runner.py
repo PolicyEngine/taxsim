@@ -122,6 +122,36 @@ print("STOP 1", file=sys.stderr)
 sys.exit(1)
 """, "pre-1977")
 
+    def test_truncated_verbose_reports_block_updates(self):
+        for check in ("check_verbose", "check_get"):
+            with self.subTest(check=check):
+                self.configure((check,))
+                self.reject(f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+else:
+    if "1,2021,23" in data:
+        sys.stdout.write({MICHIGAN!r})
+    print("Basic Output:")
+""", "Expected verbose report")
+
+    def test_verbose_identity_and_terminal_fields(self):
+        self.configure(("check_get",))
+        fields = [*range(4, 30), 42, 43, 44]
+        report = ("Basic Output:\n1. Record ID: 1.\n2. Year: 2025\nState not specified\n"
+                  + "".join(f"{i}. Amount 0.00 0.00\n" for i in fields)
+                  + "Decomposition of Federal Marginal Rate\nTotal Marginal Rate: 0.00\n"
+                    "FICA (selected mtr): 0.00")
+        for bad in (report.replace("ID: 1.", "ID: 2."), report.replace("2025", "2024"),
+                    report.replace("10. Amount 0.00 0.00\n", ""), report[:-1]):
+            with self.subTest(report=bad):
+                self.reject(f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+else:
+    print({bad!r})
+""", "verbose")
+
     def test_timeout(self):
         self.configure(setup="run.TIMEOUT = 0.2")
         self.reject("import time\ntime.sleep(30)", "timed out")

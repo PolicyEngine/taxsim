@@ -115,7 +115,6 @@ c taxbc add lines 3,4,9
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/rates/mrate                                                        
-      common/xcom/t(55)
       double precision mrate,famded, lowfam(2,9)                                
       dimension d(255),c(255),aif92(1991:2012)                          
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)                           
@@ -1501,26 +1500,28 @@ c College Tuition Credit
       endif     
 
 c Empire State child credit - refundable                                        
-      numctc=0              
-      numage=0
-      do i=43,52
-         if(t(i).gt.0) numage=1 
-         if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
-      enddo
-      if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(4,d)
-c IT-213 line 4 includes age 17 in 2021 only. Line 5 stays 4-16.
-      nfed=numlt(17,d)
-      if(law.eq.2021) nfed=numlt(18,d)
+c IT-213 line 4 uses the federal CTC count (dep17 for count inputs).
+c Line 5 excludes age 17 even in 2021. With counts, numlt(17,d)
+c can return the larger EITC count, so limit it to line 4.
+      nfed = int(d(208))
+      numctc = min(nfed,numlt(17,d))-numlt(4,d)
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
+c With dependents, d(2) can be head of household on a separate return.
+      if(d(3).eq.2) cphase = 55000d0
       ctcred=0.d0                               
       
       if(in(law,2006,2017)) then
 c        IT-213 lines 6-8: federal CTC plus additional CTC.
          flin8 = c(81)+c(93)
          alin2 = anint(c(2))
+c        Cap the combined credit at the separate-return limit.
+c        Match law87's phaseout, including option 88 rounding.
+         if(d(3).eq.2) then
+            steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
+            flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
+         endif
       else if(in(law,2018,2023).and.numctc.gt.0) then
 c        NY decouples from federal CTC beginning in 2018
 c        Form IT-213 lines are denoted by flin? variables

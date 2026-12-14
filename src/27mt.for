@@ -287,9 +287,14 @@ c Itemized Deduction
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
 c Use federal tax after nonrefundable credits (taxaft in law87)
 c before EITC, refundable child credits and recovery rebates.
+c Option 79 shifts Montana's law year. The federal year is d(101).
 c In law79 only the EITC is subtracted from that liability.
       fitaxu=c(154)
-      if(law.lt.1987) fitaxu=max(0d0,c(1)+c(59))
+      if(d(101).lt.1987) fitaxu=max(0d0,c(1)+c(59))
+c 2009 Form 2, Worksheet II, lines 1-2. TAXSIM has no advance
+c input, so assume the 2008 advance equals the computed rebate
+c (t08crd) and subtract it once from federal tax paid.
+      if(law.eq.2008) fitaxu=max(0d0,fitaxu-c(202))
       fitaxc=min(5000d0*d(7),fitaxu)
       if(law.le.2004) then
          xitded=xitded+fitaxu

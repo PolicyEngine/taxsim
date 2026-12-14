@@ -43,7 +43,7 @@ c
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
@@ -292,6 +292,8 @@ c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
 c the excess in proportion to the Schedule E losses (each item) over
 c all business losses (each Schedule C and Schedule E item).
       eblnii=0
+c Option 86 supplies only the Schedule E total.
+      eblinv=max(0d0,-schede)
       if(busdis.gt.0.and.extnd(86).eq.0) then
          eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
@@ -344,32 +346,18 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
-      if(extnd(87).gt.0) setax = d(43)                                       
-c Earned income                                                                 
-      earny = max(0.0d0,d(11)+d17+d(21)-.5*setax)
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           earny=max(0.0d0,                                                     
-     &     d(11)+(d17-d(213))+d(21)-.5751*setax)                       
-          else                                                                  
-           earny = max(0.0d0,d(11) + (d17-d(213)) + d(21)-             
-     &     .5*setax-.133*.0751*ssmax(lawyr))                                    
-          endif                                                                 
-      endif                                                                     
+c Save the SE tax included in tfica before option 87 replaces setax.
+      actc_seca = setax
+      if(extnd(87).gt.0) setax = d(43)
+c sstax computes the 2011-2012 SE deduction separately by spouse.
+      seded = .5d0*setax
+      if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
+c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
+      earny = max(0.0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
-      if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012)                     
-     & adjust = adjust+.5*setax
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           adjust = adjust + .5751*setax                                        
-          else                                                                  
-           adjust = adjust + .5*setax + .133*.0751*ssmax(lawyr)                 
-          endif                                                                 
-      endif                                                                     
+      if(lawyr.ge.1990) adjust = adjust+seded
       agi = ti-adjust
 c rate (such as .2 times secondary earnings) (extnd(69))                        
 c maximum earning eligible for deduction     (extnd(70))                        
@@ -834,9 +822,25 @@ c 2018+ pass-through income qualifies for 20% deduction
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
+c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
+c Split the 461(l) disallowance by loss before netting profits
+c or applying the SSTB percentage. Of the Schedule E losses in
+c eblinv, only the S corporation loss is in ptbus.
+        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+        if(busdis.gt.0.and.sstloss.gt.0) then
+          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &             +max(0d0,-d(211))+max(0d0,-d(214))
+          disfrac=busdis/(sstloss+otherloss+eblinv)
+          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
+          ptsst=ptsst+disfrac*sstloss
+          ptbus=ptbus+disfrac*otherloss
+        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
         ptexcs =max(0d0,taxinc-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III
@@ -1579,8 +1583,7 @@ c Phase-out indicator for Child Tax Credit
       if (lawyr.ge.1998) then                                                   
          xlin10 = max(0.0d0,taxbca-chcr-elder)                              
          if(lawyr.eq.2021) xlin10 = max(0.0d0,taxbca-elder)                     
-         ideps = numlt(17,d)                                                      
-         ideps=d(208)
+         ideps = nfedctc(d)
          if(egtrra.eq.0) then                                                   
            precrd = 500*ideps                                                   
          else                                                                   
@@ -1597,7 +1600,7 @@ c maximum child tax credit is $800 for each kid after 2010
 c TCJA 2018+ $500 credit for qualifying                                         
 c dependents other than qualifying children                                     
          if(lawyr.ge.2018) then                                                
-            odcred = 500*max(0.d0,d(8)-d(208))                                 
+            odcred = 500*max(0.d0,d(8)-ideps)
          else
             odcred=0
          endif
@@ -1655,16 +1658,9 @@ c CTC worksheet line 6: if line 5 is not less than line 1, no credit
          endif                                                                  
 c 2021 CTC is refundable and does not depend on taxbc                           
 c Additional Child Tax Credit                                                   
-         cssmax = ssmax(lawyr)                                                  
-         ssmtax = .0765*min(cssmax,ssearn)                                      
-c Form 8812 / Schedule 8812: withheld social security and Medicare
-c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
-c Schedule 1 line 27/14/15), not the full SE tax in tfica
-         ssmtax=tfica-.5d0*setax
-c consult inna about this 
-         xline8=0
-         if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
-     &         ssmtax = .0565*min(cssmax,ssearn)                                      
+c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
+c in 2011-2012. tfica includes the full SE tax.
+         ssmtax=tfica-.5d0*actc_seca
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
@@ -1995,7 +1991,9 @@ c 2014+ Premium Tax Credit (form 8962)
      &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
         if(d(6).eq.12.d0) 
      &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-        hagi = agi+d(91)-ssagi+d(41)+d(221)
+c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
+c generic transfers (d(41)).
+        hagi = agi+d(91)-ssagi+d(221)
         perc = 100*hagi/fedpov
         if(perc.gt.300.d0.and.perc.lt.400) then
           figure = .095d0
@@ -2105,8 +2103,11 @@ c 2020-1 Refundable Recovery Rebate Credit
       if(lawyr.ge.2020.and.d(105).lt.1.d0) then                              
         ncare = 1                                                               
         if(mstat.eq.2) ncare = 2                                                
-        phcare = 75000.d0 * ncare                                               
-        if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
+c Sections 6428, 6428A and 6428B. A separate return keeps d(3)=2
+c even when dependents make mstat head of household in taxsim.
+        phmult = ncare
+        if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
+        phcare = 75000.d0 * phmult
         if(lawyr.eq.2020) then                                                  
 c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
           eip1 = 1200.d0*ncare + 500*d(208)                                  
@@ -2118,8 +2119,7 @@ c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
-          phmax = 80000.d0*ncare                                                
-          if(mstat.eq.4.or.mstat.eq.7) phmax = 80000.d0*1.5                     
+          phmax = 80000.d0 * phmult
           if(agi.lt.phmax) then                                                 
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
             if(agi.gt.phcare) then                                              
@@ -2155,6 +2155,7 @@ c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
       if(lawyr.eq.2008) then
         c08y=d(11)+d(91)
         if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
+c In 2008 only joint returns double the $75,000 threshold.
            b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
            b08crd=min(max(0.d0,taxbc-chcr-chcred),600.d0*d(7))
            c08crd=300.d0*d(208)

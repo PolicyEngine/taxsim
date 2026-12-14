@@ -7,16 +7,11 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
-      common/nrecc/nrec
-      integer, save :: lastwarn=-1
-      logical fixed,settled
       d(50)=0.
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
-      fixed=extnd(91).gt.0.d0
-      iters=20
-      if(fixed) iters=int(extnd(91))
-      settled=.false.
+      iters=3
+      if(extnd(91).gt.0.d0) iters=int(extnd(91))
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
         call nlaw(d,lawyr)
@@ -29,13 +24,13 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
-c Schedule A line 5a excludes refunds of prior years' taxes.
-c Keep Georgia's surplus refund, Minnesota's direct rebate and
-c Alabama's 2023 rebate (st(14)) in net tax c(74) only.
+c Schedule A line 5a: separate rebate payments (Georgia's surplus
+c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
+c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
+c paid. Oregon's st(14) is the current OR-40 kicker credit
+c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
              d(50)=c(74)
-             isoi=int(abs(d(6)))
-             if(isoi.eq.11.or.isoi.eq.24.or.isoi.eq.1)
-     &          d(50)=d(50)+st(14)
+             if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else
@@ -43,28 +38,12 @@ c Alabama's 2023 rebate (st(14)) in net tax c(74) only.
              endif
           endif
         endif
-c Compare completed passes for this deduction candidate only.
-        if(.not.fixed.and.i.gt.1) then
-          settled=abs(c(74)-prevtax).le.0.005d0.and.
-     &            abs(d(50)-prevded).le.0.005d0
-        endif
-        if(d(100).eq.-2.and.(i.eq.iters.or.settled)) then
+        if(d(100).eq.-2.and.i.eq.iters) then 
           write(90,*) ' data and c after iter i=',i
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
-        if(settled) exit
-        prevtax=c(74)
-        prevded=d(50)
 10    continue
-c Both candidates and the marginal rate runs share a record number.
-      if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
-        write(0,100) iters,nrec,d(100),lawyr,int(d(6))
-100     format('TAXSIM warning: no convergence after ',i0,
-     &         ' passes for record ',i0,' taxsimid=',f0.0,
-     &         ' year=',i0,' state=',i0)
-        lastwarn=nrec
-      endif
 c11    continue
       do 112 i=1,31
         ficavars(i)=0.

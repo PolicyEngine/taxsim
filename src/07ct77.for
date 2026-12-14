@@ -247,8 +247,8 @@ c if c(2) is above , ssb are phased out.
       nssb = 1                                                                  
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb = 2                 
 c Connecticut taxes federally taxable Social Security in 1991-93.
-c From 1994 the 1993 federal rule caps the taxable portion at half
-c the lesser of benefits and excess provisional income (c(218)).
+c 1994 CT-1040 line 36, worksheet K-M. Subtract federal benefits
+c above half the lesser of benefits and excess income (line I).
       if(in(law,1991,1994)) then
          if(law.eq.1994.and.c(79).gt.0d0)
      &      agi=agi-max(0d0,c(79)-.5d0*min(d(91),c(218)))
@@ -287,7 +287,7 @@ c CT-1040TCS Table A. Each $1,000 or fraction above twice the
 c personal exemption reduces it by $1,000 (PA 91-3, sec. 53).
          ctagi=anint(100d0*agi)/100d0
          xmp=filing(mst,12000.,24000.,19000.,12000.)
-         steps=ceiling(max(0d0,ctagi-2*xmp)/1000d0)
+         steps=ceil(max(0d0,ctagi-2*xmp)/1000d0)
          exemp=max(0d0,xmp-1000d0*steps)
       else
          if(mst.eq.2) then
@@ -331,9 +331,12 @@ c a 60% deduction is allowed at CT tax returns
       if(law.le.1990) then                                                      
         cgtax=max(0.0d0,(gain-exemp)*.07)                                       
       else if(law.eq.1991) then                                                 
-c Schedule 394, lines 1-3 and 19-22. Each filer gets $100 plus
-c $100 for age and $100 for blindness. The tax cap uses line 1.
-        agi394=fagi-c(79)
+c Schedule 394 line 3 excludes taxable Social Security. Line 13
+c includes losses and capital gain distributions.
+        agi394=anint(100d0*(fagi-c(79)))/100d0
+        gain=c(6)+d(18)
+c Line 20 allows $100 per filer, plus $100 each for age and
+c blindness. Line 22 caps the gains tax at 3.4% of line 1.
         cgex=100d0*(max(1d0,d(7))+d(9)+d(10))
         cgtax=max(0d0,min(.034d0*fagi,(gain-cgex)*.0475d0))
       endif                                                                     
@@ -369,7 +372,9 @@ c Calculation of Tax
          if(law.ge.1991.and.law.le.1995)then                                    
             rt=.045d0
             if(law.eq.1991) then                                                
-              call cttab(tab91,14,agi394,divint,divtax,rt)
+c The first dividend and interest band begins at $54,000 on
+c line 3. The table stores the last whole dollar of each band.
+              call cttab(tab91,14,aint(agi394),divint,divtax,rt)
               rt=.015d0
             endif                                                               
             xtax = taxinc * rt                                                  
@@ -493,11 +498,11 @@ c credp - fraction rate---
       if(in(law,1991,1994)) then                                     
 c CT-1040TCS Table B. The upper endpoints are inclusive and the
 c joint and surviving spouse thresholds are twice the single ones.
-         ptcagi=ceiling(ctagi/filing(mst,1.,2.,1.,1.))
+         ptcagi=ceil(ctagi/filing(mst,1.,2.,1.,1.))
          if(mst.eq.4.or.mst.eq.7) then
-            credp=tablk(ptc91h,6,ptcagi,d)
+            credp=tablki(ptc91h,6,ptcagi,d)
          else
-            credp=tablk(ptc91s,6,ptcagi,d)
+            credp=tablki(ptc91s,6,ptcagi,d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then
@@ -526,8 +531,9 @@ c joint and surviving spouse thresholds are twice the single ones.
          inctax=xtax-ytax
          statax=inctax
       endif
-c Schedule 394 exempts seniors with under $10,000 excluding gains
-c and waives total dividends, interest and gains tax under $10.
+c If either spouse is 65 or over, Schedule 394 exempts the return
+c when line 3 less lines 13 and 18 is under $10,000. Line 25
+c waives combined dividends, interest and gains tax under $10.
       if(law.eq.1991) then
          if(d(9).gt.0d0.and.agi394-gain.lt.10000d0) then
             cgtax=0d0

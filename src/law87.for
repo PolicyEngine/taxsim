@@ -353,8 +353,7 @@ c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
 c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
-      earnnet = d(11)+d17+d(21)-seded
-      earny = max(0.0d0,earnnet)
+      earny = max(0.0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
@@ -1479,17 +1478,16 @@ c Section 21(e)(2) requires a joint return for married filers.
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c      if(mstat.eq.2)                                                           
-c     &child = max(0.0d0,min(child,d(85),d(86)))                          
+c Split business income for Form 2441 and the 2008 rebate.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+      seh=d(17)-d(216)+d(211)+d(212)
+      sew=d(216)+d(214)+d(215)
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))                                    
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
 c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-c d(17) is psemp + ssemp and d(216) is ssemp.
-         seh=d(17)-d(216)+d(211)+d(212)
-         sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
@@ -2176,18 +2174,21 @@ c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
 c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
         b08crd=min(taxnon+chcred,600.d0*d(7))
 c Lines 10-11: positive net tax and gross income above the limit.
-c Exclude losses where possible. TAXSIM has net business income,
-c not gross receipts. Compare cents to ignore the dividend offset.
-        gross08=ti-min(0d0,d17)-min(0d0,schede)-capgn
+c Approximate Schedule C line 7 with each spouse's positive net
+c business income. TAXSIM lacks gross receipts.
+        gross08=ti-d17+max(0d0,seh)+max(0d0,sew)
+     &          -min(0d0,schede)-capgn
      &          +max(0d0,d(68))+max(0d0,d(70))-min(0d0,d(21))
+c Compare cents to ignore the dividend offset.
         gross08=dnint(100d0*gross08)/100d0
         limit08=filing(mstat,8950.,17900.,11500.,8950.)
         if(mstat.eq.5) limit08=14400
         if(d(3).eq.2) limit08=8950
 c Lines 12-22: qualifying income can also trigger both the minimum
 c and the child supplement. Otherwise line 9 goes straight to 22.
-c Worksheet B line 4b includes losses before adding Social Security.
-        c08y=earnnet+d(91)
+c Worksheet B line 4b includes SE losses and excludes alimony
+c (d(21)). Add Social Security only after netting the losses.
+        c08y=d(11)+d17-seded+d(91)
         if(c08y.ge.3000d0.or.
      &     (dnint(100d0*b08crd).gt.0d0.and.gross08.gt.limit08)) then
            b08crd=max(b08crd,300d0*d(7))+300d0*ideps

@@ -430,20 +430,52 @@ def check_credit_counts(exe):
     check(2021, 50, 18000, mixed, "cares", 5600, keep="dep18", pui=10000)
     check(2020, 0, 18000, (18,), "cares", 1800, keep="dep17 dep18")
 
-    # 2008 Form 1040, pp. 62-63. Test both routes to the minimum and
-    # supplement, and line 9 alone when explicitly electing itemization.
+    # 2008 Form 1040 instructions, pp. 62-63. Assume no advance payment.
     partial = "dep6 dep18"
-    rebate = "2008 Recovery Rebate"
-    check(2008, 0, 0, (5,), rebate, 0, keep=partial, intrec=10000)
-    # $8,000 standard deduction plus two $3,500 exemptions leaves no tax.
-    check(2008, 0, 0, (5,), rebate, 0, intrec=15000)
-    check(2008, 0, 0, (5,), rebate, 600, intrec=16000)
-    check(2008, 0, 0, (5,), rebate, 300, intrec=10000, opt1=51, opt1v=2)
-    for wages, amount in ((2999, 0), (3000, 600), (10000, 600), (23000, 900)):
-        check(2008, 0, wages, (5,), rebate, amount, keep=partial)
-    check(2008, 0, 3000, (5,), rebate, 900, mstat=2, sage=40, swages=0)
-    check(2008, 0, 0, (5,), rebate, 600, psemp=4000)
-    check(2008, 0, 0, (5,), rebate, 0, gssi=3500, psemp=-1000)
+
+    def check_rebate(amount, wages=0, ages=(5,), **extras):
+        check(2008, 0, wages, ages, "2008 Recovery Rebate", amount,
+              keep=partial, **extras)
+
+    # The $8,000 standard deduction and two exemptions shelter $15,000.
+    # Schedule A line 30 permits itemizing zero. The CTC absorbs the
+    # added tax, so the automatic election also takes the larger rebate.
+    # At $10,000, continuous tax gives $300 versus $303 in the tax table.
+    for interest, standard, itemized in (
+        (10000, 0, 300), (15000, 0, 900), (16000, 600, 900)
+    ):
+        check_rebate(standard, intrec=interest, opt1=51, opt1v=1)
+        check_rebate(itemized, intrec=interest, opt1=51, opt1v=2)
+        check_rebate(itemized, intrec=interest)
+
+    # Line 11 requires gross income strictly above $11,500. Hold taxable
+    # income at $3,030. Taxable alimony counts here but not on Worksheet B.
+    check_rebate(303, intrec=11500, mortgage=1470, opt1=51, opt1v=2)
+    check_rebate(603, intrec=11501, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(603, intrec=9501, nonprop=2000, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(0, ages=(), nonprop=3000)
+    check_rebate(300, wages=3000, ages=())
+    check_rebate(0, wages=3000, ages=(), mstat=8)
+
+    # One spouse has $300 of receipts and the other $300 of expenses.
+    # Gross income exceeds $17,900, though net business income is zero.
+    for business, amount in (
+        (dict(psemp=300, ssemp=-300), 903),
+        (dict(psemp=-300, ssemp=300), 903),
+        (dict(pbusinc=300, sbusinc=-300), 903),
+        (dict(pprofinc=300, sprofinc=-300), 903),
+        (dict(psemp=0, ssemp=0), 603),
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=17700, mortgage=1170,
+                     opt1=51, opt1v=2, **business)
+
+    # Test the qualifying-income route independently of the election.
+    for election in ({}, dict(opt1=51, opt1v=1)):
+        for wages, amount in ((2999, 0), (3000, 600), (10000, 600), (23000, 900)):
+            check_rebate(amount, wages=wages, **election)
+        check_rebate(900, wages=3000, mstat=2, sage=40, swages=0, **election)
+        check_rebate(600, psemp=4000, **election)
+        check_rebate(0, gssi=3500, psemp=-1000, **election)
 
     # Alabama recomputes 2020 credits on $16,857 of tax. A 17-year-old
     # is in 2021 dep17, so only explicit ages can identify the $500 ODC.
@@ -472,13 +504,23 @@ def check_credit_counts(exe):
             check(2024, 24, 33000, (age,), field, 0, childcare=3000)
     check(2022, 7, 50000, (18,), "srebate", 250)
 
-    # IRC 44A(d) limits expenses to the lower earner's $500.
+    # IRC 44A(e) (1976), later 21(d), limits joint expenses to the
+    # lower earner's $500. On a single return SE losses reduce wages.
     for year in (1976, 1979):
         for primary, spouse in ((30000, 500), (500, 30000)):
             check(year, 0, primary, (5,), "v24", 100, keep=partial,
                   mstat=2, sage=40, swages=spouse, childcare=2000)
-        check(year, 0, 30000, (5,), "v24", 100, mstat=2, sage=40,
+        check(year, 0, 30000, (5,), "v24", 100, keep=partial, mstat=2, sage=40,
               ssemp=500, childcare=2000)
+        for business, amount in (
+            (dict(pbusinc=-2000), 0), (dict(pprofinc=-1500), 100), (dict(pbusinc=0), 400)
+        ):
+            check(year, 0, 2000, (5,), "v24", amount, keep=partial,
+                  intrec=30000, childcare=2000, **business)
+
+    # NC D-401 (2012), p. 17. At $50,000, ages 7-12 get 7% of expenses.
+    check(2012, 34, 50000, (12,), "v38", 210, keep=partial, childcare=3000)
+    check(2012, 34, 50000, (14,), "v38", 0, keep="dep13 dep18", childcare=3000)
 
     # NY age 3 isolates family relief in total credits (no Empire State
     # child credit). Exercise both IT-216 expense tables as well.

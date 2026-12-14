@@ -48,11 +48,6 @@ c         write(*,100) (int(citm(i)),i=1,200)
            st=ststd
            if(cstd(1).gt.citm(1)) specitem=.true.
          else
-c Keep the standard trial in c and st if itemizing nothing wins
-c only by creating tax for the 2008 rebate. An explicit election
-c to itemize (option 51 = 2) still computes the actual line 9.
-           if(lawyr.eq.2008.and.citm(24).eq.0d0.and.
-     &        taxstd+cstd(202).le.taxitm+citm(202)) return
            c=citm
            st=stitm
          endif

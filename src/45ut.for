@@ -297,9 +297,12 @@ c credtx taxpayer tax credit
          credtx=0.d0 
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
+c Utah Code 59-10-1018 excludes deducted state and local
+c income tax from itemized deductions, but allows sales tax.
+            if(law.le.2017) then
+               xl14=0d0
+               if(d(50).gt.saletx(d,law)) xl14=d(50)
+            else
                d50=d(50)
                c24=c(24)
                call nlaw(d,law)
@@ -316,7 +319,7 @@ c credtx taxpayer tax credit
          if(mst.eq.4.or.mst.eq.7) then                                          
             xl17 = 18000.*aif08(law)                                             
          else                                                                   
-            xl17 = 12000.*aif08(law)*d(7)                                     
+            xl17 = 12000d0*aif08(law)*max(1d0,d(7))
          endif             
          xl18=max(0d0,agi-xl17)                    
          xl19 = .013d0*xl18
@@ -469,7 +472,7 @@ c gcred taxpayer tax credit
       if(mst.eq.4.or.mst.eq.7) then                                          
          xl17 = 18000.*aif08(law)                                             
       else                                                                   
-         xl17 = 12000.*aif08(law)*d(7)                                     
+         xl17 = 12000d0*aif08(law)*max(1d0,d(7))
       endif             
       xl18=max(0d0,agi-xl17)                    
       xl19 = .013d0*xl18

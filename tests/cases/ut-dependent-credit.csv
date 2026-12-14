@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,idtl
+# Utah Code 59-10-1018. The single phaseout starts at $12,000.
+# 5% of $8,000 less 6% of $5,450 gives $73.
+1,2008,45,8,19,8000,0,2
+# At $13,000 the credit falls by $13 to $314.
+2,2008,45,8,19,13000,0,2
+# Only mortgage interest counts here. $400 less $360 leaves $40.
+3,2008,45,8,19,8000,6000,2
+# Same rules at the end of the pre-TCJA period.
+4,2017,45,8,19,8000,6500,2
+# The single phaseout threshold also applies after 2017.
+5,2018,45,8,19,20000,0,2
+6,2024,45,8,19,20000,0,2

@@ -59,9 +59,12 @@ on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
 `state` uses SOI codes and `statefip` uses state FIPS codes. Zero or an
-omitted column leaves that code unspecified. If both are supplied and
-nonzero, they must identify the same state. The output uses SOI codes,
-so Wyoming (`statefip=56`) appears as `state=51`.
+omitted column leaves that code unspecified, as do `statefip` codes that
+name no single state: unassigned codes up to 56, and IPUMS codes 57 to 86
+such as state groups and Puerto Rico (72). Codes below 0 or above 86 stop
+the run. If `state` is nonzero and `statefip` is between 1 and 56, they
+must identify the same state. The output uses SOI codes, so Wyoming
+(`statefip=56`) appears as `state=51`.
 
 `fica` includes employee and employer payroll taxes, self-employment tax
 and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times

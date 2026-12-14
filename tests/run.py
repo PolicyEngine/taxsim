@@ -58,21 +58,31 @@ def check_state_year(exe):
 
 
 def check_statefip(exe):
-    # A zero in the crosswalk is valid only for an omitted state.
+    # An error stops the whole run, so only impossible codes are errors.
     header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
     invalid = "is not a valid FIPS state code"
     for state, fips, message in (
         (5, 56, "State and statefip disagree"),
+        (5, 3, "State and statefip disagree"),
         (0, 1.5, "State code must be integer"),
         (0, -1, invalid),
-        (0, 3, invalid),
-        (0, 57, invalid),
-        (51, 86, invalid),
+        (0, 87, invalid),
     ):
         batch = header + f"1,2024,{state},{fips},1,50000,2\n"
         result = subprocess.run([exe], input=batch, capture_output=True, text=True)
         if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
             sys.exit(f"Expected a state code rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+    # Codes naming no single state run with no state; state wins over them.
+    for state, fips, expected in (
+        (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),
+        (0, 56, 51), (51, 56, 51),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        got = [float(r["state"]) for r in rows(result.stdout).values()]
+        if result.returncode != 0 or got != [expected]:
+            sys.exit(f"Expected state {expected} for:\n{batch}"
                      f"{result.stdout}{result.stderr}")
 
 

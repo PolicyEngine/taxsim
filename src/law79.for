@@ -684,7 +684,8 @@ c     Earned income credit
          rtless = .1222                                                         
          amax = 11000.                                                          
         endif                                                                   
-        if(max(agi,earned).le.amax) then                                        
+c Both earned income and AGI must be below the EIC limit.
+        if(anint(max(agi,earned)*100d0).lt.amax*100d0) then
            earncr =  min(crmax,rtbase*earned)                                   
            if(max(agi,earned).gt.ymax)                                          
      &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         

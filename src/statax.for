@@ -137,11 +137,11 @@ c change law to lawyr for updated states
       case(46)
       call vttax(ds,coms,stax,law)                                              
       case(47)
-      call vatax(ds,coms,stax,law)                                              
+      call vatax(ds,coms,stax,law,lawyr)
       case(48)
       call watax(ds,coms,stax,law)
       case(49)
-      call wvtax(ds,coms,stax,law)                                              
+      call wvtax(ds,coms,stax,law,flate)
       case(50)
       call witax(ds,coms,stax,law)
       case default

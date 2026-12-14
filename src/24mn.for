@@ -941,6 +941,7 @@ c xyz table for years 1991-1998
 
       subroutine mntax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      double precision niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2179,12 +2180,7 @@ c child care credit: refundable
 c Schedule M1CD 2013                                                            
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
 c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
-               ncccr = 0                                                             
-               if(d(207).gt.0) then                                               
-                  ncccr = int(min(d(207),2.0d0))                                  
-               else                                                                  
-                  ncccr = int(min(d(8),2.0d0))                                     
-               endif                                                                 
+               ncccr = min(2,numlt(13,d))
                child = min(d(64),2400.0d0*ncccr,c(205))                                  
                if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
                chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
@@ -2208,7 +2204,8 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
                  chcr=min(alo,max(0.d0,cmax(law,deps)-(.05*over)))
                endif
             elseif(law.ge.2021) then
-               cost = min(d(64), min(d(207),2.d0)*3000.d0)
+               ncccr = min(2,numlt(13,d))
+               cost = min(d(64), ncccr*3000.d0)
                if(int(d(2)).eq.2) then
                   exps = min(cost, c(205), c(206))
                else
@@ -2223,7 +2220,6 @@ c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
                frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
                chcr = frac * exps
                if(fagi.gt.cded(law)) then
-                  ncccr=min(2,numlt(13,d))
                   chcrh=max(0d0,600d0*ncccr-.05*over)
                   chcr=min(chcr,chcrh)
                endif
@@ -2354,6 +2350,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      double precision niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2960,15 +2957,10 @@ c child care credit: refundable
       deps=int(min(d(8),2.0d0))                                              
       if(deps.gt.0.0d0) then
          cdcy=c(2)
-         cost=0.                                                                
+         ncccr = min(2,numlt(13,d))
+         cost=0.
          if(cdcy.lt.cymax(deps,law)) then
 c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-             ncccr = 0  
-             if(d(207).gt.0) then                                               
-                 ncccr = int(min(d(207),2.0d0))                                  
-             else                                                                  
-                 ncccr = int(min(d(8),2.0d0))                                     
-             endif                                                                 
              child = min(d(64),3000.0d0*ncccr,c(205))                                  
              if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
              chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
@@ -2977,7 +2969,6 @@ c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of
              child=0
          endif             
          over = max(0.d0,c(2) - cded(law))                               
-c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          if(int(d(2)).eq.2) then
             exps = min(child, c(205), c(206))
          else
@@ -2993,7 +2984,6 @@ c         cost = min(d(64), min(d(207),2.d0)*3000.d0)
          frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
          chcr = frac * exps
          if(fagi.gt.cded(law)) then
-            ncccr=min(d(207),2d0)
             chcrh=max(0d0,600d0*ncccr-.05*over)
             chcr=min(chcr,chcrh)
          endif

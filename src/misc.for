@@ -595,7 +595,8 @@ c businesses (32(c)(5)(B)(iv)).
       endif
 
 c EITC parameters     
-      m=int(d(7))                
+c A dependent has d(7)=0 but uses the single-filer column.
+      m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
       nelig=min(3d0,d(203))
@@ -623,12 +624,20 @@ c Phaseout
          endif                                                               
       endif
       reic=reic*100                                                          
-      if(law.le.1993.and.ieic.eq.0)   earncr = 0.
 c      earncr=max(0d0,earncr)                                                           
       if(earncr.lt.0) stop 144                          
-      if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
-      if(d(105).gt.0.and.law.ge.1991) earncr = 0.
-      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
+c An ineligible filer gets no credit and so no phase-in or phase-out
+c rate (peic, reic feed the marginal rates and some states' credits).
+      inelig=0
+      if(law.le.1993.and.ieic.eq.0) inelig=1
+      if(d(202).lt.0.or.d(197).lt.0.) inelig=1
+c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
+c only if also a qualifying child. As in numlt(19,d), assume no
+c student or disability exception without those inputs.
+      if(d(105).gt.0.and.law.ge.1991) then
+         if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
+      endif
+      if(sepret.eq.2.and.law.ne.2021) inelig=1
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't
@@ -638,11 +647,18 @@ c #161).
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
-      if(disqy.gt.dylim) then
-          earncr=0                                               
+c Compare cents so the .001 added to dividends in taxsim.for
+c does not push income at the inclusive 32(i) limit over it.
+      if(anint(disqy*100d0).gt.dylim*100d0) then
+          inelig=1
           dyeic=1
       else
           dyeic=0
+      endif
+      if(inelig.eq.1) then
+         earncr=0d0
+         peic=0d0
+         reic=0d0
       endif
 c 2020 Maine eic eligibility includes childless people 18-24 y.o.               
 c NJ needs eic before age cutoffs

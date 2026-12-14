@@ -57,3 +57,19 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: build/${{ matrix.name }}
+
+  bounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+      - name: Build with array bounds checks
+        env:
+          FC: gfortran
+          FFLAGS: -O0 -w -fcheck=bounds
+        run: tools/build.sh build/bounds
+      - name: Check each case row in a fresh process
+        run: python3 tests/bounds.py build/bounds

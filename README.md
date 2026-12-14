@@ -47,6 +47,18 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+To check array bounds, run each case row in a fresh process so a failure
+on one return leaves the remaining rows testable.
+
+```bash
+FFLAGS="-O0 -w -fcheck=bounds" tools/build.sh build/bounds
+python3 tests/bounds.py build/bounds
+```
+
+`tests/bounds-known.json` lists temporary exceptions by issue or PR, exact
+runtime error, case file and `taxsimid`. Remove an entry when its row passes
+or leaves the suite. The check fails on stale entries and new errors.
+
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 

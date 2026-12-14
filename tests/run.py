@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check TAXSIM output against tests/expected and report PolicyEngine agreement.
 
-Usage: python3 tests/run.py [path/to/taxsim] [--update]
+Usage: python3 tests/run.py [path/to/taxsim] [--update | --inputs-only]
 
 Only validated runs can refresh snapshots. PolicyEngine is advisory: count rows
 within $1 on both fiitax and siitax, and report missing comparisons separately.
@@ -107,7 +107,7 @@ def validate_report(out, tid, year, state):
     if year in (2020, 2021):
         expected.append(45)
     fields = []
-    for line in lines[3:]:
+    for index, line in enumerate(lines[3:], 3):
         if line == "Decomposition of Federal Marginal Rate":
             break
         match = re.match(r"([0-9]{1,2})\.? ", line)
@@ -120,10 +120,9 @@ def validate_report(out, tid, year, state):
         raise ValueError("Missing verbose rate decomposition")
     if fields != expected:
         raise ValueError(f"Incomplete verbose calculation for ID {tid}: fields {fields}")
-    rates = [line for line in lines if line.startswith(("Total Marginal Rate:", "FICA (selected mtr):"))]
-    if (len(rates) != 2
-            or not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", rates[0])
-            or not re.fullmatch(r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}", rates[1])):
+    tail = "\n".join(lines[index + 1:])
+    if not re.search(r"^Total Marginal Rate: -?[0-9]+\.[0-9]{2}\n"
+                     r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}$", tail, re.MULTILINE):
         raise ValueError("Incomplete verbose final rates")
 
 
@@ -164,7 +163,7 @@ def check_eic_age_rates(exe):
                 ("Earned Income Credit:", -1, rate),
                 ("25. Earned Income Credit", -2, credit),
             ])
-            totals += [float(line.split()[-1]) for line in out.splitlines()
+            totals += [number(line.split()[-1]) for line in out.splitlines()
                        if line.strip().startswith("Total Marginal Rate:")]
         if len(totals) != 2 or round(totals[0] - totals[1], 2) != eic:
             raise ValueError(f"Expected the {year} decomposition total to fall by {eic}, got {totals}")
@@ -211,7 +210,7 @@ def check_care_credit_limit(exe):
         batch = (header + ",opt1,opt1v\n"
                  f"1,1999,45,2,45,45,1,5,60000,60000,2400,39750,70000,2,{options}\n")
         row = next(iter(run_csv(exe, batch).values()))
-        actual = tuple(float(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
+        actual = tuple(number(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
         expected = (1016.09, 107.29, 11.59, 3.96)
         if actual != expected:
             raise ValueError(f"Expected {expected}, got {actual} for:\n{batch}")
@@ -338,7 +337,7 @@ def check_actc_amt(exe):
         # ID -1.5 dumps c(93) to three decimals. The normal +$1
         # column rounds the QBI example's $253.792 to $253.79.
         higher = report_for(exe, request(wages + 1))
-        base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
+        base, extra = (number(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
         difference = round(100 * (base - extra), 2)
         if (base, difference) != (refund, rate):
             raise ValueError(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
@@ -352,7 +351,7 @@ def check_actc_payroll(exe):
         base = out.split("comnew=", 1)[1].split()
         # c(207), c(118), c(144) and c(72) are the payroll alternative,
         # EIC, applied ACTC and total marginal rates, respectively.
-        rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
+        rates = tuple(number(base[i - 1]) for i in (207, 118, 144, 72))
         expected = (payroll, 0, applied, applied)
         if rates != expected:
             raise ValueError(f"Expected payroll, EIC, ACTC and total rates {expected}, "
@@ -509,7 +508,7 @@ def check_dependent_counts(exe):
                  f"1,{row.format(1)}\n2,{row.format(2)}\n")
         first = "".join(batch.splitlines(keepends=True)[:2])
         control = rejection(exe, batch, f"{column} exceeds depx", first)
-        if column == "dep6" and (float(control["sctc"]), float(control["v25"])) != (440, 4213):
+        if column == "dep6" and (number(control["sctc"]), number(control["v25"])) != (440, 4213):
             raise ValueError(f"Wrong one-child Massachusetts credit or EITC:\n{control}")
 
 
@@ -538,11 +537,11 @@ def check_credit_counts(exe):
             if detail == 5:
                 out = report_for(exe, batch)
                 # The verbose report shows the base and the +$1 trial.
-                actual = next((float(line.split()[-2]) for line in out.splitlines()
+                actual = next((number(line.split()[-2]) for line in out.splitlines()
                                if line.strip().startswith(field)), None)
             else:
                 out = next(iter(run_csv(exe, batch).values()))
-                actual = float(out[field])
+                actual = number(out[field])
             if actual != target:
                 raise ValueError(f"Expected {field} {target} for:\n{batch}{out}")
 
@@ -753,7 +752,7 @@ def check_all_state_ficar(exe):
     # All states share one taxsimid.
     request = ("year,state,mstat,pwages,swages,mtr,idtl\n"
                "2024,-1,2,180000,60000,11,2\n")
-    rates = [(int(r["state"]), r["ficar"]) for r in run_csv(exe, request).values()]
+    rates = [(integer(r["state"]), r["ficar"]) for r in run_csv(exe, request).values()]
     # The taxpayer's 75% share faces 2.90% and the spouse's 25% faces 15.30%.
     if rates != [(state, "6.00") for state in range(1, 52)]:
         raise ValueError(f"Expected 6.00% FICA in all 51 states, got {rates}")
@@ -848,7 +847,7 @@ def check_ptc(exe, case):
     results = []
     for block in out.split("isgn=")[1:]:
         head, _, rest = block.partition("comnew=")
-        if int(head.split()[0]) == 0:
+        if integer(head.split()[0]) == 0:
             results.append(rest.split())
     if len(results) != len(records):
         raise ValueError(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
@@ -874,7 +873,7 @@ def check_ptc(exe, case):
         raise ValueError(f"Expected {len(expected_hagi)} PTC rows, got {len(records)}")
     hagi_slot = 196  # /newshr/ in law87 and law24
     for record, result, magi in zip(records, results, expected_hagi):
-        hagi = float(result[hagi_slot - 1])
+        hagi = number(result[hagi_slot - 1])
         # taxsim.for adds $0.001 to dividends (data(12)), even when omitted.
         # Include it to check all three decimal places of the diagnostic.
         expected = magi + 0.001
@@ -887,7 +886,7 @@ def check_ptc(exe, case):
              (72, "total marginal rate")]
     for i in range(0, len(records), 3):
         for slot, label in slots:
-            base, transfers = (float(r[slot - 1]) for r in results[i:i + 2])
+            base, transfers = (number(r[slot - 1]) for r in results[i:i + 2])
             if transfers != base:
                 ids = ", ".join(r["taxsimid"] for r in records[i:i + 2])
                 raise ValueError(f"PTC rows {ids} {label} changed with transfers "
@@ -1072,12 +1071,12 @@ def main():
     mode.add_argument("--inputs-only", action="store_true")
     args = parser.parse_args()
     exe = args.exe.resolve()
-    cases = sorted((TESTS / "cases").glob("*.csv"))
+    cases = [] if args.inputs_only else sorted((TESTS / "cases").glob("*.csv"))
     if not cases and not args.inputs_only:
         sys.exit("No test cases found")
     pending, changed, scores, errors = {}, [], [], []
     total = scored = agree = 0
-    for case in ([] if args.inputs_only else cases):
+    for case in cases:
         try:
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)

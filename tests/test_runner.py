@@ -143,7 +143,8 @@ else:
                   + "Decomposition of Federal Marginal Rate\nTotal Marginal Rate: 0.00\n"
                     "FICA (selected mtr): 0.00")
         for bad in (report.replace("ID: 1.", "ID: 2."), report.replace("2025", "2024"),
-                    report.replace("10. Amount 0.00 0.00\n", ""), report[:-1]):
+                    report.replace("10. Amount 0.00 0.00\n", ""), report[:-1],
+                    report.replace("FICA (selected mtr)", "extra line\nFICA (selected mtr)")):
             with self.subTest(report=bad):
                 self.reject(f"""
 if data.startswith({INPUT!r}):
@@ -160,6 +161,10 @@ else:
         self.reject(f"sys.stdout.write({(HEADER + row(tax='1_0'))!r})", "invalid fiitax")
         bad = HEADER + row().replace("7.,", "7_,")
         self.reject(f"sys.stdout.write({bad!r})", "invalid taxsimid")
+
+    def test_malformed_input_amount_cannot_become_a_fixture(self):
+        self.case.write_text("taxsimid,year,state,mstat,idtl,pwages\n7,2024,5,1,0,1_0\n")
+        self.reject(f"sys.stdout.write({(HEADER + row(tax=20))!r})", "invalid pwages")
 
     def test_last_field_is_data_only_the_header_date_can_change(self):
         changed = HEADER.replace("2026120313", "2026120414")

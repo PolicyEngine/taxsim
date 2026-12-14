@@ -16,9 +16,13 @@ DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?
 
 def number(value):
     # float() alone also accepts Python numeric separators, NaN and infinity.
-    if not DECIMAL.fullmatch(str(value).strip()) or not math.isfinite(float(value)):
+    text = str(value).strip()
+    if not DECIMAL.fullmatch(text):
+        raise ValueError(f"expected a decimal, got {value!r}")
+    result = float(text)
+    if not math.isfinite(result):
         raise ValueError(f"expected a finite decimal, got {value!r}")
-    return float(value)
+    return result
 
 
 def integer(value):
@@ -59,6 +63,13 @@ def layout(text, *, default_id=None):
     # src/getline.for skips comment lines in the input cases.
     lines = (line for line in io.StringIO(text) if not line.startswith("#"))
     for pos, row in enumerate(csv.DictReader(lines, strict=True), 1):
+        for field, value in row.items():
+            # Blank inputs (including ignored columns) are zero in TAXSIM.
+            if value:
+                try:
+                    number(value)
+                except ValueError:
+                    raise ValueError(f"input row {pos}: invalid {field} {value!r}") from None
         detail = integer(row.get("idtl") or "0")
         fields = {0: BASIC, 2: DETAIL}.get(detail)
         if fields is None or (columns and fields != columns):

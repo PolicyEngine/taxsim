@@ -40,6 +40,7 @@ def check_state_year(exe):
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
+        "2,1976,0,1,40,90000,2,56,0,0",
         "2,1976,5,1,40,90000,2,0,51,4",
         "2,1976,5,1,40,90000,2,0,91,0.5",
         "2,1976,5,1,40,90000,2,0,0,0",
@@ -56,16 +57,238 @@ def check_state_year(exe):
                          f"{result.stdout}{result.stderr}")
 
 
+def check_statefip(exe):
+    # A conflict stops the run even when both codes name valid states.
+    header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
+    invalid = "is not a valid FIPS state code"
+    for state, fips, message in (
+        (5, 26, "State and statefip disagree"),
+        (5, 56, "State and statefip disagree"),
+        (5, 3, "State and statefip disagree"),
+        (0, 1.5, "State code must be integer"),
+        (0, -1, invalid),
+        (0, 87, invalid),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
+            sys.exit(f"Expected a state code rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+    # A nonzero state must match FIPS 1-56 and wins outside that range.
+    for state, fips, expected in (
+        (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),
+        (0, 56, 51), (51, 56, 51), (5, 6, 5), (23, 26, 23),
+        (5, -1, 5), (5, 87, 5),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        got = [float(r["state"]) for r in rows(result.stdout).values()]
+        if result.returncode != 0 or got != [expected]:
+            sys.exit(f"Expected state {expected} for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_all_state_ficar(exe):
+    # All states share one taxsimid, so rows() would keep only the last.
+    request = ("year,state,mstat,pwages,swages,mtr,idtl\n"
+               "2024,-1,2,180000,60000,11,2\n")
+    out = subprocess.check_output([exe], input=request, text=True)
+    rates = [(int(r["state"]), r["ficar"]) for r in csv.DictReader(io.StringIO(out))]
+    # The taxpayer's 75% share faces 2.90% and the spouse's 25% faces 15.30%.
+    if rates != [(state, "6.00") for state in range(1, 52)]:
+        sys.exit(f"Expected 6.00% FICA in all 51 states, got {rates}")
+
+
+def verbose_rates(report):
+    labels = ("7. Federal Marginal Rate", "8. State Marginal Rate",
+              "9. FICA Marginal Rate", "FICA (selected mtr)")
+    return [line.split()[-1] for line in report.splitlines()
+            if line.strip().startswith(labels)]
+
+
+def check_combined_wages(exe):
+    # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
+    # base after $92,350 of net earnings. Only a joint return puts
+    # another $25,000 under the spouse's cap. Medicare covers all $50,000.
+    header = "year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,idtl\n"
+    for mstat in (1, 2, 3, 6, 8, 33, 66):
+        request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
+        out = subprocess.check_output([exe], input=request + "2\n", text=True)
+        report = subprocess.check_output([exe], input=request + "5\n", text=True)
+        rate = "12.68" if mstat == 2 else "6.48"
+        csv_rates = [r["ficar"] for r in csv.DictReader(io.StringIO(out))]
+        verbose = verbose_rates(report)[2:]
+        if csv_rates != [rate] or verbose != [rate, rate]:
+            sys.exit(f"Expected {rate}% FICA for mstat={mstat}, "
+                     f"got CSV {csv_rates} and verbose {verbose}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
-    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
-    michigan = "1,2021,23,1,40,0,2,56\n"
-    for mstat in (0, 1):
-        request = f"2,2024,5,{mstat},40,90000,5,0\n"
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v\n"
+    michigan = "1,2021,23,1,40,0,2,56,0,0\n"
+    for request, federal, state, fica in (
+        ("2,2024,5,0,40,90000,5,0,0,0\n", "0.00", "0.00", "0.00"),
+        ("2,2024,5,1,40,90000,5,0,0,0\n", "22.00", "9.30", "15.30"),
+        # ficar.csv row 16 crosses the $168,600 wage base halfway.
+        ("16,2024,0,1,0,168550,5,85,52,100\n", "24.00", "0.00", "9.10"),
+        # Cross federal and California brackets. Only FICA uses the full
+        # increase in verbose mode, so the income rates stay at their +$1 values.
+        ("3,2024,5,1,40,50000,5,85,52,150000\n", "12.00", "6.00", "12.70"),
+    ):
         alone = subprocess.check_output([exe], input=header + request, text=True)
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
+        rates = verbose_rates(alone)
+        expected = [federal, state, fica, fica]
+        if rates != expected:
+            sys.exit(f"Expected verbose rates {expected}, got {rates} for {request}")
+
+    # The default cent stays below the 2024 wage base. The $1 detail
+    # crosses it halfway, unless option 30 suppresses the marginal pass.
+    for options, federal, rate, agi, fica in (
+        ("0,0", "24.00", "15.30", "168600.50", "25795.81"),
+        ("52,1", "24.00", "9.10", "168600.50", "25795.81"),
+        ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
+    ):
+        request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
+        report = subprocess.check_output([exe], input=header + request, text=True)
+        rates = verbose_rates(report)
+        detail = [line.split()[-2:] for line in report.splitlines()
+                  if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
+        expected = [["168599.50", agi], ["25795.72", fica]]
+        if rates != [federal, "0.00", rate, rate] or detail != expected:
+            sys.exit(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
+
+
+def check_ptc(exe, case):
+    """Check PTC MAGI, credit and rates omitted from the CSV."""
+    with open(case) as f:
+        records = list(csv.DictReader(f))
+    # taxsim.for dumps the base result (comnew) to stdout for IDs below -1.
+    # Stay above -2 to avoid tcalc2.for's separate unit 90 file.
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=records[0].keys(), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(dict(r, taxsimid="-1.5") for r in records)
+    out = subprocess.run([exe], input=buf.getvalue(), capture_output=True,
+                         text=True, check=True).stdout
+    # taxsim.for prints one block per marginal-rate pass (isgn=0 is the
+    # base pass, isgn=1 adds the rate difference); keep the base pass.
+    results = []
+    for block in out.split("isgn=")[1:]:
+        head, _, rest = block.partition("comnew=")
+        if int(head.split()[0]) == 0:
+            results.append(rest.split())
+    if len(results) != len(records):
+        sys.exit(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
+
+    # IRC 36B(d)(2)(B): AGI plus untaxed Social Security, tax-exempt
+    # interest and section 911 exclusions. The last two are zero here.
+    # Each trio is wages alone, wages with transfers, then wages with
+    # Social Security. Transfers add nothing. For the third row, add
+    # only the benefits missing from AGI.
+    expected_hagi = (
+        11_490, 11_490, 17_490,  #  1-3
+        61_950, 61_950, 62_050,  #  4-6    62,035 + 15
+        18_210, 18_210, 22_210,  #  7-9
+        16_460, 16_460, 25_460,  # 10-12
+        51_430, 51_430, 51_530,  # 13-15   51,515 + 15
+        26_130, 26_130, 31_130,  # 16-18
+        35_000, 35_000, 50_000,  # 19-21   46,725 + (15,000 - 11,725)
+        30_660, 30_660, 32_660,  # 22-24
+        61_614, 61_614, 61_714,  # 25-27   61,699 + 15
+        20_936, 20_936, 31_436,  # 28-30
+    )
+    if len(records) != len(expected_hagi):
+        sys.exit(f"Expected {len(expected_hagi)} PTC rows, got {len(records)}")
+    hagi_slot = 196  # /newshr/ in law87 and law24
+    for record, result, magi in zip(records, results, expected_hagi):
+        hagi = float(result[hagi_slot - 1])
+        # taxsim.for adds $0.001 to dividends (data(12)), even when omitted.
+        # Include it to check all three decimal places of the diagnostic.
+        expected = magi + 0.001
+        if hagi != expected:
+            sys.exit(f"PTC row {record['taxsimid']} hagi: expected {expected}, got {hagi}")
+
+    # Transfers must leave all four values unchanged. With a zero premium
+    # the credit can stay zero even when Social Security raises MAGI.
+    slots = [(hagi_slot, "hagi"), (191, "ptcr"), (193, "rptcr"),
+             (72, "total marginal rate")]
+    for i in range(0, len(records), 3):
+        for slot, label in slots:
+            base, transfers = (float(r[slot - 1]) for r in results[i:i + 2])
+            if transfers != base:
+                ids = ", ".join(r["taxsimid"] for r in records[i:i + 2])
+                sys.exit(f"PTC rows {ids} {label} changed with transfers "
+                         f"(base {base}, transfers {transfers})")
+
+
+def check_eitc(exe):
+    # Only idtl=5 exposes the EITC component of the marginal rate.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
+
+    def check(row, credit, rate, ri=None, tolerance=0):
+        request = header + f"1,{row},5\n"
+        report = subprocess.check_output([exe], input=request, text=True)
+
+        def value(label, column=-1):
+            for line in report.splitlines():
+                if line.strip().startswith(label):
+                    return float(line.split()[column])
+            sys.exit(f"Missing {label} for {request}")
+
+        # The first of the two dollar amounts is the base return (v25).
+        actual = value("25. Earned Income Credit", -2)
+        component = value("Earned Income Credit:")
+        if not (abs(actual - credit) <= tolerance and component == rate):
+            sys.exit(f"Expected EITC ${credit} +/- {tolerance} and {rate}% for {request}"
+                     f"Got ${actual} and {component}%")
+        if ri is not None and value("Bracket Rate", -2) != ri:
+            sys.exit(f"Expected Rhode Island v41 {ri}% for {request}{report}")
+
+    # IRS one-child EIC tables (1996 Form 1040 instructions, 1997-2012
+    # Pub. 596, 2013-25 Form 1040 instructions). Each pair gives the
+    # investment limit and the phase-out credit at $21,025 plus that limit.
+    # $2,025 and $21,025 put both slopes at the middle of $50 brackets.
+    limits = [
+        (2200, 296), (2250, 397), (2300, 503), (2350, 568), (2400, 637),  # 1996-2000
+        (2450, 768), (2550, 899), (2600, 965), (2650, 1065), (2700, 1167),
+        (2800, 1307), (2900, 1489), (2950, 1601), (3100, 1812), (3100, 1823),
+        (3150, 1898), (3200, 2029), (3300, 2165), (3350, 2259), (3400, 2350),
+        (3400, 2376), (3450, 2420), (3500, 2524), (3600, 2632), (3650, 2729),
+        (10000, 1779), (10300, 1944), (11000, 2323), (11600, 2630), (11950, 2790),
+    ]
+    for year, (limit, table_credit) in enumerate(limits, 1996):
+        # Allow $1 for rounding the maximum credit and the IRS table entry.
+        # ymaxf also starts phase-out $10/$10/$40 late in these three years.
+        offset = {2010: 10, 2012: 10, 2015: 40}.get(year, 0)
+        for delta in (-1, 0, 1):
+            phase_in = f"{year},0,1,35,1,18,2025,{limit + delta},0,0"
+            phase_out = f"{year},0,1,35,1,18,21025,{limit + delta},0,0"
+            if delta > 0:
+                check(phase_in, 0, 0)
+                check(phase_out, 0, 0)
+            else:
+                check(phase_in, 689, -34, tolerance=0.50)
+                check(phase_out, table_credit, 15.98, tolerance=1 + 0.1598 * (offset - delta))
+
+    # TAXSIM uses continuous slopes. The corresponding 2000 Pub. 596
+    # table credits (p. 49) are $637, $581 and $781.
+    check("2000,40,1,35,1,18,21000,2400,0,0", 641.54, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,0,3000,0", 579.53, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,0,0,1500", 785.36, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,2400.01,0,0", 0, 0, ri=3.90)
+
+    # Pub. 596 rules 9 and 11. Assume no student or disability exception.
+    # The $2,000-$2,049 bracket pays $689 (p. 47), $680 at 34% of $2,000.
+    for age in (19, 35):
+        check(f"2000,0,8,{age},1,2,2000,0,0,0", 680, -34)
+    for age in (17, 18):
+        check(f"2000,0,8,{age},1,2,2000,0,0,0", 0, 0)
+    check("2000,0,8,35,0,0,2000,0,0,0", 0, 0)
+    check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
 def main():
@@ -73,10 +296,16 @@ def main():
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_state_year(exe)
+    check_statefip(exe)
+    check_all_state_ficar(exe)
     check_verbose(exe)
+    check_combined_wages(exe)
+    check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
+        if name == "ptc-magi-transfers.csv":
+            check_ptc(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:

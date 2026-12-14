@@ -48,6 +48,21 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+To check array bounds, run each case row in a fresh process so a failure
+on one return leaves the remaining rows testable.
+
+```bash
+python3 tests/test_bounds.py
+FFLAGS="-O0 -w -fcheck=bounds" tools/build.sh build/bounds
+python3 tests/bounds.py build/bounds
+```
+
+`tests/bounds-known.json` lists temporary exceptions by issue or PR, exact
+runtime error, case file and `taxsimid`. List each file and `taxsimid` pair
+only once. The runner accepts a listed row only if it exits with code 2
+and prints exactly one runtime error matching the entry. Remove an entry
+when its row passes or leaves the suite. Both cases fail the check.
+
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
@@ -171,5 +186,7 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
 
-CI builds Linux, macOS and Windows on every push and uploads the executables as
-run artifacts. A version tag also attaches them to a GitHub Release.
+CI builds Linux, macOS and Windows executables for branch pushes, pull requests
+and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+one job attaches all three to a GitHub Release after the three builds, the Linux
+tests and the bounds check pass.

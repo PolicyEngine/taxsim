@@ -1006,6 +1006,14 @@ c M1MT line 21 rounds the separate exemption independently.
       data exclms/37880d0,38800d0,39440d0,39840d0,41080d0,43990d0/
 c stadd 2011-2013 only                                                          
       dimension aif01(2001:2008),stadd(2011:2013),aif91(2013:2022) 
+c Exemption phaseout thresholds: single, joint, head, separate
+      real exph(4,2013:2023)
+      data exph/178150.,267200.,222700.,133600.,
+     & 181150.,271750.,226450.,135875., 184000.,276050.,230050.,138025.,
+     & 184850.,277300.,231050.,138650., 186350.,279500.,232900.,139750.,
+     & 190050.,285050.,237550.,142525., 194650.,291950.,243300.,145975.,
+     & 197850.,296750.,247300.,148375., 199850.,299750.,249800.,149875.,
+     & 206050.,309050.,257550.,154525., 220650.,330950.,275800.,165475./
       dimension aif21(2021:lamn)             
       dimension wfc0(1999:2013,2),wfc1(1999:2013,4),wfc2(1999:2013,4)           
 c wfcj for 2002-2013                                                            
@@ -1539,25 +1547,16 @@ c federal one fell to zero
         if(law.eq.2018) exemp = c(68)*exem18(law)
 c 2019+ exemptions are only allowed for dependents                              
         if(law.ge.2019) exemp = exem18(law)*d(8)
-c Separate returns have half the joint threshold and $1,250
-c steps (290.0131 subd. 13).
-        if(law.le.2020) then  
-           ph13 = 100000.d0*aif91(law)
-           if(mst.eq.4.or.mst.eq.7) then                                           
-                ph13 = 1.25*100000.d0*aif91(law)                                   
-           else if(mst.eq.2.or.sep.eq.2) then
-                ph13 = 1.5*100000.d0*aif91(law)/sep
-           endif                                                                   
-c M1 Worksheet for Line 5 step 5, 2021-2023 instructions
-        elseif(law.eq.2021) then
-           ph13 = filing(mst,199850.,299750.,249800.,149875.)
-        elseif(law.eq.2022) then
-           ph13 = filing(mst,206050.,309050.,257550.,154525.)
-        elseif(law.ge.2023) then
-           ph13 = filing(mst,220650.,330950.,275800.,165475.)
-        endif
-        phded = ph13                                                           
-        excess = max(0.0d0,c(2)-ph13)                                      
+c Thresholds as published on M1M (2013) and the M1 instructions
+c (2014-2023); each status is indexed and rounded on its own.
+c Separate returns have steps of $1,250 (290.0131 subd. 13).
+        lx = min(law,2023)
+        ms = int(d(2))
+        ph13 = filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
+        phded = ph13
+c AGI to the cent: the .001 dividend TAXSIM adds must not count as
+c a step when AGI equals the threshold
+        excess = max(0d0,anint(c(2)*100d0)/100d0-ph13)
         ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))
         amphs =  ratio * exemp                                                  
         exemp = exemp - amphs                                                   
@@ -1648,8 +1647,8 @@ c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
 c reduce Schedule A below the standard deduction. Start before the
 c federal limit, c(30). Include state tax in the 80% base, then
 c remove it once. The max with stded below applies the combined cap.
-       sttax = d(50)
-       if(law.eq.2013) sttax = max(sttax,d(52))
+c c(215): the income or sales tax the federal return deducted
+       sttax = c(215)
        casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
        excluded = c(20)+d(53)+casu+d(57)+d(168)
        dedlim = ph(law)/sep
@@ -1660,18 +1659,20 @@ c remove it once. The max with stded below applies the combined cap.
 c 2018 M1SA: line 26 counts all state and local taxes. Line 27 adds
 c back income tax, at most line 26 less the standard deduction. The
 c line 28 limit is applied once, below.
-        salt = d(51) + d(50) + d(54)
-        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)
+c c(215) is the state and local tax the federal return deducted
+c (after the cap) and c(217) the full amount, so line 26 follows
+c the federal sales tax election and the federal cap option.
+c Personal property tax (line 7) stays deductible.
+        xitded = max(0d0,c(30)-c(215)+c(217))
         xbase = xitded
-        disalt = min(max(0.d0,xitded - stded),d(50) + d(54))
+        disalt = min(max(0d0,xitded-stded),max(0d0,c(217)-d(51)-d(54)))
         xitded = xitded - disalt
       else if(law.ge.2019) then
 c 2019+ M1SA: property taxes up to $10,000 ($5,000 separate), no
 c income or sales tax.
-        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))
-        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))
-        subtr = stt
-        xitded = c(30) - subtr
+c Remove the tax the federal return deducted, c(215), whatever its
+c cap, and add real and personal property tax up to Minnesota's.
+        xitded = max(0d0,c(30)-c(215)+min(10000d0/sep,d(51)+d(54)))
         xbase = xitded
       endif
       dedphs=0d0
@@ -1684,6 +1685,9 @@ c investment interest and casualty or gambling losses.
          casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
          excluded = c(20)+d(53)+casu+d(57)+d(168)
          dedphs=min(.8d0*max(0d0,xbase-excluded),.03d0*exc1)
+c 2018 line 28 worksheet steps 10-17: lines 27 and 28 together
+c stop at the standard deduction
+         if(law.eq.2018) dedphs=min(dedphs,max(0d0,xitded-stded))
       elseif(law.ge.2023) then 
          if(c(2).gt.dedb(law)) then 
             dedphs=.8d0*xitded
@@ -2146,7 +2150,9 @@ c Taxpayer with two or more children
           wfcbfpo=min(c(37)*wfcrate,wfcmax(law,nkid))
           wfcbfpo=max(wfcbfpo,0d0)
           exc=max(c(2),c(37))
-          id7=int(d(7))
+c A dependent's return has d(7)=0; it gets no credit (d(105)
+c below), but the index must stay in range
+          id7=max(1,int(d(7)))
           exc=max(0.d0,exc-wfcspo(law,nkid,id7))
           earncr=max(0.d0,wfcbfpo-wfcporate*exc)
 
@@ -2752,7 +2758,8 @@ c  exemptions phaseout needs to be checked.
       else
          phded = exdepmaxa(3,law)
       endif
-      excess = max(0.0d0,c(2)-phded)                                      
+c AGI to the cent: see mntax77
+      excess = max(0d0,anint(c(2)*100d0)/100d0-phded)
       ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))                             
       amphs =  ratio * exemp                                                  
       exemp = exemp - amphs                                                   
@@ -2792,11 +2799,10 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
       stded=stded-stdpo
 
 c  Itemized Deductions                                                          
-      sttax = min(saltlimf(law)/sep,d(50)+d(51)+d(54))                    
-      stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
-      subtr = stt
-      subtr=max(0d0,d(51)+d(54)-saltlimf(law))
-      xitded = c(30) - subtr
+c 290.0122 subd. 3: real and personal property tax up to $10,000
+c ($5,000 separate); no income or sales tax. Remove what the federal
+c return deducted, c(215), under whatever federal cap applies.
+      xitded = max(0d0,c(30)-c(215)+min(10000d0/sep,d(51)+d(54)))
       dedphs=0d0
 
 c itemized deduction limitation

@@ -1560,7 +1560,6 @@ c Thresholds as published on M1M (2013) and the M1 instructions
 c (2014-2023); each status is indexed and rounded on its own.
         lx = min(law,2023)
         ph13 = filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
-        phded = ph13                                                           
 c AGI to the cent: the .001 dividend TAXSIM adds must not count as
 c a step when AGI equals the threshold
         excess = max(0d0,anint(c(2)*100d0)/100d0-ph13)
@@ -1625,15 +1624,15 @@ c 2018 stded calculation
      &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
       endif
+c 290.0123 subd. 5: halve the AGI bands for separate returns.
       if(law.ge.2019.and.law.le.2022) then
-         excess=max(0d0,c(2)-phded)
-         excess=max(0d0,c(2)-dedlima(law)/sep)
+         excess=max(0d0,c(2)-dedlima(law)/sepx)
          dedpo = min(0.03d0*excess,0.8d0*stded)
          stded=max(0.d0,stded-dedpo)
       elseif(law.ge.2023) then
-         stdx1=max(0d0,agi-stdpo23(1,law))
-         stdx1=min(stdx1,stdpo23(2,law)-stdpo23(1,law))
-         stdx2=max(0d0,agi-stdpo23(2,law))
+         stdx1=max(0d0,agi-stdpo23(1,law)/sepx)
+         stdx1=min(stdx1,(stdpo23(2,law)-stdpo23(1,law))/sepx)
+         stdx2=max(0d0,agi-stdpo23(2,law)/sepx)
          stdpo=.03*stdx1+.1*stdx2
          stdpo=min(stdpo,.8*stded)
          if(agi.ge.1d6) stdpo=.8*stded
@@ -1677,10 +1676,11 @@ c income or sales tax.
       endif
       dedphs=0d0
 c itemized deduction limitation
-      if(law.ge.2018) dedphs=mnitemcap(d,c,xbase,int(extnd(49)))
+      if(law.ge.2018) then
+         dedphs=mnitemcap(d,c,xbase,int(extnd(49)))
+         dedlim=dedlima(law)/sepx
+      endif
       if(in(law,2018,2022)) then
-         dedlim=dedlima(law)
-         if(int(d(2)).eq.6) dedlim = dedlim/2
          exc1=max(0d0,c(2)-dedlim)
          dedphs=min(dedphs,.03d0*exc1)
 c 2018 line 28 worksheet steps 10-17: lines 27 and 28 together
@@ -1688,8 +1688,8 @@ c stop at the standard deduction
          if(law.eq.2018) dedphs=min(dedphs,max(0d0,xitded-stded))
       elseif(law.ge.2023) then 
          if(c(2).le.dedb(law)) then
-            dedlim=dedlima(law)
-            dedrng=dedrnga(law)
+c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
+            dedrng=dedrnga(law)/sepx
             exc1=min(dedrng,max(0d0,c(2)-dedlim))                                              
             exc2=max(0d0,c(2)-dedlim-dedrng)
             dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)

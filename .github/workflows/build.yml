@@ -34,6 +34,7 @@ jobs:
         run: |
           python3 tests/test_split.py
           python3 tests/test_exchange.py
+          test ! -d tools/__pycache__
       - uses: fortran-lang/setup-fortran@v1
         with:
           compiler: gcc

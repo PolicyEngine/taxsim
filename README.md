@@ -151,8 +151,16 @@ Internal procedures after `contains` stay with their host. It reads fixed-form
 statements through column 72 and rejects unsupported constructs such as
 interfaces, include statements and semicolons in the statement field.
 
-Rejoin the candidate files and compare the bytes with the returned file. Split again, compare the two directories and review the changes
-state by state before replacing `src/`. Then build and run the tests.
+Rejoin the candidate files and compare the bytes with the returned file.
+Split again, compare the two directories and review the changes state by
+state before replacing `src/`. Then build and run the tests.
+
+CI checks the files and map in the checkout it builds. Other branches can
+lack routines in this map even after adding rows for their own routines.
+For each file to round-trip byte for byte, end every nonfinal file with
+a newline and put blank lines and comments between files at the top of
+the next file. Moving these lines changes individual files while preserving
+the joined source.
 
 A file from Dan's own source can hold routines that the published `taxsim.f`
 never contained and `src/` doesn't have. The splitter stops on each one. Add a

@@ -9,6 +9,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Keep a clean checkout clean when this file is run as a script.
+sys.path.insert(0, str(ROOT / "tools"))
+previous = sys.dont_write_bytecode
+sys.dont_write_bytecode = True
+try:
+    from split import is_comment_or_blank, read_map, unit_headers
+finally:
+    sys.dont_write_bytecode = previous
+    sys.path.pop(0)
+
 
 class SplitTest(unittest.TestCase):
     def setUp(self):
@@ -35,9 +45,6 @@ class SplitTest(unittest.TestCase):
         return result
 
     def test_map_matches_src(self):
-        sys.path.insert(0, str(ROOT / "tools"))
-        from split import read_map, unit_headers
-
         found = {}
         for f in sorted((ROOT / "src").glob("*.for")):
             with f.open("rb") as source:
@@ -53,17 +60,30 @@ class SplitTest(unittest.TestCase):
                 + "".join(f"  remove: {row}\n" for row in remove)
             )
 
-    def test_files_end_with_code(self):
-        sys.path.insert(0, str(ROOT / "tools"))
-        from split import is_comment_or_blank
-
-        for f in sorted((ROOT / "src").glob("*.for")):
-            lines = f.read_bytes().splitlines(keepends=True)
+    def check_endings(self, directory):
+        files = sorted(directory.glob("*.for"))
+        for f in files:
+            content = f.read_bytes()
+            if f != files[-1] and not content.endswith(b"\n"):
+                self.fail(f"src/{f.name} needs a final LF before the next file")
+            lines = content.splitlines(keepends=True)
             if lines and is_comment_or_blank(lines[-1]):
                 self.fail(
                     f"src/{f.name} ends with a blank or comment line. The splitter "
-                    "gives those lines to the next file; move them there or delete them."
+                    "gives those lines to the next file. Move them there or delete them."
                 )
+
+    def test_files_end_with_code(self):
+        self.check_endings(ROOT / "src")
+
+    def test_only_last_file_can_omit_lf(self):
+        first = self.work / "a.for"
+        first.write_bytes(b"      subroutine a\n      end")
+        (self.work / "b.for").write_bytes(b"\n      subroutine b\n      end")
+        with self.assertRaisesRegex(AssertionError, "a.for needs a final LF"):
+            self.check_endings(self.work)
+        first.write_bytes(first.read_bytes() + b"\n")
+        self.check_endings(self.work)
 
     def test_round_trip(self):
         original = ROOT / "src"
@@ -101,6 +121,16 @@ class SplitTest(unittest.TestCase):
         self.assertEqual((destination / "a.for").read_bytes(), first)
         self.assertEqual((destination / "b.for").read_bytes(), second)
         shutil.rmtree(destination)
+
+    def test_another_tree_needs_matching_units_and_boundaries(self):
+        first = b"      subroutine a\n      end\n\n"
+        second = b"      subroutine b\n      end\n"
+        self.source.write_bytes(first + second)
+        # Adding the branch's own row for b still leaves a newer unit absent.
+        self.mapping.write_bytes(b"a\ta.for\nnewer\tc.for\nb\tb.for\n")
+        self.split(self.work / "out", "units.tsv:2: mapped unit missing from input: newer")
+        # With matching rows the join survives, but the blank changes owner.
+        self.check_boundary(first[:-1], b"\n" + second)
 
     def test_declarations_and_assignments_are_not_headers(self):
         self.check_boundary(

@@ -1591,7 +1591,8 @@ c (2014-2023); each status is indexed and rounded on its own.
         ph13 = filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
 c AGI to the cent: the .001 dividend TAXSIM adds must not count as
 c a step when AGI equals the threshold
-        excess = max(0d0,anint(c(2)*100d0)/100d0-ph13)
+        centagi = anint(c(2)*100d0)/100d0
+        excess = max(0d0,centagi-ph13)
         ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sepx)))
         amphs =  ratio * exemp                                                  
         exemp = exemp - amphs                                                   
@@ -1717,11 +1718,11 @@ c 2018 line 28 worksheet steps 10-17: lines 27 and 28 together
 c stop at the standard deduction
          if(law.eq.2018) dedphs=min(dedphs,max(0d0,xitded-stded))
       elseif(law.ge.2023) then 
-         if(c(2).le.dedb(law)) then
+         if(centagi.le.dedb(law)) then
 c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
             dedrng=dedrnga(law)/sepx
-            exc1=min(dedrng,max(0d0,c(2)-dedlim))                                              
-            exc2=max(0d0,c(2)-dedlim-dedrng)
+            exc1=min(dedrng,max(0d0,centagi-dedlim))
+            exc2=max(0d0,centagi-dedlim-dedrng)
             dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
          endif 
       endif                                                                   
@@ -2737,7 +2738,8 @@ c  exemptions phaseout needs to be checked.
          phded = exdepmaxa(3,law)
       endif
 c AGI to the cent: see mntax77
-      excess = max(0d0,anint(c(2)*100d0)/100d0-phded)
+      centagi = anint(c(2)*100d0)/100d0
+      excess = max(0d0,centagi-phded)
       ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))                             
       amphs =  ratio * exemp                                                  
       exemp = exemp - amphs                                                   
@@ -2783,12 +2785,12 @@ c ($5,000 separate), no income or sales tax.
       xitded = max(0d0,other+min(10000d0/sep,prop))
 c itemized deduction limitation
       dedphs=.8d0*max(0d0,xitded-excluded)
-      if(c(2).le.dedb(law)) then
+      if(centagi.le.dedb(law)) then
 c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedlim=dedlima(law)/sep
          dedrng=dedrnga(law)/sep
-         exc1=min(dedrng,max(0d0,c(2)-dedlim))                                              
-         exc2=max(0d0,c(2)-dedlim-dedrng)
+         exc1=min(dedrng,max(0d0,centagi-dedlim))
+         exc2=max(0d0,centagi-dedlim-dedrng)
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))

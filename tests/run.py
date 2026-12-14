@@ -908,8 +908,10 @@ def check_deduction_limit(exe):
         # The automatic trial cycles, but the settled itemized trial wins.
         "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
         "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
-        # Grid row 59331 and its $250,000.31 twin cycled before #259 and
-        # clipped the state rate to -99. Both now settle with sane rates.
+        # Before #259, grid row 59331 cycled at both its base and its +$100
+        # trial, and its $250,000.31 twin's base cycled while the one-cent
+        # increase settled, which clipped that twin's state rate to -99.
+        # Both now settle at the same rates.
         "59331,2019,5,1,40,0,250000,0,0,0,0,0\n"
         "232,2019,5,1,40,0,250000.31,0,0,0,0,0\n"
     )
@@ -924,7 +926,8 @@ def check_deduction_limit(exe):
         or lines[4] != lines[5]
         or lines[6] != lines[7]
         or lines[8] != lines[9]
-        or any(num(output[i], "frate") != 35 or not 0 < num(output[i], "srate") < 15
+        # #266 corrects California's deduction order and moves srate to 9.54.
+        or any((num(output[i], "frate"), num(output[i], "srate")) != (35, 8.73)
                for i in ("59331", "232"))
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",

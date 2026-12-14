@@ -27,6 +27,58 @@ c Option 79 leaves d(101) at the federal year.
       return
       end
 
+      subroutine nyitem(d,c,law,agi,xitded)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+c IT-196-I line 40 worksheet, single, joint, head, separate.
+      dimension threshold(4,2018:2025)
+      data threshold/
+     & 266700,320000,293350,160000, 273150,327750,300450,163850,
+     & 278300,334000,306150,167000, 282400,338850,310600,169400,
+     & 290850,349000,319950,174500, 313200,375850,344500,187900,
+     & 330200,396250,363250,198100, 340700,408850,374800,204400/
+
+      mst=int(d(2))
+      if(law.ge.2018) then
+         call nysalt(d,c,base,tax)
+c IT-196 lines 4 and 28 use federal AGI. Replace any Schedule A
+c medical and miscellaneous deductions with New York's amounts.
+         fagi=max(0d0,c(2))
+         edical=max(0d0,d(47)+d(48)+d(49)-.10d0*fagi)
+         stmisc=max(0d0,d(63)-.02d0*fagi)
+         base=base-c(20)-c(97)+edical+stmisc
+c Line 40 includes uncapped taxes. Medical, investment interest,
+c casualty and gambling losses are outside the 80% limit.
+         m=int(filing(mst,1.,2.,3.,4.))
+         excess=max(0d0,fagi-threshold(m,law))
+         casu=max(0d0,d(61)-100d0-.10d0*fagi)
+         subject=base+tax-edical-d(57)-casu-d(168)
+         disallow=min(.8d0*max(0d0,subject),.03d0*excess)
+c Worksheet 2 reduces the line 41(A) subtraction by the share
+c already disallowed on line 40, rounded to four decimal places.
+         share=0d0
+         if(subject.gt.0d0)
+     &      share=anint(10000d0*disallow/subject)/10000d0
+c A rounded share cannot leave more than the eligible expenses.
+         xitded=min(base,base-disallow+share*tax)
+      endif
+
+c Tax Law 615(f). IT-196-I Worksheets 3 and 4 phase in two
+c successive 25% reductions of the amount after subtractions.
+      if(agi.le.475000d0) then
+         start=filing(mst,100000.,200000.,150000.,100000.)
+         rate=.25d0*max(0d0,min(1d0,(agi-start)/50000d0))
+      else if(agi.le.525000d0) then
+         rate=.25d0*(agi-475000d0)/50000d0
+         if(law.ge.2018) rate=rate+.25d0
+      else
+         rate=.5d0
+         if(law.ge.2022.and.agi.gt.1000000d0) rate=1d0
+      endif
+      xitded=max(0d0,xitded-xitded*rate)
+      return
+      end
+
       double precision function hhsepny(law,agi,ih,hhca)
       implicit double precision(a-h,o-z)
 c NY Tax Law 606(b), IT-201 Table 3. Each separate return gets
@@ -240,20 +292,6 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
       dimension stda(4)
       data stda/8000,16050,11200,8000/
 
-c Itemized deduction limitation (s,j,h,separate): IT-196-I Table 1
-c and line 40 worksheet line 6. Married filing separately has its own
-c amount (2022: $174,500), not half the single amount.
-      dimension dedsopa(4,2021:2025)
-      data dedsopa/
-     1 282400,338850,310600,169400,  290850,349000,319950,174500,
-     3 313200,375850,344500,187900,  330200,396250,363250,198100,
-     5 340700,408850,374800,204400/ 
-      dimension dedadjsopa(3)
-      data dedadjsopa/100000,200000,150000/
-
-      dimension dedtab(2,4)
-      data dedtab/100000,0, 475000,.25, 525000,.25, 1d20,.5/
-
 c Household Credit
       dimension hhca(2,9,2)
       data hhca/
@@ -313,45 +351,13 @@ c Pension Exclusion
 
 c AGI
       agi=c(2)-penex
-      agix=max(0d0,agi)
 
 c Standard Deduction
       stded=stda(m)
       if(d(105).gt.0) stded=stded+3100
 
-c Itemized Deductions 
-      stmisc=max(0.0d0,d(63)-.02*agix)
-      edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
-      call nysalt(d,c,base,sttax)
-      dedsop= dedsopa(m,law)
-      excess=max(0d0,c(2)-dedsop)
-      dedphs=min(.8d0*c(24),.03d0*excess)
-      xitded=base-c(20)+edical+stmisc-dedphs
-      phasit=0
-      procen=0
-
-c Itemized deduction adjustment
-      if(agi.gt.100000.and.agi.le.475000) then
-c IT-196-I worksheet 3 line 2: status 1 or 3 $100,000, status 4
-c $150,000, status 2 or 5 $200,000 (Tax Law 615(f)(1)). filing()
-c takes the mstat code, not the column index m.
-         phasit=filing(mst,100000.,200000.,150000.,100000.)
-         procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
-         adjust = .25*xitded*procen
-      else if(agi.gt.475000.and.agi.le.525000) then
-c IT-196-I worksheet 4: line 5 = 25% of line 45 (line 3) plus the
-c phased 25% (line 4) (Tax Law 615(f)(1) plus (f)(2)).
-         procen = (agi-475000.)/50000.
-         adjust = .25*xitded + .25*xitded*procen
-      else if(agi.gt.525000.and.agi.le.1000000) then
-         adjust = .5*xitded
-      elseif(agi.gt.1000000) then 
-         adjust=xitded
-      else
-         adjust = 0
-      endif
-      xitded = max(0.d0,xitded-adjust)
-      deduc=max(stded,xitded)
+c Itemized Deductions
+      call nyitem(d,c,law,agi,xitded)
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))

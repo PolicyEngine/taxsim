@@ -146,8 +146,7 @@ c tax rates for NY State Tax
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
-      dimension xded(7),xmp(1977:last),rbt22(2,4),                                         
-     & phitem(2018:last),phites(2018:last),phiteh(2018:last)                    
+      dimension xded(7),xmp(1977:last),rbt22(2,4)
       dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)                     
       integer sep                                                               
       dimension add12(7,2012:2022),rtmax(0:3,2012:last),ss(2018:2025)           
@@ -253,13 +252,6 @@ c     wsline6 amounts for HoH:
       data sthx4/47403.d0/
       data sthx5/79903.d0/
 c end of new supplementary tax parameters for 2021+
-c Itemized deduction limitation 2018+
-      data phitem /320000.d0,327750.d0,
-     2 334000.d0,338850.d0,349000.d0,375850d0,396250d0/                     
-      data phites /266700.d0,273150.d0,
-     2 278300.d0,282400.d0,290850.d0,313200d0,330200d0/                     
-      data phiteh /293350.d0,300450.d0,
-     2 306150.d0,310600.d0,319950.d0,344500d0,363250d0/                     
       data ss/    128400.d0, 135900.d0,142500.d0,148800.d0,155100.d0,           
      & 161700.d0, 168300.d0, 175200.d0/                                         
       data rtmax/                                                               
@@ -656,7 +648,6 @@ c Standard deductions for dependents
       if(law.ge.1987.and.d(105).gt.0.0d0) stded = stdd(law)                  
 c Itemized Deductions                                                           
       xitded = 0.                                                               
-      agix = max(0.d0,agi)                                                      
       if(c(26).gt.0.and.c(30).gt.0.and.law.le.2017) then              
         if(law.le.1990) then                                                    
            xitded = max(0.d0,c(24) - d(50))                             
@@ -668,25 +659,6 @@ c limitation. Tax Law 615(c)(1) excludes sales tax from 2010.
            xitded = max(0d0,base*c(24)/c(30))
         endif                                                                   
       endif                                                                     
-      if(law.ge.2018) then                                                      
-c 2018+ itemized deductions                                                     
-         stmisc = max(0.0d0,d(63)-.02*agix)                                  
-         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
-         call nysalt(d,c,base,sttax)
-         xitded = base-c(20)+edical+stmisc
-c 2018+ limitation                                                              
-         if(mst.eq.1) then                                                      
-            phase = phites(law)                                                 
-         else if(mst.eq.4.or.mst.eq.7) then                                     
-            phase = phiteh(law)                                                 
-         else                                                                   
-            phase = phitem(law)/sep                                             
-         endif                                                                  
-         if(c(2).gt.phase) then                                            
-          dedphs = min(.8*xitded,.03*(c(2)-phase))                         
-          xitded = xitded - dedphs                                              
-         endif  
-      endif  
 c reduced itemized deducs for high income taxpayers                             
       if(law.ge.1988.and.law.le.1990)then                                       
         reduce = 0.                                                             
@@ -699,23 +671,7 @@ c reduced itemized deducs for high income taxpayers
         if(law.ge.1989)reduce=xover*.25                                         
         xitded=max(0.0d0,xitded-(xitded*reduce))                                
       endif                                                                     
-c Itemized deduction adjustment                                                 
-      adjust = 0.                                                               
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) phasit=100000.                       
-      if(mst.eq.4.or.mst.eq.7) phasit=150000.                                   
-      if(mst.eq.2.or.mst.eq.5) phasit=200000.                                   
-      if(agi.gt.100000.and.agi.le.475000) then                                  
-         procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)                     
-         adjust = .25*xitded*procen                                             
-         xitded = max(0.d0,xitded-adjust)                                      
-      else if(agi.gt.475000.and.agi.le.525000) then                             
-         procen = (agi-475000.)/50000.                                          
-         adjust = .25*xitded*procen                                             
-         xitded = max(0.d0,xitded-adjust)                                       
-      else if(agi.gt.525000) then                                               
-         adjust = .5*xitded                                                     
-         xitded = max(0.d0,xitded-adjust)                                       
-      endif                                                                     
+      call nyitem(d,c,law,agi,xitded)
       deduc=max(stded,xitded)
                                                    
 c Exemptions for Dependents ONLY                                                

@@ -63,14 +63,21 @@ counts by age. With counts, `numlt` uses `dep6`, `dep13`, and `dep17` for childr
 under 6, 13, and 17 respectively. If the header omits a count, it uses
 the next wider count available, up to `dep18` (through age 18) and then
 `depx`. A zero in a named column is supplied. Narrower counts set a
-minimum for wider ones.
+minimum for wider ones. TAXSIM rejects any of these four counts above
+`depx` and names the column in the error.
 
 For example, a header with `dep13` but no `dep6` can count a 12-year-old
 as under 6. Supply `dep6=0` to distinguish that child from a 5-year-old.
 For cutoffs below 6, the estimate remains `dep6` or zero if absent.
-These estimates do not fill in fields for formulas that read the counts
-directly. With only `depx`, `numlt` returns zero for cutoffs below 10
-and `depx` for cutoffs of 10 or more.
+With only `depx`, `numlt` returns zero for cutoffs below 10 and `depx`
+for cutoffs of 10 or more.
+
+When a count header omits `dep17`, the federal child tax credit uses
+the same under-17 estimate. Only the remaining dependents can count
+toward the credit for other dependents. Supply `dep17` to distinguish
+qualifying children from older dependents included in `dep18`. The
+estimate leaves the raw counts unchanged for formulas that read them
+directly.
 
 ## Updating from a new taxsim.f
 

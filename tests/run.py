@@ -56,6 +56,32 @@ def check_state_year(exe):
                          f"{result.stdout}{result.stderr}")
 
 
+def check_dependent_counts(exe):
+    # Each run should emit the control at depx, then stop at depx + 1.
+    # The 2021 exception for dep13 vs dep17 does not apply to depx.
+    for columns, row in (
+        ("dep6,dep13,dep17,dep18", "2024,22,1,40,20000,1,{},1,1,1,2"),
+        ("dep13", "2021,0,1,40,20000,1,{},2"),
+        ("dep17", "2024,0,1,40,20000,1,{},2"),
+        ("dep18", "2024,0,1,40,20000,1,{},2"),
+    ):
+        column = columns.split(",")[0]
+        batch = (f"taxsimid,year,state,mstat,page,pwages,depx,{columns},idtl\n"
+                 f"1,{row.format(1)}\n2,{row.format(2)}\n")
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        output = rows(result.stdout)
+        if (
+            result.returncode != 1
+            or f"TAXSIM: {column} exceeds depx" not in result.stdout
+            or set(output) != {"1"}
+        ):
+            sys.exit(f"Expected only the second row to exceed depx for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+        control = output["1"]
+        if column == "dep6" and (num(control, "sctc"), num(control, "v25")) != (440, 4213):
+            sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
     header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
@@ -202,6 +228,7 @@ def main():
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_state_year(exe)
+    check_dependent_counts(exe)
     check_verbose(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0

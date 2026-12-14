@@ -45,3 +45,18 @@ c no age information
       endif
       return
       end
+
+      integer function nfedctc(d)
+c Keep the supplied dep17 (including zero) or the age-based count
+c (which includes 17-year-olds in 2021). Only estimate a missing
+c column for the federal credit, leaving raw state inputs intact.
+      implicit none
+      double precision d(255)
+      integer numlt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
+      nfedctc=int(d(208))
+      if(depvars.and..not.has17) nfedctc=numlt(17,d)
+      end

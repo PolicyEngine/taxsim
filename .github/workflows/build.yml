@@ -35,6 +35,88 @@ jobs:
           python3 tests/test_split.py
           python3 tests/test_exchange.py
           test ! -d tools/__pycache__
+      - name: Measure source splits for the review
+        if: matrix.os == 'ubuntu-latest' && github.event_name == 'pull_request'
+        run: |
+          export LC_ALL=C
+          before=126a01eb6af2eaf85e85b35bf3170ecdbc93a33b
+          prs="268 266 263 261 260 258 256 241 240 239 234 232 230 228 227 225 218 186 168 150 149 143 140 77"
+          refs=()
+          for pr in $prs; do refs+=("refs/pull/$pr/head:refs/exchange/$pr"); done
+          git fetch -q --depth=1 --no-tags origin "$before" refs/heads/main:refs/exchange/main "${refs[@]}"
+          mkdir -p build/base
+          git archive refs/exchange/main src | tar -x -C build/base
+          cat build/base/src/*.for > build/base.f
+          cat src/*.for > build/head.f
+          python3 tools/split.py build/base.f build/pass1
+          cat build/pass1/*.for > build/rejoin.f
+          python3 tools/split.py build/rejoin.f build/pass2
+          sha256sum build/{base,head,rejoin}.f
+          wc -c build/base.f
+          git rev-parse refs/exchange/main
+          cmp build/base.f build/head.f
+          cmp build/base.f build/rejoin.f
+          diff -qr src build/pass1
+          diff -qr build/pass1 build/pass2
+          diff -qr build/base/src build/pass1 || test $? = 1
+          python3 -B - $prs <<'PY'
+          import io, subprocess, sys, tarfile
+          from tools.split import read_map, unit_headers, split
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          current = read_map()
+          for pr in sys.argv[1:]:
+              ref = "refs/exchange/" + pr
+              sha = git("rev-parse", "--short=12", ref).decode().strip()
+              archive = git("archive", ref, "src")
+              with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+                  tree = {f.name[4:]: tar.extractfile(f).read() for f in tar
+                          if f.isfile() and f.name.endswith(".for")}
+              try:
+                  units = {n: (f, 0) for f, data in tree.items()
+                           for _, n in unit_headers(io.BytesIO(data))}
+                  joined = b"".join(tree[f] for f in sorted(tree))
+                  missing = current.keys() - units.keys()
+                  extra = units.keys() - current.keys()
+                  def check(mapping):
+                      try:
+                          files = split(io.BytesIO(joined).readlines(), mapping)
+                      except ValueError:
+                          return "reject"
+                      actual = {f: b"".join(data) for f, data in files.items()}
+                      if actual == tree:
+                          return "exact"
+                      return "join-only" if b"".join(actual[f] for f in sorted(actual)) == joined else "different"
+                  print("SNAPSHOT", pr, sha, len(missing), len(extra), check(current),
+                        check(units | current), check(units))
+              except ValueError as error:
+                  print("SNAPSHOT", pr, sha, str(error).splitlines()[0])
+          PY
+          mkdir -p build/reviewed/{src,tests}
+          git archive "$before" tools/split.py README.md doc/GITHUB.md tests/test_split.py | tar -x -C build/reviewed
+          printf '      subroutine a\n      end' > build/reviewed/src/a.for
+          printf '\n      subroutine b\n      end\n' > build/reviewed/src/b.for
+          python3 build/reviewed/tests/test_split.py SplitTest.test_files_end_with_code
+          test -d build/reviewed/tools/__pycache__
+          echo 'BEFORE accepted missing LF and left tools/__pycache__'
+          cp tests/test_exchange.py build/reviewed/tests/
+          if python3 build/reviewed/tests/test_exchange.py -v > build/exchange.log 2>&1; then exit 1; fi
+          grep '^test_' build/exchange.log
+          python3 -B - <<'PY'
+          import sys, unittest
+          from pathlib import Path
+          sys.path.insert(0, "tests")
+          import test_split
+          test_split.ROOT = Path("build/reviewed").resolve()
+          # Use the reviewed CLI for every black-box fixture.
+          cases = unittest.TestLoader().loadTestsFromTestCase(test_split.SplitTest)
+          skip = {"test_files_end_with_code", "test_map_matches_src", "test_round_trip", "test_only_last_file_can_omit_lf"}
+          with open("build/red.log", "w") as log:
+              suite = unittest.TestSuite(t for t in cases if t._testMethodName not in skip)
+              result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
+          print("BEFORE failures", sorted({t.id().split(".")[-1].split(" ")[0] for t, _ in result.failures}))
+          assert result.failures and not result.errors
+          PY
       - uses: fortran-lang/setup-fortran@v1
         with:
           compiler: gcc

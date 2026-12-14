@@ -2231,9 +2231,22 @@ c at one cent more primary wages, holding the state deduction fixed.
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
       call law87(wages,lawyr)
-c Restore the base return, changing only the ACTC and total rates.
-      raddcr = 100d0*(base(93)-c(93))/step
+c With combined wages suppressed, only indirect changes such
+c as the SE tax deduction can move the EIC. Replace its slope
+c in both total tax and the Part II-B payroll alternative.
+      if(i.eq.11) then
+         reic = 100d0*(base(59)-c(59))/step
+         change = reic - base(118)
+         base(118) = reic
+         base(72) = base(72) + change
+         if(lawyr.ge.2001.and.lawyr.ne.2021.and.nfedctc(d).ge.3)
+     &      base(207) = base(207) - change
+      endif
+c Without AMT, the total already includes an analytical ACTC rate.
+      if(base(143).eq.1) then
+         raddcr = 100d0*(base(93)-c(93))/step
+         base(72) = base(72) + raddcr - base(144)
+         base(144) = raddcr
+      endif
       c = base
-      c(144) = raddcr
-      c(72) = c(72) + raddcr
       end

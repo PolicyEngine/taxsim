@@ -75,11 +75,11 @@ def check_actc_rates(exe):
         ("dep13,dep17,dep18,dep6", "3,3,3,1", "1,1,1,1"),
     ):
         header = ("taxsimid,year,state,mstat,page,sage,pwages,pensions,"
-                  f"otheritem,depx,{columns},intrec,idtl,opt1,opt1v,opt2,opt2v\n")
+                  f"otheritem,depx,{columns},intrec,psemp,idtl,opt1,opt1v,opt2,opt2v\n")
 
         def check(case, actc, total, *, eic=0, credit=0, interest=0, amt=0,
-                  refund=None, difference=None):
-            batch = header + f"1,{case},{interest},5,88,1,{68 if amt else 0},{amt}\n"
+                  refund=None, difference=None, se=0, option="88,1"):
+            batch = header + f"1,{case},{interest},{se},5,{option},{68 if amt else 0},{amt}\n"
             # Amounts have base and +$1 columns. Rates have just one.
             checks = [
                 ("7. Federal Marginal Rate:", -1, total if difference is None else difference),
@@ -112,6 +112,41 @@ def check_actc_rates(exe):
         # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
         check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
               eic=21.06, credit=0.03, refund=191.22, amt=43000)
+
+        # Option 49 removes combined wages after payroll. Neither the
+        # phase-out nor the phase-in changes the EIC on the wage probe.
+        high = f"2023,0,1,45,0,2500,54800,0,3,{three}"
+        low = f"2023,0,1,45,0,2500,12000,0,3,{three}"
+        for high_amt, low_amt in ((0, 0), (43000, 70000)):
+            check(high, -7.65, -7.65, se=1000, option="49,11", amt=high_amt,
+                  credit=233.93, refund=27.96)
+            check(low, -7.65, -7.65, option="49,11", amt=low_amt, refund=191.25)
+            # At the OASDI cap the SE deduction falls by 6.2 cents
+            # per dollar. The EIC rises by 45% of that, even with 49=11.
+            check(f"2023,0,1,45,0,160000,12000,0,3,{three}", 0, -2.79,
+                  se=1000, option="49,11", amt=low_amt,
+                  eic=-2.79, credit=438.39, refund=4800)
+
+        # Restoring wages exhausts the first EIC. The second control
+        # starts with zero ACTC at the $2,500 threshold, so only the
+        # verbose +$1 calculation currently includes its 15% phase-in.
+        check(high, -7.65, -7.65, se=1000, option="0,0", amt=43000, refund=261.90)
+        check(low, 0, -45, eic=-45, credit=1125, option="0,0", amt=70000,
+              refund=0, difference=-60)
+
+        # Exercise both active slopes away from the boundaries. Removing
+        # primary wages alone (49=85) still leaves combined wages in AGI.
+        phaseout = f"2023,0,1,45,0,2500,53300,0,3,{three}"
+        phasein = f"2023,0,1,45,0,2501,12000,0,3,{three}"
+        # Here the EIC exceeds payroll tax, leaving no ACTC to probe.
+        check(phaseout, 0, 0, se=1000, option="49,11", amt=43000,
+              credit=418.21, refund=0)
+        check(phasein, -7.65, -7.65, option="49,11", amt=70000, refund=191.33)
+        for option in ("0,0", "49,85"):
+            check(phaseout, -28.71, -7.65, se=1000, option=option, amt=43000,
+                  eic=21.06, credit=23.33)
+            check(phasein, -15, -60, option=option, amt=70000, eic=-45, credit=1125.45)
+
         for year in (2001, 2013, 2020, 2022, 2023):
             check(f"{year},0,1,45,0,2500,0,0,3,{three}", -7.65, -7.65,
                   interest=4000 if year < 2022 else 12000, refund=191.25)
@@ -214,6 +249,11 @@ def check_actc_payroll(exe):
               "idtl,opt1,opt1v,opt2,opt2v\n")
     for options in ("0,0", "68,70000"):
         check(header + f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,85,{options}\n",
+              -7.65, -7.65)
+        # With combined wages suppressed, the Part II-B alternative
+        # must also exclude the analytical EIC phase-in.
+        check(header.replace("intrec", "pensions") +
+              f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,11,{options}\n",
               -7.65, -7.65)
 
     # The AMT probe must then zero those wages for Form 2441 line 4.

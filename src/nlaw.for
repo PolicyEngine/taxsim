@@ -64,10 +64,11 @@ c ignores the probe when option 49 removes them.
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
-c With AMT and a positive ACTC (paddcr), measure the change in
-c the refund after law87 returns.
-          if(comnew(70).gt.0.and.comnew(143).eq.1.and.
-     &       data(105).ne.1) then
+c Probe a positive ACTC under AMT. When option 49 removes
+c combined wages, also probe the EIC slope even if the EIC
+c offsets all the payroll tax and leaves no ACTC.
+          if((comnew(70).gt.0.and.comnew(143).eq.1.and.
+     &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
              call actcamtrate(data,lawyr,i)
           endif

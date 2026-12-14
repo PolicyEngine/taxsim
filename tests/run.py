@@ -932,8 +932,6 @@ def main():
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_federal_year(exe)
     check_options(exe)
-    check_property_tax_options(exe)
-    check_dependent_additions(exe)
     check_vehicle_addition(exe)
     check_get(exe)
     check_state_year(exe)
@@ -944,6 +942,10 @@ def main():
     check_combined_wages(exe)
     if "--inputs-only" in sys.argv:
         return
+    # Federal deduction regressions. The 2008 skipped return also
+    # reaches the legacy child credit lookup cphas(0) under -fcheck.
+    check_property_tax_options(exe)
+    check_dependent_additions(exe)
     check_credit_counts(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0

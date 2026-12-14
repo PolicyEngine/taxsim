@@ -632,6 +632,11 @@ c Phaseout
          if(earncr.gt.0) then                                                
               peic = 1.                                                         
               reic = rtlw*c(91)
+c High AGI can exhaust the EIC even at low wages. Its phase-in
+c rate then contributes neither to Part II-B nor to total tax.
+         else if(eicpo.ge.crm) then
+              peic = 0d0
+              reic = 0d0
          endif                                                               
       endif
       reic=reic*100                                                          
@@ -648,7 +653,9 @@ c student or disability exception without those inputs.
       if(d(105).gt.0.and.law.ge.1991) then
          if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
       endif
-      if(sepret.eq.2.and.law.ne.2021) inelig=1
+c The 32(d)(2) exception requires a qualifying child and proof
+c of separation, which TAXSIM cannot establish.
+      if(sepret.eq.2) inelig=1
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't

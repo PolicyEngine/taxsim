@@ -333,7 +333,10 @@ c Tax
                taxreg=.039d0*(taxinc-100000)+3809
             endif
       end select
-      if(law.eq.2021) then 
+      if(d(2).eq.6.and.d(8).gt.0) then
+c The low-income tables have no separate-return column.
+         tlitt=taxreg
+      elseif(law.eq.2021) then
          call taxlow21(agi,d,law,tlitt)
       else
          call taxlow(agi,d,law,tlitt)
@@ -390,7 +393,7 @@ c exemption, goes in that spouse's column (status 4)
 c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
-      if(law.eq.2021) then
+      if(law.eq.2021.and.d(2).ne.6) then
          chr=.01*max(20d0,35d0-max((agi-15000d0)/2000d0,0d0))
          chrmax=min(d(207),2d0)*3000
          if(d(7).eq.1) then 

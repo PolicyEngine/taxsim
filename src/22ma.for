@@ -209,7 +209,7 @@ c d(8)   -- number of dependents
       d209 = max(d(209),d(8) - d(203))                                 
       ndep = int(min(d209+ndep13,2.d0))
       ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
-      if(ndep1165.gt.0.d0) then                                                     
+      if(ndep1165.gt.0.d0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
           if(law.eq.2001) ch=2400.*ndep13                                       
@@ -217,7 +217,7 @@ c d(8)   -- number of dependents
 c 2021 ch deduction is 0, but there is chcred                                   
           if(law.eq.2021) ch = 0.d0                                             
           if(law.eq.1982) ch=min(ch,2000.*d(207))
-          if(sep.eq.2) ch = 0.d0                                                
+
 c dependent care expenses up to $4800 (2010+) for one child                     
           if(law.lt.2010) then                                                  
             ch1 = min(d(64),2400.d0*ndep13)                                  
@@ -669,7 +669,7 @@ c 2016+ State Earned Income Credit 23% of federal
 c Child and Family Credit (CFTC) (Replaces dependent care credit)
       chcr=0
       ctc=0
-      if(law.ge.2021) then 
+      if(law.ge.2021.and.sep.eq.1) then
         num=min(2,numlt(13,d))
         chcr=min(c(204),num*ctca(law))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
@@ -1149,7 +1149,9 @@ c 2016+ State Earned Income Credit 23% of federal
 c line 45 in 2022 credit for child care and other dependent expenses
 c children under age13,or disapbled... Line 46 in 2022.
       numctc=numlt(13,d)
-      if(in(law,2021,2022)) then                                                      
+      if(sep.eq.2) then
+         ctc=0d0
+      elseif(in(law,2021,2022)) then
          chcr=min(min(2,numctc)*ctca(law),c(204))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
          ctc = min(2,numlt(12,d))*180.d0

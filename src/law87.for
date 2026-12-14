@@ -292,6 +292,8 @@ c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
 c the excess in proportion to the Schedule E losses (each item) over
 c all business losses (each Schedule C and Schedule E item).
       eblnii=0
+c Option 86 supplies only the Schedule E total.
+      eblinv=max(0d0,-schede)
       if(busdis.gt.0.and.extnd(86).eq.0) then
          eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
@@ -820,9 +822,25 @@ c 2018+ pass-through income qualifies for 20% deduction
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
+c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
+c Split the 461(l) disallowance by loss before netting profits
+c or applying the SSTB percentage. Of the Schedule E losses in
+c eblinv, only the S corporation loss is in ptbus.
+        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+        if(busdis.gt.0.and.sstloss.gt.0) then
+          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &             +max(0d0,-d(211))+max(0d0,-d(214))
+          disfrac=busdis/(sstloss+otherloss+eblinv)
+          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
+          ptsst=ptsst+disfrac*sstloss
+          ptbus=ptbus+disfrac*otherloss
+        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
         ptexcs =max(0d0,taxinc-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III

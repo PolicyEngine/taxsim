@@ -594,7 +594,8 @@ c d(17) includes both spouses. Charge each loss to its owner.
          earnw = d(86)+d(216)+d(214)+d(215)
          chwage = max(0.d0,min(earnh,earnw))
       else
-         chwage = max(0.d0,d(11)+d(17))
+c d17 (above) adds business and professional income to d(17).
+         chwage = max(0.d0,d(11)+d17)
       endif
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 

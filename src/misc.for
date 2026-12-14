@@ -705,8 +705,8 @@ c Schedule E losses from estates, trusts and nonbusiness rents and
 c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
 c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
 c are business losses, at the percentage below.
-         sche = c(8)
-         if(int(extnd(86)).eq.0) sche = c(8) - dd(213)
+         if(extnd(86).gt.0d0) dd(213) = 0d0
+         sche = c(8) - dd(213)
          if(sche.lt.0.) then
             eicmagi = eicmagi - sche
          endif
@@ -718,8 +718,7 @@ c businesses (32(c)(5)(B)(iv)).
          if(law.le.1997) blpct = .5d0
          semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
          if(semp.lt.0) eicmagi = eicmagi - blpct*semp
-         if(int(extnd(86)).eq.0.and.dd(213).lt.0)
-     &      eicmagi = eicmagi - blpct*dd(213)
+         if(dd(213).lt.0) eicmagi = eicmagi - blpct*dd(213)
       endif
       return
       end

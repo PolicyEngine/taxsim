@@ -648,9 +648,15 @@ c phase-out. Plain AGI outside 1996-2001.
       common /newshr/ c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255)
+      dimension d(255),dd(255)
 c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
 c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
+c Option 49 drops one input from the federal return (nlaw.for) and
+c restores it after, so c() excludes it but d() has it back. Read a
+c copy with that input zeroed, matching c(2), c(6) and c(8).
+      dd = d
+      i49 = int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
       eicmagi = c(2)
       if(in(law,1996,2001)) then
          if(c(6).lt.0.) then
@@ -661,7 +667,7 @@ c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
 c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
 c are business losses, at the percentage below.
          sche = c(8)
-         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
+         if(int(extnd(86)).eq.0) sche = c(8) - dd(213)
          if(sche.lt.0.) then
             eicmagi = eicmagi - sche
          endif
@@ -671,10 +677,10 @@ c in law87; sstax drops losses from c(219) and c(220)) and for other
 c businesses (32(c)(5)(B)(iv)).
          blpct = .75d0
          if(law.le.1997) blpct = .5d0
-         semp = d(17)+d(211)+d(214)+d(212)+d(215)
+         semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
          if(semp.lt.0) eicmagi = eicmagi - blpct*semp
-         if(int(extnd(86)).eq.0.and.d(213).lt.0)
-     &      eicmagi = eicmagi - blpct*d(213)
+         if(int(extnd(86)).eq.0.and.dd(213).lt.0)
+     &      eicmagi = eicmagi - blpct*dd(213)
       endif
       return
       end

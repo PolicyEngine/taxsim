@@ -24,6 +24,11 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/newshr/f(255)
       common/calc/s(25)
       logical wide,separate,in,eicok
+c Earned income amounts, Rev. Procs. 2018-57 and 2019-44 sec. 3.07.
+c crmax already rounds the maximum credit before phaseout.
+      dimension earncap(0:3,2019:2020)
+      data earncap/6920d0,10370d0,2*14570d0,
+     &             7030d0,10540d0,2*14800d0/
 
       paid=0d0
       id=int(abs(d(6)))
@@ -62,10 +67,10 @@ c d(3) preserves separate status even with dependents.
       s(1)=q(159)
       s(2)=q(160)
 
-c Use whole-dollar earnings and AGI for the EIC income tests.
-c Rounding the continuous credit can lose the first or last
-c eligible dollar, or leave a residual at the cutoff.
-      earned=dnint(f(37))
+c Use law87 wages and net self-employment less half the SE tax.
+c Alimony (nonprop) belongs in AGI only, pending the EIC fix #189.
+      semp=q(17)+q(211)+q(214)+q(212)+q(215)
+      earned=dnint(max(0d0,q(11)+semp-.5d0*f(175)))
       eicy=max(earned,dnint(f(2)))
       if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
@@ -86,6 +91,24 @@ c Maryland waives the minimum age only (2018 Ch. 611).
             if(.not.in(int(q(205)),minage,64).and.
      &         (mst.ne.2.or..not.in(int(q(206)),minage,64))) return
          endif
+
+c IRS Pub. 596 EIC tables. Bands overlapping the maximum pay it.
+c Otherwise use the $50 midpoint for earnings and phase out on
+c the larger of earnings and AGI. The last band ends at eiclim.
+         rate=rtbase(iy,nkids)
+         cap=earncap(nkids,iy)
+         peak=rate*cap
+         earnband=50d0*int(earned/50d0)
+         fedeic=peak
+         if(earnband+50d0.le.cap) fedeic=rate*(earnband+25d0)
+         band=50d0*int(eicy/50d0)
+         start=ymaxf(iy,nkids,int(q(7)))
+         if(band.ge.start) then
+            eicmid=(band+min(band+50d0,eiclim))/2d0
+            fade=rtless(iy,nkids)*(eicmid-start)
+            fedeic=min(fedeic,peak-fade)
+         endif
+         fedeic=dnint(max(0d0,fedeic))
       endif
 
       select case(id)
@@ -120,6 +143,8 @@ c Middle Class Tax Refund (FTB Bulletin 22.13), from October 2022.
 
       case(21)
 c Maryland RELIEF Act (2021 Ch. 39 sec. 6), 2019 state EIC.
+c Form 502 Worksheet 18A, line 2.
+         if(dnint(.50d0*fedeic).lt.1d0) return
          paid=300d0*r21
          if(wide) paid=500d0*r21
 
@@ -136,15 +161,17 @@ c section 152(c). NJ-1040 line 50 precedes refundable credits.
      &      paid=r21*min(500d0,bal)
 
       case(32)
-         fagi=dnint(100d0*f(2))/100d0
          if(iy.eq.2020) then
 c NM 2021 SB 1 sec. 2 requires the 2020 working families credit.
+c PIT-1 uses whole dollars for both line 25 and AGI.
+            if(dnint(.17d0*fedeic).lt.1d0) return
             rlim=31200d0
             if(wide) rlim=39000d0
-            if(fagi.le.rlim) paid=600d0*r21
+            if(dnint(f(2)).le.rlim) paid=600d0*r21
          else
 c Two 2022 HB 2 installments plus the income-tested HB 163
 c payment. HB 547 adds one uncapped rebate in 2023.
+            fagi=dnint(100d0*f(2))/100d0
             unit=250d0
             rlim=75000d0
             if(wide) then

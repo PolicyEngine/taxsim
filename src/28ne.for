@@ -139,6 +139,7 @@ c $1,000 per child to $150,000. povertf counts additional persons.
             earnmin=c(205)
          endif
          care=min(6000d0,d(64),numelig*3000d0,earnmin)
+         if(sep.eq.2) care=0
          exc1=max(0d0,agi-15000d0)
          perc1=0
          perc2=0

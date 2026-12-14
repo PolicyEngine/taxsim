@@ -131,6 +131,7 @@ nhtax	30nh.for
 njtax	31nj.for
 njtax21	31nj.for
 njtax77	31nj77.for
+nmcare	32nm.for
 nmtax	32nm.for
 nmtax22	32nm.for
 nmtax77	32nm.for
@@ -252,6 +253,7 @@ chcrf	chcrf.for
 check	check.for
 cit	cit.for
 dllexe	dllexe.for
+careearn	earnmin.for
 earnmin	earnmin.for
 eicage	eicage.for
 eitcr	eitcr.for

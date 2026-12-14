@@ -587,8 +587,7 @@ c Child care credit
       else                                                                      
         chmax=2400.*ncccr                                                       
       endif                                                                     
-      chwage = max(0.0d0,d(11)+d(17))                                     
-      if(chwage.le.0) chwage = 0.                                               
+      chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 
       if(lawyr.ge.1982) chr =max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))        

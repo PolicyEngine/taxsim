@@ -131,60 +131,120 @@ def check_dependent_counts(exe):
 
 
 def check_credit_counts(exe):
-    # Run each example twice. A missing count needs a different CSV
-    # header, since a zero in a named column is an explicit answer.
-    def check(year, state, wages, counts, keep, field, expected, **extras):
-        partial = {name: counts[name] for name in keep.split()}
-        for columns in (partial, counts):
-            detail = 5 if field == "2008 Recovery Rebate" else 2
-            row = dict(taxsimid=1, year=year, state=state, mstat=1, page=40,
-                       pwages=wages, idtl=detail, **extras, **columns)
+    # Check the legal amount with individual ages, then give the same
+    # family as complete counts. Only override a count result where the
+    # relevant birthday falls inside a band. A missing count requires a
+    # different header, since a named zero is an explicit answer.
+    def check(year, state, wages, ages, field, expected, *, keep="",
+              count_expected=None, mstat=1, **extras):
+        individual = {f"age{i}": age for i, age in enumerate(ages, 1)}
+        counts = dict(dep6=sum(age < 6 for age in ages),
+                      dep13=sum(age < 13 for age in ages),
+                      dep17=sum(age < (18 if year == 2021 else 17) for age in ages),
+                      dep18=sum(age <= 18 for age in ages))
+        if count_expected is None:
+            count_expected = expected
+        examples = [(individual, expected), (counts, count_expected)]
+        if keep:
+            examples.append(({k: counts[k] for k in keep.split()}, count_expected))
+        for columns, target in examples:
+            detail = 5 if field in ("2008 Recovery Rebate", "Federal tax deduction") else 2
+            row = dict(taxsimid=1, year=year, state=state, mstat=mstat, page=40,
+                       pwages=wages, depx=len(ages), idtl=detail, **extras, **columns)
             batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
             out = subprocess.check_output([exe], input=batch, text=True)
             if detail == 5:
-                # Only the verbose report shows the 2008 rebate separately.
+                # The verbose report shows the base and the +$1 trial.
                 actual = next((float(line.split()[-2]) for line in out.splitlines()
                                if line.strip().startswith(field)), None)
             else:
                 actual = num(rows(out).get("1", {}), field)
-            if actual != expected:
-                sys.exit(f"Expected {field} {expected} for:\n{batch}{out}")
+            if actual != target:
+                sys.exit(f"Expected {field} {target} for:\n{batch}{out}")
 
-    young = dict(depx=1, dep6=1, dep13=1, dep17=1, dep18=1)
-    twelve = dict(young, dep6=0)
-    fourteen = dict(twelve, dep13=0)
-    eighteen = dict(fourteen, dep17=0)
     # Maine and Vermont apply 25% and 38% of the one-child federal EITC.
     # An 18-year-old still qualifies even with an explicit dep17 of zero.
-    for counts, keep in ((young, "depx dep6"), (eighteen, "depx dep17")):
-        check(2024, 20, 20000, counts, keep, "v39", 1053.25)
-        check(2025, 46, 20000, counts, keep, "v39", 1644.64)
-    check(2021, 33, 50000, twelve, "depx dep13 dep18", "sctc", 330)
+    for ages, keep in (((5,), "dep6"), ((18,), "dep17")):
+        check(2024, 20, 20000, ages, "v39", 1053.25, keep=keep)
+        check(2025, 46, 20000, ages, "v39", 1644.64, keep=keep)
+    check(2021, 33, 50000, (12,), "sctc", 330, keep="dep13 dep18")
 
     # WI 908 has two CTC children and one other dependent. Only the
     # 2021 rebate includes the third dependent. Assume no prior payments.
-    mixed = dict(depx=3, dep6=0, dep13=0, dep17=2, dep18=2)
-    check(2020, 50, 18000, mixed, "depx dep18", "cares", 4000, pui=10000)
-    check(2021, 50, 18000, mixed, "depx dep18", "cares", 5600, pui=10000)
-    check(2020, 0, 18000, eighteen, "depx dep17 dep18", "cares", 1800)
-    check(2008, 0, 23000, young, "depx dep6 dep18", "2008 Recovery Rebate", 900)
+    mixed = (14, 16, 19)
+    check(2020, 50, 18000, mixed, "cares", 4000, keep="dep18", pui=10000)
+    check(2021, 50, 18000, mixed, "cares", 5600, keep="dep18", pui=10000)
+    check(2020, 0, 18000, (18,), "cares", 1800, keep="dep17 dep18")
+
+    # 2008 Form 1040, pp. 62-63. Test both routes to the minimum and
+    # supplement, and line 9 alone when explicitly electing itemization.
+    partial = "dep6 dep18"
+    rebate = "2008 Recovery Rebate"
+    check(2008, 0, 0, (5,), rebate, 0, keep=partial, intrec=10000)
+    # $8,000 standard deduction plus two $3,500 exemptions leaves no tax.
+    check(2008, 0, 0, (5,), rebate, 0, intrec=15000)
+    check(2008, 0, 0, (5,), rebate, 600, intrec=16000)
+    check(2008, 0, 0, (5,), rebate, 300, intrec=10000, opt1=51, opt1v=2)
+    for wages, amount in ((2999, 0), (3000, 600), (10000, 600), (23000, 900)):
+        check(2008, 0, wages, (5,), rebate, amount, keep=partial)
+    check(2008, 0, 3000, (5,), rebate, 900, mstat=2, sage=40, swages=0)
+    check(2008, 0, 0, (5,), rebate, 600, psemp=4000)
+    check(2008, 0, 0, (5,), rebate, 0, gssi=3500, psemp=-1000)
+
+    # Alabama recomputes 2020 credits on $16,857 of tax. A 17-year-old
+    # is in 2021 dep17, so only explicit ages can identify the $500 ODC.
+    deduction = "Federal tax deduction"
+    check(2021, 1, 120000, (16,), deduction, 14857)
+    check(2021, 1, 120000, (17,), deduction, 16357, count_expected=14857)
+    check(2021, 1, 120000, (18,), deduction, 16357)
+
+    # NM PIT-RC covers ages 13 and 14, but dep17 also includes older
+    # children. In the mixed family all expenses are for the 5-year-old.
+    check(2025, 32, 20000, (5, 16), "v38", 480, childcare=2400)
+    check(2025, 32, 20000, (14,), "v38", 480, count_expected=0,
+          keep="dep17", childcare=1200)
+    check(2025, 32, 20000, (5,), "v38", 480, keep=partial, childcare=1200)
+    for age in (5, 14):
+        check(2021, 32, 20000, (age,), "v38", 0, mstat=2, sage=40,
+              swages=0, childcare=1200)
+    check(2021, 32, 19000, (14,), "v38", 480, count_expected=0,
+          mstat=2, sage=40, swages=1000, childcare=1200)
+
+    # MN follows federal TAXSIM's under-13 rule. The input provides no
+    # dates to identify care before a child's 13th birthday.
+    check(2024, 24, 33000, (12,), "v38", 780, childcare=3000)
+    for age in (13, 14):
+        for field in ("v24", "v38"):
+            check(2024, 24, 33000, (age,), field, 0, childcare=3000)
+    check(2022, 7, 50000, (18,), "srebate", 250)
+
+    # IRC 44A(d) limits expenses to the lower earner's $500.
+    for year in (1976, 1979):
+        for primary, spouse in ((30000, 500), (500, 30000)):
+            check(year, 0, primary, (5,), "v24", 100, keep=partial,
+                  mstat=2, sage=40, swages=spouse, childcare=2000)
+        check(year, 0, 30000, (5,), "v24", 100, mstat=2, sage=40,
+              ssemp=500, childcare=2000)
+
+    # NY age 3 isolates family relief in total credits (no Empire State
+    # child credit). Exercise both IT-216 expense tables as well.
+    check(2016, 33, 45000, (3,), "v40", 350, keep=partial)
+    for year in (2016, 2021):
+        check(year, 33, 45000, (3,), "v38", 600, keep=partial, childcare=3000)
+    check(2020, 31, 45000, (5,), "v38", 120, keep=partial, childcare=3000)
 
     # Exercise both federal routines and independent state expense caps.
-    check(2023, 0, 33000, young, "depx dep6 dep18", "v24", 780, childcare=3000)
-    check(2024, 0, 29900, young, "depx dep6 dep18", "actc", 1700, childcare=3000)
-    check(2024, 0, 29900, fourteen, "depx dep13 dep18", "v24", 0, childcare=3000)
-    check(2024, 6, 20000, young, "depx dep6 dep18", "v38", 500, childcare=3000)
-    check(2024, 41, 50000, young, "depx dep6 dep18", "v38", 210, childcare=3000)
-    check(2022, 7, 50000, young, "depx dep6 dep18", "srebate", 250)
-    check(2017, 34, 30000, young, "depx dep6 dep18", "v40", 125)
+    check(2023, 0, 33000, (5,), "v24", 780, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (5,), "actc", 1700, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (14,), "v24", 0, keep="dep13 dep18", childcare=3000)
+    check(2024, 6, 20000, (5,), "v38", 500, keep=partial, childcare=3000)
+    check(2024, 41, 50000, (5,), "v38", 210, keep=partial, childcare=3000)
+    check(2022, 7, 50000, (5,), "srebate", 250, keep=partial)
+    check(2017, 34, 30000, (5,), "v40", 125, keep=partial)
 
     # IRC section 21 covered children under 15 through 1988.
-    batch = ("taxsimid,year,state,mstat,page,pwages,depx,age1,childcare,idtl\n"
-             "1,1988,0,1,40,30000,1,14,2000,2\n"
-             "2,1989,0,1,40,30000,1,14,2000,2\n")
-    out = subprocess.check_output([exe], input=batch, text=True)
-    if [num(r, "v24") for r in rows(out).values()] != [400, 0]:
-        sys.exit(f"Wrong child care age cutoff for:\n{batch}{out}")
+    check(1988, 0, 30000, (14,), "v24", 400, count_expected=0, childcare=2000)
+    check(1989, 0, 30000, (14,), "v24", 0, childcare=2000)
 
 
 def check_statefip(exe):

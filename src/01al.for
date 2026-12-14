@@ -169,7 +169,9 @@ c the greater of Part I and Part II (Act 2022-37).
 c Part I: line 22 tax plus NIIT, less EIC and the refundable child tax
 c credit. The 2021 child care credit is refundable (Schedule 3 line
 c 13g), so it is in neither line 22 nor lines 4a-4d.
-         part1=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)))
+c Line 22 is after nonrefundable credits, including other dependents.
+         part1=max(0d0,c(52)+c(70)-c(58)+c(173)+c(63)
+     &      -c(81)-c(59))
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
@@ -184,8 +186,9 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
          cc20=min(base,chr20*ccx20)
-c Line 3: 2020 child tax credit, $2,000 per child, reduced by $50 per
-c $1,000 (or fraction) of AGI over $400,000 joint, $200,000 otherwise
+c Line 3: the 2020 worksheet phases out the combined child and other
+c dependent credits. Only individual ages separate 17 from 16 in
+c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
          if(int(d(2)).eq.2) then
             ctcth=400000d0
          else
@@ -193,6 +196,7 @@ c $1,000 (or fraction) of AGI over $400,000 joint, $200,000 otherwise
          endif
          nctc20=numlt(17,d)
          ctc20=max(0d0,2000d0*nctc20
+     &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)

@@ -1391,10 +1391,10 @@ c over $15,000, not less than .20.
             chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
          endif
          if(law.le.2017) then 
-            ndep=min(d(207),2d0)
+            ndep=min(2,numlt(13,d))
          elseif(law.ge.2018) then 
 c IT-216 line 5: 9,000 if five or more qualifying persons
-            ndep=min(d(207),5d0)
+            ndep=min(5,numlt(13,d))
          endif        
          chcrmax=chcrm(ndep)
          chcrmin=min(c(205),d(64))
@@ -1651,7 +1651,7 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.d(208).gt.0.d0) then        
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.nfed.gt.0) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

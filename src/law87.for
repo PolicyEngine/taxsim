@@ -353,7 +353,8 @@ c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
 c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
-      earny = max(0.0d0,d(11)+d17+d(21)-seded)
+      earnnet = d(11)+d17+d(21)-seded
+      earny = max(0.0d0,earnnet)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
@@ -2152,17 +2153,31 @@ c      if(extnd(53).eq.d(100).and.d(100).ne.0) call prntdc(d)
 c 2008 recovery rebate pages 62-63 of 
 c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
       t08crd=0.d0
-      if(lawyr.eq.2008) then
-        c08y=d(11)+d(91)
-        if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
-c In 2008 only joint returns double the $75,000 threshold.
-           b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
+      if(lawyr.eq.2008.and.d(105).lt.1.d0) then
 c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
-           b08crd=min(taxnon+chcred,600.d0*d(7))
-           c08crd=300.d0*ideps
-           t08crd=max(0.d0,b08crd+c08crd-b08po)
-           tax=tax-t08crd
+        b08crd=min(taxnon+chcred,600.d0*d(7))
+c Lines 10-11: positive net tax and gross income above the limit.
+c Exclude losses where possible. TAXSIM has net business income,
+c not gross receipts. Compare cents to ignore the dividend offset.
+        gross08=ti-min(0d0,d17)-min(0d0,schede)-capgn
+     &          +max(0d0,d(68))+max(0d0,d(70))-min(0d0,d(21))
+        gross08=dnint(100d0*gross08)/100d0
+        limit08=filing(mstat,8950.,17900.,11500.,8950.)
+        if(mstat.eq.5) limit08=14400
+        if(d(3).eq.2) limit08=8950
+c Lines 12-22: qualifying income can also trigger both the minimum
+c and the child supplement. Otherwise line 9 goes straight to 22.
+c Worksheet B line 4b includes losses before adding Social Security.
+        c08y=earnnet+d(91)
+        if(c08y.ge.3000d0.or.
+     &     (dnint(100d0*b08crd).gt.0d0.and.gross08.gt.limit08)) then
+           b08crd=max(b08crd,300d0*d(7))+300d0*ideps
         endif
+c Lines 23-29: only joint returns double the phaseout threshold.
+c Assume no prior stimulus payment.
+        b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
+        t08crd=max(0.d0,b08crd-b08po)
+        tax=tax-t08crd
       endif
       return                                      
       end                                                                       

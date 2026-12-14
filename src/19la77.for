@@ -4,7 +4,7 @@
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      logical in
+      logical in,la_nonfiler
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -74,13 +74,13 @@ c Taxable social security benefits
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
       subtr = ssi + penexc                                                      
-c federal tax applicable to exempt income Schedule E                            
-      fedtax = c(1)                                                        
-c c186 - CARES stimulus package                                                 
-      if(law.eq.2020) then 
-        fedtax=c(1)+c(186)                              
-      elseif(law.ge.2022) then 
-        fedtax=0.d0
+c IT-540 Schedule E uses the federal deduction before refundable
+c credits. In 2020 this is Form 1040 line 22 plus NIIT: AMT is
+c included before subtracting nonrefundable credits.
+      if(law.le.1979) then
+         fedtax = max(0d0,c(28))
+      else
+         fedtax = max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
       ftadd=0.d0
       if(c(2).gt.0.d0.and.fedtax.gt.0.d0.and.subtr.gt.0.d0)then            
@@ -130,15 +130,6 @@ c Excess federal Itemized deductions
               deduc = max(0.d0,c(20)-fedbas)
         endif                                                                   
       endif   
-c Federal income tax deduction                                                  
-      if(law.le.1979) then                                                      
-         fedtax = max(0.0d0,c(28))                                         
-      else if(law.le.2021) then                                                                      
-         fedtax = max(0.0d0,c(52)-c(58))+
-     &        c(70)+c(173)
-      else
-         fedtax = 0.d0                 
-      endif                                                                     
       taxinc = max(0.0d0,agi - deduc - fedtax)
 c Exemptions                                                                    
 c      txp = d(7)                                                            
@@ -201,6 +192,7 @@ c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
           endif                                                                 
          endif                                                                  
       endif                                                                     
+      if(la_nonfiler(d,c,law)) statax=0d0
       taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    

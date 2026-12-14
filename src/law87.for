@@ -43,8 +43,8 @@ c
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
-     &sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
+     &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
@@ -292,6 +292,8 @@ c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
 c the excess in proportion to the Schedule E losses (each item) over
 c all business losses (each Schedule C and Schedule E item).
       eblnii=0
+c Option 86 supplies only the Schedule E total.
+      eblinv=max(0d0,-schede)
       if(busdis.gt.0.and.extnd(86).eq.0) then
          eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
@@ -344,32 +346,18 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
-      if(extnd(87).gt.0) setax = d(43)                                       
-c Earned income                                                                 
-      earny = max(0.0d0,d(11)+d17+d(21)-.5*setax)
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           earny=max(0.0d0,                                                     
-     &     d(11)+(d17-d(213))+d(21)-.5751*setax)                       
-          else                                                                  
-           earny = max(0.0d0,d(11) + (d17-d(213)) + d(21)-             
-     &     .5*setax-.133*.0751*ssmax(lawyr))                                    
-          endif                                                                 
-      endif                                                                     
+c Save the SE tax included in tfica before option 87 replaces setax.
+      actc_seca = setax
+      if(extnd(87).gt.0) setax = d(43)
+c sstax computes the 2011-2012 SE deduction separately by spouse.
+      seded = .5d0*setax
+      if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
+c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
+      earny = max(0.0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
-      if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012)                     
-     & adjust = adjust+.5*setax
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           adjust = adjust + .5751*setax                                        
-          else                                                                  
-           adjust = adjust + .5*setax + .133*.0751*ssmax(lawyr)                 
-          endif                                                                 
-      endif                                                                     
+      if(lawyr.ge.1990) adjust = adjust+seded
       agi = ti-adjust
 c rate (such as .2 times secondary earnings) (extnd(69))                        
 c maximum earning eligible for deduction     (extnd(70))                        
@@ -834,9 +822,25 @@ c 2018+ pass-through income qualifies for 20% deduction
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
+c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
+c Split the 461(l) disallowance by loss before netting profits
+c or applying the SSTB percentage. Of the Schedule E losses in
+c eblinv, only the S corporation loss is in ptbus.
+        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+        if(busdis.gt.0.and.sstloss.gt.0) then
+          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &             +max(0d0,-d(211))+max(0d0,-d(214))
+          disfrac=busdis/(sstloss+otherloss+eblinv)
+          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
+          ptsst=ptsst+disfrac*sstloss
+          ptbus=ptbus+disfrac*otherloss
+        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
         ptexcs =max(0d0,taxinc-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III
@@ -1462,7 +1466,9 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
+c Section 21(e)(2) requires a joint return for married filers.
+      if(sepret.eq.2) ncccr=0
       if(lawyr.le.2002) then                                                    
         child = min(d(64),2400.0d0*ncccr)                                    
       else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
@@ -1472,17 +1478,16 @@ c Child care credit
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c      if(mstat.eq.2)                                                           
-c     &child = max(0.0d0,min(child,d(85),d(86)))                          
+c Split signed business income for Form 2441.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+      seh=d(17)-d(216)+d(211)+d(212)
+      sew=d(216)+d(214)+d(215)
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))                                    
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
 c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-c d(17) is psemp + ssemp and d(216) is ssemp.
-         seh=d(17)-d(216)+d(211)+d(212)
-         sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
@@ -1552,6 +1557,14 @@ c    EARNED INCOME TAX CREDIT
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c An age-ineligible filer gets no credit, so no phase-in or phase-out
+c rate either, as for eiccr's other tests (peic and reic share
+c storage with c(117) and c(118)). eicme keeps the pre-age credit
+c for the states that waive the age test.
+      if(eicf.eq.0d0) then
+         peic=0d0
+         reic=0d0
+      endif
 c  New credits from TRA97                                                       
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          
@@ -1579,10 +1592,10 @@ c Phase-out indicator for Child Tax Credit
       if (lawyr.ge.1998) then                                                   
          xlin10 = max(0.0d0,taxbca-chcr-elder)                              
          if(lawyr.eq.2021) xlin10 = max(0.0d0,taxbca-elder)                     
-         ideps = numlt(17,d)                                                      
-         ideps=d(208)
+         ideps = nfedctc(d)
          if(egtrra.eq.0) then                                                   
-           precrd = 500*ideps                                                   
+           precrd = 500*ideps
+           if(lawyr.eq.1998.and.sepret.eq.2) precrd=chmax(lawyr)*ideps
          else                                                                   
 
 c Accelerated Increase in Child Tax Credit                                      
@@ -1597,7 +1610,7 @@ c maximum child tax credit is $800 for each kid after 2010
 c TCJA 2018+ $500 credit for qualifying                                         
 c dependents other than qualifying children                                     
          if(lawyr.ge.2018) then                                                
-            odcred = 500*max(0.d0,d(8)-d(208))                                 
+            odcred = 500*max(0.d0,d(8)-ideps)
          else
             odcred=0
          endif
@@ -1655,22 +1668,16 @@ c CTC worksheet line 6: if line 5 is not less than line 1, no credit
          endif                                                                  
 c 2021 CTC is refundable and does not depend on taxbc                           
 c Additional Child Tax Credit                                                   
-         cssmax = ssmax(lawyr)                                                  
-         ssmtax = .0765*min(cssmax,ssearn)                                      
-c Form 8812 / Schedule 8812: withheld social security and Medicare
-c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
-c Schedule 1 line 27/14/15), not the full SE tax in tfica
-         ssmtax=tfica-.5d0*setax
-c consult inna about this 
-         xline8=0
-         if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
-     &         ssmtax = .0565*min(cssmax,ssearn)                                      
+c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
+c in 2011-2012. tfica includes the full SE tax.
+         ssmtax=tfica-.5d0*actc_seca
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
 c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
             excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
-            chcred=max(0d0,precrd-.05d0*excess200K)
+            ctcred=max(0d0,precrd-.05d0*excess200K)
+            chcred=ctcred
 c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
 c The $4,500 ($4,800 in 2023) test on line 16b only decides who may
 c use Part II-B for the refundable part.
@@ -1815,7 +1822,14 @@ c
       if(lawyr.ge.2000) then                                                    
         crdlst = max(0.0d0,credit - taxbc - almtax)                             
       else                                                                      
-        crdlst = max(0.0d0,chcr + elder + precrd - taxbc)                       
+        crdlst = max(0.0d0,chcr + elder + ctcred - taxbc)
+c In 1998-99 oldcr includes care before the Form 2441 limit.
+c Form 1040 line 49 caps credits at regular tax even with no CTC.
+c Apply the cap before ralm to avoid subtracting that rate twice.
+        if(lawyr.ge.1998.and.credit.gt.taxbc) then
+           crdlst = max(crdlst,credit-taxbc)
+           credit = taxbc
+        endif
       endif                          
 c Phase-out Indicator for SS Benefits                                           
       rssa=0.                                                                   
@@ -1912,24 +1926,29 @@ c  of 10 percent of earned income in excess of $10,000
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
          xline8 = max(0.0d0,precrd-ctcred)                                 
+c Form 8812: only unused credit after the separate phaseout.
+         if(sepret.eq.2) xline8=max(0d0,ctcred-chcred)
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
+c Part II-B: nlaw put the payroll component in rpay (c(207))
+c before option 49. Subtract the EIC even if another limit binds.
+         if(ideps.gt.2) rpay = rpay - reic
          earlim = ealim(lawyr)                                                   
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
          tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
          if(lawyr.le.2017) then                                                  
 c Schedule 8812 line 1 is the credit after the phaseout (ctcred)
-            chcr1 = min(ctcred-chcred,tenpct)
-            if(ideps.gt.2.and.tenpct.lt.ctcred-chcred) then
-            chcr1=min(ctcred-chcred,max(tenpct,max(0d0,ssmtax-earncr)))
+            xl5 = ctcred-chcred
+            chcr1 = min(xl5,tenpct)
+            if(ideps.gt.2.and.tenpct.lt.xl5) then
+               chcr1=min(xl5,max(tenpct,max(0d0,ssmtax-earncr)))
             endif          
-         endif
-         if(lawyr.ge.2018.and.lawyr.ne.2021.and.agix.le.cphase) then
-c max for aditional child tax credit -- refch	
-            
-            refch = refcha(lawyr)                                                       
-            xl5 = min(precrd - chcred,refch*ideps)                                
+         else
+c Schedule 8812: cap the unused credit after phaseout per child
+c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
+            refch = refcha(lawyr)
+            xl5 = min(max(0d0,ctcred-chcred),refch*ideps)
             xl8 = tenpct  
             if(ideps*refch.lt.refchm(lawyr)) then            
                chcr1 = min(xl5,xl8)
@@ -1945,21 +1964,26 @@ c max for aditional child tax credit -- refch
        
          raddcr = 0.                                                             
          chcr1 = (1 - extnd(15))*chcr1
-         if(chcr1.gt.0) then                                                     
-            if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then                        
-               raddcr = rgrate                                                       
-               if(lawyr.ge.2000.and.almtax.gt.0.and.ralm.gt.0)raddcr = ralm         
+         if(chcr1.gt.0) paddcr = 1
+c Under AMT, nlaw measures the refund change directly.
+         if(paddcr.eq.1.and.(almtax.eq.0.or.d(105).eq.1)) then
+c If the refund uses the entire phased-down balance, another
+c dollar of wages shifts credit from refundable to nonrefundable.
+            if(chcr1.eq.ctcred-chcred.and.chcred.gt.0) then
+               raddcr = rgrate
                if(chcred.eq.xlin10)  raddcr = raddcr + rchild
                zz=ideps*chcmax                        
                if(pcht.eq.1.or.(precrd.lt.zz.and.agi.gt.cphase))           
      &            raddcr = raddcr + 5.                                                  
-            else if(chcr1.lt.precrd-chcred) then                                   
-                raddcr = - eapct(lawyr)*100                                           
-            else if(chcr1.eq.ssmtax-earncr) then                                   
-                raddcr = -7.65 - reic                                                 
-                if(lawyr.eq.2011.or.lawyr.eq.2012) raddcr = -5.65 - reic              
+c At the per-child cap the refund is flat. Below it, use the
+c earnings rate or the Part II-B payroll tax rate, as applicable.
+            else if(chcr1.lt.xl5) then
+               if(chcr1.eq.tenpct) then
+                  raddcr = -eapct(lawyr)*100
+               else if(chcr1.eq.ssmtax-earncr) then
+                  raddcr = rpay
+               endif
             endif                                                                  
-            paddcr = 1                                                             
             rate=rate+raddcr                                                       
          endif                                                                   
       endif                                                                     
@@ -1995,7 +2019,9 @@ c 2014+ Premium Tax Credit (form 8962)
      &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
         if(d(6).eq.12.d0) 
      &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-        hagi = agi+d(91)-ssagi+d(41)+d(221)
+c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
+c generic transfers (d(41)).
+        hagi = agi+d(91)-ssagi+d(221)
         perc = 100*hagi/fedpov
         if(perc.gt.300.d0.and.perc.lt.400) then
           figure = .095d0
@@ -2073,16 +2099,14 @@ c the investment income to be deducted
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
-      if(crdlst.gt.0.or.                                                        
-     & (lawyr.le.1999.and.precrd.gt.0.and.                                      
-     &   precrd+chcr+elder+edcred+d(34).ge.taxbc).or.                        
-     & (lawyr.ge.2000.and.lawyr.ne.2021.and.precrd.gt.0.and.                    
-     &   precrd+chcr+elder+edcred+d(34).ge.taxbca).or.                       
+c Only the phased-down credit can exhaust tax. taxbca includes
+c AMT starting in 2000.
+      if(crdlst.gt.0.or.
+     & (lawyr.ne.2021.and.ctcred.gt.0.and.
+     &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
-         if(lawyr.ge.2000) credit = taxbca                                      
-c        write(0,*) '4 credit', int(credit)                                     
-         if(lawyr.lt.2000) credit = taxbc                                       
+         credit = taxbca
          if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw                       
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          
@@ -2105,12 +2129,15 @@ c 2020-1 Refundable Recovery Rebate Credit
       if(lawyr.ge.2020.and.d(105).lt.1.d0) then                              
         ncare = 1                                                               
         if(mstat.eq.2) ncare = 2                                                
-        phcare = 75000.d0 * ncare                                               
-        if(mstat.eq.4.or.mstat.eq.7) phcare = 75000.d0*1.5                      
+c Sections 6428, 6428A and 6428B. A separate return keeps d(3)=2
+c even when dependents make mstat head of household in taxsim.
+        phmult = ncare
+        if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
+        phcare = 75000.d0 * phmult
         if(lawyr.eq.2020) then                                                  
-c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
-          eip1 = 1200.d0*ncare + 500*d(208)                                  
-          eip2 =  600.d0*ncare + 600*d(208)                                  
+c Sections 6428 and 6428A use the same under-17 count as the CTC.
+          eip1 = 1200.d0*ncare + 500*ideps
+          eip2 =  600.d0*ncare + 600*ideps
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
@@ -2118,8 +2145,7 @@ c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
-          phmax = 80000.d0*ncare                                                
-          if(mstat.eq.4.or.mstat.eq.7) phmax = 80000.d0*1.5                     
+          phmax = 80000.d0 * phmult
           if(agi.lt.phmax) then                                                 
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
             if(agi.gt.phcare) then                                              
@@ -2152,15 +2178,115 @@ c      if(extnd(53).eq.d(100).and.d(100).ne.0) call prntdc(d)
 c 2008 recovery rebate pages 62-63 of 
 c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
       t08crd=0.d0
-      if(lawyr.eq.2008) then
-        c08y=d(11)+d(91)
-        if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
-           b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
-           b08crd=min(max(0.d0,taxbc-chcr-chcred),600.d0*d(7))
-           c08crd=300.d0*d(208)
-           t08crd=max(0.d0,b08crd+c08crd-b08po)
-           tax=tax-t08crd
+      if(lawyr.eq.2008.and.d(105).lt.1.d0) then
+c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
+        b08crd=min(taxnon+chcred,600.d0*d(7))
+c Lines 10-11: positive net tax and gross income above the limit.
+c TAXSIM lacks gross receipts. Approximate Schedule C line 7,
+c Schedule E lines 3-4 and K-1 gross income with the positive
+c part of each separately reported amount.
+        grossc08=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+     &          +max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        if(extnd(86).gt.0d0) then
+c Option 86 supplies only the Schedule E total.
+          grosse08=max(0d0,schede)
+        else
+c Option 89 folds d(211) and d(212) into otherprop. Count them
+c only in grossc08.
+          prop08=d(79)
+          if(extnd(89).gt.0d0) prop08=prop08-d(211)-d(212)
+          grosse08=max(0d0,rent)+sum(max(0d0,d(74:78)))
+     &            +max(0d0,prop08)+max(0d0,d(213))
         endif
+c Subtract the final Schedule E total including any rental loss
+c allowed into ti. Other losses cannot offset positive amounts.
+        gross08=max(0d0,ti-d17-schede-capgn-min(0d0,d(21)))
+     &         +grossc08+grosse08+max(0d0,d(68))+max(0d0,d(70))
+c Compare cents to ignore the dividend offset.
+        gross08=dnint(100d0*gross08)/100d0
+        limit08=filing(mstat,8950.,17900.,11500.,8950.)
+        if(mstat.eq.5) limit08=14400
+        if(d(3).eq.2) limit08=8950
+c Lines 12-22: qualifying income can also trigger both the minimum
+c and the child supplement. Otherwise line 9 goes straight to 22.
+c Worksheet B line 4b includes SE losses and excludes alimony
+c (d(21)). Add Social Security only after netting the losses.
+        c08y=d(11)+d17-seded+d(91)
+        if(c08y.ge.3000d0.or.
+     &     (dnint(100d0*b08crd).gt.0d0.and.gross08.gt.limit08)) then
+           b08crd=max(b08crd,300d0*d(7))+300d0*ideps
+        endif
+c Lines 23-29: only joint returns double the phaseout threshold.
+c Assume no prior stimulus payment.
+        b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
+        t08crd=max(0.d0,b08crd-b08po)
+        tax=tax-t08crd
       endif
       return                                      
       end                                                                       
+
+c Both ACTC probes start with the same payroll inputs as nlaw.
+      subroutine actcprobe(d,lawyr,step,base,wages,paytax)
+      implicit double precision (a-h,o-z)
+      dimension d(255),base(255),wages(255),paytax(255)
+      wages = d
+      wages(85) = d(85) + step
+      wages(11) = d(11) + step
+      wages(159) = d(159) + step
+      paytax = 0d0
+      call sstax(wages,paytax,lawyr)
+c Schedule 8812 worksheet (2023, p. 9) counts half of Form 8959
+c line 13. Slot 180 includes both lines 7 and 13. Remove half
+c the change in line 13 from the probe, leaving base tax intact.
+      if(lawyr.ge.2013) then
+         pay = max(0d0,d(85)) + max(0d0,d(86))
+         extra = max(0d0,wages(85)) + max(0d0,wages(86))
+         sebase = base(180) - addmedtax(d,pay)
+         seprobe = paytax(180) - addmedtax(wages,extra)
+         paytax(190) = paytax(190) - .5d0*(seprobe-sebase)
+      endif
+      end
+
+c Schedule 8812 Part II-B: employee tax plus half of regular SE
+c tax. Measure the change before option 87 can replace setax.
+      double precision function actcpayrate(d,lawyr,base)
+      implicit double precision (a-h,o-z)
+      dimension d(255),base(255),wages(255),paytax(255)
+      parameter (step=.01d0)
+      call actcprobe(d,lawyr,step,base,wages,paytax)
+      actcpayrate = 100d0*((paytax(190)-base(190))
+     &              -.5d0*(paytax(175)-base(175)))/step
+      end
+
+c The AMT bracket alone misses preferential gains, the QBI income
+c limit and changes in eligible care expenses. Recompute the ACTC
+c at one cent more primary wages, holding the state deduction fixed.
+      subroutine actcamtrate(d,lawyr,i)
+      implicit double precision (a-h,o-z)
+      common /newshr/ c(255)
+      dimension d(255),wages(255),base(255)
+      parameter (step=.01d0)
+      base = c
+      call actcprobe(d,lawyr,step,base,wages,c)
+c Apply option 49 after payroll, as on the base return.
+      if(i.gt.0) wages(i) = 0d0
+      call law87(wages,lawyr)
+c With combined wages suppressed, only indirect changes such
+c as the SE tax deduction can move the EIC. Replace its slope
+c in both total tax and the Part II-B payroll alternative.
+      if(i.eq.11) then
+         reic = 100d0*(base(59)-c(59))/step
+         change = reic - base(118)
+         base(118) = reic
+         base(72) = base(72) + change
+         if(lawyr.ge.2001.and.lawyr.ne.2021.and.nfedctc(d).ge.3)
+     &      base(207) = base(207) - change
+      endif
+c Without AMT, the total already includes an analytical ACTC rate.
+      if(base(143).eq.1) then
+         raddcr = 100d0*(base(93)-c(93))/step
+         base(72) = base(72) + raddcr - base(144)
+         base(144) = raddcr
+      endif
+      c = base
+      end

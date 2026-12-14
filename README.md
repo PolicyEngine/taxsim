@@ -59,6 +59,83 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
+counts by age. Use `dep6` for children under 6 and `dep13` for children
+under 13. For `dep17`, count children under 17 except in tax year 2021,
+when the federal child tax credit covered children under 18.
+
+For each count omitted from the header, `numlt` uses
+the next wider count available, up to `dep18` (through age 18) and then
+`depx`. A zero in a named column is supplied. Narrower counts set a
+minimum for wider ones. TAXSIM rejects any of these four counts above
+`depx` and names the column in the error.
+
+For example, a header with `dep13` but no `dep6` can count a 12-year-old
+as under 6. Supply `dep6=0` to distinguish that child from a 5-year-old.
+For cutoffs below 6, the estimate remains `dep6` or zero if absent.
+With only `depx`, `numlt` returns zero for cutoffs below 10 and `depx`
+for cutoffs of 10 or more.
+
+When a count header omits `dep17`, the federal child tax credit uses
+the `numlt` estimate. Only the remaining dependents can count toward
+the credit for other dependents. The estimate leaves the raw counts
+unchanged for formulas that read them directly.
+
+Supply `dep17` to distinguish qualifying children from older dependents
+included in `dep18`. For example, if your only dependent was a qualifying
+17-year-old in 2021, enter `dep17=1` and `dep18=1`.
+
+Use individual ages when a state cutoff falls inside a count band.
+Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
+`dep17` count cannot distinguish age 17 from age 16. New Mexico's
+under-15 care credit uses the children identified by `dep13` or `dep6`
+on count headers. Give ages to include 13- and 14-year-olds there.
+For 2024 federal and Minnesota care credits TAXSIM uses children under
+13. The input has no dates for care before a child's 13th birthday.
+
+`state` uses SOI codes and `statefip` uses state FIPS codes. Both must be
+integers and default to zero. A `state` outside −1 to 51 stops the run.
+Output uses SOI codes.
+
+- With `state=0`, an assigned FIPS code from 1 to 56 selects the state.
+  Wyoming (`statefip=56`) appears as `state=51`. Zero, unassigned codes
+  within 1–56 and IPUMS codes 57–86 (including Puerto Rico, 72) give no
+  state. Values below 0 or above 86 stop the run.
+- With `state` from 1 to 51, any `statefip` from 1 to 56 must map to that
+  state. All agreeing pairs work, including California (5/6), Michigan
+  (23/26) and Wyoming (51/56). A mismatch or an unassigned code in that
+  range stops the run. TAXSIM ignores other FIPS values, so `state=5`
+  with `statefip=87` still selects California.
+- `state=-1` requests all 51 jurisdictions. Any FIPS code from 1 to 56
+  conflicts with that request and stops the run. Other FIPS values are
+  ignored.
+
+Before 1977, only `state=0` with `statefip=0` or 57–86 is allowed.
+
+`fica` includes employee and employer payroll taxes, self-employment tax
+and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times
+the change in unrounded `fica` divided by the increase in the item selected
+by `mtr`. The increase defaults to $0.01. A nonzero option 52 sets it in
+dollars. CSV uses this increase for all three rates. The verbose report
+(`idtl=5`) uses it for `ficar` and uses $1 for `frate`, `srate` and the
+side-by-side calculations. Option 30 skips the increase and leaves all
+three rates at zero.
+
+For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
+self-employment income and `70` selects long-term capital gains. With `mtr=11`,
+the entire increase goes to the primary taxpayer unless the return is joint
+(`mstat=2`). On joint returns, TAXSIM splits the increase in proportion to
+each spouse's wages, or equally if total wages are zero. For example, a
+$100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
+
+## Filing status (`mstat`)
+
+Use `mstat=6` for married filing separately, with or without dependents.
+TAXSIM has no input for spouses living apart, so a separate return with
+dependents does not claim the earned income or dependent care credit.
+A married person who qualifies as head of household under 26 U.S.C.
+§ 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
 ## Exchanging a single taxsim.f
 
 Follow the [export and import steps](doc/GITHUB.md#working-in-one-taxsimf)

@@ -67,8 +67,6 @@ c keep space in comp date to protect it from m4
          s(12) = 0.
          t(12) = 0.
       endif
-      d148=d(148)*100
-      d149=d(149)*100
       tfica=d(190)
       lawyr = int(data(101))
       write(x0,'(f20.0)') x(1)
@@ -137,25 +135,17 @@ c         le n = 1024
          elseif(mtr.eq.11) then 
            write(*,*) 'Marginal Rates wrt Weighted Average Earnings'
          elseif(mtr.eq.17) then
-           write(*,*) 'Marginal Rates wrt Other Income'
+           write(*,*) 'Marginal Rates wrt Self-Employment Income'
          elseif(mtr.eq.70) then
            write(*,*) 'Marginal Rates wrt Long-term Gains.'
          elseif(mtr.eq.56) then
            write(*,*) 'Marginal Rates wrt Mortgage and Other Deductions'
          else
-           write(*,*) 'No marginal rates requested'
+           write(*,*) 'Marginal Rates for mtr code',mtr
          endif
          write(*,2) '   7. Federal Marginal Rate:    ',  frate
          write(*,2) '   8. State Marginal Rate:      ',  srate
-         if(mtr.eq.11) then
-           write(*,2) '   9. Weighted Payroll Tax Rate:',  ficar
-         elseif(mtr.eq.85) then
-           write(*,2) '   9. Taxpayer SS Rate:         ',  d148
-         elseif(mtr.eq.86) then
-           write(*,2) '   9. Spouse SS Rate:           ',  d149
-         else
-           write(*,2) '   9. No SS Tax on Other Income:',  0.
-         endif
+         write(*,2) '   9. FICA Marginal Rate:       ',  ficar
          write(*,2) ' '
          write(*,*) 'Federal Tax Calculation:              Base        
      &+$1'
@@ -282,7 +272,7 @@ c         le n = 1024
            write(*,*) 'Only AMT Rate Relevant'
          endif
          write(*,2) '  Total Marginal Rate:      ', d( 72)
-         write(*,2) '  FICA w Medicare (t,s):    ',  d148,d149
+         write(*,2) '  FICA (selected mtr):      ',  ficar
          if(specitem) then 
             write(*,*)' This taxpayer benefits from itemizing'
             write(*,*)' on the Federal return even though they'

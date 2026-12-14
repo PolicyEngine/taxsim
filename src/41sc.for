@@ -359,7 +359,7 @@ c CREDITS !!!
 
 c Child and dependent care Credit                                               
         chcr = 0.                                                               
-        nccp = int(min(d(207),2.0d0))
+        nccp = min(2,nfedcare(d))
         expense=min(d(64),earnmin(d,c))          
         if(sep.eq.1) then               
           if (law.le.1986) then                                                 
@@ -555,7 +555,7 @@ c Credits
 
 c Child and dependent care Credit                                               
       chcr = 0.                                                               
-      nccp = int(min(d(207),2.0d0))
+      nccp = min(2,numlt(13,d))
       expense=min(d(64),earnmin(d,c))          
       if(sep.eq.1) then               
          chcr = min(210.d0*nccp,.07*min(3000.d0*nccp,expense))              

@@ -4,7 +4,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,elig,eic253
+      logical in,notax,elig,eicunder25,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -19,9 +19,6 @@ c 2025 guessed at retmaxa
       dimension dedmin(1996:last)
       dimension chcr18(2,6),chcr21(2,6)
       dimension eicrt(2000:last)
-      dimension eicmin(2007:last)
-c if so, enter $ in NJ1040 instructions
-      data eicmin/13*0,215d0,601d0,224d0,240d0,253d0,260d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/
@@ -161,11 +158,14 @@ c NJEITC on form NJ-1040
       chcrref=0d0
       chcrnref=0d0
       mst=int(d(2))
+c Separate filers with dependents retain the separate rate schedule.
+      if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) m=2
+      if(law.eq.2020.and.mst.eq.5) m=2
       rescr=0d0
 c rate and breakpoint modifications
       if(in(law,1977,1982)) then 
@@ -251,13 +251,20 @@ c Taxable Income with no property tax deduction
 
 c No tax status, still gets refundable credits
       notax=.false.
-      if(law.ge.1993) then
+      if(sep.eq.2) then
+        notax=njsepnotax(law,agi)
+      elseif(law.ge.1993) then
         thres=taxnoa(min(law,2001))
         if(law.eq.2000) thres=thres*m*.75d0
         if(law.ge.2001) thres=thres*m
-        if(agi.le.thres/sep) then
+        if(law.eq.2020) then
+c NJ-1040 line 29.
+           notax=dnint(100d0*agi)/100d0.le.thres
+        else
+           notax=agi.le.thres
+        endif
+        if(notax) then
            statax=0d0
-           notax=.true.
         endif
       endif
 
@@ -266,11 +273,19 @@ c Old property/renter deduction or credit
       rded=0d0
       pcred=0d0
       if(in(law,1985,1989)) then 
-         if(agi.gt.3000d0/sep) then
+c P.L. 1985 c.304 sec. 8. At or below the filing threshold, each
+c spouse gets half the flat refund only for property tax or rent.
+         if(notax) then
+            if(d(51).gt.0) then
+               pcred=65d0/sep
+            elseif(d(160).gt.0) then
+               pcred=35d0/sep
+            endif
+         elseif(sep.eq.2.or.agi.gt.3000d0) then
             if(d(51).gt.0) then
                floor=tablki(tabown,3,taxic,d)/sep
                pded=max(floor,d(51))
-            else
+            elseif(d(160).gt.0.or.sep.eq.1) then
                floor=tablki(tabrnt,3,taxic,d)/sep
                pded=max(floor,.18*d(160))
             endif
@@ -392,7 +407,18 @@ c      endif
 c Child and dependent care credit
       chcrnref=0.d0
       chcrref=0.d0
-      if(in(law,2018,2020)) then
+c NJ-1040 line 45. Assume spouses filing separately live together.
+      if(law.eq.2020.and.sep.eq.1) then
+c Worksheet J and Form 2441 use discrete rates. tablk tests
+c strictly below the bracket end, so include its final cent.
+         y=dnint(100d0*taxinc)/100d0
+         pct=tablk(chcr18,6,y-.01d0,d)
+         yf=dnint(100d0*c(2))/100d0
+         fpct=.01d0*max(20,35-ceiling(
+     &        max(0d0,yf-15000d0)/2000d0))
+         fcare=min(c(53),fpct*c(204))
+         chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
+      elseif(in(law,2018,2019)) then
          chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
       elseif(law.ge.2021) then
          chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
@@ -416,22 +442,19 @@ c NJEITC Earned Income Credit since 2000
          earncr = eicrt(law)*c(59)
       elseif(law.ge.2007) then 
          earncr = eicrt(law)*c(59)
-         if(law.ge.2024) earncr=eicrt(law)*c(188)
-         call eicage(law,d,eicf)
-         if(c(188).gt.0.and.eicf.le.0) then
-            eicp=0
-            eics=0
-            if(int(d(105)).eq.0.and.mst.ne.4) then
-               if(d(85).gt.0.and.d(205).ge.18) then
-                  eicp=max(eicmin(law),d(85)*eicrt(law))
-               endif
-               if(d(86).gt.0.and.d(206).ge.18) then
-                  eics=max(eicmin(law),d(86)*eicrt(law))
-               endif
+         if(law.eq.2020) then
+c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.
+c Pub. 596 requires at least $1 of earned income.
+c d(3) retains separate status even if d(2) became head of household.
+            eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+            earned=max(0d0,d(11)+d17-.5d0*c(175))
+            if(d(3).eq.2.and.numlt(19,d).eq.0) then
+               earncr=0d0
+            elseif(c(188).gt.0.and.c(59).eq.0.and.eicunder25(d,21)
+     &        .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
+               earncr=215d0
             endif
-            earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
-            earnmin=min(earnmin,eicmin(law))
-            earncr=max(earnmin,earncr)
          endif
       endif
       statax = statax - earncr-ctc
@@ -445,7 +468,8 @@ c NJEITC Earned Income Credit since 2000
       else
         credit=refno+ref
       endif
-      if(notax) then 
+c Through 1984 use the capped credit even when no tax is due.
+      if(notax.and.law.ge.1985) then
          statax=min(taxbc-ref-pcred,0.d0)
       else
          statax=taxbc-credit

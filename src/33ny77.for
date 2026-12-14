@@ -109,14 +109,13 @@ c taxbc add lines 3,4,9
       subroutine nytax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
+      common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/rates/mrate                                                        
-      common/mrhc/mrh
-      common/xcom/t(55)
       double precision mrate,famded, lowfam(2,9)                                
       dimension d(255),c(255),aif92(1991:2012)                          
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)                           
@@ -165,7 +164,7 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in
+      logical in,hhsep86
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -726,13 +725,11 @@ c Exemptions for Dependents ONLY
 c Taxable Income                                                                
       taxinc=max(0.0d0,agi-deduc-exemp)
       taxy = taxinc                                                             
-c family adjustment; allows deduction of income taxed at usual rates,           
-c ONLY for 1985-1986                                                            
+c 1985-86 IT-201 lines 49-52. Separate federal returns require
+c separate NY forms (status 4), with no family adjustment.
+c Only a joint return pays the line 52 tax on the adjustment.
       famded = 0.                                                               
-      if((mst.eq.2.or.mst.eq.3.or.mst.eq.6).and.                                
-     &(law.eq.1985.or.law.eq.1986)) then                                        
-c based on combined income of separate filers                                   
-        if(mst.ne.2)taxy=taxinc*2.                                              
+      if(mst.eq.2.and.in(law,1985,1986)) then
         if(law.eq.1985) then                                                    
           lowfam(2,7)=1.e20                                                     
           lowfam(2,8)=1.e20                                                     
@@ -1200,12 +1197,7 @@ c tax computation worksheet 10
       elseif(law.ge.2023) then
          call nytax23(agi,taxinc,mri,statax,tab23)
       endif
-c     tax on shifted 'family adjustment' income                                 
-c The Tax Reform and Reduction Act of 1987 has eliminated the difficult         
-c maximum tax and family adjustment calculations                                
-c                                                                               
-c Family adjustment ONLY for 1985-1986 and for married people :                 
-c joint and separate                                                            
+c IT-201 line 52 tax on the joint family adjustment
       famtax = 0.                                                               
       if(famded.gt.0)                                                           
      & call look(famtab,famded,4,n,famtax,1.0d00,0.0d0,frt,d)                
@@ -1288,12 +1280,25 @@ c for 1988 +
 c CREDITS                                     
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
+      hhsep86=.false.
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
             hcred=(tablki(htab1,5,fedagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
-         else if(law.ge.1986.and.law.le.1989) then                                               
+         else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
+c The per-person schedule began in 1986. Federal AGI replaced
+c New York AGI in 1987 (TSB-M-87(9)I).
+            if(law.eq.1986) then
+c IT-220 needs the real property credit calculated below.
+               hhsep86=.true.
+            else
+               hhagi=fedagi
+c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
+               if(law.eq.2020) hhagi=agieic
+               hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
+            endif
+         else if(law.ge.1986.and.law.le.1989) then
             if(mst.eq.1) then                                                     
                hcred = tablki(htabs,7,fedagi,d)                                 
             else                                                                  
@@ -1393,10 +1398,10 @@ c over $15,000, not less than .20.
             chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
          endif
          if(law.le.2017) then 
-            ndep=min(d(207),2d0)
+            ndep=min(2,numlt(13,d))
          elseif(law.ge.2018) then 
 c IT-216 line 5: 9,000 if five or more qualifying persons
-            ndep=min(d(207),5d0)
+            ndep=min(5,numlt(13,d))
          endif        
          chcrmax=chcrm(ndep)
          chcrmin=min(c(205),d(64))
@@ -1416,6 +1421,7 @@ c IT-216 line 13: NYS child and dependent care credit limitation table
             frac=pnycdc(agi)
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
+         if(sep.eq.2) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
@@ -1472,6 +1478,21 @@ c      if(.25*d(160).gt.350.d0) pcred=0.
          if(d(160)/12.gt.450) pcred=0
       endif
 
+      if(hhsep86) then
+c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend
+c exclusion and capital gain deduction, then subtract the separate
+c deduction and NY tax after the specified credits.
+         hhpref=max(0d0,d(12)-c(4))+c(7)+d(81)
+         hhtax=max(0d0,taxbc-chcr-pcred)
+         hhmin=max(0d0,hhpref-2500d0-hhtax)
+c IT-201 Worksheet II adds minimum taxable income to NY income.
+c Line 47 includes federal age exemptions plus the other spouse's
+c own exemption when combining the two returns.
+         hcred=hhsepny(law,agi+hhmin,1+int(c(68)),hhca)
+         hcred=min(hcred,statax)
+         statax=statax-hcred
+      endif
+
 c New York State earned income credit - refundable                              
       earncr = 0.                                                               
       if(law.ge.1994.and.law.le.1995)                                           
@@ -1502,30 +1523,28 @@ c College Tuition Credit
       endif     
 
 c Empire State child credit - refundable                                        
-      numctc=0              
-      numage=0
-      do i=43,52
-         if(t(i).gt.0) numage=1 
-         if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
-      enddo
-      if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(4,d)
+c IT-213 line 4 includes age 17 in 2021. Line 5 still excludes
+c ages under 4 and over 16 when individual ages are available.
+      nfed = nfedctc(d)
+      numctc = min(nfed,numlt(17,d))-numlt(4,d)
       eschcr = 0.d0
-      precrd=0d0                                                             
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
+c With dependents, d(2) can be head of household on a separate return.
+      if(d(3).eq.2) cphase = 55000d0
       ctcred=0.d0                               
       
-      if(law.ge.2006.and.law.le.2017) then                                      
-        if(c(2).le.cphase) then                                                  
-           eschcr = max(100d0*numctc,.33*(c(93)+c(176)))
-        if(mrh.eq.1)eschcr=max(100d0*numctc,.33*(c(93)+c(81)))
-        endif
-        precrd=1000d0*numctc
-
-c Empire State Child Credit
-
-      else if(in(law,2018,2023).and.numctc.gt.0.d0) then
+      if(in(law,2006,2017)) then
+c        IT-213 lines 6-8: federal CTC plus additional CTC.
+         flin8 = c(81)+c(93)
+         alin2 = anint(c(2))
+c        Cap the combined credit at the separate-return limit.
+c        Match law87's phaseout, including option 88 rounding.
+         if(d(3).eq.2) then
+            steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
+            flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
+         endif
+      else if(in(law,2018,2023).and.numctc.gt.0) then
 c        NY decouples from federal CTC beginning in 2018
 c        Form IT-213 lines are denoted by flin? variables
 c        this code due to mrh
@@ -1533,24 +1552,15 @@ c        this code due to mrh
          flin7 = 0.d0
 c        Worksheet A for NY Form IT-213, Line 6, by alin? variables
 c        Worksheet C for NY Form IT-213, Line 7, by clin? variables
-         alin1 = 1000.d0*numctc
+         alin1 = 1000.d0*nfed
          alin2 = c(2)
          if(law.eq.2020) alin2 = alin2+d(82)-c(78)
-         if (alin2.gt.cphase) then
-            if(extnd(30).eq.0) then 
-               alin4=alin2-cphase+500
-            else
-               alin4 = 1.d3*ceil((alin2-cphase)/1.d3)
-            endif  
-          alin5 = 0.05d0*alin4
-         else
-            alin5 = 0.d0
-         endif
-         if(alin1.gt.alin5) then
-            alin6 = alin1-alin5
-         else
-            alin6 = 0.d0
-         endif
+c        Worksheet A lines 4-6: round the whole-dollar excess up
+c        to a multiple of $1,000 before applying the 5% reduction.
+         alin2 = anint(alin2)
+         alin4 = 1000d0*ceiling(max(0d0,alin2-cphase)/1000d0)
+         alin5 = .05d0*alin4
+         alin6 = max(0d0,alin1-alin5)
          if(alin6.gt.0.d0) then
 c           Part 2 of Worksheet A
             alin7 = c(52)
@@ -1581,7 +1591,7 @@ c           Worksheet C
      &                 d(86)+d(214)+d(215)+d(17)
                   clin4a = earn
                   clin6 = 0.15d0*max(0.d0,clin4a-3.d3)
-                  if(d(208).gt.2.d0) then
+                  if(nfed.ge.3) then
 c                    handle case with 3+ CTC-eligible children
                      if(clin6.ge.clin3) then
                         flin7 = clin3
@@ -1601,9 +1611,12 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
             endif
          endif
          flin8 = flin6+flin7
-         ctcmin = 0.d0
-         if(alin2.le.cphase) ctcmin = 100.d0
-         eschcr = max(ctcmin*numctc,0.33d0*flin8)
+      endif
+c IT-213 lines 9-16: allocate line 8 to NY qualifying children.
+c Only the $100 minimum per child is subject to the line 3 limit.
+      if(in(law,2006,2023).and.numctc.gt.0) then
+         eschcr = .33d0*flin8*numctc/nfed
+         if(alin2.le.cphase) eschcr = max(eschcr,100d0*numctc)
       elseif(law.ge.2024) then
          alin1=numctc*1000
          alin5=ctca24(mst)
@@ -1661,7 +1674,7 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.d(208).gt.0.d0) then        
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.nfed.gt.0) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

@@ -4,6 +4,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       parameter(last=2025,las=1)                      
       integer sep                                                              
       logical in
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,famcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -329,7 +330,8 @@ c after 1989 no longer indexes
                 ptab(2,i)=pr90tb(2,i)                                           
              endif                                                              
 20        continue
-          prtax=max(d(51),.15*d(160))      
+c A.R.S. 43-1072 limits the credit to property tax paid.
+          prtax=max(d51,.15*d(160))
           hy=max(0d0,d(159)-d(91))                                                        
           pcred=min(prtax,tablki(ptab,22,hy,d))
       endif                                                                     
@@ -412,6 +414,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       parameter(last=2025,las=1)                      
       integer sep                                                              
       logical in
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,famcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -499,7 +502,8 @@ c refundable property tax credit
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
       if(d(9).gt.0d0) then                                       
-          prtax=max(d(51),.15*d(160))     
+c A.R.S. 43-1072 limits the credit to property tax paid.
+          prtax=max(d51,.15*d(160))
           hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
      &       d(211)+d(212)+d(20)+d(72)+d(82)
           if(d(7).eq.2.or.d(8).gt.0) then 

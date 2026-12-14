@@ -132,6 +132,7 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       subroutine nytax22(d,c,statax,law)
       implicit double precision(a-h,o-z)
 
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -407,7 +408,8 @@ c Real Property Tax Credit IT-214
             else
                ptaxrnt=0
             endif
-            ptax=d(51)+ptaxrnt
+c IT-214 Step 4 uses real property tax paid by the household.
+            ptax=d51+ptaxrnt
             x29=max(0d0,hy*tablki(ptaba,8,fagi,d)) 
             pcred = .5*max(0.0d0,ptax-x29)
             pcred=min(pcred,pmax)
@@ -422,9 +424,10 @@ c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
 c Line 13: "If line 13 [average monthly adjusted rent] is more
 c than $450, stop; you do not qualify for this credit."
             if(d(160).le.12*450) then 
-               ptax=d(51)+.25*d(160)
+c IT-214 lines 15-18 include qualifying real property tax.
+               ptax=d51+.25*d(160)
             else
-               ptax=d(51)
+               ptax=d51
             endif
             if(d(9).gt.0) then 
                pmax=tablki(pmaxeld,8,fagi,d)

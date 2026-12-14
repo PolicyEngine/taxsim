@@ -414,12 +414,15 @@ c     pay rent
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/data51/d51
       dimension data(255), comnew(255)                                          
       renter=0.                                                                 
 c      agi=max(0.0d0,comnew(2))                                                 
       y=data(11)+data(23)                                                       
       y=y+comnew(84)                                                            
-      if(data(51).lt.1.and.data(160).gt.0.) renter=1.                           
+c CA Form 540 renter's credit excludes a homeowner exemption.
+c Use property tax paid as the proxy for that exemption.
+      if(d51.lt.1.and.data(160).gt.0.) renter=1.
       return                  
       end
 

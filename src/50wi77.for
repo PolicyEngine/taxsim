@@ -1,5 +1,6 @@
       subroutine witax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1045,7 +1046,8 @@ c The School property tax/rent credit is 0 for 1999
         if(d(160).gt.0.0d0) then                                             
           spcred = 40.d0                                                        
         else                                                                    
-          spcred = twn(.1*d(51),40.0d0,100.0d0)                              
+c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
+          spcred = twn(.1*d51,40.0d0,100.0d0)
         endif                                                                   
       else if(law.ge.1979) then                                                 
 c numbers are given if Heat Is Included in Rent                                 
@@ -1056,8 +1058,9 @@ c        else
 c          spcred = min(teach(law)*d(51)/10,cmax)                             
 c        endif                                                                   
 
+c Form 1 school property tax credit uses home tax and rent.
           rcrd = reach(law) * d(160) / 100
-          tcrd = teach(law) * d(51) / 10
+          tcrd = teach(law) * d51 / 10
           spcred = min(rcrd + tcrd, rmax(law))
       endif
 
@@ -1262,11 +1265,12 @@ c     endif
 c     Refundable Credits                          
 c  9.  Wisconsin Homestead Credit                                               
       pcred=0.                                                                  
+c Schedule H uses net property tax on the homestead.
       tablea = 0.                                                               
       if(law.eq.1977.or.law.eq.1978) then                                       
        if(d(159).le.9300.0d0) then                                           
 c for year 1977,1978                                                            
-        ptax = min(800.0d0,d(51) + d(160)/4)                              
+        ptax = min(800.0d0,d51 + d(160)/4)
         if(d(159).gt.4000)tablea = (d(159)-4000)*.15                      
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
@@ -1278,7 +1282,7 @@ c for year 1977,1978
       else if(law.ge.1979.and.law.le.1982) then                                 
        if(d(159).le.14000.0d0) then                                          
 c for year 1979-1982                                                            
-        ptax = min(1000.0d0,d(51) + d(160)/4)                             
+        ptax = min(1000.0d0,d51 + d(160)/4)
         if(d(159).gt.5000.) tablea = (d(159)-5000)*.111                   
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
@@ -1289,7 +1293,7 @@ c for year 1979-1982
        endif                                                                    
       else if(law.eq.1983.and.d(159).le.15500.0d0) then                      
 c for year 1983                                                                 
-        ptax = min(1100.0d0,d(51) + d(160)/5)                             
+        ptax = min(1100.0d0,d51 + d(160)/5)
         if(d(159).gt.7000) tablea = (d(159)-7000)*.1294                   
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
@@ -1299,7 +1303,7 @@ c for year 1983
         endif                                                                   
       elseif(law.ge.1984.and.law.le.1988.and.d(159).le.16500.0d0)then        
 c for years 1984-1988                                                           
-        ptax = min(1200.0d0,d(51) + d(160)/4)                             
+        ptax = min(1200.0d0,d51 + d(160)/4)
         if(d(159).gt.7400.) tablea = (d(159)-7400)*.13167                 
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
@@ -1311,7 +1315,7 @@ c for years 1984-1988
 c for year 1989-1990                                                            
         hymod = max(0.0d0,d(159) - 250*d(8))                              
         if(hymod.le.18000.0d0) then                                             
-          ptax = min(1350.0d0,d(51) + d(160)/4)                           
+          ptax = min(1350.0d0,d51 + d(160)/4)
           if(hymod.gt.8000.) tablea = (hy-8000.)*.135                           
           tableb = max(0.0d0,ptax - tablea)                                     
           if(tableb.gt.0..and.tableb.le.10.0d0) then                            
@@ -1333,7 +1337,7 @@ c .5 factor is from mrh - not sure it is right
      &     (law.eq.1999.and.hymod.le.20290.d0).or.                              
      &     ((law.ge.2000.and.law.le.2009).and.hymod.le.24500.d0).or.            
      &     (law.ge.2010.and.hymod.le.24680.d0)) then                            
-          ptax = d(51) + d(160)/5                                         
+          ptax = d51 + d(160)/5
           pmax = 1450.                                                          
           if(law.ge.2010) pmax = 1460.                                          
           ptax = min(pmax,ptax) 

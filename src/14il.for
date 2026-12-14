@@ -15,6 +15,7 @@ c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-202
 c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -56,7 +57,8 @@ c If income is greater than $2175, your exemption allowance is 0.
       if(law.ge.2017.and.c(2).gt.250000.d0*d(7)) exemp=0.d0
       ptax=0.                                                                   
       if(law.ge.1983.and.law.le.1990) then                                      
-         ptax=d(51)                                                          
+c Former IITA 203(a)(2)(L) subtracts principal residence tax.
+         ptax=d51
 c note: for tax years 1989 and 1990 you can take twice the property tax         
 c subtraction to which you would normally be entitled.                          
          if(law.ge.1989) ptax=ptax*2                                            
@@ -67,7 +69,8 @@ c subtraction to which you would normally be entitled.
 c Since 1991 Tax credit for Illinois property tax paid                          
       pcred=0.                                                                  
       if(law.ge.1991) then                                                      
-         pcred=min(statax,.05*d(51))                                         
+c IITA 208 credits 5% of tax paid on the principal residence.
+         pcred=min(statax,.05d0*d51)
 c  2017+ c(2) should be le $250000.*d(7)                                
          if(law.ge.2017.and.c(2).gt.250000.*d(7)) pcred = 0.            
       endif                                                                     
@@ -123,6 +126,7 @@ c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-202
 c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -163,7 +167,8 @@ c If income is greater than $2175, your exemption allowance is 0.
                                      
 c Since 1991 Tax credit for Illinois property tax paid                          
       if(c(2).le.250000*d(7)) then 
-          pcred=min(statax,.05*d(51))
+c Schedule ICR, Section A credits 5% of residential tax paid.
+          pcred=min(statax,.05d0*d51)
       else
           pcred=0
       endif                                         
@@ -211,7 +216,8 @@ c Child Tax Credit
         rebate = 0.d0
       endif
       if(c(2).lt.d(7)*250000) then 
-        rebate = rebate + min(300.d0,pcred,d(51))
+c IITA 208.5 includes credit above liability, up to $300.
+        rebate = rebate + min(300.d0,.05d0*d51)
       endif
       rebate=rebatef(rebate,law,2021,2022)
       statax=statax-earncr-ctc-rebate

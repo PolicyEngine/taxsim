@@ -5,6 +5,7 @@ c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -502,8 +503,9 @@ c  Credit for property tax relief
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
       hhy = max(0d0,hy + c(59)-.0015d0*mrh)                                                     
+c Form 538-H uses property taxes paid above 1% of income.
       if(hhy.lt.ymax(law).and.(d(9).gt.0.or.d(10).gt.0))                  
-     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c  EITC - allowed in 2002
 c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       
       earncr = 0 
@@ -566,6 +568,7 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
       implicit double precision (A-H,O-Z)   
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -695,8 +698,9 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
       hhy = max(0d0,hy + c(59))                                                     
+c Form 538-H uses property taxes paid above 1% of income.
       if(hhy.lt.12000.and.(d(9).gt.0.or.d(10).gt.0))                  
-     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 
 c  EITC
 c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       

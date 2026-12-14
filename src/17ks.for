@@ -4,6 +4,7 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -354,6 +355,7 @@ c the solar energy credit expired as December 31,1985
 c Homestead and Food Sales Tax                                                  
 c food credit                                                                   
       pcred=0                                                                   
+c K.S.A. 79-4508 bases the refund on accrued homestead tax.
       if(law.eq.1977.or.law.eq.1978) then                                       
         if(law.eq.1977) then                                                    
            bound=8150.                                                          
@@ -361,7 +363,7 @@ c food credit
            bound=9200.                                                          
         endif                                                                   
         if(d(159).le.bound) then                                             
-         pr1=d(51)+.12*d(160)                                             
+         pr1=d51+.12*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -378,7 +380,7 @@ c            if(pcred.lt.5.) pcred=0.
         endif                                                                   
 c formulas interpolate the table in the booklet                                 
       else if(law.ge.1979.and.law.le.1988.and.d(159).le.12800.)then          
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -399,7 +401,7 @@ c using int doesn't give us a monotone function
 c            if(pcred.lt.5.) pcred=0.                                           
          endif                                                                  
       else if(law.ge.1989.and.law.le.1994.and.d(159).le.15000.)then          
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -416,7 +418,7 @@ c            if(pcred.lt.5.) pcred=0.
          endif                  
 c Homestead refund                                                              
       else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -434,11 +436,11 @@ c            if(pcred.lt.5.) pcred=0.
       else if(law.ge.1997) then                                                 
 c Kansas provides a homestead refund                                            
          if(law.le.2007) then                                                   
-            ptax = min(pt(law),d(51)+.2*d(160))                           
+            ptax = min(pt(law),d51+.2*d(160))
          else if(law.ge.2008.and.law.le.2012) then                              
-            ptax = min(pt(law),d(51)+.15*d(160))                          
+            ptax = min(pt(law),d51+.15*d(160))
          else                                                                   
-            ptax = min(pt(law),d(51))                                        
+            ptax = min(pt(law),d51)
          endif                                                                  
          if(law.le.2005) then                                                   
             hhy = hy                                                            
@@ -536,6 +538,7 @@ c partial refundability of eic is gotten wrong.
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -649,8 +652,9 @@ c         endif
 c      endif
 c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
 c Claimants who receive this property tax refund cannot claim a Homestead refund
-      if(d(9).gt.0.d0.and.d(51).gt.0.d0) then          
-         if(hy.lt.hyprc(law)) pcred = .75*d(51)                       
+c K-40PT refunds 75% of qualifying property tax paid.
+      if(d(9).gt.0.d0.and.d51.gt.0.d0) then
+         if(hy.lt.hyprc(law)) pcred = .75*d51
       endif                                                                  
 
 c Kansas food sales tax refund                                                  

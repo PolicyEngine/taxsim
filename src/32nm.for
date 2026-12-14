@@ -7,6 +7,7 @@ c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -830,7 +831,8 @@ c  with a Modified AGI of $16k or less
       pcred=0.                
       if(d(9).gt.0..and.modagi.le.16000.) then                               
        pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-       ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+       ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 c Since 2007 -- Working families tax credit                                     
@@ -895,6 +897,7 @@ c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1240,7 +1243,8 @@ c  with a Modified AGI of $16k or less
       pcred=0.                
       if(d(9).gt.0..and.modagi.le.16000.) then                               
          pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-         ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+         ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 

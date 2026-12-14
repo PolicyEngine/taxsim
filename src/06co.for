@@ -13,6 +13,7 @@ c income limit. Why is pmax(2,*) not used?
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -391,8 +392,9 @@ c  income for property credit purposes is larger than agi
           if(hhy.le.ylim(law,ym)) then                                          
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
-            propcr=min(propcr,(d(51)+.2*d(160)))                          
-            if(law.eq.1977)propcr=propcr+.1*(d(51)+.15*d(160))            
+c H.B. 71-1040 and 80-1264 credit tax paid or rent equivalent.
+            propcr=min(propcr,(d51+.2*d(160)))
+            if(law.eq.1977)propcr=propcr+.1*(d51+.15*d(160))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        

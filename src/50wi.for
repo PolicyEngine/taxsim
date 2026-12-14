@@ -60,6 +60,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -263,10 +264,11 @@ c Itemized Deduction Tax Credit
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
-      ptax=min(1460d0,d(51)+.20*d(160))
+c Form 1 line 16b uses school credit on tax paid on the home.
+      ptax=min(1460d0,d51+.20*d(160))
       pcred=.12*min(300d0/sep,ptax)
-      ptax=d(51)+.20*d(160)
-      pcred=min(300d0,.12*d(51))
+      ptax=d51+.20*d(160)
+      pcred=min(300d0,.12*d51)
       rcred=max(0d0,min(300d0-pcred,.12*.20*d(160)))
       
 c Credit for Child and Dependent Care Expenses
@@ -321,7 +323,8 @@ c Homestead Credit
      & (is62.or.(c(37).gt.0d0))
       if(iselig) then
          propmax=1460 
-         ptax=min(propmax,d(51)+.2*d(160))
+c Schedule H line 13 uses net tax on the homestead.
+         ptax=min(propmax,d51+.2*d(160))
          pos=(aif/aif22(2025))*8060
          pos=8060
          tablea=.08785*max(0d0,(hy-500*d(8)-pos))

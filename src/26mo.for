@@ -7,6 +7,7 @@ c property tax/renters credit needs examination.does it do renters right?
      & rtf,stded,fsded,ficaded,taxt,taxs,
      & phase,ssb62,excess,ssaxmp,pctpen,ratio,cap,xnet
 
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyt,taxys,taxt,taxs
@@ -398,11 +399,12 @@ c        calculate MO income tax for each spouse
 c Property tax credit                                                           
       pcred=0.                                                                  
       ded = 0.                                                                  
+c MO-PTC uses tax paid and a separate allowance for owners.
       hy1=d(159)-.0015d0                                                             
 c married people have preferences                                               
       if(mst.eq.2) then                                                         
        if(law.le.2007) hy1 = max(0.0d0,hy1-addm(law))                           
-       if(law.ge.2008.and.d(51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
+       if(law.ge.2008.and.d51.gt.0.) hy1 = max(0.0d0,hy1-4000.)
        if(law.ge.2008.and.d(160).gt.0.)hy1 = max(0.0d0,hy1-addm(law))        
       endif                                                                     
       if(law.le.1997) then                                                      
@@ -414,18 +416,18 @@ c married people have preferences
       endif                                                                     
       ymax1 = ymax(law)                                                         
       pmax1 = pmax(law)                                                         
-      if(law.ge.2008.and.d(51).gt.0.) then                                   
+      if(law.ge.2008.and.d51.gt.0.) then
 c owners have preferences since 2008                                            
         ymax1 = 30000.                                                          
         pmax1 = 1100.                                                           
         number = 54                                                             
       endif                                                                     
 c                                                                               
-      ptcmax=min(d(51)+.2*d(160),pmax(law))                                
+      ptcmax=min(d51+.2*d(160),pmax(law))
 
       if(law.eq.2021) then
          cap = 1100.d0
-         ptcmaxo = min(cap, d(51))
+         ptcmaxo = min(cap, d51)
          ptcmaxr = min(0.2d0*d(160), pmax(law))
          ptcmax = min(cap, ptcmaxo+ptcmaxr)
       endif
@@ -477,6 +479,7 @@ c  changed for new accounting of prop tax
        namelist/mo26/pent,pens,
      & xc1,xc2,xc3,xc7,xb1,xb2,xb3,xb4,xb5,xb6t,xb6s,xb7t,xb7s,xb8,
      & pended
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyt,taxys,taxt,taxs
@@ -695,23 +698,24 @@ c        calculate MO income tax for each spouse
 c Property tax credit                                                           
       pcred=0.                                                                  
       ded = 0.                                                                  
+c MO-PTC uses tax paid and a separate allowance for owners.
       hy1=d(159)-.0015d0                                                             
 c married people have preferences                                               
       if(mst.eq.2) then                                                         
-         if(d( 51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
+         if(d51.gt.0.) hy1 = max(0.0d0,hy1-4000.)
          if(d(160).gt.0.) hy1 = max(0.0d0,hy1-2000)        
       endif                                                                     
       base = 14300.                                                           
       ymax1 = ymax(law)                                                         
       pmax1 = 750                                                         
-      if(d(51).gt.0.) then                                   
+      if(d51.gt.0.) then
 c owners have preferences since 2008                                            
          ymax1 = 30000.                                                          
          pmax1 = 1100.                                                           
          number = 54                                                             
       endif                                                                     
 c                                                                               
-      ptcmax=min(d(51)+.2*d(160),750d0)                                
+      ptcmax=min(d51+.2*d(160),750d0)
 
       if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
          excessy = max(0.d0, hy1 - base)

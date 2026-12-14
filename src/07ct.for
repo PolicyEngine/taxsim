@@ -22,6 +22,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       equivalence(st,hy)
       dimension st(25),num24st(25)   
       
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -244,7 +245,8 @@ c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
       ptc=taxbc*ptcb(ii)
  
 c Property Tax Credit
-      proptax=min(300d0,d(51))
+c CT-1040 Schedule 3 uses the tax paid on the primary home.
+      proptax=min(300d0,d51)
       m=mst5a(int(d(2)))
       proppos=propa(m,law)
       exc=max(0d0,agi-proppos)

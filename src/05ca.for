@@ -20,7 +20,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
      &tab12(2,9),ts12(8),th12(8)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
-     &lowcr,noncr                                                               
+     &lowcr,noncr,line5da,line5ea
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
@@ -377,11 +377,12 @@ c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))
           reduce = min(.8*xitded,.06d0*(c(2)-phaded))
           xitded = xitded-reduce                                                
         endif     
-c CA doesn't limit SALT deduction. Part II Schedule CA
+c Schedule CA (540), Part II, line 5e, column C. Keep cents
+c as the state tax feeds back into the next deduction pass.
         if(c(201).gt.0d0) then 
            line5da=d(50)+d(51)+d(54)
-           line5ea=min(10000,line5da)
-           xitded=xitded+max(0,line5da-line5ea)
+           line5ea=min(10000d0,line5da)
+           xitded=xitded+max(0d0,line5da-line5ea)
         endif     
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -391,7 +392,9 @@ c      unused=max(0.d0,(deduc-max(agi,0.d0)))
       ajnt=1.                                                                   
       if(mst.eq.2.or.mst.eq.5)ajnt=2.                                           
       hoh = 0                                                                   
-      if(mst.eq.4.and.numlt(19,d).gt.0) hoh = 1
+c R&TC 17042 and IRC 2(b) allow older qualifying persons,
+c including a dependent parent. Use TAXSIM's federal status.
+      if(mst.eq.4) hoh = 1
       if(law.le.1981) then                                                      
         do 20 i=1,10                                                            
           tab1s(1,i)=nint(tab77s(1,i)*aiftab(law)/10)*10.*ajnt                  

@@ -76,6 +76,7 @@ except OSError as err:
         self.assertNotIn("Traceback", result.stderr)
         self.assertNotIn("TOTAL:", result.stdout)
         self.assertEqual(self.snapshot.read_bytes(), before)
+        return result
 
     def test_process_failures(self):
         self.reject("sys.exit(7)", "exit status 7")
@@ -247,7 +248,9 @@ Path.replace = interrupt
         second = self.snapshot.with_name("b.csv")
         second.write_text(HEADER + row(tid=8))
         script = "if '8,2024' in data: sys.exit(4)\n"
-        self.reject(script + f"sys.stdout.write({(HEADER + row(tax=20))!r})", "b.csv")
+        self.pe.write_text(HEADER + row(tax=20))
+        result = self.reject(script + f"sys.stdout.write({(HEADER + row(tax=20))!r})", "b.csv")
+        self.assertIn("Partial results for validated rows only: 1/1 agree", result.stderr)
         self.assertEqual(second.read_text(), HEADER + row(tid=8))
 
     def test_reports_every_failing_case(self):

@@ -45,11 +45,6 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
           FFLAGS: ${{ matrix.flags }}
         run: tools/build.sh build/${{ matrix.name }}
-      - name: Test (Linux is the reference platform)
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          python3 tests/test_runner.py
-          python3 tests/run.py build/${{ matrix.name }}
       - name: Test HHS poverty guidelines directly
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -67,6 +62,11 @@ jobs:
           FC: gfortran
           FFLAGS: ${{ matrix.flags }}
         run: cp build/${{ matrix.name }} build/taxsim && tools/uninit_check.sh
+      - name: Test (Linux is the reference platform)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python3 tests/test_runner.py
+          python3 tests/run.py build/${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

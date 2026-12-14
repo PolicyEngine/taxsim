@@ -1106,7 +1106,11 @@ def main():
         except (OSError, ValueError, csv.Error, LookupError) as err:
             errors.append(f"{check.__name__}: {err}")
     if errors:
-        # Show every failure at once, and never refresh a snapshot after one.
+        # Limit this diagnostic to validated cases. Reserve TOTAL for a full run.
+        if scored:
+            print("Partial results for validated rows only: "
+                  f"{agree}/{scored} agree with PolicyEngine, {total - scored} unscored",
+                  file=sys.stderr)
         if changed:
             print("Output changed from tests/expected:")
             print("\n".join(changed), flush=True)

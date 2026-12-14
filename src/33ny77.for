@@ -1431,9 +1431,9 @@ c IT-216 line 13: NYS child and dependent care credit limitation table
 c Real Property Tax Credit - refundable                                         
 c elderly have bigger deductions.                                               
       if(law.le.1980) then                                                      
-        ptax=.25*d(160)+.5*d(51)                                          
+        ptax=.25*d(160)+.5*d51()
       else                                                                      
-        ptax=.25*d(160)+d(51)                                             
+        ptax=.25*d(160)+d51()
       endif                                                                     
       pcred=0.d0                         
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))                                       
@@ -1469,7 +1469,7 @@ c elderly have bigger deductions.
        if(d(9).gt.0.d0) pmax=tablki(old,19,hy,d)                          
        if(d(9).lt.1.d0) pmax=tablki(young,19,hy,d)                        
        pcred = max(0.0d0,ptax-hy*tablki(ptab85,8,hy,d))
-       if( d(51).gt.0.d0) pcred = twn(.25*pcred,0d0,pmax)                         
+       if( d51().gt.0.d0) pcred = twn(.25*pcred,0d0,pmax)
        if(d(160).gt.0.d0) pcred = twn( .5*pcred,0d0,pmax)
       endif     
 c Schedule B - to be completed by renters                                       

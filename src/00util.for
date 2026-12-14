@@ -407,6 +407,15 @@ c     computes amount of federal disability exclusion
       end                                                                       
 c                                                                               
 c                                                                               
+c MI-1040CR and NY IT-214 use qualifying homestead taxes
+c even when the federal return takes the standard deduction.
+      double precision function d51()
+      implicit double precision (A-H,O-Z)
+      common/data51/paid
+      d51=paid
+      return
+      end
+
       double precision function renter(data,comnew)                             
       implicit double precision (A-H,O-Z)                                       
 c     determines whether a return with no property tax is likely to             

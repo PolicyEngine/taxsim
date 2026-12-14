@@ -417,6 +417,215 @@ def check_dependent_counts(exe):
             sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
 
 
+def check_credit_counts(exe):
+    # Check the legal amount with individual ages, then give the same
+    # family as complete counts. Only override a count result where the
+    # relevant birthday falls inside a band. A missing count requires a
+    # different header, since a named zero is an explicit answer.
+    def check(year, state, wages, ages, field, expected, *, keep="",
+              count_expected=None, mstat=1, **extras):
+        individual = {f"age{i}": age for i, age in enumerate(ages, 1)}
+        counts = dict(dep6=sum(age < 6 for age in ages),
+                      dep13=sum(age < 13 for age in ages),
+                      dep17=sum(age < (18 if year == 2021 else 17) for age in ages),
+                      dep18=sum(age <= 18 for age in ages))
+        if count_expected is None:
+            count_expected = expected
+        examples = [(individual, expected), (counts, count_expected)]
+        if keep:
+            examples.append(({k: counts[k] for k in keep.split()}, count_expected))
+        for columns, target in examples:
+            detail = 5 if field in ("2008 Recovery Rebate", "Federal tax deduction") else 2
+            row = dict(taxsimid=1, year=year, state=state, mstat=mstat, page=40,
+                       pwages=wages, depx=len(ages), idtl=detail, **extras, **columns)
+            batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+            out = subprocess.check_output([exe], input=batch, text=True)
+            if detail == 5:
+                # The verbose report shows the base and the +$1 trial.
+                actual = next((float(line.split()[-2]) for line in out.splitlines()
+                               if line.strip().startswith(field)), None)
+            else:
+                actual = num(rows(out).get("1", {}), field)
+            if actual != target:
+                sys.exit(f"Expected {field} {target} for:\n{batch}{out}")
+
+    # Maine and Vermont apply 25% and 38% of the one-child federal EITC.
+    # An 18-year-old still qualifies even with an explicit dep17 of zero.
+    for ages, keep in (((5,), "dep6"), ((18,), "dep17")):
+        check(2024, 20, 20000, ages, "v39", 1053.25, keep=keep)
+        check(2025, 46, 20000, ages, "v39", 1644.64, keep=keep)
+    check(2021, 33, 50000, (12,), "sctc", 330, keep="dep13 dep18")
+
+    # WI 908 has two CTC children and one other dependent. Only the
+    # 2021 rebate includes the third dependent. Assume no prior payments.
+    mixed = (14, 16, 19)
+    check(2020, 50, 18000, mixed, "cares", 4000, keep="dep18", pui=10000)
+    check(2021, 50, 18000, mixed, "cares", 5600, keep="dep18", pui=10000)
+    check(2020, 0, 18000, (18,), "cares", 1800, keep="dep17 dep18")
+
+    # 2008 Form 1040 instructions, pp. 62-63. Assume no advance payment.
+    partial = "dep6 dep18"
+
+    def check_rebate(amount, wages=0, ages=(5,), **extras):
+        check(2008, 0, wages, ages, "2008 Recovery Rebate", amount,
+              keep=partial, **extras)
+
+    # The $8,000 standard deduction and two exemptions shelter $15,000.
+    # Schedule A line 30 permits itemizing zero. The CTC absorbs the
+    # added tax, so the automatic election also takes the larger rebate.
+    # At $10,000, continuous tax gives $300 versus $303 in the tax table.
+    for interest, standard, itemized in (
+        (10000, 0, 300), (15000, 0, 900), (16000, 600, 900)
+    ):
+        check_rebate(standard, intrec=interest, opt1=51, opt1v=1)
+        check_rebate(itemized, intrec=interest, opt1=51, opt1v=2)
+        check_rebate(itemized, intrec=interest)
+
+    # Line 11 requires gross income strictly above $11,500. Hold taxable
+    # income at $3,030. Taxable alimony counts here but not on Worksheet B.
+    check_rebate(303, intrec=11500, mortgage=1470, opt1=51, opt1v=2)
+    check_rebate(603, intrec=11501, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(603, intrec=9501, nonprop=2000, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(0, ages=(), nonprop=3000)
+    check_rebate(300, wages=3000, ages=())
+    check_rebate(0, wages=3000, ages=(), mstat=8)
+
+    # Line 11 counts each business, rental and S corporation separately.
+    # $300 of receipts and a different activity's $300 loss leave $104
+    # tax but raise gross income from $11,500 to $11,800.
+    boundary = dict(intrec=8500, nonprop=3000, mortgage=3460, opt1=51, opt1v=2)
+    for income in (
+        dict(pbusinc=300, pprofinc=-300),
+        dict(pprofinc=300, psemp=-300),
+        dict(psemp=300, pbusinc=-300),
+        dict(otherprop=300, scorp=-300),
+        dict(otherprop=-300, scorp=300),
+    ):
+        check_rebate(600, **boundary, **income)
+
+    # Even a negative remainder outside Schedule E cannot reduce gross
+    # income below the $11,501 of S corporation income.
+    check_rebate(600, intrec=-1, otherprop=-1, scorp=11501, mortgage=3459,
+                 opt1=51, opt1v=2)
+
+    # Option 86 replaces all Schedule E components with a single zero.
+    # Option 89 keeps the separate rental and S corporation amounts.
+    for option, amount in ((86, 104), (89, 600)):
+        check_rebate(amount, **boundary, otherprop=300, scorp=-300,
+                     opt2=option, opt2v=1)
+
+    # Option 89 puts rentpaid into both d(212) and otherprop. Counting
+    # that $1 once puts gross income exactly at the limit. A loss in
+    # otherprop cannot erase it when interest is $1 higher.
+    for interest, otherprop, amount in ((8499, 0, 104), (8500, -1, 600)):
+        check_rebate(amount, intrec=interest, nonprop=3000, mortgage=3461,
+                     rentpaid=1, otherprop=otherprop, opt1=51, opt1v=2, opt2=89, opt2v=1)
+
+    # CSV has no rental income field. Probe d(73) with a signed step
+    # against the opposite S corporation amount. The CTC absorbs tax,
+    # so frate measures the rebate change ($44 to $600 or $600 to $600).
+    for rent, rate in ((600, -92.67), (-600, 0)):
+        check(2008, 0, 0, (5,), "frate", rate, **boundary,
+              scorp=-rent, mtr=73, opt2=52, opt2v=rent)
+
+    # Split $300 of receipts and $300 of expenses across or within spouses.
+    # Gross income exceeds $17,900, though net business income is zero.
+    for business, amount in (
+        (dict(psemp=300, ssemp=-300), 903),
+        (dict(psemp=-300, ssemp=300), 903),
+        (dict(pbusinc=300, sbusinc=-300), 903),
+        (dict(pprofinc=300, sprofinc=-300), 903),
+        (dict(sbusinc=300, sprofinc=-300), 903),
+        (dict(sprofinc=300, ssemp=-300), 903),
+        (dict(ssemp=300, sbusinc=-300), 903),
+        (dict(psemp=0, ssemp=0), 603),
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=17700, mortgage=1170,
+                     opt1=51, opt1v=2, **business)
+
+    # Same-sign controls keep taxable income at $6,030. Eight profits
+    # bring gross income to exactly $17,900. Eight losses leave $17,901.
+    fields = "psemp pbusinc pprofinc ssemp sbusinc sprofinc otherprop scorp".split()
+    for value, interest, mortgage, amount in (
+        (50, 17500, 1370, 603), (-50, 17901, 971, 903)
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=interest, mortgage=mortgage,
+                     opt1=51, opt1v=2, **dict.fromkeys(fields, value))
+
+    # Test the qualifying-income route independently of the election.
+    for election in ({}, dict(opt1=51, opt1v=1)):
+        for wages, amount in ((2999, 0), (3000, 600), (10000, 600), (23000, 900)):
+            check_rebate(amount, wages=wages, **election)
+        check_rebate(900, wages=3000, mstat=2, sage=40, swages=0, **election)
+        check_rebate(600, psemp=4000, **election)
+        check_rebate(0, gssi=3500, psemp=-1000, **election)
+
+    # Alabama recomputes 2020 credits on $16,857 of tax. A 17-year-old
+    # is in 2021 dep17, so only explicit ages can identify the $500 ODC.
+    deduction = "Federal tax deduction"
+    check(2021, 1, 120000, (16,), deduction, 14857)
+    check(2021, 1, 120000, (17,), deduction, 16357, count_expected=14857)
+    check(2021, 1, 120000, (18,), deduction, 16357)
+
+    # NM PIT-RC covers ages 13 and 14, but dep17 also includes older
+    # children. In the mixed family all expenses are for the 5-year-old.
+    check(2025, 32, 20000, (5, 16), "v38", 480, childcare=2400)
+    check(2025, 32, 20000, (14,), "v38", 480, count_expected=0,
+          keep="dep17", childcare=1200)
+    check(2025, 32, 20000, (5,), "v38", 480, keep=partial, childcare=1200)
+    for age in (5, 14):
+        check(2021, 32, 20000, (age,), "v38", 0, mstat=2, sage=40,
+              swages=0, childcare=1200)
+    check(2021, 32, 19000, (14,), "v38", 480, count_expected=0,
+          mstat=2, sage=40, swages=1000, childcare=1200)
+
+    # MN follows federal TAXSIM's under-13 rule. The input provides no
+    # dates to identify care before a child's 13th birthday.
+    check(2024, 24, 33000, (12,), "v38", 780, childcare=3000)
+    for age in (13, 14):
+        for field in ("v24", "v38"):
+            check(2024, 24, 33000, (age,), field, 0, childcare=3000)
+    check(2022, 7, 50000, (18,), "srebate", 250)
+
+    # IRC 44A(e) (1976), later 21(d), limits joint expenses to the
+    # lower earner's $500. On a single return SE losses reduce wages.
+    for year in (1976, 1979):
+        for primary, spouse in ((30000, 500), (500, 30000)):
+            check(year, 0, primary, (5,), "v24", 100, keep=partial,
+                  mstat=2, sage=40, swages=spouse, childcare=2000)
+        check(year, 0, 30000, (5,), "v24", 100, keep=partial, mstat=2, sage=40,
+              ssemp=500, childcare=2000)
+        for business, amount in (
+            (dict(pbusinc=-2000), 0), (dict(pprofinc=-1500), 100), (dict(pbusinc=0), 400)
+        ):
+            check(year, 0, 2000, (5,), "v24", amount, keep=partial,
+                  intrec=30000, childcare=2000, **business)
+
+    # NC D-401 (2012), p. 17. At $50,000, ages 7-12 get 7% of expenses.
+    check(2012, 34, 50000, (12,), "v38", 210, keep=partial, childcare=3000)
+    check(2012, 34, 50000, (14,), "v38", 0, keep="dep13 dep18", childcare=3000)
+
+    # NY age 3 isolates family relief in total credits (no Empire State
+    # child credit). Exercise both IT-216 expense tables as well.
+    check(2016, 33, 45000, (3,), "v40", 350, keep=partial)
+    for year in (2016, 2021):
+        check(year, 33, 45000, (3,), "v38", 600, keep=partial, childcare=3000)
+    check(2020, 31, 45000, (5,), "v38", 120, keep=partial, childcare=3000)
+
+    # Exercise both federal routines and independent state expense caps.
+    check(2023, 0, 33000, (5,), "v24", 780, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (5,), "actc", 1700, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (14,), "v24", 0, keep="dep13 dep18", childcare=3000)
+    check(2024, 6, 20000, (5,), "v38", 500, keep=partial, childcare=3000)
+    check(2024, 41, 50000, (5,), "v38", 210, keep=partial, childcare=3000)
+    check(2022, 7, 50000, (5,), "srebate", 250, keep=partial)
+    check(2017, 34, 30000, (5,), "v40", 125, keep=partial)
+
+    # IRC section 21 covered children under 15 through 1988.
+    check(1988, 0, 30000, (14,), "v24", 400, count_expected=0, childcare=2000)
+    check(1989, 0, 30000, (14,), "v24", 0, childcare=2000)
+
+
 def check_statefip(exe):
     # A conflict stops the run even when both codes name valid states.
     header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
@@ -675,6 +884,7 @@ def main():
     check_combined_wages(exe)
     if "--inputs-only" in sys.argv:
         return
+    check_credit_counts(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)

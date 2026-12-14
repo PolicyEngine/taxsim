@@ -1177,7 +1177,7 @@ c general cases
       endif
 c special cases
       if(law.eq.1982) then 
-         chcr=min(chcr,40d0*min(d(207),2d0))
+         chcr=min(chcr,40d0*min(2,nfedcare(d)))
       endif
 
 c Inflationary Relief Income Tax Credit Worksheet (2022+)

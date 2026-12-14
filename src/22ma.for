@@ -201,11 +201,10 @@ c dependents are less than 12 y.o. or over 65 y.o.
       ch1 = 0.d0                                                                
       chcred = 0.d0                                                             
       depcrd = 0.d0                                                             
-c d(207) -- number of children eligible for the Child Care Credit            
 c d(209) -- number of dependents not eligible for EIC                        
 c d(203) -- number of children eligible for the EIC                          
 c d(8)   -- number of dependents                                             
-      ndep13 = int(min(d(207),2.0d0))                                        
+      ndep13 = min(2,nfedcare(d))
       d209 = max(d(209),d(8) - d(203))                                 
       ndep = int(min(d209+ndep13,2.d0))
       ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
@@ -216,8 +215,7 @@ c d(8)   -- number of dependents
           if(law.ge.2002.and.law.le.2020) ch=3600.*ndep13                       
 c 2021 ch deduction is 0, but there is chcred                                   
           if(law.eq.2021) ch = 0.d0                                             
-          if(law.eq.1982) ch=min(ch,2000.*d(207))
-
+          if(law.eq.1982) ch=min(ch,2000.d0*ndep13)
 c dependent care expenses up to $4800 (2010+) for one child                     
           if(law.lt.2010) then                                                  
             ch1 = min(d(64),2400.d0*ndep13)                                  

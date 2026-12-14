@@ -507,7 +507,7 @@ c 2014+-NC no longer allows a tax credit for child care expenses
         chcr=.07*min(ch*child(law),d(64))                                    
       else if(law.ge.1990.and.law.le.2013) then                                 
 c Limit expenses using this return's children of care age.
-        ch=min(ch,int(d(207)))
+        ch=min(ch,numlt(13,d))
 c for 1990 onward for kids under 7 years old % is higher than for kids over 7   
 c Assume kids are over 7 years old                                              
         if(law.ge.1990.and.law.le.1993) then                                    
@@ -552,15 +552,15 @@ c  Tax Credit for children 1995-2017 repealed in 2018
         ind = int(filing(mst,1.,2.,3.,4.))                                      
         if(law.le.2013.and.c(2).lt.ch95(ind)) then                         
           if(law.ge.1998) then                                                  
-             chld = d(208)*ctc95(law)                                        
+             chld = nfedctc(d)*ctc95(law)
           else                                                                  
              chld = d(8)*ctc95(law)                                          
           endif                                                                 
         endif                                                                   
         if(law.ge.2014) then                                                    
-          if(c(2).le.chlow(ind)) chld = d(208)*125                      
+          if(c(2).le.chlow(ind)) chld = nfedctc(d)*125
           if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
-     &    chld = d(208)*ctc95(law)                                           
+     &    chld = nfedctc(d)*ctc95(law)
         endif
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  

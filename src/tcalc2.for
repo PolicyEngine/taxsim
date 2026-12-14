@@ -24,9 +24,11 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
-c Schedule A line 5a: separate rebate payments reduce net tax
-c (c(74)), but not income tax paid. Oregon's st(14) is entirely
-c the current OR-40 kicker credit (ORS 291.349(5)(e)-(f)).
+c Schedule A line 5a: separate rebate payments (Georgia's surplus
+c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
+c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
+c paid. Oregon's st(14) is the current OR-40 kicker credit
+c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
              d(50)=c(74)
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then

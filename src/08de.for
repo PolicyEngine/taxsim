@@ -84,7 +84,8 @@ c   AGI
       agi=c(2)-c(79)-penex
 
 c Standard Deduction                                                                
-      stded = 3250.*d(7)                                                   
+c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
+      stded=3250d0*max(1d0,d(7))
 c      if(int(d(2)).eq.4) stded=6500
       stded=stded+(bexp*2500.)                                               
 c Itemized deductions                                                           
@@ -104,8 +105,10 @@ c Personal Exemption Credit (part 1)
       pcr=110d0
       numd=d(8)
       numt=1
+c 30 Del. C. 1110(b)-(c) preserves the separate age credit.
+      if(d(105).gt.0d0) numt=0
+      if(d(205).ge.60d0) numt=numt+1
       nums=0
-      if(d(205).ge.60d0) numt=2
       if(int(d(7)).eq.2) nums=1
       if(d(206).ge.60d0) nums=2
       gcred=min(sjntbc,(numd+numt+nums)*pcr)

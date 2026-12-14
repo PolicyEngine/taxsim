@@ -1478,7 +1478,7 @@ c Section 21(e)(2) requires a joint return for married filers.
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c Split business income for Form 2441 and the 2008 rebate.
+c Split signed business income for Form 2441.
 c d(17) is psemp + ssemp and d(216) is ssemp.
       seh=d(17)-d(216)+d(211)+d(212)
       sew=d(216)+d(214)+d(215)
@@ -2174,11 +2174,26 @@ c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
 c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
         b08crd=min(taxnon+chcred,600.d0*d(7))
 c Lines 10-11: positive net tax and gross income above the limit.
-c Approximate Schedule C line 7 with each spouse's positive net
-c business income. TAXSIM lacks gross receipts.
-        gross08=ti-d17+max(0d0,seh)+max(0d0,sew)
-     &          -min(0d0,schede)-capgn
-     &          +max(0d0,d(68))+max(0d0,d(70))-min(0d0,d(21))
+c TAXSIM lacks gross receipts. Approximate Schedule C line 7,
+c Schedule E lines 3-4 and K-1 gross income with the positive
+c part of each separately reported amount.
+        grossc08=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+     &          +max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        if(extnd(86).gt.0d0) then
+c Option 86 supplies only the Schedule E total.
+          grosse08=max(0d0,schede)
+        else
+c Option 89 folds d(211) and d(212) into otherprop. Count them
+c only in grossc08.
+          prop08=d(79)
+          if(extnd(89).gt.0d0) prop08=prop08-d(211)-d(212)
+          grosse08=max(0d0,rent)+sum(max(0d0,d(74:78)))
+     &            +max(0d0,prop08)+max(0d0,d(213))
+        endif
+c Subtract the final Schedule E total including any rental loss
+c allowed into ti. Other losses cannot offset positive amounts.
+        gross08=max(0d0,ti-d17-schede-capgn-min(0d0,d(21)))
+     &         +grossc08+grosse08+max(0d0,d(68))+max(0d0,d(70))
 c Compare cents to ignore the dividend offset.
         gross08=dnint(100d0*gross08)/100d0
         limit08=filing(mstat,8950.,17900.,11500.,8950.)

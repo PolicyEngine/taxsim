@@ -457,17 +457,67 @@ def check_credit_counts(exe):
     check_rebate(300, wages=3000, ages=())
     check_rebate(0, wages=3000, ages=(), mstat=8)
 
-    # One spouse has $300 of receipts and the other $300 of expenses.
+    # Line 11 counts each business, rental and S corporation separately.
+    # $300 of receipts and a different activity's $300 loss leave $104
+    # tax but raise gross income from $11,500 to $11,800.
+    boundary = dict(intrec=8500, nonprop=3000, mortgage=3460, opt1=51, opt1v=2)
+    for income in (
+        dict(pbusinc=300, pprofinc=-300),
+        dict(pprofinc=300, psemp=-300),
+        dict(psemp=300, pbusinc=-300),
+        dict(otherprop=300, scorp=-300),
+        dict(otherprop=-300, scorp=300),
+    ):
+        check_rebate(600, **boundary, **income)
+
+    # Even a negative remainder outside Schedule E cannot reduce gross
+    # income below the $11,501 of S corporation income.
+    check_rebate(600, intrec=-1, otherprop=-1, scorp=11501, mortgage=3459,
+                 opt1=51, opt1v=2)
+
+    # Option 86 replaces all Schedule E components with a single zero.
+    # Option 89 keeps the separate rental and S corporation amounts.
+    for option, amount in ((86, 104), (89, 600)):
+        check_rebate(amount, **boundary, otherprop=300, scorp=-300,
+                     opt2=option, opt2v=1)
+
+    # Option 89 puts rentpaid into both d(212) and otherprop. Counting
+    # that $1 once puts gross income exactly at the limit. A loss in
+    # otherprop cannot erase it when interest is $1 higher.
+    for interest, otherprop, amount in ((8499, 0, 104), (8500, -1, 600)):
+        check_rebate(amount, intrec=interest, nonprop=3000, mortgage=3461,
+                     rentpaid=1, otherprop=otherprop, opt1=51, opt1v=2, opt2=89, opt2v=1)
+
+    # CSV has no rental income field. Probe d(73) with a signed step
+    # against the opposite S corporation amount. The CTC absorbs tax,
+    # so frate measures the rebate change ($44 to $600 or $600 to $600).
+    for rent, rate in ((600, -92.67), (-600, 0)):
+        check(2008, 0, 0, (5,), "frate", rate, **boundary,
+              scorp=-rent, mtr=73, opt2=52, opt2v=rent)
+
+    # Split $300 of receipts and $300 of expenses across or within spouses.
     # Gross income exceeds $17,900, though net business income is zero.
     for business, amount in (
         (dict(psemp=300, ssemp=-300), 903),
         (dict(psemp=-300, ssemp=300), 903),
         (dict(pbusinc=300, sbusinc=-300), 903),
         (dict(pprofinc=300, sprofinc=-300), 903),
+        (dict(sbusinc=300, sprofinc=-300), 903),
+        (dict(sprofinc=300, ssemp=-300), 903),
+        (dict(ssemp=300, sbusinc=-300), 903),
         (dict(psemp=0, ssemp=0), 603),
     ):
         check_rebate(amount, mstat=2, sage=40, intrec=17700, mortgage=1170,
                      opt1=51, opt1v=2, **business)
+
+    # Same-sign controls keep taxable income at $6,030. Eight profits
+    # bring gross income to exactly $17,900. Eight losses leave $17,901.
+    fields = "psemp pbusinc pprofinc ssemp sbusinc sprofinc otherprop scorp".split()
+    for value, interest, mortgage, amount in (
+        (50, 17500, 1370, 603), (-50, 17901, 971, 903)
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=interest, mortgage=mortgage,
+                     opt1=51, opt1v=2, **dict.fromkeys(fields, value))
 
     # Test the qualifying-income route independently of the election.
     for election in ({}, dict(opt1=51, opt1v=1)):

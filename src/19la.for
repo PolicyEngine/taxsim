@@ -302,7 +302,7 @@ c
      6bppamt,c162,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
@@ -756,7 +756,8 @@ c  Itemized Deductions
                                                       
 c Pass-Through Deduction (QBI)
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxin1-ptstrt)
@@ -1433,7 +1434,9 @@ c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
      &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
         if(d(6).eq.12.d0) 
      &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-        hagi = agi+d(91)-ssagi+d(41)+d(221)
+c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
+c generic transfers (d(41)).
+        hagi = agi+d(91)-ssagi+d(221)
         perc = 100*hagi/fedpov
         if(perc.gt.300.d0.and.perc.lt.400) then
           figure = .095d0

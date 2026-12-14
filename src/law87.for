@@ -292,6 +292,8 @@ c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
 c the excess in proportion to the Schedule E losses (each item) over
 c all business losses (each Schedule C and Schedule E item).
       eblnii=0
+c Option 86 supplies only the Schedule E total.
+      eblinv=max(0d0,-schede)
       if(busdis.gt.0.and.extnd(86).eq.0) then
          eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
@@ -344,32 +346,18 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
-      if(extnd(87).gt.0) setax = d(43)                                       
-c Earned income                                                                 
-      earny = max(0.0d0,d(11)+d17+d(21)-.5*setax)
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           earny=max(0.0d0,                                                     
-     &     d(11)+(d17-d(213))+d(21)-.5751*setax)                       
-          else                                                                  
-           earny = max(0.0d0,d(11) + (d17-d(213)) + d(21)-             
-     &     .5*setax-.133*.0751*ssmax(lawyr))                                    
-          endif                                                                 
-      endif                                                                     
+c Save the SE tax included in tfica before option 87 replaces setax.
+      actc_seca = setax
+      if(extnd(87).gt.0) setax = d(43)
+c sstax computes the 2011-2012 SE deduction separately by spouse.
+      seded = .5d0*setax
+      if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
+c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
+      earny = max(0.0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
-      if(lawyr.ge.1990.and.lawyr.ne.2011.and.lawyr.ne.2012)                     
-     & adjust = adjust+.5*setax
-      if(lawyr.eq.2011.or.lawyr.eq.2012) then                                   
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(setax.le..133*ssmax(lawyr)) then                                   
-           adjust = adjust + .5751*setax                                        
-          else                                                                  
-           adjust = adjust + .5*setax + .133*.0751*ssmax(lawyr)                 
-          endif                                                                 
-      endif                                                                     
+      if(lawyr.ge.1990) adjust = adjust+seded
       agi = ti-adjust
 c rate (such as .2 times secondary earnings) (extnd(69))                        
 c maximum earning eligible for deduction     (extnd(70))                        
@@ -449,7 +437,9 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa                                             
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
+         ymod = agi+.5*ssa
          if(lawyr.eq.2020) ymod = ymod + d(82)                               
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
          if(extnd(17).ne.0.0d0) ssexcl =                                        
@@ -817,10 +807,11 @@ c taxable income
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))             
-        elseif(in(lawyr,2013,2024)) then                                                                     
+        elseif(in(lawyr,2013,2021)) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
-        elseif(lawyr.ge.2024) then 
+c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
+        elseif(lawyr.ge.2022) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+400.)))
         endif                                                                   
@@ -831,9 +822,25 @@ c 2018+ pass-through income qualifies for 20% deduction
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
+c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
+c Split the 461(l) disallowance by loss before netting profits
+c or applying the SSTB percentage. Of the Schedule E losses in
+c eblinv, only the S corporation loss is in ptbus.
+        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+        if(busdis.gt.0.and.sstloss.gt.0) then
+          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &             +max(0d0,-d(211))+max(0d0,-d(214))
+          disfrac=busdis/(sstloss+otherloss+eblinv)
+          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
+          ptsst=ptsst+disfrac*sstloss
+          ptbus=ptbus+disfrac*otherloss
+        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
+        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
         ptexcs =max(0d0,taxinc-ptstrt)
 c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
 c (d)(3); Form 8995-A Part III
@@ -1476,8 +1483,9 @@ c     &child = max(0.0d0,min(child,d(85),d(86)))
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
-c Form 2441 lines 4-5: a loss from self-employment reduces earned income
-         seh=d(17)+d(211)+d(212)
+c Form 2441 lines 4-5 count each spouse's own self-employment loss.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
@@ -1651,16 +1659,9 @@ c CTC worksheet line 6: if line 5 is not less than line 1, no credit
          endif                                                                  
 c 2021 CTC is refundable and does not depend on taxbc                           
 c Additional Child Tax Credit                                                   
-         cssmax = ssmax(lawyr)                                                  
-         ssmtax = .0765*min(cssmax,ssearn)                                      
-c Form 8812 / Schedule 8812: withheld social security and Medicare
-c taxes plus the deductible part (half) of SE tax (Form 1040 line 27,
-c Schedule 1 line 27/14/15), not the full SE tax in tfica
-         ssmtax=tfica-.5d0*setax
-c consult inna about this 
-         xline8=0
-         if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
-     &         ssmtax = .0565*min(cssmax,ssearn)                                      
+c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
+c in 2011-2012. tfica includes the full SE tax.
+         ssmtax=tfica-.5d0*actc_seca
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 

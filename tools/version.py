@@ -6,8 +6,9 @@ Usage:
       Write version.json, release-notes.md and moved-rows.csv to DIR
       (default build/version).
   python3 tools/version.py check BASE
-      Fail if the change from BASE to HEAD edits src/ or tools/build.sh
-      without adding a changelog fragment, or if any fragment is invalid.
+      Fail if the change from BASE to HEAD edits src/ or tools/build.sh,
+      or changes or removes a tests/expected file, without adding a
+      changelog fragment, or if any fragment is invalid.
   python3 tools/version.py check-tag TAG
       Fail unless TAG is v followed by the computed version, optionally
       with a pre-release suffix (v1.1.0-rc.1).
@@ -289,15 +290,20 @@ def write_notes(info, moves, out):
 
 def check_change(base):
     changed = git("diff", "--name-only", "--no-renames", base, "HEAD").split("\n")
+    # A changed or removed snapshot means results moved, whatever moved
+    # them (a compiler flag in CI, say); a new case file alone does not.
+    moved = git("diff", "--name-only", "--no-renames", "--diff-filter=MD",
+                base, "HEAD", "--", "tests/expected").split("\n")
     for path in fragment_paths():
         read_fragment(path)
     added = fragment_paths(base)
-    if any(path.startswith(SOURCE) for path in changed if path) and not added:
+    needs = any(path.startswith(SOURCE) for path in changed if path) or any(moved)
+    if needs and not added:
         raise VersionError(
-            "This change edits src/ or tools/build.sh, so it needs a changelog "
-            "fragment: add changelog.d/<name>.fixed.md (or .added.md or "
-            ".breaking.md) with one line saying what changed. See "
-            "changelog.d/README.md.")
+            "This change edits src/ or tools/build.sh or changes tests/expected, "
+            "so it needs a changelog fragment: add changelog.d/<name>.fixed.md "
+            "(or .added.md or .breaking.md) with one line saying what changed. "
+            "See changelog.d/README.md.")
     print(f"Changelog fragments added: {', '.join(added) or 'none needed'}")
 
 

@@ -187,7 +187,7 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
-4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request that changes `src/` or `tools/build.sh` without one.
+4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
@@ -199,10 +199,10 @@ fragments give.
 
 TAXSIM uses [semantic versions](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
 on the CSV interface, from 1.0.0 ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
-A removed or redefined column or option raises the major version; a new
-optional column, option, year or state raises the minor; a corrected
-calculation raises the patch. The two date tags, `v2026.12.06` and
-`v2026.12.08`, predate versioning.
+We raise the major version when we remove or redefine a column or an
+option, the minor when we add an optional column, option, year or state,
+and the patch when we correct a calculation. The two date tags,
+`v2026.12.06` and `v2026.12.08`, predate versioning.
 
 `tools/version.py` reads the fragments added since the last release tag
 and gives the next version. On every run, CI writes it to the `version`
@@ -219,8 +219,9 @@ $ printf 'version\n' | build/taxsim
  TAXSIM: Commit: 6c27cf44e4e734bcea71c6091b81463d8580e6cb
 ```
 
-The release is the tag's version for a tag build in CI, and `none` for
-every other build; `-dirty` on the commit means `src/` or
-`tools/build.sh` had local changes. `2026120313` stays the only build
-stamp in the executable, since policyengine-taxsim reads exactly one;
-CI checks both on every platform (`tools/check_build.sh`).
+A CI build of a version tag prints that version as the release, and
+every other build prints `none`. `tools/build.sh` adds `-dirty` to the
+commit when `src/` or `tools/build.sh` has local changes. The executable
+still holds one build stamp, `2026120313`, since policyengine-taxsim
+rejects an executable that holds more than one. In CI,
+`tools/check_build.sh` checks the probe and the stamp on every platform.

@@ -152,6 +152,19 @@ class VersionTest(unittest.TestCase):
         self.commit({"tools/build.sh": "flags\n"})
         self.assertNotEqual(self.run_script("check", base).returncode, 0)
 
+    def test_check_requires_a_fragment_when_results_move(self):
+        base = self.git("rev-parse", "HEAD").strip()
+        # A new case file alone moves no result.
+        self.commit({"tests/cases/new.csv": "taxsimid,year\n",
+                     "tests/expected/new.csv": HEADER + "1.,2024,0,1.00,0,0\n"})
+        self.assertEqual(self.run_script("check", base).returncode, 0)
+        # A changed snapshot does, even with no change to src/.
+        self.commit({".github/workflows/build.yml": "flags: -O2\n",
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,99.00,0,0\n"})
+        result = self.run_script("check", base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changes tests/expected", result.stderr)
+
     def test_check_rejects_bad_fragments(self):
         base = self.git("rev-parse", "HEAD").strip()
         for name, text in (("changelog.d/a.changed.md", "Change a.\n"),

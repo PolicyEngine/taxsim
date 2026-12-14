@@ -1,5 +1,5 @@
 
-      subroutine tcalc2(d,lawyr)
+      subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
       dimension d(255)
@@ -24,13 +24,13 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
-c Schedule A line 5a excludes refunds of prior years' taxes.
-c Keep Georgia's surplus refund, Minnesota's direct rebate and
-c Alabama's 2023 rebate (st(14)) in net tax c(74) only.
+c Schedule A line 5a: separate rebate payments (Georgia's surplus
+c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
+c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
+c paid. Oregon's st(14) is the current OR-40 kicker credit
+c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
              d(50)=c(74)
-             isoi=int(abs(d(6)))
-             if(isoi.eq.11.or.isoi.eq.24.or.isoi.eq.1)
-     &          d(50)=d(50)+st(14)
+             if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else
@@ -44,7 +44,12 @@ c Alabama's 2023 rebate (st(14)) in net tax c(74) only.
           write(90,'(12f10.2)') st
         endif
 10    continue
-c11    continue
+c Schedule A excludes prior-year refunds from the current state
+c tax deduction. Apply these payments only after the SALT iteration.
+      if(paid.gt.0d0) then
+         st(14)=st(14)+paid
+         c(74)=c(74)-paid
+      endif
       do 112 i=1,31
         ficavars(i)=0.
 112   continue

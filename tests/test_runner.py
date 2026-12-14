@@ -40,7 +40,12 @@ class RunnerTest(CommandTest):
         tests = self.root / "tests"
         for directory in ("cases", "expected", "pe"):
             (tests / directory).mkdir(parents=True)
-        self.runner = shutil.copy(ROOT / "tests/run.py", tests)
+        # Run the real CLI on the synthetic cases without the unrelated tax probes.
+        shutil.copy(ROOT / "tests/run.py", tests)
+        self.runner = tests / "runner.py"
+        self.runner.write_text(
+            "import run\nrun.INPUT_CHECKS = run.TAX_CHECKS = ()\nrun.main()\n"
+        )
         self.case = tests / "cases/a.csv"
         self.case.write_text(INPUT + "7,2024,5,1,0\n")
         self.snapshot = tests / "expected/a.csv"
@@ -48,20 +53,7 @@ class RunnerTest(CommandTest):
         self.pe = tests / "pe/a.csv"
 
     def fake(self, script):
-        # Satisfy the built-in rejection and verbose checks in successful runs.
-        detail = (HEADER.split('"')[0] + ",".join(f"v{i}" for i in range(10, 42))
-                  + ',staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,cares,actc,"cd2026120313"\n')
-        michigan = detail + "1.,2021,23" + ",0" * 51 + "\n"
-        return self.executable(f"""
-if '1976' in data or 'mtr' in data:
-    if '1,2021,23,' in data:
-        sys.stdout.write({michigan!r})
-    if '1976' in data:
-        print(' TAXSIM: State tax calculator available 1977+ only')
-        sys.exit(1)
-    print('Basic Output')
-    sys.exit(0)
-""" + script)
+        return self.executable(script)
 
     def reject(self, script, reason):
         before = self.snapshot.read_bytes()
@@ -98,7 +90,8 @@ if '1976' in data or 'mtr' in data:
         exe = self.fake("import time\ntime.sleep(30)")
         before = self.snapshot.read_bytes()
         result = self.invoke("-c", "import sys; sys.path.insert(0, 'tests'); "
-                             "import run; run.TIMEOUT = 0.2; run.main()", exe, "--update")
+                             "import run; run.INPUT_CHECKS = run.TAX_CHECKS = (); "
+                             "run.TIMEOUT = 0.2; run.main()", exe, "--update")
         self.assertIn("timed out", result.stderr)
         self.assertEqual(result.returncode, 1)
         self.assertEqual(self.snapshot.read_bytes(), before)

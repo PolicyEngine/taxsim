@@ -145,16 +145,11 @@ include any map changes in the same commit.
 
 ### What the round trip checks
 
-An identical joined file can still have different boundaries. For example,
-splitting `main` at `457a945` with the map from PR #217 moved two blank lines
-from `31nj77.for` to `32nm.for` and one from `taxsim.for` to `tcalc.for`.
-The joined bytes were identical, and a second split matched all 161 files
-from the first pass.
-
-On 2026-12-14 we checked 24 other open PRs. With each branch's extra rows
-added to that map, 8 preserved the joined bytes and 16 lacked at least one
-mapped routine. With a map built from each branch's own definitions, all 24
-preserved the joined bytes. None reproduced every original file byte for byte.
+An identical joined file can still have different file boundaries. Blank lines
+and comments between two units always go to the top of the second unit's file,
+so a split can move them from the end of one file to the start of the next
+while the joined bytes stay the same. That is why the check compares the joined
+bytes (`cmp`) and a second split (`diff -qr`), not individual files.
 
 ## Useful commands
 

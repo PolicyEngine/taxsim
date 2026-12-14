@@ -115,8 +115,6 @@ c taxbc add lines 3,4,9
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/rates/mrate                                                        
-      common/mrhc/mrh
-      common/xcom/t(55)
       double precision mrate,famded, lowfam(2,9)                                
       dimension d(255),c(255),aif92(1991:2012)                          
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)                           
@@ -1502,30 +1500,29 @@ c College Tuition Credit
       endif     
 
 c Empire State child credit - refundable                                        
-      numctc=0              
-      numage=0
-      do i=43,52
-         if(t(i).gt.0) numage=1 
-         if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
-      enddo
-      if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(4,d)
+c IT-213 line 4 uses the federal CTC count (dep17 for count inputs).
+c Line 5 excludes age 17 even in 2021. With counts, numlt(17,d)
+c can return the larger EITC count, so limit it to line 4.
+      nfed = int(d(208))
+      numctc = min(nfed,numlt(17,d))-numlt(4,d)
       eschcr = 0.d0
-      precrd=0d0                                                             
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
+c With dependents, d(2) can be head of household on a separate return.
+      if(d(3).eq.2) cphase = 55000d0
       ctcred=0.d0                               
       
-      if(law.ge.2006.and.law.le.2017) then                                      
-        if(c(2).le.cphase) then                                                  
-           eschcr = max(100d0*numctc,.33*(c(93)+c(176)))
-        if(mrh.eq.1)eschcr=max(100d0*numctc,.33*(c(93)+c(81)))
-        endif
-        precrd=1000d0*numctc
-
-c Empire State Child Credit
-
-      else if(in(law,2018,2023).and.numctc.gt.0.d0) then
+      if(in(law,2006,2017)) then
+c        IT-213 lines 6-8: federal CTC plus additional CTC.
+         flin8 = c(81)+c(93)
+         alin2 = anint(c(2))
+c        Cap the combined credit at the separate-return limit.
+c        Match law87's phaseout, including option 88 rounding.
+         if(d(3).eq.2) then
+            steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
+            flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
+         endif
+      else if(in(law,2018,2023).and.numctc.gt.0) then
 c        NY decouples from federal CTC beginning in 2018
 c        Form IT-213 lines are denoted by flin? variables
 c        this code due to mrh
@@ -1533,24 +1530,15 @@ c        this code due to mrh
          flin7 = 0.d0
 c        Worksheet A for NY Form IT-213, Line 6, by alin? variables
 c        Worksheet C for NY Form IT-213, Line 7, by clin? variables
-         alin1 = 1000.d0*numctc
+         alin1 = 1000.d0*nfed
          alin2 = c(2)
          if(law.eq.2020) alin2 = alin2+d(82)-c(78)
-         if (alin2.gt.cphase) then
-            if(extnd(30).eq.0) then 
-               alin4=alin2-cphase+500
-            else
-               alin4 = 1.d3*ceil((alin2-cphase)/1.d3)
-            endif  
-          alin5 = 0.05d0*alin4
-         else
-            alin5 = 0.d0
-         endif
-         if(alin1.gt.alin5) then
-            alin6 = alin1-alin5
-         else
-            alin6 = 0.d0
-         endif
+c        Worksheet A lines 4-6: round the whole-dollar excess up
+c        to a multiple of $1,000 before applying the 5% reduction.
+         alin2 = anint(alin2)
+         alin4 = 1000d0*ceiling(max(0d0,alin2-cphase)/1000d0)
+         alin5 = .05d0*alin4
+         alin6 = max(0d0,alin1-alin5)
          if(alin6.gt.0.d0) then
 c           Part 2 of Worksheet A
             alin7 = c(52)
@@ -1581,7 +1569,7 @@ c           Worksheet C
      &                 d(86)+d(214)+d(215)+d(17)
                   clin4a = earn
                   clin6 = 0.15d0*max(0.d0,clin4a-3.d3)
-                  if(d(208).gt.2.d0) then
+                  if(nfed.ge.3) then
 c                    handle case with 3+ CTC-eligible children
                      if(clin6.ge.clin3) then
                         flin7 = clin3
@@ -1601,9 +1589,12 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
             endif
          endif
          flin8 = flin6+flin7
-         ctcmin = 0.d0
-         if(alin2.le.cphase) ctcmin = 100.d0
-         eschcr = max(ctcmin*numctc,0.33d0*flin8)
+      endif
+c IT-213 lines 9-16: allocate line 8 to NY qualifying children.
+c Only the $100 minimum per child is subject to the line 3 limit.
+      if(in(law,2006,2023).and.numctc.gt.0) then
+         eschcr = .33d0*flin8*numctc/nfed
+         if(alin2.le.cphase) eschcr = max(eschcr,100d0*numctc)
       elseif(law.ge.2024) then
          alin1=numctc*1000
          alin5=ctca24(mst)

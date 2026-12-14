@@ -32,8 +32,9 @@ so a later download can contain unfinished work or debug output.
 | Path | Contents |
 |---|---|
 | `src/` | One file per state (`01al.for` ... `51wy.for`), shared routines (`00util.for`, `misc.for`, ...) and the main program (`taxsim.for`) |
-| `tools/split.py` | Splits a single-file `taxsim.f` into `src/` |
-| `tools/units.tsv` | Which file each subroutine or function goes to |
+| `tools/split.py` | Splits a single-file `taxsim.f` into a new directory |
+| `tools/units.tsv` | Maps each program unit to its `.for` file |
+| `tests/test_split.py` | Checks two join-and-split passes byte for byte and tests import errors |
 | `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
@@ -58,15 +59,18 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
-## Updating from a new taxsim.f
+## Exchanging a single taxsim.f
 
-```bash
-curl -o /tmp/taxsim.f http://taxsim.nber.org/out2psl/taxsim.f
-python3 tools/split.py /tmp/taxsim.f
-tools/build.sh && python3 tests/run.py
-```
+Follow the [export and import steps](doc/GITHUB.md#working-in-one-taxsimf)
+to join the files from a named commit such as `origin/main`. Keep the full
+commit ID and the SHA-256 of the exported `taxsim.f` with the file.
 
-`git diff src/` then shows Dan's changes state by state.
+Start the import from that commit. Run
+`python3 tools/split.py returned.f build/candidate` with a new destination.
+The splitter requires each unit in `tools/units.tsv` exactly once and rejects
+unknown units. Rejoin the candidate files and compare the bytes with the
+returned file. Split again, compare the two directories and review the changes
+state by state before replacing `src/`. Then build and run the tests.
 
 ## Changing the code
 

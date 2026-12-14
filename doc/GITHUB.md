@@ -67,16 +67,65 @@ git commit -m "Update expected output for the NY 2026 rates"
 
 If a change is not intended, it is a bug: fix the source first.
 
-## If you keep working in one big taxsim.f
+## Working in one taxsim.f
 
-That works too. Split it into `src/` before you commit:
+### Export a known version
+
+Run these commands from the repository root. Replace `origin/main` with a tag
+or commit if needed. The archive takes the source from that commit even if
+you have local edits.
 
 ```bash
-python3 tools/split.py /path/to/taxsim.f
-git diff --stat           # shows which state files changed
+git fetch origin
+base=$(git rev-parse --verify 'origin/main^{commit}')
+mkdir -p build
+work=$(mktemp -d build/exchange.XXXXXX)
+git archive "$base" src | tar -x -C "$work"
+export LC_ALL=C
+cat "$work"/src/*.for > "$work/taxsim.f"
+printf '%s\n' "$base" > "$work/commit.txt"
+(cd "$work" && shasum -a 256 taxsim.f > taxsim.f.sha256)
+echo "$work"
 ```
 
-Then continue at step 4. Remove debugging `write` statements before you split.
+Keep the printed directory. Send `taxsim.f`, `commit.txt` and `taxsim.f.sha256`
+together. Keep the original export and save the edited file as `returned.f`
+in that directory.
+
+### Check the return before replacing src/
+
+Start with a clean working tree. In a new shell, set `work` to the directory
+printed above. Check the original export and branch from the saved commit.
+Stop if any command fails.
+
+```bash
+export LC_ALL=C
+(cd "$work" && shasum -a 256 -c taxsim.f.sha256) &&
+  git switch -c import-taxsim "$(cat "$work/commit.txt")" &&
+  python3 tools/split.py "$work/returned.f" "$work/candidate" &&
+  cat "$work"/candidate/*.for > "$work/rejoined.f" &&
+  cmp "$work/returned.f" "$work/rejoined.f" &&
+  python3 tools/split.py "$work/rejoined.f" "$work/second" &&
+  diff -qr "$work/candidate" "$work/second"
+```
+
+For an intentional addition, removal or rename, update `tools/units.tsv`
+by hand. Each row has a unit name, a tab and a
+`.for` filename. Resolve duplicate definitions in the returned file.
+Retry from the first split with fresh directory names. If `cmp` fails,
+check whether the return changed the order of the units.
+
+Review `diff -ru src "$work/candidate"` for the intended edits and any stray
+debugging `write` statements. Once both checks pass and you accept the diff,
+keep a backup as you replace the tree.
+
+```bash
+mv src "$work/before" && mv "$work/candidate" src
+git status --short
+python3 tests/test_split.py && tools/build.sh && python3 tests/run.py
+```
+
+Continue at step 5 above. Include any map changes in the same commit.
 
 ## Useful commands
 

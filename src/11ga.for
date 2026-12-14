@@ -85,48 +85,18 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
       endif                                           
       old = d(9) + d(10)                                                  
 
-c GA retirement income exclusion is available to those 62+ or disabled
-      iageh = int(d(205))
-      iagew = int(d(206))
-      rtexc = 0.d0
-      if(law.le.2023) then 
-         rtmxern=4000d0
-      else
-         rtmxern=5000d0
-      endif
-      triex14=0
-      sriex14=0
-      if(law.ge.1989) then 
-         businc=max(0d0,sum(d(211:215)))
-         rty=sum(d([12,14,23]))+businc+max(0d0,c(6))
-         if(d(205).ge.62.and.d(206).le.61) then
-            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/d(7)
-            sriex14=0d0
-         elseif(d(206).ge.62.and.d(205).le.61) then 
-            sriex14=min(d(86),rtmxern)+d(20)+d(72)+rty/d(7)
-            triex14=0d0
-         elseif(d(205).ge.62.and.d(206).ge.62) then 
-            triex14=min(d(85),rtmxern)+(d(20)+d(72)+rty)/2d0
-            sriex14=min(d(86),rtmxern)+(d(20)+d(72)+rty)/2d0
-         else
-         endif 
-c Before 2012 one cap applies at every age from 62. From 2012 ages
-c 62-64 get $35,000 and 65 and over rtmax; O.C.G.A. 48-7-27(a)(5)(A)(xiii)
+c IT-511 retirement worksheet, lines 15-17. Before 2012 one
+c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
+      if(law.ge.1989) then
+         call ga_retirement(d,c,4000d0,x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
-         if(law.ge.2012) then 
-            if(in(iageh,62,64)) then 
-               rtmaxt=35000
-            else
-               rtmaxt=rtmax(law)
-            endif
-            if(in(iagew,62,64)) then
-               rtmaxs=35000
-            else
-               rtmaxs=rtmax(law)
-            endif
+         if(law.ge.2012) then
+            if(d(205).lt.65) rtmaxt=35000d0
+            if(d(206).lt.65) rtmaxs=35000d0
          endif
-         rtexc=max(0d0,min(triex14,rtmaxt)+min(sriex14,rtmaxs))
+         rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
+         agi=agi-rtexc
       endif
 c  Social Security Benefits (taxable portion)                                   
       if(law.ge.1988)agi = agi - c(79)                 
@@ -199,7 +169,7 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
       ided = int(d(4))                                                       
       if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
       deduc = max(xitded,stded)                                                 
-      taxinc = max(0.0d0,agi-deduc-exemp-rtexc)
+      taxinc = max(0.0d0,agi-deduc-exemp)
       if(law.le.2018) then                                                      
         if(nfile.eq.1) then                                                     
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                
@@ -277,6 +247,35 @@ c Georgia Resident Itemizer Tax Credit
       endif
       return                                                                    
       end                                                                       
+
+      subroutine ga_retirement(d,c,rtmxern,x5t,x5s,x14t,x14s)
+c IT-511 retirement income exclusion worksheet, lines 1-14.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+c Net each person's wages and business income before the earned
+c limit. As in sstax, d(17) includes the spouse's d(216).
+      earnedt=d(85)+d(17)-d(216)+d(211)+d(212)
+      earneds=d(86)+d(216)+d(214)+d(215)
+c Treat unallocated investments as jointly held. Include signed
+c capital gains and Schedule E income before flooring line 14.
+      shared=d(12)+d(14)+d(23)+c(6)+c(8)
+      if(d(2).eq.2) shared=shared/2d0
+      call penalloc(d,d(20)+d(72),62,pent,pens)
+      x5t=0d0
+      x5s=0d0
+      x14t=0d0
+      x14s=0d0
+      if(d(205).ge.62) then
+         x5t=max(0d0,min(earnedt,rtmxern))
+         x14t=max(0d0,pent+shared)
+      endif
+      if(d(2).eq.2.and.d(206).ge.62) then
+         x5s=max(0d0,min(earneds,rtmxern))
+         x14s=max(0d0,pens+shared)
+      endif
+      return
+      end
+
       subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -318,45 +317,19 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
 c AGI                                                                           
       agi=c(2)                                                             
-c GA retirement income exclusion is available to those 62+ or disabled
-c From 2024 Retirement Exclusion Worksheet
-      iaget = int(d(205))
-      iages = int(d(206))
-      rtexc=0
+c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      pension=d(20)+d(72)
-      call penalloc(d,pension,62,pent,pens)
-      call penalloc(d,c(79),62,ssat,ssas)
-c what about other pass-thrus?
-      pui=d(82)-d(180)
-      sui=d(180)
-      pension=d(20)+d(72)
-      call penalloc(d,pension,62,pent,pens)
-      x5t=xif(iaget.ge.62,min(rtmxern,c(205)))
-      x5s=xif(iages.ge.62,min(rtmxern,c(206)))
-      x14t=(d(12)+d(14)+c(8))/d(7)+d(211)+pent
-      x14s=(d(12)+d(14)+c(8))/d(7)+d(212)+pens
+      call ga_retirement(d,c,rtmxern,x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s
-      if(in(iaget,62,64)) then
-         x16t=min(35000d0,x15t)
-      elseif(iaget.ge.65) then
-         x16t=min(65000d0,x15t)
-      else
-         x16t=0
-      endif
-      if(in(iages,62,64)) then 
-         x16s=min(35000d0,x15s)
-      elseif(iages.ge.65) then 
-         x16s=min(65000d0,x15s)
-      else
-         x16s=0
-      endif
+      x16t=35000d0
+      x16s=35000d0
+      if(d(205).ge.65) x16t=65000d0
+      if(d(206).ge.65) x16s=65000d0
       x17t=min(x15t,x16t)
       x17s=min(x15s,x16s)
-      rtexc=max(0d0,x17t+x17s)
+      rtexc=x17t+x17s
       agi=agi-rtexc
-     
 c  Social Security Benefits (taxable portion)                                   
       agi = agi - c(79)                 
 

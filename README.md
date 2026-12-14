@@ -119,6 +119,14 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+## Filing status (`mstat`)
+
+Use `mstat=6` for married filing separately, with or without dependents.
+TAXSIM has no input for spouses living apart, so a separate return with
+dependents does not claim the earned income or dependent care credit.
+A married person who qualifies as head of household under 26 U.S.C.
+§ 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
 ## Updating from a new taxsim.f
 
 ```bash

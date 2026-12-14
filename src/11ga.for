@@ -155,6 +155,8 @@ c exemption even though d(7)=0. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
+        elseif(sep.eq.2.and.d(8).gt.0) then
+           exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
         exemp=4000d0*d(8)

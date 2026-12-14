@@ -91,7 +91,7 @@ c Standard Deduction
          stded = twn(std77(law,1)*agi,0.d0,d(7)*std77(law,2))
       else
          j=ifile(int(d(2)))
-         if(mst.eq.3) j=2
+         if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) j=2
          law2=min(law,2023)
          law2=law
          stdpos=std07(law2,1,j)/sep
@@ -178,6 +178,7 @@ c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          nkcc=int(min(d(207),2.0d0))
+         if(sep.eq.2) nkcc=0
          ccx20=min(d(64),3000d0*nkcc)
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))

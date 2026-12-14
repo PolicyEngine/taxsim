@@ -67,7 +67,13 @@ c sngl/joint/sep/hoh
      & 200000d0,6.00d0, 250000d0,6.5d0, 500000d0,6.90d0,     
      &     1d20,6.99d0/
 
-      dimension ptca(3,28),ptcb(28)
+      dimension ptca(3,28),ptcb(28),ptcsep(28)
+c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
+      data ptcsep/
+     & 15000,15500,16000,16500,17000,17500,18000,
+     & 18500,20000,20500,21000,21500,25000,25500,
+     & 26000,26500,27000,48000,48500,49000,49500,
+     & 50000,50500,51000,51500,52000,52500,1d20/
       data ptca/
      7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
      6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
@@ -106,6 +112,7 @@ c sngl/joint/sep/hoh
       amtplus=0d0
       mst=d(2)
       mst1=mst124(mst)
+      if(mst.eq.6.and.d(8).gt.0) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
       mst5=mst5a(mst)      
@@ -160,7 +167,7 @@ c Personal Exemption Phaseout starts at twice max exemption
       spo=2d0*xmp(mst1)
       excpe=agi-spo-.02
       row=max(0d0,excpe/1000d0)
-      if(int(extnd(88)).eq.1) then 
+      if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
       else
          row=row+.5d0
@@ -204,7 +211,12 @@ c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
          exc1=max(0d0,agi-56500d0)
-         recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         if(mst1.eq.3) then
+            exc1=max(0d0,agi-pobrk1a(1,3))
+            recap1=twn(ceil(exc1/2500)*25,0d0,250d0)
+         else
+            recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         endif
          exc2=max(0d0,agi-105000d0)
          recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
          exc3=max(0d0,agi-200000d0)
@@ -219,9 +231,15 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
+c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
+      ptcagi=anint(100d0*agi)/100d0
       do i=1,28
          ii=i
-         if(agi.lt.ptca(mst5,i)) exit
+         if(mst1.eq.3) then
+            if(ptcagi.le.ptcsep(i)) exit
+         else
+            if(agi.lt.ptca(mst5,i)) exit
+         endif
       enddo
       ptc=taxbc*ptcb(ii)
  

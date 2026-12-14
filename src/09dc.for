@@ -515,13 +515,12 @@ c New in 2000 + earned income credit
       earned = c(37)
       agimax = max(earned,c(2))                                            
 
-      if(in(law,2000,2014)) then
+c D.C. Code 47-1806.04(f), D-40 EITC worksheet. From 2015
+c use the federal EIC child count even when federal EIC is zero.
+      if(in(law,2000,2014).or.
+     &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         if(d(8).gt.0d0) earncr=reic(law)*c(59)
-      endif 
-c 2015+ special rule for childless people 
-      if(law.ge.2015.and.d(8).eq.0.d0) then                                  
          am = amaxd(law)                                                        
          cr = crmaxd(law)                                                       
          ym = ymaxd(law)
@@ -541,21 +540,10 @@ c disqy is c(179) from fed18c.for but dc is different according to TA
          if(disqy.ge.dylim) earncr = 0.
          if(d(105).gt.0) earncr = 0.
          if(sep.eq.2) earncr = 0.   
-c         if(law.ne.2021.and.d(9).ge.d(7)) earncr = 0.                     
-c Childless people younger than 25 y.o. are not eligible for the EITC           
-c n205 -- the age of the older taxpayer                                         
-c n206 -- the age of the younger taxpayer                                       
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-        if(law.ne.2021) then 
-           if(n205.lt.25.and.n205.gt.0) earncr=0
-           if(n205.ge.65.and.n206.lt.25.and.n206.gt.0) earncr = 0 
-           if(int(d(7)).eq.1.and.n205.ge.65) earncr=0
-           if(int(d(7)).eq.2.and.n206.ge.65) earncr=0
-        else
-           if(n205.lt.19.and.n205.gt.0) earncr=0
-           if(n206.lt.19.and.n206.gt.0) earncr=0
-        endif
+c D-40 worksheet A: either spouse may meet the age test.
+c Section C floors the credit after phaseout at zero.
+         call eicage(law,d,eicf)
+         earncr=eicf*max(0d0,earncr)
       endif     
       stat2 = statax - earncr
 c Taxpayer may not claim both the Low Income Credit and the EITC.               
@@ -898,9 +886,11 @@ c you are eligible for pcred
       earned = c(37)
       agimax = max(earned,c(2))                                            
 
-      if(d(8).gt.0d0) earncr=reic(law)*c(59)
-c 2015+ special rule for childless people 
-      if(d(8).eq.0.d0) then                                  
+c D-40 lines 27d-e. A dependent parent is not an EIC child.
+      if(numlt(19,d).gt.0) then
+         earncr=reic(law)*c(59)
+      else
+         earncr=0d0
          am = amaxd(law)                                                        
          cr = crmaxd(law)                                                       
          ym = ymaxd(law)
@@ -914,15 +904,9 @@ c disqy is c(179) from fed18c.for
          if(disqy.ge.dylim) earncr = 0.
          if(d(105).gt.0) earncr = 0.
          if(sep.eq.2) earncr = 0.   
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-         if(int(d(7)).eq.1) then
-            if(n205.ge.65) earncr=0
-            if(n205.lt.25) earncr=0
-         else
-            if(n206.ge.65.and.n205.ge.65) earncr=0
-            if(n206.lt.25.and.n205.lt.25) earncr=0
-         endif
+c One spouse must be in the 25-64 age range.
+         call eicage(law,d,eicf)
+         earncr=earncr*eicf
       endif     
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      

@@ -187,11 +187,11 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
          d(8) = d8
          call nlaw(d,law)
          earncr =  .09*c(59)                                               
-c Earned income credit change 2011 (Is this right???)                                             
       elseif(in(law,2011,2020)) then
-c        IN EITC decoupled beginning in 2011
+c Schedule IN-EIC uses federal qualifying children. Indiana's
+c separate table stops at two (IC 6-3.1-21-6).
          earncr = 0.d0
-         ieic = int(min(2.0d0,d(8)))
+         ieic = min(2,numlt(19,d))
          elig = 1.d0
          if(c(59).le.0.d0) elig = 0.d0
          if(law.eq.2021) then

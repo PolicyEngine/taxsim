@@ -1081,16 +1081,10 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
-c Match eiccr's count for the federal maximum and thresholds,
-c retaining a third child for Wisconsin even in 1995. numlt
-c uses ages under 19 (no student input for ages 19-23), or
-c dep18, else depx. The federal rate count d(203) misses 18.5.
-      if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
-         ieic = max(0,min(3,numlt(19,d)))
-      else
-         ieic = min(3,int(d(8)))
-      endif
+c Wis. Stat. 71.07(9e), Form 1. Count children as in eiccr,
+c retaining a third child even when the federal table stops at
+c one or two. A childless federal credit earns no Wisconsin EIC.
+      ieic = max(0,min(3,numlt(19,d)))
 c For 2020, the Schedule I add-back can only reduce the federal
 c EIC through its phaseout. Use AGI before the SB subtraction.
       eicfed = c(59)

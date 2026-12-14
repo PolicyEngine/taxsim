@@ -7,16 +7,16 @@ from collections import defaultdict
 from pathlib import Path
 
 MAP = Path(__file__).with_name("units.tsv")
+# Fixed form ignores spaces in keywords and identifiers. Match a whole
+# statement only where a definition can begin.
 UNIT = re.compile(
-    rb"^\s{6,}(?:(?:recursive|pure|elemental)\s+)?"
-    rb"(?:(?:double\s+precision|real|integer|logical|complex|character)"
-    rb"(?:\s*\*\s*\d+|\s*\([^)]*\))?\s+)?"
-    rb"(?:subroutine|function|program|block\s*data)\b\s*(\w*)", re.I
+    rb"(?:program|blockdata|"
+    rb"(?:recursive|pure|impure|elemental|"
+    rb"(?:doubleprecision|real|integer|logical|complex|character)"
+    rb"(?:\*(?:\d+|\(\*\))|\([^()]*\))?)*(?:subroutine|function))"
+    rb"([a-z]\w*)(?:\(.*\)(?:result\(\w+\))?)?"
 )
-
-# Comments and blank lines between units travel with the next unit, so a file
-# that ended with a blank line would lose it. tests/test_split.py checks that
-# no file in src/ does.
+END = re.compile(rb"end(?:(?:program|blockdata|subroutine|function)\w*)?")
 
 
 def read_map():
@@ -33,20 +33,79 @@ def read_map():
     return owners
 
 
+def statement_field(line):
+    """Return the continuation flag and columns 7-72 of a fixed-form card."""
+    line = line.rstrip(b"\r\n")
+    if line.startswith((b"c", b"C", b"*", b"!")) or line[:5].lstrip(b" ").startswith(b"!"):
+        return False, b""
+    tab = line[:6].find(b"\t")
+    if tab >= 0:
+        # A leading tab advances to the statement field. A nonzero digit
+        # immediately after it occupies the continuation column instead.
+        rest = line[tab + 1:]
+        continued = bool(rest) and rest[0] in b"123456789"
+        line = (b"     " if continued else b"      ") + rest
+    field = line[6:72].strip()
+    if field.startswith(b"!"):
+        return False, b""
+    return line[5:6] not in (b"", b" ", b"0"), field
+
+
 def is_comment_or_blank(line):
-    return line[:1] in b"cC*" or line.lstrip().startswith(b"!") or not line.strip()
+    return not statement_field(line)[1]
+
+
+def statements(lines):
+    """Yield the first physical line index and compact text for each statement."""
+    parts = []
+    for i, line in enumerate(lines):
+        continued, field = statement_field(line)
+        if not field:
+            continue
+        if b";" in field:
+            raise ValueError(f"line {i + 1}: semicolon in statement field")
+        if not continued:
+            if parts:
+                yield start, b"".join(parts)
+            start = i
+            parts = []
+        elif not parts:
+            raise ValueError(f"line {i + 1}: unexpected continuation")
+        # Only headers and structural statements are inspected. Keep the
+        # original lines intact for output, including comments and padding.
+        parts.append(b"".join(field.partition(b"!")[0].lower().split()))
+    if parts:
+        yield start, b"".join(parts)
+
+
+def unit_headers(lines):
+    """Yield top-level definitions. Procedures after CONTAINS stay in their host."""
+    depth = 0
+    need_header = True
+    for i, statement in statements(lines):
+        if depth and END.fullmatch(statement):
+            depth -= 1
+            need_header = True
+        elif need_header:
+            match = UNIT.fullmatch(statement)
+            if not match:
+                raise ValueError(f"line {i + 1}: unnamed or unsupported program unit")
+            if depth == 0:
+                yield i, match[1].decode("ascii")
+            depth += 1
+            need_header = False
+        elif statement == b"contains":
+            need_header = True
+        elif statement.startswith((b"interface", b"abstractinterface", b"include'", b'include"')):
+            raise ValueError(f"line {i + 1}: unsupported INTERFACE or INCLUDE")
+    if depth:
+        raise ValueError(f"line {i + 1}: missing END for program unit")
 
 
 def split(lines, owners):
     seen = {}
     starts = []
-    for i, line in enumerate(lines):
-        match = UNIT.match(line)
-        if not match:
-            continue
-        name = match[1].decode("ascii").lower()
-        if not name:
-            raise ValueError(f"line {i + 1}: unnamed program unit")
+    for i, name in unit_headers(lines):
         if name in seen:
             raise ValueError(f"line {i + 1}: duplicate unit {name} (first on line {seen[name]})")
         if name not in owners:

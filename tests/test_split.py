@@ -35,14 +35,13 @@ class SplitTest(unittest.TestCase):
 
     def test_map_matches_src(self):
         sys.path.insert(0, str(ROOT / "tools"))
-        from split import UNIT, read_map
+        from split import read_map, unit_headers
 
         found = {}
         for f in sorted((ROOT / "src").glob("*.for")):
-            for line in f.read_bytes().splitlines():
-                match = UNIT.match(line)
-                if match:
-                    found[match[1].decode("ascii").lower()] = f.name
+            with f.open("rb") as source:
+                for _, name in unit_headers(source):
+                    found[name] = f.name
         mapped = read_map()
         add = [f"{u}\t{f}" for u, f in sorted(found.items()) if mapped.get(u) != f]
         remove = [f"{u}\t{f}" for u, f in sorted(mapped.items()) if found.get(u) != f]
@@ -92,6 +91,73 @@ class SplitTest(unittest.TestCase):
         self.split(destination)
         self.assertEqual((destination / "one.for").read_bytes(), first)
         self.assertEqual((destination / "two.for").read_bytes(), second)
+
+    def check_boundary(self, first, second):
+        self.source.write_bytes(first + second)
+        self.mapping.write_bytes(b"a\ta.for\nb\tb.for\n")
+        destination = self.work / "out"
+        self.split(destination)
+        self.assertEqual((destination / "a.for").read_bytes(), first)
+        self.assertEqual((destination / "b.for").read_bytes(), second)
+        shutil.rmtree(destination)
+
+    def test_declarations_and_assignments_are_not_headers(self):
+        self.check_boundary(
+            b"      subroutine a\n      character*8 program b\n      end\n",
+            b"     0subroutine b\n      end\n",
+        )
+        self.check_boundary(
+            b"      subroutine a\n      integer function, program\n"
+            b"      function = 2\n      program=1\n      end\n",
+            b"      subroutine b\n      end\n",
+        )
+
+    def test_header_forms_need_their_own_mapping(self):
+        first = b"      subroutine a\n\tend! done\n"
+        for header in (
+            b"\tsubroutine b", b"    \tsubroutine b",
+            b"      character*(*) function b()", b"  100 subroutine b",
+            b"      subroutineb", b"      pure recursive subroutine b",
+            b"      real recursive function b() result(v)",
+            b"      subrou\n     &tine b", b"      subroutine\n     &b",
+            b"      double precision\n     &function b()",
+        ):
+            with self.subTest(header=header):
+                second = header + b"\n      end\n"
+                self.source.write_bytes(first + second)
+                self.mapping.write_bytes(b"a\ta.for\n")
+                self.split(self.work / "out", "line 3: unit b is missing")
+                self.check_boundary(first, second)
+
+    def test_continued_end_keeps_column_six(self):
+        self.check_boundary(
+            b"      subroutine a\n      e\nc middle\n     !nd\n",
+            b"\n      ! next\n      subroutine b\n      end\n",
+        )
+
+    def test_internal_function_stays_with_its_host(self):
+        self.check_boundary(
+            b"      subroutine a\n      contains\n      real function b()\n"
+            b"      end function b\n      end subroutine a\n",
+            b"      subroutine b\n      end subroutine b\n",
+        )
+
+    def test_unsupported_statements_stop_the_import(self):
+        first = b"      subroutine a\n      end\n"
+        for source, error in (
+            (first + b"      print *,1\n      end\n", "line 3: unnamed"),
+            (first + b"      block data\n      end\n", "line 3: unnamed"),
+            (first + b"      subroutine b; end; subroutine c\n      end\n",
+             "line 3: semicolon"),
+            (b"      subroutine a\n      interface\n      real function b()\n"
+             b"      end function\n      end interface\n      end\n"
+             b"      real function b()\n      end\n", "line 2: unsupported"),
+        ):
+            with self.subTest(source=source):
+                self.source.write_bytes(source)
+                self.mapping.write_bytes(b"a\ta.for\nb\tb.for\n")
+                self.split(self.work / "out", error)
+                self.assertFalse((self.work / "out").exists())
 
     def test_invalid_units(self):
         unit = b"      subroutine test\n      end\n"

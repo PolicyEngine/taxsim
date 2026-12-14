@@ -146,9 +146,12 @@ Keep the current splitter checked out. Set `work` to the printed exchange
 directory and save the edit there as `returned.f`. The first split in the
 guide runs `python3 tools/split.py "$work/returned.f" "$work/candidate"`.
 Each split needs a new destination.
-The splitter requires each unit in `tools/units.tsv` exactly once and rejects
-unknown units. Rejoin the candidate files and compare the bytes with the
-returned file. Split again, compare the two directories and review the changes
+The splitter requires one row per top-level program unit in `tools/units.tsv`.
+Internal procedures after `contains` stay with their host. It reads fixed-form
+statements through column 72 and rejects unsupported constructs such as
+interfaces, include statements and semicolons in the statement field.
+
+Rejoin the candidate files and compare the bytes with the returned file. Split again, compare the two directories and review the changes
 state by state before replacing `src/`. Then build and run the tests.
 
 A file from Dan's own source can hold routines that the published `taxsim.f`
@@ -157,8 +160,8 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 
 ## Changing the code
 
-1. Change the files in `src/`. A new subroutine or function needs a row in
-   `tools/units.tsv`: its name, a tab and the file it is in. CI fails without it.
+1. Change the files in `src/`. A new external routine needs a row in
+   `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
 

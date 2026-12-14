@@ -238,10 +238,15 @@ c Child tax credit
 
 c NJEITC Earned Income Credit since 2000
       earncr=.4d0*c(59)
-c P.L. 2021, c.130. The federal age test already checks for
-c qualifying children. A head of household can have none.
+c P.L. 2021, c.130. d(3) preserves separate status after HOH recoding.
+c Pub. 596: both federal AGI and earnings must be below the limit.
+c The continuous phaseout can leave a positive c(188) at the cutoff.
       call eicage(law,d,eicf)
-      if(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18) then
+      eiclim=amax(law,0,max(1,int(d(7))))
+      if(d(3).eq.2.and.numlt(19,d).eq.0) then
+         earncr=0d0
+      elseif(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18
+     &   .and.max(c(2),c(37)).lt.eiclim) then
          earncr=eicmin(law)
       endif
 

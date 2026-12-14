@@ -938,8 +938,9 @@ c older child credit is fixed ratio of younger child credit.
 
 c Earned Income Credit 1999-2001 and 2015+                                      
       if(d(105).eq.0) then
-c From 2022 Colorado waives the federal minimum age.
-         if(eicunder25(d,1)) then
+c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
+c former foster youth or homeless youth status.
+         if(eicunder25(d,19)) then
             earncr=reic(law)*c(188)
          else
             earncr=reic(law)*c(59)

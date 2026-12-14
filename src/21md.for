@@ -365,75 +365,47 @@ c Tax-General 10-105(a)(3): 2% of IRC 1222(11) net capital gain
       taxbc = statax
        
 c Credits
-c Earned Income Credit - non-refundable 18A1                                         
-      earncr = 0d0
-      eicref=0
-      eicno=0
+c Earned Income Credit
+      earncr=0d0
+      eicref=0d0
+      eicno=0d0
+      ptcr=0d0
+      x3=0d0
       if(law.ge.1987) then
+          eicbase=c(59)
+          neic=numlt(19,d)
+          if(law.ge.2018) then
 c Tax-General 10-704 (2018 Ch. 612) waives the minimum age.
-c Use the same base for both portions of the Maryland credit.
-          eicme=c(59)
-          if(law.ge.2018.and.eicunder25(d,1)) eicme=c(188)
-          eicno = 0.5d0*eicme
-c Keep the 2020-21 worksheet split by filing status and dependents.
-c The minimum-age waiver above applies to both worksheets.
-      x3=0
-      if(in(law,2020,2021).and.int(d(8)).eq.0.and.mst.eq.1) then
-              x1=taxbc
-              x2=min(530d0,eicme)
-              eicno=x2
-              if(x1.ge.x2) then 
-                 x3=x1-x2
-              else
-                 x3=x2-x1
-                 eicref=x3
-              endif
-      endif
-c18a
-          if(d(7).eq.2.or.d(8).gt.0) then
-              if(earncr.gt.taxbc) then
-                  ptcr=earncr-taxbc
-                  eicref=min(earncr,taxbc)
-              else
-                  ptcr=0
-                  eicref=taxbc-earncr
-              endif
+              if(eicunder25(d,1)) eicbase=c(188)
+c d(3) survives HOH recoding. The 2021 separated-spouse
+c exception requires a qualifying child (IRC 32(d)).
+              if(d(3).eq.2.and.(law.lt.2021.or.neic.eq.0))
+     &            eicbase=0d0
           endif
+          eicno=0.5d0*eicbase
 
-c Poverty Level credit since 1997 - nonrefundable                               
-          if(x3.gt.0) then 
-              ptcr = 0.
-              if(law.ge.1997.and.d(105).lt.1.) then                                  
-                  xlin3 = pov1(law)+pov2(law)*(c(68)-1)                              
-                  xlin4 = max(fagi,c(37))                                       
-                  if(xlin4.lt.xlin3.and.taxbc.gt.eicme/2) then
-                      ptcr = .05*c(37)
-                  endif                               
+c Worksheet 18A.1 applies without a qualifying child in 2020.
+c The 2021 booklet sends married couples to 18A and 21A.
+          if(neic.eq.0.and.d(3).ne.2.and.(law.eq.2020.or.
+     &       (law.eq.2021.and.d(7).eq.1))) then
+              eicno=min(530d0,eicbase)
+              x3=taxbc-eicno
+              eicref=max(0d0,-x3)
+c Poverty level credit
+              if(x3.ne.0d0.and.d(105).lt.1.) then
+                  xlin3=pov1(law)+pov2(law)*(c(68)-1)
+                  xlin4=max(fagi,c(37))
+                  if(xlin4.lt.xlin3.and.taxbc.gt.eicbase/2) then
+                      ptcr=.05*c(37)
+                  endif
               endif
-          endif
-      endif
-
-c refundable Earned Income Credit 21a
-          if(x3.le.0) then 
-              eicref = 0.
-              if(in(law,1998,2008)) then
-                  if(d(8).gt.0d0) eicref=eicr(law)*c(59)
-              else if(in(law,2009,2019)) then
-                  eicref = eicr(law)*eicme
-              elseif(in(law,2020,2023)) then
-                  if(x3.le.0) then
-                      if(d(8).gt.0.or.d(7).gt.1) then
-                          eicref=max(0d0,eicr(law)*eicme-taxbc)
-                      else
-                          eicref=ptcr
-                      endif
-              endif
-          elseif(law.ge.2024) then 
-              if(mst.eq.2.or.int(d(8)).gt.0) then
-                  eicref=max(0d0,eicr(law)*c(188))
-              else
-                  eicref=max(0d0,c(188))
-              endif
+          elseif(law.ge.2018) then
+c Worksheet 21A refunds only the excess over pretax Maryland tax.
+              eicref=max(0d0,eicr(law)*eicbase-taxbc)
+          elseif(law.ge.2009) then
+              eicref=eicr(law)*eicbase
+          elseif(law.ge.1998.and.d(8).gt.0d0) then
+              eicref=eicr(law)*eicbase
           endif
       endif
 
@@ -811,6 +783,8 @@ c Earned Income Credit
 c Tax-General 10-704 waives only the federal minimum age.
          if(eicunder25(d,1)) eicme=c(188)
          neic=numlt(19,d)
+c A separate filer without a qualifying child cannot claim EIC.
+         if(d(3).eq.2.and.neic.eq.0) eicme=0d0
          povelig=.false.
          eicno=0
          x1=0

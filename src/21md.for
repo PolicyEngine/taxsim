@@ -1,4 +1,16 @@
-      subroutine mdtax77(d,c,statax,law)                                 
+c Maryland 2018 Ch. 611 waives the federal minimum age for
+c otherwise eligible workers. Retain the upper age limit.
+      double precision function eicmd19(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      eicmd19=c(188)
+      if(d(105).ne.0d0.or.d(3).eq.2d0) eicmd19=0d0
+      if(d(203).eq.0d0.and.d(205).ge.65d0.and.
+     &   (d(2).ne.2d0.or.d(206).ge.65d0)) eicmd19=0d0
+      return
+      end
+
+      subroutine mdtax77(d,c,statax,law)
 c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
 c no source for 2024 stdm,pex just guessed
@@ -21,7 +33,8 @@ c no source for 2024 stdm,pex just guessed
      & eicnr(1998:last)
 c ,refmax(2020:last)                   
       integer sep                                                               
-      logical in
+      common/uisplitc/uisplit
+      logical in,uisplit
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -195,11 +208,30 @@ c Taxable Social Security
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 
-c two-income married couple subraction                                          
+c RELIEF Act (2021 Ch. 39). Assume qualifying UI. Subtract only
+c benefits included in FAGI, after the 2020 federal exclusion.
+      uided=0d0
+      puiex=0d0
+      suiex=0d0
+      if(in(law,2020,2021).and.d(82).gt.0d0) then
+         uilim=filing(mst,75000.,100000.,100000.,75000.)
+         if(d(3).eq.2d0.or.d(105).gt.0d0) uilim=75000d0
+         if(dnint(100d0*c(2))/100d0.le.uilim) then
+            uided=max(0d0,c(78))
+            agi=agi-uided
+c splitagi allocates gross UI, including federally excluded UI.
+c Remove it from both spouses before the two-income subtraction.
+            suiex=d(82)/2d0
+            if(uisplit) suiex=d(180)
+            puiex=d(82)-suiex
+         endif
+      endif
+
+c two-income married couple subtraction
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)                       
       if (mst.eq.2.and.c(2).gt.0.d0) then                                  
         twoear = 0.                                                             
-        call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+        call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
         subtr = d(22) + penexc + chexp + c(79)                          
         twoh = max(0.0d0,agih - .5*subtr)                                       
         twow = max(0.0d0,agiw - .5*subtr)         
@@ -371,12 +403,14 @@ c Earned Income Credit - non-refundable 18A1
       eicref=0
       eicno=0
       if(law.ge.1987) then
-          eicno = 0.5d0*c(59)
+          eicbase=c(59)
+          if(in(law,2019,2020)) eicbase=eicmd19(d,c)
+          eicno = 0.5d0*eicbase
 c 18a1
       x3=0
       if(in(law,2020,2021).and.int(d(8)).eq.0.and.mst.eq.1) then
               x1=taxbc
-              x2=min(530d0,c(59))
+              x2=min(530d0,eicbase)
               eicno=x2
               if(x1.ge.x2) then 
                  x3=x1-x2
@@ -414,12 +448,15 @@ c refundable Earned Income Credit 21a
               eicref = 0.
               if(in(law,1998,2008)) then
                   if(d(8).gt.0d0) eicref=eicr(law)*c(59)
-              else if(in(law,2009,2019)) then
+              else if(in(law,2009,2018)) then
                   eicref = eicr(law)*c(59)
+              elseif(law.eq.2019) then
+c Worksheets 18A and 21A: only the excess over tax is refundable.
+                  eicref=max(0d0,eicr(law)*eicbase-taxbc)
               elseif(in(law,2020,2023)) then
                   if(x3.le.0) then
                       if(d(8).gt.0.or.d(7).gt.1) then
-                          eicref=max(0d0,eicr(law)*c(59)-taxbc)
+                          eicref=max(0d0,eicr(law)*eicbase-taxbc)
                       else
                           eicref=ptcr
                       endif
@@ -499,13 +536,8 @@ c 2019+ refundadable part of child care credit
         if(c(2).le.fagim) chref = max(0.d0,chcr - taxbc)                   
       endif               
 
-      if(law.ge.2019.and.earncr.gt.0) then 
-         if(d(7).eq.1) rebate=300
-         if(d(7).eq.2) rebate=500
-         rebate=rebatef(rebate,law,2019,2021)
-      else
-         rebate=0.d0
-      endif
+c The 2019-return RELIEF payment is calculated in priorrebate.
+      rebate=0d0
       credno=eldcr+eicno
       credref=eicref+chref
       if(law.eq.2021) then 

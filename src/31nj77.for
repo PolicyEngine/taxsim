@@ -161,11 +161,14 @@ c NJEITC on form NJ-1040
       chcrref=0d0
       chcrnref=0d0
       mst=int(d(2))
+c Separate filers with dependents retain the separate rate schedule.
+      if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) m=2
+      if(law.eq.2020.and.mst.eq.5) m=2
       rescr=0d0
 c rate and breakpoint modifications
       if(in(law,1977,1982)) then 
@@ -257,7 +260,15 @@ c No tax status, still gets refundable credits
         thres=taxnoa(min(law,2001))
         if(law.eq.2000) thres=thres*m*.75d0
         if(law.ge.2001) thres=thres*m
-        notax=agi.le.thres
+        if(law.eq.2020) then
+c NJ-1040 line 29.
+           notax=dnint(100d0*agi)/100d0.le.thres
+        else
+           notax=agi.le.thres
+        endif
+        if(notax) then
+           statax=0d0
+        endif
       endif
 
 c Old property/renter deduction or credit
@@ -399,7 +410,18 @@ c      endif
 c Child and dependent care credit
       chcrnref=0.d0
       chcrref=0.d0
-      if(in(law,2018,2020)) then
+c NJ-1040 line 45. Assume spouses filing separately live together.
+      if(law.eq.2020.and.sep.eq.1) then
+c Worksheet J and Form 2441 use discrete rates. tablk tests
+c strictly below the bracket end, so include its final cent.
+         y=dnint(100d0*taxinc)/100d0
+         pct=tablk(chcr18,6,y-.01d0,d)
+         yf=dnint(100d0*c(2))/100d0
+         fpct=.01d0*max(20,35-ceiling(
+     &        max(0d0,yf-15000d0)/2000d0))
+         fcare=min(c(53),fpct*c(204))
+         chcrnref=min(taxbc,pct*fcare,500d0*min(2d0,d(207)))
+      elseif(in(law,2018,2019)) then
          chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
       elseif(law.ge.2021) then
          chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)

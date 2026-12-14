@@ -58,6 +58,32 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
+counts by age. Use `dep6` for children under 6 and `dep13` for children
+under 13. For `dep17`, count children under 17 except in tax year 2021,
+when the federal child tax credit covered children under 18.
+
+For each count omitted from the header, `numlt` uses
+the next wider count available, up to `dep18` (through age 18) and then
+`depx`. A zero in a named column is supplied. Narrower counts set a
+minimum for wider ones. TAXSIM rejects any of these four counts above
+`depx` and names the column in the error.
+
+For example, a header with `dep13` but no `dep6` can count a 12-year-old
+as under 6. Supply `dep6=0` to distinguish that child from a 5-year-old.
+For cutoffs below 6, the estimate remains `dep6` or zero if absent.
+With only `depx`, `numlt` returns zero for cutoffs below 10 and `depx`
+for cutoffs of 10 or more.
+
+When a count header omits `dep17`, the federal child tax credit uses
+the `numlt` estimate. Only the remaining dependents can count toward
+the credit for other dependents. The estimate leaves the raw counts
+unchanged for formulas that read them directly.
+
+Supply `dep17` to distinguish qualifying children from older dependents
+included in `dep18`. For example, if your only dependent was a qualifying
+17-year-old in 2021, enter `dep17=1` and `dep18=1`.
+
 `state` uses SOI codes and `statefip` uses state FIPS codes. Both must be
 integers and default to zero. A `state` outside −1 to 51 stops the run.
 Output uses SOI codes.

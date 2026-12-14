@@ -101,11 +101,14 @@ c NJEITC on form NJ-1040
       chcrref=0d0
       chcrnref=0d0
       mst=int(d(2))
+c Separate filers with dependents retain the separate rate schedule.
+      if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) m=2
+      if(law.eq.2021.and.mst.eq.5) m=2
 
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
@@ -195,10 +198,14 @@ c hack to allow pcred for non-itemizers
       endif
 
 c No tax status, still gets refundable credits
+      thres=10000*m
       if(sep.eq.2) then
          notax=njsepnotax(law,agi)
+      elseif(law.eq.2021) then
+c NJ-1040 line 29.
+         notax=dnint(100d0*agi)/100d0.le.thres
       else
-         notax=agi.le.10000*m
+         notax=agi.le.thres
       endif
 
 c Taxpayers under age 65 and not totally and permanently disabled

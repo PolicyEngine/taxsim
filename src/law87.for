@@ -1585,8 +1585,7 @@ c Phase-out indicator for Child Tax Credit
       if (lawyr.ge.1998) then                                                   
          xlin10 = max(0.0d0,taxbca-chcr-elder)                              
          if(lawyr.eq.2021) xlin10 = max(0.0d0,taxbca-elder)                     
-         ideps = numlt(17,d)                                                      
-         ideps=d(208)
+         ideps = nfedctc(d)
          if(egtrra.eq.0) then                                                   
            precrd = 500*ideps
            if(lawyr.eq.1998.and.sepret.eq.2) precrd=chmax(lawyr)*ideps
@@ -1604,7 +1603,7 @@ c maximum child tax credit is $800 for each kid after 2010
 c TCJA 2018+ $500 credit for qualifying                                         
 c dependents other than qualifying children                                     
          if(lawyr.ge.2018) then                                                
-            odcred = 500*max(0.d0,d(8)-d(208))                                 
+            odcred = 500*max(0.d0,d(8)-ideps)
          else
             odcred=0
          endif

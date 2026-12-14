@@ -130,6 +130,8 @@ c exemption even though d(7)=0. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
+        elseif(sep.eq.2.and.d(8).gt.0) then
+           exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
         exemp=4000d0*d(8)
@@ -153,9 +155,10 @@ c Standard Deductions
         if(law.le.2023) stded = stded + old*stold(law)
       endif      
 
-c ITEMIZED DEDUCTIONS                                                           
-      xitded=c(24)                            
-      if(law.le.1986) then                                                      
+c Georgia follows the federal election (cded) throughout 1977-2023.
+c See Ga. Laws 1975, p. 844 and former O.C.G.A. 48-7-27(a)(1).
+      xitded=c(24)
+      if(law.le.1986.and.c(26).gt.0d0) then
         schedA=d(50)+d(55)                                                
         xitded=(c(24)-schedA)                                   
 c GA uses 1982 fed medical and casualty provisions, 1983-86                     
@@ -166,9 +169,7 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
         gxit=max((gmed-c(20)),0.0d0)                                       
         if(law.ge.1983)xitded=xitded+gxit                                       
       endif  
-      ided = int(d(4))                                                       
-      if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
-      deduc = max(xitded,stded)                                                 
+      deduc = merge(xitded,stded,c(26).gt.0d0)
       taxinc = max(0.0d0,agi-deduc-exemp)
       if(law.le.2018) then                                                      
         if(nfile.eq.1) then                                                     
@@ -224,23 +225,12 @@ c Low-Income Credit does not exist 1987-1991
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              
 
-c Georgia Resident Itemizer Tax Credit
-      if(law.ge.2024) then
-         if(xitded.gt.stded) then 
-           gritc=min(taxbc,300d0*d(7))
-         else
-           gritc=0d0
-         endif
-      else
-         gritc=0d0
-      endif
-
       if(law.le.2009) then                                                      
         statax=max(0.0d0,statax-chcr-solar)-ycred                         
       else                                                                      
-        statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
+        statax=max(0.0d0,statax-chcr-solar-ycred)
       endif                                                                     
-      credit = chcr + solar + ycred +gritc
+      credit = chcr + solar + ycred
       if(law.ge.2021.and.taxbc.gt.0d0) then
          rebate=gasurplus(d,c,nfile,taxbc,law,1d0)
          statax=statax-rebate
@@ -291,7 +281,7 @@ c capital gains and Schedule E income before flooring line 14.
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,itemize
       namelist/ga11/gritc,x5t,x5s,x14t,x14s,x15t,x15s,x16t,x16s,
      & x17t,x17s,rtexc,rtmxern,agi
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -343,9 +333,11 @@ c Standard Deductions
          stded = 24000/sep                                                
       endif                                                                   
 
-c ITEMIZED DEDUCTIONS                                                           
-      xitded=c(24)                            
-      deduc = max(xitded,stded)                                                 
+c Form 500 lines 11, 12 and 19 (2024 IT-511, pp. 16-17).
+c Federal cded records the election even for a small Schedule A.
+      xitded=c(24)
+      itemize=c(26).gt.0d0
+      deduc=merge(xitded,stded,itemize)
 
       taxinc = max(0.0d0,agi-deduc-exemp)                                       
       if(law.eq.2024) then 
@@ -369,17 +361,13 @@ c Low-Income Credit does not exist 1987-1991
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              
 
-c Georgia Resident Itemizer Tax Credit
-      if(xitded.gt.stded) then 
-         gritc=min(taxbc,300d0*d(7))
-      else
-         gritc=0d0
-      endif
+c Georgia Resident Itemizer Tax Credit, O.C.G.A. 48-7-27.1.
+      gritc=0d0
+      if(itemize) gritc=min(taxbc,300d0*filers)
 
-      statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
-
-c Credits
-      credit = chcr + solar + ycred +gritc
+c Form 500 lines 22-23 limit credits used to line 16 tax.
+      credit=min(taxbc,chcr+solar+ycred+gritc)
+      statax=taxbc-credit
       if(taxbc.gt.0d0) then
          rebate=gasurplus(d,c,nfile,taxbc,lawyr,flate)
          statax=statax-rebate

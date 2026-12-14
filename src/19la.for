@@ -549,7 +549,9 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa 
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
+         ymod = agi+.5*ssa
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
          xlin9 = max(0.0d0,ymod-ssexcl)
          xlin11 = max(0.0d0,xlin9 -                                         
@@ -996,8 +998,9 @@ c Child care credit
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
-c Form 2441 lines 4-5: a loss from self-employment reduces earned income
-         seh=d(17)+d(211)+d(212)
+c Form 2441 lines 4-5 count each spouse's own self-employment loss.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
@@ -1074,14 +1077,15 @@ c Phase-out indicator for Child Tax Credit
       precrd = 0.                                                               
       famcr = 0.                                                                
       xlin10 = max(0.0d0,taxbca-chcr-elder)                              
-      ideps = numlt(17,d)                                                     
-      ideps=d(208) 
+c d(208) holds dep17 or the count of children under 17 from ages.
+c With count inputs numlt(17,d) returns dep18, the EITC count.
+      ideps=d(208)
       chcmax=chmax(lawyr)                                                  
 
 c Form 8812
       x1=agi
       x3=x1
-      x4=numlt(17,d)
+      x4=ideps
       x5=x4*chcmax
       precrd=x5
       x7=500*(d(8)-x4)
@@ -1108,7 +1112,7 @@ c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
 c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
-         xb2=numlt(17,d)*1700
+         xb2=x4*1700
          xb3=earny
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)

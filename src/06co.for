@@ -12,6 +12,7 @@ c income limit. Why is pmax(2,*) not used?
       parameter(last=2025,las=1)
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
+      common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw

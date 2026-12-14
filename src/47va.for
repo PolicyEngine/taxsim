@@ -323,6 +323,7 @@ c     if(law.le.1978)xitded = xitded+(c(76)*c(26))
 c Child and Dependent Care expenses                                             
       child = 0.                                                                
       chexp=d(64)
+      if(d(2).eq.6) chexp=0
       kids=min(2,numlt(13,d))
       if(law.ge.1979.and.law.le.1982) then                                      
          child = min(chexp,sern(d),kids*2000d0)                         
@@ -676,6 +677,7 @@ c Itemized Deductions
 c Child and Dependent Care expenses                                             
       child = 0.                                                                
       chexp=d(64)
+      if(d(2).eq.6) chexp=0
       kids=min(2,numlt(13,d))
       child = min(chexp,sern(d),kids*3000d0)
       childmax=3000d0

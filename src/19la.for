@@ -237,6 +237,7 @@ c Child Care
       endif
       if(law.eq.2021) then 
          expense=min(d(64),8000d0*min(2,numlt(13,d)))
+         if(mst.eq.6) expense=0
          if(c(2).le.25000) then 
             x8=.5
          else
@@ -626,6 +627,7 @@ c Enhanced Deduction for Seniors
           excess=twn(agix-75000*d(7),0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
+          if(sepret.eq.2.and.d(8).gt.0) addsen=0
       else
           addsen=0 
       endif
@@ -982,7 +984,11 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(mstat.eq.4) then 
+         if(sepret.eq.2.and.d(8).gt.0) then
+c Form 6251 Part III, same separate 15% limits as tax01.
+            if(lawyr.eq.2024) topbrk=291850d0
+            if(lawyr.eq.2025) topbrk=300000d0
+         elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 
             topbrk=topbrka(2,lawyr)
@@ -1036,6 +1042,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,numlt(13,d))
+c Section 21(e)(2) requires a joint return for married filers.
+      if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))    

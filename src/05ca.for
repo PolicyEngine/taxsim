@@ -391,7 +391,7 @@ c      unused=max(0.d0,(deduc-max(agi,0.d0)))
       ajnt=1.                                                                   
       if(mst.eq.2.or.mst.eq.5)ajnt=2.                                           
       hoh = 0                                                                   
-      if(d(7).eq.1.and.numlt(19,d).gt.0) hoh = 1                                          
+      if(mst.eq.4.and.numlt(19,d).gt.0) hoh = 1
       if(law.le.1981) then                                                      
         do 20 i=1,10                                                            
           tab1s(1,i)=nint(tab77s(1,i)*aiftab(law)/10)*10.*ajnt                  
@@ -1275,6 +1275,7 @@ c c(176) = total amount of the federal cccr before avail
       ncccr = min(2,numlt(13,d))
       chmax=min(3000.d0*ncccr,6000.d0)
       chexp = min(d(64),chmax)
+      if(sep.eq.2) chexp=0
       earnh = max(0.d0, d(85) + d(211) + d(212))
       earns = max(0.d0, d(86) + d(214) + d(215))
       if(mst.eq.2) then
@@ -1352,7 +1353,7 @@ c Due to a tax law change, renter's credit was eliminated in 1993.
 c 1998 -- a credit is back                                                      
       rcred = 0.                                                                
 
-      if(d(7).eq.2.or.d(8).gt.0) then
+      if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
          renty=renta(law)
          if(int(agi).le.renty) rcred = 120*renter(d,c)
       else
@@ -1411,15 +1412,17 @@ c leave line 5 blank and take the earned income credit (line 2)
          if(c(2).lt.eiclow(min(ieic,2),law)) earncr=eicearn
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
+c FTB 3514 Step 1. The exception requires a qualifying child
+c and separation facts that TAXSIM cannot establish.
+      if(sep.eq.2) earncr=0d0
 c Apply the 2021-22 childless restrictions after the worksheet.
-c Separated parents may qualify, but living arrangements are unknown.
       if(in(law,2021,2022).and.ieic.eq.0) then
          if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
          age=max(d(205),d(206))
          if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(earncr.gt.0.or.(law.ge.2022)) then                     
+      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
          if(d(210).gt.0.d0) then                     
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)

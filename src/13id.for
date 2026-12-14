@@ -160,9 +160,9 @@ c Basically federal agi definition
 c state tax refunds,alt energy costs                                            
         agi = agi-d(22)-d(38)                                             
 c Child and dependent care expenses                                             
-        if(law.le.2002) then                                                         
+        if(law.le.2002.and.sep.eq.1) then
            agi=agi-min(d(64),c(37),2400.*min(2.0d0,d(8)))             
-        elseif(law.ge.2003) then                                                         
+        elseif(law.ge.2003.and.sep.eq.1) then
            seinc=d(17)
            if(mst.eq.2) then 
               earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
@@ -521,7 +521,7 @@ c Child and dependent care expenses
          expense=min(d(64),earnh,earnw)
          chcrded=min(earnh,earnw,expense,chcrmax(law))
       endif
-      agi=agi-chcrded
+      if(sep.eq.1) agi=agi-chcrded
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       

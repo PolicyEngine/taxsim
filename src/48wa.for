@@ -48,8 +48,14 @@ c The WFTC income limit (eicok below) must not skip the capital gains
 c tax (RCW 82.87.040) or leave statax unset from the previous record.
 c Federal EITC eligibility includes the 26 USC 32(i) investment income
 c limit for the tax year (dy(law)); lim was never set.
-      eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
-      if(law.ge.2022.and.eicok) then
+      eicok=.false.
+c In 2022 a separate filer needs a qualifying child and proof of
+c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
+      if(law.ge.2022.and.mst.gt.0.and.
+     &   .not.(law.eq.2022.and.d(2).eq.6)) then
+         eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
+      endif
+      if(eicok) then
          call eicage(2022,d,eicf)
          okt=in(int(d(205)),25,64).or.d(8).gt.0.or.d(9).gt.0
          oks=in(int(d(206)),25,64).or.d(8).gt.0.or.d(9).gt.0

@@ -582,6 +582,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       endif                                                                     
 c Child care credit                                                             
       ncccr = min(2,nfedcare(d))
+      if(sepret.eq.2) ncccr=0
       if(lawyr.le.1981) then                                                    
         chmax=2000.*ncccr                                                       
       else                                                                      

@@ -247,6 +247,7 @@ c                 handle federal $10K SALT cap
                else
                   axamt = d(50)
                endif
+c Separate filers have no standard deduction when either itemizes.
                fsded = 0.d0
                if(law.le.2020) then
                   pens=d(20)+d(72)+c(79)
@@ -873,6 +874,7 @@ c child credit only for children under age 5
 c Colorado Child Care Credit 1996+ refundable                                   
       chcr = 0.d0
       x2e=d(64)
+      if(sep.eq.2) x2e=0
       if(mst.eq.2) then
           x2f=min(c(205),c(206))
       else

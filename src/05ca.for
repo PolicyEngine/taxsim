@@ -1412,11 +1412,10 @@ c leave line 5 blank and take the earned income credit (line 2)
          if(c(2).lt.eiclow(min(ieic,2),law)) earncr=eicearn
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
-c TAXSIM's inputs can't show the separated-spouse conditions, so a
-c separate return with dependents gets no CalEITC, as federally.
-      if(sep.eq.2.and.d(8).gt.0d0) earncr=0d0
+c FTB 3514 Step 1. The exception requires a qualifying child
+c and separation facts that TAXSIM cannot establish.
+      if(sep.eq.2) earncr=0d0
 c Apply the 2021-22 childless restrictions after the worksheet.
-c Separated parents may qualify, but living arrangements are unknown.
       if(in(law,2021,2022).and.ieic.eq.0) then
          if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
          age=max(d(205),d(206))

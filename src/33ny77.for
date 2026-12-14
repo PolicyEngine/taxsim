@@ -725,13 +725,11 @@ c Exemptions for Dependents ONLY
 c Taxable Income                                                                
       taxinc=max(0.0d0,agi-deduc-exemp)
       taxy = taxinc                                                             
-c family adjustment; allows deduction of income taxed at usual rates,           
-c ONLY for 1985-1986                                                            
+c 1985-86 IT-201 lines 49-52. Separate federal returns require
+c separate NY forms (status 4), with no family adjustment.
+c Only a joint return pays the line 52 tax on the adjustment.
       famded = 0.                                                               
-      if((mst.eq.2.or.mst.eq.3.or.mst.eq.6).and.                                
-     &(law.eq.1985.or.law.eq.1986)) then                                        
-c based on combined income of separate filers                                   
-        if(mst.ne.2)taxy=taxinc*2.                                              
+      if(mst.eq.2.and.in(law,1985,1986)) then
         if(law.eq.1985) then                                                    
           lowfam(2,7)=1.e20                                                     
           lowfam(2,8)=1.e20                                                     
@@ -1199,12 +1197,7 @@ c tax computation worksheet 10
       elseif(law.ge.2023) then
          call nytax23(agi,taxinc,mri,statax,tab23)
       endif
-c     tax on shifted 'family adjustment' income                                 
-c The Tax Reform and Reduction Act of 1987 has eliminated the difficult         
-c maximum tax and family adjustment calculations                                
-c                                                                               
-c Family adjustment ONLY for 1985-1986 and for married people :                 
-c joint and separate                                                            
+c IT-201 line 52 tax on the joint family adjustment
       famtax = 0.                                                               
       if(famded.gt.0)                                                           
      & call look(famtab,famded,4,n,famtax,1.0d00,0.0d0,frt,d)                

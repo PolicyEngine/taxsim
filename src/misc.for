@@ -637,9 +637,9 @@ c student or disability exception without those inputs.
       if(d(105).gt.0.and.law.ge.1991) then
          if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
       endif
-c No living-apart input for the 32(d)(2) exception. Preserve the
-c existing 2021 calculation for returns without dependents.
-      if(sepret.eq.2.and.(law.ne.2021.or.d(8).gt.0)) inelig=1
+c The 32(d)(2) exception requires a qualifying child and proof
+c of separation, which TAXSIM cannot establish.
+      if(sepret.eq.2) inelig=1
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't

@@ -164,7 +164,7 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in
+      logical in,hhsep86
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1287,6 +1287,7 @@ c for 1988 +
 c CREDITS                                     
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
+      hhsep86=.false.
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
@@ -1295,9 +1296,15 @@ c     household credit: not refundable.
          else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
 c The per-person schedule began in 1986. Federal AGI replaced
 c New York AGI in 1987 (TSB-M-87(9)I).
-            hhagi=fedagi
-            if(law.eq.1986) hhagi=agi
-            hcred=hhsepny(law,hhagi,int(d(8)),hhca)
+            if(law.eq.1986) then
+c IT-220 needs the real property credit calculated below.
+               hhsep86=.true.
+            else
+               hhagi=fedagi
+c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
+               if(law.eq.2020) hhagi=agieic
+               hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
+            endif
          else if(law.ge.1986.and.law.le.1989) then
             if(mst.eq.1) then                                                     
                hcred = tablki(htabs,7,fedagi,d)                                 
@@ -1476,6 +1483,21 @@ c Schedule B - to be completed by renters
 c      if(.25*d(160).gt.350.d0) pcred=0.                                      
       if(law.ge.2010) then 
          if(d(160)/12.gt.450) pcred=0
+      endif
+
+      if(hhsep86) then
+c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend
+c exclusion and capital gain deduction, then subtract the separate
+c deduction and NY tax after the specified credits.
+         hhpref=max(0d0,d(12)-c(4))+c(7)+d(81)
+         hhtax=max(0d0,taxbc-chcr-pcred)
+         hhmin=max(0d0,hhpref-2500d0-hhtax)
+c IT-201 Worksheet II adds minimum taxable income to NY income.
+c Line 47 includes federal age exemptions plus the other spouse's
+c own exemption when combining the two returns.
+         hcred=hhsepny(law,agi+hhmin,1+int(c(68)),hhca)
+         hcred=min(hcred,statax)
+         statax=statax-hcred
       endif
 
 c New York State earned income credit - refundable                              

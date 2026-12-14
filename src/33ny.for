@@ -10,14 +10,13 @@
       return 
       end
 
-      double precision function hhsepny(law,agi,ndep,hhca)
+      double precision function hhsepny(law,agi,ih,hhca)
       implicit double precision(a-h,o-z)
 c NY Tax Law 606(b), IT-201 Table 3. Each separate return gets
-c half the Table 2 credit. Count both spouses and assume no income
-c or additional dependents on the other return.
+c half the Table 2 credit. The combined count includes both spouses.
+c Assume no income or additional dependents on the other return.
       dimension hhca(2,9,2),extra(8)
       data extra/4*15d0,2*10d0,2*5d0/
-      ih=2+ndep
       hagi=anint(100d0*agi)/100d0
       if(law.ge.2012) hagi=anint(agi)
       hhsepny=0d0
@@ -378,7 +377,7 @@ C Household Credit
             hcred=tablki(hhca(1,1,1),9,c(2),d)
          elseif(m.eq.4.and.x(4).eq.6) then
 c Status 66 retains its existing treatment.
-            hcred=hhsepny(law,c(2),int(d(8)),hhca)
+            hcred=hhsepny(law,c(2),2+int(d(8)),hhca)
          elseif(m.eq.2.or.m.eq.3) then
             hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
             ih=d(7)+d(8)-1

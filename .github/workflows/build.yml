@@ -29,6 +29,12 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: Check the source round trip (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python3 tests/test_split.py
+          python3 tests/test_exchange.py
+          test ! -d tools/__pycache__
       - uses: fortran-lang/setup-fortran@v1
         with:
           compiler: gcc

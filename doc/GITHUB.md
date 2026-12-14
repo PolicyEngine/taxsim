@@ -31,6 +31,8 @@ git pull
 git switch -c fix-ny-2026-rates
 
 # 3. Edit the files in src/  (for example src/33ny.for)
+#    A new external routine also needs a row in tools/units.tsv.
+#    Give its name, a tab and the file it is in. CI fails without it.
 
 # 4. Build and test
 tools/build.sh            # makes build/taxsim
@@ -67,16 +69,87 @@ git commit -m "Update expected output for the NY 2026 rates"
 
 If a change is not intended, it is a bug: fix the source first.
 
-## If you keep working in one big taxsim.f
+## Working in one taxsim.f
 
-That works too. Split it into `src/` before you commit:
+### Export a known version
+
+Run these commands from the repository root. Replace `origin/main` with a tag
+or commit if needed. The archive takes the source from that commit even if
+you have local edits.
 
 ```bash
-python3 tools/split.py /path/to/taxsim.f
-git diff --stat           # shows which state files changed
+export LC_ALL=C
+git fetch origin &&
+  base=$(git rev-parse --verify 'origin/main^{commit}') &&
+  mkdir -p build &&
+  work=$(mktemp -d build/exchange.XXXXXX) &&
+  git archive --output="$work/src.tar" "$base" src &&
+  tar -xf "$work/src.tar" -C "$work" &&
+  cat "$work"/src/*.for > "$work/taxsim.f" &&
+  test -s "$work/taxsim.f" &&
+  printf '%s\n' "$base" > "$work/commit.txt" &&
+  (cd "$work" && shasum -a 256 taxsim.f > taxsim.f.sha256) &&
+  echo "$work"
 ```
 
-Then continue at step 4. Remove debugging `write` statements before you split.
+Continue only if the last command prints the exchange directory. Send
+`taxsim.f`, `commit.txt` and `taxsim.f.sha256` together. Keep the original
+export and save the edited file as `returned.f` in that directory.
+
+### Check the return before replacing src/
+
+Start with a clean tree on a branch with the current splitter and map.
+Stay on that branch even for an older export. Older versions of
+`tools/split.py` ignore the destination and overwrite `src/`. In a new shell,
+set `work` to the printed directory. Stop if any command fails.
+
+```bash
+export LC_ALL=C
+(cd "$work" && shasum -a 256 -c taxsim.f.sha256) &&
+  python3 tools/split.py "$work/returned.f" "$work/candidate" &&
+  cat "$work"/candidate/*.for > "$work/rejoined.f" &&
+  cmp "$work/returned.f" "$work/rejoined.f" &&
+  python3 tools/split.py "$work/rejoined.f" "$work/second" &&
+  diff -qr "$work/candidate" "$work/second"
+```
+
+The map must match the returned version. An older commit or another branch
+may have different routines. For an intentional addition, removal or rename,
+edit `tools/units.tsv` by hand. Each row has a unit name, a tab and a
+`.for` filename. Resolve duplicate definitions in the returned file.
+Retry with fresh directory names. If `cmp` fails, check the order of the units.
+
+Review `diff -ru "$work/src" "$work/candidate"` against the exported source.
+Also review `git diff --no-index "$work/taxsim.f" "$work/returned.f"` for
+the exact edits, including any stray debugging `write` statements.
+
+Only replace the tree after both checks pass and you accept the diff. The
+following commands require the current joined source to match the export.
+If it has changed, port the reviewed edits to a new branch from your current
+version, keeping any newer routines and their map rows.
+
+```bash
+export LC_ALL=C
+git diff --quiet HEAD -- src &&
+  cat src/*.for > "$work/current.f" &&
+  cmp "$work/taxsim.f" "$work/current.f" &&
+  test -d "$work/candidate" && test ! -e "$work/before" &&
+  git switch -c import-taxsim &&
+  mv src "$work/before" && mv "$work/candidate" src &&
+  git status --short
+```
+
+The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
+`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above and
+include any map changes in the same commit.
+
+### What the round trip checks
+
+An identical joined file can still have different file boundaries. Blank lines
+and comments between two units always go to the top of the second unit's file,
+so a split can move them from the end of one file to the start of the next
+while the joined bytes stay the same. That is why the check compares the joined
+bytes (`cmp`) and a second split (`diff -qr`), not individual files.
 
 ## Useful commands
 

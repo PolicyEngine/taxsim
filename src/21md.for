@@ -4,18 +4,38 @@ c minimum age for workers without a qualifying child.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical in,eicunder25
-c Keep the 2019-20 base. In other years start with the federal
-c credit, including the 2021 exceptions, and restore only age cuts.
-      if(.not.in(law,2019,2020)) then
-         eicmd19=c(59)
-         if(law.lt.2018.or.c(59).gt.0d0) return
-         if(.not.eicunder25(d,1)) return
-      endif
+      eicmd19=c(59)
+      if(law.lt.2018) return
+      if(.not.in(law,2019,2020).and.c(59).gt.0d0) return
 c d(3) retains separate status after the HOH recode.
-      eicmd19=c(188)
-      if(d(105).ne.0d0.or.d(3).eq.2d0) eicmd19=0d0
-      if(d(203).eq.0d0.and.d(205).ge.65d0.and.
-     &   (d(2).ne.2d0.or.d(206).ge.65d0)) eicmd19=0d0
+      eicmd19=0d0
+      if(d(105).ne.0d0.or.d(3).eq.2d0) return
+c Preserve the existing 2019-20 base outside the age correction.
+      if(in(law,2019,2020)) then
+         if(d(203).eq.0d0.and.d(205).ge.65d0.and.
+     &      (d(2).ne.2d0.or.d(206).ge.65d0)) return
+         eicmd19=c(188)
+      endif
+c Either spouse may meet the federal age test, including in 2021.
+      if(.not.eicunder25(d,1)) return
+      call eicage(law,d,eicf)
+      if(eicf.ne.0d0) return
+c Only the no-dependent 2019-20 base predates this restoration.
+      if(d(8).gt.0d0) eicmd19=0d0
+      if(d(202).lt.0d0.or.d(197).lt.0d0) return
+      if(anint(c(179)*100d0).gt.dy(law)*100d0) return
+
+c IRC 32(c)(2), EIC Worksheet B. Include signed SE profit less
+c half the SE tax. Taxable alimony stays in AGI but not earnings.
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+      earned=d(11)+d17-.5d0*c(175)
+      higher=max(c(2),earned)
+      m=max(1,int(d(7)))
+c Pub. 596: test both limits before applying the continuous rates.
+      if(earned.lt.1d0.or.higher.ge.amax(law,0,m)) return
+      phaseout=rtless(law,0)*max(0d0,higher-ymaxf(law,0,m))
+      eicmd19=max(0d0,min(rtbase(law,0)*earned,
+     &                    crmax(law,0,m)-phaseout))
       return
       end
 
@@ -819,7 +839,8 @@ c Earned Income Credit
          waived=c(59).eq.0d0.and.eicme.gt.0d0
 c Keep the existing worksheet selection outside the age test.
          neic=int(d(8)-d(209))
-         if(c(59).eq.0d0.and.c(188).gt.0d0) neic=numlt(19,d)
+         if(waived.or.(c(59).eq.0d0.and.c(188).gt.0d0))
+     &      neic=numlt(19,d)
          x1=0
          x2=0
          x3=0
@@ -833,9 +854,9 @@ c worksheet 18A
          endif
 
 c worksheet 18A.1
-c Preserve the refund base for returns without dependents.
+c Keep the existing no-dependent refund outside the waiver.
 c Extend 18A.1 to adult dependents only for the age waiver.
-         if(d(8).eq.0) eicme=c(188)
+         if(d(8).eq.0.and..not.waived) eicme=c(188)
          if(d(7).eq.1.and.(d(8).eq.0.or.waived)) then
             x1=taxbc
             if(law.le.2022) then

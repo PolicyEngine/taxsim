@@ -471,14 +471,12 @@ c Maximum tax on earned income
          goto 4424                                                              
 4422     eratio = min(psinc/agi,1.0d0)                                          
          if (eratio.le.0..or.agi.le.0.) goto 444                                
-4424     if(lawyr.ge.1979) then                                                 
-            eti = taxy*eratio-pref                                              
-         else                                                                   
-            eti = taxinc*eratio-pref                                            
-         endif                                                                  
-         etop = eti - ebot                                                      
-         if (etop.le.0.) go to 444                                              
-         if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)               
+c Form 4726 includes the zero bracket in personal service
+c taxable income. Only the 1977-78 rate table excludes it.
+4424     eti = taxy*eratio-pref
+         etop = eti - ebot
+         if (etop.le.0.) go to 444
+         if (lawyr.le.1978) call tax77(eti-zbr,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))                                               
      &      call tax79(eti,sepret,nfile,z,partax)                               
          if(lawyr.eq.1981) then                                                 
@@ -575,7 +573,7 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/                
+         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxy)/
      &(agi*agi))                                                                
          if(int(calt).eq.3)                                                          
      &  retax=retax-100*max(0.0d0,regrat-garb1)                                 

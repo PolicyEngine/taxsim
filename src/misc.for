@@ -507,11 +507,24 @@ c eitc maximum credit
       enddo
       stop
       end
+      logical function eicunder25(d,minage)
+c State EIC exceptions for younger filers without qualifying children.
+c Either spouse can qualify. Age zero means no age was supplied.
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      logical in
+      eicunder25=numlt(19,d).eq.0.and.
+     &    (in(int(d(205)),minage,24).or.in(int(d(206)),minage,24))
+      return
+      end
+
       subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
 c remove code before eicage, move eligibility to top, return if not elig
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
       logical in,age19ok,age25ok
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/ c(255)                                               
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
@@ -563,40 +576,19 @@ c Indicator for EIC Phase-out
          ieic=min(ieic,3)
       endif
 
-c Modify AGI for losses.
-c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
-c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
-      modagi = c(2)
-      if(in(law,1996,2001)) then
-         if(c(6).lt.0.) then
-            modagi = modagi - c(6)
-         endif
-c Schedule E losses from estates, trusts and nonbusiness rents and
-c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
-c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
-c are business losses, at the percentage below.
-         sche = c(8)
-         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
-         if(sche.lt.0.) then
-            modagi = modagi - sche
-         endif
-c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
-c computed separately for sole proprietorships (signed SE income, as
-c in law87; sstax drops losses from c(219) and c(220)) and for other
-c businesses (32(c)(5)(B)(iv)).
-         blpct = .75d0
-         if(law.le.1997) blpct = .5d0
-         semp = d(17)+d(211)+d(214)+d(212)+d(215)
-         if(semp.lt.0) modagi = modagi - blpct*semp
-         if(int(extnd(86)).eq.0.and.d(213).lt.0)
-     &      modagi = modagi - blpct*d(213)
-      endif
+c Modified AGI for the phase-out (32(c)(5)); Minnesota's working
+c family credit uses the same measure for 1998-2001.
+      modagi = eicmagi(d,law)
 
 c EITC parameters     
-      m=int(d(7))                
-      nelig=min(3d0,d(203))                                          
-      rtbs = rtbase(law,nelig)                                                 
-      rtlw = rtless(law,nelig)                  
+c A dependent has d(7)=0 but uses the single-filer column.
+      m=max(1,int(d(7)))
+c For count inputs use the same estimate for rates and limits.
+c With individual ages keep the EIC age test in taxsim.for.
+      nelig=min(3d0,d(203))
+      if(depvars) nelig=ieic
+      rtbs = rtbase(law,nelig)
+      rtlw = rtless(law,nelig)
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 
@@ -615,15 +607,30 @@ c Phaseout
          if(earncr.gt.0) then                                                
               peic = 1.                                                         
               reic = rtlw*c(91)
+c High AGI can exhaust the EIC even at low wages. Its phase-in
+c rate then contributes neither to Part II-B nor to total tax.
+         else if(eicpo.ge.crm) then
+              peic = 0d0
+              reic = 0d0
          endif                                                               
       endif
       reic=reic*100                                                          
-      if(law.le.1993.and.ieic.eq.0)   earncr = 0.
 c      earncr=max(0d0,earncr)                                                           
       if(earncr.lt.0) stop 144                          
-      if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
-      if(d(105).gt.0.and.law.ge.1991) earncr = 0.
-      if(sepret.eq.2.and.law.ne.2021) earncr = 0.
+c An ineligible filer gets no credit and so no phase-in or phase-out
+c rate (peic, reic feed the marginal rates and some states' credits).
+      inelig=0
+      if(law.le.1993.and.ieic.eq.0) inelig=1
+      if(d(202).lt.0.or.d(197).lt.0.) inelig=1
+c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
+c only if also a qualifying child. As in numlt(19,d), assume no
+c student or disability exception without those inputs.
+      if(d(105).gt.0.and.law.ge.1991) then
+         if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
+      endif
+c The 32(d)(2) exception requires a qualifying child and proof
+c of separation, which TAXSIM cannot establish.
+      if(sepret.eq.2) inelig=1
 c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't
@@ -633,11 +640,18 @@ c #161).
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
-      if(disqy.gt.dylim) then
-          earncr=0                                               
+c Compare cents so the .001 added to dividends in taxsim.for
+c does not push income at the inclusive 32(i) limit over it.
+      if(anint(disqy*100d0).gt.dylim*100d0) then
+          inelig=1
           dyeic=1
       else
           dyeic=0
+      endif
+      if(inelig.eq.1) then
+         earncr=0d0
+         peic=0d0
+         reic=0d0
       endif
 c 2020 Maine eic eligibility includes childless people 18-24 y.o.               
 c NJ needs eic before age cutoffs
@@ -663,6 +677,49 @@ c age eligibility
          exem=exema(last)*xndxa(law)/xndxa(last)
       endif
 
+      return
+      end
+      double precision function eicmagi(d,law)
+c AGI modified for losses, as section 32(c)(5) defines it for the EITC
+c phase-out. Plain AGI outside 1996-2001.
+      implicit double precision (A-H,O-Z)
+      logical in
+      common /newshr/ c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),dd(255)
+c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
+c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
+c Option 49 drops one input from the federal return (nlaw.for) and
+c restores it after, so c() excludes it but d() has it back. Read a
+c copy with that input zeroed, matching c(2), c(6) and c(8).
+      dd = d
+      i49 = int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
+      eicmagi = c(2)
+      if(in(law,1996,2001)) then
+         if(c(6).lt.0.) then
+            eicmagi = eicmagi - c(6)
+         endif
+c Schedule E losses from estates, trusts and nonbusiness rents and
+c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
+c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
+c are business losses, at the percentage below.
+         if(extnd(86).gt.0d0) dd(213) = 0d0
+         sche = c(8) - dd(213)
+         if(sche.lt.0.) then
+            eicmagi = eicmagi - sche
+         endif
+c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
+c computed separately for sole proprietorships (signed SE income, as
+c in law87; sstax drops losses from c(219) and c(220)) and for other
+c businesses (32(c)(5)(B)(iv)).
+         blpct = .75d0
+         if(law.le.1997) blpct = .5d0
+         semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+         if(semp.lt.0) eicmagi = eicmagi - blpct*semp
+         if(dd(213).lt.0) eicmagi = eicmagi - blpct*dd(213)
+      endif
       return
       end
       subroutine test
@@ -1032,7 +1089,7 @@ c     Phaseout begins (year,#children)
      & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
      & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,
      &13540.d0,13750.d0,13820.d0,13930.d0,14170.d0,14450.d0,14680.d0,
-     &17550.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,                    
+     &17560.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,
 
      1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,

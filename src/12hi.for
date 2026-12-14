@@ -476,9 +476,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2023) then 
-         cexp = min(d(64),2400.d0*min(2d0,d(207)))
+         cexp = min(d(64),2400.d0*min(2,nfedcare(d)))
       else
-         cexp=min(d(64),10000d0*d(207))
+         cexp=min(d(64),10000d0*numlt(13,d))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
@@ -497,6 +497,7 @@ c Child care credit
          endif
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
 
 c The General Income Tax Credit is not available in 1996+                       
       gencr = 0.                                                                
@@ -565,25 +566,25 @@ c taxpayers with AGI=< $20k  in 1999
 c Refundable Food/Excise Credit in 2008
         exc = (d(8)+d(7))*tablki(food08,8,fedagi,d)                    
       elseif(in(law,2016,2022)) then                                                  
-c The Refundable Food/Excise Tax Credit is amended for 2016+                    
-        if(mst.ne.1) then                                                       
+c N-311 lines 4-7 use the married table and combined federal AGI.
+c Assume the other spouse files separately with zero AGI.
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fd16,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fd16,8,fedagi,d)
         else                                                                    
             exc = (d(8)+d(7))*tablki(fds16,6,fedagi,d)                 
         endif 
       elseif(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
         endif 
       endif     
-c Redundable Food/Excise Credit Form N-311  
-c Nearly every full time resident of Hawaii                                     
-c who files a tax return, is not a dependent,                                   
-c and earns less than $50k per year                                             
-c ($30k for those filing single or separately),                                 
-c is eligible.                                                                  
+c A dependent cannot claim the N-311 credit.
       if(d(105).gt.0.d0) then                                                
         exc = 0.d0                                                              
         foodcr = 0.d0                                                           
@@ -600,6 +601,8 @@ c the refundable credits, food/excise, renters and child care
       endif
       gcred=gencr+exc+foodcr+lowcr
       credref = gcred+rcred+chcr+earncr
+c No nonrefundable credits on this path
+      credno = 0d0
       statax=statax-credref
       
       statax = max(statax,statax-credno)
@@ -826,9 +829,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2022) then 
-         cexp = min(d(64),2400.d0*d(207))
+         cexp = min(d(64),2400.d0*numlt(13,d))
       else
-         cexp=min(d(64),10000d0*min(2d0,d(207)))
+         cexp=min(d(64),10000d0*min(2,numlt(13,d)))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
@@ -841,6 +844,7 @@ c Child care credit
          crate = 0.15d0
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
@@ -849,7 +853,10 @@ c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
 
       fedagi = max(0.0d0,c(2)) 
       if(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+c N-311 lines 4-7. The other spouse files separately with zero AGI.
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
@@ -857,12 +864,7 @@ c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
       else
         exc=0
       endif     
-c Redundable Food/Excise Credit Form N-311  
-c Nearly every full time resident of Hawaii                                     
-c who files a tax return, is not a dependent,                                   
-c and earns less than $50k per year                                             
-c ($30k for those filing single or separately),                                 
-c is eligible.                                                                  
+c A dependent cannot claim the N-311 credit.
       if(d(105).gt.0.d0) then                                                
         exc = 0.d0                                                              
         foodcr = 0.d0                                                           

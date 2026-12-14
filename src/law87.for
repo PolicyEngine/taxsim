@@ -1558,6 +1558,14 @@ c    EARNED INCOME TAX CREDIT
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c An age-ineligible filer gets no credit, so no phase-in or phase-out
+c rate either, as for eiccr's other tests (peic and reic share
+c storage with c(117) and c(118)). eicme keeps the pre-age credit
+c for the states that waive the age test.
+      if(eicf.eq.0d0) then
+         peic=0d0
+         reic=0d0
+      endif
 c  New credits from TRA97                                                       
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          

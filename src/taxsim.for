@@ -169,14 +169,16 @@ c      data(206) = min(x(5),x(6))
       data(56)  = x(27)
       data(210) = x(37)
       if(agevars) then
+c Bound the table index only. check still rejects the original year.
+         iageyr=max(1960,min(last,lawyr))
          do 6 ii=43,52
             data(200+ii)=x(ii)
             if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)          data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(lawyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(lawyr)) data(203)=data(203)+1.d0
-              if(x(ii).lt.ctcage(lawyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(lawyr)) data(209)=data(209)+1.d0
+              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
+              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
+              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
+              if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
+              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -198,7 +200,8 @@ c drf april 2024
 c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
-          do ii=43,int(data(8)+42)
+c Only age1 through age10 have slots, even when depx is larger.
+          do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo
       endif
@@ -213,8 +216,10 @@ c Head of Household
 c Restore run defaults before applying this row's options, including
 c any settings that option 30 changed on the preceding row.
       extnd = run_extnd
-      if(x(39).gt.0) extnd(int(x(39)))=x(40)
-      if(x(41).gt.0) extnd(int(x(41)))=x(42)
+      do ii=39,41,2
+         if(x(ii).gt.0.and.x(ii).lt.ubound(extnd,1)+1)
+     &      extnd(int(x(ii)))=x(ii+1)
+      enddo
 c uncomment this for production, include for mrh testing
       mrh=0
 c set up for comparison to PSL or TaxAct

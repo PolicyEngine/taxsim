@@ -392,8 +392,9 @@ c  income for property credit purposes is larger than agi
           if(hhy.le.ylim(law,ym)) then                                          
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
-c H.B. 71-1040 and 80-1264 credit tax paid or rent equivalent.
+c HB 77-1197 and 80-1264 base the credit on property tax paid.
             propcr=min(propcr,(d51+.2*d(160)))
+c HB 77-1726 also uses tax paid for the 1977 supplement.
             if(law.eq.1977)propcr=propcr+.1*(d51+.15*d(160))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 

@@ -4,7 +4,7 @@
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      logical in
+      logical in,la_nonfiler
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -192,6 +192,7 @@ c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
           endif                                                                 
          endif                                                                  
       endif                                                                     
+      if(la_nonfiler(d,c,law)) statax=0d0
       taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    

@@ -183,10 +183,12 @@ c hack to allow pcred for non-itemizers
 
 c No tax status, still gets refundable credits
       thres=10000*m
-      if(agi.le.thres/sep) then
-         notax=.true.
+      if(mst.eq.6.and.d(8).gt.0) then
+c NJ-1040 line 29. The separate schedule already gives $10,000.
+c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
+         notax=anint(100d0*agi).le.100d0*thres
       else
-         notax=.false.
+         notax=agi.le.thres/sep
       endif
 
 c Taxpayers under age 65 and not totally and permanently disabled

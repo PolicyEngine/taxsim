@@ -222,6 +222,19 @@ c Household Credit
      j 20000d0,60d0,  22000d0,60d0,  25000d0,50d0,
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
+c IT-201 Table 3 shares Table 2's AGI limits. Columns for 2 to 7
+c people, then the increment for each additional person.
+      dimension hsep(2:8,8)
+      data hsep/
+     & 53,60,68,75,83,90,8,
+     & 45,53,60,68,75,83,8,
+     & 40,48,55,63,70,78,8,
+     & 38,45,53,60,68,75,8,
+     & 35,40,45,50,55,60,5,
+     & 30,35,40,45,50,55,5,
+     & 23,25,28,30,33,35,3,
+     & 13,15,18,20,23,25,3/
+
       dimension ptaxa(2,19,2)
       data ptaxa/ 
      y  1001, 75,  2001, 73,  3001, 71,  4001, 69,  5001, 67, 
@@ -349,21 +362,29 @@ C Household Credit
       if(d(105).eq.0) then
          if(m.eq.1) then 
             hcred=tablki(hhca(1,1,1),9,c(2),d)
-         elseif(m.eq.2.or.m.eq.3.or.(m.eq.4.and.d(8).gt.0)) then
+         elseif(m.eq.4.and.x(4).eq.6) then
+c Count both spouses. Assume no AGI or dependents on the other
+c return. Status 66 retains its existing treatment.
+            ih=2+int(d(8))
+            do i=1,8
+               if(anint(c(2)).le.hhca(1,i,2)) then
+                  hcred=hsep(min(ih,7),i)+max(ih-7,0)*hsep(8,i)
+                  exit
+               endif
+            enddo
+         elseif(m.eq.2.or.m.eq.3) then
             hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
             ih=d(7)+d(8)-1
             if(c(2).le.20000) then 
-               hcred=hcred+15*ih/sep
+               hcred=hcred+15*ih
             elseif(c(2).le.25000) then 
-               hcred=hcred+10*ih/sep
+               hcred=hcred+10*ih
             elseif(c(2).le.32000) then 
-               hcred=hcred+5*ih/sep
+               hcred=hcred+5*ih
             else
                hcred=0
             endif
          endif
-      else
-         hcred=0
       endif
       gcred=min(hcred,taxbc)      
 

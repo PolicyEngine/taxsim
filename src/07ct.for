@@ -67,7 +67,13 @@ c sngl/joint/sep/hoh
      & 200000d0,6.00d0, 250000d0,6.5d0, 500000d0,6.90d0,     
      &     1d20,6.99d0/
 
-      dimension ptca(3,28),ptcb(28)
+      dimension ptca(3,28),ptcb(28),ptcsep(28)
+c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
+      data ptcsep/
+     & 15000,15500,16000,16500,17000,17500,18000,
+     & 18500,20000,20500,21000,21500,25000,25500,
+     & 26000,26500,27000,48000,48500,49000,49500,
+     & 50000,50500,51000,51500,52000,52500,1d20/
       data ptca/
      7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
      6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
@@ -225,11 +231,12 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
+c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
+      ptcagi=anint(100d0*agi)/100d0
       do i=1,28
          ii=i
          if(mst1.eq.3) then
-c Separate filers use half the joint credit thresholds.
-            if(agi-.002d0.lt.ptca(2,i)/2) exit
+            if(ptcagi.le.ptcsep(i)) exit
          else
             if(agi.lt.ptca(mst5,i)) exit
          endif

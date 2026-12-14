@@ -247,6 +247,7 @@ c                 handle federal $10K SALT cap
                else
                   axamt = d(50)
                endif
+c Separate filers have no standard deduction when either itemizes.
                fsded = 0.d0
                if(law.le.2020) then
                   pens=d(20)+d(72)+c(79)
@@ -262,9 +263,6 @@ c                 handle federal $10K SALT cap
                      if(ioage.ge.65) fsded = fsded + 1.35d3
                      iyage = int(d(206))
                      if(iyage.ge.65) fsded = fsded + 1.35d3
-                  else if(sep.eq.2.and.d(8).gt.0) then
-                     fsded=12550d0
-                     if(ioage.ge.65) fsded=fsded+1350d0
                   else if(mst.eq.4) then
                      fsded = 18.8d3
                      if(ioage.ge.65) fsded = fsded + 1.7d3

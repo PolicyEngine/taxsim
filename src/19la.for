@@ -9,13 +9,31 @@
       return
       end
 
-c R.S. 47:101(A)(1) exempts federal nonfilers from Louisiana tax.
-c Apply IRS Pub. 501, Tables 1-2, to nonblind singles under 65 with
-c only wages and taxable interest. Other income can require filing.
+c taxsim.for increments nrec once per return and state, before the
+c base calculation. Keep that filing decision for the marginal pass
+c so the rate increment cannot turn a nonfiler into a filer.
       logical function la_nonfiler(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      la_nonfiler=.false.
+      common/nrecc/nrec
+      integer, save :: lastrec=-1
+      logical, save :: exempt
+      logical la_base_nonfiler
+      if(nrec.ne.lastrec) then
+         exempt=la_base_nonfiler(d,c,law)
+         lastrec=nrec
+      endif
+      la_nonfiler=exempt
+      return
+      end
+
+c R.S. 47:101(A)(1) exempts federal nonfilers from Louisiana tax.
+c Apply IRS Pub. 501, Tables 1-2, to nonblind singles under 65 with
+c only wages and taxable interest. Other income can require filing.
+      logical function la_base_nonfiler(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      la_base_nonfiler=.false.
       if(law.lt.2018.or.law.gt.2025) return
       if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
       if(min(d(11),d(14)).lt.0d0) return
@@ -26,12 +44,13 @@ c taxsim.for adds .001 to dividends even when none were received.
       gross=d(11)+d(14)
 c Use the federal standard deduction before forced itemization.
 c law87 saves it in zbrst. law24 applies the dependent cap to zbr.
+c Option 79 shifts the state law year but leaves d(101) federal.
       threshold=c(177)
-      if(law.ge.2024) threshold=c(3)
+      if(int(d(101)).ge.2024) threshold=c(3)
       if(d(105).gt.0d0) then
-         la_nonfiler=gross.le.threshold
+         la_base_nonfiler=gross.le.threshold
       else
-         la_nonfiler=gross.lt.threshold
+         la_base_nonfiler=gross.lt.threshold
       endif
       return
       end

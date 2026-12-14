@@ -68,12 +68,79 @@ def check_verbose(exe):
             sys.exit(f"Verbose report changed after Michigan for {request}")
 
 
+def check_eitc(exe):
+    # Only idtl=5 exposes the EITC component of the marginal rate.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
+
+    def check(row, credit, rate, ri=None, tolerance=0):
+        request = header + f"1,{row},5\n"
+        report = subprocess.check_output([exe], input=request, text=True)
+
+        def value(label, column=-1):
+            for line in report.splitlines():
+                if line.strip().startswith(label):
+                    return float(line.split()[column])
+            sys.exit(f"Missing {label} for {request}")
+
+        # The first of the two dollar amounts is the base return (v25).
+        actual = value("25. Earned Income Credit", -2)
+        component = value("Earned Income Credit:")
+        if not (abs(actual - credit) <= tolerance and component == rate):
+            sys.exit(f"Expected EITC ${credit} +/- {tolerance} and {rate}% for {request}"
+                     f"Got ${actual} and {component}%")
+        if ri is not None and value("Bracket Rate", -2) != ri:
+            sys.exit(f"Expected Rhode Island v41 {ri}% for {request}{report}")
+
+    # IRS one-child EIC tables (1996 Form 1040 instructions, 1997-2012
+    # Pub. 596, 2013-25 Form 1040 instructions). Each pair gives the
+    # investment limit and the phase-out credit at $21,025 plus that limit.
+    # $2,025 and $21,025 put both slopes at the middle of $50 brackets.
+    limits = [
+        (2200, 296), (2250, 397), (2300, 503), (2350, 568), (2400, 637),  # 1996-2000
+        (2450, 768), (2550, 899), (2600, 965), (2650, 1065), (2700, 1167),
+        (2800, 1307), (2900, 1489), (2950, 1601), (3100, 1812), (3100, 1823),
+        (3150, 1898), (3200, 2029), (3300, 2165), (3350, 2259), (3400, 2350),
+        (3400, 2376), (3450, 2420), (3500, 2524), (3600, 2632), (3650, 2729),
+        (10000, 1779), (10300, 1944), (11000, 2323), (11600, 2630), (11950, 2790),
+    ]
+    for year, (limit, table_credit) in enumerate(limits, 1996):
+        # Allow $1 for rounding the maximum credit and the IRS table entry.
+        # ymaxf also starts phase-out $10/$10/$40 late in these three years.
+        offset = {2010: 10, 2012: 10, 2015: 40}.get(year, 0)
+        for delta in (-1, 0, 1):
+            phase_in = f"{year},0,1,35,1,18,2025,{limit + delta},0,0"
+            phase_out = f"{year},0,1,35,1,18,21025,{limit + delta},0,0"
+            if delta > 0:
+                check(phase_in, 0, 0)
+                check(phase_out, 0, 0)
+            else:
+                check(phase_in, 689, -34, tolerance=0.50)
+                check(phase_out, table_credit, 15.98, tolerance=1 + 0.1598 * (offset - delta))
+
+    # TAXSIM uses continuous slopes. The corresponding 2000 Pub. 596
+    # table credits (p. 49) are $637, $581 and $781.
+    check("2000,40,1,35,1,18,21000,2400,0,0", 641.54, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,0,3000,0", 579.53, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,0,0,1500", 785.36, 15.98, ri=8.05)
+    check("2000,40,1,35,1,18,21000,2400.01,0,0", 0, 0, ri=3.90)
+
+    # Pub. 596 rules 9 and 11. Assume no student or disability exception.
+    # The $2,000-$2,049 bracket pays $689 (p. 47), $680 at 34% of $2,000.
+    for age in (19, 35):
+        check(f"2000,0,8,{age},1,2,2000,0,0,0", 680, -34)
+    for age in (17, 18):
+        check(f"2000,0,8,{age},1,2,2000,0,0,0", 0, 0)
+    check("2000,0,8,35,0,0,2000,0,0,0", 0, 0)
+    check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_state_year(exe)
     check_verbose(exe)
+    check_eitc(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)

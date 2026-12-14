@@ -390,7 +390,8 @@ c State Tax Declaration Phaseout
       endif                                                                     
       if(law.ge.1991) then                                                      
         ag = max(0.0d0,c(2))                                               
-        xlin4=max(0.0d0,d(49)-.075*ag)                                       
+c Schedule OR-A lines 1-4 include premiums and prescriptions.
+        xlin4=c(20)
         if(law.le.2017) then                                                    
           xlin8=tx+d(51)+d(54)                                            
         else                                                                    
@@ -954,7 +955,9 @@ c Standard Deduction
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
       ag = max(0.0d0,c(2))                                               
-      xl4=max(0.0d0,d(49)-.075*ag)                                       
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
       xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
       xl11=d(53)                                                         
       xl12=d(56)+d(53)+d(57)                                       

@@ -277,7 +277,8 @@ c Itemized Deductions
          deduc1 = deduc1 - dedphs                                               
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
-        xitded = d(51)+d(54)+d(56)
+c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.
+        xitded = c(20)+d(51)+d(54)+d(56)
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       
@@ -405,7 +406,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf = d(51)+c(20)+c(97)+d(81)-c(34)
+c IA 6251 has no medical adjustment to the 2020 deduction.
+         addprf = d(51)+c(97)+d(81)-c(34)
+         if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
          if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
          exclnt = alt1(mst)
@@ -487,7 +490,8 @@ c for years 1985+ min tax is calculated using Form 6251
 c rat(law) is only a guess for 1986-1995 because of the absence                 
 c of the form  6251 for these years                                             
       else if(law.ge.1985) then                                                 
-       addprf = d(51)+c(20)+c(97)+d(81)-c(34)              
+       addprf = d(51)+c(97)+d(81)-c(34)
+       if(law.lt.2020) addprf = addprf+c(20)
        alminy = taxinc + addprf     
        if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
        exclnt = alt1(mst)                                                       

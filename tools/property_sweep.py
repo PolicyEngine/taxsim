@@ -72,6 +72,8 @@ def grid(code, state):
         yield f"{year},{code},1,{age},{pay},{tax},{loan},{rent},2"
 
 bad = examples()
+for exe in (main,head):
+    print("WI_INTEREST",exe,run(exe,header+"1,2024,50,1,40,160000,0,4000,0,2\n2,2024,50,1,40,160000,0,0,0,2\n")[1:])
 grand = Counter()
 unplanned = []
 rises = Counter()
@@ -103,12 +105,23 @@ for code, state in enumerate(states):
             unplanned.append(state)
             print("UNEXPECTED", request, a, b)
         if diff > 0:
-            key = (state,group,loan)
+            if state=="NJ":
+                category = "old nonfiler" if int(year) <= 2020 else "worksheet"
+                assert (int(year) <= 2020 and int(income) <= 10000 and age=="40") or (int(year) >= 2021 and diff==4000), (request,a,b)
+            elif state=="IN":
+                category = "ATR"
+                assert year=="2012" and Decimal(old[40])-Decimal(new[40])==111, (request,a,b)
+            elif state=="CA":
+                category = "owner exclusion"
+                assert group=="mixed" and diff<=6000
+            else:
+                category = "other"
+            key = (state,group,loan,category)
             rises[key] += 1
             samples.setdefault(key, [year,year,diff,diff,request,a,b])
             z = samples[key]
             z[:4] = [min(z[0],year),max(z[1],year),min(z[2],diff),max(z[3],diff)]
-            if rises[key] <= 2:
+            if rises[key] <= 1:
                 print("RISE", request, diff, [(k,u,v) for k,u,v in zip(columns,old,new) if u!=v])
     fields = 'rows changed down flat up federal state cents owner renter mixed neither'.split()
     print("GRID",state,*(stats[k] for k in fields),flush=True)

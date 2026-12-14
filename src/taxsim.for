@@ -283,6 +283,11 @@ c -1 is a special state code meaning do all states
       endif
       diff = .01d0
       if(extnd(52).ne.0d0) diff=extnd(52)
+c Pass 1 uses the requested increase for FICA in both output modes.
+c Verbose income rates and detail need a final +$1 pass if different.
+c Option 30 leaves only the base pass.
+      npass = int(extnd(54))
+      if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -324,15 +329,10 @@ c -1 is a special state code meaning do all states
          frate = 0.
          srate = 0.
          ficar = 0.
-c isgn=0 is the base pass. isgn=1 (none under option 30) adds diff to
-c the rate variable, and the rates are the forward differences.
-          do 10 isgn=0,int(extnd(54))
+          do 10 isgn=0,npass
            if(mtr .ne.0) then 
-              if(idtl.eq.5) then
-                fdiff = isgn*1.d0
-              else
-                fdiff = isgn*diff
-              endif
+            fdiff = isgn*diff
+            if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
@@ -340,8 +340,8 @@ c the rate variable, and the rates are the forward differences.
                   data(85) = data85 + fdiff*(data85/data11)
                   data(86) = data86 + fdiff*(data86/data11)
                else
-                  data(85) = fdiff/2.d0
-                  data(86) = fdiff/2.d0
+                  data(85) = data85 + fdiff/2.d0
+                  data(86) = data86 + fdiff/2.d0
                endif
             endif
             data(11) = data(85) + data(86)
@@ -359,11 +359,13 @@ c the rate variable, and the rates are the forward differences.
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)
-            if(fdiff.ne.0d0) then 
+c sstax returns combined FICA in slot 75. d holds the base pass.
+            if(isgn.eq.1) then
+               ficar =100.d0*(comnew(75) - d(75))/fdiff
+            endif
+            if(isgn.eq.npass.and.fdiff.ne.0d0) then
                frate =100.d0*(fnew - fold)/fdiff
                srate =100.d0*(snew - sold)/fdiff
-c sstax returns combined FICA in slot 75. d holds the base pass.
-               ficar =100.d0*(comnew(75) - d(75))/fdiff
             endif
             ftan  = comnew(72)
          endif

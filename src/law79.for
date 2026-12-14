@@ -587,20 +587,31 @@ c Child care credit
       else                                                                      
         chmax=2400.*ncccr                                                       
       endif                                                                     
-      chwage = max(0.0d0,d(11)+d(17))                                     
-      if(chwage.le.0) chwage = 0.                                               
+      if(mstat.eq.2) then
+c Section 44A(e), later 21(d): use the lower earner's income.
+c d(17) includes both spouses. Charge each loss to its owner.
+         earnh = d(85)+d(17)-d(216)+d(211)+d(212)
+         earnw = d(86)+d(216)+d(214)+d(215)
+         chwage = max(0.d0,min(earnh,earnw))
+      else
+         chwage = max(0.d0,d(11)+d(17))
+      endif
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 
-      if(lawyr.ge.1982) chr =max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))        
+      if(lawyr.ge.1982) then
+c ceil applies whole percentage point reductions only on option 88.
+         steps = ceil(max(0.d0,agi-10000.d0)/2000.d0)
+         chr = max(20.d0,30.d0-steps)/100.d0
+      endif
       chcr = child*chr
       chcrbc=min(chcr,taxbc)                                                          
 c Indicator for Child Care Credit Phaseout                                      
       pchild = 0.                                                               
       rchild=0.                                                                 
       if(child.gt.0) pchild = 1.                                                
-      if(chr.gt..2.and.chr.lt..3.and.pchild.eq.1) rchild=child/2000.            
+      if(chr.gt..2.and.chr.lt..3d0.and.pchild.eq.1) rchild=child/2000.
       if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then           
-       if(chr.lt..3) then                                                       
+       if(chr.lt..3d0) then
          rchild=-(rchild+20.)                                                   
        else                                                                     
          rchild=-30.                                                            

@@ -489,7 +489,7 @@ c credp - fraction rate---
          if(mst.eq.4.or.mst.eq.7) then
             credp=tablki(ptc91h,6,agi,d)                 
          else
-            credp=tablki(ptc91s,6,agi/d(7),d)
+            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then

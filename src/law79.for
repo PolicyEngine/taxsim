@@ -97,7 +97,8 @@ c
 c      if(dyr.gt.1986.and.dyr.lt.1989) fullcg=fullcg+d(90)             
       capgn = fullcg                                                            
       if (fullcg.gt.0.) then                                                    
-         capded = caprat*min(max(0.0d0,d(70)),fullcg)                        
+         cgnet = min(max(0.d0,d(70)),fullcg)
+         capded = caprat*cgnet
          capgn = fullcg-capded                                                  
       else                                                                      
          if (d(68).ge.0.) capgn = .5*fullcg                                  
@@ -105,7 +106,8 @@ c      if(dyr.gt.1986.and.dyr.lt.1989) fullcg=fullcg+d(90)
          if (d(68).lt.0..and.d(70).lt.0.)                                 
      &      capgn = d(68)+.5*d(70)                                        
          capgn = max(-clslim,capgn)                                             
-         capded = 0.                                                            
+         cgnet = 0.d0
+         capded = 0.d0
       endif                                                                     
 c                                                                               
 c     Adjustments                                                               
@@ -400,24 +402,27 @@ c   Alternative computation of tax (for capital gains)
       garb=0.                                                                   
       garb1=0.                                                                  
       garb2=0.                                                                  
-      if (fullcg.gt.0..and.lawyr.le.1978) then                                  
-         cg1 = taxinc-capded                                                    
-         if (cg1.lt.0.) cg1 = 0.                                                
-         call tax77(cg1,sepret,nfile,garb1,cgtx1)                               
-         cgtx2 = 0.5*capded                                                     
-         cgtx3 = 0.                                                             
-         if (capded*2.0.le.50000./sepret) goto 424                              
-         subd = d(71)                                                        
-         if (subd.lt.50000./sepret) subd = 50000./sepret                        
-         if (subd.ge.capded*2.) goto 424                                        
-         cgtx2 = 0.25*subd                                                      
-         cg3 = taxinc                                                           
-         if (capded.gt.taxinc) cg3 = capded                                     
-         call tax77(cg3,sepret,nfile,garb,cgtx31)                               
-         call tax77(cg1+subd*0.5,sepret,nfile,garb2,cgtx32)                     
-         cgtx3 = cgtx31-cgtx32                                                  
-424      acgtax = cgtx1+cgtx2+cgtx3                                             
-      endif                                                                     
+c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
+c comes off taxable income.  The 25% rate applies to the first
+c $50,000 of net long-term gain, before the section 1202 deduction.
+c d(18) is a gross distribution outside Schedule D.
+      cgnet = cgnet+max(0.d0,d(18))
+      cgded = capded+caprat*max(0.d0,d(18))
+      if (cgnet.gt.0.and.lawyr.le.1978) then
+         cg1 = taxinc-(cgnet-cgded)
+         call tax77(max(0.d0,cg1),sepret,nfile,garb1,cgtx1)
+         cgfirst = min(cgnet,50000.d0/sepret)
+         cgtx2 = .25d0*cgfirst
+         cgtx3 = 0.d0
+         garb = garb1
+         if (cgnet.gt.cgfirst) then
+            cg3 = max(0.d0,cg1+cgfirst*(1.d0-caprat))
+            call tax77(cg3,sepret,nfile,garb2,cgtx32)
+            cgtx3 = regtax-cgtx32
+            garb = garb1+regrat-garb2
+         endif
+         acgtax = cgtx1+cgtx2+cgtx3
+      endif
       if(lawyr.eq.1981.and.min(d(70),d(68)+d(70)).gt.0) then           
         cg1 = max(0.0d0,taxy - .4*min(d(70),d(68)+d(70)))              
         call tax79(cg1,sepret,nfile,garb,cgtx1)                                 
@@ -425,26 +430,43 @@ c   Alternative computation of tax (for capital gains)
         cgtx2 = .2*min(d(70),d(68)+d(70))                              
         acgtax = cgtx1+cgtx2                                                    
       endif                                                                     
-c     Preference income                                                         
-      pref = 0.                                                                 
-      prfded = 0.                                                               
-      prfddy = 0.                                                               
-      exded = 0.                                                                
-      if (cded.gt.0.) then                                                      
-         if (lawyr.le.1978) then                                                
-            exded = max(0.0d0,deduc-edical-d(61)-.60*agi)                    
-            if (exded.gt.agi*.4) exded = agi*.4                                 
-            pref = capded+d(18)+d(81)+d(82)+d(83)+                  
-     &             d(84)+d(11)+d(87)+exded                             
-            pref = max(0.0d0,pref)                                              
-         else                                                                   
-            prfded = max(0.0d0,deduc-edical-d(61)-d(50))                  
-            prfddy = max(0.0d0,agi-edical-d(61)-d(50))                    
-            exded = max(0.0d0,prfded-0.6*prfddy)                                
-            pref = max(0.0d0,d(164))                                         
-         endif                                                                  
-      endif                                                                     
-c Maximum tax on earned income                                                  
+c Section 57.  Only the adjusted itemized deduction depends
+c on itemizing.  Wages and unemployment are not preferences.
+      pref = 0.d0
+      prfddy = 0.d0
+      exded = 0.d0
+      if (lawyr.le.1978) then
+c Form 4625 lines 1(a), 1(k) and 2.  d(81), when reported, is
+c already the total.  CSV returns supply the components instead.
+         if (cded.gt.0.) exded = max(0.d0,
+     &      min(agi,deduc-edical-casu)-.6d0*agix)
+         pref = cgded+exded
+         if (d(81).gt.0.) pref = d(81)
+      else if (lawyr.le.1982) then
+c Form 6251 line 4a excludes taxes, medical and casualty deductions
+c from both amounts.  Line 4b adds capital gains separately.
+         if (cded.gt.0.) then
+            excl = edical+casu+d(50)+d(51)+d(52)+d(54)+d(55)
+            prfded = max(0.d0,deduc-excl)
+            prfddy = max(0.d0,agi-excl)
+            exded = max(0.d0,prfded-.6d0*prfddy)
+         endif
+c Form 4726 line 8 includes adjusted deductions and Form 4625
+c preferences, or the reported maximum-tax total in d(164).
+         if (lawyr.le.1981) then
+            pref = exded+max(0.d0,d(81))
+            if (d(164).gt.0.) pref = d(164)
+         endif
+      endif
+c Marginal change in adjusted deductions with wages. Form 4625
+c caps the deductions at AGI before subtracting 60% of AGI.
+      rpref = 0.d0
+      if (exded.gt.0.) then
+         rpref = -.6d0
+         if (lawyr.le.1978.and.deduc-edical-casu.gt.agi)
+     &      rpref = .4d0
+      endif
+c Maximum tax on personal service income
       etax = -1.                                                                
       if (lawyr.le.1981) then                                                   
          if(mstat.eq.1) then                                                    
@@ -463,20 +485,22 @@ c Maximum tax on earned income
          psinc = earned + max(0.0d0,d(75))+                                  
      &           d(20)+d(72)-d(138)                                    
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
-         if (sepret.eq.2) goto 444                                              
-         if (agi.ne.0.) goto 4422                                               
-         eratio = 1.0                                                           
-         goto 4424                                                              
-4422     eratio = min(psinc/agi,1.0d0)                                          
-         if (eratio.le.0..or.agi.le.0.) goto 444                                
-4424     if(lawyr.ge.1979) then                                                 
-            eti = taxy*eratio-pref                                              
-         else                                                                   
-            eti = taxinc*eratio-pref                                            
-         endif                                                                  
-         etop = eti - ebot                                                      
-         if (etop.le.0.) go to 444                                              
-         if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)               
+         if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
+         eratio = min(psinc/agi,1.d0)
+c Form 4726 lines 3-7.  The 1978 60% deduction assumes sales
+c after October 31.  Exclude it here (PL 95-600 sec. 441),
+c but retain it on Form 4625.  No minimum-tax floor applies here.
+         pspref = pref
+         if (lawyr.eq.1978) then
+            eratio = anint(eratio*10000.d0)/10000.d0
+            pspref = max(0.d0,pref-cgded)
+         endif
+c Line 4 includes the zero bracket.  Only tax77's lookup omits it.
+         eti = taxy*eratio-pspref
+         etop = eti - ebot
+         if (etop.le.0.) go to 444
+         if (lawyr.le.1978)
+     &      call tax77(eti-zbr,sepret,nfile,z,partax)
          if (in(lawyr,1979,1981))                                               
      &      call tax79(eti,sepret,nfile,z,partax)                               
          if(lawyr.eq.1981) then                                                 
@@ -546,8 +570,16 @@ c
       calt = 0.                                                                 
       acgsav = 0.                                                               
       if(acgtax.gt.0) then                                                      
-c        acgsav = max(0.0d0,regtax-acgtax)                                      
-c        altax = regtax - acgsav                                                
+c Form 4726 line 27 (1977) or 28 (1978) combines both savings.
+c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
+         if (lawyr.le.1978.and.etax.gt.0.) then
+            acgsav = regtax-acgtax
+            if (lawyr.eq.1978.and.eti.gt.cg1+zbr) then
+               acgsav = regtax-partax+.5d0*(eti-cg1-zbr)
+     &                  -cgtx2-cgtx3
+            endif
+            acgsav = max(0.d0,acgsav)
+         endif
          altax = min(acgtax,altax)                                              
          calt = 1                                                               
       endif                                                                     
@@ -556,7 +588,7 @@ c        altax = regtax - acgsav
            altax = etax                                                         
            calt = 2                                                             
         endif                                                                   
-        if(etax.lt.regtax.and.acgsav.gt.0) then                                 
+        if(etax-acgsav.lt.altax) then
            altax = etax - acgsav                                                
            calt = 3                                                             
         endif                                                                   
@@ -573,10 +605,15 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/                
-     &(agi*agi))                                                                
-         if(int(calt).eq.3)                                                          
-     &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
+c In 1978 the rounded percentage stays fixed between steps.
+         eshare = (agi-psinc)*(agi-taxy)/(agi*agi)
+         if (lawyr.eq.1978) eshare = 1.d0-eratio
+         retax=100*(regrat-z+.5+(z-.5)*(eshare+rpref))
+         if(int(calt).eq.3) then
+            retax=retax-100*(regrat-garb)
+            if(lawyr.eq.1978.and.eti.gt.cg1+zbr)
+     &         retax=100*(.5d0+garb-garb1)
+         endif
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
@@ -722,12 +759,16 @@ c     Alternative Minimum tax
          else                                                                   
             credm = 0.                                                          
          endif                                                                  
-c        credm  = chcr + candid + elder + d(38)                              
-         if(d(155).gt.0)addmin = max(0.0d0,(d(81)-offset)*                
-     &    .15-credm)                                                            
-         if (lawyr.ge.1979) then                                                
-           alminy = agi-amex-excess-zbr+capded+(1.-caprat)*                     
-     &                  d(18)+d(116)                                      
+c Form 4625 lines 8-10.  d(155) is a reported minimum tax,
+c not a condition for computing the tax on a CSV return.
+         if (lawyr.le.1978) then
+            addmin = max(0.d0,.15d0*(pref-offset)-credm)
+            tax = tax+addmin
+         else
+c From 1979 gains and adjusted deductions move to Form 6251.
+           if(d(155).gt.0) addmin =
+     &        max(0.d0,.15d0*(d(81)-offset)-credm)
+           alminy = agi-amex-excess-zbr+cgded+exded
            almtax = .1*(max(alminy-20000./sepret,0.0d0))+                       
      &              .1*(max(alminy-60000./sepret,0.0d0))+                       
      &              .05*(max(alminy-100000./sepret,0.0d0))                      
@@ -751,13 +792,13 @@ c        credm  = chcr + candid + elder + d(38)
               if(d(48).gt..01*agix) raed=.04*almrat                          
            endif                                                                
 c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat                        
-           almrat=almrat+rach+raed+raira                                        
-         else                                                                   
-           tax = tax+addmin                                                     
+           almrat=almrat*(1.d0+rpref)+rach+raed+raira
          endif                                                                  
-         if(addmin.gt.0.and.d(81).gt.offset.and.                             
-     &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)                            
-      endif                                                                     
+         if(addmin.gt.0.) then
+            if(offset.gt.10000/sepret) rate=rate*(1-.15d0*.5d0)
+            if(lawyr.le.1978) rate=rate+15.d0*rpref
+         endif
+      endif
       if (lawyr.eq.1982) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           
          if (offset.lt.10000./sepret) offset = 10000./sepret                    
@@ -775,7 +816,7 @@ c         credm = chcr+candid+elder+d(38)
      &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)                            
          endif                                                                  
          tax = tax+addmin                                                       
-         alminy = agi - excess - zbr - amex + capded + exded                    
+         alminy = agi - excess - zbr - amex + cgded + exded
          almtax = .1*(max(alminy-20000./sepret,0.0d0))+                         
      &            .1*(max(alminy-60000./sepret,0.0d0))                          
          almtax=max(0.0d0,almtax-taxaft-addmin-d(39))                        

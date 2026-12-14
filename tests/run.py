@@ -561,6 +561,95 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_maximum_tax(exe):
+    # law79, 1977-78 Forms 4726 and 4625. Keep the form amounts
+    # independent of the snapshots refreshed by --update.
+    header = "taxsimid,year,state,mstat,page,sage,pwages,mortgage,ltcg,proptax,ui,idtl\n"
+    cases = []
+
+    def add(year, status, wages, mortgage, before, *, gain=0, prop=0, ui=0, minimum=0):
+        spouse = 40 if status == 2 else 0
+        row = (f"{len(cases) + 1},{year},0,{status},40,{spouse},{wages},"
+               f"{mortgage},{gain},{prop},{ui},2\n")
+        # Schedule TC general credit is capped at $180 on these returns.
+        total = before - (180 if year <= 1978 else 0) + minimum
+        cases.append((row, (mortgage + prop, round(before, 2), round(total, 2))))
+
+    # Lines 1-3 give 100%. Line 4 deducts only items above the zero
+    # bracket, plus $750 per exemption. With line 6 zero, lines 4,
+    # 5 and 7 agree and lines 11-13 give no additional tax.
+    for year in (1977, 1978):
+        # Large enough to itemize even without the maximum tax.
+        for wages, mortgage in ((100000, 30000), (500000, 150000)):
+            single = wages - (mortgage - 2200) - 750
+            joint = wages - (mortgage - 3200) - 1500
+            # Lines 8-10 and 14-15.
+            add(year, 1, wages, mortgage, 13290 + (single - 40200) / 2)
+            add(year, 2, wages, mortgage, 18060 + (joint - 55200) / 2)
+
+    # Non-itemizers. Schedule Y below the cutoff, then line 4 = $99,250.
+    add(1977, 2, 50000, 0, 14060 + (48500 - 47200) / 2)
+    add(1978, 1, 100000, 0, 13290 + (99250 - 40200) / 2)
+    # Unemployment is neither taxable nor a preference in 1977.
+    add(1977, 1, 100000, 30000, 28915, ui=3000)
+
+    # No itemization. Even below the $10,000 minimum-tax floor, line 7
+    # is .95 * 99,250 - 5,000 = 89,287.50. Schedule X gives lines
+    # 11 and 12. Lines 23-27 replace tax on the gain with $2,500.
+    line15 = 13290 + (89287.50 - 40200) / 2 + 51054.50 - 44209.50
+    add(1977, 1, 95000, 0, line15 - (51054.50 - 47604.50) + 2500, gain=10000)
+
+    # 1977 lines 1-7 give 120/160 * 150,000 - 40,000 = 72,500.
+    # Lines 18-22 give T(150k) - T(135k), line 23 is T(110k).
+    line15 = 13290 + (72500 - 40200) / 2 + 86550 - 32988
+    line27 = (86550 - 76050) + line15 - (86550 - 58550) + 12500
+    # Form 4625 lines 8-10 use half of tax AFTER the credit.
+    add(1977, 1, 120000, 11450, line27, gain=80000,
+        minimum=.15 * (40000 - (line27 - 180) / 2))
+
+    # Both Schedule X amounts are in the 70% bracket. Keep full
+    # precision through line 13. Lines 16-27 save (70%-50%) of $25k.
+    for gain in (50000, 125000):
+        agi = 500000 + gain / 2
+        line4 = agi - (30000 - 2200) - 750
+        line7 = line4 * 500000 / agi - gain / 2
+        line15 = 13290 + (line7 - 40200) / 2 + .70 * (line4 - line7)
+        add(1977, 1, 500000, 30000, line15 - 5000, gain=gain)
+
+    # 1978 post-October gain. The $45,000 deduction stays on 4625
+    # but leaves 4726 line 6. Line 7 = .8 * 140,000 = 112,000.
+    # Lines 18, 20 are $110k, $130k. Apply line 24's special rule.
+    line15 = 13290 + (112000 - 40200) / 2 + 79550 - 59950
+    line24 = 59950 - (112000 - 110000) / 2
+    line28 = (79550 - 72550) + line15 - (79550 - line24) + 12500
+    add(1978, 1, 120000, 11450, line28, gain=75000,
+        minimum=.15 * (45000 - (line28 - 180) / 2))
+
+    # Form 4625 line 1(a). $130k - .6 * $200k offsets $10k on 4726.
+    # At $80k - .6 * $100k, only the minimum tax applies.
+    add(1978, 1, 200000, 130000, 13290 + (61450 - 40200) / 2 + 32310 - 25925)
+    add(1978, 1, 100000, 80000, 4510 + .36 * 1250, minimum=.15 * (20000 - 10000))
+
+    # 1979 Form 4726 line 8 includes $122k - .6 * ($200k - $10k).
+    # Lines 6 and 9 are $69,300 and $61,300, both in the 63% bracket.
+    add(1979, 1, 200000, 122000, 13392 + (61300 - 41500) / 2 + .63 * 8000, prop=10000)
+    # Form 6251 lines 3-7. $54k + ($395k - .6 * $450k) - $20k = $159k.
+    # Schedule X on $56,300. The 25% AMT bracket ends after 1981.
+    for year, regular, tentative in (
+        (1979, 20982 + .63 * 1000, 4000 + 8000 + .25 * 79000),
+        (1982, 12068 + .50 * 14800, 4000 + .20 * 119000),
+    ):
+        add(year, 1, 500000, 395000, regular, prop=50000, minimum=tentative - regular)
+
+    batch = header + "".join(row for row, _ in cases)
+    result = rows(subprocess.check_output([exe], input=batch, text=True))
+    for i, (row, expected) in enumerate(cases, 1):
+        actual = tuple(num(result.get(str(i), {}), k) for k in ("v17", "v28", "fiitax"))
+        if actual != expected:
+            sys.exit(f"Expected itemized deductions, tax before credits and final tax {expected}, "
+                     f"got {actual} for:\n{header}{row}")
+
+
 def check_eitc(exe):
     # Only idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
@@ -643,6 +732,7 @@ def main():
     if "--inputs-only" in sys.argv:
         return
     check_eitc(exe)
+    check_maximum_tax(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     check_care_credit_limit(exe)

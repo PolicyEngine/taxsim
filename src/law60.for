@@ -13,6 +13,8 @@ c
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
       integer sepret, lawyr                                                     
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
       double precision invest                                                   
       common /newshr/                                                           
@@ -641,19 +643,26 @@ c  Child care credit   chr = 20% for 1976-1979
           chcr = child * chr                                                    
       endif
       chcrbc=min(chcr,taxbc)                                                                     
-c   Limits for elderly                                                          
+c Section 37 from 1976. All Social Security is nontaxable.
       exagi=0.                                                                  
       eldlim = 0.                                                               
       if (lawyr.ge.1976) then                                                   
         exagi = agi - 10000./sepret                                             
-        if (nfile.eq.2) exagi = agi - 7500.                                     
-        if (exagi.lt.0) exagi = 0.                                              
-            eldlim = 2500.                                                      
-        if(nfile.eq.2.and.d(9).gt.1.and.sepret.eq.1) eldlim = 3750.d0        
-        if(nfile.eq.2.and.d(9).eq.1.and.sepret.eq.2) eldlim = 1875.d0        
-        eldlim = .15*(eldlim - .5*exagi)                                        
-        if (eldlim.lt.0) eldlim = 0.                                            
-        elder = min(d(32),eldlim)                                            
+        if (nfile.ne.2) exagi = agi - 7500.
+        exagi = max(0.d0,exagi)
+        eldlim = 2500.
+        if(nfile.eq.2.and.d(9).gt.1) eldlim = 3750.
+c Assume separate filers lived apart all year.
+        if(sepret.eq.2) eldlim = 1875.
+        eldlim = .15d0*max(0.d0,eldlim - .5*exagi - d(91))
+        if(ispuf) then
+          elder = min(d(32),eldlim)
+        else if(d(9).gt.0) then
+          elder = eldlim
+        else
+c CSV cannot identify qualifying public retirement income.
+          elder = 0.
+        endif
       else                                                                      
         elder = d(32)                                                        
       endif                                                                     
@@ -702,8 +711,8 @@ c Marginal Tax Rate for Child Care Credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.d(32).                
-     &   and.exagi.gt.0) then                                                   
+      if(taxbc.gt.credit.and.elder.gt.0.and.exagi.gt.0.and.
+     &   (.not.ispuf.or.eldlim.lt.d(32))) then
         pold=1.                                                                 
         rold=.15*.5*100                                                         
         if(pira.eq.1) rold=0.                                                   

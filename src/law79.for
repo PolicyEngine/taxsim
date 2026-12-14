@@ -621,8 +621,12 @@ c Limits for elderly
       if (eldlim.lt.0.) eldlim = 0.                                             
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
+      else if(d(9).gt.0) then
+c Assume separate filers lived apart all year.
+         elder = eldlim
       else
-         elder=eldlim
+c CSV cannot identify qualifying public pensions or disability.
+         elder = 0.
       endif 
 
 c     Polical campaign credit                                                   
@@ -645,8 +649,9 @@ c     Polical campaign credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.d(32).                
-     & and.rate.gt.0) then                                                      
+      if(taxbc.gt.credit.and.elder.gt.0.and.rate.gt.0.and.
+     &   ((ispuf.and.eldlim.lt.d(32)).or.
+     &    (.not.ispuf.and.exagi.gt.0))) then
         pold=1.                                                                 
         rold=.15*.5*100                                                         
         if(pdisab.gt.0) rold=2*.15*.5*100                                       

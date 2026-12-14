@@ -195,6 +195,10 @@ def check_actc_payroll(exe):
         counts = ",".join([str(children)] * 4)
         check(header + f"-1.5,2023,0,2,45,45,{wages},{loss},50000,{counts},0,5,88,1\n",
               rate, rate)
+    # Without a dep17 column law87 counts children with numlt(17).
+    check(header.replace("dep17,", "") +
+          "-1.5,2023,0,2,45,45,160199,-81000,50000,8,8,8,0,5,88,1\n",
+          -7.65, -7.65)
     # One cent below the base, only the first cent of the $1
     # difference is subject to OASDI. The local rate is still 7.65%.
     for options in ("0,0", "68,110000"):

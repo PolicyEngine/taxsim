@@ -49,9 +49,10 @@ c      data(3) = 1.
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
       i = int(extnd(49))
 c Like sstax, the ACTC payroll probe needs the original inputs.
-c Option 49 can suppress the qualifying child count itself.
+c Count children as law87 does (nfedctc), before option 49; law87
+c ignores the probe when option 49 removes them.
       if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
-     &   i.ne.208.and.data(208).ge.3)
+     &   nfedctc(data).ge.3)
      &   comnew(207) = -actcpayrate(data,lawyr,comnew)
       if(i.gt.0) then                                                           
         datai = data(i)                                                         

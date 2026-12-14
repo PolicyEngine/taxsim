@@ -5,7 +5,8 @@ c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-t
 c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
-      integer sep                                                               
+      integer sep
+      logical in
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -181,20 +182,13 @@ c Social Security benefits are not taxable in Michigan 1984+
          ssben=0d0
       endif
 
-c Additions to income                                                           
-      if(law.ge.1998.and.law.ne.2011.and.law.ne.2012) then                           
-        ficaded=.5d0*c(175)   
-      else
-        ficaded=0d0
+c Schedule 1 line 2 adds back the deduction taken federally.
+c Option 79 shifts Michigan law, but d(101) is the federal year.
+      ficaded=0d0
+      if(law.ge.1998) then
+        ficaded=.5d0*c(175)
+        if(in(int(d(101)),2011,2012)) ficaded=c(214)
       endif
-      if(law.eq.2011.or.law.eq.2012) then                                       
-c 2011-2012 : 5.65% instead of 7.65%                                            
-          if(c(175).le.14204.) then                                        
-             ficaded=.5751*c(175)                                        
-          else                                                                  
-             ficaded=.5*c(175)+1067                                    
-          endif                                                                 
-      endif                  
 
 c MI AGI SchR income subtraction for elderly
       if(law.ge.2017) agi = agi - c(54)/0.15d0
@@ -541,9 +535,11 @@ c fuelc3 is first line of table A in BOOK_MI-1040CR-7.pdf
 c     AGI               
 
 c Additions to income                                                           
-c Schedule 1 line 2: the federal deduction for self-employment tax
+c Keep the heating credit's secaded separate from Schedule 1.
       secaded=c(213)/2
-      agi=c(2)+secaded+min(d(65),d(7)*50.)
+      ficaded=secaded
+      if(in(int(d(101)),2011,2012)) ficaded=c(214)
+      agi=c(2)+ficaded+min(d(65),d(7)*50.)
 
 c Social Security benefits are not taxable in Michigan 1984+                         
 c      ssben=c(79)

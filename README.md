@@ -86,5 +86,6 @@ tools/build.sh && python3 tests/run.py
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
 
-CI builds Linux, macOS and Windows on every push and uploads the executables as
-run artifacts. A version tag also attaches them to a GitHub Release.
+CI builds Linux, macOS and Windows executables for branch pushes, pull requests
+and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+one job attaches all three to a GitHub Release after all builds and Linux tests pass.

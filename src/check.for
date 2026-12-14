@@ -20,6 +20,8 @@ c taxsim.for end at 2025, so later years must not reach them.
       common/cstates/states
       common/comexe/isexe,agevars,depvars,ispuf
       logical isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       character(len=16) vars(2,nx)
       character(len=10) cdatev
       data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
@@ -76,18 +78,25 @@ c        endif
       endif
 c The dependent counts come from the age arrays, which end at last.
       if(lawyr.ge.1998.and.lawyr.le.last) then
-c drf april 2023
-         if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
+c Compare against the next supplied wider count. An omitted column
+c cannot impose a zero limit on a narrower one.
+         eiclim=data(203)
+         ctclim=data(208)
+         if(depvars) then
+            if(.not.has18) eiclim=data(8)
+            if(.not.has17) ctclim=eiclim
+         endif
+         if(lawyr.ne.2021.and.data(207).gt.ctclim) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'
-     &     ,data(207),data(208),lawyr
+     &     ,data(207),ctclim,lawyr
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
             ierr=5
          endif
 
-         if(data(208).gt.data(203)) then
+         if(data(208).gt.eiclim) then
             write(*,*) 'TAXSIM: More CTC elegible than EIC elegible'
-     &     ,data(208),data(203)
+     &     ,data(208),eiclim
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
            ierr=6

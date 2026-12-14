@@ -512,6 +512,8 @@ c remove code before eicage, move eligibility to top, return if not elig
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
       logical in,age19ok,age25ok
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/ c(255)                                               
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
@@ -594,9 +596,12 @@ c businesses (32(c)(5)(B)(iv)).
 
 c EITC parameters     
       m=int(d(7))                
-      nelig=min(3d0,d(203))                                          
-      rtbs = rtbase(law,nelig)                                                 
-      rtlw = rtless(law,nelig)                  
+c For count inputs use the same estimate for rates and limits.
+c With individual ages keep the EIC age test in taxsim.for.
+      nelig=min(3d0,d(203))
+      if(depvars) nelig=ieic
+      rtbs = rtbase(law,nelig)
+      rtlw = rtless(law,nelig)
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 

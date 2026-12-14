@@ -58,6 +58,20 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
+counts by age. With counts, `numlt` uses `dep6`, `dep13`, and `dep17` for children
+under 6, 13, and 17 respectively. If the header omits a count, it uses
+the next wider count available, up to `dep18` (through age 18) and then
+`depx`. A zero in a named column is supplied. Narrower counts set a
+minimum for wider ones.
+
+For example, a header with `dep13` but no `dep6` can count a 12-year-old
+as under 6. Supply `dep6=0` to distinguish that child from a 5-year-old.
+For cutoffs below 6, the estimate remains `dep6` or zero if absent.
+These estimates do not fill in fields for formulas that read the counts
+directly. With only `depx`, `numlt` returns zero for cutoffs below 10
+and `depx` for cutoffs of 10 or more.
+
 ## Updating from a new taxsim.f
 
 ```bash

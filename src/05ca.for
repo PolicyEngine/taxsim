@@ -1,4 +1,4 @@
-      subroutine catax77(d,c,statax,law)                                 
+      subroutine catax77(d,c,statax,law,eicok)
 
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
 c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
@@ -24,7 +24,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim
+      logical in,overlim,eicok
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -796,6 +796,7 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
       endif
       credit = noncr + rcred + chcr
 c 2015+ refundable California Earned Income Tax Credit(EITC)
+      eicok=.false.
       earncr = 0.d0
       young = 0.d0
       base=0d0
@@ -844,16 +845,16 @@ c 2020 FTB 3514 step 2 allows exactly $3,882. Ignore the .001
 c added to dividends when testing the limit for both credits.
           if(law.eq.2020)
      &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
-          if(overlim) earncr=0d0
+c Return the tests other than earnings and AGI for GSS I.
+c The 2020 table still pays $1 where the formula reaches zero.
+          eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
           if(law.eq.2020) then
-             if(d(3).eq.2d0) earncr=0d0
+             if(d(3).eq.2d0) eicok=.false.
              age=max(d(205),d(206))
-             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0) earncr=0d0
+             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0)
+     &          eicok=.false.
           endif
-c no CA eitc for separate return
-          if(sep.eq.2) earncr = 0.
-c no CA eitc for dependent returns
-          if(d(105).gt.0.d0) earncr = 0.
+          if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
          call caeic2(d,agi,law,eicagi)
@@ -1007,8 +1008,9 @@ c alt_po_pc        - 2nd phaseout ratio
       subroutine catax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical eicok
       if(law.le.2020) then
-         call catax77(d,c,statax,law)
+         call catax77(d,c,statax,law,eicok)
       else
          call catax21(d,c,statax,law)
       endif

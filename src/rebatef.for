@@ -23,7 +23,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       dimension d(255),q(255)
       common/newshr/f(255)
       common/calc/s(25)
-      logical wide,separate
+      logical wide,separate,in,eicok
 
       paid=0d0
       id=int(abs(d(6)))
@@ -62,9 +62,35 @@ c d(3) preserves separate status even with dependents.
       s(1)=q(159)
       s(2)=q(160)
 
+c Use whole-dollar earnings and AGI for the EIC income tests.
+c Rounding the continuous credit can lose the first or last
+c eligible dollar, or leave a residual at the cutoff.
+      earned=dnint(f(37))
+      eicy=max(earned,dnint(f(2)))
+      if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
+c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
+c Keep the other eiccr exclusions, including investment income.
+         if(separate.or.f(179).gt.dy(iy)) return
+         if(q(202).lt.0d0.or.q(197).lt.0d0) return
+         nkids=min(3,int(q(203)))
+         eiclim=amax(iy,nkids,int(q(7)))
+c The 2020 nonjoint 3+ entry in amax transposes two digits.
+         if(iy.eq.2020.and.nkids.eq.3.and.mst.ne.2) eiclim=50954d0
+         if(earned.lt.1d0.or.eicy.ge.eiclim) return
+c Count EIC children, independently of eicage's treatment of
+c adult dependents (#128). As in eicage, zero ages mean unknown.
+c Maryland waives the minimum age only (2018 Ch. 611).
+         if(q(203).eq.0d0.and.q(205)+q(206).gt.0d0) then
+            minage=25
+            if(id.eq.21) minage=0
+            if(.not.in(int(q(205)),minage,64).and.
+     &         (mst.ne.2.or..not.in(int(q(206)),minage,64))) return
+         endif
+      endif
+
       select case(id)
       case(5)
-         call catax77(q,f,xtax,iy)
+         call catax77(q,f,xtax,iy,eicok)
 c Golden State Stimulus I and II (WIC 8150 and 8150.2).
 c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
          gsep=1d0
@@ -72,7 +98,8 @@ c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
          ga=dnint(s(3))
          gl=75000d0/gsep
          gs1=0d0
-         if(.not.separate.and.s(10).gt.0d0) gs1=600d0
+c FTB 3514 (2020) includes $30,000 in every child-count column.
+         if(eicok.and.earned.ge.1d0.and.eicy.lt.30001d0) gs1=600d0
          gs2=0d0
          if(ga.ge.1d0.and.ga.le.gl.and.dnint(q(11)).le.gl) then
             if(gs1.eq.0d0) gs2=600d0
@@ -93,7 +120,6 @@ c Middle Class Tax Refund (FTB Bulletin 22.13), from October 2022.
 
       case(21)
 c Maryland RELIEF Act (2021 Ch. 39 sec. 6), 2019 state EIC.
-         if(eicmd19(q,f).le.0d0) return
          paid=300d0*r21
          if(wide) paid=500d0*r21
 
@@ -113,7 +139,6 @@ c section 152(c). NJ-1040 line 50 precedes refundable credits.
          fagi=dnint(100d0*f(2))/100d0
          if(iy.eq.2020) then
 c NM 2021 SB 1 sec. 2 requires the 2020 working families credit.
-            if(separate.or.f(59).le.0d0) return
             rlim=31200d0
             if(wide) rlim=39000d0
             if(fagi.le.rlim) paid=600d0*r21

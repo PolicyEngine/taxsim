@@ -400,7 +400,8 @@ c      endif
 c Child and dependent care credit
       chcrnref=0.d0
       chcrref=0.d0
-      if(law.eq.2020) then
+c NJ-1040 line 45. Assume spouses filing separately live together.
+      if(law.eq.2020.and.sep.eq.1) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
          y=dnint(100d0*taxinc)/100d0

@@ -2119,7 +2119,9 @@ c Taxpayer with two or more children
           wfcbfpo=min(c(37)*wfcrate,wfcmax(law,nkid))
           wfcbfpo=max(wfcbfpo,0d0)
           exc=max(c(2),c(37))
-          id7=int(d(7))
+c A dependent's return has d(7)=0; it gets no credit (d(105)
+c below), but the index must stay in range
+          id7=max(1,int(d(7)))
           exc=max(0.d0,exc-wfcspo(law,nkid,id7))
           earncr=max(0.d0,wfcbfpo-wfcporate*exc)
 

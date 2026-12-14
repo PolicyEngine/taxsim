@@ -581,22 +581,14 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
+      if(sepret.eq.2) ncccr=0
       if(lawyr.le.1981) then                                                    
         chmax=2000.*ncccr                                                       
       else                                                                      
         chmax=2400.*ncccr                                                       
       endif                                                                     
-      if(mstat.eq.2) then
-c Section 44A(e), later 21(d): use the lower earner's income.
-c d(17) includes both spouses. Charge each loss to its owner.
-         earnh = d(85)+d(17)-d(216)+d(211)+d(212)
-         earnw = d(86)+d(216)+d(214)+d(215)
-         chwage = max(0.d0,min(earnh,earnw))
-      else
-c d17 (above) adds business and professional income to d(17).
-         chwage = max(0.d0,d(11)+d17)
-      endif
+      chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 
       if(lawyr.ge.1982) then

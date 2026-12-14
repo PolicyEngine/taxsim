@@ -22,8 +22,9 @@ python3 tools/uninit_grid.py > build/uninit-grid.csv
 status=0
 for f in tests/cases/*.csv build/uninit-grid.csv; do
   build/taxsim < "$f" > build/out-default.csv
-  # Each case and grid here expects one output record per input row.
-  if [ "$(wc -l < "$f")" -ne "$(wc -l < build/out-default.csv)" ]; then
+  # One output record per input row; TAXSIM skips # comments and blanks.
+  rows=$(grep -v '^#' "$f" | grep -c '[^[:space:]]')
+  if [ "$rows" -ne "$(wc -l < build/out-default.csv)" ]; then
     echo "ROW COUNT: $(basename "$f") lost or gained records"
     exit 1
   fi

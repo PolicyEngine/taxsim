@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,psemp,nonprop,intrec,stcg,otherprop,ui,idtl
+# Maryland (21) and New Mexico (32) 2020 use rebatef.for's table EIC. Single, three children:
+# the completed phase-out is $50,954 (Rev. Proc. 2019-44), now read from amax, not a hand override.
+1,2020,21,1,30,0,3,8,9,10,50900,0,0,0,0,0,0,2
+2,2020,21,1,30,0,3,8,9,10,50925,0,0,0,0,0,0,2
+3,2020,21,1,30,0,3,8,9,10,50953,0,0,0,0,0,0,2
+4,2020,21,1,30,0,3,8,9,10,50954,0,0,0,0,0,0,2
+5,2020,32,1,30,0,3,8,9,10,50925,0,0,0,0,0,0,2
+6,2020,32,1,30,0,3,8,9,10,50953,0,0,0,0,0,0,2
+7,2020,32,1,30,0,3,8,9,10,50954,0,0,0,0,0,0,2

@@ -3,6 +3,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
+      double precision idbasic
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -246,27 +247,11 @@ c Standard deduction
       elseif(in(law,2008,2009)) then 
             stded = stded + min(500.*d(7),d(51)) 
       elseif(in(law,2010,2024)) then
-c worksheet is unclear. line 2 is not used.
-c line 4 is undocumented for non-dependent taxpayers
-         if(mst.eq.4) then
-            x1=stda(2,law)
-         elseif(law.ge.2018.and.d(105).gt.0d0) then
-c Form 40 dependent worksheet uses the single cap even with d(7)=0.
-            x1=stda(1,law)
+         basic=idbasic(d,c,law,stda(1,law))
+         if(mst.eq.2) then
+            stded=basic+stda(6,law)*(d(9)+d(10))
          else
-            x1=stda(1,law)*d(7)
-         endif
-         x2=-1
-         x3=max(stda(5,law),c(211)+stda(4,law))
-         if(d(105).gt.0d0) then 
-            x4=min(x1,x3)
-         else
-            x4=x1
-         endif
-         if(mst.eq.2) then 
-            stded=x4+stda(6,law)*(d(9)+d(10))
-         else
-            stded=x4+stda(7,law)*(d(9)+d(10))
+            stded=basic+stda(7,law)*(d(9)+d(10))
          endif
       else
          stded=c(3)
@@ -443,6 +428,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
+      double precision idbasic
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -499,7 +485,7 @@ c 2023-5 values guessed
      2 12950,19400,750,400,1150,1400,1750,
      3 13850,20800,850,400,1250,1500,1850,
      4 14600,21900,850,450,1300,1550,1950,
-     5 15000,22500,900,450,1350,1600,2000/
+     5 15750,22500,900,450,1350,1600,2000/
 
 c  XYZ rate tables                                                              
 c use single rate rate schedule from The TaxBook
@@ -550,28 +536,14 @@ c Deductions
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
       xitded = max(0.d0,usitded-sitax)
 
-c Standard deduction 
-c       worksheet is unclear. line 2 is not used.
-c line 4 is undocumented for non-dependent taxpayers
+c Filing follows the state year's basic deduction even when
+c forced federal itemization sets c(3) to zero.
+      basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.4) then
-            x1=stda(2,law)
-         elseif(d(105).gt.0d0) then
-            x1=stda(1,law)
+         if(mst.eq.2) then
+            stded=basic+stda(6,law)*(d(9)+d(10))
          else
-            x1=stda(1,law)*d(7)
-         endif
-         x2=-1
-         x3=max(stda(5,law),c(211)+stda(4,law))
-         if(d(105).gt.0d0) then
-            x4=min(x1,x3)
-         else
-            x4=x1
-         endif
-         if(mst.eq.2) then 
-            stded=x4+stda(6,law)*(d(9)+d(10))
-         else
-            stded=x4+stda(7,law)*(d(9)+d(10))
+            stded=basic+stda(7,law)*(d(9)+d(10))
          endif
       else
          stded=c(3)
@@ -650,7 +622,7 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(idmustfile(d,law,stded,gy.gt.xlim)) bfund=10d0
+         if(idmustfile(d,law,basic,gy.gt.xlim)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -658,28 +630,48 @@ c Permanent Building Fund
       return                                                                    
       end                                                                       
 
-      logical function idmustfile(d,law,stded,fallback)
+      double precision function idbasic(d,c,law,stda)
+c Form 40 standard deduction worksheet before age and blindness.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),stda(7)
+      if(d(2).eq.4d0) then
+         idbasic=stda(2)
+      elseif(law.ge.2018.and.d(105).gt.0d0) then
+c Dependents use the single cap even with d(7)=0. The Form 1040
+c worksheet subtracts the deductible half of self-employment tax.
+         earned=c(211)-.5d0*c(175)
+         idbasic=min(stda(1),max(stda(5),earned+stda(4)))
+      else
+         idbasic=stda(1)*d(7)
+      endif
+      return
+      end
+
+      logical function idmustfile(d,law,basic,fallback)
 c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
 c for singles under 65 with only wages and taxable interest.
       implicit double precision(a-h,o-z)
       dimension d(255)
+      common/xcom/x(55)
       logical fallback
       idmustfile=fallback
       if(law.lt.2018.or.law.gt.2025) return
       if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
-      if(min(d(11),d(14)).lt.0d0) return
-c taxsim.for adds .001 to dividends even when there are none.
-      if(d(12).ne.0.001d0) return
-      if(any(d(17:24).ne.0d0).or.any(d(211:216).ne.0d0)) return
-      if(any(d((/41,68,70,72,79,82,91/)).ne.0d0)) return
+c Choose the chart from the original row, then test this pass's income.
+      if(min(x(11)+x(12),x(14)).lt.0d0) return
+      if(x(13).ne.0d0.or.any(x(15:20).ne.0d0)) return
+      if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
+      if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
 
 c The dependent tests reduce to gross income above the worksheet
 c deduction. Other singles must file at the threshold itself.
-      gross=d(11)+d(14)
+c Remove the .001 dividend offset added by taxsim.for.
+      gross=d(11)+d(14)+(d(12)-.001d0)+d(17)+d(20)+d(21)
+     &     +d(68)+d(70)+d(79)+d(82)
       if(d(105).gt.0d0) then
-         idmustfile=gross.gt.stded
+         idmustfile=gross.gt.basic
       else
-         idmustfile=gross.ge.stded
+         idmustfile=gross.ge.basic
       endif
       return
       end

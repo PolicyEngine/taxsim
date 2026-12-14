@@ -17,6 +17,8 @@
       "ny-inflation-refund-paid.csv": [505, 506],
       "ok-dependent-itemize.csv": [1, 2, 3, 4, 5, 6, 7, 8],
       "ok-dependent-standard-deduction.csv": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63],
+      "va-dependents-rebates.csv": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 48, 53, 54, 55, 56],
+      "va-rebate-projection.csv": [1, 2],
       "wv-earned-income-exclusion.csv": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27]
     }
   }

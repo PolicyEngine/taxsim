@@ -32,6 +32,7 @@ class SplitTest(unittest.TestCase):
         else:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(error, result.stderr)
+        return result
 
     def test_map_matches_src(self):
         sys.path.insert(0, str(ROOT / "tools"))
@@ -42,7 +43,7 @@ class SplitTest(unittest.TestCase):
             with f.open("rb") as source:
                 for _, name in unit_headers(source):
                     found[name] = f.name
-        mapped = read_map()
+        mapped = {name: filename for name, (filename, _) in read_map().items()}
         add = [f"{u}\t{f}" for u, f in sorted(found.items()) if mapped.get(u) != f]
         remove = [f"{u}\t{f}" for u, f in sorted(mapped.items()) if found.get(u) != f]
         if add or remove:
@@ -176,6 +177,27 @@ class SplitTest(unittest.TestCase):
                 self.split(destination, error)
                 self.assertFalse(destination.exists())
                 self.assertEqual(self.mapping.read_bytes(), mapping)
+
+    def test_map_errors_include_row_numbers(self):
+        self.source.write_bytes(b"      subroutine a\n      end\n")
+        destination = self.work / "out"
+        self.mapping.write_bytes(b"a\ta.for\nb\tb.for\nc\tc.for\n")
+        result = self.split(destination, "units.tsv:2: mapped unit missing from input: b")
+        self.assertIn("units.tsv:3: mapped unit missing from input: c", result.stderr)
+        self.mapping.write_bytes(b"a\ta.for\nb\t\xff.for\n")
+        self.split(destination, "units.tsv:2: invalid UTF-8")
+        self.assertFalse(destination.exists())
+
+    def test_failed_writes_leave_no_output(self):
+        self.source.write_bytes(
+            b"      subroutine a\n      end\n      subroutine b\n      end\n"
+        )
+        destination = self.work / "out"
+        for filename in ("A.for", "x" * 256 + ".for"):
+            with self.subTest(filename=filename):
+                self.mapping.write_text(f"a\ta.for\nb\t{filename}\n")
+                self.split(destination, filename)
+                self.assertFalse(destination.exists())
 
     def test_existing_directory(self):
         self.mapping.write_text("test\ttest.for\n")

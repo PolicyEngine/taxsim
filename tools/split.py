@@ -21,7 +21,12 @@ END = re.compile(rb"end(?:(?:program|blockdata|subroutine|function)\w*)?")
 
 def read_map():
     owners = {}
-    for number, row in enumerate(MAP.read_text().splitlines(), 1):
+    filenames = {}
+    for number, raw in enumerate(MAP.read_bytes().splitlines(), 1):
+        try:
+            row = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{MAP}:{number}: invalid UTF-8") from error
         match = re.fullmatch(r"(\w+)\t([\w-]+\.for)", row)
         if not match:
             raise ValueError(f"{MAP}:{number}: expected a unit, a tab and a .for filename")
@@ -29,7 +34,10 @@ def read_map():
         name = name.lower()
         if name in owners:
             raise ValueError(f"{MAP}:{number}: duplicate mapping for {name}")
-        owners[name] = filename
+        other = filenames.setdefault(filename.casefold(), filename)
+        if other != filename:
+            raise ValueError(f"{MAP}:{number}: {filename} conflicts with {other}")
+        owners[name] = filename, number
     return owners
 
 
@@ -119,17 +127,38 @@ def split(lines, owners):
                 start -= 1
         starts.append((name, start))
 
-    missing = owners.keys() - seen.keys()
+    missing = [
+        f"{MAP}:{row}: mapped unit missing from input: {name}"
+        for name, (_, row) in owners.items() if name not in seen
+    ]
     if missing:
-        raise ValueError("mapped units missing from input: " + ", ".join(sorted(missing)))
+        raise ValueError("\n".join(missing))
     if not starts:
         raise ValueError("no program units found in input")
 
     files = defaultdict(list)
     for i, (name, start) in enumerate(starts):
         end = starts[i + 1][1] if i + 1 < len(starts) else len(lines)
-        files[owners[name]].extend(lines[start:end])
+        filename, _ = owners[name]
+        files[filename].extend(lines[start:end])
     return files
+
+
+def write_files(destination, files):
+    # An existing directory must never enter the cleanup path.
+    destination.mkdir(parents=True)
+    created = []
+    try:
+        for filename, lines in files.items():
+            path = destination / filename
+            with path.open("xb") as out:
+                created.append(path)
+                out.writelines(lines)
+    except BaseException:
+        for path in created:
+            path.unlink()
+        destination.rmdir()
+        raise
 
 
 def main():
@@ -141,10 +170,7 @@ def main():
         owners = read_map()
         with args.source.open("rb") as source:
             files = split(source.readlines(), owners)
-        args.destination.mkdir(parents=True)
-        for filename, lines in files.items():
-            with (args.destination / filename).open("xb") as out:
-                out.writelines(lines)
+        write_files(args.destination, files)
     except FileExistsError as error:
         parser.error(f"{error.filename} already exists. Choose a new directory.")
     except (OSError, ValueError) as error:

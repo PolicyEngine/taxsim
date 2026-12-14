@@ -72,9 +72,14 @@ unknown units. Rejoin the candidate files and compare the bytes with the
 returned file. Split again, compare the two directories and review the changes
 state by state before replacing `src/`. Then build and run the tests.
 
+A file from Dan's own source can hold routines that the published `taxsim.f`
+never contained and `src/` doesn't have. The splitter stops on each one. Add a
+row for it by hand, or remove the routine if TAXSIM doesn't call it.
+
 ## Changing the code
 
-1. Change the files in `src/`.
+1. Change the files in `src/`. A new subroutine or function needs a row in
+   `tools/units.tsv`: its name, a tab and the file it is in. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
 

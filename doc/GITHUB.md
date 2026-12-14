@@ -31,6 +31,8 @@ git pull
 git switch -c fix-ny-2026-rates
 
 # 3. Edit the files in src/  (for example src/33ny.for)
+#    A new subroutine or function also needs a row in tools/units.tsv:
+#    its name, a tab and the file it is in. CI fails without it.
 
 # 4. Build and test
 tools/build.sh            # makes build/taxsim

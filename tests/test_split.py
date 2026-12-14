@@ -33,6 +33,26 @@ class SplitTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(error, result.stderr)
 
+    def test_map_matches_src(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from split import UNIT, read_map
+
+        found = {}
+        for f in sorted((ROOT / "src").glob("*.for")):
+            for line in f.read_bytes().splitlines():
+                match = UNIT.match(line)
+                if match:
+                    found[match[1].decode("ascii").lower()] = f.name
+        mapped = read_map()
+        add = [f"{u}\t{f}" for u, f in sorted(found.items()) if mapped.get(u) != f]
+        remove = [f"{u}\t{f}" for u, f in sorted(mapped.items()) if found.get(u) != f]
+        if add or remove:
+            self.fail(
+                "tools/units.tsv doesn't match src/.\n"
+                + "".join(f"  add:    {row}\n" for row in add)
+                + "".join(f"  remove: {row}\n" for row in remove)
+            )
+
     def test_round_trip(self):
         original = ROOT / "src"
         mapping = (ROOT / "tools/units.tsv").read_bytes()

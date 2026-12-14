@@ -617,9 +617,8 @@ c income limit. Why is pmax(2,*) not used?
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc
-      namelist/co06/ssagit,ssagis,iaget,iages,agimod,
-     & subtrt,subtrs,subtr,fedtax
-     & ,addback,taxinc1,taxinc,exc,shcmax,shcpo
+      namelist/co06/agimod,subtrt,subtrs,subtr,fedtax,
+     & addback,taxinc1,taxinc,exc,shcmax,shcpo
 c     & ,earncr,chcr,ctc,strbt,propcr,fuelcr,foodcr,itc,encr
 c     & ,taborcr
 c     & ,shcred
@@ -813,6 +812,8 @@ c no credit in 2023
             shcpo=0
          endif   
       else
+         exc=0
+         shcmax=0
          shcred=0
          shcpo=0
       endif
@@ -848,6 +849,10 @@ c Colorado Child Care Credit 1996+ refundable
             x8=c(53)
             x9=.5*x8
             chcr=x9
+            if(extnd(30).eq.106) then
+               write(*,*)'x8',x8
+               write(*,*)'x9',x9
+            endif
          endif
          if(x4.le.25000.1.and.x6.le.0) then
             x10=.25
@@ -855,8 +860,6 @@ c Colorado Child Care Credit 1996+ refundable
             x12=min(x11,min(2d0,d(207))*500)
             chcr=x12
             if(extnd(30).eq.106) then
-               write(*,*)'x8',x8
-               write(*,*)'x9',x9 
                write(*,*)'x11',x11
                write(*,*)'x12',x12  
             endif
@@ -926,10 +929,12 @@ c older child credit is fixed ratio of younger child credit.
             ctc=fatreg+fat5+fat616
             if(extnd(30).eq.106) then 
                write(0,*)'x2',n6
-               write(0,*)'x3',int(fatregpc),int(agi),int(agictc)
-               write(0,*)'x4',int(fatreg)
-               write(0,*)'x6',int(fat5pc),int(agix)
-               write(0,*)'x7',int(fat5)
+               if(n6.gt.0) then
+                  write(0,*)'x3',int(fatregpc),int(agi),int(agictc)
+                  write(0,*)'x4',int(fatreg)
+                  write(0,*)'x6',int(fat5pc),int(agictc)
+                  write(0,*)'x7',int(fat5)
+               endif
                write(0,*)'x8',n16
                write(0,*)'x9',int(fat616pc)
                write(0,*)'x10',int(fat616)

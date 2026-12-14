@@ -353,10 +353,11 @@ c     Credits
       stref=0.                                                                     
       chcr = 0.                                                                 
       if(law.le.1986) then                                                      
-        ag=max(0.0d0,agi)                                                       
-        foody=(ag/(d(7)+d(8)))                                            
-        mst = int(d(2))                                                      
-        if(law.le.1979) then                                                    
+        mst = int(d(2))
+c Colorado HB 1082 (1977) bases the food credit on income per
+c exemption. A return with no exemptions gets no credit.
+        if(law.le.1979.and.d(7)+d(8).gt.0d0) then
+          foody=max(0d0,agi)/(d(7)+d(8))
           foodcr=(d(7)+d(8))*nint(tablki(crtab,3,foody,d)*             
      &     aif(law))                                                            
           if(law.ge.1978) then                                                  

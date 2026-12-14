@@ -58,10 +58,49 @@ def num(r, k):
         return float("nan")
 
 
+def check_state_year(exe):
+    # Rejections have no CSV row to snapshot. Check them both as the first
+    # request and after a successful Michigan calculation.
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,statefip,opt1,opt1v\n"
+    michigan = "1,2021,23,1,40,0,2,0,0,0\n"
+    for request in (
+        "2,1976,5,0,40,90000,2,0,0,0",
+        "2,1976,-1,0,40,90000,2,0,0,0",
+        "2,1976,0,0,40,90000,2,6,0,0",
+        "2,1976,5,1,40,90000,2,0,51,4",
+        "2,1976,5,1,40,90000,2,0,91,0.5",
+        "2,1976,5,1,40,90000,2,0,0,0",
+    ):
+        for previous in ("", michigan):
+            batch = header + previous + request + "\n"
+            result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+            if (
+                result.returncode != 1
+                or "State tax calculator available 1977+ only" not in result.stdout
+                or set(rows(result.stdout)) != ({"1"} if previous else set())
+            ):
+                sys.exit(f"Expected a pre-1977 state rejection for:\n{batch}"
+                         f"{result.stdout}{result.stderr}")
+
+
+def check_verbose(exe):
+    # idtl=5 ends the run and prints a report instead of a CSV row.
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
+    michigan = "1,2021,23,1,40,0,2,56\n"
+    for mstat in (0, 1):
+        request = f"2,2024,5,{mstat},40,90000,5,0\n"
+        alone = subprocess.check_output([exe], input=header + request, text=True)
+        after = subprocess.check_output([exe], input=header + michigan + request, text=True)
+        if "Basic Output" not in alone or not after.endswith(alone):
+            sys.exit(f"Verbose report changed after Michigan for {request}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
+    check_state_year(exe)
+    check_verbose(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

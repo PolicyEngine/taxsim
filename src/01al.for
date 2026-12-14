@@ -254,6 +254,16 @@ c deduction for solar energy credit; non-refundable
       taxbc=statax
       statax=max(0.0d0,statax-solcrd)
       credit = solcrd                                                           
+
+c Act 2023-511, sec. 2: refundable grocery tax rebate paid in 2023.
+c Assume a timely 2021 resident return and use this record's filing
+c and dependent status as proxies for 2021.
+      rebate=0d0
+      if(d(105).eq.0d0) then
+         rbamt=merge(300d0,150d0,mst.eq.2)
+         rebate=rebatef(rbamt,law,2021,2023)
+      endif
+      statax=statax-rebate
       return                                                                    
       end                                                                       
       double precision function alosslim(x,xlim)

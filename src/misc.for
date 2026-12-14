@@ -564,27 +564,32 @@ c Indicator for EIC Phase-out
       endif
 
 c Modify AGI for losses.
-c Modified AGI (32(c)(5)) ends after 2001: EGTRRA sec. 303(d) and
-c 303(i) use AGI from 2002, so no loss add-backs from 2002.
-      modagi = c(2)          
-      if(law.le.2001) then                                                     
-         if(c(6).lt.0.) then 
-            modagi = modagi - c(6)          
+c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
+c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
+      modagi = c(2)
+      if(in(law,1996,2001)) then
+         if(c(6).lt.0.) then
+            modagi = modagi - c(6)
          endif
-      endif
-c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
-      if(in(law,1997,2001)) then           
-         if(c(8).lt.0.) then 
-            modagi = modagi - c(8)
+c Schedule E losses from estates, trusts and nonbusiness rents and
+c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
+c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
+c are business losses, at the percentage below.
+         sche = c(8)
+         if(int(extnd(86)).eq.0) sche = c(8) - d(213)
+         if(sche.lt.0.) then
+            modagi = modagi - sche
          endif
-      endif
-      semp = c(219)+c(220)
-      if(semp.lt.0) then 
-         if(law.eq.1997) then 
-            modagi = modagi - .5*semp                   
-         elseif(in(law,1997,2001)) then                          
-            modagi = modagi - .75*semp                                                
-         endif
+c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
+c computed separately for sole proprietorships (signed SE income, as
+c in law87; sstax drops losses from c(219) and c(220)) and for other
+c businesses (32(c)(5)(B)(iv)).
+         blpct = .75d0
+         if(law.le.1997) blpct = .5d0
+         semp = d(17)+d(211)+d(214)+d(212)+d(215)
+         if(semp.lt.0) modagi = modagi - blpct*semp
+         if(int(extnd(86)).eq.0.and.d(213).lt.0)
+     &      modagi = modagi - blpct*d(213)
       endif
 
 c EITC parameters     
@@ -624,11 +629,13 @@ c      earncr=max(0d0,earncr)
       if(d(202).lt.0.or.d(197).lt.0.)   earncr = 0.
       if(d(105).gt.0.and.law.ge.1991) earncr = 0.
       if(sepret.eq.2.and.law.ne.2021) earncr = 0.
-c Disqualified Income for years 1997+                                           
-      if(law.ge.1996) then 
-         disqy=modagi-earny-d(82)-d(20)-d(72)-c(79)+c(213)
-         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
-     &         max(0d0,c(6))+max(0d0,c(8))
+c Like pprofinc and sprofinc, pbusinc and sbusinc are active
+c earnings excluded from disqualified income under 26 USC 32(i)(2).
+c Schedule E income c(8) already includes scorp (d(213)), so it isn't
+c added again (whether active S corporation income counts at all is
+c #161).
+      if(law.ge.1996) then
+         disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
       if(disqy.gt.dylim) then

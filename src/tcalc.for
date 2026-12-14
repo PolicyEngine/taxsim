@@ -11,10 +11,11 @@
       common/data51/d51
       logical xitem,specitem
       namelist/tcalcnml/tax,taxstd,specitem
-      if(d(2).eq.0.) return
+c nlaw has refreshed c even when no state calculation runs.
+      st=0
       specitem=.false.
+      if(d(2).eq.0.) return
 
-         
       i51=int(extnd(51))
       d51=d(51)
 

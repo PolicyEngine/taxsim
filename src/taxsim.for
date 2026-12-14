@@ -19,6 +19,7 @@ cftp  character(len=64) arg
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
       common/comexe/isexe,agevars,depvars,ispuf
       common/nrecc/nrec
@@ -27,6 +28,7 @@ cftp  character(len=64) arg
       common/comold/d(255)
       common/dindiv/data(255)
       common/xcom/x(nx)
+      double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -55,7 +57,6 @@ c2     continue
       endif
       data(3) = 1.d0
       data(96) = -1.d0
-      mtr = 85
       if(isexe) call begin(line,list,nuse,nx,vars,dnames)
       if(agevars.and.depvars) then 
          write(*,*)'TAXSIM: Do not specify age1... and depNN'
@@ -64,6 +65,7 @@ c2     continue
          stop
       endif
 c      call getparm
+      run_extnd = extnd
 100   continue
 c If data is http web form, skip reading values
 c      if(x(1).lt.0)then
@@ -75,8 +77,10 @@ c      endif
       if(list(1).gt.0.and.isexe) then
         call getline(line,iend)
         if(iend) goto 999
-        x=0d0
-        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
+        csvrow=0d0
+        read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
+c Keep the ignored column slot out of /xcom/.
+        x=csvrow(1:nx)
       endif
       data(255) = 1.
       data(100) = x(1)
@@ -207,6 +211,9 @@ c Head of Household
       data(212) = x(30)
       data(214) = x(31)
       data(215) = x(32)
+c Restore run defaults before applying this row's options, including
+c any settings that option 30 changed on the preceding row.
+      extnd = run_extnd
       if(x(39).gt.0) extnd(int(x(39)))=x(40)
       if(x(41).gt.0) extnd(int(x(41)))=x(42)
 c uncomment this for production, include for mrh testing
@@ -225,7 +232,6 @@ c set up for comparison to PSL or TaxAct
       endif
 c      if(extnd(51).eq.3) data(4)=-3d0
       if(extnd(89).gt.0) then 
-        data(6) = 0.d0
         data(211) = x(3)
         data(212) = x(23)
         data(160) = 0.d0
@@ -243,6 +249,12 @@ c Each row without mtr gets the default, 85 (wages)
      &          + data(215) + data(212)) + data( 17) + data(79) 
      &          + max(data(68)+data(70),0.d0)
       call check(lawyr,idtl,mtr,x,nx,data,vars)
+
+c The preliminary federal result stands when tcalc skips a record.
+c Start without the preceding state or its tax deduction.
+c The state loop below assigns the requested state from x.
+      data(6) = 0.d0
+      data(50) = 0.d0
 
 c FICA tax and rate
 
@@ -386,10 +398,10 @@ c           return
       write(*,*)'TAXSIM:Insufficient values in record ' 
      & ,nrec+1
       if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
-     & ,'but',i,'were found. At or near record ',x(1)
+     & ,'but',i,'were found. At or near record ',csvrow(1)
       write(*,*) 'TAXSIM:Last good read was record ',data(100),
      & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
-      write(*,*) (x(ii),ii=1,nuse)
+      write(*,*) (csvrow(ii),ii=1,nuse)
       endif
 993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
       write(*,*)'TAXSIM:Record:','"',trim(line),'"'

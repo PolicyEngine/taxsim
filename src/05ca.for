@@ -20,7 +20,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
      &tab12(2,9),ts12(8),th12(8)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
-     &lowcr,noncr,line5da,line5ea
+     &lowcr,noncr
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
@@ -355,8 +355,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
           endif                                                                 
         endif                                                                   
         agi = agi+addit-subtra                                                  
-c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))                          
-        xitded=max(0.d0,c(30)-d(50)+d(27))                          
+        xitded=caitem(d,c,law)
         if(mst.eq.1.or.sep.eq.2) then                                           
           phaded=100000.                                                        
           if(law.ge.1992) phaded=100000.*aifded(law)                            
@@ -376,13 +375,6 @@ c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))
         if(law.ge.1991.and.c(2).gt.phaded) then                            
           reduce = min(.8*xitded,.06d0*(c(2)-phaded))
           xitded = xitded-reduce                                                
-        endif     
-c Schedule CA (540), Part II, line 5e, column C. Keep cents
-c as the state tax feeds back into the next deduction pass.
-        if(c(201).gt.0d0) then 
-           line5da=d(50)+d(51)+d(54)
-           line5ea=min(10000d0,line5da)
-           xitded=xitded+max(0d0,line5da-line5ea)
         endif     
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -797,7 +789,13 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
       else if (law.ge.2011) then                                                
          statax = max(0.d0,statax - chcr)                                       
       endif
-      credit = noncr + rcred + chcr
+c Form 540 lines 31-33 and 47-48. Limit reported nonrefundable
+c credits to tax before credits. Care was refundable in 2000-10.
+      if(in(law,2000,2010)) then
+         credit=min(taxbc,noncr+rcred)+chcr
+      else
+         credit=min(taxbc,noncr+rcred+chcr)
+      endif
 c 2015+ refundable California Earned Income Tax Credit(EITC)
       eicok=.false.
       earncr = 0.d0
@@ -877,7 +875,6 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
 c Mental Health Services Tax 
       amhs=0d0
       if(law.ge.2005) amhs=max(0d0,taxinc-1d6)*.01
-      credit=min(statax,credit)
       statax = statax - earncr - young+amhs 
       credit = credit + earncr + young
       return                                                                    
@@ -1018,6 +1015,20 @@ c alt_po_pc        - 2nd phaseout ratio
          call catax21(d,c,statax,law)
       endif
       return
+      end
+
+      double precision function caitem(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+c Schedule CA (540) Part II, 2018 onward. Combine 5a column B
+c and 5e column C before the line 29 worksheet. Replace federal
+c Schedule A line 5e in c(30) with both property taxes. c(215)
+c already reflects the separate-return cap and the 2025 limits.
+      if(law.ge.2018) then
+         caitem=max(0d0,c(30)-c(215)+d(51)+d(54)+d(27))
+      else
+         caitem=max(0d0,c(30)-d(50)+d(27))
+      endif
       end
 
       subroutine catax21(d,c,statax,law)                                 
@@ -1206,7 +1217,7 @@ c
 c Social Security Benefits are not taxable in California                        
       subtra = d(22)+c(78)+c(79)                                 
       agi = agi+addit-subtra                                                  
-      xitded=max(0.d0,c(30)-d(50)+d(27))                     
+      xitded=caitem(d,c,law)
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
       else if(mst.eq.4.or.mst.eq.7) then                                      
@@ -1218,9 +1229,6 @@ c Social Security Benefits are not taxable in California
          reduce = min(.8*xitded,.06d0*(c(2)-phaded))
          xitded = xitded-reduce                                               
       endif     
-c CA doesn't limit SALT deduction. Part II Schedule CA
-c yes it does
-c      xitded=xitded+c(201)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
       if(mst.eq.4) then                                           
@@ -1367,7 +1375,8 @@ c 1998 -- a credit is back
 
 c 2011+ the child and dependent care expense credit is nonrefundable.           
       statax = max(0.d0,statax - chcr)     
-      credit = noncr + rcred + chcr
+c Form 540 lines 31-33 and 47-48, before refundable credits.
+      credit=min(taxbc,noncr+rcred+chcr)
 c 2015+ refundable California Earned Income Tax Credit(EITC)
       earncr = 0.d0
       young = 0.d0
@@ -1443,7 +1452,6 @@ c exceed the limit
 
 c Mental Health Services Tax 
       amhs=max(0d0,taxinc-1d6)*.01
-      credit=min(statax,credit)
       statax = statax - earncr - young+amhs
       credit = credit + earncr + young+amhs
       if(int(extnd(30)).eq.105) write(*,ca05)

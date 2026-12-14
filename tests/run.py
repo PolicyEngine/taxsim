@@ -740,6 +740,35 @@ def check_verbose(exe):
         sys.exit(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
+def check_ca_deductions(results):
+    # 2019 Schedule CA Part II, lines 5a, 5e and 28-30. With no property
+    # tax the only item left is mortgage interest. Form 540 Schedule X
+    # and line 32 give $122 - 20 * $6 = $2 of exemption credit.
+    # 59331 takes $4,537 standard. $2,545.91 + .093 * (245463 - 57824)
+    # less $2 = $19,994.34. TAXSIM indexes brackets and smooths line 32.
+    # 1 loses min(.8 * 10000, .06 * (250000 - 200534)) = $2,967.96.
+    # $2,545.91 + .093 * (242967.96 - 57824) less $2 = $19,762.30.
+    checks = {
+        "59331": dict(v34=4537, v35=0, v36=245463),
+        "1": dict(v35=7032.04, v36=242967.96),
+        # Option 30 isolates property tax. MFS caps are $5k and $20k.
+        "2": dict(v17=15000, v35=18000),
+        "5": dict(v17=20000, v35=25000),
+        "3": dict(v35=5000),     # 2020, 80% of $25,000 is phased out.
+        "4": dict(v35=7737.28),  # 2021, $10,000 - .06 * (250000 - 212288).
+        # Form 540 lines 31-33. In 2020 $124 + $383 applies in full.
+        # In 2024 the $610 exemption exceeds tax. 2010 care is refundable.
+        "52019": dict(v40=507, siitax=130.22),
+        "6": dict(v40=num(results["6"], "staxbc"), siitax=0),
+        "7": dict(v40=num(results["7"], "staxbc") + 525, siitax=-525),
+    }
+    for row, fields in checks.items():
+        for field, expected in fields.items():
+            actual = num(results[row], field)
+            if actual != expected:
+                sys.exit(f"California row {row} {field}: expected {expected}, got {actual}")
+
+
 def check_ptc(exe, case):
     """Check PTC MAGI, credit and rates omitted from the CSV."""
     with open(case) as f:
@@ -897,6 +926,8 @@ def main():
         if name == "ptc-magi-transfers.csv":
             check_ptc(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
+        if name == "ca-deduction-order.csv":
+            check_ca_deductions(rows(out))
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:
             open(exp_path, "w").write(out)

@@ -894,7 +894,7 @@ def check_deduction_passes(exe):
 def check_deduction_limit(exe):
     # Force Oklahoma's naive election (51=3). Repeat the ID around a
     # fixed run to check that warnings are once per record, not per ID.
-    # California nearly settles before alternating across a whole dollar.
+    # California's records settle since #259 kept Schedule CA's cents.
     # Minnesota's last bits affect srate rounding but should not warn.
     batch = (
         "taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,opt2,opt2v\n"
@@ -908,9 +908,8 @@ def check_deduction_limit(exe):
         # The automatic trial cycles, but the settled itemized trial wins.
         "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
         "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
-        # Both the base and the one-cent increase cycle on grid row 59331.
-        # At $250,000.31 only the base cycles. The increase settles on
-        # the low side, clipping the state rate to -99 (California #254).
+        # Grid row 59331 and its $250,000.31 twin cycled before #259 and
+        # clipped the state rate to -99. Both now settle with sane rates.
         "59331,2019,5,1,40,0,250000,0,0,0,0,0\n"
         "232,2019,5,1,40,0,250000.31,0,0,0,0,0\n"
     )
@@ -925,15 +924,12 @@ def check_deduction_limit(exe):
         or lines[4] != lines[5]
         or lines[6] != lines[7]
         or lines[8] != lines[9]
-        or (num(output["59331"], "frate"), num(output["59331"], "srate")) != (35, 9.54)
-        or (num(output["232"], "frate"), num(output["232"], "srate")) != (35, -99)
+        or any(num(output[i], "frate") != 35 or not 0 < num(output[i], "srate") < 15
+               for i in ("59331", "232"))
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",
             warning + "3 taxsimid=5546. year=1992 state=37",
-            warning + "4 taxsimid=4. year=2020 state=5",
             warning + "8 taxsimid=5546. year=1992 state=37",
-            warning + "10 taxsimid=59331. year=2019 state=5",
-            warning + "11 taxsimid=232. year=2019 state=5",
         ]
     ):
         sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")

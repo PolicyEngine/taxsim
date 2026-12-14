@@ -188,4 +188,5 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
-one job attaches all three to a GitHub Release after all builds and Linux tests pass.
+one job attaches all three to a GitHub Release after the three builds, the Linux
+tests and the bounds check pass.

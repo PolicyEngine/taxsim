@@ -80,3 +80,9 @@ taxsimid,year,state,mstat,page,sage,pwages,depx,age1,idtl,opt1,opt1v
 70,2025,6,1,65,0,233001,0,0,2,88,1
 71,2025,6,1,65,0,299000,0,0,2,88,1
 72,2025,6,1,65,0,299001,0,0,2,88,1
+# DR 0104CR p. 1 rounds to whole dollars before counting $500 bands.
+# Separate filer with an adult dependent. Housing is $400/$396.
+73,2024,6,6,65,0,25499.49,1,30,2,88,1
+74,2024,6,6,65,0,25499.50,1,30,2,88,1
+75,2024,6,6,65,0,25499,1,30,2,88,1
+76,2024,6,6,65,0,25500,1,30,2,88,1

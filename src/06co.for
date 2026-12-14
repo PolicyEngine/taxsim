@@ -442,7 +442,7 @@ c        stref = 800d0
       else
         stref = 0d0
       endif                                                                     
-      strbt = stref*d(7)
+      if(stref.gt.0d0) strbt=stref*ncotabor(d,c,law,taxinc,altax)
 
 c 1999-2001 Colorado Child Tax Credit                                           
 c child credit only for children under age 5                                    
@@ -599,7 +599,45 @@ c      endif
       return
       end
 
-      subroutine cotax22(d,c,statax,law)                                  
+      integer function ncotabor(d,c,law,taxinc,altax)
+c CRS 39-22-120, 39-22-2003(1),(3) and 39-22-2005 (2023).
+c Assume full-year Colorado residents filing on time. TAXSIM has
+c no withholding or estimated payments (1997), so assume no claim
+c for a refund of those payments. Wages alone do not establish one.
+      implicit none
+      integer law
+      double precision d(255),c(255),taxinc,altax,gross,cutoff,exem
+      logical required
+c Section 39-22-104 regular tax starts above $10 in the DR 0104
+c tables. Both joint filers share this liability before credits.
+      required=anint(taxinc).gt.10d0
+      if(law.le.2000) then
+c Before HB 01-1001, mandatory filing also qualified (39-22-601).
+c This included liability for any Colorado income tax, even AMT.
+         required=required.or.anint(altax).gt.0d0
+c Use federal total income before losses as a proxy for gross income
+c and Form 1040 filing charts A and B. c(177) is the standard
+c deduction before itemizing, already limited for dependent returns.
+         gross=anint(c(65)-min(0d0,c(6))-min(0d0,c(8))
+     &        -min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)))
+         if(d(105).gt.0d0) then
+            required=required.or.gross.gt.anint(c(177))
+         else
+            cutoff=c(177)+exem(law)*d(7)
+            if(d(3).eq.2d0) cutoff=exem(law)
+            required=required.or.gross.ge.cutoff
+         endif
+      endif
+c Age 18 on the prior December 31 is 19 at tax year end. Assume
+c an omitted primary age is adult unless filing as a dependent.
+      ncotabor=0
+      if(required.or.d(205).ge.19d0.or.
+     &   (d(205).eq.0d0.and.d(105).eq.0d0)) ncotabor=1
+      if(d(2).eq.2d0.and.(required.or.d(206).ge.19d0))
+     &   ncotabor=ncotabor+1
+      end
+
+      subroutine cotax22(d,c,statax,law)
 c shouldn't use d210 for ctc since age of eligibility is different.
 c for 2022 changed child care,added 2014-2020 low income childcare
 c itemized deduction limitation,new rate,need to work on property tax credit
@@ -663,7 +701,7 @@ c DR 0104CN_2024
      & 75000, 430, 80000, 261, 85000,  92,  1d20,   0/
 
       data coctc/1500d0,1600d0/
-c DR 0104 state sales tax refund (2025 line 38). Double for joint.
+c DR 0104 state sales tax refund per qualifying filer (2025 line 38).
       data tabor/
      2  48000.d0,153.d0,  95000.d0,208.d0, 151000.d0,234.d0,
      & 209000.d0,285.d0, 268000.d0,300.d0,     1.d20,486.d0,
@@ -956,17 +994,20 @@ c Earned Income Credit 1999-2001 and 2015+
 
 c TABOR (Sales Tax) Credit
       agimod=agi+d(91)-c(79)
+c DR 0104 (2024 lines 31-34) adds whole-dollar entries. Retain
+c unrounded modified AGI for interpolation between thresholds.
+      tabagi=anint(agi)+anint(d(91)-c(79))
 c DR 0104 includes the upper dollar of each tier. Even when
 c smoothing, tablki jumps to tier 6 at the upper limit of tier 5.
-      tabagi=anint(agimod)
-      if(exact.or.tabagi.eq.tabor(1,5,law)) then
+      if(exact.or.tabagi.ge.tabor(1,5,law)) then
          do itab=1,5
             if(tabagi.le.tabor(1,itab,law)) exit
          enddo
-         taborcr=d(7)*tabor(2,itab,law)
+         taborcr=tabor(2,itab,law)
       else
-         taborcr=d(7)*tablki(tabor(1,1,law),6,agimod,d)
+         taborcr=tablki(tabor(1,1,law),6,agimod,d)
       endif
+      taborcr=ncotabor(d,c,law,taxinc,altax)*taborcr
       gcred=gcred+taborcr
       credit = propcr+fuelcr+foodcr+itc+encr
       taxbc=statax

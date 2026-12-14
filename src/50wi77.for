@@ -436,6 +436,9 @@ c Schedule SB unemployment compensation subtraction worksheet
          phas = 0.                                                                 
          if(mst.eq.2.or.mst.eq.5) phas = 18000.                                    
          if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.                        
+c For 2020 assume separate filers lived together. d(3) retains
+c the separate status even if dependents changed mst.
+         if(law.eq.2020.and.d(3).eq.2.d0) phas = 0.d0
          if(d(82).gt.0) agi = agi - d(82) +
      &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
       endif
@@ -456,11 +459,6 @@ c to r1,000 per taxpayer
               agi=agi + min(caplss-(.5*xnet),0.0d0)                             
             endif                                                               
           endif                                                                 
-        else if(law.ge.1987) then                                               
-          caplss = abs(c(6))                                               
-          ag = max(0.0d0,agi)                                                   
-          closswi = min(caplss,500.0d0,ag)                                      
-          agi = agi + caplss - closswi       
         endif                                                                   
       else if(c(5).gt.0.0d0) then
 c long term gains taxable in full before 1982                                   
@@ -526,7 +524,14 @@ c new in 2011 Child Care Expenses subtraction
          endif
          agi = agi - child                                                      
       endif   
-c Standard Deduction                                                            
+c Schedule WD line 28 uses Wisconsin ordinary income. Restore
+c the federal loss after the other Wisconsin adjustments.
+      if(law.ge.1987.and.c(6).lt.0.d0) then
+         caplss = -c(6)
+         agi = agi + caplss
+         agi = agi - min(caplss,500.d0,max(0.d0,agi))
+      endif
+c Standard Deduction
       if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
       if(law.ge.1979)depadd=tablki(dept79,9,agi,d)                           
       if(law.le.1978) then                                                      
@@ -1072,8 +1077,9 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c Form 1 uses the federal EIC qualifying child count.
-      if(law.ge.2019.and.law.le.2022) then
+c Use the federal qualifying child count for the years checked
+c in Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
+      if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
          ieic = max(0,min(3,numlt(19,d)))
       else
          ieic = min(3,int(d(8)))
@@ -1084,7 +1090,7 @@ c EIC through its phaseout. Use AGI before the SB subtraction.
       if(law.eq.2020.and.d(82).gt.c(78).and.
      &   eicfed.gt.0.d0.and.ieic.gt.0) then
          mwi = int(d(7))
-         eicrate = rtless(law,min(3,int(d(203))))
+         eicrate = rtless(law,ieic)
          eicstart = ymaxf(law,ieic,mwi)
          eicmax = crmax(law,ieic,mwi)
          eicpo = eicrate*max(0.d0,fagiwi-eicstart)
@@ -1157,6 +1163,9 @@ c        apply investment income limit that is lower than federal limit
      &     max(0.0d0,d(79))+max(0.0d0,d(19))
          if(disqy.gt.xlimit) earncr = 0.d0
       endif
+c Form 1 disallows the EIC on a separate return, including
+c in 2021-22 when federal law allows some separated spouses.
+      if(d(3).eq.2.d0) earncr = 0.d0
 
 c 7.  Married couple Credit when both spouses are employed since 1986           
 c still non-refundable                                                          

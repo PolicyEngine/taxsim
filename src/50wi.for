@@ -195,10 +195,12 @@ c Child Care Deduction
       endif
 
 c Capital gains and losses
+      sb=chcrded+uided+tuided+c(79)+retded
       agi=c(2)
       if(c(5).lt.0d0) then
+c Schedule WD limits the loss to ordinary income before losses.
           caplosus=abs(c(6))
-          agipos=max(0d0,agi)
+          agipos=max(0d0,agi+caplosus-sb)
           caploswi=min(caplosus,cglim(law),agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
@@ -211,7 +213,6 @@ c Personal Exemption
       exemp=700*c(68)+250*d(9)
 
 c Taxable Income     
-      sb=chcrded+uided+tuided+c(79)+retded
       agi=max(0d0,agi-sb)
 
 c Sliding Scale Standard Deduction
@@ -293,7 +294,9 @@ c Total Non-refundable credits
 
 c Earned Income Tax Credit
       numkids=int(d(8)-d(209))
-      if(numkids.le.0) then
+c A separate return cannot establish the federal living-apart
+c exception with the available inputs. sep comes from d(3).
+      if(numkids.le.0.or.sep.eq.2) then
          earncr=0d0
       elseif(numkids.eq.1) then 
          earncr=.04d0*c(59)

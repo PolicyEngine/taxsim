@@ -1428,7 +1428,9 @@ c The separate Social Security subtraction starts in 2017.
             ssbenadj=x20
          endif
       elseif(law.ge.2023) then
-          x1=c(2)
+c AGI to the cent: the .001 dividend TAXSIM adds must not start a
+c $4,000 ($2,000 separate) step when AGI equals the threshold
+          x1=anint(c(2)*100d0)/100d0
           m=max(1,int(d(7)))
           if(sep.eq.2) m=2
           x2=sssub(m,1,law)/sep
@@ -1761,6 +1763,9 @@ c Schedule M1M -- adiitions and subtractions to taxable income
          xl18 = max(0.d0,xl17 -xl16)                                            
          subss= min(c(79),xl18)
       endif                                                      
+c 2023 M1MT line 18 includes the M1M line 12 Social Security
+c subtraction: the same amount as for regular tax
+      if(law.ge.2023) subss = ssbenadj
       taxinc = taxinc - subrac + add
 c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
 c deductions and exemptions are computed above (Laws 2014, ch. 150,
@@ -2674,7 +2679,8 @@ c TAXSIM record cannot say so, so mstat 6 gets no M1R subtraction
          m=max(1,int(d(7)))
 c 290.0132 subd 26: separate filers use half the joint amounts
          if(mst.eq.6) m=2
-         x1=agi
+c AGI to the cent: the .001 dividend must not start a step
+         x1=anint(agi*100d0)/100d0
 c         x2=sssub(m,1,law)
          x2=phssb(m,law)/sep
          x3=x1-x2
@@ -2859,8 +2865,9 @@ c MARK
       polcr=0.                                                                  
       almtax = 0.                                                               
       char  = max(0.0d0,c(23) - perc(law)*(max(0.0d0,c(2))))        
+c M1MT line 18 includes the M1M Social Security subtraction
       alminy = c(2) + min(.025*max(0.0d0,c(2)),c(20)) -        
-     &  c(20) - d(53) - char -  d(61) - d(22)                     
+     &  c(20) - d(53) - char -  d(61) - d(22) - ssbenadj
       xln21 = excl(law,nfile)
       xln22 = phase(nfile)
 c M1MT lines 21-22 for married filing separately: own exemption,

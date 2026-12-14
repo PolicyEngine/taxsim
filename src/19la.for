@@ -740,8 +740,8 @@ c  Itemized Deductions
       if(int(d(4)).eq.-1) then
          taxin1=agi-deduc
          cded=1
-      elseif(int(d(4)).eq.-2) then 
-         taxy=agi-zbr
+      elseif(int(d(4)).eq.-2) then
+         taxin1=agi-zbr
          cded=0
       else
          if(excess.gt.0) then 

@@ -29,7 +29,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      logical in
+      logical in,standard
       integer lawyr                                                             
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
@@ -52,6 +52,10 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
+c -4 fixes the federal election only. Some states also use -2 to
+c suppress their own deductions, so translate it only in nlaw.
+      standard=data(4).eq.-4
+      if(standard) data(4)=-2
       if(lawyr.le.1976) then 
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
@@ -61,6 +65,7 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       else
           call law24(data,lawyr)
       endif              
+      if(standard) data(4)=-4
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
       if(i.gt.0) data(i) = datai                                                
       return                                                                    

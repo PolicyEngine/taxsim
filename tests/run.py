@@ -373,6 +373,27 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_deduction_passes(exe):
+    # A negative ID traces the passes. With no state tax and one
+    # election (51=3), the federal result repeats on the second pass.
+    header = "taxsimid,year,state,mstat,page,pwages,opt1,opt1v,opt2,opt2v\n"
+    # Option 30 overrides 91 and skips the wage increase.
+    for options, count, calls in (
+        ("51,3,0,0", 2, 3),
+        ("51,3,91,60", 60, 3),
+        ("30,1,91,60", 1, 2),
+    ):
+        batch = header + f"-1,2024,0,1,40,50000,{options}\n"
+        output = subprocess.check_output([exe], input=batch, text=True)
+        lines = output.splitlines()
+        passes = [int(line.split()[1]) for line in lines
+                  if line.lstrip().startswith("iteration ")]
+        if passes != list(range(1, count + 1)) * calls:
+            sys.exit(f"Expected {count} passes per calculation for:\n{batch}Got {passes}")
+        if num(next(csv.DictReader(lines[-2:])), "fiitax") != 4016:
+            sys.exit(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
+
+
 def check_deduction_limit(exe):
     # Force Oklahoma's naive election (51=3). Repeat the ID around a
     # fixed run to check that warnings are once per record, not per ID.
@@ -387,16 +408,20 @@ def check_deduction_limit(exe):
         "4,2020,5,1,40,0,250000,10269,0,0,91,20\n"
         "5012,1992,24,1,40,0,250000,10100,0,0,0,0\n"
         "5012,1992,24,1,40,0,250000,10100,0,0,91,20\n"
+        # Automatic Oklahoma must settle and match forced itemization.
+        "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
     )
     result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
     lines = result.stdout.splitlines()
     warning = "TAXSIM warning: no convergence after 20 passes for record "
     if (
-        len(lines) != 8
+        len(lines) != 10
         or set(rows(result.stdout)) != {"5546", "4", "5012"}
         or not (lines[1] == lines[2] == lines[3])
         or lines[4] != lines[5]
         or lines[6] != lines[7]
+        or lines[8] != lines[9]
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",
             warning + "3 taxsimid=5546. year=1992 state=37",
@@ -422,6 +447,7 @@ def main():
     if "--inputs-only" in sys.argv:
         return
     check_eitc(exe)
+    check_deduction_passes(exe)
     check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

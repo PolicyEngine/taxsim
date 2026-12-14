@@ -219,8 +219,8 @@ $ printf 'version\n' | build/taxsim
  TAXSIM: Commit: 6c27cf44e4e734bcea71c6091b81463d8580e6cb
 ```
 
-A CI build of a version tag prints that version as the release, and
-every other build prints `none`. `tools/build.sh` adds `-dirty` to the
+An executable that CI builds from a version tag prints that version as
+the release; every other executable prints `none`. `tools/build.sh` adds `-dirty` to the
 commit when `src/` or `tools/build.sh` has local changes. The executable
 still holds one build stamp, `2026120313`, since policyengine-taxsim
 rejects an executable that holds more than one. In CI,

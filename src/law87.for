@@ -620,7 +620,9 @@ c Pease Limitations; no limitations 2018+
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
          dlim1 = .03*max(0.0d0,agi-phase)                                       
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168)) 
+c Deductions subject to the overall limit (UT TC-40 worksheet).
+         exded=max(0d0,deduc1-d(57)-d(168))
+         dlim2 = .8*exded
          if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
             dlim1 = 2*dlim1/3                                                   
             dlim2 = 2*dlim2/3                                                   

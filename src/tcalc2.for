@@ -8,6 +8,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
       d(50)=0.
+      sales=0d0
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
       iters=3
@@ -15,6 +16,9 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
         call nlaw(d,lawyr)
+c Schedule A line 5 can be either sales or income tax. Pass the
+c election that supplied d(50) to the state with this return.
+        c(208)=sales
         c(74) = 0.
         do 20 ii=1,25
         st(ii) = 0.
@@ -36,6 +40,7 @@ c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
              else
                 c(208)=0d0
              endif
+             sales=c(208)
           endif
         endif
         if(d(100).eq.-2.and.i.eq.iters) then 

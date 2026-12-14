@@ -295,13 +295,20 @@ c xl18 income subject to phaseout
 c xl19 phaseout amount
 c credtx taxpayer tax credit                                          
          credtx=0.d0 
-c xl14 stays 0 before 2018: state income tax is not taken out
          xl14=0d0
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
+            if(law.le.2017) then
+c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only income
+c tax deducted on Schedule A line 5. Sales tax can enter through
+c the state iteration (c(208)) or directly on Schedule A.
+               if(c(208).eq.0d0.and.c(215).eq.c(217)) then
+                  xl14=c(217)
+c Worksheet lines 3-8 prorate the overall reduction c(34) over
+c the deductions subject to the limit c(35).
+                  if(c(35).gt.0d0) xl14=xl14*(1d0-c(34)/c(35))
+               endif
+            else
                d50=d(50)
                c24=c(24)
                call nlaw(d,law)

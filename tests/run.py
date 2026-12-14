@@ -30,6 +30,39 @@ def check_report(exe, batch, checks):
     return out
 
 
+def check_eic_age_rates(exe):
+    # idtl=5 prints the EIC's rate. When the age test removes the credit,
+    # it removes the rate too, and the decomposition's total falls by that
+    # rate. Joint, no qualifying children: in 2021 (law87) the phase-out
+    # ends at $27,376.99 and the age floor is 19; in 2024 (law24) it
+    # starts at $17,250 and the floor is 25.
+    joint = "taxsimid,year,state,mstat,page,sage,depx,pwages,idtl\n"
+    for year, wages, eic, cases in (
+        (2021, 27370, 15.3, ((30, 1.07, 15.3, 25.3), (18, 0, 0, 10))),
+        (2024, 20000, 7.65, ((30, 421.62, 7.65, 7.65), (24, 0, 0, 0))),
+    ):
+        totals = []
+        for age, credit, rate, federal in cases:
+            out = check_report(exe, joint + f"1,{year},0,2,{age},{age},0,{wages},5\n", [
+                ("7. Federal Marginal Rate:", -1, federal),
+                ("Earned Income Credit:", -1, rate),
+                ("25. Earned Income Credit", -2, credit),
+            ])
+            totals += [float(line.split()[-1]) for line in out.splitlines()
+                       if line.strip().startswith("Total Marginal Rate:")]
+        if len(totals) != 2 or round(totals[0] - totals[1], 2) != eic:
+            sys.exit(f"Expected the {year} decomposition total to fall by {eic}, got {totals}")
+    # A dependent aged 20 isn't a qualifying child, so the age test
+    # applies: $983.33 at age 30, nothing at 18.
+    single = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for age, credit, rate in ((30, 983.33, 15.3), (18, 0, 0)):
+        check_report(exe, single + f"1,2021,0,1,{age},1,20,15000,5\n", [
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Earned Income Credit:", -1, rate),
+            ("25. Earned Income Credit", -2, credit),
+        ])
+
+
 def check_care_credit_limit(exe):
     # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
     # AMT. With the CTC phased out, check total credits (c(58)) too.
@@ -855,6 +888,7 @@ def main():
     check_eitc(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
+    check_eic_age_rates(exe)
     check_care_credit_limit(exe)
     check_actc_amt(exe)
     check_actc_payroll(exe)

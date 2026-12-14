@@ -645,7 +645,7 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
-      logical in,age55t,age55s,age65t,age65s,ss55all,exact
+      logical in,age55t,age55s,age65t,age65s,ss55all,eicunder25,exact
       parameter(last=2025,las=1)
       external tablki
       common/xcom/t(55)
@@ -987,7 +987,9 @@ c older child credit is fixed ratio of younger child credit.
 
 c Earned Income Credit 1999-2001 and 2015+                                      
       if(d(105).eq.0) then
-         if(d(205).gt.0.and.d(205).lt.25.and.d(8).eq.0) then
+c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
+c former foster youth or homeless youth status.
+         if(eicunder25(d,19)) then
             earncr=reic(law)*c(188)
          else
             earncr=reic(law)*c(59)

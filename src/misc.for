@@ -507,6 +507,17 @@ c eitc maximum credit
       enddo
       stop
       end
+      logical function eicunder25(d,minage)
+c State EIC exceptions for younger filers without qualifying children.
+c Either spouse can qualify. Age zero means no age was supplied.
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      logical in
+      eicunder25=numlt(19,d).eq.0.and.
+     &    (in(int(d(205)),minage,24).or.in(int(d(206)),minage,24))
+      return
+      end
+
       subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
 c remove code before eicage, move eligibility to top, return if not elig
       implicit double precision (A-H,O-Z)                                       
@@ -1060,7 +1071,7 @@ c     Phaseout begins (year,#children)
      & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
      & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,
      &13540.d0,13750.d0,13820.d0,13930.d0,14170.d0,14450.d0,14680.d0,
-     &17550.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,                    
+     &17560.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,
 
      1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,

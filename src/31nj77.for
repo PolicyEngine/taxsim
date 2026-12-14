@@ -4,7 +4,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,elig,eic253,njsepnotax
+      logical in,notax,elig,eicunder25,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -19,9 +19,6 @@ c 2025 guessed at retmaxa
       dimension dedmin(1996:last)
       dimension chcr18(2,6),chcr21(2,6)
       dimension eicrt(2000:last)
-      dimension eicmin(2007:last)
-c if so, enter $ in NJ1040 instructions
-      data eicmin/13*0,215d0,601d0,224d0,240d0,253d0,260d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/
@@ -445,22 +442,19 @@ c NJEITC Earned Income Credit since 2000
          earncr = eicrt(law)*c(59)
       elseif(law.ge.2007) then 
          earncr = eicrt(law)*c(59)
-         if(law.ge.2024) earncr=eicrt(law)*c(188)
-         call eicage(law,d,eicf)
-         if(c(188).gt.0.and.eicf.le.0) then
-            eicp=0
-            eics=0
-            if(int(d(105)).eq.0.and.mst.ne.4) then
-               if(d(85).gt.0.and.d(205).ge.18) then
-                  eicp=max(eicmin(law),d(85)*eicrt(law))
-               endif
-               if(d(86).gt.0.and.d(206).ge.18) then
-                  eics=max(eicmin(law),d(86)*eicrt(law))
-               endif
+         if(law.eq.2020) then
+c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.
+c Pub. 596 requires at least $1 of earned income.
+c d(3) retains separate status even if d(2) became head of household.
+            eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+            earned=max(0d0,d(11)+d17-.5d0*c(175))
+            if(d(3).eq.2.and.numlt(19,d).eq.0) then
+               earncr=0d0
+            elseif(c(188).gt.0.and.c(59).eq.0.and.eicunder25(d,21)
+     &        .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
+               earncr=215d0
             endif
-            earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
-            earnmin=min(earnmin,eicmin(law))
-            earncr=max(earnmin,earncr)
          endif
       endif
       statax = statax - earncr-ctc

@@ -601,6 +601,8 @@ c the refundable credits, food/excise, renters and child care
       endif
       gcred=gencr+exc+foodcr+lowcr
       credref = gcred+rcred+chcr+earncr
+c No nonrefundable credits on this path
+      credno = 0d0
       statax=statax-credref
       
       statax = max(statax,statax-credno)

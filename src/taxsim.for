@@ -13,7 +13,6 @@ cftp  character(len=64) arg
       character(len=16) vars(2,nx),dnames(nx)
       common/varsc/vars
       common/mrhc/mrh
-      common/ifip/ifip2irs(0:56)
       common/ssa/ficavars(31)
       common/state/t(25)
       common/calc/s(25)
@@ -252,7 +251,7 @@ c Each row without mtr gets the default, 85 (wages)
      &            data(211) + data(213)  + data(214)
      &          + data(215) + data(212)) + data( 17) + data(79) 
      &          + max(data(68)+data(70),0.d0)
-      call check(lawyr,idtl,mtr,x,nx,data,vars)
+      call check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
 
 c The preliminary federal result stands when tcalc skips a record.
 c Start without the preceding state or its tax deduction.
@@ -260,7 +259,7 @@ c The state loop below assigns the requested state from x.
       data(6) = 0.d0
       data(50) = 0.d0
 
-c FICA tax and rate
+c FICA tax
 
 c      do 111 i=1,31
 c        ficavars(i)=0.
@@ -271,16 +270,6 @@ c111   continue
       call sstax(data,comnew,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0
-      if(mtr.eq.85) then
-         ficar = comnew(148)
-      elseif(mtr.eq.86) then
-         ficar = comnew(149)
-      elseif(mtr.eq.11) then
-         ficar = comnew(150)
-      else
-         ficar = 0.
-      endif
-      ficar = ficar*100
 c -1 is a special state code meaning do all states
 
       if(x(3).eq.-1) then
@@ -289,8 +278,8 @@ c -1 is a special state code meaning do all states
       elseif(x(3).eq.-3.d0) then
          is=1
          if=10
-      elseif(x(3).eq.0d0.and.x(55).lt.56) then 
-         is=ifip2irs(int(x(55)))
+      elseif(x(3).eq.0d0) then
+         is=ifipsoi
          if=is
       else
          is=x(3)
@@ -298,6 +287,11 @@ c -1 is a special state code meaning do all states
       endif
       diff = .01d0
       if(extnd(52).ne.0d0) diff=extnd(52)
+c Pass 1 uses the requested increase for FICA in both output modes.
+c Verbose income rates and detail need a final +$1 pass if different.
+c Option 30 leaves only the base pass.
+      npass = int(extnd(54))
+      if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -338,24 +332,24 @@ c -1 is a special state code meaning do all states
          if(extnd(89).gt.0) sold=comnew(181)
          frate = 0.
          srate = 0.
-c isgn=0 is the base pass. isgn=1 (none under option 30) adds diff to
-c the rate variable, and the rates are the forward differences.
-          do 10 isgn=0,int(extnd(54))
+         ficar = 0.
+          do 10 isgn=0,npass
            if(mtr .ne.0) then 
-              if(idtl.eq.5) then
-                fdiff = isgn*1.d0
-              else
-                fdiff = isgn*diff
-              endif
+            fdiff = isgn*diff
+            if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
-               if(data11.ne.0) then
+c Only joint returns split the increase between two earners.
+               if(x(4).ne.2.d0) then
+                  data(85) = data85 + fdiff
+                  data(86) = data86
+               elseif(data11.ne.0) then
                   data(85) = data85 + fdiff*(data85/data11)
                   data(86) = data86 + fdiff*(data86/data11)
                else
-                  data(85) = fdiff/2.d0
-                  data(86) = fdiff/2.d0
+                  data(85) = data85 + fdiff/2.d0
+                  data(86) = data86 + fdiff/2.d0
                endif
             endif
             data(11) = data(85) + data(86)
@@ -373,7 +367,11 @@ c the rate variable, and the rates are the forward differences.
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)
-            if(fdiff.ne.0d0) then 
+c sstax returns combined FICA in slot 75. d holds the base pass.
+            if(isgn.eq.1) then
+               ficar =100.d0*(comnew(75) - d(75))/fdiff
+            endif
+            if(isgn.eq.npass.and.fdiff.ne.0d0) then
                frate =100.d0*(fnew - fold)/fdiff
                srate =100.d0*(snew - sold)/fdiff
             endif

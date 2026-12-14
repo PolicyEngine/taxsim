@@ -941,6 +941,7 @@ c xyz table for years 1991-1998
 
       subroutine mntax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      double precision niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2376,6 +2377,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      double precision niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964

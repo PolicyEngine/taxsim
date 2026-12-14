@@ -244,8 +244,11 @@ c Exemptions
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi-exemp-deduc) 
 
-c Low Income Earned Income Exclusion - NEW in 1997                              
-      if(law.ge.1997.and.c(2).le.10000.d0/sep)                             
+c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+      if(law.ge.1997.and.exclagi.le.10000.d0/sep)
      &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
 c State Tax Calculation                                                         
       taxy = taxinc                                                             
@@ -473,8 +476,11 @@ c Exemptions
 c Taxable Income         
       taxinc = max(0.0d0,agi-exemp) 
 
-c Low Income Earned Income Exclusion 
-      if(c(2).le.10000.d0/sep) then                             
+c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+      if(exclagi.le.10000.d0/sep) then
          taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
       endif
 

@@ -117,11 +117,11 @@ c delete UTF-8 BOM
                if(dnames(i).eq.vars(1,j)) then 
                   list(i) = j
                endif
-               if(dnames(i).eq.'taxact')  list(i)=nx
-               if(dnames(i).eq.'twol')  list(i)=nx
-               if(dnames(i).eq.'issue')  list(i)=nx
-               if(dnames(i).eq."dummy")  list(i)=nx
 8             continue
+c Ignored columns share the extra slot outside the tax inputs.
+            if(dnames(i).eq.'taxact'.or.dnames(i).eq.'twol'.or.
+     &         dnames(i).eq.'issue'.or.dnames(i).eq.'dummy')
+     &         list(i)=nx+1
             if(list(i).eq.0) then 
                write(*,*) "TAXSIM: ERROR '",trim(dnames(i)),
      &         "' is not a taxsimtest input variable."

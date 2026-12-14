@@ -66,6 +66,8 @@ c   Taxable income
       else                                                                      
         divall = max(0.0d0,d(12)-divexc)                                     
       endif                                                                     
+c Only taxable dividends in dollars and cents enter income.
+      divall = anint(divall*100d0)/100d0
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               

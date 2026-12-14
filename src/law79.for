@@ -86,6 +86,8 @@ c
            divall = max(0.0d0,d(12) - divexc)                                
         endif                                                                   
       endif                                                                     
+c Only taxable dividends in dollars and cents enter income.
+      divall = anint(divall*100d0)/100d0
 c                                                                               
 c     Capital gains                                                             
 c                                                                               
@@ -592,8 +594,10 @@ c Child care credit
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 
       if(lawyr.ge.1982) then
-c ceil applies whole percentage point reductions only on option 88.
-         steps = ceil(max(0.d0,agi-10000.d0)/2000.d0)
+c Form 2441 takes one point per $2,000 or fraction over $10,000.
+         careagi = agi
+         if(int(extnd(88)).eq.1) careagi = anint(agi*100d0)/100d0
+         steps = ceil(max(0.d0,careagi-10000.d0)/2000.d0)
          chr = max(20.d0,30.d0-steps)/100.d0
       endif
       chcr = child*chr

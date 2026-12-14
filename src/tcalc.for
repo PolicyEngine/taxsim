@@ -34,6 +34,8 @@ c try compulsory itemize
 c try compulsory std
          ds=d
          ds(50:63)=0
+c Schedule L allows qualified vehicle taxes without itemizing.
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
          call tcalc2(ds,lawyr,paid)
@@ -59,6 +61,7 @@ c Compulsory standard
       if(i51.eq.1) then
          ds=d
          ds(50:63)=0
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
          call tcalc2(ds,lawyr,paid)

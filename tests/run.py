@@ -371,6 +371,25 @@ def check_property_tax_options(exe):
                     sys.exit(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
 
 
+def check_dependent_additions(exe):
+    # IRC 63(c)(5) limits the basic amount. Add age and any eligible
+    # property tax afterwards (2008 Form 1040, line 40 worksheet).
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr\n"
+    for year, basic, age, prop in (
+        (1987, 1000, 750, 0),
+        (1998, 1250, 1050, 0),
+        (2008, 1300, 1350, 500),
+        (2013, 1350, 1500, 0),
+        (2023, 1400, 1850, 0),
+    ):
+        batch = header + f"1,{year},0,8,66,1000,1000,2300,2,85\n"
+        row = rows(subprocess.check_output([exe], input=batch, text=True)).get("1", {})
+        deduction = basic + age + prop
+        actual = num(row, "v13"), num(row, "v18")
+        if actual != (deduction, 3300 - deduction):
+            sys.exit(f"Expected v13={deduction}, v18={3300-deduction}, got {actual} for:\n{batch}")
+
+
 def check_get(exe):
     # Ten encoded equals signs let the decoder reach byte 1024. Keep
     # &idtl= literal for GET detection and put the wages at the very end.
@@ -896,6 +915,7 @@ def main():
     check_federal_year(exe)
     check_options(exe)
     check_property_tax_options(exe)
+    check_dependent_additions(exe)
     check_get(exe)
     check_state_year(exe)
     check_dependent_counts(exe)

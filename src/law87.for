@@ -22,7 +22,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
-c Property tax as entered; tcalc zeroes d(51) on the standard pass.
+c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
@@ -188,20 +188,17 @@ c  Marital status and sepret
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
       propsd=0d0
+      autosd=0d0
       if(lawyr.le.lawend) then                                                  
         exema  = exem(lawyr)                                                    
         zbrmia = zbrmin(lawyr)                                                  
-        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind               
-c 2008-2009 real property tax deduction, IRC 63(c)(1)(C) and (c)(7):
-c up to $500 ($1,000 joint) for those who don't itemize. 63(c)(5)
-c limits only a dependent's basic standard deduction, so the caps
-c below leave propsd out.
-       if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
-     &  propsd=min(d51,max(1d0,d(7))*500d0)
-       zbr = zbr + propsd
-c 2009 and 2010 additional Motor Vehicle Tax paid                               
-       if((lawyr.ge.2009.and.lawyr.le.2010).and.d(55).gt.0)                  
-     &  zbr = zbr + d(55)   
+        zbr = zbrack(nfile,lawyr)/sepret
+        agesd = bbrack(nfile,lawyr)*blind
+c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
+        if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
+     &    propsd=min(d51,max(1d0,d(7))*500d0)
+c Schedule L includes qualified new motor vehicle taxes.
+        if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
         if(lawyr.ge.1998) hplm = hopelm(lawyr)                                  
         if(lawyr.ge.1991.and.lawyr.le.2012) phasa  = phas(lawyr)                
         dstdea = dstded(lawyr)                                                  
@@ -211,8 +208,8 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
       else                                                                      
         exema  = exem(lawend)*xndx/xndxa(lawend)                                
         zbrmia = zbrmin(lawend)*xndx/xndxa(lawend)                              
-        zbr=(zbrack(nfile,lawend)/sepret+bbrack(nfile,lawend)*blind)*           
-     &     xndx/(lawend) 
+        zbr = zbrack(nfile,lawend)/sepret*xndx/lawend
+        agesd = bbrack(nfile,lawend)*blind*xndx/lawend
         dstdea = dstded(lawend)*xndx/xndxa(lawend)                              
         hplm = hopelm(lawend)*xndx/xndxa(lawend)                                
         exds = exclds(lawend)*xndx/xndxa(lawend)                                
@@ -653,19 +650,26 @@ c MSF wants a limit for itemized deductions
       if(lawyr.le.lawend) then                                                  
        c141 = zbrack(1,lawyr)                                                   
        if(gjtrra.ne.0.0d0.and.(mstat.eq.2.or.sepret.eq.2)) then                 
-        if(lawyr.eq.2003) zbr= 7950.d0/sepret+bbrack(nfile,lawyr)*blind         
-        if(lawyr.eq.2004) zbr= 8100.d0/sepret+bbrack(nfile,lawyr)*blind         
+        if(lawyr.eq.2003) zbr=7950.d0/sepret
+        if(lawyr.eq.2004) zbr=8100.d0/sepret
        endif              
       else                                                                      
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
       endif   
-c   Zero bracket amount, includes calculations for dependent returns            
-      earnkd = d(11)+max(0.0d0,d17-d(124))                                
-      if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
-      if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
-      if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
-      if(lawyr.ge.2022) earnkd = earnkd+400. 
-      if (d(105).gt.0.)zbr = min(zbr-propsd,max(zbrmia,earnkd))+propsd
+c IRC 63(c)(5) limits only the basic standard deduction.
+c The taxable income limit uses earned income net of SE tax.
+      depred=0d0
+      if(d(105).gt.0.) then
+         depadd=0d0
+         if(in(lawyr,1998,2005)) depadd=250d0
+         if(in(lawyr,2006,2012)) depadd=300d0
+         if(in(lawyr,2013,2021)) depadd=350d0
+         if(lawyr.ge.2022) depadd=400d0
+         earnkd=d(11)+max(0d0,d17-d(124))
+         zbr=min(zbr,max(zbrmia,earnkd+depadd))
+         depred=max(0d0,zbr-max(dstdea,earned+depadd))
+      endif
+      zbr=zbr+agesd+propsd+autosd
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -804,25 +808,7 @@ c taxable income
       if (d(105).eq.0.) then                                                 
         taxin1 = yad-amex-zbr 
       else                                                                      
-        if (lawyr.le.1997) then                                                 
-           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))                  
-        elseif (in(lawyr,1998,2000)) then                                       
-         taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+250.)))               
-        elseif (in(lawyr,2001,2005)) then                                       
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))             
-        elseif (in(lawyr,2006,2012)) then                                       
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr-propsd,
-     &        max(depstd,earned+300.))+propsd)
-        elseif(in(lawyr,2013,2021)) then
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
-c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
-        elseif(lawyr.ge.2022) then
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+400.)))
-        endif                                                                   
+        taxin1 = agi-max(deduc,zbr-depred)
       endif
       taxinc = taxin1
       ptded = 0.d0                                                             

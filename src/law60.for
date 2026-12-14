@@ -12,6 +12,7 @@ c
      & ebsep(1971:1979)                                                         
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
+      logical hasbiz
       integer sepret, lawyr                                                     
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
       double precision invest                                                   
@@ -98,16 +99,21 @@ c  capgn- taxable capital gains and losses  Schedule D
 c schedule e income                                                             
       schede=d(72)+d(73)+d(74)+d(75)+d(77)+d(79)              
 c  ti - total income after exclusions    
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)                                       
+c Schedule C profits and losses are already in d17 below.
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      hasbiz = d(211).ne.0.or.d(212).ne.0.or.
+     &         d(214).ne.0.or.d(215).ne.0
       ti=divall+capgn+schede+d(11)+ints+d17+                            
      &(1.-caprat)*d(18)+                                                     
      &d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+                     
-     &d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned = d(11)+
-     & max(0.0d0,d(17)+d(211)+d(212)+d(214)+d(215))                                     
+     &d(213)+d(224)
+      earned = d(11)+max(0.d0,d17)
+c Net Schedule C losses against wages (1976 Form 1040, line 23c).
+c Preserve the old treatment of returns with only aggregate SE.
+      if (hasbiz) earned = max(0.d0,d(11)+d17)
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
-      bus=d(17)+d(75)+d(79)+d(21)                                   
+      bus=d17+d(75)+d(79)+d(21)
       retlim=max(0.0d0,.15*bus)                                                 
 c     kghlim=min(retlim,7500.0d0)*d(7)                                       
       kghlim=7500*d(7)                                                       
@@ -122,9 +128,9 @@ c     kghlim=min(retlim,7500.0d0)*d(7)
         iralim=min(d(11)+busnet,iramax)                                      
         ira=min(d(29),iralim)                                                
       endif                                                                     
-      preagi = divall+capgn+schede+d(11)+ints+d(17)+(1.-caprat)*          
-     & d(18)+ d(19)+d(20)+d(21)+d(22)+d(23)+d(24)-         
-     &           (ira+d(26)+d(27)+keogh+d(30)-d(62))                
+c Income before the disability exclusion. The section 105(d)
+c phaseout did not generally take effect until 1977 (PL 95-30).
+      preagi = ti-(ira+d(26)+d(27)+keogh+d(30)-d(62))
       exagi  = max(0.0d0,preagi - 15000.)                                       
       untax = 0.                                                                
       dislim = max(0.0d0,5200. - exagi)                                         
@@ -634,7 +640,13 @@ c  Child care credit   chr = 20% for 1976-1979
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
-          chwage = max(0.0d0,d(11)+d(17))                                 
+          chwage = max(0.d0,d(11)+d17)
+c Section 44A(e) uses the lower earner on a joint return.
+          if (hasbiz.and.mstat.eq.2) then
+             pearn = d(85)+d(17)-d(216)+d(211)+d(212)
+             searn = d(86)+d(216)+d(214)+d(215)
+             chwage = max(0.d0,min(pearn,searn))
+          endif
           if(chwage.le.0) chwage = 0.                                           
           child = min(chmax,chwage,d(64))                                    
           chr = 0.2                                                             

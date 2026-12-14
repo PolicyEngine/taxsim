@@ -113,8 +113,10 @@ c
       kghmax = 7500.                                                            
       if (in(lawyr,1982,1983)) kghmax = 15000.                                  
       if (lawyr.ge.1984) kghmax = 30000.                                        
-c     bus = d(17)+d(75)+d(79)                                          
-      bus = d(17)+max(0.0d0,d(75))+max(0.0d0,d(79))+                   
+c Schedule C profits and losses enter both retirement limits and
+c total income through d17. S corporation income stays separate.
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      bus = d17+max(0.0d0,d(75))+max(0.0d0,d(79))+
      &max(0.d0,d(21))                                                        
       retlim = max(0.0d0,.15*bus)                                               
       kghlim = min(retlim,kghmax)*d(7)                                       
@@ -128,11 +130,10 @@ c     bus = d(17)+d(75)+d(79)
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             
      &         d(77)+d(78)+d(79)              
-       d17 = d(17)+d(211)+d(214)+d(212)+d(215)                         
-      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+             
+      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+
      &            d(19)+d(20)+d(21)+d(22)+d(23)+                 
      &            d(24)-(ira+d(26)+d(27)+keogh+d(30)-               
-     &            d(62))+d(72)                                            
+     &            d(62))+d(72)+d(213)+d(224)
       disab = d(25)                                                          
       exagi = preagi-15000.                                                     
       if (exagi.lt.0.) exagi = 0.                                               
@@ -142,7 +143,15 @@ c
 c                                                                               
       twoded = 0.                                                               
       if (lawyr.ge.1982.and.mstat.eq.2) then                                    
-         wife = max(0.0d0,min(d(85),d(86)))                               
+c Schedule W uses each spouse's wages and net business income.
+c Keep the wages-only calculation for legacy, aggregate SE inputs.
+         wife = max(0.d0,min(d(85),d(86)))
+         if (d(211).ne.0.or.d(212).ne.0.or.
+     &       d(214).ne.0.or.d(215).ne.0) then
+            pearn = d(85)+d(17)-d(216)+d(211)+d(212)
+            searn = d(86)+d(216)+d(214)+d(215)
+            wife = max(0.d0,min(pearn,searn))
+         endif
          twoded = min(3000.0d0,.1*wife)                                         
          if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
       endif                                                                     
@@ -151,9 +160,10 @@ c
 c                                                                               
       ti = divall+schede+d(11)+ints+d17+((1.-caprat)*                   
      &     d(18))+d(19)+d(20)+d(21)+d(22)+                
-     &     d(23)+d(24)+d(72)+                                    
-     &  d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned =  max(0.0d0,d(11)+d(17)+d(21))                           
+     &     d(23)+d(24)+d(72)+d(213)+d(224)
+c Treat active businesses as services unless separately identified
+c as S corporation income. No capital share is supplied.
+      earned = max(0.d0,d(11)+d17+d(21))
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn                                                     

@@ -16,7 +16,8 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
       fixed=extnd(91).gt.0.d0
-      iters=20
+c Keep the same side of a two-pass cycle as the original three passes.
+      iters=21
       if(fixed) iters=int(extnd(91))
       settled=.false.
       do 10 i=1,iters

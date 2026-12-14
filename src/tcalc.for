@@ -32,11 +32,9 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
-c try compulsory std
+c Start with the standard deduction. State tax can make federal
+c itemization worthwhile on a later pass.
          ds=d
-c State tax refills d(50) after each pass. Force only the federal
-c standard deduction (see nlaw), leaving state elections alone.
-         ds(4)=-4
          ds(50:63)=0
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0

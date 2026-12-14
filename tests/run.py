@@ -634,6 +634,7 @@ def check_deduction_passes(exe):
     # Option 30 overrides 91 and skips the wage increase.
     for options, count, calls in (
         ("51,3,0,0", 2, 3),
+        ("51,3,91,3", 3, 3),
         ("51,3,91,60", 60, 3),
         ("30,1,91,60", 1, 2),
     ):
@@ -656,19 +657,19 @@ def check_deduction_limit(exe):
     batch = (
         "taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,opt2,opt2v\n"
         "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
-        "5546,1992,37,2,40,40,100000,0,51,3,91,20\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,91,21\n"
         "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
         "4,2020,5,1,40,0,250000,10269,0,0,0,0\n"
-        "4,2020,5,1,40,0,250000,10269,0,0,91,20\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,91,21\n"
         "5012,1992,24,1,40,0,250000,10100,0,0,0,0\n"
-        "5012,1992,24,1,40,0,250000,10100,0,0,91,20\n"
-        # Automatic Oklahoma must settle and match forced itemization.
+        "5012,1992,24,1,40,0,250000,10100,0,0,91,21\n"
+        # The automatic trial cycles, but the settled itemized trial wins.
         "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
         "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
     )
     result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
     lines = result.stdout.splitlines()
-    warning = "TAXSIM warning: no convergence after 20 passes for record "
+    warning = "TAXSIM warning: no convergence after 21 passes for record "
     if (
         len(lines) != 10
         or set(rows(result.stdout)) != {"5546", "4", "5012"}
@@ -680,6 +681,7 @@ def check_deduction_limit(exe):
             warning + "1 taxsimid=5546. year=1992 state=37",
             warning + "3 taxsimid=5546. year=1992 state=37",
             warning + "4 taxsimid=4. year=2020 state=5",
+            warning + "8 taxsimid=5546. year=1992 state=37",
         ]
     ):
         sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")

@@ -1466,7 +1466,7 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       if(lawyr.le.2002) then                                                    
@@ -1478,17 +1478,16 @@ c Section 21(e)(2) requires a joint return for married filers.
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c      if(mstat.eq.2)                                                           
-c     &child = max(0.0d0,min(child,d(85),d(86)))                          
+c Split signed business income for Form 2441.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+      seh=d(17)-d(216)+d(211)+d(212)
+      sew=d(216)+d(214)+d(215)
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))                                    
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
 c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-c d(17) is psemp + ssemp and d(216) is ssemp.
-         seh=d(17)-d(216)+d(211)+d(212)
-         sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
@@ -1558,6 +1557,14 @@ c    EARNED INCOME TAX CREDIT
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c An age-ineligible filer gets no credit, so no phase-in or phase-out
+c rate either, as for eiccr's other tests (peic and reic share
+c storage with c(117) and c(118)). eicme keeps the pre-age credit
+c for the states that waive the age test.
+      if(eicf.eq.0d0) then
+         peic=0d0
+         reic=0d0
+      endif
 c  New credits from TRA97                                                       
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          
@@ -2128,9 +2135,9 @@ c even when dependents make mstat head of household in taxsim.
         if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
         phcare = 75000.d0 * phmult
         if(lawyr.eq.2020) then                                                  
-c 6428(a)(2), 6428A(a)(2): qualifying children of 24(c), under 17, d(208)
-          eip1 = 1200.d0*ncare + 500*d(208)                                  
-          eip2 =  600.d0*ncare + 600*d(208)                                  
+c Sections 6428 and 6428A use the same under-17 count as the CTC.
+          eip1 = 1200.d0*ncare + 500*ideps
+          eip2 =  600.d0*ncare + 600*ideps
           if(agi.gt.phcare) then                                                
             eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
             eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
@@ -2171,16 +2178,49 @@ c      if(extnd(53).eq.d(100).and.d(100).ne.0) call prntdc(d)
 c 2008 recovery rebate pages 62-63 of 
 c https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf
       t08crd=0.d0
-      if(lawyr.eq.2008) then
-        c08y=d(11)+d(91)
-        if(c08y.gt.3000.d0.or.taxnon.gt.1.d0.or.agi.gt.zbr) then
-c In 2008 only joint returns double the $75,000 threshold.
-           b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
-           b08crd=min(max(0.d0,taxbc-chcr-chcred),600.d0*d(7))
-           c08crd=300.d0*d(208)
-           t08crd=max(0.d0,b08crd+c08crd-b08po)
-           tax=tax-t08crd
+      if(lawyr.eq.2008.and.d(105).lt.1.d0) then
+c Worksheet lines 5-9 add the allowed CTC back to tax after credits.
+        b08crd=min(taxnon+chcred,600.d0*d(7))
+c Lines 10-11: positive net tax and gross income above the limit.
+c TAXSIM lacks gross receipts. Approximate Schedule C line 7,
+c Schedule E lines 3-4 and K-1 gross income with the positive
+c part of each separately reported amount.
+        grossc08=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+     &          +max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+        if(extnd(86).gt.0d0) then
+c Option 86 supplies only the Schedule E total.
+          grosse08=max(0d0,schede)
+        else
+c Option 89 folds d(211) and d(212) into otherprop. Count them
+c only in grossc08.
+          prop08=d(79)
+          if(extnd(89).gt.0d0) prop08=prop08-d(211)-d(212)
+          grosse08=max(0d0,rent)+sum(max(0d0,d(74:78)))
+     &            +max(0d0,prop08)+max(0d0,d(213))
         endif
+c Subtract the final Schedule E total including any rental loss
+c allowed into ti. Other losses cannot offset positive amounts.
+        gross08=max(0d0,ti-d17-schede-capgn-min(0d0,d(21)))
+     &         +grossc08+grosse08+max(0d0,d(68))+max(0d0,d(70))
+c Compare cents to ignore the dividend offset.
+        gross08=dnint(100d0*gross08)/100d0
+        limit08=filing(mstat,8950.,17900.,11500.,8950.)
+        if(mstat.eq.5) limit08=14400
+        if(d(3).eq.2) limit08=8950
+c Lines 12-22: qualifying income can also trigger both the minimum
+c and the child supplement. Otherwise line 9 goes straight to 22.
+c Worksheet B line 4b includes SE losses and excludes alimony
+c (d(21)). Add Social Security only after netting the losses.
+        c08y=d(11)+d17-seded+d(91)
+        if(c08y.ge.3000d0.or.
+     &     (dnint(100d0*b08crd).gt.0d0.and.gross08.gt.limit08)) then
+           b08crd=max(b08crd,300d0*d(7))+300d0*ideps
+        endif
+c Lines 23-29: only joint returns double the phaseout threshold.
+c Assume no prior stimulus payment.
+        b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
+        t08crd=max(0.d0,b08crd-b08po)
+        tax=tax-t08crd
       endif
       return                                      
       end                                                                       

@@ -84,6 +84,14 @@ Supply `dep17` to distinguish qualifying children from older dependents
 included in `dep18`. For example, if your only dependent was a qualifying
 17-year-old in 2021, enter `dep17=1` and `dep18=1`.
 
+Use individual ages when a state cutoff falls inside a count band.
+Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
+`dep17` count cannot distinguish age 17 from age 16. New Mexico's
+under-15 care credit uses the children identified by `dep13` or `dep6`
+on count headers. Give ages to include 13- and 14-year-olds there.
+For 2024 federal and Minnesota care credits TAXSIM uses children under
+13. The input has no dates for care before a child's 13th birthday.
+
 `state` uses SOI codes and `statefip` uses state FIPS codes. Both must be
 integers and default to zero. A `state` outside −1 to 51 stops the run.
 Output uses SOI codes.

@@ -60,3 +60,18 @@ c column for the federal credit, leaving raw state inputs intact.
       nfedctc=int(d(208))
       if(depvars.and..not.has17) nfedctc=numlt(17,d)
       end
+
+      integer function nfedcare(d)
+c The age table in taxsim.for includes ages 13 and 14 through 1988.
+c For count inputs use the same under-13 estimate as in later years.
+      implicit none
+      double precision d(255)
+      integer numlt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars) then
+         nfedcare=int(d(207))
+      else
+         nfedcare=numlt(13,d)
+      endif
+      end

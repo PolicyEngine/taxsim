@@ -33,7 +33,7 @@ c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       dimension child22(2,6,2022:last)
       dimension chcr21(2,6)
       dimension eicmin(2021:last)
-c if so, enter $ in NJ1040 instructions
+c NJ-1040 amounts for filers ineligible for federal EIC due to age.
       data eicmin/601d0,224d0,240d0,253d0,260d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -256,26 +256,20 @@ c Child tax credit
       endif
 
 c NJEITC Earned Income Credit since 2000
-      if(law.le.2023) then 
-         earncr=.4d0*c(59)
-      elseif(law.ge.2024) then 
-         earncr=.4d0*c(188)
-      endif
+      earncr=.4d0*c(59)
+c P.L. 2021, c.130. d(3) preserves separate status after HOH recoding.
+c Pub. 596 requires at least $1 earned. Both AGI and earnings
+c must be below the limit.
+c The continuous phaseout can leave a positive c(188) at the cutoff.
       call eicage(law,d,eicf)
-      if(c(188).gt.0.and.eicf.le.0) then
-         eicp=0
-         eics=0
-         if(int(d(105)).eq.0.and.mst.ne.4) then
-            if(c(205).gt.0.and.d(205).ge.18) then
-               eicp=max(eicmin(law),c(205)*.4d0)
-            endif
-            if(c(206).gt.0.and.d(206).ge.18) then
-               eics=max(eicmin(law),c(206)*.4d0)             
-            endif
-         endif
-         earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
-         earnmin=min(earnmin,eicmin(law))
-         earncr=max(earnmin,earncr)
+      eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+      earned=max(0d0,d(11)+d17-.5d0*c(175))
+      if(d(3).eq.2.and.numlt(19,d).eq.0) then
+         earncr=0d0
+      elseif(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18
+     &   .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
+         earncr=eicmin(law)
       endif
 
       credit=earncr+ctc+chcr+pcred

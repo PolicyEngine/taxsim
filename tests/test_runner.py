@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,7 +30,7 @@ class CommandTest(unittest.TestCase):
 
     def invoke(self, *args, **env):
         return subprocess.run([sys.executable, *args], cwd=self.root, text=True,
-                              capture_output=True, env={**os.environ, **env}, timeout=30)
+                              capture_output=True, env={**os.environ, **env}, timeout=120)
 
 
 class RunnerTest(CommandTest):
@@ -40,24 +39,34 @@ class RunnerTest(CommandTest):
         tests = self.root / "tests"
         for directory in ("cases", "expected", "pe"):
             (tests / directory).mkdir(parents=True)
-        # Run the real CLI on the synthetic cases without the unrelated tax probes.
-        shutil.copy(ROOT / "tests/run.py", tests)
         self.runner = tests / "runner.py"
-        self.runner.write_text(
-            "import run\nrun.INPUT_CHECKS = run.TAX_CHECKS = ()\nrun.main()\n"
-        )
+        self.configure()
         self.case = tests / "cases/a.csv"
         self.case.write_text(INPUT + "7,2024,5,1,0\n")
         self.snapshot = tests / "expected/a.csv"
         self.snapshot.write_text(HEADER + row())
         self.pe = tests / "pe/a.csv"
 
-    def fake(self, script):
-        return self.executable(script)
+    def configure(self, checks=(), setup=""):
+        # Run the CLI against temporary fixtures and only the probes under test.
+        self.runner.write_text(f"""
+from pathlib import Path
+import sys
+sys.path.insert(0, {str(ROOT / "tests")!r})
+import run
+run.TESTS = Path(__file__).parent
+run.INPUT_CHECKS = tuple(getattr(run, name) for name in {checks!r})
+run.TAX_CHECKS = ()
+{setup}
+try:
+    run.main()
+except OSError as err:
+    sys.exit(str(err))
+""")
 
     def reject(self, script, reason):
         before = self.snapshot.read_bytes()
-        result = self.invoke(self.runner, self.fake(script), "--update")
+        result = self.invoke(self.runner, self.executable(script), "--update")
         self.assertEqual(result.returncode, 1, result)
         self.assertIn(reason, result.stderr)
         self.assertNotIn("Traceback", result.stderr)
@@ -87,14 +96,33 @@ class RunnerTest(CommandTest):
                 self.reject(f"sys.stdout.write({output!r})", reason)
 
     def test_timeout(self):
-        exe = self.fake("import time\ntime.sleep(30)")
-        before = self.snapshot.read_bytes()
-        result = self.invoke("-c", "import sys; sys.path.insert(0, 'tests'); "
-                             "import run; run.INPUT_CHECKS = run.TAX_CHECKS = (); "
-                             "run.TIMEOUT = 0.2; run.main()", exe, "--update")
-        self.assertIn("timed out", result.stderr)
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(self.snapshot.read_bytes(), before)
+        self.configure(setup="run.TIMEOUT = 0.2")
+        self.reject("import time\ntime.sleep(30)", "timed out")
+
+    def test_underscores_are_not_numeric(self):
+        self.reject(f"sys.stdout.write({(HEADER + row(tax='1_0'))!r})", "invalid fiitax")
+        bad = HEADER + row().replace("7.,", "7_,")
+        self.reject(f"sys.stdout.write({bad!r})", "invalid taxsimid")
+
+    def test_last_field_is_data_only_the_header_date_can_change(self):
+        changed = HEADER.replace("2026120313", "2026120414")
+        exe = self.executable(f"sys.stdout.write({(changed + row())!r})")
+        self.assertEqual(self.invoke(self.runner, exe).returncode, 0)
+        bad = changed + row().rstrip()[:-1] + "88\n"
+        script = f"sys.stdout.write({bad!r})"
+        result = self.invoke(self.runner, self.executable(script))
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("trailer", result.stderr)
+        self.reject(script, "trailer")
+
+    def test_invalid_statefip_cannot_become_a_fixture(self):
+        for state, fips in ((0, 87), (0, -1), (5, 56), (5, 3), (-1, 6)):
+            with self.subTest(state=state, statefip=fips):
+                self.case.write_text("taxsimid,year,state,mstat,idtl,statefip\n"
+                                     f"7,2024,{state},1,0,{fips}\n")
+                states = range(1, 52) if state == -1 else [state]
+                output = HEADER + "".join(row(state=s, tax=20) for s in states)
+                self.reject(f"sys.stdout.write({output!r})", "statefip")
 
     def test_late_crash_preserves_earlier_snapshot(self):
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
@@ -107,7 +135,7 @@ class RunnerTest(CommandTest):
     def test_reports_every_failing_case(self):
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
         self.snapshot.with_name("b.csv").write_text(HEADER + row(tid=8))
-        result = self.invoke(self.runner, self.fake("sys.exit(3)"))
+        result = self.invoke(self.runner, self.executable("sys.exit(3)"))
         self.assertEqual(result.returncode, 1, result)
         self.assertIn("a.csv: ", result.stderr)
         self.assertIn("b.csv: ", result.stderr)
@@ -126,7 +154,7 @@ class RunnerTest(CommandTest):
         bad = expected.replace(states[0], states[1])
         self.reject(f"sys.stdout.write({bad!r})", "state 1")
         changed = expected.replace(states[0], row(state=1, tax=30))
-        exe = self.fake(f"sys.stdout.write({changed!r})")
+        exe = self.executable(f"sys.stdout.write({changed!r})")
         result = self.invoke(self.runner, exe)
         self.assertEqual(result.returncode, 1, result)
         self.assertIn("state 1)", result.stdout)
@@ -141,19 +169,20 @@ class RunnerTest(CommandTest):
         self.case.write_text(INPUT + "7,2024,5,1,0\n7,2024,5,1,0\n")
         self.snapshot.write_text(HEADER + row() + row(tax=20))
         changed = HEADER + row(tax=30) + row(tax=20)
-        result = self.invoke(self.runner, self.fake(f"sys.stdout.write({changed!r})"))
+        result = self.invoke(self.runner, self.executable(f"sys.stdout.write({changed!r})"))
         self.assertEqual(result.returncode, 1, result)
         self.assertIn("row 1 (taxsimid 7", result.stdout)
         self.assertIn("fiitax 10 -> 30", result.stdout)
 
     def test_policyengine_scores_only_matched_rows(self):
-        self.case.write_text(INPUT + "".join(f"{i},2024,5,1,0\n" for i in range(1, 5)))
-        output = HEADER + "".join(row(tid=i) for i in range(1, 5))
+        self.case.write_text(INPUT + "".join(f"{i},2024,5,1,0\n" for i in range(1, 6)))
+        output = HEADER + "".join(row(tid=i) for i in range(1, 6))
         self.snapshot.write_text(output)
-        self.pe.write_text(HEADER + row(tid=1) + row(tid=2, tax=12) + row(tid=4, tax=""))
-        result = self.invoke(self.runner, self.fake(f"sys.stdout.write({output!r})"))
+        self.pe.write_text(HEADER + row(tid=1) + row(tid=2, tax=12) + row(tid=4, tax="")
+                           + row(tid=5, tax="1_0"))
+        result = self.invoke(self.runner, self.executable(f"sys.stdout.write({output!r})"))
         self.assertEqual(result.returncode, 0, result)
-        self.assertIn("1/2 rows agree with PolicyEngine, 1 disagree, 2 unscored", result.stdout)
+        self.assertIn("1/2 rows agree with PolicyEngine, 1 disagree, 3 unscored", result.stdout)
 
 
 class CensusTest(CommandTest):
@@ -161,11 +190,17 @@ class CensusTest(CommandTest):
         super().setUp()
         self.stem = self.root / "2024-CA-001"
         self.inputs = self.stem.with_suffix(".json")
-        self.inputs.write_text(json.dumps([{"input": {"taxsimid": i}} for i in (7, 8)]))
+        self.write_inputs()
         self.output = HEADER + row() + row(tid=8)
         self.reference = self.stem.with_suffix(".pe.csv")
         self.reference.write_text(self.output)
         self.good = self.executable(f"sys.stdout.write({self.output!r})", "good")
+
+    def write_inputs(self, state=5, statefip=0, idtl=0):
+        self.inputs.write_text(json.dumps([
+            {"input": dict(taxsimid=i, year=2024, state=state, statefip=statefip,
+                           mstat=1, idtl=idtl)} for i in (7, 8)
+        ]))
 
     def compare(self, old, new, *args):
         result = self.invoke(ROOT / "tools/census_check.py", old, new, *args,
@@ -207,6 +242,52 @@ class CensusTest(CommandTest):
         result = self.compare(self.good, self.good)
         self.assertEqual(result.returncode, 1)
         self.assertIn("PolicyEngine missing IDs [7]", result.stderr)
+
+    def test_rejects_mismatched_year_or_state_and_bad_numbers(self):
+        for field, output in [
+            ("year", self.output.replace(",2024,", ",2023,")),
+            ("state", HEADER + row() + row(tid=8, state=6)),
+            ("taxsimid", self.output.replace("8.,", "8_,")),
+            ("fiitax", HEADER + row() + row(tid=8, tax="1_0")),
+        ]:
+            bad = self.executable(f"sys.stdout.write({output!r})")
+            for source in ("old", "new", "PolicyEngine"):
+                with self.subTest(source=source, field=field):
+                    self.reference.write_text(output if source == "PolicyEngine" else self.output)
+                    result = self.compare(bad if source == "old" else self.good,
+                                          bad if source == "new" else self.good)
+                    self.assertEqual(result.returncode, 1, result)
+                    self.assertIn(source, result.stderr)
+                    self.assertIn(field, result.stderr)
+                    self.assertNotIn("records:", result.stdout)
+
+    def test_checks_the_requested_layout_and_every_build_field(self):
+        for detail, reason, output in [
+            (0, "header", "taxsimid,fiitax,siitax\n7,10,2\n8,10,2\n"),
+            (0, "header", self.output.replace("ficar,tfica", "tfica,ficar")),
+            (2, "header", self.output),
+            (0, "fica", self.output.replace(",10,2,0,", ",10,2,NaN,")),
+        ]:
+            with self.subTest(detail=detail, output=output):
+                self.write_inputs(idtl=detail)
+                bad = self.executable(f"sys.stdout.write({output!r})")
+                result = self.compare(bad, self.good)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("old", result.stderr)
+                self.assertIn(reason, result.stderr)
+
+    def test_resolves_fips_and_accepts_reordered_rows_and_sparse_reference(self):
+        self.write_inputs(state=0, statefip=6)
+        self.reference.write_text("taxsimid,fiitax,siitax\n7,10,2\n8,10,2\n")
+        reordered = HEADER + row(tid=8) + row()
+        result = self.compare(self.good, self.executable(f"sys.stdout.write({reordered!r})"))
+        self.assertEqual(result.returncode, 0, result)
+        self.assertIn("records: 2", result.stdout)
+        wrong = HEADER + row(state=0) + row(tid=8, state=0)
+        bad = self.executable(f"sys.stdout.write({wrong!r})")
+        result = self.compare(bad, bad)
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("state", result.stderr)
 
 
 if __name__ == "__main__":

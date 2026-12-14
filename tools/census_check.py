@@ -13,8 +13,9 @@ PolicyEngine, and agreement (|diff| < $1) before and after. Lists the records
 that moved away. Fail if either build fails, records are missing, no records
 were compared, or any record moved away.
 """
-import argparse, collections, csv, glob, io, json, math, os, subprocess, sys
-from decimal import Decimal, InvalidOperation
+import argparse, collections, csv, glob, io, json, os, subprocess, sys
+
+from taxsim_csv import integer, layout, number, rows
 
 H = os.path.expanduser("~")
 BATCHES = os.environ.get("CENSUS_BATCHES", f"{H}/taxsim-discrepancy-audit/rerun-20261011/batches")
@@ -26,12 +27,9 @@ def by_id(records, label):
     for row in records:
         raw = row.get("taxsimid")
         try:
-            number = Decimal(str(raw))
-        except InvalidOperation:
+            t = integer(raw)
+        except ValueError:
             raise ValueError(f"{label}: invalid taxsimid {raw!r}") from None
-        if not number.is_finite() or number != number.to_integral_value():
-            raise ValueError(f"{label}: invalid taxsimid {raw!r}")
-        t = int(number)
         if t in result:
             raise ValueError(f"{label}: duplicate taxsimid {t}")
         result[t] = row
@@ -49,12 +47,16 @@ def csv_rows(source, label):
         yield row
 
 
-def run(exe, label, text):
+def run(exe, label, text, columns):
     result = subprocess.run([exe], input=text, capture_output=True, text=True, timeout=60)
     if result.returncode or result.stderr:
         raise ValueError(f"{label} build ({exe}) exited {result.returncode}, "
                          f"stderr: {result.stderr.strip()}")
-    return by_id(csv_rows(io.StringIO(result.stdout), label), label)
+    try:
+        output = list(rows(result.stdout, columns))
+    except (ValueError, csv.Error) as err:
+        raise ValueError(f"{label}: {err}") from None
+    return by_id(output, label)
 
 
 def batch(path, stem, old, new):
@@ -62,32 +64,51 @@ def batch(path, stem, old, new):
         inputs = [r["input"] for r in json.load(source)]
     if not inputs:
         raise ValueError("empty input batch")
-    expected = by_id(inputs, "input").keys()
     buf = io.StringIO()
     writer = csv.DictWriter(buf, inputs[0].keys())
     writer.writeheader()
     writer.writerows(inputs)
-    before = run(old, "old", buf.getvalue())
-    after = run(new, "new", buf.getvalue())
+    text = buf.getvalue()
+    columns, keys = layout(text)
+    # A census ID must identify a single return, even for FIPS inputs.
+    expected = {}
+    for t, year, state in keys.values():
+        if t in expected:
+            raise ValueError(f"input: duplicate taxsimid {t}")
+        expected[t] = {"year": year, "state": state}
+
+    before = run(old, "old", text, columns)
+    after = run(new, "new", text, columns)
     with open(os.path.join(PE, stem + ".pe.csv")) as reference:
         pe = by_id(csv_rows(reference, "PolicyEngine"), "PolicyEngine")
 
     problems = []
-    for label, rows in (("old", before), ("new", after), ("PolicyEngine", pe)):
-        missing = expected - rows.keys()
-        extra = rows.keys() - expected
+    for label, records in (("old", before), ("new", after), ("PolicyEngine", pe)):
+        missing = expected.keys() - records.keys()
+        extra = records.keys() - expected.keys()
         if missing:
             problems.append(f"{label} missing IDs {sorted(missing)}")
         if extra:
             problems.append(f"{label} unexpected IDs {sorted(extra)}")
-        for t, row in rows.items():
-            for field in ("fiitax", "siitax"):
+        for t in expected.keys() & records.keys():
+            row = records[t]
+            # Some references contain only taxsimid and the two taxes.
+            for field, target in expected[t].items():
+                if field not in row and label == "PolicyEngine":
+                    continue
                 try:
-                    value = float(row.get(field))
-                except (TypeError, ValueError):
-                    value = math.nan
-                if not math.isfinite(value):
+                    actual = integer(row[field])
+                except ValueError:
                     problems.append(f"{label} id {t} invalid {field}")
+                    continue
+                if actual != target:
+                    problems.append(f"{label} id {t} expected {field} {target}, got {actual}")
+    for t, row in pe.items():
+        for field in ("fiitax", "siitax"):
+            try:
+                number(row.get(field))
+            except ValueError:
+                problems.append(f"PolicyEngine id {t} invalid {field}")
     if problems:
         raise ValueError(", ".join(problems))
     return before, after, pe
@@ -113,7 +134,7 @@ def main():
         for t in o:
             st["records"] += 1
             for k in o[t]:
-                if not k.startswith("cd20") and o[t][k] != n[t].get(k):
+                if o[t][k] != n[t][k]:
                     changed_cols[k] += 1
             for side in ("fiitax", "siitax"):
                 x, z, c = float(o[t][side]), float(n[t][side]), float(pe[t][side])

@@ -21,51 +21,9 @@ from tempfile import TemporaryDirectory
 TESTS = Path(__file__).resolve().parent
 TIMEOUT = 60
 
-# src/out.for appends a compile-date column to either of these headers.
-BASIC = "taxsimid year state fiitax siitax fica frate srate ficar tfica".split()
-DETAIL = BASIC + [f"v{i}" for i in range(10, 42)] + (
-    "staxbc srebate senergy sctc sptcr samt qbid niit addmed cares actc".split()
-)
-# SOI state codes follow FIPS order, omitting the gaps (src/staten.for).
-FIPS = [i for i in range(57) if i not in (3, 7, 14, 43, 52)]
-
-
-def integer(value):
-    # TAXSIM formats identifiers as e.g. "6846.". Don't truncate fractions.
-    if not value or not re.fullmatch(r"[+-]?\d+(?:\.0*)?", value.strip()):
-        raise ValueError(f"expected integer, got {value!r}")
-    return int(value.split(".")[0])
-
-
-def identity(row):
-    return tuple(integer(row[k]) for k in ("taxsimid", "year", "state"))
-
-
-def layout(text, *, default_id=None):
-    """Map each (input position, emitted state) to its required CSV identity."""
-    keys = {}
-    columns = None
-    # src/getline.for skips comment lines in the input cases.
-    lines = (line for line in io.StringIO(text) if not line.startswith("#"))
-    for pos, row in enumerate(csv.DictReader(lines, strict=True), 1):
-        detail = integer(row.get("idtl") or "0")
-        fields = {0: BASIC, 2: DETAIL}.get(detail)
-        if fields is None or (columns and fields != columns):
-            raise ValueError(f"input row {pos}: unsupported or mixed idtl {detail}")
-        columns = fields
-        state = integer(row.get("state") or "0")
-        fips = integer(row.get("statefip") or "0")
-        # FIPS codes 1-56 name a state (56 is Wyoming, state 51); gaps and
-        # codes above 56 name none.
-        if not state and fips in FIPS:
-            state = FIPS.index(fips)
-        tid, year = integer(row.get("taxsimid", default_id)), integer(row["year"])
-        states = range(1, 52) if state == -1 else (state,)
-        for emitted in states:
-            keys[pos, emitted] = (tid, year, emitted)
-    if not keys:
-        raise ValueError("no input rows")
-    return columns, keys
+sys.path.insert(0, str(TESTS.parent / "tools"))
+from taxsim_csv import identity, integer, layout, number, rows
+sys.path.pop(0)
 
 
 def label(position, expected):
@@ -93,27 +51,6 @@ def run(exe, text, keys=None, *, rejection=False):
         raise ValueError(f"{where}exit status {result.returncode}, "
                          f"stderr: {result.stderr.strip() or '(empty)'}")
     return result.stdout
-
-
-def rows(text, columns=None):
-    reader = csv.reader(io.StringIO(text), strict=True)
-    header = next(reader, [])
-    if (header[:-1] not in (BASIC, DETAIL)
-            or not re.fullmatch(r"cd20\d{8}", header[-1])
-            or (columns and header[:-1] != columns)):
-        raise ValueError(f"missing or unexpected TAXSIM header: {header}")
-    for n, values in enumerate(reader, 1):
-        if len(values) != len(header):
-            raise ValueError(f"output row {n}: expected {len(header)} columns, got {len(values)}")
-        for field, value in zip(header, values):
-            try:
-                valid = math.isfinite(float(value))
-            except ValueError:
-                valid = False
-            if not valid:
-                raise ValueError(f"output row {n}: invalid {field} {value!r}")
-        # Ignore the build stamp when comparing snapshots.
-        yield dict(zip(header[:-1], values))
 
 
 def validated(text, columns, keys):
@@ -992,7 +929,7 @@ def score(path, new):
             continue
         ref = matches.popleft()
         try:
-            errors = [abs(float(row[k]) - float(ref[k])) for k in ("fiitax", "siitax")]
+            errors = [abs(number(row[k]) - number(ref[k])) for k in ("fiitax", "siitax")]
         except (KeyError, TypeError, ValueError):
             continue
         if not all(map(math.isfinite, errors)):

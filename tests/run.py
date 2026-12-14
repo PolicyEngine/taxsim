@@ -892,6 +892,85 @@ def check_maximum_tax(exe):
                      f"got {actual} for:\n{header}{row}")
 
 
+def check_maximum_tax_limits(exe):
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,"
+              "dividends,ltcg,mortgage,childcare,gssi,idtl\n")
+    cases = []
+
+    def add(year, wages, tax, *, status=1, age=40, deps=0, interest=0, dividends=0,
+            gain=0, mortgage=0, care=0, ss=0, **checks):
+        spouse = age if status == 2 else 0
+        row = (f"{len(cases)+1},{year},0,{status},{age},{spouse},{deps},{4 if care else 0},"
+               f"{wages},{interest},{dividends},{gain},{mortgage},{care},{ss},2\n")
+        cases.append((row, dict(fiitax=tax, **checks)))
+
+    # Form 4625 line 17. Apply the elderly and care credits to tax
+    # after the general credit. $187.50 - $79 and $300 - $74 cover
+    # even the minimum tax before the tax-benefit adjustment.
+    add(1978, 4000, 0, age=70, gain=15000, mortgage=7475, v28=149)
+    for year in (1977, 1978):
+        add(year, 35000, 0, deps=1, care=1500, mortgage=32475, v28=144)
+        # Schedule Z tax $300 less $210 general credit leaves $90.
+        # Reg. 1.58-9(c)(3) shelters another $210/.18 of income.
+        # Lines 8-10 and 17 give .15*(17500-210/.18-10000)-210.
+        add(year, 60000, 740, deps=5, care=1500, mortgage=53500, v28=300)
+
+        # Form 4625 line 1, section 58(h). Even the full $10k gain
+        # is below $9k exemptions plus the $1,600 zero bracket.
+        # With $20k, $420 general credit covers the first $2,000
+        # plus $110/.19. Only the rest benefits from the deduction.
+        for gain, tax in ((10000, 0), (20000, 273.16)):
+            add(year, 0, tax, status=6, deps=11, gain=gain, ss=10000)
+
+    # 1978 Form 4726 line 3. Move one cent each way around 81.195%
+    # and just above 84.305% (after the $100 dividend exclusion).
+    # Lines 15 and 28 use .50 on line 7 above $40,200, .70 on
+    # the rest, and save (.70*.40-.25) times the gain.
+    for delta, first, second in (
+        (-.01, 120450.44, 101183.99),
+        (0,    120450.45, 101184.00),
+        (.01,  120455.24, 101188.12),
+    ):
+        add(1978, 194868, first, interest=29394+delta, gain=39345, frate=53.76)
+        add(1978, 174105, second, dividends=16953+delta, gain=38900, frate=53.14)
+
+    # 1979-81 Form 4726 line 5. Keep AGI at $200k on both sides
+    # of 95.005%. Line 9 = $81,296.75 * rounded share - $3.25.
+    for year in (1979, 1980, 1981):
+        for wages, share in ((190009.99, .95), (190010, .9501),
+                             (190010.01, .9501), (190012, .9501)):
+            interest = round(200000 - wages + (200 if year == 1981 else 0), 2)
+            personal = 81296.75 * share - 3.25
+            schedule = 13392 + .63 * (81296.75 - personal)
+            tax = .5 * (personal - 41500) + schedule * (.9875 if year == 1981 else 1)
+            add(year, wages, round(tax, 2), interest=interest, mortgage=120003.25)
+
+    # Form 4726 lines 13-15. The 47.37% share gives $89,529.30
+    # on line 9. Keep both schedule taxes unrounded ($106,660.726).
+    add(1979, 90000, 106660.73, gain=250000)
+
+    # 1981 Form 4726 lines 12-20 give a marginal rate of
+    # .5*1.6 + .9875*(.64 - .59*1.6).
+    add(1981, 361500, 52103.65, status=2, mortgage=242900, frate=49.98)
+    check_report(exe, "year,mstat,page,sage,pwages,mortgage,idtl\n"
+                 "1981,2,40,40,361500,242900,5\n", [
+        ("Total Marginal Rate:", -1, 49.98),
+    ])
+
+    # 1981 Form 6251 lines 22-27. Tax on AMTI less the full gain
+    # is $0 or $700. The third return keeps the lower Part IV tax.
+    add(1981, 200000, 60000, gain=300000, mortgage=207000, v26=307000, v27=1585.75)
+    add(1981, 250000, 60700, gain=300000, mortgage=290000, v26=327000)
+    add(1981, 50000, 11000, gain=100000, mortgage=80000, v26=95000)
+
+    batch = header + "".join(row for row, _ in cases)
+    result = rows(subprocess.check_output([exe], input=batch, text=True))
+    for i, (row, expected) in enumerate(cases, 1):
+        actual = {k: num(result.get(str(i), {}), k) for k in expected}
+        if actual != expected:
+            sys.exit(f"Expected {expected}, got {actual} for:\n{header}{row}")
+
+
 def check_eitc(exe):
     # Only idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
@@ -976,6 +1055,7 @@ def main():
     check_credit_counts(exe)
     check_eitc(exe)
     check_maximum_tax(exe)
+    check_maximum_tax_limits(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     check_eic_age_rates(exe)

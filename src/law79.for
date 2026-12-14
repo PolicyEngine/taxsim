@@ -9,6 +9,7 @@ c
       double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim               
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
       integer nfile,lawyr,dyr,sepret                                         
+      integer(kind=8) pscents,agicents
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
@@ -486,13 +487,22 @@ c Maximum tax on personal service income
      &           d(20)+d(72)-d(138)                                    
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
          if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
-         eratio = min(psinc/agi,1.d0)
+c Form 4726 line 3 (1978), line 5 (1979-81). Round the percentage
+c to hundredths, including exact half steps, before multiplying.
+c Work in cents so division cannot move a tie below the midpoint.
+         if (lawyr.eq.1977) then
+            eratio = psinc/agi
+         else
+            pscents = nint(100.d0*psinc,kind=8)
+            agicents = nint(100.d0*agi,kind=8)
+            if (agicents.eq.0) goto 444
+            eratio = ((10000*pscents+agicents/2)/agicents)/10000.d0
+         endif
 c Form 4726 lines 3-7.  The 1978 60% deduction assumes sales
 c after October 31.  Exclude it here (PL 95-600 sec. 441),
 c but retain it on Form 4625.  No minimum-tax floor applies here.
          pspref = pref
          if (lawyr.eq.1978) then
-            eratio = anint(eratio*10000.d0)/10000.d0
             pspref = max(0.d0,pref-cgded)
          endif
 c Line 4 includes the zero bracket.  Only tax77's lookup omits it.
@@ -504,7 +514,7 @@ c Line 4 includes the zero bracket.  Only tax77's lookup omits it.
          if (in(lawyr,1979,1981))                                               
      &      call tax79(eti,sepret,nfile,z,partax)                               
          if(lawyr.eq.1981) then                                                 
-           etax = .9875*(regtx1-partax+eacc) + .5*etop                          
+           etax = .9875d0*(regtx1-partax+eacc) + .5*etop
          else                                                                   
            etax = regtax-partax+eacc + .5*etop                                  
          endif                                                                  
@@ -605,10 +615,16 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-c In 1978 the rounded percentage stays fixed between steps.
-         eshare = (agi-psinc)*(agi-taxy)/(agi*agi)
-         if (lawyr.eq.1978) eshare = 1.d0-eratio
-         retax=100*(regrat-z+.5+(z-.5)*(eshare+rpref))
+c The rounded share stays fixed between steps. Only 1977 uses
+c the derivative of the unrounded share. Subtract the change
+c in preferences to get the slope of personal service income.
+         eslope = eratio-rpref
+         if (lawyr.eq.1977)
+     &      eslope = eslope+taxy*(agi-psinc)/(agi*agi)
+c 1981 Form 4726 lines 12-20 reduce only the schedule taxes.
+         schedrate = regrat-z*eslope
+         if (lawyr.eq.1981) schedrate = .9875d0*schedrate
+         retax = 100.d0*(.5d0*eslope+schedrate)
          if(int(calt).eq.3) then
             retax=retax-100*(regrat-garb)
             if(lawyr.eq.1978.and.eti.gt.cg1+zbr)
@@ -677,7 +693,8 @@ c     Polical campaign credit
       else                                                                      
          credit = chcr+elder+d(34)+energy+candid+d(40)+invest+jobs        
       endif                                                                     
-      crdnoa = credit                                                           
+      availcr = credit
+      crdnoa = credit
       if(taxbc.le.crdnoa) crdnoa = taxbc                                        
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
@@ -753,25 +770,53 @@ c     Alternative Minimum tax
       if (lawyr.le.1981) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           
          if (offset.lt.10000./sepret) offset = 10000./sepret                    
-         if(taxbc.le.chcr + candid + elder + d(38)) then                     
-            credm = chcr + candid + elder +d(38)- taxbc                      
-         else                                                                   
-            credm = 0.                                                          
-         endif                                                                  
+c Form 4625 line 17 applies eligible credits after the general
+c credit (1977 Schedule TC, 1978 Form 1040 line 37). The general
+c credit itself cannot carry over to the minimum tax.
+         credm = max(0.d0,chcr+candid+elder+d(38)
+     &                    -max(0.d0,taxbc-gencr))
 c Form 4625 lines 8-10.  d(155) is a reported minimum tax,
 c not a condition for computing the tax on a CSV return.
          if (lawyr.le.1978) then
-            addmin = max(0.d0,.15d0*(pref-offset)-credm)
+c Section 58(h), Reg. 1.58-9(c)(2)-(3). Restore preferences to
+c income BEFORE the zero floor. Recompute the general credit and
+c the elderly credit phaseout without the gain deduction. Hold
+c other deductions and credits fixed. No carryovers in CSV.
+            benpref = pref
+            if (pref.gt.offset) then
+               restored = agi-amex-excess-zbr+add105+pref
+               genfull = 35.d0*exemps
+               if (sepret.eq.1) genfull = max(genfull,
+     &            min(180.d0,.02d0*restored))
+               eldbase = 10000.d0/sepret
+               if (nfile.ne.2) eldbase = 7500.d0
+               rise = max(0.d0,agi+cgded-eldbase)-exagi
+               eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
+               freed = availcr-gencr-elder+genfull+eldfull-credit
+c Gross up additional usable credits from the first additional
+c dollar. This also gives zero benefit when they cover all the
+c restored income. Leave Form 4726 and state preferences alone.
+               if (freed.gt.0..or.taxinc.eq.0.) then
+                  shield = shield77(regtax+max(0.d0,freed),
+     &                              sepret,nfile)
+                  benpref = max(0.d0,min(pref,restored-shield))
+               endif
+            endif
+            addmin = max(0.d0,.15d0*(benpref-offset)-credm)
             tax = tax+addmin
          else
 c From 1979 gains and adjusted deductions move to Form 6251.
            if(d(155).gt.0) addmin =
      &        max(0.d0,.15d0*(d(81)-offset)-credm)
            alminy = agi-amex-excess-zbr+cgded+exded
-           almtax = .1*(max(alminy-20000./sepret,0.0d0))+                       
-     &              .1*(max(alminy-60000./sepret,0.0d0))+                       
-     &              .05*(max(alminy-100000./sepret,0.0d0))                      
-                                                                                
+           almtax = amt79(alminy,sepret)
+c 1981 Form 6251 lines 22-27, ERTA sec. 102(b). No sale dates
+c in TAXSIM. Treat all gains and losses as after June 9, as for
+c the regular alternative tax. Remove the FULL net gain here.
+           if (lawyr.eq.1981.and.cgnet.gt.0.) then
+              ceiling = amt79(alminy-cgnet,sepret)+.20d0*cgnet
+              almtax = min(almtax,ceiling)
+           endif
            almtax = max(0.0d0,almtax-d(39)-addmin-tax)                       
            almtax = max(0.0d0,almtax - d(34))                                
            tax = tax+almtax+addmin                                              
@@ -901,3 +946,12 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
+
+c Form 6251, 1979-81. Tentative tax before credits or regular tax.
+      double precision function amt79(income,sepret)
+      double precision income
+      integer sepret
+      amt79 = .10d0*max(income-20000.d0/sepret,0.d0)
+     &      + .10d0*max(income-60000.d0/sepret,0.d0)
+     &      + .05d0*max(income-100000.d0/sepret,0.d0)
+      end

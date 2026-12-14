@@ -1,5 +1,5 @@
 
-      subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
+      subroutine check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
       implicit double precision(a-h,o-z)
 c Last law year that TAXSIM accepts. PolicyEngine covers later years
 c (PolicyEngine/taxsim#46). The cccage/ctcage/eicage arrays in
@@ -42,18 +42,18 @@ c        endif
          iext1 = int(x(4))
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
+        elseif(mtr.eq.11) then
+          write(*,*) 'Marginal tax rate wrt combined wages.'
         elseif(mtr.eq.17) then
-          write(*,*) 'Marginal tax rate wrt non-wage income.'
+          write(*,*) 'Marginal tax rate wrt self-employment income.'
         elseif(mtr.eq.86) then
           write(*,*) 'Marginal tax rate wrt spouse earning.'
         elseif(mtr.eq.70) then
           write(*,*) 'Marginal rate wrt long-term gains.'
         elseif(mtr.eq.56) then
           write(*,*) 'Marginal rate wrt Mortgage Interest Paid.'
-        elseif(mtr.eq.56) then
-          write(*,*) 'Marginal rate wrt Other deductions.'
         else
-          write(*,*) 'Marginal rate not requested.'
+          write(*,*) 'Marginal rate for mtr code',mtr
         endif
       endif
 
@@ -167,10 +167,25 @@ c      endif
           ierr=15
       endif
 
+c Codes 1-56 map to SOI codes, with 0 for unassigned codes. IPUMS
+c codes 57-86 (state groups, Puerto Rico) name no single state, so
+c they leave the state unspecified. An error stops the whole run.
+      ifipsoi = 0
+      if(in(int(x(55)),1,56)) ifipsoi = ifip2irs(int(x(55)))
+      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
+         write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
+         write(*,*)'TAXSIM:',
+     &     'https://usa.ipums.org/usa-action/variables/STATEFIP'
+         ierr=20
+      elseif(in(int(x(55)),1,56).and.x(3).ne.0.and.
+     &       x(3).ne.ifipsoi) then
+         write(*,*) 'TAXSIM: State and statefip disagree.',x(3),x(55)
+         ierr=21
+      endif
+
 c The state loop has not set data(6) yet. Check this row's SOI
 c request (including -1 for all states) or state FIPS code.
-      if(lawyr.lt.1977.and.
-     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
+      if(lawyr.lt.1977.and.(x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif
@@ -179,19 +194,6 @@ c request (including -1 for all states) or state FIPS code.
           write(*,*) 'TAXSIM: ',x(3),' is not a valid SOI state code'
           write(*,*) 'TAXSIM: See http://taxsim.nber.org/statesoi.html'
           ierr=18
-      endif
-   
-
-      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
-      write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
-      write(*,*)'TAXSIM:',
-     &  'https://usa.ipums.org/usa-action/variables/STATEFIP'
-      ierr=20
-      endif
-
-      if(in(int(x(55)),1,56).and.x(3).ne.0.d0) then 
-        write(*,*)'TAXSIM: State and statefip both nonzero.',x(3),x(55)
-        ierr=21
       endif
 
       if(x(4).ne.2d0) then 
@@ -263,7 +265,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &    states(min(55,int(x(3))))
         elseif(x(55).gt.0.) then
           write(*,4) ' 3. State (FIPS code):        ',int(x(55)),
-     &    states(ifip2irs(int(x(55))))
+     &    states(ifipsoi)
         else
           write(*,4) ' 3. State not specified'
         endif

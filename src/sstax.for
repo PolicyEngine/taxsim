@@ -17,10 +17,11 @@ c Don't let anything here depend on calculations in income tax calculator
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
-      d85=d(85)
       sen=0
       law=min(last,jlaw)
-      if(d(85)+d(86).eq.0d0) d(85)=d(11)
+c Use combined wages only when both individual amounts are missing.
+c Opposite wages can sum to zero and still have taxable pay.
+      if(d(85).eq.0d0.and.d(86).eq.0d0) d(85)=d(11)
 c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c( 75) = 0.d0
       c(175) = 0.d0

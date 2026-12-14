@@ -58,6 +58,22 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+`state` uses SOI codes and `statefip` uses state FIPS codes. Zero or an
+omitted column leaves that code unspecified. If both are supplied and
+nonzero, they must identify the same state. The output uses SOI codes,
+so Wyoming (`statefip=56`) appears as `state=51`.
+
+`fica` includes employee and employer payroll taxes, self-employment tax
+and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times
+the change in unrounded `fica` divided by the increase in the item selected
+by `mtr`. The increase is the same as for `frate` and `srate`, normally $0.01.
+Option 30 skips the increase and leaves all three rates at zero.
+
+For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
+self-employment income and `70` selects long-term capital gains. With `mtr=11`,
+TAXSIM splits the increase in proportion to each spouse's wages, or equally
+if total wages are zero.
+
 ## Updating from a new taxsim.f
 
 ```bash

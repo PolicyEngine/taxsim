@@ -40,6 +40,7 @@ def check_state_year(exe):
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
+        "2,1976,0,1,40,90000,2,56,0,0",
         "2,1976,5,1,40,90000,2,0,51,4",
         "2,1976,5,1,40,90000,2,0,91,0.5",
         "2,1976,5,1,40,90000,2,0,0,0",
@@ -56,6 +57,25 @@ def check_state_year(exe):
                          f"{result.stdout}{result.stderr}")
 
 
+def check_statefip(exe):
+    # A zero in the crosswalk is valid only for an omitted state.
+    header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
+    invalid = "is not a valid FIPS state code"
+    for state, fips, message in (
+        (5, 56, "State and statefip disagree"),
+        (0, 1.5, "State code must be integer"),
+        (0, -1, invalid),
+        (0, 3, invalid),
+        (0, 57, invalid),
+        (51, 86, invalid),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
+            sys.exit(f"Expected a state code rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
     header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
@@ -66,6 +86,10 @@ def check_verbose(exe):
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
+        rate = "15.30" if mstat else "0.00"
+        if not any("FICA Marginal Rate" in line and line.split()[-1] == rate
+                   for line in alone.splitlines()):
+            sys.exit(f"Expected verbose FICA rate {rate} for {request}")
 
 
 def main():
@@ -73,6 +97,7 @@ def main():
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
     check_state_year(exe)
+    check_statefip(exe)
     check_verbose(exe)
     changed, agree, total = [], 0, 0
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):

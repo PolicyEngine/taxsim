@@ -154,11 +154,13 @@ c Social security benefits in AGI - are not taxable in Virginia
       if(law.ge.1984) agi = agi-c(79)                                      
 c Unemployment Compensation Benefits are not taxable                            
       agi = agi - c(78)
-c Va. Code 58.1-321(A)(1) tests income before the age deduction.
+c We read Va. Code 58.1-321(A)(1) to test income before the age
+c deduction. Printed Form 760 line 9 tests income after it.
       filingagi=agi
 c Qualifying Retirement income sutraction for 1989                              
       retiry = d(20)+d(72)
       elder=0d0 
+      x14=0d0
       iaget=d(205)  
       iages=d(206)            
       if(law.eq.1989) then                                                    
@@ -494,18 +496,18 @@ c      endif
       return                                                                    
       end                                                                       
   
-      subroutine vatax(d,c,statax,law)
+      subroutine vatax(d,c,statax,law,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       if(law.le.2021) then
          call vatax77(d,c,statax,law)
       else
-         call vatax22(d,c,statax,law)
+         call vatax22(d,c,statax,law,lawyr)
       endif
       return
       end
 
-      subroutine vatax22(d,c,statax,law)                                  
+      subroutine vatax22(d,c,statax,law,lawyr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -692,7 +694,8 @@ c Calculation of State Tax
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
 
 
-c Va. Code 58.1-321(A)(1), Form 760 line 9.
+c For dependents, add back the age deduction under our reading
+c of 58.1-321(A)(1). Printed Form 760 line 9 tests income after it.
       if(d(105).gt.0d0) then
          if(agi+elded.lt.11950d0) statax=0d0
       elseif(agi.lt.11950d0*d(7)) then
@@ -758,8 +761,9 @@ c 2025 (2025 Form 760 instr. p.31: "Line 16b Multiply Line 14 by 20%")
       ocred=0
       statax=statax-earncr
       credit=earncr+twocrd+crlow
-c Rebate
-      rebate=varebate(law,mst,statax)
+c Use the requested state year so projections do not repeat a
+c one-time rebate from the last year of the tax tables.
+      rebate=varebate(lawyr,mst,statax)
       statax=statax-rebate
       if(int(extnd(30)).eq.147) write(*,va47)
       return                                                                    

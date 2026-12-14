@@ -125,12 +125,7 @@ c ADDMDX
          c(175)= c(175)+seo(k)+seh(k)
          c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
       enddo
-c Form 8959 lines 5 and 9. Separate returns keep d(3)=2 even
-c when dependents cause d(2) to be recoded to head of household.
-      thres=200000.d0
-      if(d(2).eq.2) thres=250000.d0
-      if(d(3).eq.2) thres=125000.d0
-      addmtx=.009*max(0.d0,emtx-thres)
+      addmtx=addmedtax(d,emtx)
 c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(75)=c(75)+addmtx
       c(190)=c(190)+addmtx
@@ -172,4 +167,15 @@ c      write(*,nml)
 c         write(*,'(26(10f8.0/))') c
       endif
       return
+      end
+
+c Form 8959 lines 5 and 9. Separate returns keep d(3)=2 even
+c when dependents cause d(2) to be recoded to head of household.
+      double precision function addmedtax(d,earnings)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      thres=200000.d0
+      if(d(2).eq.2) thres=250000.d0
+      if(d(3).eq.2) thres=125000.d0
+      addmedtax=.009*max(0.d0,earnings-thres)
       end

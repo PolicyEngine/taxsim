@@ -147,7 +147,10 @@ c   tax based on withholding; don't count for credits
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
          chcr=c(53)
-         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(93)+c(59)+chcr))
+c 2009-2020 worksheet (2020 Form 1040 line 22): c(58) includes
+c the nonrefundable child and dependent care and child tax credits.
+         base=max(0d0,c(52)+c(70)-c(58))
+         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       endif
 
 c Child Tax credit, eic recomputed for 2020                  

@@ -24,14 +24,14 @@ probe. Row 16416 uses a single pass. Compare the federal tax with option
 ## Exact offsets in 2025
 
 For 830000–830017, the last two digits give k. Property is $10,583 −
-$263k and mortgage interest is $85 + $315k. The federal standard deduction
+$263 × k and mortgage interest is $85 + $315 × k. The federal standard deduction
 is [$15,750](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=35),
 giving v17 of zero and federal tax of $11,249. With the independent
-election above, v35 is $10,668 + $52k. On the
+election above, v35 is $10,668 + $52 × k. On the model’s continuous
 [NY single schedule](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=33),
 tax is 5.5% of v36 less $165, then the model subtracts the
 [$150 payment under §606(qqq)](https://www.nysenate.gov/legislation/laws/TAX/606).
-On main the extra NY deduction saves exactly the federal shortfall in tax.
+On main the NY tax saving exactly offsets the excess federal tax.
 Check the components as well as the total.
 
 | ID | NY itemized (v35) | NY taxable (v36) | NY tax | Total |

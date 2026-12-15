@@ -1082,10 +1082,9 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
 c Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
-c Match eiccr's count for the federal maximum and thresholds,
-c retaining a third child for Wisconsin even in 1995. numlt
-c uses ages under 19 (no student input for ages 19-23), or
-c dep18, else depx. The federal rate count d(203) misses 18.5.
+c As for federal EIC, age 18 qualifies up to the 19th birthday
+c without a student exception. Wisconsin retains a third child
+c even in 1995. For count inputs numlt uses dep18, else depx.
       if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
          ieic = max(0,min(3,numlt(19,d)))
       else

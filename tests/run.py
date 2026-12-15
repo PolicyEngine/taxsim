@@ -803,6 +803,41 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_eitc_ends(exe):
+    # The IRS completed phaseout is a separate parameter. The continuous
+    # credit in v25 uses the rounded maximum and can hit zero on either
+    # side of it. Option 30=160 exposes the actual value read by eiccr.
+    header = "year,state,mstat,page,sage,depx,pwages,idtl,opt1,opt1v\n"
+    for year, children, single, joint in (
+        (1991, 1, 21250, 21250),  # Rev. Proc. 91-46 replaces 90-64 §5.03
+        (1995, 0, 9230, 9230),
+        (1996, 0, 9500, 9500),
+        (1997, 1, 25760, 25760),
+        (1999, 0, 10200, 10200),
+        (1999, 1, 26928, 26928),
+        (1999, 2, 30580, 30580),
+        (1999, 3, 30580, 30580),
+        (2000, 0, 10380, 10380),
+        (2000, 1, 27413, 27413),
+        (2003, 0, 11230, 12230),
+        (2010, 3, 43352, 48362),
+        (2011, 0, 13660, 18740),
+        (2011, 1, 36052, 41132),
+        (2011, 2, 40964, 46044),
+        (2011, 3, 43998, 49078),
+        (2020, 3, 50954, 56844),
+        (2022, 3, 53057, 59187),
+    ):
+        for status, end in ((1, single), (2, joint)):
+            spouse = 35 if status == 2 else 0
+            batch = header + f"{year},0,{status},35,{spouse},{children},{end},2,30,160\n"
+            out = subprocess.check_output([exe], input=batch, text=True)
+            ends = {float(line.split("=")[1].strip(" ,")) for line in out.splitlines()
+                    if line.strip().startswith("AM=")}
+            if ends != {end}:
+                sys.exit(f"Expected EITC phaseout end {end}, got {ends} for:\n{batch}")
+
+
 def check_eitc(exe):
     # Only idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
@@ -840,8 +875,6 @@ def check_eitc(exe):
     ]
     for year, (limit, table_credit) in enumerate(limits, 1996):
         # Allow $1 for rounding the maximum credit and the IRS table entry.
-        # ymaxf also starts phase-out $10/$10/$40 late in these three years.
-        offset = {2010: 10, 2012: 10, 2015: 40}.get(year, 0)
         for delta in (-1, 0, 1):
             phase_in = f"{year},0,1,35,1,18,2025,{limit + delta},0,0"
             phase_out = f"{year},0,1,35,1,18,21025,{limit + delta},0,0"
@@ -850,7 +883,7 @@ def check_eitc(exe):
                 check(phase_out, 0, 0)
             else:
                 check(phase_in, 689, -34, tolerance=0.50)
-                check(phase_out, table_credit, 15.98, tolerance=1 + 0.1598 * (offset - delta))
+                check(phase_out, table_credit, 15.98, tolerance=1 - 0.1598 * delta)
 
     # TAXSIM uses continuous slopes. The corresponding 2000 Pub. 596
     # table credits (p. 49) are $637, $581 and $781.
@@ -886,6 +919,7 @@ def main():
         return
     check_credit_counts(exe)
     check_eitc(exe)
+    check_eitc_ends(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     check_eic_age_rates(exe)

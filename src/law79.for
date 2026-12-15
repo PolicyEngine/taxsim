@@ -664,20 +664,21 @@ c     Earned income credit
         if (lawyr.le.1978) then                                                 
          crmax = 400.                                                           
          ymax = 4000.                                                           
-         rtbase = .1                                                            
-         rtless = .1                                                            
+         rtbase = .1d0
+         rtless = .1d0
          amax = 8000.                                                           
         else if (lawyr.ge.1979.and.lawyr.le.1984) then                          
          crmax = 500.                                                           
          ymax = 6000.                                                           
-         rtbase = .1                                                            
+         rtbase = .1d0
          rtless = .125                                                          
          amax = 10000.                                                          
         else if (lawyr.ge.1985) then                                            
          crmax = 550.                                                           
          ymax = 6500.                                                           
-         rtbase = .11                                                           
-         rtless = .1222                                                         
+         rtbase = .11d0
+c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
+         rtless = 11d0/90d0
          amax = 11000.                                                          
         endif                                                                   
         if(max(agi,earned).le.amax) then                                        

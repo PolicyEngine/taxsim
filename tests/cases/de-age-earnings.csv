@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,pbusinc,pensions,idtl
+# PIT-RES line 11. Sum wages, SE and business income to cents before
+# testing $2,500. At equality the $2,000 exclusion no longer applies.
+1,2024,8,8,64,0,2100.21,0,299.22,100.56,19500,2
+2,2024,8,8,64,0,2100.22,0,299.22,100.56,19500,2
+3,2024,8,8,64,0,2100.23,0,299.22,100.56,19500,2
+# Both spouses qualify by age. The $4,000 exclusion ends at $5,000.
+4,2025,8,2,64,64,4100.43,100,598.44,201.12,0,2
+5,2025,8,2,64,64,4100.44,100,598.44,201.12,0,2
+6,2025,8,2,64,64,4100.45,100,598.44,201.12,0,2
+# The same earnings test applies to a single adult.
+7,2024,8,1,64,0,2100.22,0,299.22,100.56,0,2

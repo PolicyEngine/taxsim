@@ -200,8 +200,8 @@ c line 10 may equal it. Compare dollar amounts to the cent.
       double precision age,earned,subtotal
       integer filers
       deage=0d0
-      if(age.ge.60.and.earned.lt.2500d0*filers.and.
-     &   anint(100d0*subtotal)/100d0.le.10000d0*filers)
+      if(age.ge.60.and.anint(100d0*earned).lt.250000d0*filers.and.
+     &   anint(100d0*subtotal).le.1000000d0*filers)
      &   deage=2000d0*filers
       end function deage
       end

@@ -26,7 +26,7 @@ c salt seems confused
       common/xcom/x(55)
       
        namelist/de08/agi,agih,agiw,agip,agin,agit,agis,
-     & x1t,x1s,x5,x8t,x8s,
+     & x1t,x1s,x5,x7,x8t,x8s
      & taxinc,taxbc,ssbent,ssbens,
      & xitded,deduch,deducw,taxinh,taxinw,stath,statw,
      & sepctax,sjntbc,eicnon,eicref,stataxnon,stataxref
@@ -55,14 +55,19 @@ c Pension exclusion
       pension=d(20)+d(72)
       bexp=d(9)+d(10)
       call penalloc(d,pension,55,x1t,x1s)
-c Each recipient has a separate limit under 30 Del. C. 1106(b)(3).
       x5=(d(12)+d(14)+c(6))/max(1d0,d(7))
-      x8t=twn(x1t,0d0,2000d0)
-      if(d(205).ge.60) x8t=twn(x1t+x5,0d0,12500d0)
-      x8s=0d0
-      if(mst.eq.2) then
-         x8s=twn(x1s,0d0,2000d0)
-         if(d(206).ge.60) x8s=twn(x1s+x5,0d0,12500d0)
+      x7=12500
+      if(d(205).lt.60) then 
+         x8t=min(x1t,2000d0)
+      else
+         x6t=x1t+x5
+         x8t=min(x6t,x7)
+      endif
+      if(d(206).lt.60) then 
+         x8s=min(x1s,2000d0)
+      else
+         x6s=x1s+x5
+         x8s=min(x6s,x7)
       endif
       penex=x8t+x8s
 
@@ -75,20 +80,8 @@ c Social Security Benefits
       agiw=max(0d0,agin)
       agit=agih-x8t-ssbent
       agis=agiw-x8s-ssbens
+c   AGI                     
       agi=c(2)-c(79)-penex
-
-c PIT-RES line 11. Test earned income and line 10 separately.
-c On a joint return both spouses must qualify by age. Separate
-c columns use each person's own income. Line 12 can be negative.
-      earnt=d(85)+d(17)-d(216)+d(211)+d(212)
-      earns=d(86)+d(216)+d(214)+d(215)
-      if(mst.eq.2) then
-         agit=agit-deage(d(205),earnt,agit,1)
-         agis=agis-deage(d(206),earns,agis,1)
-         agi=agi-deage(min(d(205),d(206)),earnt+earns,agi,2)
-      else
-         agi=agi-deage(d(205),earnt,agi,1)
-      endif
 
 c Standard Deduction                                                                
 c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
@@ -189,18 +182,5 @@ c maybe this should allow for separate/combined return
       statax=statax-earncr
       rebate=0.d0            
       if(int(extnd(30)).eq.108) write(*,de08)
-      return
-
-      contains
-      double precision function deage(age,earned,subtotal,filers)
-c 30 Del. C. 1106(b)(2). Earnings must be below the limit, but
-c line 10 may equal it. Compare dollar amounts to the cent.
-      implicit none
-      double precision age,earned,subtotal
-      integer filers
-      deage=0d0
-      if(age.ge.60.and.anint(100d0*earned).lt.250000d0*filers.and.
-     &   anint(100d0*subtotal).le.1000000d0*filers)
-     &   deage=2000d0*filers
-      end function deage
-      end
+      return                                                                    
+      end                 

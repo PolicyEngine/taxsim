@@ -974,8 +974,7 @@ c State Tax Declaration Phaseout
       else
         num=d(7)
       endif
-c A dependent has no personal exemption and one rate schedule.
-      taxy=taxinc/max(1,num)
+      taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  
@@ -996,10 +995,7 @@ c Retirement Credit
          if(d(206).lt.62) pens=0
          retinc=maX(0.d0,pent+pens)             !xline3
          base=max(0d0,7500.d0*txp-d(91))        !xline6
-c OR-17 limits capital losses to $1,000 in household income
-c for credit 811. Oregon AGI retains the federal loss.
-         household=agi+d(41)+max(0d0,-c(6)-1000d0)
-         h=max(0d0,household-15000d0*txp)       !xline9
+         h=max(0d0,agi+d(41)-(15000.d0*txp))    !xline9                     
          rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
       endif
 

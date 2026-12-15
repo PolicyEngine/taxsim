@@ -76,14 +76,17 @@ c reduction is also due on the original itemized amount.
          return
       endif
 
+c IT-196 line 19 starts with allowable Schedule A gifts. Even
+c with the 2020-21 cash election, total gifts cannot exceed AGI.
+      gifts=min(c(23),max(0d0,c(2)))
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts before the overall limitation survives (IT-196 line 19).
 c Through 2017 New York requires federal itemization.
       stateagi=anint(100d0*agi)/100d0
       if(law.ge.2009.and.stateagi.gt.1000000d0) then
-         xitded=.50d0*c(23)
+         xitded=.50d0*gifts
          if(law.ge.2010.and.law.lt.2030.and.stateagi.gt.1d7)
-     &      xitded=.25d0*c(23)
+     &      xitded=.25d0*gifts
          if(law.lt.2018.and.c(26).eq.0d0) xitded=0d0
          return
       endif
@@ -100,12 +103,17 @@ c In 2020 IT-201 line 19a includes excluded unemployment benefits.
          edical=max(0d0,d(47)+d(48)+d(49)-.10d0*fagi)
          stmisc=max(0d0,d(63)-.02d0*fagi)
          base=base-c(20)-c(97)+edical+stmisc
+         base=base-(c(23)-gifts)
 c Line 40 includes uncapped taxes. Medical, investment interest,
 c casualty and gambling losses are outside the 80% limit.
          m=int(filing(mst,1.,2.,3.,4.))
          excess=max(0d0,fagi-threshold(m,law))
          casu=max(0d0,d(61)-100d0-.10d0*fagi)
          subject=base+tax-edical-d(57)-casu-d(168)
+c IT-196 line 16a excludes elected cash from the line 40 limit.
+c Assume all cash qualifies. Noncash gifts count toward AGI first.
+         if(law.eq.2020.or.law.eq.2021)
+     &      subject=subject-max(0d0,gifts-c(22))
          disallow=min(.8d0*max(0d0,subject),.03d0*excess)
 c Worksheet 2 reduces the line 41(A) subtraction by the share
 c already disallowed on line 40.

@@ -730,11 +730,13 @@ c
       endif
       earncr=0
 
-      if(law.ge.2023.and.c(179).lt.disqa(law)) then 
-         if(law.eq.2023) then  
-            earncr=min(statax,.1*c(59))
-         elseif(law.ge.2024) then
-            earncr=min(statax,.2*c(59))
+      if(law.ge.2023) then
+         if(c(179).lt.disqa(law)) then
+            if(law.eq.2023) then
+               earncr=min(statax,.1*c(59))
+            else
+               earncr=min(statax,.2*c(59))
+            endif
          endif
       endif
       credit = pcred+earncr                         

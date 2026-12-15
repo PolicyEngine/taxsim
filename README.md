@@ -32,8 +32,9 @@ so a later download can contain unfinished work or debug output.
 | Path | Contents |
 |---|---|
 | `src/` | One file per state (`01al.for` ... `51wy.for`), shared routines (`00util.for`, `misc.for`, ...) and the main program (`taxsim.for`) |
-| `tools/split.py` | Splits a single-file `taxsim.f` into `src/` |
-| `tools/units.tsv` | Which file each subroutine or function goes to |
+| `tools/split.py` | Splits a single-file `taxsim.f` into a new directory |
+| `tools/units.tsv` | Maps each program unit to its `.for` file |
+| `tests/test_split.py` | Checks two join-and-split passes byte for byte and tests import errors |
 | `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
@@ -46,6 +47,21 @@ so a later download can contain unfinished work or debug output.
 tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran-14 MACOSX_DEPLOYMENT_TARGET=15.0)
 python3 tests/run.py
 ```
+
+To check array bounds, run each case row in a fresh process so a failure
+on one return leaves the remaining rows testable.
+
+```bash
+python3 tests/test_bounds.py
+FFLAGS="-O0 -w -fcheck=bounds" tools/build.sh build/bounds
+python3 tests/bounds.py build/bounds
+```
+
+`tests/bounds-known.json` lists temporary exceptions by issue or PR, exact
+runtime error, case file and `taxsimid`. List each file and `taxsimid` pair
+only once. The runner accepts a listed row only if it exits with code 2
+and prints exactly one runtime error matching the entry. Remove an entry
+when its row passes or leaves the suite. Both cases fail the check.
 
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
@@ -135,21 +151,42 @@ dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
 
-## Updating from a new taxsim.f
+## Exchanging a single taxsim.f
 
-```bash
-curl -o /tmp/taxsim.f http://taxsim.nber.org/out2psl/taxsim.f
-python3 tools/split.py /tmp/taxsim.f
-tools/build.sh && python3 tests/run.py
-```
+Follow the [export and import steps](doc/GITHUB.md#working-in-one-taxsimf)
+to join the files from a named commit such as `origin/main`. Keep the full
+commit ID and the SHA-256 of the exported `taxsim.f` with the file.
 
-`git diff src/` then shows Dan's changes state by state.
+Keep the current splitter checked out. Set `work` to the printed exchange
+directory and save the edit there as `returned.f`. The first split in the
+guide runs `python3 tools/split.py "$work/returned.f" "$work/candidate"`.
+Each split needs a new destination.
+The splitter requires one row per top-level program unit in `tools/units.tsv`.
+Internal procedures after `contains` stay with their host. It reads fixed-form
+statements through column 72 and rejects unsupported constructs such as
+interfaces, include statements and semicolons in the statement field.
+
+Rejoin the candidate files and compare the bytes with the returned file.
+Split again, compare the two directories and review the changes state by
+state before replacing `src/`. Then build and run the tests.
+
+CI checks that `tools/units.tsv` matches the `src/` it builds. For every
+file to round-trip byte for byte, end each file but the last with a newline,
+and put blank lines and comments between two units at the top of the second
+unit's file.
+
+A file from Dan's own source can hold routines that the published `taxsim.f`
+never contained and `src/` doesn't have. The splitter stops on each one. Add a
+row for it by hand, or remove the routine if TAXSIM doesn't call it.
 
 ## Changing the code
 
-1. Change the files in `src/`.
+1. Change the files in `src/`. A new external routine needs a row in
+   `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
 
-CI builds Linux, macOS and Windows on every push and uploads the executables as
-run artifacts. A version tag also attaches them to a GitHub Release.
+CI builds Linux, macOS and Windows executables for branch pushes, pull requests
+and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+one job attaches all three to a GitHub Release after the three builds, the Linux
+tests and the bounds check pass.

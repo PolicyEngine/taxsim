@@ -491,5 +491,3 @@ c Through 1984 use the capped credit even when no tax is due.
       endif
       return
       end
-
-

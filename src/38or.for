@@ -802,10 +802,6 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ctca(2022:last)
 
       dimension stdeda(3,2022:last)
-      dimension depmin(2022:last),depadd(2022:last)
-c OR-40 line 17, standard deduction worksheet for single dependents.
-      data depmin/1150,1250,1300,1350/
-      data depadd/400,400,450,450/
       data stdeda/
      2 2420,4840,3895,  2605,5210,4195, 2745,5495,4420,
      5 2835,5670,4560/
@@ -947,16 +943,13 @@ c The subtraction is limited by the AGI phaseouts
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
-c Standard Deduction
-      m123=m123a(mst)
-      stded=stdeda(m123,law)
-      if(d(105).gt.0) then
-c ORS 316.695(8). Limit the basic deduction before age and
-c blindness. Federal earnings include signed business income
-c less the deductible half of SE tax, with a floor of zero.
-         stded=min(stded,max(depmin(law),c(37)+depadd(law)))
-      endif
-      stded=stded+(d(9)+d(10))*old(mst)
+c Standard Deduction   
+      m123=m123a(int(d(2)))                                                         
+      if(d(105).gt.0) then                             
+          stded=max(800.0d0,c(37)+250.0d0)                                
+      else
+          stded=stdeda(m123,law)+((d(9)+d(10))*old(mst))
+      endif                                                                   
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
@@ -976,16 +969,19 @@ c State Tax Declaration Phaseout
       deduc=max(stded,xitded)                                                   
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
-c A dependent files as one taxpayer with no regular exemption.
-      txp=max(1d0,d(7))
-      num=int(txp)
-      if(mst.eq.4) num=2
-      taxy=taxinc/num
+      if(d(2).eq.4) then 
+        num=2
+      else
+        num=d(7)
+      endif
+c A dependent has no personal exemption and one rate schedule.
+      taxy=taxinc/max(1,num)
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  
 
 c Credits
+      txp=d(7)                                                               
       ecred = 0.                                                                
 
 c Child Care

@@ -299,17 +299,19 @@ c Exemptions
          endif
       endif
       if(law.ge.2021) then
+c Table A bands are "More Than / Less Than or Equal To"; read them $.002
+c under AGI, as the personal credit does, to undo the $.001 of dividends.
          if(mst.eq.1) then
-            steps = rup(agi-30.d3,1000.d0)
+            steps = rup(agi-.002d0-30.d3,1000.d0)
             exemp = max(0.d0,15.d3-steps)
          else if(mst.eq.2) then
-            steps = rup(agi-48.d3,1000.d0)
+            steps = rup(agi-.002d0-48.d3,1000.d0)
             exemp = max(0.d0,24.d3-steps)
          else if(sep.eq.2.and.d(8).gt.0) then
-            steps = rup(agi-24.d3,1000.d0)
+            steps = rup(agi-.002d0-24.d3,1000.d0)
             exemp = max(0.d0,12.d3-steps)
          else
-            steps = rup(agi-38.d3,1000.d0)
+            steps = rup(agi-.002d0-38.d3,1000.d0)
             exemp = max(0.d0,19.d3-steps)
          endif
       endif

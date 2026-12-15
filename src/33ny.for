@@ -29,7 +29,10 @@ c Option 79 leaves d(101) at the federal year.
 
       subroutine nyitem(d,c,law,agi,fedagi,xitded)
       implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
+      logical exact
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
       data threshold/
@@ -51,6 +54,9 @@ c Through 2017 New York requires federal itemization.
       endif
 
       mst=int(d(2))
+c IT-196-I rounds Worksheets 2, 3 and 4 to four decimal places
+c on lines 3, 5 and 2 respectively.
+      exact=law.ge.2018.and.int(extnd(88)).eq.1
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
@@ -67,10 +73,10 @@ c casualty and gambling losses are outside the 80% limit.
          subject=base+tax-edical-d(57)-casu-d(168)
          disallow=min(.8d0*max(0d0,subject),.03d0*excess)
 c Worksheet 2 reduces the line 41(A) subtraction by the share
-c already disallowed on line 40, rounded to four decimal places.
+c already disallowed on line 40.
          share=0d0
-         if(subject.gt.0d0)
-     &      share=anint(10000d0*disallow/subject)/10000d0
+         if(subject.gt.0d0) share=disallow/subject
+         if(exact) share=anint(10000d0*share)/10000d0
 c A rounded share cannot leave more than the eligible expenses.
          xitded=min(base,base-disallow+share*tax)
       endif
@@ -79,9 +85,13 @@ c Tax Law 615(f). IT-196-I Worksheets 3 and 4 phase in two
 c successive 25% reductions of the amount after subtractions.
       if(agi.le.475000d0) then
          start=filing(mst,100000.,200000.,150000.,100000.)
-         rate=.25d0*max(0d0,min(1d0,(agi-start)/50000d0))
+         phase=max(0d0,min(1d0,(agi-start)/50000d0))
+         if(exact) phase=anint(10000d0*phase)/10000d0
+         rate=.25d0*phase
       else if(agi.le.525000d0) then
-         rate=.25d0*(agi-475000d0)/50000d0
+         phase=(agi-475000d0)/50000d0
+         if(exact) phase=anint(10000d0*phase)/10000d0
+         rate=.25d0*phase
          if(law.ge.2018) rate=rate+.25d0
       else
          rate=.5d0

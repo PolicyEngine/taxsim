@@ -1022,14 +1022,45 @@ c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
 c Minnesota election is independent of the federal one. Only
 c nonitemizers get half of allowable contributions above $500.
 c M1MT takes the M1SA gift on line 11 or M1M on line 18.
-      subroutine mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
+      subroutine mndeduc(d,mst,law,ssbenadj,subrac,gifts,subgift,
+     &                   altbase,excl,phase,deduc,statax,almtax)
       implicit double precision(a-h,o-z)
-      amtgift = subgift
-      deduc = stded+amtgift
-      if(xitded.ge.deduc) then
-         deduc = xitded
-         amtgift = gifts
-      endif
+      dimension d(255)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+c Compare M1 before credits including the additional M1MT tax.
+c On equal totals prefer the larger deduction, then M1SA.
+      do i=1,2
+         if(i.eq.1) then
+            trialded = stded+subgift
+            amtgift = subgift
+         else
+            trialded = xitded
+            amtgift = gifts
+         endif
+         taxable = max(0d0,agi-trialded-exemp-ssbenadj-subrac)
+         rate = 0d0
+         if(law.ge.2024) then
+            call mnrate24(mst,taxable,fedtax,law,regular,rate,d)
+         else
+            call mnrate(mst,taxable,fedtax,law,regular,rate,d)
+         endif
+         alminy = altbase-amtgift
+         exempt = max(0d0,excl-.25d0*max(0d0,alminy-phase))
+         tentative = .0675*max(0d0,alminy-exempt)
+         total = max(regular,tentative)
+         if(i.eq.2) then
+            if(total.gt.best) return
+            if(total.eq.best.and.trialded.lt.deduc) return
+         endif
+         best = total
+         deduc = trialded
+         taxinc = taxable
+         rt = rate
+         statax = regular
+         almtax = total-regular
+      enddo
       end
 
       subroutine mntax77(d,c,statax,law)
@@ -1775,8 +1806,6 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       endif                                                                   
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
-      if(law.ge.2018)
-     &   call mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -1904,7 +1933,8 @@ c line 3 of 2011 Schedule M1M
       endif                                                                     
       taxinc = max(0.0d0, taxinc)                                               
 c** the end of 2011-2012 taxinc additions *********                             
-      call mnrate(mst,taxinc,fedtax,law,statax,rt,d)                         
+      if(law.lt.2018)
+     &   call mnrate(mst,taxinc,fedtax,law,statax,rt,d)
                                                                                 
 c MARK                                                                          
       polcr=0.  
@@ -1936,7 +1966,14 @@ c
       endif              
 c Since 2001, Alternative Minimum Tax (Schedule M1MT)                           
       almtax = 0.                                                               
-      if(law.ge.2001) then                                                      
+      if(law.ge.2018) then
+c M1MT line 4 includes M1NC line 6.
+         altbase = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
+     &           -c(20)-d(53)-d(61)-d(22)-subss
+         call mndeduc(d,mst,law,ssbenadj,subrac,gifts,subgift,
+     &                altbase,excl(law,nfile)/sep,phase(nfile)/sep,
+     &                deduc,statax,almtax)
+      else if(law.ge.2001) then
         if(law.le.2012)
      &     amtgift = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
 c M1MT line 4 includes M1NC line 6.
@@ -2848,7 +2885,6 @@ c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      call mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
 
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
@@ -2867,23 +2903,9 @@ c and less 50% of agi above xl10.
       else
          ssbenadj=0
       endif
-      taxinc = agi-deduc-exemp-ssbenadj
-c      if(int(extnd(30)).eq.124) write(*,nml24)
-      if(d(100).eq.674524)write(8,nml24)
-c Form M1 -- line 2 state income tax addition for itemizers                     
-      old=d(9)+d(10)                                                    
-      oldd=stnd(law,5)*old                                                  
-      if(nfile.eq.1.or.nfile.eq.3) oldd=old*stnd(law,4)                     
-      add = 0.                                                                  
-      taxinc = taxinc + add
-      taxinc = max(0.0d0, taxinc)
-      call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
-                                                                                
-c MARK                                                                          
-      polcr=0.                                                                  
-      almtax = 0.                                                               
-      alminy = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
-     &    -c(20)-d(53)-amtgift-d(61)-d(22)
+      polcr = 0d0
+      altbase = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
+     &        -c(20)-d(53)-d(61)-d(22)
       xln21 = excl(law,nfile)
       xln22 = phase(nfile)
 c M1MT lines 21-22 for married filing separately: own exemption,
@@ -2892,12 +2914,9 @@ c half the joint phase-out start ($75,000)
          xln21 = exclms(law)
          xln22 = phase(2)/sep
       endif
-      alminc = max(0.0d0,alminy - max(0.0d0,xln21 -
-     &   .25*max(alminy - xln22,0.0d0)))
-      xln23 = alminy - xln22                                                  
-      xln24 = .25*xln23                                                       
-      xln25 = xln21 - xln24   
-      almtax = max(0.0d0,.0675*alminc - statax)                             
+      call mndeduc(d,mst,law,ssbenadj,0d0,gifts,subgift,
+     &             altbase,xln21,xln22,deduc,statax,almtax)
+      if(d(100).eq.674524)write(8,nml24)
 c M1MT line 29 goes on Form M1 line 11; add it below, after the
 c marriage credit, which uses the table tax (M1MA line 17)
       amt = almtax

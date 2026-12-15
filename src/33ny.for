@@ -27,7 +27,7 @@ c Option 79 leaves d(101) at the federal year.
       return
       end
 
-      subroutine nyitem(d,c,law,agi,xitded)
+      subroutine nyitem(d,c,law,agi,fedagi,xitded)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
 c IT-196-I line 40 worksheet, single, joint, head, separate.
@@ -53,9 +53,9 @@ c Through 2017 New York requires federal itemization.
       mst=int(d(2))
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
-c IT-196 lines 4 and 28 use federal AGI. Replace any Schedule A
-c medical and miscellaneous deductions with New York's amounts.
-         fagi=max(0d0,c(2))
+c IT-196 lines 2 and 26 use federal AGI before state exclusions.
+c In 2020 IT-201 line 19a includes excluded unemployment benefits.
+         fagi=max(0d0,fedagi)
          edical=max(0d0,d(47)+d(48)+d(49)-.10d0*fagi)
          stmisc=max(0d0,d(63)-.02d0*fagi)
          base=base-c(20)-c(97)+edical+stmisc
@@ -368,7 +368,7 @@ c Standard Deduction
       if(d(105).gt.0) stded=stded+3100
 
 c Itemized Deductions
-      call nyitem(d,c,law,agi,xitded)
+      call nyitem(d,c,law,agi,c(2),xitded)
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))

@@ -673,7 +673,7 @@ c reduced itemized deducs for high income taxpayers
         if(law.ge.1989)reduce=xover*.25                                         
         xitded=max(0.0d0,xitded-(xitded*reduce))                                
       endif                                                                     
-      call nyitem(d,c,law,agi,xitded)
+      call nyitem(d,c,law,agi,agieic,xitded)
       deduc=max(stded,xitded)
                                                    
 c Exemptions for Dependents ONLY                                                

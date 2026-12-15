@@ -438,7 +438,7 @@ c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax
         if(mst.eq.4) then 
           rtax=rup(rtax1,70d0)
         else
-          rtax=rup(rtax1,90d0*d(7))
+          rtax=rup(rtax1,90d0*max(1d0,d(7)))
         endif
             endif                                                               
             if(mst.eq.4.or.mst.eq.7) then                                       

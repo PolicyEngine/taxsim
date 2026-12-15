@@ -106,7 +106,7 @@ c taxbc add lines 3,4,9
       return 
       end
 
-      subroutine nytax77(d,c,statax,law)                                  
+      subroutine nytax77(d,c,statax,law,propcr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
       common/xcom/x(55)
@@ -123,7 +123,7 @@ c tax rates for NY State Tax
       dimension tab(2,15), tab86(2,13),chld96(2,12),earate(1994:last)           
       dimension tb(2,15)                                                        
       dimension tab87m(2,8), tab87s(2,8),tab87h(2,8)                            
-      dimension tab88m(2,7), tab88s(2,7), tab88h(2,7), ptab85(2,8)              
+      dimension tab88m(2,7), tab88s(2,7), tab88h(2,7)
       dimension tab89m(2,5), tab89s(2,5), tab89h(2,5)                           
       dimension tab95m(2,4), tab95s(2,7), tab95h(2,4)                           
       dimension tab96m(2,5), tab96s(2,5), tab96h(2,5)                           
@@ -137,12 +137,10 @@ c tax rates for NY State Tax
       dimension tab18m(2,8), tab18s(2,8), tab18h(2,8),tab18(2,8)                
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
-      dimension pmxt78(2,4), emax78(2,4), ptab78(2,4), etab78(2,4)              
-      dimension emax81(2,3), ptab81(2,4), etab81(2,5), ptab82(2,5)              
       dimension ed(2001:last), perc(2001:last), aif12(2012:last)                
       dimension rebate23(2,4)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),             
-     & max86(2,6),old(2,19),young(2,19)                                         
+     & max86(2,6)
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
@@ -565,43 +563,8 @@ c          87-95       1996     1997-2012    2013     2014-2022
      2     las*3100.d0/              
       data stdmax/                                                              
      &     2000.0d0,  3*2400.0d0, 4*2500.0d0/                                   
-      data pmxt78/  5400.0d0,  20.0d0,  7200.0d0, 15.0d0, 12000.0d0,            
-     & 10.0d0,  1.e20, 0.0d0/                                                   
-      data emax78/7200.0d0, 200.0d0, 10000.0d0, 40.0d0, 12000.0d0,              
-     & 15.0d0,  1.e20, 0.0d0/                                                   
-      data ptab78/  5400.0d0,  .050d0, 10000.0d0, .060d0, 12000.0d0,            
-     & .070d0,  1.e20,0.0d0/                                                    
-      data etab78/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,              
-     & .060d0,  1.e20,0.0d0/                                                    
-      data emax81/7200.0d0, 250.0d0, 13500.0d0,100.0d0,1.e20,0.0d0/             
-      data ptab81/  5400.0d0,  .050d0, 10000.0d0, .060d0, 13500.0d0,            
-     & .070d0,  1.e20,0.0d0/                                                    
-      data etab81/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,              
-     & .060d0,  13500.0d0,  .070d0, 1.e20,0.0d0/                                
-      data ptab82/  3600.0d0,  .040d0,  5400.0d0,.0450d0, 10000.0d0,            
-     & .0550d0, 16000.0d0, .0650d0,  1.e20, 0.0d0/                              
-      data ptab85/                                                              
-     & 3000.d0,.035d0, 5000.d0,.04d0, 7000.d0,.045d0, 9000.d0,.05d0,            
-     &11000.d0,.055d0,14000.d0,.06d0,18000.d0,.065d0,   1.e20,0.d0/             
       data xded/ 100000.0d0, 200000.0d0, 100000.0d0,150000.0d0,                 
      & 200000.0d0, 100000.0d0,150000.0d0/                                       
-      data old/ 1001.0d0,375.0d0, 2001.0d0,358.0d0, 3001.0d0,341.0d0,           
-     & 4001.0d0,324.0d0,                                                        
-     &          5001.0d0,307.0d0, 6001.0d0,290.0d0, 7001.0d0,273.0d0,           
-     & 8001.0d0,256.0d0,                                                        
-     &          9001.0d0,239.0d0,10001.0d0,222.0d0,11001.0d0,205.0d0,           
-     & 12001.0d0,188.0d0,                                                       
-     &         13001.0d0,171.0d0,14001.0d0,154.0d0,15001.0d0,137.0d0,           
-     & 16001.0d0,120.0d0,                                                       
-     &         17001.0d0,103.0d0,18001.0d0, 86.0d0,1d20,0d0/                             
-      data young/                                                               
-     & 1001.0d0, 75.0d0, 2001.0d0, 73.0d0, 3001.0d0, 71.0d0,                    
-     & 4001.0d0, 69.0d0, 5001.0d0, 67.0d0, 6001.0d0, 65.0d0,                    
-     & 7001.0d0, 63.0d0, 8001.0d0, 61.0d0, 9001.0d0, 59.0d0,                    
-     &10001.0d0, 57.0d0,11001.0d0, 55.0d0,12001.0d0, 53.0d0,                    
-     &13001.0d0, 51.0d0,14001.0d0, 49.0d0,15001.0d0, 47.0d0,                    
-     &16001.0d0, 45.0d0,17001.0d0, 43.0d0,18001.0d0, 41.0d0,
-     &     1d20,  0.0d0/                    
 c The federal disability income exclusion figure in to the NY pnsion            
 c exclusion, but it's not worth calculating since we have no                    
 c SOI variable post-84, when        
@@ -1428,55 +1391,11 @@ c IT-216 line 13: NYS child and dependent care credit limitation table
       else                                                                      
          statax = max(0.0d0,statax - chcr)                                      
       endif
-c Real Property Tax Credit - refundable                                         
-c elderly have bigger deductions.                                               
-      if(law.le.1980) then                                                      
-        ptax=.25*d(160)+.5*d51()
-      else                                                                      
-        ptax=.25*d(160)+d51()
-      endif                                                                     
-      pcred=0.d0                         
-      hy = max(0d0,c(2)+d(91)-c(79)+d(41))                                       
-      if(law.ge.1978.and.law.le.1980.and.hy.le.12000.d0) then                   
-       if(law.eq.1979.and.reald.gt.0.d0) then                                   
-        pcred = 0.d0                                                            
-       else                                                                     
-        if(d(9).lt.1.d0) then                                                
-          pmax=tablki(pmxt78,4,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(ptab78,4,hy,d)),0.0d0,pmax)              
-        else if(d(9).gt.0.d0) then                                           
-          pmax=tablki(emax78,4,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(etab78,4,hy,d)),0.0d0,pmax)              
-        endif                                                                   
-       endif                                                                    
-      else if(law.eq.1981.and.hy.le.13500.d0) then                              
-        if(d(9).lt.1.d0) then                                                
-          pmax=45.d0                                                            
-          pcred=twn(ptax-(hy*tablki(ptab81,4,hy,d)),0.0d0,pmax)              
-        else if(d(9).gt.0.d0) then                                           
-          pmax=tablki(emax81,3,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(etab81,5,hy,d)),0.0d0,pmax)              
-        endif                                                                   
-      else if(law.ge.1982.and.law.le.1984.and.hy.le.16000.d0) then              
-        if(d(9).lt.1.d0) then                                                
-          pmax=45.d0                                                            
-        else if(d(9).gt.0.d0) then                                           
-          if(hy.le.7200.d0) pmax=250.d0                                         
-          if(hy.gt.7200.d0) pmax=100.d0                                         
-        endif                                                                   
-        pcred=twn(ptax-(hy*tablki(ptab82,5,hy,d)),0.0d0,pmax)
-      else if(law.ge.1985.and.hy.le.18000.d0) then                              
-       if(d(9).gt.0.d0) pmax=tablki(old,19,hy,d)                          
-       if(d(9).lt.1.d0) pmax=tablki(young,19,hy,d)                        
-       pcred = max(0.0d0,ptax-hy*tablki(ptab85,8,hy,d))
-       if( d51().gt.0.d0) pcred = twn(.25*pcred,0d0,pmax)
-       if(d(160).gt.0.d0) pcred = twn( .5*pcred,0d0,pmax)
-      endif     
-c Schedule B - to be completed by renters                                       
-c      if(.25*d(160).gt.350.d0) pcred=0.                                      
-      if(law.ge.2010) then 
-         if(d(160)/12.gt.450) pcred=0
-      endif
+c Real Property Tax Credit - refundable. A household taking the
+c 1979 property tax deduction cannot also claim IT-214.
+      hy=max(0d0,c(2)+d(91)-c(79)+d(41))
+      pcred=propcr
+      if(law.eq.1979.and.reald.gt.0d0) pcred=0d0
 
       if(hhsep86) then
 c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend

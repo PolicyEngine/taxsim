@@ -1,13 +1,138 @@
       subroutine nytax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2021) then 
-         call nytax77(d,c,statax,law)
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      propcr=it214()
+      if(law.le.2021) then
+         call nytax77(d,c,statax,law,propcr)
       else
-         call nytax22(d,c,statax,law)
+         call nytax22(d,c,statax,law,propcr)
       endif
       c(74)=statax
-      return 
+      return
+
+      contains
+c IT-214 tables give inclusive upper bounds. Interpolate between
+c them unless option 88 requests the printed value for the band.
+      double precision function band(tab,n,y)
+      implicit double precision(a-h,o-z)
+      dimension tab(2,n)
+      band=tab(2,1)
+      if(y.le.tab(1,1)) return
+      do i=2,n
+         if(y.le.tab(1,i)) then
+            w=ceil((y-tab(1,i-1))/(tab(1,i)-tab(1,i-1)))
+            band=tab(2,i-1)+w*(tab(2,i)-tab(2,i-1))
+            return
+         endif
+      enddo
+      band=tab(2,n)
+      end function band
+
+      double precision function it214()
+      implicit double precision(a-h,o-z)
+      logical senior,whole
+      dimension rate78(2,5),young78(2,5),rate82(2,5)
+      dimension young81(2,5)
+      dimension cap78(2,3),ycap78(2,4),cap81(2,2)
+      dimension rate85(2,7),cap25(2,7),ycap25(2,4)
+c TSB-M-78(5)I, 80(12)I and 81(9)I. Rates per $1,000.
+      data rate78/3600,40,5400,50,7200,60,10000,70,13500,70/
+      data young78/3600,50,5400,50,7200,60,10000,60,12000,70/
+      data young81/3600,50,5400,50,7200,60,10000,60,13500,70/
+      data rate82/3600,40,5400,45,7200,55,10000,55,16000,65/
+      data cap78/7200,200,10000,40,12000,15/
+      data ycap78/5400,20,7200,15,10000,12.5d0,12000,10/
+      data cap81/7200,250,10000,100/
+c Tax Law 606(e), IT-214 Table 1 and 2025 Tables A and B.
+      data rate85/3000,35,5000,40,7000,45,9000,50,11000,55,
+     &            14000,60,18000,65/
+      data cap25/3000,375,5000,330,7000,300,9000,260,11000,230,
+     &           14000,200,18000,150/
+      data ycap25/5000,75,9000,70,14000,60,18000,50/
+
+      it214=0d0
+      if(law.lt.1978.or.d(105).ne.0) return
+c The monthly adjusted rent limit applies to the entire claim.
+c Assume twelve rental months and no charges for utilities.
+      if(d(160).gt.12*450) return
+      if(law.lt.1985.and.d(160).gt.12*300) return
+c Household income includes untaxed Social Security and transfers.
+c From 2025 line 8 uses federal AGI. Compare at cent precision.
+      y=c(2)
+      if(law.lt.2025) y=y+d(91)-c(79)+d(41)
+      y=max(0d0,anint(100d0*y)/100d0)
+      if(y.gt.18000) return
+      if(law.lt.1985.and.y.gt.16000) return
+      if(law.lt.1982.and.y.gt.13500) return
+      if(law.lt.1981.and.y.gt.12000) return
+c Schedule C rounds household income for 1985-2005. From 2012
+c the form requires whole dollars on every money line.
+      whole=law.ge.2012.and.int(extnd(88)).eq.1
+      if(whole.or.(law.ge.1985.and.law.le.2005.and.
+     &   int(extnd(88)).eq.1)) y=anint(y)
+      senior=d(9).gt.0
+c From 2025 IT-214 line 7 also counts dependents age 65 or over.
+      if(law.ge.2025) then
+         do i=1,min(10,int(d(8)))
+            if(d(242+i).ge.65) senior=.true.
+         enddo
+      endif
+      frac=.5d0
+      if(law.lt.1985) then
+         if(law.ge.1982) then
+            rate=band(rate82,5,y)
+         elseif(senior) then
+            rate=band(rate78,5,y)
+         elseif(law.eq.1981) then
+            rate=band(young81,5,y)
+         else
+            rate=band(young78,5,y)
+         endif
+c Through 1984 senior homeowners at or below $7,200 use 25%
+c of the excess. All other claimants use 50%.
+         if(senior) then
+            if(d51.gt.0) frac=.25d0+.25d0*
+     &         ceil(twn((y-7200)/2800,0d0,1d0))
+            if(law.lt.1981) then
+               cap=band(cap78,3,y)
+            else
+               cap=band(cap81,2,y)
+            endif
+         else
+            cap=45d0
+            if(law.lt.1981) cap=band(ycap78,4,y)
+         endif
+      else
+         rate=band(rate85,7,y)
+         if(law.ge.2025) then
+            if(senior) then
+               cap=band(cap25,7,y)
+            else
+               cap=band(ycap25,4,y)
+            endif
+         else
+c Tables A and B reduce the maximum for each $1,000 over $1,000.
+            steps=ceil(max(0d0,y-1000)/1000)
+            cap=75-2*steps
+            if(senior) cap=375-17*steps
+         endif
+      endif
+c Combine owner tax and the rent equivalent before subtracting
+c the income floor. No optional exempt taxes are reported.
+      paid=d51+.25d0*d(160)
+      flooramt=y*rate/1000
+      if(whole) then
+         paid=anint(d51)+anint(.25d0*anint(d(160)))
+         flooramt=anint(flooramt)
+      endif
+      if(paid.le.flooramt) return
+c From 2025 a positive excess qualifies for the entire table amount.
+      it214=cap
+      if(law.lt.2025) it214=min(cap,frac*(paid-flooramt))
+      if(whole) it214=anint(it214)
+      end function it214
       end
 
       double precision function hhsepny(law,agi,ih,hhca)
@@ -128,10 +253,9 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       end
       
 
-      subroutine nytax22(d,c,statax,law)
+      subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
 
-      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -248,32 +372,7 @@ c Household Credit
      j 20000d0,60d0,  22000d0,60d0,  25000d0,50d0,
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
-      dimension ptaxa(2,19,2)
-      data ptaxa/ 
-     y  1001, 75,  2001, 73,  3001, 71,  4001, 69,  5001, 67, 
-     6  6001, 65,  7001, 63,  8001, 61,  9001, 59, 10001, 57, 
-     1 11001, 55, 12001, 53, 13001, 51, 14001, 49, 15001, 47,
-     6 16001, 45, 17001, 43, 18001, 41,  1d20,  0,
-     e  1001,375,  2001,358,  3001,341,  4001,324,  5001,307, 
-     6  6001,290,  7001,273,  8001,256,  9001,239, 10001,222,
-     1 11001,205, 12001,188, 13001,171, 14001,154, 15001,137,
-     6 16001,120, 17001,103, 18001, 86,  1d20,0/
-
-c 2025 propterty tax credit - Table 1, table A, table B
-      dimension pratea(2,8),pmaxeld(2,8),pmaxyng(2,5)
-      data pratea/3000,.035, 5000,.04, 7000,.045, 9000,.05,
-     & 11000,.055, 14000,.06, 18000,.065, 1d20,1d20/
-      data pmaxeld/3000,375, 5000,330, 7000,300, 9000,260,
-     & 11000,230, 14000,200, 18000,150, 1d20,1d20/
-      data pmaxyng/5000,75, 9000,70, 14000,60, 18000,50,
-     & 1d20,1d20/   
-
-
       logical oldt,olds,in
-      dimension ptaba(2,8)
-      data ptaba/
-     & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
-     &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -395,49 +494,7 @@ c Status 66 retains its existing treatment.
       gcred=min(hcred,taxbc)      
 
 c Real Property Tax Credit IT-214
-      fagi=c(2)
-      pcred=0
-      if(law.le.2024) then 
-         if(fagi.le.18000.d0) then
-            loc=1+min(1,int(d(9)))
-            hy=max(0d0,c(2)+d(91)-c(79)+d(41))
-            pmax=tablki(ptaxa(1,1,loc),19,fagi,d)
-            if(law.ge.2022.and.d(160).lt.12*450) then 
-               ptaxrnt=.25*d(160)
-            else
-               ptaxrnt=0
-            endif
-c IT-214 Step 4 uses real property tax paid by the household.
-            ptax=d51+ptaxrnt
-            x29=max(0d0,hy*tablki(ptaba,8,fagi,d)) 
-            pcred = .5*max(0.0d0,ptax-x29)
-            pcred=min(pcred,pmax)
-         else
-            pcred=0
-         endif
-      elseif(law.ge.2025) then 
-c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
-         if(fagi.le.18000) then 
-            prate=tablki(pratea,8,fagi,d)
-            po=prate*max(0d0,fagi)
-c Line 13: "If line 13 [average monthly adjusted rent] is more
-c than $450, stop; you do not qualify for this credit."
-            if(d(160).le.12*450) then 
-c IT-214 lines 15-18 include qualifying real property tax.
-               ptax=d51+.25*d(160)
-            else
-               ptax=d51
-            endif
-            if(d(9).gt.0) then 
-               pmax=tablki(pmaxeld,8,fagi,d)
-            else
-               pmax=tablki(pmaxyng,5,fagi,d)
-            endif
-c Line 19: "If line 19 is equal to or more than line 18, stop";
-c otherwise line 20 is the whole amount from table A or B
-            if(ptax.gt.po) pcred=pmax
-         endif
-      endif
+      pcred=propcr
 
 c College Tuition Credit
       ctuit = d(143)+d(144)

@@ -5,7 +5,10 @@ or remove a file in `tests/expected`, add one fragment here,
 `changelog.d/<name>.<type>.md`, with one line of UTF-8 text saying what
 changed. The Release notes give the line as written, less the spaces
 around it, so leave out tabs and other control, invisible formatting and
-line-separator characters; CI rejects them. CI fails a pull request into
+line-separator characters; CI rejects them. Python's Unicode tables
+decide which characters are invisible formatting, so a newly assigned
+one can pass on an older Python and fail in CI; the version job prints
+its Python and Unicode versions. CI fails a pull request into
 main without a fragment; a pull request into another branch needs one
 by the time that branch merges into main. You may add one to any other
 pull request.

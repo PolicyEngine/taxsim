@@ -552,7 +552,11 @@ c 2007+  Social Security Exemption
             xc2=85000
          endif
          xc3=max(0d0,xc1-xc2)
-         xc7=c(79)
+c MO-A Part 3 Section C: only a spouse 62 or older by December 31
+         call penalloc(d,c(79),62,pent,pens)
+         xc7=0d0
+         if(d(205).ge.62) xc7=xc7+pent
+         if(d(206).ge.62) xc7=xc7+pens
          ssaxmp=max(0d0,xc7-xc3)
       elseif(law.ge.2024) then
 c         if(d(205).ge.62.or.d(9).ge.1) then

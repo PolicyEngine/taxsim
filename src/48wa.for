@@ -10,7 +10,7 @@ c Personal income tax repealed in 1980 after the oil boom.
       namelist/wa48/mst,ndep,agi,eicmax,exc,pos,por,poe,po,
      & earncr,eicf,earned,taxinc,cgtax      
       dimension d(255),c(255)               
-      logical in,okt,oks,eicok                            
+      logical in,eicok
       dimension wftca(0:3,2,2022:last),wftcm(0:3,2022:last)
       dimension std(2022:last)
       namelist/waeic/mst,ndep,pob,eicmax,por,poe,pos,exc,po,earncr
@@ -42,7 +42,7 @@ c https://revenue.iowa.gov/media/4099
 c For wftc taxpayer must be eic eligible and have non-zero earnings
 c https://github.com/PolicyEngine/policyengine-us/issues/7398
       earned=0
-      ndep=min(numlt(19,d),3)
+      ndep=min(int(d(225)),3)
       mst=int(d(7))
 c The WFTC income limit (eicok below) must not skip the capital gains
 c tax (RCW 82.87.040) or leave statax unset from the previous record.
@@ -57,11 +57,9 @@ c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
          eicok=c(179).lt.dy(law).and.agi.lt.wftca(ndep,mst,law)
       endif
       if(eicok) then
-         call eicage(2022,d,eicf)
-         okt=in(int(d(205)),25,64).or.d(8).gt.0.or.d(9).gt.0
-         oks=in(int(d(206)),25,64).or.d(8).gt.0.or.d(9).gt.0
-         if(okt) earned=c(205)
-         if(oks) earned=earned+c(206)
+c Either spouse can satisfy the age test on a joint return.
+         call eicage(law,d,eicf)
+         earned=c(205)+c(206)
          if(earned*eicf.gt.0d0.and.d(105).eq.0) then
             pob=5000
             eicmax=wftcm(ndep,law)

@@ -825,7 +825,7 @@ c    Extra Tax
 
 c  Credits                                                                      
 c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
-      if(numlt(19,d).gt.0) then
+      if(d(225).gt.0) then
          earncr=.25d0*c(59)
       elseif(eicunder25(d,18)) then
          earncr=.5d0*c(188)

@@ -300,8 +300,8 @@ c Working Family Credit
 c Total Non-refundable credits
       crednon=crednon+wfcrd
 
-c Earned Income Tax Credit
-      numkids=int(d(8)-d(209))
+c Form 1 uses the federal EIC qualifying-child count.
+      numkids=int(d(225))
 c A separate return cannot establish the federal living-apart
 c exception with the available inputs. sep comes from d(3).
       if(numkids.le.0.or.sep.eq.2) then

@@ -254,7 +254,7 @@ c Property Tax Credit
 
 c Earned Income Credit
       earncr=.4d0*c(59)
-      if(law.ge.2025.and.c(59).gt.0.and.d(8)-d(209).gt.0) then
+      if(law.ge.2025.and.c(59).gt.0.and.d(225).gt.0) then
          earncr=earncr+250
       endif
 

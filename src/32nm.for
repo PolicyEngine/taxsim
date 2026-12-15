@@ -1256,7 +1256,8 @@ c Since 2007 -- Working families tax credit
       endif
 c Since 2023 Child Tax Credit
       if(law.ge.2023) then
-         nkid=numlt(19,d)
+c The child credit uses IRC 152(c) qualifying children.
+         nkid=int(d(225))
          ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
       else
          ctc=0d0

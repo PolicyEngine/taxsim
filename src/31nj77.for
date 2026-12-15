@@ -438,7 +438,7 @@ c Child tax credit
 
 c NJEITC Earned Income Credit since 2000
       earncr=0d0
-      if(agi.le.20000.and.d(8).gt.0.and.in(law,2000,2006))then
+      if(agi.le.20000.and.d(225).gt.0.and.in(law,2000,2006))then
          earncr = eicrt(law)*c(59)
       elseif(law.ge.2007) then 
          earncr = eicrt(law)*c(59)
@@ -449,7 +449,7 @@ c d(3) retains separate status even if d(2) became head of household.
             eiclim=amax(law,0,max(1,int(d(7))))
 c Exclude alimony in c(37) from wages and net SE earnings.
             earned=max(0d0,d(11)+d17-.5d0*c(175))
-            if(d(3).eq.2.and.numlt(19,d).eq.0) then
+            if(d(3).eq.2.and.d(225).eq.0) then
                earncr=0d0
             elseif(c(188).gt.0.and.c(59).eq.0.and.eicunder25(d,21)
      &        .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then

@@ -1,6 +1,6 @@
 c Maryland Form 502, Instruction 1, Tables 1 and 2. See the
 c year-by-year sources and scope notes in doc/md-worksheets.md.
-      logical function mdmustfile(d,c,law,sub,profit)
+      logical function mdmustfile(d,c,law,sub)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       integer limits(4,2017:2025)
@@ -22,6 +22,7 @@ c or head and for each spouse on a joint return. No blindness.
       if(d(3).eq.2d0) then
 c No age increment on separate returns.
          if(law.eq.2017) threshold=4050d0
+         if(law.eq.2018) threshold=5d0
       elseif(d(2).eq.2d0) then
          threshold=2*threshold+d(9)*limits(4,law)
       else
@@ -33,6 +34,9 @@ c Tax-General 10-805, IRS Pub. 501 Table 1. Count gross income
 c before losses or adjustments, without Social Security. TAXSIM
 c has net profits, not gross receipts. Use each positive amount
 c separately, including each gain before Schedule D netting.
+c d(17) includes both spouses' SE income, d(216) the second's.
+      profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
       gross=max(0d0,d(11))+max(0d0,d(12))+max(0d0,d(14))
      &     +sum(max(0d0,d(18:24)))+max(0d0,c(78))+profit
      &     +max(0d0,d(68))+max(0d0,d(70))+max(0d0,d(72))
@@ -54,7 +58,7 @@ c Compare cents to remove the .001 added to dividends.
 
 c Tax-General 10-704 (2018 Chs. 611 and 612) waives only the
 c minimum age for workers without a qualifying child.
-      double precision function eicmd19(d,c,law)
+      double precision function eicmd19(d,c,law,earned)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical eicunder25
@@ -68,10 +72,6 @@ c minimum age for workers without a qualifying child.
          if(law.lt.2018.or..not.eicunder25(d,1)) return
       endif
 
-c IRC 32(c)(2), EIC Worksheet B. Include signed SE profit less
-c half the SE tax. Taxable alimony stays in AGI but not earnings.
-      d17=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+d17-.5d0*c(175)
       higher=max(c(2),earned)
       m=max(1,int(d(7)))
 c Pub. 596: test both limits before applying the continuous rates.
@@ -100,18 +100,17 @@ c apply the filing test before computing nonrefundable credits.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical mdmustfile
-c 18B line 2 excludes business losses. d(17) combines the two
-c spouses' SE incomes, of which d(216) is the second spouse's.
-      profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
-     &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
 c Tax-General 10-809 preserves refundable credits for nonfilers.
-      if(.not.mdmustfile(d,c,law,sub,profit)) taxbc=0d0
-      base=eicmd19(d,c,law)
-c 18A.1 applies without a qualifying child, including joint
-c returns in the revised 2020 booklet only. Adult dependents
-c count for 18B but do not make this a return with children.
-      if(law.ge.2020.and.numlt(19,d).eq.0.and.
-     &   (law.eq.2020.or.d(2).ne.2d0)) then
+      if(.not.mdmustfile(d,c,law,sub)) taxbc=0d0
+c IRC 32(c)(2), EIC Worksheet B and Tax-General 10-709.
+c Include signed SE income less half the SE tax. Taxable alimony
+c stays in AGI but is excluded from earnings for both credits.
+      business=d(17)+d(211)+d(214)+d(212)+d(215)
+      earned=max(0d0,d(11)+business-.5d0*c(175))
+      base=eicmd19(d,c,law,earned)
+c 2021 Ch. 40 restricts 18A.1 to individuals without a qualifying
+c child. Joint filers use 18A and 21A even in 2020.
+      if(law.ge.2020.and.d(2).ne.2d0.and.numlt(19,d).eq.0) then
          if(law.le.2022) base=min(base,530d0)
          eicno=min(taxbc,base)
          eicref=max(0d0,base-taxbc)
@@ -128,10 +127,11 @@ c 18B lines 1-5, Tax-General 10-709. Use federal AGI before
 c Maryland subtractions. No EIC investment or age test here.
       ptcr=0d0
       if(d(105).gt.0d0.or.taxbc.le.eicno) return
-      earnings=max(0d0,d(11)+profit)
+c Both tests allow equality. Remove taxsim.for's dividend increment
+c before comparing cents, including when SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
-      if(dnint(100d0*max(c(2),earnings)).lt.100d0*guideline)
-     &   ptcr=min(.05d0*earnings,taxbc-eicno)
+      if(dnint(100d0*max(c(2)-.001d0,earned)).le.100d0*guideline)
+     &   ptcr=min(.05d0*earned,taxbc-eicno)
       end
 
       subroutine mdtax77(d,c,statax,law)
@@ -869,13 +869,15 @@ c Senior Tax Credit 2022+
 
 c Refundable Credits
 
-c Maryland child tax credit worksheet (21c)
-      if(in(law,2023,2024)) then 
-         if(c(2).le.15000) ctc=d(210)*500
-      elseif(law.ge.2025) then 
-         ctc=max(0d0,d(210)*(500-(ceil((c(2)-15000)/1000))*50))
-      else
-         ctc=0
+c Worksheet 21C. Remove the artificial dividend before testing
+c federal AGI. In 2025 option 88 rounds up each $1,000 of excess.
+      ctc=0d0
+      excess=dnint(100d0*(c(2)-.001d0))/100d0-15000d0
+      if(law.ge.2025) then
+         steps=rup(excess,1000d0)/1000d0
+         ctc=d(210)*max(0d0,500d0-50d0*steps)
+      elseif(law.ge.2023.and.excess.le.0d0) then
+         ctc=d(210)*500d0
       endif
 
 c Refundable part of child care credit

@@ -22,7 +22,6 @@ c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
       end
 
       subroutine njtax21(d,c,statax,law)
-c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
@@ -81,8 +80,6 @@ c Joint
      4 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
-
-c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 
       data chcr21/ 30000.d0,.5d0, 60000.d0,.4d0,90000.d0,.3d0,
      &            120000.d0,.2d0,150000.d0,.1d0,1.d20,   .0d0/
@@ -189,52 +186,37 @@ c Calculate tax assuming property tax will be credit
 
 c Credits
 
-c NJ-1040 Worksheet G counts home tax paid and 18% of rent.
-      ptax=d51+.18*d(160)
-
-c No tax status, still gets refundable credits
-      thres=10000*m
+c NJ-1040 line 29. The filing threshold includes its last cent.
+      thres=10000d0*m
+      if(mst.eq.5) thres=20000d0
       if(sep.eq.2) then
          notax=njsepnotax(law,agi)
-      elseif(law.eq.2021) then
-c NJ-1040 line 29.
-         notax=dnint(100d0*agi)/100d0.le.thres
       else
-         notax=agi.le.thres
+         notax=dnint(100d0*agi)/100d0.le.thres
       endif
 
+c NJ-1040 Worksheets G and H. Owners and tenants compare the
+c tax saved by deducting home tax and 18% of rent with $50.
+      ptax=d51+.18d0*d(160)
       pcred=0d0
-      if(.not.notax.and.d51.eq.0d0.and.d(160).gt.0d0) then
-         pcred=150d0/sep
-      endif
-
-c Property Tax as a deduction
-c taxid/taxic taxable income with deduction/credit
-      pded =min(15000d0/sep,ptax)
-      taxid = max(0.0d0,taxic-pded)
-     
-      if(notax) then 
-         taxbc=0
-         taxd=0
-      endif
-      call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rt,d)
-      if(ptax.gt.0) then 
-         if((taxc-taxd).ge.50d0/sep) then
+      if(notax) then
+c N.J.S.A. 54A:3A-20 allows the credit to elderly, blind or
+c disabled nonfilers. A deduction cannot reduce zero tax.
+         taxbc=0d0
+         if(ptax.gt.0d0.and.d(9)+d(10).gt.0d0) pcred=50d0/sep
+      elseif(ptax.gt.0d0) then
+         pded=min(15000d0/sep,ptax)
+         taxid=max(0d0,taxic-pded)
+         call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
+         if(taxc-taxd.ge.50d0/sep) then
             taxinc=taxid
             taxbc=taxd
-            pcred=0d0
-         else 
-            taxinc=taxic
-c NJ-1040 Worksheet H gives owners $50 ($25 separate) if
-c the deduction saves less, regardless of gross income.
-            if(d51.gt.0d0.or.extnd(30).gt.0) pcred=50d0/sep
-            taxbc=taxc
-         endif
-         if(notax) then
-            taxbc=0
-            if(int(d(9)+d(10)).eq.0) pcred=0
+            rt=rtd
+         else
+            pcred=50d0/sep
          endif
       endif
+
 c Child and dependent care credit
       chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
 

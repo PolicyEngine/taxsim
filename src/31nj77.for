@@ -319,7 +319,6 @@ c Calculate tax assuming property tax will be credit
       endif
       if(notax) then
          statax=0
-         taxic=0
       endif
       taxbc=statax
        
@@ -379,39 +378,45 @@ c NJ-1040 (1994) distinguishes owner and tenant rebates.
          endif
       endif
 
-c Property Tax as a credit
-c taxid/taxic taxable income with deduction/credit
-c NJ-1040 Worksheet H compares deduction savings with the credit.
-c N.J.S.A. 54A:3A-20 limits nonfiler credits to the elderly,
-c blind or disabled.
-      if(law.ge.1996.and.ptax.gt.2.and.
+c N.J.S.A. 54A:3A-17 to -20. The homestead rebate is separate
+c from the choice between a deduction and a refundable credit.
+c Only elderly, blind or disabled nonfilers can claim the credit.
+      if(law.ge.1996.and.ptax.gt.0d0.and.
      &   (.not.notax.or.d(9)+d(10).gt.0d0)) then
-         pded =min(dedmin(law)/sep,procen(law)*ptax)
-         taxid = max(0.0d0,taxic-pded)
-         if(in(law,1996,2003)) then 
-            call look(tab91(1,1,m),taxid,6,n,taxd,1d0,0d0,rt,d)
-         elseif(in(law,2004,2008).or.in(law,2010,2014)) then
-            call look(tab04(1,1,m),taxid,7,n,taxd,1d0,0d0,rt,d)
-         elseif(law.eq.2009) then
-            call look(tab09(1,1,m),taxid,9,n,taxd,1d0,0d0,rt,d)
-         elseif(law.ge.2015) then
-            call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rt,d)
+         pded=min(dedmin(law)/sep,procen(law)*ptax)
+c 2009 NJ-1040 Schedule 1, pp. 35-38. Chart A limits only
+c the owner's share. Above $250,000 even a mixed claim is
+c credit only. Assume no additional income on a spouse's return.
+         if(law.eq.2009.and.d51.gt.0d0) then
+            cap=10000d0
+            if(d(9)+d(10).eq.0d0) then
+               if(gross.gt.150000d0) cap=5000d0
+               if(gross.gt.250000d0) cap=0d0
+            endif
+            rded=min(.18d0*d(160),10000d0/sep)
+            pded=min(10000d0,min(d51,cap/sep)+rded)
+            if(cap.eq.0d0) pded=0d0
          endif
-c        if(agi.gt.d(7)*10000d0) then
-           if((statax-taxd).ge.propmin(law)/sep) then
-              taxinc=taxid
-              taxbc=taxd
-              pcred=0d0
-           else 
-              taxinc=taxic
-              pcred = propmin(law)/sep
-              taxbc=statax
-           endif
-        endif
-        if(ptax.gt.0.and.(d(205).ge.65.or.d(206).ge.65)) then
-c           pcred = propmin(law)/sep
-        endif
-c      endif
+c Both columns use the same year's schedule. Keep the rate
+c and taxable income from the column with the lower net tax.
+         taxid=max(0d0,taxic-pded)
+         if(in(law,1996,2003)) then
+            call look(tab9103(1,1,m),taxid,6,n,taxd,1d0,0d0,rtd,d)
+         elseif(in(law,2004,2008).or.in(law,2010,2014)) then
+            call look(tab04(1,1,m),taxid,7,n,taxd,1d0,0d0,rtd,d)
+         elseif(law.eq.2009) then
+            call look(tab09(1,1,m),taxid,9,n,taxd,1d0,0d0,rtd,d)
+         elseif(law.ge.2015) then
+            call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
+         endif
+         if(statax-taxd.ge.propmin(law)/sep) then
+            taxinc=taxid
+            taxbc=taxd
+            rt=rtd
+         else
+            pcred=pcred+propmin(law)/sep
+         endif
+      endif
 
 c Child and dependent care credit
       chcrnref=0.d0

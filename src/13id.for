@@ -401,7 +401,7 @@ c Permanent Building Fund
             xage=filing(mst,1700.,1350.,1700.,1300.)
             if(d(9).gt.0) xlim=xlim+xage*d(9)
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(gy.gt.xlim.or.d(12).ge.1d0) bfund=10d0           
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -620,6 +620,7 @@ c Investment credit
 c Permanent Building Fund 
       bfund=0d0
       gy=int(d(159))-d(91)+c(79)
+      
       if(d(10).eq.0) then 
          if(mst.eq.2) then 
             if(d(9).le.0) then 
@@ -640,7 +641,7 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(gy.gt.xlim.or.d(12).ge.1) bfund=10d0           
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 

@@ -192,7 +192,7 @@ c DECREASING FEDERAL AGI
            if(int(d(9)).ge.1) then                                           
               agi = agi - c(79)
            endif                                                                
-         else if(mst.eq.1.or.mst.eq.4.or.mst.eq.4.or.sep.eq.2) then             
+         else if(mst.eq.1.or.mst.eq.4) then             
            if(agi.lt.tssi(1,law)) agi = agi - c(79)
          endif                                                                  
       endif          
@@ -217,7 +217,7 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
-      ltg = max(0.0d0,c(6))  
+      ltg = max(0.0d0,c(15))  
       if(law.le.2000) then                                                      
         rt=rate(law)*c(72)/100.                                            
 
@@ -241,7 +241,7 @@ c RI allows EITC in 1986
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
           else                                                                  
-             stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
+             stded = stndm(law)/sep + (d(9)+d(10))*oldm(law)                  
           endif                                                                 
           if(d(105).gt.0.0d0) then                                           
               stded=min(stded,max(stndd(law),c(37)+250.))                  
@@ -317,7 +317,7 @@ c the elimination of additional st ded schedules
         quot=(agi-aif(law)*175000d0)/divisor
         if(law.eq.2021) quot=(agi-210750.002d0+.1d-4)/6000d0
         ratio=max(0d0,quot)
-        if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+        ratio=real(ceil(ratio))
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
         exemp = ratio*exemp                

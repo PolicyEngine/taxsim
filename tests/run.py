@@ -1145,6 +1145,25 @@ def main():
     mode.add_argument("--update", action="store_true")
     mode.add_argument("--inputs-only", action="store_true")
     args = parser.parse_args()
+    if not args.update:
+        return check_cases(args)
+    if sys.platform != "darwin" and not sys.platform.startswith("linux"):
+        sys.exit("Atomic snapshot updates require renameat2 or renamex_np")
+    import fcntl
+
+    # Lock the stable parent. Publishing replaces the expected directory itself.
+    lock = os.open(TESTS, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("Cannot refresh snapshots while another update is in progress")
+        check_cases(args)
+    finally:
+        os.close(lock)
+
+
+def check_cases(args):
     exe = args.exe.resolve()
     cases = [] if args.inputs_only else sorted((TESTS / "cases").glob("*.csv"))
     if not cases and not args.inputs_only:

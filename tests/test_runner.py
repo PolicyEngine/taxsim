@@ -238,6 +238,42 @@ else:
         self.assertEqual(result.returncode, 0, result)
         self.check_pair(20)
 
+    def test_concurrent_updates_cannot_mix_snapshots(self):
+        self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
+        second = self.snapshot.with_name("b.csv")
+        self.configure(setup="""
+def pause_after_comparison(exe):
+    print("ready", flush=True)
+    sys.stdin.readline()
+if "pause" in sys.argv:
+    sys.argv.remove("pause")
+    run.INPUT_CHECKS = (pause_after_comparison,)
+""")
+        def writer(a, b):
+            return self.executable(f"""
+if '8,2024' in data:
+    sys.stdout.write({(HEADER + row(tid=8, tax=b))!r})
+else:
+    sys.stdout.write({(HEADER + row(tax=a))!r})
+""", f"writer-{a}-{b}")
+
+        for first, other in [((20, 10), (10, 30)), ((10, 30), (20, 10))]:
+            with self.subTest(first=first):
+                self.snapshot.write_text(HEADER + row())
+                second.write_text(HEADER + row(tid=8))
+                with subprocess.Popen(
+                    [sys.executable, self.runner, writer(*first), "--update", "pause"],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                ) as active:
+                    self.assertEqual(active.stdout.readline().strip(), "ready")
+                    result = self.invoke(self.runner, writer(*other), "--update")
+                    active.communicate("\n", timeout=30)
+                self.assertEqual(active.returncode, 0)
+                self.assertEqual(self.snapshot.read_text(), HEADER + row(tax=first[0]))
+                self.assertEqual(second.read_text(), HEADER + row(tid=8, tax=first[1]))
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("another update", result.stderr)
+
     def test_second_write_or_replacement_fails(self):
         for method in ("write_text", "replace"):
             with self.subTest(method=method):

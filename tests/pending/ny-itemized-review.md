@@ -37,3 +37,18 @@ retain the property and mortgage amounts. Apply the
 [6.33% rate](https://www.tax.ny.gov/pdf/2018/inc/it201i_2018.pdf#page=58).
 Both option slots are used. This projection is separate from the
 [18 same-year offsets](ny-federal-standard.md).
+
+## Additional worksheet controls
+
+- 810002 explicitly enables option 88 and omits federal income tax.
+  It has the same $62,500 deduction and $29,968.89 NY tax targets as 810001.
+- 810003 expects v35 of $105,668.52 and NY tax of $31,053.60 under
+  the model's historical rate calculation. [1989 IT-201-I, pp. 13–14](https://www.tax.ny.gov/pdf/1989/inc/it201i_1989.pdf#page=13)
+  subtracts income taxes “included on line 33”. None was included.
+  Worksheet B leaves 62.5% of $169,069.63. Main's two successive
+  reductions of 12.5% masked the excess subtraction.
+- 830107 expects srate of −0.69%. [2017 NY Worksheet 2](https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=40)
+  uses the [federal worksheet, line 3](https://www.irs.gov/pub/irs-prior/i1040sca--2017.pdf#page=14).
+  Medical expense above the [7.5% floor](https://www.irs.gov/pub/irs-prior/f1040sa--2017.pdf)
+  is protected. After both NY reductions $22,500 × 0.625 leaves
+  $14,062.50. Apply 6.85% to the gain over $8,000 on a $60,000 probe.

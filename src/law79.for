@@ -10,6 +10,7 @@ c
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
       integer nfile,lawyr,dyr,sepret                                         
       integer(kind=8) pscents,agicents
+      double precision min77,cr77(5)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
@@ -302,8 +303,8 @@ c     Regular tax
 c Rate Reduction Credit for 1981                                                
       if (lawyr.eq.1981) then                                                   
          regtx1 = regtax                                                        
-         regtax = .9875*regtax                                                  
-         rgrate = .9875*regrat                                                  
+         regtax = .9875d0*regtax
+         rgrate = .9875d0*regrat
       endif                                                                     
       tax = regtax                                                              
       rgrate = regrat*100                                                       
@@ -330,26 +331,13 @@ c IRA marginal rate
          pira=1.                                                                
          rira = -rgrate                                                         
       endif    
-      pgen=0.d0
-      rgen=0.d0                                                                 
-c General Credit
-      if(lawyr.ge.1976.and.lawyr.le.1978) then
-          gencr=max(35.*exemps,min(180.0d0,.02*taxinc))                                                               
-      endif
-
-      if (lawyr.ge.1976.and.lawyr.le.1978.and.tax.gt.0) then
-        if(mstat.eq.2.or.mstat.eq.5) then
-            if(.02*(taxinc-3200.).lt.180.and.gencr.gt.35.*exemps) then
-               pgen=1
-               rgen=.02*100*(1.-pchar*.5)
-            endif
-        else
-            if(.02*(taxinc-2200.).lt.180.d0/sepret.and.gencr.gt.
-     &  35*exemps) then
-               pgen=1
-               rgen=.02*100*(1.-pchar*.5)
-            endif
-        endif
+c Reg. 1.42A-1(a)(2), (b)(2). Taxinc already excludes the
+c zero bracket. Separate returns get only $35 per exemption.
+      rgen = 0.d0
+      if (lawyr.le.1978) then
+         gencr = general77(taxinc,exemps,sepret)
+         if (sepret.eq.1.and.taxinc.ge.1750.d0*exemps.and.
+     &       taxinc.lt.9000.d0) rgen = 2.d0
       endif
 c marginal rate on agi changes                                                  
       ragi=rgrate                                                               
@@ -425,10 +413,10 @@ c d(18) is a gross distribution outside Schedule D.
          acgtax = cgtx1+cgtx2+cgtx3
       endif
       if(lawyr.eq.1981.and.min(d(70),d(68)+d(70)).gt.0) then           
-        cg1 = max(0.0d0,taxy - .4*min(d(70),d(68)+d(70)))              
+        cg1 = max(0.d0,taxy-.4d0*min(d(70),d(68)+d(70)))
         call tax79(cg1,sepret,nfile,garb,cgtx1)                                 
-        cgtx1 = .9875*cgtx1                                                     
-        cgtx2 = .2*min(d(70),d(68)+d(70))                              
+        cgtx1 = .9875d0*cgtx1
+        cgtx2 = .2d0*min(d(70),d(68)+d(70))
         acgtax = cgtx1+cgtx2                                                    
       endif                                                                     
 c Section 57.  Only the adjusted itemized deduction depends
@@ -544,10 +532,10 @@ c     4*(atax1-atax2) is tax on excess spread over 4 years
       if (in(lawyr,1979,1981)) then                                             
          call tax79(0.3*d(96)+0.2*avrinc,sepret,nfile,arate1,atax1)          
 c Rate Reduction Credit for 1981                                                
-         if (lawyr.eq.1981) atax1 = .9875*atax1                                 
+         if (lawyr.eq.1981) atax1 = .9875d0*atax1
          call tax79(0.3*d(96),sepret,nfile,arate2,atax2)                     
 c Rate Reduction Credit for 1981                                                
-         if (lawyr.eq.1981) atax2 = .9875*atax2                                 
+         if (lawyr.eq.1981) atax2 = .9875d0*atax2
       endif                                                                     
       if (lawyr.eq.1982) then                                                   
          call tax82(0.3*d(96)+0.2*avrinc,sepret,nfile,arate1,atax1)          
@@ -634,6 +622,7 @@ c 1981 Form 4726 lines 12-20 reduce only the schedule taxes.
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
 c Child care credit                                                             
+      rbefore = rate
       ncccr = min(2,nfedcare(d))
       if(sepret.eq.2) ncccr=0
       if(lawyr.le.1981) then                                                    
@@ -693,7 +682,6 @@ c     Polical campaign credit
       else                                                                      
          credit = chcr+elder+d(34)+energy+candid+d(40)+invest+jobs        
       endif                                                                     
-      availcr = credit
       crdnoa = credit
       if(taxbc.le.crdnoa) crdnoa = taxbc                                        
 c  Marginal rate for elderly credit                                             
@@ -705,7 +693,7 @@ c  Marginal rate for elderly credit
         rold=.15*.5*100                                                         
         if(pdisab.gt.0) rold=2*.15*.5*100                                       
       endif                                                                     
-      rate=rate+rold+rchild                                                     
+      rate=rate+rold+rchild-rgen*(1.d0-.5d0*pchar)
       if(taxbc.le.credit) rate=0.                                               
       credit = min(credit,taxbc)                                                
       tax = taxbc-credit                                                        
@@ -770,41 +758,44 @@ c     Alternative Minimum tax
       if (lawyr.le.1981) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           
          if (offset.lt.10000./sepret) offset = 10000./sepret                    
-c Form 4625 line 17 applies eligible credits after the general
-c credit (1977 Schedule TC, 1978 Form 1040 line 37). The general
-c credit itself cannot carry over to the minimum tax.
-         credm = max(0.d0,chcr+candid+elder+d(38)
-     &                    -max(0.d0,taxbc-gencr))
-c Form 4625 lines 8-10.  d(155) is a reported minimum tax,
-c not a condition for computing the tax on a CSV return.
          if (lawyr.le.1978) then
-c Section 58(h), Reg. 1.58-9(c)(2)-(3). Restore preferences to
-c income BEFORE the zero floor. Recompute the general credit and
-c the elderly credit phaseout without the gain deduction. Hold
-c other deductions and credits fixed. No carryovers in CSV.
-            benpref = pref
+c Form 4625 lines 8-19. Restore preferences to income before
+c flooring at zero. Only a gain deduction changes Schedule R AGI.
             if (pref.gt.offset) then
-               restored = agi-amex-excess-zbr+add105+pref
-               genfull = 35.d0*exemps
-               if (sepret.eq.1) genfull = max(genfull,
-     &            min(180.d0,.02d0*restored))
+               base = agi-amex-excess-zbr+add105
                eldbase = 10000.d0/sepret
                if (nfile.ne.2) eldbase = 7500.d0
                rise = max(0.d0,agi+cgded-eldbase)-exagi
                eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
-               freed = availcr-gencr-elder+genfull+eldfull-credit
-c Gross up additional usable credits from the first additional
-c dollar. This also gives zero benefit when they cover all the
-c restored income. Leave Form 4726 and state preferences alone.
-               if (freed.gt.0..or.taxinc.eq.0.) then
-                  shield = shield77(regtax+max(0.d0,freed),
-     &                              sepret,nfile)
-                  benpref = max(0.d0,min(pref,restored-shield))
+               cr77 = (/gencr,elder,candid,chcr,energy/)
+               if (lawyr.eq.1977) cr77(5) = 0.d0
+               addmin = min77(base,pref,offset,exemps,cr77,
+     &                     eldfull,taxbc,regtax,sepret,nfile)
+c The slope depends on which brackets the freed credits cover
+c and how much of each credit remains on line 17. Re-evaluate
+c those lines at the CSV wage step, keeping this deduction choice.
+               if (addmin.gt.0.d0) then
+                  step = .01d0
+                  base = base+step*(1.d0-.5d0*pchar)
+                  call tax77(max(0.d0,base),sepret,nfile,z,regnext)
+                  bcnext = taxbc+step*rbefore/100.d0
+                  if (taxbc.eq.regtax) bcnext = regnext
+                  cr77(1) = general77(base,exemps,sepret)
+                  rise = max(0.d0,agi+step-eldbase)-exagi
+                  cr77(2) = min(elder,max(0.d0,eldlim-.075d0*rise))
+                  rise = max(0.d0,agi+step+cgded-eldbase)-exagi
+                  eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
+                  cr77(4) = chcr-step*rchild/100.d0
+                  offnext = max(10000.d0/sepret,.5d0*
+     &               (tax+step*(rate-reic)/100.d0+d(39)+d(40)+d(42)))
+                  amnext = min77(base,pref+step*rpref,offnext,
+     &               exemps,cr77,eldfull,bcnext,regnext,sepret,nfile)
+                  rate = rate+100.d0*(amnext-addmin)/step
                endif
+               tax = tax+addmin
             endif
-            addmin = max(0.d0,.15d0*(benpref-offset)-credm)
-            tax = tax+addmin
          else
+            credm = max(0.d0,chcr+candid+elder+energy-taxbc)
 c From 1979 gains and adjusted deductions move to Form 6251.
            if(d(155).gt.0) addmin =
      &        max(0.d0,.15d0*(d(81)-offset)-credm)
@@ -812,9 +803,11 @@ c From 1979 gains and adjusted deductions move to Form 6251.
            almtax = amt79(alminy,sepret)
 c 1981 Form 6251 lines 22-27, ERTA sec. 102(b). No sale dates
 c in TAXSIM. Treat all gains and losses as after June 9, as for
-c the regular alternative tax. Remove the FULL net gain here.
+c the regular alternative tax. PL 97-448 sec. 101(aa) limits
+c line 26 to AMTI. Line 23 still removes the full net gain.
            if (lawyr.eq.1981.and.cgnet.gt.0.) then
-              ceiling = amt79(alminy-cgnet,sepret)+.20d0*cgnet
+              ceiling = amt79(alminy-cgnet,sepret)
+     &                + .20d0*max(0.d0,min(cgnet,alminy))
               almtax = min(almtax,ceiling)
            endif
            almtax = max(0.0d0,almtax-d(39)-addmin-tax)                       
@@ -838,10 +831,8 @@ c the regular alternative tax. Remove the FULL net gain here.
 c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat                        
            almrat=almrat*(1.d0+rpref)+rach+raed+raira
          endif                                                                  
-         if(addmin.gt.0.) then
-            if(offset.gt.10000/sepret) rate=rate*(1-.15d0*.5d0)
-            if(lawyr.le.1978) rate=rate+15.d0*rpref
-         endif
+         if (lawyr.ge.1979.and.addmin.gt.0.d0.and.
+     &       offset.gt.10000/sepret) rate=rate*(1-.15d0*.5d0)
       endif
       if (lawyr.eq.1982) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           

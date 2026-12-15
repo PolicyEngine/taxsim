@@ -909,18 +909,51 @@ def check_maximum_tax_limits(exe):
     # even the minimum tax before the tax-benefit adjustment.
     add(1978, 4000, 0, age=70, gain=15000, mortgage=7475, v28=149)
     for year in (1977, 1978):
-        add(year, 35000, 0, deps=1, care=1500, mortgage=32475, v28=144)
-        # Schedule Z tax $300 less $210 general credit leaves $90.
-        # Reg. 1.58-9(c)(3) shelters another $210/.18 of income.
-        # Lines 8-10 and 17 give .15*(17500-210/.18-10000)-210.
-        add(year, 60000, 740, deps=5, care=1500, mortgage=53500, v28=300)
+        add(year, 35000, 0, status=3, deps=1, care=1500, mortgage=32475, v28=144)
+        # Schedule Z less $210 general credit uses $90 or $86 of
+        # Form 2441 line 10. Reg. 1.58-9(c)(5)(ii) reduces the
+        # line 17 credit by the tax saved on lines 8-10.
+        # .15 * (17500 - 10000) - 210, then .15 * 7525 - 314.
+        add(year, 60000, 915, status=3, deps=5, care=1500, mortgage=53500,
+            v28=300, frate=9)
+        add(year, 60000, 814.75, status=3, deps=5, care=2000, mortgage=53525,
+            v28=296, frate=7)
+        # $70 schedule tax uses all $70 of general credit. Restoring
+        # deductions frees another $110 of general credit, covering
+        # $500 + $40/.16. Its reduction cannot reduce line 17(c).
+        add(year, 60000, .15 * (22000 - 750 - 10000) - 300,
+            status=3, deps=1, care=1500, mortgage=58000, v28=70)
+
+        # Schedule Y and Reg. 1.42A-1(b)(2). Only $35 per exemption.
+        # Form 4625 line 10 adds .15 * (15000 - 5000).
+        add(year, 100000, 8155 - 35 + 1500, status=6, mortgage=75000,
+            v28=8155, v21=35, frate=41)
+        # Schedules Y and X, above the zero bracket. Only the single
+        # filer's credit grows by 2% (Reg. 1.42A-1(a)(2)).
+        add(year, 8000, 1053 - 35, status=6, ss=10000, v21=35, frate=22)
+        add(year, 8000, 910.50 - 101, ss=10000, v21=101, frate=19)
 
         # Form 4625 line 1, section 58(h). Even the full $10k gain
         # is below $9k exemptions plus the $1,600 zero bracket.
         # With $20k, $420 general credit covers the first $2,000
         # plus $110/.19. Only the rest benefits from the deduction.
         for gain, tax in ((10000, 0), (20000, 273.16)):
-            add(year, 0, tax, status=6, deps=11, gain=gain, ss=10000)
+            add(year, 0, tax, status=6, deps=11, gain=gain, ss=10000,
+                frate=15 if gain == 20000 else 0)
+
+        # Form 4625 lines 10 and 17. Another wage dollar restores
+        # $1 of preference on the separate return. For the parent
+        # the line 17 reduction cancels the line 10 saving, leaving
+        # .16 - .15*.60. Check the general credit slopes too.
+        for row, rate in (
+            ("6,11,0,0,20000,0,0,10000", 15),
+            ("3,5,4,60000,0,53525,2000,0", 7),
+            ("6,0,0,8000,0,0,0,10000", 22),
+            ("1,0,0,8000,0,0,0,10000", 19),
+        ):
+            request = ("year,page,mstat,depx,age1,pwages,ltcg,mortgage,"
+                       f"childcare,gssi,idtl\n{year},40,{row},5\n")
+            check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
 
     # 1978 Form 4726 line 3. Move one cent each way around 81.195%
     # and just above 84.305% (after the $100 dividend exclusion).
@@ -963,12 +996,70 @@ def check_maximum_tax_limits(exe):
     add(1981, 250000, 60700, gain=300000, mortgage=290000, v26=327000)
     add(1981, 50000, 11000, gain=100000, mortgage=80000, v26=95000)
 
+    # Form 6251 lines 23-27, ERTA 102(b) as amended by PL 97-448
+    # sec. 101(aa). Line 25 is zero. Cap line 26 at 20% of AMTI.
+    # Each $100 adds $40 of AMTI until the gain ceiling binds.
+    for wages, mortgage, amti, rate in (
+        (0, 150000, 303000, 8),
+        (235000, 325000, 397000, 8),
+        (235100, 325000, 397040, 8),
+        (242500, 325000, 400000, 0),
+        (242600, 325000, 400040, 0),
+    ):
+        add(1981, wages, min(400000, amti) / 5, gain=400000,
+            mortgage=mortgage, v26=amti, frate=rate)
+    # Schedule Y and rate reduction worksheet, $332,666.20 * .9875.
+    add(1981, 500006, 328507.87, status=6, v28=328507.87)
+    # Schedule D lines 32-35, Schedule Y and ERTA 102(a). Reduce
+    # $682,872 and $1,972.50 by 1.25%, then add 20% of the gain.
+    add(1981, 1000000, 676336.10, status=6, interest=500, gain=10000)
+    add(1981, 0, 201947.84, status=6, interest=500, dividends=12000, gain=1000000)
+
     batch = header + "".join(row for row, _ in cases)
     result = rows(subprocess.check_output([exe], input=batch, text=True))
     for i, (row, expected) in enumerate(cases, 1):
         actual = {k: num(result.get(str(i), {}), k) for k in expected}
         if actual != expected:
             sys.exit(f"Expected {expected}, got {actual} for:\n{header}{row}")
+
+
+def check_dividend_cutoffs(exe):
+    # At zero dividends a synthetic mill used to cross these state
+    # income limits. Check equality and $1 above it in each affected year.
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,proptax,dividends,idtl\n"
+    cases = []
+
+    def add(state, age, wages, interest, prop, tax, column="siitax"):
+        row = f"{len(cases)+1},{year},{state},1,{age},{wages},{interest},{prop},0,2\n"
+        cases.append((row, column, tax))
+
+    for year in range(1978, 1982):
+        for dollar in (0, 1):
+            # Tennessee regressions, former 67-2605. Full base at 6%
+            # above $25 interest or $6,000 elderly household income.
+            add(43, 40, 20000, 25 + dollar, 0, (0, 1.56)[dollar])
+            add(43, 70, 0, 6000 + dollar, 0, (0, 360.06)[dollar])
+            # New Mexico regression, 7-2-18(F). Property rebate up
+            # to $250 at modified income through $16,000.
+            add(32, 70, 16000 + dollar, 0, 1500, (250, 0)[dollar], "v37")
+            # DC Code 47-1806.06(a)(2)(A). At $20k subtract
+            # .75 * (1000 - .04 * 20000) from $1,275.
+            add(9, 40, 20000 + dollar, 0, 1000, (1125, 1275.10)[dollar])
+            # Wisconsin regressions only. 71.09(7)(go)-(hm) includes
+            # equality. The model omits the 1978 age adjustment and
+            # approximates the homestead amounts (.667 * $5 or $1).
+            if year == 1978:
+                add(50, 70, 9300 + dollar, 0, 2000, (3.33, 0)[dollar], "v37")
+                add(50, 70, 9900 + dollar, 0, 2000, 0, "v37")
+            else:
+                add(50, 70, 14000 + dollar, 0, 2000, (.67, 0)[dollar], "v37")
+
+    batch = header + "".join(row for row, _, _ in cases)
+    result = rows(subprocess.check_output([exe], input=batch, text=True))
+    for i, (row, column, expected) in enumerate(cases, 1):
+        actual = num(result.get(str(i), {}), column)
+        if actual != expected:
+            sys.exit(f"Expected {column} {expected}, got {actual} for:\n{header}{row}")
 
 
 def check_eitc(exe):
@@ -1125,6 +1216,7 @@ def main():
     check_eitc(exe)
     check_maximum_tax(exe)
     check_maximum_tax_limits(exe)
+    check_dividend_cutoffs(exe)
     check_deduction_passes(exe)
     check_deduction_limit(exe)
     changed, agree, total = [], 0, 0

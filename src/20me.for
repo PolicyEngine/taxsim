@@ -14,11 +14,11 @@ c guessed xmp,child,xitd,pended
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer txp,sep                                                           
       logical in,eicunder25
-      dimension d(255), c(255), std(7),aif93(1993:2012)                 
+      dimension d(255),c(255),std(7),tab93(3,3,2001:2012),rate93(4)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)              
      &,aif17(2017:2023),xmp18(2018:last)
       dimension tab88(2,4),tab89(2,4),tab91(2,5),eicr(2000:last)                
-      dimension tab(2,8),tab93(2,4),tab13(2,3),tab16(2,3),tab17(2,3),           
+      dimension tab(2,8),tab13(2,3),tab16(2,3),tab17(2,3),
      & stdm(2003:2017), old(2003:2017),olds(1989:2021),
      & xitmax(2013:last),tab77(2,8),tab22(2,3),tab24(2,3)                                                               
 c no need to make a change in stdm in 2012 because state std = federal std      
@@ -88,10 +88,23 @@ c Maine itemized deductions are limited to (from quick facts in tax booklet)
       data xitmax/27500.d0,27950.d0,28350.d0,28450.d0,28600.d0,29050.d0,          
      & 29550.d0,30050.d0,30400.d0,31150d0,33200d0,35000d0,36300d0/                                              
 
-      data aif93/                                                               
-     &        9*1.0375d0,1.05d0  ,1.0625d0,1.0875d0,1.125d0,                    
-     &          1.1375d0,1.1875d0,1.2125d0,1.2625d0,1.2375d0,                   
-     &          1.25d0  ,1.275d0 /                                              
+c Maine rate schedules, 36 M.R.S. 5111. The 1993-2001 brackets
+c are fixed. Each later schedule indexes the cutoffs separately.
+c             single/MFS          head             joint
+      data tab93/
+     1 4150, 8250,16500,  6200,12400,24750,  8250,16500,33000,
+     2 4200, 8350,16700,  6300,12500,25050,  8400,16700,33400,
+     3 4250, 8450,16950,  6400,12700,25450,  8500,16950,33950,
+     4 4350, 8650,17350,  6550,13000,26050,  8700,17350,34700,
+     5 4450, 8850,17700,  6650,13250,26600,  8900,17700,35450,
+     6 4550, 9100,18250,  6850,13650,27400,  9150,18250,36550,
+     7 4750, 9450,18950,  7150,14200,28450,  9500,18950,37950,
+     8 4850, 9700,19450,  7300,14550,29200,  9750,19450,38900,
+     9 5050,10050,20150,  7600,15100,30250, 10150,20150,40350,
+     & 4950, 9850,19750,  7450,14800,29650,  9950,19750,39550,
+     1 5000, 9950,19950,  7500,14900,29900, 10000,19950,39900,
+     2 5100,10150,20350,  7650,15200,30500, 10200,20350,40700/
+      data rate93/2d0,4.5d0,7d0,8.5d0/
 c Standard Deductions for married couples 2003+                                 
       data stdm/                                                                
      &        7950.d0, 8150.d0, 8300.d0, 8600.d0, 8900.d0,                      
@@ -109,7 +122,6 @@ c IRC 63(f), additional deduction for an unmarried filer.
       data tab89/4000.d0,2.d0,8000.d0,4.5d0,16000.d0,7.d0,1.e20,8.5d0/          
       data tab91/4150.d0,2.1d0,8250.d0,4.725d0,16500.d0,7.35d0,                 
      & 37500.d0,8.925d0,1.e20,9.89d0/                                           
-      data tab93/4000.d0,2.d0,8000.d0,4.5d0,16000.d0,7.d0,1.e20,8.5d0/          
       data tab13 / 5200.0d0, 0.0d0,  20900.0d0, 6.5d0, 1.e20, 7.95d0/           
       data tab16 /21050.0d0, 5.8d0,  37500.0d0, 6.75d0, 1.e20, 7.15d0/          
       data tab17 /21100.0d0, 5.8d0,  50000.0d0, 6.75d0, 1.e20, 7.15d0/          
@@ -380,7 +392,20 @@ c before 1978, heads of household are taxed at the single rate
       else if(law.ge.1991.and.law.le.1992) then                                 
          call look(tab91,tinc,5,n,stat,1.0d00,0.0d0,rt,d)                    
       else if(law.ge.1993.and.law.le.2012) then                                 
-         call look(tab93,tinc,4,n,stat,aif93(law),0.0d0,rt,d)                
+c Each bracket starts with the previous bracket's tax rounded
+c to whole dollars. Apply the marginal rate only to the excess.
+         isched=int(filing(mst,1.,3.,2.,1.))
+         texp=1d0
+         stat=0d0
+         bottom=0d0
+         do i=1,3
+            upper=tab93(i,isched,max(2001,law))
+            if(taxinc.lt.upper) exit
+            stat=stat+anint((upper-bottom)*rate93(i)/100d0)
+            bottom=upper
+         enddo
+         rt=rate93(i)/100d0
+         stat=stat+(taxinc-bottom)*rt
       else if(law.ge.2013.and.law.le.2015) then                                 
          call look(tab13,tinc,3,n,stat,1.0d0,0.0d0,rt,d)                     
       else if(law.eq.2016) then                                                 

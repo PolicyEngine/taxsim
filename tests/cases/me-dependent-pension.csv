@@ -2,6 +2,8 @@ taxsimid,year,state,mstat,page,pwages,intrec,pensions,gssi,mortgage,idtl
 # PL 1999, c. 731, Part S. No pension deduction before 2000,
 # so Maine AGI stays at $9,000 in both years.
 1,1980,20,8,19,0,0,9000,0,0,2
+# Schedule 1 snapshot. The $700 deduction leaves $8,300.
+# $268 plus 7% of $50 gives $271.50 (me-rate-schedules row 4).
 2,1999,20,8,19,0,0,9000,0,0,2
 # Maine 2000 Compendium, Table III-1 and 36 M.R.S. 5219-N.
 # $2,600 less $700 leaves $1,900 taxable. No low-income credit

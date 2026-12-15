@@ -3,7 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,elig,eicunder25,njsepnotax
+      logical in,notax,senior,eicunder25,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -13,7 +13,7 @@ c 2025 guessed at retmaxa
       dimension tab15(2,8,2015:last,2)
       dimension tabown(2,3),tabrnt(2,3)
       dimension child22(2,6,2022:last)
-      dimension pcred98(1998:2008),propmin(1996:last)
+      dimension rent06(2,5),propmin(1996:last)
       dimension procen(1996:last)
       dimension dedmin(1996:last)
       dimension chcr18(2,6),chcr21(2,6)
@@ -130,7 +130,9 @@ c Joint
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
 
-      data pcred98/35d0,40d0,60d0,3*100d0,   5*150d0/
+c P.L. 2007 c.111. Reductions from the $350 tenant rebate.
+      data rent06/20000d0,0d0,35000d0,50d0,50000d0,150d0,
+     &            100000d0,270d0,1d20,270d0/
       data propmin/25.d0, 37.5d0, 27*50.d0,las*50.d0/
       data procen/  .5d0,  .75d0, 27* 1.d0,las* 1.d0/
 c Property Tax Deduction on Worksheet H on NJ-1040 instructions
@@ -321,75 +323,115 @@ c Calculate tax assuming property tax will be credit
          statax=0
       endif
       taxbc=statax
-       
 
-c Credits
-
-c  1990+ Homestead Property Tax credit
-   
-c P.L. 1990 c.61 bases the rebate on home tax or equivalent rent.
-      
-      elig=in(law,1990,2003).or.(in(law,2004,2008).and.d(160).gt.0d0) 
-      if(elig) then
-         if(d(9)+d(10).gt.0) then
-            xcess = max(0.0d0,ptax - .05 * agi)
-            if(d51.gt.0) then
-               if(agi.le.35000) then
-                  pcred = twn(xcess,150d0,500d0)/sep
-                  if(law.ge.2001) pcred=twn(xcess,150d0,775d0)/sep
-               else if(agi.gt.35000.and.agi.le.70000.) then
-                  if(m.eq.2) then
-                     pcred = twn(xcess,150d0,500d0)/sep
-                     if(law.ge.2001)pcred=twn(xcess,150d0,775d0)/sep
-                  else
-                     pcred = 150.d0/sep
-                  endif
-               else if(agi.gt.70000.and.agi.le.100000.) then
-                  pcred = 100.d0/sep
-               endif
-            else if(d(160).gt.0.d0) then
-               if(agi.le.35000.d0) then
-                  pcred = twn(xcess,65d0,500d0)/sep
-                  if(law.ge.2001) pcred=twn(xcess,100d0,775.0d0)/sep
-               else if(agi.gt.35000.and.agi.le.70000.) then
-                  if(m.eq.2) then
-                     pcred = twn(xcess,65d0,500d0)/sep
-                     if(law.ge.2001) pcred = 100.d0/sep
-                  else
-                     pcred = 65./sep
-                     if(law.ge.2001) pcred = 100.d0/sep
-                  endif
-               else if(agi.gt.70000.and.agi.le.100000.) then
-                 pcred=pcred98(law)/sep
-               endif
+c Homestead Property Tax Rebate. For spouses sharing a home,
+c reconstruct joint payments from equal shares and assume no
+c other spouse income. Apply the separate share after the caps.
+      senior=d(9)+d(10).gt.0d0
+      ylim=35000d0
+      if(m.eq.2.or.mst.eq.5.or.sep.eq.2) ylim=70000d0
+      if(in(law,1990,2002).and.ptax.gt.0d0.and.
+     &   gross.le.100000d0) then
+c P.L. 1990 c.61 secs. 3-5. All ages qualify in 1990.
+c The FY93 budget (P.L. 1992 c.40) restricts 1991 claims.
+         if(law.eq.1990.or.senior) then
+            ownmin=150d0
+            rentmin=65d0
+            if(gross.gt.70000d0) then
+               ownmin=100d0
+               rentmin=35d0
+               if(law.eq.1999) rentmin=40d0
             endif
-         else if(d(9)+d(10).lt.1.) then
-
-c Taxpayers under age 65 and not totally and permanently disabled
-c NJ-1040 (1994) distinguishes owner and tenant rebates.
-            if(d51.gt.0.and.agi.lt.40000) pcred = 90.d0/sep
-            if(d(160).gt.0) then
-               if(law.le.1998.and.agi.lt.40000)  pcred = 30.d0/sep
-               if(law.eq.1999.and.agi.lt.100000) pcred = 40.d0/sep
-               if(law.eq.2000.and.agi.lt.100000) pcred = 60.d0/sep
-               if(in(law,2001,2003).and.agi.lt.1.d5) pcred=1.d2/sep
-               if(law.ge.2004) pcred = 150.d0/sep
+c P.L. 2001 c.159 applies from tax year 2000.
+            if(law.ge.2000) rentmin=100d0
+            pcred=owner*ownmin+(1d0-owner)*rentmin
+            if(gross.le.ylim) then
+               cap=500d0
+               if(law.eq.2000) cap=750d0
+               if(law.ge.2001) cap=775d0
+               xcess=ptax*sep-.05d0*gross
+               pcred=max(pcred,min(cap,xcess))
+            endif
+         else
+c P.L. 1999 c.63 extends the tenant ceiling for 1998 claims.
+            if(gross.le.40000d0) pcred=owner*90d0
+            if(law.ge.1998.or.gross.le.40000d0) then
+               rentamt=30d0
+               if(law.eq.1999) rentamt=40d0
+               if(law.ge.2000) rentamt=100d0
+               pcred=pcred+(1d0-owner)*rentamt
             endif
          endif
+         if(int(extnd(88)).eq.1) pcred=dnint(pcred)
+         pcred=pcred/sep
+      elseif(in(law,2003,2008).and.ptax.gt.0d0) then
+c P.L. 2004 c.40 secs. 4-6. Prorate 2003 mixed claims.
+c From 2004 only the tenant application accompanies NJ-1040.
+c Assume a filer reporting rent rented on October 1 and supplied
+c annual rent for that claim.
+         if(law.ge.2004.and.d(160).gt.0d0) owner=0d0
+         if(law.eq.2003.and.owner.gt.0d0) then
+            paid=d51*sep/owner
+            xcess=paid-.05d0*gross
+            if(int(extnd(88)).eq.1) xcess=dnint(xcess)
+            if(senior.and.gross.le.70000d0) then
+               pcred=twn(xcess,1000d0,1200d0)
+            elseif(gross.le.125000d0) then
+               pcred=twn(xcess,600d0,800d0)
+            elseif(gross.le.200000d0) then
+               pcred=500d0
+            endif
+            pcred=owner*min(paid,pcred)
+         endif
+         if(d(160).gt.0d0.and.gross.le.100000d0) then
+c Tenant appropriations for FY06-10 (P.L. 2005 c.132, 2006
+c c.45, 2007 c.111, 2008 c.35 and 2009 c.68).
+            rentamt=0d0
+            if(senior) then
+               rentamt=150d0
+               cap=825d0
+               if(law.ge.2006) then
+                  rentamt=160d0
+                  cap=860d0
+               endif
+c The 2006 senior amounts are minimum rebates.
+               if(law.eq.2006) rentamt=max(rentamt,
+     &            350d0-tablk(rent06,5,gross-.005d0,d))
+               if(gross.le.ylim) then
+                  xcess=.18d0*d(160)*sep/(1d0-owner)-.05d0*gross
+                  if(int(extnd(88)).eq.1) xcess=dnint(xcess)
+                  rentamt=twn(xcess+50d0,rentamt,cap)
+               endif
+            elseif(law.eq.2003) then
+               rentamt=150d0
+            elseif(law.le.2005) then
+               rentamt=75d0
+            elseif(law.eq.2006) then
+c Interpolate the ordinary tenant chart unless option 88
+c requests its printed steps, inclusive of the last cent.
+               y=gross
+               if(int(extnd(88)).eq.1) y=y-.005d0
+               rentamt=350d0-tablki(rent06,5,y,d)
+            elseif(law.eq.2007) then
+               rentamt=80d0
+            endif
+            pcred=pcred+(1d0-owner)*rentamt
+         endif
+         pcred=pcred/sep
       endif
 
 c N.J.S.A. 54A:3A-17 to -20. The homestead rebate is separate
 c from the choice between a deduction and a refundable credit.
 c Only elderly, blind or disabled nonfilers can claim the credit.
       if(law.ge.1996.and.ptax.gt.0d0.and.
-     &   (.not.notax.or.d(9)+d(10).gt.0d0)) then
+     &   (.not.notax.or.senior)) then
          pded=min(dedmin(law)/sep,procen(law)*ptax)
 c 2009 NJ-1040 Schedule 1, pp. 35-38. Chart A limits only
 c the owner's share. Above $250,000 even a mixed claim is
 c credit only. Assume no additional income on a spouse's return.
          if(law.eq.2009.and.d51.gt.0d0) then
             cap=10000d0
-            if(d(9)+d(10).eq.0d0) then
+            if(.not.senior) then
                if(gross.gt.150000d0) cap=5000d0
                if(gross.gt.250000d0) cap=0d0
             endif

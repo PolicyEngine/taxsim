@@ -213,7 +213,7 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
-4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
+4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request into main that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v` tags. It uploads each binary as a workflow artifact. On a `v` tag push,
@@ -238,8 +238,8 @@ version again. A release's fragments stay at HEAD as they were. We release from 
 and tag releases on main after merging. To bring in a fix from a release
 on another branch, cherry-pick it with a fragment of its own: the script
 fails on a commit whose history holds a release that the last release
-doesn't, and the pull request check fails on a change that brings in a
-release its base lacks.
+doesn't, and the check on a pull request into main fails on a change
+that brings in a release its base lacks.
 
 The `version` CI job runs the script's tests, then writes that version
 to the run summary and to the `version` artifact: `version.json`,
@@ -251,7 +251,8 @@ only in quoted fields. On a pull request into main, the job then checks
 for a new fragment, so a pull request that needs one, or that removes or
 renames an unreleased fragment, gets the artifact and then fails. A pull
 request into another branch skips that check; the branch needs its
-fragments when it merges into main. [tests/test_version.py](tests/test_version.py) holds the
+fragments when it merges into main. CI also runs when a pull request's
+base changes, so one retargeted to main gets the check. [tests/test_version.py](tests/test_version.py) holds the
 cases.
 
 For the notes, `tools/version.py` compares `tests/expected` with the last

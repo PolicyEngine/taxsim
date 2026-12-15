@@ -5,7 +5,11 @@ on:
     branches: ['**']
     # v** also matches a tag with a slash, such as v1/rc, so CI rejects it.
     tags: ['v**']
+  # Changing a pull request's base is an edit, so a pull request
+  # retargeted to main gets the fragment check. Naming types replaces the
+  # default three, so they're listed too.
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:

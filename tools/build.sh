@@ -71,7 +71,12 @@ GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
 export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
 work=$(mktemp -d build/taxsim.XXXXXX)
+# Remove the folder however the build ends; dash runs no EXIT trap on a
+# signal unless the signal's own trap exits.
 trap 'rm -rf "$work"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 source=$work/taxsim.f
 # The sources, listed once: the build compiles them joined, and the label
 # reads the same joined bytes.
@@ -126,5 +131,11 @@ case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-$FC ${FFLAGS:--O0 -w $static} "$source" -o "$out"
+# Compile in the folder, so the executable names its source taxsim.f
+# rather than the folder's random name.
+case $out in
+  /*) target=$out ;;
+  *) target=$PWD/$out ;;
+esac
+(cd "$work" && $FC ${FFLAGS:--O0 -w $static} taxsim.f -o "$target")
 echo "built $out (release $release, commit $commit)"

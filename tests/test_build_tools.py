@@ -4,8 +4,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -312,29 +314,39 @@ class BuildScriptTest(unittest.TestCase):
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
     def test_each_build_compiles_its_own_labelled_source(self):
+        # A checkout whose path holds a space.
+        self.tree = self.tree / "a checkout"
+        self.copy(self.tree)
         (self.tree / "src/x.for").write_text("      x = 1\n")
         self.git("init", "-q")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "tree")
         head = self.git("rev-parse", "HEAD")
         # A compiler that, as another build in this checkout would, rewrites
-        # build/taxsim.f, then keeps a copy of the source it was given.
-        stub = self.tree.parent / f"{self.tree.name}-fc"
-        self.addCleanup(lambda: stub.unlink(missing_ok=True))
-        given = self.tree.parent / f"{self.tree.name}-given.f"
-        self.addCleanup(lambda: given.unlink(missing_ok=True))
-        stub.write_text(
+        # build/taxsim.f, then keeps its arguments and the source it was given.
+        bin = self.tree.parent / "bin"
+        bin.mkdir()
+        given, args = self.tree.parent / "given.f", self.tree.parent / "args"
+        (bin / "stub-fc").write_text(
             "#!/bin/sh\n"
             f"printf 'c another build\\n' > \"{self.tree}/build/taxsim.f\"\n"
-            f'for arg do case $arg in *.f) cp "$arg" "{given}" ;; esac; done\n')
-        stub.chmod(0o755)
-        result, source = self.build(release="1.0.0", fc=str(stub))
+            f"printf '%s\\n' \"$@\" > \"{args}\"\n"
+            f'cp taxsim.f "{given}"\n')
+        (bin / "stub-fc").chmod(0o755)
+        env = {"PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
+        result, source = self.build(release="1.0.0", env=env, fc="stub-fc")
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("built build/taxsim (release 1.0.0", result.stdout)
         self.assertEqual(source, b"c another build\n")
         compiled = given.read_bytes()
         self.assertIn(b"      x = 1\n", compiled)
         self.assertIn(f"      cmt='{head}'\n".encode(), compiled)
         self.assertIn(b"      ver='1.0.0'\n", compiled)
+        # It compiles taxsim.f by that name, into the output path given.
+        passed = args.read_text().splitlines()
+        self.assertIn("taxsim.f", passed)
+        self.assertEqual(Path(passed[passed.index("-o") + 1]).resolve(),
+                         (self.tree / "build/taxsim").resolve())
         # The build leaves only build/taxsim.f, whether it succeeds or fails.
         self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
                          ["taxsim.f"])
@@ -344,6 +356,40 @@ class BuildScriptTest(unittest.TestCase):
         self.assertIn("needs exactly one line", result.stderr)
         self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
                          ["taxsim.f"])
+
+    def test_an_interrupted_build_leaves_no_folder(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        bin = self.tree.parent / f"{self.tree.name}-bin"
+        bin.mkdir()
+        self.addCleanup(shutil.rmtree, bin)
+        started = bin / "started"
+        (bin / "stub-fc").write_text(
+            f'#!/bin/sh\n: > "{started}"\nexec sleep 30\n')
+        (bin / "stub-fc").chmod(0o755)
+        shells = [shell for shell in ("sh", "dash", "bash") if shutil.which(shell)]
+        for shell in shells:
+            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                with self.subTest(shell=shell, signal=sig.name):
+                    started.unlink(missing_ok=True)
+                    env = {key: value for key, value in os.environ.items()
+                           if not key.startswith("GIT_")}
+                    env.update(FC="stub-fc", PATH=f"{bin}{os.pathsep}{env['PATH']}")
+                    build = subprocess.Popen(
+                        [shell, self.tree / "tools/build.sh"], env=env,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        start_new_session=True)
+                    for _ in range(200):
+                        if started.exists():
+                            break
+                        time.sleep(0.05)
+                    self.assertTrue(started.exists())
+                    os.killpg(build.pid, sig)
+                    self.assertNotEqual(build.wait(timeout=30), 0)
+                    self.assertEqual(
+                        sorted(path.name for path in (self.tree / "build").iterdir()),
+                        ["taxsim.f"])
 
     def test_a_deleted_source_or_changed_script_marks_the_commit(self):
         (self.tree / "src/extra.for").write_text("c extra\n")

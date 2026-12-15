@@ -46,3 +46,31 @@ The older `me-rate-schedules` full snapshots record the withdrawn schedule
 experiment. They depend on getting the base right. In particular ID 8
 needs the [$8,350 head-of-household deduction](https://www.maine.gov/REVENUE/publications/alerts/2008/TAOct2008_Vol18_Iss7.pdf#page=9)
 and $2,035.50 tax.
+
+## Pension subtractions that expose other errors
+
+`me-2014-pension-offset` and `me-pension-controls` ID 1 cover the six
+2014 comparisons above. The pension less loss is $21,000. The $10,000
+pension subtraction leaves $11,000 of state AGI (`v32`). Add age to the
+dependent minimum to obtain $2,550 and $8,450 taxable (`v36`).
+
+`me-pension-losses` covers 36 comparisons under 2021 law. Each $3,000
+current loss is allowable. [Schedule D line 21](https://www.irs.gov/pub/irs-prior/f1040sd--2021.pdf#page=2)
+allows the capital loss. The [2021 Form 461 instructions](https://www.irs.gov/pub/irs-prior/i461--2021.pdf#page=1)
+give a $262,000 single threshold. #189 covers the zero threshold in
+24 unshifted business-loss cases. The six shifted business losses and
+six capital losses avoid that add-back.
+
+* The [state pension worksheet](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_1S_dwnldff.pdf#page=2)
+  says taxpayers “may each deduct up to $10,000 of other eligible pension income”.
+  That leaves $7,000 or $11,000 state AGI.
+* The [Maine Compendium](https://legislature.maine.gov/doc/8031#page=10)
+  follows the federal standard deduction. [Pub. 501 Table 8](https://www.irs.gov/pub/irs-prior/p501--2021.pdf#page=26)
+  gives a $1,100 minimum and says “multiply $1,700” for age. Use $2,800
+  at age 65 or above even on 2020 inputs shifted to 2021 state law.
+  The model can lose age (#189, PR #234) or substitute the adult deduction
+  when the federal election changes.
+* [1040ME line 20](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_dwnldff.pdf#page=2)
+  permits the [rate schedule](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_tax_tables.pdf#page=5).
+  Apply “5.8% of Maine taxable income” to $4,200, $5,900, $8,200 or
+  $9,900, giving $243.60, $342.20, $475.60 or $574.20.

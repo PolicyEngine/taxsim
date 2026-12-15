@@ -24,9 +24,12 @@ done
 # a stamp as a double quote, then cd and ten digits or cdate- and letters
 # and digits, then a double quote or a NUL. Turning each double quote
 # into a line break and each NUL into SOH puts every stamp at the start
-# of a line, ending at the line's end (a quote) or at SOH (a NUL).
+# of a line, ending at the line's end (a quote) or at SOH (a NUL). The x
+# in front keeps a stamp at the very start, with no quote before it, off
+# the start of a line; the space at the end keeps one at the very end,
+# with nothing after it, from ending a line.
 soh=$(printf '\001')
-stamps=$({ printf x; cat "$exe"; printf x; } |
+stamps=$({ printf x; cat "$exe"; printf ' '; } |
   LC_ALL=C tr '\n\000"\001' ' \001\n ' |
   LC_ALL=C grep -aoE "^(cdate-[0-9A-Za-z]+|cd[0-9]{10})($soh|\$)" |
   LC_ALL=C tr -d "$soh" | sort -u) || true

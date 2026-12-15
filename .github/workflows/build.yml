@@ -3,7 +3,8 @@ name: Build and test
 on:
   push:
     branches: ['**']
-    tags: ['v*']
+    # v** also matches a tag with a slash, such as v1/rc, so CI rejects it.
+    tags: ['v**']
   pull_request:
   workflow_dispatch:
 
@@ -128,9 +129,30 @@ jobs:
     needs: [build, bounds, version]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    # One release run per tag at a time; a later push of the same tag waits.
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
+      # A tag moved or deleted after this run started names another commit
+      # than the one these binaries came from.
+      - name: Check the tag still names this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          object=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" \
+            --jq '.object.type + " " + .object.sha')
+          while [ "${object%% *}" = tag ]; do
+            object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${object#* }" \
+              --jq '.object.type + " " + .object.sha')
+          done
+          if [ "$object" != "commit $GITHUB_SHA" ]; then
+            echo "$TAG now names $object, not commit $GITHUB_SHA" >&2
+            exit 1
+          fi
       - uses: actions/download-artifact@v4
         with:
           pattern: taxsim-*
@@ -150,6 +172,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           fail_on_unmatched_files: true
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
           body_path: build/version/release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
           make_latest: ${{ !contains(github.ref_name, '-') }}

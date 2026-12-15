@@ -22,8 +22,9 @@ than a tag on HEAD itself. Pre-release tags and the date tags from
 before versioning (v2026.12.08) don't count. Each changelog fragment
 added since that release raises the version: breaking raises the major,
 added the minor, fixed the patch. With no release yet, the next version
-is 1.0.0. Every fragment in the last release must still be at HEAD,
-unchanged, so that no fragment counts twice or goes missing.
+is 1.0.0. Every fragment in an earlier release, the last one or one on a
+branch merged since, must still be at HEAD, unchanged, and counts as
+released, so that no fragment counts twice or goes missing.
 
 The Release notes list the fragments and every tests/expected row that
 moved since the last release. If the last release holds no
@@ -31,7 +32,9 @@ tests/expected, or there is no release yet, they compare with the
 newest date tag that does.
 """
 import argparse
+from collections import Counter, deque
 import csv
+import datetime
 from decimal import Decimal, InvalidOperation
 import io
 import json
@@ -60,6 +63,10 @@ STAMP = re.compile(r"cd[0-9]{10}")
 # The active assignment: a fixed-form statement, not a comment line.
 CDATE = re.compile(r'^ +cdatev="([0-9]{10})"', re.M)
 TABLE_ROWS = 50
+# Git's modes for a regular file; a link or submodule has another.
+REGULAR = ("100644", "100755")
+# Columns that tell apart rows sharing a taxsimid, as in an all-state run.
+PLACE = ("year", "state")
 
 
 class VersionError(Exception):
@@ -103,36 +110,47 @@ def format_version(version):
 def tags_before_head():
     """v tags reachable from HEAD, other than tags on HEAD."""
     head = commit_of("HEAD")
-    names = git("tag", "--merged", "HEAD", "--list", "v*").split()
-    return [name for name in names if commit_of(name) != head]
+    # One name per line; a tag name can hold other whitespace.
+    names = [name for name in
+             git("tag", "--merged", "HEAD", "--list", "v*").split("\n") if name]
+    return [name for name in names if commit_of(f"refs/tags/{name}") != head]
 
 
-def last_release(tags):
-    releases = []
+def releases(tags):
+    """(version, tag) for each vX.Y.Z tag that isn't a pre-release, in order."""
+    found = []
     for name in tags:
         version = parse_version(name[1:])
         if version and version[3] is None:
-            releases.append((version[:3], name))
-    return max(releases) if releases else None
+            found.append((version[:3], name))
+    return sorted(found)
+
+
+def last_release(tags):
+    found = releases(tags)
+    return found[-1] if found else None
 
 
 def fragment_blobs(ref):
-    """{path: blob id} for each fragment in ref's changelog.d."""
+    """{path: (mode, object id)} for each entry in ref's changelog.d."""
     blobs = {}
     for entry in listed("ls-tree", "-r", "-z", ref, "--", FRAGMENTS):
         meta, path = entry.split("\t", 1)
         if path not in NOT_FRAGMENTS:
-            blobs[path] = meta.split()[2]
+            mode, _, blob = meta.split()
+            blobs[path] = mode, blob
     return blobs
 
 
-def read_fragment(path):
+def read_fragment(path, mode):
     match = FRAGMENT.fullmatch(path)
     if not match:
         raise VersionError(
             f"{path}: name it changelog.d/<name>.<type>.md, where <name> has "
             f"letters, digits, '.', '_' and '-' and <type> is one of "
             f"{', '.join(TYPES)}")
+    if mode not in REGULAR:
+        raise VersionError(f"{path}: make it a regular file, not a link or a submodule")
     lines = [line.strip() for line in git("show", f"HEAD:{path}").splitlines()
              if line.strip()]
     if len(lines) != 1:
@@ -140,16 +158,31 @@ def read_fragment(path):
     return {"path": path, "type": match.group(2), "text": lines[0]}
 
 
-def check_released(release_tag, head_blobs):
-    """Fail unless every fragment in the last release is unchanged at HEAD."""
-    if release_tag is None:
-        return
-    for path, blob in fragment_blobs(release_tag).items():
-        if head_blobs.get(path) != blob:
-            raise VersionError(
-                f"{path} was in {release_tag} and has changed or gone since. "
-                "Restore it as released; describe a new change in a new "
-                "fragment.")
+def head_fragments():
+    """HEAD's fragments, {path: (mode, object id)}, each one checked."""
+    blobs = fragment_blobs("HEAD")
+    for path, (mode, _) in blobs.items():
+        read_fragment(path, mode)
+    return blobs
+
+
+def released_fragments(tags, head_blobs):
+    """The fragments that any release in tags holds.
+
+    That covers a release on a branch merged since the last release, such
+    as a patch release from a maintenance branch. Fail unless each one is
+    at HEAD, unchanged."""
+    released = set()
+    for _, tag in releases(tags):
+        blobs = fragment_blobs(f"refs/tags/{tag}")
+        for path, blob in blobs.items():
+            if head_blobs.get(path) != blob:
+                raise VersionError(
+                    f"{path} was in {tag} and has changed or gone since. "
+                    "Restore it as released; describe a new change in a new "
+                    "fragment.")
+        released |= set(blobs)
+    return released
 
 
 def next_version(base_version, fragments):
@@ -179,11 +212,22 @@ def comparison(release_tag, tags):
 
     The last release, if it holds tests/expected; otherwise the date tag
     with the latest date that does. Never a pre-release."""
-    if release_tag and has_expected(release_tag):
+    if release_tag and has_expected(f"refs/tags/{release_tag}"):
         return release_tag
-    dates = sorted((match.groups(), name) for name in tags
-                   if (match := DATE_TAG.fullmatch(name)))
-    return next((name for _, name in reversed(dates) if has_expected(name)), None)
+    dates = sorted((date, name) for name in tags if (date := tag_date(name)))
+    return next((name for _, name in reversed(dates)
+                 if has_expected(f"refs/tags/{name}")), None)
+
+
+def tag_date(name):
+    """The date a date tag names, or None (v2026.13.45 names none)."""
+    match = DATE_TAG.fullmatch(name)
+    if not match:
+        return None
+    try:
+        return datetime.date(*(int(part) for part in match.groups()))
+    except ValueError:
+        return None
 
 
 def build_stamp():
@@ -197,9 +241,15 @@ def build_stamp():
 
 def expected_files(ref):
     """{path under tests/expected: path} for each case file at ref."""
-    paths = listed("ls-tree", "-r", "-z", "--name-only", ref, "--", EXPECTED)
-    start = len(EXPECTED) + 1
-    return {path[start:]: path for path in paths if path.endswith(".csv")}
+    files = {}
+    for entry in listed("ls-tree", "-r", "-z", ref, "--", EXPECTED):
+        meta, path = entry.split("\t", 1)
+        if path.endswith(".csv"):
+            if meta.split()[0] not in REGULAR:
+                raise VersionError(f"{path} at {ref}: make it a regular file, "
+                                   "not a link or a submodule")
+            files[path[len(EXPECTED) + 1:]] = path
+    return files
 
 
 def number(text):
@@ -210,82 +260,134 @@ def number(text):
     return value if value.is_finite() else None
 
 
+def canonical(text):
+    """An exact key for a value: 1, 1. and 1.0 share one, as do 0 and -0.
+
+    It reads every digit, with no rounding to a precision."""
+    value = number(text)
+    if value is None:
+        return "text", text
+    sign, digits, exponent = value.as_tuple()
+    digits = list(digits)
+    while len(digits) > 1 and digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    if digits == [0]:
+        return "number", 0, (0,), 0
+    return "number", sign, tuple(digits), exponent
+
+
 def same(old, new):
-    old_number, new_number = number(old), number(new)
-    if old_number is not None and new_number is not None:
-        return old_number == new_number
-    return old == new
-
-
-def same_row(old, new):
-    return all(same(old.get(column, ""), new.get(column, ""))
-               for column in set(old) | set(new))
-
-
-def row_key(taxsimid):
-    """One spelling per taxsimid: 1, 1. and 1.0 are the same row."""
-    value = number(taxsimid)
-    return taxsimid if value is None else format(value.normalize() + 0, "f")
+    return canonical(old) == canonical(new)
 
 
 def key_order(key):
-    value = number(key)
-    return (0, value, "") if value is not None else (1, Decimal(0), key)
+    if key[0] == "number":
+        return 0, Decimal(key[1:]), ""
+    return 1, Decimal(0), key[1]
 
 
 def read_rows(ref, path):
-    """{taxsimid key: [(label, {column: value}), ...]} in file order."""
-    reader = csv.reader(io.StringIO(git("show", f"{ref}:{path}")))
+    """(header, {taxsimid key: [(label, {column: value}), ...]}) in file order."""
+    text = git("show", f"{ref}:{path}").removeprefix("\ufeff")
+    reader = csv.reader(io.StringIO(text, newline=""))
     # The last column is named after the build stamp, which changes
     # whenever Dan's stamp does; compare it under one name.
     header = ["stamp" if STAMP.fullmatch(name.strip()) else name.strip()
               for name in next(reader, [])]
+    repeated = sorted(name for name, n in Counter(header).items() if n > 1)
+    if repeated:
+        raise VersionError(f"{path} at {ref}: the header repeats {', '.join(repeated)}")
     groups = {}
     for row in reader:
-        if row:
-            cells = dict(zip(header, (cell.strip() for cell in row)))
-            groups.setdefault(row_key(row[0].strip()), []).append(
-                (row[0].strip(), cells))
-    return {key: [(taxsimid if len(group) == 1 else f"{taxsimid} ({n})", cells)
-                  for n, (taxsimid, cells) in enumerate(group, 1)]
-            for key, group in groups.items()}
+        if not row:
+            continue
+        if len(row) != len(header):
+            raise VersionError(
+                f"{path} at {ref}, line {reader.line_num}: {len(row)} fields, "
+                f"but the header has {len(header)}")
+        cells = dict(zip(header, (cell.strip() for cell in row)))
+        groups.setdefault(canonical(row[0].strip()), []).append(
+            (row[0].strip(), cells))
+    return header, {
+        key: [(taxsimid if len(group) == 1 else f"{taxsimid} ({n})", cells)
+              for n, (taxsimid, cells) in enumerate(group, 1)]
+        for key, group in groups.items()}
 
 
-def pair(old, new):
-    """Pair rows sharing a taxsimid: identical rows first, then in order."""
-    old, new = list(old), list(new)
-    for item in list(old):
-        match = next((other for other in new if same_row(item[1], other[1])), None)
-        if match is not None:
-            old.remove(item)
-            new.remove(match)
-    for n in range(max(len(old), len(new))):
-        yield (old[n] if n < len(old) else None), (new[n] if n < len(new) else None)
+def pair(old, new, columns):
+    """Pair rows sharing a taxsimid, as (old index, new index).
+
+    Identical rows pair first. Then a row pairs with the one row whose year
+    and state match, where no other row of that taxsimid shares them. The
+    rest pair in file order; an index is None for a row added or removed."""
+    def content(row):
+        return tuple(canonical(row[1].get(column, "")) for column in columns)
+
+    def place(row):
+        return tuple(canonical(row[1].get(column, ""))
+                     for column in PLACE if column in columns)
+
+    waiting = {}
+    for j, row in enumerate(new):
+        waiting.setdefault(content(row), deque()).append(j)
+    taken, old_left = set(), []
+    for i, row in enumerate(old):
+        queue = waiting.get(content(row))
+        if queue:
+            taken.add(queue.popleft())
+        else:
+            old_left.append(i)
+    new_left = [j for j in range(len(new)) if j not in taken]
+    pairs = []
+    if any(column in columns for column in PLACE):
+        old_places = Counter(place(old[i]) for i in old_left)
+        new_at = {}
+        for j in new_left:
+            new_at.setdefault(place(new[j]), []).append(j)
+        for i in old_left:
+            match = new_at.get(place(old[i]), [])
+            if old_places[place(old[i])] == 1 and len(match) == 1:
+                pairs.append((i, match[0]))
+        paired_old = {i for i, _ in pairs}
+        paired_new = {j for _, j in pairs}
+        old_left = [i for i in old_left if i not in paired_old]
+        new_left = [j for j in new_left if j not in paired_new]
+    for n in range(max(len(old_left), len(new_left))):
+        pairs.append((old_left[n] if n < len(old_left) else None,
+                      new_left[n] if n < len(new_left) else None))
+    return sorted(pairs, key=lambda p: (p[0] is None, p[0] or 0, p[1] or 0))
 
 
 def moved_rows(old_ref):
-    """(case file, taxsimid, change, column, old, new) for every moved row.
+    """(row, case file, taxsimid, change, column, old, new) for every moved row.
 
-    A changed row gives one record per changed value. An added or removed
+    The first field tells rows apart; moved-rows.csv leaves it out. A
+    changed row gives one record per changed value. An added or removed
     row gives one record naming it; tests/expected holds its values."""
     old_files, new_files = expected_files(old_ref), expected_files("HEAD")
     moves = []
     for name in sorted(set(old_files) | set(new_files)):
-        old = read_rows(old_ref, old_files[name]) if name in old_files else {}
-        new = read_rows("HEAD", new_files[name]) if name in new_files else {}
+        old_header, old = (read_rows(old_ref, old_files[name])
+                           if name in old_files else ([], {}))
+        new_header, new = (read_rows("HEAD", new_files[name])
+                           if name in new_files else ([], {}))
+        columns = old_header + [c for c in new_header if c not in old_header]
         for key in sorted(set(old) | set(new), key=key_order):
-            for before, after in pair(old.get(key, []), new.get(key, [])):
-                if before is None:
-                    moves.append((name, after[0], "added", "", "", ""))
-                elif after is None:
-                    moves.append((name, before[0], "removed", "", "", ""))
+            before_rows, after_rows = old.get(key, []), new.get(key, [])
+            for i, j in pair(before_rows, after_rows, columns):
+                row = name, key, i, j
+                if i is None:
+                    moves.append((row, name, after_rows[j][0], "added", "", "", ""))
+                elif j is None:
+                    moves.append((row, name, before_rows[i][0], "removed", "", "", ""))
                 else:
-                    columns = list(before[1]) + [c for c in after[1] if c not in before[1]]
+                    (_, before), (label, after) = before_rows[i], after_rows[j]
                     for column in columns:
-                        old_value = before[1].get(column, "")
-                        new_value = after[1].get(column, "")
+                        old_value = before.get(column, "")
+                        new_value = after.get(column, "")
                         if not same(old_value, new_value):
-                            moves.append((name, after[0], "changed", column,
+                            moves.append((row, name, label, "changed", column,
                                           old_value, new_value))
     return moves
 
@@ -294,13 +396,10 @@ def compute():
     tags = tags_before_head()
     release = last_release(tags)
     base_version, base_tag = release if release else (None, None)
-    head_blobs = fragment_blobs("HEAD")
-    for path in head_blobs:
-        read_fragment(path)
-    check_released(base_tag, head_blobs)
-    released = set(fragment_blobs(base_tag)) if base_tag else set()
-    fragments = [read_fragment(path) for path in sorted(head_blobs)
-                 if path not in released]
+    head_blobs = head_fragments()
+    released = released_fragments(tags, head_blobs)
+    fragments = [read_fragment(path, head_blobs[path][0])
+                 for path in sorted(head_blobs) if path not in released]
     version = next_version(base_version, fragments)
     return {
         "next_version": format_version(version) if version else None,
@@ -315,11 +414,11 @@ def compute():
 
 def count_moves(moves):
     files = {}
-    for name, taxsimid, change, *_ in moves:
+    for row, name, _, change, *_ in moves:
         counts = files.setdefault(name, {"changed": set(), "values": 0,
                                          "added": 0, "removed": 0})
         if change == "changed":
-            counts["changed"].add(taxsimid)
+            counts["changed"].add(row)
             counts["values"] += 1
         else:
             counts[change] += 1
@@ -331,6 +430,17 @@ def count_moves(moves):
         "rows_removed": sum(c["removed"] for c in files.values()),
     }
     return files, totals
+
+
+def shown(text):
+    """text with any bytes that aren't UTF-8 written as backslash escapes."""
+    return text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+
+
+def cell(text):
+    """text as one Markdown table cell can hold it."""
+    return "".join(char if char.isprintable() else f"\\x{ord(char):02x}"
+                   for char in shown(text)).replace("|", "\\|")
 
 
 def rows(count):
@@ -393,7 +503,7 @@ def write_notes(info, moves, out):
         items = [f for f in info["fragments"] if f["type"] == kind]
         if items:
             lines += ["", f"## {HEADINGS[kind]}", ""]
-            lines += [f"- {item['text']}" for item in items]
+            lines += [f"- {shown(item['text'])}" for item in items]
     compare = info["compared_with"]
     files, totals = count_moves(moves)
     lines += ["", "## Results that moved", ""]
@@ -409,33 +519,31 @@ def write_notes(info, moves, out):
                   "|---|---:|---:|---:|"]
         for name in sorted(files)[:TABLE_ROWS]:
             c = files[name]
-            lines.append(f"| {name} | {len(c['changed'])} | {c['added']} | {c['removed']} |")
+            lines.append(f"| {cell(name)} | {len(c['changed'])} | {c['added']} | {c['removed']} |")
         if len(files) > TABLE_ROWS:
             lines.append(f"\nmoved-rows.csv lists {len(files) - TABLE_ROWS} more case files.")
-    (out / "release-notes.md").write_text("\n".join(lines) + "\n")
-    with open(out / "moved-rows.csv", "w", newline="") as stream:
+    (out / "release-notes.md").write_text(shown("\n".join(lines) + "\n"),
+                                          encoding="utf-8")
+    # The case files' own bytes, whatever their encoding.
+    with open(out / "moved-rows.csv", "w", newline="", encoding="utf-8",
+              errors="surrogateescape") as stream:
         writer = csv.writer(stream)
         writer.writerow(["case", "taxsimid", "change", "column", "old", "new"])
-        writer.writerows(moves)
+        writer.writerows(move[1:] for move in moves)
     summary = dict(info, **totals)
     (out / "version.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
 def check_change(base):
-    head_blobs, base_blobs = fragment_blobs("HEAD"), fragment_blobs(base)
-    for path in head_blobs:
-        read_fragment(path)
+    head_blobs, base_blobs = head_fragments(), fragment_blobs(base)
     gone = sorted(set(base_blobs) - set(head_blobs))
     if gone:
         raise VersionError(
             f"This change removes or renames {', '.join(gone)}. Keep "
             "fragments in place; to correct one not yet released, edit it.")
-    release = last_release(tags_before_head())
-    release_tag = release[1] if release else None
-    check_released(release_tag, head_blobs)
     # A fragment counts only if no release holds it: one released on a
     # merged branch is new to BASE but raises no version.
-    released = set(fragment_blobs(release_tag)) if release_tag else set()
+    released = released_fragments(tags_before_head(), head_blobs)
     added = sorted(set(head_blobs) - set(base_blobs) - released)
     source = listed("diff", "-z", "--name-only", "--no-renames", base, "HEAD",
                     "--", *SOURCE)

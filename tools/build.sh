@@ -11,10 +11,17 @@
 # CI sets to the version of the tag it builds (1.0.0 for v1.0.0), or
 # none. The commit is this checkout's HEAD, or unknown when this tree
 # is not the top of a git checkout (a copy extracted from an archive,
-# say). Local changes to src/ or this script add -dirty to the commit
-# and set the release to none.
+# say). If src/*.for or this script differs from HEAD's copy, the
+# commit gains -dirty and the release is none.
 set -e
+out=${1:-build/taxsim}
 cd "$(dirname "$0")/.."
+# Git reads this checkout, whatever the caller's environment points it at.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE \
+  GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_REPLACE_REF_BASE \
+  GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS \
+  GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 mkdir -p build
 cat src/*.for > build/taxsim.f
 release=${TAXSIM_RELEASE:-none}
@@ -27,24 +34,34 @@ if [ ${#release} -gt 32 ]; then
   echo "TAXSIM_RELEASE is longer than 32 characters: $release" >&2
   exit 1
 fi
-commit=unknown
+commit=unknown dirty=
+tab=$(printf '\t')
 if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
   commit=$(git rev-parse --verify -q HEAD) || commit=unknown
+fi
+if [ "$commit" != unknown ]; then
+  # Compare each file cat joined, and this script, with HEAD's copy, by
+  # content: git status can miss a change (assume-unchanged, say). A file
+  # HEAD lacks, a HEAD file missing here, or a failed git call counts as
+  # a change.
+  set -- src/*.for tools/build.sh
+  have=$(git hash-object -- "$@" | sed 's/$/ blob/') || have=failed
+  want=$(for name do printf 'HEAD:%s\n' "$name"; done |
+    git cat-file --batch-check='%(objectname) %(objecttype)') || want=failed
+  tracked=$(git ls-tree -z HEAD:src | tr '\0' '\n' |
+    grep -c "^100[67][45][45] blob [0-9a-f]*$tab.*\\.for\$") || tracked=0
+  if [ "$have" = failed ] || [ "$have" != "$want" ] ||
+     [ "$tracked" != $(($# - 1)) ]; then
+    release=none
+    dirty=-dirty
+  fi
 fi
 # src/bldver.for has room for a SHA-1 commit and -dirty.
 if [ "$commit" != unknown ] && [ ${#commit} != 40 ]; then
   echo "tools/build.sh records 40-character SHA-1 commits; writing commit unknown" >&2
   commit=unknown
-fi
-if [ "$commit" != unknown ]; then
-  # Every file cat joins counts, tracked or not, whatever git's settings
-  # say to show; a failed status counts as a change.
-  changes=$(git status --porcelain --untracked-files=all --ignored \
-    -- 'src/*.for' tools/build.sh) || changes=failed
-  if [ -n "$changes" ]; then
-    commit="$commit-dirty"
-    release=none
-  fi
+elif [ "$commit" != unknown ]; then
+  commit="$commit$dirty"
 fi
 # A checkout with CRLF line endings keeps them; match either ending.
 cr=$(printf '\r')
@@ -63,5 +80,5 @@ case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "${1:-build/taxsim}"
-echo "built ${1:-build/taxsim} (release $release, commit $commit)"
+$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "$out"
+echo "built $out (release $release, commit $commit)"

@@ -252,8 +252,129 @@ class VersionTest(unittest.TestCase):
         self.commit({"tests/expected/sub/case.csv": HEADER + "1.,2024,0,5.00,0,0\n"})
         self.tag("v2026.12.08")
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
-                     "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
-        self.assertEqual(self.notes()[2][1:], ["case.csv,1.,changed,fiitax,100.00,90.00"])
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n",
+                     "tests/expected/sub/case.csv": HEADER + "1.,2024,0,6.00,0,0\n"})
+        self.assertEqual(self.notes()[2][1:], ["case.csv,1.,changed,fiitax,100.00,90.00",
+                                               "sub/case.csv,1.,changed,fiitax,5.00,6.00"])
+
+    def test_a_patch_release_from_a_maintenance_branch_counts_as_released(self):
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        self.tag("v1.0.0")
+        self.git("checkout", "-q", "-b", "maint")
+        self.commit({"src/b.for": "b\n", "changelog.d/hotfix.fixed.md": "Fix b.\n"})
+        self.tag("v1.0.1")
+        self.git("checkout", "-q", "main")
+        self.commit({"src/c.for": "c\n", "changelog.d/feature.added.md": "Add c.\n"})
+        self.tag("v1.1.0")
+        main = self.git("rev-parse", "HEAD").strip()
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
+        # 1.0.1's fix is released, so it raises no version on main...
+        info, _, _ = self.notes()
+        self.assertEqual(info["last_release"], "v1.1.0")
+        self.assertIsNone(info["next_version"])
+        # ...and merging it into main needs a fragment of its own.
+        result = self.run_script("check", main)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("needs a changelog fragment", result.stderr)
+        self.commit({"changelog.d/hotfix.fixed.md": "Fix b, reworded.\n"})
+        result = self.run_script("notes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changelog.d/hotfix.fixed.md was in v1.0.1", result.stderr)
+
+    def test_rows_sharing_a_taxsimid_pair_by_year_and_state(self):
+        # An all-state run gives each state's row the same taxsimid.
+        self.commit({"tests/expected/case.csv": HEADER
+                     + "1.,2024,1,10.00,0,0\n1.,2024,2,20.00,0,0\n"})
+        self.tag("v2026.12.08")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER
+                     + "1.,2024,2,21.00,0,0\n1.,2024,1,11.00,0,0\n"})
+        info, _, moved = self.notes()
+        self.assertEqual(moved[1:], ["case.csv,1. (2),changed,fiitax,10.00,11.00",
+                                     "case.csv,1. (1),changed,fiitax,20.00,21.00"])
+        self.assertEqual((info["rows_changed"], info["values_changed"]), (2, 2))
+
+    def test_rows_count_once_each_whatever_their_labels(self):
+        # "1 (2)" labels the second row with taxsimid 1, and is also a taxsimid.
+        self.commit({"tests/expected/case.csv": HEADER
+                     + "1,2024,1,1,0,0\n1,2024,1,2,0,0\n1 (2),2024,1,3,0,0\n"})
+        self.tag("v2026.12.08")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER
+                     + "1,2024,1,1,0,0\n1,2024,1,5,0,0\n1 (2),2024,1,6,0,0\n"})
+        self.assertEqual(self.notes()[0]["rows_changed"], 2)
+
+    def test_taxsimids_compare_on_every_digit(self):
+        big = "1" + "0" * 29
+        self.commit({"tests/expected/case.csv": HEADER
+                     + f"{big}1.,2024,0,1.00,0,0\n{big}2.,2024,0,2.00,0,0\n"})
+        self.tag("v2026.12.08")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER
+                     + f"{big}1.,2024,0,1.00,0,0\n{big}2.,2024,0,3.00,0,0\n"})
+        self.assertEqual(self.notes()[2][1:], [f"case.csv,{big}2.,changed,fiitax,2.00,3.00"])
+
+    def test_case_files_must_be_regular_rectangular_csv(self):
+        self.tag("v2026.12.08")
+        base = self.git("rev-parse", "HEAD").strip()
+        # A byte order mark changes no result.
+        (self.repo / "tests/expected/case.csv").write_bytes(
+            b"\xef\xbb\xbf" + (HEADER + "1.,2024,0,100.00,0,0\n").encode())
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        self.assertEqual(self.notes()[2][1:], [])
+        for name, text, error in (
+                ("ragged.csv", HEADER + "1.,2024,0,1.00\n", "ragged.csv at HEAD, line 2: 4 fields"),
+                ("twice.csv", "taxsimid,year,year\n1.,2024,2025\n", "the header repeats year")):
+            self.git("reset", "-q", "--hard", base)
+            self.commit({"changelog.d/a.fixed.md": "Fix a.\n", f"tests/expected/{name}": text})
+            result = self.run_script("notes")
+            self.assertNotEqual(result.returncode, 0, name)
+            self.assertIn(error, result.stderr)
+        self.git("reset", "-q", "--hard", base)
+        (self.repo / "tests/expected/link.csv").symlink_to("case.csv")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        result = self.run_script("notes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("link.csv at HEAD: make it a regular file", result.stderr)
+
+    def test_a_fragment_must_be_a_regular_file(self):
+        base = self.git("rev-parse", "HEAD").strip()
+        self.commit({"notes.txt": "Fix a.\n"})
+        (self.repo / "changelog.d").mkdir()
+        (self.repo / "changelog.d/a.fixed.md").symlink_to("../notes.txt")
+        self.commit({"src/a.for": "b\n"})
+        for args in (("notes",), ("check", base)):
+            result = self.run_script(*args)
+            self.assertNotEqual(result.returncode, 0, args)
+            self.assertIn("changelog.d/a.fixed.md: make it a regular file", result.stderr)
+
+    def test_tag_names_split_only_at_line_ends(self):
+        self.git("tag", "v9.9.9\u2003x")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        info, _, _ = self.notes()
+        self.assertIsNone(info["last_release"])
+        self.assertEqual(info["next_version"], "1.0.0")
+
+    def test_an_impossible_date_tag_is_not_the_comparison(self):
+        self.tag("v2026.12.08")
+        self.commit({"tests/expected/case.csv": HEADER + "1.,2024,0,50.00,0,0\n"})
+        self.tag("v2026.13.45")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,60.00,0,0\n"})
+        info, _, moved = self.notes()
+        self.assertEqual(info["compared_with"], "v2026.12.08")
+        self.assertEqual(moved[1:], ["case.csv,1.,changed,fiitax,100.00,60.00"])
+
+    def test_notes_show_any_case_file_name_and_fragment(self):
+        self.commit({"tests/expected/a|b.csv": HEADER + "1.,2024,0,1.00,0,0\n"})
+        self.tag("v2026.12.08")
+        (self.repo / "changelog.d").mkdir()
+        (self.repo / "changelog.d/a.fixed.md").write_bytes(b"Fix \xff.\n")
+        self.commit({"tests/expected/a|b.csv": HEADER + "1.,2024,0,2.00,0,0\n"})
+        _, notes, moved = self.notes()
+        self.assertIn("- Fix \\xff.", notes)
+        self.assertIn("| a\\|b.csv | 1 | 0 | 0 |", notes)
+        self.assertEqual(moved[1:], ["a|b.csv,1.,changed,fiitax,1.00,2.00"])
 
     def test_notes_read_the_active_stamp(self):
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n",

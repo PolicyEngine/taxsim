@@ -214,7 +214,7 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
-and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+and `v` tags. It uploads each binary as a workflow artifact. On a `v` tag push,
 one job attaches all three to a GitHub Release after the three builds, the Linux
 tests and the bounds check pass, and after the tag matches the version the
 fragments give.
@@ -230,19 +230,28 @@ and the patch when we correct a calculation. The two date tags,
 
 `tools/version.py` reads the fragments added since the last release tag
 and gives the next version; with no fragment added since, it gives none.
+A fragment that any earlier release holds counts as released, including
+one from a patch release on a maintenance branch we merged later, so a
+merge that brings in such a fix needs a fragment of its own.
 The `version` CI job runs the script's tests, then writes that version
 to the run summary and to the `version` artifact: `version.json`,
 `release-notes.md` and `moved-rows.csv`. It writes none of them if it
-finds an invalid or changed fragment, or a tag it rejects (below). For the notes, `tools/version.py` compares
+finds an invalid or changed fragment, a case file that isn't a regular
+file of rectangular CSV, or a tag it rejects (below). On a pull request,
+the job then checks for a new fragment, so a pull request that needs one
+still gets the artifact and then fails. For the notes, `tools/version.py` compares
 `tests/expected` with the last release. Before the first release, or
 when the last release holds no `tests/expected`, it compares with the
 date tag with the latest date that does, now `v2026.12.08`. `moved-rows.csv` gives the
 old and new value of each result that moved, and names each row we added
-or removed. CI creates no tags.
+or removed. Rows that share a taxsimid, as in a run over all states,
+pair by year and state where those tell them apart. CI creates no tags.
 
 We tag a release with `v` and the version the fragments give, or a
 pre-release of it such as `v1.0.0-rc.1`, in at most 32 characters after
-the `v`. CI rejects any other `v` tag and publishes no Release for it.
+the `v`. CI rejects any other `v` tag, including one with a slash, and
+publishes no Release for it. Before it publishes, the release job checks
+that the tag still names the commit CI built.
 Delete a rejected tag before you push another, since `tools/version.py`
 takes the highest earlier `vX.Y.Z` tag in the branch's history as the
 last release, whether or not CI accepted it.
@@ -259,9 +268,11 @@ $ printf 'version\n' | build/taxsim
 `tools/build.sh` writes both. It takes the release from
 `TAXSIM_RELEASE`, which CI sets to the tag's version when it builds the
 Linux, macOS and Windows executables from a `v` tag, and writes `none`
-otherwise. It takes the commit from the checkout's HEAD. When a
-`src/*.for` file or `tools/build.sh` differs from HEAD, or git doesn't
-track it, it adds `-dirty` and writes release `none`. When it runs
+otherwise. It takes the commit from the checkout's HEAD, whatever
+`GIT_DIR` or `GIT_WORK_TREE` say. When the contents of a `src/*.for` file
+or `tools/build.sh` differ from HEAD's, git doesn't track one, or HEAD
+holds a `src/*.for` file the checkout lacks, it adds `-dirty` and writes
+release `none`, whatever `git status` shows. When it runs
 outside the top of a git checkout, as in a copy extracted from an
 archive, or in a checkout with SHA-256 commits, it writes commit
 `unknown`. An executable compiled without `tools/build.sh`

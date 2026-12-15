@@ -60,6 +60,8 @@ class CheckBuildTest(unittest.TestCase):
             (b'"cd1111111111"', False),
             (f'"{STAMP}\n'.encode(), False),
             (b"", False),
+            # A stamp the file ends inside, with no quote or NUL after it.
+            (quoted + b'"cdate-abc', True),
         )
         for stamps, ok in cases:
             path = self.fixture(stamps)
@@ -99,9 +101,10 @@ class BuildScriptTest(unittest.TestCase):
              "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false",
              *args], check=True, capture_output=True, text=True).stdout.strip()
 
-    def build(self, tree=None, release=None):
-        env = {key: value for key, value in os.environ.items()
-               if not key.startswith("GIT_") and key != "TAXSIM_RELEASE"}
+    def build(self, tree=None, release=None, env=None):
+        env = dict({key: value for key, value in os.environ.items()
+                    if not key.startswith("GIT_") and key != "TAXSIM_RELEASE"},
+                   **(env or {}))
         env["FC"] = "true"
         if release is not None:
             env["TAXSIM_RELEASE"] = release
@@ -155,18 +158,64 @@ class BuildScriptTest(unittest.TestCase):
         self.git("init", "-q", "--object-format=sha256")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "tree")
-        result, source = self.build()
+        result, source = self.build(release="1.0.0")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("(release none, commit unknown)", result.stdout)
+        self.assertIn("(release 1.0.0, commit unknown)", result.stdout)
         self.assertIn(b"      cmt='unknown'\n", source)
+        # Local changes still drop the release.
+        (self.tree / "src/local.for").write_text("c local\n")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn("(release none, commit unknown)", result.stdout)
+
+    def test_git_settings_and_environment_hide_no_change(self):
+        (self.tree / "src/extra.for").write_text("c extra\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        (self.tree / "src/extra.for").write_text("c changed\n")
+        # Another checkout named in the environment doesn't stand in for this one.
+        other = self.tree / "build/other"
+        self.copy(other)
+        subprocess.run(["git", "-C", other, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", other, "add", "-A"], check=True)
+        subprocess.run(["git", "-C", other, "-c", "user.name=Test",
+                        "-c", "user.email=test@example.com", "-c",
+                        "commit.gpgSign=false", "commit", "-q", "-m", "other"],
+                       check=True)
+        for env in ({"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)},
+                    {"GIT_LITERAL_PATHSPECS": "1"}):
+            result, _ = self.build(release="1.0.0", env=env)
+            self.assertIn(f"(release none, commit {head}-dirty)", result.stdout, env)
+        # Nor does a file marked assume-unchanged.
+        self.git("update-index", "--assume-unchanged", "src/extra.for")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_link_whose_target_changed_marks_the_commit(self):
+        (self.tree / "outside.txt").write_text("c outside\n")
+        (self.tree / "src/link.for").symlink_to("../outside.txt")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        (self.tree / "outside.txt").write_text("c moved\n")
+        result, source = self.build(release="1.0.0")
+        self.assertIn(b"c moved", source)
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
     def test_crlf_source_keeps_its_line_endings(self):
         path = self.tree / "src/bldver.for"
         path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
-        result, source = self.build()
+        self.git("init", "-q")
+        self.git("config", "core.autocrlf", "false")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        result, source = self.build(release="1.0.0")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(b"      ver='none'\r\n", source)
-        self.assertIn(b"      cmt='unknown'\r\n", source)
+        self.assertIn(b"      ver='1.0.0'\r\n", source)
+        self.assertIn(f"      cmt='{head}'\r\n".encode(), source)
 
     def test_release_must_fit_the_source_line(self):
         self.assertEqual(self.build(release="1.0.0-rc." + "1" * 23)[0].returncode, 0)

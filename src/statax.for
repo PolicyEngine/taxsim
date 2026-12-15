@@ -143,6 +143,8 @@ c change law to lawyr for updated states
       case(49)
       call wvtax(ds,coms,stax,law,flate)
       case(50)
+c Schedule I removes Form 461 from federal AGI for Wisconsin.
+      coms(2)=coms(2)-coms(226)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0

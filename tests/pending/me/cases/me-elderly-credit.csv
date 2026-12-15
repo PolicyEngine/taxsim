@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pensions,intrec,idtl
+# See tests/pending/me/README.md for the form lines and amounts.
+1,2015,20,8,66,15000,0,2
+2,2016,20,8,66,15000,0,2
+3,2015,20,8,66,0,15000,2
+4,2016,20,8,66,0,15000,2
+7,2015,20,8,66,0,8000,2

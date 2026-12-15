@@ -12,6 +12,8 @@
 
       subroutine nysalt(d,c,base,tax)
       implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
 c Schedule A includes property taxes separately through 2017.
 c From 2018 the federal cap covers all three taxes. New York
@@ -20,9 +22,11 @@ c Option 79 leaves d(101) at the federal year.
       base=c(30)-c(215)
       tax=c(215)
       if(d(101).ge.2018) then
-         prop=d(51)+d(54)
-         base=base+prop
-         tax=c(217)-prop
+         base=base+d(51)+d(54)
+c Line 5 excludes only property taxes in the federal total.
+         tax=c(217)
+         if(int(extnd(49)).ne.51) tax=tax-d(51)
+         if(int(extnd(49)).ne.54) tax=tax-d(54)
       endif
       return
       end

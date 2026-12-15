@@ -245,7 +245,7 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision input(255),losst,losss,losse,loss21
+      double precision input(255),losst,losss,losse
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
@@ -276,23 +276,15 @@ c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
       if(c(226).gt.0d0) then
-c Mirror the federal Form 461 loss set in law87 and law24.
-c Option 79 leaves the federal year in d(101). Rental losses
-c enter Schedule E after Form 461. Option 86 supplies only a total.
+c Prorate the federal Form 461 line 16 adjustment over gross
+c losses from each activity. Nonbusiness income is excluded.
+c Rental losses enter Schedule E after the limit. Option 86
+c supplies only a Schedule E total.
          losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
          if(extnd(86).gt.0) losse=max(0d0,-c(8))
-         if(d(101).lt.2024) then
-            losst=max(0d0,-selft-d(211))+max(0d0,-d(212))
-            losss=max(0d0,-selfs-d(214))+max(0d0,-d(215))
-            loss21=0d0
-         else
-            losst=max(0d0,-selft)
-            losss=max(0d0,-selfs)
-            loss21=max(0d0,-d(21))
-         endif
-c Prorate line 16 by gross loss, up to each loss. Input 21 and
-c its share are outside the retirement worksheet.
-         total=losst+losss+losse+loss21
+         losst=max(0d0,-selft)+max(0d0,-d(211))+max(0d0,-d(212))
+         losss=max(0d0,-selfs)+max(0d0,-d(214))+max(0d0,-d(215))
+         total=losst+losss+losse
          if(total.gt.0d0) then
             share=min(1d0,c(226)/total)
             earnedt=earnedt+share*losst

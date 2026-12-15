@@ -1508,11 +1508,15 @@ c Without an EIC child use the pre-ARP age test and the indexed
 c 2021 amounts in Rev. Proc. 2020-45 sec. 3.07. Reproduce the two
 c IT-215-I lookups (pp. 5-7) at $50 band midpoints. Use earnings
 c for phase-in and the higher of earnings and NY recomputed FAGI
-c for phase-out. Round once, before applying NY's 30% share.
+c for phase-out. Round the table credit before NY's 30% share.
         if(law.eq.2021.and.numlt(19,d).eq.0.and.eitc.gt.0d0) then
           call eicage(2020,d,eicf)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
+c IT-201-I (2021), p. 3. Round worksheet lines 5 and 7 to whole
+c dollars (50 cents up) before the $1 minimum and band lookups.
+          earny=anint(earny)
+          agieic=anint(agieic)
           earnmid=50d0*aint(earny/50d0)+25d0
           highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
           eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))

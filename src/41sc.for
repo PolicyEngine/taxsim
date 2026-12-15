@@ -586,10 +586,10 @@ c Total non-refundable credits
       earncr=min(statax,earncr)
       chcr=min(statax,chcr)
 
-      credno=min(taxbc,chcr+twocrd+earncr)
-      credref=0
-      credits=credno+credref
-      statax=statax-credits        
+c SC1040 lines 11-15. Report the nonrefundable credits used
+c against line 10 tax, including TC-60 via SC1040TC (code 060).
+      credit=min(taxbc,chcr+twocrd+earncr)
+      statax=statax-credit
 c https://dor.sc.gov/rebate-2022
       rebate=rebatef(rebate,law,2021,2022)
       statax=statax-rebate

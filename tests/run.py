@@ -803,10 +803,29 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_eitc_duplicate_limits():
+    # Ignore fixed-form comments, continuation markers and whitespace.
+    # In amaxa(1987:last,0:3,1:2), years vary fastest.
+    with open(os.path.join(ROOT, "src", "misc.for")) as f:
+        source = "".join(line[6:72] for line in f if line.startswith(" "))
+    source = "".join(source.lower().split())
+    data = source.partition("dataamaxa/")[2].partition("/")[0]
+    values = [float(x.replace("d", "e")) for x in data.split(",") if x]
+    years, remainder = divmod(len(values), 8)
+    if remainder or years < 2009 - 1987:
+        sys.exit("Unexpected EITC amaxa table size")
+    for status in (1, 2):
+        for year in range(1987, 2009):
+            i = ((status - 1) * 4 + 2) * years + year - 1987
+            if values[i] != values[i + years]:
+                sys.exit(f"EITC amaxa {year} status {status} differs for 2 and 3 children")
+
+
 def check_eitc_limits(exe, case):
     # fed-eitc-thresholds uses the amounts cited above amax in misc.for.
     # 1-112: at phase-out + $0/$1, v25 is the maximum less 0/one
-    # phase-out increment (7.65, 15.98 or 21.06 cents per dollar).
+    # phase-out increment (7.65, 15.98, 20.22 or 21.06 cents per dollar).
+    # Rows 7-10 use 20.22 for 2+ children in 1995 (PL 103-66 §13131).
     # 113-154: at the earned income amount, $1 more and $1,050,
     # use min(rate * wages, published maximum). At 7.65%, $1,050
     # distinguishes a double precision rate from a REAL literal.
@@ -815,6 +834,10 @@ def check_eitc_limits(exe, case):
     # = .17. Check the table limit itself via eiccr's option 30 dump
     # because the continuous federal calculation does not use it.
     # 217: 2002 single, 376 - .0765 * (9001 - 6150) = 157.8985.
+    # Before 2009 eiccr caps the count at two (one through 1990).
+    # The 1991 and 1999 three-child cases therefore read the two-child
+    # limits. eitcr has no callers. Check the unused cells in source.
+    check_eitc_duplicate_limits()
     first, last = 155, 216
     with open(case) as f:
         records = [r for r in csv.DictReader(f) if first <= int(r["taxsimid"]) <= last]

@@ -20,7 +20,6 @@ c nlaw has refreshed c even when no state calculation runs.
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
-c The standard-deduction trial clears property tax and interest.
       call priorrebate(d,lawyr+int(extnd(79)),paid)
 
 c Optimal choice, default
@@ -33,13 +32,23 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
+      endif
+
 c Start with the standard deduction. State tax can make federal
 c itemization worthwhile on a later pass.
+      if(i51.eq.0.or.i51.eq.1) then
          ds=d
-         ds(50:63)=0
-         ds(65:66)=0
-         if(lawyr.le.1975) ds(64)=0
+         if(d(6).eq.9.and.lawyr+int(extnd(79)).lt.1989) then
+c D.C. can itemize independently. Keep expenses for Schedule A
+c while requiring the federal standard deduction.
+            ds(4)=-2
+         else
+            ds(50:63)=0
+            ds(65:66)=0
+            if(lawyr.le.1975) ds(64)=0
+         endif
          call tcalc2(ds,lawyr,paid)
+         if(i51.eq.1) return
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
@@ -55,17 +64,6 @@ c         write(*,100) (int(citm(i)),i=1,200)
            st=stitm
          endif
          return
-      endif
-
-c Compulsory standard
-      if(i51.eq.1) then
-         ds=d
-         ds(50:63)=0
-         ds(65:66)=0
-         if(lawyr.le.1975) ds(64)=0
-         call tcalc2(ds,lawyr,paid)
-         cstd=c
-         ststd=st
       endif
 
 c Compulsory itemization

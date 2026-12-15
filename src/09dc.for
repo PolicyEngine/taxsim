@@ -243,11 +243,15 @@ c zbrmindep) and line 3 (basic amount); line 4b adds the aged/blind.
       deduc = stded                                                             
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
-      if(c(26).gt.0..and.c(30).gt.0) then                             
-       if(law.le.1981) then                                                     
-        xitded=c(24)-max(c(23)-.15*max(agi,0.0d0),0.0d0)              
-     &   -d(60)-d(65)                                                     
-       else if (law.ge.1982.and.law.le.2017) then                               
+c Law 8-17 requires the federal election starting in 1989.
+c Before then use allowable expenses before the federal election,
+c excluding income tax, if they exceed the local standard amount.
+      if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
+       if(law.lt.1989) then
+        xitded=c(30)-d(50)
+        if(law.le.1981) xitded=xitded-d(60)-d(65)
+     &   -max(c(23)-.15d0*max(agi,0d0),0d0)
+       else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
        else if (law.ge.2018) then                                               
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
@@ -261,7 +265,12 @@ c allowable itemized deductions for agi>200k/sep
           xitded = c(20)+casu+                                             
      &    max(0.d0,xitded-c(20)-casu-.05*excess)                           
        endif                                                                    
-       deduc = xitded                                                           
+       if(law.lt.1989.and.
+     &    dnint(100d0*xitded).le.dnint(100d0*stded)) then
+          xitded=0d0
+       else
+          deduc=xitded
+       endif
       endif                                                                     
 c  Taxpayer MUST itemize deductions if he itemized on his Fed Return            
       ided = int(d(4))                                                       

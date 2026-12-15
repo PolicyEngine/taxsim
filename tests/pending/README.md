@@ -1,6 +1,7 @@
 # State business loss adjustments
 
-These synthetic CSVs are TAXSIM inputs. Run each row with its header.
+The CSVs in this directory are synthetic TAXSIM inputs. Run each row
+with its header. Files in `targets/` hold results keyed by taxsimid.
 Keep the state targets here until the state calculations implement them.
 All amounts are dollars under TAXSIM's continuous rates and assumed
 surplus payments. Assume the losses are otherwise deductible.
@@ -42,7 +43,63 @@ payment capped at the $207.60 tax. On 23 the $3,000 unemployment benefit
 reduces the state loss to $305,000. Federal AGI is $47,500, $24,000 and
 $98,000 respectively. For 112 treat nonprop as lottery income.
 
-## Alabama, Mississippi and Wisconsin
+### Georgia mixed losses
+
+[These 660 joint returns](ga-mixed-loss-limit.csv) have
+[individual targets](targets/ga-mixed-loss-limit.csv) for v32 and siitax.
+Main got at least one of the two fields right by cancellation. Georgia
+needs its own limit even if the correct net tax is zero. See
+[2023 IT-511, p. 4](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=4)
+and [2025 IT-511, p. 30](https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=30).
+
+Offset the two losses by $305,000 of wages before applying the joint
+limit of $578,000, $610,000 or $626,000 in 2023, 2024 or 2025. Allocate
+the state excess in proportion to the losses. Assign earnings by owner,
+split joint investments equally and divide pensions among eligible
+spouses. Floor earned and unearned income separately. The earned cap is
+[$4,000 in 2023](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+and [$5,000 from 2024](https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=48).
+For example, on 132930 the remaining $405,000 loss is below the limit.
+Only $5,000 of earnings qualifies, so v32 is $678,000 less $710,000
+and $5,000, or −$37,000.
+
+## Wage cases, issues #282 and #283
+
+In [state-form-461-wages.csv](state-form-461-wages.csv), wages exceed
+the business or professional loss by $60,000. The federal adjustment
+is $50,000. **Every row expects v10 of $110,000 and v32 of $60,000.**
+The two loss fields give the same result in each year.
+
+| State | Issue | 2024 IDs | 2025 IDs | Reason for excluding the federal adjustment |
+|---|---|---|---|---|
+| Alabama | #283 | 1, 101 | 201, 301 | Form 40 uses the Schedule C loss. |
+| Georgia | #282 | 11, 111 | 211, 311 | Wages eliminate the pre-CARES excess. |
+| Hawaii | #283 | 12, 112 | 212, 312 | Wages eliminate the 2019-law excess. |
+| Mississippi | #283 | 25, 125 | 225, 325 | Current business losses remain deductible. |
+| Wisconsin | #283 | 50, 150 | 250, 350 | Schedule I reverses the federal excess. |
+
+[Hawaii §235-2.4(cc)](https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0235/HRS_0235-0002_0004.htm)
+adopts §461 “in the form that it existed as of December 31, 2019.”
+[Form 461 line 1](https://www.irs.gov/pub/irs-prior/i461--2019.pdf)
+said “Enter any wages, salaries, and tips”. With $54,456 taxable,
+Hawaii net tax under continuous rates is
+[$3,746.22 in 2024](https://files.hawaii.gov/tax/forms/2024/n11ins.pdf#page=48)
+and [$3,029.86 in 2025](https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=50).
+Georgia has $48,000 taxable and net tax of
+[$2,587.20 in 2024](https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=43)
+and [$2,241.20 in 2025](https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=43)
+after the modeled $250 payment in 2025.
+
+For Mississippi, apply the [state rates](https://www.dor.ms.gov/general-information)
+to $41,700 after deductions, the exemption and the zero-rate band. This
+gives $1,959.90 in 2024 and $1,834.80 in 2025. With TAXSIM's deductions,
+Wisconsin gives
+[$2,315.39 in 2024](https://www.revenue.wi.gov/TaxForms2024/2024-Form1-ES-inst.pdf)
+and [$2,095.04 in 2025](https://www.revenue.wi.gov/TaxForms2025/2025-Form1-ES-inst.pdf).
+Alabama's target is AGI only. Retain the corrected federal tax in its
+deduction even when reversing the excess in state income.
+
+## Alabama, Mississippi and Wisconsin, issue #283
 
 For every row of [state-form-461.csv](state-form-461.csv) the expected
 state AGI is interest plus the signed Schedule C amount. Each example has
@@ -56,6 +113,8 @@ especially Alabama's deduction for federal income tax.
 | Joint | 50,000 | 220,000 | 170,000 |
 | All others | 0.01 | 110,000 | 109,999.99 |
 | All others | 50,000 | 110,000 | 60,000 |
+
+The same rules apply to the wage and interest cases.
 
 * Alabama [Form 40, Part I, line 2](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=13)
   uses the “net profit or (loss) from business” on federal Schedule C

@@ -449,7 +449,12 @@ c to avoid notches we interpolate % of household income
                  endif
               endif
            endif                                         
-           pcred=max(0d0,min(pcred,pcreda(5,law)))
+c Schedule H line 5 limit, every age. pcreda starts in 2019.
+           if(law.le.2018) then
+              pcred=max(0d0,min(pcred,prlim(law)))
+           else
+              pcred=max(0d0,min(pcred,pcreda(5,law)))
+           endif
       endif
 c if you are under 65 and not climed as a dependent on another return,          
 c you are eligible for pcred                                                    

@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pensions,intrec,idtl
+# Maine Schedule A. The credit can use only the available tax in
+# 2015 and is repealed in 2016. The $15,000 pension leaves $5,000
+# AGI after the pension deduction. Neither return gets a refund.
+1,2015,20,8,66,15000,0,2
+2,2016,20,8,66,15000,0,2
+# With $15,000 of interest the full $37.50 credit fits in 2015.
+3,2015,20,8,66,0,15000,2
+4,2016,20,8,66,0,15000,2
+# First year of the credit and the year before it.
+5,1977,20,8,66,9000,0,2
+6,1978,20,8,66,9000,0,2
+# Only $13 of tax remains to absorb the credit.
+7,2015,20,8,66,0,8000,2

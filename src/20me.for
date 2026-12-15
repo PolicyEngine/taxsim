@@ -458,10 +458,10 @@ c taxpayer for whom the federal child tax credit (non-ref)
          depcrd = max(0.d0,300.d0*nctc-xcess*7.5d0/1000.d0)
       endif
       ctc=depcrd
-c  Credit for elderly                                                           
-      eldcr=0.                                                                  
-c Credit for the elderly and disabled is repealed for 2016+                     
-      if(law.ge.1978.and.law.le.2016)eldcr=.2*c(54)                        
+c 36 M.R.S. 5219-A. The nonrefundable credit for the elderly
+c or disabled is 20% of the federal credit through 2015.
+      eldcr=0d0
+      if(in(law,1978,2015)) eldcr=.2d0*c(54)
 c  Energy System Credit                                                         
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           
@@ -633,10 +633,9 @@ c 2016+ the Earned Income Credit is refundable
          depref=depcrd
          depnon=0
       endif
-      crdnon=chcrn+encred+eicnon+xmpcrd+depnon
+      crdnon=chcrn+encred+eicnon+xmpcrd+depnon+eldcr
       crdnon=twn(crdnon,0d0,taxbc)
-      statax=max(0d0,taxbc-crdnon)
-      refcrd=eldcr+chcrr+stfc+ptfc+eicref+depref
+      refcrd=chcrr+stfc+ptfc+eicref+depref
       statax=max(0d0,taxbc-crdnon)
       statax=statax-refcrd
       credit=crdnon+refcrd

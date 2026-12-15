@@ -148,9 +148,16 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)
-c+d(211)+d(213)+d(214)+d(212)+d(215) 
-      d17=max(d17,-250000*d(7))                   
+c Form 1 line 6 takes Schedule C losses without the section
+c 461(l) limitation until 2022 (TIR 23-5). Line 7 includes any
+c primary business amounts folded into Schedule E by option 89.
+      if(law.eq.2021) then
+         d17=d(17)+d(214)+d(215)
+         if(extnd(89).eq.0.or.extnd(86).gt.0)
+     &      d17=d17+d(211)+d(212)
+      else
+         d17=max(d(17),-250000*d(7))
+      endif
       b1inc=d(11)+d17+d(21)                                               
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
       if(law.eq.1977) then                                                      

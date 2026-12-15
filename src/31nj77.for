@@ -397,8 +397,13 @@ c c.45, 2007 c.111, 2008 c.35 and 2009 c.68).
 c The 2006 senior amounts are minimum rebates.
                if(law.eq.2006) rentamt=max(rentamt,
      &            350d0-tablk(rent06,5,gross-.005d0,d))
-               if(gross.le.ylim) then
-                  xcess=.18d0*d(160)*sep/(1d0-owner)-.05d0*gross
+c TR-1040 line 9 reports zero below the filing requirement.
+c FY09 and FY10 use $70,000 for all senior tenant claims.
+               y=gross
+               if(law.ge.2006.and.notax) y=0d0
+               if(law.ge.2007) ylim=70000d0
+               if(y.le.ylim) then
+                  xcess=.18d0*d(160)*sep/(1d0-owner)-.05d0*y
                   if(int(extnd(88)).eq.1) xcess=dnint(xcess)
                   rentamt=twn(xcess+50d0,rentamt,cap)
                endif

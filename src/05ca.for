@@ -13,8 +13,8 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension xmpdep(1998:last),aiftab(1977:2012),aifrent(1998:last)          
       double precision lowtab(2,6),ltab2(2,6)                                  
       dimension  amtaxh(2,12), amtaxs(2,12), aiflow(1977:1994),                 
-     & aifren(1991:1992),aif1(1994:1998),amtrt(1987:last),                      
-     & aif2(1991:1998),ak(1994:1998),aifded(1991:last),aif12(2012:last)         
+     & aifren(1991:1992),amtrt(1987:last),
+     & aif2(1991:1998),aifded(1991:last),aif12(2012:last)
       dimension tab91h(2,8), tab91s(2,8), tab4h(2,8), tab4s(2,8)                
       dimension tab96h(2,6), tab96s(2,6), tab5h(2,6), tab5s(2,6),               
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
@@ -238,8 +238,6 @@ c From tax brackets
      &1.39120d0,1.460470d0,1.4390d0,1.45150d0,1.4910d0,1.520d0/                 
       data aiflow/8*0.0d0, 1.0d0, 1.0350d0, 1.0720d0, 1.120d0,                  
      & 6*1.180d0/                                                               
-      data aif1/3*1.0d0, 1.1250d0,1.43150d0/                                    
-      data ak/2*.0850d0,3*.070d0/                                               
       data aif2/0.90d0,5*1.0d0, 1.14520d0,1.16780d0/                            
       data amtaxh/8000.0d0, 0.0d0, 10000.0d0,                                   
      & 0.50d0, 11500.0d0, 1.00d0, 13000.0d0, 1.50d0,                            
@@ -355,7 +353,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
           endif                                                                 
         endif                                                                   
         agi = agi+addit-subtra                                                  
-        xitded=caitem(d,c,law)
+        xitded=caitem(d,c)
         if(mst.eq.1.or.sep.eq.2) then                                           
           phaded=100000.                                                        
           if(law.ge.1992) phaded=100000.*aifded(law)                            
@@ -486,9 +484,6 @@ c             use indexed tax bracket values in other years
       taxbc = statax
       credit=0d0
 c Tax Credits            
-c since 1994 there are two limitations on exemption credits :                   
-c a federal AGI limitation and  a California limitation computed                
-c on Schedule P(540)in 1994 or California tentative min tax later.              
       nexmp=d(7)+d(9)+d(10)
       ndep=d(8) 
       if(law.le.1986) then                                                      
@@ -527,31 +522,6 @@ c limiting the exemption credit by federal AGI
                xm = max(0.d0, xl-xk)
                excrd = xi + xm
             endif                                                                  
-         else                                                                    
-            if(law.ge.1994.and.law.le.1998) then                                   
-               if(mst.eq.4.or.mst.eq.7.or.mst.eq.1) then                          
-                  exc=30000.*aif1(law)                                       
-               else                                                               
-                  exc=20000.*aif1(law)*sep                                   
-               endif                                                              
-               if(mst.eq.4.or.mst.eq.7) then                                      
-                  excess=150000.*aif2(law)                                     
-               else                                                               
-                  excess=100000.*aif2(law)*sep                                 
-               endif                                                              
-               if(agi.gt.phaded) then                                             
-                  if(agi.lt.excess) then
-                     akl=ak(law)                                           
-                     if(stded.gt.xitded.and.ided.ne.-1) then                        
-                     excrd=min(statax-akl*min(0.0d0,agi-exc),excrd)           
-                     else
-                        taxincm=d(49)+d(54)+d(56)+d(66)+taxinc-exc
-                        epo=min(.025d0*c(2),taxincm)
-                       excrd=min(statax-akl*min(epo,excrd),excrd)
-                     endif
-                  endif                                                          
-               endif             
-            endif                
          endif                     
       endif
       if(d(105).gt.0.d0) excrd = 0.d0
@@ -573,8 +543,6 @@ c since 1992
 450      continue                                                               
         lowcr=statax*tablki(ltab2,6,agi,d)                                   
       endif                                                                     
-      gcred=excrd+lowcr
-      if(d(105).gt.0.d0) lowcr = 0.d0    
 c     child care credit                                                         
 c the credit for child and dependent care expenses has expired                  
 c and may no longer be claimed for 1993 - 1999                                  
@@ -645,42 +613,25 @@ c     credit for elderly
 c     energy credit; not related to federal credit, but d38 was best            
 c       estimate                                                                
       encred=d(38)
-      noncr=excrd+lowcr+eld+polcr+encred
-      noncr=min(noncr,statax)
-c     none of these credits are refundable
-      statax=statax-noncr
-      iratax = d(42)/4          
-c alternative minimum tax(87+),minimum tax on preference income(1979-86)        
-      amt=0.                                                                    
-      alminy=0.
-      totprf=0.
-c      reduce=0.
-      subtra=0.
-      addit=0.
-      if(law.ge.1979.and.law.le.1986) then                                      
-       prefs=max(0.0d0,d(81)+min(d(17),0.0d0)+d(80)+d(116))         
-       pref2=prefs/ajnt                                                         
-       if(hoh.eq.1)call look(amtaxh,prefs,12,n,amt,1.0d0,0.0d0,art,             
-     & d)                                                                    
-       if(hoh.eq.0)call look(amtaxs,pref2,12,n,amt,1.0d0,0.0d0,art,             
-     & d)                                                                    
-       amt=amt*ajnt                                                             
-       amt=max(0.0d0,amt-statax)                                                
-      endif                  
-      if(law.ge.1987) then                                                      
-c  alminy = c(69) - d(50) + d(22)(commented out 05.31.2019           
-c  after testing testact18_10.for)                                              
+c Schedule P Part II compares tentative minimum tax to regular
+c tax before credits. Keep TMT for the separate credit limits.
+      tmt=0d0
+      amt=0d0
+      if(law.ge.1987) then
         if(xitded.gt.stded) then                                                
            agix = max(0.d0,agi)                                                 
-           addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)        
+c Schedule P lines 3 and 18. Add back taxes and reverse the
+c R&TC 17077 limitation only if regular tax used itemized
+c deductions (R&TC 17062, former IRC 56(b)(1)(F)).
+           addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)-reduce
         else                
 c change to conform to mrh                                                    
 c           addprf = stded-unused                                                       
            addprf = stded                                                       
         endif            
         totprf = addprf + d(81) - d(116)                                  
-        alminy = totprf + taxinc + (max(0.0d0,-d(17)) +                       
-     &  max(0.0d0,-d(21)) + max(0.0d0,-c(8)) + reduce)                    
+        alminy = totprf + taxinc + (max(0d0,-d(17))
+     &         + max(0d0,-d(21)) + max(0d0,-c(8)))
 c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
         if(law.le.1997) excl = c(49)                                       
         if(law.eq.1998) excl = filing(mst,42945.,57260.,42945.,28630.)          
@@ -743,12 +694,43 @@ c str17sep2024 gives different values for 2023
         if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
                                                                                 
 c Exclusion Phase-out                                                           
-        phaout = .25*max(0.0d0,alminy-phase)                                    
-        exclnt = max(0.0d0,excl-phaout)                                         
-        alminc = max(0.0d0,alminy-exclnt)                                       
-        amt = alminc*amtrt(law)                                                 
-        amt=max(0.0d0,amt-taxbc)                                               
-      endif          
+        tmt=catmt(alminy,excl,phase,amtrt(law))
+        amt=max(0d0,tmt-taxbc)
+      endif
+c R&TC 17039(c), 17054. 1989 ch. 1352 removed the exception
+c for exemptions. 1999 ch. 930 restored it. Limit after AGI
+c phaseout (1998 Form 540 line 21, Worksheet III, P and T).
+      if(in(law,1989,1998)) then
+         floortax=cacrtmt(law,mst,alminy,tmt)
+         if(floortax.gt.0d0)
+     &      excrd=min(excrd,max(0d0,taxbc-floortax))
+      endif
+      gcred=excrd+lowcr
+      if(d(105).gt.0.d0) lowcr = 0.d0
+      noncr=excrd+lowcr+eld+polcr+encred
+      noncr=min(noncr,statax)
+c     none of these credits are refundable
+      statax=statax-noncr
+      iratax = d(42)/4
+c Minimum tax on preference income (1979-86).
+      if(law.ge.1979.and.law.le.1986) then
+       prefs=max(0.0d0,d(81)+min(d(17),0.0d0)+d(80)+d(116))
+       pref2=prefs/ajnt
+       if(hoh.eq.1)call look(amtaxh,prefs,12,n,amt,1.0d0,0.0d0,art,
+     & d)
+       if(hoh.eq.0)call look(amtaxs,pref2,12,n,amt,1.0d0,0.0d0,art,
+     & d)
+       amt=amt*ajnt
+       amt=max(0.0d0,amt-statax)
+      endif
+c Schedule P Part III lines 1-3 and A1, code 232 (line 7 in
+c 2011-13, line 5 from 2014). Care can use only the excess
+c over TMT after exemptions. Section B rent follows separately
+c (R&TC 17039, 17052.6).
+      if(law.ge.2011.and.chcr.gt.0d0) then
+         floortax=cacrtmt(law,mst,alminy,tmt)
+         chcr=min(chcr,max(0d0,statax-floortax))
+      endif
       statax=statax+iratax+amt
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              
@@ -791,7 +773,11 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
       endif
 c Form 540 lines 31-33 and 47-48. Limit reported nonrefundable
 c credits to tax before credits. Care was refundable in 2000-10.
-      if(in(law,2000,2010)) then
+c Through 1992 rent was refundable (former R&TC 17053.5,
+c 1992 Form 540 line 40). Keep it outside the reporting cap.
+      if(law.le.1992) then
+         credit=min(taxbc,noncr+chcr)+rcred
+      else if(in(law,2000,2010)) then
          credit=min(taxbc,noncr+rcred)+chcr
       else
          credit=min(taxbc,noncr+rcred+chcr)
@@ -1017,14 +1003,52 @@ c alt_po_pc        - 2nd phaseout ratio
       return
       end
 
-      double precision function caitem(d,c,law)
+c Schedule P Part II lines 22-24 and the exemption worksheet.
+      double precision function catmt(amti,excl,phase,rate)
+      implicit double precision(a-h,o-z)
+      allowed=max(0d0,excl-.25d0*max(0d0,amti-phase))
+      catmt=rate*max(0d0,amti-allowed)
+      end
+
+c Use the Schedule P amounts for credit limits where the legacy
+c AMT calculation uses different rates or exemption amounts.
+c Keep the separate tax payable calculation unchanged.
+      double precision function cacrtmt(law,mst,amti,tmt)
+      implicit double precision(a-h,o-z)
+      logical in
+      cacrtmt=tmt
+      select case(law)
+      case(1989:1997)
+c R&TC 17024.5 and 17062. CA first uses the increased federal
+c IRC 55(d) exemption in 1997. Use the California law year.
+         excl=filing(mst,30000.,40000.,30000.,20000.)
+         if(law.eq.1997)
+     &      excl=filing(mst,33750.,45000.,33750.,22500.)
+         phase=filing(mst,112500.,150000.,112500.,75000.)
+      case(2020)
+         excl=filing(mst,74780.,99707.,74780.,49851.)
+         phase=filing(mst,280424.,373899.,280424.,186946.)
+      case(2025)
+         excl=filing(mst,92749.,123667.,92749.,61830.)
+         phase=filing(mst,347808.,463745.,347808.,231868.)
+      case default
+         return
+      end select
+      rate=.07d0
+      if(in(law,1991,1995)) rate=.085d0
+      cacrtmt=catmt(amti,excl,phase,rate)
+      end
+
+      double precision function caitem(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-c Schedule CA (540) Part II, 2018 onward. Combine 5a column B
-c and 5e column C before the line 29 worksheet. Replace federal
-c Schedule A line 5e in c(30) with both property taxes. c(215)
-c already reflects the separate-return cap and the 2025 limits.
-      if(law.ge.2018) then
+c R&TC 17201, 17220. Schedule CA (540) Part II, 2018 onward.
+c Combine 5a B and 5e C before the line 29 worksheet. Replace
+c federal Schedule A line 5e in c(30) with both property taxes.
+c c(215) reflects the separate-return cap and the 2025 limits.
+c Option 79 shifts only state law. Before federal 2018, Schedule
+c A lines 6-7 are already separate from line 5 in c(30).
+      if(d(101).ge.2018) then
          caitem=max(0d0,c(30)-c(215)+d(51)+d(54)+d(27))
       else
          caitem=max(0d0,c(30)-d(50)+d(27))
@@ -1217,7 +1241,7 @@ c
 c Social Security Benefits are not taxable in California                        
       subtra = d(22)+c(78)+c(79)                                 
       agi = agi+addit-subtra                                                  
-      xitded=caitem(d,c,law)
+      xitded=caitem(d,c)
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
       else if(mst.eq.4.or.mst.eq.7) then                                      
@@ -1240,9 +1264,6 @@ c Social Security Benefits are not taxable in California
       credit=0d0
 
 c Tax Credits            
-c since 1994 there are two limitations on exemption credits :                   
-c a federal AGI limitation and  a California limitation computed                
-c on Schedule P(540)in 1994 or California tentative min tax later.              
       nexmp=d(7)+d(9)+d(10)
       ndep=d(8) 
       excrd=nexmp*50d0*xmpaif(law)+ndep*xmpdep(law)
@@ -1353,11 +1374,14 @@ c str17sep2024 gives different values for 2023
       if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
                                                                                 
 c Exclusion Phase-out                                                           
-      phaout = .25*max(0.0d0,alminy-phase)                                    
-      exclnt = max(0.0d0,excl-phaout)                                         
-      alminc = max(0.0d0,alminy-exclnt)                                       
-      amt = alminc*amtrt                                                 
-      amt=max(0.0d0,amt-taxbc)                                               
+      tmt=catmt(alminy,excl,phase,amtrt)
+      amt=max(0d0,tmt-taxbc)
+c Schedule P Part III lines 1-3 and A1 line 5, before Section B
+c rent. TMT limits care even if no AMT is due (R&TC 17039).
+      if(chcr.gt.0d0) then
+         floortax=cacrtmt(law,mst,alminy,tmt)
+         chcr=min(chcr,max(0d0,statax-floortax))
+      endif
       statax=statax+iratax+amt
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              

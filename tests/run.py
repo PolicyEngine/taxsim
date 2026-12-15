@@ -762,11 +762,41 @@ def check_ca_deductions(results):
         "6": dict(v40=num(results["6"], "staxbc"), siitax=0),
         "7": dict(v40=num(results["7"], "staxbc") + 525, siitax=-525),
     }
+    check_ca_fields(results, checks, "deductions")
+
+
+def check_ca_schedule_p(results):
+    # Check the limits even when refreshing the snapshot. On a partial
+    # credit the continuous regular tax cancels, leaving exactly TMT.
+    checks = {
+        "1": dict(v35=18000, v36=102000),
+        "2": dict(v35=18000, v36=102000),
+        "3": dict(v38=0, v40=467, samt=0),
+        "4": dict(v38=0, v40=485, siitax=688.83),
+        "5": dict(v38=0, v40=628, samt=0),
+        "6": dict(v40=0, siitax=87.50),
+        "7": dict(v40=0, siitax=87.85),
+        "14": dict(v35=149032.04, siitax=15810.48),
+        "15": dict(siitax=837.83),
+        "16": dict(siitax=494.27),
+        "17": dict(siitax=962.08),
+        "18": dict(siitax=575.40),
+        "19": dict(v40=52),
+        "20": dict(siitax=63),
+        "21": dict(siitax=42),
+        "22": dict(v40=72),
+    }
+    for row in range(8, 14):
+        checks[str(row)] = dict(staxbc=0, v40=60)
+    check_ca_fields(results, checks, "Schedule P")
+
+
+def check_ca_fields(results, checks, label):
     for row, fields in checks.items():
         for field, expected in fields.items():
             actual = num(results[row], field)
             if actual != expected:
-                sys.exit(f"California row {row} {field}: expected {expected}, got {actual}")
+                sys.exit(f"California {label} row {row} {field}: expected {expected}, got {actual}")
 
 
 def check_ptc(exe, case):
@@ -928,6 +958,8 @@ def main():
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
         if name == "ca-deduction-order.csv":
             check_ca_deductions(rows(out))
+        if name == "ca-schedule-p.csv":
+            check_ca_schedule_p(rows(out))
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:
             open(exp_path, "w").write(out)

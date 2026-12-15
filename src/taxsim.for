@@ -184,11 +184,15 @@ c Bound the table index only. check still rejects the original year.
          do 6 ii=43,52
             data(200+ii)=x(ii)
             if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
+c Care and EIC ages include the full year before the next birthday.
+              if(x(ii).lt.6.d0) data(210)=data(210)+1.d0
+              if(x(ii).lt.cccage(iageyr)+1.d0) data(207)=data(207)+1.d0
+              if(x(ii).lt.eicage(iageyr)+1.d0) then
+                 data(203)=data(203)+1.d0
+              else
+                 data(209)=data(209)+1.d0
+              endif
               if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then

@@ -166,38 +166,43 @@ def head_fragments():
     return blobs
 
 
-def fragment_type(path):
-    match = FRAGMENT.fullmatch(path)
-    return match.group(2) if match else path
-
-
 def released_fragments(tags, head_blobs):
-    """The HEAD fragments that a release in tags already holds.
-
-    That covers a release on a branch merged since the last release, such
-    as a patch release from a maintenance branch. A released fragment
-    matches the HEAD fragment at its name, or else one of the same type
-    and text at another name, so two releases that used one name can both
-    keep their text. Fail if a released fragment has no match at HEAD."""
-    released = {}
+    """The fragments that a release in tags holds. Fail unless each one is
+    at HEAD, unchanged."""
+    released = set()
     for _, tag in releases(tags):
-        for path, blob in fragment_blobs(f"refs/tags/{tag}").items():
-            released.setdefault((path, blob), tag)
-    held = {path for path, blob in released if head_blobs.get(path) == blob}
-    for (path, blob), tag in sorted(released.items()):
-        if head_blobs.get(path) == blob:
-            continue
-        match = next((other for other, other_blob in sorted(head_blobs.items())
-                      if other not in held and other_blob == blob
-                      and fragment_type(other) == fragment_type(path)), None)
-        if match is None:
+        blobs = fragment_blobs(f"refs/tags/{tag}")
+        for path, blob in blobs.items():
+            if head_blobs.get(path) != blob:
+                raise VersionError(
+                    f"{path} was in {tag} and has changed or gone since. "
+                    "Restore it as released; describe a new change in a new "
+                    "fragment.")
+        released |= set(blobs)
+    return released
+
+
+def one_line(tags):
+    """Fail if a release in tags is missing from the last release's history.
+
+    We release from one line, so each release holds the ones before it. A
+    merge of another branch's release would break that."""
+    last = last_release(tags)
+    if not last:
+        return
+    for _, tag in releases(tags):
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+             f"refs/tags/{tag}", f"refs/tags/{last[1]}"], capture_output=True)
+        if result.returncode not in (0, 1):
+            raise VersionError(f"git merge-base --is-ancestor {tag} {last[1]}: "
+                               f"{result.stderr.decode(errors='replace').strip()}")
+        if result.returncode == 1:
             raise VersionError(
-                f"{path} was in {tag} and has changed or gone since. "
-                "Restore it as released; describe a new change in a new "
-                "fragment. If two releases used this name, keep the other "
-                "text at a new name.")
-        held.add(match)
-    return held
+                f"{tag} is in this commit's history but not in {last[1]}, the "
+                "last release. We release from one line: to bring in a fix "
+                f"from {tag}'s branch, cherry-pick it with a fragment of its "
+                "own rather than merging the branch.")
 
 
 def next_version(base_version, fragments):
@@ -435,27 +440,9 @@ def changed_since(base):
     return source + moved
 
 
-def merged_releases(base_tag, head_blobs, released, fragments):
-    """Fail if a merge brought in another release's fragments, and with them
-    changes since base_tag, but no fragment of its own to raise the version.
-
-    A change that only lacks a fragment is left to check, which says what
-    to add."""
-    if not base_tag or fragments:
-        return
-    base_blobs = fragment_blobs(f"refs/tags/{base_tag}")
-    brought = sorted(path for path in released
-                     if base_blobs.get(path) != head_blobs[path])
-    if brought and changed_since(f"refs/tags/{base_tag}"):
-        raise VersionError(
-            f"src/, tools/build.sh or tests/expected differ from {base_tag}, "
-            f"and the only fragments since then, {', '.join(brought)}, are "
-            "in another release. Add a changelog fragment saying what this "
-            "brings in.")
-
-
 def compute():
     tags = tags_before_head()
+    one_line(tags)
     release = last_release(tags)
     base_version, base_tag = release if release else (None, None)
     head_blobs = head_fragments()
@@ -463,7 +450,6 @@ def compute():
     fragments = [read_fragment(path, head_blobs[path][0])
                  for path in sorted(head_blobs) if path not in released]
     version = next_version(base_version, fragments)
-    merged_releases(base_tag, head_blobs, released, fragments)
     return {
         "next_version": format_version(version) if version else None,
         "release": None,

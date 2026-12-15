@@ -939,6 +939,30 @@ c xyz table for years 1991-1998
       stop
       end   
 
+      double precision function mncare(d,c,law,deps)
+c Schedule M1CD, worksheet for a child born in the tax year.
+c 290.067 subd. 1(c) uses combined earnings for newborns on joint
+c returns from 1994. From 2023 unmarried filers also qualify.
+      implicit none
+      double precision d(255),c(255),limit
+      integer law,deps,born
+      limit=3000d0
+      if(law.le.2002.or.law.eq.2013) limit=2400d0
+c Counts by age band cannot establish a birth in the tax year.
+      born=0
+      if(law.ge.2023.or.(law.ge.1994.and.d(2).eq.2))
+     &   born=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+      if(born.gt.0) then
+c Assume no pretax benefits. Assign reported care to any older
+c qualifying children, for whom the usual earnings limit applies.
+         mncare=min(c(37),limit*min(2,born))
+         if(born.lt.deps) mncare=mncare+c(204)
+      else
+         mncare=c(204)
+      endif
+      mncare=min(mncare,limit*deps)
+      end
+
       integer function mnolder(d)
 c M1DQC steps 5-8: an 18-year-old must be younger than the
 c taxpayer or, on a joint return, either spouse.
@@ -973,7 +997,7 @@ c 2023+ credit
 
       subroutine mntax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      double precision niit,mncare
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964,mnwfca,stepped
@@ -2196,7 +2220,18 @@ c Discard the .001 dividend added by taxsim before testing brackets.
          cdcy=anint(hy*100d0)/100d0
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
 c The original 1984-86 table and the 2017+ phaseout use AGI.
-         if(law.ge.2017.or.(stepped.and.law.le.1986)) cdcy=fagi
+         if(law.ge.2017.or.stepped) cdcy=fagi
+         if(stepped.and.law.ge.1987) then
+c M1CD lines 1-6: household income includes untaxed benefits,
+c deductible retirement contributions and allowed passive losses.
+c Treat transfers as countable aid and otherprop as passive income.
+            cdcy=c(2)
+            if(law.le.1990) cdcy=max(0d0,cdcy)
+            cdcy=cdcy+max(0d0,d(91)-c(79))+c(12)+c(14)+d(41)
+     &           +max(0d0,d(82)-c(78))
+            if(extnd(86).eq.0) cdcy=cdcy+max(0d0,-x(17))
+            cdcy=max(0d0,anint(cdcy*100d0)/100d0)
+         endif
 c The stepped maximum falls to zero after the last inclusive band.
          if(stepped.or.cdcy.lt.cymax(law,deps)) then
             over=max(0d0,cdcy-cded(law))
@@ -2213,23 +2248,21 @@ c The stepped maximum falls to zero after the last inclusive band.
                   chcr=max(0d0,cost-.052*deps*over)
                endif
             else
-c Form 2441 before the tax limit. c(204) includes the earned-income
-c limit with each spouse's own self-employment loss.
+c Form 2441 before the tax limit, with Minnesota deemed expenses.
+               child=mncare(d,c,law,deps)
 c Laws 2014 c 150 art 1 s 17 freezes IRC 21 at June 1, 2001
 c for 2013. M1CD uses whole percentage points on $2,400/person.
                if(law.eq.2013.or.(stepped.and.law.le.2002)) then
-                  child=min(2400d0*deps,c(204))
                   steps=ceiling(max(0d0,fagi-10000d0)/2000d0)
                   cost=child*max(.20d0,.30d0-.01d0*steps)
                elseif(law.le.1986) then
                   cost=c(53)
                elseif(law.ge.2021.or.int(extnd(88)).eq.1) then
 c Minnesota excludes the 2021 ARPA expansion (2023 c 1 s 25).
-                  child=min(3000d0*deps,c(204))
                   steps=ceil(max(0d0,fagi-15000d0)/2000d0)
                   cost=child*max(.20d0,.35d0-.01d0*steps)
                else
-                  cost=c(73)*c(204)
+                  cost=c(73)*child
                endif
 c 290.067 subd. 2 through 2016 reduces the maximum, not expenses.
 c From 2017 subd. 1(h) limits the credit only above the threshold.
@@ -2382,7 +2415,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      double precision niit,mncare
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,mnwfca
@@ -2926,7 +2959,7 @@ c 290.067 and IRC 21(e): d(3) retains separate filing status.
       cdcy=anint(c(2)*100d0)/100d0
       child=0d0
       if(deps.gt.0.and.d(3).ne.2) then
-         if(cdcy.lt.cymax(deps,law)) child=min(3000d0*deps,c(204))
+         if(cdcy.lt.cymax(deps,law)) child=mncare(d,c,law,deps)
       endif
       steps=ceil(max(0d0,cdcy-15000d0)/2000d0)
       frac=max(.20d0,.35d0-.01d0*steps)

@@ -603,9 +603,11 @@ c Credit for property taxes paid is subject to limitations since 1997
 c Property Tax Credit Limitation  
          pcred = pcred - pct*pcred                    
       endif                                                                    
-c 2017+ The property tax credit can not be claimed if you were not 65+,         
-c or if you did not claim at least 1 dependent on our federal return.           
-      if(law.ge.2017) then                                                     
+c 2017-2021: The property tax credit can not be claimed if you were not 65+,
+c or if you did not claim at least 1 dependent on our federal return.
+c CGS 12-704c(b)(2) limits this to "the taxable years commencing January 1,
+c 2017, to January 1, 2021, inclusive".
+      if(law.ge.2017.and.law.le.2021) then
          if(d(8).lt.1.d0.and.d(9).lt.1.d0) pcred = 0.d0                   
       endif                                                                     
       statax=max(0.0d0,statax-pcred)

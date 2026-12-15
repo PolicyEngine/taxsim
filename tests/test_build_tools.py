@@ -1,0 +1,151 @@
+"""Exercise tools/build.sh and tools/check_build.sh without a compiler."""
+
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECK = ROOT / "tools/check_build.sh"
+# policyengine_taxsim/core/taxsim_binaries.py at
+# 44b57dbc7aeadede824774a6a2b0a0450557d455
+EMBEDDED_STAMP = re.compile(rb'"(cdate-[0-9A-Za-z]+|cd\d{10})(?="|\x00)')
+STAMP = "cd" + re.search(r'cdatev="([0-9]{10})"',
+                         (ROOT / "src/cdates.for").read_text()).group(1)
+
+
+def emulator_stamp(data):
+    """The stamp policyengine-taxsim reads, or None."""
+    stamps = {m.group(1).decode() for m in EMBEDDED_STAMP.finditer(data)}
+    return stamps.pop() if len(stamps) == 1 else None
+
+
+class CheckBuildTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.dir = Path(scratch.name)
+
+    def fixture(self, stamps, status=0, release="none", commit="abc"):
+        """An executable that answers the probe; its bytes hold stamps."""
+        path = self.dir / "taxsim"
+        path.write_bytes(
+            b"#!/bin/sh\n"
+            + f"echo ' TAXSIM: Release: {release}'\n"
+              f"echo ' TAXSIM: Commit: {commit}'\nexit {status}\n".encode()
+            + stamps)
+        path.chmod(0o755)
+        return path
+
+    def check(self, path):
+        return subprocess.run(["sh", CHECK, path, "none", "abc"],
+                              capture_output=True, text=True)
+
+    def test_stamps_read_as_the_emulator_reads_them(self):
+        quoted = f'"{STAMP}"'.encode()
+        cases = (
+            (quoted, True),
+            (f'"{STAMP}\0'.encode(), True),
+            (f'"{STAMP}X'.encode(), False),
+            (quoted + b'\n"cd0000000000X', True),
+            (quoted + b' ' + quoted, True),
+            (quoted + f'"{STAMP[:-1]}9"'.encode(), False),
+            (f'"{STAMP}"cd1111111111"'.encode(), False),
+            (b'"cd1111111111"', False),
+            (f'"{STAMP}\n'.encode(), False),
+            (b"", False),
+        )
+        for stamps, ok in cases:
+            path = self.fixture(stamps)
+            self.assertEqual(emulator_stamp(path.read_bytes()) == STAMP, ok, stamps)
+            result = self.check(path)
+            self.assertEqual(result.returncode == 0, ok, (stamps, result.stderr))
+
+    def test_probe_must_succeed_and_print_release_and_commit(self):
+        stamps = f'"{STAMP}"'.encode()
+        self.assertEqual(self.check(self.fixture(stamps)).returncode, 0)
+        result = self.check(self.fixture(stamps, status=25))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("the version probe failed", result.stderr)
+        self.assertNotEqual(self.check(self.fixture(stamps, release="1.0.0")).returncode, 0)
+        self.assertNotEqual(self.check(self.fixture(stamps, commit="abd")).returncode, 0)
+
+
+class BuildScriptTest(unittest.TestCase):
+    """tools/build.sh with FC=true, so nothing compiles."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.tree = Path(scratch.name)
+        self.copy(self.tree)
+
+    @staticmethod
+    def copy(tree):
+        (tree / "tools").mkdir(parents=True)
+        (tree / "src").mkdir()
+        shutil.copy(ROOT / "tools/build.sh", tree / "tools/build.sh")
+        shutil.copy(ROOT / "src/bldver.for", tree / "src/bldver.for")
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-C", self.tree, "-c", "user.name=Test",
+             "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false",
+             *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def build(self, tree=None, release=None):
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith("GIT_") and key != "TAXSIM_RELEASE"}
+        env["FC"] = "true"
+        if release is not None:
+            env["TAXSIM_RELEASE"] = release
+        tree = tree or self.tree
+        result = subprocess.run(["sh", tree / "tools/build.sh"], env=env,
+                                capture_output=True, text=True)
+        source = tree / "build/taxsim.f"
+        return result, source.read_bytes() if source.exists() else b""
+
+    def test_a_checkout_names_its_commit(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        result, source = self.build(release="1.0.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
+        self.assertIn(f"      cmt='{head}'\n".encode(), source)
+        self.assertIn(b"      ver='1.0.0'\n", source)
+        # Local changes to src/ mark the commit and drop the release.
+        (self.tree / "src/extra.for").write_text("c extra\n")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_copy_inside_another_checkout_names_no_commit(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        inner = self.tree / "build/export"
+        self.copy(inner)
+        result, _ = self.build(tree=inner)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("(release none, commit unknown)", result.stdout)
+
+    def test_crlf_source_keeps_its_line_endings(self):
+        path = self.tree / "src/bldver.for"
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        result, source = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"      ver='none'\r\n", source)
+        self.assertIn(b"      cmt='unknown'\r\n", source)
+
+    def test_release_must_fit_the_source_line(self):
+        self.assertEqual(self.build(release="1.0.0-rc." + "1" * 23)[0].returncode, 0)
+        self.assertNotEqual(self.build(release="1.0.0-rc." + "1" * 24)[0].returncode, 0)
+        self.assertNotEqual(self.build(release="1.0'x")[0].returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

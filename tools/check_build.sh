@@ -1,28 +1,45 @@
 #!/bin/sh
 # Check what a TAXSIM executable says about itself.
 # Usage: tools/check_build.sh <executable> <release> <commit>
-# The version probe must print the release and commit tools/build.sh
-# wrote. The executable must hold exactly one build stamp ("cd and ten
-# digits, or the older "cdate- form): policyengine-taxsim reads that
-# stamp from the file and rejects an executable with none or several.
+# The version probe must exit 0 and print the release and commit
+# tools/build.sh wrote. The executable must hold exactly one build stamp,
+# found the way policyengine-taxsim finds it, and that stamp must be the
+# one in src/cdates.for.
 set -e
 exe=$1 release=$2 commit=$3
-probe=$(printf 'version\n' | "$exe" | tr -d '\r')
+root=$(dirname "$0")/..
 status=0
+if ! probe=$(printf 'version\n' | "$exe"); then
+  echo "$exe: the version probe failed" >&2
+  status=1
+fi
+probe=$(printf '%s\n' "$probe" | tr -d '\r')
 for want in " TAXSIM: Release: $release" " TAXSIM: Commit: $commit"; do
   if ! printf '%s\n' "$probe" | grep -qxF "$want"; then
     echo "$exe: the version probe does not print \"$want\"" >&2
     status=1
   fi
 done
-stamps=$(LC_ALL=C grep -aoE '"(cdate-[0-9A-Za-z]+|cd[0-9]{10})' "$exe" |
-  sort -u)
+# policyengine-taxsim (_EMBEDDED_STAMP in core/taxsim_binaries.py) reads
+# a stamp as a double quote, then cd and ten digits or cdate- and letters
+# and digits, then a double quote or a NUL. Turning each double quote
+# into a line break and each NUL into SOH puts every stamp at the start
+# of a line, ending at the line's end (a quote) or at SOH (a NUL).
+soh=$(printf '\001')
+stamps=$({ printf x; cat "$exe"; printf x; } |
+  LC_ALL=C tr '\n\000"\001' ' \001\n ' |
+  LC_ALL=C grep -aoE "^(cdate-[0-9A-Za-z]+|cd[0-9]{10})($soh|\$)" |
+  LC_ALL=C tr -d "$soh" | sort -u) || true
+want=$(sed -n 's/^ *cdatev="\([0-9]\{10\}\)".*/cd\1/p' "$root/src/cdates.for")
 if [ "$(printf '%s\n' "$stamps" | grep -c .)" != 1 ]; then
   echo "$exe: expected one build stamp, found: $stamps" >&2
   status=1
+elif [ "$stamps" != "$want" ]; then
+  echo "$exe: holds build stamp $stamps, but src/cdates.for gives ${want:-none}" >&2
+  status=1
 fi
 if [ $status = 0 ]; then
-  echo "$exe: release $release, commit $commit, stamp ${stamps#\"}"
+  echo "$exe: release $release, commit $commit, stamp $stamps"
 else
   printf '%s\n' "$probe" >&2
 fi

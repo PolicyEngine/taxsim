@@ -37,7 +37,9 @@ so a later download can contain unfinished work or debug output.
 | `tests/test_split.py` | Checks two join-and-split passes byte for byte and tests import errors |
 | `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
 | `tools/version.py` | Computes the next version and the Release notes from `changelog.d/` |
-| `changelog.d/` | One fragment per change to the source, read by `tools/version.py` |
+| `tools/check_build.sh` | Checks an executable's version probe and build stamp |
+| `tests/test_version.py`, `tests/test_build_tools.py` | Test `tools/version.py`, `tools/build.sh` and `tools/check_build.sh` on small git repositories and fixtures |
+| `changelog.d/` | One fragment per change to the source or to results; `tools/version.py` reads them |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
 | `tests/pe/` | PolicyEngine output for each case (for comparison only) |
@@ -197,18 +199,27 @@ fragments give.
 
 ## Versions
 
-TAXSIM uses [semantic versions](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
-on the CSV interface, from 1.0.0 ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+We give TAXSIM [semantic versions](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
+on its CSV interface, starting at 1.0.0 ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
 We raise the major version when we remove or redefine a column or an
 option, the minor when we add an optional column, option, year or state,
 and the patch when we correct a calculation. The two date tags,
 `v2026.12.06` and `v2026.12.08`, predate versioning.
 
 `tools/version.py` reads the fragments added since the last release tag
-and gives the next version. On every run, CI writes it to the `version`
-artifact (`version.json`, `release-notes.md` and `moved-rows.csv`, which
-lists every `tests/expected` value that moved since that tag) and to the
-run summary. CI creates no tags.
+and gives the next version. After its tests pass, the `version` CI job
+writes that version to the run summary and to the `version` artifact:
+`version.json`, `release-notes.md` and `moved-rows.csv`. For the notes,
+`tools/version.py` compares `tests/expected` with the last release or,
+until the first release, with the newest date tag, `v2026.12.08`.
+`moved-rows.csv` gives the old and new value of each result that moved,
+and names each row we added or removed. CI creates no tags.
+
+We tag a release with `v` and the version the fragments give, or a
+pre-release of it such as `v1.0.0-rc.1`, in at most 32 characters after
+the `v`. CI rejects any other `v` tag and publishes no Release for it.
+Delete a rejected tag before you push another, since `tools/version.py`
+counts every `vX.Y.Z` tag in the branch's history as a release.
 
 The version probe prints the build's release and commit after Dan's stamp:
 
@@ -216,12 +227,19 @@ The version probe prints the build's release and commit after Dan's stamp:
 $ printf 'version\n' | build/taxsim
  TAXSIM: Version of  2026120313
  TAXSIM: Release: none
- TAXSIM: Commit: 6c27cf44e4e734bcea71c6091b81463d8580e6cb
+ TAXSIM: Commit: <the full commit SHA>
 ```
 
-An executable that CI builds from a version tag prints that version as
-the release; every other executable prints `none`. `tools/build.sh` adds `-dirty` to the
-commit when `src/` or `tools/build.sh` has local changes. The executable
-still holds one build stamp, `2026120313`, since policyengine-taxsim
-rejects an executable that holds more than one. In CI,
-`tools/check_build.sh` checks the probe and the stamp on every platform.
+`tools/build.sh` writes both. It takes the release from
+`TAXSIM_RELEASE`, which CI sets to the tag's version when it builds
+from a `v` tag, and writes `none` otherwise. It takes the commit
+from the checkout's HEAD; when `src/` or `tools/build.sh` has local
+changes, it adds `-dirty` and writes release `none`. When it runs outside
+the top of a git checkout, as in a copy extracted from an archive, it
+writes commit `unknown`. An executable compiled without `tools/build.sh`
+prints `unknown` for both.
+
+The executable holds one build stamp, the one in `src/cdates.for`, since
+policyengine-taxsim rejects an executable that holds none or several. On
+every platform, CI runs `tools/check_build.sh`, which checks the probe's
+two lines and the stamp.

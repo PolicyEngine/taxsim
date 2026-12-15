@@ -951,9 +951,10 @@ c Standard Deduction
       m123=m123a(mst)
       stded=stdeda(m123,law)
       if(d(105).gt.0) then
-c Limit the basic deduction before adding age and blindness.
-         earned=c(211)-.5d0*c(175)
-         stded=min(stded,max(depmin(law),earned+depadd(law)))
+c ORS 316.695(8). Limit the basic deduction before age and
+c blindness. Federal earnings include signed business income
+c less the deductible half of SE tax, with a floor of zero.
+         stded=min(stded,max(depmin(law),c(37)+depadd(law)))
       endif
       stded=stded+(d(9)+d(10))*old(mst)
 
@@ -999,7 +1000,10 @@ c Retirement Credit
          if(d(206).lt.62) pens=0
          retinc=maX(0.d0,pent+pens)             !xline3
          base=max(0d0,7500.d0*txp-d(91))        !xline6
-         h=max(0d0,agi+d(41)-(15000.d0*txp))    !xline9                     
+c OR-17 limits capital losses to $1,000 in household income
+c for credit 811. Oregon AGI retains the federal loss.
+         household=agi+d(41)+max(0d0,-c(6)-1000d0)
+         h=max(0d0,household-15000d0*txp)       !xline9
          rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
       endif
 

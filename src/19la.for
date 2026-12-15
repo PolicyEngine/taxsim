@@ -1441,11 +1441,11 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       thres = 200000.d0                                                    
       if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
       if(agi.gt.thres) then                                                
-c when d213 is available, schede won't include d213.                            
-c  So leave only 'schede' then(06.18.2019)                                      
-c otherprop (rents, passive income) is net investment income, Form
-c 8960 line 4a, as in law87
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
+c Form 8960 line 4a uses the Schedule E income on Schedule 1.
+c Option 86 replaces both passive components with one total.
+          einv=schede
+          if(extnd(86).le.0d0) einv=d(213)+d(79)
+          dinc=max(0d0,d(14)+d(12)+capgn+einv+eblnii)
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

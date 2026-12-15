@@ -495,12 +495,16 @@ c has no personal exemption. Option 79 shifts only the state year.
       integer lawyr
       logical etotal
       double precision d(255),schede,d17,busdis,eblnii,ptbus,ptsst
-      double precision eblf,eloss,sloss,closs,sstloss,share
+      double precision eblf,eloss,sloss,closs,sstloss,share,scorp
 c Lines 2, 5 and 6. Self-employment includes farm income. Schedule
 c E already includes S corporations. Exclude wages, nonprop and
 c portfolio gains and losses (lines 1 and 10-13).
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
-      ptbus=d(211)+d(214)+d(213)+d(17)
+c Form 8995-A includes only S corporation items used in taxable
+c income. Option 86 supplies a total with no separate S corporation.
+      scorp=0d0
+      if(.not.etotal) scorp=d(213)
+      ptbus=d(211)+d(214)+scorp+d(17)
       ptsst=d(212)+d(215)
       busdis=0d0
       eblnii=0d0
@@ -509,13 +513,12 @@ c Line 16 goes on Schedule 1 as a positive adjustment.
       busdis=max(0d0,eblf(lawyr,d)-(d17+schede))
       if(busdis.eq.0d0) return
 
-c Prorate the disallowed loss over loss activities. Option 86
-c supplies only a Schedule E total, with no S corporation split.
-      sloss=max(0d0,-d(213))
-      eloss=sum(max(0d0,-d(74:79)))+sloss
+c Prorate the disallowed loss over the reported loss activities.
+      sloss=max(0d0,-scorp)
       if(etotal) then
-         sloss=0d0
          eloss=max(0d0,-schede)
+      else
+         eloss=sum(max(0d0,-d(74:79)))+sloss
       endif
       sstloss=max(0d0,-d(212))+max(0d0,-d(215))
 c Reg. 1.199A-3(b)(1)(iv)(B). Only allowed losses enter QBI,
@@ -529,7 +532,6 @@ c before the section 199A(d)(3) percentage applies to SSTBs.
 c Section 1411(c)(1)(B) permits only allowed deductions. Allocate
 c the Schedule E share for Form 8960 under Reg. 1.1411-4(g)(1),
 c combining each filer's non-SSTB self-employment income.
-      if(etotal) return
       closs=max(0d0,-(d(17)-d(216)+d(211)))
      &     +max(0d0,-(d(216)+d(214)))
       eblnii=busdis*eloss/(eloss+closs+sstloss)

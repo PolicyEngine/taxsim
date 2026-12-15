@@ -415,7 +415,7 @@ c  Marital status and sepret
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
       exema  = exem(lawyr)                                                    
-      zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
+      zbr=zbrack(nfile,lawyr)/sepret
       hplm = hopelm(lawyr)                                  
       exds = exclds(lawyr)                                  
       almspr = almsep(lawyr)                                
@@ -726,16 +726,13 @@ c Deductions phase-out indicator
       dlim2 = 0.   
       deduc = max(0.0d0,deduc1+deduc2)
       c141 = zbrack(1,lawyr)                                                   
-c   Zero bracket amount, includes calculations for dependent returns            
-      earnkd=d(11)+max(0d0,d17-d(124))+450d0
-
-c zbrst for state purposes                                                      
-      zbrst = zbr            
-
-c  Itemized Deductions
-      if(d(105).gt.0) then 
-        zbr=max(0d0,min(zbr,max(zbrmina(lawyr),earned+450)))
+c IRC 63(c)(5) limits only the basic standard deduction.
+c Age and blindness amounts under 63(f) are additional.
+      if(d(105).gt.0) then
+         zbr=min(zbr,max(zbrmina(lawyr),earned+450d0))
       endif
+      zbr=zbr+bbrack(nfile,lawyr)*blind
+      zbrst=zbr
  
       excess=deduc-zbr
       if(int(d(4)).eq.-1) then

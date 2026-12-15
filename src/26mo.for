@@ -405,6 +405,8 @@ c  changed for new accounting of prop tax
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyt,taxys,taxt,taxs
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision upper(1977:1997),lower(1977:1997)
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
@@ -444,24 +446,31 @@ c Compare cents so the .001 dividend cannot move an income band.
          if(hy1.le.base) then
             pcred=paid
          else
-c The claim chart uses the midpoints of the income and $25 tax
-c bands, including a short final band at the income ceiling.
+c RSMo 135.030 raises the rate at each income step. By default
+c the steps are smoothed. Option 88 uses the claim chart, with the
+c midpoints of the income and $25 tax bands, including a short
+c final band at the income ceiling.
             step=300d0
             if(law.lt.1998) step=200d0
-            n=ceiling((hy1-base)/step)
-            bottom=base+(n-1)*step
-            ymid=(bottom+min(ymax,bottom+step))/2
-            tmid=25d0*ceiling(paid/25d0)-12.5d0
+            steps=ceil((hy1-base)/step)
+            yred=hy1
+            taxpd=paid
+            if(int(extnd(88)).eq.1) then
+               bottom=base+(steps-1)*step
+               yred=(bottom+min(ymax,bottom+step))/2
+               taxpd=25d0*ceiling(paid/25d0)-12.5d0
+            endif
 c The 1/8 point steps double at 1% through 1978 and at 2%
 c through 1997, up to 4%. From 1998 use 1/16 point per band.
             if(law.lt.1998) then
                knee=16
                if(law.le.1978) knee=8
-               reduction=ymid*min(32,n+max(0,n-knee))/800d0
+               eighth=min(32d0,steps+max(0d0,steps-knee))
+               pcred=max(0d0,taxpd-yred*eighth/800d0)
             else
-               reduction=ymid*n/1600d0
+               pcred=max(0d0,taxpd-yred*steps/1600d0)
             endif
-            pcred=anint(max(0d0,tmid-reduction))
+            if(int(extnd(88)).eq.1) pcred=anint(pcred)
          endif
       endif
 

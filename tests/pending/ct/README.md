@@ -47,3 +47,5 @@ age or blindness box on line 20. Tax the excess gain at 4.75%, capped at
   exception and $10 test. On `ct-schedule-394` 3 the cap is 3.4% of
   $66,000, or $2,244, on top of $990 ordinary tax. IDs 4–7 reach the
   0.75% interest band at $54,000 on line 3, adding $30.
+
+Tracked in [PolicyEngine/taxsim#285](https://github.com/PolicyEngine/taxsim/issues/285).

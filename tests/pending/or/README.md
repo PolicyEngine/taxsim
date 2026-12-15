@@ -16,3 +16,5 @@ calculations pending the single table and federal loss work (#189, #167).
   loss in AGI. Credit 811 is 9% of $3,500, or $315. With the
   [$249 exemption credit](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=17)
   the total is $564.
+
+Tracked in [PolicyEngine/taxsim#288](https://github.com/PolicyEngine/taxsim/issues/288).

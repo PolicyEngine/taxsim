@@ -74,3 +74,5 @@ six capital losses avoid that add-back.
   permits the [rate schedule](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_tax_tables.pdf#page=5).
   Apply “5.8% of Maine taxable income” to $4,200, $5,900, $8,200 or
   $9,900, giving $243.60, $342.20, $475.60 or $574.20.
+
+Tracked in [PolicyEngine/taxsim#287](https://github.com/PolicyEngine/taxsim/issues/287).

@@ -49,3 +49,5 @@ and equal ownership of the investments on joint returns.
   scale the deduction and brackets by 3.10173 / 3.01137. The rate
   estimate is $2.03 on $2,152.48. These are projected amounts.
   The credit used equals precredit tax on all 22 rows.
+
+Tracked in [PolicyEngine/taxsim#286](https://github.com/PolicyEngine/taxsim/issues/286).

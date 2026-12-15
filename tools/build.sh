@@ -12,10 +12,8 @@
 # none. The commit is this checkout's HEAD, or unknown when this tree
 # is not the top of a git checkout (a copy extracted from an archive,
 # say). If src/*.for or this script differs from HEAD's copy, the
-# commit gains -dirty and the release is none. Each build joins, labels
-# and compiles the sources in a folder of its own, then leaves the
-# labelled source at build/taxsim.f, so builds running at once in one
-# checkout can't swap sources.
+# commit gains -dirty and the release is none. One build runs at a time
+# in a checkout; another fails while build/taxsim.lock exists.
 #
 # same_as_head JOINED FILE... succeeds if the FILEs are $commit's
 # src/*.for, each a regular file there, JOINED (the FILEs as the build
@@ -70,18 +68,23 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
 GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
 export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
-work=$(mktemp -d build/taxsim.XXXXXX)
-# Remove the folder however the build ends; dash runs no EXIT trap on a
+# A second build would rewrite build/taxsim.f while this one labels or
+# compiles it, so take the lock first, and fail if another build holds it.
+lock=build/taxsim.lock
+if ! mkdir "$lock" 2>/dev/null; then
+  echo "Another tools/build.sh holds $lock in this checkout. Wait for it; if no build is running, remove $lock." >&2
+  exit 1
+fi
+# Release the lock however the build ends; dash runs no EXIT trap on a
 # signal unless the signal's own trap exits.
-trap 'rm -rf "$work"' EXIT
+trap 'rmdir "$lock"' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-source=$work/taxsim.f
 # The sources, listed once: the build compiles them joined, and the label
 # reads the same joined bytes.
 set -- src/*.for
-cat -- "$@" > "$source"
+cat -- "$@" > build/taxsim.f
 release=${TAXSIM_RELEASE:-none}
 case "$release" in
   *[!0-9A-Za-z.-]*)
@@ -99,7 +102,7 @@ if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
 fi
 # The joined sources, and this script, against HEAD's copies; git status
 # can miss a change (assume-unchanged, say).
-if [ "$commit" != unknown ] && ! same_as_head "$source" "$@"; then
+if [ "$commit" != unknown ] && ! same_as_head build/taxsim.f "$@"; then
   release=none
   dirty=-dirty
 fi
@@ -113,29 +116,19 @@ fi
 # A checkout with CRLF line endings keeps them; match either ending.
 cr=$(printf '\r')
 for name in ver cmt; do
-  if [ "$(grep -c "^      $name='unknown'$cr\{0,1\}\$" "$source")" != 1 ]; then
-    echo "src/*.for needs exactly one line \"      $name='unknown'\" (src/bldver.for)" >&2
+  if [ "$(grep -c "^      $name='unknown'$cr\{0,1\}\$" build/taxsim.f)" != 1 ]; then
+    echo "build/taxsim.f needs exactly one line \"      $name='unknown'\" (src/bldver.for)" >&2
     exit 1
   fi
 done
 sed -e "s/^      ver='unknown'\($cr\{0,1\}\)\$/      ver='$release'\1/" \
     -e "s/^      cmt='unknown'\($cr\{0,1\}\)\$/      cmt='$commit'\1/" \
-    "$source" > "$work/labelled.f"
-mv "$work/labelled.f" "$source"
-# Leave the labelled source for later steps (the bounds build,
-# tools/uninit_check.sh); a rename within build/ replaces it whole.
-cp "$source" "$work/published.f"
-mv -f "$work/published.f" build/taxsim.f
+    build/taxsim.f > build/taxsim.f.new
+mv build/taxsim.f.new build/taxsim.f
 FC=${FC:-gfortran}
 case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-# Compile in the folder, so the executable names its source taxsim.f
-# rather than the folder's random name.
-case $out in
-  /*) target=$out ;;
-  *) target=$PWD/$out ;;
-esac
-(cd "$work" && $FC ${FFLAGS:--O0 -w $static} taxsim.f -o "$target")
+$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "$out"
 echo "built $out (release $release, commit $commit)"

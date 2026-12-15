@@ -313,7 +313,7 @@ class BuildScriptTest(unittest.TestCase):
         self.assertIn(b"x = 2", source)
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
-    def test_each_build_compiles_its_own_labelled_source(self):
+    def test_one_build_runs_at_a_time(self):
         # A checkout whose path holds a space.
         self.tree = self.tree / "a checkout"
         self.copy(self.tree)
@@ -322,32 +322,30 @@ class BuildScriptTest(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "tree")
         head = self.git("rev-parse", "HEAD")
-        # A compiler that, as another build in this checkout would, rewrites
-        # build/taxsim.f, then keeps its arguments and the source it was given.
+        # A compiler that starts a second build in this checkout, as someone
+        # might while the first compiles, and records how it ended.
+        second = self.tree.parent / "second"
         bin = self.tree.parent / "bin"
         bin.mkdir()
-        given, args = self.tree.parent / "given.f", self.tree.parent / "args"
         (bin / "stub-fc").write_text(
             "#!/bin/sh\n"
-            f"printf 'c another build\\n' > \"{self.tree}/build/taxsim.f\"\n"
-            f"printf '%s\\n' \"$@\" > \"{args}\"\n"
-            f'cp taxsim.f "{given}"\n')
+            f'FC=true sh "{self.tree}/tools/build.sh" build/second 2> "{second}.err"\n'
+            f'echo $? > "{second}.rc"\n'
+            f'[ -d "{self.tree}/build/taxsim.lock" ] && echo held > "{second}.lock"\n'
+            "exit 0\n")
         (bin / "stub-fc").chmod(0o755)
         env = {"PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
         result, source = self.build(release="1.0.0", env=env, fc="stub-fc")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("built build/taxsim (release 1.0.0", result.stdout)
-        self.assertEqual(source, b"c another build\n")
-        compiled = given.read_bytes()
-        self.assertIn(b"      x = 1\n", compiled)
-        self.assertIn(f"      cmt='{head}'\n".encode(), compiled)
-        self.assertIn(b"      ver='1.0.0'\n", compiled)
-        # It compiles taxsim.f by that name, into the output path given.
-        passed = args.read_text().splitlines()
-        self.assertIn("taxsim.f", passed)
-        self.assertEqual(Path(passed[passed.index("-o") + 1]).resolve(),
-                         (self.tree / "build/taxsim").resolve())
-        # The build leaves only build/taxsim.f, whether it succeeds or fails.
+        self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
+        self.assertIn(f"      cmt='{head}'\n".encode(), source)
+        self.assertIn(b"      x = 1\n", source)
+        # The second build failed on the lock and left it to the first.
+        self.assertEqual(Path(f"{second}.rc").read_text(), "1\n")
+        self.assertIn("Another tools/build.sh holds build/taxsim.lock",
+                      Path(f"{second}.err").read_text())
+        self.assertEqual(Path(f"{second}.lock").read_text(), "held\n")
+        # The first released it, whether it succeeds or fails.
         self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
                          ["taxsim.f"])
         (self.tree / "src/bldver.for").write_text("c no version lines\n")
@@ -357,7 +355,27 @@ class BuildScriptTest(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
                          ["taxsim.f"])
 
-    def test_an_interrupted_build_leaves_no_folder(self):
+    def test_the_compiler_and_output_go_through_as_given(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        args = self.tree.parent / f"{self.tree.name}-args"
+        self.addCleanup(lambda: args.unlink(missing_ok=True))
+        # A compiler named by a path relative to the checkout.
+        (self.tree / "stub-fc").write_text(f'#!/bin/sh\nprintf \'%s\\n\' "$@" > "{args}"\n')
+        (self.tree / "stub-fc").chmod(0o755)
+        for out in ("build/taxsim", "D:/a/x.exe"):
+            with self.subTest(out=out):
+                result = subprocess.run(
+                    ["sh", self.tree / "tools/build.sh", out],
+                    env={**{key: value for key, value in os.environ.items()
+                            if not key.startswith("GIT_")}, "FC": "./stub-fc"},
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                passed = args.read_text().splitlines()
+                self.assertEqual(passed[-3:], ["build/taxsim.f", "-o", out])
+
+    def test_an_interrupted_build_releases_the_lock(self):
         self.git("init", "-q")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "tree")
@@ -386,7 +404,7 @@ class BuildScriptTest(unittest.TestCase):
                         time.sleep(0.05)
                     self.assertTrue(started.exists())
                     os.killpg(build.pid, sig)
-                    self.assertNotEqual(build.wait(timeout=30), 0)
+                    self.assertEqual(build.wait(timeout=30), 128 + sig)
                     self.assertEqual(
                         sorted(path.name for path in (self.tree / "build").iterdir()),
                         ["taxsim.f"])

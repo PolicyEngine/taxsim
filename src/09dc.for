@@ -375,7 +375,7 @@ c  Credit for Keep Child Care Affordable
          chcr=min(taxbc,chcr)+chcrkca
       endif
                         
-      call dcschedh(d,c,law,pcred)
+      call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
 c tapenade - can eq be le?                                                      
@@ -771,7 +771,7 @@ c  Credit for child care expenses and Keep Child Care Affordable
       endif
       chcr=min(taxbc,chcrreg)+chcrkca
 
-      call dcschedh(d,c,law,pcred)
+      call dcschedh(d,c,law,hy,pcred)
       earned = c(37)
       agimax = max(earned,c(2))                                            
 
@@ -807,7 +807,7 @@ c disqy is c(179) from fed18c.for
       return                                                                    
       end                                                                       
 
-      subroutine dcschedh(d,c,law,pcred)
+      subroutine dcschedh(d,c,law,hy,pcred)
 c Schedule H, Homeowner and Renter Property Tax Credit
       implicit double precision (A-H,O-Z)
       common/data51/d51
@@ -844,9 +844,18 @@ c Without that status, use the larger of tax and the rent share.
       maxage=max(d(205),d(206))
       pcred=0d0
       if(law.le.2013) then
-         ptax=max(d51,.15d0*d(160))
-         hinc=dnint(max(0d0,d(159))*100d0)/100d0
+c Schedule H lines d, f and g include business losses, the
+c reported capital gain or loss and alimony received. Include
+c the excluded portion of long-term gains in gross income.
+         hy=d(11)+d(12)+d(14)+d(17)+d(19)+d(20)+max(0d0,d(21))
+     &      +d(23)+d(41)+d(79)+d(82)+d(91)+sum(d(211:215))
+     &      +c(6)+c(7)
+         hinc=dnint(max(0d0,hy)*100d0)/100d0
          if(hinc.gt.20000d0) return
+c Section A disallows a rent share above household income.
+         share=.15d0*d(160)
+         if(law.ge.2007.and.share.gt.hinc) share=0d0
+         ptax=max(d51,share)
          if(maxage.ge.62.or.d(10).gt.0d0) then
             pcred=ptax-tablk(prop2,4,hinc,d)*hinc
          elseif(law.eq.1977) then
@@ -867,7 +876,10 @@ c DC Law 2-45, sec. 4 limits section A to the first $400 of tax.
                pcred=.75d0*pcred
             endif
          endif
-         pcred=max(0d0,min(750d0,pcred))
+c Law 2-130 replaced the 1977 schedule. Law 3-37 section 5(c)
+c reinstated the $750 ceiling effective November 20, 1979.
+         pcred=max(0d0,pcred)
+         if(law.ne.1978) pcred=min(750d0,pcred)
       else
          ptax=max(d51,.20d0*d(160))
 c The filing unit's federal AGI determines both limit and rate.

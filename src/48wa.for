@@ -43,7 +43,12 @@ c For wftc taxpayer must be eic eligible and have non-zero earnings
 c https://github.com/PolicyEngine/policyengine-us/issues/7398
       earned=0
       ndep=min(numlt(19,d),3)
-      mst=int(d(7))
+      
+      if(d(7).eq.2d0) then 
+         mst=2
+      else
+         mst=1
+      endif
 c The WFTC income limit (eicok below) must not skip the capital gains
 c tax (RCW 82.87.040) or leave statax unset from the previous record.
 c Federal EITC eligibility includes the 26 USC 32(i) investment income

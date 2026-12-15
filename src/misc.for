@@ -584,7 +584,7 @@ c Modified AGI ends after 2001 (EGTRRA 303(d), 303(i)): AGI only
       endif
 
 c EITC parameters     
-      m=int(d(7))                
+      m=int(max(1d0,d(7)))                
       nelig=min(3d0,d(203))                                          
       rtbs = rtbase(law,nelig)                                                 
       rtlw = rtless(law,nelig)                  

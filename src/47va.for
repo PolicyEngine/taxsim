@@ -552,7 +552,7 @@ c Qualifying Retirement income sutraction for 1989
 c Age deduction for 1990 and onward                                             
       retiry = d(20)+d(72)
 
-      ylimit=ylimita(int(d(7)))                                                    
+      ylimit=ylimita(int(max(1d0,d(7))))                                                    
       fagi=agi-c(79)
       x8=0
       x8t=0

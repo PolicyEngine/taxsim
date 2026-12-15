@@ -217,6 +217,7 @@ c  arrays for conn cap gains,interest,& dividends
       cgtax=0d0
       brtax=0d0
       amt=0d0
+      d7=max(d(7),1d0)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c  AGI                                                                          
       subrac=d(22)+xif(law.le.1993,d(26))                                 
@@ -489,7 +490,7 @@ c credp - fraction rate---
          if(mst.eq.4.or.mst.eq.7) then
             credp=tablki(ptc91h,6,agi,d)                 
          else
-            credp=tablki(ptc91s,6,agi/d(7),d)
+            credp=tablki(ptc91s,6,agi/d7,d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then

@@ -767,7 +767,7 @@ c net short-term gain is not in the base (Technical Bulletin 58).
 c Credits
 
 c Non-refundable Credit for Child and Dependent Care Expenses
-      m=d(7)                   
+      m=max(1d0,d(7))                   
       if(c(2).le.chra(m,law)) then
          if(mst.eq.2) then                                                       
             steps=rup(fagi-50000.d0,3000.d0)/3000.d0
@@ -880,8 +880,9 @@ c Maryland child tax credit worksheet (21c)
          ctc=0
       endif
 
-c 2019+ refundadable part of child care credit 
-      if(c(2).le.chcra(int(d(7)),law)) then 
+c 2019+ refundadable part of child care credit
+      write(*,*)'d1',d(7),law 
+      if(c(2).le.chcra(int(max(1d0,d(7))),law)) then 
          chref=max(0.d0,chcr-taxbc)
       else
          chref=0

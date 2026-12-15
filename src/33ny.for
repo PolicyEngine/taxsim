@@ -37,7 +37,7 @@ c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
       a2=anint(c(2))
-      a3=a3a(int(d(7)))
+      a3=a3a(int(max(1d0,d(7))))
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return
@@ -320,8 +320,6 @@ c Taxable Income
       deduc=max(stded,xitded)
       taxinc=max(0d0,agi-deduc-exemp)
 c Tax Before Credits with Worksheets 1-16.
-      write(8,*)
-      write(8,*)' taxsimid=',d(100)
 c Married filing separately uses the single rate schedule and tax
 c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
@@ -624,7 +622,6 @@ c the rate of the bracket that holds taxable income
       x9=bai5*x8
       statax=progtax3+rba4+x9
       if(int(extnd(30)).eq.133) write(8,nml)
-      write(8,nml)
       return
       end
 

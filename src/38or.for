@@ -970,7 +970,7 @@ c State Tax Declaration Phaseout
       if(d(2).eq.4) then 
         num=2
       else
-        num=d(7)
+        num=max(1d0,d(7))
       endif
       taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)

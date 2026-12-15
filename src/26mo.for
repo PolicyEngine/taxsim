@@ -105,6 +105,7 @@ c aift from dividing top threshold by 8000.
      &  phas92=100000.*aif92(law)/sep                                           
       if(law.ge.2013.and.law.le.2017)                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+      d7=d(7)
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
       agi=c(2)-d(22)           
@@ -163,10 +164,10 @@ c 2007+  Social Security Exemption
          exemp = exemp+ssaxmp
       elseif(law.ge.2024) then
          if(d(205).ge.62.or.d(9).ge.1) then
-            ssaxmp=c(79)/d(7)
+            ssaxmp=c(79)/d7
          endif 
          if(d(206).ge.62.and.d(206).gt.0.or.d(9).ge.2) then 
-            ssaxmp=ssaxmp+c(79)/d(7)
+            ssaxmp=ssaxmp+c(79)/d7
          endif
       endif      
               
@@ -556,10 +557,10 @@ c 2007+  Social Security Exemption
          ssaxmp=max(0d0,xc7-xc3)
       elseif(law.ge.2024) then
 c         if(d(205).ge.62.or.d(9).ge.1) then
-c            ssaxmp=c(79)/d(7)
+c            ssaxmp=c(79)/d7
 c         endif
 c         if(d(206).ge.62.and.d(206).gt.0.or.d(9).ge.2) then
-c            ssaxmp=ssaxmp+c(79)/d(7)
+c            ssaxmp=ssaxmp+c(79)/d7
 c         endif
          call penalloc(d,c(79),0,pent,pens)
          if(d(205).ge.62) ssaxmp=ssaxmp+pent

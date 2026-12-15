@@ -45,6 +45,7 @@ c exemptions for dependents, age and blindness,& + for hohs w/ deps
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
+      d7=max(d(7),1d0)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
 c AGI                                                                           
@@ -99,10 +100,10 @@ c GA retirement income exclusion is available to those 62+ or disabled
          businc=max(0d0,sum(d(211:215)))
          rty=sum(d([12,14,23]))+businc+max(0d0,c(6))
          if(d(205).ge.62.and.d(206).le.61) then
-            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/d(7)
+            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/d7
             sriex14=0d0
          elseif(d(206).ge.62.and.d(205).le.61) then 
-            sriex14=min(d(86),rtmxern)+d(20)+d(72)+rty/d(7)
+            sriex14=min(d(86),rtmxern)+d(20)+d(72)+rty/d7
             triex14=0d0
          elseif(d(205).ge.62.and.d(206).ge.62) then 
             triex14=min(d(85),rtmxern)+(d(20)+d(72)+rty)/2d0
@@ -316,6 +317,7 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       data lic/6000.d0,26.d0,8000.d0,20.d0,10000.d0,14.d0,
      & 15000.d0,8.d0,20000.d0,5.d0,1.e20,0.d0/                                                
 
+      d7=max(d(7),1d0)
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -339,8 +341,8 @@ c what about other pass-thrus?
       call penalloc(d,pension,62,pent,pens)
       x5t=xif(iaget.ge.62,min(rtmxern,c(205)))
       x5s=xif(iages.ge.62,min(rtmxern,c(206)))
-      x14t=(d(12)+d(14)+c(8))/d(7)+d(211)+pent
-      x14s=(d(12)+d(14)+c(8))/d(7)+d(212)+pens
+      x14t=(d(12)+d(14)+c(8))/d7+d(211)+pent
+      x14s=(d(12)+d(14)+c(8))/d7+d(212)+pens
       x15t=x5t+x14t
       x15s=x5s+x14s
       if(in(iaget,62,64)) then

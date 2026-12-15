@@ -163,7 +163,8 @@ c for taxpayer and his spouse; 2014+ up to $10000
          y1s=min(10000d0,pens)
       endif
       y2=pended(law)
-      y3=d(91)/d(7)
+      d7=max(d(7),1d0)
+      y3=d(91)/d7
       y4=max(0d0,y2-y3)
       y5t=min(y1t,y4)
       y5s=min(y1s,y4)

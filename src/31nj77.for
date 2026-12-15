@@ -1,5 +1,4 @@
       subroutine njtax77(d,c,statax,law)
-c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
 c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
@@ -250,58 +249,54 @@ c Taxable Income with no property tax deduction
       taxic=max(taxic,0d0)
       taxinc=taxic
 
-c No tax status, still gets refundable credits
+c N.J.S.A. 54A:2-4. Compare gross income in cents so the
+c dividend adjustment cannot put a nonfiler above the threshold.
+      gross=dnint(100d0*agi)/100d0
       notax=.false.
       if(sep.eq.2) then
-        notax=njsepnotax(law,agi)
-      elseif(law.ge.1993) then
-        thres=taxnoa(min(law,2001))
-        if(law.eq.2000) thres=thres*m*.75d0
-        if(law.ge.2001) thres=thres*m
-        if(law.eq.2020) then
-c NJ-1040 line 29.
-           notax=dnint(100d0*agi)/100d0.le.thres
-        else
-           notax=agi.le.thres
-        endif
-        if(notax) then
-           statax=0d0
-        endif
+         notax=njsepnotax(law,agi)
+      elseif(law.ge.1985) then
+         thres=taxnoa(max(1993,min(law,2001)))
+         if(m.eq.2.or.mst.eq.5) then
+            if(law.eq.2000) thres=15000d0
+            if(law.ge.2001) thres=20000d0
+         endif
+         notax=gross.le.thres
       endif
 
-c Old property/renter deduction or credit
-      pded=0d0
-      rded=0d0
+c Home tax and the tax share of rent paid by this filer.
+      ptax=d51+.18d0*d(160)
+c Mixed claims prorate flat amounts by time in each home.
+c Without dates assume equal periods as owner and tenant.
+      owner=0d0
+      if(d51.gt.0d0) owner=1d0
+      if(d51.gt.0d0.and.d(160).gt.0d0) owner=.5d0
       pcred=0d0
-      if(in(law,1985,1989)) then 
-c P.L. 1985 c.304 sec. 8. At or below the filing threshold, each
-c spouse gets half the flat refund only for property tax or rent.
+      if(in(law,1985,1989).and.ptax.gt.0d0) then
+c P.L. 1985 c.304 sec. 8 and NJ-1040-H. Spouses filing
+c separately each get half the nonfiler refund.
          if(notax) then
-            if(d51.gt.0) then
-               pcred=65d0/sep
-            elseif(d(160).gt.0) then
-               pcred=35d0/sep
+            pcred=(65d0*owner+35d0*(1d0-owner))/sep
+         else
+c Secs. 3-5. Only full-year owners or tenants get a minimum.
+c These are statutory floors on either setting of option 88.
+c tablk uses strict upper bounds, so include the final cent.
+            y=(dnint(100d0*taxic)-1d0)/100d0
+            pded=ptax
+            if(d(160).eq.0d0) then
+               pded=max(ptax,tablk(tabown,3,y,d)/sep)
+            elseif(d51.eq.0d0) then
+               pded=max(ptax,tablk(tabrnt,3,y,d)/sep)
             endif
-         elseif(sep.eq.2.or.agi.gt.3000d0) then
-c P.L. 1985 c.304 secs. 3-6 allow at least the owner minimum.
-            if(d51.gt.0) then
-               floor=tablki(tabown,3,taxic,d)/sep
-               pded=max(floor,d51)
-            elseif(d(160).gt.0.or.sep.eq.1) then
-               floor=tablki(tabrnt,3,taxic,d)/sep
-               pded=max(floor,.18*d(160))
-            endif
-            excess=max(0d0,pded+rded-taxic) 
-            pcred=.02*excess
-c P.L. 1985 c.304 secs. 3 and 6 deduct the owner amount
-c before computing tax and refund only the excess.
-            if(d51.gt.0d0) then
-               taxic=max(0d0,taxic-pded)
-               taxinc=taxic
-            endif
-         endif   
-      elseif(law.le.1989) then
-c P.L. 1976 c.72 distinguishes homeowners from tenants.
+c Sec. 6 refunds only the excess at the lowest tax rate.
+            pcred=.02d0*max(0d0,pded-taxic)
+            taxic=max(0d0,taxic-pded)
+            taxinc=taxic
+         endif
+      elseif(law.le.1984) then
+c The 1977 Division of Taxation report, p. 25, uses equalized
+c home value and the municipal effective rate. Neither is an
+c input, so $65 is a proxy for the owner rebate.
          if(d51.gt.0d0) then
             pcred=65d0
          else
@@ -334,7 +329,6 @@ c Credits
 c  1990+ Homestead Property Tax credit
    
 c P.L. 1990 c.61 bases the rebate on home tax or equivalent rent.
-      ptax=d51+.18*d(160)
       
       elig=in(law,1990,2003).or.(in(law,2004,2008).and.d(160).gt.0d0) 
       if(elig) then

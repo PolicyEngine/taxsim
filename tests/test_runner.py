@@ -140,11 +140,40 @@ print(" TAXSIM: Law Year : 1976")
 print(" TAXSIM: State id (SOI/FIPS) : 5 0")
 print(" TAXSIM: Data record, as converted:")
 print(" TAXSIM: taxsimid 2 year 1976 state 5 mstat 0")
+for i in range(12):
+    print(" TAXSIM: a 0 b 0 c 0 d 0")
+print(" TAXSIM: psemp 0 ssemp 0 statefip 0")
 print(" TAXSIM:", {terminal!r})
 print(" TAXSIM: Taxsimtest version of : 2026120313")
 print("STOP 1", file=sys.stderr)
 sys.exit(1)
 """, "pre-1977")
+
+    def test_federal_rejection_must_end_without_a_result(self):
+        self.configure(("check_federal_year",))
+        for suffix, stop in [(HEADER + row(tid=1, state=0).replace("2024", "1959"), "STOP 1\n"),
+                             ("", ""), ("", "STOP 1\nextra\n")]:
+            with self.subTest(suffix=suffix, stop=stop):
+                self.reject(f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+    sys.exit(0)
+year = data.splitlines()[1].split(",")[1]
+print(" TAXSIM: Federal tax calculator available 1960 - 2025 only.")
+print(" TAXSIM: Logical Record Number : 0")
+print(" TAXSIM: Law Year :", year)
+print(" TAXSIM: State id (SOI/FIPS) : 0 0")
+print(" TAXSIM: Data record, as converted:")
+print(" TAXSIM: taxsimid 1 year", year, "state 0 mstat 1")
+for i in range(12):
+    print(" TAXSIM: a 0 b 0 c 0 d 0")
+print(" TAXSIM: psemp 0 ssemp 0 statefip 0")
+print(" TAXSIM: Abandoning processing : 14")
+print(" TAXSIM: Taxsimtest version of : 2026120313")
+sys.stdout.write({suffix!r})
+sys.stderr.write({stop!r})
+sys.exit(1)
+""", "check_federal_year")
 
     def test_truncated_verbose_reports_block_updates(self):
         for check in ("check_verbose", "check_get"):

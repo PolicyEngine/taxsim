@@ -40,9 +40,11 @@ def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
     except subprocess.TimeoutExpired:
         raise ValueError(f"timed out after {TIMEOUT}s") from None
     status = 1 if rejection else 0
-    # gfortran writes STOP 1 for the deliberate pre-1977 rejection.
-    expected_stop = rejection and result.stderr.strip() == "STOP 1"
-    if (result.returncode != status or (result.stderr and not (expected_stop or allow_stderr))
+    if rejection:
+        stderr_ok = result.stderr in ("STOP 1", "STOP 1\n")
+    else:
+        stderr_ok = allow_stderr or not result.stderr
+    if (result.returncode != status or not stderr_ok
             or "floating-point exceptions" in result.stderr or "IEEE_" in result.stderr):
         where = ""
         if keys:
@@ -79,11 +81,34 @@ def run_csv(exe, batch):
     return validated(run(exe, batch, keys), columns, keys)
 
 
-def rejection(exe, batch, message, control=None):
+def rejection(exe, batch, message, code, control=None):
     out = run(exe, batch, rejection=True)
     prefix, _, diagnostic = out.partition("TAXSIM:")
-    if message not in " ".join(diagnostic.split()):
-        raise ValueError(f"Expected {message} for:\n{batch}{out}")
+    lines = [" ".join(line.split()) for line in diagnostic.splitlines()]
+    # List-directed Fortran output pads decimal arguments with trailing zeros.
+    if lines:
+        lines[0] = re.sub(r"\d+\.\d+", lambda m: m[0].rstrip("0").rstrip("."), lines[0])
+    count = int(bool(control))
+    request = list(csv.DictReader(io.StringIO(batch)))[count]
+    fips = int(number(request.get("statefip", "0")))
+    # src/check.for prints the reason, converted record, error code and version.
+    start = [
+        *message.splitlines(),
+        f"TAXSIM: Logical Record Number : {count}",
+        f"TAXSIM: Law Year : {request['year']}",
+        f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
+        "TAXSIM: Data record, as converted:",
+    ]
+    # The converted record has 55 fields, four per line except the last.
+    record = lines[len(start):-2]
+    if (lines[:len(start)] != start or len(record) != 14
+            or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
+                   for line in record[:-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3}", record[-1])
+            or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
+            or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
+        reason = "pre-1977 state" if code == 16 else message
+        raise ValueError(f"Expected {reason} rejection (code {code}) for:\n{batch}{out}")
     if control:
         return next(iter(validated(prefix.rstrip(), *layout(control)).values()))
     if prefix.strip():
@@ -432,7 +457,7 @@ def check_federal_year(exe):
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
     for year, age in ((1959, 8), (2026, 6), (2026, 8), (2027, 8)):
         batch = header + f"1,{year},0,1,40,1,{age},24000,2\n"
-        rejection(exe, batch, "Federal tax calculator available")
+        rejection(exe, batch, "Federal tax calculator available 1960 - 2025 only.", 14)
 
 
 def check_options(exe):
@@ -443,7 +468,7 @@ def check_options(exe):
                  f"2,1960,0,1,40,24000,{option},1\n"
                  "3,1960,0,1,40,24000,0,0\n")
         control = "".join(batch.splitlines(keepends=True)[:2])
-        rejection(exe, batch, f"Unsupported option {field} = {option}", control)
+        rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
 
 
 def check_get(exe):
@@ -477,26 +502,8 @@ def check_state_year(exe):
     ):
         for previous in ("", michigan):
             batch = header + previous + request + "\n"
-            out = run(exe, batch, rejection=True)
-            data, _, error = out.partition("TAXSIM:")
-            lines = [" ".join(line.split()) for line in error.splitlines() if line.strip()]
-            # src/check.for prints the converted record, then the reason and version.
-            # A second diagnostic must not be mistaken for part of the data dump.
-            if (len(lines) < 8
-                    or lines[0] != "State tax calculator available 1977+ only"
-                    or lines[1] != f"TAXSIM: Logical Record Number : {int(bool(previous))}"
-                    or lines[2] != "TAXSIM: Law Year : 1976"
-                    or not re.fullmatch(r"TAXSIM: State id \(SOI/FIPS\) : -?[0-9]+ [0-9]+", lines[3])
-                    or lines[4] != "TAXSIM: Data record, as converted:"
-                    or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3,4}", line)
-                           for line in lines[5:-2])
-                    or lines[-2] != "TAXSIM: Abandoning processing : 16"
-                    or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
-                raise ValueError(f"Expected pre-1977 state rejection (code 16) for:\n{batch}{out}")
-            if previous:
-                validated(data.rstrip(), *layout(header + previous))
-            elif data.strip():
-                raise ValueError(f"Unexpected output before rejection: {data}")
+            rejection(exe, batch, "State tax calculator available 1977+ only", 16,
+                      header + previous if previous else None)
 
 
 def check_dependent_counts(exe):
@@ -512,7 +519,7 @@ def check_dependent_counts(exe):
         batch = (f"taxsimid,year,state,mstat,page,pwages,depx,{columns},idtl\n"
                  f"1,{row.format(1)}\n2,{row.format(2)}\n")
         first = "".join(batch.splitlines(keepends=True)[:2])
-        control = rejection(exe, batch, f"{column} exceeds depx", first)
+        control = rejection(exe, batch, f"{column} exceeds depx: 2 1", 7, first)
         if column == "dep6" and (number(control["sctc"]), number(control["v25"])) != (440, 4213):
             raise ValueError(f"Wrong one-child Massachusetts credit or EITC:\n{control}")
 
@@ -730,17 +737,18 @@ def check_credit_counts(exe):
 def check_statefip(exe):
     # A conflict stops the run even when both codes name valid states.
     header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
-    invalid = "is not a valid FIPS state code"
-    for state, fips, message in (
-        (5, 26, "State and statefip disagree"),
-        (5, 56, "State and statefip disagree"),
-        (5, 3, "State and statefip disagree"),
-        (0, 1.5, "State code must be integer"),
-        (0, -1, invalid),
-        (0, 87, invalid),
+    invalid = ("{} is not a valid FIPS state code\n"
+               "TAXSIM:https://usa.ipums.org/usa-action/variables/STATEFIP")
+    for state, fips, message, code in (
+        (5, 26, "State and statefip disagree. 5 26", 21),
+        (5, 56, "State and statefip disagree. 5 56", 21),
+        (5, 3, "State and statefip disagree. 5 3", 21),
+        (0, 1.5, "State code must be integer. 0 1.5", 13),
+        (0, -1, invalid.format(-1), 20),
+        (0, 87, invalid.format(87), 20),
     ):
         batch = header + f"1,2024,{state},{fips},1,50000,2\n"
-        rejection(exe, batch, message)
+        rejection(exe, batch, message, code)
     # A nonzero state must match FIPS 1-56 and wins outside that range.
     for state, fips, expected in (
         (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),

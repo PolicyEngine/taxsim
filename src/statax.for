@@ -93,6 +93,9 @@ c change law to lawyr for updated states
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
+c Massachusetts combines Schedule C with Schedule E and Form 461
+c in the same dollars on Form 1.
+      if(lawyr.gt.lastat) ds(211:216)=d(211:216)/flate
       call matax(ds,coms,stax,law)                                              
       case(23)
       call mitax(ds,coms,stax,law)                                              

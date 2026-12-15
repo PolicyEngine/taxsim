@@ -382,8 +382,8 @@ c
       data rmax/ 4*149.d0,3*99.d0,158.0d0, 138.0d0, 170.0d0, 9*200.0d0,         
      & 350.0d0,.0d0,22*300.0d0,300.d0/                                                 
 c Homeowners School Property Tax Credit Table
-      data teach/ 4*1.2d0,3*1.d0,.785d0, .69d0, .85d0, 9*1.0d0,                 
-     & 1.4d0,.0d0,22*1.22d0,1.22/                                                    
+      data teach/4*1.2d0,3*1.d0,.79d0,.69d0,.85d0,9*1.d0,
+     & 1.4d0,0d0,23*1.2d0/
 c Renters School Property Tax Credit Table
       data reach
      & /4*2.4d0,3*2.d0,1.58,1.38,1.7,9*2.,2.8,0.,22*2.4,2.4d0/            
@@ -1050,18 +1050,13 @@ c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
           spcred = twn(.1*d51,40.0d0,100.0d0)
         endif                                                                   
       else if(law.ge.1979) then                                                 
-c numbers are given if Heat Is Included in Rent                                 
-c        cmax=rmax(law)/sep                                                      
-c        if(d(160).gt.0.d0) then                                              
-c          spcred = min(  reach(law)*renter(d,c)/100,cmax)                 
-c        else                                                                    
-c          spcred = min(teach(law)*d(51)/10,cmax)                             
-c        endif                                                                   
-
-c Form 1 school property tax credit uses home tax and rent.
+c Form 1 school credit includes rent with heat. From 1986
+c separate returns have half the combined limit (Act 261).
+          schoolmax = rmax(law)
+          if(law.ge.1986) schoolmax = schoolmax/sep
           rcrd = reach(law) * d(160) / 100
           tcrd = teach(law) * d51 / 10
-          spcred = min(rcrd + tcrd, rmax(law))
+          spcred = min(rcrd + tcrd, schoolmax)
       endif
 
 c 4. Child and Dependent Care Credit only for 1984 - 1985,2022+                       

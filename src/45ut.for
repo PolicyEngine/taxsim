@@ -316,7 +316,7 @@ c credtx taxpayer tax credit
          if(mst.eq.4.or.mst.eq.7) then                                          
             xl17 = 18000.*aif08(law)                                             
          else                                                                   
-            xl17 = 12000d0*aif08(law)*max(1d0,d(7))
+            xl17 = 12000.*aif08(law)*d(7)                                     
          endif             
          xl18=max(0d0,agi-xl17)                    
          xl19 = .013d0*xl18
@@ -469,7 +469,7 @@ c gcred taxpayer tax credit
       if(mst.eq.4.or.mst.eq.7) then                                          
          xl17 = 18000.*aif08(law)                                             
       else                                                                   
-         xl17 = 12000d0*aif08(law)*max(1d0,d(7))
+         xl17 = 12000.*aif08(law)*d(7)                                     
       endif             
       xl18=max(0d0,agi-xl17)                    
       xl19 = .013d0*xl18

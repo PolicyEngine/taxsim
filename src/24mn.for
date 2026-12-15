@@ -1713,6 +1713,9 @@ c  Itemized Deductions
      &  xitded-max(c(23)-.3*ag,0.0d0))                                     
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
+      else if(law.le.2017.and.c(26).eq.0d0) then
+c M1 line 2 applies only to federal Schedule A filers.
+       xitded = 0d0
       else if(law.ge.2013.and.law.le.2017) then                                 
 c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
 c reduce Schedule A below the standard deduction. Start before the

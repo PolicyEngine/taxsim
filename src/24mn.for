@@ -942,7 +942,8 @@ c xyz table for years 1991-1998
 c M1SA starts with gross items before the federal limitation.
 c Option 79 shifts only Minnesota's year. Use the federal year
 c and option 49 omission to identify the amounts on Schedule A.
-      subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded)
+      subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded,
+     &                   gifts)
       implicit double precision(a-h,o-z)
       dimension data(255),c(255),d(255)
       double precision medical
@@ -964,11 +965,17 @@ c from 2018, when c(217) gives the total before the SALT cap.
          other = c(30)-tax
          salt = c(217)+(prop-fedprop)
       endif
+c M1M uses allowable gifts. In 1982-86 the federal nonitemizer
+c allowance replaces c(23) and gross items omit the gifts c(231).
+      gifts = c(23)
+      if(ifed.le.1986) then
+         gifts = c(21)+c(22)
+         other = other+c(231)
+      endif
 c M1SA lines 1-4 and 290.0122 subd. 6 use a 10% floor. The
 c federal medical amount in c(30) survives in c(230) even when
-c the federal standard deduction clears c(20) from 1987 on.
-      medical = c(20)
-      if(ifed.ge.1987) medical = c(230)
+c the federal standard deduction clears c(20).
+      medical = c(230)
       if(law.ge.2018) then
          other = other-medical
          medical = max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,c(2)))
@@ -1670,7 +1677,7 @@ c 290.0123 subd. 5: halve the AGI bands for separate returns.
       endif
 c  Itemized Deductions                                                          
       if(law.ge.2013) call mnitems(d,c,law,int(extnd(49)),
-     &                             other,salt,prop,excluded)
+     &                             other,salt,prop,excluded,gifts)
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1728,7 +1735,7 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       endif                                                                   
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
-      if(law.ge.2018) deduc=mndeduc(stded,xitded,c(23))
+      if(law.ge.2018) deduc=mndeduc(stded,xitded,gifts)
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -2781,7 +2788,8 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
 c  Itemized Deductions                                                          
 c 290.0122 subd. 3: real and personal property tax up to $10,000
 c ($5,000 separate), no income or sales tax.
-      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,excluded)
+      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
+     &             excluded,gifts)
       xitded = max(0d0,other+min(10000d0/sep,prop))
 c itemized deduction limitation
       dedphs=.8d0*max(0d0,xitded-excluded)
@@ -2794,7 +2802,7 @@ c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      deduc=mndeduc(stded,xitded,c(23))
+      deduc=mndeduc(stded,xitded,gifts)
 
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040

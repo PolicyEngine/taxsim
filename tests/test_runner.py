@@ -191,12 +191,41 @@ else:
     def test_verbose_identity_and_terminal_fields(self):
         self.configure(("check_get",))
         fields = [*range(4, 30), 42, 43, 44]
+        components = """(taxpayer earned income)
+Regular Income Tax
+Bracket rate from X,Y or Z 10.00
+Deduction Phaseout: 0.00
+Exemption Phaseout: 0.00
+Social Security Phasein: 0.00
+Child Tax Credit: 0.00
+Child Care Credit: 0.00
+Refundable Part of CTC: 0.00
+Earned Income Credit: 0.00
+Surtax on 15% bracket: 0.00
+Exemption Surtax: 0.00
+Unemployment Insurance: 0.00
+Elderly Credit: 0.00
+Dependent Care Credit: 0.00
+Percentage Std Deduction: 0.00
+Medicare tax on Unearned Inco 0.00
+Cares Recovery Rebates: 0.00
+Alternative Minimum Income Tax
+AMT Bracket Rate 26.00
+AMT Phaseout -26.00
+Only Regular Tax Relevant
+"""
         report = ("Basic Output:\n1. Record ID: 1.\n2. Year: 2025\nState not specified\n"
                   + "".join(f"{i}. Amount 0.00 0.00\n" for i in fields)
-                  + "Decomposition of Federal Marginal Rate\nTotal Marginal Rate: 0.00\n"
+                  + "Decomposition of Federal Marginal Rate\n" + components
+                  + "Total Marginal Rate: 0.00\n"
                     "FICA (selected mtr): 0.00")
         for bad in (report.replace("ID: 1.", "ID: 2."), report.replace("2025", "2024"),
                     report.replace("10. Amount 0.00 0.00\n", ""), report[:-1],
+                    report.replace(components, ""),
+                    report.replace("Elderly Credit: 0.00\n", ""),
+                    report.replace("AMT Phaseout -26.00\n", ""),
+                    report.replace("Z 10.00", "Z NaN"),
+                    report.replace("Rate 26.00", "Rate 1e999"),
                     report.replace("FICA (selected mtr)", "extra line\nFICA (selected mtr)")):
             with self.subTest(report=bad):
                 self.reject(f"""

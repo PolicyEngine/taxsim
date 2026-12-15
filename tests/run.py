@@ -150,9 +150,37 @@ def validate_report(out, tid, year, state):
         raise ValueError("Missing verbose rate decomposition")
     if fields != expected:
         raise ValueError(f"Incomplete verbose calculation for ID {tid}: fields {fields}")
-    tail = "\n".join(lines[index + 1:])
-    if not re.search(r"^Total Marginal Rate: -?[0-9]+\.[0-9]{2}\n"
-                     r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}$", tail, re.MULTILINE):
+    # src/out.for prints both sets of components even when only one applies.
+    regular = [
+        "Bracket rate from X,Y or Z", "Deduction Phaseout:", "Exemption Phaseout:",
+        "Social Security Phasein:", "Child Tax Credit:", "Child Care Credit:",
+        "Refundable Part of CTC:", "Earned Income Credit:", "Surtax on 15% bracket:",
+        "Exemption Surtax:", "Unemployment Insurance:",
+    ]
+    if 1971 <= year <= 1981:
+        regular.append("Max Tax on Earned Income:")
+    regular.extend(["Elderly Credit:", "Dependent Care Credit:", "Percentage Std Deduction:",
+                    "Medicare tax on Unearned Inco", "Cares Recovery Rebates:"])
+    tail = iter(lines[index + 1:])
+    if next(tail, "") != "(taxpayer earned income)":
+        raise ValueError("Missing verbose rate components")
+    for heading, components in (
+        ("Regular Income Tax", regular),
+        ("Alternative Minimum Income Tax", ["AMT Bracket Rate", "AMT Phaseout"]),
+    ):
+        if next(tail, "") != heading:
+            raise ValueError(f"Missing verbose section: {heading}")
+        for component in components:
+            name, _, value = next(tail, "").rpartition(" ")
+            if name != component:
+                raise ValueError(f"Missing verbose rate: {component}")
+            try:
+                number(value)
+            except ValueError:
+                raise ValueError(f"Invalid verbose rate: {name} {value}") from None
+    if (next(tail, "") not in ("Only Regular Tax Relevant", "Only AMT Rate Relevant")
+            or not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", next(tail, ""))
+            or not re.fullmatch(r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}", next(tail, ""))):
         raise ValueError("Incomplete verbose final rates")
 
 
@@ -482,6 +510,7 @@ def check_get(exe):
     expected = run(exe, short + "\n")
     actual = run(exe, full + "\n")
     validate_report(expected, 1, 2025, 0)
+    validate_report(actual, 1, 2025, 0)
     if actual != expected:
         raise ValueError("The 1024-character GET did not reproduce the short report")
 

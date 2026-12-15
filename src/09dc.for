@@ -853,7 +853,8 @@ c the excluded portion of long-term gains in gross income.
          hinc=dnint(max(0d0,hy)*100d0)/100d0
          if(hinc.gt.20000d0) return
 c Section A disallows a rent share above household income.
-         share=.15d0*d(160)
+c Keep 15% of rent to hundredths of a cent for the comparison.
+         share=dnint(.15d0*d(160)*1d4)/1d4
          if(law.ge.2007.and.share.gt.hinc) share=0d0
          ptax=max(d51,share)
          if(maxage.ge.62.or.d(10).gt.0d0) then

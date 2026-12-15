@@ -17,35 +17,30 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
-c IT-196 lines 6, 7 and 10 include property taxes and interest
-c even when omitted federally. Option 79 keeps the federal year
-c in d(101). Option 49 omits one input from Schedule A.
+c IT-201-D takes expenses from Schedule A. Option 79 keeps the
+c federal year in d(101). Option 49 omits one federal input.
       omit=int(extnd(49))
-      if(d(101).ge.2018) then
-c Replace capped SALT with full property taxes. Line 5 is the
-c uncapped total less the property taxes actually included.
-         base=c(30)-c(215)+d(51)+d(54)
-         tax=c(217)
-         if(omit.ne.51) tax=tax-d(51)
-         if(omit.ne.54) tax=tax-d(54)
-      else
-         if(d(101).lt.1987) then
+      if(d(101).lt.1987) then
 c The 1977-86 total includes income and sales taxes separately.
 c Only one of the two may enter line 5.
-            income=d(50)
-            sales=d(52)
-            if(omit.eq.50) income=0d0
-            if(omit.eq.52) sales=0d0
-            base=c(30)-income-sales
-            tax=max(income,sales)
-         else
-            tax=c(215)
-            base=c(30)-tax
-         endif
-c Through 2017 property is already separate from income tax.
-         if(omit.eq.51.or.omit.eq.54) base=base+d(omit)
+         income=d(50)
+         sales=d(52)
+         if(omit.eq.50) income=0d0
+         if(omit.eq.52) sales=0d0
+         base=c(30)-income-sales
+         tax=max(income,sales)
+      else if(d(101).lt.2018) then
+c Property taxes are separate from income or sales tax.
+         tax=c(215)
+         base=c(30)-tax
+      else
+c Line 5 excludes the property taxes in uncapped federal SALT.
+         prop=0d0
+         if(omit.ne.51) prop=prop+d(51)
+         if(omit.ne.54) prop=prop+d(54)
+         base=c(30)-c(215)+prop
+         tax=c(217)-prop
       endif
-      if(omit.eq.56) base=base+d(56)
       return
       end
 
@@ -97,6 +92,10 @@ c on lines 3, 5 and 2 respectively.
       exact=law.ge.2018.and.int(extnd(88)).eq.1
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
+c IT-196 lines 6, 7 and 10 include qualifying property taxes and
+c mortgage interest even when omitted from federal Schedule A.
+         i=int(extnd(49))
+         if(i.eq.51.or.i.eq.54.or.i.eq.56) base=base+d(i)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
 c In 2020 IT-201 line 19a includes excluded unemployment benefits.
          fagi=max(0d0,fedagi)

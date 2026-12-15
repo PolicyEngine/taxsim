@@ -247,11 +247,13 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       double precision input(255),losst,losss,losse
       dimension d(255),c(255),buslim(2018:2020)
       data buslim/250000d0,255000d0,259000d0/
-c Option 49 omits an input when computing federal AGI.
+c Federal AGI uses the totals in d(11) and d(17). Option 49
+c omitting only an ownership share leaves that total intact.
       d=input
       i=int(extnd(49))
-      if(i.gt.0) d(i)=0d0
+      if(i.gt.0.and.i.ne.85.and.i.ne.86.and.i.ne.216) d(i)=0d0
       if(i.eq.11) d(85:86)=0d0
+      if(i.eq.17) d(216)=0d0
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
       selft=d(17)-d(216)

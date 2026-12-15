@@ -279,9 +279,8 @@ names the commit CI built, and marks the Release as Latest only if no
 stable tag is higher, so rerunning an older release leaves Latest alone.
 Release jobs run one at a time across tags, in the order they start
 waiting.
-A tag moved after that check can still get a Release on another commit,
-and a tag deleted then is created again at the commit CI built; a tag
-ruleset that blocks updates and deletions of `v` tags would stop both.
+The repository's Release tags ruleset blocks moving or deleting a `v`
+tag, so a tag can't move between that check and publication.
 If publication fails partway, check the Releases page, since a Release
 may be live without all its files.
 
@@ -293,10 +292,12 @@ tagging an older commit, as for
 [#257](https://github.com/PolicyEngine/taxsim/issues/257), check the
 Releases page.
 
-Delete a rejected tag before you push another. `tools/version.py` takes
-the highest earlier `vX.Y.Z` tag in the branch's history as the last
-release, and the release job ranks Latest among all stable tags, whether
-or not CI accepted them.
+Check the version before you tag, since a rejected tag stays until it's
+deleted, and deleting one takes an admin switching the Release tags
+ruleset off first. Delete it before you push another: `tools/version.py`
+takes the highest earlier `vX.Y.Z` tag in the branch's history as the
+last release, and the release job ranks Latest among all stable tags,
+whether or not CI accepted them.
 
 The version probe's first lines give Dan's stamp, then the build's release and commit:
 

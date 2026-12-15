@@ -185,8 +185,8 @@ jobs:
             tools/is_latest.sh
           sparse-checkout-cone-mode: false
       # A tag moved or deleted after this run started names another commit
-      # than the one these binaries came from. Check as late as we can; a
-      # tag ruleset would stop a move after this check.
+      # than the one these binaries came from. Check as late as we can; the
+      # Release tags ruleset stops a move after this check.
       - name: Check the tag still names this commit
         env:
           GH_TOKEN: ${{ github.token }}

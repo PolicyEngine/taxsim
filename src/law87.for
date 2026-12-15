@@ -14,8 +14,6 @@ c
       parameter(last=2024)
       dimension cphas(7)
       data saltlim/10000d0/
-      dimension buslima(2021:2025)
-      data buslima/262000,270000,289000,305000,313000/
 
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
@@ -264,49 +262,12 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-c Schedule C profit is income whatever its size (Schedule 1 line 3)
-c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
-
-c Form 461 Limitation on business losses
-      businc=d17+schede
-c Before 2021 no 461(l) limit: all business income is in income
-c (Form 1040 Schedule 1 lines 3 and 5)
-      busallow=businc
-      busdis=0
-      if(lawyr.ge.2021) then
-         buslim=buslima(lawyr)*d(7)  
-         if(businc.lt.-buslim) then
-            buslos=-businc
-            busallow=-min(buslim,buslos)
-            busdis=max(0d0,buslos-buslim)
-         else
-            busallow=businc
-            busdis=0
-         endif
-      endif
-c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
-c part of the 461(l) excess business loss (Form 461 line 16) that
-c falls on the Schedule E losses in net investment income is not a
-c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
-c the excess in proportion to the Schedule E losses (each item) over
-c all business losses (each Schedule C and Schedule E item).
-      eblnii=0
-c Option 86 supplies only the Schedule E total.
-      eblinv=max(0d0,-schede)
-      if(busdis.gt.0.and.extnd(86).eq.0) then
-         eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
-     &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
-     &         +max(0d0,-d(213))
-         eblbus=eblinv+max(0d0,-(d(17)-d(216)+d(211)))
-     &         +max(0d0,-(d(216)+d(214)))
-     &         +max(0d0,-d(212))+max(0d0,-d(215))
-         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
-      endif
+      call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
+     &             eblnii,ptbus,ptsst)
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
      & d(21)+d(24)+d(19)+d(224)
-      ti=ti+busallow 
+      ti=ti+(d17+schede+busdis)
       if(lawyr.ne.2020) ti = ti + untax
 c  Keoughs & ira                                                                
 c  next 2 c lines is for heritage                                               
@@ -823,22 +784,6 @@ c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
-        ptbus=d(211)+d(214)+d(213)+d(17)
-c 199A(d)(3) applies the same percentage to SSTB profits and losses.
-        ptsst  =d(212)+d(215)
-c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
-c Split the 461(l) disallowance by loss before netting profits
-c or applying the SSTB percentage. Of the Schedule E losses in
-c eblinv, only the S corporation loss is in ptbus.
-        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
-        if(busdis.gt.0.and.sstloss.gt.0) then
-          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
-     &             +max(0d0,-d(211))+max(0d0,-d(214))
-          disfrac=busdis/(sstloss+otherloss+eblinv)
-          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
-          ptsst=ptsst+disfrac*sstloss
-          ptbus=ptbus+disfrac*otherloss
-        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
 c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0

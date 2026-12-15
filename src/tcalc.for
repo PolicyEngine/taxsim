@@ -1,4 +1,5 @@
 
+
       subroutine tcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),ds(255)
@@ -23,6 +24,7 @@ c The standard-deduction trial clears property tax and interest.
       call priorrebate(d,lawyr+int(extnd(79)),paid)
 
 c Optimal choice, default
+c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 
 c try compulsory itemize
          ds=d
@@ -30,7 +32,9 @@ c try compulsory itemize
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
-c try compulsory std
+         taxitm=citm(1)+citm(74)
+c Start with the standard deduction. State tax can make federal
+c itemization worthwhile on a later pass.
          ds=d
          ds(50:63)=0
          ds(65:66)=0
@@ -39,7 +43,6 @@ c try compulsory std
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
-         taxitm=citm(1)+citm(74)
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))

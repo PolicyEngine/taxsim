@@ -241,7 +241,8 @@ c Filing separately returns can't claim the marriage deduction.
 c So this federal deduction becomes an addition to the Montana AGI              
       if(law.ge.1983.and.law.le.1986.and.sep.eq.2) agi = agi+c(32)         
 c Capital Loss for filing separately                                            
-      if(law.ge.1984.and.sep.eq.2.and.c(5).lt.0.) then                     
+c Form 2 line 7 (2007 on) takes the federal gain or loss as reported
+      if(law.ge.1984.and.law.le.2006.and.sep.eq.2.and.c(5).lt.0.) then
         caplss = max(-1500.d0,c(5))                                        
         agi = agi + caplss
       endif                             

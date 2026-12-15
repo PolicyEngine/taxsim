@@ -1103,14 +1103,10 @@ c 2021 values of amax from mrh
      4 9275, 13807, 19500, 19500,
      5 9553, 14221, 20085, 20085/
 
-c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)            
-      data amax17/                                                              
-     1  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     2  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     3  30000.d0,30000.d0,30000.d0,30000.d0,
-     4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
-                                                                                
+c FTB 3514 earned income and federal AGI limits by year.
+      data amax17/4*30000d0,4*30000d0,4*30950d0,4*31950d0,
+     &            4*32900d0/
+
 c Form 540 Instructions for Renters Credit divide by 25000.
       data renta/             
      & 90896,98440,101492,104842,107988/
@@ -1424,21 +1420,22 @@ c Apply the 2021-22 childless restrictions after the worksheet.
          age=max(d(205),d(206))
          if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
       endif
-c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
-         if(d(210).gt.0.d0) then                     
-            excess=max(0d0,earned-yctca(2,law)) 
-            young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
-            if(disqy.ge.dylim(law)) young = 0.
-c FTB 3514 Step 8: CA earned income zero or less, no YCTC if wages
-c (line 23a) or the total net loss, Form 540 line 17 (line 23b),
-c exceed the limit
-            if(c(37).le.0d0.and.law.ge.2022) then
-               if(d(11).gt.yclim(law)) young=0
-               if(-c(2).gt.yclim(law)) young=0
-            endif
-         endif                                                                
-      endif                               
+c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
+      if(sep.eq.1.and.d(210).gt.0d0.and.
+     &   dnint(100d0*disqy).le.100d0*dylim(law).and.
+     &   dnint(100d0*c(2)).le.100d0*amax17(ieic,law).and.
+     &   earned.le.amax17(ieic,law)) then
+         if(earned.gt.0d0) then
+            excess=max(0d0,earned-yctca(2,law))
+            young=max(0d0,yctca(1,law)-yctca(3,law)*excess/100)
+         elseif(law.ge.2022) then
+c With nonpositive earnings, lines 23a and 23b also limit wages
+c and the net loss on Form 540 line 17.
+            if(d(11).le.yclim(law).and.
+     &         dnint(-100d0*agi).le.100d0*yclim(law))
+     &         young=yctca(1,law)
+         endif
+      endif
       ctc=young
 
 c Mental Health Services Tax 

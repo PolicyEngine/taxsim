@@ -10,6 +10,32 @@
       return 
       end
 
+      double precision function hhsepny(law,agi,ih,hhca)
+      implicit double precision(a-h,o-z)
+c NY Tax Law 606(b), IT-201 Table 3. Each separate return gets
+c half the Table 2 credit. The combined count includes both spouses.
+c Assume no income or additional dependents on the other return.
+      dimension hhca(2,9,2),extra(8)
+      data extra/4*15d0,2*10d0,2*5d0/
+      hagi=anint(100d0*agi)/100d0
+      if(law.ge.2012) hagi=anint(agi)
+      hhsepny=0d0
+      do i=1,8
+         if(hagi.le.hhca(1,i,2)) then
+            base=(hhca(2,i,2)+(min(ih,7)-1)*extra(i))/2
+            add=extra(i)/2
+c From 2012 Table 3 rounds the column and the increment for
+c each person over seven separately (notes 3 and 5).
+            if(law.ge.2012) then
+               base=anint(base)
+               add=anint(add)
+            endif
+            hhsepny=base+max(ih-7,0)*add
+            return
+         endif
+      enddo
+      end
+
       subroutine nyctc18(d,c,law,ctc)
       implicit double precision(a-h,o-z)
 
@@ -37,7 +63,9 @@ c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
       a2=anint(c(2))
-      a3=a3a(int(d(7)))
+c IT-213 Worksheet A uses $75,000 for single filers and $55,000
+c for married taxpayers filing separately.
+      a3=a3a(int(d(2)))
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return
@@ -342,10 +370,14 @@ c Filing Requirement
 C Credits, Non-Refundable
 
 C Household Credit
+      hcred=0d0
       if(d(105).eq.0) then
          if(m.eq.1) then 
             hcred=tablki(hhca(1,1,1),9,c(2),d)
-         elseif(m.eq.2.or.m.eq.3) then 
+         elseif(m.eq.4.and.x(4).eq.6) then
+c Status 66 retains its existing treatment.
+            hcred=hhsepny(law,c(2),2+int(d(8)),hhca)
+         elseif(m.eq.2.or.m.eq.3) then
             hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
             ih=d(7)+d(8)-1
             if(c(2).le.20000) then 
@@ -358,8 +390,6 @@ C Household Credit
                hcred=0
             endif
          endif
-      else
-         hcred=0
       endif
       gcred=min(hcred,taxbc)      
 
@@ -447,6 +477,7 @@ c factors, so no further multiplier is applied)
          expense=min(chcrlim,c(205),d(64))
       endif
       chcr = c(73)*expense*percen
+      if(mst.eq.6) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
@@ -454,31 +485,28 @@ c Empire State Child Tax Credit
       else
 c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
 c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
-          call nyctc(ctc,d,c,law,int(d(7)),agi)
+          call nyctc(ctc,d,c,law,mst,agi)
       endif
 
-c Inflation Refund 
-c https://cnycentral.com/news/local/ny-inflation-refund-checks-how-much-you-could-get
-      if(law.eq.2023) then
-         if(m.eq.2) then
-            if(agi.le.150000) then 
+c Tax Law 606(qqq): 2025 inflation refund based on the 2023 IT-201.
+c In payment year mode this record stands in for the 2023 return.
+      rebate=0d0
+      if((law.eq.2023.or.law.eq.2025).and.d(105).eq.0d0) then
+         rbagi=anint(agi)
+c x(4) retains surviving spouse status after conversion to HOH.
+         if(m.eq.2.or.x(4).eq.5d0) then
+            if(rbagi.le.150000d0) then
                rebate=400
-            elseif(agi.le.300000) then 
+            elseif(rbagi.le.300000d0) then
                rebate=300
-            else
-               rebate=0
             endif
          else
-            if(agi.le.75000) then 
+            if(rbagi.le.75000d0) then
                rebate=200
-            elseif(agi.le.150000) then 
+            elseif(rbagi.le.150000d0) then
                rebate=150
-            else
-               rebate=0
             endif
          endif
-      else
-         rebate=0
       endif
       rebate=rebatef(rebate,law,2023,2025)
       

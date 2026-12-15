@@ -91,7 +91,7 @@ c Standard Deduction
          stded = twn(std77(law,1)*agi,0.d0,d(7)*std77(law,2))
       else
          j=ifile(int(d(2)))
-         if(mst.eq.3) j=2
+         if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) j=2
          law2=min(law,2023)
          law2=law
          stdpos=std07(law2,1,j)/sep
@@ -147,7 +147,10 @@ c   tax based on withholding; don't count for credits
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
          chcr=c(53)
-         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(93)+c(59)+chcr))
+c 2009-2020 worksheet (2020 Form 1040 line 22): c(58) includes
+c the nonrefundable child and dependent care and child tax credits.
+         base=max(0d0,c(52)+c(70)-c(58))
+         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       endif
 
 c Child Tax credit, eic recomputed for 2020                  
@@ -169,12 +172,15 @@ c the greater of Part I and Part II (Act 2022-37).
 c Part I: line 22 tax plus NIIT, less EIC and the refundable child tax
 c credit. The 2021 child care credit is refundable (Schedule 3 line
 c 13g), so it is in neither line 22 nor lines 4a-4d.
-         part1=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)))
+c Line 22 is after nonrefundable credits, including other dependents.
+         part1=max(0d0,c(52)+c(70)-c(58)+c(173)+c(63)
+     &      -c(81)-c(59))
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
-         nkcc=int(min(d(207),2.0d0))
+         nkcc=min(2,numlt(13,d))
+         if(sep.eq.2) nkcc=0
          ccx20=min(d(64),3000d0*nkcc)
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
@@ -184,18 +190,21 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
          cc20=min(base,chr20*ccx20)
-c Line 3: 2020 child tax credit, $2,000 per child, reduced by $50 per
-c $1,000 (or fraction) of AGI over $400,000 joint, $200,000 otherwise
+c Line 3: the 2020 worksheet phases out the combined child and other
+c dependent credits. Only individual ages separate 17 from 16 in
+c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
          if(int(d(2)).eq.2) then
             ctcth=400000d0
          else
             ctcth=200000d0
          endif
-         ctc20=max(0d0,2000d0*d(208)
+         nctc20=numlt(17,d)
+         ctc20=max(0d0,2000d0*nctc20
+     &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
-         actc20=min(ctc20-ctcnr,1400d0*d(208),
+         actc20=min(ctc20-ctcnr,1400d0*nctc20,
      &      .15d0*max(0d0,c(37)-2500d0))
 c Line 8b: 2020 earned income credit
          call eiccr(d,2020,c(2),d(11),eic20,rtbs)
@@ -251,6 +260,16 @@ c deduction for solar energy credit; non-refundable
       taxbc=statax
       statax=max(0.0d0,statax-solcrd)
       credit = solcrd                                                           
+
+c Act 2023-511, sec. 2: refundable grocery tax rebate paid in 2023.
+c Assume a timely 2021 resident return and use this record's filing
+c and dependent status as proxies for 2021.
+      rebate=0d0
+      if(d(105).eq.0d0) then
+         rbamt=merge(300d0,150d0,mst.eq.2)
+         rebate=rebatef(rbamt,law,2021,2023)
+      endif
+      statax=statax-rebate
       return                                                                    
       end                                                                       
       double precision function alosslim(x,xlim)

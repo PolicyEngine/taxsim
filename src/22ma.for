@@ -201,23 +201,21 @@ c dependents are less than 12 y.o. or over 65 y.o.
       ch1 = 0.d0                                                                
       chcred = 0.d0                                                             
       depcrd = 0.d0                                                             
-c d(207) -- number of children eligible for the Child Care Credit            
 c d(209) -- number of dependents not eligible for EIC                        
 c d(203) -- number of children eligible for the EIC                          
 c d(8)   -- number of dependents                                             
-      ndep13 = int(min(d(207),2.0d0))                                        
+      ndep13 = min(2,nfedcare(d))
       d209 = max(d(209),d(8) - d(203))                                 
       ndep = int(min(d209+ndep13,2.d0))
       ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
-      if(ndep1165.gt.0.d0) then                                                     
+      if(ndep1165.gt.0.d0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
           if(law.eq.2001) ch=2400.*ndep13                                       
           if(law.ge.2002.and.law.le.2020) ch=3600.*ndep13                       
 c 2021 ch deduction is 0, but there is chcred                                   
           if(law.eq.2021) ch = 0.d0                                             
-          if(law.eq.1982) ch=min(ch,2000.*d(207))
-          if(sep.eq.2) ch = 0.d0                                                
+          if(law.eq.1982) ch=min(ch,2000.d0*ndep13)
 c dependent care expenses up to $4800 (2010+) for one child                     
           if(law.lt.2010) then                                                  
             ch1 = min(d(64),2400.d0*ndep13)                                  
@@ -669,7 +667,7 @@ c 2016+ State Earned Income Credit 23% of federal
 c Child and Family Credit (CFTC) (Replaces dependent care credit)
       chcr=0
       ctc=0
-      if(law.ge.2021) then 
+      if(law.ge.2021.and.sep.eq.1) then
         num=min(2,numlt(13,d))
         chcr=min(c(204),num*ctca(law))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
@@ -825,7 +823,12 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)+d(211)+d(213)+d(214)+d(212)+d(215) 
+c Form 1 line 7 uses Schedule E, including otherprop and scorp.
+c Option 89 folds pbusinc and pprofinc into otherprop (taxsim.for),
+c and they are counted here already, so take them out of Schedule E.
+      sche=c(8)
+      if(extnd(89).gt.0.and.extnd(86).eq.0) sche=sche-d(211)-d(212)
+      d17 = d(17)+d(211)+sche+d(214)+d(212)+d(215)
       d17=d17+c(226)
       b1inc=d(11)+d17+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)
@@ -1144,7 +1147,9 @@ c 2016+ State Earned Income Credit 23% of federal
 c line 45 in 2022 credit for child care and other dependent expenses
 c children under age13,or disapbled... Line 46 in 2022.
       numctc=numlt(13,d)
-      if(in(law,2021,2022)) then                                                      
+      if(sep.eq.2) then
+         ctc=0d0
+      elseif(in(law,2021,2022)) then
          chcr=min(min(2,numctc)*ctca(law),c(204))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
          ctc = min(2,numlt(12,d))*180.d0

@@ -13,20 +13,23 @@ cftp  character(len=64) arg
       character(len=16) vars(2,nx),dnames(nx)
       common/varsc/vars
       common/mrhc/mrh
-      common/ifip/ifip2irs(0:56)
       common/ssa/ficavars(31)
       common/state/t(25)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
       common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       common/nrecc/nrec
       common/notpufc/notpuf
       common/newshr/comnew(255)
       common/comold/d(255)
       common/dindiv/data(255)
       common/xcom/x(nx)
+      double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -55,8 +58,15 @@ c2     continue
       endif
       data(3) = 1.d0
       data(96) = -1.d0
-      mtr = 85
-      if(isexe) call begin(line,list,nuse,nx,vars,dnames)
+      if(isexe) then
+         call begin(line,list,nuse,nx,vars,dnames)
+c Use the parsed CSV header for the whole run, including rows with
+c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+         has6  = any(dnames(:nuse).eq.'dep6')
+         has13 = any(dnames(:nuse).eq.'dep13')
+         has17 = any(dnames(:nuse).eq.'dep17')
+         has18 = any(dnames(:nuse).eq.'dep18')
+      endif
       if(agevars.and.depvars) then 
          write(*,*)'TAXSIM: Do not specify age1... and depNN'
          write(*,*)'variables in the same Taxsim input csv'
@@ -64,6 +74,7 @@ c2     continue
          stop
       endif
 c      call getparm
+      run_extnd = extnd
 100   continue
 c If data is http web form, skip reading values
 c      if(x(1).lt.0)then
@@ -75,8 +86,10 @@ c      endif
       if(list(1).gt.0.and.isexe) then
         call getline(line,iend)
         if(iend) goto 999
-        x=0d0
-        read(line,*,end=998,err=993) (x(list(i)),i=1,nuse)
+        csvrow=0d0
+        read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
+c Keep the ignored column slot out of /xcom/.
+        x=csvrow(1:nx)
       endif
       data(255) = 1.
       data(100) = x(1)
@@ -166,14 +179,16 @@ c      data(206) = min(x(5),x(6))
       data(56)  = x(27)
       data(210) = x(37)
       if(agevars) then
+c Bound the table index only. check still rejects the original year.
+         iageyr=max(1960,min(last,lawyr))
          do 6 ii=43,52
             data(200+ii)=x(ii)
             if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)          data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(lawyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(lawyr)) data(203)=data(203)+1.d0
-              if(x(ii).lt.ctcage(lawyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(lawyr)) data(209)=data(209)+1.d0
+              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
+              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
+              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
+              if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
+              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -195,20 +210,30 @@ c drf april 2024
 c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
-          do ii=43,int(data(8)+42)
+c Only age1 through age10 have slots, even when depx is larger.
+          do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo
       endif
 
-c Head of Household
-      if(int(data(7)).eq.1.and.data(8).gt.0) data(2)=4d0
+c A married filer considered unmarried (7703(b)) supplies mstat=1.
+c Keep the existing surviving-spouse conversion before check.
+c Only input 6 with dependents changes. Where old separate-return
+c rules differ, keep childless calculations compatible (issue 145).
+      if(int(data(7)).eq.1.and.data(8).gt.0.and.x(4).ne.6)
+     &   data(2)=4d0
       data(213) = x(28)
       data(211) = x(29)
       data(212) = x(30)
       data(214) = x(31)
       data(215) = x(32)
-      if(x(39).gt.0) extnd(int(x(39)))=x(40)
-      if(x(41).gt.0) extnd(int(x(41)))=x(42)
+c Restore run defaults before applying this row's options, including
+c any settings that option 30 changed on the preceding row.
+      extnd = run_extnd
+      do ii=39,41,2
+         if(x(ii).gt.0.and.x(ii).lt.ubound(extnd,1)+1)
+     &      extnd(int(x(ii)))=x(ii+1)
+      enddo
 c uncomment this for production, include for mrh testing
       mrh=0
 c set up for comparison to PSL or TaxAct
@@ -225,13 +250,14 @@ c set up for comparison to PSL or TaxAct
       endif
 c      if(extnd(51).eq.3) data(4)=-3d0
       if(extnd(89).gt.0) then 
-        data(6) = 0.d0
         data(211) = x(3)
         data(212) = x(23)
         data(160) = 0.d0
         data(79)  = x(17) + data(211) + data(212)
       endif
       idtl = int(x(33))
+c Each row without mtr gets the default, 85 (wages)
+      mtr = 85
       if(x(34).ne.0) mtr = int(x(34))
       data(159) = data(11) + data(12)  + data(19)  + data(20)
      &          + data(82)  + data(91)  + data(41)
@@ -240,9 +266,15 @@ c      if(extnd(51).eq.3) data(4)=-3d0
      &            data(211) + data(213)  + data(214)
      &          + data(215) + data(212)) + data( 17) + data(79) 
      &          + max(data(68)+data(70),0.d0)
-      call check(lawyr,idtl,mtr,x,nx,data,vars)
+      call check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
 
-c FICA tax and rate
+c The preliminary federal result stands when tcalc skips a record.
+c Start without the preceding state or its tax deduction.
+c The state loop below assigns the requested state from x.
+      data(6) = 0.d0
+      data(50) = 0.d0
+
+c FICA tax
 
 c      do 111 i=1,31
 c        ficavars(i)=0.
@@ -253,16 +285,6 @@ c111   continue
       call sstax(data,comnew,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0
-      if(mtr.eq.85) then
-         ficar = comnew(148)
-      elseif(mtr.eq.86) then
-         ficar = comnew(149)
-      elseif(mtr.eq.11) then
-         ficar = comnew(150)
-      else
-         ficar = 0.
-      endif
-      ficar = ficar*100
 c -1 is a special state code meaning do all states
 
       if(x(3).eq.-1) then
@@ -271,8 +293,8 @@ c -1 is a special state code meaning do all states
       elseif(x(3).eq.-3.d0) then
          is=1
          if=10
-      elseif(x(3).eq.0d0.and.x(55).lt.56) then 
-         is=ifip2irs(int(x(55)))
+      elseif(x(3).eq.0d0) then
+         is=ifipsoi
          if=is
       else
          is=x(3)
@@ -280,6 +302,11 @@ c -1 is a special state code meaning do all states
       endif
       diff = .01d0
       if(extnd(52).ne.0d0) diff=extnd(52)
+c Pass 1 uses the requested increase for FICA in both output modes.
+c Verbose income rates and detail need a final +$1 pass if different.
+c Option 30 leaves only the base pass.
+      npass = int(extnd(54))
+      if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
       data85 = data(85)
       data86 = data(86)
@@ -320,24 +347,24 @@ c -1 is a special state code meaning do all states
          if(extnd(89).gt.0) sold=comnew(181)
          frate = 0.
          srate = 0.
-c         do 10 isgn=1,-1,-2
-c          do 10 isgn=1,int(extnd(54))
-          do 10 isgn=0,int(extnd(54))
+         ficar = 0.
+          do 10 isgn=0,npass
            if(mtr .ne.0) then 
-              if(idtl.eq.5) then
-                fdiff = isgn*1.d0
-              else
-                fdiff = isgn*diff
-              endif
+            fdiff = isgn*diff
+            if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
-               if(data11.ne.0) then
+c Only joint returns split the increase between two earners.
+               if(x(4).ne.2.d0) then
+                  data(85) = data85 + fdiff
+                  data(86) = data86
+               elseif(data11.ne.0) then
                   data(85) = data85 + fdiff*(data85/data11)
                   data(86) = data86 + fdiff*(data86/data11)
                else
-                  data(85) = fdiff/2.d0
-                  data(86) = fdiff/2.d0
+                  data(85) = data85 + fdiff/2.d0
+                  data(86) = data86 + fdiff/2.d0
                endif
             endif
             data(11) = data(85) + data(86)
@@ -354,15 +381,18 @@ c          do 10 isgn=1,int(extnd(54))
             s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-            if(fdiff.ne.0d0) then 
+            if(extnd(89).gt.0) snew=comnew(181)
+c sstax returns combined FICA in slot 75. d holds the base pass.
+            if(isgn.eq.1) then
+               ficar =100.d0*(comnew(75) - d(75))/fdiff
+            endif
+            if(isgn.eq.npass.and.fdiff.ne.0d0) then
                frate =100.d0*(fnew - fold)/fdiff
                srate =100.d0*(snew - sold)/fdiff
             endif
             ftan  = comnew(72)
-            if(abs(frate).lt.100.and.abs(srate).lt.25) goto 12
          endif
 10       continue
-12       continue
          srate = twn(srate,-99.d0,999.d0)
          frate = twn(frate,-99.d0,999.d0)
          if(isexe) then
@@ -385,10 +415,10 @@ c           return
       write(*,*)'TAXSIM:Insufficient values in record ' 
      & ,nrec+1
       if(i.ne.nuse)write(*,*)'TAXSIM: ',nuse,' items expected '
-     & ,'but',i,'were found. At or near record ',x(1)
+     & ,'but',i,'were found. At or near record ',csvrow(1)
       write(*,*) 'TAXSIM:Last good read was record ',data(100),
      & ' state ', data(6), ' for year ',data(101), 'nrec',nrec
-      write(*,*) (x(ii),ii=1,nuse)
+      write(*,*) (csvrow(ii),ii=1,nuse)
       endif
 993   write(*,*)'TAXSIM:Conversion error at record:',nrec+1
       write(*,*)'TAXSIM:Record:','"',trim(line),'"'
@@ -401,4 +431,3 @@ c           return
       endif
       call stop
       end
-

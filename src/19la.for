@@ -9,6 +9,52 @@
       return
       end
 
+c taxsim.for increments nrec once per return and state, before the
+c base calculation. Keep that filing decision for the marginal pass
+c so the rate increment cannot turn a nonfiler into a filer.
+      logical function la_nonfiler(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common/nrecc/nrec
+      integer, save :: lastrec=-1
+      logical, save :: exempt
+      logical la_base_nonfiler
+      if(nrec.ne.lastrec) then
+         exempt=la_base_nonfiler(d,c,law)
+         lastrec=nrec
+      endif
+      la_nonfiler=exempt
+      return
+      end
+
+c R.S. 47:101(A)(1) exempts federal nonfilers from Louisiana tax.
+c Apply IRS Pub. 501, Tables 1-2, to nonblind singles under 65 with
+c only wages and taxable interest. Other income can require filing.
+      logical function la_base_nonfiler(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      la_base_nonfiler=.false.
+      if(law.lt.2018.or.law.gt.2025) return
+      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
+      if(min(d(11),d(14)).lt.0d0) return
+      if(any(d(17:24).ne.0d0).or.any(d(211:216).ne.0d0)) return
+      if(any(d((/41,68,70,72,79,82,91/)).ne.0d0)) return
+c taxsim.for adds .001 to dividends even when none were received.
+      if(d(12).ne.0.001d0) return
+      gross=d(11)+d(14)
+c Use the federal standard deduction before forced itemization.
+c law87 saves it in zbrst. law24 applies the dependent cap to zbr.
+c Option 79 shifts the state law year but leaves d(101) federal.
+      threshold=c(177)
+      if(int(d(101)).ge.2024) threshold=c(3)
+      if(d(105).gt.0d0) then
+         la_base_nonfiler=gross.le.threshold
+      else
+         la_base_nonfiler=gross.lt.threshold
+      endif
+      return
+      end
+
       subroutine latax21(d,c,statax,law)
       implicit double precision (a-h,o-z)
       parameter(last=2025,las=1)
@@ -23,7 +69,7 @@
       namelist/la19b/agi,subtr,penexc,ftadd,ftadd1,ftadd2,taxinc
       namelist/la19a/exc,taxinc,
      & aa,ab,ac1,ac2,ac3,ad,ae,af,aft,ag,agt,ah,aht,taxbc,tax1,tax2,tax3
-      logical in
+      logical in,la_nonfiler
       dimension d(255),c(255)
       dimension xmpt(2021:last),xmpd(2021:last),xmpeld(2021:last)
       dimension tab21(2,3,2021:2024)
@@ -78,11 +124,6 @@ c Excess Itemized Deductions
          xitded=max(0d0,c(20)-zbrack(nfile,law)/sep)
       endif
 
-c Exemptions
-      exemp=xmpt(law)*d(7)+xmpd(law)*(d(8)+d(9))
-      if(int(d(2)).eq.4) exemp=exemp+4500d0
-
-
 c LA federal income tax deduction
       if(law.le.2021) then
          fedtax=c(52)+c(173)
@@ -128,7 +169,7 @@ c Tax Table Income Income
       else
          stded=12500
          if(mst.eq.2.or.mst.eq.4) stded=stded*2
-         taxinc=agi-stded
+         taxinc=max(0d0,agi-stded)
       endif
       if(int(extnd(30)).eq.119) write(*,la19b)
 
@@ -136,36 +177,39 @@ c Tax Table Tax from Form 540B Tax Computation Worksheet
 c https://www.revenue.louisiana.gov/taxforms/6935(11_02)F.pdf
 c From form IT-540b Non-Resident Tax
       if(law.le.2024) then
+c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
+c Apply the combined allowance against the lowest bracket.
+         units=max(1d0,d(7))
          aa=taxinc
-         ab=min(tab21(1,1,law)*d(7),aa)
-         if(d(2).eq.4) then
-            ac1=9000
-         else
-            ac1=4500*d(7)
-         endif
-         ac2=(d(8)+d(9))*1000
+         ab=min(tab21(1,1,law)*units,aa)
+         ac1=xmpt(law)*units
+         if(mst.eq.4) ac1=2*xmpt(law)
+         ac2=xmpd(law)*(d(8)+d(9))
          ac3=ac1+ac2
+         exemp=ac3
          ad=1
          ae=ac3*ad
          af=ab-ae
          aft=af*tab21(2,1,law)/100d0
          if(aa-ab.gt.0d0) then 
-            ag=min(aa-ab,(tab21(1,2,law)-tab21(1,1,law))*d(7))
+            ag=min(aa-ab,(tab21(1,2,law)-tab21(1,1,law))*units)
             agt=ag*tab21(2,2,law)/100d0
          else
             agt=0
          endif
-         if(aa-tab21(1,2,law)*d(7).gt.0d0) then 
-            ah=aa-tab21(1,2,law)*d(7)
+         if(aa-tab21(1,2,law)*units.gt.0d0) then
+            ah=aa-tab21(1,2,law)*units
             aht=ah*tab21(2,3,law)/100d0
          else
             aht=0
          endif
-         taxbc=aft+agt+aht
+         taxbc=max(0d0,aft+agt+aht)
          if(int(extnd(30)).eq.119) write(*,la19a)
       else
+         exemp=0d0
          taxbc=.03*taxinc
       endif
+      if(la_nonfiler(d,c,law)) taxbc=0d0
 
 c Nonrefundable Credits
       agip=max(c(2)-.02,0d0)
@@ -192,7 +236,8 @@ c Child Care
          earnmin=c(205) 
       endif
       if(law.eq.2021) then 
-         expense=min(d(64),8000*min(d(207),2d0))
+         expense=min(d(64),8000d0*min(2,numlt(13,d)))
+         if(mst.eq.6) expense=0
          if(c(2).le.25000) then 
             x8=.5
          else
@@ -203,8 +248,7 @@ c Child Care
          if(agip.le.25000d0) then 
             excess=max(0d0,agip-15000d0)
             frac=.35d0-.05d0*excess/10000d0
-            if(d(207).gt.0) then 
-               expense=min(d(64),3000d0*d(207))
+            if(numlt(13,d).gt.0) then
                expense=c(204)
                chcref=min(earnmin,.5d0*frac*expense)
             endif
@@ -258,7 +302,7 @@ c
      6bppamt,c162,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,c196,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
@@ -549,7 +593,9 @@ c SSB in agi
       ssagi = 0.                                                                
       pssa=0.                                                                   
       if (ssa.gt.0.) then                                                       
-         ymod = agi+d(41)+.5*ssa 
+c d(41) holds nontaxable transfers. They do not count as income
+c for the Social Security benefits worksheet under section 86.
+         ymod = agi+.5*ssa
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
          xlin9 = max(0.0d0,ymod-ssexcl)
          xlin11 = max(0.0d0,xlin9 -                                         
@@ -581,6 +627,7 @@ c Enhanced Deduction for Seniors
           excess=twn(agix-75000*d(7),0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
+          if(sepret.eq.2.and.d(8).gt.0) addsen=0
       else
           addsen=0 
       endif
@@ -694,8 +741,8 @@ c  Itemized Deductions
       if(int(d(4)).eq.-1) then
          taxin1=agi-deduc
          cded=1
-      elseif(int(d(4)).eq.-2) then 
-         taxy=agi-zbr
+      elseif(int(d(4)).eq.-2) then
+         taxin1=agi-zbr
          cded=0
       else
          if(excess.gt.0) then 
@@ -710,7 +757,8 @@ c  Itemized Deductions
                                                       
 c Pass-Through Deduction (QBI)
         ptbus=d(211)+d(214)+d(213)+d(17)
-        ptsst  =max(0.d0,d(212))+max(0.d0,d(215))
+c 199A(d)(3) applies the same percentage to SSTB profits and losses.
+        ptsst  =d(212)+d(215)
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxin1-ptstrt)
@@ -936,7 +984,11 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(mstat.eq.4) then 
+         if(sepret.eq.2.and.d(8).gt.0) then
+c Form 6251 Part III, same separate 15% limits as tax01.
+            if(lawyr.eq.2024) topbrk=291850d0
+            if(lawyr.eq.2025) topbrk=300000d0
+         elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 
             topbrk=topbrka(2,lawyr)
@@ -989,15 +1041,18 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,numlt(13,d))
+c Section 21(e)(2) requires a joint return for married filers.
+      if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))    
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
-c Form 2441 lines 4-5: a loss from self-employment reduces earned income
-         seh=d(17)+d(211)+d(212)
+c Form 2441 lines 4-5 count each spouse's own self-employment loss.
+c d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
@@ -1050,6 +1105,14 @@ c    EARNED INCOME TAX CREDIT
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c An age-ineligible filer gets no credit, so no phase-in or phase-out
+c rate either, as for eiccr's other tests (peic and reic share
+c storage with c(117) and c(118)). eicme keeps the pre-age credit
+c for the states that waive the age test.
+      if(eicf.eq.0d0) then
+         peic=0d0
+         reic=0d0
+      endif
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          
 c      children under 17 are imputed based on figures from the SOI and          
@@ -1074,14 +1137,13 @@ c Phase-out indicator for Child Tax Credit
       precrd = 0.                                                               
       famcr = 0.                                                                
       xlin10 = max(0.0d0,taxbca-chcr-elder)                              
-      ideps = numlt(17,d)                                                     
-      ideps=d(208) 
+      ideps=nfedctc(d)
       chcmax=chmax(lawyr)                                                  
 
 c Form 8812
       x1=agi
       x3=x1
-      x4=numlt(17,d)
+      x4=ideps
       x5=x4*chcmax
       precrd=x5
       x7=500*(d(8)-x4)
@@ -1108,7 +1170,7 @@ c line 2 adds Schedule 3 line 2 (child care) and 6d (elderly);
 c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
-         xb2=numlt(17,d)*1700
+         xb2=x4*1700
          xb3=earny
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)
@@ -1385,7 +1447,9 @@ c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
      &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
         if(d(6).eq.12.d0) 
      &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-        hagi = agi+d(91)-ssagi+d(41)+d(221)
+c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
+c generic transfers (d(41)).
+        hagi = agi+d(91)-ssagi+d(221)
         perc = 100*hagi/fedpov
         if(perc.gt.300.d0.and.perc.lt.400) then
           figure = .095d0

@@ -1,9 +1,9 @@
-      subroutine wvtax77(d,c,statax,law)                                  
+      subroutine wvtax77(d,c,statax,law,flate)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      logical in,aged
+      logical in
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -244,8 +244,11 @@ c Exemptions
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi-exemp-deduc) 
 
-c Low Income Earned Income Exclusion - NEW in 1997                              
-      if(law.ge.1997.and.c(2).le.10000.d0/sep)                             
+c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+      if(law.ge.1997.and.exclagi.le.10000.d0/sep)
      &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
 c State Tax Calculation                                                         
       taxy = taxinc                                                             
@@ -332,39 +335,49 @@ c Family Tax Credit is a new credit in 2007
          statax = max(0.d0,statax - famcrd-chcr)
       endif
 
-c 2008+  Homestead Excess Property tax credit (refundable)                      
-      if(law.ge.2008) then                                                      
-         xlin4 = max(0d0,c(2) + d(91) - c(79))                               
+c Homestead excess property tax credit income limit
+      if(law.ge.2008) then
          pagi = pbase(law)+d(8)*pdep(law)                                     
          if(mst.eq.2) pagi = pagi + pdep(law)                                    
-         if(c(2).lt.pagi) then                                                   
-            pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
-            aged=d(9).gt.0.or.d(205).ge.65.or.d(206).ge.65
-            if(aged.and.pcred.gt.0) then
-               agilim=1.5*povertf(law,int(c(68)-1))
-               if(agi.le.agilim) then
-c                  pcred=pcred+min(pcred,300d0)
-               endif
-            endif
-         endif
+         if(c(2).lt.pagi) pcred=wvhomestead(d,c,statax,law,flate)
+c Senior citizens refundable credit can't be modeled without more info.
       endif                                                                     
       statax = statax - pcred                         
       credit = credit + famcrd + pcred                                          
       return                                                                    
       end                                                                       
       
-      subroutine wvtax(d,c,statax,law)
+      subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       if(law.le.2021) then
-         call wvtax77(d,c,statax,law)
+         call wvtax77(d,c,statax,law,flate)
       else
-         call wvtax22(d,c,statax,law)
+         call wvtax22(d,c,statax,law,flate)
       endif
       return
       end
 
-      subroutine wvtax22(d,c,statax,law)                                  
+      double precision function wvhomestead(d,c,statax,law,flate)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/data51/d51
+c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
+c Test in reported cents after undoing statax's deflation. The
+c $0.001 added to dividends can otherwise create sub-cent AMT.
+      wvhomestead=0d0
+      if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
+c Use the payment saved before tcalc clears itemized deductions.
+      xlin4=max(0d0,c(2)+d(91)-c(79))
+      wvhomestead=min(1000d0,max(0d0,d51/flate-.04d0*xlin4))
+c Section 11-21-23(b) bars refunds below $10. Keep the part
+c offsetting tax after other credits, even if it is under $10.
+      refund=(wvhomestead-statax)*flate
+      if(dnint(refund*100d0).lt.1000d0)
+     &   wvhomestead=min(wvhomestead,statax)
+      end
+
+      subroutine wvtax22(d,c,statax,law,flate)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
@@ -479,14 +492,17 @@ c Exemptions
 c Taxable Income         
       taxinc = max(0.0d0,agi-exemp) 
 
-c Low Income Earned Income Exclusion 
-      if(c(2).le.10000.d0/sep) then                             
+c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+      if(exclagi.le.10000.d0/sep) then
          taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
       endif
 
 c State Tax Calculation (tab() is for married-separate)
       kfac=2
-      if(d(2).eq.3) then kfac=1                                                         
+      if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) kfac=1
       taxy=taxinc/kfac
       call look(tab(1,1,law),taxy,5,n,stat,1d0,1d0,rt,d)
       statax=stat*kfac
@@ -525,13 +541,10 @@ c Family Tax Credit is a new credit in 2007
       endif
       statax = max(0.d0,statax - famcrd-chcr)
          
-c Homestead Excess Property tax credit (refundable)                      
-      xlin4 = max(0d0,c(2) + d(91) - c(79))                               
+c Homestead excess property tax credit income limit
       pagi = pbase(law)+d(8)*pdep(law)                                     
       if(mst.eq.2) pagi = pagi + pdep(law)                                    
-      if(c(2).lt.pagi) then                                                   
-         pcred=min(1000.0d0,max(0.0d0,d(51)-.04*xlin4))                   
-      endif
+      if(c(2).lt.pagi) pcred=wvhomestead(d,c,statax,law,flate)
 
 c Senior citizens refundable credit can't be modeled without more info      
       if(.false..and.d(9).gt.0d0.and.pcred.gt.0) then 

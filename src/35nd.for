@@ -8,7 +8,6 @@ c 2024 guessed at crmax,earmax,timax,ded
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common/taxpar/dum(3),zbrack(7)                                            
       common/times/zitem,ptax,txrate,h                                          
       dimension d(255),c(255)                                           
       dimension tab77(2,7), tab79(2,6), tab83(2,8), tab87(2,8)                  
@@ -361,6 +360,7 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
+            if(mst.eq.6.and.d(8).gt.0) m=3
             call look(tab23(1,1,m),taxinc,3,n,statax,
      &           aif23(law)/aif23(2023),0d0,rt,d)
         endif

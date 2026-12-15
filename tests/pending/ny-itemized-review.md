@@ -52,3 +52,19 @@ Both option slots are used. This projection is separate from the
   Medical expense above the [7.5% floor](https://www.irs.gov/pub/irs-prior/f1040sa--2017.pdf)
   is protected. After both NY reductions $22,500 × 0.625 leaves
   $14,062.50. Apply 6.85% to the gain over $8,000 on a $60,000 probe.
+
+## Include both pre-2018 phase reductions
+
+[2012 IT-201-I, Worksheet 4](https://www.tax.ny.gov/pdf/2012/inc/it201i_2012.pdf#page=40)
+and [2017 IT-201-I, Worksheet 4](https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=41)
+require “Add lines 3 and 4”. At $500,000 NY AGI the reductions total
+37.5% of the deduction after subtractions. On 500006, New York law is
+2017 and the federal year is 2018. Apply the reductions to the full
+$70,000 including property, even though the federal deduction is capped.
+The old $50,000 base times 87.5% yielded the same $43,750 by coincidence.
+
+| ID | v35 | v36 | v17 | Federal tax | NY tax | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| 500005 | 62,500.00 | 437,500.00 | 100,000.00 | 125,300.00 | 29,968.75 | 155,268.75 |
+| 500006 | 43,750.00 | 456,250.00 | 50,000.00 | 133,189.50 | 31,253.13 | 164,442.63 |
+| 500018 | 75,000.00 | 400,000.00 | 100,000.00 | 118,300.00 | 27,400.00 | 145,700.00 |

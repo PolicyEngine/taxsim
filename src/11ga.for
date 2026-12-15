@@ -88,7 +88,7 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,law,agi,4000d0,
+         call ga_retirement(d,c,1d0,4000d0,
      &                      x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
@@ -239,18 +239,21 @@ c Low-Income Credit does not exist 1987-1991
       return                                                                    
       end                                                                       
 
-      subroutine ga_retirement(input,c,law,agi,rtmxern,
+      subroutine ga_retirement(input,c,flate,rtmxern,
      &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision input(255),losst,losss,losse
+      double precision input(255),losst,losss,losse,loss21
       dimension d(255),c(255)
+c Statax projects d(17), wages and federal results to state law
+c dollars. Use the same dollars for the business and spouse shares.
+      d=input
+      d(211:216)=d(211:216)/flate
 c Match option 49's federal income without changing eligibility.
 c AGI uses the totals in d(11) and d(17). Omitting an ownership
 c share alone leaves the corresponding total intact.
-      d=input
       i=int(extnd(49))
       select case(i)
       case(11)
@@ -258,7 +261,7 @@ c share alone leaves the corresponding total intact.
       case(17)
          d(17)=0d0
          d(216)=0d0
-      case(12,14,20,23,72,74:79,211:215)
+      case(12,14,20,21,23,72,74:79,211:215)
          d(i)=0d0
       end select
 c Net each person's wages and business income before the earned
@@ -272,23 +275,29 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
 c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
-c Georgia AGI starts from federal AGI, which adds back the excess
-c business loss (Form 461 line 16). Spread that addback over the
-c losses it disallowed.
-      excess=c(226)
-c Allocate the disallowance by loss before netting profits, as
-c for Form 8960. Include only the rental loss allowed on Form 8582.
-      if(excess.gt.0d0) then
-         losst=max(0d0,-selft-d(211))+max(0d0,-d(212))
-         losss=max(0d0,-selfs-d(214))+max(0d0,-d(215))
+      if(c(226).gt.0d0) then
+c Mirror the federal Form 461 loss set in law87 and law24.
+c Option 79 leaves the federal year in d(101). Rental losses
+c enter Schedule E after Form 461. Option 86 supplies only a total.
          losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
-     &         +max(0d0,-c(151))
          if(extnd(86).gt.0) losse=max(0d0,-c(8))
-         total=losst+losss+losse
+         if(d(101).lt.2024) then
+            losst=max(0d0,-selft-d(211))+max(0d0,-d(212))
+            losss=max(0d0,-selfs-d(214))+max(0d0,-d(215))
+            loss21=0d0
+         else
+            losst=max(0d0,-selft)
+            losss=max(0d0,-selfs)
+            loss21=max(0d0,-d(21))
+         endif
+c Prorate line 16 by gross loss, up to each loss. Input 21 and
+c its share are outside the retirement worksheet.
+         total=losst+losss+losse+loss21
          if(total.gt.0d0) then
-            earnedt=earnedt+excess*losst/total
-            earneds=earneds+excess*losss/total
-            shared=shared+excess*losse/total
+            share=min(1d0,c(226)/total)
+            earnedt=earnedt+share*losst
+            earneds=earneds+share*losss
+            shared=shared+share*losse
          endif
       endif
 c Treat unallocated investments as jointly held.
@@ -352,7 +361,7 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,law,agi,rtmxern,
+      call ga_retirement(d,c,flate,rtmxern,
      &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s

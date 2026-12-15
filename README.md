@@ -230,9 +230,11 @@ option, the minor when we add an optional column, option, year or state,
 and the patch when we correct a calculation. The two date tags,
 `v2026.12.06` and `v2026.12.08`, predate versioning.
 
-`tools/version.py` reads the fragments added since the last release tag
-and gives the next version; with none added since, it gives none. A
-release's fragments stay at HEAD as they were. We release from one line
+`tools/version.py` reads the fragments added since the last release, the
+highest `vX.Y.Z` tag on an earlier commit in the history, and gives the
+next version; with none added since, it gives none. A tag on the commit
+itself doesn't count, so on a commit just tagged it gives that tag's
+version again. A release's fragments stay at HEAD as they were. We release from one line
 and tag releases on main after merging. To bring in a fix from a release
 on another branch, cherry-pick it with a fragment of its own: the script
 fails on a commit whose history holds a release that the last release
@@ -245,10 +247,11 @@ to the run summary and to the `version` artifact: `version.json`,
 fragment, a tag or a case file breaks the rules here or in
 [changelog.d/README.md](changelog.d/README.md). A case file must be
 rectangular CSV with a `taxsimid` column, no empty lines, and quotes
-only in quoted fields. On a pull request,
-the job then checks for a new fragment, so a pull request that needs one,
-or that removes or renames an unreleased fragment, gets the artifact and
-then fails. [tests/test_version.py](tests/test_version.py) holds the
+only in quoted fields. On a pull request into main, the job then checks
+for a new fragment, so a pull request that needs one, or that removes or
+renames an unreleased fragment, gets the artifact and then fails. A pull
+request into another branch skips that check; the branch needs its
+fragments when it merges into main. [tests/test_version.py](tests/test_version.py) holds the
 cases.
 
 For the notes, `tools/version.py` compares `tests/expected` with the last
@@ -265,7 +268,7 @@ blank for a taxsimid on one row. The notes escape unusual characters in
 case file names, so two such names can read alike there;
 `moved-rows.csv` keeps the exact names.
 
-We tag a release with `v` and the version the fragments give, or a
+We tag a release with a lower-case `v` and the version the fragments give, or a
 pre-release of it in lower case such as `v1.0.0-rc.1`, in at most 32
 characters after the `v`. Major versions stay below 1000, since
 `tools/version.py` reads `v1000` and up as date tags. CI rejects any
@@ -273,6 +276,8 @@ other `v` tag, including one with a slash, and publishes no Release for
 it. Just before it publishes, the release job checks that the tag still
 names the commit CI built, and marks the Release as Latest only if no
 stable tag is higher, so rerunning an older release leaves Latest alone.
+Release jobs run one at a time across tags, in the order they start
+waiting.
 A tag moved after that check can still get a Release on another commit,
 and a tag deleted then is created again at the commit CI built; a tag
 ruleset that blocks updates and deletions of `v` tags would stop both.
@@ -309,7 +314,9 @@ otherwise. It takes the commit from the checkout's HEAD, whatever
 files it compiles, and itself, with HEAD's copies byte for byte,
 ignoring carriage returns (a Windows checkout's line endings). When they
 differ, or a source isn't HEAD's, it adds `-dirty` and writes release
-`none`. The label tells builds apart; it trusts the checkout's git
+`none`. Each build joins, labels and compiles the sources in a folder of
+its own and then leaves the labelled source at `build/taxsim.f`, so two
+builds at once in one checkout don't swap sources. The label tells builds apart; it trusts the checkout's git
 repository and isn't a signature.
 [tests/test_build_tools.py](tests/test_build_tools.py) holds the cases.
 When it runs outside the top of a git checkout, as in a copy extracted

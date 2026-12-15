@@ -12,7 +12,10 @@
 # none. The commit is this checkout's HEAD, or unknown when this tree
 # is not the top of a git checkout (a copy extracted from an archive,
 # say). If src/*.for or this script differs from HEAD's copy, the
-# commit gains -dirty and the release is none.
+# commit gains -dirty and the release is none. Each build joins, labels
+# and compiles the sources in a folder of its own, then leaves the
+# labelled source at build/taxsim.f, so builds running at once in one
+# checkout can't swap sources.
 #
 # same_as_head JOINED FILE... succeeds if the FILEs are $commit's
 # src/*.for, each a regular file there, JOINED (the FILEs as the build
@@ -67,10 +70,13 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
 GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
 export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
+work=$(mktemp -d build/taxsim.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+source=$work/taxsim.f
 # The sources, listed once: the build compiles them joined, and the label
 # reads the same joined bytes.
 set -- src/*.for
-cat -- "$@" > build/taxsim.f
+cat -- "$@" > "$source"
 release=${TAXSIM_RELEASE:-none}
 case "$release" in
   *[!0-9A-Za-z.-]*)
@@ -88,7 +94,7 @@ if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
 fi
 # The joined sources, and this script, against HEAD's copies; git status
 # can miss a change (assume-unchanged, say).
-if [ "$commit" != unknown ] && ! same_as_head build/taxsim.f "$@"; then
+if [ "$commit" != unknown ] && ! same_as_head "$source" "$@"; then
   release=none
   dirty=-dirty
 fi
@@ -102,19 +108,23 @@ fi
 # A checkout with CRLF line endings keeps them; match either ending.
 cr=$(printf '\r')
 for name in ver cmt; do
-  if [ "$(grep -c "^      $name='unknown'$cr\{0,1\}\$" build/taxsim.f)" != 1 ]; then
-    echo "build/taxsim.f needs exactly one line \"      $name='unknown'\" (src/bldver.for)" >&2
+  if [ "$(grep -c "^      $name='unknown'$cr\{0,1\}\$" "$source")" != 1 ]; then
+    echo "src/*.for needs exactly one line \"      $name='unknown'\" (src/bldver.for)" >&2
     exit 1
   fi
 done
 sed -e "s/^      ver='unknown'\($cr\{0,1\}\)\$/      ver='$release'\1/" \
     -e "s/^      cmt='unknown'\($cr\{0,1\}\)\$/      cmt='$commit'\1/" \
-    build/taxsim.f > build/taxsim.f.new
-mv build/taxsim.f.new build/taxsim.f
+    "$source" > "$work/labelled.f"
+mv "$work/labelled.f" "$source"
+# Leave the labelled source for later steps (the bounds build,
+# tools/uninit_check.sh); a rename within build/ replaces it whole.
+cp "$source" "$work/published.f"
+mv -f "$work/published.f" build/taxsim.f
 FC=${FC:-gfortran}
 case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "$out"
+$FC ${FFLAGS:--O0 -w $static} "$source" -o "$out"
 echo "built $out (release $release, commit $commit)"

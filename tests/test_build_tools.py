@@ -107,11 +107,11 @@ class BuildScriptTest(unittest.TestCase):
              "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false",
              *args], check=True, capture_output=True, text=True).stdout.strip()
 
-    def build(self, tree=None, release=None, env=None):
+    def build(self, tree=None, release=None, env=None, fc="true"):
         env = dict({key: value for key, value in os.environ.items()
                     if not key.startswith("GIT_") and key != "TAXSIM_RELEASE"},
                    **(env or {}))
-        env["FC"] = "true"
+        env["FC"] = fc
         if release is not None:
             env["TAXSIM_RELEASE"] = release
         tree = tree or self.tree
@@ -310,6 +310,40 @@ class BuildScriptTest(unittest.TestCase):
         self.assertFalse((shim / "restore").exists())
         self.assertIn(b"x = 2", source)
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_each_build_compiles_its_own_labelled_source(self):
+        (self.tree / "src/x.for").write_text("      x = 1\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        # A compiler that, as another build in this checkout would, rewrites
+        # build/taxsim.f, then keeps a copy of the source it was given.
+        stub = self.tree.parent / f"{self.tree.name}-fc"
+        self.addCleanup(lambda: stub.unlink(missing_ok=True))
+        given = self.tree.parent / f"{self.tree.name}-given.f"
+        self.addCleanup(lambda: given.unlink(missing_ok=True))
+        stub.write_text(
+            "#!/bin/sh\n"
+            f"printf 'c another build\\n' > \"{self.tree}/build/taxsim.f\"\n"
+            f'for arg do case $arg in *.f) cp "$arg" "{given}" ;; esac; done\n')
+        stub.chmod(0o755)
+        result, source = self.build(release="1.0.0", fc=str(stub))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(source, b"c another build\n")
+        compiled = given.read_bytes()
+        self.assertIn(b"      x = 1\n", compiled)
+        self.assertIn(f"      cmt='{head}'\n".encode(), compiled)
+        self.assertIn(b"      ver='1.0.0'\n", compiled)
+        # The build leaves only build/taxsim.f, whether it succeeds or fails.
+        self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
+                         ["taxsim.f"])
+        (self.tree / "src/bldver.for").write_text("c no version lines\n")
+        result, _ = self.build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("needs exactly one line", result.stderr)
+        self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
+                         ["taxsim.f"])
 
     def test_a_deleted_source_or_changed_script_marks_the_commit(self):
         (self.tree / "src/extra.for").write_text("c extra\n")

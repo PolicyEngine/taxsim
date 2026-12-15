@@ -307,17 +307,27 @@ class VersionTest(unittest.TestCase):
         self.commit({"changelog.d/a.added.md": line + "\n"})
         _, notes, _ = self.notes()
         self.assertIn(f"- {line}\n", notes)
+        # Spaces around the line go, and so do a CRLF ending and blank lines
+        # after it; no-break spaces at either end stay.
+        for written, shown in ((f"  {line} \r\n\r\n", line),
+                               (f"\u00a0{line}\u202f", f"\u00a0{line}\u202f")):
+            (self.repo / "changelog.d/a.added.md").write_text(written, newline="")
+            self.commit({})
+            _, notes, _ = self.notes()
+            self.assertIn(f"- {shown}\n", notes)
 
     def test_fragments_hold_text_only(self):
         for text in (b"Fix \xff.\n", b"Fix\x07 a.\n", "Fix \u202ea.\n".encode(),
-                     "Fix\u200b a.\n".encode()):
+                     "Fix\u200b a.\n".encode(), b"\tFix the rate.\t\n",
+                     b"Fix the rate.\x1c\n", b"Fix\r the rate.\n",
+                     "Fix\u2028the rate.\n".encode(), "Fix the rate.\u2029".encode()):
             (self.repo / "changelog.d").mkdir(exist_ok=True)
             (self.repo / "changelog.d/a.fixed.md").write_bytes(text)
             self.commit({})
             result = self.run_script("notes")
             self.assertNotEqual(result.returncode, 0, text)
-            self.assertIn("without control or invisible format characters",
-                          result.stderr)
+            self.assertIn("without tabs or other control, invisible format or "
+                          "line-separator characters", result.stderr)
 
     def test_long_notes_fail(self):
         self.commit({"changelog.d/a.fixed.md": "x" * 119_000 + "\n"})
@@ -333,6 +343,7 @@ class VersionTest(unittest.TestCase):
                 ("state,year,fiitax\n9,2024,100\n", "the header has no taxsimid"),
                 (HEADER + '1.,2024,0,10"0.00,0,0\n', "line 2: quote each field"),
                 (HEADER + "\r\n2.,2024,0,1,0,0\r\n", "line 2: an empty line"),
+                ("\r\n" + HEADER + "2.,2024,0,1,0,0\n", "line 1: an empty line"),
                 (HEADER + '1.,2024,0,"10""0",0,0\n2.,"20\n24",0,1,0,0\n', None)):
             self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
                          "tests/expected/case.csv": text})

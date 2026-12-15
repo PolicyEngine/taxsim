@@ -47,15 +47,22 @@ jobs:
           FC: gfortran
           MACOSX_DEPLOYMENT_TARGET: '11.0'
           FFLAGS: ${{ matrix.flags }}
-          # Only a v tag is a release; a manual run on another tag isn't.
-          TAXSIM_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        # Only a lower-case v tag is a release; a manual run on another tag
+        # isn't. The shell matches case, which startsWith() doesn't.
         run: |
-          export TAXSIM_RELEASE="${TAXSIM_RELEASE#v}"
+          case "$GITHUB_REF" in
+            refs/tags/v*) TAXSIM_RELEASE=${GITHUB_REF_NAME#v} ;;
+            *) TAXSIM_RELEASE= ;;
+          esac
+          export TAXSIM_RELEASE
           tools/build.sh build/${{ matrix.name }}
       - name: Check the version probe and build stamp
-        env:
-          RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'none' }}
-        run: tools/check_build.sh build/${{ matrix.name }} "${RELEASE#v}" "$GITHUB_SHA"
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) release=${GITHUB_REF_NAME#v} ;;
+            *) release=none ;;
+          esac
+          tools/check_build.sh build/${{ matrix.name }} "$release" "$GITHUB_SHA"
       - name: Test (Linux is the reference platform)
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/run.py build/${{ matrix.name }}
@@ -102,6 +109,8 @@ jobs:
 
   version:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.notes.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,30 +119,40 @@ jobs:
         run: |
           python3 -B tests/test_version.py
           python3 -B tests/test_build_tools.py
-      # On a tag, notes --tag first checks the tag is the computed version.
+      # On a v tag, notes --tag first checks the tag is the computed
+      # version, and the release job publishes only for that tag.
       - name: Compute the next version and its Release notes
-        env:
-          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        id: notes
         run: |
-          python3 -B tools/version.py notes ${TAG:+--tag "$TAG"} --out build/version
+          case "$GITHUB_REF" in
+            refs/tags/v*) tag=$GITHUB_REF_NAME ;;
+            *) tag= ;;
+          esac
+          python3 -B tools/version.py notes ${tag:+--tag "$tag"} --out build/version
           cat build/version/release-notes.md >> "$GITHUB_STEP_SUMMARY"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: version
           path: build/version
           if-no-files-found: error
+      # We release from main, so a pull request into main needs a fragment;
+      # one into another branch needs it when that branch merges into main.
       - name: Check this pull request's changelog fragment
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.base_ref == github.event.repository.default_branch
         run: python3 -B tools/version.py check HEAD^1
 
   release:
     needs: [build, bounds, version]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
-    # One release run per tag at a time; a later push of the same tag waits.
+    # One release job at a time, across all tags, each waiting its turn, so
+    # each decides Latest after the releases before it have finished.
     concurrency:
-      group: release-${{ github.ref }}
-      cancel-in-progress: false
+      group: taxsim-release
+      queue: max
     permissions:
       contents: write
     steps:

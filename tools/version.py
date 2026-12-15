@@ -59,6 +59,9 @@ IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
+# Characters a fragment can't hold: controls (tabs and line breaks among
+# them), invisible formatting, undecodable bytes, and line separators.
+ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
 DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
@@ -154,17 +157,19 @@ def read_fragment(path, mode):
             f"{', '.join(TYPES)}")
     if mode not in REGULAR:
         raise VersionError(f"{path}: make it a regular file, not a link or a submodule")
-    lines = [line.strip() for line in git("show", f"HEAD:{path}").splitlines()
-             if line.strip()]
-    if len(lines) != 1:
+    # The line as written, less its line ending (LF or CRLF) and any blank
+    # lines after it. We check the characters before trimming spaces, so
+    # the notes give the line as written.
+    line = re.sub(r"(\r?\n)+\Z", "", git("show", f"HEAD:{path}"))
+    if "\n" in line or not line.strip():
         raise VersionError(f"{path}: write one line saying what changed")
-    odd = sorted({char for char in lines[0]
-                  if unicodedata.category(char) in ("Cc", "Cf", "Cs")})
+    odd = sorted({char for char in line if unicodedata.category(char) in ODD})
     if odd:
         raise VersionError(
-            f"{path}: write it in UTF-8 without control or invisible format "
-            f"characters (found {', '.join(ascii(char) for char in odd)})")
-    return {"path": path, "type": match.group(2), "text": lines[0]}
+            f"{path}: write it in UTF-8 without tabs or other control, "
+            f"invisible format or line-separator characters "
+            f"(found {', '.join(ascii(char) for char in odd)})")
+    return {"path": path, "type": match.group(2), "text": line.strip(" ")}
 
 
 def head_fragments():
@@ -360,8 +365,11 @@ def read_rows(ref, path):
     try:
         # The last column is named after the build stamp, which changes
         # whenever Dan's stamp does; compare it under one name.
+        first = next(reader, None)
+        if first == []:
+            raise VersionError(f"{path} at {ref}, line 1: an empty line")
         header = ["stamp" if STAMP.fullmatch(name.strip()) else name.strip()
-                  for name in next(reader, [])]
+                  for name in first or []]
         repeated = sorted(name for name, n in Counter(header).items() if n > 1)
         if repeated:
             raise VersionError(

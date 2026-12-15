@@ -1079,11 +1079,16 @@ def score(path, new):
 # The helper owns the directory. Even os._exit() or SIGKILL in the runner
 # closes the pipe, letting the helper clean up the unpublished or old set.
 STAGING_HELPER = """
+import shutil
 import sys
-from tempfile import TemporaryDirectory
-with TemporaryDirectory(dir=sys.argv[1]) as tmp:
+from tempfile import mkdtemp
+tmp = mkdtemp(dir=sys.argv[1])
+try:
     print(tmp, flush=True)
     sys.stdin.read()
+finally:
+    # TemporaryDirectory can chmod shared files when unlink fails.
+    shutil.rmtree(tmp)
 """
 
 
@@ -1105,6 +1110,11 @@ def exchange(left, right):
 
 def update_snapshots(pending):
     expected = TESTS / "expected"
+    # After the swap we must be able to remove the old tree without changing
+    # its permissions. A read-only file is fine in a writable directory.
+    for directory, _, _ in os.walk(expected):
+        if not os.stat(directory).st_mode & 0o222 or not os.access(directory, os.W_OK):
+            raise PermissionError(f"Read-only snapshot directory: {directory}")
     with subprocess.Popen([sys.executable, "-c", STAGING_HELPER, str(TESTS)],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True, start_new_session=True) as helper:
@@ -1114,8 +1124,7 @@ def update_snapshots(pending):
         tmp = Path(name)
         staged = tmp / "expected"
         if expected.exists():
-            # Only replace links in the private copy. Never write through them.
-            shutil.copytree(expected, staged, symlinks=True, copy_function=os.link)
+            shutil.copytree(expected, staged, symlinks=True)
         else:
             staged.mkdir()
         for path, out in pending.items():

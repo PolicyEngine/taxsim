@@ -289,6 +289,38 @@ Path.{method} = fail_second
                 self.assertIn(f"injected {method} failure", result.stderr)
                 self.check_pair(10)
 
+    def test_read_only_snapshots_keep_their_contents_and_modes(self):
+        expected = self.snapshot.parent
+        other = expected / "other"
+        other.write_text("keep")
+        self.snapshot.chmod(0o444)
+        other.chmod(0o644)
+        before = {p: (p.read_bytes(), p.stat().st_mode) for p in expected.iterdir()}
+        expected.chmod(0o555)
+        self.addCleanup(expected.chmod, 0o755)
+        exe = self.executable(f"sys.stdout.write({(HEADER + row(tax=20))!r})")
+        result = self.invoke(self.runner, exe, "--update")
+        self.assertEqual(result.returncode, 1, result)
+        self.assertEqual(expected.stat().st_mode & 0o777, 0o555)
+        self.assertEqual({p: (p.read_bytes(), p.stat().st_mode) for p in expected.iterdir()},
+                         before)
+
+    def test_cleanup_does_not_chmod_outside_hard_links(self):
+        outside = self.root / "outside"
+        outside.write_text("keep")
+        outside.chmod(0o644)
+        child = self.snapshot.parent / "readonly"
+        child.mkdir()
+        os.link(outside, child / "copy")
+        child.chmod(0o555)
+        self.addCleanup(child.chmod, 0o755)
+        exe = self.executable(f"sys.stdout.write({(HEADER + row(tax=20))!r})")
+        result = self.invoke(self.runner, exe, "--update")
+        self.assertEqual(outside.read_text(), "keep")
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o644)
+        self.assertEqual(result.returncode, 1, result)
+        self.assertEqual(self.snapshot.read_text(), HEADER + row())
+
     def test_abrupt_exit_during_second_replacement(self):
         result = self.update_pair("""
 import os

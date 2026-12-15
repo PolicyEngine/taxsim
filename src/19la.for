@@ -1048,14 +1048,12 @@ c Section 21(e)(2) requires a joint return for married filers.
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))    
       else                                                                      
-         earnh=d(85)+senett
-         earnw=d(86)+senets
-c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-c d(17) is psemp + ssemp and d(216) is ssemp.
+c Form 2441 counts each spouse's profit or loss less that spouse's
+c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
          seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
-         if(seh.lt.0d0) earnh=d(85)+seh
-         if(sew.lt.0d0) earnw=d(86)+sew
+         earnh=d(85)+seh-.5d0*seficap
+         earnw=d(86)+sew-.5d0*seficas
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)

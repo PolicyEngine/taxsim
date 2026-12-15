@@ -1478,18 +1478,28 @@ c Section 21(e)(2) requires a joint return for married filers.
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c Split signed business income for Form 2441.
-c d(17) is psemp + ssemp and d(216) is ssemp.
-      seh=d(17)-d(216)+d(211)+d(212)
-      sew=d(216)+d(214)+d(215)
-      if(mstat.ne.2) then                                                       
-         child = max(0.0d0,min(child,earny))                                    
-      else                                                                      
-         earnh=d(85)+senett
-         earnw=d(86)+senets
-c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-         if(seh.lt.0d0) earnh=d(85)+seh
-         if(sew.lt.0d0) earnw=d(86)+sew
+      if(mstat.ne.2) then
+c The deduction for SE tax begins in 1990 (section 164(f)).
+         careinc=earny
+         if(lawyr.lt.1990) careinc=d(11)+d17+d(21)
+         child=max(0.d0,min(child,careinc))
+      else
+c Form 2441 counts each spouse's profit or loss less that spouse's
+c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
+         sew=d(216)+d(214)+d(215)
+         earnh=d(85)+seh
+         earnw=d(86)+sew
+         if(lawyr.ge.1990) then
+            earnh=earnh-.5d0*seficap
+            earnw=earnw-.5d0*seficas
+         endif
+c Schedule SE line 13 allows 59.6% of Social Security tax in
+c 2011-12. Subtract Medicare tax to isolate the capped portion.
+         if(in(lawyr,2011,2012)) then
+            earnh=earnh-.096d0*max(0d0,seficap-.029d0*senett)
+            earnw=earnw-.096d0*max(0d0,seficas-.029d0*senets)
+         endif
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chr = 0.                                                                  

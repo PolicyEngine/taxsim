@@ -315,9 +315,8 @@ otherwise. It takes the commit from the checkout's HEAD, whatever
 files it compiles, and itself, with HEAD's copies byte for byte,
 ignoring carriage returns (a Windows checkout's line endings). When they
 differ, or a source isn't HEAD's, it adds `-dirty` and writes release
-`none`. One build runs at a time in a checkout; another fails while
-`build/taxsim.lock` exists. A build killed outright, as by `kill -9`,
-leaves the lock behind; remove it once no build is running. The label tells builds apart; it trusts the checkout's git
+`none`. Run one build at a time in a checkout: two at once share
+`build/taxsim.f`, so one can compile or label the other's source. The label tells builds apart; it trusts the checkout's git
 repository and isn't a signature.
 [tests/test_build_tools.py](tests/test_build_tools.py) holds the cases.
 When it runs outside the top of a git checkout, as in a copy extracted

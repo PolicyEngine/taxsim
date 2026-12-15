@@ -12,8 +12,8 @@
 # none. The commit is this checkout's HEAD, or unknown when this tree
 # is not the top of a git checkout (a copy extracted from an archive,
 # say). If src/*.for or this script differs from HEAD's copy, the
-# commit gains -dirty and the release is none. One build runs at a time
-# in a checkout; another fails while build/taxsim.lock exists.
+# commit gains -dirty and the release is none. Run one build at a time
+# in a checkout: two at once share build/taxsim.f.
 #
 # same_as_head JOINED FILE... succeeds if the FILEs are $commit's
 # src/*.for, each a regular file there, JOINED (the FILEs as the build
@@ -68,19 +68,6 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
 GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
 export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
-# A second build would rewrite build/taxsim.f while this one labels or
-# compiles it, so take the lock first, and fail if another build holds it.
-lock=build/taxsim.lock
-if ! mkdir "$lock" 2>/dev/null; then
-  echo "Another tools/build.sh holds $lock in this checkout. Wait for it; if no build is running, remove $lock." >&2
-  exit 1
-fi
-# Release the lock however the build ends; dash runs no EXIT trap on a
-# signal unless the signal's own trap exits.
-trap 'rmdir "$lock"' EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
 # The sources, listed once: the build compiles them joined, and the label
 # reads the same joined bytes.
 set -- src/*.for

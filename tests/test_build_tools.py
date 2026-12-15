@@ -4,10 +4,8 @@ import os
 from pathlib import Path
 import re
 import shutil
-import signal
 import subprocess
 import tempfile
-import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,11 +107,11 @@ class BuildScriptTest(unittest.TestCase):
              "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false",
              *args], check=True, capture_output=True, text=True).stdout.strip()
 
-    def build(self, tree=None, release=None, env=None, fc="true"):
+    def build(self, tree=None, release=None, env=None):
         env = dict({key: value for key, value in os.environ.items()
                     if not key.startswith("GIT_") and key != "TAXSIM_RELEASE"},
                    **(env or {}))
-        env["FC"] = fc
+        env["FC"] = "true"
         if release is not None:
             env["TAXSIM_RELEASE"] = release
         tree = tree or self.tree
@@ -313,48 +311,6 @@ class BuildScriptTest(unittest.TestCase):
         self.assertIn(b"x = 2", source)
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
-    def test_one_build_runs_at_a_time(self):
-        # A checkout whose path holds a space.
-        self.tree = self.tree / "a checkout"
-        self.copy(self.tree)
-        (self.tree / "src/x.for").write_text("      x = 1\n")
-        self.git("init", "-q")
-        self.git("add", "-A")
-        self.git("commit", "-q", "-m", "tree")
-        head = self.git("rev-parse", "HEAD")
-        # A compiler that starts a second build in this checkout, as someone
-        # might while the first compiles, and records how it ended.
-        second = self.tree.parent / "second"
-        bin = self.tree.parent / "bin"
-        bin.mkdir()
-        (bin / "stub-fc").write_text(
-            "#!/bin/sh\n"
-            f'FC=true sh "{self.tree}/tools/build.sh" build/second 2> "{second}.err"\n'
-            f'echo $? > "{second}.rc"\n'
-            f'[ -d "{self.tree}/build/taxsim.lock" ] && echo held > "{second}.lock"\n'
-            "exit 0\n")
-        (bin / "stub-fc").chmod(0o755)
-        env = {"PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
-        result, source = self.build(release="1.0.0", env=env, fc="stub-fc")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
-        self.assertIn(f"      cmt='{head}'\n".encode(), source)
-        self.assertIn(b"      x = 1\n", source)
-        # The second build failed on the lock and left it to the first.
-        self.assertEqual(Path(f"{second}.rc").read_text(), "1\n")
-        self.assertIn("Another tools/build.sh holds build/taxsim.lock",
-                      Path(f"{second}.err").read_text())
-        self.assertEqual(Path(f"{second}.lock").read_text(), "held\n")
-        # The first released it, whether it succeeds or fails.
-        self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
-                         ["taxsim.f"])
-        (self.tree / "src/bldver.for").write_text("c no version lines\n")
-        result, _ = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("needs exactly one line", result.stderr)
-        self.assertEqual(sorted(path.name for path in (self.tree / "build").iterdir()),
-                         ["taxsim.f"])
-
     def test_the_compiler_and_output_go_through_as_given(self):
         self.git("init", "-q")
         self.git("add", "-A")
@@ -374,40 +330,6 @@ class BuildScriptTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 passed = args.read_text().splitlines()
                 self.assertEqual(passed[-3:], ["build/taxsim.f", "-o", out])
-
-    def test_an_interrupted_build_releases_the_lock(self):
-        self.git("init", "-q")
-        self.git("add", "-A")
-        self.git("commit", "-q", "-m", "tree")
-        bin = self.tree.parent / f"{self.tree.name}-bin"
-        bin.mkdir()
-        self.addCleanup(shutil.rmtree, bin)
-        started = bin / "started"
-        (bin / "stub-fc").write_text(
-            f'#!/bin/sh\n: > "{started}"\nexec sleep 30\n')
-        (bin / "stub-fc").chmod(0o755)
-        shells = [shell for shell in ("sh", "dash", "bash") if shutil.which(shell)]
-        for shell in shells:
-            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                with self.subTest(shell=shell, signal=sig.name):
-                    started.unlink(missing_ok=True)
-                    env = {key: value for key, value in os.environ.items()
-                           if not key.startswith("GIT_")}
-                    env.update(FC="stub-fc", PATH=f"{bin}{os.pathsep}{env['PATH']}")
-                    build = subprocess.Popen(
-                        [shell, self.tree / "tools/build.sh"], env=env,
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                        start_new_session=True)
-                    for _ in range(200):
-                        if started.exists():
-                            break
-                        time.sleep(0.05)
-                    self.assertTrue(started.exists())
-                    os.killpg(build.pid, sig)
-                    self.assertEqual(build.wait(timeout=30), 128 + sig)
-                    self.assertEqual(
-                        sorted(path.name for path in (self.tree / "build").iterdir()),
-                        ["taxsim.f"])
 
     def test_a_deleted_source_or_changed_script_marks_the_commit(self):
         (self.tree / "src/extra.for").write_text("c extra\n")

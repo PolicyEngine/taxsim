@@ -63,6 +63,19 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
      & 290850,349000,319950,174500, 313200,375850,344500,187900,
      & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
+c Tax Law 615(f) starts in 1988. For 1988-90 nytax77 already
+c applies the scaled reduction in the second band. The first
+c reduction is also due on the original itemized amount.
+      if(law.le.1990) then
+         if(law.ge.1988.and.agi.gt.475000d0.and.agi.le.525000d0)
+     &   then
+            rate=.25d0
+            if(law.eq.1988) rate=.10d0
+            xitded=max(0d0,xitded-rate*max(0d0,c(24)-d(50)))
+         endif
+         return
+      endif
+
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts before the overall limitation survives (IT-196 line 19).
 c Through 2017 New York requires federal itemization.
@@ -113,8 +126,7 @@ c successive 25% reductions of the amount after subtractions.
       else if(agi.le.525000d0) then
          phase=(agi-475000d0)/50000d0
          if(exact) phase=anint(10000d0*phase)/10000d0
-         rate=.25d0*phase
-         if(law.ge.2018) rate=rate+.25d0
+         rate=.25d0+.25d0*phase
       else
          rate=.5d0
       endif

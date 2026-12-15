@@ -22,12 +22,15 @@ c
       dimension tabt1(6,2005:last),tabt(2,7)                                    
      &,aifret(2010:last),eicr(2019:last)                                        
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
+      double precision ebllim(2021:2023)
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       logical cmbsep
       integer sep  
       dimension pcrdmaxa(1994:last)
+c Montana Form NOL, single filing thresholds on Form 461.
+      data ebllim/262000,270000,289000/
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
       data pcrdmaxa/28*1000d0,2*1150d0,las*1150d0/
 c retlim from Parital Pension and Annuity Income Exemption Schedule of Form 2.               
@@ -385,6 +388,18 @@ c and federal AGI by column as in splitagi.
          else
             call splitagi(agi,0d0,0d0,d,c,agih,agiw)
          endif
+c Form 2 subtractions line 22 and additions line 14. Separate
+c columns replace the joint Form 461 adjustment with each spouse's
+c excess at the single threshold. As in splitagi, split unassigned
+c Schedule E income equally, including S corporations.
+         if(law.ge.2021) then
+            bush=d(17)-d(216)+d(211)+d(212)+c(8)/2
+            busw=d(216)+d(214)+d(215)+c(8)/2
+            eblh=max(0d0,-bush-ebllim(law))-c(226)/2
+            eblw=max(0d0,-busw-ebllim(law))-c(226)/2
+            agih=agih+eblh
+            agiw=agiw+eblw
+         endif
          stdedw = 0                                                               
          if(law.le.1978) then                                                     
             stdedh= min(500.0d0,.1*max(.0d0,agih))                                 
@@ -490,6 +505,7 @@ c        make itemization decision when filing separately
          endif
          if((taxh+taxw).lt.statax) then
 c           file separately on same return
+            if(law.ge.2021) agi=agi+eblh+eblw
             stded = stdedh+stdedw
             xitded = xitdh+xitdw
             if(items.eq.1) then

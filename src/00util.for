@@ -429,8 +429,9 @@ c     pay rent
 c      agi=max(0.0d0,comnew(2))                                                 
       y=data(11)+data(23)                                                       
       y=y+comnew(84)                                                            
-c CA Form 540 renter's credit excludes a homeowner exemption.
-c Use property tax paid as the proxy for that exemption.
+c CA Form 540 tests the homeowners' exemption separately.
+c The CSV has no exemption flag. Using property tax as a proxy
+c excludes eligible tenants who paid possessory interest tax.
       if(d51.lt.1.and.data(160).gt.0.) renter=1.
       return                  
       end

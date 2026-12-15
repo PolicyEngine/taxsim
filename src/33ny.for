@@ -63,10 +63,9 @@ c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
       a2=anint(c(2))
-c IT-213 uses filing status, including the $55,000 separate limit.
-c Preserve the dependent-return calculation (no phaseout).
+c IT-213 Worksheet A uses $75,000 for single filers and $55,000
+c for married taxpayers filing separately.
       a3=a3a(int(d(2)))
-      if(d(7).eq.0) a3=a2
 c      if(c(2).ge.a3) then 
 c          ctc=0
 c          return

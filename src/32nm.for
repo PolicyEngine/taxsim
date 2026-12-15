@@ -1,5 +1,7 @@
 
 
+
+
       subroutine nmtax77(d,c,statax,law)                                  
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim

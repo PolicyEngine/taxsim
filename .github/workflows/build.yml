@@ -136,23 +136,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      # A tag moved or deleted after this run started names another commit
-      # than the one these binaries came from.
-      - name: Check the tag still names this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          object=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" \
-            --jq '.object.type + " " + .object.sha')
-          while [ "${object%% *}" = tag ]; do
-            object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${object#* }" \
-              --jq '.object.type + " " + .object.sha')
-          done
-          if [ "$object" != "commit $GITHUB_SHA" ]; then
-            echo "$TAG now names $object, not commit $GITHUB_SHA" >&2
-            exit 1
-          fi
       - uses: actions/download-artifact@v4
         with:
           pattern: taxsim-*
@@ -169,6 +152,18 @@ jobs:
           printf '\n## SHA-256\n\n```\n' >> version/release-notes.md
           cat SHA256SUMS >> version/release-notes.md
           printf '```\n' >> version/release-notes.md
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+          sparse-checkout: tools/tag_names_commit.sh
+          sparse-checkout-cone-mode: false
+      # A tag moved or deleted after this run started names another commit
+      # than the one these binaries came from. Check as late as we can.
+      - name: Check the tag still names this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh source/tools/tag_names_commit.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
       - uses: softprops/action-gh-release@v2
         with:
           fail_on_unmatched_files: true
@@ -183,3 +178,13 @@ jobs:
             build/taxsim-windows.exe
             build/SHA256SUMS
             build/version/moved-rows.csv
+      # Without a tag ruleset, a tag can still move in the moment before
+      # publication; then the Release names the other commit.
+      - name: Check the tag named this commit through publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! sh source/tools/tag_names_commit.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"; then
+            echo "::error::$GITHUB_REF_NAME moved while CI published its Release. Delete the Release, check the tag and push it again."
+            exit 1
+          fi

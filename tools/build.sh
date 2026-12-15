@@ -13,6 +13,38 @@
 # is not the top of a git checkout (a copy extracted from an archive,
 # say). If src/*.for or this script differs from HEAD's copy, the
 # commit gains -dirty and the release is none.
+#
+# same_as_head FILE... succeeds if the FILEs other than this script are
+# HEAD's src/*.for, each a regular file there with no line break in its
+# name, and each FILE matches HEAD's copy: byte for byte, or through git's
+# line-ending conversion alone (a Windows checkout). A failed git call, or
+# any other conversion git would apply to them, fails it.
+same_as_head() {
+  # One line per entry of HEAD's src/, a line break in a name made a ?.
+  listing=$(git ls-tree -z HEAD:src | LC_ALL=C tr '\n\000' '?\n') || return 1
+  names=$(printf '%s\n' "$listing" | LC_ALL=C grep -c "$tab[^.].*\\.for\$") || :
+  regular=$(printf '%s\n' "$listing" |
+    LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.?][^?]*\\.for\$") || :
+  [ "$names" = "$regular" ] && [ "$names" = $(($# - 1)) ] || return 1
+  case $(git ls-tree HEAD -- tools/build.sh) in
+    100644\ blob\ *|100755\ blob\ *) ;;
+    *) return 1 ;;
+  esac
+  want=$(for name do printf 'HEAD:%s\n' "$name"; done |
+    git cat-file --batch-check='%(objectname)') || return 1
+  case $want in *missing*) return 1 ;; esac
+  have=$(git hash-object --no-filters -- "$@") || return 1
+  [ "$have" = "$want" ] && return 0
+  attributes=$(git check-attr ident filter working-tree-encoding -- "$@") ||
+    return 1
+  if printf '%s\n' "$attributes" |
+    LC_ALL=C grep -v -e ': unspecified$' -e ': unset$' >/dev/null; then
+    return 1
+  fi
+  have=$(git hash-object -- "$@") || return 1
+  [ "$have" = "$want" ]
+}
+
 set -e
 out=${1:-build/taxsim}
 cd "$(dirname "$0")/.."
@@ -20,8 +52,11 @@ cd "$(dirname "$0")/.."
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
   GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE \
   GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_REPLACE_REF_BASE \
-  GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS \
-  GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
+  GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS \
+  GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT
+# Read HEAD's own objects, not replacements, and paths as written.
+GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
+export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
 cat src/*.for > build/taxsim.f
 release=${TAXSIM_RELEASE:-none}
@@ -39,22 +74,11 @@ tab=$(printf '\t')
 if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
   commit=$(git rev-parse --verify -q HEAD) || commit=unknown
 fi
-if [ "$commit" != unknown ]; then
-  # Compare each file cat joined, and this script, with HEAD's copy, by
-  # content: git status can miss a change (assume-unchanged, say). A file
-  # HEAD lacks, a HEAD file missing here, or a failed git call counts as
-  # a change.
-  set -- src/*.for tools/build.sh
-  have=$(git hash-object -- "$@" | sed 's/$/ blob/') || have=failed
-  want=$(for name do printf 'HEAD:%s\n' "$name"; done |
-    git cat-file --batch-check='%(objectname) %(objecttype)') || want=failed
-  tracked=$(git ls-tree -z HEAD:src | tr '\0' '\n' |
-    grep -c "^100[67][45][45] blob [0-9a-f]*$tab.*\\.for\$") || tracked=0
-  if [ "$have" = failed ] || [ "$have" != "$want" ] ||
-     [ "$tracked" != $(($# - 1)) ]; then
-    release=none
-    dirty=-dirty
-  fi
+# Each file cat joined, and this script, against HEAD's copy; git status
+# can miss a change (assume-unchanged, say).
+if [ "$commit" != unknown ] && ! same_as_head src/*.for tools/build.sh; then
+  release=none
+  dirty=-dirty
 fi
 # src/bldver.for has room for a SHA-1 commit and -dirty.
 if [ "$commit" != unknown ] && [ ${#commit} != 40 ]; then

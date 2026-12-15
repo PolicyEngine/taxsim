@@ -217,10 +217,130 @@ class BuildScriptTest(unittest.TestCase):
         self.assertIn(b"      ver='1.0.0'\r\n", source)
         self.assertIn(f"      cmt='{head}'\r\n".encode(), source)
 
+    def test_a_windows_checkout_of_a_clean_commit_is_clean(self):
+        self.git("init", "-q")
+        self.git("config", "core.autocrlf", "false")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        self.git("config", "core.autocrlf", "true")
+        (self.tree / "src/bldver.for").unlink()
+        self.git("checkout", "--", "src/bldver.for")
+        self.assertIn(b"\r\n", (self.tree / "src/bldver.for").read_bytes())
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
+        # A change beyond line endings still marks it.
+        path = self.tree / "src/bldver.for"
+        path.write_bytes(path.read_bytes() + b"c more\r\n")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_git_filters_and_replacements_hide_no_change(self):
+        (self.tree / "src/x.for").write_text("      print *, '$Id$'\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        # An untracked ident attribute makes git hash the altered file as
+        # HEAD's copy.
+        (self.tree / ".gitattributes").write_text("src/x.for ident\n")
+        (self.tree / "src/x.for").write_text("      print *, '$Id: altered $'\n")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+        (self.tree / ".gitattributes").unlink()
+        # A replacement tree holding the altered file.
+        self.git("add", "src/x.for")
+        self.git("replace", self.git("rev-parse", "HEAD^{tree}"),
+                 self.git("write-tree"))
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_deleted_source_link_marks_the_commit(self):
+        (self.tree / "outside.txt").write_text("      x = 3\n")
+        (self.tree / "src/y.for").symlink_to("../outside.txt")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        (self.tree / "src/y.for").unlink()
+        result, source = self.build(release="1.0.0")
+        self.assertNotIn(b"x = 3", source)
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_line_break_in_a_source_name_marks_the_commit(self):
+        # cat joins it, but the check can't name it, so it counts as a change,
+        # and so does deleting it.
+        (self.tree / "src/n\nq.for").write_text("c odd name\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+        (self.tree / "src/n\nq.for").unlink()
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_source_file_the_build_skips_leaves_it_clean(self):
+        # cat src/*.for skips names that start with a dot; others may hold one.
+        (self.tree / "src/.extra.for").write_text("c not built\n")
+        (self.tree / "src/a.b.for").write_text("c two dots\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
+
     def test_release_must_fit_the_source_line(self):
         self.assertEqual(self.build(release="1.0.0-rc." + "1" * 23)[0].returncode, 0)
         self.assertNotEqual(self.build(release="1.0.0-rc." + "1" * 24)[0].returncode, 0)
         self.assertNotEqual(self.build(release="1.0'x")[0].returncode, 0)
+
+
+class TagCheckTest(unittest.TestCase):
+    """tools/tag_names_commit.sh, with a gh that answers from fixtures."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.bin = Path(scratch.name)
+        gh = self.bin / "gh"
+        # gh api PATH --jq EXPR prints the fixture for PATH, as the jq
+        # expression would, or fails as a 404 does.
+        gh.write_text('#!/bin/sh\nfile="$FIXTURES/$(printf %s "$2" | tr / _)"\n'
+                      '[ -f "$file" ] || { echo "HTTP 404" >&2; exit 1; }\n'
+                      'cat "$file"\n')
+        gh.chmod(0o755)
+
+    def check(self, answers, tag="v1.0.0", commit="c" * 40):
+        for path, answer in answers.items():
+            (self.bin / path.replace("/", "_")).write_text(answer + "\n")
+        env = dict(os.environ, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}",
+                   FIXTURES=str(self.bin), GITHUB_REPOSITORY="o/r")
+        return subprocess.run(["sh", ROOT / "tools/tag_names_commit.sh", tag, commit],
+                              env=env, capture_output=True, text=True)
+
+    def test_a_tag_naming_the_commit_passes(self):
+        ref = "repos/o/r/git/ref/tags/v1.0.0"
+        self.assertEqual(self.check({ref: "commit " + "c" * 40}).returncode, 0)
+        # Through an annotated tag, and a tag of a tag.
+        result = self.check({ref: "tag t1", "repos/o/r/git/tags/t1": "tag t2",
+                             "repos/o/r/git/tags/t2": "commit " + "c" * 40})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_moved_missing_or_odd_tag_fails(self):
+        ref = "repos/o/r/git/ref/tags/v1.0.0"
+        for answers in ({ref: "commit " + "d" * 40}, {}, {ref: "tag t1"},
+                        {ref: "blob " + "c" * 40}):
+            result = self.check(answers)
+            self.assertNotEqual(result.returncode, 0, answers)
+            for path in list(self.bin.glob("repos_*")):
+                path.unlink()
+        self.assertIn("v1.0.0 now names blob", result.stderr)
+        # A tag of itself stops.
+        result = self.check({ref: "tag t1", "repos/o/r/git/tags/t1": "tag t1"})
+        self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == "__main__":

@@ -68,3 +68,24 @@ The old $50,000 base times 87.5% yielded the same $43,750 by coincidence.
 | 500005 | 62,500.00 | 437,500.00 | 100,000.00 | 125,300.00 | 29,968.75 | 155,268.75 |
 | 500006 | 43,750.00 | 456,250.00 | 50,000.00 | 133,189.50 | 31,253.13 | 164,442.63 |
 | 500018 | 75,000.00 | 400,000.00 | 100,000.00 | 118,300.00 | 27,400.00 | 145,700.00 |
+
+## Include mortgage interest and reduce property tax by the credit
+
+[2025 IT-196](https://www.tax.ny.gov/pdf/2025/inc/it196_2025_fill_in.pdf#page=1)
+and [2018 IT-196](https://www.tax.ny.gov/pdf/2018/inc/it196_2018_fill_in.pdf#page=1)
+include “Home mortgage interest and points” on line 10 separately from
+line 6 property tax. All three rows include $20,000 of qualifying interest
+omitted federally under 49=56. On 500003 the duplicate $20,000 of property
+on main concealed that omission. On 500004 NY also pays a $150 refund.
+500011 projects 2017 federal inputs into NY 2018.
+
+Check 830102 alongside these cases. [2025 IT-196-I, p. 2](https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=2)
+requires reducing line 6 “by the total amount of credit claimed”.
+The [IT-214 credit](https://www.tax.ny.gov/pdf/2025/inc/it214_2025_fill_in.pdf#page=3)
+for this eligible homeowner is $150, exactly the omitted mortgage amount.
+
+| ID | v35 | v36 | v17 | Federal tax | NY tax | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| 500003 | 50,000.00 | 40,000.00 | 30,000.00 | 8,114.00 | 2,035.00 | 10,149.00 |
+| 500004 | 50,000.00 | 40,000.00 | 32,035.00 | 7,666.30 | 1,885.00 | 9,551.30 |
+| 500011 | 45,000.00 | 45,000.00 | 27,535.88 | 10,342.28 | 2,535.88 | 12,878.16 |

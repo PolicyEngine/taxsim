@@ -12,7 +12,7 @@ c d(3) retains separate status after the HOH recode.
       if(d(105).ne.0d0.or.d(3).eq.2d0) return
 c Preserve the existing 2019-20 base outside the age correction.
       if(in(law,2019,2020)) then
-         if(d(203).eq.0d0.and.d(205).ge.65d0.and.
+         if(d(225).eq.0d0.and.d(205).ge.65d0.and.
      &      (d(2).ne.2d0.or.d(206).ge.65d0)) return
          eicmd19=c(188)
       endif
@@ -63,7 +63,7 @@ c no source for 2024 stdm,pex just guessed
 c ,refmax(2020:last)                   
       integer sep                                                               
       common/uisplitc/uisplit
-      logical in,uisplit,waived
+      logical in,uisplit
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -434,14 +434,11 @@ c Credits
       x3=0d0
       if(law.ge.1987) then
           eicbase=eicmd19(d,c,law)
-          waived=c(59).eq.0d0.and.eicbase.gt.0d0
           eicno=0.5d0*eicbase
-c Worksheet 18A.1: extend to age-waived adult-dependent returns.
-c In 2021 married filers use 18A/21A. Keep the existing worksheets
-c for 2020 joint returns without dependents.
-          if(in(law,2020,2021).and.((d(8).eq.0.and.mst.eq.1)
-     &       .or.(waived.and.d(8).gt.0.and.
-     &            (law.eq.2020.or.d(7).eq.1)))) then
+c Worksheet 18A.1 applies without a qualifying child. In 2021
+c married couples use worksheets 18A and 21A instead.
+          if(in(law,2020,2021).and.d(225).eq.0d0.and.
+     &       d(3).ne.2d0.and.(law.eq.2020.or.d(7).eq.1)) then
               eicno=min(530d0,eicbase)
               eicref=max(0d0,eicno-taxbc)
 
@@ -582,7 +579,7 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(2022:last),eicr(2022:last),
      & eicnr(2022:last)
       integer sep                                                               
-      logical in,povelig,waived
+      logical in,povelig
       dimension chra(2,2022:last)
       namelist/md21/xitdedpo,stded,deduc,c30,d50,cgtax
      & ,earncr,disqy,pretax,refcr,tanreic,subt,subs,penexc
@@ -836,11 +833,8 @@ c Earned Income Credit
       eicme=eicmd19(d,c,law)
       eicref=0
       if(d(105).lt.1.and.c(179).lt.dy(law)) then
-         waived=c(59).eq.0d0.and.eicme.gt.0d0
-c Keep the existing worksheet selection outside the age test.
-         neic=int(d(8)-d(209))
-         if(waived.or.(c(59).eq.0d0.and.c(188).gt.0d0))
-     &      neic=numlt(19,d)
+c Form 502 worksheets 18A, 18A.1 and 21A use EIC children.
+         neic=int(d(225))
          x1=0
          x2=0
          x3=0
@@ -854,10 +848,7 @@ c worksheet 18A
          endif
 
 c worksheet 18A.1
-c Keep the existing no-dependent refund outside the waiver.
-c Extend 18A.1 to adult dependents only for the age waiver.
-         if(d(8).eq.0.and..not.waived) eicme=c(188)
-         if(d(7).eq.1.and.(d(8).eq.0.or.waived)) then
+         if(d(7).eq.1.and.d(3).ne.2d0.and.neic.eq.0) then
             x1=taxbc
             if(law.le.2022) then
                x2=min(530d0,eicme)

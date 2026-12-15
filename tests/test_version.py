@@ -223,8 +223,7 @@ class VersionTest(unittest.TestCase):
         result = self.run_script("check", base)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("removes or renames changelog.d/a.breaking.md", result.stderr)
-        # The notes still count it once, as released.
-        self.assertIsNone(self.notes()[0]["next_version"])
+        self.assertNotEqual(self.run_script("notes").returncode, 0)
         # Deleting it, then reusing its name, would lose the next bump.
         self.git("reset", "-q", "--hard", base)
         self.commit({}, remove=["changelog.d/a.breaking.md"])
@@ -259,66 +258,6 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(self.notes()[2][1:], ["case.csv,1.,,changed,fiitax,100.00,90.00",
                                                "sub/case.csv,1.,,changed,fiitax,5.00,6.00"])
 
-    def test_a_patch_release_from_a_maintenance_branch_counts_as_released(self):
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
-        self.tag("v1.0.0")
-        self.git("checkout", "-q", "-b", "maint")
-        self.commit({"src/b.for": "b\n", "changelog.d/hotfix.fixed.md": "Fix b.\n"})
-        self.tag("v1.0.1")
-        self.git("checkout", "-q", "main")
-        self.commit({"src/c.for": "c\n", "changelog.d/feature.added.md": "Add c.\n"})
-        self.tag("v1.1.0")
-        main = self.git("rev-parse", "HEAD").strip()
-        self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
-        # 1.0.1's fix is released, so it raises no version on main, and
-        # merging it into main needs a fragment of its own.
-        result = self.run_script("notes")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("are in another release", result.stderr)
-        result = self.run_script("check", main)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("needs a changelog fragment", result.stderr)
-        self.commit({"changelog.d/merge.fixed.md": "Bring in 1.0.1's fix of b.\n"})
-        info, notes, _ = self.notes()
-        self.assertEqual((info["last_release"], info["next_version"]), ("v1.1.0", "1.1.1"))
-        self.assertNotIn("Fix b.", notes)
-        self.commit({"changelog.d/hotfix.fixed.md": "Fix b, reworded.\n"})
-        result = self.run_script("notes")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("changelog.d/hotfix.fixed.md was in v1.0.1", result.stderr)
-
-    def test_two_releases_that_used_one_name_can_both_be_kept(self):
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
-        self.tag("v1.0.0")
-        self.git("checkout", "-q", "-b", "maint")
-        self.commit({"src/b.for": "b\n", "changelog.d/b.fixed.md": "Fix b.\n"})
-        self.tag("v1.0.1")
-        self.git("checkout", "-q", "main")
-        self.commit({"src/c.for": "c\n", "changelog.d/b.fixed.md": "Fix c.\n",
-                     "changelog.d/d.added.md": "Add d.\n"})
-        self.tag("v1.1.0")
-        main = self.git("rev-parse", "HEAD").strip()
-        result = subprocess.run(["git", "-C", self.repo, "merge", "-q", "maint"],
-                                capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        # Keep main's text at the name and 1.0.1's at a new one.
-        (self.repo / "changelog.d/b.fixed.md").write_text("Fix c.\n")
-        self.commit({"changelog.d/b-1.0.1.fixed.md": "Fix b.\n"})
-        result = self.run_script("notes")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("are in another release", result.stderr)
-        self.assertNotEqual(self.run_script("check", main).returncode, 0)
-        self.commit({"changelog.d/merge.fixed.md": "Bring in 1.0.1's fix of b.\n"})
-        self.assertEqual(self.run_script("check", main).returncode, 0)
-        info, notes, _ = self.notes()
-        self.assertEqual(info["next_version"], "1.1.1")
-        self.assertNotIn("Fix b.", notes)
-        # Dropping 1.0.1's text still fails.
-        self.commit({}, remove=["changelog.d/b-1.0.1.fixed.md"])
-        result = self.run_script("notes")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("changelog.d/b.fixed.md was in v1.0.1", result.stderr)
-
     def test_a_change_without_a_fragment_gets_notes_then_fails_check(self):
         # In CI's order: notes, then check against the base.
         self.commit({"changelog.d/a.added.md": "Add a.\n"})
@@ -330,27 +269,51 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("needs a changelog fragment", result.stderr)
 
-    def test_a_merge_that_releases_the_only_fragment_needs_a_new_one(self):
-        self.commit({"changelog.d/a.added.md": "Add a.\n"})
+    def test_a_release_from_another_line_is_refused(self):
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
         self.tag("v1.0.0")
-        fixed = HEADER + "1.,2024,0,90.00,0,0\n"
         self.git("checkout", "-q", "-b", "maint")
-        self.commit({"tests/expected/case.csv": fixed,
-                     "changelog.d/b.fixed.md": "Fix b.\n"})
+        self.commit({"src/b.for": "b\n", "changelog.d/b.fixed.md": "Fix b.\n"})
         self.tag("v1.0.1")
         self.git("checkout", "-q", "main")
         self.commit({"src/c.for": "c\n", "changelog.d/c.added.md": "Add c.\n"})
         self.tag("v1.1.0")
-        # The same fix copied onto main, then the branch merged.
-        self.commit({"tests/expected/case.csv": fixed,
-                     "changelog.d/b.fixed.md": "Fix b.\n"})
+        main = self.git("rev-parse", "HEAD").strip()
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
+        for result in (self.run_script("notes"), self.run_script("check", main),
+                       self.run_script("check-tag", "v1.1.1")):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("v1.0.1 is in this commit's history but not in v1.1.0",
+                          result.stderr)
+        # Merged before main's release, it is in that release's history.
+        self.git("reset", "-q", "--hard", main)
+        self.git("tag", "-d", "v1.1.0")
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
+        self.assertEqual(self.run_script("check-tag", "v1.1.0").returncode, 0)
+        self.tag("v1.1.0")
+        self.commit({"src/d.for": "d\n", "changelog.d/d.fixed.md": "Fix d.\n"})
         self.assertEqual(self.notes()[0]["next_version"], "1.1.1")
-        self.git("merge", "-q", "--no-edit", "maint")
-        result = self.run_script("notes")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("are in another release", result.stderr)
-        self.commit({"changelog.d/maint.fixed.md": "Bring in 1.0.1's fix of b.\n"})
-        self.assertEqual(self.notes()[0]["next_version"], "1.1.1")
+
+    def test_notes_give_each_fragment_as_written(self):
+        line = "Add `printf 'version\\n' | taxsim`, *as* [written](#x) \\ here."
+        self.commit({"changelog.d/a.added.md": line + "\n"})
+        _, notes, _ = self.notes()
+        self.assertIn(f"- {line}\n", notes)
+
+    def test_case_files_need_a_taxsimid_and_quoted_quotes(self):
+        self.tag("v2026.12.08")
+        for text, error in (
+                ("state,year,fiitax\n9,2024,100\n", "the header has no taxsimid"),
+                (HEADER + '1.,2024,0,10"0.00,0,0\n', "line 2: quote each field"),
+                (HEADER + '1.,2024,0,"10""0",0,0\n2.,"20\n24",0,1,0,0\n', None)):
+            self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                         "tests/expected/case.csv": text})
+            result = self.run_script("notes")
+            if error:
+                self.assertNotEqual(result.returncode, 0, text)
+                self.assertIn(error, result.stderr)
+            else:
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_rows_in_repeated_states_pair_within_their_state(self):
         rows = lambda pairs: "".join(f"1.,2024,{state},{tax}.00,0,0\n" for state, tax in pairs)

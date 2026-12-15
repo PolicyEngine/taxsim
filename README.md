@@ -230,48 +230,49 @@ and the patch when we correct a calculation. The two date tags,
 `v2026.12.06` and `v2026.12.08`, predate versioning.
 
 `tools/version.py` reads the fragments added since the last release tag
-and gives the next version; with none added since, it gives none. A
-fragment that any earlier release holds counts as released, including
-one from a patch release on a maintenance branch we merged later. Keep
-each released fragment as it was. If two releases used one fragment
-name, keep one text at that name and the other, unchanged, at a new name
-of the same type. A merge that brings such a fix into a line that hasn't
-released it needs a fragment of its own, and the script fails without one.
+and gives the next version; with none added since, it gives none. Every
+fragment a release holds must stay as it was. We release from one line,
+so each release's history holds the releases before it. To bring in a
+fix from a release on another branch, cherry-pick it with a fragment of
+its own: a commit whose history holds a release that the last release
+doesn't makes the script fail.
 
 The `version` CI job runs the script's tests, then writes that version
 to the run summary and to the `version` artifact: `version.json`,
 `release-notes.md` and `moved-rows.csv`. It writes none of them if it
 finds an invalid fragment, a released fragment changed or missing, a
-case file that isn't a regular file of rectangular, well-quoted CSV, a
-link in place of `tests/expected` or a folder in it, a merge that needs
-a fragment of its own (above), or a tag it rejects (below). On a pull
-request, the job then checks for a new fragment, so a pull request that
-needs one, or that removes or renames an unreleased one, still gets the
-artifact and then fails.
+release from another line, a tag it rejects (below), a link in place of
+`tests` or `tests/expected` or a folder in it, or a case file that isn't
+a regular file of rectangular CSV, lacks a `taxsimid` column or has a
+quote outside a quoted field. On a pull request, the job then checks for
+a new fragment, so a pull request that needs one, or that removes or
+renames a fragment, still gets the artifact and then fails.
 
 For the notes, `tools/version.py` compares `tests/expected` with the last
 release. Before the first release, or when the last release holds no
 `tests/expected`, it compares with the date tag with the latest date that
 does, now `v2026.12.08`; with neither, it still checks HEAD's case files.
 `moved-rows.csv` gives the old and new value of each result that moved,
-and names each row we added or removed. It reads each row's ID from the
-`taxsimid` column. Rows that share a taxsimid, as in a run over all
-states, pair first with identical rows, then with rows of the same year
-and state in file order, then in file order. Its `occurrence` column says
-which of those rows a line means, counting from 1.
+and names each row we added or removed. Rows that share a taxsimid, as in
+a run over all states, pair first with identical rows, then with rows of
+the same year and state in file order, then in file order. Its
+`occurrence` column says which of those rows a line means, counting from
+1 in the old file for a removed row and in the new file otherwise; it is
+blank for a taxsimid on one row. The notes escape unusual characters in
+case file names, so two such names can read alike there;
+`moved-rows.csv` keeps the exact names.
 
 We tag a release with `v` and the version the fragments give, or a
 pre-release of it in lower case such as `v1.0.0-rc.1`, in at most 32
 characters after the `v`. Major versions stay below 1000, since
 `tools/version.py` reads `v1000` and up as date tags. CI rejects any
 other `v` tag, including one with a slash, and publishes no Release for
-it. The release job checks that the
-tag still names the commit CI built just before it publishes, and again
-after. A tag moved in the moment between can still get a Release on the
-other commit; the second check then fails the job, and we delete that
-Release. CI pushes no tags, but if a tag is deleted while the job
-publishes, GitHub creates it again at the commit CI built. A tag ruleset
-that blocks updates and deletions of `v` tags would close both gaps.
+it. Just before it publishes, the release job checks that the tag still
+names the commit CI built. A tag moved after that check can still get a
+Release on another commit, and a tag deleted then is created again at
+the commit CI built; a tag ruleset that blocks updates and deletions of
+`v` tags would stop both. If publication fails partway, check the
+Releases page, since a Release may be live without all its files.
 
 These checks cover a tag push that runs this workflow. GitHub starts no
 workflow for tags when one push carries more than three, and a tag on a
@@ -298,14 +299,15 @@ $ printf 'version\n' | build/taxsim
 `TAXSIM_RELEASE`, which CI sets to the tag's version when it builds the
 Linux, macOS and Windows executables from a `v` tag, and writes `none`
 otherwise. It takes the commit from the checkout's HEAD, whatever
-`GIT_DIR` or `GIT_WORK_TREE` say, and ignores git replacement objects. It
-compares each `src/*.for` file and `tools/build.sh` with HEAD's copy,
-byte for byte or through git's line-ending conversion alone, as in a
-Windows checkout. It adds `-dirty` and writes release `none`, whatever
-`git status` shows, when one differs or git doesn't track one, when HEAD
-holds a `src/*.for` file the checkout lacks or holds one as a link, when
-a name holds a line break, or when another git conversion (`ident`, a
-filter or a working-tree encoding) applies. When it runs
+`GIT_DIR` or `GIT_WORK_TREE` say. It compares the `src/*.for` files it
+joins, and itself, with HEAD's copies byte for byte, ignoring carriage
+returns (a Windows checkout's line endings), so no git filter,
+attribute, replacement object or `git status` setting changes the
+answer. It adds `-dirty` and writes release `none` when they differ,
+when git doesn't track one, when HEAD holds a `src/*.for` file the
+checkout lacks or holds one as a link, or when a name holds a line
+break. The label tells builds apart; it trusts the checkout's git
+repository and isn't a signature. When it runs
 outside the top of a git checkout, as in a copy extracted from an
 archive, or in a checkout with SHA-256 commits, it writes commit
 `unknown`. An executable compiled without `tools/build.sh`

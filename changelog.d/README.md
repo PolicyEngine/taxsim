@@ -20,6 +20,4 @@ with an ASCII letter or a digit, and pick a name not already here.
 since the last release tag and writes the Release notes. CI checks every
 fragment here on each pull request, and fails the pull request if you
 remove or rename a fragment or change one already released. To correct
-a fragment not yet released, edit it. If a merge brings two releases'
-fragments to one name, keep one text there and the other, unchanged, at
-a new name of the same type.
+a fragment not yet released, edit it.

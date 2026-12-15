@@ -14,35 +14,39 @@
 # say). If src/*.for or this script differs from HEAD's copy, the
 # commit gains -dirty and the release is none.
 #
-# same_as_head FILE... succeeds if the FILEs other than this script are
-# HEAD's src/*.for, each a regular file there, and each FILE matches
-# HEAD's copy: byte for byte, or through git's line-ending conversion
-# alone (a Windows checkout). A failed git call, a line break in a name
-# (which --batch-check can't read), or any other conversion git would
-# apply to them, fails it.
+# same_as_head FILE... succeeds if the FILEs are HEAD's src/*.for, each
+# a regular file there, the FILEs joined match HEAD's copies joined, and
+# this script matches HEAD's copy, all ignoring carriage returns (a
+# Windows checkout's line endings). It compares bytes, so no git filter,
+# attribute or replacement object changes the answer.
 same_as_head() {
   # One line per entry of HEAD's src/, a line break in a name made a ?.
   listing=$(git ls-tree -z HEAD:src | LC_ALL=C tr '\n\000' '?\n') || return 1
   names=$(printf '%s\n' "$listing" | LC_ALL=C grep -c "$tab[^.].*\\.for\$") || :
   regular=$(printf '%s\n' "$listing" |
     LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.].*\\.for\$") || :
-  [ "$names" = "$regular" ] && [ "$names" = $(($# - 1)) ] || return 1
+  [ "$names" = "$regular" ] && [ "$names" = $# ] || return 1
   case $(git ls-tree HEAD -- tools/build.sh) in
     100644\ blob\ *|100755\ blob\ *) ;;
     *) return 1 ;;
   esac
-  want=$(for name do printf 'HEAD:%s\n' "$name"; done |
-    git cat-file --batch-check='%(objectname)') || return 1
-  case $want in *missing*) return 1 ;; esac
-  have=$(git hash-object --no-filters -- "$@") || return 1
-  [ "$have" = "$want" ] && return 0
-  attributes=$(git check-attr ident filter working-tree-encoding -- "$@") ||
+  # Each name is in HEAD; a line break in one splits it, so it isn't.
+  missing=$(for name do printf 'HEAD:%s\n' "$name"; done |
+    git cat-file --batch-check='%(objecttype)') || return 1
+  case $missing in *missing*) return 1 ;; esac
+  have=$(cat -- "$@" | LC_ALL=C tr -d '\r' | git hash-object --no-filters --stdin) ||
     return 1
-  if printf '%s\n' "$attributes" |
-    LC_ALL=C grep -v -e ': unspecified$' -e ': unset$' >/dev/null; then
+  for name do
+    set -- "$@" "HEAD:$name"
+    shift
+  done
+  want=$(git show --no-textconv "$@" | LC_ALL=C tr -d '\r' |
+    git hash-object --no-filters --stdin) || return 1
+  [ "$have" = "$want" ] || return 1
+  have=$(LC_ALL=C tr -d '\r' < tools/build.sh | git hash-object --no-filters --stdin) ||
     return 1
-  fi
-  have=$(git hash-object -- "$@") || return 1
+  want=$(git show --no-textconv HEAD:tools/build.sh | LC_ALL=C tr -d '\r' |
+    git hash-object --no-filters --stdin) || return 1
   [ "$have" = "$want" ]
 }
 
@@ -77,7 +81,7 @@ if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
 fi
 # Each file cat joined, and this script, against HEAD's copy; git status
 # can miss a change (assume-unchanged, say).
-if [ "$commit" != unknown ] && ! same_as_head src/*.for tools/build.sh; then
+if [ "$commit" != unknown ] && ! same_as_head src/*.for; then
   release=none
   dirty=-dirty
 fi

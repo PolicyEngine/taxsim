@@ -159,7 +159,8 @@ jobs:
           sparse-checkout: tools/tag_names_commit.sh
           sparse-checkout-cone-mode: false
       # A tag moved or deleted after this run started names another commit
-      # than the one these binaries came from. Check as late as we can.
+      # than the one these binaries came from. Check as late as we can; a
+      # tag ruleset would stop a move after this check.
       - name: Check the tag still names this commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -178,13 +179,3 @@ jobs:
             build/taxsim-windows.exe
             build/SHA256SUMS
             build/version/moved-rows.csv
-      # Without a tag ruleset, a tag can still move in the moment before
-      # publication; then the Release names the other commit.
-      - name: Check the tag named this commit through publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! sh source/tools/tag_names_commit.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"; then
-            echo "::error::$GITHUB_REF_NAME moved while CI published its Release. Delete the Release, check the tag and push it again."
-            exit 1
-          fi

@@ -315,12 +315,32 @@ def key_order(key):
     return 1, Decimal(0), key[1]
 
 
+# A CSV field, quoted with any quote in it doubled, or unquoted with none.
+FIELD = r'(?:"(?:[^"]|"")*"|[^",\r\n]*)'
+RECORD = re.compile(rf"{FIELD}(?:,{FIELD})*(?:\r?\n|\Z)")
+
+
+def check_quoting(text, where):
+    """Fail at the first record with a quote outside a quoted field, or a
+    quoted field left open."""
+    pos = 0
+    while pos < len(text):
+        match = RECORD.match(text, pos)
+        if not match or match.end() == pos:
+            line = text.count("\n", 0, pos) + 1
+            raise VersionError(
+                f"{where}, line {line}: quote each field that holds a quote, "
+                "and double the quotes inside it")
+        pos = match.end()
+
+
 def read_rows(ref, path):
     """(header, {taxsimid key: [((taxsimid, occurrence), {column: value})]}).
 
     Rows come in file order. occurrence counts the rows sharing a taxsimid
     from 1, and is blank for a taxsimid on one row."""
     text = git("show", f"{ref}:{path}").removeprefix("\ufeff")
+    check_quoting(text, f"{path} at {ref}")
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     groups = {}
     try:
@@ -332,7 +352,9 @@ def read_rows(ref, path):
         if repeated:
             raise VersionError(
                 f"{path} at {ref}: the header repeats {', '.join(repeated)}")
-        key = header.index("taxsimid") if "taxsimid" in header else 0
+        if "taxsimid" not in header:
+            raise VersionError(f"{path} at {ref}: the header has no taxsimid")
+        key = header.index("taxsimid")
         for row in reader:
             if not row:
                 continue
@@ -486,10 +508,16 @@ def shown(text):
     return text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
 
 
-def printable(text):
-    """shown(text) with backslashes doubled and control characters escaped."""
+def plain(text):
+    """shown(text) with control characters escaped, for fragment lines."""
     return "".join(char if char.isprintable() else f"\\x{ord(char):02x}"
-                   for char in shown(text.replace("\\", "\\\\")))
+                   for char in shown(text))
+
+
+def printable(text):
+    """plain(text) with backslashes doubled first, so a name's backslash
+    reads apart from an escaped control character."""
+    return plain(text.replace("\\", "\\\\"))
 
 
 def cell(text):
@@ -557,7 +585,7 @@ def write_notes(info, moves, out):
         items = [f for f in info["fragments"] if f["type"] == kind]
         if items:
             lines += ["", f"## {HEADINGS[kind]}", ""]
-            lines += [f"- {printable(item['text'])}" for item in items]
+            lines += [f"- {plain(item['text'])}" for item in items]
     compare = info["compared_with"]
     files, totals = count_moves(moves)
     lines += ["", "## Results that moved", ""]
@@ -596,9 +624,11 @@ def check_change(base):
         raise VersionError(
             f"This change removes or renames {', '.join(gone)}. Keep "
             "fragments in place; to correct one not yet released, edit it.")
-    # A fragment counts only if no release holds it: one released on a
-    # merged branch is new to BASE but raises no version.
-    released = released_fragments(tags_before_head(), head_blobs)
+    tags = tags_before_head()
+    one_line(tags)
+    # A fragment counts only if no release holds it, as when BASE is older
+    # than the last release.
+    released = released_fragments(tags, head_blobs)
     added = sorted(set(head_blobs) - set(base_blobs) - released)
     if changed_since(base) and not added:
         raise VersionError(

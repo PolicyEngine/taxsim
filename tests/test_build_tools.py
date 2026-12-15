@@ -248,6 +248,22 @@ class BuildScriptTest(unittest.TestCase):
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
+    def test_a_clean_filter_hides_no_change(self):
+        (self.tree / "src/x.for").write_text("      x = 1\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        # A filter, whatever its name, that cleans the edit back to HEAD's text.
+        self.git("config", "filter.unset.clean", "sed 's/x = 2/x = 1/'")
+        (self.tree / ".git/info/attributes").write_text("src/x.for filter=unset\n")
+        (self.tree / "src/x.for").write_text("      x = 2\n")
+        self.assertEqual(self.git("hash-object", "src/x.for"),
+                         self.git("rev-parse", "HEAD:src/x.for"))
+        result, source = self.build(release="1.0.0")
+        self.assertIn(b"x = 2", source)
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
     def test_a_replacement_tree_hides_no_change(self):
         (self.tree / "src/x.for").write_text("      x = 1\n")
         self.git("init", "-q")
@@ -261,6 +277,22 @@ class BuildScriptTest(unittest.TestCase):
                  self.git("write-tree"))
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_a_deleted_source_or_changed_script_marks_the_commit(self):
+        (self.tree / "src/extra.for").write_text("c extra\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        dirty = f"(release none, commit {head}-dirty)"
+        (self.tree / "src/extra.for").unlink()
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(dirty, result.stdout)
+        self.git("checkout", "--", "src/extra.for")
+        script = self.tree / "tools/build.sh"
+        script.write_text(script.read_text() + "# changed\n")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(dirty, result.stdout)
 
     def test_a_source_link_marks_the_commit(self):
         (self.tree / "outside.txt").write_text("      x = 3\n")
@@ -355,6 +387,7 @@ class TagCheckTest(unittest.TestCase):
         # A tag of itself stops.
         result = self.check({ref: "tag t1", "repos/o/r/git/tags/t1": "tag t1"})
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn("more than ten annotated tags", result.stderr)
 
 
 if __name__ == "__main__":

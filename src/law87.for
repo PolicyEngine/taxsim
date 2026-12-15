@@ -1481,7 +1481,9 @@ c Section 21(e)(2) requires a joint return for married filers.
       if(mstat.ne.2) then
 c The deduction for SE tax begins in 1990 (section 164(f)).
          careinc=earny
-         if(lawyr.lt.1990) careinc=d(11)+d17+d(21)
+c Form 2441 includes wages and business earnings before 1990.
+c Taxable alimony is unearned income.
+         if(lawyr.lt.1990) careinc=d(11)+d17
          child=max(0.d0,min(child,careinc))
       else
 c Form 2441 counts each spouse's profit or loss less that spouse's

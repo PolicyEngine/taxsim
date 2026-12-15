@@ -648,7 +648,7 @@ c Standard deductions for dependents
       if(law.ge.1987.and.d(105).gt.0.0d0) stded = stdd(law)                  
 c Itemized Deductions                                                           
       xitded = 0.                                                               
-      if(c(26).gt.0.and.c(30).gt.0.and.law.le.2017) then              
+      if(c(26).gt.0.and.law.le.2017) then
         if(law.le.1990) then                                                    
            xitded = max(0.d0,c(24) - d(50))                             
         else                                                                    
@@ -656,7 +656,9 @@ c IT-201-D lines 8-10 prorate the subtraction for the federal
 c limitation. Tax Law 615(c)(1) excludes sales tax from 2010.
            base = c(30)-d(50)
            if(law.ge.2010) call nysalt(d,c,base,sttax)
-           xitded = max(0d0,base*c(24)/c(30))
+c A zero federal SALT limit can leave only property on IT-201-D.
+           if(c(30).gt.0d0) base=base*c(24)/c(30)
+           xitded = max(0d0,base)
         endif                                                                   
       endif                                                                     
 c reduced itemized deducs for high income taxpayers                             

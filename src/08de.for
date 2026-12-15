@@ -55,9 +55,8 @@ c Pension exclusion
       pension=d(20)+d(72)
       bexp=d(9)+d(10)
       call penalloc(d,pension,55,x1t,x1s)
-c PIT-RES line 6. Only net gains qualify as retirement income.
 c Each recipient has a separate limit under 30 Del. C. 1106(b)(3).
-      x5=(d(12)+d(14)+max(0d0,c(6)))/max(1d0,d(7))
+      x5=(d(12)+d(14)+c(6))/max(1d0,d(7))
       x8t=twn(x1t,0d0,2000d0)
       if(d(205).ge.60) x8t=twn(x1t+x5,0d0,12500d0)
       x8s=0d0

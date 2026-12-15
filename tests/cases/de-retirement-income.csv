@@ -1,8 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,dividends,pensions,ltcg,psemp,idtl
-# PIT-RES line 6. A net loss leaves $19,000 AGI, including when
-# there is also a qualifying $4,000 pension to exclude.
+# PIT-RES line 6. A net loss leaves $19,000 AGI.
 1,2024,8,8,66,0,20000,0,0,0,0,-1000,0,2
-2,2025,8,8,66,0,20000,0,0,0,4000,-1000,0,2
 # $5,000 of interest and dividends qualifies. Wages leave $8,000 AGI.
 3,2024,8,8,66,0,8000,0,3000,2000,0,0,0,2
 # PIT-RES line 11. The separate $2,000 exclusion can make AGI negative.

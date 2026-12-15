@@ -24,7 +24,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok,caeicage
+      logical in,overlim,eicok,caeicfiler
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -847,9 +847,7 @@ c added to dividends when testing the limit for both credits.
      &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
-          eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
-          if(law.eq.2020.and.d(3).eq.2d0) eicok=.false.
-          if(.not.caeicage(d,law)) eicok=.false.
+          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,law)
           if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
@@ -876,23 +874,28 @@ c Mental Health Services Tax
       return                                                                    
       end                                                                       
 
-      logical function caeicage(d,law)
+      logical function caeicfiler(d,law)
 c FTB 3514 Steps 3 and 4. A child under 19 must be younger
 c than either joint filer. Without a qualifying child the
 c filer age range is 25-64 through 2017 and 18+ thereafter.
       implicit double precision(a-h,o-z)
       dimension d(255)
-      caeicage=.true.
-      if(d(225).gt.0d0) return
-      if(d(105).gt.0d0.or.d(3).eq.2d0) then
-         caeicage=.false.
+c Step 3 excludes a filer who is another person's qualifying
+c child. Step 4 excludes all dependent filers. The separate
+c return exception requires evidence of living apart.
+      caeicfiler=.false.
+      if(d(3).eq.2d0) return
+      if(d(225).gt.0d0) then
+         caeicfiler=d(105).eq.0d0.or.d(205).ge.19d0
+      elseif(d(105).gt.0d0) then
+         return
       elseif(law.le.2017) then
          call eicage(law,d,eicf)
-         caeicage=eicf.gt.0d0
+         caeicfiler=eicf.gt.0d0
       else
          age=d(205)
          if(d(2).eq.2d0) age=max(age,d(206))
-         caeicage=age.eq.0d0.or.age.ge.18d0
+         caeicfiler=age.eq.0d0.or.age.ge.18d0
       endif
       end
 
@@ -903,7 +906,7 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       data dylim /3400.d0,3471.d0,3561.d0,3699.d0,3828.d0,3882.d0,
      1 4053.d0,4389.d0/
 
-      logical caeicage
+      logical caeicfiler
       earncr=0.d0
       if(law.le.2016) then
          earned = d(11)
@@ -911,10 +914,7 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
          earned = c(37)
       endif
       earned=max(0d0,earned)
-c no CA eitc for separate returns
-      if(int(d(3)).eq.2) return
-c no CA eitc for dependent returns
-      if(d(105).gt.0.d0) return
+      if(.not.caeicfiler(d,law)) return
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -925,12 +925,9 @@ c no CA eitc for dependent returns
       if(d(17).lt.0.d0) posagi=posagi-d(17)
       call caeic2(d,earned,law,earncr2)
       earncr=earncr2
-      if(posagi.lt.earned) goto 99
+      if(posagi.lt.earned) return
       call caeic2(d,posagi,law,earncr1)
       earncr=min(earncr1,earncr2)
-c age restriction on EITC
-99    continue
-      if(.not.caeicage(d,law)) earncr=0d0
       return
       end
 
@@ -1049,7 +1046,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in,caeicage
+      logical in,caeicfiler,eicok
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1420,10 +1417,10 @@ c leave line 5 blank and take the earned income credit (line 2)
       endif
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
-      if(sep.eq.2) earncr=0d0
-      if(.not.caeicage(d,law)) earncr=0d0
+      eicok=sep.ne.2.and.caeicfiler(d,law)
+      if(.not.eicok) earncr=0d0
 c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
-      if(sep.eq.1.and.ieic.gt.0.and.d(210).gt.0d0.and.
+      if(eicok.and.ieic.gt.0.and.d(210).gt.0d0.and.
      &   dnint(100d0*disqy).le.100d0*dylim(law).and.
      &   dnint(100d0*c(2)).le.100d0*amax17(ieic,law).and.
      &   earned.le.amax17(ieic,law)) then

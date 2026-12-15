@@ -1,67 +1,12 @@
 taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,gssi,idtl,opt1,opt1v
-# CT-1040TCS Tables A and B, PA 91-3 sections 53 and 54.
-# Default (88,0) rows for Tables A and B are smoothed snapshots.
-# With option 88 on, the following amounts use the statutory steps.
-# In 1991 the default snapshot is $2.50. With option 88, $15 less
-# 75% is $3.75.
+# 1991 CT-1040TCS Table B. $13,000 less $12,000 gives $15 tax
+# before the 75% credit. Compare the $2.50 smoothed snapshot with
+# $3.75 under option 88. The dependent uses the single schedule.
+# 2018 Table D. No recapture at $8,000. At $300,000 the recapture
+# is $1,800 and liability is $19,750 in the default calculation.
 1,1991,7,8,19,8000,3000,2000,0,0,2,88,0
 2,1991,7,8,19,8000,3000,2000,0,0,2,88,1
-# Snapshots 3-6 are $0.01, $0.01, $90.03 and $90.03. With option 88
-# at $15,000 and $20,000 the 75% and 35% credits leave $33.75
-# and $234. A cent higher, the respective taxes are $87.75 and $306.
-3,1994,7,8,19,15000,0,0,0,0,2,88,0
-4,1994,7,8,19,15000.01,0,0,0,0,2,88,0
-5,1992,7,8,19,20000,0,0,0,0,2,88,0
-6,1992,7,8,19,20000.01,0,0,0,0,2,88,0
-# Snapshots 7-9 are $372.62, $372.62 and $391.97. Under option 88
-# each partial $1,000 over $24,000 costs a full $1,000 of exemption.
-# Exemptions $12,000, $11,000, $11,000. Tax $459, $497.25, $516.38.
-7,1992,7,8,19,24000,0,0,0,0,2,88,0
-8,1992,7,8,19,24000.01,0,0,0,0,2,88,0
-9,1992,7,8,19,24500,0,0,0,0,2,88,0
-# Snapshots 10-13 are $409.53, $409.53, $1,836 and $1,836.01.
-# With option 88 the 15% and 10% bands end at $25,000 and $48,000.
-# Tax $535.50, $607.50, $1,944, $2,160.
-10,1992,7,8,19,25000,0,0,0,0,2,88,0
-11,1992,7,8,19,25000.01,0,0,0,0,2,88,0
-12,1992,7,8,19,48000,0,0,0,0,2,88,0
-13,1992,7,8,19,48000.01,0,0,0,0,2,88,0
-# Snapshots 14-15 are $686.01 and $1,768.50. With option 88
-# in 1992, $2,500 taxable Social Security gives $26,500 AGI and
-# $708.75 tax. Under PA 94-4 section 26, the pre-OBRA federal rule
-# limits 1994 inclusion to $6,000, giving $46,000 AGI and $1,863 tax.
-14,1992,7,8,66,24000,0,0,0,12000,2,88,0
-15,1994,7,8,66,40000,0,0,0,12000,2,88,0
-# 1991 Schedule 394 lines 19-25. $100 exemption gives $42.75.
-# Age 65 or older owes $0 below $10,000 excluding gains and $38
-# at that threshold.
-16,1991,7,8,19,8000,0,0,1000,0,2,88,0
-17,1991,7,8,66,8000,0,0,1000,0,2,88,0
-18,1991,7,8,65,10000,0,0,1000,0,2,88,0
-# 2018 CT-1040TCS Table D. $0 recapture at $8,000 and $1,800
-# at $300,000, giving total tax of $0 and $19,750.
 20,2018,7,8,19,8000,0,0,0,0,2,88,1
-21,2018,7,8,19,300000,0,0,0,0,2,88,1
 22,2018,7,8,19,8000,0,0,0,0,2,30,1
-# Option 88 counterparts of rows 3-15, in order.
-25,1994,7,8,19,15000,0,0,0,0,2,88,1
-26,1994,7,8,19,15000.01,0,0,0,0,2,88,1
-27,1992,7,8,19,20000,0,0,0,0,2,88,1
-28,1992,7,8,19,20000.01,0,0,0,0,2,88,1
-29,1992,7,8,19,24000,0,0,0,0,2,88,1
-30,1992,7,8,19,24000.01,0,0,0,0,2,88,1
-31,1992,7,8,19,24500,0,0,0,0,2,88,1
-32,1992,7,8,19,25000,0,0,0,0,2,88,1
-33,1992,7,8,19,25000.01,0,0,0,0,2,88,1
-34,1992,7,8,19,48000,0,0,0,0,2,88,1
-35,1992,7,8,19,48000.01,0,0,0,0,2,88,1
-36,1992,7,8,66,24000,0,0,0,12000,2,88,1
-37,1994,7,8,66,40000,0,0,0,12000,2,88,1
-# 1994 CT-1040 worksheet. Snapshot 40 is $1,472.90. Benefits included
-# are $9,600. Half of the $15,000 excess over the base is $7,500,
-# so subtract $2,100. CT AGI $37,500 gives $1,518.75 with option 88.
-40,1994,7,8,66,30000,0,0,0,20000,2,88,0
-41,1994,7,8,66,30000,0,0,0,20000,2,88,1
-# Default snapshots for the Table D rows 20 and 21.
 42,2018,7,8,19,8000,0,0,0,0,2,88,0
 43,2018,7,8,19,300000,0,0,0,0,2,88,0

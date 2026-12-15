@@ -1,21 +1,13 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,dividends,pensions,ltcg,psemp,idtl
-# PIT-RES line 6. A net loss leaves $19,000 AGI.
-1,2024,8,8,66,0,20000,0,0,0,0,-1000,0,2
-# $5,000 of interest and dividends qualifies. Wages leave $8,000 AGI.
+# PIT-RES lines 6 and 11. Exclude $5,000 of interest and
+# dividends on 3. Test the $2,500 earnings and $10,000 income
+# boundaries on 6, 8 and 9. Joint earnings must be under $5,000
+# and both spouses at least 60. At 59 only $2,000 of pension
+# qualifies. Compare line 12 AGI. Tax uses continuous rates.
 3,2024,8,8,66,0,8000,0,3000,2000,0,0,0,2
-# PIT-RES line 11. The separate $2,000 exclusion can make AGI negative.
-4,2025,8,8,66,0,0,0,0,0,9000,0,0,2
-# At age 60 earnings must be below $2,500. Line 12 is $499 / $2,500.
-5,2024,8,8,60,0,2499,0,0,0,0,0,0,2
 6,2024,8,8,60,0,2500,0,0,0,0,0,0,2
-# Line 10 can be exactly $10,000. Line 12 is $8,000 / $10,001.
-7,2024,8,8,66,0,0,0,0,0,22500,0,0,2
 8,2024,8,8,66,0,0,0,0,0,22501,0,0,2
-# Self-employment is earned income. At $2,500 there is no exclusion.
 9,2024,8,1,66,0,0,0,0,0,0,0,2500,2
-# The joint test requires two qualifying ages and earnings below $5,000.
-10,2025,8,2,66,66,3000,1999,0,0,0,0,0,2
 11,2025,8,2,66,66,3000,2000,0,0,0,0,0,2
 12,2025,8,2,66,59,3000,1999,0,0,0,0,0,2
-# Age 59 receives only the $2,000 ordinary pension subtraction.
 13,2024,8,8,59,0,0,0,0,0,9000,0,0,2

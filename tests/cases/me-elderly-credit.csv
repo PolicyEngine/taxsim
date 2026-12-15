@@ -1,7 +1,5 @@
 taxsimid,year,state,mstat,page,pensions,intrec,idtl
-# Schedule A. The elderly credit was repealed in 2016.
-2,2016,20,8,66,15000,0,2
-4,2016,20,8,66,0,15000,2
-# First year of the credit and the year before it.
+# PL 1977 c. 686 section 11. The credit starts in 1978.
+# 20% of $262.50 gives $52.50, limited to tax due.
 5,1977,20,8,66,9000,0,2
 6,1978,20,8,66,9000,0,2

@@ -1,4 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,dividends,pensions,ltcg,psemp,idtl
-# PIT-RES line 6 excludes the $4,000 pension independently of the
-# loss. Delaware AGI should be $19,000.
+# See tests/pending/de/README.md for the form lines and amounts.
+1,2024,8,8,66,0,20000,0,0,0,0,-1000,0,2
 2,2025,8,8,66,0,20000,0,0,0,4000,-1000,0,2
+4,2025,8,8,66,0,0,0,0,0,9000,0,0,2
+5,2024,8,8,60,0,2499,0,0,0,0,0,0,2
+7,2024,8,8,66,0,0,0,0,0,22500,0,0,2
+10,2025,8,2,66,66,3000,1999,0,0,0,0,0,2

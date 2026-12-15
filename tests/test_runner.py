@@ -546,11 +546,26 @@ class CensusTest(CommandTest):
                 self.assertIn("old", result.stderr)
                 self.assertIn(reason, result.stderr)
 
-    def test_resolves_fips_and_accepts_reordered_rows_and_sparse_reference(self):
+    def test_rows_must_follow_input_order(self):
+        reverse = HEADER + row(tid=8) + row()
+        bad = self.executable(f"sys.stdout.write({reverse!r})")
+        for source in ("old", "new", "PolicyEngine", "input"):
+            with self.subTest(source=source):
+                self.reference.write_text(reverse if source == "PolicyEngine" else self.output)
+                if source == "input":
+                    self.inputs.write_text(json.dumps(json.loads(self.inputs.read_text())[::-1]))
+                result = self.compare(bad if source == "old" else self.good,
+                                      bad if source == "new" else self.good)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("old" if source == "input" else source, result.stderr)
+                ids = "8, got 7" if source == "input" else "7, got 8"
+                self.assertIn(f"row 1: expected taxsimid {ids}", result.stderr)
+                self.assertNotIn("records:", result.stdout)
+
+    def test_resolves_fips_and_accepts_sparse_reference(self):
         self.write_inputs(state=0, statefip=6)
         self.reference.write_text("taxsimid,fiitax,siitax\n7,10,2\n8,10,2\n")
-        reordered = HEADER + row(tid=8) + row()
-        result = self.compare(self.good, self.executable(f"sys.stdout.write({reordered!r})"))
+        result = self.compare(self.good, self.good)
         self.assertEqual(result.returncode, 0, result)
         self.assertIn("records: 2", result.stdout)
         wrong = HEADER + row(state=0) + row(tid=8, state=0)

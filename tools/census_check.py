@@ -90,6 +90,11 @@ def batch(path, stem, old, new):
             problems.append(f"{label} missing IDs {sorted(missing)}")
         if extra:
             problems.append(f"{label} unexpected IDs {sorted(extra)}")
+        if not missing and not extra:
+            for pos, (wanted, got) in enumerate(zip(expected, records), 1):
+                if wanted != got:
+                    problems.append(f"{label} row {pos}: expected taxsimid {wanted}, got {got}")
+                    break
         for t in expected.keys() & records.keys():
             row = records[t]
             # Some references contain only taxsimid and the two taxes.

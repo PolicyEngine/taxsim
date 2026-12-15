@@ -235,6 +235,13 @@ if data.startswith({INPUT!r}):
 else:
     print({bad!r})
 """, "verbose")
+        self.reject(f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+else:
+    print({report!r})
+    print("Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG")
+""", "IEEE_INVALID_FLAG")
 
     def test_timeout(self):
         self.configure(setup="run.TIMEOUT = 0.2")

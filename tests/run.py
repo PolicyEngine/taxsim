@@ -55,6 +55,10 @@ def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
                 where = label(key[0], keys[key]) + ": "
         stderr = result.stderr.strip() or (repr(result.stderr) if result.stderr else "(empty)")
         raise ValueError(f"{where}exit status {result.returncode}, stderr: {stderr}")
+    # A wrapper can merge a runtime note into the verbose report's debug tail.
+    note = re.search(r"^.*(?:IEEE_|floating-point exceptions).*$", result.stdout, re.MULTILINE)
+    if note:
+        raise ValueError(f"Unexpected floating-point note on stdout: {note[0]}")
     return result
 
 

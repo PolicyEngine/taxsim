@@ -590,17 +590,15 @@ c 2016+ modification worksheet: Taxable Social Security Income
 c DECREASING FEDERAL AGI                                                        
       agi=c(2)       
       fra=ssfra(d(205),law)
-      if(d(205).gt.0) then 
 c addfactor to compensate for jan v dec assumed birthdate
-         if(extnd(30).gt.0) then 
-            adf=.9999
-         else
-            adf=0
-         endif
-         isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
+      if(extnd(30).gt.0) then 
+         adf=.9999
       else
-         isold=d(9).ge.0
+         adf=0
       endif
+c Only a filer who has reached full retirement age qualifies
+c (RI-1040 line 1t). A return without ages does not show that.
+      isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
       call penalloc(d,c(79),int(fra),ssat,ssas)
       sssub=0
       if(isold.and.c(79).gt.0) then 

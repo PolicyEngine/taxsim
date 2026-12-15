@@ -738,6 +738,15 @@ c Addback to taxable income
          deduc=max(c(3),c(24))
          dedadd=max(0d0,deduc-12000)
          if(mst.eq.2) dedadd=max(0d0,deduc-16000)
+c 39-22-104(3)(p): in 2022, itemizers with AGI of $400,000 or more add
+c back itemized deductions over $30,000 ($60,000 joint). 1 CCR 201-2,
+c Rule 39-22-104(3)(p)(2)-(3): separate and head of household filers
+c are single filers, and the addition is reduced by the (3)(d)(I)
+c state income tax addback.
+      elseif(law.eq.2022.and.agi.ge.400000d0.and.c(26).gt.0) then
+         dedadd=max(0d0,c(24)-30000)
+         if(mst.eq.2) dedadd=max(0d0,c(24)-60000)
+         dedadd=max(0d0,dedadd-min(c(215),d(50)))
       else
          dedadd=0
       endif

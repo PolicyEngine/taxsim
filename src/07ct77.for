@@ -338,7 +338,7 @@ c includes losses and capital gain distributions.
 c Line 20 allows $100 per filer, plus $100 each for age and
 c blindness. Line 22 caps the gains tax at 3.4% of line 1.
         cgex=100d0*(max(1d0,d(7))+d(9)+d(10))
-        cgtax=max(0d0,min(.034d0*fagi,(gain-cgex)*.0475d0))
+        cgtax=max(0d0,min(.034*fagi,(gain-cgex)*.0475))
       endif                                                                     
       divint=d(12)+d(14)
 c Calculation of Tax                                                            
@@ -370,12 +370,12 @@ c Calculation of Tax
       if(law.ge.1991) then                                                                      
          taxinc= max(0.0d0,agi - exemp)
          if(law.ge.1991.and.law.le.1995)then                                    
-            rt=.045d0
+            rt=0.045
             if(law.eq.1991) then                                                
 c The first dividend and interest band begins at $54,000 on
 c line 3. The table stores the last whole dollar of each band.
               call cttab(tab91,14,aint(agi394),divint,divtax,rt)
-              rt=.015d0
+              rt=0.015
             endif                                                               
             xtax = taxinc * rt                                                  
          elseif(law.eq.1996) then                                               

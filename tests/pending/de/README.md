@@ -9,7 +9,7 @@ and equal ownership of the investments on joint returns.
   `de-retirement-income` 1 and 2 each have $19,000 AGI after the
   $1,000 loss. The loss cannot create a negative exclusion or consume
   the $4,000 pension subtraction. See also the
-  [2025 worksheet](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=7).
+  [2025 worksheet](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=6).
 * [Line 11](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf#page=7)
   and [30 Del. C. §1106(b)(2)](https://delcode.delaware.gov/title30/c011/sc02/#1106)
   allow $2,000 at age 60 or older when earned income is less than

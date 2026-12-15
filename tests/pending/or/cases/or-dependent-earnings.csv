@@ -4,8 +4,10 @@ taxsimid,year,state,mstat,page,pwages,pbusinc,psemp,ltcg,pensions,idtl,opt1,opt1
 # With a $500 loss the net SE profit is $1,500, or $1,394.03
 # after the adjustment. Option 27 suppresses the kicker.
 # Add $400 in 2022-23 and $450 in 2024-25, subject to the single cap.
-# Rows 1 and 4 are tax snapshots. Federal Form 461 adds back the
-# loss in AGI for 2022-23. The Oregon deduction still nets the loss.
+# Rows 1 and 4 are tax snapshots. TAXSIM's federal routine adds back
+# the loss in AGI for 2022-23 (#189, src/law87.for:278); the loss is
+# allowable, so federal AGI should be $2,050. The Oregon deduction
+# still nets the loss.
 1,2022,38,8,19,2000,-1000,0,1050,0,2,27,2
 2,2022,38,8,19,0,0,2000,1050,0,2,27,2
 3,2022,38,8,19,0,-500,2000,1050,0,2,27,2

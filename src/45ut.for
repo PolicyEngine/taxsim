@@ -299,10 +299,19 @@ c credtx taxpayer tax credit
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
             if(law.le.2017) then
-c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only income
-c tax deducted on Schedule A line 5. Sales tax can enter through
-c the state iteration (c(208)) or directly on Schedule A.
-               if(c(208).eq.0d0.and.c(215).eq.c(217)) then
+c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only
+c income tax deducted on Schedule A, never sales tax.
+               if(d(101).ge.2018) then
+c With option 79, federal lines 5d and 5e include property
+c taxes. Keep those taxes even when the SALT limit binds.
+                  realty=d(51)
+                  personal=d(54)
+                  if(int(extnd(49)).eq.51) realty=0d0
+                  if(int(extnd(49)).eq.54) personal=0d0
+                  if(c(208).eq.0d0.and.int(extnd(49)).ne.50
+     &               .and.c(217).eq.realty+d(50)+personal)
+     &               xl14=max(0d0,c(215)-realty-personal)
+               elseif(c(208).eq.0d0.and.c(215).eq.c(217)) then
                   xl14=c(217)
 c Worksheet lines 3-8 prorate the overall reduction c(34) over
 c the deductions subject to the limit c(35).

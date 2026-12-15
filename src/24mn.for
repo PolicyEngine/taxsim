@@ -943,7 +943,7 @@ c M1SA starts with gross items before the federal limitation.
 c Option 79 shifts only Minnesota's year. Use the federal year
 c and option 49 omission to identify the amounts on Schedule A.
       subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded,
-     &                   gifts)
+     &                   gifts,giftadd)
       implicit double precision(a-h,o-z)
       dimension data(255),c(255),d(255)
       double precision medical
@@ -965,12 +965,37 @@ c from 2018, when c(217) gives the total before the SALT cap.
          other = c(30)-tax
          salt = c(217)+(prop-fedprop)
       endif
-c M1M uses allowable gifts. In 1982-86 the federal nonitemizer
-c allowance replaces c(23) and gross items omit the gifts c(231).
+c M1NC line 6 restores only the 2020 Form 1040 line 10b amount.
+      giftadd = 0d0
+      if(ifed.eq.2020.and.c(26).eq.0d0) then
+         cap = 300d0
+         if(d(2).eq.3.or.d(2).eq.6) cap = 150d0
+         giftadd = min(cap,max(0d0,d(58)))
+      endif
+c In 1982-86 the nonitemizer allowance replaces c(23) and
+c gross items omit the gifts saved in c(231).
       gifts = c(23)
       if(ifed.le.1986) then
          gifts = c(21)+c(22)
          other = other+c(231)
+      endif
+c M1SA and M1M use section 170 limits on Form M1 line 1.
+c Under 170(b)(1)(G) cash is limited to 60%. Capital gain
+c property is limited to 30% and to 50% less deductible cash.
+c Elected 2021 cash comes last. Laws 2023 ch. 1 sec. 24
+c excludes the CARES Act suspension only for 2020.
+      if(law.ge.2018) then
+         other = other-gifts
+         base = max(0d0,c(2))
+         cash = max(0d0,d(58))
+         asset = min(.3d0*base,max(0d0,d(59)+d(60)))
+         if(law.eq.2021) then
+            gifts = min(base,asset+cash)
+         else
+            cash = min(.6d0*base,cash)
+            gifts = cash+min(asset,max(0d0,.5d0*base-cash))
+         endif
+         other = other+gifts
       endif
 c M1SA lines 1-4 and 290.0122 subd. 6 use a 10% floor. The
 c federal medical amount in c(30) survives in c(230) even when
@@ -990,14 +1015,20 @@ c or gambling losses from the 80% limit (290.0122 subd. 2(d)).
 c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
 c Minnesota election is independent of the federal one. Only
 c nonitemizers get half of allowable contributions above $500.
-      double precision function mndeduc(stded,xitded,gifts)
+c M1MT takes the M1SA gift on line 11 or M1M on line 18.
+      subroutine mndeduc(stded,xitded,gifts,deduc,amtgift)
       implicit double precision(a-h,o-z)
-      mndeduc = max(xitded,stded+.5d0*max(0d0,gifts-500d0))
+      amtgift = .5d0*max(0d0,gifts-500d0)
+      deduc = stded+amtgift
+      if(xitded.ge.deduc) then
+         deduc = xitded
+         amtgift = gifts
+      endif
       end
 
       subroutine mntax77(d,c,statax,law)
       implicit double precision (A-H,O-Z)                                       
-      double precision mndeduc,niit
+      double precision niit
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -1408,14 +1439,16 @@ c indexing covers brackets,standard deduction and general credit.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          
-      agi = c(2)-d(22)                                                  
-c 2009 unemployment compensation is taxed in full                               
-      if(law.eq.2009) agi = agi - c(78) + d(82)                         
-c 2020 CARES act                                                                
-      if(law.eq.2020) then                                                      
-         agi = agi +d(82) - c(78)                                       
-         if(c(26).lt.1.d0)agi = agi + min(300.d0,d(58))                 
-      endif                   
+      agi = c(2)-d(22)
+c 2009 and 2020 unemployment compensation is taxed in full
+      if(law.eq.2009) agi = agi-c(78)+d(82)
+      if(law.eq.2020) agi = agi+d(82)-c(78)
+      giftadd = 0d0
+      if(law.ge.2013) then
+         call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
+     &                excluded,gifts,giftadd)
+         agi = agi+giftadd
+      endif
       if(law.le.1982)agi=agi-d(33)                                           
       if(law.le.1984)agi=agi-xjobs(d,law)                                    
 c lower capital gains deduction                                                 
@@ -1676,8 +1709,6 @@ c 290.0123 subd. 5: halve the AGI bands for separate returns.
          stded=stded-stdpo
       endif
 c  Itemized Deductions                                                          
-      if(law.ge.2013) call mnitems(d,c,law,int(extnd(49)),
-     &                             other,salt,prop,excluded,gifts)
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1735,7 +1766,8 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       endif                                                                   
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
-      if(law.ge.2018) deduc=mndeduc(stded,xitded,gifts)
+      if(law.ge.2018)
+     &   call mndeduc(stded,xitded,gifts,deduc,amtgift)
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -1778,7 +1810,15 @@ c Form M1 -- line 2 state income tax addition for itemizers
 c     subrac=d(22)+eldded                                                    
       subrac= eldded
       
-      if(in(law,1999,2017).and.stded.gt.xitded)
+c Through 2017 M1M requires that no federal Schedule A was filed.
+      if(in(law,2013,2017)) then
+         amtgift = gifts
+         if(c(26).eq.0d0) then
+            amtgift = .5d0*max(0d0,gifts-500d0)
+            subrac = subrac+amtgift
+         endif
+      endif
+      if(in(law,1999,2012).and.stded.gt.xitded)
      &   subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)             
 c Schedule M1M -- adiitions and subtractions to taxable income
       subss=0d0
@@ -1888,9 +1928,11 @@ c
 c Since 2001, Alternative Minimum Tax (Schedule M1MT)                           
       almtax = 0.                                                               
       if(law.ge.2001) then                                                      
-        char  = max(0.0d0,c(23) - perc(law)*(max(0.0d0,c(2))))        
-        alminy = c(2) + min(.025*max(0.0d0,c(2)),c(20)) -        
-     &  c(20) - d(53) - char -  d(61) - d(22)-subss                     
+        if(law.le.2012)
+     &     amtgift = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
+c M1MT line 4 includes M1NC line 6.
+        alminy = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
+     &      -c(20)-d(53)-amtgift-d(61)-d(22)-subss
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
      &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
         xln21 = excl(law,nfile)/sep                                             
@@ -2401,7 +2443,7 @@ c 165,205 in 2025)
 
       subroutine mntax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      double precision mndeduc,niit
+      double precision niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
       logical in,is1964
@@ -2454,7 +2496,7 @@ c worksheet A standard deduction limitation
 c 80% Limitation
       data dedb/1000000d0,1053750d0,1083150d0/
 c Schedule M1MT, Alternative Minimum Tax                                        
-      dimension phase(3),excl(2024:last,3),perc(2024:last)                      
+      dimension phase(3),excl(2024:last,3)
       dimension aif21(2024:last)             
 
       dimension wfcnumo(0:3,2024:last),thrcw(2,2024:last)                                                           
@@ -2495,7 +2537,6 @@ c alternative subtraction, maximum subtraction
 
 c disallowed exemption amout over 299750
       data aif21/1.18350d0,1.1961/
-      data perc/ 2*0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 
 c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
 cAMT Exemption check sep filing why here and /sep in code?
@@ -2629,11 +2670,9 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
 c  AGI                                                                          
-      agi = c(2)-d(22)                                                  
-
-c 2009 unemployment compensation is taxed in full                               
-c 2020 CARES act                                                                
-
+      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
+     &             excluded,gifts,giftadd)
+      agi = c(2)-d(22)+giftadd
       okssexc=0.                                                              
 
 c Schedule M1R Age 63 or Older/Diabled Subtraction
@@ -2788,8 +2827,6 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
 c  Itemized Deductions                                                          
 c 290.0122 subd. 3: real and personal property tax up to $10,000
 c ($5,000 separate), no income or sales tax.
-      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
-     &             excluded,gifts)
       xitded = max(0d0,other+min(10000d0/sep,prop))
 c itemized deduction limitation
       dedphs=.8d0*max(0d0,xitded-excluded)
@@ -2802,7 +2839,7 @@ c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      deduc=mndeduc(stded,xitded,gifts)
+      call mndeduc(stded,xitded,gifts,deduc,amtgift)
 
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
@@ -2836,9 +2873,8 @@ c Form M1 -- line 2 state income tax addition for itemizers
 c MARK                                                                          
       polcr=0.                                                                  
       almtax = 0.                                                               
-      char  = max(0.0d0,c(23) - perc(law)*(max(0.0d0,c(2))))        
-      alminy = c(2) + min(.025*max(0.0d0,c(2)),c(20)) -        
-     &  c(20) - d(53) - char -  d(61) - d(22)                     
+      alminy = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
+     &    -c(20)-d(53)-amtgift-d(61)-d(22)
       xln21 = excl(law,nfile)
       xln22 = phase(nfile)
 c M1MT lines 21-22 for married filing separately: own exemption,

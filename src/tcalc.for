@@ -1,4 +1,5 @@
 
+
       subroutine tcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),ds(255)

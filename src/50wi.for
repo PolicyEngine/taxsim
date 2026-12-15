@@ -301,7 +301,8 @@ c Total Non-refundable credits
       crednon=crednon+wfcrd
 
 c Earned Income Tax Credit
-      numkids=int(d(8)-d(209))
+c Use the federal count even if dep18 was omitted.
+      numkids=numlt(19,d)
 c A separate return cannot establish the federal living-apart
 c exception with the available inputs. sep comes from d(3).
       if(numkids.le.0.or.sep.eq.2) then

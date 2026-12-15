@@ -56,7 +56,6 @@ c      data astd/65,70,64,64,64,62,65,64/
       data crmaxd 
      & /503.d0,506.d0,510.d0,519.d0,529.d0,538.d0,1502.d0,560.d0,
      3 600,632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
       data amaxd/24040.d0,24254.d0, 24630.d0,24982.d0,25477.d0,25833.d0,        
      & 37455.d0,27136.d0,28963,2*30019d0/                                                                
       data ymaxd/18111.d0,18292.d0, 18622.d0,18862.d0,19239.d0,19489.d0,        
@@ -513,38 +512,15 @@ c the federal minimum income requirements
 c New in 2000 + earned income credit                                            
       earncr = 0                                                                
       earned = c(37)
-      agimax = max(earned,c(2))                                            
-
-c D.C. Code 47-1806.04(f), D-40 EITC worksheet. From 2015
-c use the federal EIC child count even when federal EIC is zero.
+c D.C. Code 47-1806.04(f). The separate worksheet starts in
+c 2015 and uses the qualifying child count even if EIC is zero.
       if(in(law,2000,2014).or.
      &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then 
-            if(in(law,2015,2020)) then
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)         
-            else if(law.eq.2021) then                                               
-               earncr=min(cr,.1530*earned)-.0848*max(0.0d0,agimax-ym)          
-            elseif(law.ge.2022) then 
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)        
-            endif
-         endif
-
-c disqy is c(179) from fed18c.for but dc is different according to TA                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)-d(20)-d(72)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-c D-40 worksheet A: either spouse may meet the age test.
-c Section C floors the credit after phaseout at zero.
-         call eicage(law,d,eicf)
-         earncr=eicf*max(0d0,earncr)
-      endif     
+         call dcchildless(d,c,law,sep,earned,crmaxd(law),
+     &        ymaxd(law),amaxd(law),dyd(law),earncr)
+      endif
       stat2 = statax - earncr
 c Taxpayer may not claim both the Low Income Credit and the EITC.               
       if(stat1.le.stat2) then                                                  
@@ -558,6 +534,38 @@ c  Property tax credit is a refund
       statax = statax - pcred   
       return                                                                    
       end                                                                       
+      subroutine dcchildless(d,c,law,sep,earned,cap,start,
+     &                       finish,limit,earncr)
+c D-40 EITC worksheet for filers without a qualifying child.
+      implicit none
+      integer law,sep
+      double precision d(255),c(255),earncr,eicf,disqy,earned,
+     & agimax,rate,cap,start,finish,limit,peak(2015:2025)
+c Section C line 2 gives the first earnings at the maximum.
+c In particular 2016 reaches $506 already at $6,580.
+      data peak/6580,6580,6660,6784,6915,7033,9817,7320,
+     &          7843,8261,8484/
+      earncr=0d0
+c Section A. Either spouse may meet the age test.
+      if(d(105).gt.0.or.sep.eq.2) return
+      call eicage(law,d,eicf)
+      if(eicf.eq.0d0) return
+c Interest, dividends and positive capital gains. No pension
+c offset. Schedule E is a separate test for non-federal claims.
+c Compare cents to ignore the .001 added to dividends.
+      disqy=d(14)+d(12)+max(0d0,c(6))
+      if(anint(disqy*100d0).gt.limit*100d0) return
+      if(c(59).le.0d0.and.c(8).ne.0d0) return
+c Sections B and C. Apply the phaseout to the tentative credit.
+      agimax=anint(max(earned,c(2))*100d0)/100d0
+      if(agimax.gt.finish) return
+      rate=.0765d0
+      if(law.eq.2021) rate=.153d0
+      earncr=cap
+      if(earned.lt.peak(law)) earncr=min(earncr,rate*earned)
+      earncr=max(0d0,earncr-.0848d0*max(0d0,agimax-start))
+      end
+
       subroutine dcstax(law,taxyh,taxyw,tax,d)         
       implicit double precision (A-H,O-Z)
       logical in
@@ -726,7 +734,6 @@ c income plus $450. 2025 has no dependent worksheet.
       data zbrmindep/450d0,450d0/
       data reic/ .7d0,1.00d0/
       data crmaxd/ 632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
       data amaxd/30019d0,30941/                                                                
       data ymaxd/22566,23288d0/                                                                
       data dyd /11600d0,11950d0/             
@@ -884,30 +891,13 @@ c you are eligible for pcred
                           
       if(d(9).lt.1.d0.and.d(105).gt.0.d0) pcred = 0.d0                    
       earned = c(37)
-      agimax = max(earned,c(2))                                            
-
 c D-40 lines 27d-e. A dependent parent is not an EIC child.
       if(numlt(19,d).gt.0) then
          earncr=reic(law)*c(59)
       else
-         earncr=0d0
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then
-           earnpo=.0848*max(0.0d0,agimax-ym) 
-           earncr=max(0d0,min(cr,.0765*earned)-earnpo)   
-         endif
-c disqy is c(179) from fed18c.for                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-c One spouse must be in the 25-64 age range.
-         call eicage(law,d,eicf)
-         earncr=earncr*eicf
-      endif     
+         call dcchildless(d,c,law,sep,earned,crmaxd(law),
+     &        ymaxd(law),amaxd(law),dyd(law),earncr)
+      endif
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      
       statax = max(0d0,taxbc-credno)-credref

@@ -27,6 +27,8 @@ c nts,hymax*,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/xa(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/ma22/bded,excxmp,excxmpd,excxmps,taxinc,xlin2
@@ -217,24 +219,30 @@ c Amount paid to Soc. Sec , Medicare
       fica=min(2000d0,c(183))+min(2000d0,c(184))
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
-c Keep the dependent count separate from the care expense limit.
-      ndep13 = min(2,nfedcare(d))
+c Form 1 line 13. Line 12 is an alternative, with its own ages.
       ndep = nmadep(d,law)
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
           if(law.eq.2001) ch=2400.*ndep
           if(in(law,2002,2020)) ch=3600.*ndep
-          if(law.eq.1982) ch=min(ch,2000.d0*ndep13)
       endif
-c A 12-year-old can qualify for care without a flat deduction.
-      if(ndep13.gt.0.and.sep.eq.1.and.law.le.2020) then
-c dependent care expenses up to $4800 (2010+) for one child                     
-          if(law.lt.2010) then                                                  
-            ch1 = min(d(64),2400.d0*ndep13)                                  
-          else if(law.eq.2010.and.law.le.2020) then                             
-            ch1 = min(d(64),4800.d0*ndep13)                                  
-          endif          
+c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
+c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
+      ncare = numlt(13,d)
+      if(agevars.and.law.le.1997) ncare = numlt(15,d)
+      if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
+c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
+          if(law.le.1982) then
+            carelim = 2000.d0
+          elseif(law.le.2000) then
+            carelim = 2400.d0
+          elseif(law.eq.2001) then
+            carelim = 3600.d0
+          else
+            carelim = 4800.d0
+          endif
+          ch1 = min(d(64),carelim*min(2,ncare))
 
 c Limit care expenses to earned income.
           earned = c(37)                                                   

@@ -22,9 +22,10 @@ than a tag on HEAD itself. Pre-release tags and the date tags from
 before versioning (v2026.12.08) don't count. Each changelog fragment
 added since that release raises the version: breaking raises the major,
 added the minor, fixed the patch. With no release yet, the next version
-is 1.0.0. Every fragment in an earlier release, the last one or one on a
-branch merged since, must still be at HEAD with the same type and text,
-and counts as released, so that no fragment counts twice or goes missing.
+is 1.0.0. We release from one line: each release's history holds the
+releases before it, and a commit whose history holds a release that the
+last release doesn't fails. Every fragment a release holds must still be
+at HEAD at the same path with the same text, and counts as released.
 
 The Release notes list the fragments and every tests/expected row that
 moved since the last release. If the last release holds no
@@ -41,6 +42,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +58,7 @@ NUM = r"(?:0|[1-9][0-9]*)"
 IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
+NOTES_LIMIT = 120_000
 DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
@@ -155,6 +158,12 @@ def read_fragment(path, mode):
              if line.strip()]
     if len(lines) != 1:
         raise VersionError(f"{path}: write one line saying what changed")
+    odd = sorted({char for char in lines[0]
+                  if unicodedata.category(char) in ("Cc", "Cf", "Cs")})
+    if odd:
+        raise VersionError(
+            f"{path}: write it in UTF-8 without control or invisible format "
+            f"characters (found {', '.join(ascii(char) for char in odd)})")
     return {"path": path, "type": match.group(2), "text": lines[0]}
 
 
@@ -182,6 +191,17 @@ def released_fragments(tags, head_blobs):
     return released
 
 
+def is_ancestor(older, newer):
+    """Whether commit older is in commit newer's history."""
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", older, newer],
+        capture_output=True)
+    if result.returncode not in (0, 1):
+        raise VersionError(f"git merge-base --is-ancestor {older} {newer}: "
+                           f"{result.stderr.decode(errors='replace').strip()}")
+    return result.returncode == 0
+
+
 def one_line(tags):
     """Fail if a release in tags is missing from the last release's history.
 
@@ -191,13 +211,7 @@ def one_line(tags):
     if not last:
         return
     for _, tag in releases(tags):
-        result = subprocess.run(
-            ["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
-             f"refs/tags/{tag}", f"refs/tags/{last[1]}"], capture_output=True)
-        if result.returncode not in (0, 1):
-            raise VersionError(f"git merge-base --is-ancestor {tag} {last[1]}: "
-                               f"{result.stderr.decode(errors='replace').strip()}")
-        if result.returncode == 1:
+        if not is_ancestor(f"refs/tags/{tag}", f"refs/tags/{last[1]}"):
             raise VersionError(
                 f"{tag} is in this commit's history but not in {last[1]}, the "
                 "last release. We release from one line: to bring in a fix "
@@ -357,7 +371,8 @@ def read_rows(ref, path):
         key = header.index("taxsimid")
         for row in reader:
             if not row:
-                continue
+                raise VersionError(
+                    f"{path} at {ref}, line {reader.line_num}: an empty line")
             if len(row) != len(header):
                 raise VersionError(
                     f"{path} at {ref}, line {reader.line_num}: {len(row)} "
@@ -508,16 +523,11 @@ def shown(text):
     return text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
 
 
-def plain(text):
-    """shown(text) with control characters escaped, for fragment lines."""
-    return "".join(char if char.isprintable() else f"\\x{ord(char):02x}"
-                   for char in shown(text))
-
-
 def printable(text):
-    """plain(text) with backslashes doubled first, so a name's backslash
-    reads apart from an escaped control character."""
-    return plain(text.replace("\\", "\\\\"))
+    """shown(text) with backslashes doubled, then control characters
+    escaped, so a name's backslash reads apart from an escape."""
+    return "".join(char if char.isprintable() else f"\\x{ord(char):02x}"
+                   for char in shown(text.replace("\\", "\\\\")))
 
 
 def cell(text):
@@ -585,7 +595,7 @@ def write_notes(info, moves, out):
         items = [f for f in info["fragments"] if f["type"] == kind]
         if items:
             lines += ["", f"## {HEADINGS[kind]}", ""]
-            lines += [f"- {plain(item['text'])}" for item in items]
+            lines += [f"- {item['text']}" for item in items]
     compare = info["compared_with"]
     files, totals = count_moves(moves)
     lines += ["", "## Results that moved", ""]
@@ -604,8 +614,15 @@ def write_notes(info, moves, out):
             lines.append(f"| {cell(name)} | {len(c['changed'])} | {c['added']} | {c['removed']} |")
         if len(files) > TABLE_ROWS:
             lines.append(f"\nmoved-rows.csv lists {len(files) - TABLE_ROWS} more case files.")
-    (out / "release-notes.md").write_text(shown("\n".join(lines) + "\n"),
-                                          encoding="utf-8")
+    text = shown("\n".join(lines) + "\n")
+    # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
+    # for the checksums CI adds.
+    size = len(text.encode("utf-16-le", "surrogatepass")) // 2
+    if size > NOTES_LIMIT:
+        raise VersionError(
+            f"The Release notes run to {size:,} characters, over the "
+            f"{NOTES_LIMIT:,} that fit; shorten the fragments.")
+    (out / "release-notes.md").write_text(text, encoding="utf-8")
     # The case files' own bytes, whatever their encoding.
     with open(out / "moved-rows.csv", "w", newline="", encoding="utf-8",
               errors="surrogateescape") as stream:
@@ -626,8 +643,14 @@ def check_change(base):
             "fragments in place; to correct one not yet released, edit it.")
     tags = tags_before_head()
     one_line(tags)
-    # A fragment counts only if no release holds it, as when BASE is older
-    # than the last release.
+    # We tag releases on main, so a pull request's base holds every release
+    # its head does. A change that brings one in was tagged elsewhere.
+    for _, tag in releases(tags):
+        if not is_ancestor(f"refs/tags/{tag}", base):
+            raise VersionError(
+                f"This change brings in {tag}, which {base} doesn't hold. We "
+                "tag releases on main after merging; to bring in a fix from "
+                f"{tag}'s branch, cherry-pick it with a fragment of its own.")
     released = released_fragments(tags, head_blobs)
     added = sorted(set(head_blobs) - set(base_blobs) - released)
     if changed_since(base) and not added:

@@ -233,21 +233,25 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("was in v1.2.3", result.stderr)
 
-    def test_a_fragment_released_on_a_merged_branch_does_not_count(self):
+    def test_a_change_that_brings_in_a_release_fails_the_check(self):
         main = self.git("rev-parse", "HEAD").strip()
         self.git("checkout", "-q", "-b", "feature")
-        self.commit({"src/a.for": "b\n", "changelog.d/a.breaking.md": "Drop a.\n"})
+        self.commit({"src/a.for": "b\n", "changelog.d/a.fixed.md": "Fix a.\n"})
         self.tag("v1.0.0")
-        self.commit({"src/a.for": "c\n",
-                     "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
         self.git("checkout", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "feature")
-        result = self.run_script("check", main)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("needs a changelog fragment", result.stderr)
-        self.commit({"changelog.d/b.fixed.md": "Fix a again.\n"})
-        self.assertEqual(self.run_script("check", main).returncode, 0)
+        # The release was tagged off main: with or without later edits or a
+        # new fragment, the check names it rather than asking for one.
+        for extra in ({}, {"src/a.for": "c\n", "changelog.d/b.fixed.md": "Fix b.\n"}):
+            self.commit(extra)
+            result = self.run_script("check", main)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(f"brings in v1.0.0, which {main} doesn't hold",
+                          result.stderr)
+        # notes still give the next version, from the fragment since v1.0.0.
         self.assertEqual(self.notes()[0]["next_version"], "1.0.1")
+        # Checked against a base that holds the release, it passes.
+        self.assertEqual(self.run_script("check", "v1.0.0").returncode, 0)
 
     def test_nested_case_files_keep_their_paths(self):
         self.commit({"tests/expected/sub/case.csv": HEADER + "1.,2024,0,5.00,0,0\n"})
@@ -290,21 +294,45 @@ class VersionTest(unittest.TestCase):
         self.git("tag", "-d", "v1.1.0")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
         self.assertEqual(self.run_script("check-tag", "v1.1.0").returncode, 0)
+        # As a pull request into main, that merge brings in v1.0.1.
+        result = self.run_script("check", main)
+        self.assertIn("brings in v1.0.1", result.stderr)
         self.tag("v1.1.0")
         self.commit({"src/d.for": "d\n", "changelog.d/d.fixed.md": "Fix d.\n"})
         self.assertEqual(self.notes()[0]["next_version"], "1.1.1")
 
     def test_notes_give_each_fragment_as_written(self):
-        line = "Add `printf 'version\\n' | taxsim`, *as* [written](#x) \\ here."
+        line = ("Add `printf 'version\\n' | taxsim`, *as* [written](#x) \\ here, "
+                "for $1\u00a0000 and 5\u202f%.")
         self.commit({"changelog.d/a.added.md": line + "\n"})
         _, notes, _ = self.notes()
         self.assertIn(f"- {line}\n", notes)
+
+    def test_fragments_hold_text_only(self):
+        for text in (b"Fix \xff.\n", b"Fix\x07 a.\n", "Fix \u202ea.\n".encode(),
+                     "Fix\u200b a.\n".encode()):
+            (self.repo / "changelog.d").mkdir(exist_ok=True)
+            (self.repo / "changelog.d/a.fixed.md").write_bytes(text)
+            self.commit({})
+            result = self.run_script("notes")
+            self.assertNotEqual(result.returncode, 0, text)
+            self.assertIn("without control or invisible format characters",
+                          result.stderr)
+
+    def test_long_notes_fail(self):
+        self.commit({"changelog.d/a.fixed.md": "x" * 119_000 + "\n"})
+        self.assertEqual(self.run_script("notes").returncode, 0)
+        self.commit({"changelog.d/b.fixed.md": "y" * 2_000 + "\n"})
+        result = self.run_script("notes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("over the 120,000 that fit", result.stderr)
 
     def test_case_files_need_a_taxsimid_and_quoted_quotes(self):
         self.tag("v2026.12.08")
         for text, error in (
                 ("state,year,fiitax\n9,2024,100\n", "the header has no taxsimid"),
                 (HEADER + '1.,2024,0,10"0.00,0,0\n', "line 2: quote each field"),
+                (HEADER + "\r\n2.,2024,0,1,0,0\r\n", "line 2: an empty line"),
                 (HEADER + '1.,2024,0,"10""0",0,0\n2.,"20\n24",0,1,0,0\n', None)):
             self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
                          "tests/expected/case.csv": text})
@@ -466,11 +494,11 @@ class VersionTest(unittest.TestCase):
                      for name in names})
         self.tag("v2026.12.08")
         (self.repo / "changelog.d").mkdir()
-        (self.repo / "changelog.d/a.fixed.md").write_bytes(b"Fix \xff.\n")
-        self.commit({f"tests/expected/{name}": HEADER + "1.,2024,0,2.00,0,0\n"
-                     for name in names})
+        self.commit({"changelog.d/a.fixed.md": "Fix c\\x0ad.\n",
+                     **{f"tests/expected/{name}": HEADER + "1.,2024,0,2.00,0,0\n"
+                        for name in names}})
         _, notes, moved = self.notes()
-        self.assertIn("- Fix \\xff.", notes)
+        self.assertIn("- Fix c\\x0ad.\n", notes)
         # Each cell renders as the name, a backslash in it apart from an
         # escaped line break: c\\x0ad.csv and c\x0ad.csv.
         self.assertIn("| a\\|b.csv | 1 | 0 | 0 |", notes)

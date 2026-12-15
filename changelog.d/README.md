@@ -2,9 +2,10 @@
 
 When you change `src/` or `tools/build.sh` in a pull request, or change
 or remove a file in `tests/expected`, add one fragment here,
-`changelog.d/<name>.<type>.md`, with one line saying what changed. CI
-fails the pull request without one. You may add one to any other pull
-request.
+`changelog.d/<name>.<type>.md`, with one line of UTF-8 text saying what
+changed. The Release notes give the line as written, so leave out control
+and invisible formatting characters; CI rejects them. CI fails the pull
+request without a fragment. You may add one to any other pull request.
 
 For `<name>`, use your branch name, with `-` in place of `/` and of any
 character other than an ASCII letter, a digit, `.`, `_` or `-`. Start it

@@ -14,30 +14,34 @@
 # say). If src/*.for or this script differs from HEAD's copy, the
 # commit gains -dirty and the release is none.
 #
-# same_as_head FILE... succeeds if the FILEs are HEAD's src/*.for, each
-# a regular file there, the FILEs joined match HEAD's copies joined, and
-# this script matches HEAD's copy, all ignoring carriage returns (a
-# Windows checkout's line endings). It compares bytes, so no git filter,
-# attribute or replacement object changes the answer.
+# same_as_head JOINED FILE... succeeds if the FILEs are $commit's
+# src/*.for, each a regular file there, JOINED (the FILEs as the build
+# joined them) matches $commit's copies joined, and this script matches
+# its copy, all ignoring carriage returns (a Windows checkout's line
+# endings). It compares bytes, so git filters, attributes and replacement
+# objects don't change the answer, and it reads the joined file the
+# compiler reads, so a source restored after joining can't hide an edit.
 same_as_head() {
-  # One line per entry of HEAD's src/, a line break in a name made a ?.
-  listing=$(git ls-tree -z HEAD:src | LC_ALL=C tr '\n\000' '?\n') || return 1
+  joined=$1
+  shift
+  # One line per entry of the commit's src/, a line break in a name made a ?.
+  listing=$(git ls-tree -z "$commit:src" | LC_ALL=C tr '\n\000' '?\n') || return 1
   names=$(printf '%s\n' "$listing" | LC_ALL=C grep -c "$tab[^.].*\\.for\$") || :
   regular=$(printf '%s\n' "$listing" |
     LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.].*\\.for\$") || :
   [ "$names" = "$regular" ] && [ "$names" = $# ] || return 1
-  case $(git ls-tree HEAD -- tools/build.sh) in
+  case $(git ls-tree "$commit" -- tools/build.sh) in
     100644\ blob\ *|100755\ blob\ *) ;;
     *) return 1 ;;
   esac
-  # Each name is in HEAD; a line break in one splits it, so it isn't.
-  missing=$(for name do printf 'HEAD:%s\n' "$name"; done |
+  # Each name is in the commit; a line break in one splits it, so it isn't.
+  missing=$(for name do printf '%s:%s\n' "$commit" "$name"; done |
     git cat-file --batch-check='%(objecttype)') || return 1
   case $missing in *missing*) return 1 ;; esac
-  have=$(cat -- "$@" | LC_ALL=C tr -d '\r' | git hash-object --no-filters --stdin) ||
+  have=$(LC_ALL=C tr -d '\r' < "$joined" | git hash-object --no-filters --stdin) ||
     return 1
   for name do
-    set -- "$@" "HEAD:$name"
+    set -- "$@" "$commit:$name"
     shift
   done
   want=$(git show --no-textconv "$@" | LC_ALL=C tr -d '\r' |
@@ -45,7 +49,7 @@ same_as_head() {
   [ "$have" = "$want" ] || return 1
   have=$(LC_ALL=C tr -d '\r' < tools/build.sh | git hash-object --no-filters --stdin) ||
     return 1
-  want=$(git show --no-textconv HEAD:tools/build.sh | LC_ALL=C tr -d '\r' |
+  want=$(git show --no-textconv "$commit:tools/build.sh" | LC_ALL=C tr -d '\r' |
     git hash-object --no-filters --stdin) || return 1
   [ "$have" = "$want" ]
 }
@@ -63,7 +67,10 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
 GIT_NO_REPLACE_OBJECTS=1 GIT_LITERAL_PATHSPECS=1
 export GIT_NO_REPLACE_OBJECTS GIT_LITERAL_PATHSPECS
 mkdir -p build
-cat src/*.for > build/taxsim.f
+# The sources, listed once: the build compiles them joined, and the label
+# reads the same joined bytes.
+set -- src/*.for
+cat -- "$@" > build/taxsim.f
 release=${TAXSIM_RELEASE:-none}
 case "$release" in
   *[!0-9A-Za-z.-]*)
@@ -79,9 +86,9 @@ tab=$(printf '\t')
 if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
   commit=$(git rev-parse --verify -q HEAD) || commit=unknown
 fi
-# Each file cat joined, and this script, against HEAD's copy; git status
+# The joined sources, and this script, against HEAD's copies; git status
 # can miss a change (assume-unchanged, say).
-if [ "$commit" != unknown ] && ! same_as_head src/*.for; then
+if [ "$commit" != unknown ] && ! same_as_head build/taxsim.f "$@"; then
   release=none
   dirty=-dirty
 fi

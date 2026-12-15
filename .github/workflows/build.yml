@@ -47,13 +47,14 @@ jobs:
           FC: gfortran
           MACOSX_DEPLOYMENT_TARGET: '11.0'
           FFLAGS: ${{ matrix.flags }}
-          TAXSIM_RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          # Only a v tag is a release; a manual run on another tag isn't.
+          TAXSIM_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           export TAXSIM_RELEASE="${TAXSIM_RELEASE#v}"
           tools/build.sh build/${{ matrix.name }}
       - name: Check the version probe and build stamp
         env:
-          RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || 'none' }}
+          RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'none' }}
         run: tools/check_build.sh build/${{ matrix.name }} "${RELEASE#v}" "$GITHUB_SHA"
       - name: Test (Linux is the reference platform)
         if: matrix.os == 'ubuntu-latest'
@@ -112,7 +113,7 @@ jobs:
       # On a tag, notes --tag first checks the tag is the computed version.
       - name: Compute the next version and its Release notes
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           python3 -B tools/version.py notes ${TAG:+--tag "$TAG"} --out build/version
           cat build/version/release-notes.md >> "$GITHUB_STEP_SUMMARY"
@@ -156,7 +157,9 @@ jobs:
         with:
           path: source
           persist-credentials: false
-          sparse-checkout: tools/tag_names_commit.sh
+          sparse-checkout: |
+            tools/tag_names_commit.sh
+            tools/is_latest.sh
           sparse-checkout-cone-mode: false
       # A tag moved or deleted after this run started names another commit
       # than the one these binaries came from. Check as late as we can; a
@@ -165,6 +168,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh source/tools/tag_names_commit.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
+      # Latest goes to the highest stable tag, so a rerun of an older
+      # release, or releases finishing out of order, can't move it back.
+      - name: Decide whether this Release becomes Latest
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(sh source/tools/is_latest.sh "$GITHUB_REF_NAME")
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
       - uses: softprops/action-gh-release@v2
         with:
           fail_on_unmatched_files: true
@@ -172,7 +184,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           body_path: build/version/release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
-          make_latest: ${{ !contains(github.ref_name, '-') }}
+          make_latest: ${{ steps.latest.outputs.latest }}
           files: |
             build/taxsim-linux
             build/taxsim-macos

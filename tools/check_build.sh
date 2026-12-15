@@ -1,10 +1,11 @@
 #!/bin/sh
 # Check what a TAXSIM executable says about itself.
 # Usage: tools/check_build.sh <executable> <release> <commit>
-# The version probe must exit 0 and print the release and commit
-# tools/build.sh wrote. The executable must hold exactly one build stamp,
-# found the way policyengine-taxsim finds it, and that stamp must be the
-# one in src/cdates.for.
+# The version probe must exit 0, print the release and commit
+# tools/build.sh wrote, and print the build number in src/cdates.for. The
+# executable must hold exactly one build stamp, found the way
+# policyengine-taxsim finds it, and that stamp must be the one in
+# src/cdates.for.
 set -e
 exe=$1 release=$2 commit=$3
 root=$(dirname "$0")/..
@@ -37,6 +38,12 @@ stamps=$({ printf x; cat "$exe"; printf ' '; } |
 # is a comment.
 want=$(sed -n 's/^ \{1,\}cdatev="\([0-9]\{10\}\)".*/cd\1/p' "$root/src/cdates.for" |
   sort -u)
+# src/begin.for prints the number apart from src/cdates.for; keep them
+# together.
+if ! printf '%s\n' "$probe" | grep -qxF " TAXSIM: Version of  ${want#cd}"; then
+  echo "$exe: the version probe does not print \" TAXSIM: Version of  ${want#cd}\"" >&2
+  status=1
+fi
 if [ "$(printf '%s\n' "$stamps" | grep -c .)" != 1 ]; then
   echo "$exe: expected one build stamp, found: $stamps" >&2
   status=1

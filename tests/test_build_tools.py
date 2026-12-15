@@ -31,12 +31,14 @@ class CheckBuildTest(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.dir = Path(scratch.name)
 
-    def fixture(self, stamps, status=0, release="none", commit="abc"):
+    def fixture(self, stamps, status=0, release="none", commit="abc",
+                number=STAMP[2:]):
         """An executable that answers the probe; its bytes hold stamps."""
         path = self.dir / "taxsim"
         path.write_bytes(
             b"#!/bin/sh\n"
-            + f"echo ' TAXSIM: Release: {release}'\n"
+            + f"echo ' TAXSIM: Version of  {number}'\n"
+              f"echo ' TAXSIM: Release: {release}'\n"
               f"echo ' TAXSIM: Commit: {commit}'\nexit {status}\n".encode()
             + stamps)
         path.chmod(0o755)
@@ -77,6 +79,10 @@ class CheckBuildTest(unittest.TestCase):
         self.assertIn("the version probe failed", result.stderr)
         self.assertNotEqual(self.check(self.fixture(stamps, release="1.0.0")).returncode, 0)
         self.assertNotEqual(self.check(self.fixture(stamps, commit="abd")).returncode, 0)
+        # The printed number must be the stamp's, too.
+        result = self.check(self.fixture(stamps, number="2025010100"))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not print \" TAXSIM: Version of", result.stderr)
 
 
 class BuildScriptTest(unittest.TestCase):
@@ -278,6 +284,33 @@ class BuildScriptTest(unittest.TestCase):
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
+    def test_a_source_restored_after_joining_marks_the_commit(self):
+        (self.tree / "src/x.for").write_text("      x = 1\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        (self.tree / "src/x.for").write_text("      x = 2\n")
+        # A git that, on its first call, restores the source, as an editor
+        # might between the build joining the sources and labelling them.
+        shim = self.tree.parent / f"{self.tree.name}-bin"
+        shim.mkdir()
+        self.addCleanup(shutil.rmtree, shim)
+        (shim / "git").write_text(
+            "#!/bin/sh\n"
+            f'if [ -f "{shim}/restore" ]; then\n'
+            f'  rm "{shim}/restore"\n'
+            f"  printf '      x = 1\\n' > \"{self.tree}/src/x.for\"\n"
+            "fi\n"
+            f'exec "{shutil.which("git")}" "$@"\n')
+        (shim / "git").chmod(0o755)
+        (shim / "restore").write_text("")
+        result, source = self.build(
+            release="1.0.0", env={"PATH": f"{shim}{os.pathsep}{os.environ['PATH']}"})
+        self.assertFalse((shim / "restore").exists())
+        self.assertIn(b"x = 2", source)
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
     def test_a_deleted_source_or_changed_script_marks_the_commit(self):
         (self.tree / "src/extra.for").write_text("c extra\n")
         self.git("init", "-q")
@@ -388,6 +421,42 @@ class TagCheckTest(unittest.TestCase):
         result = self.check({ref: "tag t1", "repos/o/r/git/tags/t1": "tag t1"})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("more than ten annotated tags", result.stderr)
+
+
+class LatestTest(unittest.TestCase):
+    """tools/is_latest.sh, with the same fixture gh."""
+
+    setUp = TagCheckTest.setUp
+    REFS = "repos/o/r/git/matching-refs/tags/v"
+
+    def latest(self, tag, refs):
+        if refs is not None:
+            (self.bin / self.REFS.replace("/", "_")).write_text(
+                "".join(f"refs/tags/{name}\n" for name in refs))
+        env = dict(os.environ, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}",
+                   FIXTURES=str(self.bin), GITHUB_REPOSITORY="o/r")
+        return subprocess.run(["sh", ROOT / "tools/is_latest.sh", tag], env=env,
+                              capture_output=True, text=True)
+
+    def test_only_the_highest_stable_tag_is_latest(self):
+        refs = ["v2026.12.08", "v2026.12.20", "v1.0.9", "v1.0.10", "v1.0.11-rc.1",
+                "v1/rc", "v01.2.0", "v1.0.2"]
+        for tag, want in (("v1.0.10", "true"), ("v1.0.9", "false"),
+                          ("v1.0.2", "false"), ("v1.0.11-rc.1", "false"),
+                          ("v2026.12.20", "false"), ("v1.0.11", "true"),
+                          ("v1.1.0", "true")):
+            result = self.latest(tag, refs)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, want + "\n", tag)
+        # With no other stable tag, the first release is Latest.
+        self.assertEqual(self.latest("v1.0.0", ["v2026.12.08"]).stdout, "true\n")
+        # A pre-release is never Latest, even with no stable tag yet.
+        self.assertEqual(self.latest("v1.0.0-rc.1", ["v2026.12.08"]).stdout, "false\n")
+
+    def test_a_failed_read_fails(self):
+        result = self.latest("v1.0.0", None)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("HTTP 404", result.stderr)
 
 
 if __name__ == "__main__":

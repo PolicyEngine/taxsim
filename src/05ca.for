@@ -24,7 +24,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok
+      logical in,overlim,eicok,caeicage
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -812,10 +812,7 @@ c California does not allow the credit for self-employment income 2015-2016
             earned = c(37)
           endif
           earned=max(0d0,earned)
-          ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-          if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-          ieic=min(ieic,3)
+          ieic=min(3,int(d(225)))
           disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -851,12 +848,8 @@ c added to dividends when testing the limit for both credits.
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
           eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
-          if(law.eq.2020) then
-             if(d(3).eq.2d0) eicok=.false.
-             age=max(d(205),d(206))
-             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0)
-     &          eicok=.false.
-          endif
+          if(law.eq.2020.and.d(3).eq.2d0) eicok=.false.
+          if(.not.caeicage(d,law)) eicok=.false.
           if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
@@ -866,8 +859,8 @@ c The 2020 table still pays $1 where the formula reaches zero.
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(law.ge.2019.and.((earncr.gt.0).or.(law.ge.2022))) then                     
-         if(d(210).gt.0.d0) then                     
+      if(law.ge.2019.and.earncr.gt.0d0) then
+         if(ieic.gt.0.and.d(210).gt.0d0) then
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
             if(overlim) young=0d0
@@ -883,6 +876,26 @@ c Mental Health Services Tax
       return                                                                    
       end                                                                       
 
+      logical function caeicage(d,law)
+c FTB 3514 Steps 3 and 4. A child under 19 must be younger
+c than either joint filer. Without a qualifying child the
+c filer age range is 25-64 through 2017 and 18+ thereafter.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      caeicage=.true.
+      if(d(225).gt.0d0) return
+      if(d(105).gt.0d0.or.d(3).eq.2d0) then
+         caeicage=.false.
+      elseif(law.le.2017) then
+         call eicage(law,d,eicf)
+         caeicage=eicf.gt.0d0
+      else
+         age=d(205)
+         if(d(2).eq.2d0) age=max(age,d(206))
+         caeicage=age.eq.0d0.or.age.ge.18d0
+      endif
+      end
+
       subroutine caeic(d,c,law,earncr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),dylim(2015:2022)
@@ -890,7 +903,7 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       data dylim /3400.d0,3471.d0,3561.d0,3699.d0,3828.d0,3882.d0,
      1 4053.d0,4389.d0/
 
-      ieic=int(max(0.0d0, min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))            
+      logical caeicage
       earncr=0.d0
       if(law.le.2016) then
          earned = d(11)
@@ -917,8 +930,7 @@ c no CA eitc for dependent returns
       earncr=min(earncr1,earncr2)
 c age restriction on EITC
 99    continue
-      call eicage(law,d,eicf)
-      earncr=earncr*eicf
+      if(.not.caeicage(d,law)) earncr=0d0
       return
       end
 
@@ -982,9 +994,7 @@ c wage_global_max  - earnings at max_credit
 c wage_alt_pc      - income at inflection point
 c alt_po_pc        - 2nd phaseout ratio
 
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))
@@ -1039,7 +1049,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in
+      logical in,caeicage
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1373,10 +1383,7 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
 c California does not allow the credit for self-employment income 2015-2016
       earned = c(37)
       earned=max(0d0,earned)
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-      ieic=min(ieic,3)
+      ieic=min(3,int(d(225)))
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -1414,14 +1421,9 @@ c leave line 5 blank and take the earned income credit (line 2)
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
       if(sep.eq.2) earncr=0d0
-c Apply the 2021-22 childless restrictions after the worksheet.
-      if(in(law,2021,2022).and.ieic.eq.0) then
-         if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
-         age=max(d(205),d(206))
-         if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
-      endif
+      if(.not.caeicage(d,law)) earncr=0d0
 c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
-      if(sep.eq.1.and.d(210).gt.0d0.and.
+      if(sep.eq.1.and.ieic.gt.0.and.d(210).gt.0d0.and.
      &   dnint(100d0*disqy).le.100d0*dylim(law).and.
      &   dnint(100d0*c(2)).le.100d0*amax17(ieic,law).and.
      &   earned.le.amax17(ieic,law)) then
@@ -1512,9 +1514,7 @@ c alt_po_pc        - 2nd phaseout ratio
       else
          law=lawmrh
       endif
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))

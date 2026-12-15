@@ -15,16 +15,17 @@
 # commit gains -dirty and the release is none.
 #
 # same_as_head FILE... succeeds if the FILEs other than this script are
-# HEAD's src/*.for, each a regular file there with no line break in its
-# name, and each FILE matches HEAD's copy: byte for byte, or through git's
-# line-ending conversion alone (a Windows checkout). A failed git call, or
-# any other conversion git would apply to them, fails it.
+# HEAD's src/*.for, each a regular file there, and each FILE matches
+# HEAD's copy: byte for byte, or through git's line-ending conversion
+# alone (a Windows checkout). A failed git call, a line break in a name
+# (which --batch-check can't read), or any other conversion git would
+# apply to them, fails it.
 same_as_head() {
   # One line per entry of HEAD's src/, a line break in a name made a ?.
   listing=$(git ls-tree -z HEAD:src | LC_ALL=C tr '\n\000' '?\n') || return 1
   names=$(printf '%s\n' "$listing" | LC_ALL=C grep -c "$tab[^.].*\\.for\$") || :
   regular=$(printf '%s\n' "$listing" |
-    LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.?][^?]*\\.for\$") || :
+    LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.].*\\.for\$") || :
   [ "$names" = "$regular" ] && [ "$names" = $(($# - 1)) ] || return 1
   case $(git ls-tree HEAD -- tools/build.sh) in
     100644\ blob\ *|100755\ blob\ *) ;;

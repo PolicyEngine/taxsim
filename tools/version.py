@@ -435,6 +435,25 @@ def changed_since(base):
     return source + moved
 
 
+def merged_releases(base_tag, head_blobs, released, fragments):
+    """Fail if a merge brought in another release's fragments, and with them
+    changes since base_tag, but no fragment of its own to raise the version.
+
+    A change that only lacks a fragment is left to check, which says what
+    to add."""
+    if not base_tag or fragments:
+        return
+    base_blobs = fragment_blobs(f"refs/tags/{base_tag}")
+    brought = sorted(path for path in released
+                     if base_blobs.get(path) != head_blobs[path])
+    if brought and changed_since(f"refs/tags/{base_tag}"):
+        raise VersionError(
+            f"src/, tools/build.sh or tests/expected differ from {base_tag}, "
+            f"and the only fragments since then, {', '.join(brought)}, are "
+            "in another release. Add a changelog fragment saying what this "
+            "brings in.")
+
+
 def compute():
     tags = tags_before_head()
     release = last_release(tags)
@@ -444,13 +463,7 @@ def compute():
     fragments = [read_fragment(path, head_blobs[path][0])
                  for path in sorted(head_blobs) if path not in released]
     version = next_version(base_version, fragments)
-    # A merge can bring in a release's fragment, and with it a change that
-    # this line hasn't released, with no new fragment to raise the version.
-    if base_tag and not fragments and changed_since(f"refs/tags/{base_tag}"):
-        raise VersionError(
-            f"src/, tools/build.sh or tests/expected differ from {base_tag}, "
-            "but every fragment here is in a release. Add a changelog "
-            "fragment saying what this brings in since then.")
+    merged_releases(base_tag, head_blobs, released, fragments)
     return {
         "next_version": format_version(version) if version else None,
         "release": None,
@@ -494,8 +507,8 @@ def printable(text):
 
 
 def cell(text):
-    """text as one Markdown table cell can hold it."""
-    return printable(text).replace("|", "\\|")
+    """printable(text) as one Markdown table cell renders it."""
+    return printable(text).replace("\\", "\\\\").replace("|", "\\|")
 
 
 def rows(count):

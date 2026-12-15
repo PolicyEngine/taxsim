@@ -274,8 +274,7 @@ class VersionTest(unittest.TestCase):
         # merging it into main needs a fragment of its own.
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("differ from v1.1.0, but every fragment here is in a release",
-                      result.stderr)
+        self.assertIn("are in another release", result.stderr)
         result = self.run_script("check", main)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("needs a changelog fragment", result.stderr)
@@ -307,7 +306,7 @@ class VersionTest(unittest.TestCase):
         self.commit({"changelog.d/b-1.0.1.fixed.md": "Fix b.\n"})
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("every fragment here is in a release", result.stderr)
+        self.assertIn("are in another release", result.stderr)
         self.assertNotEqual(self.run_script("check", main).returncode, 0)
         self.commit({"changelog.d/merge.fixed.md": "Bring in 1.0.1's fix of b.\n"})
         self.assertEqual(self.run_script("check", main).returncode, 0)
@@ -319,6 +318,17 @@ class VersionTest(unittest.TestCase):
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changelog.d/b.fixed.md was in v1.0.1", result.stderr)
+
+    def test_a_change_without_a_fragment_gets_notes_then_fails_check(self):
+        # In CI's order: notes, then check against the base.
+        self.commit({"changelog.d/a.added.md": "Add a.\n"})
+        self.tag("v1.0.0")
+        base = self.git("rev-parse", "HEAD").strip()
+        self.commit({"src/a.for": "changed\n"})
+        self.assertIsNone(self.notes()[0]["next_version"])
+        result = self.run_script("check", base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("needs a changelog fragment", result.stderr)
 
     def test_a_merge_that_releases_the_only_fragment_needs_a_new_one(self):
         self.commit({"changelog.d/a.added.md": "Add a.\n"})
@@ -338,8 +348,7 @@ class VersionTest(unittest.TestCase):
         self.git("merge", "-q", "--no-edit", "maint")
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("differ from v1.1.0, but every fragment here is in a release",
-                      result.stderr)
+        self.assertIn("are in another release", result.stderr)
         self.commit({"changelog.d/maint.fixed.md": "Bring in 1.0.1's fix of b.\n"})
         self.assertEqual(self.notes()[0]["next_version"], "1.1.1")
 
@@ -374,6 +383,14 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("tests/expected at HEAD: make it a regular file or directory",
                       result.stderr)
+        # Nor may tests itself be a link.
+        self.git("reset", "-q", "--hard", "v2026.12.08")
+        self.git("mv", "tests", "checks")
+        (self.repo / "tests").symlink_to("checks")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        result = self.run_script("notes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("tests at HEAD: make it a directory", result.stderr)
 
     def test_a_broken_quote_fails_with_its_line(self):
         self.tag("v2026.12.08")
@@ -481,20 +498,25 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(moved[1:], ["case.csv,1.,,changed,fiitax,100.00,60.00"])
 
     def test_notes_show_any_case_file_name_and_fragment(self):
-        self.commit({"tests/expected/a|b.csv": HEADER + "1.,2024,0,1.00,0,0\n",
-                     "tests/expected/c\\x0ad.csv": HEADER + "1.,2024,0,1.00,0,0\n"})
+        names = ("a|b.csv", "c\\x0ad.csv", "c\nd.csv")
+        self.commit({f"tests/expected/{name}": HEADER + "1.,2024,0,1.00,0,0\n"
+                     for name in names})
         self.tag("v2026.12.08")
         (self.repo / "changelog.d").mkdir()
         (self.repo / "changelog.d/a.fixed.md").write_bytes(b"Fix \xff.\n")
-        self.commit({"tests/expected/a|b.csv": HEADER + "1.,2024,0,2.00,0,0\n",
-                     "tests/expected/c\\x0ad.csv": HEADER + "1.,2024,0,2.00,0,0\n"})
+        self.commit({f"tests/expected/{name}": HEADER + "1.,2024,0,2.00,0,0\n"
+                     for name in names})
         _, notes, moved = self.notes()
         self.assertIn("- Fix \\xff.", notes)
+        # Each cell renders as the name, a backslash in it apart from an
+        # escaped line break: c\\x0ad.csv and c\x0ad.csv.
         self.assertIn("| a\\|b.csv | 1 | 0 | 0 |", notes)
-        # A backslash in a name reads apart from an escaped control character.
+        self.assertIn("| c\\\\\\\\x0ad.csv | 1 | 0 | 0 |", notes)
         self.assertIn("| c\\\\x0ad.csv | 1 | 0 | 0 |", notes)
-        self.assertEqual(moved[1:], ["a|b.csv,1.,,changed,fiitax,1.00,2.00",
-                                     "c\\x0ad.csv,1.,,changed,fiitax,1.00,2.00"])
+        self.assertEqual("\n".join(moved[1:]), "\n".join([
+            "a|b.csv,1.,,changed,fiitax,1.00,2.00",
+            '"c\nd.csv",1.,,changed,fiitax,1.00,2.00',
+            "c\\x0ad.csv,1.,,changed,fiitax,1.00,2.00"]))
 
     def test_notes_read_the_active_stamp(self):
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n",

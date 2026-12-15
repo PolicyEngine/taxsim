@@ -235,7 +235,7 @@ class BuildScriptTest(unittest.TestCase):
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
-    def test_git_filters_and_replacements_hide_no_change(self):
+    def test_a_git_filter_hides_no_change(self):
         (self.tree / "src/x.for").write_text("      print *, '$Id$'\n")
         self.git("init", "-q")
         self.git("add", "-A")
@@ -247,25 +247,39 @@ class BuildScriptTest(unittest.TestCase):
         (self.tree / "src/x.for").write_text("      print *, '$Id: altered $'\n")
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
-        (self.tree / ".gitattributes").unlink()
-        # A replacement tree holding the altered file.
+
+    def test_a_replacement_tree_hides_no_change(self):
+        (self.tree / "src/x.for").write_text("      x = 1\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        # A replacement for HEAD's tree that holds the altered file.
+        (self.tree / "src/x.for").write_text("      x = 2\n")
         self.git("add", "src/x.for")
         self.git("replace", self.git("rev-parse", "HEAD^{tree}"),
                  self.git("write-tree"))
         result, _ = self.build(release="1.0.0")
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
 
-    def test_a_deleted_source_link_marks_the_commit(self):
+    def test_a_source_link_marks_the_commit(self):
         (self.tree / "outside.txt").write_text("      x = 3\n")
         (self.tree / "src/y.for").symlink_to("../outside.txt")
         self.git("init", "-q")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "tree")
         head = self.git("rev-parse", "HEAD")
+        dirty = f"(release none, commit {head}-dirty)"
+        # As committed, deleted, or a file holding the link's own text.
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(dirty, result.stdout)
         (self.tree / "src/y.for").unlink()
         result, source = self.build(release="1.0.0")
         self.assertNotIn(b"x = 3", source)
-        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+        self.assertIn(dirty, result.stdout)
+        (self.tree / "src/y.for").write_text("../outside.txt")
+        result, _ = self.build(release="1.0.0")
+        self.assertIn(dirty, result.stdout)
 
     def test_a_line_break_in_a_source_name_marks_the_commit(self):
         # cat joins it, but the check can't name it, so it counts as a change,

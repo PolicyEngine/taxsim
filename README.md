@@ -243,10 +243,11 @@ to the run summary and to the `version` artifact: `version.json`,
 `release-notes.md` and `moved-rows.csv`. It writes none of them if it
 finds an invalid fragment, a released fragment changed or missing, a
 case file that isn't a regular file of rectangular, well-quoted CSV, a
-link in place of `tests/expected` or a folder in it, or a tag it rejects
-(below). On a pull request, the job then checks for a new fragment, so a
-pull request that needs one, or that removes or renames an unreleased
-one, still gets the artifact and then fails.
+link in place of `tests/expected` or a folder in it, a merge that needs
+a fragment of its own (above), or a tag it rejects (below). On a pull
+request, the job then checks for a new fragment, so a pull request that
+needs one, or that removes or renames an unreleased one, still gets the
+artifact and then fails.
 
 For the notes, `tools/version.py` compares `tests/expected` with the last
 release. Before the first release, or when the last release holds no
@@ -257,26 +258,29 @@ and names each row we added or removed. It reads each row's ID from the
 `taxsimid` column. Rows that share a taxsimid, as in a run over all
 states, pair first with identical rows, then with rows of the same year
 and state in file order, then in file order. Its `occurrence` column says
-which of those rows a line means, counting from 1. CI creates no tags.
+which of those rows a line means, counting from 1.
 
 We tag a release with `v` and the version the fragments give, or a
 pre-release of it in lower case such as `v1.0.0-rc.1`, in at most 32
 characters after the `v`. Major versions stay below 1000, since
-`tools/version.py` reads `v1000` and up as date tags. On a tag push that
-runs this workflow, CI rejects any other `v` tag, including one with a
-slash, and publishes no Release for it. The release job checks that the
+`tools/version.py` reads `v1000` and up as date tags. CI rejects any
+other `v` tag, including one with a slash, and publishes no Release for
+it. The release job checks that the
 tag still names the commit CI built just before it publishes, and again
 after. A tag moved in the moment between can still get a Release on the
 other commit; the second check then fails the job, and we delete that
-Release. A tag ruleset that blocks updates and deletions of `v` tags
-would close that gap.
+Release. CI pushes no tags, but if a tag is deleted while the job
+publishes, GitHub creates it again at the commit CI built. A tag ruleset
+that blocks updates and deletions of `v` tags would close both gaps.
 
-GitHub starts no workflow for tags when one push carries more than three.
-A tag on a commit from before versioning runs that commit's own
-workflow, which can publish a Release after the builds and the bounds
-check alone. To tag such older commits for
-[#257](https://github.com/PolicyEngine/taxsim/issues/257), push those tags
-together, four or more at once, then check the Releases page.
+These checks cover a tag push that runs this workflow. GitHub starts no
+workflow for tags when one push carries more than three, and a tag on a
+commit from before versioning runs that commit's own workflow, which can
+publish a Release after the builds and the bounds check alone. After
+tagging an older commit, as for
+[#257](https://github.com/PolicyEngine/taxsim/issues/257), check the
+Releases page.
+
 Delete a rejected tag before you push another, since `tools/version.py`
 takes the highest earlier `vX.Y.Z` tag in the branch's history as the
 last release, whether or not CI accepted it.

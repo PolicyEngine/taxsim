@@ -939,8 +939,19 @@ c xyz table for years 1991-1998
       stop
       end   
 
+      integer function mnolder(d)
+c M1DQC steps 5-8: an 18-year-old must be younger than the
+c taxpayer or, on a joint return, either spouse.
+      implicit none
+      double precision d(255),age
+      age=d(205)
+      if(d(2).eq.2) age=max(age,d(206))
+      mnolder=count(d(243:252).ge.18d0.and.
+     &              d(243:252).lt.min(19d0,age))
+      end
+
       logical function mnwfca(d,law)
-c 290.0671 subd. 1(a), 2019-2022: with no qualifying child, a filer
+c 290.0671 subd. 1(a): with no qualifying child, a filer
 c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
 c s 10). Laws 2023 c 1 ss 5, 27 exclude IRC 32(n) from Minnesota's
 c retroactive conformity for the 2021 working family credit.
@@ -1164,12 +1175,12 @@ c maximum working family credit by (law,nkid) (0-3)
 c start of wfc phaseout (law,nkid,mst)
       data wfcspo/
      s  8130.d0, 8260.d0, 8300.d0, 8360.d0, 8530.d0, 8730.d0,
-     s  8900.d0, 8960.d0, 9240.d0,
+     s  8870.d0, 8960.d0, 9240.d0,
      1 21190.d0,21520.d0,21620.d0,21800.d0,22230.d0,22770.d0,
      1 23150.d0,23380.d0, 24110.d0,
-     2 225130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,
+     2 25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,
      2 27450.d0,27720.d0, 28590.d0,
-     3 225130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,
+     3 25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,
      3 27300.0d0, 27750.d0,28030.d0, 28900.d0,
      j 13560.d0, 13780.d0, 13840.d0, 13950.d0, 14230.d0, 14570.d0,
      j 14810.d0, 14960.d0, 15430.d0,
@@ -1189,7 +1200,7 @@ c wfc phasein rate (law,nkid)
 
 c wfc phaseout rate (law,nkid)
       data wfcpor/
-     & 5* 2.10d0,3* 2.00d0,2.00d0,
+     & 5* 2.01d0,3* 2.00d0,2.00d0,
      1 5* 6.02d0,3* 6.00d0,6.00d0,
      2 5*10.82d0,3*10.50d0,10.50d0,
      3 5*10.82d0,3*10.50d0,10.50d0/
@@ -1220,7 +1231,7 @@ c wfc phaseout rate (law,nkid)
       data wf0 /  130.0d0,  132.0d0,  133.d0,  134.d0,  136.d0, 279.d0,         
      & 284.d0,286.d0, 295.d0/                                                           
       data w01 / 6180.0d0, 6280.0d0, 6310.d0, 6360.d0, 6480.d0,7150.d0,         
-     & 7350.d0, 7340.d0, 7570.d0 /                                                       
+     & 7270.d0, 7340.d0, 7570.d0 /
       data w02 / 8130.0d0, 8260.0d0, 8300.d0, 8360.d0, 8530.d0,8730.d0,         
      & 8870.d0, 8960.d0, 9240.d0/                                                        
       data wj02/13560.0d0,13780.0d0,13840.d0,13950.d0,14230.d0,14570.d0,        
@@ -1228,7 +1239,7 @@ c wfc phaseout rate (law,nkid)
       data wf1 / 1040.0d0, 1057.0d0, 1061.d0, 1070.d0, 1091.d0,1117.d0,         
      & 1136.d0,1147.d0,1183.d0/                                                         
       data w11 /11120.0d0,11300.0d0,11350.d0,11440.d0,11670.d0,11950.d0,        
-     & 12150.d0,12270.d0,12560.d0/                                                       
+     & 12150.d0,12270.d0,12650.d0/
       data w12 /21190.0d0,21520.0d0,21620.d0,21800.d0,22230.d0,22770.d0,        
      & 23150.d0,23380.d0, 24110.d0/                                                       
       data wj12/26620.0d0,27040.0d0,27160.d0,27390.d0,27930.d0,28610.d0,        
@@ -1236,13 +1247,13 @@ c wfc phaseout rate (law,nkid)
       data wf2 / 2006.0d0, 2038.0d0, 2047.d0, 2064.d0, 2104.d0,2156.d0,         
      & 2191.d0,2213.d0, 2283.d0/                                                         
       data w21 /18240.0d0,18530.0d0,18610.d0,18760.d0,19130.d0,19600.d0,        
-     & 19950.d0,20120.d0,20750.d0/                                                       
+     & 19920.d0,20120.d0,20750.d0/
       data w22 /25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,        
      & 27450.d0,27720.d0, 28590.d0/                                                       
       data wj22/30560.0d0,31050.0d0,31180.d0,31440.d0,32060.d0,32840.d0,        
      & 33380.d0,33720.d0, 34770.d0/                                                       
       data wf3 / 2500.0d0,2541.d0,2566.d0, 2646.d0/                                      
-      data w31 /20000.0d0, 20350.d0,20530.d0, 21170.d0/                                   
+      data w31 /20000.0d0, 20330.d0,20530.d0, 21170.d0/
       data w32 /27300.0d0, 27750.d0,28030.d0, 28900.d0/                                   
       data wj32/33140.0d0, 33690.d0,34030.d0, 35090.d0/                                   
 c standard deductions for 2022 from instructions for line 7 of form M1                                                                                
@@ -1366,7 +1377,13 @@ c indexing covers brackets,standard deduction and general credit.
       sep = 1                                                                   
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
-      numkid=numlt(19,d)
+      if(law.ge.2023) then
+         num18=numlt(18,d)
+         numo=mnolder(d)
+         numkid=num18+numo
+      else
+         numkid=numlt(19,d)
+      endif
       nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
@@ -1986,8 +2003,9 @@ c starting 2023 no kids valid only for ages 19-64.
 c           determine age eligiblity for MN WFC filers with no kids
             if(.not.mnwfca(d,law)) work = 0.d0
          else if(nkid.eq.1) then                                               
-            work = wf1(law2022)                                                     
-            if(base(1).le.w11(law2022)) work = .0935*base(1)                        
+c M1WFC: apply 9.35 percent to the first $12,650 in 2022.
+c Keep cents at the ceiling as on the rising part of the schedule.
+            work=.0935d0*min(base(1),w11(law2022))
             if(mst.eq.2) wbase = wj12(law2022)                                      
             if(mst.ne.2) wbase = w12(law2022)                                       
             work = max(0.0d0,work - .06*max(0.0d0,wmax-wbase))                  
@@ -2133,11 +2151,7 @@ c line2
           earned=min(eica(law),c(37))
 c line4
           earncr1=.04*earned
-c line5
-c M1DQC: qualifying older children have attained age 18.
-          num18=numlt(18,d)
-          numo=numkid-num18
-c line6
+c lines 5-6
           earncr2=earncr1+wfcnumo(min(numo,3))
 c line8
           ctc=1750d0*num18
@@ -2164,7 +2178,9 @@ c line15
        elseif(law.ge.2023) then
           earncr=0d0
        endif
-      if(d(105).gt.0.d0) earncr = 0.d0                                         
+c 290.0671 and IRC 32(d): spouses filing separately are assumed
+c to have lived together. Both working family schedules exclude them.
+      if(d(105).gt.0.d0.or.d(3).eq.2) earncr = 0.d0
       if(law.ge.1996) then 
         if(c(179).gt.dy(law)) earncr=0d0
       endif
@@ -2369,7 +2385,7 @@ c 165,205 in 2025)
       double precision niit
       parameter(last=2025,las=1)
       integer deps,sep,txp                                                      
-      logical in,is1964
+      logical in,mnwfca
 
       dimension exdepmaxa(3,2022:last)
 c joint,hoh,single
@@ -2423,7 +2439,7 @@ c Schedule M1MT, Alternative Minimum Tax
 
       dimension wfcnumo(0:3,2024:last),thrcw(2,2024:last)                                                           
       dimension cded(2024:last)                
-      dimension stnd(2024:last,5),base(2),workcr(2)                             
+      dimension stnd(2024:last,5)
       dimension cmax(1977:last,2), seless(1977:last)         
       dimension pnsion (1977:1986,2),semax(2024:last)                           
 c cymax max hy for Child and Dependent Care credit Form M1CD                    
@@ -2470,14 +2486,6 @@ c M1MT line 21 married filing separately (DOR inflation-adjusted
 c amounts, 290.091 subd 3): 46,360 (2024), 47,660 (2025)
       dimension exclms(2024:last)
       data exclms/46360d0,47660d0/
-      dimension wfcpor(2014:2022,0:3)
-      
-c wfc phaseout rate (law,nkid)
-      data wfcpor/
-     & 5* 2.10d0,3* 2.00d0,2.00d0,
-     1 5* 6.02d0,3* 6.00d0,6.00d0,
-     2 5*10.82d0,3*10.50d0,10.50d0,
-     3 5*10.82d0,3*10.50d0,10.50d0/
 
 c standard deductions for 2022 from instructions for line 7 of form M1                                                                                
       data stnd/
@@ -2591,7 +2599,9 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       sep = 1                                                                   
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
-      numkid=numlt(19,d)
+      num18=numlt(18,d)
+      numo=mnolder(d)
+      numkid=num18+numo
       nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = int(d(7))                                                        
@@ -2854,70 +2864,16 @@ c Form M1 line 12: table tax (line 10) plus AMT (line 11)
       statax = statax + almtax
       taxbc=statax
       credit = credit + crmar                
-c 1991 credit for working family - refundable                                   
-      earncr = 0.
-      work=0.                                                               
-
-c Eligibility for the federal EIC causes the eligibility for                    
-c the Minnesota Working Family Credit                                           
-c 2019+ WFC does not depend of EIC eligiblity                                   
-      base(1) = c(37)                                                    
-      base(2) = c(2)                                                     
-c 2020 Cares                                                                    
-c starting 2023 no kids valid only for ages 19-64.
-      law2022=min(law,2022)                                                         
-      wmax = max(base(1),base(2))  
-      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64).or.
-     &   d(205)+d(206).eq.0d0) then
-         is1964=.true.
-      else
-         is1964=.false.
-      endif
-      if(nkid.eq.0.and.is1964) then                                                 
-         work = 295
-         if(base(1).le.1879) work = .039*base(1)                         
-         if(mst.eq.2) wbase = 15430                                      
-         if(mst.ne.2) wbase = 9240 
-         work = max(0.0d0,work - .02*max(0.0d0,wmax-wbase))                  
-c        determine age eligiblity for MN WFC filers with no kids
-         nold = int(d(205))
-         noldelig = 0
-         if(nold.ge.19.and.nold.le.64) noldelig = 1
-         nyng = int(d(206))
-         nyngelig = 0
-         if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-         if(noldelig.eq.0.and.nyngelig.eq.0) work = 0.d0
-      else if(nkid.eq.1) then                                               
-         work = 1183                                                     
-         if(base(1).le.12560) work = .0935*base(1)                        
-         if(mst.eq.2) wbase = 30290                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .06*max(0.0d0,wmax-wbase))                  
-      else if(nkid.eq.2) then                                               
-         work = 2283                                                     
-         if(base(1).le.20750) work = .11*base(1)                          
-         if(mst.eq.2) wbase = 34770                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))                 
-      else if(nkid.gt.2) then                                               
-         work = 2646                                                     
-         if(base(1).le.21170) work = .125*base(1)                         
-         if(mst.eq.2) wbase = 34770                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))
-      endif                                                                 
-      earncr = work                                                             
-      if(law.le.2022.or.is1964.or.nkid.ge.1) then
+c Schedule M1CWFC: with no qualifying child, either filer must
+c be 19-64. Unknown ages count as eligible as for federal EIC.
+      earncr=0d0
+      if(nkid.ge.1.or.mnwfca(d,law)) then
 c line numbers from Form m1cwfc for 2024
 c line2
           earned=min(eica(law),c(37))
 c line4
           earncr1=.04*earned
-c line5
-c M1DQC: qualifying older children have attained age 18.
-          num18=numlt(18,d)
-          numo=numkid-num18
-c line6
+c lines 5-6
           earncr2=earncr1+wfcnumo(min(numo,3),law)
 c line8
           ctc=1750d0*num18
@@ -2959,9 +2915,8 @@ c      if(extnd(30).eq.124) then
      & int(a9),int(wfcpo)
       endif
       endif
-c 290.0671 subd. 1 follows 26 U.S.C. 32(d): TAXSIM assumes separate
-c filers did not live apart. d(3) retains the original status even
-c when a dependent changes d(2) to head of household.
+c 290.0671 and IRC 32(d): spouses filing separately are assumed
+c to have lived together.
       if(d(105).gt.0.d0.or.d(3).eq.2) earncr = 0.d0
       disqy=d(12)+d(14)+d(68)+d(70)                                        
       if(disqy.gt.dy(law)) earncr=0

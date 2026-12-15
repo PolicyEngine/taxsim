@@ -19,7 +19,8 @@ from taxsim_csv import integer, layout, number, rows
 
 H = os.path.expanduser("~")
 BATCHES = os.environ.get("CENSUS_BATCHES", f"{H}/taxsim-discrepancy-audit/rerun-20261011/batches")
-PE = os.environ.get("CENSUS_PE", f"{H}/taxsim-discrepancy-audit/delta/LATEST/batches")
+# Compare every batch with the same release, even if LATEST moves mid-run.
+PE = os.path.realpath(os.environ.get("CENSUS_PE", f"{H}/taxsim-discrepancy-audit/delta/LATEST/batches"))
 
 
 def by_id(records, label):

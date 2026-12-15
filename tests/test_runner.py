@@ -487,6 +487,37 @@ class CensusTest(CommandTest):
         self.assertEqual(result.returncode, 1)
         self.assertIn("No records compared", result.stderr)
 
+    def test_reference_directory_is_pinned_across_batches(self):
+        original = self.root / "original"
+        newer = self.root / "newer"
+        latest = self.root / "LATEST"
+        original.mkdir()
+        newer.mkdir()
+        latest.symlink_to(original)
+        self.reference.rename(original / self.reference.name)
+        second = self.root / "2024-CA-002"
+        second.with_suffix(".json").write_text(json.dumps([
+            {"input": dict(taxsimid=9, year=2024, state=5, mstat=1, idtl=0)}
+        ]))
+        for release, tax in ((original, 10), (newer, 20)):
+            (release / "2024-CA-002.pe.csv").write_text(HEADER + row(tid=9, tax=tax))
+        old = self.executable(f"""
+from pathlib import Path
+if '9,2024' in data:
+    Path('LATEST').unlink()
+    Path('LATEST').symlink_to('newer')
+    sys.stdout.write({(HEADER + row(tid=9))!r})
+else:
+    sys.stdout.write({self.output!r})
+""", "old")
+        new = self.executable(f"sys.stdout.write({(HEADER + row(tid=9, tax=20))!r} "
+                              f"if '9,2024' in data else {self.output!r})", "new")
+        result = self.invoke(ROOT / "tools/census_check.py", old, new,
+                             CENSUS_BATCHES=str(self.root), CENSUS_PE=str(latest))
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("fiitax away: 1", result.stdout)
+        self.assertNotIn("fiitax toward:", result.stdout)
+
     def test_either_build_can_fail(self):
         for script, reason in [
             ("sys.exit(3)", "exited 3"),

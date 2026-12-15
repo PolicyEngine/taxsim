@@ -84,6 +84,29 @@ except OSError as err:
         self.reject(good + "sys.exit(2)", "exit status 2")
         self.reject(good + "print('warning', file=sys.stderr)", "warning")
 
+    def test_stderr_snapshot_requires_an_exact_match_and_can_be_refreshed(self):
+        warning = self.snapshot.with_suffix(".stderr")
+        warning.write_text("warning\n")
+        exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})\n"
+                              "print('warning', file=sys.stderr)")
+        self.assertEqual(self.invoke(self.runner, exe).returncode, 0)
+        warning.write_text("warning \n")
+        result = self.invoke(self.runner, exe)
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("a.stderr", result.stderr)
+        self.assertEqual(self.invoke(self.runner, exe, "--update").returncode, 0)
+        self.assertEqual(warning.read_text(), "warning\n")
+
+    def test_floating_point_notes_cannot_be_snapshotted(self):
+        note = "Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\n"
+        warning = self.snapshot.with_suffix(".stderr")
+        script = f"sys.stdout.write({(HEADER + row())!r})\nsys.stderr.write({note!r})"
+        warning.write_text(note)
+        self.assertEqual(self.invoke(self.runner, self.executable(script)).returncode, 1)
+        warning.write_text("warning\n")
+        self.reject(script, "IEEE_DENORMAL")
+        self.assertEqual(warning.read_text(), "warning\n")
+
     def test_invalid_output(self):
         for reason, output in [
             ("header", ""),

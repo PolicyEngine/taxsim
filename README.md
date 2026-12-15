@@ -48,6 +48,11 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+An ordinary case fails on any stderr. For an intentional warning, add
+`tests/expected/<name>.stderr` beside the CSV snapshot. The runner then
+requires an exact match, including whitespace. A gfortran floating-point
+note always fails, even with a snapshot or during `--update`.
+
 To check array bounds, run each case row in a fresh process so a failure
 on one return leaves the remaining rows testable.
 
@@ -142,6 +147,28 @@ the entire increase goes to the primary taxpayer unless the return is joint
 (`mstat=2`). On joint returns, TAXSIM splits the increase in proportion to
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
+
+By default, TAXSIM compares two calculations and keeps the lower
+combined federal and state income tax. One requests itemization. The
+other starts with the standard deduction and can switch to itemization
+as state tax feeds back into federal deductions. Each calculation runs
+at least two passes and stops early only when federal income tax, state
+income tax and the state tax deduction all match the previous pass
+exactly. The default marginal rates use a one-cent wage increase, so a
+$0.000001 tax error can shift a rate by 0.01 percentage points.
+
+At 21 passes TAXSIM keeps the last result. The odd limit preserves the
+same side of a two-pass cycle as the original three passes. To allow for
+floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
+of the three amounts changes by $0.00000001 or more between passes 20
+and 21. The warning identifies the record number, `taxsimid`, year and
+state. It appears once per record and can come from either calculation
+or a marginal rate calculation. CSV output stays on stdout.
+
+Set option 91 to a positive integer for a fixed number of passes without
+early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
+run exactly three passes per choice. Option 30 still forces one pass
+when set to 1 or higher.
 
 ## Filing status (`mstat`)
 

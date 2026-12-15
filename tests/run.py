@@ -33,7 +33,7 @@ def label(position, expected):
     return f"row {position} (taxsimid {tid}, year {year}, state {state})"
 
 
-def run(exe, text, keys=None, *, rejection=False):
+def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
     try:
         result = subprocess.run([exe], input=text, capture_output=True, text=True,
                                 timeout=TIMEOUT)
@@ -42,7 +42,8 @@ def run(exe, text, keys=None, *, rejection=False):
     status = 1 if rejection else 0
     # gfortran writes STOP 1 for the deliberate pre-1977 rejection.
     expected_stop = rejection and result.stderr.strip() == "STOP 1"
-    if result.returncode != status or (result.stderr and not expected_stop):
+    if (result.returncode != status or (result.stderr and not (expected_stop or allow_stderr))
+            or "floating-point exceptions" in result.stderr or "IEEE_" in result.stderr):
         where = ""
         if keys:
             # The first missing output identifies the input that stopped a batch.
@@ -52,7 +53,11 @@ def run(exe, text, keys=None, *, rejection=False):
                 where = label(key[0], keys[key]) + ": "
         raise ValueError(f"{where}exit status {result.returncode}, "
                          f"stderr: {result.stderr.strip() or '(empty)'}")
-    return result.stdout
+    return result
+
+
+def run(exe, text, keys=None, *, rejection=False):
+    return execute(exe, text, keys, rejection=rejection).stdout
 
 
 def validated(text, columns, keys):
@@ -959,6 +964,75 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_deduction_passes(exe):
+    # A negative ID traces the passes. With no state tax and one
+    # election (51=3), the federal result repeats on the second pass.
+    header = "taxsimid,year,state,mstat,page,pwages,opt1,opt1v,opt2,opt2v\n"
+    # Option 30 overrides 91 and skips the wage increase.
+    for options, count, calls in (
+        ("51,3,0,0", 2, 3),
+        ("51,3,91,3", 3, 3),
+        ("51,3,91,60", 60, 3),
+        ("30,1,91,60", 1, 2),
+    ):
+        batch = header + f"-1,2024,0,1,40,50000,{options}\n"
+        output = run(exe, batch)
+        lines = output.splitlines()
+        passes = [int(line.split()[1]) for line in lines
+                  if line.lstrip().startswith("iteration ")]
+        if passes != list(range(1, count + 1)) * calls:
+            raise ValueError(f"Expected {count} passes per calculation for:\n{batch}Got {passes}")
+        output = validated("\n".join(lines[-2:]), *layout(batch))
+        if number(output[1, 0]["fiitax"]) != 4016:
+            raise ValueError(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
+
+
+def check_deduction_limit(exe):
+    # Force Oklahoma's naive election (51=3). Repeat the ID around a
+    # fixed run to check that warnings are once per record, not per ID.
+    # California's records settle since #259 kept Schedule CA's cents.
+    # Minnesota's last bits affect srate rounding but should not warn.
+    batch = (
+        "taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,opt2,opt2v\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,91,21\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,91,21\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,0,0\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,91,21\n"
+        # The automatic trial cycles, but the settled itemized trial wins.
+        "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
+        # Before #259, grid row 59331 cycled at both its base and its +$100
+        # trial, and its $250,000.31 twin's base cycled while the one-cent
+        # increase settled, which clipped that twin's state rate to -99.
+        # Both now settle at the same rates.
+        "59331,2019,5,1,40,0,250000,0,0,0,0,0\n"
+        "232,2019,5,1,40,0,250000.31,0,0,0,0,0\n"
+    )
+    result = execute(exe, batch, allow_stderr=True)
+    lines = result.stdout.splitlines()
+    output = validated(result.stdout, *layout(batch))
+    warning = "TAXSIM warning: no convergence after 21 passes for record "
+    if (
+        len(lines) != 12
+        or not (lines[1] == lines[2] == lines[3])
+        or lines[4] != lines[5]
+        or lines[6] != lines[7]
+        or lines[8] != lines[9]
+        # #266 corrects California's deduction order and moves srate to 9.54.
+        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 8.73)
+               for i in (10, 11))
+        or result.stderr.splitlines() != [
+            warning + "1 taxsimid=5546. year=1992 state=37",
+            warning + "3 taxsimid=5546. year=1992 state=37",
+            warning + "8 taxsimid=5546. year=1992 state=37",
+        ]
+    ):
+        raise ValueError(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
 def differences(path, new):
     old = list(rows(path.read_text())) if path.exists() else []
     for before, item in zip_longest(old, new.items()):
@@ -1059,7 +1133,8 @@ def update_snapshots(pending):
 INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
-TAX_CHECKS = (check_credit_counts, check_eitc, check_actc_rates, check_eic_age_rates,
+TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
+              check_actc_rates, check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 
@@ -1082,9 +1157,17 @@ def main():
                 check_ptc(exe, case)
             text = case.read_text()
             columns, keys = layout(text)
-            out = run(exe, text, keys)
-            new = validated(out, columns, keys)
             path = TESTS / "expected" / case.name
+            stderr_path = path.with_suffix(".stderr")
+            stderr = stderr_path.read_text() if stderr_path.exists() else None
+            result = execute(exe, text, keys, allow_stderr=stderr is not None)
+            if stderr is not None and result.stderr != stderr:
+                if not args.update:
+                    raise ValueError(f"stderr differs from {stderr_path.name}: {result.stderr!r}")
+                changed.append(f"{stderr_path.name}: {stderr!r} -> {result.stderr!r}")
+                pending[stderr_path] = result.stderr
+            out = result.stdout
+            new = validated(out, columns, keys)
             diff = list(differences(path, new))
             if diff:
                 changed.extend(diff)

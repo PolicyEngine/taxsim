@@ -89,8 +89,16 @@ c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
 c      if(int(d(2)).eq.4) stded=6500
       stded=stded+(bexp*2500.)                                               
 c Itemized deductions                                                           
-      sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
-      xitded = c(20)+d(51)+d(52)+d(54)+d(55)
+c 30 Del. C. 1109(a) starts from the federal itemized deductions, so the
+c taxes other than Delaware income tax keep the IRC 164(b)(6) limit:
+c $10,000 through 2024; from 2025 the 164(b)(7) amount, $40,000 less 30%
+c of AGI over $500,000, not below $10,000. A separate return gets half the
+c amount, figured on half the threshold ($250,000).
+      saltlm=10000d0
+      if(law.ge.2025) saltlm=max(10000d0,40000d0-.3d0*max(0d0,
+     &   c(2)-500000d0/sep))
+      sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
+      xitded = c(20)+sttax
      & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)

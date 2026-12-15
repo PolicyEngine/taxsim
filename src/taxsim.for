@@ -316,6 +316,7 @@ c Option 30 leaves only the base pass.
       do 11 istate=is,if
          nrec=nrec+1
          data(mtr) = datmtr
+         if(mtr.eq.12) data(176) = data(12)
          data(11) = data85 + data86
          data(85) = data85
          data(86) = data86      
@@ -353,6 +354,8 @@ c Option 30 leaves only the base pass.
             fdiff = isgn*diff
             if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
+c The dividend exclusion and qualified rates also read slot 176.
+            if(mtr.eq.12) data(176) = data(12)
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
 c Only joint returns split the increase between two earners.
@@ -402,6 +405,7 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
 c           return
          endif
          data(mtr) = datmtr
+         if(mtr.eq.12) data(176) = data(12)
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

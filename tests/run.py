@@ -675,6 +675,28 @@ def verbose_rates(report):
             if line.strip().startswith(labels)]
 
 
+def check_dividend_rates(exe):
+    # For a $100 increase the tax change in dollars is the rate in percent.
+    # Include a step inside the 1981 combined exclusion, both 2003 rates
+    # and North Dakota's exclusion for qualified dividends.
+    cases = [(year, 0, 30000, 500, 1000)
+             for year in (1960, 1970, 1978, 1981, 1986, 2003, 2021)]
+    cases += [(1981, 0, 30000, 0, 50), (2003, 0, 90000, 500, 1000),
+              (1978, 22, 30000, 500, 1000), (1986, 19, 30000, 500, 1000),
+              (2021, 35, 90000, 500, 1000)]
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v\n"
+    for year, state, wages, interest, dividends in cases:
+        filer = f"{year},{state},1,40,{wages},{interest}"
+        batch = (header + f"1,{filer},{dividends},2,12,52,100\n"
+                 f"2,{filer},{dividends + 100},2,12,52,100\n")
+        output = rows(subprocess.check_output([exe], input=batch, text=True))
+        for rate, tax in (("frate", "fiitax"), ("srate", "siitax")):
+            expected = num(output["2"], tax) - num(output["1"], tax)
+            actual = num(output["1"], rate)
+            if not abs(actual - expected) <= 0.02:
+                sys.exit(f"Expected dividend {rate} {expected:.2f}, got {actual} for:\n{batch}")
+
+
 def check_combined_wages(exe):
     # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
     # base after $92,350 of net earnings. Only a joint return puts
@@ -951,6 +973,7 @@ def main():
     check_all_state_ficar(exe)
     check_verbose(exe)
     check_combined_wages(exe)
+    check_dividend_rates(exe)
     if "--inputs-only" in sys.argv:
         return
     check_credit_counts(exe)

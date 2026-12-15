@@ -83,6 +83,7 @@ except OSError as err:
         good = f"sys.stdout.write({(HEADER + row())!r})\n"
         self.reject(good + "sys.exit(2)", "exit status 2")
         self.reject(good + "print('warning', file=sys.stderr)", "warning")
+        self.reject(good + "print(' ', file=sys.stderr)", r"stderr: ' \n'")
 
     def test_stderr_snapshot_requires_an_exact_match_and_can_be_refreshed(self):
         warning = self.snapshot.with_suffix(".stderr")

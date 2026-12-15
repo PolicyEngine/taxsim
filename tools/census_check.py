@@ -51,7 +51,7 @@ def run(exe, label, text, columns):
     result = subprocess.run([exe], input=text, capture_output=True, text=True, timeout=60)
     if result.returncode or result.stderr:
         raise ValueError(f"{label} build ({exe}) exited {result.returncode}, "
-                         f"stderr: {result.stderr.strip()}")
+                         f"stderr: {result.stderr.strip() or repr(result.stderr)}")
     try:
         output = list(rows(result.stdout, columns))
     except (ValueError, csv.Error) as err:

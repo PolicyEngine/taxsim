@@ -53,8 +53,8 @@ def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
             if done < len(keys):
                 key = list(keys)[done]
                 where = label(key[0], keys[key]) + ": "
-        raise ValueError(f"{where}exit status {result.returncode}, "
-                         f"stderr: {result.stderr.strip() or '(empty)'}")
+        stderr = result.stderr.strip() or (repr(result.stderr) if result.stderr else "(empty)")
+        raise ValueError(f"{where}exit status {result.returncode}, stderr: {stderr}")
     return result
 
 

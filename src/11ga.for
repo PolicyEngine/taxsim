@@ -247,13 +247,20 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
       dimension d(255),c(255)
-c Federal AGI uses the totals in d(11) and d(17). Option 49
-c omitting only an ownership share leaves that total intact.
+c Match option 49's federal income without changing eligibility.
+c AGI uses the totals in d(11) and d(17). Omitting an ownership
+c share alone leaves the corresponding total intact.
       d=input
       i=int(extnd(49))
-      if(i.gt.0.and.i.ne.85.and.i.ne.86.and.i.ne.216) d(i)=0d0
-      if(i.eq.11) d(85:86)=0d0
-      if(i.eq.17) d(216)=0d0
+      select case(i)
+      case(11)
+         d(85:86)=0d0
+      case(17)
+         d(17)=0d0
+         d(216)=0d0
+      case(12,14,20,23,72,74:79,211:215)
+         d(i)=0d0
+      end select
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
       selft=d(17)-d(216)

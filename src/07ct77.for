@@ -3,7 +3,7 @@ c check 3%add-back for filing status through many years and sep
       implicit double precision (A-H,O-Z)       
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
-      logical in
+      logical in,mustfile
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -531,15 +531,30 @@ c joint and surviving spouse thresholds are twice the single ones.
          inctax=xtax-ytax
          statax=inctax
       endif
-c If either spouse is 65 or over, Schedule 394 exempts the return
-c when line 3 less lines 13 and 18 is under $10,000. Line 25
-c waives combined dividends, interest and gains tax under $10.
       if(law.eq.1991) then
-         if(d(9).gt.0d0.and.agi394-gain.lt.10000d0) then
-            cgtax=0d0
-            divtax=0d0
+c Schedule 394 exception 3 compares federal AGI to the filing
+c requirement. 1991 Form 1040 Chart A includes the lower endpoint.
+         threshold=filing(mst,5550.,10000.,7150.,2150.)
+     &            +d(9)*filing(mst,850.,650.,850.,0.)
+         fedagi=anint(100d0*fagi)/100d0
+         mustfile=fedagi.ge.threshold
+         if(d(105).gt.0d0) then
+c Chart B uses "more than" for a single dependent. Any taxable
+c Schedule 394 gain or investment income exceeds $1 unearned.
+            threshold=550d0
+            if(d(9)+d(10).gt.0d0) threshold=
+     &         max(550d0,min(3400d0,c(37)))+850d0*(d(9)+d(10))
+            mustfile=fedagi.gt.threshold
          endif
-         if(anint(100d0*(cgtax+divtax)).ge.1000d0)
+c Chart C also requires filing for net SE earnings or AMT.
+         if(max(c(219),c(220)).ge.400d0.or.c(70).gt.0d0)
+     &      mustfile=.true.
+c If either spouse is 65 or older, line 3 less gains must be
+c at least $10,000. Line 25 adds the cents on lines 12 and 24.
+         othercents=anint(100d0*agi394)-anint(100d0*gain)
+         taxcents=anint(100d0*divtax)+anint(100d0*cgtax)
+         if(mustfile.and.taxcents.ge.1000d0.and.
+     &      (d(9).eq.0d0.or.othercents.ge.1000000d0))
      &      statax=statax+cgtax+divtax
       endif
 c---------------------------  

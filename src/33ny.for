@@ -12,22 +12,40 @@
 
       subroutine nysalt(d,c,base,tax)
       implicit double precision(a-h,o-z)
+      integer omit
+      double precision income
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
-c Schedule A includes property taxes separately through 2017.
-c From 2018 the federal cap covers all three taxes. New York
-c keeps property taxes in full and prorates the line 5 subtraction.
-c Option 79 leaves d(101) at the federal year.
-      base=c(30)-c(215)
-      tax=c(215)
+c IT-196 lines 6, 7 and 10 include property taxes and interest
+c even when omitted federally. Option 79 keeps the federal year
+c in d(101). Option 49 omits one input from Schedule A.
+      omit=int(extnd(49))
       if(d(101).ge.2018) then
-         base=base+d(51)+d(54)
-c Line 5 excludes only property taxes in the federal total.
+c Replace capped SALT with full property taxes. Line 5 is the
+c uncapped total less the property taxes actually included.
+         base=c(30)-c(215)+d(51)+d(54)
          tax=c(217)
-         if(int(extnd(49)).ne.51) tax=tax-d(51)
-         if(int(extnd(49)).ne.54) tax=tax-d(54)
+         if(omit.ne.51) tax=tax-d(51)
+         if(omit.ne.54) tax=tax-d(54)
+      else
+         if(d(101).lt.1987) then
+c The 1977-86 total includes income and sales taxes separately.
+c Only one of the two may enter line 5.
+            income=d(50)
+            sales=d(52)
+            if(omit.eq.50) income=0d0
+            if(omit.eq.52) sales=0d0
+            base=c(30)-income-sales
+            tax=max(income,sales)
+         else
+            tax=c(215)
+            base=c(30)-tax
+         endif
+c Through 2017 property is already separate from income tax.
+         if(omit.eq.51.or.omit.eq.54) base=base+d(omit)
       endif
+      if(omit.eq.56) base=base+d(56)
       return
       end
 

@@ -102,7 +102,9 @@ c Joint claim for tax forgiveness
       elseif(law.ge.2004) then                                                  
          allow = 6500.*dep1+9500.*dep2                                          
       endif                                                                     
-      remain=max(0.0d0,eligy-allow)                                            
+c Schedule SP tables use whole dollars ("does not exceed"); round
+c away the $0.001 that taxsim.for adds to dividends
+      remain=max(0.0d0,dnint(100d0*eligy)/100d0-allow)
       if(law.le.1997) then                                                      
          steps=rup(remain,100.d0)/100.d0                                     
       else                                                                      

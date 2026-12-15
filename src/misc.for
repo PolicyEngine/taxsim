@@ -513,7 +513,7 @@ c Either spouse can qualify. Age zero means no age was supplied.
       implicit double precision (a-h,o-z)
       dimension d(255)
       logical in
-      eicunder25=numlt(19,d).eq.0.and.
+      eicunder25=d(225).eq.0d0.and.
      &    (in(int(d(205)),minage,24).or.in(int(d(206)),minage,24))
       return
       end
@@ -565,9 +565,7 @@ c Indicator for EIC Phase-out
       peic = 0.                                                                 
       reic = 0                                                                  
 
-      ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
-      ieic=max(0,ieic)
-      ieic=numlt(19,d)
+      ieic=int(d(225))
       if(law.le.1990) then 
          ieic=min(ieic,1)
       elseif(law.le.2008) then 
@@ -585,7 +583,7 @@ c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
-      nelig=min(3d0,d(203))
+      nelig=min(3d0,d(225))
       if(depvars) nelig=ieic
       rtbs = rtbase(law,nelig)
       rtlw = rtless(law,nelig)

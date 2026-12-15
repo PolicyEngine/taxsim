@@ -7,12 +7,10 @@ c
       subroutine eicage(lawyr,d,eicf)
       implicit double precision (a-h,o-z)
       logical in
-c disable eic if out of eligible age range and no children
-c 32(c)(1)(A)(ii): the age test applies to anyone without a qualifying
-c child, so count EIC children (numlt(19,d), as in eiccr), not all
-c dependents (d(8))
+c Section 32(c)(1)(A)(ii) applies the filer age test only when
+c there are no qualifying EIC children.
       dimension d(255)
-      if(numlt(19,d).eq.0) then
+      if(d(225).eq.0d0) then
         eicf=0.d0
         iageeic=25
         imaxage=64

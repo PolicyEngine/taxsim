@@ -173,25 +173,18 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
       earncr = 0.
       earny=c(37)                         
       if(law.ge.1999.and.law.le.2002                                            
-     &   . and.d(8).gt.0.and.(c(37).ge..8*c(65)                    
+     &   .and.d(225).gt.0.and.(c(37).ge..8*c(65)
      &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
          if(c(59).gt.0) earncr = .034*(12000.-max(0.0d0,c(65)))                       
       else if(law.ge.2003.and.law.le.2008) then           
          earncr =  .06*c(59)                                                 
       else if(law.ge.2009.and.law.le.2010) then                              
-         d8 = d(8)                                                         
-         if(d8.gt.2) then                                                     
-           d(8) = 2                                                        
-           call nlaw(d,law)                                                
-         endif                                                                
-         d(8) = d8
-         call nlaw(d,law)
          earncr =  .09*c(59)                                               
 c Earned income credit change 2011 (Is this right???)                                             
       elseif(in(law,2011,2020)) then
 c        IN EITC decoupled beginning in 2011
          earncr = 0.d0
-         ieic = int(min(2.0d0,d(8)))
+         ieic=min(2,int(d(225)))
          elig = 1.d0
          if(c(59).le.0.d0) elig = 0.d0
          if(law.eq.2021) then
@@ -229,24 +222,31 @@ c           n206 -- the age of the younger taxpayer
          endif
       elseif(law.eq.2021) then 
          modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
-         if(d(8)-d(209).ge.2) then
+c IT-40 Schedule 5 steps 3-6. Indiana retains ages 25-64
+c for filers without qualifying children in 2021.
+         if(d(225).ge.2) then
             eicagimax=47900
-         elseif(d(8)-d(209).ge.1) then
+         elseif(d(225).ge.1) then
             eicagimax=42100
          else
             eicagimax=15900
          endif
-         if(modagi.lt.eicagimax) earncr=.09*c(59)
+         if(max(modagi,earny).lt.eicagimax) earncr=.09d0*c(59)
+         if(d(225).eq.0d0.and.d(205)+d(206).gt.0d0.and.
+     &      .not.in(int(d(205)),25,64).and.
+     &      .not.in(int(d(206)),25,64)) earncr=0d0
       elseif(law.gt.2021) then 
-         if(c(179).le.3800) then 
+c 2022 Schedule IN-EIC requires a federal EIC and applies
+c the same table to all families with two or more children.
+         if(c(59).gt.0d0.and.c(179).le.3800) then
             d7=d(7)
-            d8=d(8)
+            children=d(225)
             d(7)=1
-            d(8)=min(d(8),2d0)
+            d(225)=min(children,2d0)
             call eiccr(d,law,agi,earny,earncr,rtbs)
             earncr=eicrate(law)*earncr
             d(7)=d7
-            d(8)=d8
+            d(225)=children
             call eiccr(d,law,agi,earny,dummy,rtbs)
          endif
       endif

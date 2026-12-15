@@ -143,30 +143,29 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
-By default, TAXSIM compares two calculations and keeps the lowest
-combined federal and state income tax. One requests itemization. The
-other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. For Minnesota state
-years 2018 onward, TAXSIM also tries a third calculation. It keeps
-expenses intact while the federal return chooses its deduction, so
-Minnesota can itemize or take its charitable subtraction even when
-the federal return uses the standard deduction.
+By default, TAXSIM runs two calculations and keeps the one with the
+lower combined federal and state income tax. One requests itemization.
+The other starts with the standard deduction and can switch to
+itemization as state tax feeds back into federal deductions. For
+Minnesota state years from 2018, TAXSIM also compares a third. It keeps
+the expenses while the federal return chooses its deduction, so
+Minnesota can itemize, or take its subtraction for charitable gifts,
+when the federal return takes the standard deduction.
 
-Each calculation, including Minnesota's third, runs at least two
-passes and stops early only when federal income tax, state
-income tax and the state tax deduction all match the previous pass
-exactly. The default marginal rates use a one-cent wage increase, so a
-$0.000001 tax error can shift a rate by 0.01 percentage points.
+Each calculation, including Minnesota's third, runs at least two passes
+and stops early only when federal income tax, state income tax and the
+state tax deduction all match the previous pass exactly. The default
+marginal rates use a one-cent wage increase, so a $0.000001 tax error
+can shift a rate by 0.01 percentage points.
 
-The 21-pass limit applies to each calculation. TAXSIM keeps the last
-result at the limit. The odd limit preserves the
-same side of a two-pass cycle as the original three passes. To allow for
-floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
-of the three amounts changes by $0.00000001 or more between passes 20
-and 21. The warning identifies the record number, `taxsimid`, year and
-state. It appears once per record and can come from any calculation,
-including Minnesota's third or a marginal rate calculation. CSV output
-stays on stdout.
+Each calculation stops at 21 passes, and TAXSIM keeps its last result.
+The odd limit preserves the same side of a two-pass cycle as the
+original three passes. To allow for floating-point roundoff, TAXSIM
+warns on stderr (Fortran unit 0) if any of the three amounts changes by
+$0.00000001 or more between passes 20 and 21. The warning identifies the
+record number, `taxsimid`, year and state. It appears once per record
+and can come from any calculation, including Minnesota's third or a
+marginal rate calculation. CSV output stays on stdout.
 
 Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`

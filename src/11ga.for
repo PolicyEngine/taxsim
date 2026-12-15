@@ -88,7 +88,7 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,law,agi,fedagi,4000d0,
+         call ga_retirement(d,c,law,agi,4000d0,
      &                      x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
@@ -220,7 +220,7 @@ c Low-Income Credit does not exist 1987-1991
        endif                                                                    
        ycred=max(0.0d0,min((15.*txp),(15.*txp-(c(2)-(3000.*txp)))))        
       else if(law.ge.1992) then                                                 
-        ycred = tablki(lic,6,fedagi+.001,d)*(d(7)+d(8)+old)
+        ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
       endif     
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
@@ -239,16 +239,14 @@ c Low-Income Credit does not exist 1987-1991
       return                                                                    
       end                                                                       
 
-      subroutine ga_retirement(input,c,law,agi,fedagi,rtmxern,
+      subroutine ga_retirement(input,c,law,agi,rtmxern,
      &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
-      dimension d(255),c(255),buslim(2018:2025)
-      data buslim/250000d0,255000d0,259000d0,262000d0,
-     &            270000d0,289000d0,305000d0,313000d0/
+      dimension d(255),c(255)
 c Federal AGI uses the totals in d(11) and d(17). Option 49
 c omitting only an ownership share leaves that total intact.
       d=input
@@ -267,21 +265,10 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
 c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
-      fedagi=c(2)
-      excess=0d0
-c Georgia retains section 461(l) as it applied before CARES.
-c Original Form 461 line 1 includes wages. Only joint returns
-c double the threshold on line 15.
-      if(law.ge.2018.and.law.le.2025) then
-         threshold=buslim(law)*merge(2,1,d(2).eq.2)
-         business=bust+buss+c(8)
-         excess=max(0d0,-business-d(11)-threshold)
-         agi=agi-c(226)+excess
-c IT-511 low income credit worksheet line 1 requires federal AGI.
-c Federal Form 461 includes Schedule C but excludes employee pay.
-         if(law.ge.2021.and.law.eq.input(103))
-     &      fedagi=c(2)-c(226)+max(0d0,-business-threshold)
-      endif
+c Georgia AGI starts from federal AGI, which adds back the excess
+c business loss (Form 461 line 16). Spread that addback over the
+c losses it disallowed.
+      excess=c(226)
 c Allocate the disallowance by loss before netting profits, as
 c for Form 8960. Include only the rental loss allowed on Form 8582.
       if(excess.gt.0d0) then
@@ -358,7 +345,7 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,law,agi,fedagi,rtmxern,
+      call ga_retirement(d,c,law,agi,rtmxern,
      &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s
@@ -406,7 +393,7 @@ c Child Care Credit is not allowable in 1987-2005
 
 c Low-Income Credit does not exist 1987-1991       
       old=d(9)+d(10)
-      ycred = tablki(lic,6,fedagi+.001,d)*(d(7)+d(8)+old)
+      ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              

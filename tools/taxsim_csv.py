@@ -56,13 +56,20 @@ def resolved_state(row, year):
     return state
 
 
+def duplicate_columns(header):
+    return header is not None and len(header) != len(set(header))
+
+
 def layout(text, *, default_id=None):
     """Map each (input position, emitted state) to its required CSV identity."""
     keys = {}
     columns = None
     # src/getline.for skips comment lines in the input cases.
     lines = (line for line in io.StringIO(text) if not line.startswith("#"))
-    for pos, row in enumerate(csv.DictReader(lines, strict=True), 1):
+    reader = csv.DictReader(lines, strict=True)
+    if duplicate_columns(reader.fieldnames):
+        raise ValueError(f"duplicate input columns: {reader.fieldnames}")
+    for pos, row in enumerate(reader, 1):
         for field, value in row.items():
             # Blank inputs (including ignored columns) are zero in TAXSIM.
             if value:
@@ -88,6 +95,8 @@ def layout(text, *, default_id=None):
 def rows(text, columns=None):
     reader = csv.reader(io.StringIO(text), strict=True)
     header = next(reader, [])
+    if duplicate_columns(header):
+        raise ValueError(f"duplicate TAXSIM header columns: {header}")
     if (header[:-1] not in (BASIC, DETAIL)
             or not re.fullmatch(r"cd20[0-9]{8}", header[-1])
             or (columns and header[:-1] != columns)):

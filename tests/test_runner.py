@@ -248,6 +248,23 @@ else:
         self.case.write_text("taxsimid,year,state,mstat,idtl,pwages\n7,2024,5,1,0,1_0\n")
         self.reject(f"sys.stdout.write({(HEADER + row(tax=20))!r})", "invalid pwages")
 
+    def test_duplicate_reference_columns_are_unscored(self):
+        output = HEADER.replace("fiitax,", "fiitax,fiitax,") + row().replace(",10,", ",999,10,")
+        self.pe.write_text(output)
+        exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})")
+        result = self.invoke(self.runner, exe)
+        self.assertEqual(result.returncode, 0, result)
+        self.assertIn("0/0 rows agree with PolicyEngine, 0 disagree, 1 unscored", result.stdout)
+
+    def test_duplicate_output_columns_block_updates(self):
+        duplicate = HEADER.replace("fica,", "fica,fica,", 1) + row().rstrip() + ",0\n"
+        self.reject(f"sys.stdout.write({duplicate!r})", "duplicate")
+
+    def test_duplicate_case_columns_block_updates(self):
+        self.case.write_text("taxsimid,year,state,mstat,idtl,statefip,statefip\n"
+                             "7,2024,0,1,0,87,0\n")
+        self.reject(f"sys.stdout.write({(HEADER + row(state=0, tax=20))!r})", "duplicate")
+
     def test_last_field_is_data_only_the_header_date_can_change(self):
         changed = HEADER.replace("2026120313", "2026120414")
         exe = self.executable(f"sys.stdout.write({(changed + row())!r})")

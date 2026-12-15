@@ -15,7 +15,7 @@ were compared, or any record moved away.
 """
 import argparse, collections, csv, glob, io, json, os, subprocess, sys
 
-from taxsim_csv import integer, layout, number, rows
+from taxsim_csv import duplicate_columns, integer, layout, number, rows
 
 H = os.path.expanduser("~")
 BATCHES = os.environ.get("CENSUS_BATCHES", f"{H}/taxsim-discrepancy-audit/rerun-20261011/batches")
@@ -39,8 +39,7 @@ def by_id(records, label):
 
 def csv_rows(source, label):
     reader = csv.DictReader(source, strict=True)
-    header = reader.fieldnames or []
-    if len(header) != len(set(header)):
+    if duplicate_columns(reader.fieldnames):
         raise ValueError(f"{label}: duplicate CSV columns")
     for row in reader:
         if None in row or None in row.values():

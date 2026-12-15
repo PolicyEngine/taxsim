@@ -24,7 +24,7 @@ TESTS = Path(__file__).resolve().parent
 TIMEOUT = 60
 
 sys.path.insert(0, str(TESTS.parent / "tools"))
-from taxsim_csv import identity, integer, layout, number, rows
+from taxsim_csv import duplicate_columns, identity, integer, layout, number, rows
 sys.path.pop(0)
 
 
@@ -1091,7 +1091,10 @@ def score(path, new):
     # A PE row can score only one occurrence, even if the inputs repeat an ID.
     pe = defaultdict(deque)
     with path.open() as source:
-        for row in csv.DictReader(source):
+        reader = csv.DictReader(source)
+        if duplicate_columns(reader.fieldnames):
+            return 0, 0
+        for row in reader:
             try:
                 pe[identity(row)].append(row)
             except (KeyError, ValueError):
@@ -1218,10 +1221,10 @@ def check_cases(args):
     total = scored = agree = 0
     for case in cases:
         try:
-            if case.name == "ptc-magi-transfers.csv":
-                check_ptc(exe, case)
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ptc-magi-transfers.csv":
+                check_ptc(exe, case)
             path = TESTS / "expected" / case.name
             stderr_path = path.with_suffix(".stderr")
             stderr = stderr_path.read_text() if stderr_path.exists() else None

@@ -3,7 +3,7 @@ c check 3%add-back for filing status through many years and sep
       implicit double precision (A-H,O-Z)       
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
-      logical in,mustfile
+      logical in
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -250,7 +250,7 @@ c Connecticut taxes federally taxable Social Security in 1991-93.
 c 1994 CT-1040 line 36, worksheet K-M. Subtract federal benefits
 c above half the lesser of benefits and excess income (line I).
       if(in(law,1991,1994)) then
-         if(law.eq.1994.and.c(79).gt.0d0)
+         if(law.eq.1994.and.c(218).gt.0d0)
      &      agi=agi-max(0d0,c(79)-.5d0*min(d(91),c(218)))
       elseif(c(79).gt.0.and.law.ge.1985) then
         ssbmax = ssblim(law,nssb)
@@ -282,7 +282,7 @@ c social security benefit adjustment worksheet
 c Exemptions
       if(law.le.1990) then
           exemp=(d(7)+d(9)+d(10))*100.
-      elseif(law.le.1994) then
+      elseif(law.le.1994.and.d(105).gt.0d0) then
 c CT-1040TCS Table A. Each $1,000 or fraction above twice the
 c personal exemption reduces it by $1,000 (PA 91-3, sec. 53).
          ctagi=anint(100d0*agi)/100d0
@@ -496,14 +496,14 @@ c credp - fraction rate---
       ptc(2,:)=ptcr(:)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
-c CT-1040TCS Table B. The upper endpoints are inclusive and the
-c joint and surviving spouse thresholds are twice the single ones.
-         ptcagi=ceil(ctagi/filing(mst,1.,2.,1.,1.))
+c CT-1040TCS Table B includes each upper endpoint.
          if(mst.eq.4.or.mst.eq.7) then
-            credp=tablki(ptc91h,6,ptcagi,d)
+            credp=tablki(ptc91h,6,agi,d)
          else
-            credp=tablki(ptc91s,6,ptcagi,d)
-         endif                 
+            ptcagi=agi
+            if(d(105).gt.0d0) ptcagi=ceil(ctagi)
+            credp=tablki(ptc91s,6,ptcagi/max(1d0,d(7)),d)
+         endif
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then
             ptc(1,:) = ptcs(:)                                  
@@ -531,30 +531,10 @@ c joint and surviving spouse thresholds are twice the single ones.
          inctax=xtax-ytax
          statax=inctax
       endif
+c Schedule 394 exempts seniors below $10,000 excluding gains.
       if(law.eq.1991) then
-c Schedule 394 exception 3 compares federal AGI to the filing
-c requirement. 1991 Form 1040 Chart A includes the lower endpoint.
-         threshold=filing(mst,5550.,10000.,7150.,2150.)
-     &            +d(9)*filing(mst,850.,650.,850.,0.)
-         fedagi=anint(100d0*fagi)/100d0
-         mustfile=fedagi.ge.threshold
-         if(d(105).gt.0d0) then
-c Chart B uses "more than" for a single dependent. Any taxable
-c Schedule 394 gain or investment income exceeds $1 unearned.
-            threshold=550d0
-            if(d(9)+d(10).gt.0d0) threshold=
-     &         max(550d0,min(3400d0,c(37)))+850d0*(d(9)+d(10))
-            mustfile=fedagi.gt.threshold
-         endif
-c Chart C also requires filing for net SE earnings or AMT.
-         if(max(c(219),c(220)).ge.400d0.or.c(70).gt.0d0)
-     &      mustfile=.true.
-c If either spouse is 65 or older, line 3 less gains must be
-c at least $10,000. Line 25 adds the cents on lines 12 and 24.
          othercents=anint(100d0*agi394)-anint(100d0*gain)
-         taxcents=anint(100d0*divtax)+anint(100d0*cgtax)
-         if(mustfile.and.taxcents.ge.1000d0.and.
-     &      (d(9).eq.0d0.or.othercents.ge.1000000d0))
+         if(d(9).eq.0d0.or.othercents.ge.1000000d0)
      &      statax=statax+cgtax+divtax
       endif
 c---------------------------  

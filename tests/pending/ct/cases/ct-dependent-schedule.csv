@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,gssi,idtl,opt1,opt1v
+# Schedule 394 waives the $9.50 tax on the $200 excess gain.
+19,1991,7,8,19,8000,0,0,300,0,2,88,0
+# Snapshots 23-24 are $391.97 and $0.02. With option 88 ordinary
+# singles have the $11,000 exemption and $516.38
+# tax. Joint filers get a 75% credit through $30,000 ($67.50 tax).
+23,1992,7,1,19,24500,0,0,0,0,2,88,0
+24,1992,7,2,40,30000,0,0,0,0,2,88,0
+38,1992,7,1,19,24500,0,0,0,0,2,88,1
+39,1992,7,2,40,30000,0,0,0,0,2,88,1

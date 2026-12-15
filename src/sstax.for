@@ -17,12 +17,11 @@ c Don't let anything here depend on calculations in income tax calculator
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
-      d85=d(85)
       sen=0
       law=min(last,jlaw)
-      if(d(85)+d(86).eq.0d0) d(85)=d(11)
-      sepret = 1.d0
-      if(int(d(2)).eq.3.or.int(d(2)).eq.6) sepret=2.d0
+c Use combined wages only when both individual amounts are missing.
+c Opposite wages can sum to zero and still have taxable pay.
+      if(d(85).eq.0d0.and.d(86).eq.0d0) d(85)=d(11)
 c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c( 75) = 0.d0
       c(175) = 0.d0
@@ -126,9 +125,7 @@ c ADDMDX
          c(175)= c(175)+seo(k)+seh(k)
          c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
       enddo
-      thres=200000.d0
-      if(d(2).eq.2) thres=250000.d0/sepret
-      addmtx=.009*max(0.d0,emtx-thres)
+      addmtx=addmedtax(d,emtx)
 c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(75)=c(75)+addmtx
       c(190)=c(190)+addmtx
@@ -170,4 +167,15 @@ c      write(*,nml)
 c         write(*,'(26(10f8.0/))') c
       endif
       return
+      end
+
+c Form 8959 lines 5 and 9. Separate returns keep d(3)=2 even
+c when dependents cause d(2) to be recoded to head of household.
+      double precision function addmedtax(d,earnings)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      thres=200000.d0
+      if(d(2).eq.2) thres=250000.d0
+      if(d(3).eq.2) thres=125000.d0
+      addmedtax=.009*max(0.d0,earnings-thres)
       end

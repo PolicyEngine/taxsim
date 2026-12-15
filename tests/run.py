@@ -2,6 +2,7 @@
 """Run every test case through a TAXSIM build.
 
 Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
+       Add --inputs-only to run just the input and report checks.
 
 For each tests/cases/<name>.csv it:
   1. compares the output with tests/expected/<name>.csv (the snapshot of the
@@ -19,6 +20,293 @@ import csv, glob, io, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_report(exe, batch, checks):
+    out = subprocess.check_output([exe], input=batch, text=True)
+    for label, index, expected in checks:
+        values = [float(line.split()[index]) for line in out.splitlines()
+                  if line.strip().startswith(label)]
+        if values != [expected]:
+            sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+    return out
+
+
+def check_eic_age_rates(exe):
+    # idtl=5 prints the EIC's rate. When the age test removes the credit,
+    # it removes the rate too, and the decomposition's total falls by that
+    # rate. Joint, no qualifying children: in 2021 (law87) the phase-out
+    # ends at $27,376.99 and the age floor is 19; in 2024 (law24) it
+    # starts at $17,250 and the floor is 25.
+    joint = "taxsimid,year,state,mstat,page,sage,depx,pwages,idtl\n"
+    for year, wages, eic, cases in (
+        (2021, 27370, 15.3, ((30, 1.07, 15.3, 25.3), (18, 0, 0, 10))),
+        (2024, 20000, 7.65, ((30, 421.62, 7.65, 7.65), (24, 0, 0, 0))),
+    ):
+        totals = []
+        for age, credit, rate, federal in cases:
+            out = check_report(exe, joint + f"1,{year},0,2,{age},{age},0,{wages},5\n", [
+                ("7. Federal Marginal Rate:", -1, federal),
+                ("Earned Income Credit:", -1, rate),
+                ("25. Earned Income Credit", -2, credit),
+            ])
+            totals += [float(line.split()[-1]) for line in out.splitlines()
+                       if line.strip().startswith("Total Marginal Rate:")]
+        if len(totals) != 2 or round(totals[0] - totals[1], 2) != eic:
+            sys.exit(f"Expected the {year} decomposition total to fall by {eic}, got {totals}")
+    # A dependent aged 20 isn't a qualifying child, so the age test
+    # applies: $983.33 at age 30, nothing at 18.
+    single = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for age, credit, rate in ((30, 983.33, 15.3), (18, 0, 0)):
+        check_report(exe, single + f"1,2021,0,1,{age},1,20,15000,5\n", [
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Earned Income Credit:", -1, rate),
+            ("25. Earned Income Credit", -2, credit),
+        ])
+
+
+def check_care_credit_limit(exe):
+    # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
+    # AMT. With the CTC phased out, check total credits (c(58)) too.
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,"
+              "childcare,proptax,otheritem,idtl")
+    for year, prop, other, regular, amt, utah in (
+        (1999, 44250, 67500, 0, 1950, 25.01),
+        (1998, 44400, 67500, 0, 1950, 24.15),
+        # At $2,040 taxable income both years' 1040 tax tables and
+        # the continuous schedule give $306, below $480 of care.
+        (1999, 0, 109710, 306, 0, 130.31),
+        (1998, 0, 109860, 306, 0, 128.73),
+    ):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,{year},45,2,45,45,1,5,60000,60000,2400,{prop},{other},5,30,1\n")
+        check_report(exe, batch, [
+            ("28. Income Tax Before Credits", -2, regular),
+            ("24. Child Care Credit", -2, regular),
+            ("Total Credits", -2, regular),
+            ("27. AMT", -2, amt),
+            ("Federal tax deduction", -2, amt / 2),
+            ("5. State IIT Liability:", -1, utah),
+            # 26% tentative minimum tax less 15% regular tax.
+            ("Total Marginal Rate:", -1, 11 if amt else 0),
+        ])
+
+    # Without option 30 the state deduction feeds back into federal
+    # tax for three passes. The credit cap must hold at +$0.01 too.
+    for options in ("0,0", "88,1"):
+        batch = (header + ",opt1,opt1v\n"
+                 f"1,1999,45,2,45,45,1,5,60000,60000,2400,39750,70000,2,{options}\n")
+        row = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
+        actual = tuple(float(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
+        expected = (1016.09, 107.29, 11.59, 3.96)
+        if actual != expected:
+            sys.exit(f"Expected {expected}, got {actual} for:\n{batch}")
+
+
+def check_actc_rates(exe):
+    # idtl=5 prints both the local rates and the $1 wage difference.
+    for columns, three, one in (
+        ("age1,age2,age3", "5,8,12", "5,0,0"),
+        ("dep13,dep17,dep18,dep6", "3,3,3,1", "1,1,1,1"),
+    ):
+        header = ("taxsimid,year,state,mstat,page,sage,pwages,pensions,"
+                  f"otheritem,depx,{columns},intrec,psemp,idtl,opt1,opt1v,opt2,opt2v\n")
+
+        def check(case, actc, total, *, eic=0, credit=0, interest=0, amt=0,
+                  refund=None, difference=None, se=0, option="88,1"):
+            batch = header + f"1,{case},{interest},{se},5,{option},{68 if amt else 0},{amt}\n"
+            # Amounts have base and +$1 columns. Rates have just one.
+            checks = [
+                ("7. Federal Marginal Rate:", -1, total if difference is None else difference),
+                ("Refundable Part of CTC:", -1, actc),
+                ("Earned Income Credit:", -1, eic),
+                ("Total Marginal Rate:", -1, total),
+                ("25. Earned Income Credit", -2, credit),
+            ]
+            if refund is not None:
+                checks.append(("Additional CTC", -2, refund))
+            check_report(exe, batch, checks)
+
+        check(f"2023,0,2,45,45,80000,320500,350500,3,{three}", 12, 12)
+        check(f"2023,0,1,45,0,2500,198000,200500,3,{three}", -7.65, -7.65)
+        check(f"2023,0,1,45,0,20000,180500,200500,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15)
+        check(f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12)
+
+        # taxsim.for adds .001 to dividends. At $46,560 AGI the EIC
+        # phaseout is exactly $3,995. A cent below, +$1 crosses it.
+        check(f"2023,0,1,45,0,1000,45559.999,50000,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,1000,45559.989,50000,1,{one}", 0, 15.98,
+              eic=15.98, difference=0.16)
+
+        # Part II-B subtracts a positive EIC ($71.64) from $191.25
+        # of payroll tax. Excess investment income instead bars the EIC.
+        check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=71.64, refund=119.61)
+        # The EIC runs out within $1 but survives the first cent.
+        # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
+        check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
+              eic=21.06, credit=0.03, refund=191.22, amt=43000)
+
+        # Option 49 removes combined wages after payroll. Neither the
+        # phase-out nor the phase-in changes the EIC on the wage probe.
+        high = f"2023,0,1,45,0,2500,54800,0,3,{three}"
+        low = f"2023,0,1,45,0,2500,12000,0,3,{three}"
+        for high_amt, low_amt in ((0, 0), (43000, 70000)):
+            check(high, -7.65, -7.65, se=1000, option="49,11", amt=high_amt,
+                  credit=233.93, refund=27.96)
+            check(low, -7.65, -7.65, option="49,11", amt=low_amt, refund=191.25)
+            # At the OASDI cap the SE deduction falls by 6.2 cents
+            # per dollar. The EIC rises by 45% of that, even with 49=11.
+            check(f"2023,0,1,45,0,160000,12000,0,3,{three}", 0, -2.79,
+                  se=1000, option="49,11", amt=low_amt,
+                  eic=-2.79, credit=438.39, refund=4800)
+
+        # Restoring wages exhausts the first EIC. The second control
+        # starts with zero ACTC at the $2,500 threshold, so only the
+        # verbose +$1 calculation currently includes its 15% phase-in.
+        check(high, -7.65, -7.65, se=1000, option="0,0", amt=43000, refund=261.90)
+        check(low, 0, -45, eic=-45, credit=1125, option="0,0", amt=70000,
+              refund=0, difference=-60)
+
+        # Exercise both active slopes away from the boundaries. Removing
+        # primary wages alone (49=85) still leaves combined wages in AGI.
+        phaseout = f"2023,0,1,45,0,2500,53300,0,3,{three}"
+        phasein = f"2023,0,1,45,0,2501,12000,0,3,{three}"
+        # Here the EIC exceeds payroll tax, leaving no ACTC to probe.
+        check(phaseout, 0, 0, se=1000, option="49,11", amt=43000,
+              credit=418.21, refund=0)
+        check(phasein, -7.65, -7.65, option="49,11", amt=70000, refund=191.33)
+        for option in ("0,0", "49,85"):
+            check(phaseout, -28.71, -7.65, se=1000, option=option, amt=43000,
+                  eic=21.06, credit=23.33)
+            check(phasein, -15, -60, option=option, amt=70000, eic=-45, credit=1125.45)
+
+        for year in (2001, 2013, 2020, 2022, 2023):
+            check(f"{year},0,1,45,0,2500,0,0,3,{three}", -7.65, -7.65,
+                  interest=4000 if year < 2022 else 12000, refund=191.25)
+
+        # Option 68 leaves $22,100 after each year's AMT exemption.
+        # $5,950 less 26% of $22,100 leaves $204 refundable.
+        for year, adjustment in ((2018, 81500), (2019, 83800), (2020, 85500),
+                                 (2022, 90200), (2023, 98600)):
+            check(f"{year},0,2,45,45,80000,320500,350500,3,{three}", 26, 26,
+                  amt=adjustment, refund=204)
+
+
+def check_actc_amt(exe):
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,scorp,otheritem,"
+              "intrec,childcare,depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    # Form 6251 Part III: only the first cent faces 15%. The next
+    # 99 cents face 26%, so the verbose $1 difference is 25.89%.
+    batch = header + "1,2023,0,2,45,45,26749.99,0,93000,0,0,0,0,1,5,0,0,5,88,1,68,99750\n"
+    check_report(exe, batch, [
+        ("Refundable Part of CTC:", -1, 15),
+        ("Total Marginal Rate:", -1, 15),
+        ("7. Federal Marginal Rate:", -1, 25.89),
+    ])
+    for wages, case, adjustment, refund, rate in (
+        # Form 6251 Part III: $3,700 of gains taxed at 15%.
+        (26700, "0,93000,0,0,0,0,1,5,0,0", 99750, 1445, 15),
+        # Form 8995 line 14: $0.80 of the next dollar taxed at 26%.
+        (20000, "0,0,75000,32500,0,0,3,5,8,12", 98600, 254, 20.80),
+        # Form 2441 lines 4-8: $0.25 more care credit against $0.26 AMT.
+        (2000, "20000,0,0,0,12000,3000,3,5,8,12", 115500, 520, 1),
+    ):
+        def request(pay):
+            return header + f"-1.5,2023,0,2,45,45,{pay},{case},5,88,1,68,{adjustment}\n"
+
+        out = check_report(exe, request(wages), [
+            ("Refundable Part of CTC:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+            ("7. Federal Marginal Rate:", -1, rate),
+        ])
+        # ID -1.5 dumps c(93) to three decimals. The normal +$1
+        # column rounds the QBI example's $253.792 to $253.79.
+        higher = subprocess.check_output([exe], input=request(wages + 1), text=True)
+        base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
+        difference = round(100 * (base - extra), 2)
+        if (base, difference) != (refund, rate):
+            sys.exit(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
+
+
+def check_actc_payroll(exe):
+    def check(batch, payroll, applied, difference=None):
+        out = check_report(exe, batch, [
+            ("7. Federal Marginal Rate:", -1, applied if difference is None else difference),
+        ])
+        base = out.split("comnew=", 1)[1].split()
+        # c(207), c(118), c(144) and c(72) are the payroll alternative,
+        # EIC, applied ACTC and total marginal rates, respectively.
+        rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
+        expected = (payroll, 0, applied, applied)
+        if rates != expected:
+            sys.exit(f"Expected payroll, EIC, ACTC and total rates {expected}, "
+                     f"got {rates} for:\n{batch}")
+
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
+              "pwages,pensions,otheritem,idtl,opt1,opt1v\n")
+    for year in (2011, 2012):
+        batch = header + f"-1.5,{year},0,1,45,3,5,8,12,2500,51000,40000,5,88,1\n"
+        check(batch, -5.65, -5.65)
+
+    # 2023 Pub. 15 and Form 8959. The losses keep the earnings
+    # alternative below payroll tax at both wage thresholds.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v\n")
+    for wages, loss, children, rate in (
+        (160199, -81000, 8, -7.65),
+        (160200, -81000, 8, -1.45),
+        (161000, -81000, 8, -1.45),
+        (249999, -170000, 9, -1.45),
+        (250000, -170000, 9, -2.35),
+        (250001, -170000, 9, -2.35),
+    ):
+        counts = ",".join([str(children)] * 4)
+        check(header + f"-1.5,2023,0,2,45,45,{wages},{loss},50000,{counts},0,5,88,1\n",
+              rate, rate)
+    # Without a dep17 column law87 counts children with numlt(17).
+    check(header.replace("dep17,", "") +
+          "-1.5,2023,0,2,45,45,160199,-81000,50000,8,8,8,0,5,88,1\n",
+          -7.65, -7.65)
+    # One cent below the base, only the first cent of the $1
+    # difference is subject to OASDI. The local rate is still 7.65%.
+    for options in ("0,0", "68,110000"):
+        check(header.rstrip() + ",opt2,opt2v\n"
+              f"-1.5,2023,0,2,45,45,160199.99,-81000,50000,8,8,8,8,0,5,88,1,{options}\n",
+              -7.65, -7.65, difference=-1.51)
+    # With only three children the unused balance binds instead.
+    check(header + "-1.5,2023,0,2,45,45,161000,-81000,50000,3,3,3,3,0,5,88,1\n",
+          -1.45, 12)
+
+    # Option 49 suppresses primary wages only after computing payroll.
+    header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,"
+              "idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,70000"):
+        check(header + f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,85,{options}\n",
+              -7.65, -7.65)
+        # With combined wages suppressed, the Part II-B alternative
+        # must also exclude the analytical EIC phase-in.
+        check(header.replace("intrec", "pensions") +
+              f"-1.5,2023,0,1,45,3,5,8,12,2500,12000,5,49,11,{options}\n",
+              -7.65, -7.65)
+
+    # The AMT probe must then zero those wages for Form 2441 line 4.
+    # Without eligible care expenses, all 26% of AMT reduces the ACTC.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,childcare,"
+              "depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    check(header + "-1.5,2023,0,2,45,45,2000,20000,12000,3000,3,5,8,12,5,49,85,68,115500\n",
+          -7.65, 26)
+
+    # Schedule 8812 worksheet line 7 counts half of Form 8959 line 13.
+    # Below $250,000 the next dollar increases the spouse's SE tax.
+    # The $1 report still reflects the separate refund amount issue.
+    header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otheritem,"
+              "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v,opt2,opt2v\n")
+    for options in ("0,0", "68,110000"):
+        for wages, rate in ((249999, -1.90), (250000, -2.35)):
+            check(header + f"-1.5,2023,0,2,45,45,{wages},-170000,1000,50000,"
+                  f"9,9,9,9,0,5,88,1,{options}\n", rate, rate, difference=-2.35)
+
+
 def rows(text):
     lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
     return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
@@ -31,6 +319,52 @@ def num(r, k):
         return float("nan")
 
 
+def check_federal_year(exe):
+    # A positive age1 exercises the age tables before year validation.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for year, age in ((1959, 8), (2026, 6), (2026, 8), (2027, 8)):
+        batch = header + f"1,{year},0,1,40,1,{age},24000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or "Federal tax calculator available" not in result.stdout
+            or rows(result.stdout)
+        ):
+            sys.exit(f"Expected a federal year rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_options(exe):
+    # Accept the last slot, then stop at the unsupported request.
+    for field, option in (("opt1", 101), ("opt2", 112)):
+        batch = (f"taxsimid,year,state,mstat,page,pwages,{field},{field}v\n"
+                 "1,1960,0,1,40,24000,100,1\n"
+                 f"2,1960,0,1,40,24000,{option},1\n"
+                 "3,1960,0,1,40,24000,0,0\n")
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if (
+            result.returncode != 1
+            or f"Unsupported option {field} = {option}" not in " ".join(result.stdout.split())
+            or set(rows(result.stdout)) != {"1"}
+        ):
+            sys.exit(f"Expected an option rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_get(exe):
+    # Ten encoded equals signs let the decoder reach byte 1024. Keep
+    # &idtl= literal for GET detection and put the wages at the very end.
+    fields = ("taxsimid=1&year=2025&state=0&mstat=1&page=40&depx=0"
+              "&swages=0&intrec=0&rentpaid=0&dividend=0")
+    short = fields + "&idtl=5&pwages=24000"
+    prefix = fields.replace("=", "%3D") + "&idtl=5&pwages="
+    full = prefix.ljust(1024 - len("24000"), "+") + "24000"
+    expected = subprocess.check_output([exe], input=short + "\n", text=True)
+    actual = subprocess.check_output([exe], input=full + "\n", text=True)
+    if "Basic Output" not in expected or actual != expected:
+        sys.exit("The 1024-character GET did not reproduce the short report")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -40,6 +374,7 @@ def check_state_year(exe):
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
+        "2,1976,0,1,40,90000,2,56,0,0",
         "2,1976,5,1,40,90000,2,0,51,4",
         "2,1976,5,1,40,90000,2,0,91,0.5",
         "2,1976,5,1,40,90000,2,0,0,0",
@@ -56,16 +391,353 @@ def check_state_year(exe):
                          f"{result.stdout}{result.stderr}")
 
 
+def check_dependent_counts(exe):
+    # Each run should emit the control at depx, then stop at depx + 1.
+    # The 2021 exception for dep13 vs dep17 does not apply to depx.
+    for columns, row in (
+        ("dep6,dep13,dep17,dep18", "2024,22,1,40,20000,1,{},1,1,1,2"),
+        ("dep13", "2021,0,1,40,20000,1,{},2"),
+        ("dep17", "2024,0,1,40,20000,1,{},2"),
+        ("dep18", "2024,0,1,40,20000,1,{},2"),
+    ):
+        column = columns.split(",")[0]
+        batch = (f"taxsimid,year,state,mstat,page,pwages,depx,{columns},idtl\n"
+                 f"1,{row.format(1)}\n2,{row.format(2)}\n")
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        output = rows(result.stdout)
+        if (
+            result.returncode != 1
+            or f"TAXSIM: {column} exceeds depx" not in result.stdout
+            or set(output) != {"1"}
+        ):
+            sys.exit(f"Expected only the second row to exceed depx for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+        control = output["1"]
+        if column == "dep6" and (num(control, "sctc"), num(control, "v25")) != (440, 4213):
+            sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
+
+
+def check_credit_counts(exe):
+    # Check the legal amount with individual ages, then give the same
+    # family as complete counts. Only override a count result where the
+    # relevant birthday falls inside a band. A missing count requires a
+    # different header, since a named zero is an explicit answer.
+    def check(year, state, wages, ages, field, expected, *, keep="",
+              count_expected=None, mstat=1, **extras):
+        individual = {f"age{i}": age for i, age in enumerate(ages, 1)}
+        counts = dict(dep6=sum(age < 6 for age in ages),
+                      dep13=sum(age < 13 for age in ages),
+                      dep17=sum(age < (18 if year == 2021 else 17) for age in ages),
+                      dep18=sum(age <= 18 for age in ages))
+        if count_expected is None:
+            count_expected = expected
+        examples = [(individual, expected), (counts, count_expected)]
+        if keep:
+            examples.append(({k: counts[k] for k in keep.split()}, count_expected))
+        for columns, target in examples:
+            detail = 5 if field in ("2008 Recovery Rebate", "Federal tax deduction") else 2
+            row = dict(taxsimid=1, year=year, state=state, mstat=mstat, page=40,
+                       pwages=wages, depx=len(ages), idtl=detail, **extras, **columns)
+            batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+            out = subprocess.check_output([exe], input=batch, text=True)
+            if detail == 5:
+                # The verbose report shows the base and the +$1 trial.
+                actual = next((float(line.split()[-2]) for line in out.splitlines()
+                               if line.strip().startswith(field)), None)
+            else:
+                actual = num(rows(out).get("1", {}), field)
+            if actual != target:
+                sys.exit(f"Expected {field} {target} for:\n{batch}{out}")
+
+    # Maine and Vermont apply 25% and 38% of the one-child federal EITC.
+    # An 18-year-old still qualifies even with an explicit dep17 of zero.
+    for ages, keep in (((5,), "dep6"), ((18,), "dep17")):
+        check(2024, 20, 20000, ages, "v39", 1053.25, keep=keep)
+        check(2025, 46, 20000, ages, "v39", 1644.64, keep=keep)
+    check(2021, 33, 50000, (12,), "sctc", 330, keep="dep13 dep18")
+
+    # WI 908 has two CTC children and one other dependent. Only the
+    # 2021 rebate includes the third dependent. Assume no prior payments.
+    mixed = (14, 16, 19)
+    check(2020, 50, 18000, mixed, "cares", 4000, keep="dep18", pui=10000)
+    check(2021, 50, 18000, mixed, "cares", 5600, keep="dep18", pui=10000)
+    check(2020, 0, 18000, (18,), "cares", 1800, keep="dep17 dep18")
+
+    # 2008 Form 1040 instructions, pp. 62-63. Assume no advance payment.
+    partial = "dep6 dep18"
+
+    def check_rebate(amount, wages=0, ages=(5,), **extras):
+        check(2008, 0, wages, ages, "2008 Recovery Rebate", amount,
+              keep=partial, **extras)
+
+    # The $8,000 standard deduction and two exemptions shelter $15,000.
+    # Schedule A line 30 permits itemizing zero. The CTC absorbs the
+    # added tax, so the automatic election also takes the larger rebate.
+    # At $10,000, continuous tax gives $300 versus $303 in the tax table.
+    for interest, standard, itemized in (
+        (10000, 0, 300), (15000, 0, 900), (16000, 600, 900)
+    ):
+        check_rebate(standard, intrec=interest, opt1=51, opt1v=1)
+        check_rebate(itemized, intrec=interest, opt1=51, opt1v=2)
+        check_rebate(itemized, intrec=interest)
+
+    # Line 11 requires gross income strictly above $11,500. Hold taxable
+    # income at $3,030. Taxable alimony counts here but not on Worksheet B.
+    check_rebate(303, intrec=11500, mortgage=1470, opt1=51, opt1v=2)
+    check_rebate(603, intrec=11501, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(603, intrec=9501, nonprop=2000, mortgage=1471, opt1=51, opt1v=2)
+    check_rebate(0, ages=(), nonprop=3000)
+    check_rebate(300, wages=3000, ages=())
+    check_rebate(0, wages=3000, ages=(), mstat=8)
+
+    # Line 11 counts each business, rental and S corporation separately.
+    # $300 of receipts and a different activity's $300 loss leave $104
+    # tax but raise gross income from $11,500 to $11,800.
+    boundary = dict(intrec=8500, nonprop=3000, mortgage=3460, opt1=51, opt1v=2)
+    for income in (
+        dict(pbusinc=300, pprofinc=-300),
+        dict(pprofinc=300, psemp=-300),
+        dict(psemp=300, pbusinc=-300),
+        dict(otherprop=300, scorp=-300),
+        dict(otherprop=-300, scorp=300),
+    ):
+        check_rebate(600, **boundary, **income)
+
+    # Even a negative remainder outside Schedule E cannot reduce gross
+    # income below the $11,501 of S corporation income.
+    check_rebate(600, intrec=-1, otherprop=-1, scorp=11501, mortgage=3459,
+                 opt1=51, opt1v=2)
+
+    # Option 86 replaces all Schedule E components with a single zero.
+    # Option 89 keeps the separate rental and S corporation amounts.
+    for option, amount in ((86, 104), (89, 600)):
+        check_rebate(amount, **boundary, otherprop=300, scorp=-300,
+                     opt2=option, opt2v=1)
+
+    # Option 89 puts rentpaid into both d(212) and otherprop. Counting
+    # that $1 once puts gross income exactly at the limit. A loss in
+    # otherprop cannot erase it when interest is $1 higher.
+    for interest, otherprop, amount in ((8499, 0, 104), (8500, -1, 600)):
+        check_rebate(amount, intrec=interest, nonprop=3000, mortgage=3461,
+                     rentpaid=1, otherprop=otherprop, opt1=51, opt1v=2, opt2=89, opt2v=1)
+
+    # CSV has no rental income field. Probe d(73) with a signed step
+    # against the opposite S corporation amount. The CTC absorbs tax,
+    # so frate measures the rebate change ($44 to $600 or $600 to $600).
+    for rent, rate in ((600, -92.67), (-600, 0)):
+        check(2008, 0, 0, (5,), "frate", rate, **boundary,
+              scorp=-rent, mtr=73, opt2=52, opt2v=rent)
+
+    # Split $300 of receipts and $300 of expenses across or within spouses.
+    # Gross income exceeds $17,900, though net business income is zero.
+    for business, amount in (
+        (dict(psemp=300, ssemp=-300), 903),
+        (dict(psemp=-300, ssemp=300), 903),
+        (dict(pbusinc=300, sbusinc=-300), 903),
+        (dict(pprofinc=300, sprofinc=-300), 903),
+        (dict(sbusinc=300, sprofinc=-300), 903),
+        (dict(sprofinc=300, ssemp=-300), 903),
+        (dict(ssemp=300, sbusinc=-300), 903),
+        (dict(psemp=0, ssemp=0), 603),
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=17700, mortgage=1170,
+                     opt1=51, opt1v=2, **business)
+
+    # Same-sign controls keep taxable income at $6,030. Eight profits
+    # bring gross income to exactly $17,900. Eight losses leave $17,901.
+    fields = "psemp pbusinc pprofinc ssemp sbusinc sprofinc otherprop scorp".split()
+    for value, interest, mortgage, amount in (
+        (50, 17500, 1370, 603), (-50, 17901, 971, 903)
+    ):
+        check_rebate(amount, mstat=2, sage=40, intrec=interest, mortgage=mortgage,
+                     opt1=51, opt1v=2, **dict.fromkeys(fields, value))
+
+    # Test the qualifying-income route independently of the election.
+    for election in ({}, dict(opt1=51, opt1v=1)):
+        for wages, amount in ((2999, 0), (3000, 600), (10000, 600), (23000, 900)):
+            check_rebate(amount, wages=wages, **election)
+        check_rebate(900, wages=3000, mstat=2, sage=40, swages=0, **election)
+        check_rebate(600, psemp=4000, **election)
+        check_rebate(0, gssi=3500, psemp=-1000, **election)
+
+    # Alabama recomputes 2020 credits on $16,857 of tax. A 17-year-old
+    # is in 2021 dep17, so only explicit ages can identify the $500 ODC.
+    deduction = "Federal tax deduction"
+    check(2021, 1, 120000, (16,), deduction, 14857)
+    check(2021, 1, 120000, (17,), deduction, 16357, count_expected=14857)
+    check(2021, 1, 120000, (18,), deduction, 16357)
+
+    # NM PIT-RC covers ages 13 and 14, but dep17 also includes older
+    # children. In the mixed family all expenses are for the 5-year-old.
+    check(2025, 32, 20000, (5, 16), "v38", 480, childcare=2400)
+    check(2025, 32, 20000, (14,), "v38", 480, count_expected=0,
+          keep="dep17", childcare=1200)
+    check(2025, 32, 20000, (5,), "v38", 480, keep=partial, childcare=1200)
+    for age in (5, 14):
+        check(2021, 32, 20000, (age,), "v38", 0, mstat=2, sage=40,
+              swages=0, childcare=1200)
+    check(2021, 32, 19000, (14,), "v38", 480, count_expected=0,
+          mstat=2, sage=40, swages=1000, childcare=1200)
+
+    # MN follows federal TAXSIM's under-13 rule. The input provides no
+    # dates to identify care before a child's 13th birthday.
+    check(2024, 24, 33000, (12,), "v38", 780, childcare=3000)
+    for age in (13, 14):
+        for field in ("v24", "v38"):
+            check(2024, 24, 33000, (age,), field, 0, childcare=3000)
+    check(2022, 7, 50000, (18,), "srebate", 250)
+
+    # IRC 44A(e) (1976), later 21(d), limits joint expenses to the
+    # lower earner's $500. On a single return SE losses reduce wages.
+    for year in (1976, 1979):
+        for primary, spouse in ((30000, 500), (500, 30000)):
+            check(year, 0, primary, (5,), "v24", 100, keep=partial,
+                  mstat=2, sage=40, swages=spouse, childcare=2000)
+        check(year, 0, 30000, (5,), "v24", 100, keep=partial, mstat=2, sage=40,
+              ssemp=500, childcare=2000)
+        for business, amount in (
+            (dict(pbusinc=-2000), 0), (dict(pprofinc=-1500), 100), (dict(pbusinc=0), 400)
+        ):
+            check(year, 0, 2000, (5,), "v24", amount, keep=partial,
+                  intrec=30000, childcare=2000, **business)
+
+    # NC D-401 (2012), p. 17. At $50,000, ages 7-12 get 7% of expenses.
+    check(2012, 34, 50000, (12,), "v38", 210, keep=partial, childcare=3000)
+    check(2012, 34, 50000, (14,), "v38", 0, keep="dep13 dep18", childcare=3000)
+
+    # NY age 3 isolates family relief in total credits (no Empire State
+    # child credit). Exercise both IT-216 expense tables as well.
+    check(2016, 33, 45000, (3,), "v40", 350, keep=partial)
+    for year in (2016, 2021):
+        check(year, 33, 45000, (3,), "v38", 600, keep=partial, childcare=3000)
+    check(2020, 31, 45000, (5,), "v38", 120, keep=partial, childcare=3000)
+
+    # Exercise both federal routines and independent state expense caps.
+    check(2023, 0, 33000, (5,), "v24", 780, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (5,), "actc", 1700, keep=partial, childcare=3000)
+    check(2024, 0, 29900, (14,), "v24", 0, keep="dep13 dep18", childcare=3000)
+    check(2024, 6, 20000, (5,), "v38", 500, keep=partial, childcare=3000)
+    check(2024, 41, 50000, (5,), "v38", 210, keep=partial, childcare=3000)
+    check(2022, 7, 50000, (5,), "srebate", 250, keep=partial)
+    check(2017, 34, 30000, (5,), "v40", 125, keep=partial)
+
+    # IRC section 21 covered children under 15 through 1988.
+    check(1988, 0, 30000, (14,), "v24", 400, count_expected=0, childcare=2000)
+    check(1989, 0, 30000, (14,), "v24", 0, childcare=2000)
+
+
+def check_statefip(exe):
+    # A conflict stops the run even when both codes name valid states.
+    header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
+    invalid = "is not a valid FIPS state code"
+    for state, fips, message in (
+        (5, 26, "State and statefip disagree"),
+        (5, 56, "State and statefip disagree"),
+        (5, 3, "State and statefip disagree"),
+        (0, 1.5, "State code must be integer"),
+        (0, -1, invalid),
+        (0, 87, invalid),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
+            sys.exit(f"Expected a state code rejection for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+    # A nonzero state must match FIPS 1-56 and wins outside that range.
+    for state, fips, expected in (
+        (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),
+        (0, 56, 51), (51, 56, 51), (5, 6, 5), (23, 26, 23),
+        (5, -1, 5), (5, 87, 5),
+    ):
+        batch = header + f"1,2024,{state},{fips},1,50000,2\n"
+        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
+        got = [float(r["state"]) for r in rows(result.stdout).values()]
+        if result.returncode != 0 or got != [expected]:
+            sys.exit(f"Expected state {expected} for:\n{batch}"
+                     f"{result.stdout}{result.stderr}")
+
+
+def check_all_state_ficar(exe):
+    # All states share one taxsimid, so rows() would keep only the last.
+    request = ("year,state,mstat,pwages,swages,mtr,idtl\n"
+               "2024,-1,2,180000,60000,11,2\n")
+    out = subprocess.check_output([exe], input=request, text=True)
+    rates = [(int(r["state"]), r["ficar"]) for r in csv.DictReader(io.StringIO(out))]
+    # The taxpayer's 75% share faces 2.90% and the spouse's 25% faces 15.30%.
+    if rates != [(state, "6.00") for state in range(1, 52)]:
+        sys.exit(f"Expected 6.00% FICA in all 51 states, got {rates}")
+
+
+def verbose_rates(report):
+    labels = ("7. Federal Marginal Rate", "8. State Marginal Rate",
+              "9. FICA Marginal Rate", "FICA (selected mtr)")
+    return [line.split()[-1] for line in report.splitlines()
+            if line.strip().startswith(labels)]
+
+
+def check_combined_wages(exe):
+    # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
+    # base after $92,350 of net earnings. Only a joint return puts
+    # another $25,000 under the spouse's cap. Medicare covers all $50,000.
+    header = "year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,idtl\n"
+    for mstat in (1, 2, 3, 6, 8, 33, 66):
+        request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
+        out = subprocess.check_output([exe], input=request + "2\n", text=True)
+        report = subprocess.check_output([exe], input=request + "5\n", text=True)
+        rate = "12.68" if mstat == 2 else "6.48"
+        csv_rates = [r["ficar"] for r in csv.DictReader(io.StringIO(out))]
+        verbose = verbose_rates(report)[2:]
+        if csv_rates != [rate] or verbose != [rate, rate]:
+            sys.exit(f"Expected {rate}% FICA for mstat={mstat}, "
+                     f"got CSV {csv_rates} and verbose {verbose}")
+
+
 def check_verbose(exe):
     # idtl=5 ends the run and prints a report instead of a CSV row.
-    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr\n"
-    michigan = "1,2021,23,1,40,0,2,56\n"
-    for mstat in (0, 1):
-        request = f"2,2024,5,{mstat},40,90000,5,0\n"
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v\n"
+    michigan = "1,2021,23,1,40,0,2,56,0,0\n"
+    for request, federal, state, fica in (
+        ("2,2024,5,0,40,90000,5,0,0,0\n", "0.00", "0.00", "0.00"),
+        ("2,2024,5,1,40,90000,5,0,0,0\n", "22.00", "9.30", "15.30"),
+        # ficar.csv row 16 crosses the $168,600 wage base halfway.
+        ("16,2024,0,1,0,168550,5,85,52,100\n", "24.00", "0.00", "9.10"),
+        # Cross federal and California brackets. Only FICA uses the full
+        # increase in verbose mode, so the income rates stay at their +$1 values.
+        ("3,2024,5,1,40,50000,5,85,52,150000\n", "12.00", "6.00", "12.70"),
+    ):
         alone = subprocess.check_output([exe], input=header + request, text=True)
         after = subprocess.check_output([exe], input=header + michigan + request, text=True)
         if "Basic Output" not in alone or not after.endswith(alone):
             sys.exit(f"Verbose report changed after Michigan for {request}")
+        rates = verbose_rates(alone)
+        expected = [federal, state, fica, fica]
+        if rates != expected:
+            sys.exit(f"Expected verbose rates {expected}, got {rates} for {request}")
+
+    # The default cent stays below the 2024 wage base. The $1 detail
+    # crosses it halfway, unless option 30 suppresses the marginal pass.
+    for options, federal, rate, agi, fica in (
+        ("0,0", "24.00", "15.30", "168600.50", "25795.81"),
+        ("52,1", "24.00", "9.10", "168600.50", "25795.81"),
+        ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
+    ):
+        request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
+        report = subprocess.check_output([exe], input=header + request, text=True)
+        rates = verbose_rates(report)
+        detail = [line.split()[-2:] for line in report.splitlines()
+                  if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
+        expected = [["168599.50", agi], ["25795.72", fica]]
+        if rates != [federal, "0.00", rate, rate] or detail != expected:
+            sys.exit(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
+
+    batch = ("year,mstat,page,depx,dep13,dep17,dep18,pwages,idtl\n"
+             "2025,1,40,14,14,14,14,24000,5\n")
+    report = subprocess.check_output([exe], input=batch, text=True)
+    # Ten age slots, but all fourteen dependents count for the credits.
+    expected = ("7. Dependent Ages " + "0 " * 10 + "Birth years " + "2025 " * 10
+                + "8. #deps for CCC/CTC/EIC: 14 14 14")
+    if expected not in " ".join(report.split()) or "Basic Output" not in report:
+        sys.exit(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
 def check_ptc(exe, case):
@@ -198,13 +870,28 @@ def check_eitc(exe):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--update"]
+    args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
     update = "--update" in sys.argv
     exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
+    check_federal_year(exe)
+    check_options(exe)
+    check_get(exe)
     check_state_year(exe)
+    check_dependent_counts(exe)
+    check_statefip(exe)
+    check_all_state_ficar(exe)
     check_verbose(exe)
+    check_combined_wages(exe)
+    if "--inputs-only" in sys.argv:
+        return
+    check_credit_counts(exe)
     check_eitc(exe)
     changed, agree, total = [], 0, 0
+    check_actc_rates(exe)
+    check_eic_age_rates(exe)
+    check_care_credit_limit(exe)
+    check_actc_amt(exe)
+    check_actc_payroll(exe)
     for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
         name = os.path.basename(case)
         if name == "ptc-magi-transfers.csv":

@@ -516,8 +516,7 @@ c new in 1998 Tuition Expenses subtraction
       endif     
 c new in 2011 Child Care Expenses subtraction  
       if(law.ge.2011.and.law.le.2021.and.c(204).gt.0) then                                  
-         ncccr = int(min(d(8),2.0d0))                                        
-         if(d(207).gt.0) ncccr = int(min(d(207),2.0d0))                   
+         ncccr = min(2,numlt(13,d))
          child = min(d(64),chexp(law)*ncccr)                                 
          earnh = d(85)+d(211)+d(212)
          earns = d(86)+d(214)+d(215)

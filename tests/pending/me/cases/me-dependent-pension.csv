@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,intrec,pensions,gssi,mortgage,idtl
+# Schedule 1 snapshot. The $700 deduction leaves $8,300.
+# $268 plus 7% of $50 gives $271.50 (me-rate-schedules row 4).
+2,1999,20,8,19,0,0,9000,0,0,2
+# At 65 the $1,050 basic amount plus $1,600 should leave $136.30 tax.
+10,2018,20,8,65,0,0,9000,6000,0,2
+# Maine Schedule 2 line 7. $1,100 plus $1,700 exceeds the $2,000
+# itemized deduction, leaving $2,200 taxable and $127.60 tax.
+14,2021,20,8,65,0,5000,9000,0,2000,2

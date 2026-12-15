@@ -966,12 +966,7 @@ c from 2018, when c(217) gives the total before the SALT cap.
          salt = c(217)+(prop-fedprop)
       endif
 c M1NC line 6 restores only the 2020 Form 1040 line 10b amount.
-      giftadd = 0d0
-      if(ifed.eq.2020.and.c(26).eq.0d0) then
-         cap = 300d0
-         if(d(2).eq.3.or.d(2).eq.6) cap = 150d0
-         giftadd = min(cap,max(0d0,d(58)))
-      endif
+      giftadd = c(235)
 c In 1982-86 the nonitemizer allowance replaces c(23) and
 c gross items omit the gifts saved in c(231).
       gifts = c(23)

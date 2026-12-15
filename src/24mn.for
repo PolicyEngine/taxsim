@@ -943,7 +943,7 @@ c M1SA starts with gross items before the federal limitation.
 c Option 79 shifts only Minnesota's year. Use the federal year
 c and option 49 omission to identify the amounts on Schedule A.
       subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded,
-     &                   gifts,giftadd)
+     &                   gifts,subgift,giftadd)
       implicit double precision(a-h,o-z)
       dimension data(255),c(255),d(255)
       double precision medical
@@ -975,23 +975,34 @@ c gross items omit the gifts saved in c(231).
          other = other+c(231)
       endif
 c M1SA and M1M use section 170 limits on Form M1 line 1.
-c Under 170(b)(1)(G) cash is limited to 60%. Capital gain
-c property is limited to 30% and to 50% less deductible cash.
-c Elected 2021 cash comes last. Laws 2023 ch. 1 sec. 24
-c excludes the CARES Act suspension only for 2020.
+c The inputs do not identify the recipient or property type.
+c Use TAXSIM's federal-year convention for noncash gifts (59)
+c and carryovers (60) together: the balance of 50% through 1986,
+c also capped at 30% from 1987.
       if(law.ge.2018) then
          other = other-gifts
          base = max(0d0,c(2))
          cash = max(0d0,d(58))
-         asset = min(.3d0*base,max(0d0,d(59)+d(60)))
+         asset = min(.5d0*base,max(0d0,d(59)+d(60)))
+         if(ifed.ge.1987) asset = min(asset,.3d0*base)
+c Elected 2021 cash comes last. Laws 2023 ch. 1 sec. 24
+c excludes the CARES Act suspension only for 2020.
          if(law.eq.2021) then
-            gifts = min(base,asset+cash)
+            cash = min(cash,base-asset)
          else
             cash = min(.6d0*base,cash)
-            gifts = cash+min(asset,max(0d0,.5d0*base-cash))
+            asset = min(asset,max(0d0,.5d0*base-cash))
          endif
+         gifts = cash+asset
          other = other+gifts
+         current = cash+min(asset,max(0d0,d(59)))
+      else
+         current = min(gifts,max(0d0,d(58))+max(0d0,d(59)))
       endif
+c M1M counts only current gifts (Schedule A lines 16-17 through
+c 2017, M1SA lines 14-15 in 2018 and 15-16 thereafter). Current
+c gifts take priority over carryovers within the shared limit.
+      subgift = .5d0*max(0d0,current-500d0)
 c M1SA lines 1-4 and 290.0122 subd. 6 use a 10% floor. The
 c federal medical amount in c(30) survives in c(230) even when
 c the federal standard deduction clears c(20).
@@ -1011,9 +1022,9 @@ c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
 c Minnesota election is independent of the federal one. Only
 c nonitemizers get half of allowable contributions above $500.
 c M1MT takes the M1SA gift on line 11 or M1M on line 18.
-      subroutine mndeduc(stded,xitded,gifts,deduc,amtgift)
+      subroutine mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
       implicit double precision(a-h,o-z)
-      amtgift = .5d0*max(0d0,gifts-500d0)
+      amtgift = subgift
       deduc = stded+amtgift
       if(xitded.ge.deduc) then
          deduc = xitded
@@ -1441,7 +1452,7 @@ c 2009 and 2020 unemployment compensation is taxed in full
       giftadd = 0d0
       if(law.ge.2013) then
          call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
-     &                excluded,gifts,giftadd)
+     &                excluded,gifts,subgift,giftadd)
          agi = agi+giftadd
       endif
       if(law.le.1982)agi=agi-d(33)                                           
@@ -1765,7 +1776,7 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
       if(law.ge.2018)
-     &   call mndeduc(stded,xitded,gifts,deduc,amtgift)
+     &   call mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.
@@ -1812,7 +1823,7 @@ c Through 2017 M1M requires that no federal Schedule A was filed.
       if(in(law,2013,2017)) then
          amtgift = gifts
          if(c(26).eq.0d0) then
-            amtgift = .5d0*max(0d0,gifts-500d0)
+            amtgift = subgift
             subrac = subrac+amtgift
          endif
       endif
@@ -2669,7 +2680,7 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       txp = int(d(7))                                                        
 c  AGI                                                                          
       call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
-     &             excluded,gifts,giftadd)
+     &             excluded,gifts,subgift,giftadd)
       agi = c(2)-d(22)+giftadd
       okssexc=0.                                                              
 
@@ -2837,7 +2848,7 @@ c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))
-      call mndeduc(stded,xitded,gifts,deduc,amtgift)
+      call mndeduc(stded,xitded,gifts,subgift,deduc,amtgift)
 
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040

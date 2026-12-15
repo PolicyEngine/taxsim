@@ -232,6 +232,35 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("was in v1.2.3", result.stderr)
 
+    def test_a_fragment_released_on_a_merged_branch_does_not_count(self):
+        main = self.git("rev-parse", "HEAD").strip()
+        self.git("checkout", "-q", "-b", "feature")
+        self.commit({"src/a.for": "b\n", "changelog.d/a.breaking.md": "Drop a.\n"})
+        self.tag("v1.0.0")
+        self.commit({"src/a.for": "c\n",
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "feature")
+        result = self.run_script("check", main)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("needs a changelog fragment", result.stderr)
+        self.commit({"changelog.d/b.fixed.md": "Fix a again.\n"})
+        self.assertEqual(self.run_script("check", main).returncode, 0)
+        self.assertEqual(self.notes()[0]["next_version"], "1.0.1")
+
+    def test_nested_case_files_keep_their_paths(self):
+        self.commit({"tests/expected/sub/case.csv": HEADER + "1.,2024,0,5.00,0,0\n"})
+        self.tag("v2026.12.08")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
+        self.assertEqual(self.notes()[2][1:], ["case.csv,1.,changed,fiitax,100.00,90.00"])
+
+    def test_notes_read_the_active_stamp(self):
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "src/cdates.for": 'c     cdatev="2025120313"\n'
+                                       '      cdatev="2026120313"\n'})
+        self.assertEqual(self.notes()[0]["stamp"], "cd2026120313")
+
     def test_check_reads_every_path_git_can_hold(self):
         base = self.git("rev-parse", "HEAD").strip()
         # Git quotes non-ASCII paths unless asked not to.

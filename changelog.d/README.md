@@ -7,8 +7,8 @@ fails the pull request without one. You may add one to any other pull
 request.
 
 For `<name>`, use your branch name, with `-` in place of `/` and of any
-character other than a letter, a digit, `.`, `_` or `-`. Start it with a
-letter or a digit, and pick a name not already here.
+character other than an ASCII letter, a digit, `.`, `_` or `-`. Start it
+with an ASCII letter or a digit, and pick a name not already here.
 
 | Type | When we | Version change |
 |---|---|---|

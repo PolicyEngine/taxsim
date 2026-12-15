@@ -31,10 +31,20 @@ commit=unknown
 if prefix=$(git rev-parse --show-prefix 2>/dev/null) && [ -z "$prefix" ]; then
   commit=$(git rev-parse --verify -q HEAD) || commit=unknown
 fi
-if [ "$commit" != unknown ] &&
-   [ -n "$(git status --porcelain -- src tools/build.sh)" ]; then
-  commit="$commit-dirty"
-  release=none
+# src/bldver.for has room for a SHA-1 commit and -dirty.
+if [ "$commit" != unknown ] && [ ${#commit} != 40 ]; then
+  echo "tools/build.sh records 40-character SHA-1 commits; writing commit unknown" >&2
+  commit=unknown
+fi
+if [ "$commit" != unknown ]; then
+  # Every file cat joins counts, tracked or not, whatever git's settings
+  # say to show; a failed status counts as a change.
+  changes=$(git status --porcelain --untracked-files=all --ignored \
+    -- 'src/*.for' tools/build.sh) || changes=failed
+  if [ -n "$changes" ]; then
+    commit="$commit-dirty"
+    release=none
+  fi
 fi
 # A checkout with CRLF line endings keeps them; match either ending.
 cr=$(printf '\r')

@@ -13,14 +13,16 @@ CHECK = ROOT / "tools/check_build.sh"
 # policyengine_taxsim/core/taxsim_binaries.py at
 # 44b57dbc7aeadede824774a6a2b0a0450557d455
 EMBEDDED_STAMP = re.compile(rb'"(cdate-[0-9A-Za-z]+|cd\d{10})(?="|\x00)')
-STAMP = "cd" + re.search(r'cdatev="([0-9]{10})"',
-                         (ROOT / "src/cdates.for").read_text()).group(1)
+STAMP = "cd" + re.search(r'^ +cdatev="([0-9]{10})"',
+                         (ROOT / "src/cdates.for").read_text(), re.M).group(1)
+# A different valid stamp, whatever the current one ends in.
+OTHER = STAMP[:-1] + ("8" if STAMP[-1] == "9" else "9")
 
 
 def emulator_stamp(data):
     """The stamp policyengine-taxsim reads, or None."""
     stamps = {m.group(1).decode() for m in EMBEDDED_STAMP.finditer(data)}
-    return stamps.pop() if len(stamps) == 1 else None
+    return stamps.pop().removeprefix("cdate-") if len(stamps) == 1 else None
 
 
 class CheckBuildTest(unittest.TestCase):
@@ -52,7 +54,8 @@ class CheckBuildTest(unittest.TestCase):
             (f'"{STAMP}X'.encode(), False),
             (quoted + b'\n"cd0000000000X', True),
             (quoted + b' ' + quoted, True),
-            (quoted + f'"{STAMP[:-1]}9"'.encode(), False),
+            (quoted + f'"{OTHER}"'.encode(), False),
+            (f'"cdate-{STAMP}"'.encode(), True),
             (f'"{STAMP}"cd1111111111"'.encode(), False),
             (b'"cd1111111111"', False),
             (f'"{STAMP}\n'.encode(), False),
@@ -132,6 +135,30 @@ class BuildScriptTest(unittest.TestCase):
         result, _ = self.build(tree=inner)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("(release none, commit unknown)", result.stdout)
+
+    def test_untracked_and_ignored_source_marks_the_commit(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        # Git settings that hide untracked or ignored files don't hide them
+        # from the build, which joins every src/*.for.
+        self.git("config", "status.showUntrackedFiles", "no")
+        (self.tree / ".git/info/exclude").write_text("src/local.for\n")
+        (self.tree / "src/local.for").write_text("c local\n")
+        result, source = self.build(release="1.0.0")
+        self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+        self.assertIn(b"c local", source)
+
+    def test_a_sha256_checkout_names_no_commit(self):
+        # Its 64-digit commits don't fit the fixed-form line.
+        self.git("init", "-q", "--object-format=sha256")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        result, source = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("(release none, commit unknown)", result.stdout)
+        self.assertIn(b"      cmt='unknown'\n", source)
 
     def test_crlf_source_keeps_its_line_endings(self):
         path = self.tree / "src/bldver.for"

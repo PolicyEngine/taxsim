@@ -30,16 +30,20 @@ stamps=$({ printf x; cat "$exe"; printf x; } |
   LC_ALL=C tr '\n\000"\001' ' \001\n ' |
   LC_ALL=C grep -aoE "^(cdate-[0-9A-Za-z]+|cd[0-9]{10})($soh|\$)" |
   LC_ALL=C tr -d "$soh" | sort -u) || true
-want=$(sed -n 's/^ *cdatev="\([0-9]\{10\}\)".*/cd\1/p' "$root/src/cdates.for")
+# The active assignment in src/cdates.for; a line starting in column 1
+# is a comment.
+want=$(sed -n 's/^ \{1,\}cdatev="\([0-9]\{10\}\)".*/cd\1/p' "$root/src/cdates.for" |
+  sort -u)
 if [ "$(printf '%s\n' "$stamps" | grep -c .)" != 1 ]; then
   echo "$exe: expected one build stamp, found: $stamps" >&2
   status=1
-elif [ "$stamps" != "$want" ]; then
-  echo "$exe: holds build stamp $stamps, but src/cdates.for gives ${want:-none}" >&2
+# policyengine-taxsim reads "cdate-2025Dec24" as 2025Dec24.
+elif [ "${stamps#cdate-}" != "$want" ]; then
+  echo "$exe: holds build stamp ${stamps#cdate-}, but src/cdates.for gives ${want:-none}" >&2
   status=1
 fi
 if [ $status = 0 ]; then
-  echo "$exe: release $release, commit $commit, stamp $stamps"
+  echo "$exe: release $release, commit $commit, stamp ${stamps#cdate-}"
 else
   printf '%s\n' "$probe" >&2
 fi

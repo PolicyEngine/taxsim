@@ -39,7 +39,7 @@ so a later download can contain unfinished work or debug output.
 | `tools/version.py` | Computes the next version and the Release notes from `changelog.d/` |
 | `tools/check_build.sh` | Checks an executable's version probe and build stamp |
 | `tests/test_version.py`, `tests/test_build_tools.py` | Test `tools/version.py`, `tools/build.sh` and `tools/check_build.sh` on small git repositories and fixtures |
-| `changelog.d/` | One fragment per change to the source or to results; `tools/version.py` reads them |
+| `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
 | `tests/pe/` | PolicyEngine output for each case (for comparison only) |
@@ -229,21 +229,25 @@ and the patch when we correct a calculation. The two date tags,
 `v2026.12.06` and `v2026.12.08`, predate versioning.
 
 `tools/version.py` reads the fragments added since the last release tag
-and gives the next version. After its tests pass, the `version` CI job
-writes that version to the run summary and to the `version` artifact:
-`version.json`, `release-notes.md` and `moved-rows.csv`. For the notes,
-`tools/version.py` compares `tests/expected` with the last release or,
-until the first release, with the newest date tag, `v2026.12.08`.
-`moved-rows.csv` gives the old and new value of each result that moved,
-and names each row we added or removed. CI creates no tags.
+and gives the next version; with no fragment added since, it gives none.
+The `version` CI job runs the script's tests, then writes that version
+to the run summary and to the `version` artifact: `version.json`,
+`release-notes.md` and `moved-rows.csv`. It writes none of them if it
+finds an invalid or changed fragment, or a tag it rejects (below). For the notes, `tools/version.py` compares
+`tests/expected` with the last release. Before the first release, or
+when the last release holds no `tests/expected`, it compares with the
+date tag with the latest date that does, now `v2026.12.08`. `moved-rows.csv` gives the
+old and new value of each result that moved, and names each row we added
+or removed. CI creates no tags.
 
 We tag a release with `v` and the version the fragments give, or a
 pre-release of it such as `v1.0.0-rc.1`, in at most 32 characters after
 the `v`. CI rejects any other `v` tag and publishes no Release for it.
 Delete a rejected tag before you push another, since `tools/version.py`
-counts every `vX.Y.Z` tag in the branch's history as a release.
+takes the highest earlier `vX.Y.Z` tag in the branch's history as the
+last release, whether or not CI accepted it.
 
-The version probe prints the build's release and commit after Dan's stamp:
+The version probe's first lines give Dan's stamp, then the build's release and commit:
 
 ```text
 $ printf 'version\n' | build/taxsim
@@ -253,12 +257,14 @@ $ printf 'version\n' | build/taxsim
 ```
 
 `tools/build.sh` writes both. It takes the release from
-`TAXSIM_RELEASE`, which CI sets to the tag's version when it builds
-from a `v` tag, and writes `none` otherwise. It takes the commit
-from the checkout's HEAD; when `src/` or `tools/build.sh` has local
-changes, it adds `-dirty` and writes release `none`. When it runs outside
-the top of a git checkout, as in a copy extracted from an archive, it
-writes commit `unknown`. An executable compiled without `tools/build.sh`
+`TAXSIM_RELEASE`, which CI sets to the tag's version when it builds the
+Linux, macOS and Windows executables from a `v` tag, and writes `none`
+otherwise. It takes the commit from the checkout's HEAD. When a
+`src/*.for` file or `tools/build.sh` differs from HEAD, or git doesn't
+track it, it adds `-dirty` and writes release `none`. When it runs
+outside the top of a git checkout, as in a copy extracted from an
+archive, or in a checkout with SHA-256 commits, it writes commit
+`unknown`. An executable compiled without `tools/build.sh`
 prints `unknown` for both.
 
 The executable holds one build stamp, the one in `src/cdates.for`, since

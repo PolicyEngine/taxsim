@@ -57,7 +57,8 @@ DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
 STAMP = re.compile(r"cd[0-9]{10}")
-CDATE = re.compile(r'cdatev="([0-9]{10})"')
+# The active assignment: a fixed-form statement, not a comment line.
+CDATE = re.compile(r'^ +cdatev="([0-9]{10})"', re.M)
 TABLE_ROWS = 50
 
 
@@ -188,15 +189,17 @@ def comparison(release_tag, tags):
 def build_stamp():
     """The build stamp in src/cdates.for at HEAD, such as cd2026120313."""
     try:
-        match = CDATE.search(git("show", "HEAD:src/cdates.for"))
+        stamps = set(CDATE.findall(git("show", "HEAD:src/cdates.for")))
     except VersionError:
         return None
-    return f"cd{match.group(1)}" if match else None
+    return f"cd{stamps.pop()}" if len(stamps) == 1 else None
 
 
 def expected_files(ref):
+    """{path under tests/expected: path} for each case file at ref."""
     paths = listed("ls-tree", "-r", "-z", "--name-only", ref, "--", EXPECTED)
-    return {Path(path).name: path for path in paths if path.endswith(".csv")}
+    start = len(EXPECTED) + 1
+    return {path[start:]: path for path in paths if path.endswith(".csv")}
 
 
 def number(text):
@@ -428,8 +431,12 @@ def check_change(base):
             f"This change removes or renames {', '.join(gone)}. Keep "
             "fragments in place; to correct one not yet released, edit it.")
     release = last_release(tags_before_head())
-    check_released(release[1] if release else None, head_blobs)
-    added = sorted(set(head_blobs) - set(base_blobs))
+    release_tag = release[1] if release else None
+    check_released(release_tag, head_blobs)
+    # A fragment counts only if no release holds it: one released on a
+    # merged branch is new to BASE but raises no version.
+    released = set(fragment_blobs(release_tag)) if release_tag else set()
+    added = sorted(set(head_blobs) - set(base_blobs) - released)
     source = listed("diff", "-z", "--name-only", "--no-renames", base, "HEAD",
                     "--", *SOURCE)
     # A changed or removed snapshot means results moved, whatever moved

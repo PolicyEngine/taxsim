@@ -721,7 +721,9 @@ c   stded calculations for dependent returns
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
       if(c(26).gt.0..and.c(30).gt.0) then                             
-         xitded = c(24)+c(201)
+c Calculation F excludes Schedule A line 5e and restores line 5b.
+c Other taxes on line 6 remain deductible.
+         xitded = c(24)-c(215)+d(51)
 c allowable itemized deductions for agi>200k/sep                                
          if(agi.gt.200000.d0/sep) then                                            
             exc = agi-200000.d0/sep                                            

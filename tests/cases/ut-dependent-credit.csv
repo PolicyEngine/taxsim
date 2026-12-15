@@ -9,7 +9,8 @@ taxsimid,year,state,mstat,page,pwages,mortgage,idtl
 # under the statute ($400 less 6% of $6,000). Whichever of #143 and
 # #225 merges second updates this snapshot.
 3,2008,45,8,19,8000,6000,2
-# Same rules at the end of the pre-TCJA period.
+# The $9.43 snapshot uses $6,509.43. Line 14 would leave $6,500
+# of mortgage interest and $10 tax.
 4,2017,45,8,19,8000,6500,2
 # The single phaseout threshold also applies after 2017.
 5,2018,45,8,19,20000,0,2

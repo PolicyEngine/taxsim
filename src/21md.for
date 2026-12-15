@@ -908,7 +908,14 @@ c Maryland child tax credit worksheet (21c)
       if(in(law,2023,2024)) then 
          if(c(2).le.15000) ctc=d(210)*500
       elseif(law.ge.2025) then 
-         ctc=max(0d0,d(210)*(500-(ceil((c(2)-15000)/1000))*50))
+c Worksheet 21C allows $500 per child through $15,000 of
+c federal AGI and no credit above $24,000.
+         fagi=dnint(100d0*c(2))/100d0
+         ctc=0d0
+         if(fagi.le.24000d0) then
+            excess=max(0d0,fagi-15000d0)
+            ctc=d(210)*(500d0-50d0*ceil(excess/1000d0))
+         endif
       else
          ctc=0
       endif

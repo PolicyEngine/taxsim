@@ -262,6 +262,7 @@ in	in.for
 itablt	itablt.for
 law60	law60.for
 law79	law79.for
+amt79	law79.for
 actcamtrate	law87.for
 actcpayrate	law87.for
 actcprobe	law87.for
@@ -329,6 +330,9 @@ tax64	tax64.for
 tax70	tax70.for
 tax74	tax74.for
 tax77	tax77.for
+general77	tax77.for
+min77	tax77.for
+shield77	tax77.for
 tax79	tax79.for
 tax82	tax82.for
 tax83	tax83.for

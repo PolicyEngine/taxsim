@@ -146,7 +146,10 @@ $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. Each calculation runs
+as state tax feeds back into federal deductions. In D.C. the standard
+trial keeps the federal standard deduction throughout. D.C. follows the
+federal election from 1989 and can itemize independently through 1988.
+Each calculation runs
 at least two passes and stops early only when federal income tax, state
 income tax and the state tax deduction all match the previous pass
 exactly. The default marginal rates use a one-cent wage increase, so a

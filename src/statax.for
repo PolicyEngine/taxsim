@@ -6,7 +6,6 @@ c subroutine calls appropirate state routine based on d(6)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
-      common/data51/d51
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -40,13 +39,11 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
 c Optionally deflate data and federal caculations to lastat       
       ds=d
       coms=c
-      save51=d51
       if(lawyr.gt.lastat) then 
          do i=11,99                                                            
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
          enddo
-         d51=save51/flate
          coms = c/flate                      
          coms([26,65,72,73])=c([26,65,72,73])  
       endif
@@ -150,7 +147,6 @@ c change law to lawyr for updated states
       case default
       stax=0.d0
       end select
-      d51=save51
       c(74) = stax*flate
       do i=1,25
          s(i)=s(i)*flate

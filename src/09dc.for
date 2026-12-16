@@ -11,8 +11,6 @@ c guessed bbrack,crmaxd,xmp,amaxd
       logical in
       common/mrhc/mrh
       common/xcom/xa(55)
-c The 2008-09 standard deduction includes real property tax.
-      common/data51/d51
       dimension xmp(1977:last)
 c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)          
       dimension ylowj(0:4,1987:2017),xtra(1987:2017)                            
@@ -201,7 +199,7 @@ c  Standard Deduction
 c D-40 line 17 allows $500 even for a dependent, $1,000 joint.
         proplim=500d0
         if(mst.eq.2) proplim=1000d0
-        stded=4000d0/sep+min(d51,proplim)
+        stded=4000d0/sep+min(d(51),proplim)
       else if(law.ge.2010.and.law.le.2012) then                                 
         stded = 4000.d0/sep                                                     
       else if(law.eq.2013) then                                                 
@@ -824,7 +822,6 @@ c disqy is c(179) from fed18c.for
       subroutine dcschedh(d,c,law,hy,pcred)
 c Schedule H, Homeowner and Renter Property Tax Credit
       implicit double precision (A-H,O-Z)
-      common/data51/d51
       common/times/zitem,ptax,txrate,h
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -870,7 +867,7 @@ c Section A disallows a rent share above household income.
 c Keep 15% of rent to hundredths of a cent for the comparison.
          share=dnint(.15d0*d(160)*1d4)/1d4
          if(law.ge.2007.and.share.gt.hinc) share=0d0
-         ptax=max(d51,share)
+         ptax=max(d(51),share)
          if(maxage.ge.62.or.d(10).gt.0d0) then
             pcred=ptax-tablk(prop2,4,hinc,d)*hinc
          elseif(law.eq.1977) then
@@ -896,7 +893,7 @@ c reinstated the $750 ceiling effective November 20, 1979.
          pcred=max(0d0,pcred)
          if(law.ne.1978) pcred=min(750d0,pcred)
       else
-         ptax=max(d51,.20d0*d(160))
+         ptax=max(d(51),.20d0*d(160))
 c The filing unit's federal AGI determines both limit and rate.
          agix=dnint(max(0d0,c(2))*100d0)/100d0
          nqu=0

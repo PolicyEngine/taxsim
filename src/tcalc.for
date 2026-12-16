@@ -38,9 +38,10 @@ c Start with the standard deduction. State tax can make federal
 c itemization worthwhile on a later pass.
       if(i51.eq.0.or.i51.eq.1) then
          ds=d
-         if(d(6).eq.9.and.lawyr+int(extnd(79)).lt.1989) then
-c D.C. can itemize independently. Keep expenses for Schedule A
-c while requiring the federal standard deduction.
+         if(d(6).eq.9) then
+c D.C. follows the federal election from 1989. Keep the federal
+c standard choice through every pass and the actual expenses for
+c Schedule H and the independent D.C. election through 1988.
             ds(4)=-2
          else
             ds(50:63)=0

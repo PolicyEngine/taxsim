@@ -204,10 +204,10 @@ c dependents are less than 12 y.o. or over 65 y.o.
 c d(209) -- number of dependents not eligible for EIC                        
 c d(203) -- number of children eligible for the EIC                          
 c d(8)   -- number of dependents                                             
-      ndep13 = min(2,nfedcare(d))
+      ndep13 = min(2,ndepcare(d))
       d209 = max(d(209),d(8) - d(203))                                 
       ndep = int(min(d209+ndep13,2.d0))
-      ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
+      ndep1165=ndeplt(12,d)+(numlt(100,d)-numlt(66,d))
       if(ndep1165.gt.0.d0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
@@ -668,10 +668,21 @@ c Child and Family Credit (CFTC) (Replaces dependent care credit)
       chcr=0
       ctc=0
       if(law.ge.2021.and.sep.eq.1) then
-        num=min(2,numlt(13,d))
-        chcr=min(c(204),num*ctca(law))
+c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
+c With no federal care child, c(204) omits eligible MA costs.
+c Apply the earnings limit to those costs, including each
+c spouse's losses on a joint return.
+        num=min(2,ndeplt(13,d))
+        expense=c(204)
+        if(ndep13.gt.0.and.nfedcare(d).eq.0) then
+           cap=c(37)
+           if(mst.eq.2) cap=min(d(85)+c(219),d(86)+c(220),
+     &                          careearn(d))
+           expense=max(0d0,min(d(64),cap))
+        endif
+        chcr=min(expense,num*ctca(law))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-        ctc=min(2,numlt(12,d))*180
+        ctc=min(2,ndeplt(12,d))*180
         if(chcr.gt.ctc) then 
            ctc=0
         else
@@ -1152,14 +1163,14 @@ c children under age13,or disapbled... Line 46 in 2022.
       elseif(in(law,2021,2022)) then
          chcr=min(min(2,numctc)*ctca(law),c(204))
 c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-         ctc = min(2,numlt(12,d))*180.d0
+         ctc = min(2,ndeplt(12,d))*180.d0
          if(ctc.gt.chcr) then
             chcr=0
          else
             ctc=0
          endif
       else
-         ctc=numctc*ctca(law)
+         ctc=ndeplt(13,d)*ctca(law)
       endif
       credit=credit+chcr+ctc
       statax=statax-chcr-ctc

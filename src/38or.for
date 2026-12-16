@@ -648,7 +648,7 @@ c Minimum credit
       endif                                                                     
 
 c Earned Income Credit 
-      if(law.ge.2017.and.numlt(3,d).gt.0) then
+      if(law.ge.2017.and.ndeplt(3,d).gt.0) then
          earncr=eicr022(law)*c(59)
       elseif(law.ge.1997) then 
          earncr=eicr(law)*c(59)
@@ -1012,7 +1012,7 @@ c Exemption Credit
       endif
 
 c Earned Income Credit 
-      if(numlt(3,d).gt.0) then
+      if(ndeplt(3,d).gt.0) then
          earncr=eicr022(law)*c(59)
       else 
          earncr=eicr(law)*c(59)

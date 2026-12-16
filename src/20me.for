@@ -845,7 +845,7 @@ c credit or the credit for other dependents: all depx, not only dep17
 c 2025 worksheet lines 1-4: $305, $610 if under 6 at year end
 c (5219-SS sub-5); lines 7-10: less $20 per $500 or fraction over
 c 100,000 single, 125,000 HOH, 150,000 joint, 75,000 separate
-         depmax=305*(d(8)+numlt(6,d))
+         depmax=305*(d(8)+ndeplt(6,d))
          thres=filing(mst,100000.,150000.,125000.,75000.)
          exc=max(0d0,agi-thres)
          ctc = max(0.d0,depmax-ceil(exc/500d0)*20d0)

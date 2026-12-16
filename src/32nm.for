@@ -870,12 +870,16 @@ c ages 15 and 16, so count only children known to be younger
 c from dep13 or dep6. With ages, use the actual cutoff.
       implicit none
       double precision d(255)
-      integer numlt
+      integer ndeplt,numlt
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(depvars) then
          nmcare=int(max(d(207),d(210)))
+      elseif(d(105).eq.0d0) then
+         nmcare=ndeplt(15,d)
       else
+c Section 7-2-18.1(B) excludes dependent filers. Do not
+c extend the age-based credit to them. Keep the prior count.
          nmcare=numlt(15,d)
       endif
       end

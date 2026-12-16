@@ -15,7 +15,7 @@ c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0
 
       rt=rate(law)        
       mst = int(d(2))                                                        
-      nkid = int(d(8)-d(209))
+      nkid = ndep18(d)
 c AGI                                                                           
 c no capital losses allowed                                                     
 c PA allows a full pension income exclusion                                     

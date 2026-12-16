@@ -305,6 +305,10 @@ xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
 nlaw	nlaw.for
+depage5	numlt.for
+ndep18	numlt.for
+ndepcare	numlt.for
+ndeplt	numlt.for
 nfedcare	numlt.for
 nfedctc	numlt.for
 numlt	numlt.for

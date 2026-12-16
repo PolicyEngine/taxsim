@@ -493,11 +493,11 @@ c 2015 refundable
         endif                                                                   
       endif                                                                     
       credit = pcred + ecred + crinv + earncr + chcr  
-c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+c R.I. 44-30-103 counts claimed dependents through age 18.
       rebate=0.d0
       if(law.ge.2021.and.d(105).eq.0.d0) then
          if(agi.lt.100000.d0*d(7)) then
-            rebate=250.d0*min(3,int(d(8)-d(209)))
+            rebate=250.d0*min(3,ndep18(d))
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)
@@ -690,11 +690,11 @@ c Refundable Credits
       earncr = eicpr(law)*c(59)                                        
       statax = statax - earncr - pcred
       credit = pcred + ecred + crinv + earncr + chcr  
-c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+c R.I. 44-30-103 counts claimed dependents through age 18.
       rebate=0.d0
       if(law.eq.2022.and.d(105).eq.0.d0) then
          if(agi.lt.100000.d0*d(7)) then
-            rebate=250.d0*min(3,int(d(8)-d(209)))
+            rebate=250.d0*min(3,ndep18(d))
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)

@@ -559,8 +559,14 @@ c Thresholds: $110,000 joint, $55,000 separate, $75,000 otherwise.
       else
          thresh=75000d0
       endif
-      nfed=numlt(17,d)
-      nlt4=numlt(4,d)
+c NY Tax Law 606(c-1)(1-a)(D) has its own age test.
+      if(law.ge.2025.and.law.le.2027) then
+         nfed=ndeplt(17,d)
+         nlt4=ndeplt(4,d)
+      else
+         nfed=numlt(17,d)
+         nlt4=numlt(4,d)
+      endif
       n4to16=max(0,nfed-nlt4)
 
       if(law.ge.2025) then

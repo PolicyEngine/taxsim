@@ -622,7 +622,7 @@ c New in 2011 - Connecticut EITC - disq same as federal
       if(law.ge.2021) then
          rebmax=100000.d0*filing(mst,1.,2.,1.60,1.)
 c DRS TSSB 2022-5, Q14 includes dependents through age 18.
-         rebate=min(3,numlt(19,d))*250d0
+         rebate=min(3,ndeplt(19,d))*250d0
          excess=max(0d0,agi-rebmax)
          frac=max(0d0,1-ceil(excess/1000d0)/10d0)
          rebate=frac*rebate

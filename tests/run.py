@@ -707,6 +707,14 @@ def check_dividend_rates(exe):
         if actual != [0, rate]:
             sys.exit(f"Expected dividend rates [0, {rate}], got {actual} for:\n{batch}")
 
+    # The state rate needs the same offset-free base. Illinois taxed
+    # federal AGI, which leaves out the exclusion, at 2.5% in 1986.
+    batch = header + "1,1986,14,1,40,30000,0,500,2,12,0,0\n"
+    illinois = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
+    actual = num(illinois, "frate"), num(illinois, "srate")
+    if actual != (30, 2.5):
+        sys.exit(f"Expected Illinois dividend rates (30, 2.5), got {actual}")
+
     # Verbose uses $1. At $99.50 only half of that dollar is taxable.
     for dividends, rate in ((99, 0), (99.50, 15)):
         batch = header + f"1,1986,0,1,40,30000,0,{dividends},5,12,0,0\n"

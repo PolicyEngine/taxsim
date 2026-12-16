@@ -851,9 +851,11 @@ c Federal AGI limits under 70 and at 70 or older, then credit cap.
      5 66000,90000,1425/
 
 c DC Code 47-1806.06(e)(2) uses one housing status on Dec. 31.
-c Without that status, use the larger of tax and the rent share.
+c With no date in TAXSIM, assume a filer reporting rent ended
+c the year renting. Section A alone applies to that residence.
       maxage=max(d(205),d(206))
       pcred=0d0
+      ptax=d(51)
       if(law.le.2013) then
 c Schedule H lines d, f and g include business losses, the
 c reported capital gain or loss and alimony received. Include
@@ -867,7 +869,7 @@ c Section A disallows a rent share above household income.
 c Keep 15% of rent to hundredths of a cent for the comparison.
          share=dnint(.15d0*d(160)*1d4)/1d4
          if(law.ge.2007.and.share.gt.hinc) share=0d0
-         ptax=max(d(51),share)
+         if(d(160).gt.0d0) ptax=share
          if(maxage.ge.62.or.d(10).gt.0d0) then
             pcred=ptax-tablk(prop2,4,hinc,d)*hinc
          elseif(law.eq.1977) then
@@ -893,9 +895,14 @@ c reinstated the $750 ceiling effective November 20, 1979.
          pcred=max(0d0,pcred)
          if(law.ne.1978) pcred=min(750d0,pcred)
       else
-         ptax=max(d(51),.20d0*d(160))
+         if(d(160).gt.0d0) ptax=.20d0*d(160)
 c The filing unit's federal AGI determines both limit and rate.
-         agix=dnint(max(0d0,c(2))*100d0)/100d0
+c Exclude TAXSIM's .001 dividend offset in state-year dollars.
+         offset=.001d0
+         iyear=int(d(101))+int(extnd(79))
+         if(iyear.gt.2025) offset=offset*xndxa(2025)/xndxa(iyear)
+         if(int(extnd(49)).eq.12) offset=0d0
+         agix=max(0d0,c(2)-offset)
          nqu=0
          if(maxage.ge.70) nqu=1
          rate=.03d0

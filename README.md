@@ -149,11 +149,14 @@ other starts with the standard deduction and can switch to itemization
 as state tax feeds back into federal deductions. In D.C. the standard
 trial keeps the federal standard deduction throughout. D.C. follows the
 federal election from 1989 and can itemize independently through 1988.
-Each calculation runs
-at least two passes and stops early only when federal income tax, state
+Each calculation runs at least two passes and stops early only when federal income tax, state
 income tax and the state tax deduction all match the previous pass
 exactly. The default marginal rates use a one-cent wage increase, so a
 $0.000001 tax error can shift a rate by 0.01 percentage points.
+
+For D.C. Schedule H, TAXSIM assumes a filer reporting both rent and
+property tax was renting on December 31. Only the rent share counts
+toward the credit. The input has no year-end housing status.
 
 At 21 passes TAXSIM keeps the last result. The odd limit preserves the
 same side of a two-pass cycle as the original three passes. To allow for

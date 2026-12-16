@@ -678,17 +678,11 @@ c for head of household
            endif
          else if(law.ge.2016) then                                              
            b = 14800*coeff                                                      
-           cc = 43237*coeff                                                      
-           dd = 100383*coeff                                                     
-           if(agi.le.b) then                                                    
-             stded = 13260*coeff                                                
-           else if(agi.gt.b.and.agi.le.cc) then                                  
-             stded = 13260*coeff - .22515*(agi-b)                               
-           else if(agi.gt.cc.and.agi.lt.dd) then                                  
-             stded = 10270*coeff - .12*(agi-cc)                                  
-           else                                                                 
-             stded = 0.                                                         
-           endif                                                                
+c The steep phase-out ends where the single filer's deduction is
+c larger. Taking the larger amount leaves no jump where they meet.
+           xb = max(0d0,agi-b)
+           stded = max(0d0,13260*coeff-.22515d0*xb,
+     &                 10270*coeff-.12d0*xb)
          endif                                                                  
         else if(mst.eq.2.or.mst.eq.5) then                                      
 c for married jointly                                                           
@@ -788,17 +782,17 @@ c           joint
 c           head of household
             h = 14.470d3*coef
             b = 16.150d3*coef
-            r = 0.22d0
-            bx = 47.248d3*coef
-            rx = 0.12d0
-            stded = h
-            if(agi.gt.b.and.agi.le.bx) stded = max(0.d0, h-(agi-b)*r)
-            if(agi.gt.bx) stded = max(0.d0, h-(bx-b)*r-(agi-bx)*rx)
+            r = 0.22515d0
+            hs = 11.200d3*coef
+            rs = 0.12d0
+c Not less than the single filer's deduction
+            xb = max(0d0,agi-b)
+            stded = max(0d0,h-r*xb,hs-rs*xb)
          else
 c           separate
             h = 9.850d3*coef
             b = 11.060d3*coef
-            r = 0.19778d0*coef
+            r = 0.19778d0
             stded = h
             if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
          endif

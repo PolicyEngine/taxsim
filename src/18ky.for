@@ -210,7 +210,7 @@ c Itemized Deduction
           reduce = min(.8*xitded,.03*(agi-phas92))                              
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3                   
           if(law.ge.2008.and.law.le.2009) reduce = reduce/3                     
-          if(law.eq.2010.and.law.le.2012) reduce = 0.d0                         
+          if(law.ge.2010.and.law.le.2012) reduce = 0.d0                         
           xitded = xitded-reduce                                                
         endif                                                                   
         if(law.le.1989)then                                                     

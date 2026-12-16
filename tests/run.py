@@ -63,6 +63,23 @@ def check_eic_age_rates(exe):
         ])
 
 
+def check_maximum_tax_rates(exe):
+    # Form 4726. The 1978 service share stays at 80% on the wage
+    # increase. In 1981 line 18 reduces only the schedule portion.
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,idtl\n"
+    for year, wage, interest, tax, rate in (
+        (1978, 42560, 10640, 20077, 58),
+        (1980, 50000, 12500, 24503, 58.02),
+        (1981, 50000, 12700, 24244.84, 57.91),
+    ):
+        check_report(exe, header + f"1,{year},0,1,35,{wage},{interest},5\n", [
+            ("4. Federal IIT Liability:", -1, tax),
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Max Tax on Earned Income:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
+
+
 def check_care_credit_limit(exe):
     # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
     # AMT. With the CTC phased out, check total credits (c(58)) too.
@@ -960,6 +977,7 @@ def main():
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     check_eic_age_rates(exe)
+    check_maximum_tax_rates(exe)
     check_care_credit_limit(exe)
     check_actc_amt(exe)
     check_actc_payroll(exe)

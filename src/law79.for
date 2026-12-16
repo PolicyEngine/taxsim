@@ -437,7 +437,7 @@ c     Preference income
             exded = max(0.0d0,deduc-edical-d(61)-.60*agi)                    
             if (exded.gt.agi*.4) exded = agi*.4                                 
             pref = capded+d(18)+d(81)+d(82)+d(83)+                  
-     &             d(84)+d(11)+d(87)+exded                             
+     &             d(84)+d(87)+exded
             pref = max(0.0d0,pref)                                              
          else                                                                   
             prfded = max(0.0d0,deduc-edical-d(61)-d(50))                  
@@ -465,15 +465,18 @@ c Maximum tax on earned income
          psinc = earned + max(0.0d0,d(75))+                                  
      &           d(20)+d(72)-d(138)                                    
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
-         if (sepret.eq.2) goto 444                                              
-         if (agi.ne.0.) goto 4422                                               
-         eratio = 1.0                                                           
-         goto 4424                                                              
-4422     eratio = min(psinc/agi,1.0d0)                                          
-         if (eratio.le.0..or.agi.le.0.) goto 444                                
+         if (sepret.eq.2.or.agi.le.0.or.psinc.le.0) goto 444
 c Form 4726 includes the zero bracket in personal service
 c taxable income. Only the 1977-78 rate table excludes it.
-4424     eti = taxy*eratio-pref
+         if (lawyr.eq.1978) then
+c Line 3 rounds the service percentage to two decimal places.
+            points=anint(psinc*10000d0/agi)
+            eratio=points/10000d0
+            eti=taxy*points/10000d0-pref
+         else
+            eratio=psinc/agi
+            eti=taxy*eratio-pref
+         endif
          etop = eti - ebot
          if (etop.le.0.) go to 444
          if (lawyr.le.1978) call tax77(eti-zbr,sepret,nfile,z,partax)
@@ -573,8 +576,13 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxy)/
-     &(agi*agi))                                                                
+c The rounded 1978 share is constant between steps.
+         dservice=1d0-(agi-psinc)*(agi-taxy)/(agi*agi)
+         if(lawyr.eq.1978) dservice=eratio
+c Form 4726 (1981), lines 17-20, reduces only the schedule tax.
+         schedrate=regrat-z*dservice
+         if(lawyr.eq.1981) schedrate=.9875d0*schedrate
+         retax=100d0*(schedrate+.5d0*dservice)
          if(int(calt).eq.3)                                                          
      &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  

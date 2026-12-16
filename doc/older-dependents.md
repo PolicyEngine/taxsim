@@ -21,7 +21,9 @@ Except for the historical Wisconsin rules below, DC, Indiana and Wisconsin use t
 
 [D.C. Code §47-1806.04(f)(1) and (4)](https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04) distinguishes claims with a qualifying child from those without one starting in 2015. The latter use the D-40 worksheet even if income exceeds the federal limit. The child branch keeps 40% of the federal EIC in 2015–21, 70% in 2022–24 and 100% in 2025. Both DC routines call the same childless worksheet, outside Schedule H. Section A lets either spouse meet the age test. TAXSIM's federal helper uses 25–64 except in 2021, when it uses 19 or older. In 2021 TAXSIM cannot identify specified students or exceptions for eligible homeless or former foster youth. Section C floors the credit at zero.
 
-In every 2015–25 D-40, section A tests whether investment income **exceeds** the limit. Count taxable and tax-exempt interest, ordinary dividends and positive capital gains. There is no separate tax-exempt interest input. The CSV maps `pensions` to `d(20)`. The other pension slot `d(72)` enters federal AGI alongside it in `law87.for` and has no CSV input. Neither is in federal investment income `c(179)`, so neither may be subtracted from interest. The worksheet separately asks about Schedule E for those without federal EIC. Use nonzero net Schedule E income or loss as evidence of filing. Zero net activity cannot establish whether a return included Schedule E. Compare cents to disregard the $0.001 added to dividends.
+The Code gives the childless credit to a filer "eligible for" the federal credit "without regard to" the federal income limit, so every other federal rule still applies, including the investment income limit. Use the federal amount, `c(179)`: interest, dividends, positive capital gains and positive net Schedule E income. The limit is **exceeded** only above the ceiling in the table. TAXSIM has no separate input for tax-exempt interest. The CSV maps `pensions` to `d(20)`, and the other pension slot `d(72)` has no CSV input. Neither is in `c(179)`, so neither may be subtracted from interest. Compare cents to disregard the $0.001 added to dividends.
+
+The D-40 worksheet differs. Its section A stops anyone without the federal credit who filed Schedule E at all (2024, p. 21, question 3f). Nothing in the Code does that, so TAXSIM follows the Code. For 2024, a single filer aged 30 with $20,000 of wages and $100 of rent gets $632 under the Code and nothing under the worksheet.
 
 | Year | Section A ceiling | Maximum | Earnings for maximum | Phaseout starts | Income limit |
 |---|---:|---:|---:|---:|---:|
@@ -171,9 +173,9 @@ Of 61,210 changed inputs, the affected credit or deduction moved closer to the i
 
 Of 25,893 inputs with only 18-year-old dependents, 155 changed in Indiana in 2021 and 169 in Wisconsin in 1994. Three in each group changed only a marginal rate. The other 318 moved closer. The Wisconsin rule necessarily affects this control. With one 18-year-old at $23,800, both earlier builds pay $2.16 and the uniform statutory cutoff gives $0. No other state-year changed this control.
 
-The full suite and zero-initialization check passed. The PR adds 216 expected rows relative to main. No existing row changed relative to main.
+The full suite and zero-initialization check passed. At that point the PR added 216 expected rows. No existing row changed relative to main.
 
-## Verification in rounds 3 and 4
+## Verification in rounds 3 to 5
 
 The second review found three errors that round 2 had introduced or left in the rewritten formulas: Massachusetts split business income evenly between spouses, and Indiana counted active S corporation income as investment income and added back too little of business losses. Two scripts written from the forms, separate from the Fortran, check the fixes on random returns with wages, self-employment and other business income or losses:
 
@@ -184,6 +186,10 @@ The second review found three errors that round 2 had introduced or left in the 
 
 Round 3 added rental losses back in full, and so did its comparison. The third review caught both. Round 4 takes the rule and the comparison from Worksheet 3, and puts the federal loss code back as it is on main.
 
-The Indiana check takes AGI, self-employment tax and federal eligibility from TAXSIM, so it doesn't test those. Both programs were also built with every local variable starting at zero, because some state routines read unset locals ([#153](https://github.com/PolicyEngine/taxsim/issues/153)). Across 45,492 returns, main `9bb9f60` and round 4 then differ only in D.C., Indiana, Massachusetts and Wisconsin. No federal or Minnesota amount moves.
+The Indiana check takes AGI, self-employment tax and federal eligibility from TAXSIM, so it doesn't test those. Both programs were also built with every local variable starting at zero, because some state routines read unset locals ([#153](https://github.com/PolicyEngine/taxsim/issues/153)). Across 45,492 returns, main `9bb9f60` and round 4 then differ only in D.C., Indiana, Massachusetts and Wisconsin. No Minnesota amount moves, and no federal rule changes. Federal tax does move for some itemizers, because the state tax they deduct is different: for 8 Massachusetts returns here, by $54.18 at most.
+
+Round 5 replaced the worksheet's Schedule E question in D.C. with the federal investment test. A separate calculation from the Code checks 12,000 random returns without a qualifying child, 2015–25: main matches 11,116 to the cent, round 4 11,384 and round 5 all 12,000. Round 5 also takes business income that option 89 copies into `otherprop` out of Indiana's investment and loss tests. [`in-dc-schedule-e.csv`](../tests/cases/in-dc-schedule-e.csv) has the cases.
+
+Indiana's 2011–20 credit stays a continuous version of the printed table. It's usually within about $1, but a 2014 joint return with two children and $33,100 of wages gets $203.85 and the table gives $201, on main too.
 
 Three Wisconsin rows in [`tests/pending/wi`](../tests/pending/wi/README.md) wait on #275.

@@ -37,6 +37,7 @@ def check_1976_credit_rates(exe):
     for age, wages, general, rate in (
         (40, 12500, 180, 21),
         (40, 11000, 169.80, 19.32),
+        (40, 10625, 163.50, 19.32),
         # Schedule R starts withdrawing at $7,500.
         (65, 7500, 86, 26.5),
     ):
@@ -45,6 +46,13 @@ def check_1976_credit_rates(exe):
             ("7. Federal Marginal Rate:", -1, rate),
             ("Total Marginal Rate:", -1, rate),
         ])
+
+    # The two-senior phaseout ends at the standard deduction cap.
+    check_report(exe, "taxsimid,year,state,mstat,page,sage,pwages,idtl\n"
+                 "1,1976,0,2,65,65,17500,5\n", [
+        ("7. Federal Marginal Rate:", -1, 22),
+        ("Total Marginal Rate:", -1, 22),
+    ])
 
 
 def check_eic_age_rates(exe):

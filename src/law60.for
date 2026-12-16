@@ -214,7 +214,7 @@ c     & exemps = exemps + 1
         if(nfile.eq.2) then                                                     
           zbr=max(min(2800.0d0/sepret,.16d0*agix),2100.0d0/sepret)              
         else                                                                    
-          zbr=max(min(2400.0d0,.16*agix),1700.0d0)                              
+          zbr=max(min(2400.0d0,.16d0*agix),1700.0d0)
         endif                                                                   
       elseif (lawyr.eq.1975) then                                               
         if(nfile.eq.2)then                                                      
@@ -530,15 +530,17 @@ c Charitable contributions marginal rate
          endif                                                                  
         endif                                                                   
       endif                                                                     
-c Marginal rate for zbr for years before 1976                                   
-      rzbr=0                                                                    
-      if(cded.lt.1.and.int(calt).ne.2.and.pira.eq.0) then                            
-       if (lawyr.eq.1976.and.                                                   
-     &     ((nfile.eq.2.and.2800./sepret.gt..16*agix.and.                       
-     &   .16*agix.gt.2100./sepret).or.(nfile.ne.2.and.                          
-     &   2400.gt..16*agix.and..16*agix.gt.1700))) then                          
-            pzbr=1                                                              
-            rzbr=rgrate*.16                                                     
+c The 1976 general credit uses taxable income after the
+c standard deduction. Its percentage starts at the floor and
+c stops at the ceiling on the next dollar of income.
+      rzbr=0
+      if(cded.lt.1.and.int(calt).ne.2.and.pira.eq.0) then
+       if (lawyr.eq.1976.and.
+     &    ((nfile.eq.2.and..16d0*agix.ge.2100.d0/sepret.and.
+     &      .16d0*agix.lt.2800.d0/sepret).or.(nfile.ne.2.and.
+     &      .16d0*agix.ge.1700.d0.and..16d0*agix.lt.2400.d0))) then
+            pzbr=1
+            rzbr=rgrate*.16d0
        elseif (lawyr.eq.1975.and.                                               
      &     ((nfile.eq.2.and.2600./sepret.gt..16*agix.and.                       
      &   .16*agix.gt.1900./sepret).or.(nfile.ne.2.and.                          

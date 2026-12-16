@@ -1277,9 +1277,11 @@ c for year 1977,1978
        endif                                                                    
       else if(law.ge.1979.and.law.le.1982) then                                 
        if(d(159).le.14000.0d0) then                                          
-c for year 1979-1982                                                            
+c for year 1979-1982: one-ninth of income over $5,000, then from
+c 1981 12.5% over $6,000 (1985 Wis. Stat. 71.09(7)(gp), (gq))
         ptax = min(1000.0d0,d(51) + d(160)/4)                             
-        if(d(159).gt.5000.) tablea = (d(159)-5000)*.111                   
+        if(law.le.1980) tablea = max(0.0d0,d(159)-5000.)/9.0d0
+        if(law.ge.1981) tablea = max(0.0d0,d(159)-6000.)*.125d0
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
            pcred = tableb*.667                                                  
@@ -1288,19 +1290,23 @@ c for year 1979-1982
         endif                                                                   
        endif                                                                    
       else if(law.eq.1983.and.d(159).le.15500.0d0) then                      
-c for year 1983                                                                 
+c for year 1983: 12.94% over $7,000, and the claim is then
+c increased by 25% (1985 Wis. Stat. 71.09(7)(gr), (gs))
         ptax = min(1100.0d0,d(51) + d(160)/5)                             
-        if(d(159).gt.7000) tablea = (d(159)-7000)*.1294                   
+        tablea = max(0.0d0,d(159)-7000.)*.1294d0
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
            pcred = tableb*1.1                                                   
-        elseif (tableb.le.10.) then                                             
-           pcred = tableb *0.8                                                  
-        endif                                                                   
+        elseif (tableb.gt.10.) then
+           pcred = tableb *0.8
+        endif
+        pcred = pcred*1.25d0
       elseif(law.ge.1984.and.law.le.1988.and.d(159).le.16500.0d0)then        
-c for years 1984-1988                                                           
+c for years 1984-1988: 13.187% over $7,400, then from 1986
+c 13.483% over $7,600 (1985 Wis. Stat. 71.09(7)(grm), (grn))
         ptax = min(1200.0d0,d(51) + d(160)/4)                             
-        if(d(159).gt.7400.) tablea = (d(159)-7400)*.13167                 
+        if(law.le.1985) tablea = max(0.0d0,d(159)-7400.)*.13187d0
+        if(law.ge.1986) tablea = max(0.0d0,d(159)-7600.)*.13483d0
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
            pcred = tableb*1.1                                                   
@@ -1308,11 +1314,17 @@ c for years 1984-1988
            pcred = tableb *0.8                                                  
         endif                                                                   
       else if(law.ge.1989.and.law.le.1990) then                                 
-c for year 1989-1990                                                            
+c for year 1989-1990: 13.5% over $8,000, then from 1990 13%
+c (1989 Wis. Stat. 71.54(1)(c), (d) and (2)(b)). Income is net
+c of $250 a dependent (71.52(5)).
         hymod = max(0.0d0,d(159) - 250*d(8))                              
-        if(hymod.le.18000.0d0) then                                             
-          ptax = min(1350.0d0,d(51) + d(160)/4)                           
-          if(hymod.gt.8000.) tablea = (hy-8000.)*.135                           
+        if(hymod.le.18000.0d0.or.
+     &     (law.eq.1990.and.hymod.le.19154.0d0)) then
+          pmax = 1350.
+          if(law.eq.1990) pmax = 1450.
+          ptax = min(pmax,d(51) + d(160)/4)
+          if(law.eq.1989) tablea = max(0.0d0,hymod-8000.)*.135d0
+          if(law.eq.1990) tablea = max(0.0d0,hymod-8000.)*.13d0
           tableb = max(0.0d0,ptax - tablea)                                     
           if(tableb.gt.0..and.tableb.le.10.0d0) then                            
              pcred = tableb*1.1                                                 
@@ -1321,7 +1333,8 @@ c for year 1989-1990
           endif                                                                 
         endif                                                                   
       else if(law.ge.1991) then                                                 
-c for years 1991+                                                               
+c for years 1991+: 13% over $8,000, 11.8% in 1999 and 8.788%
+c in 2000-2009 (1999 Wis. Stat. 71.54(1)(d)-(f))
         if(law.le.2009) then  
           hymod = max(0.0d0,hy - 250.*d(8))                                  
         else                                                                    
@@ -1338,11 +1351,8 @@ c .5 factor is from mrh - not sure it is right
           if(law.ge.2010) pmax = 1460.                                          
           ptax = min(pmax,ptax) 
           if(law.le.1998) tablea = max(0.0d0,hymod-8000.)*.13                   
-          if(law.eq.1999) tablea = max(0.0d0,hymod-8000.)*.1177                 
-          if(law.eq.2000) tablea = max(0.0d0,hymod-8000.)*.0877                 
-          if(law.eq.2001) tablea = max(0.0d0,hymod-8000.)*.08855 
-          if(law.eq.2002) tablea = max(0.0d0,hymod-8000.)*.08565                
-          if(law.ge.2003.and.law.le.2009)                                       
+          if(law.eq.1999) tablea = max(0.0d0,hymod-8000.)*.118d0
+          if(law.ge.2000.and.law.le.2009)
      &    tablea = max(0.0d0,hymod-8000.)*.08788                                
           if(law.ge.2010) tablea = max(0.0d0,hymod-8060.)*.0878459              
           tableb = max(0.0d0,ptax - tablea)                                     

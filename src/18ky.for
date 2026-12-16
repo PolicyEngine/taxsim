@@ -174,10 +174,16 @@ c 2009 KY has not adopted federal $2400 for unemployment
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984) agi=agi-c(79)
-c fed also has $100 dividend exclusion before 1986;                             
-c ky keeps after 86 through 1989                                                
-      if(law.ge.1987.and.law.le.1989) agi=agi-divexc(d,c,law)           
-      if(law.le.1997) agi=agi-twn(d(12),0.0d0,100.*d(7))                  
+c taxsim.for stores zero dividends as .001 in d(12) and d(176).
+c Keep the old rounding for these returns, even when mtr=12.
+      if(law.le.1997.and.d(176).eq.0.001d0) then
+         agi=agi-twn(d(12),0d0,100d0*d(7))
+c Federal AGI already reflects IRC 116 through 1986.
+c KRS 141.010(3) kept the 1985 Code until 1990 (Ky. Acts
+c 1986 ch. 459, 1990 ch. 476). A dependent is one filer.
+      else if(law.ge.1987.and.law.le.1989) then
+         agi=agi-twn(d(12),0d0,100d0*max(1d0,d(7)))
+      endif
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)

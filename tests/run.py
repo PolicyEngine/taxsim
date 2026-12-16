@@ -756,38 +756,86 @@ def check_ca_deductions(results):
         "5": dict(v17=20000, v35=25000),
         "3": dict(v35=5000),     # 2020, 80% of $25,000 is phased out.
         "4": dict(v35=7737.28),  # 2021, $10,000 - .06 * (250000 - 212288).
-        # Form 540 lines 31-33. In 2020 $124 + $383 applies in full.
-        # In 2024 the $610 exemption exceeds tax. 2010 care is refundable.
-        "52019": dict(v40=507, siitax=130.22),
-        "6": dict(v40=num(results["6"], "staxbc"), siitax=0),
-        "7": dict(v40=num(results["7"], "staxbc") + 525, siitax=-525),
+        # Form 540 lines 31-33. In 2020 $124 + $383 applies in full
+        # against $637 table tax ($637.22 continuous).
+        # In 2024 $610 exceeds .02*38920 - .01*21527 ($563 table).
+        # In 2010 add refundable care to .0125*7660 ($96 table).
+        "52019": dict(v38=0, v40=507, siitax=130.22),
+        "6": dict(v38=0, v40=563.13, siitax=0),
+        "7": dict(v38=525, v40=620.75, siitax=-525),
     }
     check_ca_fields(results, checks, "deductions")
 
 
 def check_ca_schedule_p(results):
-    # Check the limits even when refreshing the snapshot. On a partial
-    # credit the continuous regular tax cancels, leaving exactly TMT.
+    # The CSV comments give the form values. Use continuous regular
+    # tax here, including for care and total credits on partial claims.
+    def check(tax, credits=0, care=0, **fields):
+        return dict(siitax=tax, v40=credits, v38=care, **fields)
+
     checks = {
-        "1": dict(v35=18000, v36=102000),
-        "2": dict(v35=18000, v36=102000),
-        "3": dict(v38=0, v40=467, samt=0),
-        "4": dict(v38=0, v40=485, siitax=688.83),
-        "5": dict(v38=0, v40=628, samt=0),
-        "6": dict(v40=0, siitax=87.50),
-        "7": dict(v40=0, siitax=87.85),
-        "14": dict(v35=149032.04, siitax=15810.48),
-        "15": dict(siitax=837.83),
-        "16": dict(siitax=494.27),
-        "17": dict(siitax=962.08),
-        "18": dict(siitax=575.40),
-        "19": dict(v40=52),
-        "20": dict(siitax=63),
-        "21": dict(siitax=42),
-        "22": dict(v40=72),
+        "1": check(6621.06, 118, v35=18000, v36=102000),
+        "2": check(6359.29, 129, v35=18000, v36=102000),
+        "3": check(671.01, 467, samt=0),
+        "4": check(688.83, 485),
+        "5": check(128.47, 628, samt=0),
+        "6": check(87.50),
+        "7": check(87.85),
+        "14": check(15810.48, v35=149032.04),
+        # Regular tax less TMT is v40. Remove the exemptions for v38.
+        # In 2018, 6% of 57000 less 1.1461 * (.01*14920 + .02*35351
+        # + .02*45571) gives 1394.11. 2020 uses 55000 and 1.198.
+        "15": check(837.83, 556.28, 71.28, staxbc=1394.11),
+        # .04*61000 - .01*22173 - .02*52530
+        "16": check(494.27, 673.40, 45.40, staxbc=1167.67),
+        # .06*53000 - 1.491 * (.01*9817 + .02*23264 + .02*29988)
+        "17": check(962.08, 483.57, 66.57, staxbc=1445.65),
+        "18": check(575.40, 606.97, 99.97, staxbc=1182.37),
+        # On $6,000 the second bracket gives $120 less 1% of
+        # $3,650 x 1.048 (1988), $3,650 x 1.1014 (1989), or $4,908.
+        "19": check(29.75, 52),
+        "20": check(63, 16.80),
+        "21": check(42, 28.92),
+        "22": check(343.66, 72),
+        # Same brackets as 15 and 16, plus 6% of $5.5675 or 4% of
+        # $0.28375. Both get all $204 after the business exclusion.
+        "23": check(705.44, 689, 204, staxbc=1394.44, samt=0),
+        "24": check(335.68, 832, 204, staxbc=1167.68, samt=0),
+        # 1992 Schedule Z uses .02 * income - .01 * 9105.
+        "25": check(255, 0, samt=46.05),
+        "26": check(127.50, 81.45, samt=0),
+        "27": check(85, 143.95, 19.95, samt=0),
+        "28": check(37525.60),
+        "29": check(245),
+        "30": check(7892.06),
+        "31": check(67200),
+        "32": check(7744.05, 118),
+        "33": check(0, 578.27, samt=0),
+        "34": check(17847.13),
+        "35": check(17862.88),
+        "36": check(15670.48),
+        "37": check(4006.02, 326),
+        "38": check(5375.75, 79),
+        "39": check(7168.26, 99),
+        "56": check(13387.89, 236),
+        "57": check(10637.31, 306),
+        "58": check(27200),
+        "59": check(19950),
+        "60": check(30800),
+        "61": check(30975),
+        "62": check(105, 122, 20),
+        "63": check(29349, 51),
+        "64": check(30748, 52),
     }
-    for row in range(8, 14):
-        checks[str(row)] = dict(staxbc=0, v40=60)
+    # Historical renter regression. TAXSIM still adds the loss and
+    # standard deduction to zero taxable income. These modeled taxes
+    # are 7% (8.5% from 1991) of $50,000 plus the deduction, less $60.
+    rent_tax = (3571.60, 3579.72, 3584.90, 3591.83, 4382.27, 4389.16)
+    for row, tax in enumerate(rent_tax, 8):
+        checks[str(row)] = check(tax, 60, staxbc=0)
+    for row in range(40, 48):
+        checks[str(row)] = check(13387.89, 236)
+        checks[str(row + 8)] = check(11337.31, 306)
     check_ca_fields(results, checks, "Schedule P")
 
 

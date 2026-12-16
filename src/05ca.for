@@ -4,7 +4,7 @@ c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit of
 c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2025)
       dimension d(255),c(255),aif(1977:last)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -13,7 +13,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension xmpdep(1998:last),aiftab(1977:2012),aifrent(1998:last)          
       double precision lowtab(2,6),ltab2(2,6)                                  
       dimension  amtaxh(2,12), amtaxs(2,12), aiflow(1977:1994),                 
-     & aifren(1991:1992),amtrt(1987:last),
+     & aifren(1991:1992),
      & aif2(1991:1998),aifded(1991:last),aif12(2012:last)
       dimension tab91h(2,8), tab91s(2,8), tab4h(2,8), tab4s(2,8)                
       dimension tab96h(2,6), tab96s(2,6), tab5h(2,6), tab5s(2,6),               
@@ -41,7 +41,6 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
      &           425.251d3,510.303d3,850.503d3/
-      data amtrt/9*.085d0,12*.07d0,3*.0725d0,14*.07d0,las*.07d0/                          
       data ym/                                                                  
      7  5320.d0, 9434.d0,13723.d0,13805.d0,                                      
      8  5601.d0, 9875.d0,14375.d0,14375.d0,                                      
@@ -630,81 +629,20 @@ c           addprf = stded-unused
            addprf = stded                                                       
         endif            
         totprf = addprf + d(81) - d(116)                                  
-        alminy = totprf + taxinc + (max(0d0,-d(17))
-     &         + max(0d0,-d(21)) + max(0d0,-c(8)))
-c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
-        if(law.le.1997) excl = c(49)                                       
-        if(law.eq.1998) excl = filing(mst,42945.,57260.,42945.,28630.)          
-        if(law.eq.1999) excl = filing(mst,44062.,58749.,44062.,29374.)          
-        if(law.eq.2000) excl = filing(mst,45692.,60923.,45692.,30461.)          
-        if(law.eq.2001) excl = filing(mst,48114.,64152.,45692.,30461.)          
-        if(law.eq.2002) excl = filing(mst,48836.,65114.,48836.,32556.)          
-        if(law.eq.2003) excl = filing(mst,49910.,66547.,49910.,33272.)          
-        if(law.eq.2004) excl = filing(mst,51457.,68610.,51457.,34303.)          
-        if(law.eq.2005) excl = filing(mst,52898.,70531.,52898.,35263.)          
-        if(law.eq.2006) excl = filing(mst,55437.,73916.,55437.,36956.)          
-        if(law.eq.2007) excl = filing(mst,57156.,76207.,57156.,38102.)          
-        if(law.eq.2008) excl = filing(mst,60014.,80017.,60014.,40007.)          
-        if(law.eq.2009) excl = filing(mst,59114.,78817.,59114.,39407.)          
-        if(law.eq.2010) excl = filing(mst,59646.,79526.,59646.,39672.)          
-        if(law.eq.2011) excl = filing(mst,61256.,81673.,61256.,40836.)          
-        if(law.eq.2012) excl = filing(mst,62420.,83225.,62420.,41612.)          
-        if(law.eq.2013) excl = filing(mst,63481.,84640.,63481.,42319.)          
-        if(law.eq.2014) excl = filing(mst,64878.,86502.,64878.,43250.)          
-        if(law.eq.2015) excl = filing(mst,65721.,87627.,65721.,43812.)          
-        if(law.eq.2016) excl = filing(mst,67101.,89467.,67101.,44732.)          
-        if(law.eq.2017) excl = filing(mst,68846.,91793.,68846.,45895.)          
-        if(law.eq.2018) excl = filing(mst,71531.,95373.,71531.,44685.)          
-        if(law.eq.2019) excl = filing(mst,73748.,98330.,73748.,49163.)          
-        if(law.eq.2020) excl = filing(mst,74777.,99702.,74777.,49851.)          
-        if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         
-        if(law.eq.2022) excl = filing(mst,84550.,112734.,84550.,56364.)                                                                              
-        if(law.eq.2023) excl = filing(mst,87171.,116229.,87171.,58111.)
-        if(law.ge.2024) excl = filing(mst,90048.,120065.,90048.,60029.)
-
-c Phase-out                                                                     
-        phase = filing(mst,112500.,150000.,112500.,75000.)                      
-        if(law.eq.1998)phase=filing(mst,161044.,214725.,161044.,107362.)        
-        if(law.eq.1999)phase=filing(mst,165231.,220308.,165231.,110153.)        
-        if(law.eq.2000)phase=filing(mst,171345.,228459.,171345.,114229.)        
-        if(law.eq.2001)phase=filing(mst,180426.,240567.,180426.,120283.)        
-        if(law.eq.2002)phase=filing(mst,183132.,244176.,183132.,122087.)        
-        if(law.eq.2003)phase=filing(mst,187161.,249548.,187161.,124773.)        
-        if(law.eq.2004)phase=filing(mst,192963.,257284.,192963.,128641.)        
-        if(law.eq.2005)phase=filing(mst,198366.,264488.,198366.,132243.)        
-        if(law.eq.2006)phase=filing(mst,207888.,277183.,207888.,138591.)        
-        if(law.eq.2007)phase=filing(mst,214333.,285776.,214333.,142887.)        
-        if(law.eq.2008)phase=filing(mst,225050.,300065.,225050.,150031.)        
-        if(law.eq.2009)phase=filing(mst,221674.,295564.,221674.,147781.)        
-        if(law.eq.2010)phase=filing(mst,223669.,298224.,223669.,149111.)        
-        if(law.eq.2011)phase=filing(mst,229708.,306276.,229708.,153137.)        
-        if(law.eq.2012)phase=filing(mst,234072.,312095.,234072.,156047.)        
-        if(law.eq.2013)phase=filing(mst,238051.,317401.,238051.,158700.)        
-        if(law.eq.2014)phase=filing(mst,243288.,324384.,243288.,162191.)        
-        if(law.eq.2015)phase=filing(mst,246451.,328601.,246451.,164299.)        
-        if(law.eq.2016)phase=filing(mst,251626.,335502.,251626.,167749.)        
-        if(law.eq.2017)phase=filing(mst,258168.,344225.,258168.,172110.)        
-        if(law.eq.2018)phase=filing(mst,268237.,357650.,268237.,178822.)        
-        if(law.eq.2019)phase=filing(mst,276552.,368737.,276552.,184365.)        
-        if(law.eq.2020)phase=filing(mst,280419.,373892.,280419.,186946.)        
-        if(law.eq.2021)phase=filing(mst,292763.,390351.,292763.,195172.)
-        if(law.eq.2022)phase=filing(mst,317062.,422750.,317062.,211371.)
-c str17sep2024 gives different values for 2023        
-        if(law.eq.2023)phase=filing(mst,326891.,435855.,326891.,217924.)        
-        if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
-                                                                                
-c Exclusion Phase-out                                                           
-        tmt=catmt(alminy,excl,phase,amtrt(law))
+        alminy=totprf+taxinc+max(0d0,-d(21))
+        if(law.ge.1996) then
+           alminy=alminy-cabusiness(d,c)
+        else
+           alminy=alminy+max(0d0,-d(17))+max(0d0,-c(8))
+        endif
+        tmt=catmt(law,mst,alminy)
         amt=max(0d0,tmt-taxbc)
       endif
 c R&TC 17039(c), 17054. 1989 ch. 1352 removed the exception
 c for exemptions. 1999 ch. 930 restored it. Limit after AGI
 c phaseout (1998 Form 540 line 21, Worksheet III, P and T).
-      if(in(law,1989,1998)) then
-         floortax=cacrtmt(law,mst,alminy,tmt)
-         if(floortax.gt.0d0)
-     &      excrd=min(excrd,max(0d0,taxbc-floortax))
-      endif
+      if(in(law,1989,1998).and.tmt.gt.0d0)
+     &   excrd=min(excrd,max(0d0,taxbc-tmt))
       gcred=excrd+lowcr
       if(d(105).gt.0.d0) lowcr = 0.d0
       noncr=excrd+lowcr+eld+polcr+encred
@@ -723,14 +661,11 @@ c Minimum tax on preference income (1979-86).
        amt=amt*ajnt
        amt=max(0.0d0,amt-statax)
       endif
-c Schedule P Part III lines 1-3 and A1, code 232 (line 7 in
-c 2011-13, line 5 from 2014). Care can use only the excess
-c over TMT after exemptions. Section B rent follows separately
-c (R&TC 17039, 17052.6).
-      if(law.ge.2011.and.chcr.gt.0d0) then
-         floortax=cacrtmt(law,mst,alminy,tmt)
-         chcr=min(chcr,max(0d0,statax-floortax))
-      endif
+c 1992 Form 540 Step 6 line 26 and Schedule P Part III A1
+c (2011+). Care follows exemptions and precedes rent. R&TC
+c 17039 limits care even without payable AMT. Refundable 2000-10.
+      if(in(law,1987,1992).or.law.ge.2011)
+     &   chcr=min(chcr,max(0d0,statax-tmt))
       statax=statax+iratax+amt
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              
@@ -1003,40 +938,78 @@ c alt_po_pc        - 2nd phaseout ratio
       return
       end
 
-c Schedule P Part II lines 22-24 and the exemption worksheet.
-      double precision function catmt(amti,excl,phase,rate)
+c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
+c Assume aggregate gross receipts below $1 million (no input).
+c Net both spouses' businesses before flooring. d(17) includes
+c d(216). Treat Schedule E c(8), including scorp and otherprop,
+c as business income. Deduct half of SE tax and Keogh expenses.
+      double precision function cabusiness(d,c)
       implicit double precision(a-h,o-z)
-      allowed=max(0d0,excl-.25d0*max(0d0,amti-phase))
-      catmt=rate*max(0d0,amti-allowed)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      sche=c(8)
+c Option 89 also puts the primary amounts in otherprop.
+      if(extnd(89).gt.0.and.extnd(86).eq.0) sche=sche-d(211)-d(212)
+      cabusiness=max(0d0,d(17)+d(211)+d(212)+d(214)+d(215)
+     &                  +sche-.5d0*c(175)-c(14))
       end
 
-c Use the Schedule P amounts for credit limits where the legacy
-c AMT calculation uses different rates or exemption amounts.
-c Keep the separate tax payable calculation unchanged.
-      double precision function cacrtmt(law,mst,amti,tmt)
+c Schedule P lines 21-24. See doc/ca-schedule-p.md for sources.
+      double precision function catmt(law,mst,amti)
       implicit double precision(a-h,o-z)
-      logical in
-      cacrtmt=tmt
-      select case(law)
-      case(1989:1997)
-c R&TC 17024.5 and 17062. CA first uses the increased federal
-c IRC 55(d) exemption in 1997. Use the California law year.
-         excl=filing(mst,30000.,40000.,30000.,20000.)
-         if(law.eq.1997)
-     &      excl=filing(mst,33750.,45000.,33750.,22500.)
-         phase=filing(mst,112500.,150000.,112500.,75000.)
-      case(2020)
-         excl=filing(mst,74780.,99707.,74780.,49851.)
-         phase=filing(mst,280424.,373899.,280424.,186946.)
-      case(2025)
-         excl=filing(mst,92749.,123667.,92749.,61830.)
-         phase=filing(mst,347808.,463745.,347808.,231868.)
-      case default
-         return
-      end select
-      rate=.07d0
-      if(in(law,1991,1995)) rate=.085d0
-      cacrtmt=catmt(amti,excl,phase,rate)
+      integer p(8,1987:2025)
+c Exemptions and phase-out starts in single/HOH, joint/surviving
+c spouse, separate order. Then separate-return worksheet threshold
+c (0 if inapplicable) and tax rate in basis points.
+      data p /
+     &  30000, 40000,20000,112500,150000, 75000,     0,700, ! 1987
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1988
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1989
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1990
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1991
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1992
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1993
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1994
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1995
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1996
+     &  33750, 45000,22500,112500,150000, 75000,165000,700, ! 1997
+     &  42945, 57260,28630,161044,214725,107362,221882,700, ! 1998
+     &  44062, 58749,29374,165231,220308,110153,227649,700, ! 1999
+     &  45692, 60923,30461,171345,228459,114229,236073,700, ! 2000
+     &  48114, 64152,32075,180426,240567,120283,248583,700, ! 2001
+     &  48836, 65114,32556,183132,244176,122087,252311,700, ! 2002
+     &  49910, 66547,33272,187161,249548,124773,257861,700, ! 2003
+     &  51457, 68610,34303,192963,257284,128641,265853,700, ! 2004
+     &  52898, 70531,35263,198366,264488,132243,273295,700, ! 2005
+     &  55437, 73916,36956,207888,277183,138591,286415,700, ! 2006
+     &  57156, 76207,38102,214333,285776,142887,295295,700, ! 2007
+     &  60014, 80017,40007,225050,300065,150031,310060,700, ! 2008
+     &  59114, 78817,39407,221674,295564,147781,305409,725, ! 2009
+     &  59646, 79526,39762,223669,298224,149111,308159,725, ! 2010
+     &  61256, 81673,40836,229708,306276,153137,316481,700, ! 2011
+     &  62420, 83225,41612,234072,312095,156047,322495,700, ! 2012
+     &  63481, 84640,42319,238051,317401,158700,327976,700, ! 2013
+     &  64878, 86502,43250,243288,324384,162191,335191,700, ! 2014
+     &  65721, 87627,43812,246451,328601,164299,339547,700, ! 2015
+     &  67101, 89467,44732,251626,335502,167749,346677,700, ! 2016
+     &  68846, 91793,45895,258168,344225,172110,355690,700, ! 2017
+     &  71531, 95373,47685,268237,357650,178822,369562,700, ! 2018
+     &  73748, 98330,49163,276552,368737,184365,381017,700, ! 2019
+     &  74780, 99707,49851,280424,373899,186946,386350,700, ! 2020
+     &  78070,104094,52044,292763,390351,195172,403348,700, ! 2021
+     &  84550,112734,56364,317062,422750,211371,436827,700, ! 2022
+     &  87171,116229,58111,326891,435855,217924,450368,700, ! 2023
+     &  90048,120065,60029,337678,450238,225115,465231,700, ! 2024
+     &  92749,123667,61830,347808,463745,231868,479188,700/ ! 2025
+      i=int(filing(mst,1.,2.,1.,3.))
+      excl=p(i,law)
+      phase=p(i+3,law)
+      base=amti
+      if(i.eq.3.and.p(7,law).gt.0)
+     &   base=base+min(excl,.25d0*max(0d0,amti-p(7,law)))
+      allowed=max(0d0,excl-.25d0*max(0d0,base-phase))
+      catmt=(p(8,law)/10000d0)*max(0d0,base-allowed)
       end
 
       double precision function caitem(d,c)
@@ -1104,7 +1077,6 @@ c CalEITC worksheet line 5 thresholds (0, 1, 2+ children), FTB 3514
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
      &           425.251d3,510.303d3,850.503d3/
-      data amtrt/.07d0/
       data ym/                                                                  
      1  4600.d0,10800.d0,14950.d0,15150.d0,
      2  4950.d0,10800.d0,16300.d0,16400.d0,
@@ -1354,34 +1326,14 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
           addprf = stded                                                       
       endif            
       totprf = addprf + d(81) - d(116)                                  
-c Schedule P (540) Part I line 17 AMTI exclusion (trade or business
-c income, Sch C d(17) and Sch E c(8)) and line 18 itemized deductions
-c limitation (reduce) are subtracted from AMTI, not added
-      alminy = totprf + taxinc + max(0.0d0,-d(21)) - (max(0.0d0,d(17))
-     &  + max(0.0d0,c(8)) + reduce)
-
-c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
-      if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         
-      if(law.eq.2022) excl = filing(mst,84550.,112734.,84550.,56364.)                                                                              
-      if(law.eq.2023) excl = filing(mst,87171.,116229.,87171.,58111.)
-      if(law.ge.2024) excl = filing(mst,90048.,120065.,90048.,60029.)
-
-c Phase-out                                                                     
-      if(law.eq.2021)phase=filing(mst,292763.,390351.,292763.,195172.)
-      if(law.eq.2022)phase=filing(mst,317062.,422750.,317062.,211371.)
-c str17sep2024 gives different values for 2023        
-      if(law.eq.2023)phase=filing(mst,326891.,435855.,326891.,217924.)        
-      if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
-                                                                                
-c Exclusion Phase-out                                                           
-      tmt=catmt(alminy,excl,phase,amtrt)
+c Schedule P Part I lines 17 and 18. Exclude business income and
+c reverse the itemized deduction limitation.
+      alminy=totprf+taxinc+max(0d0,-d(21))-cabusiness(d,c)-reduce
+      tmt=catmt(law,mst,alminy)
       amt=max(0d0,tmt-taxbc)
 c Schedule P Part III lines 1-3 and A1 line 5, before Section B
 c rent. TMT limits care even if no AMT is due (R&TC 17039).
-      if(chcr.gt.0d0) then
-         floortax=cacrtmt(law,mst,alminy,tmt)
-         chcr=min(chcr,max(0d0,statax-floortax))
-      endif
+      chcr=min(chcr,max(0d0,statax-tmt))
       statax=statax+iratax+amt
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              

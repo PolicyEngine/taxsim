@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Property check for tablki (src/00util.for), the interpolating table lookup.
 
-tablki(table, n, y): table(1,k) are thresholds (table(1,n) > 1e19) and
-table(2,k) the amount for y below table(1,k). By default it interpolates
-inside each band; with option 88 it returns the step amount. For random
-rising, falling and mixed tables this checks that:
-- below table(1,1) the result is table(2,1), and from table(1,n-1) on it is table(2,n);
-- inside band k (table(1,k-1) <= y < table(1,k), 1 < k < n) the result runs
+tablki(table, n, y) selects the first threshold strictly above y.
+For random rising, falling and mixed tables with one to three trailing
+sentinels, check that:
+- below table(1,1) the result is table(2,1);
+- from the last finite threshold on, the first sentinel's amount applies;
+- inside each finite band k (table(1,k-1) <= y < table(1,k)) the result runs
   from table(2,k-1) at the lower threshold to table(2,k) at the upper one,
   stays between them, and never reverses direction;
 - with option 88 the result is table(2,k) in band k.
@@ -24,7 +24,7 @@ DRIVER = """\
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision tablki
-      dimension t(2,8),d(255)
+      dimension t(2,9),d(255)
       d=0d0
       extnd=0d0
       read(*,*) ntab
@@ -54,27 +54,27 @@ def extract_tablki():
 def make_tables(rng):
     tables = []
     for shape in ("rising", "falling", "mixed") * 40:
-        n = rng.randint(3, 7)
-        th = sorted(rng.sample(range(1000, 200000, 500), n - 1))
-        th = [float(x) for x in th] + [1e20]
+        n = rng.randint(2, 6)
+        th = sorted(rng.sample(range(1000, 200000, 500), n))
+        # Give each sentinel a distinct amount to catch use of the last slot.
+        amt = [rng.random() for _ in range(n + 3)]
         if shape == "rising":
-            amt = sorted(rng.uniform(0, 1) for _ in range(n))
+            amt.sort()
         elif shape == "falling":
-            amt = sorted((rng.uniform(0, 1) for _ in range(n)), reverse=True)
-        else:
-            amt = [rng.uniform(0, 1) for _ in range(n)]
-        tables.append((th, amt))
+            amt.sort(reverse=True)
+        for count in (1, 2, 3):
+            tables.append((th + [1e20] * count, amt[:n + count]))
     return tables
 
 
 def points(th):
-    n = len(th)
+    n = th.index(1e20)
     ys = [th[0] - 100.0]
-    for k in range(1, n - 1):           # band k+1 in Fortran numbering
+    for k in range(1, n):               # band k+1 in Fortran numbering
         lo, hi = th[k - 1], th[k]
         ys += [lo, lo + 0.25 * (hi - lo), lo + 0.5 * (hi - lo),
                lo + 0.75 * (hi - lo), hi - 1e-6]
-    ys += [th[n - 2], th[n - 2] + 1000.0]
+    ys += [th[n - 1], th[n - 1] + 1, th[n - 1] + 100000]
     return ys
 
 
@@ -102,19 +102,19 @@ def main():
     for opt, th, amt, ys in cases:
         got = vals[pos:pos + len(ys)]
         pos += len(ys)
-        n = len(th)
+        n = th.index(1e20)
 
         def bad(msg):
             failed.add(id(th) * 2 + opt)
             errors.append("opt88=%d table=%s amounts=%s: %s" % (
-                opt, th[:-1], [round(a, 4) for a in amt], msg))
+                opt, th, [round(a, 4) for a in amt], msg))
 
         if abs(got[0] - amt[0]) > 1e-12:
             bad("below the first threshold %r, expected %r" % (got[0], amt[0]))
-        if abs(got[-2] - amt[-1]) > 1e-12 or abs(got[-1] - amt[-1]) > 1e-12:
-            bad("last band: %r, %r, expected %r" % (got[-2], got[-1], amt[-1]))
+        if any(v != amt[n] for v in got[-3:]):
+            bad("open-ended band: %r, expected %r" % (got[-3:], amt[n]))
         i = 1
-        for k in range(1, n - 1):
+        for k in range(1, n):
             band = got[i:i + 5]
             i += 5
             a, b = amt[k - 1], amt[k]

@@ -684,7 +684,7 @@ c for head of household
            else if(agi.gt.b.and.agi.le.cc) then                                  
              stded = 13260*coeff - .22515*(agi-b)                               
            else if(agi.gt.cc.and.agi.lt.dd) then                                  
-             stded = 10270*coeff - .12*(agi-cc)                                  
+             stded = 10270*coeff - .12*(agi-b)                                  
            else                                                                 
              stded = 0.                                                         
            endif                                                                
@@ -787,7 +787,7 @@ c           joint
 c           head of household
             h = 14.470d3*coef
             b = 16.150d3*coef
-            r = 0.22d0
+            r = 0.22515d0
             bx = 47.248d3*coef
             rx = 0.12d0
             stded = h
@@ -797,7 +797,7 @@ c           head of household
 c           separate
             h = 9.850d3*coef
             b = 11.060d3*coef
-            r = 0.19778d0*coef
+            r = 0.19778d0
             stded = h
             if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
          endif

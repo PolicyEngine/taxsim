@@ -9,6 +9,7 @@ Use the following targets once the federal computation is available.
 | 5 | 590,000 | 590,000 | 29,180.00 |
 | 31 | 287,000 | 287,000 | 14,020.40 |
 | 17 | 110,000 | 60,000 | 2,132.14 |
+| 19 | 423,000 | 423,000 | 24,122.19 |
 
 * [Form 461, line 15 in 2021](https://www.irs.gov/pub/irs-prior/f461--2021.pdf)
   says “Enter $262,000 (or $524,000 if married filing jointly)”.
@@ -25,3 +26,11 @@ Use the following targets once the federal computation is available.
   [Wisconsin Schedule I, section 6](https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf#page=6)
   says “The excess business loss limitation does not apply for Wisconsin.”
   The tax column holds TAXSIM's deductions and continuous rates fixed.
+* On 19, option 86 replaces Schedule E with zero. The state result is
+  already correct. PR #143 also uses that total for federal investment
+  income. [Form 8960 instructions, p. 8, line 4a](https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=8)
+  take “Schedule 1 (Form 1040), line 5.” [Form 8960, lines 16–17](https://www.irs.gov/pub/irs-prior/f8960--2025.pdf)
+  say “Multiply line 16 by 3.8%”. The $223,000 excess over the single
+  threshold gives $8,474 of NIIT, $117,628.48 of federal tax and a
+  36.12% modeled marginal rate. Row 21 in state-excess-business-loss.csv
+  checks the same Schedule E replacement below the NIIT threshold.

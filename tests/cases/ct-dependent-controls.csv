@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,psemp,intrec,ltcg,gssi,idtl,opt1,opt1v,opt2,opt2v,sage,pbusinc
+# 1991 Schedule 394 lines 12 and 24. $1.92 plus $8.08 is not waived.
+# 1992 Table B. A 75% credit at $15,000 leaves $33.75.
+1,1991,7,1,40,53473.60,0,256.40,270,0,2,88,1,0,0,0,0
+2,1992,7,1,40,13141.30,2000,0,0,0,2,88,1,0,0,0,0

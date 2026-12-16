@@ -649,7 +649,8 @@ c worksheet subtracts the deductible half of self-employment tax.
 
       logical function idmustfile(d,law,basic,fallback)
 c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
-c for singles under 65 with only wages and taxable interest.
+c for singles under 65 with only wages, taxable interest and
+c taxable dividends.
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/xcom/x(55)
@@ -659,7 +660,7 @@ c for singles under 65 with only wages and taxable interest.
       if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
 c Choose the chart from the original row, then test this pass's income.
       if(min(x(11)+x(12),x(14)).lt.0d0) return
-      if(x(13).ne.0d0.or.any(x(15:20).ne.0d0)) return
+      if(any(x(15:20).ne.0d0)) return
       if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
       if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
 

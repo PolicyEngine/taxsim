@@ -31,7 +31,7 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       data hyprc/16800.d0,2*17500.d0,17700.d0,18200.d0,18600.d0,                
      &           18900.d0,  19100.d0,19200.d0,19500.d0,19800.d0,                
      &           20300.d0,  20700.d0,20900.d0,22000.d0,23700d0,
-     4           24974d0,25380d0/                                  
+     4           24500d0,25380d0/
       data prop/7*25001.d0,26301.d0,27001.d0,28001.d0,29101.d0,                 
      &              29701.d0,31301.d0,30801.d0,31201.d0,32401.d0,               
      &              32901.d0,33401.d0,34001.d0,34101.d0,34451.d0,               
@@ -459,7 +459,15 @@ c         if(d(9).gt.0.d0.and.d(51).gt.0.d0.and.law.ge.2008) then
 c           if(hy.lt.hyprc(law)) pcred = prc(law)*d(51)                       
 c         endif                                                                  
       endif                                                                     
-c Kansas food sales tax refund                                                  
+c K.S.A. 79-4502(e). Either spouse can qualify. The January 1
+c age fell from 60 in 1977 to 55 in 1982. Ages here are year-end.
+c A resident dependent under 18 qualifies the household from 1978.
+c The CSV has no disability or widow status.
+      minage=55+max(0,1982-law)
+      if(int(max(d(205),d(206))).le.minage.and.d(10).eq.0d0) then
+         if(law.eq.1977.or.numlt(18,d).eq.0) pcred=0d0
+      endif
+c Kansas food sales tax refund
       fd=0.                                                                     
       if(law.le.1985) then                                                      
        if(d(159).le.10000.)                                                  
@@ -550,8 +558,7 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
-      data hyprc/  
-     3 23700d0,24974d0,25380d0/                                  
+      data hyprc/23700d0,24500d0,25380d0/
       data prop/
      3 40050d0,42212d0,43389d0/                        
       data aifstd/1.0d0,1.03d0,1.03/
@@ -652,10 +659,13 @@ c         endif
 c      endif
 c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
 c Claimants who receive this property tax refund cannot claim a Homestead refund
-c K-40PT refunds 75% of qualifying property tax paid.
-      if(d(9).gt.0.d0.and.d51.gt.0.d0) then
-         if(hy.lt.hyprc(law)) pcred = .75*d51
-      endif                                                                  
+c K-40PT lines 3-12 require age 65 all year (66 at year-end).
+c Include federal EIC and compare cents at the inclusive limit,
+c ignoring the .001 dividend.
+      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
+         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
+         if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
+      endif
 
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     

@@ -264,12 +264,11 @@ c Itemized Deduction Tax Credit
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
-c Form 1 line 16b uses school credit on tax paid on the home.
-      ptax=min(1460d0,d51+.20*d(160))
-      pcred=.12*min(300d0/sep,ptax)
+c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
+      schoolmax=300d0/sep
       ptax=d51+.20*d(160)
-      pcred=min(300d0,.12*d51)
-      rcred=max(0d0,min(300d0-pcred,.12*.20*d(160)))
+      pcred=min(schoolmax,.12d0*d51)
+      rcred=max(0d0,min(schoolmax-pcred,.024d0*d(160)))
       
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 

@@ -91,7 +91,9 @@ c grant for elderly property taxes allowed?
 c Taxpayers who claimed EITC in federal return may claim 5% since 2000          
       earncr = 0                                                                
       if(law.ge.2000.and.law.le.2002) then                                           
-         earncr = max(0.0d0,min(eirt(law)*c(59),statax-pcred))               
+c IL-1040 EIC worksheet limits the credit to remaining tax
+c after the property and education credits.
+         earncr = min(eirt(law)*c(59),statax)
       elseif(law.ge.2003) then 
          earncr = eirt(law)*c(59)                             
          if(law.eq.2021) then 

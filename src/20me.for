@@ -875,8 +875,10 @@ c Assume renter pays own utilities.
 c Schedule PTFC lines 4-6 count property tax and rent equivalent.
          x6=d51+x5e
          is65=min(int(d(9)),1)
-         if(law.ge.2024.and.is65.ge.1) then 
-            x8=4100
+         if(law.ge.2024.and.is65.ge.1) then
+c Schedule PTFC line 8 indexes the senior base after 2024.
+            x8=4000
+            if(law.ge.2025) x8=4100
          else
             x8=ptbase(numd,m124,law)
          endif
@@ -884,7 +886,7 @@ c Schedule PTFC lines 4-6 count property tax and rent equivalent.
          agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
      & +max(0d0,-(sum(d(211:215))+d(17)))
          x3=max(0d0,c(2)+d(91)-c(79)+c(17))
-         x10=.04*x3
+         x10=.04d0*x3
          x11=max(0d0,x9-x10)
          x12=ptfca(is65,law)
          pcred=min(x11,x12)

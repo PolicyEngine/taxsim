@@ -99,9 +99,13 @@ c Rent deduction
       if(sep.eq.2) dedr = dedr/sep                                              
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
-c IT-40 (2008 Schedule 1) allows tax paid on the home.
-      if(law.ge.1999) dedown = min(d51,2500.0d0)
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 limits the homeowner deduction to $2,500. From 2021
+c the limit is $1,250 on a separate return.
+      if(law.ge.2021) then
+         dedown = min(d51,2500.d0/sep)
+      else if(law.ge.1999) then
+         dedown = min(d51,2500.d0)
+      endif
                                          
 c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
       dedei = 0.                                                                
@@ -331,9 +335,8 @@ c Rent deduction
       if(sep.eq.2) dedr = dedr/sep                                              
 
 c Homeowner's Residential Property Tax Deduction                    
-c IT-40 Schedule 2 line 2 uses the tax paid on the home.
-      dedown = min(d51,2500.0d0)
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.
+      dedown = min(d51,2500.d0/sep)
                                          
 c Deductions                                                                    
       deduc = dedr+dedown

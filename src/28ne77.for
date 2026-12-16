@@ -63,10 +63,10 @@ c aif14 calculated from ratio of top bracket thresholds.
      & 1.3295d0, 1.373d0, 1.395d0,  1.427d0, 1.4595d0,                          
      & 1.505d0 , 1.564d0, 1.5995d0, 1.668d0,2*1.6955d0,                         
      & 1.7365d0/                                                                
-      data rate /.18d0,.16d0,.18d0,2*.15d0,.18d0,.2d0,.19d0,.2d0 ,.19d0/        
-c The add-on minimum tax and the AMT should be recomputed for all               
-c taxable years beginning after                                                 
-c December 31, 1978 and continuing through tax year 2013.                       
+c NE DOR, History of Nebraska Income Tax and Sales Tax Rates,
+c p. 1. Annual rates and food credits through 1983 (cred below).
+      data rate /.18d0,.16d0,.18d0,2*.15d0,.18d0,.2d0,.19d0,.2d0,.19d0/
+c Separate multiplier for additional federal taxes from LB773.
       data arate/10*.0d0,3*.2205d0,.2401d0,2*.259d0,21*.296d0/                  
 c Nebraska Personal Exemption Credit form 1040N page 2 in 2022                     
       data cred/3*20.d0, 3*28.d0,  21.d0, 9*.0d0,  65.d0, 2*69.d0,              
@@ -494,9 +494,64 @@ c-----------------------------------------------
 c tax before crdt                                    
       agidec=0d0                           
       if(law.le.1986) then                                                      
-         fedtax=max(c(77),0.0d0)                                            
-         statax=max(0.0d0,(rate(law)*fedtax))                                    
-         rt=rate(law)*c(66)/100.                                            
+c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
+c federal tax before credits. c(77) can undo income averaging,
+c maximum tax on earnings or the alternative tax on gains.
+         fedtax=c(52)
+         bracket=c(66)/100d0
+         flat=0d0
+         if(c(48).eq.2) then
+            bracket=.5d0
+            if(law.eq.1981) then
+               base=filing(mst,41500.,60000.,44700.,28300.)
+               flat=.5d0*(c(42)-base)
+            endif
+         elseif(c(48).eq.1.and.c(45).lt.c(28)) then
+c Schedule D. Report the wage bracket on the ordinary portion.
+            nfile=int(filing(mst,1.,2.,3.,2.))
+            if(law.eq.1981) then
+               gain=min(d(70),d(68)+d(70))
+               flat=.2*gain
+               ordinary=max(0d0,c(27)-.4*gain)
+               call tax79(ordinary,sep,nfile,bracket,tmp)
+            else
+               ordinary=max(0d0,c(29)-c(7))
+               call tax77(ordinary,sep,nfile,bracket,tmp)
+               ceilingcg=max(50000d0/sep,d(71))
+               if(2*c(7).gt.ceilingcg.and.ordinary.gt.0) then
+                  call tax77(ordinary+.5d0*ceilingcg,sep,nfile,
+     &                       rtcut,tmp)
+                  bracket=bracket+c(66)/100d0-rtcut
+               endif
+            endif
+         endif
+c IRC 6428 (ERTA sec. 101(b)). Undo the 1981 credit built into
+c law79, except for the flat portions of Form 4726 and Sch. D.
+         if(law.eq.1981) fedtax=flat+(fedtax-flat)/dble(.9875)
+c IRC part VI. Form 4625 lines 1a, 1k and 8-10. For CSV returns
+c law79 omits the add-on on deductions and excluded gains.
+         if(law.le.1978) then
+            offset=max(10000d0/sep,.5d0*fedtax)
+            fedtax=fedtax+.15d0*max(0d0,c(35)+c(7)-offset)
+         else
+c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
+c tentative minimum tax with pre-credit regular plus add-on.
+c c(70) is only the excess over federal tax AFTER credits.
+            fedtax=fedtax+c(63)
+            tentative=c(52)-c(58)+c(63)+c(70)
+            if(tentative.gt.fedtax) then
+               fedtax=tentative
+               bracket=.20d0
+               if(law.le.1982.and.c(69).le.60000d0/sep)
+     &            bracket=.10d0
+               if(law.le.1981.and.c(69).gt.100000d0/sep)
+     &            bracket=.25d0
+            endif
+         endif
+c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
+         if(law.ge.1985) fedtax=fedtax+d(42)
+         statax=rate(law)*fedtax
+         rt=rate(law)*bracket
       else                                                                      
          agi=c(2)         
          if(law.ge.1988) agidec=agidec+d(22)                                        
@@ -807,7 +862,11 @@ c hoh
       taxbc=statax
 c Nebraska Personal Exemption Credit                                                      
       stxcr = 0.                                                                
-      if(law.le.1992) then                                                      
+      if(law.le.1986) then
+c LB30 (1977), LB197 (1981), LB17 (1983) sec. 3. Refundable
+c per resident, excluding extra age and blindness exemptions.
+         gcred=cred(law)*(d(7)+d(8))
+      elseif(law.le.1992) then
         stxcr=cred(law)*(d(7)+d(8))                                       
       elseif(law.ge.1993) then                                                  
         if(law.eq.1993)                                                         
@@ -858,7 +917,11 @@ c at higher incomes
 
 c elderly credit                                                                
       ocred=0.                                                                  
-      if(law.ge.1981.and.law.le.1988) then                                      
+      if(in(law,1981,1986)) then
+c LB197 sec. 1. law79 computes a Schedule R amount even for
+c younger filers. CSV has age but no qualifying disability.
+        if(d(9).gt.0) ocred=.5d0*min(c(54),c(52))
+      elseif(in(law,1987,1988)) then
         ocred=c(54)*.5                                                     
       else if(law.ge.1989) then                                                 
         ocred=c(54)                                                        
@@ -950,8 +1013,15 @@ c 2006 a Nebraska Earned Income Credit - refundable
       earncr = 0.                                                               
       if(law.eq.2006) earncr = .08*c(59)                                   
       if(law.ge.2007) earncr = .1*c(59)
-c NE tax limited by US tax
-      statax=max(0d0,min(statax,c(137)))
+c LB773 (1987) sec. 5, LB240 (1993) sec. 2. Federal liability
+c limits belong to the AGI system. law79 never sets c(137).
+      if(law.ge.1987) then
+         statax=max(0d0,min(statax,c(137)))
+      else
+         statax=statax-gcred
+         if(statax.lt.0d0.and.statax.gt.-2d0) statax=0d0
+         credit=taxbc-statax
+      endif
       statax=statax - chcref 
       credit = credit + earncr + chcref  
 c only for comparison -- should be the last line before return                  

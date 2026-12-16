@@ -544,7 +544,7 @@ c  Property tax credit is a refund
 c D-40 EITC worksheet for filers without a qualifying child.
       implicit none
       integer law,sep
-      double precision d(255),c(255),earncr,eicf,disqy,earned,
+      double precision d(255),c(255),earncr,eicf,earned,
      & agimax,rate,cap,start,finish,limit,peak(2015:2025)
 c Section C line 2 gives the first earnings at the maximum.
 c In particular 2016 reaches $506 already at $6,580.
@@ -555,12 +555,11 @@ c Section A. Either spouse may meet the age test.
       if(d(105).gt.0.or.sep.eq.2) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) return
-c Interest, dividends and positive capital gains. No pension
-c offset. Schedule E is a separate test for non-federal claims.
+c 47-1806.04(f)(1)(C) waives only the federal income limit, so the
+c federal investment test c(179) applies. The worksheet also stops
+c every Schedule E filer without a federal credit. The Code doesn't.
 c Compare cents to ignore the .001 added to dividends.
-      disqy=d(14)+d(12)+max(0d0,c(6))
-      if(anint(disqy*100d0).gt.limit*100d0) return
-      if(c(59).le.0d0.and.c(8).ne.0d0) return
+      if(anint(c(179)*100d0).gt.limit*100d0) return
 c Sections B and C. Apply the phaseout to the tentative credit.
       agimax=anint(max(earned,c(2))*100d0)/100d0
       if(agimax.gt.finish) return

@@ -201,9 +201,9 @@ c EIC, Worksheet 1 line 11 counts only passive business income, so
 c leave out scorp, which is active S corporation income. Option 86
 c replaces c(8) and option 49 can drop scorp from it.
          if(law.eq.2021) then
-            passiv=c(8)
+            passiv=schein(d,c)
             if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
-     &         passiv=c(8)-d(213)
+     &         passiv=passiv-d(213)
             disqy=c(179)-max(0d0,c(8))+max(0d0,passiv)
             if(anint(100d0*disqy).gt.365000d0) elig=0d0
          endif
@@ -361,6 +361,18 @@ c Rebate
       endif
       return                                                                    
       end                                                                       
+c Schedule E. Option 89 folds d(211) and d(212) into otherprop
+c (taxsim.for). They are business income, so take them out.
+      double precision function schein(d,c)
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      schein = c(8)
+      if(extnd(89).gt.0d0.and.extnd(86).eq.0d0)
+     &   schein = c(8)-d(211)-d(212)
+      end
+
       double precision function eicagin(d,c)
 c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
 c 2011-21. Capital losses count in full (line 3) and business losses
@@ -379,7 +391,7 @@ c after, so c() excludes it but d() has it back (see eicmagi).
       i49 = int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
       semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-      bloss = max(0d0,-semp)+max(0d0,-c(8))
+      bloss = max(0d0,-semp)+max(0d0,-schein(d,c))
       eicagin = max(0d0,c(2)+max(0d0,-c(6))+.75d0*bloss)
       return
       end

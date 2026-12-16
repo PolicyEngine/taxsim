@@ -507,9 +507,8 @@ c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.
       if(lawyr.eq.2020.or.lawyr.eq.2021) then
          alim50 = agix
-         if(asset.gt..3d0*agix) pchar2 = 1
-         asset = min(.3d0*agix,max(0d0,asset))
-         cash = min(max(0d0,cash),agix-asset)
+         othergift = min(.3*agix,max(0d0,asset))
+         cash = min(max(0d0,cash),agix-othergift)
       endif
       unchar = 0.                                                               
       if (agi.lt.0.) then                                                       
@@ -528,7 +527,7 @@ c            asset = min(asset,.3*agi,unchar)
 c            asset = max(0.0d0,asset)                                           
          endif                                                                  
       endif                                                                     
-      asset = min(.3*agix,asset)                                              
+      asset = min(.3*agix,asset)                                                
       char = min(alim50,cash+asset)                                             
       char = max(0.0d0,char)                                                    
       pchar=pchar1+pchar2                                                       

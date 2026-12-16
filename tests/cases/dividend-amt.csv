@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,dividends,ltcg,proptax,idtl,mtr,opt1,opt1v
+# 1. Zero regular taxable income. All $1,000 gain faces 20%. AMT liability $1,825, dividend rate 26%.
+1,2001,0,1,40,40000,2000,1000,41000,2,12,52,100
+# 2. Regular taxable income rises from $0 to $50. Tax rises from $1,570.20 to $1,591.20 (21%).
+2,2001,0,1,40,40000,1020,1000,39170,2,12,52,100
+# 3. Zero regular taxable income. All $1,000 gain faces 20%. AMT liability $1,825, dividend rate 26%.
+3,2002,0,1,40,40000,2000,1000,41000,2,12,52,100
+# 4. Regular taxable income rises from $0 to $50. Tax rises from $1,570.20 to $1,591.20 (21%).
+4,2002,0,1,40,40000,1020,1000,39070,2,12,52,100

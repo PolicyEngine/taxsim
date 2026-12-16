@@ -1325,7 +1325,10 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
            if(lawyr.ge.2008) cgrat1 = 0.                                        
            cgrate = .15*amtmul                                                  
          endif                                                                  
-         xl43 = brac15                                                          
+         xl43 = brac15
+c Form 6251 uses the regular Schedule D lower-rate amount.
+c Line 26 limits the bracket to regular taxable income.
+         if(in(lawyr,2001,2002)) xl43 = min(brac15,taxinc)
 c line14 from sch D worksheet                                                   
           if(d(138).gt.1.0d0) then                                           
             xl2d = amtdiv

@@ -332,27 +332,30 @@ c a 60% deduction is allowed at CT tax returns
      &               (gain-100.*(d(7)+d(9)+d(10)))*.0475))             
       endif                                                                     
       divint=d(12)+d(14)
-c Calculation of Tax                                                            
+c Round off arithmetic noise before reading whole-dollar AGI
+c bands. Keep cents in the dividend and interest tax base.
+      if(law.le.1988) band=aint(anint(100d0*agi)/100d0)
+c Calculation of Tax
       if(law.lt.1983) then                                                      
-         call cttab(tab  ,10,agi,d(12),divtax,rt)
+         call cttab(tab  ,10,band,d(12),divtax,rt)
          taxinc = gain + d(12)                                                 
          statax=cgtax+divtax
       else if(law.eq.1983) then                                                 
+c Preserve the inherited 1983 schedule and fractional lookup.
+c Its $20,000 floor should have risen to $50,000 (PA 83-1).
          call cttab(tab  ,10,agi,divint,divtax,rt)                              
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.eq.1984) then                                                 
-         call cttab(tab84,6,agi,divint,divtax,rt)                               
+         call cttab(tab84,6,band,divint,divtax,rt)
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.eq.1985) then                                                 
-         call cttab(tab85,13,agi,divint,divtax,rt)                              
+         call cttab(tab85,13,band,divint,divtax,rt)
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1986.and.law.le.1988) then                                 
-c PA 86-397 uses whole-dollar AGI bands. For example, the first
-c taxable band starts at $54,000. Keep cents in the tax base.
-         call cttab(tab86,12,aint(agi),divint,divtax,rt)
+         call cttab(tab86,12,band,divint,divtax,rt)
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1989.and.law.le.1990) then                                 
@@ -360,7 +363,11 @@ c taxable band starts at $54,000. Keep cents in the tax base.
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                      
       endif
-      if(law.ge.1991) then                                                                      
+c CGS 12-506(b), PA 80-76. The $10 test is on the combined tax.
+      if(in(law,1980,1988)) then
+         if(statax.lt.10d0) statax=0d0
+      endif
+      if(law.ge.1991) then
          taxinc= max(0.0d0,agi - exemp)
          if(law.ge.1991.and.law.le.1995)then                                    
             rt=0.045                                                            

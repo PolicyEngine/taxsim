@@ -67,6 +67,8 @@ c Revenue Act of 1964, section 201, doubles the exclusion in 1964.
       else                                                                      
         divall = max(0.0d0,d(12)-divexc)                                     
       endif                                                                     
+c Cancel only the change in the taxable offset (taxsim.for).
+      if(d(178).ge.0d0) divall=max(0d0,divall-.001d0)+d(178)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               

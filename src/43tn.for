@@ -18,10 +18,16 @@ c     Calculating Taxinc
           taxinc=data(12)+data(14)                                              
           statax=rt*taxinc                                                      
 c ACIR 1981-82, table 31 note 30.2, exempts income below $25.
-c Keep the existing joint multiplier.
+c Strip the input offset before comparing cents. Round away
+c binary noise at a cent, but keep genuine fractions below it
+c (e.g. 24.999). Retain the existing joint multiplier.
+          cents=100d0*(taxinc-.001d0)
+          if(abs(cents-anint(cents)).le.4*spacing(cents))
+     &       cents=anint(cents)
+          cutoff=anint(2500d0*data(7))
           if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.
      &       (mst.eq.2.and.data(9).gt.0.and.data(159).le.10000).or.             
-     &       (data(10).gt.0).or.(taxinc.lt.(25*data(7))))statax=0.
+     &       (data(10).gt.0).or.(cents.lt.cutoff))statax=0.
       else if(law.ge.1986.and.law.le.2020) then                                 
           if(law.ge.2016) rt = rate(law)  
           exemp = 1250*data(7)                                                  

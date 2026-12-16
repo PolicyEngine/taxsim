@@ -87,6 +87,8 @@ c
         endif                                                                   
       endif                                                                     
 c                                                                               
+c Cancel only the change in the taxable offset (taxsim.for).
+      if(d(178).ge.0d0) divall=max(0d0,divall-.001d0)+d(178)
 c     Capital gains                                                             
 c                                                                               
       caprat = .6d0                                                             

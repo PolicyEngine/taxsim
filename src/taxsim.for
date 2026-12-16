@@ -6,7 +6,7 @@ compilation date 2026120313
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
-      logical lastrec,isexe,agevars,depvars,iend,divexcl
+      logical lastrec,isexe,agevars,depvars,iend
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -162,9 +162,8 @@ c      data(206) = min(x(5),x(6))
       endif
       data(12)  = x(13) + .001d0
       data(176) = data(12)
-c Keep the dividend component of household income (159) for
-c state adjustments. Both retain the input offset on every pass.
-      data(178) = data(12)
+c Slot 178 is used only on historical dividend increases.
+      data(178) = -1d0
       data(14)  = x(14)
       data(68)  = x(15)
       data(70)  = x(16)
@@ -311,7 +310,6 @@ c Option 30 leaves only the base pass.
       npass = int(extnd(54))
       if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
-      divexcl = mtr.eq.12.and.lawyr.le.1986.and.npass.gt.0
       data85 = data(85)
       data86 = data(86)
       dat159 = data(159)
@@ -320,7 +318,6 @@ c Option 30 leaves only the base pass.
       do 11 istate=is,if
          nrec=nrec+1
          data(mtr) = datmtr
-         if(mtr.eq.12) data(176) = data(12)
          data(11) = data85 + data86
          data(85) = data85
          data(86) = data86      
@@ -350,8 +347,6 @@ c Option 30 leaves only the base pass.
          tiold=comnew(29)
          sold = comnew(74)
          if(extnd(89).gt.0) sold=comnew(181)
-         fbase = fold
-         sbase = sold
          frate = 0.
          srate = 0.
          ficar = 0.
@@ -359,14 +354,15 @@ c Option 30 leaves only the base pass.
            if(mtr .ne.0) then 
             fdiff = isgn*diff
             if(isgn.eq.2) fdiff = 1.d0
-c Use the entered dividends on both sides of the exclusion.
-c Even a .001 offset can put the last excluded cent over the limit.
             data(mtr) = datmtr + fdiff
             if(mtr.eq.12) then
-               data(178) = data(12)
-               if(divexcl) data(12) = x(13) + fdiff
-c Qualified dividend rates also read slot 176.
+c Keep both gross amounts, including the offset, on every pass.
                data(176) = data(12)
+c Through 1986, d(4) holds the base taxable dividends (plus
+c interest in 1981). Keep just as much of the .001 offset
+c taxable after the increase as was taxable before it.
+               if(lawyr.le.1986.and.isgn.gt.0)
+     &            data(178) = min(.001d0,d(4))
             endif
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
@@ -397,18 +393,13 @@ c Only joint returns split the increase between two earners.
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)
-c Compare with the offset-free zero step. Keep fold and sold for out.
-            if(divexcl.and.isgn.eq.0) then
-               fbase = fnew
-               sbase = snew
-            endif
 c sstax returns combined FICA in slot 75. d holds the base pass.
             if(isgn.eq.1) then
                ficar =100.d0*(comnew(75) - d(75))/fdiff
             endif
             if(isgn.eq.npass.and.fdiff.ne.0d0) then
-               frate =100.d0*(fnew - fbase)/fdiff
-               srate =100.d0*(snew - sbase)/fdiff
+               frate =100.d0*(fnew - fold)/fdiff
+               srate =100.d0*(snew - sold)/fdiff
             endif
             ftan  = comnew(72)
          endif
@@ -422,7 +413,10 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
 c           return
          endif
          data(mtr) = datmtr
-         if(mtr.eq.12) data(178) = datmtr
+         if(mtr.eq.12) then
+            data(176) = datmtr
+            data(178) = -1d0
+         endif
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

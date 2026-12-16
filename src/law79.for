@@ -140,12 +140,17 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-      twoded = 0.                                                               
-      if (lawyr.ge.1982.and.mstat.eq.2) then                                    
-         wife = max(0.0d0,min(d(85),d(86)))                               
-         twoded = min(3000.0d0,.1*wife)                                         
-         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
-      endif                                                                     
+c Schedule W uses the smaller earnings, up to $30,000. At a tie
+c another dollar of primary wages leaves the deduction unchanged.
+      twoded = 0.
+      dtwo = 0.
+      if (lawyr.ge.1982.and.mstat.eq.2) then
+         twopct = .1d0
+         if(lawyr.eq.1982) twopct = .05d0
+         twoded = twopct*max(0.d0,min(d(85),d(86),30000.d0))
+         if(d(85).ge.0.and.d(85).lt.min(d(86),30000.d0))
+     &      dtwo = twopct
+      endif
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              
 c                                                                               
@@ -162,21 +167,26 @@ c     Unemployment compensation
 c                                                                               
       uxemp = uxemp1(mstat)                                                     
       if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
-      untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))                    
-      if (lawyr.le.1978) untax = 0.                                             
-      agi = agi+untax                                                           
+      untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))
+      if (lawyr.le.1978) untax = 0.
+      punemp = 0.
+      if(lawyr.ge.1979.and.d(82)+agi.ge.uxemp.and.
+     &   untax.lt.d(82)) punemp = 1.
+      agi = agi+untax
 c                                                                               
 c     Ssa in agi                                                                
 c                                                                               
       ssagi = 0.                                                                
       ssa = max(0.0d0,d(91))                                                 
-      ssbase = 0.                                                               
+      ssbase = 0.
+      dss = 0.
       if (lawyr.ge.1984.and.ssa.gt.0.) then                                     
          ssbase = agi+.5*ssa+twoded                                             
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
          if(extnd(17).ne.0.0d0) ssexcl =                                        
      &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)        
-         ssbase = max(0.0d0,ssbase-ssexcl)                                      
+         if(ssbase.ge.ssexcl.and.ssbase.lt.ssexcl+ssa) dss=.5d0
+         ssbase = max(0.0d0,ssbase-ssexcl)
          ssagi = min(.5*ssa,.5*ssbase)                                          
          agi = agi+ssagi                                                        
       endif                                                                     
@@ -312,18 +322,10 @@ c SS benefits marginal rate
         pssa=1.                                                                 
         rssa=.5*rgrate                                                          
       endif                                                                     
-c Unemployment compensation marginal rate                                       
-      runemp=0.                                                                 
-      punemp=0.                                                                 
-      if(untax.gt.0.and.untax.lt.d(82))then                                  
-       punemp=1.                                                                
-       runemp=.5*rgrate                                                         
-      endif                                                                     
 c IRA marginal rate                                                             
       rira=0.                                                                   
       pira=0.                                                                   
-      if(ira.gt.0.and.d(11)+busnet.lt.iramax.and.                            
-     &d(29).ge.iralim) then                                                  
+      if(d(11)+busnet.lt.iramax.and.d(29).gt.iralim) then
          pira=1.                                                                
          rira = -rgrate                                                         
       endif    
@@ -384,7 +386,7 @@ c Charitable contributions marginal rate
 c Disability marginal rate                                                      
       pdisab=0.                                                                 
       rdisab=0.                                                                 
-      if(disab.gt.0.and.disab.lt.d(25).and.exagi.gt.0)then                   
+      if(dislim.gt.0.and.d(25).ge.dislim.and.preagi.ge.15000)then
          pdisab=1.                                                              
          rdisab=rgrate                                                          
       endif                                                                     
@@ -393,7 +395,17 @@ c Casualty marginal rate
       rcasu = 0.                                                                
       if(lawyr.ge.1983.and.d(61)-100.gt..1*agix) pcasu = 1.                  
       if(pcasu.eq.1.) rcasu = .1*rgrate                                         
-      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab                  
+c Schedule R and the regular tax use the change in AGI per
+c dollar of primary wages. Taxable unemployment follows the
+c adjustments. Social Security adds back the two-earner deduction.
+      dagi = (1.d0-pira)*(1.d0+pdisab)-dtwo
+      dui = .5d0*punemp*dagi
+      runemp = rgrate*dui
+      dagi = dagi+dui
+      dss = dss*(dagi+dtwo)
+      rssa = rgrate*dss
+      dagi = dagi+dss
+      rate = dagi*rgrate+rdical-rchar-rcasu
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
@@ -607,9 +619,9 @@ c Indicator for Child Care Credit Phaseout
        endif                                                                    
       endif                                                                     
 c Limits for elderly                                                            
-      exagi = agi-10000./sepret                                                 
-      if (nfile.ne.2) exagi = agi-7500.                                         
-      if (exagi.lt.0.) exagi = 0.                                               
+      eldbase = 10000.d0/sepret
+      if (nfile.ne.2) eldbase = 7500.d0
+      exagi = max(0.d0,agi-eldbase)
       eldlim = 2500.                                                            
       if (nfile.eq.2) then                                                      
          eldlim = 3750.                                                         
@@ -617,8 +629,7 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15*(eldlim-(.5*exagi+d(91)-ssagi))                           
-      if (eldlim.lt.0.) eldlim = 0.                                             
+      eldlim = .15d0*max(0.d0,eldlim-.5d0*exagi-d(91)+ssagi)
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
       else if(d(9).gt.0) then
@@ -649,13 +660,14 @@ c     Polical campaign credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-      if(taxbc.gt.credit.and.elder.gt.0.and.rate.gt.0.and.
-     &   ((ispuf.and.eldlim.lt.d(32)).or.
-     &    (.not.ispuf.and.exagi.gt.0))) then
-        pold=1.                                                                 
-        rold=.15*.5*100                                                         
-        if(pdisab.gt.0) rold=2*.15*.5*100                                       
-      endif                                                                     
+c The next dollar starts the withdrawal at the threshold.
+c Only the untaxed part of Social Security reduces the base.
+      if(taxbc.gt.credit.and.elder.gt.0.and.
+     &   (.not.ispuf.or.eldlim.lt.d(32))) then
+        if(agi.ge.eldbase) rold=7.5d0*dagi
+        rold=rold-15.d0*dss
+        if(rold.ne.0) pold=1.
+      endif
       rate=rate+rold+rchild                                                     
       if(taxbc.le.credit) rate=0.                                               
       credit = min(credit,taxbc)                                                

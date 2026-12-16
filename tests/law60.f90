@@ -3,10 +3,15 @@
 program test_law60
   implicit none
   double precision :: d(255), c(255), wages, dividends
+  logical :: isexe, agevars, depvars, ispuf
   common /newshr/ c
+  common /comexe/ isexe, agevars, depvars, ispuf
   integer :: id, year, status
   character(128) :: line
 
+  ! No age or dependent-count inputs: numlt uses depx alone.
+  agevars = .false.
+  depvars = .false.
   read (*, '(a)') line
   print '(a)', 'taxsimid,fiitax,credit'
   do

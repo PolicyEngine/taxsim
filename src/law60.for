@@ -686,9 +686,11 @@ c Limit by taxable income and tax after the foreign credit.
       if(lawyr.le.1964) then
          divpct = .04d0
          if(lawyr.eq.1964) divpct = .02d0
-c Keep taxsim.for's $0.001 in AGI but out of eligible dividends.
+c Keep taxsim.for's $0.001 in AGI but out of eligible dividends
+c and, when those are positive, out of the taxable-income limit.
          divbase = max(0.d0,div-.001d0-divexc)
-         divcr = min(divpct*min(divbase,taxinc),
+         divtin = max(0.d0,taxinc-.001d0)
+         divcr = min(divpct*min(divbase,divtin),
      &               max(0.d0,taxbc-forgn))
       endif
       credit = chcr+candid+elder+gencr+win+energy+invest+divcr+

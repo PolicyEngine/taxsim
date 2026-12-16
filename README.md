@@ -36,6 +36,12 @@ so a later download can contain unfinished work or debug output.
 | `tools/units.tsv` | Maps each program unit to its `.for` file |
 | `tests/test_split.py` | Checks two join-and-split passes byte for byte and tests import errors |
 | `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
+| `tools/version.py` | Computes the next version and the Release notes from `changelog.d/` |
+| `tools/check_build.sh` | Checks an executable's version probe and build stamp |
+| `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
+| `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
+| `tests/test_version.py`, `tests/test_build_tools.py` | Test `tools/version.py`, `tools/build.sh`, `tools/check_build.sh`, `tools/tag_names_commit.sh` and `tools/is_latest.sh` on small git repositories and fixtures |
+| `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
 | `tests/pe/` | PolicyEngine output for each case (for comparison only) |
@@ -207,8 +213,123 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
 3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
+4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request into main that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
-and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+and `v` tags. It uploads each binary as a workflow artifact. On a `v` tag push,
 one job attaches all three to a GitHub Release after the three builds, the Linux
-tests and the bounds check pass.
+tests and the bounds check pass, and after the tag matches the version the
+fragments give.
+
+## Versions
+
+We give TAXSIM [semantic versions](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
+on its CSV interface, starting at 1.0.0 ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+We raise the major version when we remove or redefine a column or an
+option, the minor when we add an optional column, option, year or state,
+and the patch when we correct a calculation. The two date tags,
+`v2026.12.06` and `v2026.12.08`, predate versioning.
+
+`tools/version.py` reads the fragments added since the last release, the
+highest `vX.Y.Z` tag on an earlier commit in the history, and gives the
+next version; with none added since, it gives none. A tag on the commit
+itself doesn't count, so on a commit just tagged it gives that tag's
+version again. A release's fragments stay at HEAD as they were. We release from one line
+and tag releases on main after merging. To bring in a fix from a release
+on another branch, cherry-pick it with a fragment of its own: the script
+fails on a commit whose history holds a release that the last release
+doesn't, and the check on a pull request into main fails on a change
+that brings in a release its base lacks.
+
+The `version` CI job runs the script's tests, then writes that version
+to the run summary and to the `version` artifact: `version.json`,
+`release-notes.md` and `moved-rows.csv`. It writes none of them if a
+fragment, a tag or a case file breaks the rules here or in
+[changelog.d/README.md](changelog.d/README.md). A case file must be
+rectangular CSV with a `taxsimid` column, no empty lines, and quotes
+only in quoted fields. On a pull request into main, the job then checks
+for a new fragment, so a pull request that needs one, or that removes or
+renames an unreleased fragment, gets the artifact and then fails. A pull
+request into another branch skips that check; the branch needs its
+fragments when it merges into main. CI also runs when a pull request's
+base changes, so one retargeted to main gets the check. [tests/test_version.py](tests/test_version.py) holds the
+cases.
+
+For the notes, `tools/version.py` compares `tests/expected` with the last
+release. Before the first release, or when the last release holds no
+`tests/expected`, it compares with the date tag with the latest date that
+does, now `v2026.12.08`; with neither, it still checks HEAD's case files.
+`moved-rows.csv` gives the old and new value of each result that moved,
+and names each row we added or removed. Rows that share a taxsimid, as in
+a run over all states, pair first with identical rows, then with rows of
+the same year and state in file order, then in file order. Its
+`occurrence` column says which of those rows a line means, counting from
+1 in the old file for a removed row and in the new file otherwise; it is
+blank for a taxsimid on one row. The notes escape unusual characters in
+case file names, so two such names can read alike there;
+`moved-rows.csv` keeps the exact names.
+
+We tag a release with a lower-case `v` and the version the fragments give, or a
+pre-release of it in lower case such as `v1.0.0-rc.1`, in at most 32
+characters after the `v`. Major versions stay below 1000, since
+`tools/version.py` reads `v1000` and up as date tags. CI rejects any
+other `v` tag, including one with a slash, and publishes no Release for
+it. Just before it publishes, the release job checks that the tag still
+names the commit CI built, and marks the Release as Latest only if no
+stable tag is higher, so rerunning an older release leaves Latest alone.
+Release jobs run one at a time across tags, in the order they start
+waiting.
+The repository's Release tags ruleset blocks moving or deleting a `v`
+tag without a slash, which covers every tag CI accepts, so a tag can't
+move between that check and publication.
+If publication fails partway, check the Releases page, since a Release
+may be live without all its files.
+
+These checks cover a tag push that runs this workflow. GitHub starts no
+workflow for tags when one push carries more than three, and a tag on a
+commit from before versioning runs that commit's own workflow, which can
+publish a Release after the builds and the bounds check alone. After
+tagging an older commit, as for
+[#257](https://github.com/PolicyEngine/taxsim/issues/257), check the
+Releases page.
+
+Check the version before you tag, since a rejected tag stays until it's
+deleted. A rejected `v` tag with a slash falls outside the Release tags
+ruleset and deletes as usual. To delete any other, a ruleset admin adds
+just that tag to the ruleset's exclusions, deletes it, then removes the
+exclusion, so the other tags stay protected. Delete it before you push
+another: `tools/version.py` takes the highest earlier `vX.Y.Z` tag in
+the branch's history as the last release and stops when the branch holds
+a lower one outside that release's history, and the release job ranks
+Latest among all stable tags, whether or not CI accepted them.
+
+The version probe's first lines give Dan's stamp, then the build's release and commit:
+
+```text
+$ printf 'version\n' | build/taxsim
+ TAXSIM: Version of  2026120313
+ TAXSIM: Release: none
+ TAXSIM: Commit: <the full commit SHA>
+```
+
+`tools/build.sh` writes both. It takes the release from
+`TAXSIM_RELEASE`, which CI sets to the tag's version when it builds the
+Linux, macOS and Windows executables from a `v` tag, and writes `none`
+otherwise. It takes the commit from the checkout's HEAD, whatever
+`GIT_DIR` or `GIT_WORK_TREE` say. It compares the joined `src/*.for`
+files it compiles, and itself, with HEAD's copies byte for byte,
+ignoring carriage returns (a Windows checkout's line endings). When they
+differ, or a source isn't HEAD's, it adds `-dirty` and writes release
+`none`. Run one build at a time in a checkout: two at once share
+`build/taxsim.f`, so one can compile or label the other's source. The label tells builds apart; it trusts the checkout's git
+repository and isn't a signature.
+[tests/test_build_tools.py](tests/test_build_tools.py) holds the cases.
+When it runs outside the top of a git checkout, as in a copy extracted
+from an archive, or in a checkout with SHA-256 commits, it writes commit
+`unknown`. An executable compiled without `tools/build.sh` prints
+`unknown` for both.
+
+The executable holds one build stamp, the one in `src/cdates.for`, since
+policyengine-taxsim rejects an executable that holds none or several. On
+every platform, CI runs `tools/check_build.sh`, which checks the probe's
+three lines and the stamp.

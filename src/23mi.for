@@ -6,7 +6,7 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep
-      logical in
+      logical in,dependent,senior
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -171,8 +171,14 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       rt=rate(law)                                                              
       stded = 0.                                                                
-c     AGI                                                                       
-      agi=c(2)+min(d(65),d(7)*50.)                                 
+c An itemized mtr=65 probe can supply political contributions.
+c Former MCL 206.30(1)(j) allowed a $50 single deduction.
+      dependent=d(105).gt.0d0
+      if(dependent.and.law.le.2011) then
+         agi=c(2)-min(d(65),50d0)
+      else
+         agi=c(2)+min(d(65),d(7)*50.)
+      endif
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
 c Social Security benefits are not taxable in Michigan 1984+                         
@@ -193,6 +199,10 @@ c Option 79 shifts Michigan law, but d(101) is the federal year.
 c MI AGI SchR income subtraction for elderly
       if(law.ge.2017) agi = agi - c(54)/0.15d0
 c Pensions Exclusion                                                            
+      maxage=max(d(205),d(206))
+      ibyr=law-maxage
+c A dependent has no personal exemption but files a single return.
+      nfilers=max(1,int(d(7)))
       penexc = 0.                                                               
       if(law.le.1993) then                                                      
          if(nfile.ne.2)then                                                       
@@ -201,9 +211,15 @@ c Pensions Exclusion
             penexc = min(((d(20)+d(72))/sep),10000d0)                       
          endif                                                                    
       else                                                                      
-         penexc = min(d(20)+d(72),pended(law)*d(7))                    
-         if(law.eq.1994.and.mst.eq.2)                                           
-     &      penexc = min(d(20)+d(72),22500.0d0)                                
+         penlim=pended(law)*nfilers
+         if(law.eq.1994.and.mst.eq.2) penlim=22500d0
+c Apply the 2012 birth-year limits to the newly eligible returns.
+c Tier 2 switches from pensions to an all-income deduction at 67.
+         if(dependent.and.law.ge.2012.and.ibyr.ge.1946) then
+            penlim=0d0
+            if(ibyr.le.1952.and.maxage.lt.67) penlim=20000d0
+         endif
+         penexc=min(d(20)+d(72),penlim)
       endif
       if(d(9).lt.1) penexc = 0.                                              
 c new alternate pension exclusion
@@ -223,17 +239,24 @@ c new alternate pension exclusion
 c TA doesn't allow any pension exclusion in 2024.
 c         penexc=0d0
       endif
-c 1994+ Senior citizens age 65+ who do not deduct retirement benefits           
-c may deduct part of their dividend and interest income (+capgn for 1997+)      
-c Senior Investment Income Deduction
+c Senior investment income. Preserve the legacy birth-year test
+c for other returns. Dependents must be 65 or older through 2011
+c and born before 1946 thereafter (MCL 206.30(1)(p)).
       divded = 0.                    
-      maxage=max(d(205),d(206))
+      senior=ibyr.le.1946
+      if(dependent) senior=maxage.ge.65.and.
+     &                     (law.lt.2012.or.ibyr.lt.1946)
       unearned=d(12)+d(14)                                           
-      if(law.ge.1994.and.(1946+maxage.ge.law)) then                                     
+      if(law.ge.1994.and.senior) then
+c Do not create an investment deduction from taxsim.for's $.001.
+        if(dependent) unearned=unearned-.001d0
+        divlim=oldded(law)*nfilers
         if(law.ge.1997) then                                                                    
            unearned=unearned+max(0.0d0,c(6)-c(7))                    
+           if(dependent) divlim=divlim-penexc
+           if(dependent.and.law.ge.2017) divlim=divlim-c(54)/.15d0
         endif                                                                   
-        divded = min(unearned,oldded(law)*d(7))                          
+        divded=min(unearned,max(0d0,divlim))
       endif
 c Exemptions                                                                    
       num=int(d(7)+d(8)+d(9)+d(10))                                 
@@ -278,6 +301,13 @@ c where is standard deduction on tax form?
       suba=penexc+ssben
       subb=ssben+stded
       subc=divded
+c For dependents, keep taxable Social Security in either case.
+c Through 1996 choose pension or investments. From 1997 add the
+c investment amount remaining after the pension offset above.
+      if(dependent.and.law.ge.1994) then
+         subc=ssben+divded
+         if(law.ge.1997) subc=suba+divded
+      endif
       sched1sub=max(suba,subb,subc)
       sched1add=ficaded
 
@@ -394,17 +424,6 @@ c only regularly non-refundable credit
       solcrd=fuel+solar
       return
       end
-c notes from Claude:
-c4. 23mi.for:
-c     - penlim=penpct(law)*pended(law)*d(7) is right: penpct holds 1, 1, .25, .5, .75, 
-c       and d(7) doubles the cap
-c       for joint returns.
-c     - But it is never used. The next line, penex=min(pended(law),pension), gives 
-c       everyone 59 or older the full
-c       single cap.
-c     - The fix is penex=min(penlim,pension), but only for birth years in that year's 
-c       eligible range, with the
-c       full cap for those born before 1946.
 
       subroutine mitax(d,c,statax,law)
       implicit double precision(a-h,o-z)
@@ -425,7 +444,7 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep                                                               
-      logical in,is65
+      logical in,is65,dependent
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -547,11 +566,16 @@ c      ssben=c(79)
 c MI AGI SchR income subtraction for elderly
       agi = agi - c(54)/0.15d0 
 
-c Exemptions                                                                    
-      num=int(d(7)+d(8))                                 
+c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
+c regular exemption, not the separate $1,500 on line 9e.
+      dependent=d(105).gt.0d0
+      num=int(d(7)+d(8))
+      if(dependent) num=0
       exemp=num*xmp(law)
 
-c Standard Deduction (3 tiers)
+c Worksheet 2, Form 4884 and Schedule 1 use single limits for
+c dependents and double the limits on joint returns only.
+      nfilers=max(1,int(d(7)))
 
       ioage = max(d(205),d(206))
       if(ioage.eq.0.and.d(9).gt.0d0) ioage=74
@@ -561,7 +585,7 @@ c Standard Deduction (3 tiers)
       stded=0
       if(ioage.ge.59) then
          byr = law-ioage
-         line7 = 20000*d(7)
+         line7 = 20000*nfilers
          stded = 0
          if(byr.le.1945) then
             stded = 0                              ! Tier 1
@@ -592,10 +616,8 @@ c this and the Tier 2/3 standard deduction (Worksheet 2).
       elseif(law.ge.2025) then 
          if(ibyr.le.1966) penpct=.75
       endif
-      penlim=penpct*pended(law)*d(7)
+      penlim=penpct*pended(law)*nfilers
       penex=min(penlim,pension)
-c      call miretsub(law,pension,ioage,subtr)
-c      subtr=subtr*d(7)      
 
       subtr = max(stded, penex)    ! "claim the most beneficial subtraction"
 
@@ -607,18 +629,20 @@ c is the smaller of that and the interest, dividends and gains, and
 c is added to the pension subtraction.
       if(iobyr.lt.1946) then 
          capinc=d(12)+d(14)+c(6)
-         divlim=max(0d0,oldded(law)*d(7)-subtr-c(54)/0.15d0)
+         if(dependent) capinc=capinc-.001d0
+         divlim=max(0d0,oldded(law)*nfilers-subtr-c(54)/0.15d0)
          subtr=subtr+max(0d0,min(capinc,divlim))
       endif
-c      subtr=subtr+c(79)
-c  Computation of Taxable Income and Tax
-      taxinc=max(agi-subtr-c(79)-exemp,0.0d0)
+c Line 9e applies even below the filing threshold. Exclude the
+c $.001 added to dividends in taxsim.for from both the investment
+c subtraction above and income at the exemption boundary.
+      taxinc=agi-subtr-c(79)
+      if(dependent) then
+         exemp=1500d0
+         taxinc=taxinc-.001d0
+      endif
+      taxinc=max(taxinc-exemp,0d0)
       taxbc=rate(law)*taxinc           
-      if(d(105).gt.0.d0.and.agi.lt.1500.d0) then                             
-         exemp  = 0.d0                                                          
-         taxinc = 0.d0                                                          
-         regtax = 0.d0                                                          
-      endif                                                                     
 
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   

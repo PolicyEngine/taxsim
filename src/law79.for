@@ -688,28 +688,51 @@ c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
          amax = 11000.                                                          
         endif                                                                   
 c Both earned income and AGI must be below the EIC limit.
-        if(anint(max(agi,earned)*100d0).lt.amax*100d0) then
-           earncr =  min(crmax,rtbase*earned)                                   
-           if(max(agi,earned).gt.ymax)                                          
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
-        endif                                                                   
-        ncr=0                                                                   
-        if(earncr.lt.crmax) ncr=1                                               
+        highinc=max(agi,earned)
+        if(anint(highinc*100d0).lt.amax*100d0) then
+           earncr=min(crmax,rtbase*earned)
+           reduction=rtless*max(0d0,highinc-ymax)
+           if(lawyr.ge.1985) then
+c Form 1040 worksheet takes the smaller of the two credits.
+              if(int(extnd(88)).eq.1) then
+c The table uses $50 bands, upper endpoint included, and
+c whole dollars of credit at the midpoint of each band.
+                 emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
+                 hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
+                 earncr=anint(min(rtbase*emid,crmax,
+     &                            (amax-hmid)*11d0/90d0))
+              else
+                 earncr=min(earncr,crmax-reduction)
+              endif
+           else
+              earncr=earncr-reduction
+           endif
+        endif
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          reic=-rtbase                                                          
-          peic=1.                                                               
-          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
-           if(ncr.eq.1)reic=-rtbase+rtless                                      
-           if(ncr.eq.0)reic=rtless                                              
-           if(agi.gt.earned) then                                               
-            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
-            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
-           endif                                                                
-          endif                                                                 
-        endif                                                                   
+          peic=1.
+          if(lawyr.ge.1985) then
+c Within a table band the credit is constant.
+             if(int(extnd(88)).ne.1) then
+                if(rtbase*earned.lt.crmax-reduction) then
+                   reic=-rtbase
+                else
+                   reic=rtless
+                   if(agi.gt.earned)
+     &                reic=reic*(1+.5*pssa+.5*punemp)
+                endif
+             endif
+          else
+             reic=-rtbase
+             if(highinc.gt.ymax) then
+                reic=-rtbase+rtless
+                if(agi.gt.earned)
+     &             reic=reic*(1+.5*pssa+.5*punemp)
+             endif
+          endif
+        endif
         reic=reic*100                                                           
         if(credit.lt.taxbc) then                                                
          rate=rate+reic                                                         

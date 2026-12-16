@@ -92,10 +92,10 @@ c on lines 3, 5 and 2 respectively.
       exact=law.ge.2018.and.int(extnd(88)).eq.1
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
-c IT-196 lines 6, 7 and 39 include property taxes and other
-c qualifying deductions even when omitted from Schedule A.
+c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
+c mortgage interest and other items even if omitted on Schedule A.
          i=int(extnd(49))
-         if(i.eq.51.or.i.eq.54.or.i.eq.66) base=base+d(i)
+         if(i.eq.51.or.i.eq.54.or.i.eq.56.or.i.eq.66) base=base+d(i)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
 c In 2020 IT-201 line 19a includes excluded unemployment benefits.
          fagi=max(0d0,fedagi)

@@ -596,11 +596,12 @@ c can receive credits: No Tax Status or Limited Income Credit
       endif                                                                     
 
 c Massachusetts AGI                                                             
-c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
-c interest and dividends after the capital loss offsets (xl33)
+c 2021 Form 1 line 27 worksheet, lines 4-6. Combine a Part B loss
+c with exempt bank interest before adding unrelated Schedule B
+c and D income (G.L. c. 62, section 2).
       if(law.ge.2021) then
-        agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
-     &      +min(d(14),100*d(7))
+        agi = max(0d0,binc+min(d(14),100*d(7)))
+     &      +max(0d0,xl33)+max(0d0,d(68)+d(70))
       else
         agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
       endif

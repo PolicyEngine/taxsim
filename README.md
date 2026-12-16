@@ -225,10 +225,11 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    snapshots and existing `.stderr` snapshots. Unexpected stderr still blocks
    the whole update.
 
-Run one update at a time. Updating existing snapshots requires an atomic
-directory swap on Linux (`renameat2`) or macOS (`renamex_np`) and a filesystem
-that supports it. Windows builds can run comparisons, but `--update` is
-unavailable on Windows.
+Run one update at a time. `--update` refuses symbolic links at
+`tests/expected` or anywhere inside it. Updating existing snapshots requires
+an atomic directory swap on Linux (`renameat2`) or macOS (`renamex_np`) and a
+filesystem that supports it. Windows builds can run comparisons, but
+`--update` is unavailable on Windows.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,

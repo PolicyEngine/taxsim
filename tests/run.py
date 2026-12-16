@@ -1219,6 +1219,13 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             sys.exit("Cannot refresh snapshots while another update is in progress")
+        # A directory swap replaces links instead of updating their targets.
+        expected = TESTS / "expected"
+        if expected.is_symlink():
+            sys.exit(f"Cannot update symlinked snapshot directory: {expected}")
+        for path in expected.rglob("*"):
+            if path.is_symlink():
+                sys.exit(f"Cannot update symlinked snapshot: {path}")
         check_cases(args)
     finally:
         os.close(lock)

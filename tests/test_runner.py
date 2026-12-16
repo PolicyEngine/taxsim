@@ -345,6 +345,30 @@ else:
         self.assertEqual(result.returncode, 0, result)
         self.check_pair(20)
 
+    def test_update_refuses_symlinked_snapshot_directory(self):
+        expected = self.snapshot.parent
+        target = expected.rename(self.root / "outside")
+        expected.symlink_to(target, target_is_directory=True)
+        self.reject(f"sys.stdout.write({(HEADER + row(tax=20))!r})", str(expected))
+        self.assertTrue(expected.is_symlink())
+        self.assertEqual((target / "a.csv").read_text(), HEADER + row())
+
+    def test_update_refuses_symlinked_snapshots_even_if_unchanged(self):
+        warning = self.snapshot.with_suffix(".stderr")
+        warning.write_text(WARNING)
+        script = (f"sys.stdout.write({(HEADER + row(tax=20))!r})\n"
+                  f"sys.stderr.write({WARNING!r})")
+        for path in (self.snapshot, warning):
+            with self.subTest(path=path):
+                before = path.read_bytes()
+                target = path.rename(self.root / path.name)
+                path.symlink_to(target)
+                self.reject(script, str(path))
+                self.assertTrue(path.is_symlink())
+                self.assertEqual(target.read_bytes(), before)
+                path.unlink()
+                target.rename(path)
+
     def test_concurrent_updates_cannot_mix_snapshots(self):
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
         second = self.snapshot.with_name("b.csv")

@@ -60,7 +60,7 @@ c   Taxable income
       div = d(12)                                                            
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
-      if(lawyr.gt.1964) divexc = 2*divexc                                       
+      if(lawyr.ge.1964) divexc = 2*divexc
       if(d(176)+d(177).gt.0.0d0) then                                     
         divall = max(0.0d0,d(176)+d(177)-divexc)                          
       else                                                                      
@@ -683,7 +683,17 @@ c Retirement income credit or Jobs Credit
 c Residential Energy Credit                                                     
       energy = 0.                                                               
       if (lawyr.gt.1974) energy =d(38)                                       
-      credit = chcr+candid+elder+gencr+win+energy+invest+                       
+c Dividends received credit, 1954 Code sec. 34, repealed for 1965.
+c Limits: tax after the foreign tax credit, and the same percent
+c of taxable income. forgn above is zero before 1963.
+      divcr = 0.d0
+      if(lawyr.le.1964) then
+         divpct = .04d0
+         if(lawyr.eq.1964) divpct = .02d0
+         divcr = min(divpct*min(divall,taxinc),
+     &               max(0.d0,taxbc-d(34)))
+      endif
+      credit = chcr+candid+elder+gencr+win+energy+invest+divcr+
      &         forgn+jobs+d(40)                                              
       if(credit.ge.tax) rate=0.                                                 
       crdnoa = credit                                                           

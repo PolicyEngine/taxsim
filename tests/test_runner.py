@@ -200,6 +200,16 @@ sys.stderr.write({stop!r})
 sys.exit(1)
 """, "check_federal_year")
 
+    def test_padded_rejection_shows_the_extra_space(self):
+        self.configure(("check_federal_year",))
+        self.reject(f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+    sys.exit(0)
+print("STOP 1 ", file=sys.stderr)
+sys.exit(1)
+""", r"exit status 1, stderr: 'STOP 1 \n'")
+
     def test_truncated_verbose_reports_block_updates(self):
         for check in ("check_verbose", "check_get"):
             with self.subTest(check=check):

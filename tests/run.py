@@ -61,8 +61,7 @@ def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
             if done < len(keys):
                 key = list(keys)[done]
                 where = label(key[0], keys[key]) + ": "
-        stderr = result.stderr.strip() or (repr(result.stderr) if result.stderr else "(empty)")
-        raise ValueError(f"{where}exit status {result.returncode}, stderr: {stderr}")
+        raise ValueError(f"{where}exit status {result.returncode}, stderr: {result.stderr!r}")
     # A wrapper can merge a runtime note into the verbose report's debug tail.
     note = re.search(r"^.*(?:IEEE_|floating-point exceptions).*$", result.stdout, re.MULTILINE)
     if note:

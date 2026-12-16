@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,nonprop,proptax,rentpaid,idtl
+# DC Code 47-1806.06. Alimony raises household income to $21,000, above $20,000. No property credit.
+1,1980,9,1,40,20000,1000,1200,0,2
+# 1977 Wis. Stat. 71.09(7). The 17-year-old cannot claim and the adult exceeds $9,300 with maintenance. Both credits are $0.
+2,1978,50,1,17,9300,0,0,4000,2
+3,1978,50,1,40,9300,1000,0,4000,2
+# Wisconsin renters in 1977. At 17 the credit is $0. At 18 it is 80% of the $800 cap, or $640.
+4,1977,50,1,17,3000,0,0,4000,2
+5,1977,50,1,18,3000,0,0,4000,2
+# Include alimony in the D.C. percentage calculation at $20,000. The credit is 75% of ($1,200 - $800), or $300.
+6,1980,9,1,40,19000,1000,1200,0,2
+# Wisconsin counts maintenance in the phaseout. At $6,000 household income the renter gets 80% of ($800 - $300), or $400.
+7,1978,50,1,40,5000,1000,0,4000,2
+# In 1979-81 maintenance raises Wisconsin income to $15,000. Each credit is zero.
+8,1979,50,1,40,14000,1000,0,4000,2
+9,1980,50,1,40,14000,1000,0,4000,2
+10,1981,50,1,40,14000,1000,0,4000,2
+# An omitted age (0) is an adult unless the filer is a dependent, as in 06co. At $5,000 the renter gets 80% of ($800 - $150), or $520.
+11,1978,50,1,0,5000,0,0,4000,2

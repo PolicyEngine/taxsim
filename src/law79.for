@@ -157,7 +157,8 @@ c
      &     d(18))+d(19)+d(20)+d(21)+d(22)+                
      &     d(23)+d(24)+d(72)+                                    
      &  d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned =  max(0.0d0,d(11)+d(17)+d(21))                           
+c IRC 1348. Taxable alimony enters AGI but is not earned income.
+      earned =  max(0.0d0,d(11)+d(17))
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn                                                     
@@ -730,6 +731,15 @@ c     Alternative Minimum tax
       almtax = 0.                                                               
       almrat = 0.                                                               
       addmin = 0.                                                               
+c IRC 55(c)(1)(A), PL 96-603 sec. 4. Form 6251 Part II caps
+c nonforeign credits at the tax on AMTI less the full net gain
+c and the adjusted itemized deduction preference.
+      amtcr = 0.d0
+      if (in(lawyr,1981,1982)) then
+         crbase = agi-amex-excess-zbr+cgded-cgnet
+         crlimit = amt79(crbase,sepret,lawyr)
+         amtcr = min(crlimit,max(0.d0,credit-d(34)))
+      endif
       if (lawyr.le.1981) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           
          if (offset.lt.10000./sepret) offset = 10000./sepret                    
@@ -754,18 +764,18 @@ c From 1979 gains and adjusted deductions move to Form 6251.
            if(d(155).gt.0) addmin =
      &        max(0.d0,.15d0*(d(81)-offset)-credm)
            alminy = agi-amex-excess-zbr+cgded+exded
-           almtax = amt79(alminy,sepret)
+           almtax = amt79(alminy,sepret,lawyr)
 c 1981 Form 6251 lines 22-27, ERTA sec. 102(b). No sale dates
 c in TAXSIM. Treat all gains and losses as after June 9, as for
 c the regular alternative tax. PL 97-448 sec. 101(aa) limits
 c line 26 to AMTI. Line 23 still removes the full net gain.
            if (lawyr.eq.1981.and.cgnet.gt.0.) then
-              ceiling = amt79(alminy-cgnet,sepret)
+              ceiling = amt79(alminy-cgnet,sepret,lawyr)
      &                + .20d0*max(0.d0,min(cgnet,alminy))
               almtax = min(almtax,ceiling)
            endif
            almtax = max(0.0d0,almtax-d(39)-addmin-tax)                       
-           almtax = max(0.0d0,almtax - d(34))                                
+           almtax = max(0.d0,almtax-d(34)-amtcr)
            tax = tax+almtax+addmin                                              
            if(almtax.gt.0) then                                                 
               if(alminy.gt.20000/sepret) almrat=.1d0                            
@@ -808,7 +818,7 @@ c         credm = chcr+candid+elder+d(38)
          alminy = agi - excess - zbr - amex + cgded + exded
          almtax = .1*(max(alminy-20000./sepret,0.0d0))+                         
      &            .1*(max(alminy-60000./sepret,0.0d0))                          
-         almtax=max(0.0d0,almtax-taxaft-addmin-d(39))                        
+         almtax=max(0.d0,almtax-taxaft-addmin-d(39)-amtcr)
          tax=tax+almtax                                                         
          almr=0.                                                                
          if(almtax.gt.0..and.alminy.gt.20000/sepret) almr=.1                    
@@ -892,11 +902,12 @@ c  refundable portion of the EITC
       return                                                                    
       end                                                                       
 
-c Form 6251, 1979-81. Tentative tax before credits or regular tax.
-      double precision function amt79(income,sepret)
+c Form 6251, 1979-82. Tentative tax before credits or regular tax.
+      double precision function amt79(income,sepret,lawyr)
       double precision income
-      integer sepret
+      integer sepret,lawyr
       amt79 = .10d0*max(income-20000.d0/sepret,0.d0)
      &      + .10d0*max(income-60000.d0/sepret,0.d0)
-     &      + .05d0*max(income-100000.d0/sepret,0.d0)
+      if (lawyr.le.1981)
+     &   amt79 = amt79+.05d0*max(income-100000.d0/sepret,0.d0)
       end

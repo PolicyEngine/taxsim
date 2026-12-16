@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,idtl,opt1,opt1v
+# ORS 316.037. One pass gives $3,535 plus 1% of the $100 over $3,000, or $3,536.
+1,1980,38,1,40,120000,75100,2,91,1
+# With federal deduction feedback the same exemption gives $3,765.59.
+2,1980,38,1,40,120000,72800,2,0,0
+# A $6,000 preference adds $20 plus $15 in the second band. Tax is $3,280.
+3,1980,38,1,40,120000,78000,2,91,1
+# A separate return halves all bands. The $3,000 preference adds $17.50 for a total of $3,912.50.
+4,1980,38,6,40,120000,75000,2,91,1

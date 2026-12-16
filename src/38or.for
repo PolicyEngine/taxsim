@@ -12,7 +12,7 @@ c guessed fed,xcred,surtax,aifst,agimax,eicr
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/temp/count                                                         
       dimension d(255),c(255), aif92(1991:2012),child(1989:2016)        
-      dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,5)                 
+      dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,6)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3),tbase(2,4)                  
       dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)                         
       dimension tab94m(2),tab94s(2)                                             
@@ -254,7 +254,9 @@ c        1      2      3      4      5      6      7     8
       data fam/                                                                 
      &     .0d0,  .4d0 , .0d0, .36d0,  .0d0, .32d0, .0d0, .24d0,                
      &     .0d0,  .16d0, .0d0, .08d0, 1.e20, .0d0/                              
-      data tabmin/                                                              
+c ORS 316.037(2)-(5). The first $3,000 is exempt. The higher
+c brackets still start at $5,000, $7,000, $9,000 and $12,000.
+      data tabmin/3000.d0,0.d0,
      &   5000.0d0,  1.0d0,   7000.0d0, 1.5d0,  9000.0d0, 2.0d0,                 
      &  12000.0d0,  2.5d0,      1.e20, 3.0d0/                                   
       data xmp /2*750.0d0,4*1000.0d0/ 
@@ -569,7 +571,7 @@ c For filing jointly, hoh, or qualifying widow with dependent child
         if(prefs.gt.10000.d0/sep) qual=1                                        
         if(agi.gt.20000.d0/sep.and.prefs.gt.3000.d0/sep)qual=1                  
         if(qual.eq.1)                                                           
-     &   call look(tabmin,prefs,5,n,altax,1.0d00,0.0d0,art,d)                
+     &   call look(tabmin,prefs,6,n,altax,1.d0/sep,0.d0,art,d)
       endif                                                                     
       statax=statax+altax                                                       
       statax=max(0.0d0,statax)                                                  

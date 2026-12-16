@@ -318,7 +318,16 @@ c     if(law.le.1978)xitded = xitded+(c(76)*c(26))
             xitded = xitded-d(50)
          endif
       endif                                                                     
-      if(int(c(26)).eq.0) xitded=0
+c Va. Code 58.1-322.03(1), formerly 58-151.013(d). Rulings
+c 82-92 and 89-225 require the federal election even when
+c Virginia itemized deductions are less than the standard.
+c Zero the unused amount for v34/v35 and combined returns.
+      if(c(26).gt.0d0) then
+         stded=0d0
+         xitded=max(0d0,xitded)
+      else
+         xitded=0d0
+      endif
 
 c Child and Dependent Care expenses                                             
       child = 0.                                                                
@@ -338,9 +347,7 @@ c Child and Dependent Care expenses
       endif                                
       childmax=pby(ichild,vchild,5,law)
       child2 = min(chexp,sern(d),min(d(8),2.0d0)*childmax)
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
-      deduc = max(stded,xitded)+child 
+      deduc = stded+xitded+child
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       if(law.le.2004) then                                                      

@@ -300,7 +300,7 @@ c AGI
 
 c Standard Deduction
       stded=stda(m)
-      if(d(105).gt.0) stded=stded+3100
+      if(d(105).gt.0) stded=3100d0
 
 c Itemized Deductions 
       stmisc=max(0.0d0,d(63)-.02*agix)

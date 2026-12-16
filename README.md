@@ -147,10 +147,11 @@ By default, TAXSIM runs two calculations and keeps the one with the
 lower combined federal and state income tax. One requests itemization.
 The other starts with the standard deduction and can switch to
 itemization as state tax feeds back into federal deductions. For
-Minnesota state years from 2018, TAXSIM also compares a third. It keeps
-the expenses while the federal return chooses its deduction, so
-Minnesota can itemize, or take its subtraction for charitable gifts,
-when the federal return takes the standard deduction.
+Minnesota, TAXSIM also tries keeping expenses intact while the federal
+return chooses its deduction. In 2013–17 this third calculation applies
+when current gifts exceed $500, so federal standard filers can claim
+the Minnesota charitable subtraction. From 2018 it applies to all
+Minnesota returns because the state can itemize independently.
 
 Each calculation, including Minnesota's third, runs at least two passes
 and stops early only when federal income tax, state income tax and the

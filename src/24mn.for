@@ -1714,9 +1714,10 @@ c for the standard deduction for married taxpayers
      &   stded = stded - 1950.d0/sep                                            
 c 2014-2017 no difference between fed and MN State stded                        
        if(law.eq.2018) then                                                     
-c 2018 stded calculation                                                        
-         if(mst.eq.1.or.sep.eq.2) then                                          
-           if(sep.eq.2) then                                                    
+c 2018 M1SA standard deduction table: separate uses $6,500
+c and $1,300 for each age or blindness box.
+         if(mst.eq.1.or.sepx.eq.2) then
+           if(sepx.eq.2) then
             stded = 6500.d0 + 1300.d0*num                                       
            else                                                                 
             stded = 6500.d0 + 1600.d0*num                                       
@@ -1869,8 +1870,12 @@ c Through 2017 M1M requires that no federal Schedule A was filed.
             subrac = subrac+amtded
          endif
       endif
-      if(in(law,1999,2012).and.stded.gt.xitded)
-     &   subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)             
+c M1M counts current gifts only (2012 Schedule A lines 16-17).
+      if(in(law,1999,2012).and.stded.gt.xitded) then
+         current = min(c(22),d(59))
+         if(int(extnd(49)).eq.59) current = 0d0
+         subrac = subrac+.5d0*max(0d0,c(21)+current-500d0)
+      endif
 c Schedule M1M -- adiitions and subtractions to taxable income
       subss=0d0
       if(in(law,2017,2022).and.c(79).gt.0) then       

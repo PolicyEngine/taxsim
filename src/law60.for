@@ -57,15 +57,12 @@ c  Marital status and sepret
         nfile=3                                                                 
       endif                                                                     
 c   Taxable income                                                              
-      div = d(12)                                                            
+      div = d(12)
+      if(d(176)+d(177).gt.0.d0) div = d(176)+d(177)
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
       if(lawyr.ge.1964) divexc = 2*divexc
-      if(d(176)+d(177).gt.0.0d0) then                                     
-        divall = max(0.0d0,d(176)+d(177)-divexc)                          
-      else                                                                      
-        divall = max(0.0d0,d(12)-divexc)                                     
-      endif                                                                     
+      divall = max(0.d0,div-divexc)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
@@ -684,14 +681,15 @@ c Residential Energy Credit
       energy = 0.                                                               
       if (lawyr.gt.1974) energy =d(38)                                       
 c Dividends received credit, 1954 Code sec. 34, repealed for 1965.
-c Limits: tax after the foreign tax credit, and the same percent
-c of taxable income. forgn above is zero before 1963.
+c Limit by taxable income and tax after the foreign credit.
       divcr = 0.d0
       if(lawyr.le.1964) then
          divpct = .04d0
          if(lawyr.eq.1964) divpct = .02d0
-         divcr = min(divpct*min(divall,taxinc),
-     &               max(0.d0,taxbc-d(34)))
+c Keep taxsim.for's $0.001 in AGI but out of eligible dividends.
+         divbase = max(0.d0,div-.001d0-divexc)
+         divcr = min(divpct*min(divbase,taxinc),
+     &               max(0.d0,taxbc-forgn))
       endif
       credit = chcr+candid+elder+gencr+win+energy+invest+divcr+
      &         forgn+jobs+d(40)                                              

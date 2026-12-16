@@ -498,54 +498,38 @@ c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
 c federal tax before credits. c(77) can undo income averaging,
 c maximum tax on earnings or the alternative tax on gains.
          fedtax=c(52)
-         bracket=c(66)/100d0
-         flat=0d0
-         if(c(48).eq.2) then
-            bracket=.5d0
-            if(law.eq.1981) then
-               base=filing(mst,41500.,60000.,44700.,28300.)
-               flat=.5d0*(c(42)-base)
-            endif
-         elseif(c(48).eq.1.and.c(45).lt.c(28)) then
-c Schedule D. Report the wage bracket on the ordinary portion.
-            nfile=int(filing(mst,1.,2.,3.,2.))
-            if(law.eq.1981) then
-               gain=min(d(70),d(68)+d(70))
-               flat=.2*gain
-               ordinary=max(0d0,c(27)-.4*gain)
-               call tax79(ordinary,sep,nfile,bracket,tmp)
-            else
-               ordinary=max(0d0,c(29)-c(7))
-               call tax77(ordinary,sep,nfile,bracket,tmp)
-               ceilingcg=max(50000d0/sep,d(71))
-               if(2*c(7).gt.ceilingcg.and.ordinary.gt.0) then
-                  call tax77(ordinary+.5d0*ceilingcg,sep,nfile,
-     &                       rtcut,tmp)
-                  bracket=bracket+c(66)/100d0-rtcut
-               endif
-            endif
-         endif
-c IRC 6428 (ERTA sec. 101(b)). Undo the 1981 credit built into
-c law79, except for the flat portions of Form 4726 and Sch. D.
-         if(law.eq.1981) fedtax=flat+(fedtax-flat)/dble(.9875)
-c IRC part VI. Form 4625 lines 1a, 1k and 8-10. For CSV returns
-c law79 omits the add-on on deductions and excluded gains.
+c law79 saves the bracket for the winning tax computation.
+         bracket=c(141)
+c Reverse only the 1981 rate reduction from IRC 6428.
+         if(law.eq.1981) fedtax=fedtax+c(145)
+c IRC 56(b), 58(h). No prior income to absorb a loss. Only
+c preferences above the shortfall in unfloored taxable income
+c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
          if(law.le.1978) then
             offset=max(10000d0/sep,.5d0*fedtax)
-            fedtax=fedtax+.15d0*max(0d0,c(35)+c(7)-offset)
+            base=c(2)-c(83)-c(80)-c(3)
+            prefs=c(35)+c(7)+min(0d0,base)
+            if(prefs.gt.offset) then
+               slope=0d0
+               if(base.lt.0d0) slope=1d0
+c Sec. 57. The deduction preference is capped at 40% of AGI.
+               if(c(35).gt.0d0) then
+                  slope=slope-.6d0
+                  if(c(24).gt.c(2)) slope=slope+1d0
+               endif
+               if(.5d0*fedtax.ge.offset) slope=slope-.5d0*bracket
+               bracket=bracket+.15d0*slope
+               fedtax=fedtax+.15d0*(prefs-offset)
+            endif
          else
 c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
 c tentative minimum tax with pre-credit regular plus add-on.
 c c(70) is only the excess over federal tax AFTER credits.
             fedtax=fedtax+c(63)
             tentative=c(52)-c(58)+c(63)+c(70)
-            if(tentative.gt.fedtax) then
+            if(c(70).gt.0d0.and.tentative.gt.fedtax) then
                fedtax=tentative
-               bracket=.20d0
-               if(law.le.1982.and.c(69).le.60000d0/sep)
-     &            bracket=.10d0
-               if(law.le.1981.and.c(69).gt.100000d0/sep)
-     &            bracket=.25d0
+               bracket=c(142)
             endif
          endif
 c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.

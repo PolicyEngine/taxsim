@@ -1,4 +1,13 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ltcg,childcare,proptax,idtl
+# Rows 1-20 alternate single and joint with $30,000 of wages.
+# NE 77-2715. Single / joint results from the IRS schedule or table.
+# 1-4   1977 $1431.25 / $1061.42, 1978 $1270.00 / $939.04
+# 5-8   1979 $1333.96 / $965.30, 1980 $1100.30 / $781.75
+# 9-12  1981 $1101.95 / $784.15, 1982 $1192.76 / $849.40
+# 13-16 1983 $1204.20 / $867.40, 1984 $1098.58 / $820.99
+# 17-20 1985 $1127.60 / $837.40, 1986 $1047.09 / $771.02
+# TAXSIM uses continuous schedules.
+# 42. Unchanged 1987 control. LB773 secs. 8 and 10 give $987.50.
 1,1977,28,1,40,0,0,0,30000,0,0,0,0,0,2
 2,1977,28,2,40,40,0,0,30000,0,0,0,0,0,2
 3,1978,28,1,40,0,0,0,30000,0,0,0,0,0,2

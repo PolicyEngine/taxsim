@@ -33,7 +33,7 @@ c
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,                  
      &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,                  
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,                  
-     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,                        
+     &electrt,amtrt,c143,c144,red81,c146,c147,c148,c149,c150,
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
@@ -580,6 +580,45 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
+c Pre-credit wage bracket for state percentage taxes (c(141)).
+c Hold the state deduction fixed. Keep the unreduced 1981 rate.
+      electrt = regrat
+      if (calt.eq.4) then
+c IRC 1301. Five times the tax on one fifth of the increment.
+         electrt = arate1
+      else if (petax.gt.0) then
+c IRC 1348. Retax uses taxinc in the personal-service fraction.
+c Form 4726 applies it to taxy, including the zero bracket.
+         electrt = retax/100.d0
+     &      - (z-.5d0)*(agi-psinc)*(taxy-taxinc)/(agi*agi)
+c A falling preference raises the personal-service portion.
+         if (exded.gt.0) electrt = electrt+.6d0*(.5d0-z)
+c Combined Form 4726. In 1978 line 24 can replace the tax
+c on ordinary income by the maximum-tax calculation.
+         if (calt.eq.3) then
+            if (lawyr.eq.1978.and.eti.gt.cg1+zbr) electrt=.5d0
+            if (cgtx3.gt.0) electrt=electrt+regrat-garb2
+         endif
+      else if (calt.eq.1.and.acgtax.lt.regtax) then
+         if (lawyr.eq.1981) then
+            electrt = garb
+         else
+c Schedule D. The flat gain slice has no wage slope. Above
+c the ceiling, retain the difference of the two schedule rates.
+            electrt = garb1
+            if (cgtx3.gt.0.and.cg1.gt.0)
+     &         electrt = electrt+regrat-garb2
+         endif
+      endif
+c IRC 6428. Save the 1981 reduction on the elected computation
+c for states using pre-credit tax (c(145)). Exclude flat taxes.
+      red81 = 0.d0
+      if (lawyr.eq.1981.and.regtax.gt.0.d0) then
+         flat = 0.d0
+         if (calt.eq.2) flat=.5d0*etop
+         if (calt.eq.1.and.acgtax.lt.regtax) flat=cgtx2
+         red81 = (taxbc-flat)*(regtx1-regtax)/regtax
+      endif
 c Child care credit                                                             
       ncccr = min(2,nfedcare(d))
       if(sepret.eq.2) ncccr=0
@@ -814,6 +853,37 @@ c         credm = chcr+candid+elder+d(38)
          endif                                                                  
       endif                                                                     
       if(lawyr.ge.1983) almtax = max(0.0d0,tax-taxaft)                          
+c Direct tentative minimum tax bracket (c(142)), before
+c zero-bracket and credit adjustments to the federal rate.
+      amtrt = 0.d0
+      if (almtax.gt.0.) then
+         amtrt = .20d0
+         if (lawyr.le.1981) amtrt=almrat
+         if (lawyr.eq.1982) amtrt=almr
+c At a break use the rate on the next dollar.
+         if (lawyr.le.1982.and.alminy.ge.60000.d0/sepret)
+     &      amtrt=.20d0
+         if (lawyr.le.1981.and.alminy.ge.100000.d0/sepret)
+     &      amtrt=.25d0
+c ERTA sec. 102(b). When the gains ceiling reduces the 1981
+c top-bracket tax, only the excess over gains uses the schedule.
+c Ignore roundoff when comparing the two tentative taxes.
+         if (lawyr.eq.1981.and.capded.gt.0.and.amtrt.eq..25d0
+     &       .and.tax+d(39)+d(34)+1.d-7.lt.
+     &       .25d0*alminy-13000.d0/sepret) then
+            ordinary = alminy-capded/.6d0
+            amtrt = 0.d0
+            if (ordinary.ge.20000.d0/sepret) amtrt=.1d0
+            if (ordinary.ge.60000.d0/sepret.or.ordinary.lt.0)
+     &         amtrt=.2d0
+            if (ordinary.ge.100000.d0/sepret) amtrt=.25d0
+         endif
+c IRC 55, 57. Above the adjusted itemized deduction threshold
+c each extra dollar cuts the preference by sixty cents.
+         if (lawyr.le.1982) then
+            if (exded.gt.0.and.prfddy.gt.0) amtrt=.4d0*amtrt
+         endif
+      endif
       palm=0                                                                    
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   

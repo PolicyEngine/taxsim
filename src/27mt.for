@@ -373,7 +373,11 @@ c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
             retcap=3600d0
             retagi=30000d0
-            if(law.ge.2010) then
+c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
+            if(law.ge.2021) then
+               retcap=retlim(1,law)
+               retagi=retlim(2,law)
+            else if(law.ge.2010) then
                retcap=retcap*aifret(law)
                retagi=retagi*aifret(law)
             endif
@@ -504,8 +508,9 @@ c        make itemization decision when filing separately
             taxw = taxwi
          endif
          if((taxh+taxw).lt.statax) then
-c           file separately on same return
-            if(law.ge.2021) agi=agi+eblh+eblw
+c Form 2 line 14 includes each column's pension subtraction
+c and excess business loss adjustment when filing separately.
+            if(law.ge.2021) agi=agih+agiw
             stded = stdedh+stdedw
             xitded = xitdh+xitdw
             if(items.eq.1) then

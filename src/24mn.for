@@ -1026,14 +1026,16 @@ c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
 c Minnesota election is independent of the federal one. Only
 c nonitemizers get half of allowable contributions above $500.
 c On M1MT use lines 9-12 or the M1M subtraction on line 18.
-      subroutine mndeduc(d,mst,law,ssbenadj,subrac,amtitems,subgift,
-     &                   altbase,excl,phase,deduc,statax,almtax)
+      subroutine mndeduc(d,c,mst,law,ssbenadj,subrac,amtitems,
+     &                   subgift,altbase,excl,phase,stmfj,
+     &                   deduc,statax,almtax,crmar)
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      dimension d(255),c(255)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-c Compare M1 before credits including the additional M1MT tax.
+c Compare regular tax plus M1MT less the marriage credit.
+c M1MA uses regular tax and the unreduced joint standard amount.
 c On equal totals prefer the larger deduction, then M1SA.
       do i=1,2
          if(i.eq.1) then
@@ -1047,13 +1049,17 @@ c On equal totals prefer the larger deduction, then M1SA.
          rate = 0d0
          if(law.ge.2024) then
             call mnrate24(mst,taxable,fedtax,law,regular,rate,d)
+            call crmarr124(d,c,taxable,fedtax,regular,trialcr,
+     &                     law,stmfj)
          else
             call mnrate(mst,taxable,fedtax,law,regular,rate,d)
+            call crmarr1(d,c,taxable,fedtax,regular,trialcr,
+     &                   law,stmfj)
          endif
          alminy = altbase-amtded
          exempt = max(0d0,excl-.25d0*max(0d0,alminy-phase))
          tentative = .0675*max(0d0,alminy-exempt)
-         total = max(regular,tentative)
+         total = max(regular,tentative)-trialcr
          if(i.eq.2) then
             if(total.gt.best) return
             if(total.eq.best.and.trialded.lt.deduc) return
@@ -1063,7 +1069,8 @@ c On equal totals prefer the larger deduction, then M1SA.
          taxinc = taxable
          rt = rate
          statax = regular
-         almtax = total-regular
+         almtax = max(0d0,tentative-regular)
+         crmar = trialcr
       enddo
       end
 
@@ -1975,9 +1982,10 @@ c Since 2001, Alternative Minimum Tax (Schedule M1MT)
       if(law.ge.2018) then
 c M1MT line 4 includes M1NC line 6.
          altbase = c(2)+giftadd-d(22)-subss
-         call mndeduc(d,mst,law,ssbenadj,subrac,amtitems,subgift,
-     &                altbase,excl(law,nfile)/sep,phase(nfile)/sep,
-     &                deduc,statax,almtax)
+         call mndeduc(d,c,mst,law,ssbenadj,subrac,amtitems,
+     &                subgift,altbase,excl(law,nfile)/sep,
+     &                phase(nfile)/sep,stnd(law,2),
+     &                deduc,statax,almtax,crmar)
       else if(law.ge.2001) then
         if(law.le.2012) then
            amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
@@ -1999,6 +2007,9 @@ c       alminc = alminy - xln25
           almtax = max(0.0d0,.0675*alminc - statax)                             
         endif                                                                   
       endif                          
+c Through 2017 M1MA also uses the regular tax before M1MT.
+      if(law.lt.2018)
+     &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
       statax = statax + almtax
       taxbc=statax
 
@@ -2050,13 +2061,6 @@ c        ndx=nint(min(law-1976.,4.0d0))
         crlow=max(0.0d0,statax-credit-ytest) 
       endif                                                                     
       credit=credit+crlow
-c 1999+ marriage credit                                                         
-c crmarr1 smoothes the result , stat16c.for contains tables                     
-c M1MA line 10 is one-half of the unreduced married-joint standard
-c deduction (2021 $12,525), so pass that deduction for 2019+
-      stmfj = stded
-      if(law.ge.2019) stmfj = stnd(law,2)
-      call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stmfj) 
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.
@@ -2918,12 +2922,13 @@ c half the joint phase-out start ($75,000)
          xln21 = exclms(law)
          xln22 = phase(2)/sep
       endif
-      call mndeduc(d,mst,law,ssbenadj,0d0,amtitems,subgift,
-     &             altbase,xln21,xln22,deduc,statax,almtax)
+      call mndeduc(d,c,mst,law,ssbenadj,0d0,amtitems,subgift,
+     &             altbase,xln21,xln22,stnd(law,2),
+     &             deduc,statax,almtax,crmar)
       if(d(100).eq.674524)write(8,nml24)
-c M1MT line 29 goes on Form M1 line 11; add it below, after the
-c marriage credit, which uses the table tax (M1MA line 17)
+c Form M1 line 12: table tax (line 10) plus AMT (line 11)
       amt = almtax
+      statax = statax + almtax
       taxbc=statax
 c Non-Refundable Credits                                                        
       gcred=0.                                                                
@@ -2937,15 +2942,6 @@ c credit for elderly and disabled
       eldcr=0.                                                                  
       credit=polcr                                     
 
-c 1999+ marriage credit                                                         
-c crmarr1 smoothes the result , stat16c.for contains tables                     
-c M1MA line 10 is one-half of the unreduced married-joint standard
-c deduction (2024 $14,575, 2025 $14,950)
-      call crmarr124(d,c,taxinc,fedtax,statax,crmar,law,stnd(law,2)) 
-      call mnrate24(mst,taxinc,fedtax,law,statax,rt,d)                         
-c Form M1 line 12: table tax (line 10) plus AMT (line 11)
-      statax = statax + almtax
-      taxbc=statax
       credit = credit + crmar                
 c 1991 credit for working family - refundable                                   
       earncr = 0.

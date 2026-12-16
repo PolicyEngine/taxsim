@@ -55,7 +55,7 @@ c Pension exclusion
       pension=d(20)+d(72)
       bexp=d(9)+d(10)
       call penalloc(d,pension,55,x1t,x1s)
-      x5=(d(12)+d(14)+c(6))/d(7)
+      x5=(d(12)+d(14)+c(6))/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 
          x8t=min(x1t,2000d0)

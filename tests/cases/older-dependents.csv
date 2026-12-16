@@ -132,6 +132,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 238,2002,22,2,30,30,1,12,0,0,60000,2,0,0,40000,4800,0,0
 # Age 14 still qualifies in 1997. Age 15 never does. From 1998
 # even age 13 fails. Cases 239-242 deduct $2400, $0, $0 and $2400.
+# Ages are at year end, so this assumes care after the birthday.
 239,1997,22,2,30,30,1,14,0,0,60000,2,0,0,40000,2401,0,0
 240,1997,22,2,30,30,1,15,0,0,60000,2,0,0,40000,2400,0,0
 241,1998,22,2,30,30,1,13,0,0,60000,2,0,0,40000,2400,0,0

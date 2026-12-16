@@ -196,16 +196,21 @@ c separate table stops at two (IC 6-3.1-21-6).
          elig = 1.d0
          if(c(59).le.0.d0) elig = 0.d0
 c 2021 IT-40 pp. 30-31. The federal expansion did not change
-c Indiana's investment limit or childless age test.
-         if(law.eq.2021.and.anint(100d0*c(179)).gt.365000d0)
-     &      elig=0d0
+c Indiana's investment limit or childless age test. Publication
+c EIC, Worksheet 1 line 11 counts only passive business income, so
+c leave out scorp, which is active S corporation income.
+         if(law.eq.2021) then
+            disqy=c(179)-max(0d0,c(8))+max(0d0,schenos(d))
+            if(anint(100d0*disqy).gt.365000d0) elig=0d0
+         endif
          if(ieic.eq.0.and..not.in(int(d(205)),25,64).and.
      &      (mst.ne.2.or..not.in(int(d(206)),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
-         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
+c IT-40 EIC Step 5 and Publication EIC, Worksheet 3.
+         modagi = max(0.d0,c(2) + eicloss(d,law))
          if(law.eq.2021) then
 c IT-40 pp. 34-42. Use the midpoint of each $50 table band.
 c The last nonzero bands end at $15,900/$42,100/$47,900.

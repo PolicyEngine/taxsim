@@ -681,45 +681,56 @@ c age eligibility
       end
       double precision function eicmagi(d,law)
 c AGI modified for losses, as section 32(c)(5) defines it for the EITC
-c phase-out. Plain AGI outside 1996-2001.
+c phase-out. Plain AGI outside 1996-2001: PRWORA (P.L. 104-193) sec.
+c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
       implicit double precision (A-H,O-Z)
       logical in
+      common /newshr/ c(255)
+      dimension d(255)
+      eicmagi = c(2)
+      if(in(law,1996,2001)) eicmagi = c(2) + eicloss(d,law)
+      return
+      end
+      double precision function eicloss(d,law)
+c Losses that section 32(c)(5)(B), as in effect 1996-2001, adds back
+c to AGI. Indiana's credit kept the rule after 2001.
+      implicit double precision (A-H,O-Z)
       common /newshr/ c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),dd(255)
-c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
-c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
 c Option 49 drops one input from the federal return (nlaw.for) and
 c restores it after, so c() excludes it but d() has it back. Read a
 c copy with that input zeroed, matching c(2), c(6) and c(8).
       dd = d
       i49 = int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
-      eicmagi = c(2)
-      if(in(law,1996,2001)) then
-         if(c(6).lt.0.) then
-            eicmagi = eicmagi - c(6)
-         endif
-c Schedule E losses from estates, trusts and nonbusiness rents and
-c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
-c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
-c are business losses, at the percentage below.
-         if(extnd(86).gt.0d0) dd(213) = 0d0
-         sche = c(8) - dd(213)
-         if(sche.lt.0.) then
-            eicmagi = eicmagi - sche
-         endif
+c S corporation losses (scorp, d(213)) are business losses, at the
+c percentage below. Schedule E losses from estates, trusts and
+c nonbusiness rents and royalties count in full (32(c)(5)(B)(ii)-(iii)).
+      eicloss = max(0d0,-c(6)) + max(0d0,-schenos(d))
+      if(extnd(86).gt.0d0) dd(213) = 0d0
 c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
 c computed separately for sole proprietorships (signed SE income, as
 c in law87; sstax drops losses from c(219) and c(220)) and for other
 c businesses (32(c)(5)(B)(iv)).
-         blpct = .75d0
-         if(law.le.1997) blpct = .5d0
-         semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-         if(semp.lt.0) eicmagi = eicmagi - blpct*semp
-         if(dd(213).lt.0) eicmagi = eicmagi - blpct*dd(213)
-      endif
+      blpct = .75d0
+      if(law.le.1997) blpct = .5d0
+      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      eicloss = eicloss + blpct*(max(0d0,-semp)+max(0d0,-dd(213)))
+      return
+      end
+      double precision function schenos(d)
+c Schedule E income, c(8), without S corporations (scorp, d(213)).
+c Option 86 replaces c(8) and option 49 can drop scorp from it.
+      implicit double precision (A-H,O-Z)
+      common /newshr/ c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255)
+      schenos = c(8)
+      if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
+     &   schenos = c(8) - d(213)
       return
       end
       subroutine test

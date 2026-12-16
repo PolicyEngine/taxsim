@@ -244,28 +244,25 @@ c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           endif
           ch1 = min(d(64),carelim*min(2,ncare))
 
-c Limit care expenses to earned income.
-          earned = c(37)                                                   
-          if(mst.ne.2) then                                                     
-             ch1 = max(0.0d0,min(ch1,earned))                                   
-          else if(mst.eq.2) then                                                
-            earnww = max(0.d0,earned - d(85) - d(86))                     
-            earnh = d(85) + earnww/2                                         
-            earnw = d(86) + earnww/2                                         
-c qbi for primary taxpayer and spouse separate                                  
-            if(d17.gt.0.d0) then                                                
-              setax = c(175)                                               
-              setaxh = setax*(d(211) + d(212))/d17                        
-              setaxw = setax*(d(214) + d(215))/d17                        
-              seleft = setax - setaxh - setaxw                                  
-              earnww = max(0.0d0,d(17)+d(21)-.5*seleft)                   
-              earnh = max(0.0d0,d(85)+d(211)+d(212)-.5*setaxh)         
-     &        +earnww/2                                                         
-              earnw = max(0.0d0,d(86)+d(214)+d(215)-.5*setaxw)         
-     &        +earnww/2                                                         
-            endif                                                               
-            ch1 = max(0.0d0,min(ch1,earnh,earnw))                               
-          endif                                                                 
+c Limit care expenses to earned income, as on Form 2441. Count each
+c spouse's own wages and business profit or loss, less half of that
+c spouse's SE tax from 1990. Taxable alimony is not earned income.
+          earnh = d(85)+d(17)-d(216)+d(211)+d(212)
+          earnw = d(86)+d(216)+d(214)+d(215)
+          if(law.ge.1990) then
+            earnh = earnh-.5d0*c(209)
+            earnw = earnw-.5d0*c(210)
+          endif
+c In 2011-12 the deduction was 59.6% of the Social Security part.
+          if(in(law,2011,2012)) then
+            earnh = earnh-.096d0*max(0d0,c(209)-.029d0*c(219))
+            earnw = earnw-.096d0*max(0d0,c(210)-.029d0*c(220))
+          endif
+          if(mst.eq.2) then
+            ch1 = max(0.d0,min(ch1,earnh,earnw))
+          else
+            ch1 = max(0.d0,min(ch1,earnh+earnw))
+          endif
           ch = max(ch,ch1)                                                      
       endif                                                                     
 c  50% rental deduction                                                         

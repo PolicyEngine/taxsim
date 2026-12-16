@@ -1186,7 +1186,8 @@ c        apply investment income limit that is lower than federal limit
      &     max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &     max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
      &     max(0.0d0,d(79))+max(0.0d0,d(19))
-         if(disqy.gt.xlimit) earncr = 0.d0
+c Compare cents to ignore the .001 added to dividends.
+         if(anint(100d0*disqy).gt.100d0*xlimit) earncr = 0.d0
       endif
 c Form 1 disallows the EIC on a separate return, including
 c in 2021-22 when federal law allows some separated spouses.

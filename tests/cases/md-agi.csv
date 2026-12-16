@@ -1,0 +1,44 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,gssi,pui,dividends,intrec,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v
+# The amounts use continuous tax rates. Under section 10-716 the 2021 refund stops above $52,100.
+# 1. AGI $52,099.99 gives one $794.80 care refund.
+1,2021,21,1,35,0,2,7,8,51643.46,0,491.24,0,0,0,0,0,16000,2,88,1,27,2
+# 2. AGI $52,100.00499929 rounds to the limit and still refunds $794.80.
+2,2021,21,1,35,0,2,7,8,51643.47,0,491.24,0,0,0,0,0,16000,2,88,1,27,2
+# 3. AGI $52,100.01499929 rounds above the limit. Care offsets the tax with $0 refunded.
+3,2021,21,1,35,0,2,7,8,51643.48,0,491.24,0,0,0,0,0,16000,2,88,1,27,2
+# 4. Same family at $100,000 rounded AGI. No 2021 senior credit or care credit, tax $3,733.25.
+4,2021,21,1,35,0,2,7,8,99543.47,0,491.24,0,0,0,0,0,16000,2,88,1,27,2
+# 5. Single senior at $100,000 rounded AGI qualifies for $1,000 under section 10-754, tax $3,376.88.
+5,2023,21,1,67,0,0,0,0,99543.47,0,491.24,0,0,0,0,0,0,2,0,0,0,0
+# 6. Indexed benefits leave AGI $66,290.90. The $1,000 senior credit leaves tax $1,476.88.
+6,2023,21,1,67,0,0,0,0,60000,0,0,60000,0,0,0,0,0,2,17,1,0,0
+# 7. Excluding dividends removes the increment too. AGI $100,000.0055 gives tax $3,445.87.
+7,2025,21,1,67,0,0,0,0,79599.81,0,0,24000.23,0,0,0,0,0,2,49,12,88,1
+# 8. Excluding benefits leaves AGI $14,900. Sections 10-809, 10-704 and 10-751 refund $1,797.75 plus $500.
+8,2023,21,1,40,0,1,5,0,14900,0,0,24000,0,0,0,0,0,2,49,91,0,0
+# 9. Excluding unemployment leaves benefits untaxed and AGI $14,990. Refund $2,297.75.
+9,2023,21,1,40,0,1,5,0,14990,0,0,20000,1000,0,0,0,0,2,49,82,0,0
+# 10. Excluding field 12 removes $450 and the increment. Exact AGI $100,000.005 gives tax $3,445.86.
+10,2025,21,1,67,0,0,0,0,79599.75,0,0,24000.30,0,450,0,0,0,2,49,12,88,1
+# 11. Excluding field 176 leaves the increment in AGI. Removing it keeps the higher exemption and senior credit, tax $2,369.87.
+11,2025,21,1,67,0,0,0,0,79599.80,0,0,24000.24,0,0,0,0,0,2,49,176,88,1
+# 12. Benefits bring AGI to $52,100.005. Rounding up leaves no care refund and $0 tax.
+12,2021,21,1,35,0,2,7,8,33517.63,0,0,34099.74,0,0,0,0,16000,2,88,1,27,2
+# 13. Benefits bring AGI to $100,000.005. No senior credit, tax $1,987.92.
+13,2023,21,1,67,0,0,0,0,49706.17,0,0,76337.86,0,0,0,0,0,2,0,0,0,0
+# 14. Joint AGI $78,150.005 rounds above the section 10-716 refund limit, tax $0.
+14,2021,21,2,45,45,2,7,8,26699.56,20000,0,54484.28,0,0,0,70150,16000,2,27,2,0,0
+# 15. Capped benefits bring AGI to $100,000.005. No senior credit, tax $3,647.92.
+15,2023,21,1,65,0,0,0,0,84653.51,0,0,18054.7,0,0,0,0,0,2,27,2,0,0
+# 16. Option 86 supplies zero taxable benefits on this separate return. The $1,000 senior credit leaves $2,407.87.
+16,2023,21,6,67,0,0,0,0,79599.86,0,0,24000.17,0,0,0,0,0,2,86,1,88,1
+# 17. 2012 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
+17,2012,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
+# 18. 2013 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
+18,2013,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
+# 19. 2014 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
+19,2014,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
+# 20. 2015 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
+20,2015,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
+# 21. 2016 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
+21,2016,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0

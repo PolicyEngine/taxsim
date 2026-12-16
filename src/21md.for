@@ -95,20 +95,25 @@ c requires a Maryland-only calculation.
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
-c When Social Security is taxable the .001 raises the taxable part
-c too, so figure that part again (IRC 86(a)-(c)), and in double
-c precision: law87 and 19la use a single-precision .85.
       double precision function agimd(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      agimd=c(2)-.001d0
-      mst=int(d(2))
+      agimd=c(2)
+c nlaw zeros the selected input for the federal calculation only.
+c Excluding d(12) removes the dividend increment from AGI too.
+      i49=int(extnd(49))
+      if(i49.ne.12) agimd=agimd-.001d0
+c Keep c(79) in AGI for indexed thresholds, excluded inputs or
+c supplied benefits. The original inputs in d are restored by now.
+      if(extnd(17).ne.0d0.or.i49.gt.0.or.extnd(86).gt.0d0) return
+c Otherwise apply IRC 86(a)-(c) in double precision. Both federal
+c routines use single-precision .85, and below the cap the .001
+c can also increase taxable benefits.
       ssa=max(0d0,d(91))
       if(ssa.eq.0d0) return
-c Option 86 supplies a separate filer's taxable benefits.
-      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) return
+      mst=int(d(2))
 c c(79) is the taxable part and c(78) taxable unemployment, which
 c counts in full here. 2020 takes up to $300 of gifts off AGI later.
       prov=agimd-c(79)-c(78)+d(82)+.5d0*ssa
@@ -125,7 +130,15 @@ c income may equal but not exceed.
       double precision function fagimd(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      fagimd=dnint(100d0*agimd(d,c,law)+1d-5)/100d0
+      cents=100d0*agimd(d,c,law)
+c Taxable benefits can put AGI exactly on a half cent. Removing
+c and replacing c(79) can leave that tie three floating-point
+c steps low (e.g. $78,150.005). Preserve real fractions from SE.
+      if(c(79).gt.0d0) then
+         half=aint(cents)+sign(.5d0,cents)
+         if(abs(cents-half).le.3*spacing(cents)) cents=half
+      endif
+      fagimd=dnint(cents)/100d0
       end
 
 c Steps of federal AGI above start. Option 88 counts part of a step

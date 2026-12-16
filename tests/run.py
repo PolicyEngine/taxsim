@@ -805,20 +805,28 @@ def check_ptc(exe, case):
 
 def check_eitc_duplicate_limits():
     # Ignore fixed-form comments, continuation markers and whitespace.
-    # In amaxa(1987:last,0:3,1:2), years vary fastest.
+    # In each (1987:last,0:3,1:2) table, years vary fastest.
     with open(os.path.join(ROOT, "src", "misc.for")) as f:
         source = "".join(line[6:72] for line in f if line.startswith(" "))
     source = "".join(source.lower().split())
-    data = source.partition("dataamaxa/")[2].partition("/")[0]
-    values = [float(x.replace("d", "e")) for x in data.split(",") if x]
-    years, remainder = divmod(len(values), 8)
-    if remainder or years < 2009 - 1987:
-        sys.exit("Unexpected EITC amaxa table size")
-    for status in (1, 2):
-        for year in range(1987, 2009):
-            i = ((status - 1) * 4 + 2) * years + year - 1987
-            if values[i] != values[i + years]:
-                sys.exit(f"EITC amaxa {year} status {status} differs for 2 and 3 children")
+    for name in ("amaxa", "crmaxa", "ymaxa"):
+        data = source.partition(f"data{name}/")[2].partition("/")[0]
+        values = []
+        for item in data.split(","):
+            # ymaxa begins each status with 7*0.d0.
+            count, _, value = item.rpartition("*")
+            values.extend([float(value.replace("d", "e"))] * int(count or 1))
+        years, remainder = divmod(len(values), 8)
+        if remainder or years < 2009 - 1987:
+            sys.exit(f"Unexpected EITC {name} table size")
+        for status in (1, 2):
+            for year in range(1987, 2009):
+                top = 1 if year <= 1990 else 2
+                i = ((status - 1) * 4 + top) * years + year - 1987
+                for children in range(top + 1, 4):
+                    if values[i] != values[i + (children - top) * years]:
+                        sys.exit(f"EITC {name} {year} status {status} differs "
+                                 f"for {top} and {children} children")
 
 
 def check_eitc_limits(exe, case):
@@ -829,10 +837,12 @@ def check_eitc_limits(exe, case):
     # 113-154: at the earned income amount, $1 more and $1,050,
     # use min(rate * wages, published maximum). At 7.65%, $1,050
     # distinguishes a double precision rate from a REAL literal.
-    # 155-216: at the published end and $1 more, the rounded maximum
+    # 155-204: at the published end and $1 more, the rounded maximum
     # can leave a residual. E.g. 1996: 323 - .0765 * (9500 - 5280)
     # = .17. Check the table limit itself via eiccr's option 30 dump
     # because the continuous federal calculation does not use it.
+    # 205-216: keep the 1991 zero-credit probes at $21,242 and $21,243.
+    # Rev. Proc. 91-46 §2 sets the table cutoff at $21,250.
     # 217: 2002 single, 376 - .0765 * (9001 - 6150) = 157.8985.
     # Before 2009 eiccr caps the count at two (one through 1990).
     # The 1991 and 1999 three-child cases therefore read the two-child
@@ -841,8 +851,11 @@ def check_eitc_limits(exe, case):
     first, last = 155, 216
     with open(case) as f:
         records = [r for r in csv.DictReader(f) if first <= int(r["taxsimid"]) <= last]
-    limits = {int(r["taxsimid"]): int(r["pwages"]) - (int(r["taxsimid"]) - first) % 2
-              for r in records}
+    limits = {}
+    for record in records:
+        row = int(record["taxsimid"])
+        limits[row] = (21250 if record["year"] == "1991"
+                       else int(record["pwages"]) - (row - first) % 2)
     if len(limits) != last - first + 1:
         sys.exit("Missing EITC completed phase-out cases")
     batch = io.StringIO()

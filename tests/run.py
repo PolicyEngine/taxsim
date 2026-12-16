@@ -869,6 +869,75 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_deduction_passes(exe):
+    # A negative ID traces the passes. With no state tax and one
+    # election (51=3), the federal result repeats on the second pass.
+    header = "taxsimid,year,state,mstat,page,pwages,opt1,opt1v,opt2,opt2v\n"
+    # Option 30 overrides 91 and skips the wage increase.
+    for options, count, calls in (
+        ("51,3,0,0", 2, 3),
+        ("51,3,91,3", 3, 3),
+        ("51,3,91,60", 60, 3),
+        ("30,1,91,60", 1, 2),
+    ):
+        batch = header + f"-1,2024,0,1,40,50000,{options}\n"
+        output = subprocess.check_output([exe], input=batch, text=True)
+        lines = output.splitlines()
+        passes = [int(line.split()[1]) for line in lines
+                  if line.lstrip().startswith("iteration ")]
+        if passes != list(range(1, count + 1)) * calls:
+            sys.exit(f"Expected {count} passes per calculation for:\n{batch}Got {passes}")
+        if num(next(csv.DictReader(lines[-2:])), "fiitax") != 4016:
+            sys.exit(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
+
+
+def check_deduction_limit(exe):
+    # Force Oklahoma's naive election (51=3). Repeat the ID around a
+    # fixed run to check that warnings are once per record, not per ID.
+    # California's records settle since #259 kept Schedule CA's cents.
+    # Minnesota's last bits affect srate rounding but should not warn.
+    batch = (
+        "taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,opt2,opt2v\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,91,21\n"
+        "5546,1992,37,2,40,40,100000,0,51,3,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,0,0\n"
+        "4,2020,5,1,40,0,250000,10269,0,0,91,21\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,0,0\n"
+        "5012,1992,24,1,40,0,250000,10100,0,0,91,21\n"
+        # The automatic trial cycles, but the settled itemized trial wins.
+        "5546,1992,37,2,40,40,100000,0,0,0,0,0\n"
+        "5546,1992,37,2,40,40,100000,0,51,2,91,60\n"
+        # Before #259, grid row 59331 cycled at both its base and its +$100
+        # trial, and its $250,000.31 twin's base cycled while the one-cent
+        # increase settled, which clipped that twin's state rate to -99.
+        # Both now settle at the same rates.
+        "59331,2019,5,1,40,0,250000,0,0,0,0,0\n"
+        "232,2019,5,1,40,0,250000.31,0,0,0,0,0\n"
+    )
+    result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
+    lines = result.stdout.splitlines()
+    output = rows(result.stdout)
+    warning = "TAXSIM warning: no convergence after 21 passes for record "
+    if (
+        len(lines) != 12
+        or set(output) != {"5546", "4", "5012", "59331", "232"}
+        or not (lines[1] == lines[2] == lines[3])
+        or lines[4] != lines[5]
+        or lines[6] != lines[7]
+        or lines[8] != lines[9]
+        # #266 corrects California's deduction order and moves srate to 9.54.
+        or any((num(output[i], "frate"), num(output[i], "srate")) != (35, 8.73)
+               for i in ("59331", "232"))
+        or result.stderr.splitlines() != [
+            warning + "1 taxsimid=5546. year=1992 state=37",
+            warning + "3 taxsimid=5546. year=1992 state=37",
+            warning + "8 taxsimid=5546. year=1992 state=37",
+        ]
+    ):
+        sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
     update = "--update" in sys.argv
@@ -886,6 +955,8 @@ def main():
         return
     check_credit_counts(exe)
     check_eitc(exe)
+    check_deduction_passes(exe)
+    check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
     check_eic_age_rates(exe)

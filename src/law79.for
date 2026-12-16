@@ -250,7 +250,7 @@ c     if(d(4).eq.-1) zbr = 0.
 c     if(d(4).eq.-2) deduc = 0.                                              
       deducp = deduc                                                            
       if (lawyr.le.1981) then                                                   
-        if (deduc.gt.zbr) then                                                  
+        if (deduc.gt.zbr.and.d(4).ne.-2) then
           cded = 1.                                                             
           excess = deduc-zbr                                                    
         else                                                                    

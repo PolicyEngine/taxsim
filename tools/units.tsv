@@ -73,7 +73,6 @@ iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
 eicagin	15in.for
-schein	15in.for
 intax	15in.for
 intax23	15in.for
 intax77	15in.for
@@ -281,9 +280,12 @@ crmarr124	misc.for
 crmax	misc.for
 dummy	misc.for
 dy	misc.for
+dyexsc	misc.for
 ealim	misc.for
 eblf	misc.for
+eiccopy	misc.for
 eiccr	misc.for
+eicearned	misc.for
 eicmagi	misc.for
 eicunder25	misc.for
 exem	misc.for

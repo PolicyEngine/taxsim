@@ -661,6 +661,46 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
+      double precision function eiccopy(d)
+c Professional income copied into d(79) by option 89 (taxsim.for).
+c Positive option 86 replaces Schedule E. Option 49 can remove
+c d(79) before law87 or law24 runs and restore it afterward.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255)
+      eiccopy=0d0
+      if(extnd(89).gt.0d0.and.extnd(86).le.0d0.and.
+     &   int(extnd(49)).ne.79) eiccopy=d(211)+d(212)
+      end
+
+      double precision function dyexsc(d,c)
+c DC and Indiana, IRC 32(i)(2)(E). Replace the positive Schedule E
+c term in federal investment income with the positive passive net.
+c Remove only active amounts that reached c(8), including losses.
+c Revisit this adjustment when federal issue #161 changes c(179).
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      passive=c(8)-eiccopy(d)
+      if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
+     &   passive=passive-d(213)
+      dyexsc=c(179)-max(0d0,c(8))+max(0d0,passive)
+      end
+
+      double precision function eicearned(d,c)
+c IRC 32(c)(2). Remove this workaround when #267 fixes c(37).
+c Option 49 may already have excluded taxable alimony in nlaw.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      eicearned=c(37)
+      if(int(extnd(49)).ne.21)
+     &   eicearned=max(0d0,c(37)-max(0d0,d(21)))
+      end
+
       double precision function exem(law)
       implicit double precision(a-h,o-z)
       parameter(last=2026)

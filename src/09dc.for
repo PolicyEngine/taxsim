@@ -516,14 +516,13 @@ c the federal minimum income requirements
       stat1 =max(0.0d0,statax-ycr)
 c New in 2000 + earned income credit                                            
       earncr = 0                                                                
-      earned = c(37)
 c D.C. Code 47-1806.04(f). The separate worksheet starts in
 c 2015 and uses the qualifying child count even if EIC is zero.
       if(in(law,2000,2014).or.
      &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         call dcchildless(d,c,law,sep,earned,crmaxd(law),
+         call dcchildless(d,c,law,sep,crmaxd(law),
      &        ymaxd(law),amaxd(law),dyd(law),earncr)
       endif
       stat2 = statax - earncr
@@ -539,28 +538,31 @@ c  Property tax credit is a refund
       statax = statax - pcred   
       return                                                                    
       end                                                                       
-      subroutine dcchildless(d,c,law,sep,earned,cap,start,
+      subroutine dcchildless(d,c,law,sep,cap,start,
      &                       finish,limit,earncr)
 c D-40 EITC worksheet for filers without a qualifying child.
       implicit none
       integer law,sep
-      double precision d(255),c(255),earncr,eicf,earned,
+      double precision d(255),c(255),earncr,eicf,earned,dyexsc,
+     & eicearned,
      & agimax,rate,cap,start,finish,limit,peak(2015:2025)
-c Section C line 2 gives the first earnings at the maximum.
-c In particular 2016 reaches $506 already at $6,580.
-      data peak/6580,6580,6660,6784,6915,7033,9817,7320,
-     &          7843,8261,8484/
+c DC Code 47-1806.04(f)(4) uses the federal earned income amount.
+c No qualifying child, 2015-25. Rev. Procs. 2014-61, 2015-53,
+c 2016-55, 2018-18, 2018-57, 2019-44, 2021-23, 2021-45,
+c 2022-38, 2023-34 and 2024-40, respectively.
+      data peak/6580,6610,6670,6780,6920,7030,9820,7320,
+     &          7840,8260,8490/
       earncr=0d0
 c Section A. Either spouse may meet the age test.
       if(d(105).gt.0.or.sep.eq.2) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) return
-c 47-1806.04(f)(1)(C) waives only the federal income limit, so the
-c federal investment test c(179) applies. The worksheet also stops
-c every Schedule E filer without a federal credit. The Code doesn't.
+c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
+c Filing Schedule E alone does not bar the credit.
 c Compare cents to ignore the .001 added to dividends.
-      if(anint(c(179)*100d0).gt.limit*100d0) return
+      if(anint(dyexsc(d,c)*100d0).gt.limit*100d0) return
 c Sections B and C. Apply the phaseout to the tentative credit.
+      earned=eicearned(d,c)
       agimax=anint(max(earned,c(2))*100d0)/100d0
       if(agimax.gt.finish) return
       rate=.0765d0
@@ -894,12 +896,11 @@ c if you are under 65 and not claimed as a dependent on another return,
 c you are eligible for pcred
                           
       if(d(9).lt.1.d0.and.d(105).gt.0.d0) pcred = 0.d0                    
-      earned = c(37)
 c D-40 lines 27d-e. A dependent parent is not an EIC child.
       if(numlt(19,d).gt.0) then
          earncr=reic(law)*c(59)
       else
-         call dcchildless(d,c,law,sep,earned,crmaxd(law),
+         call dcchildless(d,c,law,sep,crmaxd(law),
      &        ymaxd(law),amaxd(law),dyd(law),earncr)
       endif
       credno=chcrreg

@@ -1,0 +1,37 @@
+taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,scorp,otherprop,nonprop,rentpaid,intrec,pensions,pprofinc,idtl,opt1,opt1v,opt2,opt2v
+# DC Code 47-1806.04(f), IRC 32(i). An active loss leaves $12000
+# passive, above $11600, so $0. Active profit alone still pays $538.
+1,2024,9,0,1,30,0,0,0,10000,-400,12000,0,0,0,0,0,2,0,0,0,0
+2,2020,9,0,1,30,0,0,0,8000,4000,0,0,0,0,2000,0,2,0,0,0,0
+# Seed 47, return 2423. $10100 passive exceeds $10000, credit $0.
+2423,2021,9,0,1,70,0,0,0,15318,-1500,100,0,0,10000,0,0,2,0,0,0,0
+# Alimony alone earns $0. Option 49 removes it before c(37) in the
+# next case, leaving $4000 of wages at 7.65% for $306.
+3,2024,9,0,1,30,0,0,0,0,0,11600,10000,0,0,0,0,2,0,0,0,0
+4,2024,9,0,1,30,0,0,0,4000,0,0,10000,0,0,0,0,2,49,21,0,0
+# Rev. Proc. 2015-53. $6580 earns $503.37, $6610 reaches $506.
+5,2016,9,0,1,30,0,0,0,6580,0,100,0,0,0,10000,0,2,0,0,0,0
+6,2016,9,0,1,30,0,0,0,6610,0,100,0,0,0,10000,0,2,0,0,0,0
+# 49 drops scorp, leaving $12000 passive ($0). Positive 86 replaces
+# all Schedule E income including the active loss, leaving $632.
+7,2024,9,0,1,30,0,0,0,10000,4000,12000,0,0,0,0,0,2,49,213,0,0
+8,2024,9,0,1,30,0,0,0,10000,-12000,0,0,0,0,0,0,2,86,1,0,0
+# IN Worksheet 3. With option 89 or ordinary professional income,
+# $33576.11 plus 75% of $8000 gives $39576.11 and $37 either way.
+9,2021,0,18,1,30,0,1,8,18000,0,-8000,0,6000,0,18000,0,2,89,1,0,0
+10,2021,0,18,1,30,0,1,8,18000,0,-8000,0,0,0,18000,6000,2,0,0,0,0
+# 49 removes option 89's copy, leaving $18717.41 and $326.
+11,2021,0,18,2,30,30,1,18,15000,0,0,0,4000,0,0,0,2,89,1,49,79
+# Negative 86 keeps the $15 copy. $3650 investment qualifies for $326.
+12,2021,15,0,2,30,30,1,18,11000,0,0,0,0,3650,0,0,2,89,1,86,-1
+# Positive 86 replaces Schedule E. No copy or loss, $41576.11 pays $8.
+13,2021,0,18,1,30,0,1,8,18000,0,-8000,0,6000,0,18000,0,2,89,1,86,1
+# Off the maximum, option 89's $15 and $3985 copies would change
+# the table bands. $28645 gives $195 and $28703.47 gives $193.
+14,2021,15,0,2,30,30,1,18,24980,0,0,0,0,3650,0,0,2,89,1,0,0
+15,2021,0,18,2,30,30,1,18,25000,0,0,0,3985,0,0,0,2,89,1,0,0
+# Alimony alone pays $0 under both schedules. Only the $3000 of
+# wages counts in the last case, giving the one-child table's $93.
+16,2020,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
+17,2021,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
+18,2021,15,0,1,30,0,1,8,3000,4000,0,7000,0,0,0,0,2,0,0,0,0

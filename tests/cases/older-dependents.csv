@@ -68,8 +68,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 # Same worksheet for filers with no dependents, $459 then $0.
 154,2025,9,2,30,30,0,0,0,0,6000,2,0,0,0,0,0,11950
 155,2025,9,2,30,30,0,0,0,0,6000,2,0,0,0,0,0,11950.01
-# D-40 C line 2, pp. 14. Apply the printed plateau at $6580
-# ($506) and $6660 ($510). One dollar below gives $503.29/$509.41.
+# DC Code 47-1806.04(f)(4). Below the federal $6610 and $6670
+# amounts, 7.65% gives $503.29, $503.37, $509.41 and $509.49.
 156,2016,9,2,30,30,1,70,0,0,6579,2,0,0,0,0,0,0
 157,2016,9,2,30,30,1,70,0,0,6580,2,0,0,0,0,0,0
 158,2017,9,2,30,30,1,70,0,0,6659,2,0,0,0,0,0,0

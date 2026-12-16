@@ -21,25 +21,29 @@ Except for the historical Wisconsin rules below, DC, Indiana and Wisconsin use t
 
 [D.C. Code §47-1806.04(f)(1) and (4)](https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04) distinguishes claims with a qualifying child from those without one starting in 2015. The latter use the D-40 worksheet even if income exceeds the federal limit. The child branch keeps 40% of the federal EIC in 2015–21, 70% in 2022–24 and 100% in 2025. Both DC routines call the same childless worksheet, outside Schedule H. Section A lets either spouse meet the age test. TAXSIM's federal helper uses 25–64 except in 2021, when it uses 19 or older. In 2021 TAXSIM cannot identify specified students or exceptions for eligible homeless or former foster youth. Section C floors the credit at zero.
 
-The Code gives the childless credit to a filer "eligible for" the federal credit "without regard to" the federal income limit, so every other federal rule still applies, including the investment income limit. Use the federal amount, `c(179)`: interest, dividends, positive capital gains and positive net Schedule E income. The limit is **exceeded** only above the ceiling in the table. TAXSIM has no separate input for tax-exempt interest. The CSV maps `pensions` to `d(20)`, and the other pension slot `d(72)` has no CSV input. Neither is in `c(179)`, so neither may be subtracted from interest. Compare cents to disregard the $0.001 added to dividends.
+For the childless credit, §47-1806.04(f)(1)(C) disregards [IRC §32(a)(2)](https://www.law.cornell.edu/uscode/text/26/32#a_2) but keeps the [§32(i) investment limit](https://www.law.cornell.edu/uscode/text/26/32#i). From 2023, §47-1806.04(f)(1)(D) also provides exceptions to the citizenship or resident-alien and federal identification requirements, including for ITIN filers.
+
+D.C. and Indiana use `dyexsc` to adjust federal investment income (`c(179)`). It keeps interest, dividends and positive capital gains, and counts only positive net passive income from Schedule E. Active S corporation gains and losses and professional income copied by option 89 are excluded before taking that positive part ([#161](https://github.com/PolicyEngine/taxsim/issues/161)). For example, a $400 active loss leaves $12,000 of passive rent over the 2024 limit. Pensions affect AGI only. TAXSIM lacks a separate tax-exempt interest input and compares cents to disregard the $0.001 added to dividends. For earnings, `eicearned` removes taxable alimony from `c(37)` under [§32(c)(2)](https://www.law.cornell.edu/uscode/text/26/32#c_2) pending [#267](https://github.com/PolicyEngine/taxsim/issues/267).
 
 The D-40 worksheet differs. Its section A stops anyone without the federal credit who filed Schedule E at all (2024, p. 21, question 3f). Nothing in the Code does that, so TAXSIM follows the Code. For 2024, a single filer aged 30 with $20,000 of wages and $100 of rent gets $632 under the Code and nothing under the worksheet.
 
-| Year | Section A ceiling | Maximum | Earnings for maximum | Phaseout starts | Income limit |
+| Year | Section A ceiling | Maximum | Federal earned income amount | Phaseout starts | Income limit |
 |---|---:|---:|---:|---:|---:|
-| 2015 | 3,400 | 503 | 6,580 | 18,111 | 24,040 |
-| 2016 | 3,400 | 506 | 6,580 | 18,292 | 24,254 |
-| 2017 | 3,450 | 510 | 6,660 | 18,622 | 24,630 |
-| 2018 | 3,500 | 519 | 6,784 | 18,862 | 24,982 |
-| 2019 | 3,600 | 529 | 6,915 | 19,239 | 25,477 |
-| 2020 | 3,650 | 538 | 7,033 | 19,489 | 25,833 |
-| 2021 | 10,000 | 1,502 | 9,817 | 19,743 | 37,455 |
-| 2022 | 10,300 | 560 | 7,320 | 20,532 | 27,136 |
-| 2023 | 11,000 | 600 | 7,843 | 21,888 | 28,963 |
-| 2024 | 11,600 | 632 | 8,261 | 22,566 | 30,019 |
-| 2025 | 11,950 | 649 | 8,484 | 23,288 | 30,941 |
+| 2015 | 3,400 | 503 | [6,580](https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=9) | 18,111 | 24,040 |
+| 2016 | 3,400 | 506 | [6,610](https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10) | 18,292 | 24,254 |
+| 2017 | 3,450 | 510 | [6,670](https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=11) | 18,622 | 24,630 |
+| 2018 | 3,500 | 519 | [6,780](https://www.irs.gov/irb/2018-10_IRB) | 18,862 | 24,982 |
+| 2019 | 3,600 | 529 | [6,920](https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=12) | 19,239 | 25,477 |
+| 2020 | 3,650 | 538 | [7,030](https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10) | 19,489 | 25,833 |
+| 2021 | 10,000 | 1,502 | [9,820](https://www.irs.gov/pub/irs-drop/rp-21-23.pdf#page=4) | 19,743 | 37,455 |
+| 2022 | 10,300 | 560 | [7,320](https://www.irs.gov/pub/irs-drop/rp-21-45.pdf#page=10) | 20,532 | 27,136 |
+| 2023 | 11,000 | 600 | [7,840](https://www.irs.gov/pub/irs-drop/rp-22-38.pdf#page=10) | 21,888 | 28,963 |
+| 2024 | 11,600 | 632 | [8,260](https://www.irs.gov/pub/irs-drop/rp-23-34.pdf#page=9) | 22,566 | 30,019 |
+| 2025 | 11,950 | 649 | [8,490](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=9) | 23,288 | 30,941 |
 
-Use the printed earnings thresholds in section C, line 2. For example, the 2016 worksheet pays $506 at $6,580 even though 7.65% of $6,580 is $503.37. In 2025, $6,000 of earnings plus $11,950 of interest stays below the phaseout. The credit is 7.65% × $6,000 = $459. One cent more interest disqualifies the filer. In 2020, $5,000 of interest exceeds $3,650 even if there is also a $5,000 pension. The credit is zero.
+Section 47-1806.04(f)(4) adopts the federal earned income amount. The links in that column point to each year's Revenue Procedure. In 2016 the D-40 worksheet starts the $506 maximum at $6,580, below the federal $6,610. At $6,580 the credit is 7.65% × $6,580 = $503.37. In 2025, $6,000 of earnings plus $11,950 of interest stays below the phaseout and gives $459. One cent more interest disqualifies the filer. In 2020, $5,000 of interest exceeds $3,650 even with a $5,000 pension.
+
+**Inherited phaseout difference.** Section 47-1806.04(f)(1)(C)(ii) limits the credit to the maximum less the phaseout. TAXSIM subtracts the phaseout from the tentative credit, as on main. With $4,000 of wages, a $20,000 pension and $100 of rent in 2024, this gives $175.92 instead of $306.
 
 D-40 worksheets for filers without a qualifying child, sections A–C, are in [2015 pp. 12–14](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/48364_D-40%20BOOK%2011916.pdf#page=12), [2016 pp. 12–14](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2016%20D-40_40EZ%20Booklet.pdf#page=12), [2017 pp. 12–14](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2017%20FINAL%20D-40%20D-40EZ_BOOK%2010.31.17.pdf#page=12), [2018 pp. 14–16](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2018%20D-40%20D-40EZ%20Booklet_Optimized.pdf#page=14), [2019 pp. 12–14](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2019%20D-40_Booklet.pdf#page=12), [2020 pp. 22–24](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2020_D-40_Booklet_1.pdf#page=22), [2021 pp. 22–24](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=22), [2022 pp. 21–23](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_03022023a.pdf#page=21), [2023 pp. 21–23](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2023_D40_Book_Final_041124.pdf#page=21), [2024 pp. 21–23](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_062325.pdf#page=21), [2025 pp. 24–26](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=24). For 2021, $1,502 − 8.48% × ($20,000 − $19,743) gives $1,480.21. For the single filer TAXSIM uses $48 before credits and gives −$1,432.21. The [table on p. 91](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=91) gives $49, so the rounded return gives −$1,431.
 
@@ -88,6 +92,8 @@ The [2021 IT-40 instructions, pp. 30–31, 34–42](https://forms.in.gov/Downloa
 
 From 2011 through 2021, filers with losses take their income from Publication EIC, Worksheet 3. It adds back capital losses in full (line 3) and 75% of business losses (line 12). Schedule C stands alone (line 5). Rental real estate, partnerships and S corporations combine first (lines 7–10), so a gain in one offsets a loss in another. Trust, royalty and personal property losses come back in full (lines 13–16), but TAXSIM has no input for them. The [2011](https://forms.in.gov/Download.aspx?id=10188), [2020](https://forms.in.gov/Download.aspx?id=14818) and [2021](https://forms.in.gov/Download.aspx?id=15122) IT-40 instructions send them there, and the [2017](https://forms.in.gov/Download.aspx?id=13676), [2018](https://forms.in.gov/Download.aspx?id=14059) and [2021](https://forms.in.gov/Download.aspx?id=15174) publications print the 75% rule. `eicagin` in `15in.for` holds this rule. It treats `otherprop` as rental and partnership income, as [NBER defines it](https://web.archive.org/web/2024/https://taxsim.nber.org/taxsim35/), and combines it with `scorp`. With $18,000 of wages, an $18,000 pension and an $8,000 rental loss, AGI is $28,000, modified AGI is $34,000 and the 2021 one-child credit is $117. With $55,000 of wages and a $45,000 business loss, AGI is $10,000 and modified AGI is $43,750, over the 2021 one-child limit of $42,100.
 
+Indiana uses `eicearned` for 2011–21. It keeps the federal eligibility check. Option 89 copies professional income into Schedule E as well as Schedule C. For Worksheet 3, `eicagin` excludes the copy from both AGI and Schedule E losses. The federal AGI output still counts it twice. If option 49 removes that Schedule E entry or positive option 86 replaces Schedule E, there is no copy to remove. For the $8,000 rental loss above, adding $6,000 of professional income less a $423.89 self-employment deduction gives $33,576.11 of AGI and $39,576.11 of modified AGI. The 2021 one-child credit is $37.
+
 The 2021 table uses $50 bands. With $10,000 of wages and a dependent parent, use the $10,025 midpoint. The [pre-expansion parameters in Rev. Proc. 2020-45 §3.07](https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10) give 7.65% × ($7,100 − ($10,025 − $8,880)) = $455.56, rounded to $456. Nine percent rounds to $41, as on [p. 38](https://forms.in.gov/Download.aspx?id=15122#page=38). Two 22-year-old spouses fail the age test. Three qualifying children use the two-child column, 9% × (40% × $10,025) = $360.90, rounded to $361. Worksheet A uses the smaller amount if modified AGI also requires a lookup and subtracts 9% of federal AMT. The 2011–20 code retains its continuous approximation to each year’s table.
 
 ## Wisconsin
@@ -125,6 +131,8 @@ Each series starts with the reported parent household and the corresponding age-
 | 107–112 | DC 2022–25 maximum amounts, income over the 2025 limit, and one qualifying child plus a parent. |
 | 113–117 | DC spouses aged 24 and 30 in both orders, 18 and 30 in 2021, neither age eligible in 2024, then a pension-only zero credit. |
 | 118–159 | DC annual investment limits, pensions, returns with no dependents and the 2016–17 maximum thresholds. |
+| [Income cases](../tests/cases/dc-in-eic-income.csv) 1–8 and 2423 | DC active gains and losses, alimony, the 2016 federal threshold and options 49 and 86. |
+| Income cases 9–18 | IN professional income, losses, options 49, 86 and 89, two phaseout bands and alimony. |
 | 201–208 | MA 2024 pair, senior eligibility in 2000/01/02 and the deduction in 2018/19/20. |
 | 209–215 | MA ages 11+12 versus 11+65, 2021 and 2022 credits, 2022 cap, 2023 one and three qualifying dependents. |
 | 216–225 | MA ages 64/65/100, exclusions in 1985/1996/1997, separate filing, an unreported age, age-12 care expenses with and without a senior. |
@@ -175,7 +183,7 @@ Of 25,893 inputs with only 18-year-old dependents, 155 changed in Indiana in 202
 
 The full suite and zero-initialization check passed. At that point the PR added 216 expected rows. No existing row changed relative to main.
 
-## Verification in rounds 3 to 5
+## Verification in rounds 3 to 6
 
 The second review found three errors that round 2 had introduced or left in the rewritten formulas: Massachusetts split business income evenly between spouses, and Indiana counted active S corporation income as investment income and added back too little of business losses. Two scripts written from the forms, separate from the Fortran, check the fixes on random returns with wages, self-employment and other business income or losses:
 
@@ -188,7 +196,15 @@ Round 3 added rental losses back in full, and so did its comparison. The third r
 
 The Indiana check takes AGI, self-employment tax and federal eligibility from TAXSIM, so it doesn't test those. Both programs were also built with every local variable starting at zero, because some state routines read unset locals ([#153](https://github.com/PolicyEngine/taxsim/issues/153)). Across 45,492 returns, main `9bb9f60` and round 4 then differ only in D.C., Indiana, Massachusetts and Wisconsin. No Minnesota amount moves, and no federal rule changes. Federal tax does move for some itemizers, because the state tax they deduct is different: for 8 Massachusetts returns here, by $54.18 at most.
 
-Round 5 replaced the worksheet's Schedule E question in D.C. with the federal investment test. A separate calculation from the Code checks 12,000 random returns without a qualifying child, 2015–25: main matches 11,116 to the cent, round 4 11,384 and round 5 all 12,000. Round 5 also takes business income that option 89 copies into `otherprop` out of Indiana's investment and loss tests. [`in-dc-schedule-e.csv`](../tests/cases/in-dc-schedule-e.csv) has the cases.
+Round 5 removed the D-40 worksheet's blanket Schedule E restriction. Its comparison counted active S corporation income as investment income, used the worksheet's earnings thresholds and reduced the tentative credit during phaseout. Round 6 reran the same 12,000 D.C. childless returns for 2015–25 (seed 47). The statutory calculation excludes active income from the investment test, uses federal earnings thresholds and phases out the maximum. Matches within a cent follow.
+
+| D.C. comparison | Main `bf7140c` | Round 5 `e3faddc` | Round 6 |
+|---|---:|---:|---:|
+| Statutory calculation | 11,063 | 11,922 | 11,991 |
+| Round 5 calculation with only the investment test corrected | 11,064 | 11,934 | 11,997 |
+| Original round 5 calculation | 11,116 | 12,000 | 11,931 |
+
+All nine remaining statutory differences come from the inherited phaseout above. Compared with main, 933 credits moved closer, 11,067 tied and none moved farther away. The original comparison differs from round 6 on 66 returns with active gains or losses and three at $6,660 of earnings in 2017. See the [Schedule E cases](../tests/cases/in-dc-schedule-e.csv) and [income cases](../tests/cases/dc-in-eic-income.csv).
 
 Indiana's 2011–20 credit stays a continuous version of the printed table. It's usually within about $1, but a 2014 joint return with two children and $33,100 of wages gets $203.85 and the table gives $201, on main too.
 

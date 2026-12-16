@@ -126,8 +126,8 @@ c A rounded share cannot leave more than the eligible expenses.
          xitded=min(base,base-disallow+share*tax)
       endif
 
-c IT-196-I Worksheet 4 adds the full first reduction to the
-c phased second reduction of the amount after subtractions.
+c Tax Law 615(f). IT-196-I Worksheets 3 and 4 phase in two
+c successive 25% reductions of the amount after subtractions.
       if(agi.le.475000d0) then
          start=filing(mst,100000.,200000.,150000.,100000.)
          phase=max(0d0,min(1d0,(agi-start)/50000d0))
@@ -136,8 +136,7 @@ c phased second reduction of the amount after subtractions.
       else if(agi.le.525000d0) then
          phase=(agi-475000d0)/50000d0
          if(exact) phase=anint(10000d0*phase)/10000d0
-         rate=.25d0*phase
-         if(law.ge.2018) rate=rate+.25d0
+         rate=.25d0+.25d0*phase
       else
          rate=.5d0
       endif

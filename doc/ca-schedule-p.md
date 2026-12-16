@@ -2,13 +2,19 @@
 
 Both California routines use `catmt` with the **California law year**,
 filing status and alternative minimum taxable income (AMTI) before the
-separate-return adjustment. This matters when option 79 shifts state law.
+separate-return adjustment. Start with signed California AGI less
+deductions, even when regular taxable income is zero
+([Schedule P line 15](https://www.ftb.ca.gov/forms/2018/18-540P-instructions.html)).
+Use the original surviving spouse status for Schedule P even when
+TAXSIM assigns head of household for regular tax. The law year matters
+when option 79 shifts state law.
 The function returns tentative minimum tax (TMT) before credits.
 
 1. For a separate return, add 25% of AMTI above the line 21 threshold,
    capped at the separate exemption. A dash means no adjustment.
 2. Reduce the exemption by 25% of adjusted AMTI above the phase-out start,
-   stopping at zero. Multiply positive AMTI in excess of the remaining
+   stopping at zero. Apply the [child limit](#child-exemption-limit)
+   when applicable. Multiply positive AMTI in excess of the remaining
    exemption by the annual rate.
 3. Payable AMT is the positive excess of TMT over regular tax before
    credits. Use that same TMT for the credit limits below, including on
@@ -104,6 +110,68 @@ interpolated.
 [g]: https://www.govinfo.gov/content/pkg/USCODE-1994-title26/pdf/USCODE-1994-title26-chap1-subchapA-partVI.pdf#page=2
 [h]: https://www.leginfo.ca.gov/pub/97-98/bill/asm/ab_2751-2800/ab_2797_bill_19980820_chaptered.pdf#page=35
 
+## Child exemption limit
+
+[R&TC §17062(b)(1)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17062.)
+incorporates [IRC §59(j)](https://www.law.cornell.edu/uscode/text/26/59#j).
+[Public Law 105-34 §1201(b)](https://www.govinfo.gov/content/pkg/PLAW-105publ34/pdf/PLAW-105publ34.pdf)
+replaced the calculation involving the parent's minimum tax and unused
+exemption. [California conformity dates](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17024.5.)
+and [1998 Schedule P, page 1](https://eformrs.com/Forms98/States98/CA/CA540P.PDF)
+put the change in 1998. For **1987–97** the child-specific result is
+unverified. TAXSIM has no linked parent return for the
+[old §59(j) calculation][g] and retains the ordinary exemption.
+
+For a qualifying child, limit the exemption **after** the ordinary
+phase-out to earned income plus the amount below. Use the California
+law year, including for the age cutoff. [R&TC §17041(g)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.)
+uses [IRC §1(g)](https://www.law.cornell.edu/uscode/text/26/1#g).
+California used under 14 through 2009. [2010 chapter 14 §4](https://www.leginfo.ca.gov/pub/09-10/bill/sen/sb_0401-0450/sb_401_bill_20100412_chaptered.pdf#page=5)
+brought in the expanded ages in [Public Law 110-28 §8241](https://www.govinfo.gov/content/pkg/PLAW-110publ28/pdf/PLAW-110publ28.pdf#page=89).
+From 2010 the rule covers children under 18, age 18 if earnings
+do not exceed half of support, and full-time students aged 19–23
+meeting that same support test. A parent must be alive and the child
+must file separately from a spouse.
+
+TAXSIM applies the age cutoff to dependent filers (`mstat=8`,
+`d(105)`) using `page` (`d(205)`) and federal earnings (`c(37)`).
+It assumes a living parent and, where applicable, the support and
+student conditions. An omitted age is zero and passes the cutoff.
+The input cannot distinguish these circumstances or supply a separate
+measure of personal-service income for §59(j).
+
+The [FTB 3800 instructions](https://www.ftb.ca.gov/forms/2025/2025-3800-instructions.html)
+describe the age tests. [FTB 3800 lines 4–5](https://www.ftb.ca.gov/forms/2025/2025-3800.pdf)
+determine net unearned income. The AMT amounts appear in **Schedule P,
+line 22, exemption worksheet line 7**. Lines 8–10 add earnings and
+apply the limit. The annual Schedule P instructions linked
+[above](#annual-parameters) give each California figure. Additional
+links below identify corresponding federal Revenue Procedures where
+the amounts agree.
+
+| Year | Amount | Source | Year | Amount | Source |
+|---|---:|---|---|---:|---|
+| 1998 | 5,000 | [CA P](https://eformrs.com/Forms98/States98/CA/CA540P.PDF#page=4) | 2012 | 6,950 | [RP 2011-52](https://www.irs.gov/pub/irs-drop/rp-11-52.pdf#page=12) |
+| 1999 | 5,100 | [RP 1998-61](https://www.irs.gov/pub/irs-drop/rp-98-61.pdf#page=12) | 2013 | 7,150 | [RP 2012-41](https://www.irs.gov/pub/irs-irbs/irb12-45.pdf#page=12) |
+| 2000 | 5,200 | [RP 1999-42](https://www.irs.gov/pub/irs-drop/rp-99-42.pdf#page=7) | 2014 | 7,250 | [RP 2013-35](https://www.irs.gov/pub/irs-drop/rp-13-35.pdf#page=12) |
+| 2001 | 5,350 | [RP 2001-13](https://www.irs.gov/pub/irs-drop/rp-01-13.pdf#page=8) | 2015 | 7,400 | [RP 2014-61](https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=12) |
+| 2002 | 5,500 | [RP 2001-59](https://www.irs.gov/pub/irs-drop/rp-01-59.pdf#page=7) | 2016 | 7,400 | [RP 2015-53](https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=13) |
+| 2003 | 5,500 | [CA P](https://eformrs.com/Forms03/States03/CA/CA540P.PDF#page=6) | 2017 | 7,500 | [RP 2016-55](https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=14) |
+| 2004 | 5,750 | [RP 2003-85](https://www.irs.gov/pub/irs-drop/rp-03-85.pdf#page=8) | 2018 | 7,600 | [RP 2018-18](https://www.irs.gov/pub/irs-irbs/irb18-10.pdf#page=13) |
+| 2005 | 5,850 | [RP 2004-71](https://www.irs.gov/pub/irs-drop/rp-04-71.pdf#page=8) | 2019 | 7,750 | [RP 2018-57](https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=15) |
+| 2006 | 6,050 | [RP 2005-70](https://www.irs.gov/pub/irs-drop/rp-05-70.pdf#page=9) | 2020 | 7,950 | [CA P](https://www.ftb.ca.gov/forms/2020/2020-540p-instructions.html) |
+| 2007 | 6,300 | [RP 2006-53](https://www.irs.gov/pub/irs-drop/rp-06-53.pdf#page=11) | 2021 | 7,850 | [CA P](https://www.ftb.ca.gov/forms/2021/2021-540-p-instructions.html) |
+| 2008 | 6,400 | [RP 2007-66](https://www.irs.gov/pub/irs-drop/rp-07-66.pdf#page=10) | 2022 | 8,300 | [CA P](https://www.ftb.ca.gov/forms/2022/2022-540-p-instructions.html) |
+| 2009 | 6,700 | [RP 2008-66](https://www.irs.gov/pub/irs-drop/rp-08-66.pdf#page=11) | 2023 | 8,950 | [CA P](https://www.ftb.ca.gov/forms/2023/2023-540-p-instructions.html) |
+| 2010 | 6,700 | [RP 2009-50](https://www.irs.gov/pub/irs-drop/rp-09-50.pdf#page=13) | 2024 | 9,450 | [CA P](https://www.ftb.ca.gov/forms/2024/2024-540-p-instructions.html) |
+| 2011 | 6,800 | [RP 2010-40](https://www.irs.gov/pub/irs-drop/rp-10-40.pdf#page=6) | 2025 | 9,750 | [CA P](https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html) |
+
+For 2003 use the $5,500 printed by California. The
+[California booklet](https://eformrs.com/Forms03/States03/CA/CA540.PDF#page=22)
+also gives $5,500, while [federal RP 2002-70 §3.08](https://www.irs.gov/pub/irs-drop/rp-02-70.pdf#page=10)
+gives $5,600. The 2020–25 amounts likewise follow California's own
+worksheets, including the decline from $7,950 to $7,850 in 2021.
+
 ## Business income on line 17
 
 [1996 chapter 954 §14][e] added R&TC §17062(b)(4).
@@ -190,16 +258,17 @@ See the contemporaneous Forms 6251 for
 [1990](https://www.irs.gov/pub/irs-prior/f6251--1990.pdf), and
 [California's historical renter credit table](https://www.ftb.ca.gov/forms/2016/16_540xins.pdf#page=4).
 
-The pre-1996 calculation still adds the loss and the standard deduction
-to taxable income floored at zero. Applying 7% in place of 8.5% changes
-only the following existing rows of `tests/expected/ca-schedule-p.csv`
-relative to `352209a`. Values are **AMT / net state tax**. The model
-continues to report $60 in `v40` on all six returns. The amounts below
-test the rate change under the legacy loss treatment.
+The pre-1996 calculation still adds back the loss. Signed income on
+line 15 now cancels the standard deduction. The model therefore taxes
+$80,000 less $30,000 at 7% or 8.5%, then subtracts the $60 credit.
+The regression checks retain these modeled amounts pending #270.
+Each pair below is **AMT / net state tax**.
 
-| ID | Year | Main (`9bb9f60`) and `352209a` | Revised | Form under the assumptions above |
-|---|---|---:|---:|---:|
-| 8 | 1987 | 4,409.80 / 4,349.80 | 3,631.60 / 3,571.60 | 0 / −60 |
-| 9 | 1988 | 4,419.66 / 4,359.66 | 3,639.72 / 3,579.72 | 0 / −60 |
-| 10 | 1989 | 4,425.95 / 4,365.95 | 3,644.90 / 3,584.90 | 0 / −60 |
-| 11 | 1990 | 4,434.37 / 4,374.37 | 3,651.83 / 3,591.83 | 0 / −60 |
+| ID | Year | Main | Before signed income | Signed income | Form under these assumptions |
+|---|---|---:|---:|---:|---:|
+| 8 | 1987 | 4,409.80 / 4,349.80 | 3,631.60 / 3,571.60 | 3,500 / 3,440 | 0 / −60 |
+| 9 | 1988 | 4,419.66 / 4,359.66 | 3,639.72 / 3,579.72 | 3,500 / 3,440 | 0 / −60 |
+| 10 | 1989 | 4,425.95 / 4,365.95 | 3,644.90 / 3,584.90 | 3,500 / 3,440 | 0 / −60 |
+| 11 | 1990 | 4,434.37 / 4,374.37 | 3,651.83 / 3,591.83 | 3,500 / 3,440 | 0 / −60 |
+| 12 | 1991 | 4,442.27 / 4,382.27 | 4,442.27 / 4,382.27 | 4,250 / 4,190 | 0 / −60 |
+| 13 | 1992 | 4,449.16 / 4,389.16 | 4,449.16 / 4,389.16 | 4,250 / 4,190 | 0 / −60 |

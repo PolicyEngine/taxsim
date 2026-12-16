@@ -26,6 +26,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      & amax17(0:3,2017:last)                                                    
       logical in,overlim,eicok
       integer sep,hoh                                                           
+      common/xcom/x(55)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -629,13 +630,16 @@ c           addprf = stded-unused
            addprf = stded                                                       
         endif            
         totprf = addprf + d(81) - d(116)                                  
-        alminy=totprf+taxinc+max(0d0,-d(21))
+c Schedule P line 15 keeps AGI less deductions even if negative.
+        alminy=totprf+(agi-deduc)+max(0d0,-d(21))
         if(law.ge.1996) then
            alminy=alminy-cabusiness(d,c)
         else
            alminy=alminy+max(0d0,-d(17))+max(0d0,-c(8))
         endif
-        tmt=catmt(law,mst,alminy)
+c Restore surviving spouse status lost in the HOH conversion.
+        tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
+     &            cachildex(law,d,c))
         amt=max(0d0,tmt-taxbc)
       endif
 c R&TC 17039(c), 17054. 1989 ch. 1352 removed the exception
@@ -955,8 +959,26 @@ c Option 89 also puts the primary amounts in otherprop.
      &                  +sche-.5d0*c(175)-c(14))
       end
 
+c IRC 59(j), Schedule P line 22 worksheet, lines 7-10.
+c Use dependent status as a proxy for the parent, support and
+c student tests. Before 1998 the calculation needed parent data.
+      double precision function cachildex(law,d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      integer extra(1998:2025)
+      data extra /
+     & 5000,5100,5200,5350,5500,5500,5750,5850, ! 1998-2005
+     & 6050,6300,6400,6700,6700,6800,6950,7150, ! 2006-2013
+     & 7250,7400,7400,7500,7600,7750,7950,7850, ! 2014-2021
+     & 8300,8950,9450,9750/                     ! 2022-2025
+      cachildex=huge(0d0)
+      if(law.lt.1998.or.d(105).eq.0d0) return
+      if(d(205).ge.merge(14,24,law.lt.2010)) return
+      cachildex=max(0d0,c(37))+extra(law)
+      end
+
 c Schedule P lines 21-24. See doc/ca-schedule-p.md for sources.
-      double precision function catmt(law,mst,amti)
+      double precision function catmt(law,mst,amti,childcap)
       implicit double precision(a-h,o-z)
       integer p(8,1987:2025)
 c Exemptions and phase-out starts in single/HOH, joint/surviving
@@ -1009,6 +1031,7 @@ c (0 if inapplicable) and tax rate in basis points.
       if(i.eq.3.and.p(7,law).gt.0)
      &   base=base+min(excl,.25d0*max(0d0,amti-p(7,law)))
       allowed=max(0d0,excl-.25d0*max(0d0,base-phase))
+      allowed=min(allowed,childcap)
       catmt=(p(8,law)/10000d0)*max(0d0,base-allowed)
       end
 
@@ -1049,6 +1072,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      & amax17(0:3,2021:last)                                                    
       logical in
       integer sep,hoh                                                           
+      common/xcom/x(55)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1143,8 +1167,9 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4  10756, 1.0d0,  25499, 2.0d0,  40245, 4.0d0,  
      4  55866, 6.0d0,  70606, 8.0d0, 360659, 9.3d0,
      4 432787,10.3d0, 721314,11.3d0,   1d20,12.3d0,                               
+c 2025 Form 540 Schedule X. look doubles the brackets for Y.
      5  11079, 1.0d0,  26264, 2.0d0,  41452, 4.0d0,  
-     5  57542, 6.0d0,  72724, 8.0d0, 371749, 9.3d0,
+     5  57542, 6.0d0,  72724, 8.0d0, 371479, 9.3d0,
      5 445771,10.3d0, 742953,11.3d0,   1d20,12.3d0/                               
  
       data tabh/    
@@ -1160,8 +1185,9 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4  21527, 1.0d0,  51000, 2.0d0,  65744, 4.0d0,
      4  81364, 6.0d0,  96107, 8.0d0, 490493, 9.3d0,
      4 588593,10.3d0, 980987,11.3d0,   1d20,12.3d0,                               
+c 2025 Form 540 Schedule Z.
      5  22173, 1.0d0,  52530, 2.0d0,  67716, 4.0d0,
-     5  83805, 6.0d0,  98990, 8.0d0, 505209, 9.3d0,
+     5  83805, 6.0d0,  98990, 8.0d0, 505208, 9.3d0,
      5 606251,10.3d0,1010417,11.3d0,   1d20,12.3d0/
 
                                                                            
@@ -1326,10 +1352,12 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
           addprf = stded                                                       
       endif            
       totprf = addprf + d(81) - d(116)                                  
-c Schedule P Part I lines 17 and 18. Exclude business income and
-c reverse the itemized deduction limitation.
-      alminy=totprf+taxinc+max(0d0,-d(21))-cabusiness(d,c)-reduce
-      tmt=catmt(law,mst,alminy)
+c Schedule P lines 15, 17 and 18. Keep negative income, exclude
+c business income and reverse the itemized deduction limitation.
+      alminy=totprf+(agi-deduc)+max(0d0,-d(21))-cabusiness(d,c)-reduce
+c Restore surviving spouse status lost in the HOH conversion.
+      tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
+     &          cachildex(law,d,c))
       amt=max(0d0,tmt-taxbc)
 c Schedule P Part III lines 1-3 and A1 line 5, before Section B
 c rent. TMT limits care even if no AMT is due (R&TC 17039).

@@ -826,13 +826,32 @@ def check_ca_schedule_p(results):
         "62": check(105, 122, 20),
         "63": check(29349, 51),
         "64": check(30748, 52),
+        # Signed Schedule P income, dependent cap and surviving spouse.
+        "65": check(31595.34, samt=31595.34, srate=0, v36=0),
+        "66": check(6317.50, samt=6317.50, staxbc=0),
+        # Continuous HOH regular tax = .02 * 10000 - .01 * 9817.
+        "67": check(4200, staxbc=101.83, samt=4098.17),
+        "68": check(0, samt=0),
+        # 2025 X, Y and Z. The wage increment in 69-70 also reduces
+        # deductions by 6%, so the CSV prints 10.918% as 10.92%.
+        "69": check(30995.34, v41=10.30, srate=10.92),
+        "70": check(30995.34, v41=10.30, srate=10.92),
+        "71": check(66672.26, v41=10.30),
+        "72": check(49982.86, v41=10.30),
+        # Child exemption starts in 1998. The age rule expands
+        # in 2010. Earnings increase both AMTI and the cap in 76.
+        "73": check(2450, samt=2450),
+        "74": check(0, samt=0),
+        "75": check(2414.25, samt=2414.25),
+        "76": check(2250.50, samt=2250.50),
+        "77": check(0, samt=0),
     }
-    # Historical renter regression. TAXSIM still adds the loss and
-    # standard deduction to zero taxable income. These modeled taxes
-    # are 7% (8.5% from 1991) of $50,000 plus the deduction, less $60.
-    rent_tax = (3571.60, 3579.72, 3584.90, 3591.83, 4382.27, 4389.16)
-    for row, tax in enumerate(rent_tax, 8):
-        checks[str(row)] = check(tax, 60, staxbc=0)
+    # The historical loss addback (#270) remains. Signed line 15
+    # cancels the standard deduction, leaving $80,000 of modeled
+    # AMTI. The form would give a $60 refund on an ordinary loss.
+    for row in range(8, 14):
+        tmt = 3500 if row < 12 else 4250  # 7% or 8.5% of $50,000
+        checks[str(row)] = check(tmt - 60, 60, staxbc=0, samt=tmt)
     for row in range(40, 48):
         checks[str(row)] = check(13387.89, 236)
         checks[str(row + 8)] = check(11337.31, 306)

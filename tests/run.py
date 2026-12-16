@@ -5,9 +5,8 @@ Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
        Add --inputs-only to run just the input and report checks.
 
 For each tests/cases/<name>.csv it:
-  1. compares the output with tests/expected/<name>.csv (the snapshot of the
-     current build). Any change in any column fails the run, so an edit cannot
-     change results without the change being visible.
+  1. compares the output with tests/expected/<name>.csv or its whole-case
+     .sha256 snapshot. Any change in any data column fails the run.
   2. reports how many rows agree with PolicyEngine (tests/pe/<name>.csv) on
      fiitax and siitax within $1. This is the scoreboard for fixes; it never
      fails the run, because PolicyEngine is a comparison, not ground truth.
@@ -15,7 +14,7 @@ For each tests/cases/<name>.csv it:
 After an intended change, refresh the snapshot with --update and commit the
 new tests/expected files together with the source change.
 """
-import csv, glob, io, os, subprocess, sys
+import csv, glob, hashlib, io, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -310,6 +309,13 @@ def check_actc_payroll(exe):
 def rows(text):
     lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
     return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
+
+
+def snapshot_digest(records):
+    # Compare the same fields as CSV snapshots, excluding the build stamp.
+    data = {t: {k: v for k, v in row.items() if not k.startswith("cd20")}
+            for t, row in records.items()}
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
 def num(r, k):
@@ -969,15 +975,25 @@ def main():
             check_ptc(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
         exp_path = os.path.join(ROOT, "tests", "expected", name)
-        if update:
-            open(exp_path, "w").write(out)
-        new, old = rows(out), rows(open(exp_path).read())
-        for t in sorted(set(new) | set(old), key=lambda x: int(x)):
-            a, b = old.get(t, {}), new.get(t, {})
-            diff = [k for k in set(a) | set(b) if not k.startswith("cd20") and a.get(k) != b.get(k)]
-            if diff:
-                changed.append(f"{name} row {t}: " + ", ".join(
-                    f"{k} {a.get(k)} -> {b.get(k)}" for k in sorted(diff)))
+        new = rows(out)
+        digest_path = exp_path + ".sha256"
+        if os.path.exists(digest_path):
+            # Keep one digest for a batch containing census households.
+            digest = snapshot_digest(new)
+            if update:
+                open(digest_path, "w").write(digest + "\n")
+            if digest != open(digest_path).read().strip():
+                changed.append(f"{name}: output SHA-256 changed to {digest}")
+        else:
+            if update:
+                open(exp_path, "w").write(out)
+            old = rows(open(exp_path).read())
+            for t in sorted(set(new) | set(old), key=lambda x: int(x)):
+                a, b = old.get(t, {}), new.get(t, {})
+                diff = [k for k in set(a) | set(b) if not k.startswith("cd20") and a.get(k) != b.get(k)]
+                if diff:
+                    changed.append(f"{name} row {t}: " + ", ".join(
+                        f"{k} {a.get(k)} -> {b.get(k)}" for k in sorted(diff)))
         pe_path = os.path.join(ROOT, "tests", "pe", name)
         if os.path.exists(pe_path):
             pe = rows(open(pe_path).read())

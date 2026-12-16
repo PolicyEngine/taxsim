@@ -6,7 +6,7 @@ tables below, **law** means the amount for the indicated field from
 the [deduction charts](me-deductions.md), [rate schedules](me-rates.md)
 or [worksheets](me-credits.md). Comparisons distinguish the tax before
 credits (`staxbc`) from the final tax (`siitax`). Full outputs, including
-the federal election, are in [tests/expected](expected/).
+the federal election, are in [tests/expected](../../tests/expected/).
 
 ## Standard deduction and itemization
 

@@ -189,9 +189,6 @@ c  Marital status and sepret
         exema  = exem(lawyr)                                                    
         zbrmia = zbrmin(lawyr)                                                  
         zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind               
-c if you paid real estate taxes in 2008 or in 2009                              
-       if(lawyr.eq.2008.or.lawyr.eq.2009)                                       
-     &  zbr = zbr + min(d(51),d(7)*500.)                                  
 c 2009 and 2010 additional Motor Vehicle Tax paid                               
        if((lawyr.ge.2009.and.lawyr.le.2010).and.d(55).gt.0)                  
      &  zbr = zbr + d(55)   
@@ -275,7 +272,8 @@ c (Form 1040 Schedule 1 lines 3 and 5)
       busallow=businc
       busdis=0
       if(lawyr.ge.2021) then
-         buslim=buslima(lawyr)*d(7)  
+c IRC 461(l)(3)(A)(ii)(II) doubles the threshold on joint returns.
+         buslim=buslima(lawyr)*max(1d0,d(7))
          if(businc.lt.-buslim) then
             buslos=-businc
             busallow=-min(buslim,buslos)
@@ -312,7 +310,8 @@ c  Keoughs & ira
 c  next 2 c lines is for heritage                                               
       retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
      & .15*max(d(145)-d(114),0.0d0)                                       
-      kghmax = 30000.*d(7)                                                   
+c IRC 404 and 415(c) apply per participant, including dependents.
+      kghmax = 30000.d0*max(1d0,d(7))
       keogh = min(retlim,kghmax,d(28))                                       
       if(extnd(86).gt.0.0d0)  keogh = d(28)                                  
       ira = 0.                                                                  
@@ -659,6 +658,13 @@ c   Zero bracket amount, includes calculations for dependent returns
       if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
       if(lawyr.ge.2022) earnkd = earnkd+400. 
       if (d(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+c 2008 Form 1040 worksheet and 2009 Schedule L, lines 7-9.
+c Add real estate tax after limiting the basic standard deduction.
+      realtax = 0d0
+      if(lawyr.eq.2008.or.lawyr.eq.2009) then
+         realtax = min(d(51),500d0*max(1d0,d(7)))
+         zbr = zbr + realtax
+      endif
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -681,8 +687,8 @@ c  Itemized Deductions
       endif                                                                     
       zbr = max(0.0d0,zbr+extnd(75))
       cas = 0.d0                                                                
-c 2021 take up to $300 ($600 for joint) cash contributions if stded             
-      if(lawyr.eq.2021) cas = min(300.d0*d(7),d(58))                      
+c 2021 Form 1040 line 12b, IRC 170(p), $300 ($600 joint).
+      if(lawyr.eq.2021) cas = min(300d0*max(1d0,d(7)),d(58))
       if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
          cded = 1.                                                              
          yad = yad-deduc+zbr+cas                                                
@@ -695,7 +701,7 @@ c Always take deductions as max(item,zbr+cas) if d(4)=-3
          else                                                                   
            cded = 0.                                                            
          endif                                                                  
-         yad = agi-ded+zbr+cas                                                  
+         yad = agi-ded+zbr
       else                                                                      
          deduc = 0.                                                             
          yad = yad-cas                                                          
@@ -806,10 +812,13 @@ c taxable income
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))             
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))             
+           taxin1 = agi-max(deduc,
+     &                 min(zbr,max(depstd,earned+300.)+realtax))
         elseif(in(lawyr,2013,2021)) then
            depstd = dstdea                                                      
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
+c Form 1040 line 12c adds line 12b only for nonitemizers.
+           if(cded.eq.0) taxin1 = taxin1-cas
 c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
         elseif(lawyr.ge.2022) then
            depstd = dstdea                                                      
@@ -1615,6 +1624,9 @@ c dependents other than qualifying children
             odcred=0
          endif
          precrd=precrd+odcred
+c For the 2022-23 Schedule 8812 calculation below, a dependent
+c cannot claim dependents for either credit (IRC 152(b)(1), 24).
+         if(lawyr.ge.2022.and.d(105).gt.0) precrd=0d0
          if(lawyr.eq.2021) then                                               
 c 2021 Biden's American Rescue Plan Act                                         
 c d(210) - number of children under 6 y.o.                                   
@@ -1674,8 +1686,9 @@ c in 2011-2012. tfica includes the full SE tax.
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
-c Schedule 8812 line 10: next multiple of $1,000 (ceil, form rounding)
-            excess200K=max(0d0,1000*ceil((agi-200000*d(7)-.01)/1000))
+c Schedule 8812 lines 9-10. Only joint returns double $200,000.
+            excess200K=max(0d0,1000*ceil(
+     &                 (agi-200000d0*max(1d0,d(7))-.01)/1000))
             ctcred=max(0d0,precrd-.05d0*excess200K)
             chcred=ctcred
 c Lines 13-14: only tax limits the nonrefundable credit (avail, below).

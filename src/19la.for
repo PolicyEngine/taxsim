@@ -478,7 +478,8 @@ c extnd(86) : use d(142) instead of schede
 
 c Form 461 Limitation on business losses
       businc=d(17)+d(21)+schede
-      buslim=buslima(lawyr)*d(7)
+c IRC 461(l)(3)(A)(ii)(II) doubles the threshold on joint returns.
+      buslim=buslima(lawyr)*max(1d0,d(7))
       if(businc.lt.-buslim) then 
          buslos=-businc
          busallow=min(buslim,buslos)
@@ -510,7 +511,8 @@ c all business losses (each Schedule C and Schedule E item), as law87
 c  Keoughs & ira                                                                
       retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
      & .15*max(d(145)-d(114),0.0d0)                                       
-      kghmax = 30000.*d(7)                                                   
+c IRC 404 and 415(c) apply per participant, including dependents.
+      kghmax = 30000.d0*max(1d0,d(7))
       keogh = min(retlim,kghmax,d(28))                                       
       if(extnd(86).gt.0.0d0)  keogh = d(28)                                  
       ira = 0.     
@@ -622,9 +624,9 @@ c for the Social Security benefits worksheet under section 86.
       dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab                               
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
-c Enhanced Deduction for Seniors
+c Schedule 1-A, Part V, line 32 ($75,000 or $150,000 joint).
       if(lawyr.ge.2025) then
-          excess=twn(agix-75000*d(7),0d0,100000d0)
+          excess=twn(agix-75000d0*max(1d0,d(7)),0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
           if(sepret.eq.2.and.d(8).gt.0) addsen=0
@@ -1141,11 +1143,16 @@ c Form 8812
       x1=agi
       x3=x1
       x4=ideps
+      x7=500*(d(8)-x4)
+c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
+      if(d(105).gt.0) then
+         x4=0
+         x7=0
+      endif
       x5=x4*chcmax
       precrd=x5
-      x7=500*(d(8)-x4)
       x8=x5+x7
-      x9=int(d(7)*200000)
+      x9=200000d0*max(1d0,d(7))
       cphase=x9
       steps=max(0d0,ceil((x3-x9-.001)/1000))
       x10=steps*1000

@@ -1,4 +1,7 @@
-# Random comparison against 9bb9f6060bba
+# First-round random comparison against 9bb9f6060bba
+
+These historical results describe the first round. For the current
+counts and both baselines, see [round 2](me-round-2.md#random-comparisons).
 
 **11,270 of 24,500 Maine returns changed state income tax** under
 TAXSIM's default settings. Tax increased on 10,703 and decreased on 567.

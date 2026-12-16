@@ -11,7 +11,7 @@ at `9bb9f60`. The IDs refer to `me-standard-deduction.csv`.
 |---|---|
 | 1981, 145 | [PL 1981 c. 463, C §2](https://lldc.mainelegislature.org/Open/Laws/1981/1981_PL_c463.pdf#page=30) adds back the federal interest and dividend exclusion but preserves up to $100 of dividends per individual. IDs 188–189 each have $20,000 wages + $500 dividends − $100 = $20,400 Maine AGI. |
 | 1987, 559 | [PL 1987 c. 504 §§11–12, 15](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c504.pdf#page=5) grants $9 per allowable exemption, limited to tax due. A dependent cannot check [federal Form 1040 box 6a](https://www.irs.gov/pub/irs-prior/f1040--1987.pdf). Maine allows separate age and blindness exemptions. Keep $0/$9 at age 40 and $9/$18 at age 66 for dependent/single (IDs 190–193). |
-| 1997–2002, 383 | Maine's modeled low-income credit for taxable income up to $2,000 excludes people claimed as dependents under [PL 1997 c. 557, E §1(2)](https://lldc.mainelegislature.org/Open/Laws/1997/1997_PL_c557.pdf#page=9). Thus $1,900 taxable on `me-dependent-pension` ID 3 incurs $38. |
+| 1997–2012, 383 | Maine's modeled low-income credit for taxable income up to $2,000 excludes people claimed as dependents under [PL 1997 c. 557, E §1(2)](https://lldc.mainelegislature.org/Open/Laws/1997/1997_PL_c557.pdf#page=9). Thus $1,900 taxable on `me-dependent-pension` ID 3 incurs $38. See the [credit window and exceptions](me-round-2.md#low-income-credit). |
 | 2018–25, 418, 842 | [36 M.R.S. §5219-SS](https://legislature.maine.gov/statutes/36/title36sec5219-SS.html) requires federal child or other dependent credit eligibility. [IRC §152(b)(1)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partV-sec152.pdf) leaves an actual dependent with no dependents of their own. The credit is zero before phaseout, even if the input supplies a child. IDs 194–199 pair each such input with an adult whom TAXSIM classifies as head of household. The adult amounts are $300 in 2021 and 2024 and [$610 for a five-year-old in 2025][instructions]. |
 | 2021–22, 607, 610, 947 | [PL 2021 c. 635, L §3](https://lldc.mainelegislature.org/Open/Laws/2021/2021_PL_c635.pdf#page=91) excludes anyone claimable as a dependent for 2021 from the $850 payment in 2022. IDs 200–203 cover both timing options. Keep the existing eligibility check. |
 | 2025, 959 | [PL 2025 c. 650, T §1](https://lldc.mainelegislature.org/Open/Laws/2025/2025_PL_c650.pdf#page=84) applies the same restriction to the $300 payment in 2026 based on 2025 returns. IDs 204–205 use option 27 to report it in 2025. Joint payments remain with [#237](https://github.com/PolicyEngine/taxsim/issues/237). |
@@ -75,17 +75,17 @@ Calculations retain cents and round only the displayed results.
 
 | ID | Pension | Phaseout | v32 (patched agrees with law) | v36 | Law v36 | siitax | Law tax |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 209 | 125,000 | 0% | 76,784 → 76,784 | 54,634 → 55,034 | 55,034 | 3,433.20 → 3,460.20 | 3,459.80 |
-| 210 | 150,000 | 50% | 113,838 → 125,892 | 94,824.73 → 109,872.87 | 109,872.76 | 6,271.38 → 7,347.32 | 7,347.23 |
-| 211 | 160,000 | 70% | 128,659.60 → 145,535.20 | 113,005.89 → 133,863.77 | 133,863.66 | 7,571.33 → 9,062.67 | 9,062.58 |
-| 212 | 175,000 | 100% | 150,892 → 175,000 | 140,277.63 → 169,850 | 169,850 | 9,521.26 → 11,635.69 | 11,635.60 |
-| 213 | 200,000 | 100% | 187,946 → 200,000 | 182,796 → 194,850 | 194,850 | 12,561.33 → 13,423.19 | 13,423.10 |
+| 209 | 125,000 | 0% | 76,784 → 76,784 | 54,634 → 55,034 | 55,034 | 3,433.20 → 3,459.80 | 3,459.80 |
+| 210 | 150,000 | 50% | 113,838 → 125,892 | 94,824.73 → 109,872.87 | 109,872.76 | 6,271.38 → 7,347.24 | 7,347.23 |
+| 211 | 160,000 | 70% | 128,659.60 → 145,535.20 | 113,005.89 → 133,863.77 | 133,863.66 | 7,571.33 → 9,062.58 | 9,062.58 |
+| 212 | 175,000 | 100% | 150,892 → 175,000 | 140,277.63 → 169,850 | 169,850 | 9,521.26 → 11,635.60 | 11,635.60 |
+| 213 | 200,000 | 100% | 187,946 → 200,000 | 182,796 → 194,850 | 194,850 | 12,561.33 → 13,423.10 | 13,423.10 |
 
 The schedule gives $1,554 + 6.75% of the excess over $26,800 on ID 209
 and $4,028 + 7.15% of the excess over $63,450 on IDs 210–213. The
-remaining differences come from the existing 2025 rate calculation,
-which uses $26,799 and $63,499 with unrounded bases, and the modeled
-deduction threshold of $83,850 × 1.1926 = $99,999.51 on IDs 210–211.
+remaining difference of one cent in tax on ID 210 comes from the
+modeled deduction threshold of $83,850 × 1.1926 = $99,999.51 on
+IDs 210–211. The rate calculation now uses the printed bases and bounds.
 
 ## Elderly or disabled credit
 
@@ -110,8 +110,8 @@ In IDs 216–217 of `me-standard-deduction`, the 2016 refund comes from
 [Schedule PTFC/STFC](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/16_1040me_book_download.pdf#page=14).
 The property credit is ($978 − 6% × $15,100) × 50% = $36, and the
 [single-filer sales credit](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/16_1040me_book_download.pdf#page=16)
-is $100. For 2016 the Maine call restores property tax on its local
-copy for both trials. [#269](https://github.com/PolicyEngine/taxsim/pull/269)
+is $100. For 2016 only, the credit uses the saved home tax directly on
+both trials and adds back losses included in AGI. [#269](https://github.com/PolicyEngine/taxsim/pull/269)
 covers the general treatment of property tax on the federal standard trial.
 
 [law]: https://legislature.maine.gov/statutes/36/title36sec5122.html

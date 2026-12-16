@@ -1,4 +1,6 @@
-# Maine individual income tax schedules, 1993–2012
+# Maine individual income tax schedules, 1989–2025
+
+## 1993–2012
 
 Each pair gives the **lower bound / tax at that bound**, in dollars. Below
 the first bound, Maine takes 2% of taxable income. In the three higher
@@ -76,18 +78,28 @@ of household, which shifts this return into the top bracket.
 
 ## Other schedules used for comparison
 
-These are the printed schedules for the other deduction test years.
-The 1989 rates are 2%, 4.5%, 7% and 8.5%. In 2013–15 they are 0%,
-6.5% and 7.95%. Maine suspended indexing for 2014 and 2015, keeping
+[§5111](https://legislature.maine.gov/statutes/36/title36sec5111.html)
+sets the rates and [§5403](https://legislature.maine.gov/statutes/36/title36sec5403.html)
+governs indexing. [PL 1989 c.495 §§1, 3, 7][89] introduced the indexed
+schedules and exemption. The 1989–90 rates are 2%, 4.5%, 7% and 8.5%.
+With the temporary surcharge, the 1991–92 rates are 2.1%, 4.725%,
+7.35%, 8.925% and 9.89%. The printed joint base at $75,000 is $5,524.
+Rounding each completed bracket separately would give $5,525.
+In 2013–15 the rates are 0%, 6.5% and 7.95%. Maine suspended indexing for 2014 and 2015, keeping
 the 2013 cutoffs and bases. From 2016 the rates are 5.8%, 6.75% and
 7.15%. Each pair again shows the lower bound and base tax.
 
 | Year and source | Single or separate | Head of household | Joint | Per exemption |
 |---|---|---|---|---:|
 | [1989][89] | 4000/80, 8000/260, 16000/820 | 6000/120, 12000/390, 24000/1230 | 8000/160, 16000/520, 32000/1640 | 2000 |
+| [1990][90] | 4050/81, 8100/263, 16200/830 | 6100/122, 12150/394, 24300/1245 | 8100/162, 16200/527, 32400/1661 | 2050 |
+| [1991–92][91] | 4150/87, 8250/281, 16500/887, 37500/2761 | 6200/130, 12400/423, 24750/1331, 56250/4142 | 8250/173, 16500/563, 33000/1776, 75000/5524 | 2100 |
 | [2013][13], [2014][14], [2015][15] | 5200/0, 20900/1021 | 7850/0, 31350/1528 | 10450/0, 41850/2041 | 3900, 3950, 4000 |
 | [2016][16] | 21050/1221, 37500/2331 | 31550/1830, 56250/3497 | 42100/2442, 75000/4663 | 4050 |
+| [2017][17] | 21100/1224, 50000/3175 | 31650/1836, 75000/4762 | 42250/2451, 100000/6349 | 4050 |
 | [2018][18] | 21450/1244, 50750/3222 | 32150/1865, 76150/4835 | 42900/2488, 101550/6447 | 4150 |
+| [2019][19] | 21850/1267, 51700/3282 | 32750/1900, 77550/4924 | 43700/2535, 103400/6565 | 4200 |
+| [2020][20] | 22200/1288, 52600/3340 | 33300/1931, 78900/5009 | 44450/2578, 105200/6679 | 4300 |
 | [2021][21] | 22450/1302, 53150/3374 | 33650/1952, 79750/5064 | 44950/2607, 106350/6752 | 4300 |
 | [2022][22] | 23000/1334, 54450/3457 | 34500/2001, 81700/5187 | 46000/2668, 108900/6914 | 4450 |
 | [2023][23] | 24500/1421, 58050/3686 | 36750/2132, 87100/5531 | 49050/2845, 116100/7371 | 4700 |
@@ -104,6 +116,8 @@ personal exemption in either period. The table gives amounts before any
 high-income phase-out.
 
 [89]: https://lldc.mainelegislature.org/Open/Laws/1989/1989_PL_c495.pdf#page=5
+[90]: https://lldc.mainelegislature.org/Open/Rpts/hj470_c6_1992.pdf#page=23
+[91]: https://lldc.mainelegislature.org/Open/Rpts/hj470_c6_1992a.pdf#page=22
 [97]: https://legislature.maine.gov/legis/ofpr/compendium/previous_compendiums/1997COMPEND.pdf#page=17
 [98]: https://legislature.maine.gov/legis/ofpr/compendium/previous_compendiums/1998COMPEND.pdf#page=30
 [99]: https://legislature.maine.gov/legis/ofpr/compendium/previous_compendiums/1999COMPEND.pdf#page=28
@@ -124,7 +138,10 @@ high-income phase-out.
 [14]: https://legislature.maine.gov/doc/143#page=11
 [15]: https://www.maine.gov/REVENUE/forms/1040/2015/1040_rate_sched_2015.pdf#page=1
 [16]: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ta_november2015_vol25_iss11.pdf#page=3
+[17]: https://legislature.maine.gov/doc/2036#page=11
 [18]: https://legislature.maine.gov/doc/2482#page=11
+[19]: https://www.maine.gov/REVENUE/forms/1040/2019/RateSched_2019.pdf#page=1
+[20]: https://www1.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/20_1040me_gen_instr.pdf#page=14
 [21]: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2021.pdf#page=1
 [22]: https://legislature.maine.gov/doc/10017#page=10
 [23]: https://legislature.maine.gov/doc/11167#page=10

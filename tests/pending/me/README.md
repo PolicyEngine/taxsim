@@ -23,4 +23,4 @@ applies 5.8% to these taxable amounts.
 
 The other 44 [#287](https://github.com/PolicyEngine/taxsim/issues/287)
 rows now run in the [regular suite](../../cases/). See the
-[checks and sources](../../me-287.md).
+[checks and sources](../../../doc/maine/me-287.md).

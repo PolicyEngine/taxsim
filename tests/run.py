@@ -80,6 +80,29 @@ def check_maximum_tax_rates(exe):
         ])
 
 
+def check_early_care_rates(exe):
+    # Form 2441 lines 4-7. On a joint return at $29,000 AGI the
+    # lower primary wage also raises the two-earner deduction.
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,"
+              "swages,intrec,childcare,idtl,opt1,opt1v\n")
+    for wages, spouse, interest, option, care, total in (
+        (27000, 0, 0, 88, 0, 28),
+        (1000, 0, 28000, 0, -20, 8),
+        (1000, 28000, 100, 0, -20.05, 2.45),
+        (1000, 28000, 100, 88, -20, 2.50),
+        (28000, 1000, 100, 0, .50, 25.50),
+        (1000, 1000, 27100, 0, .50, 25.50),
+    ):
+        status = "2,35,35" if spouse else "1,35,0"
+        batch = (header + f"1,1984,0,{status},1,5,{wages},{spouse},{interest},"
+                 f"2400,5,{option},{int(option != 0)}\n")
+        check_report(exe, batch, [
+            ("Child Care Credit:", -1, care),
+            ("7. Federal Marginal Rate:", -1, total),
+            ("Total Marginal Rate:", -1, total),
+        ])
+
+
 def check_care_credit_limit(exe):
     # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
     # AMT. With the CTC phased out, check total credits (c(58)) too.
@@ -978,6 +1001,7 @@ def main():
     check_actc_rates(exe)
     check_eic_age_rates(exe)
     check_maximum_tax_rates(exe)
+    check_early_care_rates(exe)
     check_care_credit_limit(exe)
     check_actc_amt(exe)
     check_actc_payroll(exe)

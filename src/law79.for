@@ -5,6 +5,7 @@ c
       subroutine law79(d,lawyr)                                              
       implicit double precision (A-H,O-Z)
       parameter(last=2026)                                       
+      logical primarybinds
       dimension d(255)                                                       
       double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim               
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
@@ -142,12 +143,16 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-      twoded = 0.                                                               
-      if (lawyr.ge.1982.and.mstat.eq.2) then                                    
-         wife = max(0.0d0,min(d(85),d(86)))                               
-         twoded = min(3000.0d0,.1*wife)                                         
-         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
-      endif                                                                     
+      twoded = 0.
+      twoslope = 0d0
+      if (lawyr.ge.1982.and.mstat.eq.2) then
+         wife = max(0.0d0,min(d(85),d(86)))
+         tworate=.1d0
+         if(lawyr.eq.1982) tworate=.05d0
+         twoded=tworate*min(30000d0,wife)
+         if(d(85).ge.0d0.and.d(85).lt.min(d(86),30000d0))
+     &      twoslope=tworate
+      endif
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              
 c                                                                               
@@ -395,7 +400,9 @@ c Casualty marginal rate
       rcasu = 0.                                                                
       if(lawyr.ge.1983.and.d(61)-100.gt..1*agix) pcasu = 1.                  
       if(pcasu.eq.1.) rcasu = .1*rgrate                                         
-      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab                  
+c The two-earner deduction rises with the lower wage.
+      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab
+      rate = rate-twoslope*(rgrate+runemp)
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
@@ -596,30 +603,34 @@ c Child care credit
       else                                                                      
         chmax=2400.*ncccr                                                       
       endif                                                                     
-      chwage = careearn(d)
+      chwage = careearn(d,primarybinds)
       child = min(chmax,chwage,d(64))                                        
-      chr = 0.2                                                                 
+      chr = .2d0
       if(lawyr.ge.1982) then
 c Form 2441 takes one point per $2,000 or fraction over $10,000.
-         careagi = agi
-         if(int(extnd(88)).eq.1) careagi = anint(agi*100d0)/100d0
-         steps = ceil(max(0.d0,careagi-10000.d0)/2000.d0)
-         chr = max(20.d0,30.d0-steps)/100.d0
+c Compare whole cents on the steps. Allow for roundoff at a
+c half-cent tie when the taxable part of benefits enters AGI.
+         cents=agi*100d0
+         if(int(extnd(88)).eq.1) cents=anint(cents+4*spacing(cents))
+         steps=ceil(max(0d0,cents-1000000d0)/200000d0)
+         chr=max(20d0,30d0-steps)/100d0
       endif
       chcr = child*chr
-      chcrbc=min(chcr,taxbc)                                                          
-c Indicator for Child Care Credit Phaseout                                      
-      pchild = 0.                                                               
-      rchild=0.                                                                 
-      if(child.gt.0) pchild = 1.                                                
-      if(chr.gt..2.and.chr.lt..3d0.and.pchild.eq.1) rchild=child/2000.
-      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then           
-       if(chr.lt..3d0) then
-         rchild=-(rchild+20.)                                                   
-       else                                                                     
-         rchild=-30.                                                            
-       endif                                                                    
-      endif                                                                     
+      chcrbc=min(chcr,taxbc)
+c The stepped rate is constant within each band. The continuous
+c rate falls with AGI, including taxable benefits.
+      pchild=0d0
+      rchild=0d0
+      if(child.gt.0) pchild=1d0
+      if(lawyr.ge.1982.and.int(extnd(88)).ne.1.and.
+     &   agi.ge.10000d0.and.agi.lt.30000d0) then
+         dagi=(1d0-twoslope-pira+pdisab)*(1d0+.5d0*punemp)
+         dagi=dagi+.5d0*pssa*(dagi+twoslope)
+         rchild=child*dagi/2000d0
+      endif
+c A dollar of primary wages can also raise eligible expenses.
+      if(primarybinds.and.chwage.lt.min(chmax,d(64)))
+     &   rchild=rchild-100d0*chr
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         

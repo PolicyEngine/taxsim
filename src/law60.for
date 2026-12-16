@@ -7,6 +7,7 @@ c    ******************************************************************
 c                                                                               
       subroutine law60(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
+      logical primarybinds
       dimension d(255)                                                       
       dimension ebs(1971:1979),ebm(1971:1979),ebh(1971:1979),                   
      & ebsep(1971:1979)                                                         
@@ -637,7 +638,7 @@ c  Child care credit   chr = 20% for 1976-1979
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
-          chwage = careearn(d)
+          chwage = careearn(d,primarybinds)
           child = min(chmax,chwage,d(64))                                    
           chr = 0.2                                                             
           chcr = child * chr                                                    

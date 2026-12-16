@@ -732,8 +732,8 @@ c  Earned Income Tax Credit
       earncr = 0.                                                               
       crmax = 400.                                                              
       ymax = 4000.                                                              
-      rtbase = .1                                                               
-      rtless = .1                                                               
+      rtbase = .1d0
+      rtless = .1d0
 c     amax = 8000.                                                              
       if(lawyr.eq.1979) then                                                    
          crmax = 500.                                                           

@@ -152,6 +152,10 @@ c  uses federal agi definitions (w/adjustments) from previous years
 c+d(211)+d(213)+d(214)+d(212)+d(215) 
       d17=max(d17,-250000*d(7))                   
       b1inc=d(11)+d17+d(21)                                               
+c Part B and the earnings limit on deductions, c(37), both
+c include net Schedule C income (DOR Directive 86-28).
+      if(law.le.1986) b1inc=d(11)+d(17)+d(21)
+     &                     +d(211)+d(212)+d(214)+d(215)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
       if(law.eq.1977) then                                                      
         b1inc=b1inc+c(8)                                                   

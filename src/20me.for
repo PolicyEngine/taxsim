@@ -14,14 +14,13 @@ c guessed xmp,child,xitd,pended
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer txp,sep                                                           
       logical in,eicunder25
-      dimension d(255), c(255), std(7),aif93(1993:2012)                 
+      dimension d(255),c(255),std(7)
+      dimension tab93(3,3,2001:2012),rate93(4)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)              
      &,aif17(2017:2023),xmp18(2018:last)
       dimension tab88(2,4),tab89(2,4),tab91(2,5),eicr(2000:last)                
-      dimension tab(2,8),tab93(2,4),tab13(2,3),tab16(2,3),tab17(2,3),           
-     & stdm(2003:2017), old(2003:2017),olds(2016:2017),
+      dimension tab(2,8),tab13(2,3),tab16(2,3),tab17(2,3),
      & xitmax(2013:last),tab77(2,8),tab22(2,3),tab24(2,3)                                                               
-c no need to make a change in stdm in 2012 because state std = federal std      
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax                   
       dimension ptfcp(2014:last),ptfcb(2014:last)
@@ -88,25 +87,29 @@ c Maine itemized deductions are limited to (from quick facts in tax booklet)
       data xitmax/27500.d0,27950.d0,28350.d0,28450.d0,28600.d0,29050.d0,          
      & 29550.d0,30050.d0,30400.d0,31150d0,33200d0,35000d0,36300d0/                                              
 
-      data aif93/                                                               
-     &        9*1.0375d0,1.05d0  ,1.0625d0,1.0875d0,1.125d0,                    
-     &          1.1375d0,1.1875d0,1.2125d0,1.2625d0,1.2375d0,                   
-     &          1.25d0  ,1.275d0 /                                              
-c Standard Deductions for married couples 2003+                                 
-      data stdm/                                                                
-     &        7950.d0, 8150.d0, 8300.d0, 8600.d0, 8900.d0,                      
-     &        9100.d0, 9500.d0, 9550.d0, 9650.d0,2*10150.d0,                    
-     &       12400.d0,12600.d0,2*23200.d0/                                      
-      data old/4*1000.d0,2*1050.d0,2*1100.d0,1150.d0,3*1200.d0,                 
-     &         3*1250.d0/                                                       
-      data olds/2*1550.d0/                                                      
+c 36 M.R.S. 5111. Maine uses the 2001 schedule back to 1993.
+c See doc/maine/me-rates.md for the printed cutoffs and base taxes.
+c             single/MFS          head             joint
+      data tab93/
+     1 4150, 8250,16500,  6200,12400,24750,  8250,16500,33000,
+     2 4200, 8350,16700,  6300,12500,25050,  8400,16700,33400,
+     3 4250, 8450,16950,  6400,12700,25450,  8500,16950,33950,
+     4 4350, 8650,17350,  6550,13000,26050,  8700,17350,34700,
+     5 4450, 8850,17700,  6650,13250,26600,  8900,17700,35450,
+     6 4550, 9100,18250,  6850,13650,27400,  9150,18250,36550,
+     7 4750, 9450,18950,  7150,14200,28450,  9500,18950,37950,
+     8 4850, 9700,19450,  7300,14550,29200,  9750,19450,38900,
+     9 5050,10050,20150,  7600,15100,30250, 10150,20150,40350,
+     & 4950, 9850,19750,  7450,14800,29650,  9950,19750,39550,
+     1 5000, 9950,19950,  7500,14900,29900, 10000,19950,39900,
+     2 5100,10150,20350,  7650,15200,30500, 10200,20350,40700/
+      data rate93/2d0,4.5d0,7d0,8.5d0/
       data tab77/2000.d0,1.d0,4000.d0,2.d0,6000.d0,4.d0,8000.d0,6.d0,           
      & 10000.d0,7.d0,15000.d0,8.d0,25000.d0,9.d0,1.e20,10.d0/                   
       data tab88/6000.d0,2.d0,10000.d0,4.d0,16250.d0,6.d0,1.e20,8.0d0/          
       data tab89/4000.d0,2.d0,8000.d0,4.5d0,16000.d0,7.d0,1.e20,8.5d0/          
       data tab91/4150.d0,2.1d0,8250.d0,4.725d0,16500.d0,7.35d0,                 
      & 37500.d0,8.925d0,1.e20,9.89d0/                                           
-      data tab93/4000.d0,2.d0,8000.d0,4.5d0,16000.d0,7.d0,1.e20,8.5d0/          
       data tab13 / 5200.0d0, 0.0d0,  20900.0d0, 6.5d0, 1.e20, 7.95d0/           
       data tab16 /21050.0d0, 5.8d0,  37500.0d0, 6.75d0, 1.e20, 7.15d0/          
       data tab17 /21100.0d0, 5.8d0,  50000.0d0, 6.75d0, 1.e20, 7.15d0/          
@@ -142,7 +145,8 @@ c AGI
 c fed and maine have different div and int exclusions in 1981                   
       if(law.eq.1981) then                                                      
         agi=agi+divexc(d,c,law)                                         
-        agi=agi-min(d(12),100.*d(7))                                      
+c PL 1981 c. 463, Part C. Each individual gets the exclusion.
+        agi=agi-min(d(12),100d0*txp)
       endif     
              
 c Social Security benefits are not taxable in Maine                             
@@ -189,34 +193,9 @@ c Standard Deductions and Exemptions
         endif                                                                   
       else if(law.eq.1988) then                                                 
 c in 1988 only, the standard deduction is a credit                              
-c stded for 2018+ rewritten below!
       stded=0.                                                                
-      else                                                                      
-        stded=12550
-        if(mst.eq.2) stded=25100
-        if(mst.eq.4) stded=18800
-        if(law.eq.2024) then 
-           stded=14600+1950*d(9)
-           if(mst.eq.2) stded=29200+1550*d(9)
-           if(mst.eq.4) stded=21900+1950*d(9)
-        elseif(law.eq.2025) then 
-           stded=15000+2000*d(9)
-           if(mst.eq.2) stded=30000+1600*d(9)
-           if(mst.eq.4) stded=22500+2000*d(9)
-        endif
-        if((law.ge.2003.and.law.le.2011).or.                                    
-     &          (law.ge.2013.and.law.le.2017)) then                             
-         if(mst.eq.5.or.mst.eq.2.or.sep.eq.2)                                   
-     &     stded = stdm(law)/sep+(d(9)+d(10))*old(law)                    
-        endif                                                                   
-        if(law.ge.2016.and.law.le.2017) then                                    
-          if(mst.eq.4.or.mst.eq.7)                                              
-     &    stded = 17400+(d(9)+d(10))*olds(law)                            
-          if(mst.eq.1) stded = 11600+(d(9)+d(10))*olds(law)               
-        endif                                                                   
-      endif
-      if(law.ge.2018) then 
-         stded=c(3)
+      else
+         call mestandard(d,c,law,mst,sep,stded)
       endif
 c  no income taxes from ANY jurisdiction are allowed as itemized deds           
 c  eventually decided not to subtract d(55)                                  
@@ -238,12 +217,6 @@ c  standard deduc from itemized deducs in 1988
                xitded=min(xitmax(law),xitded)
             endif
             if(law.ge.2021) then
-               nelder = 0
-               if(d(205).ge.65) nelder = nelder + 1
-               if(d(206).ge.65) nelder = nelder + 1
-               sdbase = filing(mst,12550.,25100.,18800.,12550.)
-               sdeldr = filing(mst, 1700., 1350., 1700., 1350.)
-               stded = sdbase + nelder * sdeldr
                xitded=0.d0
                if(int(c(26)).eq.1) then
                   xitded=min(xitmax(law),d(51)+d(54)+d(56))
@@ -367,7 +340,22 @@ c before 1978, heads of household are taxed at the single rate
       else if(law.ge.1991.and.law.le.1992) then                                 
          call look(tab91,tinc,5,n,stat,1.0d00,0.0d0,rt,d)                    
       else if(law.ge.1993.and.law.le.2012) then                                 
-         call look(tab93,tinc,4,n,stat,aif93(law),0.0d0,rt,d)                
+c Start each bracket at the previous bracket's whole-dollar tax.
+c Compare in cents (SE tax can leave a fraction of a cent).
+c Retain the unrounded excess for TAXSIM's marginal rate.
+         isched=int(filing(mst,1.,3.,2.,1.))
+         texp=1d0
+         stat=0d0
+         bottom=0d0
+         cents=anint(100d0*taxinc)
+         do i=1,3
+            upper=tab93(i,isched,max(2001,law))
+            if(cents.lt.100d0*upper) exit
+            stat=stat+anint((upper-bottom)*rate93(i)/100d0)
+            bottom=upper
+         enddo
+         rt=rate93(i)/100d0
+         stat=stat+(taxinc-bottom)*rt
       else if(law.ge.2013.and.law.le.2015) then                                 
          call look(tab13,tinc,3,n,stat,1.0d0,0.0d0,rt,d)                     
       else if(law.eq.2016) then                                                 
@@ -379,8 +367,9 @@ c before 1978, heads of household are taxed at the single rate
       endif                                                                     
 c      if(law.ge.1989) statax = stat*texp                                       
       statax = stat*texp                                                       
-c Low-Income Tax Credit 1997-2012                                               
-      if((law.ge.1997.and.law.le.2002).and.taxinc.le.2000.) statax=0.           
+c Section 5219-N excludes dependents from the low-income credit.
+      if(in(law,1997,2002).and.d(105).eq.0d0.and.taxinc.le.2000d0)
+     &   statax=0d0
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
@@ -408,21 +397,19 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       if(in(law,2020,2021).and.eicunder25(d,18)) then
          earncr=eicr(law)*c(188)
       endif                                     
-c Dependent Exemption Tax Credit                                
-c 2018+ a tax credit up to $300 for each qualifying child and dependent of the  
-c taxpayer for whom the federal child tax credit (non-ref)                      
-      depcrd = 0.d0                                                             
-      if(law.ge.2018) then 
-         nctc=numlt(17,d)
-         nctc=d(8)
-         xcess  = max(0d0,agi-200000.d0*d(7))
-         depcrd = max(0.d0,300.d0*nctc-xcess*7.5d0/1000.d0)
+c Section 5219-SS follows IRC 24. A dependent cannot claim
+c another dependent (IRC 152(b)(1)).
+      depcrd=0d0
+      if(law.ge.2018.and.d(105).eq.0d0) then
+         xcess=max(0d0,agi-200000d0*d(7))
+         depcrd=max(0d0,300d0*d(8)-xcess*7.5d0/1000d0)
       endif
       ctc=depcrd
-c  Credit for elderly                                                           
-      eldcr=0.                                                                  
-c Credit for the elderly and disabled is repealed for 2016+                     
-      if(law.ge.1978.and.law.le.2016)eldcr=.2*c(54)                        
+c Section 5219-A. Limit the credit to tax due on the 1989+
+c returns. Keep the earlier calculation and stop after repeal.
+      eldcr=0d0
+      if(in(law,1978,1988)) eldcr=.2*c(54)
+      if(in(law,1989,2015)) eldcr=.2d0*c(54)
 c  Energy System Credit                                                         
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           
@@ -595,9 +582,10 @@ c 2016+ the Earned Income Credit is refundable
          depnon=0
       endif
       crdnon=chcrn+encred+eicnon+xmpcrd+depnon
+      if(law.ge.1989) crdnon=crdnon+eldcr
       crdnon=twn(crdnon,0d0,taxbc)
-      statax=max(0d0,taxbc-crdnon)
-      refcrd=eldcr+chcrr+stfc+ptfc+eicref+depref
+      refcrd=chcrr+stfc+ptfc+eicref+depref
+      if(law.lt.1989) refcrd=eldcr+refcrd
       statax=max(0d0,taxbc-crdnon)
       statax=statax-refcrd
       credit=crdnon+refcrd
@@ -622,6 +610,11 @@ c https://www.maine.gov/governor/mills/relief-checks
       subroutine metax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/data51/d51
+c In the 2016 repeal year the PTFC still uses tax on the home.
+c Restore it on statax's local copy for the standard trial too.
+c In 2016 itemization uses c(24), unaffected by this input.
+      if(law.eq.2016) d(51)=d51
       if(law.le.2021) then
          call metax77(d,c,statax,law)
       else
@@ -658,7 +651,6 @@ c guessed xmp,child,xitd,pended
      &           26799,5.8d0,63499,6.75d0,1d20,7.15d0/
       
       dimension tab(2,8),xitmax(2022:last)                                                              
-c no need to make a change in stdm in 2012 because state std = federal std      
       dimension pended(2022:last),sft(1:3,2022:last),sfcr(0:3,2022:last)        
       double precision iratax                   
       dimension ptfcp(2022:last),ptfcb(2022:last)
@@ -738,13 +730,11 @@ c     if(d(205).le.54) pent=0
 c     if(d(206).le.54) pens=0
       penex=min(pent,max(0d0,penmax(law)-ssbt))
      &     +min(pens,max(0d0,penmax(law)-ssbs))    
-      if(law.ge.2025) then 
-         if(mst.eq.4) then 
-            thres=187500
-         else
-            thres=125000*d(7)
-         endif
-         frac=twn((fagi-thres)/100000d0,0d0,1d0)
+c Section 5122(2)(M-3), Schedule 1S. Thresholds first index
+c after 2025. Separate returns phase out over $50,000.
+      if(law.ge.2025) then
+         thres=filing(mst,125000.,250000.,187500.,125000.)
+         frac=twn((fagi-thres)/(100000d0/sep),0d0,1d0)
          penex=penex-frac*penex
       endif
 
@@ -752,42 +742,12 @@ c     if(d(206).le.54) pens=0
 c AGI
       agi=fagi-c(79)-d(22)-penex
 
-c Standard Deductions and Exemptions                                            
-      stded=c(3)
-      if(law.eq.2024) then 
-         stded=14600+1950*d(9)
-         if(mst.eq.2) stded=29200+1550*d(9)
-         if(mst.eq.4) stded=21900+1950*d(9)
-      elseif(law.eq.2025) then 
-         stded=15000+2000*d(9)
-         if(mst.eq.2) stded=30000+1600*d(9)
-         if(mst.eq.4) stded=22500+2000*d(9)
-      endif
-
-c Itemized Deductions                                                           
-      if(c(26).gt.0.and.c(30).gt.0.d0) then                           
-         statit = d(50)-d(50)*(c(30)-c(24))/c(30)         
-         if(mrh.eq.1) then
-            xitded=min(xitmax(law),max(0.d0,c(24)-statit))
-         else 
-            xitded=max(0d0,c(24)-statit)
-            xitded=min(xitmax(law),xitded)
-         endif
-         nelder = 0
-         if(d(205).ge.65) nelder = nelder + 1
-         if(d(206).ge.65) nelder = nelder + 1
-         sdbase = filing(mst,12550.,25100.,18800.,12550.)
-         sdeldr = filing(mst, 1700., 1350., 1700., 1350.)
-         stded = sdbase + nelder * sdeldr
-         if(int(c(26)).eq.1) then
-            xitded=min(xitmax(law),d(51)+d(54)+d(56))
-         else
-            xitded=0d0
-         endif
-         deduc = max(stded,xitded)                                                
-      else                                                                      
-         deduc = stded                                                            
-      endif                     
+c Maine may use its standard amount even on a federal itemizer.
+      call mestandard(d,c,law,mst,sep,stded)
+      xitded=0d0
+      if(int(c(26)).eq.1.and.c(30).gt.0d0)
+     &   xitded=min(xitmax(law),d(51)+d(54)+d(56))
+      deduc=max(stded,xitded)
 
 c Phase out of standard/itemized deductions for 2018                            
       phased = filing(mst,83850.,167700.,125750.,83850.)
@@ -837,7 +797,10 @@ c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
 c Dependent Exemption Tax Credit (small children count twice for 600 each) 
 c Form 1040ME line 13a counts every dependent for the federal child tax
 c credit or the credit for other dependents: all depx, not only dep17
-      if(law.le.2024) then 
+c As in metax77, dependents cannot claim the credit.
+      if(d(105).gt.0d0) then
+         ctc=0d0
+      elseif(law.le.2024) then
          depmax=300*d(8)
          exc=max(0d0,agi-200000d0*d(7))
          ctc = max(0.d0,depmax-exc*(7.5d0/1000.d0))
@@ -967,3 +930,55 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
       if(int(extnd(30)).eq.120) write(*,me20)
       return                                                                    
       end                                                                       
+
+c Maine standard deduction before phase-out, 1989-2025.
+c Use the state law year in both federal deduction trials.
+      subroutine mestandard(d,c,law,mst,sep,stded)
+      implicit double precision(a-h,o-z)
+      integer sep
+      logical in
+      dimension d(255),c(255),joint(2003:2013),depmin(1989:2024)
+      dimension unmarried(1989:2025),married(1989:2025)
+c Maine did not adopt marriage penalty relief in 2003-11 or 2013.
+      data joint/7950,8150,8300,8600,8900,9100,9500,9550,9650,
+     &           11900,10150/
+c IRC 63(c)(5) and (f). See doc/maine/me-deductions.md.
+      data depmin/2*500,550,3*600,3*650,3*700,3*750,2*800,2*850,
+     &            900,4*950,2*1000,4*1050,3*1100,1150,1250,1300/
+      data unmarried/750,800,850,2*900,2*950,2*1000,2*1050,2*1100,
+     & 2*1150,1200,2*1250,1300,1350,2*1400,2*1450,1500,
+     & 4*1550,1600,2*1650,1700,1750,1850,1950,2000/
+      data married/600,2*650,2*700,2*750,2*800,3*850,2*900,2*950,
+     & 2*1000,2*1050,2*1100,2*1150,2*1200,3*1250,3*1300,
+     & 1350,1400,1500,1550,1600/
+
+      nfile=int(filing(mst,1.,2.,3.,2.))
+      extra=unmarried(law)
+      if(nfile.eq.2) extra=married(law)
+c Sections 5124-B and 5124-C(1-B) set Maine basic amounts.
+      if(in(law,2016,2017)) then
+         basic=filing(mst,11600.,23200.,17400.,11600.)
+      elseif(law.eq.2025) then
+         basic=filing(mst,15000.,30000.,22500.,15000.)
+      else
+         basic=zbrack(nfile,law)/sep
+         if(nfile.eq.2.and.in(law,2003,2013)) basic=joint(law)/sep
+         if(d(105).gt.0d0) then
+c Pub. 501. Net Schedule C losses against wages and subtract
+c deductible SE tax. Schedule E and state refunds are unearned.
+            earned=d(11)+d(17)+d(211)+d(212)+d(214)+d(215)
+            if(in(int(d(101)),2011,2012)) then
+               earned=earned-c(214)
+            elseif(d(101).ge.1990) then
+               earned=earned-.5d0*c(175)
+            endif
+            if(in(law,1998,2005)) earned=earned+250d0
+            if(in(law,2006,2012)) earned=earned+300d0
+            if(in(law,2013,2021)) earned=earned+350d0
+            if(in(law,2022,2023)) earned=earned+400d0
+            if(law.eq.2024) earned=earned+450d0
+            basic=min(basic,max(depmin(law),earned))
+         endif
+      endif
+      stded=basic+(d(9)+d(10))*extra
+      end

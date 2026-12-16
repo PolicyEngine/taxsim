@@ -9,8 +9,37 @@
       return
       end
 
+c TC-40 line 17 (2009 line 16), single/separate, joint, head.
+c A dependent uses the single threshold.
+      double precision function utphase(law,mst)
+      implicit double precision (A-H,O-Z)
+      real phase(3,2008:2025)
+      data phase/
+     8 12000,24000,18000,
+     9 12511,25022,18767,
+     & 12535,25070,18802,
+     1 12720,25440,19080,
+     2 13029,26058,19543,
+     3 13363,26726,20045,
+     4 13590,27180,20385,
+     5 13805,27610,20707,
+     6 13867,27734,20801,
+     7 13978,27956,20968,
+     8 14256,28512,21384,
+     9 14601,29202,21902,
+     & 14879,29758,22318,
+     1 15095,30190,22643,
+     2 15548,31096,23322,
+     3 16742,33484,25114,
+     4 17652,35304,26478,
+     5 18213,36426,27320/
+      utphase=filing(mst,phase(1,law),phase(2,law),
+     &               phase(3,law),phase(1,law))
+      return
+      end
+
       subroutine uttax77(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
@@ -24,7 +53,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
       dimension tab01(2,6),tabm01(2,6)                                          
-      dimension tab06(2,6),tabm06(2,6),aif08(2008:last)                         
+      dimension tab06(2,6),tabm06(2,6)
       dimension pnsion(1977:2007,2),percen(1977:2007),                          
      & xmp(2018:last),rate(2018:last)                                           
       dimension msi(7),ylow(3,2008:last)
@@ -35,10 +64,6 @@ c "social security credit worksheet" single/30000
       data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
      & 2046d0,las*2111d0/                                    
       data rate/4*.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/1.0d0,1.0426d0,1.0446d0,1.06d0,1.0857d0,1.114d0,               
-     4  1.1325d0,1.1504d0,1.1556111d0,1.164833d0,1.188d0,1.21675d0,             
-     &  1.2399d0,1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
       data aif92/                                                               
      &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,            
      &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,            
@@ -313,11 +338,7 @@ c credtx taxpayer tax credit
             xl15=xl13
          endif                                                                  
          xl16 = max(0d0,.06*xl15)
-         if(mst.eq.4.or.mst.eq.7) then                                          
-            xl17 = 18000.*aif08(law)                                             
-         else                                                                   
-            xl17 = 12000.*aif08(law)*d(7)                                     
-         endif             
+         xl17=utphase(law,mst)
          xl18=max(0d0,agi-xl17)                    
          xl19 = .013d0*xl18
          credtx=max(0d0,xl16-xl19)
@@ -383,7 +404,7 @@ c Child Tax Credit
       return                                                                    
       end                                                                       
       subroutine uttax21(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
@@ -394,7 +415,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
-      dimension aif08(2021:last),xmp(2021:last),rate(2021:last)                                           
+      dimension xmp(2021:last),rate(2021:last)
       dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
@@ -403,9 +424,6 @@ c "social security credit worksheet" single/30000
       data xmp/
      1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
       data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/
-     1 1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
 
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -466,11 +484,7 @@ c gcred taxpayer tax credit
          xl15=xl13
       endif                                                                  
       xl16 = max(0d0,.06*xl15)
-      if(mst.eq.4.or.mst.eq.7) then                                          
-         xl17 = 18000.*aif08(law)                                             
-      else                                                                   
-         xl17 = 12000.*aif08(law)*d(7)                                     
-      endif             
+      xl17=utphase(law,mst)
       xl18=max(0d0,agi-xl17)                    
       xl19 = .013d0*xl18
       gcred=max(0d0,xl16-xl19)

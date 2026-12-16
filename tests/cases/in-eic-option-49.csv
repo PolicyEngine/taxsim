@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,pensions,idtl,opt1,opt1v
+# Option 49 drops an input (17, psemp) from the federal return. The
+# loss is then out of AGI, so Indiana must not add 75% of it back:
+# $36000 of modified AGI and $88, not $42000 and $1.
+1,2021,15,2,30,30,1,18,18000,-8000,18000,2,49,17
+2,2021,15,2,30,30,1,18,18000,-8000,18000,2,0,0

@@ -198,9 +198,13 @@ c separate table stops at two (IC 6-3.1-21-6).
 c 2021 IT-40 pp. 30-31. The federal expansion did not change
 c Indiana's investment limit or childless age test. Publication
 c EIC, Worksheet 1 line 11 counts only passive business income, so
-c leave out scorp, which is active S corporation income.
+c leave out scorp, which is active S corporation income. Option 86
+c replaces c(8) and option 49 can drop scorp from it.
          if(law.eq.2021) then
-            disqy=c(179)-max(0d0,c(8))+max(0d0,schenos(d))
+            passiv=c(8)
+            if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
+     &         passiv=c(8)-d(213)
+            disqy=c(179)-max(0d0,c(8))+max(0d0,passiv)
             if(anint(100d0*disqy).gt.365000d0) elig=0d0
          endif
          if(ieic.eq.0.and..not.in(int(d(205)),25,64).and.
@@ -210,7 +214,7 @@ c leave out scorp, which is active S corporation income.
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
 c IT-40 EIC Step 5 and Publication EIC, Worksheet 3.
-         modagi = max(0.d0,c(2) + eicloss(d,law))
+         modagi = eicagin(d,c)
          if(law.eq.2021) then
 c IT-40 pp. 34-42. Use the midpoint of each $50 table band.
 c The last nonzero bands end at $15,900/$42,100/$47,900.
@@ -357,3 +361,25 @@ c Rebate
       endif
       return                                                                    
       end                                                                       
+      double precision function eicagin(d,c)
+c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
+c 2011-21. Capital losses count in full (line 3) and business losses
+c at 75% (line 12). Schedule C stands alone (line 5). Rental real
+c estate, partnerships and S corporations combine first (lines
+c 7-10), so otherprop and scorp, both in c(8), offset each other.
+c TAXSIM has no input for the trust, royalty and personal property
+c losses that count in full (lines 13-16).
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),dd(255)
+c Option 49 drops one input from the federal return and restores it
+c after, so c() excludes it but d() has it back (see eicmagi).
+      dd = d
+      i49 = int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
+      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      bloss = max(0d0,-semp)+max(0d0,-c(8))
+      eicagin = max(0d0,c(2)+max(0d0,-c(6))+.75d0*bloss)
+      return
+      end

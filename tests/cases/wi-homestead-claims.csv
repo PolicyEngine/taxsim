@@ -51,3 +51,7 @@ taxsimid,year,state,mstat,page,sage,pwages,rentpaid,proptax,mortgage,idtl,opt1,o
 24,1990,50,1,70,0,15678,4000,0,0,2,0,0
 # 25. The 2000 phase-out near the income limit still pays $10.
 25,2000,50,1,70,0,24417,8540,0,0,2,0,0
+# 26. A $5 rent share below the 2000 threshold pays $10, srate 0%.
+26,2000,50,2,70,70,7999,25,0,0,2,52,1
+# 27. At $8,000 the same minimum applies, still $10 and 0%.
+27,2000,50,2,70,70,8000,25,0,0,2,52,1

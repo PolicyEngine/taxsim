@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 # Wisconsin homestead credit (v37), #318: thresholds, rates and limits
 # by year from 1985 Wis. Stat. 71.09(7), 1989 and 1999 Wis. Stat. 71.54.
-# Age 70, so nobody is too young to claim. Rent counts as property tax at
-# 25%, or 20% in 1983 and from 1991. 1978 and 2010 are controls.
+# TAXSIM uses 20% of rent in 1983 and from 1991, otherwise 25%.
+# The heat distinction starts in 1987 (DOR Bulletins 37 and 52).
 # 1. The 1978 senior reduction would give $472, still $400 in TAXSIM.
 1,1978,50,1,70,0,0,0,6000,0,3200,2
 2,1980,50,1,70,0,0,0,8000,0,4000,2
@@ -41,9 +41,40 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 29,2001,50,1,70,0,0,0,20000,0,7250,2
 30,2002,50,1,70,0,0,0,20000,0,7250,2
 31,2003,50,1,70,0,0,0,20000,0,7250,2
+# 32. The 2009 phase-out leaves a positive claim below $10, so pay $10.
 32,2009,50,1,70,0,0,0,24400,0,7250,2
 33,2010,50,1,70,0,0,0,20000,0,7300,2
 # 34. The 1989 dependent deduction leaves $11.505 excess and a $10 credit.
 34,1989,50,3,70,2,10,10,10637,0,1200,2
 # 35. The 1999 phase-out leaves $7.124 excess and a $10 credit.
 35,1999,50,3,70,1,10,0,10732,0,1500,2
+# 36. Just above $10 of 1989 excess, the minimum pays $10, srate 7.34%.
+36,1989,50,1,70,0,0,0,16011.11,0,4366,2
+# 37. A cent more wages still pays $10 with the same 7.34% rate.
+37,1989,50,1,70,0,0,0,16011.12,0,4366,2
+# 38. Without the synthetic dividend, $0.00008 excess earns $10.
+38,2002,50,1,70,0,0,0,12934,0,2168,2
+# 39. The 1984 excess is only $0.00001 but the credit is $10.
+39,1984,50,1,70,0,0,0,13277,0,3100,2
+# 40. At the 1983 income limit $0.10 excess pays $10.
+40,1983,50,1,70,0,0,0,15500,0,5500,2
+# 41. At the 1986 limit $0.013 excess pays $10.
+41,1986,50,1,70,0,0,0,16500,0,4800,2
+# 42. The 1989 minimum pays exactly $10 on $9.315 of excess.
+42,1989,50,1,70,0,0,0,17931,0,5540,2
+# 43. In 1983 even rent excluding heat counts at 20%, paying $640.
+43,1983,50,1,70,0,0,0,3000,0,4000,2
+# 44. Both sides equal $1.294. Binary rounding must leave the credit $0.
+44,1983,50,1,70,0,0,0,7010,0,6.47,2
+# 45. At age 40 the 1977 minimum pays $10 on $5 of qualifying rent.
+45,1977,50,1,40,0,0,0,3000,0,20,2
+# 46. The $10 minimum continues after 2009, even below the threshold.
+46,2010,50,1,70,0,0,0,3000,0,25,2
+# 47. Keep full precision through the 2003 phase-out, paying $510.20.
+47,2003,50,3,70,1,10,0,14648,0,6000,2
+# 48. With two dependents in 2000, $11 of qualifying rent pays $10.
+48,2000,50,3,70,2,10,10,5097,0,55,2
+# 49. One dependent takes 1989 income below $8,000, still paying $10.
+49,1989,50,3,70,1,10,0,8100,0,20,2
+# 50. One cent above the 1983 cap is ineligible, paying $0.
+50,1983,50,1,70,0,0,0,15500.01,0,5500,2

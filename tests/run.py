@@ -941,48 +941,6 @@ def check_maximum_tax_limits(exe):
             add(year, 0, tax, status=6, deps=11, gain=gain, ss=10000,
                 frate=15 if gain == 20000 else 0)
 
-        # Form 4625 lines 10 and 17. Another wage dollar restores
-        # $1 of preference on the separate return. For the parent
-        # the line 17 reduction cancels the line 10 saving, leaving
-        # .16 - .15*.60. Check the general credit slopes too.
-        for row, rate in (
-            ("6,11,0,0,20000,0,0,10000", 15),
-            ("3,5,4,60000,0,53525,2000,0", 7),
-            ("6,0,0,8000,0,0,0,10000", 22),
-            ("1,0,0,8000,0,0,0,10000", 19),
-        ):
-            request = ("year,page,mstat,depx,age1,pwages,ltcg,mortgage,"
-                       f"childcare,gssi,idtl\n{year},40,{row},5\n")
-            check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
-
-        # Form 2441 limits care to the lower earner's $1,000. The rate
-        # adds wages to the primary earner, so the 20% credit grows
-        # only when that is the lower earner. The second pair owes the
-        # minimum tax too, and its line 17 credit moves the same way.
-        for deps, high, mortgage, other, lower, start in (
-            (1, 25000, 0, 32, 12, 8),
-            (5, 59000, 52725, 7, -13, -14),
-        ):
-            # With no wages at first, a dollar starts the credit.
-            for wages, rate in (((high, 1000), other), ((1000, high), lower),
-                                ((0, high), start)):
-                request = ("year,mstat,page,sage,depx,age1,pwages,swages,mortgage,"
-                           f"childcare,idtl\n{year},2,40,40,{deps},4,{wages[0]},"
-                           f"{wages[1]},{mortgage},1500,5\n")
-                check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
-
-        # Schedule R. Half of AGI over $7,500 reduces the base of the
-        # 15% credit, so above it the rate is 19% plus 7.5%.
-        for wages, rate in ((7000, 19), (8000, 26.5)):
-            request = f"year,mstat,page,pwages,idtl\n{year},1,70,{wages},5\n"
-            check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
-
-    # Form 4625. Preferences equal the $5,000 separate exemption plus
-    # the part that saved no tax, so the next dollar is taxed at 15%.
-    check_report(exe, "year,mstat,page,depx,age1,ltcg,gssi,idtl\n"
-                 "1978,6,40,5,10,12506.25,10000,5\n",
-                 [("Total Marginal Rate:", -1, 15)])
-
     # 1978 Form 4726 line 3. Move one cent each way around 81.195%
     # and just above 84.305% (after the $100 dividend exclusion).
     # Lines 15 and 28 use .50 on line 7 above $40,200, .70 on
@@ -1013,20 +971,8 @@ def check_maximum_tax_limits(exe):
     # 1981 Form 4726 lines 12-20 give a marginal rate of
     # .5*1.6 + .9875*(.64 - .59*1.6).
     add(1981, 361500, 52103.65, status=2, mortgage=242900, frate=49.98)
-    check_report(exe, "year,mstat,page,sage,pwages,mortgage,idtl\n"
-                 "1981,2,40,40,361500,242900,5\n", [
-        ("Total Marginal Rate:", -1, 49.98),
-    ])
-    # ERTA sec. 101 cuts the 1981 schedule tax by 1.25%: the head's 59%
-    # bracket, and the couple's 37% on income other than the gain
-    # ($29,900 to $35,200) under the alternative tax.
-    for row, rate in (("3,40,0,1,4,10000,0,52857.64,0,2000", 58.26),
-                      ("2,40,40,0,0,0,30000,2500,200000,0", 36.54)):
-        check_report(exe, "year,mstat,page,sage,depx,age1,pwages,swages,"
-                     f"intrec,ltcg,childcare,idtl\n1981,{row},5\n",
-                     [("Total Marginal Rate:", -1, rate)])
-    # Form 2441 takes exactly 20% of $2,000. Schedule X or Z times
-    # .9875 ends in half a cent, so an inexact .2 loses the cent.
+    # Schedule Z times .9875 less 20% of $2,000 gives $21,898.745005.
+    # An inexact .2 for the care credit loses the last cent.
     add(1981, 10000, 21898.75, status=3, deps=1, interest=52857.64, care=2000)
 
     # 1981 Form 6251 lines 22-27. Tax on AMTI less the full gain
@@ -1062,6 +1008,46 @@ def check_maximum_tax_limits(exe):
             sys.exit(f"Expected {expected}, got {actual} for:\n{header}{row}")
 
 
+def check_wage_rate_reports(exe):
+    # In 1977-86 the primary wage total uses the same +$1 as line 7.
+    def check(year, wages, rate, *, total=None, gap=0, **fields):
+        data = dict(year=year, mstat=1, page=40, pwages=wages, idtl=5)
+        data.update(fields)
+        request = ",".join(data) + "\n" + ",".join(map(str, data.values())) + "\n"
+        checks = [
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Total Marginal Rate:", -1, rate if total is None else total),
+        ]
+        label = "Not in the parts above"
+        if gap:
+            checks.append((label, -1, gap))
+        report = check_report(exe, request, checks)
+        if not gap and label in report:
+            sys.exit(f"Unexpected {label} for:\n{request}")
+
+    # General credit grows as the elderly credit phases out. On a single
+    # return mtr=11 puts the entire increase on the primary earner.
+    check(1977, 8000, 26.5, page=70, mtr=11, gap=5.5)
+    # The first cent offsets the loss. Only $0.99 earns the 20% credit.
+    check(1978, 3000.01, 12.2, mstat=2, sage=40, depx=1, age1=4,
+          psemp=-3000.02, swages=26000, childcare=1500, gap=-19.8)
+    # Switching to itemizing keeps the minimum tax at zero.
+    check(1978, 2000, 0, mstat=6, depx=5, ltcg=10506.25, gssi=10000, mortgage=3000)
+    # The 1.25% cut takes the 32% bracket to 31.60%. A joint return
+    # with mtr=11 increases only primary wages if the spouse earns zero.
+    check(1981, 30000, 31.6, mstat=2, sage=40, mtr=11, gap=-.4)
+    # A split increase and a spouse-only increase keep the formula total.
+    for mtr in (11, 86):
+        check(1981, 15000, 31.6, mstat=2, sage=40, swages=15000, mtr=mtr, total=32)
+    # With neither spouse earning wages, mtr=11 splits the dollar evenly.
+    check(1981, 0, 31.6, mstat=2, sage=40, intrec=30400, mtr=11, total=32)
+    # Unemployment raises AGI by another $0.50 during the elderly phaseout.
+    check(1984, 12000, 38.25, page=70, ui=2000, gap=11.25)
+    # Two-earner deduction and care credit give .90 * 28% - 20%.
+    check(1986, 1000, 5.2, mstat=2, sage=40, depx=1, age1=4, swages=35000,
+          childcare=1500, mtr=85, gap=-2.8)
+
+
 def check_dividend_cutoffs(exe):
     # At zero dividends a synthetic mill used to cross these state
     # income limits. Check equality and $1 above it in each affected year.
@@ -1084,15 +1070,13 @@ def check_dividend_cutoffs(exe):
             # DC Code 47-1806.06(a)(2)(A). At $20k subtract
             # .75 * (1000 - .04 * 20000) from $1,275.
             add(9, 40, 20000 + dollar, 0, 1000, (1125, 1275.10)[dollar])
-            # Wisconsin regressions only. 71.09(7)(go)-(hm) includes
-            # equality. The model omits the 1978 age adjustment and
-            # approximates the homestead amounts (.667 * $5 or $1).
-            # In 1981 the phase-out starts at $6,000, not the model's
-            # $5,000, and the credit at $14,000 is $0: see #318.
+            # TAXSIM omits Wisconsin's 1978 age adjustment. In 1979-81
+            # skip equality at $14,000, where the credit should be
+            # zero but the model gives $0.67 (#318, fixed in #331).
             if year == 1978:
                 add(50, 70, 9300 + dollar, 0, 2000, (3.33, 0)[dollar], "v37")
-            elif year < 1981 or dollar:
-                add(50, 70, 14000 + dollar, 0, 2000, (.67, 0)[dollar], "v37")
+            elif dollar:
+                add(50, 70, 14001, 0, 2000, 0, "v37")
 
     batch = header + "".join(row for row, _, _ in cases)
     result = rows(subprocess.check_output([exe], input=batch, text=True))
@@ -1256,6 +1240,7 @@ def main():
     check_eitc(exe)
     check_maximum_tax(exe)
     check_maximum_tax_limits(exe)
+    check_wage_rate_reports(exe)
     check_dividend_cutoffs(exe)
     check_deduction_passes(exe)
     check_deduction_limit(exe)

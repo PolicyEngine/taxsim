@@ -307,7 +307,6 @@ c Rate Reduction Credit for 1981
       endif                                                                     
       tax = regtax                                                              
       rgrate = regrat*100                                                       
-      if (lawyr.eq.1981) rgrate = .9875d0*rgrate
 c SS benefits marginal rate                                                     
       pssa=0.                                                                   
       rssa=0.                                                                   
@@ -333,12 +332,7 @@ c IRA marginal rate
       endif    
 c Reg. 1.42A-1(a)(2), (b)(2). Taxinc already excludes the
 c zero bracket. Separate returns get only $35 per exemption.
-      rgen = 0.d0
-      if (lawyr.le.1978) then
-         gencr = general77(taxinc,exemps,sepret)
-         if (sepret.eq.1.and.taxinc.ge.1750.d0*exemps.and.
-     &       taxinc.lt.9000.d0) rgen = 2.d0
-      endif
+      if (lawyr.le.1978) gencr = general77(taxinc,exemps,sepret)
 c marginal rate on agi changes                                                  
       ragi=rgrate                                                               
 c Medical deduction marginal rate                                               
@@ -390,7 +384,6 @@ c   Alternative computation of tax (for capital gains)
       acgtax = -1.                                                              
       garb=0.                                                                   
       garb1=0.                                                                  
-      garb2=0.                                                                  
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
 c comes off taxable income.  The 25% rate applies to the first
 c $50,000 of net long-term gain, before the section 1202 deduction.
@@ -403,12 +396,12 @@ c d(18) is a gross distribution outside Schedule D.
          cgfirst = min(cgnet,50000.d0/sepret)
          cgtx2 = .25d0*cgfirst
          cgtx3 = 0.d0
-         garb = garb1
+c The full schedule rate for large gains is already in regrat.
+         if (2.d0*capded.gt.max(50000.d0/sepret,d(71))) garb = regrat
          if (cgnet.gt.cgfirst) then
             cg3 = max(0.d0,cg1+cgfirst*(1.d0-caprat))
             call tax77(cg3,sepret,nfile,garb2,cgtx32)
             cgtx3 = regtax-cgtx32
-            garb = garb1+regrat-garb2
          endif
          acgtax = cgtx1+cgtx2+cgtx3
       endif
@@ -416,7 +409,6 @@ c d(18) is a gross distribution outside Schedule D.
         cg1 = max(0.d0,taxy-.4d0*min(d(70),d(68)+d(70)))
         call tax79(cg1,sepret,nfile,garb,cgtx1)                                 
         cgtx1 = .9875d0*cgtx1
-        garb = .9875d0*garb
         cgtx2 = .2d0*min(d(70),d(68)+d(70))
         acgtax = cgtx1+cgtx2                                                    
       endif                                                                     
@@ -447,14 +439,6 @@ c preferences, or the reported maximum-tax total in d(164).
             pref = exded+max(0.d0,d(81))
             if (d(164).gt.0.) pref = d(164)
          endif
-      endif
-c Marginal change in adjusted deductions with wages. Form 4625
-c caps the deductions at AGI before subtracting 60% of AGI.
-      rpref = 0.d0
-      if (exded.gt.0.) then
-         rpref = -.6d0
-         if (lawyr.le.1978.and.deduc-edical-casu.gt.agi)
-     &      rpref = .4d0
       endif
 c Maximum tax on personal service income
       etax = -1.                                                                
@@ -604,26 +588,14 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-c The rounded share stays fixed between steps. Only 1977 uses
-c the derivative of the unrounded share. Subtract the change
-c in preferences to get the slope of personal service income.
-         eslope = eratio-rpref
-         if (lawyr.eq.1977)
-     &      eslope = eslope+taxy*(agi-psinc)/(agi*agi)
-c 1981 Form 4726 lines 12-20 reduce only the schedule taxes.
-         schedrate = regrat-z*eslope
-         if (lawyr.eq.1981) schedrate = .9875d0*schedrate
-         retax = 100.d0*(.5d0*eslope+schedrate)
-         if(int(calt).eq.3) then
-            retax=retax-100*(regrat-garb)
-            if(lawyr.eq.1978.and.eti.gt.cg1+zbr)
-     &         retax=100*(.5d0+garb-garb1)
-         endif
+         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/
+     &(agi*agi))
+         if(int(calt).eq.3)
+     &  retax=retax-100*max(0.0d0,regrat-garb1)
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
 c Child care credit                                                             
-      rbefore = rate
       ncccr = min(2,nfedcare(d))
       if(sepret.eq.2) ncccr=0
       if(lawyr.le.1981) then                                                    
@@ -644,17 +616,13 @@ c Indicator for Child Care Credit Phaseout
       if(child.gt.0) pchild = 1.                                                
       if(chr.gt..2d0.and.chr.lt..3d0.and.pchild.eq.1)
      &   rchild=child/2000.d0
-c The printed rate adds wages to the primary earner. Their credit
-c grows only if that raises the earnings limit: on a joint return
-c the lower-earning spouse holds it.
-      wages=d(11)
-      pwage=d(85)
-      d(11)=wages+.01d0
-      d(85)=pwage+.01d0
-      grown=min(chmax,careearn(d),d(64))
-      d(11)=wages
-      d(85)=pwage
-      if(grown.gt.child) rchild=rchild-100.d0*chr
+      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then
+       if(chr.lt..3d0) then
+         rchild=-(rchild+20.)
+       else
+         rchild=-30.
+       endif
+      endif
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         
@@ -666,7 +634,7 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))                           
+      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))
       if (eldlim.lt.0.) eldlim = 0.                                             
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
@@ -694,15 +662,13 @@ c     Polical campaign credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-c Half of AGI over the exclusion reduces the credit's base. d(32)
-c is the credit the public use file reports, 0 elsewhere.
-      if(taxbc.gt.credit.and.eldlim.gt.0.and.exagi.gt.0.and.
-     &   (.not.ispuf.or.eldlim.lt.d(32)).and.rate.gt.0) then
+      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.d(32).
+     & and.rate.gt.0) then
         pold=1.
-        rold=7.5d0
-        if(pdisab.gt.0) rold=15.d0
-      endif                                                                     
-      rate=rate+rold+rchild-rgen*(1.d0-.5d0*pchar)
+        rold=.15*.5*100
+        if(pdisab.gt.0) rold=2*.15*.5*100
+      endif
+      rate=rate+rold+rchild
       if(taxbc.le.credit) rate=0.                                               
       credit = min(credit,taxbc)                                                
       tax = taxbc-credit                                                        
@@ -780,25 +746,6 @@ c flooring at zero. Only a gain deduction changes Schedule R AGI.
                if (lawyr.eq.1977) cr77(5) = 0.d0
                addmin = min77(base,pref,offset,exemps,cr77,
      &                     eldfull,taxbc,regtax,sepret,nfile)
-c The slope depends on which brackets the freed credits cover
-c and how much of each credit remains on line 17. Re-evaluate
-c those lines at the CSV wage step, keeping this deduction choice.
-               step = .01d0
-               base = base+step*(1.d0-.5d0*pchar)
-               call tax77(max(0.d0,base),sepret,nfile,z,regnext)
-               bcnext = taxbc+step*rbefore/100.d0
-               if (taxbc.eq.regtax) bcnext = regnext
-               cr77(1) = general77(base,exemps,sepret)
-               rise = max(0.d0,agi+step-eldbase)-exagi
-               cr77(2) = min(elder,max(0.d0,eldlim-.075d0*rise))
-               rise = max(0.d0,agi+step+cgded-eldbase)-exagi
-               eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
-               cr77(4) = chcr-step*rchild/100.d0
-               offnext = max(10000.d0/sepret,.5d0*
-     &               (tax+step*(rate-reic)/100.d0+d(39)+d(40)+d(42)))
-               amnext = min77(base,pref+step*rpref,offnext,
-     &               exemps,cr77,eldfull,bcnext,regnext,sepret,nfile)
-               rate = rate+100.d0*(amnext-addmin)/step
                tax = tax+addmin
             endif
          else
@@ -836,10 +783,10 @@ c line 26 to AMTI. Line 23 still removes the full net gain.
               if(d(48).gt..01*agix) raed=.04*almrat                          
            endif                                                                
 c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat                        
-           almrat=almrat*(1.d0+rpref)+rach+raed+raira
+           almrat=almrat+rach+raed+raira
          endif                                                                  
-         if (lawyr.ge.1979.and.addmin.gt.0.d0.and.
-     &       offset.gt.10000/sepret) rate=rate*(1-.15d0*.5d0)
+         if(addmin.gt.0.and.d(81).gt.offset.and.
+     &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)
       endif
       if (lawyr.eq.1982) then                                                   
          offset = .5*(tax+d(39)+d(40)+d(42))                           

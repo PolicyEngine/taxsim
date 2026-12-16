@@ -387,15 +387,14 @@ c     Credits
         endif                                                                   
 c  income for property credit purposes is larger than agi                       
         if(d(9).gt.0.or.d(10).gt.0.or.mst.eq.5) then                      
-          hhy = d(159)                                                       
+          hhy = d(159)
+          if(law.eq.1977) hhy=anint(100d0*hhy)/100d0
           if(mst.eq.3.or.mst.eq.6) hhy=hhy*2.                                   
           if(hhy.le.ylim(law,ym)) then                                          
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
 c HB 77-1197 and 80-1264 base the credit on property tax paid.
             propcr=min(propcr,(d51+.2*d(160)))
-c HB 77-1726 also uses tax paid for the 1977 supplement.
-            if(law.eq.1977)propcr=propcr+.1*(d51+.15*d(160))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        
@@ -404,6 +403,12 @@ c           rent used as proxy for heat expense.
             endif                                                               
          endif                                                                  
         endif                                                                   
+      endif
+c HB 77-1726 gives homeowners 10% of tax paid, at least $25.
+c Only tax still uncovered by the elderly or disabled rebate
+c qualifies for additional relief. Dependents cannot claim it.
+      if(law.eq.1977.and.d(105).eq.0.and.d51.gt.propcr) then
+         propcr=min(d51,propcr+max(25d0,.1d0*d51))
       endif
 c Senior Housing Credit
 c most elderly will not be eligible according to this:. 
@@ -584,6 +589,11 @@ c      endif
       statax=max(0.0d0,statax-credit)
       gcred=strbt
       credref=(earncr+chcr+ctc+shcred+gcred)
+c 1977 Form 104 lines 17 and 18 are refundable.
+      if(law.eq.1977) then
+         credno=min(taxbc,foodcr)
+         credref=credref+propcr
+      endif
       credit=credno+credref
       statax=statax-credit
       if(d(105).eq.0d0.and.d(205).ge.18) then 

@@ -1637,7 +1637,7 @@ c marginal tax rate for 2021 additional part of CTC
 c                write(0,*) '0 precrd ',precrd                                  
          endif
          if(lawyr.le.2017) then 
-            cphase = cphas(mstat)                                                  
+            cphase = cphas(max(1,mstat))
 c 2018+ new phaseout CTC starts with agi > $400,000 for joints                  
 c and $200,000 for all other taxpayers, 440k and 240k for 2021                  
          else                                                 

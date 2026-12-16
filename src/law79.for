@@ -160,8 +160,8 @@ c
 c                                                                               
 c     Unemployment compensation                                                 
 c                                                                               
-      uxemp = uxemp1(mstat)                                                     
-      if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
+      uxemp = uxemp1(max(1,mstat))
+      if (lawyr.ge.1982) uxemp = uxemp2(max(1,mstat))
       untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))                    
       if (lawyr.le.1978) untax = 0.                                             
       agi = agi+untax                                                           

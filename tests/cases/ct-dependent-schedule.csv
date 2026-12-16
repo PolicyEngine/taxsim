@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,gssi,idtl,opt1,opt1v
 # 1991 CT-1040TCS Table B. $13,000 less $12,000 gives $15 tax
-# before the 75% credit. Compare the $2.50 smoothed snapshot with
+# before the 75% credit. Compare the $1.25 smoothed snapshot with
 # $3.75 under option 88. The dependent uses the single schedule.
 # 2018 Table D. No recapture at $8,000. At $300,000 the recapture
 # is $1,800 and liability is $19,750 in the default calculation.

@@ -74,7 +74,7 @@ c minimum age for workers without a qualifying child.
 
       higher=max(c(2),earned)
       m=max(1,int(d(7)))
-c Pub. 596: test both limits before applying the continuous rates.
+c Pub. 596: test both limits (strictly) before the continuous rates.
       ceiling=amax(law,nkids,m)
 c The nonjoint three-child limits differ from amax in two
 c years. Pub. 596 (2020 p. 2, 2022 p. 2), Table 1.
@@ -94,25 +94,63 @@ c requires a Maryland-only calculation.
       endif
       end
 
-c Federal AGI in cents, without the .001 taxsim.for adds to
-c dividends. Every Maryland income ceiling includes equality.
-      double precision function fagimd(c)
+c Federal AGI without the .001 that taxsim.for adds to dividends.
+c When Social Security is taxable the .001 raises the taxable part
+c too, so figure that part again (IRC 86(a)-(c)), and in double
+c precision: law87 and 19la use a single-precision .85.
+      double precision function agimd(d,c,law)
       implicit double precision(a-h,o-z)
-      dimension c(255)
-      fagimd=dnint(100d0*(c(2)-.001d0))/100d0
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      agimd=c(2)-.001d0
+      mst=int(d(2))
+      ssa=max(0d0,d(91))
+      if(ssa.eq.0d0) return
+c Option 86 supplies a separate filer's taxable benefits.
+      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) return
+c c(79) is the taxable part and c(78) taxable unemployment, which
+c counts in full here. 2020 takes up to $300 of gifts off AGI later.
+      prov=agimd-c(79)-c(78)+d(82)+.5d0*ssa
+      if(law.eq.2020.and.c(26).eq.0d0)
+     &   prov=prov+min(filing(mst,300.,300.,300.,150.),d(58))
+      over=max(0d0,prov-filing(mst,25000.,32000.,25000.,0.))
+      band=filing(mst,9000.,12000.,9000.,0.)
+      agimd=agimd-c(79)+min(.85d0*ssa,
+     &   min(.5d0*min(over,band),.5d0*ssa)+.85d0*max(0d0,over-band))
+      end
+
+c The same in cents, half a cent up, to compare with a limit that
+c income may equal but not exceed.
+      double precision function fagimd(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      fagimd=dnint(100d0*agimd(d,c,law)+1d-5)/100d0
       end
 
 c Steps of federal AGI above start. Option 88 counts part of a step
 c as a whole one, in cents. Otherwise steps are continuous, and
 c rounding the income would distort the one-cent marginal rate.
-      double precision function stepmd(c,start,width)
+      double precision function stepmd(d,c,law,start,width)
       implicit double precision(a-h,o-z)
-      dimension c(255)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      over=c(2)-.001d0-start
-      if(int(extnd(88)).ne.0) over=fagimd(c)-start
+      over=agimd(d,c,law)-start
+      if(int(extnd(88)).ne.0) over=fagimd(d,c,law)-start
       stepmd=rup(over,width)/width
+      end
+
+c Personal exemption. With option 88, income at the top of a band
+c stays in it (Tax-General 10-211(c)); tablk3 would move it up.
+      double precision function exmd(table,d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension table(2,6),d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      y=c(2)
+      if(int(extnd(88)).ne.0) y=fagimd(d,c,law)-.005d0
+      exmd=tablk3(table,6,y,d)
       end
 
 c Form 502 resident worksheets, 2017-25. Both Maryland routines
@@ -148,10 +186,9 @@ c 18B lines 1-5, Tax-General 10-709. Use federal AGI before
 c Maryland subtractions. No EIC investment or age test here.
       ptcr=0d0
       if(d(105).gt.0d0.or.taxbc.le.eicno) return
-c Both tests allow equality. Remove taxsim.for's dividend increment
-c before comparing cents, including when SE tax has fractional cents.
+c Both tests allow equality, in cents. SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
-      if(dnint(100d0*max(c(2)-.001d0,earned)).le.100d0*guideline)
+      if(max(fagimd(d,c,law),dnint(100d0*earned)/100d0).le.guideline)
      &   ptcr=min(.05d0*earned,taxbc-eicno)
       end
 
@@ -339,7 +376,7 @@ c benefits included in FAGI, after the 2020 federal exclusion.
       if(in(law,2020,2021).and.d(82).gt.0d0) then
          uilim=filing(mst,75000.,100000.,100000.,75000.)
          if(d(3).eq.2d0.or.d(105).gt.0d0) uilim=75000d0
-         if(dnint(100d0*c(2))/100d0.le.uilim) then
+         if(fagimd(d,c,law).le.uilim) then
             uided=max(0d0,c(78))
             agi=agi-uided
 c splitagi allocates gross UI, including federally excluded UI.
@@ -455,8 +492,7 @@ c Exemptions amount
         do ii=243,252
            if(d(ii).ge.65.d0) nexmp=nexmp+1
         enddo
-        exemp=nexmp*      tablk3(xmp12(1,1,i),6,fagi,d)+blage
-      nxxx=int(tablk3(xmp12(1,1,i),6,fagi,d))
+        exemp=nexmp*exmd(xmp12(1,1,i),d,c,law)+blage
       endif
       if(d(105).gt.0) exemp=0.d0
       taxinc = max(0.0d0,agi-deduc-exemp)
@@ -554,19 +590,19 @@ c Non-refundable Credit for Child and Dependent Care Expenses
      &(3250.-max((c(2)-41000.d0/sep)/(1000.d0/(325*sep)),0.0d0)))          
       elseif(law.ge.2019) then                                                  
          if(mst.eq.2) then                                                       
-            steps=stepmd(c,50000d0,3000d0)
+            steps=stepmd(d,c,law,50000d0,3000d0)
             chr=. 32d0*max(0.d0,1.d0-.01*steps)
             fagim=75000.d0
             if(law.eq.2021) then
-               if(fagimd(c).gt.149050d0) chr=0.d0
+               if(fagimd(d,c,law).gt.149050d0) chr=0.d0
                fagim=78150.d0
             endif
          else
-            steps=stepmd(c,30000d0,2000d0)
+            steps=stepmd(d,c,law,30000d0,2000d0)
             chr=.32d0*max(0.d0,1.d0-.01*steps)    
             fagim=50000.d0
             if(law.eq.2021) then
-               if(fagimd(c).gt.95900d0) chr=0.d0
+               if(fagimd(d,c,law).gt.95900d0) chr=0.d0
                fagim=52100.d0 
             endif
          endif                                                                   
@@ -585,14 +621,14 @@ c Senior Tax Credit 2022+
       if(d(9).gt.0.and.law.ge.2022) then
         if(mst.eq.2) then 
            if(d(9).ge.2.) then 
-              if(fagimd(c).le.150000d0) eldcr=1750.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1750.d0
            elseif(d(9).eq.1) then
-              if(fagimd(c).le.150000d0) eldcr=1000.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1000.d0
            endif
         elseif(mst.eq.4) then 
-              if(fagimd(c).le.150000d0) eldcr=1750.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1750.d0
         else
-           if(fagimd(c).le.100000d0) eldcr=1000.d0
+           if(fagimd(d,c,law).le.100000d0) eldcr=1000.d0
         endif
       statax=max(0d0,statax-eldcr)
       endif
@@ -600,7 +636,7 @@ c Senior Tax Credit 2022+
 c Refundable part of child care credit
       chref = 0.d0                                                              
       if(law.ge.2019) then                                                      
-        if(fagimd(c).le.fagim) chref = max(0.d0,chcr - taxbc)                   
+        if(fagimd(d,c,law).le.fagim) chref = max(0.d0,chcr - taxbc)                   
       endif               
 
 c The 2019-return RELIEF payment is calculated in priorrebate.
@@ -822,7 +858,7 @@ c Exemptions amount
       do ii=243,245
           if(d(ii).ge.65.d0) nexmp=nexmp+1
       enddo
-      exemp=nexmp*tablk3(xmp12(1,1,i),6,fagi,d)+blage
+      exemp=nexmp*exmd(xmp12(1,1,i),d,c,law)+blage
       if(d(105).gt.0) exemp=0.d0
       taxinc = max(0.0d0,agi-deduc-exemp)
 
@@ -845,7 +881,7 @@ c the "net capital gain, as defined and determined under the Internal
 c Revenue Code" in Maryland AGI when federal AGI exceeds $350,000.
 c IRC 1222(11): net long-term gain over net short-term loss, so a
 c net short-term gain is not in the base (Technical Bulletin 58).
-          if(c(2).gt.350000) cgtax=.02d0*max(0d0,
+          if(fagimd(d,c,law).gt.350000d0) cgtax=.02d0*max(0d0,
      &       min(d(70)+d(18),d(70)+d(18)+d(68)))
           taxbc=taxbc+cgtax
       endif               
@@ -856,12 +892,12 @@ c Credits
 c Non-refundable Credit for Child and Dependent Care Expenses
 c Dependent filers have d(7)=0 and use the single column.
       m=max(1,int(d(7)))
-      if(fagimd(c).le.chra(m,law)) then
+      if(fagimd(d,c,law).le.chra(m,law)) then
          if(mst.eq.2) then                                                       
-            steps=stepmd(c,50000d0,3000d0)
+            steps=stepmd(d,c,law,50000d0,3000d0)
             chr=. 32d0*max(0.d0,1.d0-.01*steps)
          else
-            steps=stepmd(c,30000d0,2000d0)
+            steps=stepmd(d,c,law,30000d0,2000d0)
             chr=.32d0*max(0.d0,1.d0-.01*steps)    
          endif                                                                   
          chcr = chr*min(c(53),max(0.0d0,c(52)-d(34)))
@@ -874,14 +910,14 @@ c Senior Tax Credit 2022+
       if(d(9).gt.0.and.law.ge.2022) then
         if(mst.eq.2) then 
            if(d(9).ge.2.) then 
-              if(fagimd(c).le.150000d0) eldcr=1750.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1750.d0
            elseif(d(9).eq.1) then
-              if(fagimd(c).le.150000d0) eldcr=1000.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1000.d0
            endif
         elseif(mst.eq.4) then 
-              if(fagimd(c).le.150000d0) eldcr=1750.d0
+              if(fagimd(d,c,law).le.150000d0) eldcr=1750.d0
         else
-           if(fagimd(c).le.100000d0) eldcr=1000.d0
+           if(fagimd(d,c,law).le.100000d0) eldcr=1000.d0
         endif
       endif
 
@@ -894,14 +930,14 @@ c Refundable Credits
 c Worksheet 21C.
       ctc=0d0
       if(law.ge.2025) then
-         steps=stepmd(c,15000d0,1000d0)
+         steps=stepmd(d,c,law,15000d0,1000d0)
          ctc=d(210)*max(0d0,500d0-50d0*steps)
-      elseif(law.ge.2023.and.fagimd(c).le.15000d0) then
+      elseif(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
          ctc=d(210)*500d0
       endif
 
 c Refundable part of child care credit
-      if(fagimd(c).le.chcra(m,law)) then
+      if(fagimd(d,c,law).le.chcra(m,law)) then
          chref=max(0.d0,chcr-taxbc)
       else
          chref=0

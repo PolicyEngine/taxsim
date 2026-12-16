@@ -30,6 +30,7 @@ cftp  character(len=64) arg
       common/dindiv/data(255)
       common/xcom/x(nx)
       double precision csvrow(nx+1)
+      double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -181,14 +182,27 @@ c      data(206) = min(x(5),x(6))
       if(agevars) then
 c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
+         childage=x(43:52)
+c IRC 152(c)(3) from 2009: younger than either joint filer.
+c Skip the test if either required age is missing (d(206) may
+c already contain a default for the spouse).
+         if(lawyr.ge.2009.and.x(5).gt.0.and.
+     &      (x(4).ne.2.or.x(6).gt.0)) then
+            filerage=x(5)
+            if(x(4).eq.2) filerage=max(filerage,x(6))
+c Use the first adult age for child counts. Keep older ages for
+c state tests such as Kentucky's under-24 family size.
+            where(childage.ge.filerage) childage=max(19d0,childage)
+         endif
          do 6 ii=43,52
             data(200+ii)=x(ii)
-            if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
-              if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
+            age=childage(ii)
+            if(age.gt.0) then
+              if(age.le.5.d0)           data(210)=data(210)+1.d0
+              if(age.le.cccage(iageyr)) data(207)=data(207)+1.d0
+              if(age.le.eicage(iageyr)) data(203)=data(203)+1.d0
+              if(age.lt.ctcage(iageyr)) data(208)=data(208)+1.d0
+              if(age.gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -267,6 +281,9 @@ c Each row without mtr gets the default, 85 (wages)
      &          + data(215) + data(212)) + data( 17) + data(79) 
      &          + max(data(68)+data(70),0.d0)
       call check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
+c Validate and report the original ages first. numlt reads /xcom/
+c directly for EIC eligibility and limits, including mixed ages.
+      if(agevars) x(43:52)=childage
 
 c The preliminary federal result stands when tcalc skips a record.
 c Start without the preceding state or its tax deduction.

@@ -392,7 +392,8 @@ c 2018+ new Child Deduction
         chded = 0.                                                              
         mri=ifile(mst)
         fedagi=max(0.d0,c(2)-.0015)
-        nkid=numlt(18,d)
+c G.S. 105-153.5(a1): each child with a federal child tax credit
+        nkid=nfedctc(d)
         if(law.ge.2018.and.law.le.2021) then
           chded=tablki(chd18(1,1,mri),6,fedagi,d)*nkid
         elseif(law.ge.2022) then
@@ -650,7 +651,8 @@ c Child Deduction
       chded = 0.                                                              
       mri=ifile(mst)
       fedagi=max(0.d0,c(2)-.0015)
-      nkid=numlt(18,d)
+c G.S. 105-153.5(a1): each child with a federal child tax credit
+      nkid=nfedctc(d)
       chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc

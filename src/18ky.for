@@ -287,7 +287,8 @@ c Child Care Credit
          statax=max(statax-credit,0.0d0)                                         
       else
 c elderly and blind get 2 credits for each condition (Personal Credits)         
-         if(law.lt.2004) then                                                    
+c KRS 141.020(3): $20 each through 2013, $10 from 2014
+         if(law.lt.2014) then
             count=int(d(7)+d(8)+2.d0*(d(9)+d(10)))                   
             gcred=20.*count                                                      
          else if(law.ge.2014.and.law.le.2017) then                               

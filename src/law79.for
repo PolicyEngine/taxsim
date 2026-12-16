@@ -304,10 +304,10 @@ c Rate Reduction Credit for 1981
       if (lawyr.eq.1981) then                                                   
          regtx1 = regtax                                                        
          regtax = .9875d0*regtax
-         rgrate = .9875d0*regrat
       endif                                                                     
       tax = regtax                                                              
       rgrate = regrat*100                                                       
+      if (lawyr.eq.1981) rgrate = .9875d0*rgrate
 c SS benefits marginal rate                                                     
       pssa=0.                                                                   
       rssa=0.                                                                   
@@ -416,6 +416,7 @@ c d(18) is a gross distribution outside Schedule D.
         cg1 = max(0.d0,taxy-.4d0*min(d(70),d(68)+d(70)))
         call tax79(cg1,sepret,nfile,garb,cgtx1)                                 
         cgtx1 = .9875d0*cgtx1
+        garb = .9875d0*garb
         cgtx2 = .2d0*min(d(70),d(68)+d(70))
         acgtax = cgtx1+cgtx2                                                    
       endif                                                                     
@@ -632,22 +633,28 @@ c Child care credit
       endif                                                                     
       chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
-      chr = 0.2                                                                 
-      if(lawyr.ge.1982) chr =max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))        
+      chr = .2d0
+      if(lawyr.ge.1982)
+     &   chr=max(.2d0,.3d0-max((agi-8000.d0)/200000.d0,0.0d0))
       chcr = child*chr
       chcrbc=min(chcr,taxbc)                                                          
 c Indicator for Child Care Credit Phaseout                                      
       pchild = 0.                                                               
       rchild=0.                                                                 
       if(child.gt.0) pchild = 1.                                                
-      if(chr.gt..2.and.chr.lt..3.and.pchild.eq.1) rchild=child/2000.            
-      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then           
-       if(chr.lt..3) then                                                       
-         rchild=-(rchild+20.)                                                   
-       else                                                                     
-         rchild=-30.                                                            
-       endif                                                                    
-      endif                                                                     
+      if(chr.gt..2d0.and.chr.lt..3d0.and.pchild.eq.1)
+     &   rchild=child/2000.d0
+c The printed rate adds wages to the primary earner. Their credit
+c grows only if that raises the earnings limit: on a joint return
+c the lower-earning spouse holds it.
+      wages=d(11)
+      pwage=d(85)
+      d(11)=wages+.01d0
+      d(85)=pwage+.01d0
+      grown=min(chmax,careearn(d),d(64))
+      d(11)=wages
+      d(85)=pwage
+      if(pchild.eq.1.and.grown.gt.child) rchild=rchild-100.d0*chr
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         
@@ -659,7 +666,7 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15*(eldlim-(.5*exagi+d(91)-ssagi))                           
+      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))                           
       if (eldlim.lt.0.) eldlim = 0.                                             
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
@@ -687,11 +694,13 @@ c     Polical campaign credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.d(32).                
-     & and.rate.gt.0) then                                                      
-        pold=1.                                                                 
-        rold=.15*.5*100                                                         
-        if(pdisab.gt.0) rold=2*.15*.5*100                                       
+c Half of AGI over the exclusion reduces the credit's base. d(32)
+c is the credit the public use file reports, 0 elsewhere.
+      if(taxbc.gt.credit.and.eldlim.gt.0.and.exagi.gt.0.and.
+     &   (.not.ispuf.or.eldlim.lt.d(32)).and.rate.gt.0) then
+        pold=1.
+        rold=7.5d0
+        if(pdisab.gt.0) rold=15.d0
       endif                                                                     
       rate=rate+rold+rchild-rgen*(1.d0-.5d0*pchar)
       if(taxbc.le.credit) rate=0.                                               
@@ -774,24 +783,22 @@ c flooring at zero. Only a gain deduction changes Schedule R AGI.
 c The slope depends on which brackets the freed credits cover
 c and how much of each credit remains on line 17. Re-evaluate
 c those lines at the CSV wage step, keeping this deduction choice.
-               if (addmin.gt.0.d0) then
-                  step = .01d0
-                  base = base+step*(1.d0-.5d0*pchar)
-                  call tax77(max(0.d0,base),sepret,nfile,z,regnext)
-                  bcnext = taxbc+step*rbefore/100.d0
-                  if (taxbc.eq.regtax) bcnext = regnext
-                  cr77(1) = general77(base,exemps,sepret)
-                  rise = max(0.d0,agi+step-eldbase)-exagi
-                  cr77(2) = min(elder,max(0.d0,eldlim-.075d0*rise))
-                  rise = max(0.d0,agi+step+cgded-eldbase)-exagi
-                  eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
-                  cr77(4) = chcr-step*rchild/100.d0
-                  offnext = max(10000.d0/sepret,.5d0*
+               step = .01d0
+               base = base+step*(1.d0-.5d0*pchar)
+               call tax77(max(0.d0,base),sepret,nfile,z,regnext)
+               bcnext = taxbc+step*rbefore/100.d0
+               if (taxbc.eq.regtax) bcnext = regnext
+               cr77(1) = general77(base,exemps,sepret)
+               rise = max(0.d0,agi+step-eldbase)-exagi
+               cr77(2) = min(elder,max(0.d0,eldlim-.075d0*rise))
+               rise = max(0.d0,agi+step+cgded-eldbase)-exagi
+               eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
+               cr77(4) = chcr-step*rchild/100.d0
+               offnext = max(10000.d0/sepret,.5d0*
      &               (tax+step*(rate-reic)/100.d0+d(39)+d(40)+d(42)))
-                  amnext = min77(base,pref+step*rpref,offnext,
+               amnext = min77(base,pref+step*rpref,offnext,
      &               exemps,cr77,eldfull,bcnext,regnext,sepret,nfile)
-                  rate = rate+100.d0*(amnext-addmin)/step
-               endif
+               rate = rate+100.d0*(amnext-addmin)/step
                tax = tax+addmin
             endif
          else

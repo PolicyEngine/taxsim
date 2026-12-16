@@ -955,6 +955,32 @@ def check_maximum_tax_limits(exe):
                        f"childcare,gssi,idtl\n{year},40,{row},5\n")
             check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
 
+        # Form 2441 limits care to the lower earner's $1,000. The rate
+        # adds wages to the primary earner, so the 20% credit grows
+        # only when that is the lower earner. The second pair owes the
+        # minimum tax too, and its line 17 credit moves the same way.
+        for deps, high, mortgage, other, lower in (
+            (1, 25000, 0, 32, 12),
+            (5, 59000, 52725, 7, -13),
+        ):
+            for wages, rate in (((high, 1000), other), ((1000, high), lower)):
+                request = ("year,mstat,page,sage,depx,age1,pwages,swages,mortgage,"
+                           f"childcare,idtl\n{year},2,40,40,{deps},4,{wages[0]},"
+                           f"{wages[1]},{mortgage},1500,5\n")
+                check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
+
+        # Schedule R. Half of AGI over $7,500 reduces the base of the
+        # 15% credit, so above it the rate is 19% plus 7.5%.
+        for wages, rate in ((7000, 19), (8000, 26.5)):
+            request = f"year,mstat,page,pwages,idtl\n{year},1,70,{wages},5\n"
+            check_report(exe, request, [("Total Marginal Rate:", -1, rate)])
+
+    # Form 4625. Preferences equal the $5,000 separate exemption plus
+    # the part that saved no tax, so the next dollar is taxed at 15%.
+    check_report(exe, "year,mstat,page,depx,age1,ltcg,gssi,idtl\n"
+                 "1978,6,40,5,10,12506.25,10000,5\n",
+                 [("Total Marginal Rate:", -1, 15)])
+
     # 1978 Form 4726 line 3. Move one cent each way around 81.195%
     # and just above 84.305% (after the $100 dividend exclusion).
     # Lines 15 and 28 use .50 on line 7 above $40,200, .70 on
@@ -989,6 +1015,17 @@ def check_maximum_tax_limits(exe):
                  "1981,2,40,40,361500,242900,5\n", [
         ("Total Marginal Rate:", -1, 49.98),
     ])
+    # ERTA sec. 101 cuts the 1981 schedule tax by 1.25%: the head's 59%
+    # bracket, and the couple's 37% on income other than the gain
+    # ($29,900 to $35,200) under the alternative tax.
+    for row, rate in (("3,40,0,1,4,10000,0,52857.64,0,2000", 58.26),
+                      ("2,40,40,0,0,0,30000,2500,200000,0", 36.54)):
+        check_report(exe, "year,mstat,page,sage,depx,age1,pwages,swages,"
+                     f"intrec,ltcg,childcare,idtl\n1981,{row},5\n",
+                     [("Total Marginal Rate:", -1, rate)])
+    # Form 2441 takes exactly 20% of $2,000. Schedule X or Z times
+    # .9875 ends in half a cent, so an inexact .2 loses the cent.
+    add(1981, 10000, 21898.75, status=3, deps=1, interest=52857.64, care=2000)
 
     # 1981 Form 6251 lines 22-27. Tax on AMTI less the full gain
     # is $0 or $700. The third return keeps the lower Part IV tax.
@@ -1048,10 +1085,11 @@ def check_dividend_cutoffs(exe):
             # Wisconsin regressions only. 71.09(7)(go)-(hm) includes
             # equality. The model omits the 1978 age adjustment and
             # approximates the homestead amounts (.667 * $5 or $1).
+            # In 1981 the phase-out starts at $6,000, not the model's
+            # $5,000, and the credit at $14,000 is $0: see #318.
             if year == 1978:
                 add(50, 70, 9300 + dollar, 0, 2000, (3.33, 0)[dollar], "v37")
-                add(50, 70, 9900 + dollar, 0, 2000, 0, "v37")
-            else:
+            elif year < 1981 or dollar:
                 add(50, 70, 14000 + dollar, 0, 2000, (.67, 0)[dollar], "v37")
 
     batch = header + "".join(row for row, _, _ in cases)

@@ -10,7 +10,7 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       integer count,sep                                                         
-      logical in,spl
+      logical in,spl,phaseout
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
@@ -175,7 +175,7 @@ c 2009 KY has not adopted federal $2400 for unemployment
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984) agi=agi-c(79)
 c taxsim.for stores zero dividends as .001 in d(12) and d(176).
-c Keep the old rounding for these returns, even when mtr=12.
+c Preserve the old rounding while d(176) still holds that value.
       if(law.le.1997.and.d(176).eq.0.001d0) then
          agi=agi-twn(d(12),0d0,100d0*d(7))
 c Federal AGI already reflects IRC 116 through 1986.
@@ -201,6 +201,9 @@ c 1987-1989 KY gives a 60% exclusion for long term capital gains
       if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
         agi = agi - .6*max(0.0d0,min(d(70),d(70)+d(60)))               
       endif                  
+c Compare limits in cents so the .001 cannot move an exact
+c dollar amount over a threshold. Keep AGI for the tax calculation.
+      agicts=anint(agi*100d0)
 c Deductions                                                                    
       stded = ded(law)
 c ky mrh Standard deduction doubled for mfs, not for mfj.                                                            
@@ -212,7 +215,9 @@ c      if(int(d(2)).eq.2) stded=2*stded
 c Itemized Deduction                                                            
       if(law.le.2017) then                                                      
         xitded=max(0.d0,c(30)-d(50))                                    
-        if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                  
+        phaseout=agi.gt.phas92
+        if(law.le.1997) phaseout=agicts.gt.anint(phas92*100d0)
+        if(phaseout.and.law.ge.1991) then
           reduce = min(.8*xitded,.03*(agi-phas92))                              
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3                   
           if(law.ge.2008.and.law.le.2009) reduce = reduce/3                     
@@ -222,7 +227,8 @@ c Itemized Deduction
         if(law.le.1989)then                                                     
           child=0                                                               
           ytest=agi+fedtax                                                      
-          if(ytest.le.44600.) then                                              
+          ycts=anint(ytest*100d0)
+          if(ycts.le.44600d0*100d0) then
             if(d(8).gt.0..and.d(8).lt.2.) then                            
               child=min(2400.0d0,c(53))                                    
             else if(d(8).gt.1.and.d(8).lt.3.) then                        
@@ -230,7 +236,8 @@ c Itemized Deduction
             else if(d(8).gt.2.) then                                         
               child=min(4800.0d0,c(53))                                    
             endif                                                               
-            if(ytest.ge.35000.)child=max(0.0d0,child-((ytest-35000)/2.))        
+            if(ycts.gt.35000d0*100d0)
+     &         child=max(0d0,child-(ytest-35000d0)/2d0)
           endif                                                                 
           xitded=xitded+child                                                   
         endif                                                                   
@@ -245,6 +252,7 @@ c   ignore additional deduc. for separate returns w/ dep. spouse y=0.
 c Taxable Income                                                                
       taxinc=max(0.0d0,agi-deduc)                                               
       spl=mst.eq.2.and.agi.gt.0d0
+      if(law.le.1997) spl=mst.eq.2.and.agicts.gt.0d0
       if(spl) then
          deds=max(ded(law),.5d0*xitded)
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
@@ -318,11 +326,18 @@ c Low Income Credit
          endif
          agimod=max(c(2)+d(41),agi)
          if(law.ge.1990.and.law.le.2004) then                                    
-             if(agi.le.5000.)lowcrd=statax*1.                                   
-             if(agi.gt.5000..and.agi.le.10000.)lowcrd=statax*.5                 
-             if(agi.gt.10000..and.agi.le.15000.)lowcrd=statax*.25               
-             if(agi.gt.15000..and.agi.le.20000.)lowcrd=statax*.15               
-             if(agi.gt.20000..and.agi.le.25000.)lowcrd=statax*.05               
+c KRS 141.066(2)(c) includes the upper end of each band.
+             if(agicts.le.5000d0*100d0) then
+                lowcrd=statax
+             else if(agicts.le.10000d0*100d0) then
+                lowcrd=statax*.5
+             else if(agicts.le.15000d0*100d0) then
+                lowcrd=statax*.25
+             else if(agicts.le.20000d0*100d0) then
+                lowcrd=statax*.15
+             else if(agicts.le.25000d0*100d0) then
+                lowcrd=statax*.05
+             endif
              credit=chcr+lowcrd                                                 
              statax=max(statax-credit,0.0d0)
              credit = credit + gcred                                            

@@ -216,8 +216,10 @@ c Political Contributions
 c Casualty or Theft Losses                                                      
       casu = max(0.0d0,d(61)-100.)                                           
       if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)                          
-      deduc = edical+polcon+d(50)+d(51)+d(52)+                         
-     &            d(53)+d(54)+d(55)+d(56)+d(57)+                 
+c Section 163(d) as amended by the Tax Reform Act of 1976.
+      dedint=d(56)+min(d(57),10000d0/sepret+pre87income(d,divall,ints))
+      deduc = edical+polcon+d(50)+d(51)+d(52)+
+     &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
       if (lawyr.le.1981) deduc = deduc+char                                     
       zbr = 2300.*xndx                                                          

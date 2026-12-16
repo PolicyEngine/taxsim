@@ -165,6 +165,18 @@ early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
 
+## Investment interest
+
+Use `mtr=57` with option 52 to measure the effect of an increase in gross
+investment interest expense. Option 51 set to 2 requests itemization.
+There is no CSV column for the expense itself, for expenses of earning
+investment income, or for unused interest carried forward from another
+year. The deduction is limited to investment income each year: from 1993
+it counts net short-term gain but not net capital gain, and from 2003 it
+counts no dividends, because TAXSIM treats every dividend as qualified.
+TAXSIM assumes no election to include net capital gain or qualified
+dividends in Form 4952 investment income.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.

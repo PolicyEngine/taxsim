@@ -66,7 +66,22 @@ c   Taxable income
       else                                                                      
         divall = max(0.0d0,d(12)-divexc)                                     
       endif                                                                     
-      ints=d(14)                                                             
+      ints=d(14)
+      dedint=d(56)+d(57)
+      ordinary=0d0
+      if(lawyr.ge.1972.and.d(57).gt.0d0) then
+         portfolio=pre87income(d,divall,ints)
+         if(lawyr.ge.1976) then
+            dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
+         else
+c 1969 Act section 221. Interest above the allowance first
+c uses net long-term gain (then taxed as ordinary income).
+c Half of any remaining excess is deductible.
+            extra=max(0d0,d(57)-25000d0/sepret-portfolio)
+            ordinary=min(extra,max(0d0,d(70)+min(0d0,d(68))))
+            dedint=dedint-.5d0*(extra-ordinary)
+         endif
+      endif
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
       caprat = .6                                                               
@@ -83,7 +98,10 @@ c  capgn- taxable capital gains and losses  Schedule D
           capded=caprat*d(70)                                                
           if(d(68).lt.0.)                                                    
      &       capded= max(0.0d0,fullcg*caprat)                                   
-          capgn=fullcg-capded                                                   
+c 1972-75 section 163(d)(5) removes the gain used for interest
+c from the section 1202 exclusion and alternative gains tax.
+          capded=capded-.5d0*ordinary
+          capgn=fullcg-capded
         endif                                                                   
       else                                                                      
         if(lawyr.le.1976) then                                                  
@@ -177,7 +195,7 @@ c  political contributions
           polcon = min(100.0d0,d(65))                                        
           if(mstat.eq.2) polcon =  min(200.0d0,d(65))                        
       endif                                                                     
-      dedint = d(56)+d(57)                                                
+
       deduc=edical+polcon+char+d(50)+d(51)+d(52)+                      
      &d(53)+d(54)+d(55)+dedint+                                        
      &cas+d(63)+d(66)                                                     
@@ -326,7 +344,7 @@ c   Alternative computation of tax (for capital gains)
         endif                                                                   
         cgtx2 = .5*capded                                                       
         cgtx3 = 0.                                                              
-        if(min(d(70),d(68)+d(70)).gt.50000.d0/sepret) then             
+        if(min(d(70),fullcg)-ordinary.gt.50000d0/sepret) then
          if(lawyr.eq.1970) then                                                 
 c year 1970                                                                     
           call tax70(xl32,garb,nfile1,max(taxinc,capded))                       
@@ -778,7 +796,8 @@ c      credm  = chcr + candid + elder + d(38)
       if(lawyr.le.1975) then                                                    
        offset = 30000.d0/sepret+                                                
      &      tax+d(39)+d(40)+d(42)+d(80)-credit                      
-       addmin = max(0.0d0,(d(81)+ capgn - offset)*.10-credm-gencr)           
+       addmin=max(0d0,(d(81)+capgn-ordinary-offset)*.10
+     &                -credm-gencr)
       else                                                                      
        offset = .5*(tax+d(39)+d(40)+d(42) - credit)                    
        if (offset.lt.10000./sepret) offset= 10000./sepret                       

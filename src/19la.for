@@ -674,12 +674,10 @@ c Casuaty or Theft Losses
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
 
-c Interest deduction                                                            
-      persin = 0.                                                            
-
-      busint = max(0.0d0,d(57)-persin)                                       
-      xid = max(0.0d0,divall+d(14)+capgn)                                    
-      dedint = min(xid,busint)                                                  
+c Form 4952. Miscellaneous investment expenses are suspended.
+      xid=form4952income(d,lawyr,divo,fullcg)
+      allowed=min(max(0d0,d(57)),xid)
+      dedint=d(56)+allowed
       sttaxr=0.d0                                                           
       xmov = 0                                               
       sttax=d(51)+d(50)+d(54)                                       
@@ -713,8 +711,7 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
          endif
       if(extnd(8).eq.-1) stxlim=0
       sttax=min(stxlim,sttax)
-      deduc1 = sttax + d(56)+char+busint+persin+d(66)
-      dedint = d(56)+busint+persin                                           
+      deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               

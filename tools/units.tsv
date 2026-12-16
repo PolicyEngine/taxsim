@@ -259,6 +259,8 @@ getline	getline.for
 testgetline	getline.for
 im1	im1.for
 in	in.for
+form4952income	invint.for
+pre87income	invint.for
 itablt	itablt.for
 law60	law60.for
 law79	law79.for

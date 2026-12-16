@@ -286,6 +286,11 @@ c https://digitalcollections.library.oregon.gov/nodes/view/252888
       data stand02/                                                             
      &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
      &     2640.0d0/       
+c Form 40 single standard deduction, the dependent worksheet cap.
+      dimension depcap(2002:2021)
+      data depcap/
+     2 1640,1670,1720,1770,1840,1825,1865,1945,1950,1980,
+     2 2025,2080,2115,2145,2155,2175,2215,2270,2315,2350/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -374,12 +379,12 @@ c Standard Deduction
         stded=stand(mst)+((d(9)+d(10))*old(mst))                          
         if(d(7).lt.1.)stded=500.0d0                                          
       else if(law.ge.2002) then                                                 
-        stded=stand02(mst)*aifst(law)+((d(9)+d(10))*old(mst))             
-        if(law.le.2003.and.d(7).lt.1.) then                                  
-           stded=max(750.0d0,c(37)+250.0d0)                                
-        else if(law.ge.2004.and.d(7).lt.1.) then                             
-           stded=max(800.0d0,c(37)+250.0d0)                                
-        endif                                                                   
+        if(d(105).gt.0) then
+           stded=ordepstd(law,c(37),depcap(law))
+        else
+           stded=stand02(mst)*aifst(law)
+        endif
+        stded=stded+(d(9)+d(10))*old(mst)
       endif                                                                     
 c State Tax Declaration Phaseout                                                
       tx = 0.d0                                                                 
@@ -763,6 +768,19 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       
+
+c ORS 316.695(8), Form OR-40 dependent standard deduction.
+c Limit the basic amount before adding amounts for age or blindness.
+      double precision function ordepstd(law,earned,cap)
+      implicit double precision (A-H,O-Z)
+      dimension depmin(2002:2025),addon(2002:2025)
+      data depmin/2*750,2*800,2*850,900,4*950,2*1000,
+     &            4*1050,3*1100,1150,1250,1300,1350/
+      data addon/4*250,7*300,9*350,2*400,2*450/
+      ordepstd=min(cap,max(depmin(law),earned+addon(law)))
+      return
+      end
+
       subroutine ortax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -945,11 +963,9 @@ c The subtraction is limited by the AGI phaseouts
 
 c Standard Deduction   
       m123=m123a(int(d(2)))                                                         
-      if(d(105).gt.0) then                             
-          stded=max(800.0d0,c(37)+250.0d0)                                
-      else
-          stded=stdeda(m123,law)+((d(9)+d(10))*old(mst))
-      endif                                                                   
+      stded=stdeda(m123,law)
+      if(d(105).gt.0) stded=ordepstd(law,c(37),stded)
+      stded=stded+(d(9)+d(10))*old(mst)
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
@@ -972,9 +988,9 @@ c State Tax Declaration Phaseout
       if(d(2).eq.4) then 
         num=2
       else
-        num=d(7)
+        num=max(1d0,d(7))
       endif
-      taxy=taxinc/max(1,num)
+      taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  

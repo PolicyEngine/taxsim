@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,psemp,intrec,ltcg,gssi,idtl,opt1,opt1v,opt2,opt2v,sage,pbusinc
+# See tests/pending/ct/README.md for the form lines and amounts.
+3,1993,7,1,66,50000,0,0,0,12000,2,88,1,79,1,0,0
+4,1993,7,8,66,50000,0,0,0,12000,2,88,1,79,1,0,0
+5,1991,7,2,64,2000,0,0,1050,0,2,88,1,0,0,64,-1000

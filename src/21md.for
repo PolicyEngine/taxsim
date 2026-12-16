@@ -95,34 +95,55 @@ c requires a Maryland-only calculation.
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
-      double precision function agimd(d,c,law)
+      double precision function agimd(d,c,grid)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical grid
+      common /xcom/ x(55)
+      double precision amounts(22)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      agimd=c(2)
 c nlaw zeros the selected input for the federal calculation only.
 c Excluding d(12) removes the dividend increment from AGI too.
       i49=int(extnd(49))
-      if(i49.ne.12) agimd=agimd-.001d0
-c Keep c(79) in AGI for indexed thresholds, excluded inputs or
-c supplied benefits. The original inputs in d are restored by now.
-      if(extnd(17).ne.0d0.or.i49.gt.0.or.extnd(86).gt.0d0) return
-c Otherwise apply IRC 86(a)-(c) in double precision. Both federal
-c routines use single-precision .85, and below the cap the .001
-c can also increase taxable benefits.
-      ssa=max(0d0,d(91))
+      bump=.001d0
+      if(i49.eq.12) bump=0d0
+      agimd=c(2)-bump
+      grid=.false.
+      ssa=c(84)
       if(ssa.eq.0d0) return
       mst=int(d(2))
-c c(79) is the taxable part and c(78) taxable unemployment, which
-c counts in full here. 2020 takes up to $300 of gifts off AGI later.
-      prov=agimd-c(79)-c(78)+d(82)+.5d0*ssa
-      if(law.eq.2020.and.c(26).eq.0d0)
-     &   prov=prov+min(filing(mst,300.,300.,300.,150.),d(58))
-      over=max(0d0,prov-filing(mst,25000.,32000.,25000.,0.))
+      if(i49.eq.2) mst=0
+c Option 86 supplies c(79) only for separate filers in law87.
+c Keep the federal value for those filers (also see issue 369).
+      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) return
+c Apply IRC 86(a) in double precision. Remove the dividend
+c from provisional income before applying either rate or the cap.
+c law87 saves the excess over the (possibly indexed) base in
+c c(218), including 2020 UI before the later AGI adjustments.
+c law24 uses that slot for gains. Its base is c(203) and c(2)
+c includes c(79). Both routines store benefits after 49 in c(84).
+      if(d(101).le.2023d0) then
+         over=max(0d0,c(218)-bump)
+      else
+         over=max(0d0,agimd-c(79)+.5d0*ssa-c(203))
+      endif
       band=filing(mst,9000.,12000.,9000.,0.)
-      agimd=agimd-c(79)+min(.85d0*ssa,
-     &   min(.5d0*min(over,band),.5d0*ssa)+.85d0*max(0d0,over-band))
+      taxable=.5d0*min(over,band,ssa)+.85d0*max(0d0,over-band)
+      agimd=agimd-c(79)+min(.85d0*ssa,taxable)
+c At the cap only gross benefits matter. Below it an indexed
+c base can be fractional, and 85% of half an odd number of
+c cents can put AGI on a .00025 rather than a .0005 boundary.
+      if(taxable.lt..85d0*ssa) then
+         if(c(203).ne.dnint(c(203))) return
+         if(over.gt.band.and.mod(dnint(100d0*ssa),2d0).ne.0d0)
+     &      return
+      endif
+c Check precision only, before the dividend increment and sums.
+c Include the marginal increment and option 89 business income.
+      amounts=(/x(11:21),x(28:32),x(35:36),x(53:54),extnd(52),
+     &          merge(x(23),0d0,extnd(89).gt.0d0)/)
+      grid=all(amounts.eq.dnint(100d0*amounts)/100d0)
       end
 
 c The same in cents, half a cent up, to compare with a limit that
@@ -130,14 +151,14 @@ c income may equal but not exceed.
       double precision function fagimd(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      cents=100d0*agimd(d,c,law)
-c Taxable benefits can put AGI exactly on a half cent. Removing
-c and replacing c(79) can leave that tie three floating-point
-c steps low (e.g. $78,150.005). Preserve real fractions from SE.
-      if(c(79).gt.0d0) then
-         half=aint(cents)+sign(.5d0,cents)
-         if(abs(cents-half).le.3*spacing(cents)) cents=half
-      endif
+      logical grid
+      cents=100d0*agimd(d,c,grid)
+c For cent inputs, 1/2 and 17/20 give twentieths of a cent.
+c c(17) is total federal adjustments, including half of c(175)
+c (c(214) in 2012). A loss or SE below the floor has no SE tax.
+c Preserve actual fractional deductions before rounding to cents.
+      if(grid.and.c(17).eq.dnint(100d0*c(17))/100d0)
+     &   cents=dnint(20d0*cents)/20d0
       fagimd=dnint(cents)/100d0
       end
 
@@ -147,10 +168,14 @@ c rounding the income would distort the one-cent marginal rate.
       double precision function stepmd(d,c,law,start,width)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical grid
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      over=agimd(d,c,law)-start
-      if(int(extnd(88)).ne.0) over=fagimd(d,c,law)-start
+      if(int(extnd(88)).ne.0) then
+         over=fagimd(d,c,law)-start
+      else
+         over=agimd(d,c,grid)-start
+      endif
       stepmd=rup(over,width)/width
       end
 
@@ -649,7 +674,7 @@ c Senior Tax Credit 2022+
 c Refundable part of child care credit
       chref = 0.d0                                                              
       if(law.ge.2019) then                                                      
-        if(fagimd(d,c,law).le.fagim) chref = max(0.d0,chcr - taxbc)                   
+        if(fagimd(d,c,law).le.fagim) chref = max(0.d0,chcr - taxbc)
       endif               
 
 c The 2019-return RELIEF payment is calculated in priorrebate.

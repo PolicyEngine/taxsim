@@ -42,3 +42,25 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,gssi,pui,
 20,2015,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
 # 21. 2016 section 10-211 allows $3,200 at $100,000, tax $4,450.50.
 21,2016,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,88,1,0,0
+# 22. AGI $83,650.005 rounds above the joint section 10-716 limit. The refund and tax are both $0.
+22,2022,21,2,35,35,2,7,8,34236.67,20000,0,34616.86,0,0,0,59650,6000,2,88,1,0,0
+# 23. A business loss leaves AGI $15,000.005. Section 10-751 gives $0. Refund $1,589.90 by tables, $1,593.49 continuous.
+23,2023,21,1,45,0,1,5,0,32999.92,0,-22500,47000.36,0,0,0,0,0,2,0,0,0,0
+# 24. After the SE deduction, $100,000.0048865 qualifies for the $1,000 senior credit. Tax $1,238 by table, $1,237.12 continuous.
+24,2023,21,1,67,0,0,0,0,11802.94,0,46429.79,53500.59,0,0,0,0,0,2,88,1,0,0
+# 25. AGI $52,100.0045 qualifies for section 10-716. Refund $1,650.80 by table, $1,650.28 continuous.
+25,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,0,0
+# 26. Excluding zero interest leaves the same care refund, $1,650.80 by table, $1,650.28 continuous.
+26,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,49,14
+# 27. Excluding field 176 still leaves the dividend in field 12. Refund $1,650.80 by table, $1,650.28 continuous.
+27,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,49,176
+# 28. Option 86 still computes benefits for a head. Refund $1,650.80 by table, $1,650.28 continuous.
+28,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,86,1
+# 29. Half of odd-cent benefits in the 85% band gives $52,100.00475. Refund $1,650.80 by table, $1,650.28 continuous.
+29,2021,21,1,35,0,2,7,8,33517.60,0,0,34099.87,0,0,0,0,16000,2,88,1,0,0
+# 30. After excluding $247.33 interest, $100,000.0045 earns the $1,000 senior credit. Tax $1,129 by table, $1,128.20 continuous.
+30,2025,21,1,67,0,0,0,0,53459.37,0,0,60000.40,0,0,247.33,0,0,2,88,1,49,14
+# 31. Indexed base, 50% band. Rounded AGI $52,100 and zero tax before credits give a $2,252.80 refund under section 10-716.
+31,2021,21,1,45,0,2,7,8,50589.76,0,0,47705.48,0,10.24,0,44100,16000,2,17,1,88,1
+# 32. Subcent wages give AGI $52,100.00487, still eligible. Refund $1,650.80 by table, $1,650.28 continuous.
+32,2021,21,1,35,0,2,7,8,33517.5702,0,0,34100,0,0,0,0,16000,2,88,1,0,0

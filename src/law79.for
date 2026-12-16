@@ -33,7 +33,7 @@ c
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,                  
      &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,                  
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,                  
-     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,                        
+     &c141,c142,c143,c144,reldri,c146,c147,c148,c149,c150,
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
@@ -629,7 +629,8 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15d0*max(0.d0,eldlim-.5d0*exagi-d(91)+ssagi)
+      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))
+      if (eldlim.lt.0.) eldlim = 0.
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
       else if(d(9).gt.0) then
@@ -662,12 +663,15 @@ c  Marginal rate for elderly credit
       rold=0.                                                                   
 c The next dollar starts the withdrawal at the threshold.
 c Only the untaxed part of Social Security reduces the base.
-      if(taxbc.gt.credit.and.elder.gt.0.and.
-     &   (.not.ispuf.or.eldlim.lt.d(32))) then
+      if(elder.gt.0.and.(.not.ispuf.or.eldlim.lt.d(32))) then
         if(agi.ge.eldbase) rold=7.5d0*dagi
         rold=rold-15.d0*dss
-        if(rold.ne.0) pold=1.
       endif
+c Rhode Island allows Schedule R even when the 1977-78 general
+c credit absorbs the remaining federal tax. Keep its slope first.
+      reldri = rate+rold+rchild
+      if(taxbc.le.credit) rold=0.
+      if(rold.ne.0) pold=1.
       rate=rate+rold+rchild                                                     
       if(taxbc.le.credit) rate=0.                                               
       credit = min(credit,taxbc)                                                

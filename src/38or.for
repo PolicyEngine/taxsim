@@ -577,16 +577,21 @@ c For filing jointly, hoh, or qualifying widow with dependent child
 
 c Credits
       txp=d(7)                                                               
-      ecred = 0.                                                                
+c ORS 316.087 allows 15% of the federal elderly credit claimed.
+c From 1984 the care credit uses available federal tax first.
+      ecred = 0.
+      if(law.le.1986) then
+        taxleft=c(52)
+        if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
+        ecred=.15d0*min(taxleft,c(54))
+      endif
 
 c Child Care
       chcr = 0.                                                                 
       if(law.le.1978) then                                                      
-        ecred=.15*c(32)                                                    
         chcr=.4*c(53)                                                      
       else if(law.ge.1979.and.law.lt.1987) then                                 
         taxmax=max(0.0d0,c(1)-c(58))                                  
-        ecred=min(.15*taxmax,.15*c(32))                                    
         chcr=min(.4*taxmax,.4*c(53))                                       
       else if(law.ge.1987.and.law.le.2015) then                                 
 c child and dependent care credit expired as of January 1, 2016                 

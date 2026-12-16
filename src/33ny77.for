@@ -106,6 +106,45 @@ c taxbc add lines 3,4,9
       return 
       end
 
+      subroutine ny21eiclines(d,c,i49,earned,fagi)
+c IT-201-I (2021), p. 3 and IT-215-I, pp. 2-3. Round each form
+c line to whole dollars before adding the lines for each lookup.
+      implicit none
+      double precision d(255),c(255),dd(255),line(16),earned,fagi
+      integer i49
+c nlaw restores the input omitted from the federal return.
+      dd=d
+      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
+
+c IT-201. Use law87's dividends, limited capital gain, Schedule E
+c (including rental losses and option 86), unemployment, taxable
+c Social Security, excess business loss and total adjustments.
+      line=0d0
+      line(1)=dd(11)
+      line(2)=dd(14)
+      line(3)=c(4)
+      line(4)=dd(22)
+      line(5)=dd(21)+dd(23)
+c Signed business income is local to law87. d(17) includes d(216).
+      line(6)=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      line(7)=c(6)
+      line(8)=dd(19)
+      line(10)=dd(20)+dd(72)
+      line(11)=c(8)
+      line(14)=c(78)
+      line(15)=c(79)
+      line(16)=dd(24)+dd(224)+c(226)
+
+c Recover exact cents on sums of money inputs. For example,
+c 2048.14 - 1648.64 can be just below 399.50 in binary.
+c Keep the computed benefits and SE deduction at full precision.
+      line(1:14)=anint(100d0*line(1:14))/100d0
+c IT-215 lines 6 and 8, IRC 32(c)(2) and 164(f). Alimony is
+c income on IT-201 line 5 but does not belong in earnings.
+      earned=anint(line(1))+anint(line(6)-.5d0*c(175))
+      fagi=sum(anint(line))-anint(c(17))
+      end
+
       subroutine nytax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -1513,16 +1552,7 @@ c for phase-out. Round the table credit before NY's 30% share.
           call eicage(2020,d,eicf)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
-c IT-201-I (2021), p. 3: round each line to whole dollars (50 cents
-c up), then add. Earnings are IT-215 lines 6 (wages) and 8 (business
-c income). FAGI is IT-201 lines 1, 2, 3, 6, 9-10, 14 and 15; its
-c other lines round together.
-          earny=anint(d(11))+anint(earny-d(11))
-          busny=d(17)+d(211)+d(212)+d(214)+d(215)
-          penny=d(20)+d(72)
-          othny=agieic-d(11)-d(14)-d(12)-busny-penny-d(82)-c(79)
-          agieic=anint(d(11))+anint(d(14))+anint(d(12))+anint(busny)
-     &          +anint(penny)+anint(d(82))+anint(c(79))+anint(othny)
+          call ny21eiclines(d,c,int(extnd(49)),earny,agieic)
           earnmid=50d0*aint(earny/50d0)+25d0
           highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
           eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))

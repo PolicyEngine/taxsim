@@ -263,6 +263,10 @@ c     if(d(4).eq.-2) deduc = 0.
            excess = deduc - zbr                                                 
            charni = 0.                                                          
         else                                                                    
+c D.C. can claim full allowable gifts on an independent
+c Schedule A even when federal nonitemizers get only a share.
+          if(d(6).eq.9.and.lawyr+int(extnd(79)).lt.1989)
+     &       deducp=deduc+char
           char = charni                                                         
           deduc = 0.                                                            
         endif                                                                   

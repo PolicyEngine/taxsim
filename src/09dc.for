@@ -196,10 +196,14 @@ c  Standard Deduction
       else if(law.eq.2006.or.law.eq.2007) then                                  
         stded = 2500.d0/sep                                                     
       else if(law.eq.2008.or.law.eq.2009) then                                  
-c D-40 line 17 allows $500 even for a dependent, $1,000 joint.
-        proplim=500d0
-        if(mst.eq.2) proplim=1000d0
-        stded=4000d0/sep+min(d(51),proplim)
+c D-40 line 17 requires the federal real estate tax increase.
+c Only 2008 and 2009 allow it, including for dependent filers.
+        stded=4000d0/sep
+        if(in(int(d(101)),2008,2009)) then
+           proplim=500d0
+           if(mst.eq.2) proplim=1000d0
+           stded=stded+min(d(51),proplim)
+        endif
       else if(law.ge.2010.and.law.le.2012) then                                 
         stded = 4000.d0/sep                                                     
       else if(law.eq.2013) then                                                 
@@ -719,15 +723,21 @@ c   stded calculations for dependent returns
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
       if(c(26).gt.0..and.c(30).gt.0) then                             
-c Calculation F excludes Schedule A line 5e and restores line 5b.
-c Other taxes on line 6 remain deductible.
-         xitded = c(24)-c(215)+d(51)
+c Calculation F retains real estate tax once. Before 2018
+c Schedule A lists it separately from income or sales tax.
+         xitded=c(24)-c(215)
+         if(d(101).ge.2018) xitded=xitded+d(51)
+         if(d(101).lt.1987) xitded=c(24)-d(50)
 c allowable itemized deductions for agi>200k/sep                                
          if(agi.gt.200000.d0/sep) then                                            
             exc = agi-200000.d0/sep                                            
             casu = max(0.0d0,d(61)-100.)                                       
             casu = max(0.0d0,casu-.1*agi)                                         
-            xitded = c(20)+casu+max(0.d0,xitded-c(20)-casu-.05*exc)
+c Line g protects Schedule A lines 4, 9 and 15. Investment
+c interest is limited to net investment income (Form 4952).
+            xinv=max(0d0,c(4)+d(14)+c(6)-.001d0)
+            exempt=c(20)+casu+min(max(0d0,d(57)),xinv)
+            xitded=exempt+max(0d0,xitded-exempt-.05d0*exc)
          endif                                                                    
          deduc = xitded                                                           
       endif                                                                     

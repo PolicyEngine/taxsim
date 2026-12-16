@@ -30,6 +30,23 @@ def check_report(exe, batch, checks):
     return out
 
 
+def check_1976_credit_rates(exe):
+    # Form 1040 line 17b stops at $180. The standard deduction
+    # still grows by 16 cents, so the 25% bracket costs 21%.
+    header = "taxsimid,year,state,mstat,page,pwages,idtl\n"
+    for age, wages, general, rate in (
+        (40, 12500, 180, 21),
+        (40, 11000, 169.80, 19.32),
+        # Schedule R starts withdrawing at $7,500.
+        (65, 7500, 86, 26.5),
+    ):
+        check_report(exe, header + f"1,1976,0,1,{age},{wages},5\n", [
+            ("21. General Tax Credit", -2, general),
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
+
+
 def check_eic_age_rates(exe):
     # idtl=5 prints the EIC's rate. When the age test removes the credit,
     # it removes the rate too, and the decomposition's total falls by that
@@ -959,6 +976,7 @@ def main():
     check_deduction_limit(exe)
     changed, agree, total = [], 0, 0
     check_actc_rates(exe)
+    check_1976_credit_rates(exe)
     check_eic_age_rates(exe)
     check_care_credit_limit(exe)
     check_actc_amt(exe)

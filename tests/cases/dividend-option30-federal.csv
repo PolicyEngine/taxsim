@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v
+# No increase under option 30. Regular federal tax must stay $5,506.22 on both passes.
+1,1986,0,1,40,30000,100.05,5,12,30,1

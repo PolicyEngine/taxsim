@@ -692,6 +692,15 @@ def check_dividend_rates(exe):
     if tennessee != (39.48, 6):
         sys.exit(f"Expected Tennessee rates (39.48, 6), got {tennessee}")
 
+    # Kentucky reads the gross dividend from slot 178. The $90 step
+    # for Kansas must not affect Kentucky's zero-dividend base.
+    batch = ("year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v\n"
+             "1986,-1,1,40,30000,0,2,12,52,90\n")
+    out = subprocess.check_output([exe], input=batch, text=True)
+    kentucky = next(r for r in csv.DictReader(io.StringIO(out)) if int(r["state"]) == 18)
+    if num(kentucky, "siitax") != 1230.63:
+        sys.exit(f"Expected Kentucky base tax $1230.63, got {kentucky['siitax']}")
+
     # Rounded liabilities can hide tax on a fraction of a cent. Check
     # the last excluded cent and the first taxable cent directly.
     header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v\n"
@@ -707,8 +716,8 @@ def check_dividend_rates(exe):
         if actual != [0, rate]:
             sys.exit(f"Expected dividend rates [0, {rate}], got {actual} for:\n{batch}")
 
-    # The state rate needs the same offset-free base. Illinois taxed
-    # federal AGI, which leaves out the exclusion, at 2.5% in 1986.
+    # Illinois added the federal dividend exclusion back to AGI in
+    # 1986. Its 2.5% rate needs the same offset-free base.
     batch = header + "1,1986,14,1,40,30000,0,500,2,12,0,0\n"
     illinois = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
     actual = num(illinois, "frate"), num(illinois, "srate")
@@ -738,6 +747,15 @@ def check_dividend_rates(exe):
             actual = num(output["1"], rate)
             if not abs(actual - expected) <= 0.02:
                 sys.exit(f"Expected dividend {rate} {expected:.2f}, got {actual} for:\n{batch}")
+
+
+def dividend_option30_csv(report, label):
+    # idtl=5 is a single verbose record. Snapshot both amounts since
+    # the CSV marginal rates are always zero with option 30.
+    lines = [line.strip() for line in report.splitlines()]
+    record = next(line.split()[-1] for line in lines if line.startswith("1. Record ID:"))
+    base, second = next(line.split()[-2:] for line in lines if line.startswith(label))
+    return f"taxsimid,base,second\n{record},{base},{second}\n"
 
 
 def check_combined_wages(exe):
@@ -1034,6 +1052,10 @@ def main():
         if name == "ptc-magi-transfers.csv":
             check_ptc(exe, case)
         out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
+        if name == "dividend-option30-federal.csv":
+            out = dividend_option30_csv(out, "19. Federal Regular Tax")
+        if name == "dividend-option30-ct.csv":
+            out = dividend_option30_csv(out, "Tax before credits")
         exp_path = os.path.join(ROOT, "tests", "expected", name)
         if update:
             open(exp_path, "w").write(out)

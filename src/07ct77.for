@@ -350,7 +350,9 @@ c Calculation of Tax
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1986.and.law.le.1988) then                                 
-         call cttab(tab86,12,agi,divint,divtax,rt)                              
+c PA 86-397 uses whole-dollar AGI bands. For example, the first
+c taxable band starts at $54,000. Keep cents in the tax base.
+         call cttab(tab86,12,aint(agi),divint,divtax,rt)
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    
       else if(law.ge.1989.and.law.le.1990) then                                 

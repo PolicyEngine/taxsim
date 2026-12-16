@@ -60,7 +60,8 @@ c   Taxable income
       div = d(12)                                                            
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
-      if(lawyr.gt.1964) divexc = 2*divexc                                       
+c Revenue Act of 1964, section 201, doubles the exclusion in 1964.
+      if(lawyr.ge.1964) divexc = 2*divexc
       if(d(176)+d(177).gt.0.0d0) then                                     
         divall = max(0.0d0,d(176)+d(177)-divexc)                          
       else                                                                      

@@ -162,6 +162,9 @@ c      data(206) = min(x(5),x(6))
       endif
       data(12)  = x(13) + .001d0
       data(176) = data(12)
+c Keep the dividend component of household income (159) for
+c state adjustments. Both retain the input offset on every pass.
+      data(178) = data(12)
       data(14)  = x(14)
       data(68)  = x(15)
       data(70)  = x(16)
@@ -308,7 +311,7 @@ c Option 30 leaves only the base pass.
       npass = int(extnd(54))
       if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
-      divexcl = mtr.eq.12.and.lawyr.le.1986
+      divexcl = mtr.eq.12.and.lawyr.le.1986.and.npass.gt.0
       data85 = data(85)
       data86 = data(86)
       dat159 = data(159)
@@ -358,13 +361,12 @@ c Option 30 leaves only the base pass.
             if(isgn.eq.2) fdiff = 1.d0
 c Use the entered dividends on both sides of the exclusion.
 c Even a .001 offset can put the last excluded cent over the limit.
-            if(divexcl) then
-               data(176) = x(13) + fdiff
-               data(12) = data(176)
-            else
-               data(mtr) = datmtr + fdiff
+            data(mtr) = datmtr + fdiff
+            if(mtr.eq.12) then
+               data(178) = data(12)
+               if(divexcl) data(12) = x(13) + fdiff
 c Qualified dividend rates also read slot 176.
-               if(mtr.eq.12) data(176) = data(12)
+               data(176) = data(12)
             endif
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
@@ -420,6 +422,7 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
 c           return
          endif
          data(mtr) = datmtr
+         if(mtr.eq.12) data(178) = datmtr
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

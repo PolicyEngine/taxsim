@@ -1265,11 +1265,15 @@ c
          tamt = almrat*alminc-almbak                                            
       elseif (lawyr.ge.1997) then                                               
         if(ltg.gt.1) then                                                       
-         xl37 = max(0.0d0,d(176)-d(138))+ ltg - d(176) -               
-     &          min(d(115)+d(117),ltg - d(176))                        
+c Form 6251 splits out only dividends included in ltg. Before
+c 2003 all dividends stay in the ordinary AMT brackets.
+         amtdiv = 0d0
+         if(lawyr.ge.2003) amtdiv = d(176)
+         xl37 = max(0d0,amtdiv-d(138)) + ltg - amtdiv -
+     &          min(d(115)+d(117),ltg-amtdiv)
          xl38 = d(115)                                                       
          xl39 = min(xl37+xl38,                                                  
-     &   max(0.0d0,d(176)-d(138))+ ltg - d(176))                       
+     &              max(0d0,amtdiv-d(138)) + ltg - amtdiv)
 c        xl37 = max(0.0d0,ltg-d(138)-d(115))                              
 c        xl37 = ltg - max(0.0d0,min(d(115),capgn))                           
 c        xl38 = d(198)+d(115)                                             
@@ -1324,7 +1328,7 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
          xl43 = brac15                                                          
 c line14 from sch D worksheet                                                   
           if(d(138).gt.1.0d0) then                                           
-            xl2d = d(176)                                                    
+            xl2d = amtdiv
             xl3d = d(138)                                                    
 c            xl4 = max(0.0d0,d(176)-d(138))+                              
 c     &   max(0.0d0,min(d(70),d(70)+d(68))-d(185))                  
@@ -1336,7 +1340,7 @@ c     &   max(0.0d0,min(d(70),d(70)+d(68))-d(185))
             xl9d = max(0.0d0,xl7d-xl8d)                                         
             xl10d = xl6d + xl9d                                                 
           else                                                                  
-            xl6d = d(176)                                                    
+            xl6d = amtdiv
             xl9d = ltg - xl6d                                                   
             xl10d = ltg                                                         
           endif                                                                 

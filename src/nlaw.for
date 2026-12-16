@@ -58,7 +58,12 @@ c ignores the probe when option 49 removes them.
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
-      if(lawyr.le.1976) then 
+c Option 49 must also exclude the qualified part of dividends.
+      if(i.eq.12) then
+         divqual = data(176)
+         data(176) = 0d0
+      endif
+      if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
           call law79(data,lawyr)
@@ -76,6 +81,7 @@ c offsets all the payroll tax and leaves no ACTC.
           call law24(data,lawyr)
       endif              
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
-      if(i.gt.0) data(i) = datai                                                
+      if(i.gt.0) data(i) = datai
+      if(i.eq.12) data(176) = divqual
       return                                                                    
       end                                                                       

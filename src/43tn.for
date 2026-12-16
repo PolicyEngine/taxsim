@@ -17,9 +17,11 @@ c     Calculating Taxinc
       if(law.le.1985) then                                                      
           taxinc=data(12)+data(14)                                              
           statax=rt*taxinc                                                      
-          if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.              
+c ACIR 1981-82, table 31 note 30.2, exempts income below $25.
+c Keep the existing joint multiplier.
+          if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.
      &       (mst.eq.2.and.data(9).gt.0.and.data(159).le.10000).or.             
-     &       (data(10).gt.0).or.(taxinc.le.(25*data(7))))statax=0.              
+     &       (data(10).gt.0).or.(taxinc.lt.(25*data(7))))statax=0.
       else if(law.ge.1986.and.law.le.2020) then                                 
           if(law.ge.2016) rt = rate(law)  
           exemp = 1250*data(7)                                                  

@@ -665,8 +665,9 @@ c Choose the chart from the original row, then test this pass's income.
 
 c The dependent tests reduce to gross income above the worksheet
 c deduction. Other singles must file at the threshold itself.
-c Remove the .001 dividend offset added by taxsim.for.
-      gross=d(11)+d(14)+(d(12)-.001d0)+d(17)+d(20)+d(21)
+c Option 79 can pair this chart with a federal dividend exclusion.
+c Only slot 178 still includes the offset on those marginal passes.
+      gross=d(11)+d(14)+(d(178)-.001d0)+d(17)+d(20)+d(21)
      &     +d(68)+d(70)+d(79)+d(82)
       if(d(105).gt.0d0) then
          idmustfile=gross.gt.basic

@@ -55,7 +55,6 @@ c this return's tax after credits stands in for prior-year liability.
       parameter(last=2025,las=1)
       integer sep                                                               
       common/mrhc/mrh
-      common/sttaxc/sttax
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,ylow,amt,fedtax,
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
@@ -65,39 +64,23 @@ c this return's tax after credits stands in for prior-year liability.
       dimension d(255),c(255)                                           
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
-      dimension aif92(1991:2012),aif13(2013:2017)                               
-      dimension oldded(1977:1987), xmp(1977:last),xph19(7),                     
-     & vagis(1977:2004),vagim(1977:2004),vagi(2005:last)                        
-      dimension cli(2000:last),cli1(2000:last),aifded(2019:last)                
-      dimension eldera(1989:last),ylimita(2)
-      dimension ichild(5),vchild(5)
+      dimension oldded(1977:1987),xmp(1977:last)
+      dimension cli(2000:last),cli1(2000:last)
+      dimension eldera(1990:2003),ifile(6),vfile(6)
       dimension eicr(2022:last)
 c 
       data eicr/3*.15d0,.2d0/
 
-      data ichild/  1979,  1983,  2003,  2021,  2022/
-      data vchild/2000d0,2400d0,3000d0,8000d0,3000d0/
-c "age 65 and older deduction worksheet" in instructions
-      data eldera/3*12000d0,12472d0,2*12944d0,10000d0,29*12000d0,
-     & las*12000d0/
-      data ylimita/50000d0,75000d0/
-                                                                                
-      data xph19/271700.d0,326050.d0,163025.d0,298850.d0,326050.d0,             
-     &  163025.d0,298850.d0/                                                    
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
-c "limited deduction worksheet" on schedule a single/278450
-      data aifded/2*1.0d0,1.0248d0,1.0548d0,1.13142d0,1.1623d0,
-     5 1.1948d0/        
-                                                                                
+c Va. Code 58.1-321(A)(1), formerly 58-151.03 (1978 ch. 796).
+      data ifile/1979,1987,2005,2008,2010,2012/
+      data vfile/3000d0,5000d0,7000d0,11250d0,11650d0,11950d0/
+c Former 58.1-322(D)(5). Age 62-64 gets half the age 65 amount.
+      data eldera/2*12000d0,12472d0,2*12944d0,10000d0,8*12000d0/
+
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
 c most is threshold of top tax bracket
       data most/
      & 10*12000.d0,14000.d0,15000.d0,16000.d0,35*17000.d0,las*17000.d0/         
-      data vagis/28*5000.d0/                                                    
-      data vagim/28*4000.d0/                                                    
-c "and your VAGI is" in instructions   
-      data vagi 
-     & /3*7000.d0,2*11250.d0,2*11650.d0,13*11950.d0,las*11950.d0/                   
       data socmax/                                                              
      &     4952.0d0,   5518.0d0, 6640.0d0, 6864.0d0, 8124.0d0, 9035.0d0,        
      &     8508.0d0,   8436.0d0, 8926.0d0, 9120.0d0, 9468.0d0,10056.0d0,        
@@ -118,14 +101,6 @@ c :poverty guideline table" in instructions
 c on form 760
       data xmp/   
      & 10*600.0d0, 700.0d0, 17*800.0d0,3*900.0d0,17*930.0d0,las*930.d0/         
-      data aif92/                                                               
-     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,            
-     &  1.2120d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,            
-     &  1.3950d0,  1.4270d0, 1.4595d0, 1.505d0 , 1.5640d0, 1.5995d0,            
-     &  1.6680d0,2*1.6955d0, 1.7365d0/                                          
- 
-      dimension reta(1990:2003)
-      data reta/2*6000,6174,6468,6472,5000,8*6000/
 
       namelist/va47/x1,x7t,x7s,x8t,x8s,x8,x9,x10t,x10s,x11,x12,x14,elder
       rt = 0.                                                                   
@@ -137,11 +112,6 @@ c on form 760
       mst = int(d(2))                                                        
       sep = 1                             
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012)                                           
-     & phas92=100000.*aif92(law)/sep                                            
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
 c Additional deduction of r400 or $200 for each "65 or over"                    
@@ -154,8 +124,7 @@ c Social security benefits in AGI - are not taxable in Virginia
       if(law.ge.1984) agi = agi-c(79)                                      
 c Unemployment Compensation Benefits are not taxable                            
       agi = agi - c(78)
-c We read Va. Code 58.1-321(A)(1) to test income before the age
-c deduction. Printed Form 760 line 9 tests income after it.
+c From 2004 test income before the age deduction (58.1-321).
       filingagi=agi
 c Qualifying Retirement income sutraction for 1989                              
       retiry = d(20)+d(72)
@@ -169,13 +138,13 @@ c Qualifying Retirement income sutraction for 1989
         else if(retiry.ge.16001.and.retiry.le.40000) then                     
           agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)                    
         endif                                                                 
-c Age 65 and older deduction worksheet
-      elseif(in(law,1990,2003)) then 
-         if(in(iaget,62,64))   x14=x14+reta(law)
-         if(iaget.ge.65)       x14=x14+reta(law)
-         if(in(iages,62,64))   x14=x14+reta(law)
-         if(iages.ge.65)       x14=x14+reta(law)
-         if(in(law,1990,1994)) x14=x14-c(79)
+c Va. Tax Bulletins 92-3, 93-2 and 94-11. Before 1995,
+c gross benefits (c(84)) reduce the deduction.
+      elseif(in(law,1990,2003)) then
+         if(iaget.ge.62) x14=x14+eldera(law)/2d0
+         if(iages.ge.62) x14=x14+eldera(law)/2d0
+         x14=x14+d(9)*eldera(law)/2d0
+         if(law.le.1994) x14=max(0d0,x14-c(84))
       elseif(law.ge.2004) then 
          x1=0
          ibyrt=law-d(205)
@@ -222,10 +191,11 @@ c subtractions removed already, so start again from c(2).
                  endif
              endif                                        ! end income related
              x14=x14+12000*x1f
-             agi = agi-x14
-         endif                                            ! end age65
-      endif                                               ! end age deduction
-      elder=x14                   
+         endif
+      endif
+      elder=x14
+      agi=agi-elder
+      if(law.lt.2004) filingagi=agi
 c Standard Deductions                                                           
       if(law.le.1986) then                                                      
         stded = twn(.15*agi, 1300.d0/sep, 2000.d0/sep)                          
@@ -248,106 +218,53 @@ c Standard Deductions
       else
         stded = vastded(d,c,law)
       endif                      
-c Itemized Deductions                                                           
-      if(law.le.2017) then                                                      
-        xitded = (c(24)-d(50))*c(26)                               
-c     if(law.le.1978)xitded = xitded+(c(76)*c(26))                    
-        ag = max(0.0d0,c(2))                                               
-        if(c(26).gt.0.d0.and.(law.ge.1991.and.law.le.2017)) then           
-         if(ag.ge.phas92) then                                                  
-          xlin4 = max(0.0d0,d(49)-.075*ag)                                   
-          xlin8 = d(50)+d(51)+d(46)                                    
-          xlin11 = d(53)                                                     
-          xlin12 = d(56)+d(53)+d(57)                                   
-          xlin16 = d(58)+d(59)+d(60)                                   
-          xlin17 = max(0.0d0,d(61)-.1*ag)                                    
-          xlin18 = d(26)                                                     
-          xlin24 = max(d(27)+d(63)-.02*ag,0.0d0)                          
-          xlin25 = d(66)                                                     
-          xtot = xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+                
-     &     xlin25                                                               
-          xdiff = xtot-xlin4-xlin11-xlin17                                      
-          if(xdiff.gt.0.) then                                                  
-            xdiff2 = ag - phas92                                                
-            if(xdiff2.gt.0.) then                                               
-              xconst = min(.8*xdiff,.03*xdiff2)                                 
-              xlin26 = xtot-xconst                                              
-              xprop = (xdiff-(xtot-xlin26))/xdiff                               
-              tx = xprop*d(50)                                               
-              xitded = max(0.d0,c(24)-tx)                                  
-            endif                                                               
-          endif                                                                 
-         endif                                                                  
-        endif                                                                   
-      endif                                                                     
-      if(law.eq.2018.and.c(26).gt.0.d0) then                               
-        sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        stt = min(d(50),sttax - (d(51)+d(54)))                         
-        xitded = c(30) - stt                                               
-      endif
-      if(law.ge.2019.and.c(26).gt.0.d0) then                          
-         stx = min(d(50),max(0.d0,10.d3/sep-d(51)))
-         xlin1 = stx+d(51)+d(54)+d(56)+d(66)+
-     &        c(23)+c(97)
-         casu = max(0.d0,d(61)-100.d0)
-         agix = max(0.d0,agi)
-         casu = max(0.d0,casu-0.1d0*agix)
-         xlin2 = casu+c(20)+d(53)
-         xitded = xlin1+xlin2
-         agithd = xph19(mst)*aifded(law)
-         if(law.eq.2021) then
-            agithd = filing(mst,278450.,334150.,306300.,167075.)
-         endif
-         if(c(2).gt.agithd) then
-            xlin3 = xlin1-xlin2
-            if(xlin3.gt.0.d0) then
-               xlin4 = 0.8d0*xlin3
-               xlin8 = 0.03d0*(c(2)-agithd)
-               xlin9 = min(xlin4,xlin8)
-               xlin11 = xlin9/xlin3
-               alin17 = xlin1-xlin9
-               alin18 = stx
-               if(xlin9.gt.0.d0) then
-                  xlin13 = stx
-                  xlin14 = xlin13*xlin11
-                  alin18 = xlin13-xlin14
-               endif
-               xitded = max(0.d0,alin17-alin18)
-            endif
-         else
-            xitded = xitded-d(50)
-         endif
-      endif                                                                     
 c Va. Code 58.1-322.03(1), formerly 58-151.013(d). Rulings
 c 82-92 and 89-225 require the federal election even when
 c Virginia itemized deductions are less than the standard.
-c Zero the unused amount for v34/v35 and combined returns.
+      xitded=0d0
       if(c(26).gt.0d0) then
          stded=0d0
+         if(law.le.2017) then
+c c(24) is after federal section 68. Remove only the surviving
+c share of income tax. c(34) includes the 2006-09 phase-down.
+            tx=d(50)
+            if(in(law,1991,2009).or.in(law,2013,2017)) then
+               base=c(30)-c(20)-d(53)-d(57)-d(168)
+               if(base.gt.0d0) tx=tx*(1d0-c(34)/base)
+            endif
+            xitded=c(24)-tx
+         elseif(law.eq.2018) then
+c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
+            tx=min(d(50),max(0d0,c(215)-d(51)-d(54)))
+            xitded=c(30)-tx
+         else
+c From 2019 restore full property taxes (58.1-322.03(16)).
+c VA Schedule A lines 5a and 18 cancel. Start with federal
+c deductions less capped SALT, then add lines 5b and 5c.
+            xitded=c(30)-c(215)+d(51)+d(54)
+c Virginia's own limitation (58.1-301 B 5). The worksheet
+c includes capped 5a separately, then removes its reduced share
+c in Part B. Apply the same fraction to the other limited items.
+            agithd=filing(mst,271700.,326050.,298850.,163025.)
+            if(law.eq.2021)
+     &         agithd=filing(mst,278450.,334150.,306300.,167075.)
+            other=max(0d0,xitded-c(20)-d(53)-d(57)-d(168))
+            base=other+min(d(50),10000d0/sep)
+            if(c(2).gt.agithd.and.base.gt.0d0) then
+               frac=min(.8d0,.03d0*(c(2)-agithd)/base)
+               xitded=xitded-frac*other
+            endif
+         endif
          xitded=max(0d0,xitded)
-      else
-         xitded=0d0
       endif
 
-c Child and Dependent Care expenses                                             
-      child = 0.                                                                
-      chexp=d(64)
-      if(d(2).eq.6) chexp=0
-      kids=min(2,numlt(13,d))
-      if(law.ge.1979.and.law.le.1982) then                                      
-         child = min(chexp,sern(d),kids*2000d0)                         
-      else if(law.gt.1982.and.law.le.2002) then                                 
-         child = min(chexp,sern(d),kids*2400d0)                         
-      else if(in(law,2004,2020)) then                                                 
-         child = min(chexp,sern(d),kids*3000d0)
-      else if(law.eq.2021) then 
-         child = min(chexp,sern(d),kids*8000d0)
-      else if(in(law,2022,last)) then  
-         child = min(chexp,sern(d),kids*3000d0)
-      endif                                
-      childmax=pby(ichild,vchild,5,law)
-      child2 = min(chexp,sern(d),min(d(8),2.0d0)*childmax)
-      deduc = stded+xitded+child
+c Va. Acts 1977 ch. 612, 1979 ch. 596 and 1982 ch. 633.
+c Five times the allowed credit through 1981, then the federal
+c expense base after age, dollar and per-spouse earnings limits.
+      child=c(204)
+      if(law.le.1981) child=min(child,5d0*c(176))
+      if(law.le.1978.and.c(26).eq.0d0) child=0d0
+      deduc=stded+xitded+child
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       if(law.le.2004) then                                                      
@@ -362,39 +279,30 @@ c Taxable Income
 c Calculation of State Tax                                                      
       tab(1,3) = most(law)                                                      
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
-      if(law.ge.2018.and.d(105).gt.0d0) then
-         if(filingagi.lt.vagi(law)) statax=0d0
+c Single filers, including heads of household and dependents.
+c Apply the exemption before computing credits and rebates.
+      if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+c v41 reports the bracket on v36. srate reflects the exemption.
+         if(filingagi.lt.pby(ifile,vfile,6,law)) statax=0d0
       endif
-      if(mst.eq.2) then                                                         
-        agimod  = agi - d(11)                                                
-        agiw = .5*agimod + d(86) + elder/2d0                                             
-        agih = agi-agiw                                                         
-      endif                    
-      if(mst.eq.2.and.law.le.1999.and.agi.gt.0) then                            
-c for separate returns , filed combined                                         
-        xitdh=0.                                                                
-        xitdw=0.                                                                
-        if(xitded.gt.0) then                                                    
-c         xitdh= xitded*agih/agi                                                
-         xitdw= xitded*agiw/agi                                                 
-         xitdh = xitded - xitdw                                                 
-        endif                                                                   
-c        dedh=stded*agih/agi                                                    
-        dedw = stded*agiw/agi                                                   
-        dedh = stded - dedw                                                     
-c        exempw = xmp(law)                                                      
-        exempw = exemp*agiw/agi                                                 
-        exemph = exemp - exempw                                                 
-        if(xitded.gt.stded) then                                                
-         dedh=xitdh                                                             
-         dedw=xitdw                                                             
-        endif                                                                   
-        taxyw = max(0.0d0,agiw-dedw-exempw)                                     
-        taxyh = taxinc - taxyw                                                  
-        call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)                      
-        call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)                      
-        statax=min(statax,taxh+taxw)
-      endif                         
+      if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
+c Separate computations on one return (58.1-324 C 3-5).
+c Share deductions by income. Keep personal and age exemptions
+c with each spouse and assign dependents to the primary filer.
+         total=agi+elder
+         agiw=d(86)+.5d0*(total-d(11))
+         agih=total-agiw
+         dedw=(deduc+elder)*twn(agiw/total,0d0,1d0)
+         dedh=deduc+elder-dedw
+         exempw=xmp(law)
+         if(iages.ge.65) exempw=2d0*xmp(law)
+         exemph=exemp-exempw
+         taxyw=max(0d0,agiw-dedw-exempw)
+         taxyh=max(0d0,agih-dedh-exemph)
+         call look2(tab,taxyh,4,n,taxh,1d0,0d0,rt,d)
+         call look2(tab,taxyw,4,n,taxw,1d0,0d0,rt,d)
+         statax=min(statax,taxh+taxw)
+      endif
 
 c CREDITS                                                                   
       taxbc=statax
@@ -488,18 +396,6 @@ c Form 760ADJ
       credit=crednot+credref
       statax = taxbc-credit
 
-c Who must file                   
-c      if(statax.gt.0d0) then                                              
-c        if(law.ge.1979.and.law.le.1986) then                                      
-c          if(agi.lt.3000) statax=0d0
-c        else if(law.ge.1987.and.law.le.2004) then                                 
-c          thres = sorm(mst,5000.0d0,8000.0d0)                                     
-c          if(agi.lt.thres/sep) statax=0d0                                              
-c        else if(law.ge.2005) then                                                 
-c          thres = 7000.*d(7)                                                   
-c          if(agi.lt.thres/sep) statax=0d0                                         
-c        endif
-c      endif                    
       if(int(extnd(30)).eq.147) write(*,va47)
       return                                                                    
       end                                                                       

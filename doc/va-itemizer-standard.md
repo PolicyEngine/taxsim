@@ -1,6 +1,6 @@
 # Virginia deduction election · TAXSIM [#328](https://github.com/PolicyEngine/taxsim/issues/328)
 
-Federal itemizers must itemize in Virginia even if their Virginia deduction is zero. In the two $250,000 wage examples, the fix raises Virginia tax by $172.50 each. The $50,000 nonitemizer keeps the standard deduction.
+Federal itemizers must itemize in Virginia even if their Virginia deduction is zero. In the 2005 and 2017 $250,000 wage examples, the fix raises Virginia tax by $172.50 each. The $50,000 nonitemizer keeps the standard deduction.
 
 ## Law by tax year
 
@@ -17,19 +17,125 @@ Federal itemizers must itemize in Virginia even if their Virginia deduction is z
 
 **Separate spouses.** If either itemizes, both must. For separate Virginia returns after a joint federal return, allocate deductions that cannot be attributed separately by shares of combined federal AGI. See [Form 760, lines 10–11](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2021-760-instructions.pdf#page=19) and [§ 58.1-324](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-324/). TAXSIM receives one separate return at a time. Rows 5 and 6 model the two spouses, requesting itemization on row 6.
 
-**Care.** `child` is the work-related child and dependent care deduction. [1977 ch. 612](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/77-151) allowed five times the federal credit only for itemizers in 1977–78. [1979 ch. 596](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/79-181) extended it to both methods. [Bulletin 82-15](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/82-15) and [§ 58.1-322.03(3)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/) use the expenses underlying the federal credit. TAXSIM adds `child` separately after the election. Its existing zero amounts for 1977–78 and omitted 2003 branch remain outside this fix.
+## How the deduction is calculated
 
-## Implementation
+[Virginia through 2021](../src/47va.for) uses the federal itemization flag
+`c(26)` on each trial. Only the elected deduction appears in `v34` or
+`v35`. The zero floor prevents a negative residual from increasing taxable
+income. Care is a separate deduction on either eligible path. Applying the
+election alone exposed errors in the amounts behind it. For example, the
+first version of this change charged review row 1 an extra $232.15 and
+left row 4 $345 above the legal tax.
 
-[The pre-2022 routine](../src/47va.for) zeros the unused deduction before computing taxable income and before allocating deductions on combined returns. It retains a zero floor so a negative residual cannot increase income. It leaves the subtraction of income tax ([#197](https://github.com/PolicyEngine/taxsim/issues/197), [#236](https://github.com/PolicyEngine/taxsim/issues/236)) and federal optimization ([#254](https://github.com/PolicyEngine/taxsim/issues/254)) alone.
+### State and local taxes
 
-`nlaw` resets the federal results on each pass. Slot `c(26)` is `cded` in all three routines. [law79](../src/law79.for) requires deductions above the zero bracket through 1981, even on an itemization request. From 1982 it recognizes forced itemization. Both it and [law87](../src/law87.for) can clear the flag when itemization provides no benefit. [law24 in 19la](../src/19la.for) honors both overrides and otherwise compares deductions. The 1999 guard zeroed itemized deductions on a forced-standard pass. The CSV path never sets `d(4)=-2`, and law87 already clears `cded` for that override. The reason for singling out 1999 is undocumented.
+[Virginia § 58.1-322.03(1) and (16)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/)
+removes deducted income tax and, from 2019, restores real and personal
+property taxes excluded by the federal cap.
 
-[Option 51](../src/tcalc.for) compares two trials by default. Mode 1 clears expenses but state tax can still induce itemization. Mode 2 requests itemization and mode 3 uses the ordinary federal comparison. A temporary diagnostic verified the flag against Virginia output on 765 runs, including true forced-standard trials and 2024–25 federal law paired with Virginia 2021.
+* **Through 2017** start with federal itemized deductions after the
+  overall limitation (`c(24)`). Subtract the income tax still included.
+  In 1991–2009 and 2013–17 use the actual federal reduction (`c(34)`)
+  and the pre-limit base (`c(30)` less excluded items) to allocate that
+  reduction proportionally. This includes the 2006–09 phase-down.
+  [IRC § 68(f)–(g), 2011 edition](https://www.govinfo.gov/content/pkg/USCODE-2011-title26/html/USCODE-2011-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
+  suspended it in 2010–12. [IRC § 68, 2024 edition](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
+  documents its return and the suspension from 2018. A 2012 itemizer
+  deducting only income tax has no Virginia itemized amount. At a 28%
+  federal rate the federal margin is 28% × (1 − 5.75%) = 26.39%.
+* **2018** uses the [Virginia Schedule A allocation, p. 2](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2018/schedule-2018.pdf#page=2).
+  Fill the $10,000 federal cap ($5,000 married filing separately) with
+  property taxes first. Of federal line 5e (`c(215)`), subtract only the
+  income tax left after lines 5b and 5c, floored at zero. With $14,000
+  of property tax and $4,000 of interest, Virginia allows $14,000.
+* **2019–21** replace capped federal SALT with full property taxes.
+  [2021 Schedule A instructions, p. 2](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2021-schedule-a-instructions.pdf#page=2)
+  offset the same income tax on lines 5a and 18. Ordinary income-tax-only
+  itemizers have zero left. With the preceding property and interest
+  amounts, Virginia now allows $18,000 before any state limitation.
+  Under [§ 58.1-301 B 5](https://law.lis.virginia.gov/vacode/title58.1/section58.1-301/)
+  and [Bulletin 19-9](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/19-9),
+  Virginia has its own high-income limitation. The
+  [worksheet, parts A and B](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf#page=2)
+  includes income tax up to $10,000/$5,000 separately from property,
+  then subtracts the reduced income-tax share. Equivalently, apply the
+  reduction fraction to the other limited deductions. With $40,000 of
+  other deductions, $10,000 of income tax and $50,000 of excess AGI,
+  the net deduction is $40,000 − $1,500 × 40/50 = $38,800.
+
+### Combined returns, age and filing
+
+Under [§ 58.1-324(C)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-324/)
+and [23VAC10-110-170 B4–6](https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section170/),
+each spouse keeps their own personal and age exemptions. In the combined
+calculation through 1999, TAXSIM allocates shared deductions in proportion
+to income and assigns dependents to the primary filer. The CSV supplies
+no allocation agreement. Floor each income separately and use the cheaper
+of joint tax and the two separate taxes. Review 3 leaves $5,100 − $800
+= $4,300 for the spouse, in the 3% bracket. In review 17 an agreed
+proportional split of $5,000 of interest gives $5,261.55. Allocating all
+interest to the higher earner gives the review's lower bound of $5,255.
+
+[Former § 58.1-322(D)(5)](https://legacylis.virginia.gov/cgi-bin/legp604.exe?991+ful+CHAP0518+pdf=#page=17)
+applies to each eligible spouse. Through 1994 gross benefits (`c(84)`)
+reduce the age deduction to a minimum of zero. Taxable Social Security
+(`c(79)`) is already removed from federal AGI. TAXSIM supplies household
+benefits. See also [the combined-return guidance](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/92-32).
+
+| Tax years | Age 62–64 | Age 65+ | Authority |
+|---|---:|---:|---|
+| 1990–91 | $6,000 | $12,000 | [Bulletin 91-1](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/91-1) |
+| 1992 | $6,236 | $12,472 | [Bulletin 92-3](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/92-3) |
+| 1993–94 | $6,472 | $12,944 | [Bulletin 93-2](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/93-2) and [94-11](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/94-11) |
+| 1995 | $5,000 | $10,000 | [Bulletin 94-11](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/94-11) ends the offset |
+| 1996–2003 | $6,000 | $12,000 | [2004 ch. 3, former § 58.1-322(D)(5)(a)](https://legacylis.virginia.gov/cgi-bin/legp604.exe?042+ful+HB5018ER+pdf=#page=7) |
+
+[§ 58.1-321(A)(1)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-321/)
+exempts single filers strictly below the filing threshold. This includes
+heads of household and dependents. Test Virginia income after the age
+deduction through 2003 and before it from 2004 under
+[2004 ch. 3](https://legacylis.virginia.gov/cgi-bin/legp604.exe?042+ful+HB5018ER+pdf=#page=3).
+Set tax to zero before credits and rebates. The bracket on taxable income
+(`v41`) remains distinct from the effective marginal rate (`srate`).
+The married provision in (A)(2) remains part of [#197](https://github.com/PolicyEngine/taxsim/issues/197).
+
+| Tax years | Single filing threshold | Authority |
+|---|---:|---|
+| 1977–78 | None under this provision | [1978 ch. 796, HB 797](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/78-120) took effect in 1979 |
+| 1979–86 | $3,000 | Same act, former § 58-151.03 |
+| 1987–2004 | $5,000 | [1987 ch. 9, Bulletin 87-3](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/87-3) |
+| 2005–07 | $7,000 | [2004 ch. 3](https://legacylis.virginia.gov/cgi-bin/legp604.exe?042+ful+HB5018ER+pdf=#page=3) |
+| 2008–09 | $11,250 | [2007 chs. 527 and 543](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/07-109) |
+| 2010–11 | $11,650 | [§ 58.1-321(A)(1)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-321/) |
+| 2012–21 | $11,950 | Same section |
+
+### Child and dependent care
+
+[1977 ch. 612](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/77-151)
+allowed itemizers five times the federal credit. [1979 ch. 596](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/79-181)
+extended this to standard filers. Through 1981 use five times the allowed
+credit (`c(176)`), bounded by qualifying expenses to avoid floating-point
+overshoot. From [1982 ch. 633, Bulletin 83-1](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/83-1)
+use federal qualifying expenses (`c(204)`) under
+[former § 58.1-322(D)(3)](https://legacylis.virginia.gov/cgi-bin/legp604.exe?991+ful+CHAP0518+pdf=#page=17)
+and [§ 58.1-322.03(3)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/).
+
+The [federal rules and amendment history](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec21.htm)
+cover children under 15 through 1988 and under 13 afterward. For up to two
+qualifying children the per-child limits were $2,000 through 1981, $2,400
+in 1982–2002, $3,000 in 2003–20 and $8,000 in 2021. The federal calculation
+already applies the earnings limits, including self-employment. Count
+inputs use TAXSIM's existing under-13 estimate when exact ages are absent.
+
+### Federal election
+
+`nlaw` resets the federal results on each pass. Slot `c(26)` is `cded` in all three routines. [law79](../src/law79.for) requires deductions above the zero bracket through 1981, even on an itemization request. In 1982–86 it honors forced itemization even below the zero bracket. Review 6 requests itemization in 1982 with option 51 mode 2, giving $895.50. The ordinary election would give $780.50. Both it and [law87](../src/law87.for) can clear the flag when itemization provides no benefit. [law24 in 19la](../src/19la.for) honors both overrides and otherwise compares deductions. The 1999 guard zeroed itemized deductions on a forced-standard pass. The CSV path never sets `d(4)=-2`, and law87 already clears `cded` for that override. The reason for singling out 1999 is undocumented.
+
+[Option 51](../src/tcalc.for) compares two trials by default. Mode 1 clears expenses but state tax can still induce itemization. Mode 2 requests itemization and mode 3 uses the ordinary federal comparison. In the first round, a temporary diagnostic verified the flag against Virginia output on 765 runs, including true forced-standard trials and 2024–25 federal law paired with Virginia 2021.
 
 ## Checks by return
 
-[Inputs](../tests/cases/va-itemizer-standard.csv) and [expected outputs](../tests/expected/va-itemizer-standard.csv). Dollar columns show **main 9bb9f60 → fixed = law**. A single value means unchanged. The fixed values match the independent law calculation in all 22 rows, conditional on the federal election actually made. The deduction pair is standard / itemized (`v34` / `v35`). Tax is shown to cents using TAXSIM's rate convention.
+[Inputs](../tests/cases/va-itemizer-standard.csv) and [expected outputs](../tests/expected/va-itemizer-standard.csv). Dollar columns show **main bf7140c → fixed = law**. A single value means unchanged. The fixed values match the independent law calculation in all 22 rows, conditional on the federal election actually made. The deduction pair is standard / itemized (`v34` / `v35`). Tax is shown to cents using TAXSIM's rate convention.
 
 | ID | Year and case | Deduction pair | Taxable income (v36) | Virginia tax (siitax) |
 |---:|---|---:|---:|---:|
@@ -69,101 +175,83 @@ Federal itemizers must itemize in Virginia even if their Virginia deduction is z
 - Row 13. $160,000 − 2 × $930 − $2,100 − $1,800 = $154,240. Tax is $720 + 5.75% × $137,240 = $8,611.30.
 - Row 14. $50,000 − 2 × $930 − $3,000 − $1,800 = $43,340. Tax is $720 + 5.75% × $26,340 = $2,234.55.
 
+### Round 2 checks
+
+The [review cases](../tests/cases/va-itemizer-review.csv) keep the review
+IDs and inputs. The [boundary cases](../tests/cases/va-itemizer-limits.csv)
+exercise mixed SALT, separate caps, the Virginia worksheet, § 68, spouse
+allocations, care transitions, the filing thresholds and every year of
+the 1990–2003 age branch. See their [review](../tests/expected/va-itemizer-review.csv)
+and [boundary](../tests/expected/va-itemizer-limits.csv) snapshots.
+
 ### Existing snapshots
 
-Both `numlt-age-route.csv` and `numlt-count-route.csv` have the same 45 affected IDs. Read `47YYSS` as Virginia, two-digit year and suffix. Every affected return has $50,000 wages, itemizes solely on state income tax and loses $2,000 of standard deduction. Each pays $115 more Virginia tax. The extra $115 feeds back to federal deductions and reduces federal taxable income by $115. The remaining differences are downstream federal taxes and, through 1982, alternative minimum taxable income.
+Both `numlt-age-route.csv` and `numlt-count-route.csv` have the same
+45 affected IDs. Read `47YYSS` as Virginia, two-digit year and suffix.
+All have $50,000 wages. Amounts below run from main through the first
+version of the PR to the revised result.
 
-| Years | Suffix | Care | v36 | siitax |
+| Years | Suffix | Revised care | Taxable income, main → revised | Virginia tax, main → first PR → revised |
 |---|---|---:|---:|---:|
-| 1979–85 | 13, 16, 17, 18 | 0 | 46,800 → 48,800 | 2,471 → 2,586 |
-| 1979–85 | 92 | 0 | 45,600 → 47,600 | 2,402 → 2,517 |
-| 1979–82 | 12 | 2,000 | 44,800 → 46,800 | 2,356 → 2,471 |
-| 1983–84 | 12 | 2,400 | 44,400 → 46,400 | 2,333 → 2,448 |
-| 1979–82 | 97 | 2,000 | 44,200 → 46,200 | 2,321.50 → 2,436.50 |
+| 1979–85 | 13, 16, 17, 18 | 0 | 46,800 → 48,800 | 2,471 → 2,586 → 2,586 |
+| 1979–85 | 92 | 0 | 45,600 → 47,600 | 2,402 → 2,517 → 2,517 |
+| 1979–81 | 12 | 2,000 | 44,800 → 46,800 | 2,356 → 2,471 → 2,471 |
+| 1982 | 12 | 2,400 | 44,800 → 46,400 | 2,356 → 2,471 → 2,448 |
+| 1983–84 | 12 | 2,400 | 44,400 → 46,400 | 2,333 → 2,448 → 2,448 |
+| 1979–81 | 97 | 2,000 | 44,200 → 46,200 | 2,321.50 → 2,436.50 → 2,436.50 |
+| 1982 | 97 | 2,400 | 44,200 → 43,800 | 2,321.50 → 2,436.50 → 2,298.50 |
 
-The other three rows only lose an unused $4,500 in `v34`. In 2021, `salt-rebates.csv` IDs 35 and 36 still deduct $25,000 and `va-dependents-rebates.csv` ID 10 still deducts $18,000. Neither tax nor rebates change.
+Of these 90 rows, 86 owe $115 more, two owe $92 more and two owe $23
+less than main. For 478297, $50,000 − $1,800 − $2,400 − $2,000 leaves
+$43,800 taxable. Virginia tax of $2,298.50 stays below the $2,300 federal
+zero bracket. The standard trial costs $13,145 federal plus $2,298.50
+state. Forced itemization (boundary case 20) costs $13,089.39 plus
+$2,413.50. The default saves $59.39. With one fewer exemption, 478212
+still itemizes and owes $2,448. These four 1982 rows are the only changes
+to the starting PR's expected results.
 
-## Main versus fixed build
+The three other snapshots only lose the unused $4,500 standard amount.
+In 2021, `salt-rebates.csv` IDs 35 and 36 still deduct $25,000 and
+`va-dependents-rebates.csv` ID 10 still deducts $18,000.
 
-Python `Random(328)` generated 500 returns per Virginia year and 40 for each of the other 50 SOI jurisdictions. Wages ranged from $12,000 to $320,000, ages from 25 to 75, with single, head of household, joint and separate returns. Four equally likely groups used no, small, medium or large expenses. Property tax, mortgage interest and other deductions varied independently within each group, with maxima of $16,000, $32,000 and $12,000. The random comparison used `idtl=2` and the default election.
+### Comparison with main
 
-- **16,953 of 24,500 Virginia rows** changed. Only `v34` changed on 8,695. Virginia tax rose on 8,130 and never fell. On 128 more, the existing optimizer switched to the federal standard deduction and federal tax rose while state tax stayed flat.
-- **Largest increase** was $345 in Virginia tax. For example, ID 14127, a 2005 couple earning $240,418 and $67,318, lost $6,000 of deductions. Taxable income rose from $299,936 to $305,936 and Virginia tax from $16,731.32 to $17,076.32. The largest combined increase was also $345, on a different return.
-- **No changes** in any column on 2,000 Virginia 2022–25 returns or 2,000 other-state returns. Both builds gave the same five convergence warnings outside Virginia. All Virginia returns converged and matched a zero-initialized build.
-- **1,020 of 17,194 federal itemizers** would pay less combined tax under a forced standard deduction. Of those, **433 would benefit from switching for the first time**, including 75 separate filers whose spouses' elections are unknown. In all, 1,017 of the 1,020 had a changed output and 790 had a change in Virginia tax. Of the 587 pre-existing cases, 579 were in 1977–78, five in 2008–09 and three in 2025. The early concentration reflects `law79` including wages in preference income for 1977–78 itemizers, affecting its maximum tax calculation. These are model comparisons, conditional on eligibility.
-- For this comparison a temporary build set `ds(4)=-2` before `tcalc2`, preserving inputs and checking that `c(26)=0`. The same diagnostic build with default elections matched the fixed build on every Virginia row. I compared unrounded federal plus state income taxes on the fixed build and compared main's output to cents. I excluded 138 already-standard 2008–09 filers who benefited from retaining property tax inputs. For new row 17, the default taxes sum to $30,191.85 versus $30,086.28 forced standard, a $105.57 difference for #254.
+With `-finit-local-zero` on both builds, 18,886 of 22,500 Virginia
+returns for 1977–2021 changed in at least one of 54 columns. A seeded
+sample used 500 returns per year, 125 each for option 51 modes 1–3 and
+the default. It included 3,439 joint returns through 1999 eligible for
+combined computation. Rebates were off. Virginia tax rose on 8,034
+and fell on 5,376. The largest increase was $1,008.78 on a separate
+return in 2018 with property taxes above the cap. The largest decrease
+was $1,552.50 for a 2003 couple with $24,000 of age deductions and
+$3,000 of care. No changes appeared on 2,000 Virginia 2022–25 returns
+or 12,250 returns in the other 50 jurisdictions.
 
-Each year has 500 returns. **Any** counts all output changes, **VA** counts changes to `siitax`, **Combined** counts changes to the sum of `fiitax` and `siitax`, **Standard saves** counts itemizers who would pay less with the federal standard deduction, and **New** counts those who would have tied or paid more with that deduction on main.
+One additional 1977 return cycled. A couple aged 40 and 31, wages
+$63,085 and $5,002, two nine-year-olds, $16,000 of care and mode 1
+paid $3,294.99 on the standard pass. That exceeds the $3,200 federal
+zero bracket. Itemizing permits $4,000 of care, bringing state tax down
+to $3,184.03 and switching the election back. The last pass is standard.
+No change was made to the federal iteration. Among converged returns,
+the largest combined increase was $803.39 and decrease was $1,549.20.
 
-| Year | Any | VA | Combined | Standard saves | New |
-|---|---:|---:|---:|---:|---:|
-| 1977 | 472 | 224 | 226 | 291 | 0 |
-| 1978 | 465 | 215 | 215 | 288 | 0 |
-| 1979 | 467 | 240 | 240 | 0 | 0 |
-| 1980 | 478 | 241 | 241 | 1 | 1 |
-| 1981 | 466 | 217 | 220 | 1 | 1 |
-| 1982 | 467 | 223 | 224 | 1 | 1 |
-| 1983 | 461 | 216 | 216 | 1 | 1 |
-| 1984 | 469 | 227 | 229 | 1 | 1 |
-| 1985 | 469 | 250 | 251 | 1 | 1 |
-| 1986 | 481 | 249 | 250 | 1 | 1 |
-| 1987 | 464 | 206 | 206 | 0 | 0 |
-| 1988 | 440 | 206 | 206 | 2 | 2 |
-| 1989 | 441 | 241 | 245 | 3 | 3 |
-| 1990 | 442 | 239 | 239 | 1 | 1 |
-| 1991 | 427 | 266 | 273 | 7 | 7 |
-| 1992 | 411 | 246 | 250 | 12 | 12 |
-| 1993 | 431 | 248 | 251 | 7 | 7 |
-| 1994 | 420 | 241 | 245 | 3 | 3 |
-| 1995 | 415 | 230 | 233 | 7 | 7 |
-| 1996 | 422 | 246 | 250 | 6 | 6 |
-| 1997 | 413 | 216 | 222 | 6 | 6 |
-| 1998 | 394 | 216 | 220 | 7 | 7 |
-| 1999 | 406 | 215 | 217 | 9 | 9 |
-| 2000 | 384 | 211 | 213 | 9 | 9 |
-| 2001 | 388 | 203 | 210 | 6 | 6 |
-| 2002 | 403 | 204 | 209 | 6 | 6 |
-| 2003 | 356 | 185 | 188 | 11 | 11 |
-| 2004 | 362 | 190 | 195 | 8 | 8 |
-| 2005 | 360 | 162 | 167 | 19 | 19 |
-| 2006 | 341 | 158 | 160 | 24 | 24 |
-| 2007 | 342 | 147 | 153 | 28 | 28 |
-| 2008 | 353 | 134 | 139 | 25 | 23 |
-| 2009 | 336 | 123 | 128 | 48 | 45 |
-| 2010 | 334 | 101 | 102 | 18 | 18 |
-| 2011 | 354 | 103 | 107 | 17 | 17 |
-| 2012 | 346 | 115 | 118 | 17 | 17 |
-| 2013 | 328 | 148 | 150 | 32 | 32 |
-| 2014 | 343 | 157 | 160 | 23 | 23 |
-| 2015 | 348 | 151 | 156 | 22 | 22 |
-| 2016 | 312 | 144 | 149 | 27 | 27 |
-| 2017 | 328 | 156 | 158 | 21 | 21 |
-| 2018 | 102 | 1 | 2 | 0 | 0 |
-| 2019 | 116 | 9 | 11 | 0 | 0 |
-| 2020 | 100 | 4 | 7 | 0 | 0 |
-| 2021 | 96 | 6 | 7 | 0 | 0 |
-| 2022 | 0 | 0 | 0 | 0 | 0 |
-| 2023 | 0 | 0 | 0 | 0 | 0 |
-| 2024 | 0 | 0 | 0 | 0 | 0 |
-| 2025 | 0 | 0 | 0 | 3 | 0 |
-| **Total** | **16,953** | **8,130** | **8,258** | **1,020** | **433** |
+The normal and bounds suites matched the snapshots. Split (15 tests)
+and exchange (four tests) passed. The uninitialized-local check passed,
+and the normal and zero-initialized builds agreed on all 22,500 inputs.
 
-## Verification
+### Scope
 
-| Command | Output |
-|---|---|
-| `FC=gfortran MACOSX_DEPLOYMENT_TARGET=15.0 tools/build.sh` | `built build/taxsim` |
-| `python3 tests/run.py` | `TOTAL: 374/460 rows agree with PolicyEngine` then `Output matches tests/expected.` |
-| `python3 tests/test_split.py` | `Ran 15 tests` · `OK` |
-| `python3 tests/test_exchange.py` | `Ran 4 tests` · `OK` |
-| `FC=gfortran MACOSX_DEPLOYMENT_TARGET=15.0 FFLAGS='-O0 -w -static-libgfortran -static-libgcc -static-libquadmath' tools/uninit_check.sh` | `No test case depends on an unset local variable.` Both variants warned about convergence in states 11, 20 and 37. |
+[#367](https://github.com/PolicyEngine/taxsim/issues/367) covers separate
+filers with an itemizing spouse and the 1987–88 single standard amounts.
+Later Virginia years and remaining issues in [#197](https://github.com/PolicyEngine/taxsim/issues/197)
+and [#236](https://github.com/PolicyEngine/taxsim/issues/236) are unchanged.
+The election trials in [tcalc](../src/tcalc.for) remain outside this fix
+([#254](https://github.com/PolicyEngine/taxsim/issues/254)). For original
+row 17 the chosen taxes total $30,191.85. The one-pass standard comparison
+gives $30,086.28, a difference of $105.57.
 
-One separate issue surfaced during testing. An experimental simplification of the combined-return calculation changed an unrelated spouse credit. The older routine passes unset `exclt` and `excls` to `splitagi`. I removed that simplification and kept the single-earner joint control in row 15. The final build matches main's credit and the zero-initialized results.
-
-## Suggested pull request
-
-**Apply Virginia's federal deduction election through 2021**
-
-Fixes #328. Use the federal itemization flag for 1977–2021, report only the deduction used, and keep the dependent care deduction separate. Remove the redundant 1999 forced-standard override. Leave the income tax subtraction and federal optimization to #197, #236 and #254.
-
-Add 22 regression cases. Of 93 updated snapshot rows, 90 owe $115 more in Virginia tax and three only correct the displayed standard deduction. All requested checks pass. Random comparisons found no changes after 2021 or outside Virginia.
+TAXSIM can use a sales-tax estimate for federal line 5a. The state sees
+the resulting amount in `d(50)` before [tcalc2](../src/tcalc2.for) sets
+the sales-tax indicator. This change does not infer a split when the
+federal result lacks one. The federal limit on joint self-employment
+earnings also remains upstream of Virginia’s care calculation.

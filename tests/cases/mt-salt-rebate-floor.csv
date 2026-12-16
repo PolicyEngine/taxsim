@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,mortgage,idtl,opt1,opt1v
+# Row 1 records Montana's negative srebate (-$463.40) as calculated. The lawful rebate is $0 (#237).
+# The federal add-back must ignore it. Row 2 changes only mortgage interest to get a positive rebate.
+1,2021,27,1,40,50000,30000,70000,2,27,1
+2,2021,27,1,40,50000,30000,20000,2,27,1

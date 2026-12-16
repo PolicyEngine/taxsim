@@ -636,18 +636,12 @@ c  Child care credit   chr = 20% for 1976-1979
       chcr = 0.                                                                 
       chwage = 0.                                                               
       chmax = 0.                                                                
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,nfedcare(d))
+      if(sepret.eq.2) ncccr=0
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
-          chwage = max(0.d0,d(11)+d17)
-c Section 44A(e) uses the lower earner on a joint return.
-          if (hasbiz.and.mstat.eq.2) then
-             pearn = d(85)+d(17)-d(216)+d(211)+d(212)
-             searn = d(86)+d(216)+d(214)+d(215)
-             chwage = max(0.d0,min(pearn,searn))
-          endif
-          if(chwage.le.0) chwage = 0.                                           
+          chwage = careearn(d)
           child = min(chmax,chwage,d(64))                                    
           chr = 0.2                                                             
           chcr = child * chr                                                    

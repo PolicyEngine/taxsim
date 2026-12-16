@@ -305,6 +305,9 @@ c Exemptions
          else if(mst.eq.2) then
             steps = rup(agi-48.d3,1000.d0)
             exemp = max(0.d0,24.d3-steps)
+         else if(sep.eq.2.and.d(8).gt.0) then
+            steps = rup(agi-24.d3,1000.d0)
+            exemp = max(0.d0,12.d3-steps)
          else
             steps = rup(agi-38.d3,1000.d0)
             exemp = max(0.d0,19.d3-steps)
@@ -425,13 +428,17 @@ c              stax = min(stax2,.004*max(0.0d0,agi-stax1))
         endif
               else
         stax = min(200.0d0,.03*1000*max(0.0d0,agi - 56200.d0)/2500.d0)
+        if(sep.eq.2.and.d(8).gt.0.and.law.ge.2021) then
+           steps=rup(agi-staxpo(1,mst),staxpo(2,mst))
+           stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
+        endif
               endif
 c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax                      
         rtax1 = min(rates(law)*max(0.d0,agi-ragis(law)),rmaxs(law))
         if(mst.eq.4) then 
           rtax=rup(rtax1,70d0)
         else
-          rtax=rup(rtax1,90d0*d(7))
+          rtax=rup(rtax1,90d0*max(1d0,d(7)))
         endif
             endif                                                               
             if(mst.eq.4.or.mst.eq.7) then                                       
@@ -489,7 +496,7 @@ c credp - fraction rate---
          if(mst.eq.4.or.mst.eq.7) then
             credp=tablki(ptc91h,6,agi,d)                 
          else
-            credp=tablki(ptc91s,6,agi/d(7),d)
+            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then
@@ -614,7 +621,8 @@ c New in 2011 - Connecticut EITC - disq same as federal
       rebate=0.d0
       if(law.ge.2021) then
          rebmax=100000.d0*filing(mst,1.,2.,1.60,1.)
-         rebate=min(3d0,d(208))*250d0
+c DRS TSSB 2022-5, Q14 includes dependents through age 18.
+         rebate=min(3,numlt(19,d))*250d0
          excess=max(0d0,agi-rebmax)
          frac=max(0d0,1-ceil(excess/1000d0)/10d0)
          rebate=frac*rebate

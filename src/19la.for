@@ -236,7 +236,8 @@ c Child Care
          earnmin=c(205) 
       endif
       if(law.eq.2021) then 
-         expense=min(d(64),8000*min(d(207),2d0))
+         expense=min(d(64),8000d0*min(2,numlt(13,d)))
+         if(mst.eq.6) expense=0
          if(c(2).le.25000) then 
             x8=.5
          else
@@ -247,8 +248,7 @@ c Child Care
          if(agip.le.25000d0) then 
             excess=max(0d0,agip-15000d0)
             frac=.35d0-.05d0*excess/10000d0
-            if(d(207).gt.0) then 
-               expense=min(d(64),3000d0*d(207))
+            if(numlt(13,d).gt.0) then
                expense=c(204)
                chcref=min(earnmin,.5d0*frac*expense)
             endif
@@ -333,7 +333,7 @@ c Premium Tax Credit -- form 8962 for yours 2014+
       dimension zbrmina(2024:last)
       data zbrmina/1300,1350,1350/                                                          
 
-      data topbrka/518900,583750,551350,533400,600050,266750,
+      data topbrka/518900,583750,551350,533400,600050,566700,
      6             545500,613700,579600/                                     
       namelist/qbinml/ptsst,ptfica,ptinc,ptstrt,ptexcs,perc,ptlim
      & ,ptded,taxinc
@@ -415,7 +415,7 @@ c  Marital status and sepret
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
       exema  = exem(lawyr)                                                    
-      zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind
+      zbr=zbrack(nfile,lawyr)/sepret
       hplm = hopelm(lawyr)                                  
       exds = exclds(lawyr)                                  
       almspr = almsep(lawyr)                                
@@ -627,6 +627,7 @@ c Enhanced Deduction for Seniors
           excess=twn(agix-75000*d(7),0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
+          if(sepret.eq.2.and.d(8).gt.0) addsen=0
       else
           addsen=0 
       endif
@@ -725,23 +726,20 @@ c Deductions phase-out indicator
       dlim2 = 0.   
       deduc = max(0.0d0,deduc1+deduc2)
       c141 = zbrack(1,lawyr)                                                   
-c   Zero bracket amount, includes calculations for dependent returns            
-      earnkd=d(11)+max(0d0,d17-d(124))+450d0
-
-c zbrst for state purposes                                                      
-      zbrst = zbr            
-
-c  Itemized Deductions
-      if(d(105).gt.0) then 
-        zbr=max(0d0,min(zbr,max(zbrmina(lawyr),earned+450)))
+c IRC 63(c)(5) limits only the basic standard deduction.
+c Age and blindness amounts under 63(f) are additional.
+      if(d(105).gt.0) then
+         zbr=min(zbr,max(zbrmina(lawyr),earned+450d0))
       endif
+      zbr=zbr+bbrack(nfile,lawyr)*blind
+      zbrst=zbr
  
       excess=deduc-zbr
       if(int(d(4)).eq.-1) then
          taxin1=agi-deduc
          cded=1
-      elseif(int(d(4)).eq.-2) then 
-         taxy=agi-zbr
+      elseif(int(d(4)).eq.-2) then
+         taxin1=agi-zbr
          cded=0
       else
          if(excess.gt.0) then 
@@ -983,7 +981,11 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(mstat.eq.4) then 
+         if(sepret.eq.2.and.d(8).gt.0) then
+c Form 6251 Part III, same separate 15% limits as tax01.
+            if(lawyr.eq.2024) topbrk=291850d0
+            if(lawyr.eq.2025) topbrk=300000d0
+         elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 
             topbrk=topbrka(2,lawyr)
@@ -1036,7 +1038,9 @@ c xxxxxxxxxxxx
       bppamt = taxinc - (alminc - bpamt)                                        
 c Credits                                                                       
 c Child care credit                                                             
-      ncccr = int(min(d(207),2.0d0))                                              
+      ncccr = min(2,numlt(13,d))
+c Section 21(e)(2) requires a joint return for married filers.
+      if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    
       if(mstat.ne.2) then                                                       
          child = max(0.0d0,min(child,earny))    
@@ -1098,6 +1102,14 @@ c    EARNED INCOME TAX CREDIT
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c An age-ineligible filer gets no credit, so no phase-in or phase-out
+c rate either, as for eiccr's other tests (peic and reic share
+c storage with c(117) and c(118)). eicme keeps the pre-age credit
+c for the states that waive the age test.
+      if(eicf.eq.0d0) then
+         peic=0d0
+         reic=0d0
+      endif
 c   Child Tax Credit, Additional Child Tax Credit, and Education Credits        
 c   Child Tax Credit is $400 per child in 1998, $500 per child in 1999          
 c      children under 17 are imputed based on figures from the SOI and          
@@ -1122,9 +1134,7 @@ c Phase-out indicator for Child Tax Credit
       precrd = 0.                                                               
       famcr = 0.                                                                
       xlin10 = max(0.0d0,taxbca-chcr-elder)                              
-c d(208) holds dep17 or the count of children under 17 from ages.
-c With count inputs numlt(17,d) returns dep18, the EITC count.
-      ideps=d(208)
+      ideps=nfedctc(d)
       chcmax=chmax(lawyr)                                                  
 
 c Form 8812

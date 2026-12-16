@@ -864,6 +864,10 @@ c deductions for fica, emp bus and moving, oth adj, and alimony
       
 c deductions are allowed against earned and interest income
       bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))
+c Schedule Y line 9c deducts allowable Schedule A gifts from Part B
+c before exemptions, even without federal itemization. Gifts must
+c exclude household goods and used clothing (830 CMR 62.3.2).
+      if(law.ge.2023) bded=bded+c(23)
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

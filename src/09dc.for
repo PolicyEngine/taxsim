@@ -1,6 +1,6 @@
                                                       
       subroutine dctax77(d,c, statax,law)
-c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd,prop,pagi,prlim
+c guessed bbrack,prlim,xmp,prop,pagi
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -20,8 +20,6 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
      &,tab15(2,5),tab16(2,6),tab22(2,7)                                                    
-      dimension crmaxd(2015:last),amaxd(2015:last),ymaxd(2015:last), 
-     & dyd(2015:last)                                                           
       dimension prop(2014:last),pagi(2014:last),prlim(2014:last)                
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
@@ -53,16 +51,6 @@ c      data astd/65,70,64,64,64,62,65,64/
       data reic/
      & .1d0,4*.25d0,3*.35d0,7*.4d0,7*.4d0,2*.7d0,.85d0,
      5 1.00d0/
-      data crmaxd 
-     & /503.d0,506.d0,510.d0,519.d0,529.d0,538.d0,1502.d0,560.d0,
-     3 600,632d0,649d0/         
-      data amaxd/24040.d0,24254.d0, 24630.d0,24982.d0,25477.d0,25833.d0,        
-     & 37455.d0,27136.d0,28963,2*30019d0/                                                                
-      data ymaxd/18111.d0,18292.d0, 18622.d0,18862.d0,19239.d0,19489.d0,        
-     & 19743.d0,20532.d0,21888,2*22566d0/                                                                
-      data dyd /
-     & 2*3400.d0,3450.d0,3500.d0,3600.d0,3650.d0,10000.d0,10300.d0,
-     3 11000d0,11600d0,11950d0/             
       data bbrack/1600.d0,1300.d0,1600.d0, 1650.d0,1300.d0,1650.d0,             
      &            1650.d0,1300.d0,1650.d0, 1700.d0,1350.d0,1700.d0,
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
@@ -522,8 +510,7 @@ c 2015 and uses the qualifying child count even if EIC is zero.
      &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         call dcchildless(d,c,law,sep,crmaxd(law),
-     &        ymaxd(law),amaxd(law),dyd(law),earncr)
+         call dcchildless(d,c,law,sep,earncr)
       endif
       stat2 = statax - earncr
 c Taxpayer may not claim both the Low Income Credit and the EITC.               
@@ -538,14 +525,18 @@ c  Property tax credit is a refund
       statax = statax - pcred   
       return                                                                    
       end                                                                       
-      subroutine dcchildless(d,c,law,sep,cap,start,
-     &                       finish,limit,earncr)
-c D-40 EITC worksheet for filers without a qualifying child.
+      subroutine dcchildless(d,c,law,sep,earncr)
+c D.C. credit for filers without a qualifying child.
       implicit none
       integer law,sep
-      double precision d(255),c(255),earncr,eicf,earned,dyexsc,
-     & eicearned,
-     & agimax,rate,cap,start,finish,limit,peak(2015:2025)
+      double precision d(255),c(255),earncr,eicf,earned,dyexsc,dy,
+     & eicearned,agimax,rate,maximum,limit,peak(2015:2025),
+     & start(2015:2025),finish(2015:2025)
+c D-40 annual phaseout starts ($17235 indexed) and income limits.
+      data start/18111,18292,18622,18862,19239,19489,19743,
+     &           20532,21888,22566,23288/
+      data finish/24040,24254,24630,24982,25477,25833,37455,
+     &            27136,28963,30019,30941/
 c DC Code 47-1806.04(f)(4) uses the federal earned income amount.
 c No qualifying child, 2015-25. Rev. Procs. 2014-61, 2015-53,
 c 2016-55, 2018-18, 2018-57, 2019-44, 2021-23, 2021-45,
@@ -559,17 +550,18 @@ c Section A. Either spouse may meet the age test.
       if(eicf.eq.0d0) return
 c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
 c Filing Schedule E alone does not bar the credit.
-c Compare cents to ignore the .001 added to dividends.
-      if(anint(dyexsc(d,c)*100d0).gt.limit*100d0) return
-c Sections B and C. Apply the phaseout to the tentative credit.
+      if(dyexsc(d,c).gt.dy(law)) return
       earned=eicearned(d,c)
-      agimax=anint(max(earned,c(2))*100d0)/100d0
-      if(agimax.gt.finish) return
+      agimax=max(earned,anint(100d0*c(2))/100d0)
+      if(agimax.gt.finish(law)) return
+c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
+c Phase out the unrounded maximum, then limit the earnings
+c credit to that amount (#361).
       rate=.0765d0
       if(law.eq.2021) rate=.153d0
-      earncr=cap
-      if(earned.lt.peak(law)) earncr=min(earncr,rate*earned)
-      earncr=max(0d0,earncr-.0848d0*max(0d0,agimax-start))
+      maximum=rate*peak(law)
+      limit=maximum-.0848d0*max(0d0,agimax-start(law))
+      earncr=max(0d0,min(rate*min(earned,peak(law)),limit))
       end
 
       subroutine dcstax(law,taxyh,taxyw,tax,d)         
@@ -708,7 +700,7 @@ c Sections B and C. Apply the phaseout to the tentative credit.
       return 
       end
       subroutine dctax24(d,c, statax,law)
-c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
+c guessed bbrack,prlim,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -722,8 +714,6 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       common/times/zitem,ptax,txrate,h                                          
       dimension prop1(2,7), prop2(2,5), xmp(2024:last)                          
       dimension d(255),c(255),tab22(2,7)                                                    
-      dimension crmaxd(2024:last),amaxd(2024:last),ymaxd(2024:last), 
-     & dyd(2024:last)                                                           
       dimension prop(5,2024:last),pagi(2024:last),prlim(2024:last)                
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
@@ -739,10 +729,6 @@ c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
 c income plus $450. 2025 has no dependent worksheet.
       data zbrmindep/450d0,450d0/
       data reic/ .7d0,1.00d0/
-      data crmaxd/ 632d0,649d0/         
-      data amaxd/30019d0,30941/                                                                
-      data ymaxd/22566,23288d0/                                                                
-      data dyd /11600d0,11950d0/             
       data bbrack/
      4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
       data zbrmin/1300d0,1350d0/
@@ -900,8 +886,7 @@ c D-40 lines 27d-e. A dependent parent is not an EIC child.
       if(numlt(19,d).gt.0) then
          earncr=reic(law)*c(59)
       else
-         call dcchildless(d,c,law,sep,crmaxd(law),
-     &        ymaxd(law),amaxd(law),dyd(law),earncr)
+         call dcchildless(d,c,law,sep,earncr)
       endif
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      

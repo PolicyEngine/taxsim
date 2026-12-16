@@ -1,15 +1,17 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,swages,childcare,pensions,intrec
-# DC D-40 EITC worksheet for filers without a qualifying child.
-# 2021 pp. 22-24. Both statuses get $1502 - .0848 * (20000 - 19743)
-# = $1480.21 ($1480 rounded). Age 18 keeps 40% of the federal EIC.
+# DC Code 47-1806.04(f). Both statuses without a qualifying child
+# get $1502.46 - .0848 * (20000 - 19743) = $1480.67 ($1481 filed).
+# Age 18 keeps 40% of the federal EIC.
 101,2021,9,1,30,0,1,70,0,0,20000,2,0,0,0,0,0,0
 102,2021,9,1,30,0,1,18,0,0,20000,2,0,0,0,0,0,0
 103,2021,9,2,30,30,1,55,0,0,20000,2,0,0,0,0,0,0
+# Joint with the same 70-year-old dependent as 101 also gets $1480.67.
+160,2021,9,2,30,30,1,70,0,0,20000,2,0,0,0,0,0,0
 # Before the separate worksheet, then its first year and the 2020 phaseout.
 104,2014,9,1,30,0,1,70,0,0,20000,2,0,0,0,0,0,0
 105,2015,9,1,30,0,1,70,0,0,20000,2,0,0,0,0,0,0
 106,2020,9,1,30,0,1,55,0,0,20000,2,0,0,0,0,0,0
-# Full worksheet amounts $560, $600, $632 and $649 even with no federal EIC.
+# Full credits $559.98, $599.76, $631.89 and $649.485 with no federal EIC.
 107,2022,9,1,30,0,1,70,0,0,20000,2,27,2,0,0,0,0
 108,2023,9,1,30,0,1,70,0,0,20000,2,0,0,0,0,0,0
 109,2024,9,1,30,0,1,70,0,0,20000,2,0,0,0,0,0,0
@@ -26,7 +28,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 117,2021,9,1,30,0,1,70,0,0,0,2,0,0,0,0,20000,0
 # D-40 section A. At $6000 earned, interest one cent below and
 # at the inclusive ceiling gives $459, one cent above gives $0.
-# In 2021 use $10000 earned. $1502 - .0848 * $257 = $1480.21.
+# In 2021 use $10000 earned. $1502.46 - .0848 * $257 = $1480.67.
 118,2015,9,2,30,30,1,70,0,0,6000,2,0,0,0,0,0,3399.99
 119,2015,9,2,30,30,1,70,0,0,6000,2,0,0,0,0,0,3400
 120,2015,9,2,30,30,1,70,0,0,6000,2,0,0,0,0,0,3400.01

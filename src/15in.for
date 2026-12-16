@@ -193,23 +193,27 @@ c Schedule IN-EIC uses federal qualifying children. Indiana's
 c separate table stops at two (IC 6-3.1-21-6).
          ieic = min(2,numlt(19,d))
          earny = eicearned(d,c)
-         elig = 1.d0
-c Test earnings before the 2021 midpoint can turn zero into $25.
-         if(c(59).le.0d0.or.earny.le.0d0) elig=0d0
-c 2021 IT-40 pp. 30-31. The federal expansion did not change
-c Indiana's investment limit or childless age test. Publication
-c EIC, Worksheet 1 line 11 counts only passive business income.
+         modagi = eicagin(d,c)
+         dylim = dy(law)
          if(law.eq.2021) then
-            if(anint(100d0*dyexsc(d,c)).gt.365000d0) elig=0d0
+c 2021 IT-40 pp. 6, 30-31. Indiana kept its $3650 limit.
+c Round to whole dollars before testing for zero and finding
+c the table bands. Earlier years use the continuous formula.
+            dylim=3650d0
+            earny=anint(earny)
+            modagi=anint(modagi)
          endif
+         elig = 1.d0
+         if(anint(100d0*c(59)).le.0d0.or.earny.le.0d0) elig=0d0
+c Publication EIC, Worksheet 1. An active loss cannot offset
+c passive income in the investment test, even before 2021.
+         if(dyexsc(d,c).gt.dylim) elig=0d0
          if(ieic.eq.0.and..not.in(int(d(205)),25,64).and.
      &      (mst.ne.2.or..not.in(int(d(206)),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
-c IT-40 EIC Step 5 and Publication EIC, Worksheet 3.
-         modagi = eicagin(d,c)
          if(law.eq.2021) then
 c IT-40 pp. 34-42. Use the midpoint of each $50 table band.
 c The last nonzero bands end at $15,900/$42,100/$47,900.
@@ -375,10 +379,17 @@ c after, so c() excludes it but d() has it back (see eicmagi).
       i49 = int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
       semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-c Exclude option 89's Schedule E copy from both AGI and the loss
-c adjustment. The original professional income stays on Schedule C.
-      copy = eiccopy(d)
-      bloss = max(0d0,-semp)+max(0d0,copy-c(8))
-      eicagin = max(0d0,c(2)-copy+max(0d0,-c(6))+.75d0*bloss)
+      bloss = max(0d0,-anint(100d0*semp)/100d0)
+c Option 89 can also increase taxable Social Security. TAXSIM
+c has no c(79) without the copy. In that case keep federal AGI
+c and omit the Schedule E loss adjustment together, as on main.
+      copy = 0d0
+      if(extnd(89).le.0d0.or.anint(100d0*c(79)).le.0d0) then
+         copy = eiccopy(d)
+         bloss = bloss+max(0d0,anint(100d0*(copy-c(8)))/100d0)
+      endif
+      caploss = max(0d0,-anint(100d0*c(6))/100d0)
+      eicagin = c(2)-copy+caploss+.75d0*bloss
+      eicagin = max(0d0,anint(100d0*eicagin)/100d0)
       return
       end

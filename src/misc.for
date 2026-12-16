@@ -687,6 +687,8 @@ c Revisit this adjustment when federal issue #161 changes c(179).
       if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
      &   passive=passive-d(213)
       dyexsc=c(179)-max(0d0,c(8))+max(0d0,passive)
+c Compare cents to ignore the .001 added to dividends.
+      dyexsc=anint(100d0*dyexsc)/100d0
       end
 
       double precision function eicearned(d,c)
@@ -698,7 +700,9 @@ c Option 49 may already have excluded taxable alimony in nlaw.
       dimension d(255),c(255)
       eicearned=c(37)
       if(int(extnd(49)).ne.21)
-     &   eicearned=max(0d0,c(37)-max(0d0,d(21)))
+     &   eicearned=eicearned-max(0d0,anint(100d0*d(21))/100d0)
+c Subtracting alimony can leave exact dollars just below a band.
+      eicearned=max(0d0,anint(100d0*eicearned)/100d0)
       end
 
       double precision function exem(law)

@@ -1,8 +1,8 @@
 taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,pbusinc,sbusinc,pprofinc,sprofinc,scorp,otherprop,rentpaid,intrec,pensions,idtl,opt1,opt1v
 # D.C. filers without a qualifying child, 2024. 47-1806.04(f)(1)(C)
 # keeps IRC 32(i), so passive rental income counts
-# toward the $11600 investment limit but doesn't end the credit: $632,
-# $632, then $632 at the limit and $0 a cent over it.
+# toward the $11600 investment limit. The first three credits are
+# $631.89, including at the limit. A cent over gives $0.
 1,2024,9,0,1,30,0,0,0,20000,0,0,0,0,0,100,0,0,0,2,0,0
 2,2024,9,0,1,30,0,0,0,20000,0,0,0,0,0,-100,0,0,0,2,0,0
 3,2024,9,0,1,30,0,0,0,10000,0,0,0,0,0,11600,0,0,0,2,0,0

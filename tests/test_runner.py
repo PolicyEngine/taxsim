@@ -10,6 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = "taxsimid,year,state,mstat,idtl\n"
 HEADER = 'taxsimid,year,state,fiitax,siitax,fica,frate,srate,ficar,tfica,"cd2026120313"\n'
+WARNING = ("TAXSIM warning: no convergence after 21 passes for record 1 "
+           "taxsimid=7. year=2024 state=5\n")
 
 DETAIL = (HEADER.split('"')[0] + ",".join(f"v{i}" for i in range(10, 42))
           + ',staxbc,srebate,senergy,sctc,sptcr,samt,qbid,niit,addmed,cares,actc,"cd2026120313"\n')
@@ -87,16 +89,38 @@ except OSError as err:
 
     def test_stderr_snapshot_requires_an_exact_match_and_can_be_refreshed(self):
         warning = self.snapshot.with_suffix(".stderr")
-        warning.write_text("warning\n")
+        warning.write_text(WARNING)
         exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})\n"
-                              "print('warning', file=sys.stderr)")
+                              f"sys.stderr.write({WARNING!r})")
         self.assertEqual(self.invoke(self.runner, exe).returncode, 0)
-        warning.write_text("warning \n")
+        warning.write_text(WARNING.rstrip() + " \n")
         result = self.invoke(self.runner, exe)
         self.assertEqual(result.returncode, 1, result)
         self.assertIn("a.stderr", result.stderr)
         self.assertEqual(self.invoke(self.runner, exe, "--update").returncode, 0)
-        self.assertEqual(warning.read_text(), "warning\n")
+        self.assertEqual(warning.read_text(), WARNING)
+
+    def test_warning_snapshot_cannot_authorize_other_diagnostics(self):
+        warning = self.snapshot.with_suffix(".stderr")
+        warning.write_text(WARNING)
+        for stderr in ("STOP 1\n", WARNING + "STOP 1\n", "ERROR STOP 2\n",
+                       "TAXSIM warning: unexpected diagnostic\n"):
+            with self.subTest(stderr=stderr):
+                self.reject(f"sys.stdout.write({(HEADER + row(tax=20))!r})\n"
+                            f"sys.stderr.write({stderr!r})", stderr.splitlines()[-1])
+                self.assertEqual(warning.read_text(), WARNING)
+
+    def test_saved_stop_is_invalid_even_on_an_exact_match(self):
+        warning = self.snapshot.with_suffix(".stderr")
+        warning.write_text("STOP 1\n")
+        exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})\n"
+                              "print('STOP 1', file=sys.stderr)")
+        for args in ((), ("--update",)):
+            with self.subTest(args=args):
+                result = self.invoke(self.runner, exe, *args)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("STOP 1", result.stderr)
+                self.assertEqual(warning.read_text(), "STOP 1\n")
 
     def test_floating_point_notes_cannot_be_snapshotted(self):
         note = "Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\n"

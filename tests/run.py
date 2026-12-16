@@ -22,6 +22,11 @@ from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
 TIMEOUT = 60
+# The nonconvergence diagnostic in src/tcalc2.for is the only saved warning.
+CONVERGENCE_WARNING = re.compile(
+    r"TAXSIM warning: no convergence after 21 passes for record [0-9]+ "
+    r"taxsimid=-?[0-9]+\. year=[0-9]+ state=-?[0-9]+"
+)
 
 sys.path.insert(0, str(TESTS.parent / "tools"))
 from taxsim_csv import duplicate_columns, identity, integer, layout, number, rows
@@ -42,8 +47,11 @@ def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
     status = 1 if rejection else 0
     if rejection:
         stderr_ok = result.stderr in ("STOP 1", "STOP 1\n")
+    elif allow_stderr:
+        stderr_ok = all(CONVERGENCE_WARNING.fullmatch(line)
+                        for line in result.stderr.splitlines())
     else:
-        stderr_ok = allow_stderr or not result.stderr
+        stderr_ok = not result.stderr
     if (result.returncode != status or not stderr_ok
             or "floating-point exceptions" in result.stderr or "IEEE_" in result.stderr):
         where = ""

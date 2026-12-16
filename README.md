@@ -48,11 +48,13 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
-An ordinary case fails on any stderr. For an intentional warning in
-`tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`. The runner then
-requires an exact match, including whitespace. An expected rejection must
-exit with status 1 and print only `STOP 1` on stderr. A gfortran floating-point
-note always fails, even with a snapshot or during `--update`.
+An ordinary case fails on any stderr. For expected deduction convergence
+warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
+The runner requires an exact match, including whitespace. Only the
+`TAXSIM warning: no convergence after 21 passes` lines from `src/tcalc2.for`
+can be saved. An expected rejection must exit with status 1 and print only
+`STOP 1` on stderr. Any stop diagnostic on a successful case or any gfortran
+floating-point note fails, even with a snapshot or during `--update`.
 
 To see a single case's stderr, rerun it with stdout discarded.
 

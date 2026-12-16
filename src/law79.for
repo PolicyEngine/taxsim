@@ -692,26 +692,30 @@ c     Earned income credit
         endif                                                                   
         if(max(agi,earned).le.amax) then                                        
            earncr =  min(crmax,rtbase*earned)                                   
-           if(max(agi,earned).gt.ymax)                                          
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
-        endif                                                                   
-        ncr=0                                                                   
-        if(earncr.lt.crmax) ncr=1                                               
+c Through 1978 the reduction applies to the earned credit.
+c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
+           phase = rtless*max(0.d0,max(agi,earned)-ymax)
+           if(lawyr.le.1978) then
+              earncr = earncr-phase
+           else
+              earncr = min(earncr,crmax-phase)
+           endif
+        endif
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          reic=-rtbase                                                          
-          peic=1.                                                               
-          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
-           if(ncr.eq.1)reic=-rtbase+rtless                                      
-           if(ncr.eq.0)reic=rtless                                              
-           if(agi.gt.earned) then                                               
-            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
-            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
-           endif                                                                
-          endif                                                                 
-        endif                                                                   
+          peic=1.
+c From 1979 only the binding limit determines the marginal rate.
+          if(rtbase*earned.lt.crmax) reic=-rtbase
+          if(phase.gt.0.and.
+     &       (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
+             if(lawyr.ge.1979) reic=0.d0
+             slope=rtless
+             if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
+             reic=reic+slope
+          endif
+        endif
         reic=reic*100                                                           
         if(credit.lt.taxbc) then                                                
          rate=rate+reic                                                         

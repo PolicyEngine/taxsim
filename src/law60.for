@@ -109,8 +109,7 @@ c Schedule C profits and losses are already in d17 below.
      &d(213)+d(224)
       earned = d(11)+max(0.d0,d17)
 c Net Schedule C losses against wages (1976 Form 1040, line 23c).
-c Preserve the old treatment of returns with only aggregate SE.
-      if (hasbiz) earned = max(0.d0,d(11)+d17)
+      if (lawyr.ge.1975.or.hasbiz) earned = max(0.d0,d(11)+d17)
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
       bus=d17+d(75)+d(79)+d(21)

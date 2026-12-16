@@ -1443,9 +1443,11 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       if(agi.gt.thres) then                                                
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.
 c Option 86 replaces both passive components with one total.
-          einv=schede
-          if(extnd(86).le.0d0) einv=d(213)+d(79)
-          dinc=max(0d0,d(14)+d(12)+capgn+einv+eblnii)
+          if(extnd(86).gt.0d0) then
+             dinc=max(0d0,d(14)+d(12)+capgn+schede+eblnii)
+          else
+             dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
+          endif
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 

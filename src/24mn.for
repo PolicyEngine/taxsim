@@ -943,7 +943,7 @@ c M1SA starts with gross items before the federal limitation.
 c Option 79 shifts only Minnesota's year. Use the federal year
 c and option 49 omission to identify the amounts on Schedule A.
       subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded,
-     &                   gifts,subgift,giftadd)
+     &                   amtitems,subgift,giftadd)
       implicit double precision(a-h,o-z)
       dimension data(255),c(255),d(255)
       double precision medical
@@ -1017,13 +1017,16 @@ c Exclude medical expenses, investment interest and casualty
 c or gambling losses from the 80% limit (290.0122 subd. 2(d)).
       casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
       excluded = medical+d(53)+casu+d(57)+d(168)
+c M1MT lines 9-12 take the deductions on Schedule A through
+c 2017 and on M1SA thereafter, before the general limitation.
+      amtitems = medical+d(53)+gifts+casu
       end
 
 c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
 c Minnesota election is independent of the federal one. Only
 c nonitemizers get half of allowable contributions above $500.
-c M1MT takes the M1SA gift on line 11 or M1M on line 18.
-      subroutine mndeduc(d,mst,law,ssbenadj,subrac,gifts,subgift,
+c On M1MT use lines 9-12 or the M1M subtraction on line 18.
+      subroutine mndeduc(d,mst,law,ssbenadj,subrac,amtitems,subgift,
      &                   altbase,excl,phase,deduc,statax,almtax)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -1035,10 +1038,10 @@ c On equal totals prefer the larger deduction, then M1SA.
       do i=1,2
          if(i.eq.1) then
             trialded = stded+subgift
-            amtgift = subgift
+            amtded = subgift
          else
             trialded = xitded
-            amtgift = gifts
+            amtded = amtitems
          endif
          taxable = max(0d0,agi-trialded-exemp-ssbenadj-subrac)
          rate = 0d0
@@ -1047,7 +1050,7 @@ c On equal totals prefer the larger deduction, then M1SA.
          else
             call mnrate(mst,taxable,fedtax,law,regular,rate,d)
          endif
-         alminy = altbase-amtgift
+         alminy = altbase-amtded
          exempt = max(0d0,excl-.25d0*max(0d0,alminy-phase))
          tentative = .0675*max(0d0,alminy-exempt)
          total = max(regular,tentative)
@@ -1484,7 +1487,7 @@ c 2009 and 2020 unemployment compensation is taxed in full
       giftadd = 0d0
       if(law.ge.2013) then
          call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
-     &                excluded,gifts,subgift,giftadd)
+     &                excluded,amtitems,subgift,giftadd)
          agi = agi+giftadd
       endif
       if(law.le.1982)agi=agi-d(33)                                           
@@ -1853,10 +1856,10 @@ c     subrac=d(22)+eldded
       
 c Through 2017 M1M requires that no federal Schedule A was filed.
       if(in(law,2013,2017)) then
-         amtgift = gifts
+         amtded = amtitems
          if(c(26).eq.0d0) then
-            amtgift = subgift
-            subrac = subrac+amtgift
+            amtded = subgift
+            subrac = subrac+amtded
          endif
       endif
       if(in(law,1999,2012).and.stded.gt.xitded)
@@ -1971,17 +1974,16 @@ c Since 2001, Alternative Minimum Tax (Schedule M1MT)
       almtax = 0.                                                               
       if(law.ge.2018) then
 c M1MT line 4 includes M1NC line 6.
-         altbase = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
-     &           -c(20)-d(53)-d(61)-d(22)-subss
-         call mndeduc(d,mst,law,ssbenadj,subrac,gifts,subgift,
+         altbase = c(2)+giftadd-d(22)-subss
+         call mndeduc(d,mst,law,ssbenadj,subrac,amtitems,subgift,
      &                altbase,excl(law,nfile)/sep,phase(nfile)/sep,
      &                deduc,statax,almtax)
       else if(law.ge.2001) then
-        if(law.le.2012)
-     &     amtgift = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
-c M1MT line 4 includes M1NC line 6.
-        alminy = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
-     &      -c(20)-d(53)-amtgift-d(61)-d(22)-subss
+        if(law.le.2012) then
+           amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
+     &            +c(20)-min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
+        endif
+        alminy = c(2)+giftadd-amtded-d(22)-subss
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
      &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
         xln21 = excl(law,nfile)/sep                                             
@@ -2720,7 +2722,7 @@ c married filing separately keeps mst=6 (sep=2), not the joint return
       txp = int(d(7))                                                        
 c  AGI                                                                          
       call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
-     &             excluded,gifts,subgift,giftadd)
+     &             excluded,amtitems,subgift,giftadd)
       agi = c(2)-d(22)+giftadd
       okssexc=0.                                                              
 
@@ -2907,8 +2909,7 @@ c and less 50% of agi above xl10.
          ssbenadj=0
       endif
       polcr = 0d0
-      altbase = c(2)+giftadd+min(.025*max(0d0,c(2)),c(20))
-     &        -c(20)-d(53)-d(61)-d(22)
+      altbase = c(2)+giftadd-d(22)
       xln21 = excl(law,nfile)
       xln22 = phase(nfile)
 c M1MT lines 21-22 for married filing separately: own exemption,
@@ -2917,7 +2918,7 @@ c half the joint phase-out start ($75,000)
          xln21 = exclms(law)
          xln22 = phase(2)/sep
       endif
-      call mndeduc(d,mst,law,ssbenadj,0d0,gifts,subgift,
+      call mndeduc(d,mst,law,ssbenadj,0d0,amtitems,subgift,
      &             altbase,xln21,xln22,deduc,statax,almtax)
       if(d(100).eq.674524)write(8,nml24)
 c M1MT line 29 goes on Form M1 line 11; add it below, after the

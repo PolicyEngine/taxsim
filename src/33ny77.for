@@ -1513,10 +1513,16 @@ c for phase-out. Round the table credit before NY's 30% share.
           call eicage(2020,d,eicf)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
-c IT-201-I (2021), p. 3. Round worksheet lines 5 and 7 to whole
-c dollars (50 cents up) before the $1 minimum and band lookups.
-          earny=anint(earny)
-          agieic=anint(agieic)
+c IT-201-I (2021), p. 3: round each line to whole dollars (50 cents
+c up), then add. Earnings are IT-215 lines 6 (wages) and 8 (business
+c income). FAGI is IT-201 lines 1, 2, 3, 6, 9-10, 14 and 15; its
+c other lines round together.
+          earny=anint(d(11))+anint(earny-d(11))
+          busny=d(17)+d(211)+d(212)+d(214)+d(215)
+          penny=d(20)+d(72)
+          othny=agieic-d(11)-d(14)-d(12)-busny-penny-d(82)-c(79)
+          agieic=anint(d(11))+anint(d(14))+anint(d(12))+anint(busny)
+     &          +anint(penny)+anint(d(82))+anint(c(79))+anint(othny)
           earnmid=50d0*aint(earny/50d0)+25d0
           highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
           eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))

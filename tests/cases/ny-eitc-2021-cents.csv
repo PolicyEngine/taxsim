@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,intrec,dividends,pensions,pui,mortgage,idtl
+# New York 2021 childless credit, IT-215-I worksheet. Each income line
+# is rounded to whole dollars before adding (IT-201-I p. 3), so cents
+# on two lines can move earnings or FAGI into the next $50 band.
+1,2021,33,1,30,0,2149.51,49.51,0,0,0,0,0,2
+2,2021,33,2,30,30,2149.51,49.51,0,0,0,0,0,2
+3,2021,33,1,30,0,8000.51,0,0,0,0,7948.51,25000,2
+4,2021,33,2,30,30,8000.51,0,0,0,0,13898.51,25000,2
+5,2021,33,2,30,30,3988.59,2755.40,217.30,0,0,232.63,40000,2
+6,2021,33,1,30,0,9000.51,0,24.51,24.51,0,0,0,2
+7,2021,33,1,30,0,8000.51,0,0,0,1048.51,0,0,2

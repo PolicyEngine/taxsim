@@ -143,17 +143,10 @@ c
 c                                                                               
       twoded = 0.                                                               
       if (lawyr.ge.1982.and.mstat.eq.2) then                                    
-c Schedule W uses each spouse's wages and net business income.
-c Keep the wages-only calculation for legacy, aggregate SE inputs.
-         wife = max(0.d0,min(d(85),d(86)))
-         if (d(211).ne.0.or.d(212).ne.0.or.
-     &       d(214).ne.0.or.d(215).ne.0) then
-            pearn = d(85)+d(17)-d(216)+d(211)+d(212)
-            searn = d(86)+d(216)+d(214)+d(215)
-            wife = max(0.d0,min(pearn,searn))
-         endif
-         twoded = min(3000.0d0,.1*wife)                                         
-         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
+c Schedule W takes up to $30,000 of the lower earner's wages
+c and net self-employment income, as on Form 2441.
+         twoded = .1d0*min(30000.d0,careearn(d))
+         if (lawyr.eq.1982) twoded = .5d0*twoded
       endif                                                                     
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              

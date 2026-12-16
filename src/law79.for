@@ -654,7 +654,7 @@ c the lower-earning spouse holds it.
       grown=min(chmax,careearn(d),d(64))
       d(11)=wages
       d(85)=pwage
-      if(pchild.eq.1.and.grown.gt.child) rchild=rchild-100.d0*chr
+      if(grown.gt.child) rchild=rchild-100.d0*chr
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         

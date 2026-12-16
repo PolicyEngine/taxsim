@@ -959,11 +959,13 @@ def check_maximum_tax_limits(exe):
         # adds wages to the primary earner, so the 20% credit grows
         # only when that is the lower earner. The second pair owes the
         # minimum tax too, and its line 17 credit moves the same way.
-        for deps, high, mortgage, other, lower in (
-            (1, 25000, 0, 32, 12),
-            (5, 59000, 52725, 7, -13),
+        for deps, high, mortgage, other, lower, start in (
+            (1, 25000, 0, 32, 12, 8),
+            (5, 59000, 52725, 7, -13, -14),
         ):
-            for wages, rate in (((high, 1000), other), ((1000, high), lower)):
+            # With no wages at first, a dollar starts the credit.
+            for wages, rate in (((high, 1000), other), ((1000, high), lower),
+                                ((0, high), start)):
                 request = ("year,mstat,page,sage,depx,age1,pwages,swages,mortgage,"
                            f"childcare,idtl\n{year},2,40,40,{deps},4,{wages[0]},"
                            f"{wages[1]},{mortgage},1500,5\n")

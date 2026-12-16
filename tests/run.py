@@ -15,7 +15,7 @@ For each tests/cases/<name>.csv it:
 After an intended change, refresh the snapshot with --update and commit the
 new tests/expected files together with the source change.
 """
-import csv, glob, io, os, subprocess, sys
+import csv, glob, io, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -869,6 +869,29 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_cash_gift_ceiling(exe):
+    # The marginal return already owes zero federal tax. Use the -2
+    # trace from tcalc2 to check the actual gift and Schedule A total.
+    # Mode 3 keeps the inputs and gives one trial per pass.
+    header = "taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v,opt2,opt2v\n"
+    for year, state in ((2020, 33), (2020, 24), (2021, 33)):
+        batch = header + f"-2,{year},{state},1,40,2000000,2,58,52,2500000,51,3\n"
+        with tempfile.TemporaryDirectory(dir=ROOT) as work:
+            subprocess.check_output([exe], input=batch, text=True, cwd=work)
+            with open(os.path.join(work, "fort.90")) as trace:
+                marginal = trace.read().rsplit("data and c after iter i=", 1)[-1]
+        # 21 lines of inputs, 18 of federal results, then state results.
+        lines = [line for line in marginal.splitlines()[1:] if line.strip()]
+        gifts = lines[21 + 2]
+        gift, schedule = float(gifts[20:30]), float(gifts[30:40])
+        if (gift, schedule) != (2000000, 2010000):
+            sys.exit(f"Unexpected c(23), c(24): {gift}, {schedule} for:\n{batch}")
+        # Minnesota replaces the federal amount with 60% of AGI in
+        # 2020, then limits items by 3% of AGI over $197,850.
+        if state == 24 and float(lines[21 + 18][50:60]) != 1145935.50:
+            sys.exit(f"Unexpected Minnesota items for:\n{batch}")
+
+
 def check_deduction_passes(exe):
     # A negative ID traces the passes. With no state tax and one
     # election (51=3), the federal result repeats on the second pass.
@@ -955,6 +978,7 @@ def main():
         return
     check_credit_counts(exe)
     check_eitc(exe)
+    check_cash_gift_ceiling(exe)
     check_deduction_passes(exe)
     check_deduction_limit(exe)
     changed, agree, total = [], 0, 0

@@ -3,7 +3,7 @@ c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      logical in
+      logical in,ssqual
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -141,15 +141,17 @@ c 2earner deduc
 c State Income Tax Refund                                                       
       if(law.ge.1984) agi = agi-d(22) 
       if(law.ge.1984.and.law.le.1986) agi = agi-c(79)                       
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+c Schedule M uses the single limit even when d(7) is zero.
+      ssqual=law.ge.2020.and.exclagi.le.50000d0*max(1d0,d(7))
       ssexmp=0d0
-      schdm=0
-      if(law.ge.2020) then 
-         if(c(2).le.50000.d0*d(7)) then
-            schdm=min(c(2),8000d0)*d(9)                    
-            ssexmp=schdm+sspctlo(law)*c(79)
-         else
-            ssexmp=schdm+sspcthi(law)*c(79)
-         endif    
+      if(ssqual) then
+         ssexmp=c(79)
+c Apply 35%/65% before the senior offset for dependent filers.
+c Leave the existing treatment of other returns unchanged.
+         if(d(105).gt.0d0) ssexmp=sspctlo(law)*c(79)
       endif
 c Senior citizen or disability deduction                                        
       pen=d(20)+d(72)
@@ -188,21 +190,14 @@ c         agi=agi-ssexmp
       endif
 
        if(d(205).ge.65.or.d(206).ge.65.or.d(9).gt.0) then
-         call penalloc(d,c(79),65,ssbent,ssbens)
+         call penalloc(d,ssexmp,65,ssbent,ssbens)
          call splitagi(agi,0d0,0d0,d,c,agit,agis)
-         if(law.ge.2020.and.c(2).le.50000*d(7)) then 
+         if(ssqual) then
             ssdedt=min(agit,ssbent)
             ssdeds=min(agis,ssbens)
-            ssexmp=c(79)
          else
             ssdedt=0
             ssdeds=0
-            ssexmp=0
-         endif
-         if(law.ge.2025.and.agi.gt.50000*d(7)) then
-            ssdedt=ssdedt*.65
-            ssdeds=ssdeds*.65
-            ssexmp=ssexmp*.65
          endif
          ssded=ssdedt+ssdeds
          sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
@@ -211,6 +206,7 @@ c         agi=agi-ssexmp
          subtr=ssexmp+sended
       else
          subtr=0
+         if(d(105).gt.0d0) subtr=ssexmp
       endif
       agi=agi-subtr
        
@@ -245,9 +241,6 @@ c Taxable Income
       taxinc = max(0.0d0,agi-exemp-deduc) 
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
       if(law.ge.1997.and.exclagi.le.10000.d0/sep)
      &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
 c State Tax Calculation                                                         
@@ -284,9 +277,12 @@ c State Tax Calculation
         statax=stat/sep
       endif       
                                                                      
-c-- Surtax  --                                                                  
+c Section 11-21-3(a)(2) tests WV taxable income, strictly above
+c $10,000 for individuals (including dependents), $20,000 joint.
       if(law.ge.1983.and.law.le.1985) then                                      
-        if(taxinc.gt.10000.*d(7)) statax=surtax(law)*statax                  
+        surtinc=taxinc
+        if(d(105).gt.0d0) surtinc=dnint(100d0*taxinc)/100d0
+        if(surtinc.gt.10000d0*max(1d0,d(7))) statax=surtax(law)*statax
       endif                                                                     
       
 c Credits
@@ -440,15 +436,23 @@ c State Income Tax Refund
 
 c Senior citizen or disability deduction                                        
 
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+c Test dependents' federal AGI before the state refund adjustment.
+c Keep the existing refund treatment for other filers (mtr=22).
+      sslimit=50000d0*max(1d0,d(7))
+      ssagi=agi
+      if(d(105).gt.0d0) ssagi=exclagi
       ssexmp=0d0
-      if(c(2).le.50000.d0*d(7)) then                    
+      if(exclagi.le.sslimit) then
          ssexmp=c(79)
       else
          if(law.ge.2025) then 
             ssexmp=.65*c(79)
          endif
       endif
-      if(agi.gt.50000*d(7)) then 
+      if(ssagi.gt.sslimit) then
          ssfrac=ssfraca(2,law)
       else
          ssfrac=ssfraca(1,law)
@@ -461,7 +465,7 @@ c Senior citizen or disability deduction
          call penalloc(d,c(79),0,ssbent,ssbens)
          call splitagi(agi,0d0,0d0,d,c,agit,agis)
          if(c(79).gt.1) then
-            if(c(2).gt.50000*d(7)) then
+            if(exclagi.gt.sslimit) then
                ssagit=ssfrac*c(79)*(ssbent/c(79))
                ssagis=ssfrac*c(79)*(ssbens/c(79))
             else
@@ -493,9 +497,6 @@ c Taxable Income
       taxinc = max(0.0d0,agi-exemp) 
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
       if(exclagi.le.10000.d0/sep) then
          taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
       endif

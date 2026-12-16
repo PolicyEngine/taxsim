@@ -950,12 +950,13 @@ c and option 49 omission to identify the amounts on Schedule A.
       d = data
       if(iskip.gt.0) d(iskip) = 0d0
       ifed = int(data(101))
-c Minnesota allows original real and personal property tax.
+c From 2018 Minnesota allows original property tax on M1SA.
 c Through 1986 Schedule A includes both income and sales tax.
 c From 1987 c(215) holds the tax deducted, including property
 c from 2018, when c(217) gives the total before the SALT cap.
       prop = data(51)+data(54)
       fedprop = d(51)+d(54)
+      if(law.le.2017) prop = fedprop
       tax = c(215)
       if(ifed.le.1986) tax = d(50)+d(52)
       if(ifed.lt.2018) then
@@ -1686,9 +1687,9 @@ c deductions
         stded=min((2000*stdaif(law))/sep,.1*ag)                                 
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
-c tcalc tries forced itemization with c(3) zero. M1 and M1M
-c still use the standard deduction before that election.
-       if(in(law,2013,2017)) stded = c(177)
+c M1 starts from the federal deduction taken. For Schedule A
+c filers the addition worksheet uses the pre-election standard.
+       if(in(law,2013,2017).and.c(26).gt.0d0) stded = c(177)
 c MN doesn't adopt the federal increase (only for 2005)                         
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
@@ -1759,10 +1760,8 @@ c  Itemized Deductions
 c M1 line 2 applies only to federal Schedule A filers.
        xitded = 0d0
       else if(law.ge.2013.and.law.le.2017) then                                 
-c M1 line 2 and M1M (2013 line 2, then line 1) together cannot
-c reduce Schedule A below the standard deduction. Start before the
-c federal limit. Include full SALT in the 80% base and keep only
-c property in the deduction. The max with stded applies the cap.
+c Start before the federal limitation. Include all SALT in the
+c 80% base and retain only Schedule A property tax in items.
        dedlim = ph(law)
        if(int(d(2)).eq.6) dedlim = dedlim/2
        dlim1 = .03d0*max(0d0,c(2)-dedlim)
@@ -1806,6 +1805,10 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       endif                                                                   
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
+c 290.0131 subds. 3 and 12: the combined additions cannot
+c exceed the positive excess of Schedule A over the standard.
+      if(in(law,2013,2017).and.c(26).gt.0d0)
+     &   deduc = min(c(24),deduc)
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.

@@ -10,7 +10,7 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       integer count,sep                                                         
-      logical in,spl
+      logical in,spl,bycol
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
@@ -270,7 +270,9 @@ c Taxable Income
          endif
          statax=rate(law)*taxinc
       endif
-      if(spl) then
+c Compare the 2004-13 filing options after personal credits below.
+      bycol=spl.and.in(law,2004,2013)
+      if(spl.and..not.bycol) then
          if(taxcmb.lt.statax) statax=taxcmb
       endif
       taxbc=statax
@@ -299,6 +301,21 @@ c All other personal tax credits were repealed.
             gcred = 4*(d(9)+d(10))*10.d0                                   
          endif             
          statax=max(statax-gcred,0.0d0)
+         if(bycol) then
+c Form 740, Section B and lines 17-19. Each spouse keeps their
+c own credits. Try each division of whole dependent credits.
+            credh=20d0+xif(d(205).ge.65d0,40d0)
+            credw=20d0+xif(d(206).ge.65d0,40d0)
+            do i=0,int(d(8))
+               taxsep=max(0d0,stath-credh-20d0*i)
+     &               +max(0d0,statw-credw-20d0*(d(8)-i))
+               if(taxsep.lt.statax) then
+                  statax=taxsep
+                  taxbc=taxcmb
+                  gcred=taxbc-statax
+               endif
+            enddo
+         endif
 c Low Income Credit
          num=min(4,max(1,numlt(24,d)+int(d(7))))  
          if(law.ge.2005) then 

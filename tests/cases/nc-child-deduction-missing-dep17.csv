@@ -1,0 +1,3 @@
+year,state,mstat,page,depx,pwages,idtl,dep13,dep18
+# Missing dep17. The child under 13 qualifies in 2022. Tax $143.46.
+2022,34,3,40,1,25000,2,1,1

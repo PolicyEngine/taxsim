@@ -3,6 +3,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 # by year from 1985 Wis. Stat. 71.09(7), 1989 and 1999 Wis. Stat. 71.54.
 # Age 70, so nobody is too young to claim. Rent counts as property tax at
 # 25%, or 20% in 1983 and from 1991. 1978 and 2010 are controls.
+# 1. The 1978 senior reduction would give $472, still $400 in TAXSIM.
 1,1978,50,1,70,0,0,0,6000,0,3200,2
 2,1980,50,1,70,0,0,0,8000,0,4000,2
 3,1980,50,1,70,0,0,0,14000,0,4000,2
@@ -10,12 +11,18 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 5,1981,50,1,70,0,0,0,5500,0,4000,2
 6,1981,50,1,70,0,0,0,8000,0,4000,2
 7,1981,50,1,70,0,0,0,12000,0,4000,2
+# 8. $12.50 excess pays $10 under 71.09(7)(gq) and (hm).
 8,1981,50,1,70,0,0,0,13900,0,4000,2
 9,1982,50,1,70,0,0,0,8000,0,4000,2
+# 10. The maximum ordinary 1983 renter credit is $880 under 71.09(7)(gr).
 10,1983,50,1,70,0,0,0,3000,0,5500,2
+# 11. The 12.94% phase-out on $1000 leaves a $776.48 credit.
 11,1983,50,1,70,0,0,0,8000,0,5500,2
+# 12. The phase-out on $5000 leaves $453 excess and a $362.40 credit.
 12,1983,50,1,70,0,0,0,12000,0,5500,2
+# 13. The ordinary credit on $13.04 excess is $10.43.
 13,1983,50,1,70,0,0,0,15400,0,5500,2
+# 14. Property tax above the homeowner cap also pays $880.
 14,1983,50,1,70,0,0,0,3000,2000,0,2
 15,1985,50,1,70,0,0,0,16000,0,4800,2
 16,1986,50,1,70,0,0,0,7600,0,4800,2
@@ -36,3 +43,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 31,2003,50,1,70,0,0,0,20000,0,7250,2
 32,2009,50,1,70,0,0,0,24400,0,7250,2
 33,2010,50,1,70,0,0,0,20000,0,7300,2
+# 34. The 1989 dependent deduction leaves $11.505 excess and a $10 credit.
+34,1989,50,3,70,2,10,10,10637,0,1200,2
+# 35. The 1999 phase-out leaves $7.124 excess and a $10 credit.
+35,1999,50,3,70,1,10,0,10732,0,1500,2

@@ -331,7 +331,7 @@ c Premium Tax Credit -- form 8962 for yours 2014+
       dimension zbrmina(2024:last)
       data zbrmina/1300,1350,1350/                                                          
 
-      data topbrka/518900,583750,551350,533400,600050,266750,
+      data topbrka/518900,583750,551350,533400,600050,566700,
      6             545500,613700,579600/                                     
       namelist/qbinml/ptsst,ptfica,ptinc,ptstrt,ptexcs,perc,ptlim
      & ,ptded,taxinc

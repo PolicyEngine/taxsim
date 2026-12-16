@@ -356,7 +356,7 @@ c     Credits
       chcr = 0.                                                                 
       if(law.le.1986) then                                                      
         ag=max(0.0d0,agi)                                                       
-        foody=(ag/(d(7)+d(8)))                                            
+        foody=ag/max(1d0,d(7)+d(8))
         mst = int(d(2))                                                      
         if(law.le.1979) then                                                    
           foodcr=(d(7)+d(8))*nint(tablki(crtab,3,foody,d)*             

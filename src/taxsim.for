@@ -6,7 +6,7 @@ compilation date 2026120313
       implicit double precision(a-h,o-z)
       parameter(nx=55)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
-      logical lastrec,isexe,agevars,depvars,iend
+      logical lastrec,isexe,agevars,depvars,iend,divexcl
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -308,6 +308,7 @@ c Option 30 leaves only the base pass.
       npass = int(extnd(54))
       if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
+      divexcl = mtr.eq.12.and.lawyr.le.1986
       data85 = data(85)
       data86 = data(86)
       dat159 = data(159)
@@ -346,6 +347,8 @@ c Option 30 leaves only the base pass.
          tiold=comnew(29)
          sold = comnew(74)
          if(extnd(89).gt.0) sold=comnew(181)
+         fbase = fold
+         sbase = sold
          frate = 0.
          srate = 0.
          ficar = 0.
@@ -353,9 +356,16 @@ c Option 30 leaves only the base pass.
            if(mtr .ne.0) then 
             fdiff = isgn*diff
             if(isgn.eq.2) fdiff = 1.d0
-            data(mtr) = datmtr + fdiff
-c The dividend exclusion and qualified rates also read slot 176.
-            if(mtr.eq.12) data(176) = data(12)
+c Use the entered dividends on both sides of the exclusion.
+c Even a .001 offset can put the last excluded cent over the limit.
+            if(divexcl) then
+               data(176) = x(13) + fdiff
+               data(12) = data(176)
+            else
+               data(mtr) = datmtr + fdiff
+c Qualified dividend rates also read slot 176.
+               if(mtr.eq.12) data(176) = data(12)
+            endif
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
 c Only joint returns split the increase between two earners.
@@ -385,13 +395,18 @@ c Only joint returns split the increase between two earners.
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)
+c Compare with the offset-free zero step. Keep fold and sold for out.
+            if(divexcl.and.isgn.eq.0) then
+               fbase = fnew
+               sbase = snew
+            endif
 c sstax returns combined FICA in slot 75. d holds the base pass.
             if(isgn.eq.1) then
                ficar =100.d0*(comnew(75) - d(75))/fdiff
             endif
             if(isgn.eq.npass.and.fdiff.ne.0d0) then
-               frate =100.d0*(fnew - fold)/fdiff
-               srate =100.d0*(snew - sold)/fdiff
+               frate =100.d0*(fnew - fbase)/fdiff
+               srate =100.d0*(snew - sbase)/fdiff
             endif
             ftan  = comnew(72)
          endif
@@ -405,7 +420,6 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
 c           return
          endif
          data(mtr) = datmtr
-         if(mtr.eq.12) data(176) = data(12)
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

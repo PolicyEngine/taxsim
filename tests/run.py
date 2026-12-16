@@ -676,6 +676,42 @@ def verbose_rates(report):
 
 
 def check_dividend_rates(exe):
+    # Alaska follows Alabama. A dividend increase left over from Alabama
+    # can change Alaska's base tax even when the rate is right.
+    batch = ("taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,"
+             "opt1,opt1v,mortgage,depx,age1,sage\n"
+             "2,1986,-1,1,40,60000,500,1000,2,12,52,100,6000,0,0,0\n")
+    out = subprocess.check_output([exe], input=batch, text=True)
+    states = {int(r["state"]): r for r in csv.DictReader(io.StringIO(out))}
+    alaska = num(states[2], "fiitax"), num(states[2], "frate")
+    if alaska != (16177.80, 42):
+        sys.exit(f"Expected Alaska federal tax $16177.80 and rate 42%, got {alaska}")
+    # Tennessee taxes the extra $100 at 6%. Deducting that $6 leaves
+    # $94 in the 42% federal bracket.
+    tennessee = num(states[43], "frate"), num(states[43], "srate")
+    if tennessee != (39.48, 6):
+        sys.exit(f"Expected Tennessee rates (39.48, 6), got {tennessee}")
+
+    # Rounded liabilities can hide tax on a fraction of a cent. Check
+    # the last excluded cent and the first taxable cent directly.
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v\n"
+    for year, interest, limit, rate in (
+        (1976, 0, 100, 45), (1978, 0, 100, 45), (1981, 0, 200, 43.45),
+        (1981, 100, 100, 43.45), (1986, 0, 100, 30),
+    ):
+        filer = f"{year},0,1,40,30000,{interest}"
+        batch = (header + f"1,{filer},{limit - 0.01:.2f},2,12,0,0\n"
+                 f"2,{filer},{limit},2,12,0,0\n")
+        output = rows(subprocess.check_output([exe], input=batch, text=True))
+        actual = [num(output[i], "frate") for i in ("1", "2")]
+        if actual != [0, rate]:
+            sys.exit(f"Expected dividend rates [0, {rate}], got {actual} for:\n{batch}")
+
+    # Verbose uses $1. At $99.50 only half of that dollar is taxable.
+    for dividends, rate in ((99, 0), (99.50, 15)):
+        batch = header + f"1,1986,0,1,40,30000,0,{dividends},5,12,0,0\n"
+        check_report(exe, batch, [("7. Federal Marginal Rate:", -1, rate)])
+
     # For a $100 increase the tax change in dollars is the rate in percent.
     # Include a step inside the 1981 combined exclusion, both 2003 rates
     # and North Dakota's exclusion for qualified dividends.
@@ -684,7 +720,6 @@ def check_dividend_rates(exe):
     cases += [(1981, 0, 30000, 0, 50), (2003, 0, 90000, 500, 1000),
               (1978, 22, 30000, 500, 1000), (1986, 19, 30000, 500, 1000),
               (2021, 35, 90000, 500, 1000)]
-    header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v\n"
     for year, state, wages, interest, dividends in cases:
         filer = f"{year},{state},1,40,{wages},{interest}"
         batch = (header + f"1,{filer},{dividends},2,12,52,100\n"

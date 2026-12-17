@@ -188,11 +188,10 @@ c Standard Deduction
       else if(law.ge.1990.and.law.le.2018) then                                 
          stded = txp * std(law)                                                 
       else                                                                      
-         coef = 1.d0                                                            
-         if(mst.eq.4.or.mst.eq.7) coef = 1.5d0                                  
-         if(mst.eq.2) coef=2d0
-         stded=coef*std(law)
-       if(int(extnd(88)).eq.1) stded=ceiling(stded/50d0)*50d0
+c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
+         stded = std(law)
+         if(mst.eq.2) stded = 2.d0*std(law)
+         if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
       endif                                                                     
 
       ag=max(0.0d0,c(2))                                                   
@@ -463,11 +462,11 @@ c AGI (includes exemptions in Arizona)
       agi=c(2)-d(22)-c(79)-cgded-exemp
 
 c Standard Deduction
-      coef = 1.d0                                                            
-      if(mst.eq.4.or.mst.eq.7) coef = 1.5d0                                  
-      if(mst.eq.2) coef=2d0
-      stded=coef*std(law)
-      if(int(extnd(88)).eq.1) stded=ceiling(stded/50d0)*50d0
+c Form 140 gives the federal basic HOH amount, $23,625 in 2025.
+c The published amounts need no further rounding under option 88.
+      stded = std(law)
+      if(mst.eq.2) stded = 2.d0*std(law)
+      if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
 
       ag=max(0.0d0,c(2))                                                   
 

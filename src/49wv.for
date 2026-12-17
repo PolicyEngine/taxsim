@@ -47,7 +47,7 @@ c family tax credit tables (start of phaseout) from form it140
      3          14580d0, 15060d0,15650 /
       data fcp2/13690.0d0,14000.0d0,2*14570.0d0,14710.0d0,15130.0d0,            
      &          15510.0d0,15730.0d0,  15930.0d0,16020.0d0,16240.0d0,            
-     &          16460.0d0,16910.0d0,2*17420.0d0,18310.d0,19720d0,
+     &          16460.0d0,16910.0d0,17240d0,17420d0,18310d0,19720d0,
      4          20440d0, 21150/ 
       data fcp3/17170.0d0,17600.0d0,2*18310.0d0,18530.0d0,19090.0d0,            
      &          19530.0d0,19790.0d0,  20090.0d0,20160.0d0,20420.0d0,            
@@ -138,21 +138,16 @@ c     AGI
 
 c 2earner deduc                                                                 
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)
+c Schedule M and FTC-1 test income before the refund subtraction.
+      ssqual=.false.
+      if(law.ge.2020) call wvbenefits(d,c,flate,agi,ss,err,ssqual)
+      ftcagi=agi
 c State Income Tax Refund                                                       
       if(law.ge.1984) agi = agi-d(22) 
       if(law.ge.1984.and.law.le.1986) agi = agi-c(79)                       
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
-c Schedule M uses the single limit even when d(7) is zero.
-      ssqual=law.ge.2020.and.exclagi.le.50000d0*max(1d0,d(7))
+c Schedule M applies the annual share before the senior offset.
       ssexmp=0d0
-      if(ssqual) then
-         ssexmp=c(79)
-c Apply 35%/65% before the senior offset for dependent filers.
-c Leave the existing treatment of other returns unchanged.
-         if(d(105).gt.0d0) ssexmp=sspctlo(law)*c(79)
-      endif
+      if(ssqual) ssexmp=sspctlo(law)*ss
 c Senior citizen or disability deduction                                        
       pen=d(20)+d(72)
       olded = 0.         
@@ -190,23 +185,24 @@ c         agi=agi-ssexmp
       endif
 
        if(d(205).ge.65.or.d(206).ge.65.or.d(9).gt.0) then
-         call penalloc(d,ssexmp,65,ssbent,ssbens)
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
-         if(ssqual) then
-            ssdedt=min(agit,ssbent)
-            ssdeds=min(agis,ssbens)
+         if(law.ge.2020) then
+            call wvbenalloc(d,c,agi,ss,65,agit,agis,ssbent,ssbens)
          else
-            ssdedt=0
-            ssdeds=0
+            call splitagi(agi,0d0,0d0,d,c,agit,agis)
+         endif
+         ssdedt=0d0
+         ssdeds=0d0
+         if(ssqual) then
+            ssdedt=sspctlo(law)*ssbent
+            ssdeds=sspctlo(law)*ssbens
          endif
          ssded=ssdedt+ssdeds
          sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
          sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
          sended=sendedt+sendeds
-         subtr=ssexmp+sended
+         subtr=ssded+sended
       else
-         subtr=0
-         if(d(105).gt.0d0) subtr=ssexmp
+         subtr=ssexmp
       endif
       agi=agi-subtr
        
@@ -241,6 +237,9 @@ c Taxable Income
       taxinc = max(0.0d0,agi-exemp-deduc) 
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
       if(law.ge.1997.and.exclagi.le.10000.d0/sep)
      &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
 c State Tax Calculation                                                         
@@ -308,14 +307,19 @@ c Family Tax Credit is a new credit in 2007
          if(nexemp.eq.6) fcp = fcp6(law)/sep                                     
          if(nexemp.eq.7) fcp = fcp7(law)/sep                                     
          if(nexemp.ge.8) fcp = fcp8(law)/sep
-         if(fagi.le.fcp) then                                                     
-            if(law.eq.2007)famcrd = .5*statax                                    
-            if(law.ge.2008)famcrd = statax                                       
-         endif                                           
-         if(law.eq.2007.and.fagi.gt.fcp) then                                     
+c 2020 and 2021 FTC-1, WV 11-21-22b. Each upper endpoint
+c belongs to the higher credit band. Keep AGI unrounded.
+         if(law.ge.2020) then
+            excess=max(0d0,ftcagi-fcp-err)
+            nsteps=ceiling(min(10d0,excess*sep/300d0))
+            famcrd=statax*(10-nsteps)/10d0
+         else if(fagi.le.fcp) then
+            if(law.eq.2007)famcrd = .5*statax
+            if(law.ge.2008)famcrd = statax
+         else if(law.eq.2007) then
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))                     
             famcrd = perc * statax
-         else if(law.ge.2008.and.fagi.gt.fcp) then
+         else
             if(extnd(88).eq.1) then 
                nsteps=int(ceiling((fagi-fcp)/(300d0/sep)))
                perc=max(0d0,1d0-.1d0*nsteps)
@@ -351,6 +355,57 @@ c Senior citizens refundable credit can't be modeled without more info.
       return
       end
 
+c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
+c taxsim affects both AGI and the section 86 benefits worksheet.
+      subroutine wvbenefits(d,c,flate,fagi,taxable,err,ssqual)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical ssqual
+      offset=.001d0/flate
+c Option 49 can suppress the entire dividend in the federal pass.
+      if(int(extnd(49)).eq.12) offset=0d0
+      fagi=c(2)-offset
+      taxable=c(79)
+      if(taxable.gt.0d0) then
+c tax01 reuses c(152). Recover provisional income from AGI,
+c taxable and gross benefits. Pub. 915 Worksheet 1 includes UI
+c before the 2020 exclusion. Use the federal base in c(203).
+         provisional=fagi-c(79)+.5d0*c(84)
+         if(int(d(101)).eq.2020.and.int(extnd(49)).ne.82)
+     &      provisional=provisional+d(82)-c(78)
+         excess=max(0d0,provisional-c(203))
+         band=filing(int(d(2)),9000.,12000.,9000.,0.)/flate
+         taxable=min(.85d0*c(84),.5d0*min(excess,band,c(84))
+     &           +.85d0*max(0d0,excess-band))
+         fagi=fagi-c(79)+taxable
+      endif
+c Bound binary error in the income sum and benefit replacement.
+c Include magnitudes before cancellation, e.g. wages and losses.
+      scale=abs(d(85))+abs(d(86))+abs(d(12))+abs(d(14))
+     &     +abs(d(17))+abs(d(20))+abs(d(21))+abs(d(22))
+     &     +abs(d(68))+abs(d(70))+abs(d(79))+abs(c(78))
+      scale=max(scale,abs(c(2)))+offset+abs(c(79))+abs(taxable)
+      err=1.6d0*epsilon(fagi)*scale
+c Compare unrounded AGI. A dependent gets the single limit.
+      limit=50000*max(1,int(d(7)))
+      ssqual=fagi-limit.le.err
+      end
+
+c Split AGI using the same benefit allocation as Schedule M.
+c splitagi includes c(79) with pensions at age 55. Replace only
+c that component with TAXSIM's WV allocation (to the senior
+c through 2021, equally from 2022). Otherwise a spouse can
+c subtract benefits that were assigned to the other spouse.
+      subroutine wvbenalloc(d,c,agi,ss,iage,agit,agis,sst,sss)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      call penalloc(d,c(79),55,fedt,feds)
+      call penalloc(d,ss,iage,sst,sss)
+      call splitagi(agi,fedt-sst,feds-sss,d,c,agit,agis)
+      end
+
       double precision function wvhomestead(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -375,7 +430,7 @@ c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
 c guessed at fcp* pbase,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
-      logical in,aged
+      logical in,aged,ssqual
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -417,7 +472,7 @@ c family tax credit tables (start of phaseout) from form it140
      &     30000,4.44d0,   1d20,4.82d0/
     
       dimension ssfraca(2,2021:last)
-      data ssfraca/.65,0, 1,0, 1,0, 1,.35, 1,.65/ 
+      data ssfraca/.65d0,0, 1,0, 1,0, 1,.35d0, 1,.65d0/
 
 c "exemption allowance is" in instructions
       mst = int(d(2))                                                        
@@ -425,60 +480,31 @@ c "exemption allowance is" in instructions
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
 c     AGI                                                                       
-      fagi= c(2)
-      agi = fagi
-
-c State Income Tax Refund                                                       
-      agi = agi-d(22) 
-
-c Senior citizen or disability deduction                                        
-
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
-c Test dependents' federal AGI before the state refund adjustment.
-c Keep the existing refund treatment for other filers (mtr=22).
-      sslimit=50000d0*max(1d0,d(7))
-      ssagi=agi
-      if(d(105).gt.0d0) ssagi=exclagi
-      ssexmp=0d0
-      if(exclagi.le.sslimit) then
-         ssexmp=c(79)
-      else
-         if(law.ge.2025) then 
-            ssexmp=.65*c(79)
-         endif
-      endif
-      if(ssagi.gt.sslimit) then
-         ssfrac=ssfraca(2,law)
-      else
+c Schedule M tests federal AGI before subtracting state refunds.
+      fagi=c(2)
+      call wvbenefits(d,c,flate,agi,ss,err,ssqual)
+      agi=agi-d(22)
+      if(ssqual) then
          ssfrac=ssfraca(1,law)
+      else
+         ssfrac=ssfraca(2,law)
       endif
+      ssexmp=ssfrac*ss
       x46t=0
       x46s=0
       ssagit=0
       ssagis=0
       if(d(205).ge.65.or.d(206).ge.65.or.d(9).gt.0) then
-         call penalloc(d,c(79),0,ssbent,ssbens)
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
-         if(c(79).gt.1) then
-            if(exclagi.gt.sslimit) then
-               ssagit=ssfrac*c(79)*(ssbent/c(79))
-               ssagis=ssfrac*c(79)*(ssbens/c(79))
-            else
-               ssagit=c(79)*(ssbent/c(79))
-               ssagis=c(79)*(ssbens/c(79))
-            endif
-         endif
+         call wvbenalloc(d,c,agi,ss,0,agit,agis,ssbent,ssbens)
+         ssagit=ssfrac*ssbent
+         ssagis=ssfrac*ssbens
          if(d(205).ge.65)x46t=max(0d0,min(agit,8000d0)-ssagit)   
          if(d(206).ge.65)x46s=max(0d0,min(agis,8000d0)-ssagis)
          x49t=x46t+ssagit
          x49s=x46s+ssagis
-         if(.false.) then 
-         endif
          subtr=x49t+x49s
       else
-         subtr=c(79)*ssfrac
+         subtr=ssexmp
       endif
       agi=agi-subtr
 c The standard deduction as well as all itemized deductions gone
@@ -494,6 +520,9 @@ c Taxable Income
       taxinc = max(0.0d0,agi-exemp) 
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
+c For dependents, round away the $0.001 added to dividends in taxsim.
+      exclagi = fagi
+      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
       if(exclagi.le.10000.d0/sep) then
          taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
       endif

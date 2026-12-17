@@ -72,7 +72,6 @@ c minimum age for workers without a qualifying child.
          if(law.lt.2018.or..not.eicunder25(d,1)) return
       endif
 
-      higher=max(c(2),earned)
       m=max(1,int(d(7)))
 c Pub. 596: test both limits (strictly) before the continuous rates.
       ceiling=amax(law,nkids,m)
@@ -82,12 +81,14 @@ c years. Pub. 596 (2020 p. 2, 2022 p. 2), Table 1.
          if(law.eq.2020) ceiling=50954d0
          if(law.eq.2022) ceiling=53057d0
       endif
-      if(earned.lt.1d0.or.higher.ge.ceiling) return
+      if(earned.lt.1d0.or.earned.ge.ceiling) return
+      if(fagimd(d,c,law).ge.ceiling) return
 c Keep the federal result unless the age waiver or alimony
 c requires a Maryland-only calculation.
       if(eicf.ne.0d0.and.d(21).eq.0d0) then
          eicmd19=c(59)
       else
+         higher=max(c(2),earned)
          phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
          eicmd19=max(0d0,min(rtbase(law,nkids)*earned,
      &                       crmax(law,nkids,m)-phaseout))
@@ -95,12 +96,9 @@ c requires a Maryland-only calculation.
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
-      double precision function agimd(d,c,grid)
+      double precision function agimd(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical grid
-      common /xcom/ x(55)
-      double precision amounts(22)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c nlaw zeros the selected input for the federal calculation only.
@@ -109,7 +107,6 @@ c Excluding d(12) removes the dividend increment from AGI too.
       bump=.001d0
       if(i49.eq.12) bump=0d0
       agimd=c(2)-bump
-      grid=.false.
       ssa=c(84)
       if(ssa.eq.0d0) return
       mst=int(d(2))
@@ -131,35 +128,17 @@ c includes c(79). Both routines store benefits after 49 in c(84).
       band=filing(mst,9000.,12000.,9000.,0.)
       taxable=.5d0*min(over,band,ssa)+.85d0*max(0d0,over-band)
       agimd=agimd-c(79)+min(.85d0*ssa,taxable)
-c At the cap only gross benefits matter. Below it an indexed
-c base can be fractional, and 85% of half an odd number of
-c cents can put AGI on a .00025 rather than a .0005 boundary.
-      if(taxable.lt..85d0*ssa) then
-         if(c(203).ne.dnint(c(203))) return
-         if(over.gt.band.and.mod(dnint(100d0*ssa),2d0).ne.0d0)
-     &      return
-      endif
-c Check precision only, before the dividend increment and sums.
-c Include the marginal increment and option 89 business income.
-      amounts=(/x(11:21),x(28:32),x(35:36),x(53:54),extnd(52),
-     &          merge(x(23),0d0,extnd(89).gt.0d0)/)
-      grid=all(amounts.eq.dnint(100d0*amounts)/100d0)
       end
 
-c The same in cents, half a cent up, to compare with a limit that
-c income may equal but not exceed.
+c Round once to cents, half up, only for income limits. At a
+c $350,000.005 tie, double-precision AGI can fall two spacings
+c (1.49d-8 cents) short; 1d-6 cents covers that and stays far
+c under the tenth of a cent between cent inputs. 64-bit cents.
       double precision function fagimd(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical grid
-      cents=100d0*agimd(d,c,grid)
-c For cent inputs, 1/2 and 17/20 give twentieths of a cent.
-c c(17) is total federal adjustments, including half of c(175)
-c (c(214) in 2012). A loss or SE below the floor has no SE tax.
-c Preserve actual fractional deductions before rounding to cents.
-      if(grid.and.c(17).eq.dnint(100d0*c(17))/100d0)
-     &   cents=dnint(20d0*cents)/20d0
-      fagimd=dnint(cents)/100d0
+      double precision, parameter :: tol=1d-6
+      fagimd=floor(100d0*agimd(d,c)+.5d0+tol,kind=8)/100d0
       end
 
 c Steps of federal AGI above start. Option 88 counts part of a step
@@ -168,13 +147,12 @@ c rounding the income would distort the one-cent marginal rate.
       double precision function stepmd(d,c,law,start,width)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical grid
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(extnd(88)).ne.0) then
          over=fagimd(d,c,law)-start
       else
-         over=agimd(d,c,grid)-start
+         over=agimd(d,c)-start
       endif
       stepmd=rup(over,width)/width
       end
@@ -589,7 +567,8 @@ c          call look(tab25(1,1,m12),taxinc,10,n,statax,1d0,0d0,rt,d)
              call tminus(tab25s,10,taxinc,statax,rt)
           endif
 c Tax-General 10-105(a)(3): 2% of IRC 1222(11) net capital gain
-          if(c(2).gt.350000) statax=statax+.02d0*max(0d0,
+          if(fagimd(d,c,law).gt.350000d0) statax=statax+.02d0
+     &       *max(0d0,
      &       min(d(70)+d(18),d(70)+d(18)+d(68)))
       endif                    
 
@@ -612,7 +591,7 @@ c Credits
       endif
 
 c Maryland child tax credit worksheet (21c)
-      if(law.ge.2023.and.c(2).lt.15000d0) then 
+      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
          ctc=500d0*d(210)
       else
          ctc=0d0

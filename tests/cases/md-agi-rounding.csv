@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,ltcg,gssi,rentpaid,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v,age3
+# 1. Control. AGI $100,000.005 gives no senior credit. Tax $3,725 by table, $3,723.92 continuous.
+1,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,49,14,0
+# 2. Option 49 excludes $0.001 interest. Still no senior credit. Tax $3,725 by table, $3,723.92 continuous.
+2,2023,21,1,67,0,0,0,0,84653.51,0,0,0.001,0,18054.70,0,0,0,2,88,1,49,14,0
+# 3. Option 52 changes the increment to $0.001. Base tax stays $3,725 by table, $3,723.92 continuous.
+3,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,52,0.001,0
+# 4. No benefits. Wages plus interest reach the tie. No senior credit. Tax $4,454 by table, $4,452.88 continuous.
+4,2023,21,1,67,0,0,0,0,99999.995,0,0,0.01,0,0,0,0,0,2,88,1,0,0,0
+# 5. The simulated $1,000.005 secondary-earner deduction leaves $150,000.005. Section 10-754 gives $0.
+5,2023,21,2,67,67,0,0,0,140999.96,10000.05,0,0,0,0,0,0,0,2,69,0.1,70,100000,0
+# 6. Option 17 puts AGI just above $15,000.005. Section 10-751 gives $0 child credit.
+6,2023,21,2,45,45,1,5,0,499.98,13000,0,0,0,180966.37435722413,0,0,0,2,88,1,17,1,0
+# 7. Option 89 puts AGI at $100,000.005. Section 10-211 gives $1,600 plus $1,000 for age, v33 $2,600.
+7,2023,21,1,67,0,0,0,0,49579.945,0,0,0,0,76337.86,42.1125,0,0,2,88,1,89,1,0
+# 8. AGI rounds to the strict $53,057 limit. Maryland EIC $0.
+8,2022,21,1,35,0,3,7,8,52056.995,0,0,1000,0,0,0,0,0,2,0,0,0,0,9
+# 9. AGI rounds to $53,056.99, below the limit. The 2022 EIC table gives $1 federally and $0.50 against Maryland tax.
+9,2022,21,1,35,0,3,7,8,52056.9949,0,0,1000,0,0,0,0,0,2,0,0,0,0,9
+# 10. AGI exceeds the 32-bit cent range. No senior credit and only the $1,000 age exemption.
+10,2023,21,1,67,0,0,0,0,30000000,0,0,0,0,0,0,0,0,2,88,1,0,0,0
+# 15. Negative AGI. One qualifying child gives $500 under 2025 Worksheet 21C.
+15,2025,21,1,35,0,1,5,0,0,0,-10000,0,0,0,0,0,0,2,0,0,0,0,0

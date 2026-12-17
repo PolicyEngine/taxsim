@@ -46,7 +46,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,gssi,pui,
 22,2022,21,2,35,35,2,7,8,34236.67,20000,0,34616.86,0,0,0,59650,6000,2,88,1,0,0
 # 23. A business loss leaves AGI $15,000.005. Section 10-751 gives $0. Refund $1,589.90 by tables, $1,593.49 continuous.
 23,2023,21,1,45,0,1,5,0,32999.92,0,-22500,47000.36,0,0,0,0,0,2,0,0,0,0
-# 24. After the SE deduction, $100,000.0048865 qualifies for the $1,000 senior credit. Tax $1,238 by table, $1,237.12 continuous.
+# 24. Law: after the SE deduction, $100,000.0048865 qualifies for the $1,000 senior credit (tax $1,238 by table, $1,237.12 continuous). TAXSIM's single-precision SE rate (#231 item 3) puts AGI 6e-9 cents below the half-cent tie, so it rounds up and loses the credit, as on main: $2,313.12.
 24,2023,21,1,67,0,0,0,0,11802.94,0,46429.79,53500.59,0,0,0,0,0,2,88,1,0,0
 # 25. AGI $52,100.0045 qualifies for section 10-716. Refund $1,650.80 by table, $1,650.28 continuous.
 25,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,0,0

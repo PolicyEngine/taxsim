@@ -21,7 +21,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in
+      logical in,netbiz
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(1977:last),xmplim(1977:last),surtax(1977:last)             
@@ -155,7 +155,8 @@ c+d(211)+d(213)+d(214)+d(212)+d(215)
 c Part B includes net Schedule C income (DOR Directive 86-28).
 c With option 89, Schedule E in c(8) already includes the
 c primary filer's business and professional income.
-      if(law.le.1986) then
+      netbiz=law.eq.1977.or.in(law,1979,1986)
+      if(netbiz) then
         b1inc=d(11)+d(17)+d(21)+d(214)+d(215)
         if(extnd(89).le.0) b1inc=b1inc+d(211)+d(212)
       endif
@@ -321,7 +322,7 @@ c Specific order in which deductions/exemptions must be taken
        if(law.le.1988) then                                                     
 c Part B AGI precedes section 3B deductions and exemptions
 c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
-         if(law.le.1986) bagi=max(0.d0,binc)
+         if(netbiz) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -601,7 +602,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 c Massachusetts AGI                                                             
 c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
 c interest and dividends after the capital loss offsets (xl33)
-      if(law.le.1986) then
+      if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
       else if(law.ge.2021) then
         agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))

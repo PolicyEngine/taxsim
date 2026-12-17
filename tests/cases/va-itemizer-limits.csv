@@ -31,7 +31,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,gssi,prop
 15,1979,47,1,40,0,1,5,0,20000,0,0,0,0,0,2000,2,51,3,27,2
 # 16 Last year for ages 13 and 14. Deduct $4,800 of care.
 16,1988,47,1,40,0,2,13,14,50000,0,0,0,0,0,6000,2,51,2,27,2
-# 17 Only the 12-year-old qualifies for $2,400. Law $2,349 tax, 1989 fallback $2,176.50.
+# 17 Only the 12-year-old qualifies for $2,400. Law $2,349 tax.
 17,1989,47,1,40,0,2,13,12,50000,0,0,0,0,0,6000,2,51,2,27,2
 # 18 Two children raise the limit to $6,000.
 18,2003,47,1,40,0,2,3,10,50000,0,0,0,0,0,7000,2,51,3,27,2

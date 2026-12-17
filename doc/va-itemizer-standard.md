@@ -1,6 +1,6 @@
 # Virginia deduction election · TAXSIM [#328](https://github.com/PolicyEngine/taxsim/issues/328)
 
-Virginia requires federal itemizers to itemize even if their Virginia deduction is zero. The 1989 calculation retains the old fallback pending verification of the one-year tax reform credit. In the 2005 and 2017 $250,000 wage examples, the fix raises Virginia tax by $172.50 each. The $50,000 nonitemizer keeps the standard deduction.
+Virginia requires federal itemizers to itemize even if their Virginia deduction is zero. In the 2005 and 2017 $250,000 wage examples, the fix raises Virginia tax by $172.50 each. The $50,000 nonitemizer keeps the standard deduction.
 
 ## Law by tax year
 
@@ -20,14 +20,14 @@ Virginia requires federal itemizers to itemize even if their Virginia deduction 
 ## How the deduction is calculated
 
 [Virginia through 2021](../src/47va.for) uses the federal itemization flag
-`c(26)` on each trial. Except in 1989, only the elected deduction appears in `v34` or
-`v35`. The [1989 credit, former § 58.1-335](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/89-211)
-was [repealed from 1990](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/90-233).
-I could not verify its computation against a 1989 Form 760 or instructions.
-In that one year the model retains the larger deduction. On review 107
-this reproduces the $300 liability but leaves $8,600 taxable instead of
-$10,700 and omits the $105 credit. It does not prevent the revised
-combined calculation from increasing the error on other 1989 returns.
+`c(26)` on each trial. Only the elected deduction appears in `v34` or
+`v35`, in every year. TAXSIM omits the [1989 tax reform credit, former
+§ 58.1-335](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/89-211),
+which was [repealed from 1990](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/90-233)
+(#433). Main's 1989 fallback to the larger deduction offset it on some
+returns; this PR doesn't keep that offset. On review 107 Virginia tax is
+$405 on $10,700 of taxable income, the law's tax before the missing $105
+credit.
 The zero floor prevents a negative residual from increasing taxable
 income. Care is a separate deduction on either eligible path. Applying the
 election alone exposed errors in the amounts behind it. For example, the

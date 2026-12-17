@@ -239,9 +239,9 @@ c 82-92 and 89-225 require the federal election even when
 c Virginia itemized deductions are less than the standard.
       xitded=0d0
       if(itemize) then
-c Retain the fallback for 1989 pending Form 760 verification
-c of the one-year tax reform credit (former 58.1-335).
-         if(law.ne.1989) stded=0d0
+c 1989's tax reform credit (former 58.1-335) is missing (#433);
+c don't offset it with the standard deduction.
+         stded=0d0
          if(law.le.2017) then
 c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.

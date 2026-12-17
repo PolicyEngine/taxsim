@@ -4,7 +4,7 @@
 
 `ny-social-security-table` covers single full-year residents with no city
 tax. Line 27 subtracts the taxable benefits included on line 15. With
-the $8,000 standard deduction all these returns have taxable income of
+the $8,000 standard deduction the first 30 returns have taxable income of
 $32,000 to under $32,050. The single column gives $1,660 in 2022 and
 $1,597 in 2023–25. The expected CSV reports both line 39 (`staxbc`)
 and net tax. Option 30 attributes a separate $200 inflation payment to
@@ -23,5 +23,11 @@ before the subtraction and $32,010 after it fall in the same row.
 `nyminus` in `src/33ny.for:619–625,648–652` uses a continuous schedule.
 It gives $1,595.55 after the subtraction. Counting the $26.35 in taxable
 benefits happened to give $1,597.00.
+
+IDs 35, 88 and 4 reproduce the original $30,000 wages and $30,000
+benefits examples. After line 27 and the standard deduction, the single
+column at $22,000 gives $1,047 for 2023 and 2024, and $1,075 for 2022.
+For these three and ID 202210, main was already off the table amount.
+They are outside the count of 29 previously correct returns.
 
 ISSUE: to be filed (ny-it201-tax-table)

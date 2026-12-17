@@ -30,8 +30,8 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,scorp,otherprop,no
 # the table bands. $28645 gives $195 and $28703.47 gives $193.
 14,2021,15,0,2,30,30,1,18,24980,0,0,0,0,3650,0,0,2,89,1,0,0
 15,2021,0,18,2,30,30,1,18,25000,0,0,0,3985,0,0,0,2,89,1,0,0
-# Alimony alone pays $0 under both schedules. The 2021 rate stays
-# at 3.23% on a one-cent wage probe (in-eic-thresholds row 7).
+# Alimony alone pays $0 in both years. One cent of wages is below
+# the $1 earnings minimum, leaving both rates at 3.23%.
 # Only the $3000 of wages counts in row 18, giving $93.
 16,2020,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
 17,2021,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0

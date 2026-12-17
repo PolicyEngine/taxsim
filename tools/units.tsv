@@ -73,9 +73,12 @@ iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
 eicagin	15in.for
+ineicfed	15in.for
+ineiclimit	15in.for
 intax	15in.for
 intax23	15in.for
 intax77	15in.for
+seadjustin	15in.for
 amt_ia	16ia.for
 iatax	16ia.for
 iatax23	16ia.for
@@ -283,8 +286,10 @@ dy	misc.for
 dyexsc	misc.for
 ealim	misc.for
 eblf	misc.for
+eicagi	misc.for
 eiccopy	misc.for
 eiccr	misc.for
+eicdiv	misc.for
 eicearned	misc.for
 eicmagi	misc.for
 eicunder25	misc.for

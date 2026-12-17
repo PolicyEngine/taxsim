@@ -531,12 +531,10 @@ c D.C. credit for filers without a qualifying child.
       integer law,sep
       double precision d(255),c(255),earncr,eicf,earned,dyexsc,dy,
      & eicearned,agimax,rate,maximum,limit,peak(2015:2025),
-     & start(2015:2025),finish(2015:2025)
-c D-40 annual phaseout starts ($17235 indexed) and income limits.
+     & start(2015:2025),eicagi,eiccopy
+c Annual D-40 starts. The statutory ceiling itself reaches zero.
       data start/18111,18292,18622,18862,19239,19489,19743,
      &           20532,21888,22566,23288/
-      data finish/24040,24254,24630,24982,25477,25833,37455,
-     &            27136,28963,30019,30941/
 c DC Code 47-1806.04(f)(4) uses the federal earned income amount.
 c No qualifying child, 2015-25. Rev. Procs. 2014-61, 2015-53,
 c 2016-55, 2018-18, 2018-57, 2019-44, 2021-23, 2021-45,
@@ -552,8 +550,7 @@ c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
 c Filing Schedule E alone does not bar the credit.
       if(dyexsc(d,c).gt.dy(law)) return
       earned=eicearned(d,c)
-      agimax=max(earned,anint(100d0*c(2))/100d0)
-      if(agimax.gt.finish(law)) return
+      agimax=max(earned,eicagi(d,c,law,eiccopy(d),0d0))
 c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
 c Phase out the unrounded maximum, then limit the earnings
 c credit to that amount (#361).

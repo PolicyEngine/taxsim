@@ -5,6 +5,7 @@ c guessed at 2024 eicrate, Need to fix eitc 2011+
       integer sep                                                               
       logical in
       double precision modagi                                                   
+      double precision ineiclimit
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -191,20 +192,37 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
       elseif(in(law,2011,2021)) then
 c Schedule IN-EIC uses federal qualifying children. Indiana's
 c separate table stops at two (IC 6-3.1-21-6).
-         ieic = min(2,numlt(19,d))
-         earny = eicearned(d,c)
-         modagi = eicagin(d,c)
-         dylim = dy(law)
+         nkids=numlt(19,d)
+         ieic=min(2,nkids)
+         copy=eiccopy(d)
+         earny=eicearned(d,c)
+         seadj=seadjustin(d,c,law)
+         fedagi=eicagi(d,c,law,copy,seadj)
+         modagi=eicagin(d,c,fedagi,copy)
+         fedcr=c(59)
+         if(copy.ne.0d0) call ineicfed(d,c,law,copy,fedagi,fedcr)
+c Preserve half-dollar ties in the table lookups after the SE
+c deduction, alimony exclusion and dividend correction.
+         fuzz=4d0*epsilon(1d0)*(abs(c(2))+abs(c(37))+abs(copy)
+     &        +abs(seadj)+abs(modagi-fedagi)+abs(c(79))+abs(d(21)))
+         fileearn=anint(earny+seadj+fuzz)
+         fileagi=anint(modagi+fuzz)
+         elig=1d0
+c Pub. 596 checklist: at least $1 of earnings.
+         if(fedcr.le.0d0.or.fileearn.lt.1d0) elig=0d0
+         dylim=dy(law)
          if(law.eq.2021) then
-c 2021 IT-40 pp. 6, 30-31. Indiana kept its $3650 limit.
-c Round to whole dollars before testing for zero and finding
-c the table bands. Earlier years use the continuous formula.
             dylim=3650d0
-            earny=anint(earny)
-            modagi=anint(modagi)
+            earny=fileearn
+            modagi=fileagi
+         else
+c Use the actual end bands for eligibility. Inside that range
+c keep the continuous phase-in and phaseout on unrounded income.
+            ceiling=ineiclimit(law,mst,nkids,fileearn,fileagi,
+     &                         anint(fedagi+fuzz))
+            fedagi=eicagi(d,c,law,copy,0d0)
+            modagi=eicagin(d,c,fedagi,copy)
          endif
-         elig = 1.d0
-         if(anint(100d0*c(59)).le.0d0.or.earny.le.0d0) elig=0d0
 c Publication EIC, Worksheet 1. An active loss cannot offset
 c passive income in the investment test, even before 2021.
          if(dyexsc(d,c).gt.dylim) elig=0d0
@@ -226,6 +244,8 @@ c The last nonzero bands end at $15,900/$42,100/$47,900.
 c Round the reference EIC to dollars before taking 9 percent.
             earncr=anint(.09d0*anint(earncr))
             earncr=max(0d0,earncr-anint(.09d0*c(70)))
+         else
+            earncr=min(earncr,ceiling)
          endif
       elseif(law.gt.2021) then 
          earny=c(37)
@@ -361,7 +381,7 @@ c Rebate
       endif
       return                                                                    
       end                                                                       
-      double precision function eicagin(d,c)
+      double precision function eicagin(d,c,fedagi,copy)
 c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
 c 2011-21. Capital losses count in full (line 3) and business losses
 c at 75% (line 12). Schedule C stands alone (line 5). Rental real
@@ -379,17 +399,107 @@ c after, so c() excludes it but d() has it back (see eicmagi).
       i49 = int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
       semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-      bloss = max(0d0,-anint(100d0*semp)/100d0)
-c Option 89 can also increase taxable Social Security. TAXSIM
-c has no c(79) without the copy. In that case keep federal AGI
-c and omit the Schedule E loss adjustment together, as on main.
-      copy = 0d0
-      if(extnd(89).le.0d0.or.anint(100d0*c(79)).le.0d0) then
-         copy = eiccopy(d)
-         bloss = bloss+max(0d0,anint(100d0*(copy-c(8)))/100d0)
+      bloss=max(0d0,-semp)+max(0d0,copy-c(8))
+      caploss=max(0d0,-c(6))
+      eicagin=max(0d0,fedagi+caploss+.75d0*bloss)
+      end
+
+      double precision function ineiclimit(law,mst,nkids,earned,
+     &                                     modified,federal)
+c Annual IT-40 EIC tables, 2011-20. The first and last payable
+c amounts are $1. Limit the continuous approximation throughout
+c those bands so eligibility never switches by more than $1.
+      implicit none
+      integer law,mst,nkids,k,last(2011:2020,0:2)
+      integer finish(2011:2020,0:2),fedlast(0:2),fedend(0:2)
+      double precision earned,modified,federal,income
+c Start of the final $1 bands, then the first $0 bands. In 2020
+c the last $50 of the checklist range already pays zero for
+c zero or one child (IT-40 pp. 38, 41).
+      data last/
+     & 13400,13750,14150,14350,14600,14650,14800,15050,15350,15600,
+     & 35950,36800,37850,38400,39050,39200,39500,40200,41000,41650,
+     & 40900,41850,43050,43700,44400,44550,44950,45700,46600,47350/
+      data finish/
+     & 13550,13900,14300,14500,14750,14800,14950,15200,15500,15750,
+     & 36050,36900,37900,38500,39100,39250,39600,40300,41050,41700,
+     & 40950,41950,43100,43750,44450,44600,45000,45800,46700,47400/
+      data fedlast/14100,37750,42950/,fedend/14250,37850,43000/
+      k=min(nkids,2)
+      income=max(earned,modified)
+      ineiclimit=huge(1d0)
+      if(earned.lt.50.or.(k.eq.0.and.earned.lt.200).or.
+     &   income.ge.last(law,k)) ineiclimit=1d0
+      if((k.eq.0.and.earned.lt.50).or.income.ge.finish(law,k))
+     &   ineiclimit=0d0
+c Worksheets A and B also cap the credit at 9% of federal EIC.
+c Pub. 596, 2011 p. 57 and 2013 pp. 28, 32-33. Only these
+c nonjoint columns reach $1 or zero earlier. Use AGI before
+c Worksheet 3 adds back losses.
+      if(mst.eq.2.or.nkids.gt.2) return
+      income=max(earned,federal)
+      if(law.eq.2011.and.k.eq.1.and.income.ge.36000)
+     &   ineiclimit=0d0
+      if(law.eq.2013) then
+         if(income.ge.fedlast(k)) ineiclimit=min(ineiclimit,1d0)
+         if(income.ge.fedend(k)) ineiclimit=0d0
       endif
-      caploss = max(0d0,-anint(100d0*c(6))/100d0)
-      eicagin = c(2)-copy+caploss+.75d0*bloss
-      eicagin = max(0d0,anint(100d0*eicagin)/100d0)
-      return
+      end
+
+      double precision function seadjustin(d,c,law)
+c Replace the continuous deduction only for table lookups.
+c sstax saves each filer's line 4a, before the $400 test.
+c Schedule SE lines 4a, 9-13, in cents. Guard exact half-cent
+c ties against binary conversion of the 92.35 percent product.
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      seadjustin=0d0
+      if(law.le.2012) then
+         seadjustin=c(214)
+      else
+         if(extnd(87).gt.0d0) return
+         seadjustin=.5d0*c(175)
+      endif
+      do i=1,2
+         base=100d0*c(218+i)
+         base=anint(base+2d0*epsilon(1d0)*abs(base))
+         if(base.lt.40000d0) cycle
+         room=max(0d0,ssmax(law)-max(0d0,d(84+i)))
+         covered=min(base,anint(100d0*room))
+         hi=anint(29d0*base/1000d0)
+         if(law.le.2012) then
+c 2011-12 long Schedule SE lines 10-13, payroll tax holiday.
+            oasdi=anint(104d0*covered/1000d0)
+            ded=anint((596d0*oasdi+500d0*hi)/1000d0)
+         else
+            oasdi=anint(124d0*covered/1000d0)
+            ded=anint((oasdi+hi)/2)
+         endif
+         seadjustin=seadjustin-ded/100d0
+      enddo
+      end
+
+      subroutine ineicfed(d,c,law,copy,fedagi,fedcr)
+c A duplicate can exhaust the federal credit or push investment
+c income over its limit. Ask the federal routine about eligibility
+c with the same correction. eiccr reads and writes /newshr/, not
+c the local copy passed to intax by statax. Restore it afterward.
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255),dd(255),saved(255)
+      common /newshr/ fed(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dd=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
+      dd(12)=dd(12)-eicdiv()
+      saved=fed
+      fed(2)=fedagi
+      fed(8)=c(8)-copy
+      call eiccr(dd,law,fedagi,c(37),fedcr,rtbs)
+      call eicage(law,dd,eicf)
+      fedcr=fedcr*eicf
+      fed=saved
       end

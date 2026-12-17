@@ -670,8 +670,53 @@ c d(79) before law87 or law24 runs and restore it afterward.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255)
       eiccopy=0d0
-      if(extnd(89).gt.0d0.and.extnd(86).le.0d0.and.
-     &   int(extnd(49)).ne.79) eiccopy=d(211)+d(212)
+      i49=int(extnd(49))
+      if(extnd(89).le.0d0.or.extnd(86).gt.0d0.or.i49.eq.79)
+     &   return
+c Only amounts also included on Schedule C are duplicates.
+      if(i49.ne.211) eiccopy=d(211)
+      if(i49.ne.212) eiccopy=eiccopy+d(212)
+      end
+
+      double precision function eicdiv()
+c taxsim.for adds a mill to d(12) unless option 49 removes
+c that input from the federal calculation in nlaw.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      eicdiv=.001d0
+      if(int(extnd(49)).eq.12) eicdiv=0d0
+      end
+
+      double precision function eicagi(d,c,law,copy,seadj)
+c Federal AGI for DC and IN credits. seadj changes the SE
+c deduction only for a table lookup. Leave federal results alone.
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      eicagi=c(2)-eicdiv()-copy+seadj
+      if(copy.eq.0d0.or.c(84).le.0d0) return
+c IRC 86, Form 1040 benefits worksheet. Remove taxable benefits
+c from AGI before recalculating them on income without the copy.
+c In 2020 use gross unemployment here, including the part left
+c out of c(78) under ARPA 9042, unless option 49 excluded it.
+      benefits=anint(100d0*c(84))
+      half=anint(benefits/2)
+      other=eicagi-c(79)
+      scale=abs(c(2))+abs(c(37))+abs(copy)+abs(c(79))+abs(seadj)
+      if(law.eq.2020.and.int(extnd(49)).ne.82) then
+         other=other+d(82)-max(0d0,c(78))
+         scale=scale+abs(d(82))+abs(c(78))
+      endif
+c Protect half cents on the benefits worksheet after cancellation.
+      other=anint(100d0*(other+sign(4d0*epsilon(1d0)*scale,other)))
+      excess=max(0d0,other+half-anint(100d0*c(203)))
+      width=100d0*filing(int(d(2)),9000.,12000.,9000.,0.)
+      first=min(half,anint(.5d0*min(excess,width)))
+      upper=anint(85d0*max(0d0,excess-width)/100d0)
+      taxable=min(first+upper,anint(85d0*benefits/100d0))
+      eicagi=eicagi-c(79)+taxable/100d0
       end
 
       double precision function dyexsc(d,c)
@@ -683,12 +728,16 @@ c Revisit this adjustment when federal issue #161 changes c(179).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
-      passive=c(8)-eiccopy(d)
+      copy=eiccopy(d)
+      active=0d0
       if(extnd(86).le.0d0.and.int(extnd(49)).ne.213)
-     &   passive=passive-d(213)
-      dyexsc=c(179)-max(0d0,c(8))+max(0d0,passive)
-c Compare cents to ignore the .001 added to dividends.
-      dyexsc=anint(100d0*dyexsc)/100d0
+     &   active=d(213)
+      passive=c(8)-copy-active
+      dyexsc=c(179)-eicdiv()-max(0d0,c(8))+max(0d0,passive)
+c Allow for binary cancellation when comparing an inclusive
+c limit. Keep genuine sub-cent changes, including option 52.
+      dyexsc=dyexsc-4d0*epsilon(1d0)*(abs(c(179))+abs(c(8))
+     &                 +abs(passive)+abs(copy)+abs(active))
       end
 
       double precision function eicearned(d,c)
@@ -700,9 +749,8 @@ c Option 49 may already have excluded taxable alimony in nlaw.
       dimension d(255),c(255)
       eicearned=c(37)
       if(int(extnd(49)).ne.21)
-     &   eicearned=eicearned-max(0d0,anint(100d0*d(21))/100d0)
-c Subtracting alimony can leave exact dollars just below a band.
-      eicearned=max(0d0,anint(100d0*eicearned)/100d0)
+     &   eicearned=eicearned-max(0d0,d(21))
+      eicearned=max(0d0,eicearned)
       end
 
       double precision function exem(law)

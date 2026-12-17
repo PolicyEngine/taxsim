@@ -932,6 +932,10 @@ c Use unrounded AGI for the percentage of income on Schedule H.
                rate=.04d0
             endif
          endif
+c The percentage applies to actual income. From 1987 federal
+c AGI includes the dividend input's extra mill unless omitted.
+         if(d(101).ge.1987.and.int(extnd(49)).ne.12)
+     &      agix=max(0d0,agix-.001d0/factor)
          pcredu=0d0
          if(hinc.le.prop(1+nqu,law)) pcredu=max(0d0,ptax-rate*agix)
          pcred=min(prop(3,law),pcredu)

@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pensions,ltcg,otherprop,pbusinc,scorp,idtl,opt1,opt1v,opt2,opt2v
-# Federal loss limit in #189. See tests/pending/me/README.md.
+# Federal loss limit in #189 and #353. PR #384 allows the $3,000 loss.
 3,2021,20,8,19,20000,0,-3000,0,0,2,0,0,0,0
 4,2021,20,8,64,20000,0,-3000,0,0,2,0,0,0,0
 5,2021,20,8,66,20000,0,-3000,0,0,2,0,0,0,0

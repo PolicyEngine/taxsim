@@ -434,15 +434,15 @@ c 2006
 c 2009                                                                          
       data tab09m/                                                              
      &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,          
-     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0, 7.860d0,          
+     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09s/                                                              
      &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,          
-     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09h/                                                              
      &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,          
-     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
 c 2012                                                                          
       data tab12m/                                                              
@@ -991,69 +991,63 @@ c
 c tax computation worksheet 1                                                   
            excess = taxinc * .0685 - statax                                     
            ratio = min(50000.0d0,agi-100000)/50000                              
+           ratio = anint(ratio*1d4)/1d4
            statax = statax + ratio * excess                                     
         else if(agi.gt.150000.and.agi.le.500000) then                           
+c Worksheet 3, lines 8-10 are zero for AGI up to $300,000.
+            ratio = twn(agi-300000,0d0,50000d0)/50000
+            ratio = anint(ratio*1d4)/1d4
             if(mri.eq.3) then                                                   
                if(taxinc.le.300000) then                                        
 c tax computation worksheet 2                                                   
                  statax = taxinc * .0685                                        
                else                                                             
 c tax computation worksheet 3                                                   
-                 excess = taxinc * .0785 - statax - 794                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 794
                  statax = statax + ratio * excess + 794                         
                endif                                                            
             else if (mri.eq.1) then                                             
                if(taxinc.le.200000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 397                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 397
                  statax = statax + ratio * excess + 397                         
                endif                                                            
             else if (mri.eq.2) then                                             
                if(taxinc.le.250000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 563                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 563
                  statax = statax + ratio * excess + 563                         
                endif                                                            
             endif                                                               
         else if(agi.gt.500000.and.agi.le.550000) then                           
-            if(mri.eq.3) then                                                   
-               if(taxinc.le.300000) then                                        
-c tax computation worksheet 4                                                   
-                 excess = taxinc * .0897 - statax - 794                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 794                         
-               else                                                             
-c tax computation worksheet 5                                                   
-                 excess = taxinc * .0897 - statax - 3794                        
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 3794                        
-               endif                                                            
-            else if (mri.eq.1) then                                             
-               if(taxinc.le.200000) then                                        
-                 excess = taxinc * .0897 - statax - 397                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 397                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 2397                        
-                 ratio = min(50000.0d0,agi-200000)/50000                        
-                 statax = statax + ratio * excess + 2397                        
-               endif                                                            
-            else if (mri.eq.2) then                                             
-               if(taxinc.le.250000) then                                        
-                 excess = taxinc * .0897 - statax - 563                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 563                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 3063                        
-                 ratio = min(50000.0d0,agi-250000)/50000                        
-                 statax = statax + ratio * excess + 3063                        
-               endif                                                            
-            endif                                                               
+c Worksheets 4 and 5 use the same AGI fraction for all filers.
+            ratio = min(50000d0,agi-500000)/50000
+            ratio = anint(ratio*1d4)/1d4
+            if(mri.eq.3) then
+               cutoff = 300000
+               base4 = 794
+               base5 = 3794
+            else if(mri.eq.1) then
+               cutoff = 200000
+               base4 = 397
+               base5 = 2397
+            else
+               cutoff = 250000
+               base4 = 563
+               base5 = 3063
+            endif
+            taxmax = taxinc * .0897d0
+            if(taxinc.le.cutoff) then
+c Worksheet 4 floors line 7 at zero and limits line 12 to line 3.
+               excess = max(0d0,taxmax - statax - base4)
+               statax = min(taxmax,statax + ratio * excess + base4)
+            else
+c tax computation worksheet 5
+               excess = taxmax - statax - base5
+               statax = statax + ratio * excess + base5
+            endif
         else if(agi.gt.550000) then                                             
 c tax computation worksheet 6                                                   
             statax = taxinc * .0897

@@ -28,6 +28,34 @@ applies to both. The default calculation interpolates between steps.
   [1993 federal worksheet](https://www.irs.gov/pub/irs-prior/i1040--1993.pdf#page=20)
   already limits inclusion to $6,000. Tax is 4.5% of $56,000.
 
+## Transfers and the 2024–25 schedules
+
+`ct-transfer-schedules` follows the [2024 CT-1040 instructions](https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=19)
+and [2025 instructions](https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=19).
+Schedule 1, lines 31–37 (pp. 7–8), has no addition for these nontaxable
+transfers. Apply Tables A–E (pp. 19–23) to wages and round final tax to cents.
+
+* IDs 1–500 (2024) and 501–1000 (2025) cover each dollar from $19,500
+  through $19,999. Separate filers have a $12,000 exemption, a 2% rate
+  and a 35% personal credit. Tax is 1.30% of wages over $12,000.
+  At $19,900 (401 and 901) that gives $102.70. At $38,500 (1001–1002)
+  the exemption is zero and the credit is 10%, leaving
+  ($200 + 4.5% × $28,500) × 90% = $1,334.25.
+  `src/07ct.for:102,113–115,168–176,236–245` selects the single exemption
+  and credit for separate filers without dependents (#238).
+* IDs 1003–1004 owe $4,750 + 6% × $6,100 + $250 + $25 = $5,391.
+  [Public Act 23-204 §376](https://www.cga.ct.gov/2023/ACT/PA/pdf/2023PA-00204-R00HB-06941-PA.pdf#page=759)
+  applies from 2024. Table D charges $25 for the first $5,000 or
+  fraction over $105,000, so the wage rate inside the band is 6%.
+  `src/07ct.for:221–222,229` prorates the charge to $5.50.
+  ISSUE: to be filed (ct-2024-table-d-steps)
+* IDs 1005–1006 owe zero with option 88 and in default mode.
+  The [2024 joint property credit](https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=26)
+  allows up to $300 through $70,500. It covers the $120 before
+  personal credits at $30,000, leaving a 0% wage rate.
+  `src/tcalc.for:38–45` clears the payment on the federal standard trial
+  before `src/07ct.for:248–254` reads it (#254).
+
 ## 1991 Schedule 394
 
 [Schedule 394, lines 1–25](https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf#page=10)

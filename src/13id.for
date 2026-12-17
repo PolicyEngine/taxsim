@@ -666,13 +666,19 @@ c Choose the chart from the original row, then test this pass's income.
 
 c The dependent tests reduce to gross income above the worksheet
 c deduction. Other singles must file at the threshold itself.
+c Form 40 and Form 1040 Chart A count gross receipts and gains.
+c A loss in one category cannot reduce income from another.
 c Remove the .001 dividend offset added by taxsim.for.
-      gross=d(11)+d(14)+(d(12)-.001d0)+d(17)+d(20)+d(21)
-     &     +d(68)+d(70)+d(79)+d(82)
+      gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-.001d0)
+     &     +max(0d0,d(17))+max(0d0,d(20))+max(0d0,d(21))
+     &     +max(0d0,d(68))+max(0d0,d(70))
+     &     +max(0d0,d(79))+max(0d0,d(82))
+      gross=anint(100d0*gross)/100d0
+      threshold=anint(100d0*basic)/100d0
       if(d(105).gt.0d0) then
-         idmustfile=gross.gt.basic
+         idmustfile=gross.gt.threshold
       else
-         idmustfile=gross.ge.basic
+         idmustfile=gross.ge.threshold
       endif
       return
       end

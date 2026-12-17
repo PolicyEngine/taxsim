@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 2012 Form 740 filing status 2 assigns primary UI to the primary.
+# 5. Primary UI increases at 5.80% without a sui column. Tax $3,297.30.
+# 6. Another $100 of primary UI adds $5.80. Tax $3,303.10.
+# 7. With UI removed from AGI, tax is $2,717.30 and the UI rate is 0%.
+# 8. Kentucky taxes the full $2,400 in 2009. Tax $2,865.30, rate 5.80%.
+5,2012,18,2,40,65,52290,6000,10000,2,82,52,.01,0,0
+6,2012,18,2,40,65,52290,6000,10100,2,82,52,.01,0,0
+7,2012,18,2,40,65,52290,6000,10000,2,82,49,82,51,3
+8,2009,18,2,40,65,52290,6000,2400,2,82,52,.001,0,0

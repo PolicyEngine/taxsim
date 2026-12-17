@@ -11,8 +11,10 @@ c adjustment retire just extended as is.
       double precision lowcrd                                            
       integer count,sep                                                         
       common/xcom/x(55)
-      common/uisplitc/uisplit
-      logical in,spl,bycol,uisplit
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension dd(255)
+      logical in,spl,bycol
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
@@ -164,15 +166,29 @@ c (108% of 15,650, KRS 141.066(2)(c)2)
 c      if(law.ge.2013)                                                          
 c     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                    
 c     AGI                                                                       
+      fagi=c(2)
+      dd=d
+      if(in(law,2004,2013)) then
+c nlaw restores option 49's input. Keep the federal pension in
+c both Schedule M and splitagi (no separate c slot for pensions).
+         i49=int(extnd(49))
+         if(i49.eq.20.or.i49.eq.72) dd(i49)=0d0
+         if(i49.eq.82) then
+            dd(82)=0d0
+            dd(180)=0d0
+         endif
+c Remove taxsim's extra dividend unless nlaw already omitted it.
+         if(i49.ne.12) fagi=fagi-.001d0
+      endif
 c ky agi becomes more like fed agi in 1990                                      
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
       if(law.eq.1990) subtra=subtra+c(1)                                   
       if(law.le.1989) agi=c(2)-fedtax-xif(law.eq.1985,excli)
-      if(law.ge.1990) agi=c(2)+addit-subtra
+      if(law.ge.1990) agi=fagi+addit-subtra
 c 2009 KY has not adopted federal $2400 for unemployment                        
-      if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
+      if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + dd(82)
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984) agi=agi-c(79)
@@ -185,7 +201,7 @@ c ira contributions are not subject to federal limits after 1986
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)
 c Retirement income exclusion                                                   
       retexc = 0.
-      pension=d(20)+d(72)                                                              
+      pension=dd(20)+dd(72)
       exclh=0d0
       excls=0d0
       bycol=mst.eq.2.and.in(law,2004,2013)
@@ -225,7 +241,7 @@ c Itemized Deduction
           reduce = min(.8*xitded,.03*(agi-phas92))                              
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3                   
           if(law.ge.2008.and.law.le.2009) reduce = reduce/3                     
-          if(law.ge.2010.and.law.le.2012) reduce = 0.d0                         
+          if(law.ge.2010.and.law.le.2012) reduce = 0.d0
           xitded = xitded-reduce                                                
         endif                                                                   
         if(law.le.1989)then                                                     
@@ -256,12 +272,22 @@ c Taxable Income
       spl=mst.eq.2.and.agi.gt.0d0
       if(spl) then
          deds=max(ded(law),.5d0*xitded)
-         call splitagi(agi,exclh,excls,d,c,agih,agiw)
-c Without a sui header splitagi shares all UI. Assign explicit
-c primary benefits to their recipient, leaving aggregate UI shared.
-         if(bycol.and..not.uisplit) then
-            agih=agih+x(35)/2d0
-            agiw=agiw-x(35)/2d0
+         if(bycol) then
+c Use this pass's UI including any marginal change, with the
+c 2009 add-back. Leave any unassigned household UI shared.
+            ui=c(78)
+            if(law.eq.2009) ui=dd(82)
+            if(x(21).gt.x(35)+x(36)) ui=min(ui,x(35)+x(36))
+            uishift=ui/2d0-dd(180)
+c Let splitagi share UI regardless of the presence of a sui
+c header, then move the known benefits to their owners.
+            dd(82)=0d0
+            dd(180)=0d0
+         endif
+         call splitagi(agi,exclh,excls,dd,c,agih,agiw)
+         if(bycol) then
+            agih=agih+uishift
+            agiw=agiw-uishift
          endif
          taxinh=max(0d0,agih-deds)
          taxinw=max(0d0,agiw-deds)
@@ -332,6 +358,7 @@ c own credits. Try each division of whole dependent credits.
      &               +max(0d0,statw-credw-20d0*(d(8)-i))
                if(taxsep.lt.statax) then
                   statax=taxsep
+                  taxinc=taxinb
                   taxbc=taxcmb
                   gcred=taxbc-statax
                endif
@@ -349,13 +376,17 @@ c Low Income Credit
          else
             penex=0d0
          endif
-         agimod=max(c(2)+d(41),agi)
+         agimod=max(fagi+d(41),agi)
          if(law.ge.1990.and.law.le.2004) then                                    
-             if(agi.le.5000.)lowcrd=statax*1.                                   
-             if(agi.gt.5000..and.agi.le.10000.)lowcrd=statax*.5                 
-             if(agi.gt.10000..and.agi.le.15000.)lowcrd=statax*.25               
-             if(agi.gt.15000..and.agi.le.20000.)lowcrd=statax*.15               
-             if(agi.gt.20000..and.agi.le.25000.)lowcrd=statax*.05               
+c 2004 Form 740 line 19 includes each upper endpoint. Allow
+c arithmetic noise below the $2.5e-9 grid from Schedule SE.
+             testagi=agi
+             if(law.eq.2004) testagi=agi-1d-10
+             if(testagi.le.25000) lowcrd=statax*.05
+             if(testagi.le.20000) lowcrd=statax*.15
+             if(testagi.le.15000) lowcrd=statax*.25
+             if(testagi.le.10000) lowcrd=statax*.5
+             if(testagi.le.5000) lowcrd=statax
              credit=chcr+lowcrd                                                 
              statax=max(statax-credit,0.0d0)
              credit = credit + gcred                                            

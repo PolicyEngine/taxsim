@@ -44,8 +44,8 @@ c standard deduction chart in D-401 instructions or 1989+ from tax form
      & 2*17500.d0,20000.d0,2*21500.d0,3*25500.d0,las*25500d0/                                          
       data stds/25*3000.d0,2*7500.d0,8250.d0,2*8750.d0,10000.d0,                
      & 2*10750.d0,3*12750.d0,las*12750d0/                                                              
-      data stdh/25*4400.d0,2*12000.d0,13200.d0,2*14000.d0,15000.d0,             
-     & 2*16125.d0,3*19125d0,las*19125d0/                                                              
+      data stdh/25*4400.d0,2*12000.d0,13200.d0,2*14000.d0,15000.d0,
+     & 2*16125.d0,3*19125d0,las*19125d0/
 c 2018 new Child deduction                                                      
       data chd18/
      s   20000.d0,2500.d0, 30000.d0,2000.d0,40000.d0,1500.d0,          
@@ -131,8 +131,11 @@ c
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-c     AGI                                                                       
-      agi=c(2)                                                             
+c D-400 line 6. Remove taxsim.for's .001 dividend only when
+c federal dividends include it (option 49 can remove them).
+      fedagi=c(2)
+      if(law.ge.2016.and.c(4).ne.0.d0) fedagi=fedagi-.001d0
+      agi=fedagi
       if(law.le.1988)agi=agi+ d(62)                                          
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
@@ -149,7 +152,6 @@ c need to check this see page 8 1991 form??????
 c Inna's answer is that calculations of North Car. taxable income               
 c have nothing to do with agi (06/22/98)                                        
       if(law.ge.1991) agi=agi-d(56)                                          
-      agix = max(0.d0,agi)                                                      
       ch = 0                                                                    
       if(d(8).gt.0.and.d(8).lt.2) ch = 1                                  
       if(d(8).gt.1) ch = 2                                                   
@@ -303,8 +305,9 @@ c and are subject to certain limitations.
      &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
           if(law.ge.2015.and.law.lt.2020) xitded = xitded + c(20)          
-          if(law.ge.2020)                                                       
-     & xitded = xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
+c Schedule A lines 7b-7d use federal AGI before NC adjustments.
+          if(law.ge.2020) xitded=xitded+
+     &      max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
           deduc = max(stded,xitded)                                             
         endif                                                                   
 c no exemptions until 1990 and 2014+                                            
@@ -380,8 +383,8 @@ c not to exceed a total of $100,000.
         adjbus = 0                                                              
         if (law.eq.2012.or.law.eq.2013) adjbus =                                
      &  min(d(7)*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))              
-        agi = c(2)-d(22)-c(79)-                                    
-     &  min(d(20)+d(72),pens*2000.)                                       
+        agi = fedagi-d(22)-c(79)-
+     &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
            agi = agi + d(82) - c(78)                                    
@@ -391,13 +394,16 @@ c 2020 CARES Act
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
         mri=ifile(mst)
-        fedagi=max(0.d0,c(2)-.0015)
+c The child bands include their upper end. Allow for arithmetic
+c at a tie, as tablki compares with strict less-than.
+        childagi=fedagi
+        if(law.ge.2016) childagi=fedagi-4*spacing(fedagi)
 c G.S. 105-153.5(a1): each child with a federal child tax credit
         nkid=nfedctc(d)
         if(law.ge.2018.and.law.le.2021) then
-          chded=tablki(chd18(1,1,mri),6,fedagi,d)*nkid
+          chded=tablki(chd18(1,1,mri),6,childagi,d)*nkid
         elseif(law.ge.2022) then
-          chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+          chded=tablki(chd22(1,1,mri),7,childagi,d)*nkid
         else
           chded=0.d0
         endif
@@ -559,8 +565,8 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           endif                                                                 
         endif                                                                   
         if(law.ge.2014) then                                                    
-          if(c(2).le.chlow(ind)) chld = nfedctc(d)*125
-          if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
+          if(childagi.le.chlow(ind)) chld = nfedctc(d)*125
+          if(childagi.gt.chlow(ind).and.childagi.le.chhigh(ind))
      &    chld = nfedctc(d)*ctc95(law)
         endif
         statax = max(0.0d0,statax-chld)                                         
@@ -623,10 +629,11 @@ c "income tax rate of" in D-401 instructions
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
-c     AGI                                                                       
+c D-400 line 6. Option 49 can already remove the .001 dividend.
+      fedagi=c(2)
+      if(c(4).ne.0.d0) fedagi=fedagi-.001d0
 c Mortgage interest belongs on Schedule A, not in D-400 AGI.
-      agi=c(2)-c(79)-d(22)
-      agix = max(0.d0,agi)                                                      
+      agi=fedagi-c(79)-d(22)
       ch = min(int(d(8)),2)                                                                    
 
 c standard deduction chart in D-401 instructions                                                  
@@ -638,29 +645,30 @@ c standard deduction chart in D-401 instructions
          stded=25500d0/sep                                                   
       endif                                                                   
 
-c Itemized Deductions                                                           
-c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
-c and are subject to certain limitations.                                       
-c S.L. 2026-31 sec. 12 adopts the 2025 Schedule A limit.
-c c(215) includes other SALT, so take at most the real estate tax.
+c S.L. 2026-31 sec. 12 adopts the 2025 Schedule A line 5e limit.
+c Use real estate taxes paid. Federal SALT (c(215)) can omit
+c them or include income taxes. CSV has no foreign exclusions.
+      saltlim=10000.d0
       if(law.eq.2025) then
-         retax=min(d(51),c(215))
-      else
-         retax=min(10.d3/sep,d(51))
+         excess=max(0.d0,fedagi-500000.d0/sep)
+         saltlim=max(10000.d0,40000.d0-.30d0*excess)
       endif
-      xitded=min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
-      xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
-      deduc=max(stded,xitded)                                             
-
-      taxinc = max(0.0d0,c(2)-deduc-d(22)-c(79))                  
+      retax=min(d(51),saltlim/sep)
+      xitded=min(20000.d0,d(56)+retax)+d(58)+d(59)+d(60)
+c Schedule A lines 7b-7d use federal AGI before NC adjustments.
+      xitded=xitded+
+     &  max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
+      deduc=max(stded,xitded)
+      taxinc=max(0.d0,agi-deduc)
 
 c Child Deduction                                                     
       chded = 0.                                                              
       mri=ifile(mst)
-      fedagi=max(0.d0,c(2)-.0015)
+c tablki is strict. Include the upper end of each band as above.
+      childagi=fedagi-4*spacing(fedagi)
 c G.S. 105-153.5(a1): each child with a federal child tax credit
       nkid=nfedctc(d)
-      chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+      chded=tablki(chd22(1,1,mri),7,childagi,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc
       statax=taxbc

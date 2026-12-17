@@ -10,7 +10,8 @@ branches. Run the Delaware couples separately and in both orders.
   [59 Del. Laws ch. 19](https://legis.delaware.gov/SessionLaws/Chapter?id=25994)
   refers to itemized deductions on the filer's federal return. State tax
   flows to [1985 Schedule A, line 6](https://www.irs.gov/pub/irs-prior/f1040sab--1985.pdf).
-  With fresh spouse deductions the second couple pays $7,647.60 state
+  The 1985 couple deducts $3,000 on [Schedule W](https://www.irs.gov/pub/irs-prior/f1040--1985.pdf)
+  from $100,000 of wages. With fresh deductions they pay $7,647.60 state
   and $27,759.78 federal, regardless of the first return. The
   [1987 law](https://legis.delaware.gov/SessionLaws/Chapter?id=23193)
   and [1987 Schedule A, line 5](https://www.irs.gov/pub/irs-prior/f1040sab--1987.pdf)

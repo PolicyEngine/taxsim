@@ -733,11 +733,12 @@ c line 5b. Before 2018 it is already outside the income tax line.
 c allowable itemized deductions for agi>200k/sep                                
          if(agi.gt.200000.d0/sep) then                                            
             exc = agi-200000.d0/sep                                            
-            casu = max(0.0d0,d(61)-100.)                                       
-            casu = max(0.0d0,casu-.1*agi)                                         
-c Line g protects Schedule A lines 4, 9 and 15. Investment
-c interest is limited to net investment income (Form 4952).
-            xinv=max(0d0,c(4)+d(14)+c(6)-.001d0)
+c Line g protects federal Schedule A lines 4, 9 and 15.
+c Form 4684 applies the 10% floor to federal AGI.
+            casu=max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+c Form 4952 line 4 includes only positive net gains and excludes
+c qualified dividends and net capital gain absent an election.
+            xinv=max(0d0,d(14)+c(4)+max(0d0,c(6))-c(15))
             exempt=c(20)+casu+min(max(0d0,d(57)),xinv)
             xitded=exempt+max(0d0,xitded-exempt-.05d0*exc)
          endif                                                                    

@@ -48,6 +48,35 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+An ordinary case fails on any stderr. For expected deduction convergence
+warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
+The runner requires an exact match, including whitespace. Only the
+`TAXSIM warning: no convergence after 21 passes` lines from `src/tcalc2.for`
+can be saved. An expected rejection must exit with status 1 and print only
+`STOP 1` on stderr. Any stop diagnostic on a successful case or any gfortran
+floating-point note fails, even with a snapshot or during `--update`.
+
+To see a single case's stderr, rerun it with stdout discarded.
+
+```bash
+build/taxsim < tests/cases/de-dependents.csv >/dev/null
+```
+
+To check array bounds, run each case row in a fresh process so a failure
+on one return leaves the remaining rows testable.
+
+```bash
+python3 tests/test_bounds.py
+FFLAGS="-O0 -w -fcheck=bounds" tools/build.sh build/bounds
+python3 tests/bounds.py build/bounds
+```
+
+`tests/bounds-known.json` lists temporary exceptions by issue or PR, exact
+runtime error, case file and `taxsimid`. List each file and `taxsimid` pair
+only once. The runner accepts a listed row only if it exits with code 2
+and prints exactly one runtime error matching the entry. Remove an entry
+when its row passes or leaves the suite. Both cases fail the check.
+
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
@@ -128,6 +157,28 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+By default, TAXSIM compares two calculations and keeps the lower
+combined federal and state income tax. One requests itemization. The
+other starts with the standard deduction and can switch to itemization
+as state tax feeds back into federal deductions. Each calculation runs
+at least two passes and stops early only when federal income tax, state
+income tax and the state tax deduction all match the previous pass
+exactly. The default marginal rates use a one-cent wage increase, so a
+$0.000001 tax error can shift a rate by 0.01 percentage points.
+
+At 21 passes TAXSIM keeps the last result. The odd limit preserves the
+same side of a two-pass cycle as the original three passes. To allow for
+floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
+of the three amounts changes by $0.00000001 or more between passes 20
+and 21. The warning identifies the record number, `taxsimid`, year and
+state. It appears once per record and can come from either calculation
+or a marginal rate calculation. CSV output stays on stdout.
+
+Set option 91 to a positive integer for a fixed number of passes without
+early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
+run exactly three passes per choice. Option 30 still forces one pass
+when set to 1 or higher.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.
@@ -169,7 +220,18 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 1. Change the files in `src/`. A new external routine needs a row in
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
-3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
+3. If every change is intended, run `python3 tests/run.py --update` and commit
+   the source change with the new `tests/expected` files. This refreshes CSV
+   snapshots and existing `.stderr` snapshots. Unexpected stderr still blocks
+   the whole update.
 
-CI builds Linux, macOS and Windows on every push and uploads the executables as
-run artifacts. A version tag also attaches them to a GitHub Release.
+Run one update at a time. `--update` refuses symbolic links at
+`tests/expected` or anywhere inside it. Updating existing snapshots requires
+an atomic directory swap on Linux (`renameat2`) or macOS (`renamex_np`) and a
+filesystem that supports it. Windows builds can run comparisons, but
+`--update` is unavailable on Windows.
+
+CI builds Linux, macOS and Windows executables for branch pushes, pull requests
+and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+one job attaches all three to a GitHub Release after the three builds, the Linux
+tests and the bounds check pass.

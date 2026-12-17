@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,depx,pwages,psemp,pbusinc,pensions,ltcg,intrec,mortgage,idtl,opt1,opt1v
+# See tests/pending/me/README.md for the form lines and amounts.
+1,2014,20,8,66,0,0,0,-3000,24000,0,0,0,2,88,1
+5,2000,20,1,66,0,0,0,0,20000,-3000,0,0,2,88,1

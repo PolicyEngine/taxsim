@@ -977,7 +977,7 @@ c return takes the standard deduction and clears c(20).
       else
         num=d(7)
       endif
-      taxy=taxinc/num
+      taxy=taxinc/max(1,num)
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  

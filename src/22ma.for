@@ -152,10 +152,13 @@ c  uses federal agi definitions (w/adjustments) from previous years
 c+d(211)+d(213)+d(214)+d(212)+d(215) 
       d17=max(d17,-250000*d(7))                   
       b1inc=d(11)+d17+d(21)                                               
-c Part B and the earnings limit on deductions, c(37), both
-c include net Schedule C income (DOR Directive 86-28).
-      if(law.le.1986) b1inc=d(11)+d(17)+d(21)
-     &                     +d(211)+d(212)+d(214)+d(215)
+c Part B includes net Schedule C income (DOR Directive 86-28).
+c With option 89, Schedule E in c(8) already includes the
+c primary filer's business and professional income.
+      if(law.le.1986) then
+        b1inc=d(11)+d(17)+d(21)+d(214)+d(215)
+        if(extnd(89).le.0) b1inc=b1inc+d(211)+d(212)
+      endif
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
       if(law.eq.1977) then                                                      
         b1inc=b1inc+c(8)                                                   
@@ -316,6 +319,9 @@ c Specific order in which deductions/exemptions must be taken
        if(b1inc.lt.0.)loss1=b1inc                                               
        if(b2inc.lt.0.)loss2=b2inc                                               
        if(law.le.1988) then                                                     
+c Part B AGI precedes section 3B deductions and exemptions
+c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
+         if(law.le.1986) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -595,7 +601,9 @@ c can receive credits: No Tax Status or Limited Income Credit
 c Massachusetts AGI                                                             
 c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
 c interest and dividends after the capital loss offsets (xl33)
-      if(law.ge.2021) then
+      if(law.le.1986) then
+        agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+      else if(law.ge.2021) then
         agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
      &      +min(d(14),100*d(7))
       else

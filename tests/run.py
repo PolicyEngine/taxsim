@@ -883,6 +883,22 @@ def check_verbose(exe):
     if expected not in " ".join(report.split()):
         raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
 
+    # Echo the amounts entered, even when the federal deduction is capped.
+    header = "year,mstat,pwages,charcash,charprop,charother,idtl\n"
+    for gifts, expected in (
+        ("15000,12000,8000", ["31. Cash gifts (charcash): 15000.00",
+                             "32. Property (charprop): 12000.00",
+                             "33. Property (charother): 8000.00"]),
+        ("0,0,40000", ["33. Property (charother): 40000.00"]),
+        ("0,0,0", []),
+    ):
+        report = report_for(exe, header + f"2024,1,100000,{gifts},5\n")
+        inputs = report.split("Basic Output:")[0]
+        lines = [" ".join(line.split()) for line in inputs.splitlines()
+                 if line.strip().startswith(("31.", "32.", "33."))]
+        if lines != expected:
+            raise ValueError(f"Expected gift inputs {expected}, got {lines}")
+
 
 def check_ptc(exe, case):
     """Check PTC MAGI, credit and rates omitted from the CSV."""

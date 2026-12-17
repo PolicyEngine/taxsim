@@ -89,12 +89,16 @@ on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
-cash gifts and the 2020–21 qualified contribution election. `charprop`
-and `charother` are two slots for gifts of appreciated property, subject
-together to the 30% limit in the recent federal calculations. Enter
-nonnegative amounts for the current year. TAXSIM does not track carryovers
-between returns. Exclude those same gifts from `otheritem`, which bypasses
-the percentage limits.
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a shared 30% limit starting in 1987. Some state
+routines treat the slots differently. For example, TAXSIM's
+[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
+but omits `charother`, even though both qualify under the same rules.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children

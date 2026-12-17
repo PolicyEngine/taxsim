@@ -3,16 +3,23 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 # by year from 1985 Wis. Stat. 71.09(7), 1989 and 1999 Wis. Stat. 71.54.
 # TAXSIM uses 20% of rent in 1983 and from 1991, otherwise 25%.
 # The heat distinction starts in 1987 (DOR Bulletins 37 and 52).
-# 1. The 1978 senior reduction would give $472, still $400 in TAXSIM.
+# 1. The $600 senior reduction leaves $5,400 income and $472 of credit.
 1,1978,50,1,70,0,0,0,6000,0,3200,2
+# 2. One ninth of the $3,000 above $5,000 leaves a $533.33 credit.
 2,1980,50,1,70,0,0,0,8000,0,4000,2
+# 3. At $14,000 the 1980 phase-out absorbs the entire cap, giving $0.
 3,1980,50,1,70,0,0,0,14000,0,4000,2
+# 4. Income above $14,000 in 1980 gives $0.
 4,1980,50,1,70,0,0,0,14001,0,4000,2
+# 5. Below the 1981 threshold of $6,000, the credit is $800.
 5,1981,50,1,70,0,0,0,5500,0,4000,2
+# 6. The new 12.5% rate on $2,000 leaves $600 of credit.
 6,1981,50,1,70,0,0,0,8000,0,4000,2
+# 7. At $12,000 the 1981 phase-out takes $750, leaving a $200 credit.
 7,1981,50,1,70,0,0,0,12000,0,4000,2
 # 8. $12.50 excess pays $10 under 71.09(7)(gq) and (hm).
 8,1981,50,1,70,0,0,0,13900,0,4000,2
+# 9. In 1982 the same 12.5% phase-out leaves $600.
 9,1982,50,1,70,0,0,0,8000,0,4000,2
 # 10. The maximum ordinary 1983 renter credit is $880 under 71.09(7)(gr).
 10,1983,50,1,70,0,0,0,3000,0,5500,2
@@ -24,25 +31,43 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,rentpaid,idtl
 13,1983,50,1,70,0,0,0,15400,0,5500,2
 # 14. Property tax above the homeowner cap also pays $880.
 14,1983,50,1,70,0,0,0,3000,2000,0,2
+# 15. In 1985 the 13.187% rate on $8,600 leaves $52.73 of credit.
 15,1985,50,1,70,0,0,0,16000,0,4800,2
+# 16. At the new $7,600 threshold, 80% of $1,200 gives $960.
 16,1986,50,1,70,0,0,0,7600,0,4800,2
+# 17. The 1986 rate of 13.483% on $4,400 leaves $485.40.
 17,1986,50,1,70,0,0,0,12000,0,4800,2
+# 18. In 1988 the 13.483% rate on $8,400 leaves $53.94.
 18,1988,50,1,70,0,0,0,16000,0,4800,2
+# 19. Two $250 reductions leave $11,500 subject to the formula, paying $702.
 19,1989,50,3,70,2,10,10,12000,0,5400,2
+# 20. Two dependents bring income below the 1989 limit, paying $10.80.
 20,1989,50,3,70,2,10,10,18400,0,5400,2
+# 21. The 1990 maximum rises to 80% of $1,450, giving $1,160.
 21,1990,50,1,70,0,0,0,7000,0,5800,2
+# 22. The new 13% rate after two dependent reductions pays $796.
 22,1990,50,3,70,2,10,10,12000,0,5800,2
+# 23. At $18,900 in 1990, $33 excess yields $26.40.
 23,1990,50,1,70,0,0,0,18900,0,5800,2
+# 24. At $19,154 the 13% phase-out exhausts the cap, giving $0.
 24,1990,50,1,70,0,0,0,19154,0,5800,2
+# 25. 20% of rent reaches the 1991 cap. Two dependents give $796.
 25,1991,50,3,70,2,10,10,12000,0,7250,2
+# 26. In 1998 the 13% phase-out still leaves $26.40.
 26,1998,50,1,70,0,0,0,18900,0,7250,2
+# 27. The 1999 rate of 11.8% leaves $34 excess and $27.20 credit.
 27,1999,50,1,70,0,0,0,20000,0,7250,2
+# 28. The 2000 rate of 8.788% on $12,000 leaves $316.35.
 28,2000,50,1,70,0,0,0,20000,0,7250,2
+# 29. The 8.788% rate continues in 2001, giving $316.35.
 29,2001,50,1,70,0,0,0,20000,0,7250,2
+# 30. In 2002 the same 8.788% rate gives $316.35.
 30,2002,50,1,70,0,0,0,20000,0,7250,2
+# 31. The 2003 formula still pays $316.35 at $20,000 income.
 31,2003,50,1,70,0,0,0,20000,0,7250,2
 # 32. The 2009 phase-out leaves a positive claim below $10, so pay $10.
 32,2009,50,1,70,0,0,0,24400,0,7250,2
+# 33. At $20,000 the 2010 rate of 8.785% leaves $328.86.
 33,2010,50,1,70,0,0,0,20000,0,7300,2
 # 34. The 1989 dependent deduction leaves $11.505 excess and a $10 credit.
 34,1989,50,3,70,2,10,10,10637,0,1200,2

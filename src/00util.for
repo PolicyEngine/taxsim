@@ -15,6 +15,20 @@ c +1 617-617-682-6204
 
 c feenberg@nber.org
 
+c Household income for d(159). The marginal pass can also use
+c this calculation when the increment is not all income.
+      double precision function hhincome(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhincome = d(11) + d(12)  + d(19)  + d(20)
+     &          + d(82)  + d(91)  + d(41)
+     &          + d(14) + d(23)
+     &          + max(0d0,
+     &            d(211) + d(213)  + d(214)
+     &          + d(215) + d(212)) + d(17) + d(79)
+     &          + max(d(68)+d(70),0.d0)
+      end
+
       subroutine splithw(d,c,agih,agiw)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)

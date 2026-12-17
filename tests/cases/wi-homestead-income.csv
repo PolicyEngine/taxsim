@@ -18,7 +18,7 @@ taxsimid,year,state,mstat,page,pwages,nonprop,dividends,intrec,stcg,ltcg,rentpai
 8,1978,50,1,40,6000,1000,0,0,0,0,3200,0,0,85,2,0,0,0,0,0,0
 # 9. Maintenance brings the 1981 claim to exactly $14,000 and $0 excess.
 9,1981,50,1,40,12000,2000,0,0,0,0,4000,0,0,85,2,0,0,0,0,0,0
-# 10. Count the 1981 interest, dividends and full gain, $9,000 pays $500.
+# 10. The 1981 exclusion covers both interest and dividends. $8,900 pays $510.
 10,1981,50,1,40,7000,900,50,50,0,1000,4000,0,0,85,2,0,0,0,0,0,0
 # 11. In 1999 the renter's $15,000 including maintenance pays $499.20.
 11,1999,50,1,70,12000,3000,0,0,0,0,7250,0,0,85,2,0,0,0,0,0,0
@@ -26,11 +26,11 @@ taxsimid,year,state,mstat,page,pwages,nonprop,dividends,intrec,stcg,ltcg,rentpai
 12,1999,50,1,70,12000,3000,0,0,0,0,0,3500,0,85,2,0,0,0,0,0,0
 # 13. In 2003 the owner also counts maintenance once, paying $667.87.
 13,2003,50,1,70,12000,3000,0,0,0,0,0,3500,0,85,2,0,0,0,0,0,0
-# 14. A 1979 dependent aged 70 can deduct both current losses, $618.31.
+# 14. Exclude $100 dividends and deduct both current losses in 1979, paying $627.20.
 14,1979,50,8,70,6539,989,409,48,-762,-179,4229,0,3002,66,2,0,0,0,0,0,0
-# 15. Both losses put 1981 income below $6,000, paying $613.40.
+# 15. After the $200 exclusion and both losses, the 1981 credit is $613.40.
 15,1981,50,8,70,4122,2698,254,21,-911,-365,3067,0,566,66,2,0,0,0,0,0,0
-# 16. The 1981 long-term loss also reduces positive phase-out, $585.70.
+# 16. The $200 exclusion and current losses leave $6,503 income, paying $605.70.
 16,1981,50,8,70,5453,2451,205,87,-1208,-285,3280,0,999,66,2,0,0,0,0,0,0
 # 17. With option 49 omitting business income, $12,000 pays $362.40.
 17,1983,50,1,70,12000,0,0,0,0,0,5500,0,0,85,2,49,211,1000,0,0,0

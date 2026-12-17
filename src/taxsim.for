@@ -259,13 +259,7 @@ c      if(extnd(51).eq.3) data(4)=-3d0
 c Each row without mtr gets the default, 85 (wages)
       mtr = 85
       if(x(34).ne.0) mtr = int(x(34))
-      data(159) = data(11) + data(12)  + data(19)  + data(20)
-     &          + data(82)  + data(91)  + data(41)
-     &          + data(14) + data(23)
-     &          + max(0d0,
-     &            data(211) + data(213)  + data(214)
-     &          + data(215) + data(212)) + data( 17) + data(79) 
-     &          + max(data(68)+data(70),0.d0)
+      data(159) = hhincome(data)
       call check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
 
 c The preliminary federal result stands when tcalc skips a record.

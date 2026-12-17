@@ -832,17 +832,19 @@ def check_dividend_rates(exe):
     if (number(tn["frate"]), number(tn["srate"])) != (39.48, 6):
         raise ValueError(f"Expected Tennessee rates (39.48, 6), got {tn}")
 
-    # The $90 step for Kansas must not affect Kentucky's base. Kentucky's
-    # own step still subtracts the federally excluded $90 a second time (#319).
+    # Kansas's increase must not affect Kentucky. Compare the same
+    # filer alone so this isolation test also works after #319.
     batch = header + "\n1,1986,-1,1,40,30000,0,0,2,12,52,90\n"
     ky = run_csv(exe, batch)[1, 18]
-    if (number(ky["siitax"]), number(ky["srate"])) != (1230.63, -6):
-        raise ValueError(f"Expected Kentucky tax $1230.63 and rate -6%, got {ky}")
+    alone = run_csv(exe, batch.replace(",-1,", ",18,"))[1, 18]
+    if any(ky[k] != alone[k] for k in ("fiitax", "siitax", "frate", "srate")):
+        raise ValueError(f"Kentucky differs after Kansas: {ky} vs {alone}")
 
     # Printed taxes can hide fractions of a cent. Check the last excluded
-    # cent and the first taxable cent directly. 1964 still lacks credit #279.
+    # cent and the first taxable cent directly, net of the credit through 1964.
     for year, interest, limit, rate in (
-        (1964, 0, 100, 56), (1976, 0, 100, 45), (1978, 0, 100, 45),
+        (1963, 0, 50, 58), (1964, 0, 100, 54),
+        (1976, 0, 100, 45), (1978, 0, 100, 45),
         (1981, 0, 200, 43.45), (1981, 100, 100, 43.45), (1986, 0, 100, 30),
     ):
         filer = f"{year},0,1,40,30000,{interest}"
@@ -871,7 +873,7 @@ def check_dividend_rates(exe):
 
     # Option 30 repeats the base calculation in both verbose columns.
     for row, label, tax in (
-        ("1986,0,1,40,30000,0,100.05", "19. Federal Regular Tax", 5506.22),
+        ("1986,0,1,40,30000,0,100.05", "19. Federal Regular Tax", 5506.21),
         ("1986,7,1,40,53099,0,1000", "Tax before credits", 0),
     ):
         batch = header + f"\n1,{row},5,12,30,1\n"

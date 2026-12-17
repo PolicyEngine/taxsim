@@ -162,8 +162,6 @@ c      data(206) = min(x(5),x(6))
       endif
       data(12)  = x(13) + .001d0
       data(176) = data(12)
-c Slot 178 is used only on historical dividend increases.
-      data(178) = -1d0
       data(14)  = x(14)
       data(68)  = x(15)
       data(70)  = x(16)
@@ -355,15 +353,8 @@ c Option 30 leaves only the base pass.
             fdiff = isgn*diff
             if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
-            if(mtr.eq.12) then
-c Keep both gross amounts, including the offset, on every pass.
-               data(176) = data(12)
-c Through 1986, d(4) holds the base taxable dividends (plus
-c interest in 1981). Keep just as much of the .001 offset
-c taxable after the increase as was taxable before it.
-               if(lawyr.le.1986.and.isgn.gt.0)
-     &            data(178) = min(.001d0,d(4))
-            endif
+c State routines still see the gross input in both slots.
+            if(mtr.eq.12) data(176) = data(12)
             if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
 c Only joint returns split the increase between two earners.
@@ -413,10 +404,7 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
 c           return
          endif
          data(mtr) = datmtr
-         if(mtr.eq.12) then
-            data(176) = datmtr
-            data(178) = -1d0
-         endif
+         if(mtr.eq.12) data(176) = datmtr
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

@@ -3,6 +3,7 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,dividends,intrec,otheritem,mtr,o
 # 1-2 owe $50,000.04 of alternative tax with no dividends or $50 excluded.
 # 3 earns $0.0004 credit on the next cent, leaving $50,000.03.
 # 4 excludes exactly $100 jointly, so tax rounds to $294,605.04.
+# The single-precision 90% rate in bl62 gives $294,605.03 without the input offset (#370).
 # 5 earns $0.0004 credit on the next cent, also leaving $294,605.04.
 # 6-7 owe $20 less a $4 dividend credit. An $18 foreign credit should leave
 # zero tax (-88.89%). In 1962 TAXSIM ignores it, so the rate stays at 0%.

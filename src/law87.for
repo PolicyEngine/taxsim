@@ -12,6 +12,7 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
+      logical amt0102
       dimension cphas(7)
       data saltlim/10000d0/
       dimension buslima(2021:2025)
@@ -167,6 +168,7 @@ c      data amtage /16*14,2*18,14*24/
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
 c that would have applied in 2019 (and retroactively in 2018) to certain children
 c please change lawend to 2024 when 2024 update comes up  
+      amt0102 = in(lawyr,2001,2002)
       lawend = lawyr                                                            
       if(lawyr.gt.2024) lawend = 2024                                           
       gencr = 0.                                                                
@@ -243,6 +245,10 @@ c HDP
         divq = .67*d(12)                                                     
         divo = .33*d(12)                                                     
       endif                                                                     
+c For the 2001-02 exemption worksheet and the regular income
+c limit in AMT, remove TAXSIM's input offset before computing AGI.
+c Option 49 may already have zeroed the entire dividend.
+      if(amt0102) divall = max(0d0,divall-.001d0)
       if(lawyr.ge.2003) then                                                    
         if(ltg.ge.0.0d0) then                                                   
           ltg = ltg + divq                                                      
@@ -452,7 +458,10 @@ c for the Social Security benefits worksheet under section 86.
              xlin13 = .5 *                                                      
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))  
              xlin14 = min(xlin13, .5*ssa)
-            ssagi = min(.85*ssa, xlin14 + .85*xlin11)
+c Keep exact exemption-step ties in 2001-02 at double precision.
+             ssrate = .85
+             if(amt0102) ssrate = .85d0
+             ssagi = min(ssrate*ssa, xlin14 + ssrate*xlin11)
 c Next formulas have economics sense                                            
 c           ssexcl1 =  ssexcl+filing(mstat,9000.,12000.,9000.,0.)               
 c           if(ymod.ge.ssexcl.and.ymod.le.ssexcl1) then                         
@@ -465,7 +474,8 @@ c           endif
          agi = agi + ssagi                                                      
          ti = ti + ssagi                                                        
          if(lawyr.ge.1994) then                                                 
-           if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1           
+           if(ssagi.gt.0.and.ssrate*ssa.gt.xlin14+ssrate*xlin11)
+     &        pssa = 1
          else                                                                   
            if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
          endif                                                                  
@@ -619,8 +629,14 @@ c Pease Limitations; no limitations 2018+
          else if (lawyr.eq.2017) then                                           
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
-         dlim1 = .03*max(0.0d0,agi-phase)                                       
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168)) 
+         if(amt0102) then
+c Schedule A line 28 feeds the Schedule D limit, even at a cent.
+            dlim1 = .03d0*max(0d0,agi-phase)
+            dlim2 = .8d0*max(0d0,deduc1-d(57)-d(168))
+         else
+            dlim1 = .03*max(0.0d0,agi-phase)
+            dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168))
+         endif
          if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
             dlim1 = 2*dlim1/3                                                   
             dlim2 = 2*dlim2/3                                                   
@@ -765,7 +781,18 @@ c Exemption phaseout
           if(lawyr.eq.2017)                                                     
      &exmphl = filing(mstat,261500.,313800.,287650.,156900.)                    
          if (agi.gt.exmphl) then                                                
-          if(lawyr.ge.2010.and.lawyr.le.2012) then                              
+          if(amt0102) then
+c IRC 151(d)(3), 2001-02 Form 1040 exemption worksheet.
+c Each $2,500 or fraction ($1,250 separate) costs 2 percent.
+c Allow for cancellation in the income and adjustment sums.
+             agiscale=sum(abs(d(85:86)))+divall+abs(d(14))
+     &          +sum(abs(d(17:24)))+abs(d(68))+abs(d(70))
+     &          +sum(abs(d(72:79)))+sum(abs(d(211:215)))
+     &          +abs(d(224))+abs(untax)+abs(adjust)+abs(ssagi)
+             agitol=3d0*epsilon(agi)*agiscale
+             pepexcess=max(0d0,agi-exmphl-agitol)
+             ratio=.02d0*ceiling(min(50d0,pepexcess/(2500/sepret)))
+          elseif(lawyr.ge.2010.and.lawyr.le.2012) then
              ratio=0.                                                           
           else                                                                  
              ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500/sepret))         
@@ -969,7 +996,7 @@ c      write(0,*) 'taxinc taxbc',taxinc,taxbc
       rgrate = regrat*100                                                       
 c rexem- additional rate because of exemptions phaseout                         
       rexem= 0.                                                                 
-      if(pexem.eq.1.) rexem =                                                   
+      if(pexem.eq.1.and..not.amt0102) rexem =
      &  dagidw*rgrate*.02*exema*xmp/(2500./sepret)                              
 c rded- additional rate because of itemized deduction phaseout                  
       rded = 0.                                                                 
@@ -1257,14 +1284,13 @@ c         cglong = max(0.0d0,ltg - g1250)
       endif                                                                     
       almrat = almrat*(1+extnd(77)/100)                                         
 c                                                                               
-c  Starting in 1997, tax capital gains for purposes of the minimum tax          
-c  at no more than 20%.  We ignore the 10% rate due to complexity and           
-c  low probability that anyone will benefit from this rate                      
+c  Starting in 1997, apply preferential capital gain rates for AMT.
 c                                                                               
       if (lawyr.le.1996) then                                                   
          tamt = almrat*alminc-almbak                                            
       elseif (lawyr.ge.1997) then                                               
-        if(ltg.gt.1) then                                                       
+c 2001-02 Form 6251 Part III applies to any positive gain.
+        if(ltg.gt.1.or.(amt0102.and.ltg.gt.0d0)) then
 c Form 6251 splits out only dividends included in ltg. Before
 c 2003 all dividends stay in the ordinary AMT brackets.
          amtdiv = 0d0
@@ -1328,7 +1354,11 @@ c the Tax Increase Prevention and Reconciliation Act of 2005
          xl43 = brac15
 c Form 6251 uses the regular Schedule D lower-rate amount.
 c Line 26 limits the bracket to regular taxable income.
-         if(in(lawyr,2001,2002)) xl43 = min(brac15,taxinc)
+         if(amt0102) then
+            xl43 = min(brac15,taxinc)
+            cgrat1 = .1d0*amtmul
+            cgrate = .2d0*amtmul
+         endif
 c line14 from sch D worksheet                                                   
           if(d(138).gt.1.0d0) then                                           
             xl2d = amtdiv

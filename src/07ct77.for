@@ -4,6 +4,8 @@ c check 3%add-back for filing status through many years and sep
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
       logical in
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -220,8 +222,19 @@ c  arrays for conn cap gains,interest,& dividends
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c  AGI                                                                          
       subrac=d(22)+xif(law.le.1993,d(26))                                 
-      agi=c(2)                                                             
-      fagi=c(2)
+      agi=c(2)
+      ctdiv=d(12)
+      gross=d(159)
+c The CLI adds .001 to both gross dividends and total income.
+c Law79 already removed it from AGI. For later federal years
+c (including option 79), remove it only if the full d(12) was
+c included. Option 49 can have removed dividends entirely.
+      if(law.le.1988.and..not.ispuf) then
+         ctdiv=ctdiv-.001d0
+         gross=gross-.001d0
+         if(d(101).ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
+      endif
+      fagi=agi
       if(law.ge.1991)agi=agi-subrac                                             
 c 2019+,deduction of the portion of retirement income included in fed AGI,      
 c if federal AGI is below: $75k for mst = 1,3,4,6,7 and $100k for mst = 2,5     
@@ -265,7 +278,7 @@ c if c(2) is above , ssb are phased out.
            ssexcl = filing(mstat,25000.,32000.,25000.,0.)
            if(law.le.1999) then                                                 
                ssapo=max(0.0d0,c(79) - 0.5*                         
-     &            min(0.5*max(0.0d0,d(159)-.5*d(91)-                      
+     &            min(0.5*max(0.0d0,gross-.5*d(91)-
      &            c(17)-ssexcl),.5*d(91)))                   
               agi=agi-ssapo
            else
@@ -321,24 +334,37 @@ c Cap Gains, Dividends, and Interest Liability
 c 1987-1988 Long-Term Capital Gains are reported at 100% in Federal tax returns,
 c a 60% deduction is allowed at CT tax returns                                  
       if(law.eq.1987.or.law.eq.1988) then                                       
-         if(d(68).le.0.and.gain.gt.0)gain=gain-.6*(d(70)+d(68))        
-         if(d(68).gt.0.and.d(70).gt.0) gain = gain - .6*d(70)          
+         if(d(68).le.0.and.gain.gt.0)gain=gain-.6d0*(d(70)+d(68))
+         if(d(68).gt.0.and.d(70).gt.0) gain = gain - .6d0*d(70)
       endif                                                                     
       gain = gain +d(18)                                                     
-      if(law.le.1990) then                                                      
+      if(law.le.1988) then
+        cgtax=max(0d0,(gain-exemp)*.07d0)
+      else if(law.le.1990) then
         cgtax=max(0.0d0,(gain-exemp)*.07)                                       
       else if(law.eq.1991) then                                                 
         cgtax=max(0.0d0,min(.034*agi,                                           
      &               (gain-100.*(d(7)+d(9)+d(10)))*.0475))             
       endif                                                                     
-      divint=d(12)+d(14)
-c Round off arithmetic noise before reading whole-dollar AGI
-c bands. Keep cents in the dividend and interest tax base.
-      if(law.le.1988) band=aint(anint(100d0*agi)/100d0)
+      divint=ctdiv+d(14)
+c CGS 12-506 uses lower-inclusive, upper-exclusive AGI bands.
+c Supply the whole dollars to cttab's inclusive upper limits.
+c Preserve fractional cents. Scale roundoff by gross components
+c since offsetting income and losses may dwarf net AGI.
+      if(law.le.1988) then
+         err=3*epsilon(agi)
+         cgscale=abs(d(68))+abs(d(70))+abs(d(18))
+         divscale=abs(d(12))+abs(d(14))
+         agiscale=cgscale+divscale+sum(abs(d(85:86)))+
+     &       abs(d(17)-d(216))+sum(abs(d(211:216)))+
+     &       sum(abs(d(19:24)))+abs(d(79))+abs(d(82))+
+     &       abs(d(91))+abs(c(17))
+         band=aint(agi+err*agiscale)
+      endif
 c Calculation of Tax
       if(law.lt.1983) then                                                      
-         call cttab(tab  ,10,band,d(12),divtax,rt)
-         taxinc = gain + d(12)                                                 
+         call cttab(tab  ,10,band,ctdiv,divtax,rt)
+         taxinc = gain + ctdiv
          statax=cgtax+divtax
 c June Sp. Sess. PA 83-1 applies to the full 1983 income year.
 c CT FY 1984 budget, Revenue Changes p. 7 (dividends and interest).
@@ -361,7 +387,9 @@ c CT FY 1984 budget, Revenue Changes p. 7 (dividends and interest).
       endif
 c CGS 12-506(b), PA 80-76. The $10 test is on the combined tax.
       if(in(law,1980,1988)) then
-         if(statax.lt.10d0) statax=0d0
+         if(law.lt.1983) divscale=abs(d(12))
+         tol=err*(.07d0*(cgscale+exemp)+rt*divscale)
+         if(statax.lt.10d0-tol) statax=0d0
       endif
       if(law.ge.1991) then
          taxinc= max(0.0d0,agi - exemp)

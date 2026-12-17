@@ -111,11 +111,13 @@ c 2015+
       dimension aif23(2023:last)
 c Use top bracket threshold for MFJ
       data aif23/275101d0,289976d0,298076d0/
-      dimension tab23(2,3,4)
+      dimension tab23(2,3,4),sepbr(2,2023:last)
+c ND-1 separate schedules use their own indexed bracket limits.
+      data sepbr/37375d0,137550d0,39375d0,144975d0,40475d0,149025d0/
       data tab23/
      3 44725d0,0d0,225975d0,1.95d0,1d20,2.5d0, 
      m 74750d0,0d0,275100d0,1.95d0,1d20,2.5d0,
-     c 37375d0,0d0,137550d0,1.95d0,1d20,2.5d0,
+     c 0d0,0d0,0d0,1.95d0,1d20,2.5d0,
      h 59950d0,0d0,250550d0,1.95d0,1d20,2.5d0/
 
       data tab15t/
@@ -246,13 +248,22 @@ c 2013+, it became 40%
             if(glong.gt.0..and.gshort.lt.0.) cgltg = fullcg                     
         endif                                                                   
         cgltg = cgltg + d(18)                                                
-        if(law.lt.2013) cgexc = .3*max(0.0d0,cgltg)                             
-        if(law.ge.2013) cgexc = .4*max(0.0d0,cgltg)
-c Qualified dividends exclusion                                                 
-        qdiv = 0.                                                               
-        if(law.ge.2009.and.law.le.2012) qdiv = .3*d(176)                     
-        if(law.ge.2013) qdiv = .4*d(176)
-        taxinc = max(0.0d0,c(29) - cgexc - qdiv)                           
+        if(law.lt.2009) then
+           taxinc = c(29) - .3*max(0d0,cgltg)
+        else
+c Use the same double precision percentage for both exclusions.
+           qrate = .3d0
+           if(law.ge.2013) qrate = .4d0
+           taxinc = c(29) - qrate*max(0d0,cgltg)
+c ND-1 line 13 uses federal qualified dividends. Option 49 can
+c suppress dividends in c(4) even though d(176) was restored.
+c Option 79 may pair ND with a federal year that has already
+c removed the offset. Only undo it in income if carried through.
+           qdiv = min(c(4),max(0d0,d(176)-.001d0))
+           if(d(101).ge.1987.and.c(4).eq.d(12)) taxinc=taxinc-.001d0
+           taxinc = taxinc - qrate*qdiv
+        endif
+        taxinc = max(0d0,taxinc)
 c 2019-20 taxable ssb deductible if fed agi le 50k or 100k for married          
         if((law.ge.2019.and.law.le.2020).and.c(2).le.50000.d0*txp)         
      &  taxinc = max(0.d0,taxinc - c(79))                                  
@@ -360,9 +371,13 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
-            if(mst.eq.6.and.d(8).gt.0) m=3
-            call look(tab23(1,1,m),taxinc,3,n,statax,
-     &           aif23(law)/aif23(2023),0d0,rt,d)
+            aif2=aif23(law)/aif23(2023)
+            if(sep.eq.2) then
+               m=3
+               tab23(1,1:2,m)=sepbr(:,law)
+               aif2=1d0
+            endif
+            call look(tab23(1,1,m),taxinc,3,n,statax,aif2,0d0,rt,d)
         endif
       endif
       taxbc=statax

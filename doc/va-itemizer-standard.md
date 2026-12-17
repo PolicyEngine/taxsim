@@ -236,6 +236,25 @@ The tests also cover the age adjustment to the threshold on nine
 single returns, and the 1982–86 zero bracket when a standard trial
 has no Virginia tax.
 
+### 1977–78 election cycles
+
+The standard trial clears expenses, but Virginia income tax alone can
+exceed the federal zero bracket. In 1977–78, itemizing can then unlock
+enough care expenses to push Virginia tax back below that bracket.
+[Former IRC § 63(g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=10)
+allows the standard election even above the bracket. Voluntary
+itemization requires deductions strictly above it.
+
+When itemizing lowers Virginia tax, the state routine tries the new tax
+in the federal calculation. If this switches to standard and Virginia
+tax returns exactly to its previous value, both calculations keep the
+standard election. Option 91 still shows the requested fixed passes.
+The [regression cases](../tests/cases/va-itemizer-cycle.csv) cover the
+two 1978 returns where the other trial wins, the 1977 cycle on row 70
+in the round 2 comparison below, and the $3,200 boundary. On row 71,
+$3,194 of tax plus $6 of interest is exactly $3,200. One cent more in
+wages on row 72 makes the itemized election valid.
+
 ### Existing snapshots
 
 Both `numlt-age-route.csv` and `numlt-count-route.csv` have the same
@@ -307,3 +326,25 @@ the resulting amount in `d(50)` before [tcalc2](../src/tcalc2.for) sets
 the sales-tax indicator. This change does not infer a split when the
 federal result lacks one. The federal limit on joint self-employment
 earnings also remains upstream of Virginia’s care calculation.
+
+The larger-deduction fallback sometimes masked this sales-tax error.
+For example, a single 2005 itemizer with $9,505 wages, no other
+deductions and $164.41 of general sales tax owes zero after the $300
+low-income credit. Dropping the sales tax leaves $0.25 due. See the
+[2005 Form 760 instructions](https://web.archive.org/web/20070421214709id_/http://www.tax.virginia.gov/Web_PDFs/indForms/2005/760instweb.pdf#page=14).
+
+The retirement income credit through 1989 still uses household Virginia
+income and counts filers aged 65 or older. [Former § 58.1-330 and
+23VAC10-110-200](https://register.dls.virginia.gov/vol23/iss08/v23i08.pdf#page=83)
+instead use each eligible person's federal income and tax, starting at
+age 62. On published row 6170 the 65-year-old spouse earns $8,054 and
+has no retirement benefits. That spouse's $192.70 of tax is fully offset.
+The model gives $10,448.35 instead of $10,255.65. The separate 1989
+reform credit is zero at the couple's $192,361 income.
+
+Two other limitations affect the 1977–78 examples. The federal maximum
+tax calculation on row 70 uses income after subtracting the zero bracket
+([1977 Form 4726](https://www.irs.gov/pub/irs-prior/f4726--1977.pdf)).
+At exact election boundaries, the program's extra $0.001 dividend can
+change the federal election if the dividend exclusion is exhausted.
+The cycle check uses the federal election returned by TAXSIM.

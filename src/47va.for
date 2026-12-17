@@ -356,8 +356,8 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
-c Virginia AGI already includes the subtractions. There are
-c no additional spouse-specific exclusions to apply here.
+c No exclusions are assigned to either spouse here. exclt and
+c excls were never set, so pass zeros as other states do.
          call splitagi(agi,0d0,0d0,d,c,agit,agis)
          dedt=930
          deds=930
@@ -449,11 +449,33 @@ c Form 760ADJ
   
       subroutine vatax(d,c,statax,law,lawyr)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),trial(255)
+      common/newshr/fed(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,itemize
       if(law.le.2021) then
          itemize=c(26).gt.0d0
          call vatax77(d,c,statax,law,itemize)
+c In 1977-78 only itemizers deduct care. Lower Virginia tax
+c can put federal deductions back below the zero bracket.
+c Replay that tax through law79 to test the actual election.
+c Keep the optional standard election only on an exact cycle.
+c Option 91 requests the original fixed sequence of passes.
+         iyear=int(d(101))
+         if(law.le.1978.and.in(iyear,1977,1978).and.itemize
+     &      .and.statax.lt.d(50).and.extnd(91).le.0d0) then
+            trial=d
+            trial(50)=statax
+            call nlaw(trial,iyear)
+            if(fed(26).eq.0d0) then
+               call vatax77(trial,fed,statax,law,.false.)
+               if(statax.eq.d(50)) return
+               call vatax77(d,c,statax,law,itemize)
+            endif
+c statax passes a copy of the original federal results in c.
+            fed=c
+         endif
 c Former IRC 63(g)(2)-(3). law79 can force an election below
 c the zero bracket (#378). Test the itemized trial including
 c any increase in deductible state tax, even on the first pass.

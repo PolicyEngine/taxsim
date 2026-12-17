@@ -3,7 +3,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,pui,gssi,mortgage,opt1,op
 # 2 IT-201 line 15 rounds $4,509.4945 to $4,509 without the dividend increment. Credit $1.20.
 # 3 Option 49 already removed dividends. Line 15 still gives $4,509 and the credit is $1.20.
 # 4 Two $33.92 Schedule SE deductions give $6,007.48 on line 15. FAGI $21,899 gives $0.90.
+# 5 Option 49 removes the increment once. Credit $1.20 falls to $0 after $0.01 more wages (srate 999).
 1,2021,33,1,30,0,10000,1748.04,0,4325,0,40000,0,0,2
 2,2021,33,1,64,0,11440,0,0,0,45142.34,40000,0,0,2
 3,2021,33,1,64,0,11440,0,0,0,45142.34,40000,49,12,2
 4,2021,33,2,64,64,15000,480,480,0,56233.28,40000,0,0,2
+5,2021,33,1,64,0,12500,0,0,0,38797.96,40000,49,12,2

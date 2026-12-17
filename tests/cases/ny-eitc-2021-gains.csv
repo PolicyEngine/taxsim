@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,stcg,ltcg,pui,mortgage,idtl,mtr,opt1,opt1v
+# 1 Schedule D net $1.50 rounds to $2 on IT-201 line 7. FAGI $15,950 gives $0.
+# 2 Net -$1.50 rounds to -$2. With $3 of UI, FAGI $15,949 gives $1.20.
+# 3 Another $0.001 of long-term gain makes -$1.499 round to -$1. Credit $1.20 falls to $0.
+# 4 Another $0.0099 of short-term gain leaves $1.4999. Credit stays $1.20.
+1,2021,33,1,30,15948,4194304.52,-4194303.02,0,40000,2,0,0,0
+2,2021,33,1,30,15948,-4194304.52,4194303.02,3,40000,2,0,0,0
+3,2021,33,1,30,15948,-4194304.52,4194303.02,3,40000,2,70,52,.001
+4,2021,33,1,30,15948,4194304.51,-4194303.02,0,40000,2,68,52,.0099

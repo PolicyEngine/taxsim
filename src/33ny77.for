@@ -112,70 +112,92 @@ c line to whole dollars before adding the lines for each lookup.
       implicit none
       double precision d(255),c(255),dd(255),line(18),earned,fagi
       double precision ssmax,base,net,room,tax,seded,business
-      double precision bias,change,filing,width,excess,tol
+      double precision bias,change,filing,width,excess,gross
+      double precision units,cent,x(55),gains(3)
+      common/xcom/x
       integer i49,k
 c nlaw restores the input omitted from the federal return.
       dd=d
       if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
 
-c Guard decimal ties lost in sums and differences, e.g. a loss
-c offsetting a profit. Keep sub-cent marginal steps intact.
-      base=ssmax(2021)
-      tol=8d0*spacing(max(base,abs(d(17)),maxval(abs(d(211:216)))))
+c Choose decimal units from the original amounts and options,
+c before floating-point sums or the marginal pass. Start with
+c mills for the dividend increment. Keep finer inputs and
+c option 52 steps when present.
+      units=1000d0
+      do k=4,precision(units)
+         if(all(anint(units*x(11:54))/units.eq.x(11:54))) exit
+         units=10d0*units
+      enddo
+      cent=units/100d0
 
 c Schedule SE (2021), lines 4a, 4c and 9-13. sstax saves each
 c spouse's net earnings at 92.35% before option 49. Use the same
 c pre-exclusion wages. Work in cents through each separate half.
+      base=ssmax(2021)
       seded=0d0
       do k=1,2
-         net=anint(100d0*(c(218+k)+tol))
+c The 92.35% product carries four more decimal places.
+         net=anint(anint(1d4*units*c(218+k))/(100d0*units))
          if(net.lt.40000d0) cycle
-         room=100d0*max(0d0,base-max(0d0,d(84+k))+tol)
+         room=100d0*max(0d0,base-max(0d0,d(84+k)))
          tax=anint(124d0*min(net,room)/1000d0)
      &       +anint(29d0*net/1000d0)
          seded=seded+anint(tax/2d0)
       enddo
-      seded=seded/100d0
-      change=seded-.5d0*c(175)
+      change=seded/100d0-.5d0*c(175)
 
-c IT-201. Option 49 can already have removed taxsim's dividend
-c increment. Keep law87's limited gain, Schedule E and UI.
-      bias=.001d0
-      if(i49.eq.12) bias=0d0
+c IT-201. Keep law87's limited gain, Schedule E and UI.
       line=0d0
       line(1)=dd(11)
       line(2)=dd(14)
-      line(3)=c(4)-bias
+      line(3)=c(4)
       line(4)=dd(22)
       line(5)=dd(21)+dd(23)
 c Signed business income is local to law87. d(17) includes d(216).
       line(6)=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+c Schedule D lines 16 and 21. When every component is in cents,
+c the limited net must be in cents too. Recover that precision
+c even when large offsetting gains lose more than a mill.
+      gains=dd([68,70,18])
       line(7)=c(6)
+      if(all(anint(100d0*gains)/100d0.eq.gains))
+     &   line(7)=anint(100d0*c(6))/100d0
       line(8)=dd(19)
       line(10)=dd(20)+dd(72)
       line(11)=c(8)
       line(14)=c(78)
-c IRC 86. Remove taxable benefits from AGI and add half the
-c gross benefits. Keep law87's exclusion (including option 17).
-c tax01 reuses the original combined income slot c(152).
-      if(c(84).gt.0d0) then
-         excess=max(0d0,c(2)-c(79)-bias-change+.5d0*c(84)-c(203))
-         width=filing(int(dd(2)),9000.,12000.,9000.,0.)
-         line(15)=min(.85d0*c(84),.5d0*min(c(84),width,excess)
-     &            +.85d0*max(0d0,excess-width))
-      endif
       line(16)=dd(24)+dd(224)+c(226)
       line(18)=c(17)+change
 
-c Only computed benefits, excess losses and adjustments go
-c through cents before whole dollars. Line 17 is the subtotal.
-      line(15:18)=anint(100d0*(line(15:18)
-     &             +sign(tol,line(15:18))))/100d0
+c Remove taxsim's one mill from dividends and combined income
+c unless option 49 already excluded dividends.
+      line=anint(units*line)
+      bias=units/1000d0
+      if(i49.eq.12) bias=0d0
+      line(3)=line(3)-bias
+
+c IRC 86. tax01 reuses c(152), so start with AGI less taxable
+c benefits and use law87's exclusion (including option 17).
+c Keep half of gross benefits exact through both tiers.
+      if(c(84).gt.0d0) then
+         gross=anint(units*c(84))
+         excess=max(0d0,anint(units*(c(2)-c(79)-change
+     &          +(line(7)/units-c(6))))-bias+.5d0*gross
+     &          -units*c(203))
+         width=units*filing(int(dd(2)),9000.,12000.,9000.,0.)
+         line(15)=min(85d0*gross,50d0*min(gross,width,excess)
+     &            +85d0*max(0d0,excess-width))/100d0
+      endif
+
+c Only benefits, excess losses and adjustments go through
+c cents before whole dollars. Line 17 is the subtotal.
+      line(15:18)=cent*anint(line(15:18)/cent)
 c IT-215 lines 6 and 8, IRC 32(c)(2) and 164(f). Alimony is
 c income on IT-201 line 5 but does not belong in earnings.
-      business=line(6)-seded
-      line=anint(line+sign(tol,line))
-      earned=line(1)+anint(business+sign(tol,business))
+      business=line(6)-cent*seded
+      line=anint(line/units)
+      earned=line(1)+anint(business/units)
       fagi=sum(line(1:16))-line(18)
       end
 

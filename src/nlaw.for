@@ -22,14 +22,20 @@ c   11/22/2022 2023 actual numbers https://taxfoundation.org/2023-tax-brackets/
 c   01/04/2023 improvement for sstax -- c(198) setax for QBI; c(199) setax for SSTB  
 c   ****************************************************************************
 c                                                                               
-      subroutine nlaw(data,lawyr)                                     
+      subroutine nlaw(data,lawyr)
+      implicit double precision (a-h,o-z)
+      dimension data(255)
+      call fedpass(data,lawyr,.false.)
+      end
+
+      subroutine fedpass(data,lawyr,precise)
       parameter(last=2026)          
       implicit double precision (A-H,O-Z)                                       
       common /newshr/ comnew(255)                                               
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      logical in
+      logical in,precise
       integer lawyr                                                             
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
@@ -38,7 +44,7 @@ c
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                
       endif
-      call sstax(data,comnew,lawyr)                                                    
+      call payroll(data,comnew,lawyr,precise)
       mstat = int(data(2))                                                           
       if (mstat.lt.1.or.mstat.gt.7) then                                        
 c        write(*,*) 'Marital Status must be in range [1..7] '                      
@@ -78,4 +84,28 @@ c offsets all the payroll tax and leaves no ACTC.
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
       if(i.gt.0) data(i) = datai                                                
       return                                                                    
-      end                                                                       
+      end
+
+c Schedule R for Maine only. Use federal AGI, nontaxable benefits
+c and the room left by that year's credit worksheet. Federal c(54)
+c uses the single threshold on some joint returns. Section 22(d)
+c uses the joint threshold even with just one eligible spouse.
+      double precision function eldschr(d,lawyr,agi,ssagi,room)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      eldschr=0d0
+      if(d(9).le.0d0.or.room.le.0d0) return
+      initial=5000
+      threshold=7500d0
+      if(d(2).eq.2d0) then
+         if(d(9).ge.2d0) initial=7500
+         threshold=10000d0
+      else if(d(2).eq.3d0.or.d(2).eq.6d0) then
+         initial=3750
+         threshold=5000d0
+      endif
+      if(lawyr.lt.1984) initial=initial/2
+      excess=max(0d0,agi-threshold)
+      base=max(0d0,initial-(d(91)-ssagi)-.5d0*excess)
+      eldschr=min(room,.15d0*base)
+      end

@@ -220,8 +220,8 @@ c 2017 taxable retirement income up to $15k
             subt=0
             subs=0   
          endif 
-      endif              
-      agi = agi-(subt+subs)
+         agi = agi-(subt+subs)
+      endif
 c 2009 unemployment compensation is taxed in full                               
       if(law.eq.2009) agi = agi - c(78) + d(82)                         
 c 2020 CARES Act              

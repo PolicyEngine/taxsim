@@ -2,7 +2,7 @@
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
-      dimension d(255)
+      dimension d(255),clean(255)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -11,7 +11,7 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical fixed,settled
+      logical fixed,settled,schr,in
       d(50)=0.
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
@@ -20,15 +20,35 @@ c Keep the same side of a two-pass cycle as the original three passes.
       iters=21
       if(fixed) iters=int(extnd(91))
       settled=.false.
+c The CSV driver adds .001 to dividends. Run the Maine Schedule R
+c worksheet with the original amount so the increment cannot cross
+c a credit or AMT threshold. Use the same income for the Maine
+c cap. Then restore federal results with the ordinary inputs.
+      schr=d(6).eq.20.and.in(lawst,1989,2015).and.d(9).gt.0
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
-        call nlaw(d,lawyr)
+        if(schr) then
+           clean=d
+           clean(12)=d(12)-.001d0
+c The CSV treats dividends as qualified, including mtr=12.
+           clean(176)=clean(12)
+           call fedpass(clean,lawyr,.true.)
+        else
+           call nlaw(d,lawyr)
+        endif
         c(74) = 0.
         do 20 ii=1,25
         st(ii) = 0.
 20      continue
         if(d(6).ne.0) then
           call statax(d,lawst,c)
+          if(schr) then
+             sttax=c(74)
+             eldallow=c(227)
+             call nlaw(d,lawyr)
+             c(74)=sttax
+             c(227)=eldallow
+          endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)

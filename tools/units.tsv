@@ -309,6 +309,8 @@ xmpalloc	misc.for
 xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
+eldschr	nlaw.for
+fedpass	nlaw.for
 nlaw	nlaw.for
 nfedcare	numlt.for
 nfedctc	numlt.for
@@ -324,6 +326,7 @@ rtax79	rtax79.for
 saletx	saletx.for
 splitagi	splitagi.for
 addmedtax	sstax.for
+payroll	sstax.for
 sstax	sstax.for
 statax	statax.for
 staten	staten.for

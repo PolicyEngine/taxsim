@@ -306,7 +306,7 @@ c
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
-     3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
+     3addsen,taxin1,eip1,eip2,eip3,busdis,eldallow,ssbast,ssbass,
      &comadd(26) 
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
@@ -1267,6 +1267,9 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc+almtax                                                             
       chcr = min(chcr,avail)  
+c Schedule R for option 79. Schedule 3 lines 1 and 2 precede
+c the credit. There is no Form 8978 amount in the inputs.
+      eldallow=eldschr(d,lawyr,agi,ssagi,avail-d(34)-chcr)
       avail = max(0.0d0,avail - chcr - elder - d(34))                      
       chcr=max(0d0,chcr)
       edcred = min(avail,edcred)                                             

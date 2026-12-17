@@ -1797,17 +1797,46 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
-c c(227) is the part of c(54) that fits after foreign tax and
-c nonrefundable care, before education. Keep elder tentative.
-c Before 1998 oldcr omits elder even when it fits this limit.
+c Schedule R, separate from the federal credit totals. Before
+c 1998 subtract Form 6251 tentative tax before the AMT foreign
+c credit, even when no AMT is payable. In 1998-99 only care
+c precedes Schedule R. From 2000 include AMT and subtract FTC.
+      eldroom=taxbca
+      if(lawyr.lt.1998) eldroom=taxbc-tamt
+c 1997 Form 6251 Part IV applies even to the first dollar of
+c gain. The federal AMT calculation above skips gains up to $1.
+c At Schedule R incomes the ordinary AMT rate is 26% whenever
+c the limit can be positive. Schedule D line 36 caps the 10% part.
+      if(lawyr.eq.1997.and.ltg.gt.0d0.and.d(9).gt.0d0) then
+         amgain=min(alminc,ltg)
+         amlow=min(amgain,taxinc)
+         eldtmt=.26d0*(alminc-amgain)+.10d0*amlow+
+     &          .20d0*(amgain-amlow)
+c Reuse tax on ordinary income. The 10% gain rate in tax97 is
+c single precision, enough to move the zero-credit boundary.
+         eldroom=taxng+.10d0*min(taxinc,ltg)-eldtmt
+      endif
+      if(lawyr.ge.2000) eldroom=eldroom-d(34)
+      if(lawyr.eq.2001.and.d(9).gt.0d0) then
+c Form 1040 line 42 precedes the line 47 rate reduction.
+c All Schedule R incomes are in the 15% bracket. Schedule D
+c taxes the eligible gain at 10%. Dependents retain the 10%
+c initial bracket. Use the same AMT floor as Form 6251.
+         ordinc=max(0d0,taxinc-ltg)
+         eldtax=.15d0*ordinc+.10d0*(taxinc-ordinc)
+         if(d(105).gt.0d0)
+     &      eldtax=eldtax-.05d0*min(6000d0,ordinc)
+         eldroom=eldtax+d(46)-d(34)
+         if(extnd(50).le.0d0) eldroom=max(eldroom,tamt-amtftc)
+      endif
+c Use the care amount before clipping it to taxbc. Care is
+c refundable in 2021. Education follows Schedule R.
+      if(lawyr.ne.2021) eldroom=eldroom-chcrbc
+      eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
       if(lawyr.ne.2021) then
-        chcr = min(chcr,avail)                                                  
-        eldallow = min(elder,max(0d0,avail-chcr-d(34)))
-        avail = max(0.0d0,avail - chcr - elder - d(34))                      
-       chcr=max(0d0,chcr)
-      else
-c Care is refundable in 2021.
-        eldallow = min(elder,max(0d0,avail-d(34)))
+        chcr = min(chcr,avail)
+        avail = max(0.0d0,avail - chcr - elder - d(34))
+        chcr=max(0d0,chcr)
       endif
       if(lawyr.ge.1998)  then                                                   
          edcred = min(avail,edcred)                                             

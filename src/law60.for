@@ -34,7 +34,7 @@ c
      &c151,c152,c153,taxaft,taxnoa,c156,c157,c158,c159,c160,                    
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comadd2(51)                            
+     &comadd2(22),eldallow,tail(28)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       data ebs/6*38000.,2*40200.,41500./                                        
@@ -657,6 +657,16 @@ c   Limits for elderly
       else                                                                      
         elder = d(32)                                                        
       endif                                                                     
+c The age credit starts in 1976. Schedule R line 7 uses Form 1040
+c line 18, after the general credit. Earlier retirement income
+c credits are not elderly credits. CSV has ages but no claimed
+c credit in d(32). As in law79, use Schedule R for these filers.
+      eldallow=0d0
+      if(lawyr.eq.1976) then
+         eldroom=taxbc-gencr
+         if(d(32).gt.0d0) eldroom=min(eldroom,d(32))
+         eldallow=eldschr(d,lawyr,agi,0d0,eldroom)
+      endif
 c Credit for contributions to candidates for public office                      
       if (lawyr.ge.1972) then                                                   
          canlim=25    

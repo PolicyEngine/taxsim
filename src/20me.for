@@ -224,7 +224,10 @@ c Keep federal exemptions and AGI, including option adjustments.
          call mephase(law,mst,sep,agi,deduc,exemp,amount)
       else
          amount=amount-deduc
-         if(law.ge.1989) amount=anint(100d0*amount)/100d0
+c For Schedule R the federal pass already removed the synthetic
+c dividend. Both the credit and tax cap use continuous income.
+         if(law.ge.1989.and.d(9).eq.0d0)
+     &      amount=anint(100d0*amount)/100d0
       endif
       taxinc=max(0d0,amount-exemp)
 c before 1978, heads of household are taxed at the single rate                  
@@ -503,7 +506,7 @@ c 2016+ the Earned Income Credit is refundable
 c Section 5219-N. Same limit for all statuses. No credit for
 c dependents or minimum-tax filers. Keep tax before credits.
       if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
-     &   .and.anint(100d0*taxinc).le.200000d0) crdnon=taxbc
+     &   .and.taxinc.le.2000d0) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
       refcrd=chcrr+stfc+ptfc+eicref+depref
       if(law.lt.1989) refcrd=eldcr+refcrd

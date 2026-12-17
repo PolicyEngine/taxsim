@@ -48,6 +48,8 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
       i = int(extnd(49))
+c Count the original ages before option 49 can remove one.
+      if(in(lawyr,2009,2013)) call oldcounts(data,comnew,lawyr)
 c Like sstax, the ACTC payroll probe needs the original inputs.
 c Count children as law87 does (nfedctc), before option 49; law87
 c ignores the probe when option 49 removes them.

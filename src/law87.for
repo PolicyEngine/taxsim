@@ -48,7 +48,7 @@ c
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     & comadd(26)  
+     & careold,capold,eicold,rawcare,raweic,rawrate,comadd(20)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -65,7 +65,7 @@ c
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
       double precision life,hope,newcr                                          
       integer dyr,sepret,amtage(1990:last)                                   
-      logical in,agevars,depvars,isexe,ispuf 
+      logical in,agevars,depvars,isexe,ispuf,oldkids
 c https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references 
       data fpov/
      1  11490.d0,11670.d0,11770.d0,11880.d0,12060.d0,12140.d0,12490.d0,
@@ -1483,15 +1483,16 @@ c d(17) is psemp + ssemp and d(216) is ssemp.
       seh=d(17)-d(216)+d(211)+d(212)
       sew=d(216)+d(214)+d(215)
       if(mstat.ne.2) then                                                       
-         child = max(0.0d0,min(child,earny))                                    
+         carelim=earny
       else                                                                      
          earnh=d(85)+senett
          earnw=d(86)+senets
 c Form 2441 lines 4-5 count each spouse's own self-employment loss.
          if(seh.lt.0d0) earnh=d(85)+seh
          if(sew.lt.0d0) earnw=d(86)+sew
-         child = max(0.0d0,min(child,earnh,earnw))                              
+         carelim=min(earnh,earnw)
       endif
+      child=max(0d0,min(child,carelim))
       chr = 0.                                                                  
       if(lawyr.le.2002) then                                                    
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
@@ -1553,10 +1554,29 @@ c      elder = d(32)
       endif                                                                     
 c    EARNED INCOME TAX CREDIT  
                                                        
-      call eiccr(d,lawyr,agi,earny,earncr,rtbs)
+c Iowa 2009 uses the old qualifying-child test. Compute c(232)
+c first so the ordinary call sets the federal rate outputs.
+c As in taxsim.for, rate counts use <=18, limits use <19.
+      nfedeic=numlt(19,d)
+      oldkids=.false.
+      if(lawyr.eq.2009.and.agevars) then
+         nold=int(raweic)
+         oldkids=nold.gt.nfedeic
+         if(oldkids) then
+            nrate=int(rawrate)
+            if(int(extnd(49)).eq.203) nrate=0
+            call eiccount(d,lawyr,earny,eicold,rtbs,nold,nrate,
+     &                    .true.)
+         endif
+      endif
+      call eiccount(d,lawyr,earny,earncr,rtbs,nfedeic,
+     &              int(d(203)),.false.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c Only childless filers need eicage. A larger count above
+c always includes at least one qualifying child.
+      if(.not.oldkids) eicold=earncr
 c An age-ineligible filer gets no credit, so no phase-in or phase-out
 c rate either, as for eiccr's other tests (peic and reic share
 c storage with c(117) and c(118)). eicme keeps the pre-age credit
@@ -1797,6 +1817,20 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
+c Pre-P.L. 110-351 section 21. Reuse the Form 2441 rate,
+c earnings and tax limits. c(230) is before the liability
+c limit, like c(176). c(231) is after it, like c(53).
+      if(in(lawyr,2009,2013)) then
+         careold=chcrbc
+         if(sepret.eq.1.and.int(extnd(49)).ne.207) then
+            nold=min(2,int(rawcare))
+            if(nold.gt.ncccr.and.extnd(73).le.0d0) then
+               cost=max(0d0,min(d(64),3000d0*nold,carelim))
+               careold=max(0d0,1-extnd(57))*(chr*cost)
+            endif
+         endif
+         capold=max(0d0,min(careold,avail))
+      endif
       if(lawyr.ne.2021) then
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      

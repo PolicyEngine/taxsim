@@ -280,7 +280,10 @@ c Taxable Income
       credit = 0.                                                               
 c Child Care Credit
       if(law.ge.1990) then
-         chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
+c KRS 141.010 and 141.067 use the December 2006 Code until 2014.
+         fedcare=c(53)
+         if(in(law,2009,2013)) fedcare=c(231)
+         chcr = min(max(0d0,c(52)+c(63)),fedcare*.2)
       endif
       if(law.le.1989) then                                                      
          if(law.ge.1984.and.law.le.1986) credit=min(d(38),1500d0)          

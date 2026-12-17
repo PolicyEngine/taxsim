@@ -8,7 +8,7 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd,prop,pagi,prlim
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in
+      logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
       common/times/zitem,ptax,txrate,h                                          
@@ -392,7 +392,8 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(taxinc.lt.chcrklim(2,law)) then
+         if(dcelc(taxinc,chcrklim(2,law),int(d(3)),
+     &            int(extnd(49)))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
             chcrkca=0d0
@@ -641,6 +642,21 @@ c  Property tax credit is a refund
       tax=taxh+taxw
       return                                                                    
       end                                                                       
+      logical function dcelc(taxinc,limit,sep,i49)
+c DC Code 47-1806.15(c)(5) excludes income above the limit.
+c The full limit does not apply to separate filers. Preserve
+c their existing test until the separate threshold is modeled.
+      implicit none
+      double precision taxinc,limit,income
+      integer sep,i49
+      income=taxinc
+c Option 49 can already have removed taxsim.for's dividend.
+      if(i49.ne.12) income=income-.001d0
+c Allow for binary error when income has multiple components.
+      dcelc=income.le.limit+4*spacing(limit)
+      if(sep.eq.2) dcelc=taxinc.lt.limit
+      end
+
       subroutine dctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -714,7 +730,7 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in
+      logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
       common/times/zitem,ptax,txrate,h                                          
@@ -863,7 +879,8 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(taxinc.lt.chcrklim(2,law)) then
+      if(dcelc(taxinc,chcrklim(2,law),int(d(3)),
+     &         int(extnd(49)))) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else
          chcrkca=0d0

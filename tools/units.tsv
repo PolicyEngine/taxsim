@@ -48,6 +48,7 @@ cttax77	07ct77.for
 detax	08de.for
 detax24	08de.for
 detax77	08de77.for
+dcelc	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -279,6 +280,7 @@ dummy	misc.for
 dy	misc.for
 ealim	misc.for
 eblf	misc.for
+eiccount	misc.for
 eiccr	misc.for
 eicmagi	misc.for
 eicunder25	misc.for
@@ -312,6 +314,7 @@ ndeplt	numlt.for
 nfedcare	numlt.for
 nfedctc	numlt.for
 numlt	numlt.for
+oldcounts	numlt.for
 out	out.for
 povertf	povertf.for
 putlin	putlin.for

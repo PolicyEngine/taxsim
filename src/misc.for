@@ -519,10 +519,16 @@ c Either spouse can qualify. Age zero means no age was supplied.
       end
 
       subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
-c remove code before eicage, move eligibility to top, return if not elig
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      call eiccount(d,law,earny,earncr,rtbs,numlt(19,d),
+     &              int(d(203)),.false.)
+      end
+
+      subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
-      logical in,age19ok,age25ok
+      logical in,old,overlim
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/ c(255)                                               
@@ -565,9 +571,7 @@ c Indicator for EIC Phase-out
       peic = 0.                                                                 
       reic = 0                                                                  
 
-      ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
-      ieic=max(0,ieic)
-      ieic=numlt(19,d)
+      ieic=nkids
       if(law.le.1990) then 
          ieic=min(ieic,1)
       elseif(law.le.2008) then 
@@ -579,13 +583,18 @@ c Indicator for EIC Phase-out
 c Modified AGI for the phase-out (32(c)(5)); Minnesota's working
 c family credit uses the same measure for 1998-2001.
       modagi = eicmagi(d,law)
+c The alternate 2009 calculation uses actual dollars at both
+c thresholds. Option 49 can already have removed the dividend.
+      offset=0d0
+      if(old.and.int(extnd(49)).ne.12) offset=.001d0
+      modagi=modagi-offset
 
 c EITC parameters     
 c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
-      nelig=min(3d0,d(203))
+      nelig=min(3,nrate)
       if(depvars) nelig=ieic
       rtbs = rtbase(law,nelig)
       rtlw = rtless(law,nelig)
@@ -640,9 +649,14 @@ c #161).
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
-c Compare cents so the .001 added to dividends in taxsim.for
-c does not push income at the inclusive 32(i) limit over it.
-      if(anint(disqy*100d0).gt.dylim*100d0) then
+c Preserve the regular federal calculation's cents convention.
+      if(old) then
+c Allow for binary addition of the four investment components.
+         overlim=disqy-offset.gt.dylim+4*spacing(dylim)
+      else
+         overlim=anint(disqy*100d0).gt.dylim*100d0
+      endif
+      if(overlim) then
           inelig=1
           dyeic=1
       else

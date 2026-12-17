@@ -132,3 +132,20 @@ c 1988. Only the 2009 and later counts test relative age.
          ndepcare=nfedcare(d)
       endif
       end
+
+      subroutine oldcounts(d,c,lawyr)
+c Federal credits under the earlier Code need the same three
+c age tests as taxsim.for and numlt, before the relative-age
+c restriction. For counts alone both credits already agree.
+      implicit none
+      double precision d(255),c(255)
+      integer lawyr,ndepcare,ndeplt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(.not.agevars) return
+      c(233)=ndepcare(d)
+      if(lawyr.eq.2009) then
+         c(234)=ndeplt(19,d)
+         c(235)=count(d(243:252).gt.0d0.and.d(243:252).le.18d0)
+      endif
+      end

@@ -1172,7 +1172,10 @@ c general cases
          chcr=0d0
       elseif(in(law,1976,1997)) then
          chcr=max(0d0,.1d0*c(53))
-      elseif(law.ge.1998) then 
+c Act 787 of 2011 sections 33 and 36 update section 21 in 2011.
+      elseif(in(law,2009,2010)) then
+         chcr=.2d0*c(231)
+      elseif(law.ge.1998) then
          chcr=max(0d0,.2d0*c(53))
       endif
 c special cases

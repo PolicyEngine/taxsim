@@ -5,9 +5,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age10,pwages,swages,ssem
 2,2022,40,1,17,0,1,18,0,0,0,20000,0,0,0,0,0,2,0,0
 # 3 RI eligibility year (option 27). Ages 17 and 18 count, 19 does not. $500.
 3,2021,40,1,17,0,3,17,18,19,0,60000,0,0,0,0,0,2,27,1
-# 4 AZ under 17. $100 dependent credit plus $250 families rebate.
+# 4 AZ 2019 Laws ch. 273 §§27,36 (from 2019) gives $100 under 17. 2023 ch. 147 §3 adds $250.
 4,2023,3,1,16,0,1,16,0,0,0,60000,0,0,0,0,0,2,0,0
-# 5 AZ under 17. $100 dependent credit in the later routine.
+# 5 AZ 2019 Laws ch. 273 §§27,36 (from 2019) gives $100 under 17 in 2025.
 5,2025,3,1,16,0,1,16,0,0,0,60000,0,0,0,0,0,2,0,0
 # 6 CT pays $250 for a claimed dependent aged 18.
 6,2022,7,1,17,0,1,18,0,0,0,60000,0,0,0,0,0,2,0,0
@@ -25,13 +25,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age10,pwages,swages,ssem
 12,2025,15,1,17,0,1,18,0,0,0,60000,0,0,0,0,0,2,0,0
 # 13 ME dependent under six. The 2025 exemption credit doubles to $610.
 13,2025,20,1,5,0,1,5,0,0,0,60000,0,0,0,0,0,2,0,0
-# 14 MA dependent under 12. Keep the $3,600 deduction.
+# 14 MA 2020 Form 1 instructions p. 11, line 13. One dependent under 12 gives $3,600.
 14,2020,22,1,11,0,1,11,0,0,0,60000,0,0,0,0,0,2,0,0
-# 15 MA dependent under 12. Keep the $180 household credit.
+# 15 MA 2021 Acts ch. 24 §§29,141 (from 2021). $180 household credit under 12.
 15,2021,22,1,11,0,1,11,0,0,0,60000,0,0,0,0,0,2,0,0
-# 16 MA dependent under 12. Keep the $180 household credit in 2022.
+# 16 MA 2021 Acts ch. 24 §§29,141 (from 2021). $180 household credit under 12 in 2022.
 16,2022,22,1,11,0,1,11,0,0,0,60000,0,0,0,0,0,2,0,0
-# 17 MA age 12. The child and family credit is $440.
+# 17 MA 2023 Acts ch. 50 §§21–22,45 (from 2024). $440 for a dependent aged 12.
 17,2025,22,1,12,0,1,12,0,0,0,60000,0,0,0,0,0,2,0,0
 # 18 NE option 30. $2,000 parent credit, no federal-based care credit or EITC.
 18,2025,28,1,5,0,1,5,0,0,0,10000,0,0,0,0,1000,2,30,1
@@ -53,11 +53,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age10,pwages,swages,ssem
 26,2021,41,1,5,0,1,5,0,0,0,60000,0,0,0,0,0,2,0,0
 # 27 SC dependent under six. Extra $4,930 deduction in 2025.
 27,2025,41,1,5,0,1,5,0,0,0,60000,0,0,0,0,0,2,0,0
-# 28 MA 2021 care under the 2005 Code. $240 exceeds the $180 household credit.
+# 28 MA 2021 Acts ch. 24 §§29,141 and 2005 ch. 163 §3. $240 care under the 2005 Code beats $180.
 28,2021,22,1,11,0,1,11,0,0,0,60000,0,0,0,0,2400,2,0,0
-# 29 MA 2022 care follows the new Code. $0 care, $180 household credit.
+# 29 MA 2022 Acts ch. 126 §§30,189 adopts the 2022 Code. $0 care, $180 under 2021 ch. 24 §29.
 29,2022,22,1,11,0,1,11,0,0,0,60000,0,0,0,0,2400,2,0,0
-# 30 MA 2021 joint care. Spouse earns $300 less $100 loss. Credit $200.
+# 30 MA 2021 Acts ch. 24 §§29,141 and IRC §21(d). Spouse earns $300 less $100 loss. Credit $200.
 30,2021,22,2,11,10,1,11,0,0,0,60000,300,-100,0,0,2400,2,0,0
 # 31 RI three-child cap includes sparse age columns. Four eligible dependents, $750.
 31,2022,40,1,17,0,4,17,18,18,17,60000,0,0,0,0,0,2,0,0

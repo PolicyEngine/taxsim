@@ -513,14 +513,29 @@ c child care credit is refundable for 1990+
       else if(law.ge.1993.and.law.le.2005) then                                 
         chcr = c(176)*tablki(chcr93,6,posagi,d)                         
       else if(in(law,2006,2020)) then                                                 
-        chcr = c(176)*tablki(chcr06,7,posagi,d)                         
+c Iowa Code 422.3(5), 422.12B-C. 2011 Acts ch. 41 section 6
+c updates the January 2008 Code only from tax year 2010.
+c Select by eligible people even below the expense limit.
+        if(law.eq.2009.and.min(2d0,c(233)).gt.nfedcare(d)) then
+           if(int(extnd(49)).ne.12) posagi=max(0d0,agi-.001d0)
+c Section 422.12C uses fixed percentages, including the
+c lower endpoint. Allow for binary error in the AGI sum.
+           posagi=posagi+4*spacing(posagi)
+           chcr=c(230)*tablk(chcr06,7,posagi,d)
+        else
+           chcr=c(176)*tablki(chcr06,7,posagi,d)
+        endif
       else if(law.ge.2021) then                                                 
         chcr = c(176)*tablki(chcr21,7,posagi,d)                         
       endif
 c Earned Income Credit started in 1990                                          
       earncr = 0.                                                               
       earned = c(37)                                                       
-      if(c(2).lt.eicr(law,1)) earncr = eicr(law,2)*c(59)
+      if(law.eq.2009) then
+         earncr=eicr(law,2)*c(232)
+      elseif(c(2).lt.eicr(law,1)) then
+         earncr=eicr(law,2)*c(59)
+      endif
 c worksheet if additional calculation required                                  
       if(law.eq.2009.and.mst.eq.2.and.earncr.gt.0) then                         
 c       write(*,*)'never',law,mst,earncr

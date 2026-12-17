@@ -5,6 +5,8 @@ c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),aif(1977:last)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -609,9 +611,18 @@ c c(176) = total amount of the federal cccr before avail
         if(fagi.gt.40000.and.fagi.le.70000.) chcr = .53*c(176)             
         if(fagi.gt.70000.and.fagi.le.100000.) chcr = .42*c(176)            
       else if(law.ge.2003.and.law.le.2020) then                                                 
-        if(fagi.le.40000.) chcr = .50*c(176)                               
-        if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*c(176)             
-        if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*c(176)
+c R&TC 17024.5, 17052.6. January 2005 Code through 2009.
+        fedcare=c(176)
+c Select by eligible people even below the expense limit.
+        if(law.eq.2009.and.min(2d0,c(233)).gt.nfedcare(d)) then
+           fedcare=c(230)
+           if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+c Inclusive cutoffs. Allow for binary error in the AGI sum.
+           fagi=fagi-4*spacing(fagi)
+        endif
+        if(fagi.le.40000.) chcr = .50*fedcare
+        if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*fedcare
+        if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*fedcare
       else if(law.ge.2021) then 
          ncccr = min(2,numlt(13,d))
          chmax=min(3000.d0*ncccr,6000.d0)

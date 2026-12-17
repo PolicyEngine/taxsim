@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,idtl,opt1,opt1v
+# RI Social Security worksheet lines 5 and 9. Neither filer shows
+# full retirement age, so all $17,000 of taxable benefits remain.
+11,2024,40,2,0,64.5,50000,0,20000,2,30,1
+12,2022,40,2,0,64.5,50000,0,20000,2,30,1
+13,2023,40,2,0,64.5,50000,0,20000,2,30,1
+14,2025,40,2,0,64.5,50000,0,20000,2,30,1
+# A spouse who receives all the benefits and has reached full
+# retirement age can subtract the taxable benefits.
+15,2024,40,2,0,70,50000,0,20000,2,30,1

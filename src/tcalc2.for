@@ -11,7 +11,7 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical fixed,settled,schr,in
+      logical fixed,settled,schr,meschedr
       d(50)=0.
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
@@ -24,14 +24,16 @@ c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Use the same income for the Maine
 c cap. Then restore federal results with the ordinary inputs.
-      schr=d(6).eq.20.and.in(lawst,1989,2015).and.d(9).gt.0
+      schr=meschedr(d,lawst)
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
         if(schr) then
            clean=d
            clean(12)=d(12)-.001d0
 c The CSV treats dividends as qualified, including mtr=12.
+c When option 49 omits dividends, omit their qualified part too.
            clean(176)=clean(12)
+           if(int(extnd(49)).eq.12) clean(176)=0d0
            call fedpass(clean,lawyr,.true.)
         else
            call nlaw(d,lawyr)

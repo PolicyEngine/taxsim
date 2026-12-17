@@ -17,7 +17,7 @@ c guessed xmp,child,xitd,pended
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
       dimension tab88(2,4),eicr(2000:last)
       dimension tab(2,8),xitmax(2013:2021),tab77(2,8)
-      double precision meitem,medepcredit,mecents,meseround
+      double precision meitem,medepcredit,mecents
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax                   
       dimension ptfcp(2014:last),ptfcb(2014:last)
@@ -139,9 +139,6 @@ c for taxpayer and his spouse; 2014+ up to $10000
          agi=agi-y5s-y5t
       endif                                             
       agi=mecents(agi)
-      seround=0d0
-      if(in(law,1989,2015).and.extnd(87).eq.0d0)
-     &   seround=meseround(d,c)
 
 c Standard Deductions and Exemptions                                            
       if(law.le.1982) then                                                      
@@ -162,7 +159,7 @@ c Standard Deductions and Exemptions
 c in 1988 only, the standard deduction is a credit                              
       stded=0.                                                                
       else
-         call mestandard(d,c,law,mst,sep,stded,seround)
+         call mestandard(d,c,law,mst,sep,stded)
       endif
 c  no income taxes from ANY jurisdiction are allowed as itemized deds           
 c  eventually decided not to subtract d(55)                                  
@@ -240,7 +237,9 @@ c Keep federal exemptions and AGI, including option adjustments.
       endif                                                                     
 
       if(law.ge.2016) call mephase(law,mst,sep,agi,deduc,exemp)
-      amount=mecents(agi+seround-deduc)
+c Both federal AGI and dependent earnings already include the
+c SE deduction. Keep its full precision in the tax and the cap.
+      amount=mecents(agi-deduc)
       taxinc=max(0d0,amount-exemp)
 c before 1978, heads of household are taxed at the single rate                  
       if(law.ge.1977.and.law.le.1987) then                                      
@@ -546,9 +545,19 @@ c away actual fractions from SE tax or the deduction phase-outs.
       if(abs(x-penny).le.4d0*spacing(x)) mecents=penny
       end
 
+c Identify the federal pass used for Maine, even if the allowed
+c credit is zero. Use the state year, including option 79.
+      logical function meschedr(d,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      dimension d(255)
+      meschedr=d(6).eq.20.and.in(law,1989,2015).and.d(9).gt.0
+      end
+
       subroutine metax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       double precision mecents
+      logical meschedr
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -556,7 +565,10 @@ c statax passes private copies. Remove taxsim's dividend increment
 c once, before any Maine worksheet. c(4) reflects the federal
 c dividend exclusion and option 49. In 1981 divexc reverses the
 c federal exclusion before applying Maine's own.
-      offset=min(.001d0,max(0d0,c(4)))
+c tcalc2 already removed the increment on the Schedule R pass.
+c Any remaining dividend there is real, including an mtr step.
+      offset=0d0
+      if(.not.meschedr(d,law)) offset=min(.001d0,max(0d0,c(4)))
       c(2)=mecents(c(2)-offset)
       if(law.eq.1981) then
          c(4)=c(4)-offset
@@ -684,7 +696,7 @@ c AGI
       agi=mecents(fagi-c(79)-d(22)-penex)
 
 c Maine may use its standard amount even on a federal itemizer.
-      call mestandard(d,c,law,mst,sep,stded,0d0)
+      call mestandard(d,c,law,mst,sep,stded)
       xitded=0d0
       if(int(c(26)).eq.1.and.c(30).gt.0d0) then
          xitded=meitem(d,c,xitmax(law),int(extnd(49)))
@@ -852,29 +864,9 @@ c 2025 worksheet lines 1-10. Children under six count twice.
       endif
       end
 
-c Before the Maine phase-out, net fixed amounts to cents. Keep
-c fractions from the federal limits, including the reduction
-c in SE tax as wages displace SE earnings at the payroll cap.
-c Ask sstax for the fixed (zero-wage) part for rounding only.
-c The actual federal deduction stays in c(2) and c(37).
-      double precision function meseround(d,c)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255),trial(255),pay(255)
-      meseround=0d0
-      year=d(101)
-      if(year.lt.1990.or.all(c(219:220).lt.400d0)) return
-      trial=d
-      trial(11)=0d0
-      trial(85:86)=0d0
-      call sstax(trial,pay,int(year))
-      fixed=.5d0*pay(175)
-      if(year.eq.2011.or.year.eq.2012) fixed=pay(214)
-      meseround=fixed-anint(fixed*100d0)/100d0
-      end
-
 c Maine standard deduction before phase-out, 1989-2025.
 c Use the state law year in both federal deduction trials.
-      subroutine mestandard(d,c,law,mst,sep,stded,seround)
+      subroutine mestandard(d,c,law,mst,sep,stded)
       implicit double precision(a-h,o-z)
       integer sep
       logical in
@@ -926,7 +918,6 @@ c floor. In that case keep the signed Maine worksheet instead.
                   earned=earned-.5d0*c(175)
                endif
             endif
-            earned=earned+seround
             if(in(law,1998,2005)) earned=earned+250d0
             if(in(law,2006,2012)) earned=earned+300d0
             if(in(law,2013,2021)) earned=earned+350d0

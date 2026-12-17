@@ -663,25 +663,34 @@ c Section 37 from 1976. All Social Security is nontaxable.
       exagi=0.                                                                  
       eldlim = 0.
       eldrate = 0.
+c Schedule RP and former section 37 share an earnings test.
+      if(lawyr.eq.1976.and.ispuf) then
+        pension = max(0.d0,d(20)+d(72))
+        cut = 0.
+        cutrate = 0.
+        if(d(205).lt.62) then
+          cut = max(0.d0,earned-900.d0)
+          if(earned.ge.900) cutrate = 15.d0
+        else if(d(205).lt.72) then
+          cut = max(0.d0,.5d0*(earned-1200),earned-1450)
+          if(earned.ge.1200) cutrate = 7.5d0
+          if(earned.ge.1700) cutrate = 15.d0
+        endif
+      endif
 c Spouses filing separately lived together during the year.
-c Only the 1976 election of former section 37 (PL 95-30,
-c sec. 403) permits a reported retirement income credit.
+c A reported credit implies the 1976 election of former section
+c 37 (PL 95-30 sec. 403), earnings history and qualifying income.
       if(lawyr.eq.1976.and.sepret.eq.2) then
         elder = 0.
         if(ispuf.and.d(32).gt.0) then
-c The reported credit establishes the election, earnings
-c history and qualifying retirement income. Schedule R
-c limits the base to $1,524 less exempt benefits and earnings.
-          cut = 0.
-          if(d(205).lt.62) then
-            cut = max(0.d0,earned-900.d0)
-            if(earned.ge.900) eldrate = 15.d0
-          else if(d(205).lt.72) then
-            cut = max(0.d0,.5d0*(earned-1200),earned-1450)
-            if(earned.ge.1200) eldrate = 7.5d0
-            if(earned.ge.1700) eldrate = 15.d0
+          rpbase = max(0.d0,1524.d0-d(91)-cut)
+          eldrate = cutrate
+c Before age 65 only public retirement income qualifies.
+          if(d(9).eq.0.and.pension.lt.rpbase) then
+            rpbase = pension
+            eldrate = 0.
           endif
-          eldlim = .15d0*max(0.d0,1524.d0-d(91)-cut)
+          eldlim = .15d0*rpbase
           elder = min(eldlim,d(32))
         endif
       else if(lawyr.eq.1976) then
@@ -696,7 +705,6 @@ c limits the base to $1,524 less exempt benefits and earnings.
 c Schedule RP lines 1-6 limit a public retiree's credit by
 c taxable pension and earnings. The reported amount identifies
 c qualifying pensions and the spouses' allocation on joint returns.
-          pension = max(0.d0,d(20)+d(72))
           if(mstat.eq.2.and.d(9).lt.2) then
             rpbase = min(3750.d0,pension)
             if(d(9).eq.1.and.pension.gt.0) rpbase = 3750.d0
@@ -705,17 +713,8 @@ c qualifying pensions and the spouses' allocation on joint returns.
               eldrate = 0.
             endif
           else if(d(9).eq.0) then
-            rpbase = 2500.d0
-            eldrate = 0.
-            if(d(205).lt.62) then
-              cut = max(0.d0,earned-900.d0)
-              if(earned.ge.900) eldrate = 15.d0
-            else
-              cut = max(0.d0,.5d0*(earned-1200),earned-1450)
-              if(earned.ge.1200) eldrate = 7.5d0
-              if(earned.ge.1700) eldrate = 15.d0
-            endif
-            rpbase = max(0.d0,rpbase-d(91)-cut)
+            rpbase = max(0.d0,2500.d0-d(91)-cut)
+            eldrate = cutrate
             if(pension.lt.rpbase) eldrate = 0.
             eldlim = .15d0*min(pension,rpbase)
           endif

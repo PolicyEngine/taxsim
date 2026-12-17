@@ -11,3 +11,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v
 6,2023,50,1,40,0,0,30000,2,30,1
 7,2023,50,6,40,0,0,60000,2,30,1
 8,2022,50,6,40,0,0,30000,2,30,1
+# 2023 Form 1 instructions, pp. 36 and 40 (PDF): deduction 8,916,
+# taxable 14,384, tax 549. The continuous base 14,334.89 is in
+# the second separate bracket (4.4% less $82.89), tax 547.85.
+9,2023,50,6,40,0,0,24000,2,30,1

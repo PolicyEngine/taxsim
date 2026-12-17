@@ -58,13 +58,16 @@ c Compare cents to remove the .001 added to dividends.
 
 c Tax-General 10-704 (2018 Chs. 611 and 612) waives only the
 c minimum age for workers without a qualifying child.
-      double precision function eicmd19(d,c,law,earned)
+      double precision function eicmd19(d,c,law,earned,ecents)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical eicunder25
+      double precision mdbump
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
-      if(anint(c(179)*100d0).gt.dy(law)*100d0) return
+c Use the federal investment total, net of the dividend bump.
+      prop=centmd(c(179)-mdbump(),propscale(d,c,.true.))
+      if(prop.gt.dy(law)) return
       nkids=min(3,numlt(19,d))
       if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
       call eicage(law,d,eicf)
@@ -81,18 +84,32 @@ c years. Pub. 596 (2020 p. 2, 2022 p. 2), Table 1.
          if(law.eq.2020) ceiling=50954d0
          if(law.eq.2022) ceiling=53057d0
       endif
-      if(earned.lt.1d0.or.earned.ge.ceiling) return
+      if(ecents.lt.1d0.or.ecents.ge.ceiling) return
       if(fagimd(d,c,law).ge.ceiling) return
-c Keep the federal result unless the age waiver or alimony
-c requires a Maryland-only calculation.
+c At the investment limit the federal test can zero c(59) due
+c to the extra .001. Use the Maryland calculation in that case
+c too, as for the age waiver and alimony.
+      earnings=earned
       if(eicf.ne.0d0.and.d(21).eq.0d0) then
          eicmd19=c(59)
-      else
-         higher=max(c(2),earned)
-         phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
-         eicmd19=max(0d0,min(rtbase(law,nkids)*earned,
-     &                       crmax(law,nkids,m)-phaseout))
+         if(c(59).gt.0d0.or.prop.lt.dy(law)) return
+c Retain the federal earnings exclusions (including option 49).
+         earnings=c(37)
       endif
+      higher=max(c(2),earnings)
+      phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
+      eicmd19=max(0d0,min(rtbase(law,nkids)*earnings,
+     &                    crmax(law,nkids,m)-phaseout))
+      end
+
+c Option 49 can remove the dividend increment from both federal
+c AGI and EIC investment income. Excluding its copy (176) cannot.
+      double precision function mdbump()
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      mdbump=.001d0
+      if(int(extnd(49)).eq.12) mdbump=0d0
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
@@ -101,11 +118,9 @@ c Federal AGI without the .001 that taxsim.for adds to dividends.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c nlaw zeros the selected input for the federal calculation only.
-c Excluding d(12) removes the dividend increment from AGI too.
+      double precision mdbump
       i49=int(extnd(49))
-      bump=.001d0
-      if(i49.eq.12) bump=0d0
+      bump=mdbump()
       agimd=c(2)-bump
       ssa=c(84)
       if(ssa.eq.0d0) return
@@ -120,7 +135,12 @@ c law87 saves the excess over the (possibly indexed) base in
 c c(218), including 2020 UI before the later AGI adjustments.
 c law24 uses that slot for gains. Its base is c(203) and c(2)
 c includes c(79). Both routines store benefits after 49 in c(84).
-      if(d(101).le.2023d0) then
+c Before 1994 law87 has only the 50% band and no c(218).
+      if(d(101).lt.1994d0) then
+         over=max(0d0,agimd-c(79)+.5d0*ssa-c(203))
+         agimd=agimd-c(79)+.5d0*min(over,ssa)
+         return
+      elseif(d(101).le.2023d0) then
          over=max(0d0,c(218)-bump)
       else
          over=max(0d0,agimd-c(79)+.5d0*ssa-c(203))
@@ -130,15 +150,93 @@ c includes c(79). Both routines store benefits after 49 in c(84).
       agimd=agimd-c(79)+min(.85d0*ssa,taxable)
       end
 
-c Round once to cents, half up, only for income limits. At a
-c $350,000.005 tie, double-precision AGI can fall two spacings
-c (1.49d-8 cents) short; 1d-6 cents covers that and stays far
-c under the tenth of a cent between cent inputs. 64-bit cents.
+c Absolute scale for the rounding error only. nlaw has restored
+c the option 49 slot. Option 89 has already remapped the inputs.
+c Keep the two capital gains separate even if their sum is small.
+      double precision function propscale(d,c,eic)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical eic
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer, parameter :: gains(*)=(/18,68,70/)
+      iomit=int(extnd(49))
+      propscale=0d0
+      if(iomit.ne.12) propscale=abs(d(12))
+      if(iomit.ne.14) propscale=propscale+abs(d(14))
+c The loss cap replaces the net gain in AGI. EIC investment
+c income omits losses on both Schedule D and Schedule E.
+      if(c(5).lt.c(6)) then
+         if(.not.eic) propscale=propscale+abs(c(6))
+      elseif(.not.eic.or.c(6).gt.0d0) then
+         do j=1,size(gains)
+            i=gains(j)
+            if(i.ne.iomit) propscale=propscale+abs(d(i))
+         enddo
+      endif
+      if(eic.and.c(8).le.0d0) return
+c Schedule E is supplied as a total under option 86.
+      if(extnd(86).gt.0d0) then
+         propscale=propscale+abs(c(8))
+      else
+         do i=73,79
+            if(i.ne.iomit) propscale=propscale+abs(d(i))
+         enddo
+         if(iomit.ne.213) propscale=propscale+abs(d(213))
+      endif
+      end
+
+c Wages and self-employment combine two filers before nlaw.
+      double precision function earnscale(d,iomit)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      earnscale=0d0
+      if(iomit.ne.11) earnscale=abs(d(85))+abs(d(86))
+      if(iomit.ne.17) earnscale=earnscale+abs(d(17)-d(216))
+     &                         +abs(d(216))
+      do i=211,215
+         if(i.ne.213.and.i.ne.iomit) earnscale=earnscale+abs(d(i))
+      enddo
+      end
+
+c Add the remaining income terms, adjustments and section 86
+c operands. No amount for the return is computed from this sum.
+      double precision function agiscale(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer, parameter :: fields(*)=(/19,20,21,22,23,24,72,82,224/)
+      iomit=int(extnd(49))
+      agiscale=propscale(d,c,.false.)+earnscale(d,iomit)+abs(c(17))
+      do j=1,size(fields)
+         i=fields(j)
+         if(i.ne.iomit) agiscale=agiscale+abs(d(i))
+      enddo
+c Skip the section 86 calculation when agimd takes the override.
+      mst=int(d(2))
+      if(iomit.eq.2) mst=0
+      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) then
+         agiscale=agiscale+abs(c(79))
+         return
+      endif
+      if(c(84).gt.0d0) agiscale=agiscale+c(84)+abs(c(79))
+     &                        +abs(c(203))
+      end
+
+c Round to cents only for worksheet limits. The largest measured
+c error in 100*x was 2.10 epsilon times 100*scale. Use 64-bit
+c cents to allow large gains. See doc/md-worksheets.md.
+      double precision function centmd(x,scale)
+      implicit double precision(a-h,o-z)
+      tol=3d0*epsilon(1d0)*100d0*scale
+      centmd=floor(100d0*x+.5d0+tol,kind=8)/100d0
+      end
+
       double precision function fagimd(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision, parameter :: tol=1d-6
-      fagimd=floor(100d0*agimd(d,c)+.5d0+tol,kind=8)/100d0
+      fagimd=centmd(agimd(d,c),agiscale(d,c))
       end
 
 c Steps of federal AGI above start. Option 88 counts part of a step
@@ -182,7 +280,11 @@ c Include signed SE income less half the SE tax. Taxable alimony
 c stays in AGI but is excluded from earnings for both credits.
       business=d(17)+d(211)+d(214)+d(212)+d(215)
       earned=max(0d0,d(11)+business-.5d0*c(175))
-      base=eicmd19(d,c,law,earned)
+c Both worksheets use the same earnings test. Capital gains do
+c not contribute to the error in earnings.
+      scale=earnscale(d,0)+.5d0*abs(c(175))
+      ecents=centmd(earned,scale)
+      base=eicmd19(d,c,law,earned,ecents)
 c 2021 Ch. 40 restricts 18A.1 to individuals without a qualifying
 c child. Joint filers use 18A and 21A even in 2020.
       if(law.ge.2020.and.d(2).ne.2d0.and.numlt(19,d).eq.0) then
@@ -204,7 +306,7 @@ c Maryland subtractions. No EIC investment or age test here.
       if(d(105).gt.0d0.or.taxbc.le.eicno) return
 c Both tests allow equality, in cents. SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
-      if(max(fagimd(d,c,law),dnint(100d0*earned)/100d0).le.guideline)
+      if(max(fagimd(d,c,law),ecents).le.guideline)
      &   ptcr=min(.05d0*earned,taxbc-eicno)
       end
 
@@ -230,6 +332,7 @@ c no source for 2024 stdm,pex just guessed
       integer sep                                                               
       common/uisplitc/uisplit
       logical in,uisplit
+      double precision mdbump
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
 
@@ -336,7 +439,7 @@ c from pension exclusion computation worksheet
       phas92 = 100000.d0/sep                                                    
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+     & phas92 = anint(aif13(law)*25000d0*filing(mst,10.,12.,11.,6.))
 c     AGI                                                                       
 
 c Taxable refunds                                                               
@@ -417,8 +520,9 @@ c two-income married couple subtraction
         endif                                                                   
         if(law.ge.1992.and.agih*agiw.gt.0) then                                 
          if(law.le.1994)then                                                    
-           if(fagi.le.150000.) twoear = 1200.                              
-           if(fagi.gt.150000.) twoear = 1000.                              
+c 1992 First Special Session ch. 2 and 1993 ch. 256.
+           twoear=1200d0
+           if(fagimd(d,c,law).gt.150000d0) twoear=1000d0
            twoear = min(twoear,min(twoh,twow))                                  
          else if(law.ge.1995) then                                              
            twoear = 1200.                                                       
@@ -474,8 +578,12 @@ c Itemized Deductions
          xitded = max(c(30)-d(50),c(3))                             
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
-         if(agi.gt.phas92.and.c(30).gt.0)                                  
-     &  xitded=max(0.d0,c(24)-d(50)*c(24)/c(30))              
+c Use Maryland AGI net of benefits. Undo the option 30 adjustment
+c and the dividend increment for this comparison only.
+         scale=agiscale(d,c)+abs(c(2)-agi)
+         testagi=centmd(agi+mrh*16d-4-mdbump(),scale)
+         if(testagi.gt.phas92.and.c(30).gt.0)
+     &      xitded=max(0.d0,c(24)-d(50)*c(24)/c(30))
       else if(law.ge.2018) then 
          if(c(26).gt.0d0.and.c(30).gt.0d0) then
             cap=10000.d0
@@ -503,7 +611,11 @@ c Exemptions amount
       elseif(law.ge.1990.and.law.le.2007) then                                                       
         exemp = blage+nexmp*xmp(law)                               
       elseif(law.ge.2008.and.law.le.2011) then 
-        exemp=nexmp*tablki(xmp08(1,1,i),7,fagi,d)+blage
+c The earlier chart has the same inclusive upper limits. Keep
+c the original interpolated argument outside worksheet mode.
+        y=fagi
+        if(int(extnd(88)).ne.0) y=fagimd(d,c,law)-.005d0
+        exemp=nexmp*tablki(xmp08(1,1,i),7,y,d)+blage
       elseif(law.ge.2012) then
         do ii=243,252
            if(d(ii).ge.65.d0) nexmp=nexmp+1

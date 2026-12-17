@@ -270,9 +270,10 @@ c 2025 propterty tax credit - Table 1, table A, table B
 
       logical oldt,olds,in
       dimension ptaba(2,8)
+c Table 1 includes $18,000 in the last 6.5 percent band.
       data ptaba/
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
-     &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
+     &11000,.055d0, 14000,.06d0, 18000,.065d0, 1d20,.065d0/
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -397,19 +398,21 @@ c Real Property Tax Credit IT-214
       fagi=c(2)
       pcred=0
       if(law.le.2024) then 
-c IT-214 line 16 (household gross income) sets eligibility, the
-c Table 1 rate (line 17) and the line 32 limit
-         hy=max(0d0,c(2)+d(91)-c(79)+d(41))
-         if(hy.le.18000.d0) then
+c IT-214 lines 9, 11 and 14 are separate whole-dollar entries.
+c Exclude the dividend offset from FAGI. Line 16 sets eligibility,
+c the Table 1 rate and the line 32 credit limit.
+         hy214=max(0d0,anint(fagi-.001d0)+anint(d(91)-c(79))
+     &                 +anint(d(41)))
+         if(hy214.le.18000d0) then
             loc=1+min(1,int(d(9)))
-            pmax=tablki(ptaxa(1,1,loc),19,hy,d)
+            pmax=tablki(ptaxa(1,1,loc),19,hy214,d)
             if(law.ge.2022.and.d(160).lt.12*450) then 
                ptaxrnt=.25*d(160)
             else
                ptaxrnt=0
             endif
             ptax=d(51)+ptaxrnt
-            x29=max(0d0,hy*tablki(ptaba,8,hy,d))
+            x29=max(0d0,hy214*tablki(ptaba,8,hy214,d))
             pcred = .5*max(0.0d0,ptax-x29)
             pcred=min(pcred,pmax)
          else

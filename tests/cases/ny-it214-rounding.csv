@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pensions,gssi,transfers,rentpaid,idtl,opt1,opt1v
+# IT-214 lines 16–18 include $18,000 at 6.5%. Only the last
+# of the first three households exceeds the limit after rounding.
+1,2024,33,1,70,17000,1000,0,5200,2,30,1
+11,2023,33,1,70,17000.49,1000,0,5200,2,30,1
+12,2022,33,1,70,17000.50,1000,0,5200,2,30,1
+# Lines 9, 11 and 14 each round down. Countable emergency aid
+# and benefits bring line 16 to $16,000 and the cap to $120.
+3,2024,33,1,70,15200.40,400.40,400.40,5200,2,30,1
+13,2023,33,1,70,15200.40,400.40,400.40,5200,2,30,1
+14,2022,33,1,70,15200.40,400.40,400.40,5200,2,30,1
+# The penny probe stays within the same whole-dollar limit.
+15,2024,33,1,70,17000,1000,0,5200,2,88,1

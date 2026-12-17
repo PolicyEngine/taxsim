@@ -660,7 +660,39 @@ c Through 2009 the subtraction excludes elected sales tax.
          else
             base=c(30)-sttax
             if(law.ge.2010) call nysalt(d,c,base,sttax)
-            if(c(30).gt.0d0) base=base*c(24)/c(30)
+c Federal itemized deductions worksheet, line 3. Medical costs,
+c investment interest, casualty and gambling losses are protected.
+            if(c(34).gt.0d0.and.(law.le.2009.or.law.ge.2013)) then
+               iomit=int(extnd(49))
+               subject=c(30)-c(20)
+               if(iomit.ne.53) subject=subject-d(53)
+               if(iomit.ne.57) subject=subject-d(57)
+               if(iomit.ne.168) subject=subject-d(168)
+               if(iomit.ne.61) then
+                  floor=.1*max(0d0,c(2))
+                  casu=max(0d0,d(61)-100d0-floor)
+                  if(d(101).eq.2009)
+     &               casu=max(0d0,d(61)-max(500d0,floor))
+                  subject=subject-casu
+               endif
+c In 1991-96 the subtraction adjustment limitation worksheet
+c applies the federal reduction to other subject expenses first.
+               if(law.le.1996) then
+                  adj=max(0d0,c(34)-.8d0*(subject-sttax))
+               else
+c Worksheet 2 allocates the federal reduction to the taxes in
+c proportion to their share of line 3.
+                  share=0d0
+                  if(subject.gt.0d0) share=c(34)/subject
+                  if(int(extnd(88)).eq.1)
+     &               share=anint(10000d0*share)/10000d0
+                  adj=sttax*share
+               endif
+               base=c(24)-sttax+min(sttax,adj)
+            else if(c(30).gt.0d0.and.c(24).ne.c(30)) then
+c A separate cap on federal deductions can apply without Pease.
+               base=base*c(24)/c(30)
+            endif
             xitded=max(0d0,base)
          endif
       endif

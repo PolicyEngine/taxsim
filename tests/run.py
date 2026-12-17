@@ -276,10 +276,36 @@ def check_elderly_thresholds(exe):
                             batch.append(f"{len(batch)},{year},40,{fields},2")
                             expected.append((agi, credit))
 
+        # $1,000 UI at the start of inclusion and, with two
+        # earners, where the entire benefit becomes taxable.
+        for step in (-1, 0, 1):
+            if year >= 1979:
+                wages = (19000 if year < 1982 else 11000) + step
+                agi = wages + max(0, step / 2)
+                limit = 2500 if year < 1984 else 5000
+                batch.append(f"{len(batch)},{year},40,1,65,0,{wages},0,0,1000,2")
+                expected.append((agi, .15 * max(0, limit - (agi - 7500) / 2)))
+            if year < 1982:
+                continue
+            pct = .05 if year == 1982 else .10
+            wages = 8000 + step
+            agi = wages * (1 - pct) + 11000 + 1000 + min(0, step / 2)
+            batch.append(f"{len(batch)},{year},40,2,65,40,{wages},11000,0,1000,2")
+            expected.append((agi, .15 * max(0, limit - (agi - 10000) / 2)))
+            for age, spouse in ((65, 40), (40, 65), (65, 65)):
+                amount = limit * (1.5 if age == spouse else 1)
+                for threshold in (10000, 10000 + 2 * amount):
+                    secondary = threshold - 3000 * (1 - pct)
+                    agi = threshold + step * (1 - pct)
+                    batch.append(f"{len(batch)},{year},40,2,{age},{spouse},"
+                                 f"{3000 + step},{secondary},0,0,2")
+                    expected.append((agi, .15 * max(0, amount - max(0, agi - 10000) / 2)))
+
     for i, row in enumerate(run_csv(exe, "\n".join(batch) + "\n").values(), 1):
         agi, credit = expected[i - 1]
         tax = max(0, number(row["v19"]) - number(row["v21"]) - credit)
-        if (number(row["v10"]) != agi or abs(number(row["fiitax"]) - tax) > .0101 or
+        if (abs(number(row["v10"]) - agi) > .0051 or
+                abs(number(row["fiitax"]) - tax) > .0101 or
                 abs(number(row["srate"]) - number(row["v41"])) > .0101):
             raise ValueError(f"Expected AGI {agi}, tax {tax} and matching RI rates "
                              f"for {batch[i]}, got {row}")

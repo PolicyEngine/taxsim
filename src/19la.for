@@ -1451,7 +1451,7 @@ c Option 86 replaces both passive components with one total.
 c The NIIT allows state and local income taxes attributable to                  
 c the investment income to be deducted                                          
           if(cded.gt.0) then 
-             expnse = min(d(50),10000.d0/sepret)*min(1.d0,dinc/agi)                                            
+             expnse = min(d(50),stxlim)*min(1.d0,dinc/agi)
              dinc = max(0.0d0,dinc - expnse)                                  
           endif 
           dicare = .038*max(0d0,min(dinc,agi-thres))                                 

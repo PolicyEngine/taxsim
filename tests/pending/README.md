@@ -7,33 +7,35 @@ Keep these targets here until the calculations implement them.
 ## Federal net investment income tax, issue #315
 
 [Inputs](federal-niit-9b.csv) and [NIIT targets](targets/federal-niit-9b.csv)
-cover 163 returns where counting the discarded Schedule E components
-masked a second error on Form 8960 line 9b (#315). Option 86 supplies a
-zero total here. On each row, zeroing both components and turning off 86
-reproduces the line 9b error on main. The targets grade only `niit`.
+cover 154 returns where discarded Schedule E income masked a sales
+tax deduction on Form 8960 line 9b. Option 86 supplies a zero total.
+On each row, zeroing both components and turning off 86 reproduces
+the line 9b error on main. The targets grade only `niit`.
 
-* **Sales tax, 154 rows.** The [2024 instructions, page 14](https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=14)
-  say “Sales taxes aren’t deductible in computing net investment income.”
-  See also [2025, pages 17–18](https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17).
-  Income tax paid is zero. Wages equal the $200,000 single threshold,
-  so all the interest is taxable. Home taxes on 144 are personal.
-* **2025 income tax limit, 9 rows.** The [2025 instructions, page 17](https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17)
-  say “Include state, local, and foreign income taxes you paid for the tax
-  year that are attributable to NII.” [Schedule A, line 5e](https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf)
-  says “Enter the smaller of line 5d or $40,000”. These Illinois filers
-  have AGI below $500,000 and pay the full [4.95%](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf)
-  this year. Allocate the allowed tax in proportion to interest over AGI.
+The [2024 instructions, page 14](https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=14)
+say “Sales taxes aren’t deductible in computing net investment income.”
+See also [2025, pages 17–18](https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17).
+Income tax paid is zero. Wages equal the $200,000 single threshold,
+so all the interest is taxable. Home taxes on 144 are personal.
 
 [Form 8960, lines 12–17](https://www.irs.gov/pub/irs-prior/f8960--2025.pdf)
 applies 3.8% to the smaller of net investment income and excess MAGI.
-Round once to cents. The review examples and largest changes are below.
+Round once to cents.
 
 | ID | State | Year | Interest | Allowed line 9b | Expected NIIT |
 |---:|---|---:|---:|---:|---:|
 | 144 | FL | 2024 | 50,000 | 0 | 1,900.00 |
 | 164746 | TN | 2025 | 200,000 | 0 | 7,600.00 |
-| 1432 | IL | 2025 | 78,000 | 3,861 | 2,817.28 |
-| 161393 | IL | 2025 | 288,000 | 14,256 | 10,402.27 |
+
+The [active 2025 income tax cases](../cases/federal-niit-9b.csv)
+allocate income tax paid in proportion to interest over AGI under the
+[Form 8960 instructions, pages 17–18](https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17).
+The [Schedule A line 5e limit](https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf)
+is $40,000 at these incomes. [Illinois](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf#page=8)
+taxes the full AGI at 4.95% for these single filers. Assuming payment
+in the same year, line 9b is $19,800 × 78/400 = $3,861 on the first
+five Illinois rows and $24,255 × 288/490 = $14,256 on the other four.
+NIIT is $2,817.28 and $10,402.27 respectively.
 
 ## State business loss adjustments
 

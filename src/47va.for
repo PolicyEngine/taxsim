@@ -50,7 +50,7 @@ c this return's tax after credits stands in for prior-year liability.
       varebate=min(varebate,max(0d0,liability))
       end
 
-      subroutine vatax77(d,c,statax,law)                                  
+      subroutine vatax77(d,c,statax,law,itemize)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -60,20 +60,21 @@ c this return's tax after credits stands in for prior-year liability.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in
+      logical in,itemize
       dimension d(255),c(255)                                           
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
       dimension oldded(1977:1987),xmp(1977:last)
       dimension cli(2000:last),cli1(2000:last)
-      dimension eldera(1990:2003),ifile(6),vfile(6)
+      dimension eldera(1990:2003),ifile(6),vfile(6),vjoint(6)
       dimension eicr(2022:last)
 c 
       data eicr/3*.15d0,.2d0/
 
-c Va. Code 58.1-321(A)(1), formerly 58-151.03 (1978 ch. 796).
+c Va. Code 58.1-321(A)(1)-(2), formerly 58-151.03 (1978 ch. 796).
       data ifile/1979,1987,2005,2008,2010,2012/
       data vfile/3000d0,5000d0,7000d0,11250d0,11650d0,11950d0/
+      data vjoint/3000d0,8000d0,14000d0,22500d0,23300d0,23900d0/
 c Former 58.1-322(D)(5). Age 62-64 gets half the age 65 amount.
       data eldera/2*12000d0,12472d0,2*12944d0,10000d0,8*12000d0/
 
@@ -110,10 +111,19 @@ c on form 760
       taxh=0d0
       taxw=0d0
       mst = int(d(2))                                                        
+c Option 79 shifts the state year. d(101) stays federal.
+      lawyr=int(d(101))
       sep = 1                             
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
+c Former 58.1-322(B)(8). Restore the federal IRC 164(f)
+c deduction included in AGI (law87, including option 87).
+      if(in(law,1990,1993).and.lawyr.ge.1990) then
+         seded=.5d0*c(175)
+         if(in(lawyr,2011,2012)) seded=c(214)
+         agi=agi+seded
+      endif
 c Additional deduction of r400 or $200 for each "65 or over"                    
       if(law.le.1987) agi = agi-oldded(law)*d(9)                             
 c Additional deduction of r200 for "blind" exemption                            
@@ -124,8 +134,6 @@ c Social security benefits in AGI - are not taxable in Virginia
       if(law.ge.1984) agi = agi-c(79)                                      
 c Unemployment Compensation Benefits are not taxable                            
       agi = agi - c(78)
-c From 2004 test income before the age deduction (58.1-321).
-      filingagi=agi
 c Qualifying Retirement income sutraction for 1989                              
       retiry = d(20)+d(72)
       elder=0d0 
@@ -192,10 +200,18 @@ c subtractions removed already, so start again from c(2).
              endif                                        ! end income related
              x14=x14+12000*x1f
          endif
+c Former 58.1-322(D)(5)(c)-(d). For midyear birthdays,
+c ages 63-64 in 2004 and 64 in 2005 qualify independently.
+         if(in(law,2004,2005)) then
+            if(in(iaget,law-1941,64)) x14=x14+6000d0
+            if(in(iages,law-1941,64)) x14=x14+6000d0
+         endif
       endif
       elder=x14
+      filingagi=agi
       agi=agi-elder
-      if(law.lt.2004) filingagi=agi
+c Keep the existing pre-age test for dependents from 2004.
+      if(law.lt.2004.or.d(105).eq.0d0) filingagi=agi
 c Standard Deductions                                                           
       if(law.le.1986) then                                                      
         stded = twn(.15*agi, 1300.d0/sep, 2000.d0/sep)                          
@@ -222,17 +238,25 @@ c Va. Code 58.1-322.03(1), formerly 58-151.013(d). Rulings
 c 82-92 and 89-225 require the federal election even when
 c Virginia itemized deductions are less than the standard.
       xitded=0d0
-      if(c(26).gt.0d0) then
-         stded=0d0
+      if(itemize) then
+c Retain the fallback for 1989 pending Form 760 verification
+c of the one-year tax reform credit (former 58.1-335).
+         if(law.ne.1989) stded=0d0
          if(law.le.2017) then
 c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.
             tx=d(50)
             if(in(law,1991,2009).or.in(law,2013,2017)) then
                base=c(30)-c(20)-d(53)-d(57)-d(168)
-               if(base.gt.0d0) tx=tx*(1d0-c(34)/base)
+               if(base.gt.0d0) then
+                  frac=c(34)/base
+c Form 760 worksheet, Part B (verified from 1995).
+                  if(law.ge.1995) frac=anint(1000d0*frac)/1000d0
+                  tx=tx*(1d0-frac)
+               endif
             endif
-            xitded=c(24)-tx
+c Rounding cannot create a deduction for income tax alone.
+            xitded=min(c(24)-tx,c(30)-d(50))
          elseif(law.eq.2018) then
 c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
             tx=min(d(50),max(0d0,c(215)-d(51)-d(54)))
@@ -244,15 +268,17 @@ c deductions less capped SALT, then add lines 5b and 5c.
             xitded=c(30)-c(215)+d(51)+d(54)
 c Virginia's own limitation (58.1-301 B 5). The worksheet
 c includes capped 5a separately, then removes its reduced share
-c in Part B. Apply the same fraction to the other limited items.
+c in Part B. Only line 11 rounds to three decimals.
             agithd=filing(mst,271700.,326050.,298850.,163025.)
             if(law.eq.2021)
      &         agithd=filing(mst,278450.,334150.,306300.,167075.)
             other=max(0d0,xitded-c(20)-d(53)-d(57)-d(168))
-            base=other+min(d(50),10000d0/sep)
+            tx=min(d(50),10000d0/sep)
+            base=other+tx
             if(c(2).gt.agithd.and.base.gt.0d0) then
-               frac=min(.8d0,.03d0*(c(2)-agithd)/base)
-               xitded=xitded-frac*other
+               cut=min(.8d0*base,.03d0*(c(2)-agithd))
+               frac=anint(1000d0*cut/base)/1000d0
+               xitded=xitded-max(0d0,cut-frac*tx)
             endif
          endif
          xitded=max(0d0,xitded)
@@ -262,9 +288,20 @@ c Va. Acts 1977 ch. 612, 1979 ch. 596 and 1982 ch. 633.
 c Five times the allowed credit through 1981, then the federal
 c expense base after age, dollar and per-spouse earnings limits.
       child=c(204)
-      if(law.le.1981) child=min(child,5d0*c(176))
-      if(law.le.1978.and.c(26).eq.0d0) child=0d0
-      deduc=stded+xitded+child
+c #267. law87 includes taxable alimony in nonjoint earnings.
+c nlaw restores d(21) after option 49 excluded it from c(37).
+      if(lawyr.ge.1987.and.mst.ne.2.and.d(21).gt.0d0.and.
+     &   int(extnd(49)).ne.21) child=min(child,max(0d0,c(37)-d(21)))
+c Former IRC 44A(b). The general credit (c(51)) has priority
+c over care. law79 caps c(176) at tax before credits (c(52)).
+      if(law.le.1981) then
+         allowed=c(176)
+         if(lawyr.le.1978)
+     &      allowed=min(allowed,max(0d0,c(52)-c(51)))
+         child=min(child,5d0*allowed)
+      endif
+      if(law.le.1978.and..not.itemize) child=0d0
+      deduc=max(stded,xitded)+child
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       if(law.le.2004) then                                                      
@@ -279,12 +316,20 @@ c Taxable Income
 c Calculation of State Tax                                                      
       tab(1,3) = most(law)                                                      
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
-c Single filers, including heads of household and dependents.
-c Apply the exemption before computing credits and rebates.
-      if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+c Include the age modification (Form 760, line 9). Apply the
+c filing exemption before computing credits and rebates.
 c v41 reports the bracket on v36. srate reflects the exemption.
-         if(filingagi.lt.pby(ifile,vfile,6,law)) statax=0d0
+      if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
+         thresh=pby(ifile,vfile,6,law)
+      elseif(mst.eq.2.or.sep.eq.2) then
+c Through 1986 the test uses combined income even if separate.
+c Only the filing spouse's income is available in that case.
+         thresh=pby(ifile,vjoint,6,law)
+         if(law.ge.1987) thresh=thresh/sep
+      else
+         thresh=0d0
       endif
+      if(filingagi.lt.thresh) statax=0d0
       if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
 c Separate computations on one return (58.1-324 C 3-5).
 c Share deductions by income. Keep personal and age exemptions
@@ -311,7 +356,9 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
-         call splitagi(agi,exclt,excls,d,c,agit,agis)
+c Virginia AGI already includes the subtractions. There are
+c no additional spouse-specific exclusions to apply here.
+         call splitagi(agi,0d0,0d0,d,c,agit,agis)
          dedt=930
          deds=930
          if(d(205).ge.65) dedt=dedt+800
@@ -403,8 +450,18 @@ c Form 760ADJ
       subroutine vatax(d,c,statax,law,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical in,itemize
       if(law.le.2021) then
-         call vatax77(d,c,statax,law)
+         itemize=c(26).gt.0d0
+         call vatax77(d,c,statax,law,itemize)
+c Former IRC 63(g)(2)-(3). law79 can force an election below
+c the zero bracket (#378). Test the itemized trial including
+c any increase in deductible state tax, even on the first pass.
+c Separate filers and dependents can be deemed itemizers.
+         if(itemize.and.in(int(d(101)),1982,1986).and.
+     &      d(2).ne.3.and.d(2).ne.6.and.d(105).eq.0d0.and.
+     &      c(24)+max(0d0,statax-d(50)).le.c(3))
+     &      call vatax77(d,c,statax,law,.false.)
       else
          call vatax22(d,c,statax,law,lawyr)
       endif

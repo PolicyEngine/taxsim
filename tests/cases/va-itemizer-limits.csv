@@ -9,13 +9,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,gssi,prop
 4,2020,47,6,40,0,0,0,0,150000,0,0,0,7000,4000,0,2,51,2,27,2
 # 5 Issue 236. Keep $10,000 property and $25,000 mortgage.
 5,2021,47,1,40,0,0,0,0,100000,0,0,0,10000,25000,0,2,51,3,27,2
-# 6 VA limitation reduces $40,000 by 3% of $50,000 times 40/50 to $38,800.
+# 6 Line 11 stays .030 on the wage probe. Deduct $38,800, srate 5.92%.
 6,2021,47,1,40,0,0,0,0,328450,0,0,0,10000,30000,0,2,51,3,27,2
 # 7 Suspension begins. Deduct $4,000 mortgage in full.
 7,2010,47,1,40,0,0,0,0,220000,0,0,0,0,4000,0,2,51,3,27,2
 # 8 Suspended. No itemized amount remains after income tax.
 8,2011,47,1,40,0,0,0,0,220000,0,0,0,0,0,0,2,51,3,27,2
-# 9 Section 68 resumes. Reduce $4,000 by its share of the federal cut.
+# 9 Section 68 resumes. Round Part B to .039. Deduct $3,845.93.
 9,2013,47,1,40,0,0,0,0,275000,0,0,0,0,4000,0,2,51,3,27,2
 # 10 Section 68 at one third strength. Income tax alone leaves zero.
 10,2009,47,1,40,0,0,0,0,240000,0,0,0,0,0,0,2,51,3,27,2
@@ -31,7 +31,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,gssi,prop
 15,1979,47,1,40,0,1,5,0,20000,0,0,0,0,0,2000,2,51,3,27,2
 # 16 Last year for ages 13 and 14. Deduct $4,800 of care.
 16,1988,47,1,40,0,2,13,14,50000,0,0,0,0,0,6000,2,51,2,27,2
-# 17 Age 13 no longer qualifies. Deduct only $2,400 for the 12-year-old.
+# 17 Only the 12-year-old qualifies for $2,400. Law $2,349 tax, 1989 fallback $2,176.50.
 17,1989,47,1,40,0,2,13,12,50000,0,0,0,0,0,6000,2,51,2,27,2
 # 18 Two children raise the limit to $6,000.
 18,2003,47,1,40,0,2,3,10,50000,0,0,0,0,0,7000,2,51,3,27,2

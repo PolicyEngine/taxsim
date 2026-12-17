@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,intrec,nonprop,otherprop,proptax,pwages,stcg,mortgage,idtl,opt1,opt1v
+# #269. The 2015 homeowner's $260 credit cancels schedule tax.
+1,2015,20,1,40,19500,0,0,1690,0,0,0,2,0,0
+# Add back alimony, rental losses and capital losses. The property
+# credits are $0, $100 and $0. ID 3 has no sales credit.
+2,2016,20,1,40,18000,-3000,0,1000,0,0,0,2,0,0
+3,2016,20,1,40,26000,0,-11000,1760,0,0,0,2,0,0
+4,2024,20,1,40,0,0,0,2000,50050,-3000,10900,2,0,0
+# ID 5 gets a $300 credit. IDs 6-9 get $36 under either election.
+5,2015,20,1,40,15000,0,0,1500,0,0,0,2,0,0
+6,2016,20,1,66,15100,0,0,978,0,0,0,2,0,0
+7,2016,20,1,66,15100,0,0,978,0,0,0,2,88,1
+8,2016,20,1,66,15100,0,0,978,0,0,0,2,51,1
+9,2016,20,1,66,15100,0,0,978,0,0,0,2,51,2
+# Both 2016 loss cases have $18,000 credit income. Credits $0 and $60.
+10,2016,20,1,40,18000,0,0,1000,0,-3000,0,2,51,2
+11,2016,20,1,40,18000,0,0,1200,0,-8000,0,2,0,0
+# The $900 senior ceiling in 2015 allows $674.56.
+12,2015,20,1,65,0,0,0,2131,10848,0,24000,2,0,0

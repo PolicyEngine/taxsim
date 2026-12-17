@@ -237,8 +237,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,dividends,pensions,g
 220,2014,20,1,40,0,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
 221,2014,20,6,66,0,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
 222,2004,20,2,66,40,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
-# Schedule C income and a taxable state refund. Subtract the SE tax
-# deduction from earnings starting in 1990. See doc/maine/me-287.md.
+# Schedule C income and $50 of unearned income taxable in Maine.
+# Subtract the SE tax deduction from earnings starting in 1990.
 223,1989,20,8,65,0,0,0,0,20000,0,0,0,0,0,0,0,2000,50,2,0,0
 224,1990,20,8,65,0,0,0,0,20000,0,0,0,0,0,0,0,2000,50,2,0,0
 225,2011,20,8,65,0,0,0,0,20000,0,0,0,0,0,0,0,2000,50,2,0,0

@@ -80,6 +80,9 @@ jobs:
         run: |
           python3 tests/test_runner.py
           python3 tests/run.py build/${{ matrix.name }}
+      - name: Check the tablki table lookup (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tests/tablki_check.py
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

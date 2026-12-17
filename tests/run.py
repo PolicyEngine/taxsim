@@ -907,6 +907,21 @@ def check_ca_deductions(results):
         "52019": dict(v38=0, v40=507, siitax=130.22),
         "6": dict(v38=0, v40=563.13, siitax=0),
         "7": dict(v38=525, v40=620.75, siitax=-525),
+        # X stays below $371,479 at both ends of a one-cent step.
+        "8": dict(v35=28523.06, v36=371478.94, v41=9.30, srate=9.86,
+                  siitax=30986.18),
+        "9": dict(v35=28523.06, v36=371478.95, v41=9.30, srate=9.86,
+                  siitax=30986.18),
+        "10": dict(v35=39383.14),
+        "11": dict(v35=12132.18),
+        "12": dict(v40=0, siitax=116957.94),
+        "13": dict(v35=52132.18),
+        "14": dict(v35=19531.16),
+        # 2021 survivor. The $1,058 exemptions cover Schedule Y tax
+        # before the care credit. Keep federal and state AGI fixed.
+        "64755": dict(v10=72239, v32=72239, v35=24929, v36=47310,
+                      staxbc=821.62, v38=0, v40=821.62, srebate=1100,
+                      siitax=-1100, srate=0),
     }
     check_ca_fields(results, checks, "deductions")
 
@@ -978,8 +993,8 @@ def check_ca_schedule_p(results):
         "68": check(0, samt=0),
         # 2025 X, Y and Z. The wage increment in 69-70 also reduces
         # deductions by 6%, so the CSV prints 10.918% as 10.92%.
-        "69": check(30995.34, v41=10.30, srate=10.92),
-        "70": check(30995.34, v41=10.30, srate=10.92),
+        "69": check(30995.33, v35=28432.18, v41=10.30, srate=10.92),
+        "70": check(30995.33, v35=28432.18, v41=10.30, srate=10.92),
         "71": check(66672.26, v41=10.30),
         "72": check(49982.86, v41=10.30),
         # Child exemption starts in 1998. The age rule expands
@@ -989,8 +1004,31 @@ def check_ca_schedule_p(results):
         "75": check(2414.25, samt=2414.25),
         "76": check(2250.50, samt=2250.50),
         "77": check(0, samt=0),
+        # Wages count despite the loss. In 79 the federal loss
+        # limitation still creates $20,000 regular taxable income.
+        "78": check(0, samt=0),
+        "79": check(289.21, staxbc=289.21, samt=0),
+        "80": check(0, samt=0, v32=12000),
+        "81": check(9889.51, 631, staxbc=6347.28, samt=4173.23),
+        "82": check(39170.62, 691, v34=11412, v41=9.30, srate=9.30),
+        "83": check(39179.92, 691, v34=11412, v41=9.30, srate=9.30),
+        "84": check(9634.96, 781, staxbc=10415.96),
+        "85": check(1417.50, samt=1417.50),
+        "86": check(283.50, samt=283.50),
+        "87": check(41052.66, 439, v35=27264.66, srate=9.86),
+        # Exact Schedule Y and exemption boundaries with income
+        # split across wages, interest and business profit.
+        "88": check(1656.92, 405, v36=59700, v41=8, srate=8),
+        "89": check(19684.26, 405, v32=261664, srate=27.30),
+        "90": check(31939.25, 658, v32=424581, srate=27.30),
+        "91": check(2687.74, 658, v36=96870, v41=8, srate=8),
+        "92": check(37945.18, 781, v32=504411, srate=27.30),
+        "93": check(3193.82, 781, v36=115084, v41=8, srate=8),
+        # Large offsetting amounts at the same 2021 boundaries.
+        "94": check(2687.74, 658, v32=106476, v36=96870, v41=8),
+        "95": check(31939.25, 658, v32=424581, srate=27.30),
     }
-    # The historical loss addback (#270) remains. Signed line 15
+    # The pre-1996 loss addback remains. Signed line 15
     # cancels the standard deduction, leaving $80,000 of modeled
     # AMTI. The form would give a $60 refund on an ordinary loss.
     for row in range(8, 14):

@@ -116,7 +116,8 @@ c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
 
       select case(id)
       case(5)
-         call catax77(q,f,xtax,iy,eicok)
+c The qualifying return has already removed the dividend offset.
+         call catax77(q,f,xtax,iy,eicok,0d0)
 c Golden State Stimulus I and II (WIC 8150 and 8150.2).
 c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
          gsep=1d0

@@ -5,8 +5,9 @@ filing status and alternative minimum taxable income (AMTI) before the
 separate-return adjustment. Start with signed California AGI less
 deductions, even when regular taxable income is zero
 ([Schedule P line 15](https://www.ftb.ca.gov/forms/2018/18-540P-instructions.html)).
-Use the original surviving spouse status for Schedule P even when
-TAXSIM assigns head of household for regular tax. The law year matters
+Use the original surviving spouse status for Schedule P. For regular
+tax the [annual booklets](#regular-tax-and-itemized-deductions)
+identify the years verified for Schedule Y. The law year matters
 when option 79 shifts state law.
 The function returns tentative minimum tax (TMT) before credits.
 
@@ -134,11 +135,28 @@ meeting that same support test. A parent must be alive and the child
 must file separately from a spouse.
 
 TAXSIM applies the age cutoff to dependent filers (`mstat=8`,
-`d(105)`) using `page` (`d(205)`) and federal earnings (`c(37)`).
+`d(105)`) using `page` (`d(205)`).
 It assumes a living parent and, where applicable, the support and
 student conditions. An omitted age is zero and passes the cutoff.
-The input cannot distinguish these circumstances or supply a separate
-measure of personal-service income for §59(j).
+For [IRC §911(d)(2)](https://www.law.cornell.edu/uscode/text/26/911#d_2)
+assume self-employment profit is compensation for services. TAXSIM
+has no split between labor and capital. The payroll routine records
+each person's wages plus positive net self-employment profit before
+payroll tax in `c(211)` and `c(212)`. A net loss does not offset
+wages or the other person's profit. Neither amount includes `nonprop`.
+
+For a dependent the federal routine uses zero as the business loss
+allowance, putting the whole loss in `c(226)`. For Schedule P line 15,
+restore the California allowance under
+[R&TC §17560.5](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17560.5.).
+California adopted the limit from 2019. See
+[AB 91](https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=201920200AB91)
+and [2019 Form 461, line 15](https://www.irs.gov/pub/irs-prior/f461--2019.pdf)
+for the original $255,000. The annual Schedule CA instructions below
+give $259,000, $262,000, $270,000, $289,000, $305,000 and $313,000
+for 2020–25 respectively. This adjustment is confined to AMTI.
+The federal AGI and regular California AGI still include the
+disallowance. TAXSIM has no separate California loss carryover input.
 
 The [FTB 3800 instructions](https://www.ftb.ca.gov/forms/2025/2025-3800-instructions.html)
 describe the age tests. [FTB 3800 lines 4–5](https://www.ftb.ca.gov/forms/2025/2025-3800.pdf)
@@ -197,7 +215,7 @@ existing 2011–12 California AGI adjustment is approximate.
 | `pbusinc`, `sbusinc` | `d(211)`, `d(214)` | Active business profits or losses. |
 | `pprofinc`, `sprofinc` | `d(212)`, `d(215)` | Professional businesses also qualify. |
 | `scorp`, `otherprop` | `d(213)`, `d(79)` already in `c(8)` | Use the Schedule E total as a proxy for business income. |
-| `nonprop` | `d(21)` | No business designation. Keep the separate legacy adjustment. |
+| `nonprop` | `d(21)` | Keep its signed contribution to AGI, outside business and earned income. |
 
 See the [NBER inputs](https://taxsim.nber.org/taxsimtest/),
 [`blocvars.for`](../src/blocvars.for), [CSV mapping](../src/taxsim.for),
@@ -261,7 +279,9 @@ See the contemporaneous Forms 6251 for
 The pre-1996 calculation still adds back the loss. Signed income on
 line 15 now cancels the standard deduction. The model therefore taxes
 $80,000 less $30,000 at 7% or 8.5%, then subtracts the $60 credit.
-The regression checks retain these modeled amounts pending #270.
+The tests preserve the modeled amounts. The separate refund issue in
+[#270](https://github.com/PolicyEngine/taxsim/issues/270) arises when
+the renter credit exceeds tax and the model floors liability at zero.
 Each pair below is **AMT / net state tax**.
 
 | ID | Year | Main | Before signed income | Signed income | Form under these assumptions |
@@ -272,3 +292,103 @@ Each pair below is **AMT / net state tax**.
 | 11 | 1990 | 4,434.37 / 4,374.37 | 3,651.83 / 3,591.83 | 3,500 / 3,440 | 0 / −60 |
 | 12 | 1991 | 4,442.27 / 4,382.27 | 4,442.27 / 4,382.27 | 4,250 / 4,190 | 0 / −60 |
 | 13 | 1992 | 4,449.16 / 4,389.16 | 4,449.16 / 4,389.16 | 4,250 / 4,190 | 0 / −60 |
+
+
+## Regular tax and itemized deductions
+
+[Form 540 line 18](https://www.ftb.ca.gov/forms/2021/2021-540-booklet.html)
+allows California itemization with the federal standard deduction.
+The federal standard trial in `tcalc` clears expenses before California
+sees them ([#254](https://github.com/PolicyEngine/taxsim/issues/254)).
+Deduction case 64755 uses option 51 set to 3 to keep both expenses.
+The surviving spouse deducts $18,059 of property tax and $6,870 of
+mortgage interest from $72,239. At $47,310 taxable income, the
+[2021 table](https://www.ftb.ca.gov/forms/2021/2021-540-taxtable.pdf#page=3)
+gives $821. TAXSIM integrates Schedule Y to $821.62. The $1,058
+exemptions exhaust either amount before the care credit. The modeled
+2020 return qualifies for a $1,100 Golden State Stimulus payment.
+
+[R&TC §§17045](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17045.),
+[17054](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17054.),
+[17054.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17054.),
+[17073.5](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17073.5.)
+and [17077](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17077.)
+govern the joint rates, exemption credits, standard deduction and
+itemized deduction limit. See [1991 ch. 117 §§13 and 17](https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/archive/Statutes/1991/91Vol1.PDF#page=716),
+[1998 ch. 322 §§13 and 16][h] and [2016 ch. 50 §97](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_1001-1050/sb_1005_bill_20160701_chaptered.htm).
+
+When the input status is 5, use Schedule Y and two personal
+exemptions even if the federal routine selects head of household.
+The annual booklets below give the standard deduction, the personal
+credit per exemption and the Schedule Y brackets. TAXSIM integrates
+the rates continuously, including below the tax table cutoff. The
+surviving spouse exemption worksheet uses $6 per exemption for each
+started $2,500 of excess federal AGI. In 1992 and 1994 all exemptions
+end above $25,000 of excess. From 1998 floor the personal and
+dependent amounts separately. Other filers retain TAXSIM's existing
+choice of continuous or stepped credit reductions.
+
+A sum of wages, interest and net business income can land just above
+or below a boundary after the synthetic dividend is removed. For
+example, $141,623.29 + $362,497.95 + $289.76 equals the 2025 survivor
+threshold of $504,411. The next $18 reduction starts above that sum.
+For these credit steps and the printed rate brackets, the tolerance
+is three times double-precision machine epsilon times the sum of
+absolute input amounts. This accounts for large offsetting income
+and deductions. At a bracket boundary
+`v41` reports the rate on the next dollar. This comparison leaves
+continuous AGI, deductions and tax unchanged.
+
+The three limits are the federal AGI thresholds on Schedule CA,
+in dollars. Reduce affected itemized deductions by the lesser of
+80% of those deductions and 6% of excess AGI. The form uses these
+thresholds for exemption credits too. For filers other than surviving
+spouses, TAXSIM retains the indexed approximation for these credits
+and the continuous reduction in the default mode. Exclude the artificial
+$0.001 dividend from the AGI comparisons. For 1977–91, 1993 and
+1995–97 the original regular status is retained because a complete
+annual booklet was unavailable. The 1991 statute supplies
+$100,000 / $150,000 / $200,000. Indexing is retained for 1993 and
+1995–97.
+
+| Form 540 | Single or separate | HOH | Joint or survivor | Joint standard | Personal unit | Schedule CA |
+|---|---:|---:|---:|---:|---:|---|
+| [1992](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf) | 103,600 | 155,400 | 207,200 | 4,686 | 62 | [worksheet](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf#page=26) |
+| [1994](https://cdn.cocodoc.com/cocodoc-form-pdf/pdf/7578924-fillable-1994-540a-form-ftb-ca.pdf) | 107,464 | 161,196 | 214,929 | 4,862 | 65 | [worksheet](https://cdn.cocodoc.com/cocodoc-form-pdf/pdf/7578924-fillable-1994-540a-form-ftb-ca.pdf#page=41) |
+| [1998](https://eformrs.com/Forms98/States98/CA/CA540.PDF) | 116,777 | 175,166 | 233,556 | 5,284 | 70 | [worksheet](https://eformrs.com/Forms98/States98/CA/CA540CA.PDF) |
+| [1999](https://eformrs.com/Forms99/States99/CA/CA540.PDF) | 119,813 | 179,720 | 239,628 | 5,422 | 72 | [worksheet](https://eformrs.com/Forms99/States99/CA/CA540CA.PDF) |
+| [2000](https://eformrs.com/Forms00/States00/CA/CA540.PDF) | 124,246 | 186,370 | 248,494 | 5,622 | 75 | [worksheet](https://eformrs.com/Forms00/States00/CA/CA540CA.PDF) |
+| [2001](https://eformrs.com/Forms01/States01/CA/CA540.PDF) | 130,831 | 196,248 | 261,664 | 5,920 | 79 | [worksheet](https://eformrs.com/Forms01/States01/CA/CA540CA.PDF) |
+| [2002](https://eformrs.com/Forms02/States02/CA/CA540.PDF) | 132,793 | 199,192 | 265,589 | 6,008 | 80 | [worksheet](https://eformrs.com/Forms02/States02/CA/CA540CA.PDF) |
+| [2003](https://eformrs.com/Forms03/States03/CA/CA540.PDF) | 135,714 | 203,574 | 271,432 | 6,140 | 82 | [worksheet](https://eformrs.com/Forms03/States03/CA/CA540CA.PDF) |
+| [2004](https://eformrs.com/Forms04/States04/CA/CA540.PDF) | 139,921 | 209,885 | 279,846 | 6,330 | 85 | [worksheet](https://eformrs.com/Forms04/States04/CA/CA540CA.PDF) |
+| [2005](https://eformrs.com/Forms05/States05/CA/CA540.PDF) | 143,839 | 215,762 | 287,682 | 6,508 | 87 | [worksheet](https://eformrs.com/Forms05/States05/CA/CA540CA.PDF) |
+| [2006](https://eformrs.com/Forms06/States06/CA/CA540.PDF) | 150,743 | 226,119 | 301,491 | 6,820 | 91 | [worksheet](https://eformrs.com/Forms06/States06/CA/CA540CA.PDF) |
+| [2007](https://eformrs.com/Forms07/States07/CA/CA540.PDF) | 155,416 | 233,129 | 310,837 | 7,032 | 94 | [worksheet](https://eformrs.com/Forms07/States07/CA/CA540CA.PDF) |
+| [2008](https://eformrs.com/Forms08/States08/CA/CA540.PDF) | 163,187 | 244,785 | 326,379 | 7,384 | 99 | [worksheet](https://eformrs.com/Forms08/States08/CA/CA540CA.PDF) |
+| [2009](https://eformrs.com/Forms09/States09/CA/CA540.PDF) | 160,739 | 241,113 | 321,483 | 7,274 | 98 | [worksheet](https://eformrs.com/Forms09/States09/CA/CA540CA.PDF) |
+| [2010](https://eformrs.com/Forms10/States10/CA/CA540.PDF) | 162,186 | 243,283 | 324,376 | 7,340 | 99 | [worksheet](https://eformrs.com/Forms10/States10/CA/CA540CA.PDF) |
+| [2011](https://eformrs.com/Forms11/States11/CA/CA540.PDF) | 166,565 | 249,852 | 333,134 | 7,538 | 102 | [worksheet](https://eformrs.com/Forms11/States11/CA/CA540CA.PDF) |
+| [2012](https://eformrs.com/Forms12/States12/CA/CA540.PDF) | 169,730 | 254,599 | 339,464 | 7,682 | 104 | [worksheet](https://eformrs.com/Forms12/States12/CA/CA540CA.PDF) |
+| [2013](https://eformrs.com/Forms13/States13/CA/CA540.PDF) | 172,615 | 258,927 | 345,235 | 7,812 | 106 | [worksheet](https://eformrs.com/Forms13/States13/CA/CA540CA.PDF) |
+| [2014](https://eformrs.com/Forms14/States14/CA/CA540.PDF) | 176,413 | 264,623 | 352,830 | 7,984 | 108 | [worksheet](https://eformrs.com/Forms14/States14/CA/CA540CA.PDF) |
+| [2015](https://www.ftb.ca.gov/forms/2015/15_540bk.pdf) | 178,706 | 268,063 | 357,417 | 8,088 | 109 | [worksheet](https://www.ftb.ca.gov/forms/2015/15_540bk.pdf#page=41) |
+| [2016](https://www.ftb.ca.gov/forms/2016/16_540bk.pdf) | 182,459 | 273,692 | 364,923 | 8,258 | 111 | [worksheet](https://www.ftb.ca.gov/forms/2016/16_540bk.pdf#page=41) |
+| [2017](https://www.ftb.ca.gov/forms/2017/17-540-booklet.html) | 187,203 | 280,808 | 374,411 | 8,472 | 114 | [worksheet](https://www.ftb.ca.gov/forms/2017/17-540ca-instructions.html) |
+| [2018](https://www.ftb.ca.gov/forms/2018/18-540-booklet.html) | 194,504 | 291,760 | 389,013 | 8,802 | 118 | [worksheet](https://www.ftb.ca.gov/forms/2018/18_540ca.pdf#page=3) |
+| [2019](https://www.ftb.ca.gov/forms/2019/2019-540-booklet.html) | 200,534 | 300,805 | 401,072 | 9,074 | 122 | [worksheet](https://www.ftb.ca.gov/forms/2019/2019-540-ca-instructions.html) |
+| [2020](https://www.ftb.ca.gov/forms/2020/2020-540-booklet.html) | 203,341 | 305,016 | 406,687 | 9,202 | 124 | [worksheet](https://www.ftb.ca.gov/forms/2020/2020-540-ca-instructions.html) |
+| [2021](https://www.ftb.ca.gov/forms/2021/2021-540-booklet.html) | 212,288 | 318,437 | 424,581 | 9,606 | 129 | [worksheet](https://www.ftb.ca.gov/forms/2021/2021-540-ca-instructions.html) |
+| [2022](https://www.ftb.ca.gov/forms/2022/2022-540-booklet.html) | 229,908 | 344,867 | 459,821 | 10,404 | 140 | [worksheet](https://www.ftb.ca.gov/forms/2022/2022-540-ca-instructions.html) |
+| [2023](https://www.ftb.ca.gov/forms/2023/2023-540-booklet.html) | 237,035 | 355,558 | 474,075 | 10,726 | 144 | [worksheet](https://www.ftb.ca.gov/forms/2023/2023-540-ca-instructions.html) |
+| [2024](https://www.ftb.ca.gov/forms/2024/2024-540-booklet.html) | 244,857 | 367,291 | 489,719 | 11,080 | 149 | [worksheet](https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html) |
+| [2025](https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html) | 252,203 | 378,310 | 504,411 | 11,412 | 153 | [worksheet](https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html) |
+
+For 2004 the booklet groups statuses 2 and 5 in the tax table.
+The missing rate page is reproduced in the [Assembly's Schedule Y](https://arev.assembly.ca.gov/sites/arev.assembly.ca.gov/files/publications/CHAPTER2B.pdf#page=9).
+See also the [2008 tax schedules](https://taxsim.nber.org/historical_state_tax_forms/CA/2008/08_540tt.pdf#page=6).
+
+Under [Proposition 63 §12, R&TC §17043](https://vig.cdn.sos.ca.gov/2004/general/propositions/prop63text.pdf#page=5)
+the 1% charge on taxable income above $1 million is additional
+tax. Form 540 line 62 is excluded from reported credits. The
+nonrefundable cap applies before adding refundable credits.

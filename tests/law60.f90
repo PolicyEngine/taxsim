@@ -6,6 +6,9 @@ program test_law60
   logical :: isexe, agevars, depvars, ispuf
   common /newshr/ c
   common /comexe/ isexe, agevars, depvars, ispuf
+  double precision :: top(86), rate(86), base(87)
+  integer :: first(3)
+  common /tab74/ top, rate, base, first
   integer :: id, year, status
   character(128) :: line
 
@@ -32,6 +35,15 @@ program test_law60
   end do
 100 continue
 
+  ! This driver links bl62 only. Supply the two 1976 schedule
+  ! intervals used below (1040 instructions, page 31).
+  first(1:2) = [1, 3]
+  top(1:4) = [8000, 10000, 12000, 16000]
+  rate(2) = .25d0
+  base(2) = 1590
+  rate(4) = .25d0
+  base(4) = 2260
+
   ! Schedule RP (1976), line 2b(ii). The reported credit equals
   ! the falling cap, so the next wage dollar costs 25 - 2 + 7.5%.
   ispuf = .true.
@@ -47,6 +59,7 @@ program test_law60
   d(96) = -1
   d(103) = 1976
   call law60(d, 1976)
+  if (abs(c(1) - 1089d0) > 1d-6) error stop "Schedule RP tax"
   if (abs(c(54) - 352.50d0) > 1d-6) error stop "Schedule RP credit"
   if (abs(c(72) - 30.50d0) > 1d-5) error stop "Schedule RP rate"
 

@@ -4,8 +4,8 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,pprofinc,ltcg,otherprop,p
 # 3 Joint return with the spouse's $608 deduction. FAGI $21,899 gives $0.90.
 # 4 The other spouse's $50 loss leaves the $608 deduction intact. FAGI $21,899 gives $0.90.
 # 5 Option 49 excludes dividends. IT-201 line 15 rounds $3,449.50 to $3,450. Credit $0.
-# 6 Exact benefits of $4,515.49975 give $1.20. Keep main's $0 because both the federal
-#   dividend offset and rounding to cents put line 15 at or above $4,515.50.
+# 6 Exact benefits of $4,515.49975 give $1.20. Line 15 rounds to cents first,
+#   giving $4,515.50 and main's $0 even after removing the dividend increment.
 # 7 Schedule SE line 13 gives $183.09. IT-215 line 8 rounds $2,408.50 to $2,409. Credit $56.70.
 1,2021,33,1,30,0,277950,-262150.10,0,149.60,0,0,0,0,40000,0,0,2
 2,2021,33,1,30,0,7900,8599,0,0,57.99,0,0,0,40000,0,0,2

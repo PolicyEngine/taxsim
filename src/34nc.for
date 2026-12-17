@@ -624,7 +624,8 @@ c "income tax rate of" in D-401 instructions
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c     AGI                                                                       
-      agi=c(2)-c(79)-d(22)-d(56)                                         
+c Mortgage interest belongs on Schedule A, not in D-400 AGI.
+      agi=c(2)-c(79)-d(22)
       agix = max(0.d0,agi)                                                      
       ch = min(int(d(8)),2)                                                                    
 
@@ -640,7 +641,13 @@ c standard deduction chart in D-401 instructions
 c Itemized Deductions                                                           
 c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
 c and are subject to certain limitations.                                       
-      retax =min(10.d3/sep,d(51))
+c S.L. 2026-31 sec. 12 adopts the 2025 Schedule A limit.
+c c(215) includes other SALT, so take at most the real estate tax.
+      if(law.eq.2025) then
+         retax=min(d(51),c(215))
+      else
+         retax=min(10.d3/sep,d(51))
+      endif
       xitded=min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
       xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
       deduc=max(stded,xitded)                                             

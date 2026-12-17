@@ -10,7 +10,9 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       integer count,sep                                                         
-      logical in,spl,bycol
+      common/xcom/x(55)
+      common/uisplitc/uisplit
+      logical in,spl,bycol,uisplit
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
@@ -184,9 +186,22 @@ c ira contributions are not subject to federal limits after 1986
 c Retirement income exclusion                                                   
       retexc = 0.
       pension=d(20)+d(72)                                                              
-      if(law.ge.1995) 
-     & retexc=min(retire(law,2)*pension,retire(law,1))                     
-      if(law.ge.1995) then 
+      exclh=0d0
+      excls=0d0
+      bycol=mst.eq.2.and.in(law,2004,2013)
+      if(bycol) then
+c Schedule M: cap each recipient's private pension separately.
+c Use splitagi's ownership estimate (55 is not an age test).
+         call penalloc(d,pension,55,pent,pens)
+         exclh=min(retire(law,1),pent)
+         excls=min(retire(law,1),pens)
+         retexc=exclh+excls
+c splitagi assigns taxable Social Security along with pensions.
+c Remove each exclusion from the column that received the income.
+         call penalloc(d,c(79),55,ssah,ssas)
+         exclh=exclh+ssah
+         excls=excls+ssas
+      else if(law.ge.1995) then
          call penalloc(d,pension,25,pent,pens)
          retexc=min(31110d0,pent)+min(31110d0,pens)
       endif
@@ -241,7 +256,13 @@ c Taxable Income
       spl=mst.eq.2.and.agi.gt.0d0
       if(spl) then
          deds=max(ded(law),.5d0*xitded)
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         call splitagi(agi,exclh,excls,d,c,agih,agiw)
+c Without a sui header splitagi shares all UI. Assign explicit
+c primary benefits to their recipient, leaving aggregate UI shared.
+         if(bycol.and..not.uisplit) then
+            agih=agih+x(35)/2d0
+            agiw=agiw-x(35)/2d0
+         endif
          taxinh=max(0d0,agih-deds)
          taxinw=max(0d0,agiw-deds)
          taxinb=taxinh+taxinw
@@ -271,7 +292,7 @@ c Taxable Income
          statax=rate(law)*taxinc
       endif
 c Compare the 2004-13 filing options after personal credits below.
-      bycol=spl.and.in(law,2004,2013)
+      bycol=spl.and.bycol
       if(spl.and..not.bycol) then
          if(taxcmb.lt.statax) statax=taxcmb
       endif

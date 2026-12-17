@@ -367,11 +367,11 @@ c another dependent (IRC 152(b)(1)).
          depcrd=max(0d0,300d0*d(8)-xcess*7.5d0/1000d0)
       endif
       ctc=depcrd
-c Section 5219-A. Limit the credit to tax due on the 1989+
-c returns. Keep the earlier calculation and stop after repeal.
+c Section 5219-A. Take 20% of the allowed federal credit, capped
+c at Maine tax below. Keep the pre-1989 calculation.
       eldcr=0d0
       if(in(law,1978,1988)) eldcr=.2*c(54)
-      if(in(law,1989,2015)) eldcr=.2d0*c(54)
+      if(in(law,1989,2015)) eldcr=.2d0*c(227)
 c  Energy System Credit                                                         
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           

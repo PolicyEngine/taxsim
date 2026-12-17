@@ -47,7 +47,7 @@ c
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
-     3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
+     3addsen,taxin1,eip1,eip2,eip3,busdis,eldallow,ssbast,ssbass,
      & comadd(26)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
@@ -1797,10 +1797,17 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
+c c(227) is the part of c(54) that fits after foreign tax and
+c nonrefundable care, before education. Keep elder tentative.
+c Before 1998 oldcr omits elder even when it fits this limit.
       if(lawyr.ne.2021) then
         chcr = min(chcr,avail)                                                  
+        eldallow = min(elder,max(0d0,avail-chcr-d(34)))
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
+      else
+c Care is refundable in 2021.
+        eldallow = min(elder,max(0d0,avail-d(34)))
       endif
       if(lawyr.ge.1998)  then                                                   
          edcred = min(avail,edcred)                                             

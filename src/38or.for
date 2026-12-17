@@ -569,14 +569,43 @@ c For filing jointly, hoh, or qualifying widow with dependent child
         prefs=c(36)                                                        
         qual=0                                                                  
         if(prefs.gt.10000.d0/sep) qual=1                                        
-c ORS 316.037 includes the AGI boundary. Remove only the mill
-c still taxable after the federal and Oregon exclusions above.
-c For 1978-81 law79 has already removed it from federal AGI.
-        prefagi=agi
-        if(law.eq.1977) prefagi=agi-min(.001d0,c(4))
-        if(law.ge.1982) prefagi=agi-min(.001d0,c(4),
-     &      max(0.d0,c(4)+d(14)-100.d0*d(7)))
-        if(prefagi.ge.20000.d0/sep.and.prefs.gt.3000.d0/sep)qual=1
+c ORS 316.037(2),(4)(a) uses federal AGI before Oregon adjustments.
+c In 1978-81 law79 already removes TAXSIM's dividend mill.
+c Otherwise remove only the part included in federal AGI.
+        prefagi = c(2)
+        ifedyr = int(d(103))
+        if (ifedyr.eq.1977.or.in(ifedyr,1982,1986)) then
+           divmill = min(.001d0,c(4))
+c IRC 85 and 86. The mill can also raise taxable unemployment
+c and then taxable Social Security. Each phase-in adds half the
+c change below its cap, limited to the amount actually taxable.
+           if (c(78).gt.0.d0) then
+              ubase = 12000.d0
+              if (mst.eq.2) ubase = 18000.d0
+              if (mst.eq.6) ubase = 0.d0
+              over = max(0.d0,c(2)-c(79)-c(78)-ubase-d(82))
+              divmill = divmill+
+     &           min(c(78),.5d0*max(0.d0,divmill-over))
+           endif
+           if (c(79).gt.0.d0) then
+              sbase = filing(mst,25000.,32000.,25000.,0.)
+              if (extnd(17).ne.0.d0)
+     &           sbase = sbase*xndxa(ifedyr)/xndxa(1984)
+              over = max(0.d0,c(2)-c(79)+c(32)-sbase-.5d0*d(91))
+              divmill = divmill+
+     &           min(c(79),.5d0*max(0.d0,divmill-over))
+           endif
+           prefagi = prefagi-divmill
+        endif
+c Keep both earners and offsetting business inputs in the error
+c bound. The two-earner deduction can leave real sub-cent income.
+        agiscale = abs(d(85))+abs(d(86))+abs(d(17)-d(216))
+     &     +abs(d(216))+sum(abs(d(12:14)))+sum(abs(d(18:30)))
+     &     +abs(d(62))+abs(d(68))+abs(d(70))+sum(abs(d(72:79)))
+     &     +abs(d(82))+abs(d(91))+sum(abs(d(211:215)))+abs(d(224))
+        agitol = 64.d0*epsilon(1.d0)*agiscale
+        if (prefagi-20000.d0/sep.ge.-agitol.and.
+     &      prefs.gt.3000.d0/sep) qual=1
         if(qual.eq.1)                                                           
      &   call look(tabmin,prefs,6,n,altax,1.d0/sep,0.d0,art,d)
       endif                                                                     

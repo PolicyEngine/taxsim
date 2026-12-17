@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,idtl,opt1,opt1v,pwages,psemp,dividends,intrec,otherprop,nonprop,ltcg,pbusinc,pprofinc,scorp
+# Form 4726 at 99.995% from six incomes. Main / f8cc88b / law $83542.95 / $83542.00 / $83542.00.
+1,1979,0,1,40,2,52,1,182789.87,0.99,101.74,1.36,1.66,4.38,0,0,0,0
+# Same tie with offsetting businesses. Main / f8cc88b / law $83542.58 / $83545.64 / $83542.00.
+2,1979,0,1,40,2,52,1,182789.55,1.31,101.18,0.62,-19999998.97,6.24,0,10000000.13,-10000000.13,20000000.07
+# ORS 316.037 at $20000 with seven inputs. Main / f8cc88b / law $1412.63 / $1412.63 / $1447.63.
+3,1983,38,1,40,2,91,1,15994.41,1.49,101.21,1.14,0.45,1.3,10000,0,0,0
+# Same cutoff with offsetting businesses. Main / f8cc88b / law $1412.50 / $1412.50 / $1447.50.
+4,1983,38,1,40,2,91,1,15992.54,1.55,101.98,1.59,-19999998.37,0.64,10000,10000000.13,-10000000.13,20000000.07
+# Six ordinary inputs yield 76.215%. Main / f8cc88b / law $61258.34 / $66006.71 / $66004.30 with taxable alimony.
+5,1979,0,1,40,2,52,1,102156.91,885.77,797.34,5117.63,1823.23,24519.12,0,0,0,0
+# A cent of gain takes AGI to $182800.004, below the 99.995% service share tie. Main / f8cc88b / law $83543.82 / $83545.64 / $83545.64.
+6,1979,0,1,40,2,52,1,182790.86,0,109.14,0,0,0,0.01,0,0,0

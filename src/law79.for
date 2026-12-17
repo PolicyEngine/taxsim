@@ -482,8 +482,22 @@ c Form 4726 line 3 in 1977 uses the unrounded share. In 1978
 c line 3 and in 1979-81 line 5 round only the percentage to
 c hundredths. Preserve sub-cent amounts on the marginal pass.
          eratio = psinc/agi
-         if (lawyr.ge.1978)
-     &      eratio = anint(10000.d0*psinc/agi)/10000.d0
+         if (lawyr.ge.1978) then
+c Gains and taxable unemployment can leave fractions of a cent.
+c Test the midpoint in dollars, allowing for cancellation in AGI
+c and service income. Keep both wages and both SE amounts separate.
+            pscale = abs(d(85))+abs(d(86))+abs(d(17)-d(216))
+     &         +abs(d(216))+sum(abs(d(12:14)))+sum(abs(d(18:30)))
+     &         +abs(d(62))+abs(d(68))+abs(d(70))+sum(abs(d(72:79)))
+     &         +abs(d(82))+abs(d(138))+sum(abs(d(211:215)))
+     &         +abs(d(224))
+            ptol = 64.d0*epsilon(1.d0)*pscale
+            units = aint(10000.d0*eratio)
+            if (units.lt.10000.d0.and.
+     &          psinc-(units+.5d0)*agi/10000.d0.ge.-ptol)
+     &         units = units+1.d0
+            eratio = units/10000.d0
+         endif
 c Form 4726 lines 3-7.  The 1978 60% deduction assumes sales
 c after October 31.  Exclude it here (PL 95-600 sec. 441),
 c but retain it on Form 4625.  No minimum-tax floor applies here.

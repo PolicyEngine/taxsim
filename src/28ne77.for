@@ -4,7 +4,7 @@ c guessed cred,st,addst,aif14
       implicit double precision (A-H,O-Z)     
       parameter(last=2025,las=1)                                  
       integer sep                                                               
-      logical in
+      logical in,fullss
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -519,7 +519,14 @@ c Social Security Income in agi for 2021+
          ms=int(d(7))                           
          ssaded=0.d0                   
          if(in(law,2022,2023)) then
-            if(c(2).lt.ssax(max(1,ms),law)) then
+c 2023 Schedule I line 28 includes nonjoint AGI of $49,310.
+c Form 1040N reports whole dollars, rounding 50 cents up.
+            if(law.eq.2023.and.ms.ne.2) then
+               fullss=anint(c(2)).le.ssax(1,law)
+            else
+               fullss=c(2).lt.ssax(max(1,ms),law)
+            endif
+            if(fullss) then
                ssaded=c(79)
             else
                ssaded=c(79)*ssax(3,law)

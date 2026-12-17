@@ -25,8 +25,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 11,2010,16,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
 # 12 AR Act 218 §34 and §26-51-502(b). No federal tax to offset, so $0 nonrefundable care.
 12,2009,4,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 13 KY personal credits, 2013 ch. 119 §16 (#336). siitax main / head / law 3128.98 / 3128.98 / 3088.98 (12c3148 3128.98).
 # 13 KY KRS 141.010(3), 141.067, 2009 Special Session ch. 1 §105. $40 care under December 2006 Code.
 13,2009,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 14 KY personal credits, 2013 ch. 119 §16 (#336). siitax main / head / law 3119.12 / 3119.12 / 3079.12 (12c3148 3119.12).
 # 14 KY same $40 care through 2013. 2014 ch. 102 §§2,40 applies the new test only from 2014.
 14,2013,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
 # 15 KY 2014 ch. 102 §§2,40. $0 care under December 2013 Code.
@@ -61,9 +63,20 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 29,2022,9,66,3,0,1,3,0,0,176600,0,1200,0,0,2,0,0,0,0
 # 30 AR 2009, Act 218 of 2007 §34. Option 49 removes a saved age after the original care count. $40 credit.
 30,2009,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,49,243,0,0
+# 31 IA 2009 old care count one, federal zero. v38 main / head / law 234.50 / 227.50 / 227.50 (12c3148 227.50).
 # 31 IA 2009 §422.12C. Fixed 65% throughout the band. $227.50 care and no change per extra cent of wages.
 31,2009,16,1,12,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0
 # 32 IA 2009 §422.12C. One mill below $25,000 remains at 55% of $150. $82.50 care.
 32,2009,16,1,3,0,1,3,0,0,24999.759,0,500,0.24,0,2,0,0,0,0
 # 33 IA 2009 §422.12C. One younger and one equal-age sibling, $3,000 care. $682.50 and 22.75 cents per extra dollar.
 33,2009,16,1,12,0,2,6,12,0,12000,0,3000,0,0,2,0,0,0,0
+# 34 KY 2010 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3127.82 / 3127.82 / 3087.82 (12c3148 3127.82).
+34,2010,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 35 KY 2011 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3126.08 / 3126.08 / 3086.08 (12c3148 3126.08).
+35,2011,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 36 KY 2012 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3123.18 / 3123.18 / 3083.18 (12c3148 3123.18).
+36,2012,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 37 IA 2009 §422.12C, fixture 31 control. Filer 40, no relative-age exclusion. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+37,2009,16,1,40,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0
+# 38 IA 2009 §422.12C, fixture 31 control. Ages 6, 10, 12. Both counts cap at two. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+38,2009,16,1,12,0,3,6,10,12,12000,0,1000,0,0,2,0,0,0,0

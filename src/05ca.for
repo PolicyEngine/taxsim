@@ -613,16 +613,20 @@ c c(176) = total amount of the federal cccr before avail
       else if(law.ge.2003.and.law.le.2020) then                                                 
 c R&TC 17024.5, 17052.6. January 2005 Code through 2009.
         fedcare=c(176)
+        cuterr=0d0
 c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(233)).gt.nfedcare(d)) then
            fedcare=c(230)
            if(int(extnd(49)).ne.12) fagi=fagi-.001d0
-c Inclusive cutoffs. Allow for binary error in the AGI sum.
-           fagi=fagi-4*spacing(fagi)
+           cuterr=childtol(d)
         endif
-        if(fagi.le.40000.) chcr = .50*fedcare
-        if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*fedcare
-        if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*fedcare
+        if(fagi.le.40000d0+cuterr) then
+           chcr=.50*fedcare
+        elseif(fagi.le.70000d0+cuterr) then
+           chcr=.43*fedcare
+        elseif(fagi.le.100000d0+cuterr) then
+           chcr=.34*fedcare
+        endif
       else if(law.ge.2021) then 
          ncccr = min(2,numlt(13,d))
          chmax=min(3000.d0*ncccr,6000.d0)

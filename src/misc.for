@@ -525,6 +525,21 @@ c Either spouse can qualify. Age zero means no age was supplied.
      &              int(d(203)),.false.)
       end
 
+      double precision function childtol(d)
+c Roundoff allowance for state child credit thresholds. Use
+c gross inputs from taxsim.for, including deductions for DC.
+c d(17) combines both spouses. Undo that sum before taking abs.
+      implicit none
+      double precision d(255),scale
+      scale=sum(abs(d(85:86)))+abs(d(17)-d(216))+abs(d(216))
+     &     +sum(abs(d(211:215)))+abs(d(12))+abs(d(14))
+     &     +abs(d(68))+abs(d(70))+abs(d(79))+abs(d(21))
+     &     +abs(d(20))+abs(d(91))+abs(d(82))+abs(d(41))
+     &     +abs(d(160))+abs(d(51))+abs(d(66))+abs(d(64))
+     &     +abs(d(56))+sum(abs(d(58:60)))
+      childtol=64d0*epsilon(1d0)*scale
+      end
+
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
@@ -651,8 +666,7 @@ c #161).
       c(179)=disqy        
 c Preserve the regular federal calculation's cents convention.
       if(old) then
-c Allow for binary addition of the four investment components.
-         overlim=disqy-offset.gt.dylim+4*spacing(dylim)
+         overlim=disqy-offset.gt.dylim+childtol(d)
       else
          overlim=anint(disqy*100d0).gt.dylim*100d0
       endif

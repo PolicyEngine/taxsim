@@ -519,9 +519,10 @@ c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(233)).gt.nfedcare(d)) then
            if(int(extnd(49)).ne.12) posagi=max(0d0,agi-.001d0)
 c Section 422.12C uses fixed percentages, including the
-c lower endpoint. Allow for binary error in the AGI sum.
-           posagi=posagi+4*spacing(posagi)
-           chcr=c(230)*tablk(chcr06,7,posagi,d)
+c lower endpoint. Count the six boundaries reached.
+           cuterr=childtol(d)
+           iband=1+count(posagi.ge.chcr06(1,1:6)-cuterr)
+           chcr=c(230)*chcr06(2,iband)
         else
            chcr=c(176)*tablki(chcr06,7,posagi,d)
         endif

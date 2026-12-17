@@ -469,9 +469,10 @@ c Worksheets 18A and 21A: only the excess over tax is refundable.
           endif
       endif
 
-c Maryland child tax credit worksheet (21c)
+c TG 10-751 (2023 ch. 3): under-six dependents, including
+c qualifying relatives. Keep worksheet 21C's income rules.
       if(law.ge.2023.and.c(2).lt.15000d0) then 
-         ctc=500d0*d(210)
+         ctc=500d0*depage5(d)
       else
          ctc=0d0
       endif
@@ -904,11 +905,13 @@ c poverty credit applies to tax remaining after nonrefundable EIC
 
 c Refundable Credits
 
-c Maryland child tax credit worksheet (21c)
+c TG 10-751 (2023 ch. 3): under-six dependents, including
+c qualifying relatives. Keep worksheet 21C's income rules.
       if(in(law,2023,2024)) then 
-         if(c(2).le.15000) ctc=d(210)*500
+         if(c(2).le.15000) ctc=depage5(d)*500
       elseif(law.ge.2025) then 
-         ctc=max(0d0,d(210)*(500-(ceil((c(2)-15000)/1000))*50))
+         ctc=max(0d0,depage5(d)*
+     &           (500-ceil((c(2)-15000)/1000)*50))
       else
          ctc=0
       endif

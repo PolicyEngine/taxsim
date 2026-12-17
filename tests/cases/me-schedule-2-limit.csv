@@ -1,17 +1,23 @@
 taxsimid,year,state,mstat,page,intrec,otheritem,idtl,mortgage,proptax,opt1,opt1v
-# Schedule 2 line 2a. Each filer on IDs 1-5 has $12,550 deductible investment
-# interest. The $1,500 federal limit falls entirely on state tax.
-# ID 1 has $293,300 taxable and owes $22,676.80. IDs 2-5 also
-# retain all $12,550 before Maine's own deduction phase-out.
+# Schedule 2 line 2a. As on federal Schedule A, otheritem is subject to the limit.
+# ID 1. Review v3. Main / head / law with line 27 expenses give itemized
+# $12,015.60 / $12,016.30 / $12,016.30 and tax $22,676.30 / $22,719.23 / $22,719.23.
+# If it were investment interest the law would give $12,550 and $22,676.80.
+# That separate expense has no CSV field. See doc/maine/me-round-5.md.
 1,2015,20,1,40,308250,12550,2,0,0,0,0
+# IDs 2-5. The same $1,500 federal limit gives deductions of $12,006.25,
+# $12,011.35, $11,998.75 and $12,000.40 before Maine phase-out.
 2,2013,20,1,40,300000,12550,2,0,0,0,0
 3,2014,20,1,40,304200,12550,2,0,0,0,0
 4,2016,20,1,40,309400,12550,2,0,0,0,0
 5,2017,20,1,40,311500,12550,2,0,0,0,0
-# 2015 mixed deductions. Mortgage and property stay in the denominator.
-# ID 6 allocates 0.7096 of the limit to state tax, leaving $21,114.40.
-# Option 49 omits investment interest on 7 and the mortgage on 8.
-# The shares are 0.7187 and 0.9185, leaving $8,578.05 and $14,427.75.
+# IDs 6-8. Shares .5054, .7187 and .6080 leave $20,808.10, $8,578.05 and
+# $13,962.00. Option 49 omits otheritem on 7 and mortgage on 8.
 6,2015,20,1,40,308250,12550,2,7000,2000,0,0
 7,2015,20,1,40,308250,12550,2,7000,2000,49,66
 8,2015,20,1,40,308250,12550,2,7000,2000,49,56
+# IDs 9-10. Without state tax all $1,500 is allocated to line 27 expenses.
+# Main / head / law taxes are $22,676.30 / $22,796.05 / $22,796.05.
+# True investment interest would instead leave tax of $22,676.80.
+9,2015,20,1,40,308250,12550,2,0,0,91,1
+10,2015,20,1,40,308250,12550,2,0,0,49,50

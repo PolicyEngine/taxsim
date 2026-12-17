@@ -1,5 +1,18 @@
 # Kentucky dividends, TAXSIM [#319](https://github.com/PolicyEngine/taxsim/issues/319)
 
+**Historical comparison.** The tables below describe the first version of
+the dividend change. Later revisions of [#342](https://github.com/PolicyEngine/taxsim/pull/342)
+also apply the personal credits for 1977–89 and 2004, floor the 1990 federal
+tax subtraction at zero, and remove the taxable part of the dividend offset
+through 2004, including on a marginal pass from zero. The current
+[personal credit examples](../tests/cases/ky-dividend-personal.csv) give
+$1,089.68 in 1980, $1,210.63 in 1986 and $1,257.88 in 1988 for the
+$90 example. See the [credit limits](../tests/cases/ky-dividend-credit.csv)
+and [pending deduction elections](../tests/pending/ky/README.md) for
+the continuous calculations and the federal effects of changing trials.
+
+## Original analysis
+
 For an individual receiving ordinary eligible dividends, Kentucky applied **one federal exclusion** under the federal code it adopted. I found no independent Kentucky dollar allowance in 1977–97. Federal AGI in TAXSIM already accounts for the exclusion through 1986. Kentucky still used the pre-repeal code in **1987–89**. In **1990** it adopted the repeal.
 
 For the issue's single 40-year-old earning $30,000 with $90 of dividends, Kentucky tax changes from $1,104.28 to $1,109.68 in 1980, $1,225.23 to $1,230.63 in 1986 and $1,541.00 to $1,546.40 in 1995. It stays $1,277.88 in 1988 and $1,513.40 in 1998. In 1988 the dividend increases deductible federal tax by $25.20, so Kentucky tax still falls by $1.51 relative to no dividends.

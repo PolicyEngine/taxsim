@@ -24,5 +24,13 @@ taxsimid,year,state,mstat,page,pwages,dividends,mortgage,mtr,idtl,opt1,opt1v,opt
 # 11. In 1998 the $20,000 endpoint still gets 15% after the $1,200 deduction. siitax $771.80.
 11,1998,18,1,40,19900,100,0,12,2,52,1,0,0
 # 12. The final year of the full credit at $5,000. siitax $0.
-# The missing 2004 personal credit (#336) still affects the breakdown.
+# Personal credit $20. The next cent gives $21.95015 (999% clipped), or $0 filed.
 12,2004,18,1,40,4900,100,0,12,2,0,0,0,0
+# 501. Tax $879.87499 rounds to $879.87 without the artificial .001.
+501,1997,18,1,40,20003.06,0.01,0,12,2,0,0,0,0
+# 502. Tax $880.22497 rounds to $880.22 without the artificial .001.
+502,1997,18,1,40,20009.20,0.01,0,12,2,0,0,0,0
+# 503. Two cents-valued amounts total exactly $20,000. The 15% credit gives $787.10.
+503,1997,18,1,40,17951.24,2048.76,0,12,2,52,1,0,0
+# 504. A real $0.001 above the same endpoint gives $879.70 with a 5% credit.
+504,1997,18,1,40,17951.24,2048.761,0,12,2,52,1,0,0

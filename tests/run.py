@@ -1157,7 +1157,6 @@ def score(path, new):
 STAGING_HELPER = """
 import shutil
 import sys
-import tempfile
 from tempfile import mkdtemp
 tmp = mkdtemp(dir=sys.argv[1])
 try:

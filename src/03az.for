@@ -471,10 +471,11 @@ c Standard Deduction
 
       ag=max(0.0d0,c(2))                                                   
 
-c what is the difference here between this & medical expenses--see 1992?        
+c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
+c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
-      xitded=c(30)                                                       
-      xitded = xitded+max(0.0d0,-c(20)+health)            
+      fedmed = max(0d0,health-.075d0*ag)
+      xitded = c(30)+max(0d0,health-fedmed)
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

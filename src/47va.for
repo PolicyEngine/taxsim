@@ -396,10 +396,9 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
-c No per-spouse subtractions are allocated here
-         exclt=0d0
-         excls=0d0
-         call splitagi(agi,exclt,excls,d,c,agit,agis)
+c No exclusions are assigned to either spouse here. exclt and
+c excls were never set, so pass zeros as other states do.
+         call splitagi(agi,0d0,0d0,d,c,agit,agis)
          dedt=930
          deds=930
          if(d(205).ge.65) dedt=dedt+800

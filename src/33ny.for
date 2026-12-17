@@ -49,6 +49,7 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
+      common/calc/ before(7),pcred,after(17)
       logical exact
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
@@ -96,6 +97,9 @@ c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
 c mortgage interest and other items even if omitted on Schedule A.
          i=int(extnd(49))
          if(i.eq.51.or.i.eq.54.or.i.eq.56.or.i.eq.66) base=base+d(i)
+c From 2022 IT-196 line 6 reduces real estate taxes by property
+c tax credits claimed. Rent alone cannot reduce other expenses.
+         if(law.ge.2022) base=base-min(max(0d0,d(51)),pcred)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
 c In 2020 IT-201 line 19a includes excluded unemployment benefits.
          fagi=max(0d0,fedagi)
@@ -421,6 +425,46 @@ c Standard Deduction
       stded=stda(m)
       if(d(105).gt.0) stded=stded+3100
 
+c Real Property Tax Credit IT-214
+      fagi=c(2)
+      pcred=0
+      if(law.le.2024) then
+         if(fagi.le.18000.d0) then
+            loc=1+min(1,int(d(9)))
+            pmax=tablki(ptaxa(1,1,loc),19,fagi,d)
+            if(d(160).lt.12*450) then
+               ptaxrnt=.25*d(160)
+            else
+               ptaxrnt=0
+            endif
+            ptax=d(51)+ptaxrnt
+            x29=max(0d0,hy*tablki(ptaba,8,fagi,d))
+            pcred = .5*max(0.0d0,ptax-x29)
+            pcred=min(pcred,pmax)
+         endif
+      else
+c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
+         if(fagi.le.18000) then
+            prate=tablki(pratea,8,fagi,d)
+            po=prate*max(0d0,fagi)
+c Line 13: "If line 13 [average monthly adjusted rent] is more
+c than $450, stop; you do not qualify for this credit."
+            if(d(160).le.12*450) then
+               ptax=d(51)+.25*d(160)
+            else
+               ptax=d(51)
+            endif
+            if(d(9).gt.0) then
+               pmax=tablki(pmaxeld,8,fagi,d)
+            else
+               pmax=tablki(pmaxyng,5,fagi,d)
+            endif
+c Line 19: "If line 19 is equal to or more than line 18, stop";
+c otherwise line 20 is the whole amount from table A or B
+            if(ptax.gt.po) pcred=pmax
+         endif
+      endif
+
 c Itemized Deductions
       call nyitem(d,c,law,agi,c(2),xitded)
 
@@ -479,49 +523,6 @@ c Status 66 retains its existing treatment.
          endif
       endif
       gcred=min(hcred,taxbc)      
-
-c Real Property Tax Credit IT-214
-      fagi=c(2)
-      pcred=0
-      if(law.le.2024) then 
-         if(fagi.le.18000.d0) then
-            loc=1+min(1,int(d(9)))
-            hy=max(0d0,c(2)+d(91)-c(79)+d(41))
-            pmax=tablki(ptaxa(1,1,loc),19,fagi,d)
-            if(law.ge.2022.and.d(160).lt.12*450) then 
-               ptaxrnt=.25*d(160)
-            else
-               ptaxrnt=0
-            endif
-            ptax=d(51)+ptaxrnt
-            x29=max(0d0,hy*tablki(ptaba,8,fagi,d)) 
-            pcred = .5*max(0.0d0,ptax-x29)
-            pcred=min(pcred,pmax)
-         else
-            pcred=0
-         endif
-      elseif(law.ge.2025) then 
-c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
-         if(fagi.le.18000) then 
-            prate=tablki(pratea,8,fagi,d)
-            po=prate*max(0d0,fagi)
-c Line 13: "If line 13 [average monthly adjusted rent] is more
-c than $450, stop; you do not qualify for this credit."
-            if(d(160).le.12*450) then 
-               ptax=d(51)+.25*d(160)
-            else
-               ptax=d(51)
-            endif
-            if(d(9).gt.0) then 
-               pmax=tablki(pmaxeld,8,fagi,d)
-            else
-               pmax=tablki(pmaxyng,5,fagi,d)
-            endif
-c Line 19: "If line 19 is equal to or more than line 18, stop";
-c otherwise line 20 is the whole amount from table A or B
-            if(ptax.gt.po) pcred=pmax
-         endif
-      endif
 
 c College Tuition Credit
       ctuit = d(143)+d(144)

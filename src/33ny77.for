@@ -684,8 +684,14 @@ c Worksheet 2 allocates the federal reduction to the taxes in
 c proportion to their share of line 3.
                   share=0d0
                   if(subject.gt.0d0) share=c(34)/subject
-                  if(int(extnd(88)).eq.1)
-     &               share=anint(10000d0*share)/10000d0
+c Line 3 carries four decimal places from 1999 and specifies
+c rounding to the fourth place from 2003.
+                  if(int(extnd(88)).eq.1) then
+                     if(law.ge.1999.and.law.le.2002)
+     &                  share=aint(10000d0*share)/10000d0
+                     if(law.ge.2003)
+     &                  share=anint(10000d0*share)/10000d0
+                  endif
                   adj=sttax*share
                endif
                base=c(24)-sttax+min(sttax,adj)

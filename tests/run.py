@@ -239,6 +239,52 @@ def check_1976_credit_rates(exe):
     ])
 
 
+def check_elderly_thresholds(exe):
+    # Schedule R onset and exhaustion, including either qualifying
+    # spouse. At the former separate-return cutoffs no credit applies.
+    header = "taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,ui,idtl"
+    batch = [header]
+    expected = []
+    for year in range(1976, 1987):
+        for status, age, spouse, onset, base in (
+                (1, 65, 0, 7500, 2500), (6, 65, 0, 5000, 1875),
+                (2, 65, 40, 10000, 2500), (2, 40, 65, 10000, 2500),
+                (2, 65, 65, 10000, 3750)):
+            if year >= 1984:
+                base *= 2
+            for benefits in (0, 1500):
+                taxable = benefits // 2 if status == 6 and year >= 1984 else 0
+                for threshold in (onset, onset + 2 * (base - benefits)):
+                    for step in (-1, 0, 1):
+                        agi = threshold + step
+                        credit = .15 * max(0, base - benefits - max(0, agi - onset) / 2)
+                        if status == 6:
+                            credit = 0
+                        fields = f"{status},{age},{spouse},{agi - taxable},0,{benefits},0"
+                        if year == 1976:
+                            case = f"{header}\n1,1976,0,{fields},5\n"
+                            report = report_for(exe, case)
+                            values = {line.split(":")[0].strip(): number(line.split()[-1])
+                                      for line in report.splitlines() if line.strip().startswith(
+                                          ("Elderly Credit:", "Total Marginal Rate:",
+                                           "7. Federal Marginal Rate:"))}
+                            if (abs(values["Elderly Credit"] - credit) > .0051 or
+                                    abs(values["Total Marginal Rate"] -
+                                        values["7. Federal Marginal Rate"]) > .0101):
+                                raise ValueError(f"Expected credit {credit}, got {values} for {case}")
+                        else:
+                            batch.append(f"{len(batch)},{year},40,{fields},2")
+                            expected.append((agi, credit))
+
+    for i, row in enumerate(run_csv(exe, "\n".join(batch) + "\n").values(), 1):
+        agi, credit = expected[i - 1]
+        tax = max(0, number(row["v19"]) - number(row["v21"]) - credit)
+        if (number(row["v10"]) != agi or abs(number(row["fiitax"]) - tax) > .0101 or
+                abs(number(row["srate"]) - number(row["v41"])) > .0101):
+            raise ValueError(f"Expected AGI {agi}, tax {tax} and matching RI rates "
+                             f"for {batch[i]}, got {row}")
+
+
 def check_1983_86_brackets(exe):
     # PL 97-34 sections 101 and 104. Each threshold starts the
     # indicated rate on the next cent. Separate returns halve Y.
@@ -1284,7 +1330,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
-              check_actc_rates, check_1976_credit_rates, check_1983_86_brackets,
+              check_actc_rates, check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 

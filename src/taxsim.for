@@ -27,6 +27,8 @@ cftp  character(len=64) arg
       common/notpufc/notpuf
       common/newshr/comnew(255)
       common/comold/d(255)
+      logical schronly
+      common/baseschr/schronly
       common/dindiv/data(255)
       common/xcom/x(nx)
       double precision csvrow(nx+1)
@@ -282,6 +284,12 @@ c111   continue
       ficavars=0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
+c Michigan needs to distinguish a standalone Schedule R from a
+c combined pension or investment claim on the original return.
+c Federal investment income includes positive Schedule E and
+c the $.001 dividend increment. Keep this flag fixed on probes.
+      schronly=comnew(54).gt.0d0.and.data(20)+data(72).le.0d0
+     &   .and.anint(100d0*(comnew(179)-max(0d0,comnew(8)))).le.0d0
       call sstax(data,comnew,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0

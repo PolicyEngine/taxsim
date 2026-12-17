@@ -6,7 +6,8 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep
-      logical in,dependent,senior
+      logical in,dependent,senior,schronly
+      common/baseschr/schronly
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -171,14 +172,9 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       rt=rate(law)                                                              
       stded = 0.                                                                
-c An itemized mtr=65 probe can supply political contributions.
-c Former MCL 206.30(1)(j) allowed a $50 single deduction.
       dependent=d(105).gt.0d0
-      if(dependent.and.law.le.2011) then
-         agi=c(2)-min(d(65),50d0)
-      else
-         agi=c(2)+min(d(65),d(7)*50.)
-      endif
+      agi=c(2)
+      if(.not.dependent) agi=agi+min(d(65),d(7)*50.)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
 c Social Security benefits are not taxable in Michigan 1984+                         
@@ -243,19 +239,42 @@ c Senior investment income. Preserve the legacy birth-year test
 c for other returns. Dependents must be 65 or older through 2011
 c and born before 1946 thereafter (MCL 206.30(1)(p)).
       divded = 0.                    
+      schrelief=0d0
       senior=ibyr.le.1946
       if(dependent) senior=maxage.ge.65.and.
      &                     (law.lt.2012.or.ibyr.lt.1946)
+c Keep the inherited standalone Schedule R omission outside
+c the new combined claim. Apply the same scope on both passes
+c so a probe cannot introduce just one of the two deductions.
+      if(dependent.and.in(law,2012,2016).and.schronly)
+     &   senior=.false.
       unearned=d(12)+d(14)                                           
       if(law.ge.1994.and.senior) then
-c Do not create an investment deduction from taxsim.for's $.001.
-        if(dependent) unearned=unearned-.001d0
         divlim=oldded(law)*nfilers
-        if(law.ge.1997) then                                                                    
-           unearned=unearned+max(0.0d0,c(6)-c(7))                    
+        if(law.ge.1997) then
+c Federal investment income (available from 1996) already
+c reflects option 49. Michigan excludes Schedule E.
+           if(dependent.and.d(101).ge.1996) then
+              unearned=c(179)-max(0d0,c(8))
+           else
+              unearned=unearned+max(0d0,c(6)-c(7))
+           endif
            if(dependent) divlim=divlim-penexc
-           if(dependent.and.law.ge.2017) divlim=divlim-c(54)/.15d0
+c MCL 206.30(1)(f)(v),(p). Schedule R line 19 reduces both
+c income and the investment limit. c(54) precedes the tax limit.
+c From 2017 the income subtraction is already in agi above.
+           if(dependent.and.law.ge.2017) then
+              divlim=divlim-c(54)/.15d0
+           else if(dependent.and.law.ge.2012) then
+              schrelief=c(54)/.15d0
+              divlim=divlim-schrelief
+           endif
         endif                                                                   
+c Do not create an investment deduction from taxsim.for's $.001.
+        if(dependent) then
+           if(law.lt.1997.or.d(101).lt.1996.or.
+     &        int(extnd(49)).ne.12) unearned=unearned-.001d0
+        endif
         divded=min(unearned,max(0d0,divlim))
       endif
 c Exemptions                                                                    
@@ -308,8 +327,26 @@ c investment amount remaining after the pension offset above.
          subc=ssben+divded
          if(law.ge.1997) subc=suba+divded
       endif
-      sched1sub=max(suba,subb,subc)
+      sched1sub=max(suba,subb,subc)+schrelief
       sched1add=ficaded
+c Former MCL 206.30(1)(j). A contribution reduces income on
+c Schedule 1, never federal AGI for the section 52 test.
+c Limit its benefit to income left after the extra unemployment
+c exemption (former subsection 3). The dependent override above
+c still omits that exemption from the underlying tax.
+      if(dependent.and.law.le.2011.and.d(65).gt.0d0) then
+         remain=agi+sched1add-sched1sub-exemp
+         if(law.ge.1987) then
+c Compare cents so taxsim.for's extra $.001 cannot create a
+c benefit at either the filing or unemployment boundary.
+            fedagi=anint(c(2)*100d0)/100d0
+            if(fedagi.le.1500d0) remain=0d0
+            if(d(82).ge.fedagi/2) then
+               remain=anint(remain*100d0)/100d0-xmp(law,2)
+            endif
+         endif
+         sched1sub=sched1sub+min(50d0,d(65),max(0d0,remain))
+      endif
 
 c Itemized deductions
       xitded=c(24)
@@ -627,9 +664,20 @@ c (single, doubled on a joint return) less the pension subtraction
 c and the amount used for the federal elderly credit; the deduction
 c is the smaller of that and the interest, dividends and gains, and
 c is added to the pension subtraction.
-      if(iobyr.lt.1946) then 
-         capinc=d(12)+d(14)+c(6)
-         if(dependent) capinc=capinc-.001d0
+c Option 49 can remove dividends, including the $.001 increment.
+      divadj=.001d0
+      if(int(extnd(49)).eq.12) divadj=0d0
+      if(iobyr.lt.1946) then
+c MCL 206.30(1)(p) includes gains, never losses. Federal
+c investment income floors gains at zero. Exclude Schedule E.
+         if(dependent.and.d(101).ge.1996) then
+            capinc=c(179)-max(0d0,c(8))-divadj
+         else if(dependent) then
+c Option 79 can pair Michigan law with a pre-1996 federal year.
+            capinc=d(12)+d(14)-.001d0+max(0d0,c(6))
+         else
+            capinc=d(12)+d(14)+c(6)
+         endif
          divlim=max(0d0,oldded(law)*nfilers-subtr-c(54)/0.15d0)
          subtr=subtr+max(0d0,min(capinc,divlim))
       endif
@@ -639,7 +687,9 @@ c subtraction above and income at the exemption boundary.
       taxinc=agi-subtr-c(79)
       if(dependent) then
          exemp=1500d0
-         taxinc=taxinc-.001d0
+         taxinc=taxinc-divadj
+c MCL 206.52 exempts the filer on federal AGI before additions.
+         if(anint((c(2)-divadj)*100d0).le.150000d0) taxinc=0d0
       endif
       taxinc=max(taxinc-exemp,0d0)
       taxbc=rate(law)*taxinc           

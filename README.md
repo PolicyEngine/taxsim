@@ -48,6 +48,11 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+Build with `tools/build.sh`, not `gfortran` alone. It adds
+`-fdefault-real-8 -fdefault-double-8`, which store constants such as `.153`
+in double precision. Without them, 15.3% is 15.2999997% and some results
+are off by a cent or more.
+
 An ordinary case fails on any stderr. For expected deduction convergence
 warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
 The runner requires an exact match, including whitespace. Only the

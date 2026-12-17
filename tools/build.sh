@@ -5,6 +5,9 @@
 # builds do, so the executable runs on machines without gfortran. On
 # Linux, -static needs the static C library (glibc-static on Fedora);
 # set FFLAGS="-O0 -w" to link dynamically instead.
+# The source writes constants such as .153 without d0. gfortran stores those
+# in single precision (15.2999997%) unless told otherwise, so every build
+# must use $real8. FFLAGS doesn't replace it.
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p build
@@ -14,5 +17,6 @@ case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "${1:-build/taxsim}"
+real8="-fdefault-real-8 -fdefault-double-8"
+$FC $real8 ${FFLAGS:--O0 -w $static} build/taxsim.f -o "${1:-build/taxsim}"
 echo "built ${1:-build/taxsim}"

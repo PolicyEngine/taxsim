@@ -161,19 +161,20 @@ c
       earned =  max(0.0d0,d(11)+d(17)+d(21))                           
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
-      agi = ti-adjust+capgn                                                     
-c                                                                               
-c     Unemployment compensation                                                 
-c                                                                               
-      uxemp = uxemp1(mstat)                                                     
-      if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
-      untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))
+      agi = ti-adjust+capgn
+c Section 85 tests unemployment without the section 221
+c deduction or the former section 105(d) exclusion.
+      uxemp = uxemp1(mstat)
+      if (lawyr.ge.1982) uxemp = uxemp2(mstat)
+      uibase = d(82)+agi+twoded
+      if(lawyr.le.1983) uibase = uibase+disab
+      untax = min(.5d0*max(uibase-uxemp,0.d0),d(82))
       if (lawyr.le.1978) untax = 0.
       punemp = 0.
-      if(lawyr.ge.1979.and.d(82)+agi.ge.uxemp.and.
+      if(lawyr.ge.1979.and.uibase.ge.uxemp.and.
      &   untax.lt.d(82)) punemp = 1.
       agi = agi+untax
-c                                                                               
+c
 c     Ssa in agi                                                                
 c                                                                               
       ssagi = 0.                                                                
@@ -306,14 +307,14 @@ c     Regular tax
       if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)            
       if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)            
       if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)            
-c Rate Reduction Credit for 1981                                                
-      if (lawyr.eq.1981) then                                                   
-         regtx1 = regtax                                                        
-         regtax = .9875*regtax                                                  
-         rgrate = .9875*regrat                                                  
-      endif                                                                     
-      tax = regtax                                                              
-      rgrate = regrat*100                                                       
+      rgrate = regrat*100
+c The 1981 rate reduction credit is 1.25% of regular tax.
+      if (lawyr.eq.1981) then
+         regtx1 = regtax
+         regtax = .9875*regtax
+         rgrate = .9875d0*rgrate
+      endif
+      tax = regtax
 c SS benefits marginal rate                                                     
       pssa=0.                                                                   
       rssa=0.                                                                   
@@ -395,16 +396,16 @@ c Casualty marginal rate
       rcasu = 0.                                                                
       if(lawyr.ge.1983.and.d(61)-100.gt..1*agix) pcasu = 1.                  
       if(pcasu.eq.1.) rcasu = .1*rgrate                                         
-c Schedule R and the regular tax use the change in AGI per
-c dollar of primary wages. Taxable unemployment follows the
-c adjustments. Social Security adds back the two-earner deduction.
-      dagi = (1.d0-pira)*(1.d0+pdisab)-dtwo
+c Both benefit tests precede Schedule W. A dollar earned by
+c the lower earner can add 50 cents of taxable unemployment
+c while increasing the two-earner deduction by 5 or 10 cents.
+      dagi = 1.d0-pira
       dui = .5d0*punemp*dagi
       runemp = rgrate*dui
-      dagi = dagi+dui
-      dss = dss*(dagi+dtwo)
+      dagi = dagi*(1.d0+pdisab)+dui
+      dss = dss*dagi
       rssa = rgrate*dss
-      dagi = dagi+dss
+      dagi = dagi+dss-dtwo
       rate = dagi*rgrate+rdical-rchar-rcasu
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          

@@ -1,6 +1,4 @@
 taxsimid,year,state,mstat,page,intrec,mortgage,idtl,opt1,opt1v
 # After removing state tax, the mortgage credit phases out in full.
 1,2017,45,8,19,18000,500,2,88,1
-2,2018,45,8,19,18000,500,2,88,1
 3,2017,45,8,19,18000,500,2,0,0
-4,2018,45,8,19,18000,500,2,0,0

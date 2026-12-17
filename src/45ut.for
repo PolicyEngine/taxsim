@@ -325,14 +325,15 @@ c credtx taxpayer tax credit
             if(law.le.2017) then    
                xl15 = max(0.0d0,xl13)
             else if(law.ge.2018) then                                           
-               d50=d(50)
-               c24=c(24)
-               call nlaw(d,law)
-               xl14=c24-c(24)
-               d(50)=d50
-               call nlaw(d,law)
-            endif  
-            xl15=xl13-xl14
+c TC-40 line 14 excludes sales tax from Schedule A line 5a.
+c Utah Code 59-10-1018 limits the subtraction to $10,000.
+               savehy=hy
+               xl14=0d0
+               if(d(50).gt.saletx(d,law).and.extnd(49).ne.50)
+     &            xl14=min(10000d0,d(50))
+               hy=savehy
+               xl15=xl13-xl14
+            endif
          else 
             xl13=c(3)+exemp
             xl15=xl13
@@ -472,12 +473,21 @@ c xl19 phaseout amount
 c gcred taxpayer tax credit                                          
       if(c(26).gt.0.d0) then                                            
          xl13=c(24)+exemp                                            
-         d50=d(50)
-         c24=c(24)
-         call nlaw(d,law)
-         xl14=c24-c(24)
-         d(50)=d50
-         call nlaw(d,law)
+c TC-40 line 14 excludes sales tax. For 2025 subtract property
+c taxes (Schedule A lines 5b and 5c) from the capped line 5e.
+         savehy=hy
+         xl14=0d0
+         if(d(50).gt.saletx(d,law).and.extnd(49).ne.50) then
+            if(law.lt.2025) then
+               xl14=min(10000d0,d(50))
+            else
+               xl14=c(215)
+               if(extnd(49).ne.51) xl14=xl14-d(51)
+               if(extnd(49).ne.54) xl14=xl14-d(54)
+               xl14=max(0d0,xl14)
+            endif
+         endif
+         hy=savehy
          xl15=xl13-xl14
       else 
          xl13=c(3)+exemp

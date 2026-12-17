@@ -160,9 +160,7 @@ c      data(206) = min(x(5),x(6))
         data(201)=data(86)/data(11)
         data(200) = x(7)/data(11)
       endif
-c Form 4726 (1978-81) needs the actual dividend amount in AGI.
-      data(12) = x(13)
-      if (lawyr.lt.1978.or.lawyr.gt.1981) data(12) = x(13)+.001d0
+      data(12)  = x(13) + .001d0
       data(176) = data(12)
       data(14)  = x(14)
       data(68)  = x(15)

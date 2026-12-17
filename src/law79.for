@@ -9,7 +9,6 @@ c
       double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim               
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
       integer nfile,lawyr,dyr,sepret                                         
-      integer(kind=8) pscents,agicents
       double precision min77,cr77(5)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -74,21 +73,25 @@ c
          divexc = 100.                                                          
          if (mstat.eq.2.) divexc = 200.                                         
       endif                                                                     
-      if(lawyr.eq.1981) then                                                    
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) + ints - divexc)             
-        else                                                                    
-           divall = max(0.0d0,d(12) + ints - divexc)                         
-        endif                                                                   
-        ints = 0.                                                               
-      else                                                                      
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) - divexc)                    
-        else                                                                    
-           divall = max(0.0d0,d(12) - divexc)                                
-        endif                                                                   
-      endif                                                                     
-c                                                                               
+      div = d(176)+d(177)
+      if (div.le.0.d0) div = d(12)
+c In 1981 interest and dividends have a common exclusion.
+      if (lawyr.eq.1981) then
+         divexc = divexc-ints
+         ints = 0.d0
+      endif
+      divall = max(0.d0,div-divexc)
+      eicdiv = divall
+c Form 4726 uses AGI, taxable income and adjusted deductions.
+c Remove TAXSIM's mill before the exclusion so all three agree.
+c Only d(12) receives the marginal dividend, not its d(176) copy.
+c Keep the existing EIC basis and leave state inputs untouched.
+      if (in(lawyr,1978,1981).and..not.ispuf) then
+         div = d(12)
+         if (div.ne.0.d0) div = div-.001d0
+         divall = max(0.d0,div-divexc)
+      endif
+c
 c     Capital gains                                                             
 c                                                                               
       caprat = .6d0                                                             
@@ -157,8 +160,13 @@ c
      &     d(18))+d(19)+d(20)+d(21)+d(22)+                
      &     d(23)+d(24)+d(72)+                                    
      &  d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-c IRC 1348. Taxable alimony enters AGI but is not earned income.
-      earned =  max(0.0d0,d(11)+d(17))
+      earned =  max(0.0d0,d(11)+d(17)+d(21))                           
+c Keep the pre-1987 EIC independent of the Form 4726 adjustment.
+c The loss limit and taxable unemployment also depend on income.
+      if (eicdiv.ne.divall) then
+         eicti = ti+(eicdiv-divall)
+         eicagi = eicti-adjust+max(capgn,-max(0.d0,eicti))
+      endif
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn                                                     
@@ -185,6 +193,12 @@ c
          ssagi = min(.5*ssa,.5*ssbase)                                          
          agi = agi+ssagi                                                        
       endif                                                                     
+      if (eicdiv.eq.divall) then
+         eicagi = agi
+      else if (lawyr.ge.1979) then
+         eicagi = eicagi+min(.5d0*max(d(82)+eicagi-uxemp,0.d0),
+     &                      d(82))
+      endif
 c Itemized deductions                                                           
       agix = max(0.0d0,agi)                                                     
 c Medical                                                                       
@@ -457,21 +471,19 @@ c Maximum tax on personal service income
            ebot = ebsep(lawyr)                                                  
            eacc = easep(lawyr)                                                  
          endif                                                                  
-         psinc = earned + max(0.0d0,d(75))+                                  
-     &           d(20)+d(72)-d(138)                                    
+c IRC 1348, Reg. 1.1348-3. Taxable alimony enters AGI but is
+c not personal service income on Form 4726. Negative d(21)
+c amounts are adjustments, not alimony.
+         psinc = max(0.d0,earned-max(0.d0,d(21)))+max(0.d0,d(75))
+     &           +d(20)+d(72)-d(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
          if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
-c Form 4726 line 3 (1978), line 5 (1979-81). Round the percentage
-c to hundredths, including exact half steps, before multiplying.
-c Work in cents so division cannot move a tie below the midpoint.
-         if (lawyr.eq.1977) then
-            eratio = psinc/agi
-         else
-            pscents = nint(100.d0*psinc,kind=8)
-            agicents = nint(100.d0*agi,kind=8)
-            if (agicents.eq.0) goto 444
-            eratio = ((10000*pscents+agicents/2)/agicents)/10000.d0
-         endif
+c Form 4726 line 3 in 1977 uses the unrounded share. In 1978
+c line 3 and in 1979-81 line 5 round only the percentage to
+c hundredths. Preserve sub-cent amounts on the marginal pass.
+         eratio = psinc/agi
+         if (lawyr.ge.1978)
+     &      eratio = anint(10000.d0*psinc/agi)/10000.d0
 c Form 4726 lines 3-7.  The 1978 60% deduction assumes sales
 c after October 31.  Exclude it here (PL 95-600 sec. 441),
 c but retain it on Form 4625.  No minimum-tax floor applies here.
@@ -606,24 +618,25 @@ c Child care credit
       endif                                                                     
       chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
+c Keep the legacy phaseout from 1982 on (issue 348). Earlier
+c forms use a flat 20% through the minimum-tax calculation.
       chr = .2d0
-      if(lawyr.ge.1982)
-     &   chr=max(.2d0,.3d0-max((agi-8000.d0)/200000.d0,0.0d0))
+      if (lawyr.ge.1982)
+     &   chr=max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))
       chcr = child*chr
       chcrbc=min(chcr,taxbc)                                                          
 c Indicator for Child Care Credit Phaseout                                      
       pchild = 0.                                                               
       rchild=0.                                                                 
       if(child.gt.0) pchild = 1.                                                
-      if(chr.gt..2d0.and.chr.lt..3d0.and.pchild.eq.1)
-     &   rchild=child/2000.d0
-      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then
-       if(chr.lt..3d0) then
-         rchild=-(rchild+20.)
-       else
-         rchild=-30.
-       endif
-      endif
+      if(chr.gt..2.and.chr.lt..3.and.pchild.eq.1) rchild=child/2000.            
+      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then           
+       if(chr.lt..3) then                                                       
+         rchild=-(rchild+20.)                                                   
+       else                                                                     
+         rchild=-30.                                                            
+       endif                                                                    
+      endif                                                                     
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         
@@ -635,7 +648,11 @@ c Limits for elderly
          if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))
+c Keep the credit exact through the 1981 rate reduction.
+c From 1982 use the original precision for the credit.
+      eldrate = .15
+      if (lawyr.le.1981) eldrate = .15d0
+      eldlim = eldrate*(eldlim-(.5*exagi+d(91)-ssagi))
       if (eldlim.lt.0.) eldlim = 0.                                             
       if(ispuf) then 
          elder = min(eldlim,d(32))                                              
@@ -698,10 +715,11 @@ c     Earned income credit
          rtless = .1222                                                         
          amax = 11000.                                                          
         endif                                                                   
-        if(max(agi,earned).le.amax) then                                        
+        phaseinc = max(eicagi,earned)
+        if(phaseinc.le.amax) then
            earncr =  min(crmax,rtbase*earned)                                   
-           if(max(agi,earned).gt.ymax)                                          
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
+           if(phaseinc.gt.ymax)
+     &       earncr = max(0.0d0,earncr - rtless*(phaseinc-ymax))
         endif                                                                   
         ncr=0                                                                   
         if(earncr.lt.crmax) ncr=1                                               
@@ -711,10 +729,10 @@ c     Earned income credit
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
           reic=-rtbase                                                          
           peic=1.                                                               
-          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
+          if(phaseinc.gt.ymax) then
            if(ncr.eq.1)reic=-rtbase+rtless                                      
            if(ncr.eq.0)reic=rtless                                              
-           if(agi.gt.earned) then                                               
+           if(eicagi.gt.earned) then
             if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
             if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
            endif                                                                
@@ -735,7 +753,8 @@ c IRC 55(c)(1)(A), PL 96-603 sec. 4. Form 6251 Part II caps
 c nonforeign credits at the tax on AMTI less the full net gain
 c and the adjusted itemized deduction preference.
       amtcr = 0.d0
-      if (in(lawyr,1981,1982)) then
+c Section 4(c) applies from 1980 despite the printed 1980 form.
+      if (in(lawyr,1980,1982)) then
          crbase = agi-amex-excess-zbr+cgded-cgnet
          crlimit = amt79(crbase,sepret,lawyr)
          amtcr = min(crlimit,max(0.d0,credit-d(34)))
@@ -816,8 +835,7 @@ c         credm = chcr+candid+elder+d(38)
          endif                                                                  
          tax = tax+addmin                                                       
          alminy = agi - excess - zbr - amex + cgded + exded
-         almtax = .1*(max(alminy-20000./sepret,0.0d0))+                         
-     &            .1*(max(alminy-60000./sepret,0.0d0))                          
+         almtax = amt79(alminy,sepret,lawyr)
          almtax=max(0.d0,almtax-taxaft-addmin-d(39)-amtcr)
          tax=tax+almtax                                                         
          almr=0.                                                                

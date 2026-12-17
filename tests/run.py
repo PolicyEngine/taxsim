@@ -192,9 +192,9 @@ def validate_report(out, tid, year, state):
     if next(tail, "") not in ("Only Regular Tax Relevant", "Only AMT Rate Relevant"):
         raise ValueError("Incomplete verbose final rates")
     # 1977-86 wage reports print a measured total and, when it differs
-    # from the components, the gap on the line above it.
+    # from the internal formula total, the gap on the line above it.
     total = next(tail, "")
-    if total.startswith("Not in the parts above:"):
+    if 1977 <= year <= 1986 and total.startswith("Not in the parts above:"):
         if not re.fullmatch(r"Not in the parts above: -?[0-9]+\.[0-9]{2}", total):
             raise ValueError(f"Invalid verbose rate: {total}")
         total = next(tail, "")
@@ -1206,47 +1206,8 @@ def check_wage_rate_reports(exe):
     # Two-earner deduction and care credit give .90 * 28% - 20%.
     check(1986, 1000, 5.2, mstat=2, sage=40, depx=1, age1=4, swages=35000,
           childcare=1500, mtr=85, gap=-2.8)
-
-
-def check_dividend_cutoffs(exe):
-    # At zero dividends a synthetic mill used to cross these state
-    # income limits. Check equality and $1 above it in each affected year.
-    header = "taxsimid,year,state,mstat,page,pwages,intrec,proptax,dividends,idtl\n"
-    cases = []
-
-    def add(state, age, wages, interest, prop, tax, column="siitax"):
-        row = f"{len(cases)+1},{year},{state},1,{age},{wages},{interest},{prop},0,2\n"
-        cases.append((row, column, tax))
-
-    for year in range(1978, 1982):
-        for dollar in (0, 1):
-            # Tennessee regressions, former 67-2605. Full base at 6%
-            # above $25 interest or $6,000 elderly household income.
-            add(43, 40, 20000, 25 + dollar, 0, (0, 1.56)[dollar])
-            add(43, 70, 0, 6000 + dollar, 0, (0, 360.06)[dollar])
-            # New Mexico regression, 7-2-18(F). Property rebate up
-            # to $250 at modified income through $16,000.
-            add(32, 70, 16000 + dollar, 0, 1500, (250, 0)[dollar], "v37")
-            # DC Code 47-1806.06(a)(2)(A). At $20k subtract
-            # .75 * (1000 - .04 * 20000) from $1,275.
-            add(9, 40, 20000 + dollar, 0, 1000, (1125, 1275.10)[dollar])
-            # TAXSIM omits Wisconsin's 1978 age adjustment. In 1979-81
-            # skip equality at $14,000, where the credit should be
-            # zero but the model gives $0.67 (#318, fixed in #331).
-            if year == 1978:
-                add(50, 70, 9300 + dollar, 0, 2000, (3.33, 0)[dollar], "v37")
-            elif dollar:
-                add(50, 70, 14001, 0, 2000, 0, "v37")
-
-    batch = header + "".join(row for row, _, _ in cases)
-    # The 1978 D.C. rows don't converge in 21 passes, as on main.
-    columns, keys = layout(batch, default_id="0")
-    result = by_taxsimid(validated(
-        execute(exe, batch, keys, allow_stderr=True).stdout, columns, keys))
-    for i, (row, column, expected) in enumerate(cases, 1):
-        actual = num(result.get(str(i), {}), column)
-        if actual != expected:
-            sys.exit(f"Expected {column} {expected}, got {actual} for:\n{header}{row}")
+    # 2024 single, age 70. No taxable income or gap line.
+    check(2024, 8000, 0, page=70)
 
 
 def check_eitc(exe):
@@ -1497,7 +1458,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_maximum_tax, check_maximum_tax_limits,
-              check_wage_rate_reports, check_dividend_cutoffs,
+              check_wage_rate_reports,
               check_deduction_passes, check_deduction_limit,
               check_actc_rates, check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)

@@ -1257,19 +1257,11 @@ c     Refundable Credits
 c  9.  Wisconsin Homestead Credit                                               
       pcred=0.                                                                  
       tablea = 0.                                                               
-c 1977 Wis. Stat. 71.09(7)(a),(go),(r). Household income
-c includes maintenance. Either spouse may be the adult claimant.
-c As in 06co, an omitted primary age is adult unless the filer
-c is a dependent.
-      hymod = d(159)
-      if(in(law,1978,1981)) hymod = hymod+d(21)
-      if(law.eq.1977.or.law.eq.1978) then
-       claimant = d(205)
-       if(d(205).eq.0.d0.and.d(105).eq.0.d0) claimant = 18.d0
-       if(mst.eq.2) claimant = max(claimant,d(206))
-       if(claimant.ge.18.and.hymod.le.9300.d0) then
+      if(law.eq.1977.or.law.eq.1978) then                                       
+       if(d(159).le.9300.0d0) then                                           
+c for year 1977,1978                                                            
         ptax = min(800.0d0,d(51) + d(160)/4)                              
-        if(hymod.gt.4000) tablea = (hymod-4000)*.15
+        if(d(159).gt.4000)tablea = (d(159)-4000)*.15                      
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
            pcred = tableb*.667                                                  
@@ -1278,10 +1270,10 @@ c is a dependent.
         endif                                                                   
        endif                                                                    
       else if(law.ge.1979.and.law.le.1982) then                                 
-       if(hymod.le.14000.d0) then
+       if(d(159).le.14000.0d0) then                                          
 c for year 1979-1982                                                            
         ptax = min(1000.0d0,d(51) + d(160)/4)                             
-        if(hymod.gt.5000.) tablea = (hymod-5000)*.111
+        if(d(159).gt.5000.) tablea = (d(159)-5000)*.111                   
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
            pcred = tableb*.667                                                  

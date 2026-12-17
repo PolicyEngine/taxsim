@@ -569,7 +569,14 @@ c For filing jointly, hoh, or qualifying widow with dependent child
         prefs=c(36)                                                        
         qual=0                                                                  
         if(prefs.gt.10000.d0/sep) qual=1                                        
-        if(agi.gt.20000.d0/sep.and.prefs.gt.3000.d0/sep)qual=1                  
+c ORS 316.037 includes the AGI boundary. Remove only the mill
+c still taxable after the federal and Oregon exclusions above.
+c For 1978-81 law79 has already removed it from federal AGI.
+        prefagi=agi
+        if(law.eq.1977) prefagi=agi-min(.001d0,c(4))
+        if(law.ge.1982) prefagi=agi-min(.001d0,c(4),
+     &      max(0.d0,c(4)+d(14)-100.d0*d(7)))
+        if(prefagi.ge.20000.d0/sep.and.prefs.gt.3000.d0/sep)qual=1
         if(qual.eq.1)                                                           
      &   call look(tabmin,prefs,6,n,altax,1.d0/sep,0.d0,art,d)
       endif                                                                     

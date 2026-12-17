@@ -405,20 +405,16 @@ c  refund credit  property tax credit
       ptax = 0.                                                                 
       nqu = 0                                                                   
       if(d(9)+d(10).gt.0.d0) nqu = 1                                      
-c DC Code 47-1806.06(a)(2)(A). Include taxable alimony in
-c household income for both the cutoff and the credit.
-      hinc = hy
-      if(in(law,1978,1981)) hinc = hy+d(21)
-      if(law.le.2013.and.hinc.le.20000) then
+      if(law.le.2013.and.hy.le.20000) then                                      
            ptax=max(.15*d(160),d(51))                                     
            if(nqu.gt.0) then                                                    
 c          pcred=max(0.0d0,                                                     
 c     &     (ptax-tablki(prop2,5,hy,d)*hy))                                  
 c to avoid notches we interpolate % of household income                         
-             pcred = max(0.d0,ptax - hinc*(1 + hinc/20000)/100)
+             pcred = max(0.0d0,ptax - hy*(1 + hy/20000)/100)                    
            else if(nqu.eq.0) then                                               
-             pcred = max(0.d0,ptax - hinc*(1.5 + hinc/8000)/100)
-             if(hinc.lt.3000.d0) then
+             pcred = max(0.0d0,ptax - hy*(1.5 + hy/8000)/100)                   
+             if(hy.lt.3000.d0) then                                             
                pcred=.95*pcred                                                  
              else                                                               
                pcred=.75*pcred                                                  

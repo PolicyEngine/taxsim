@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pwages,nonprop,rentpaid,idtl,depx,age1,stcg,pprofinc,childcare,dividends,intrec
+# Massachusetts Directive 86-17. Deduct half of $5,000 rent against Part B income. Tax is $765 with rent and $890 without.
+1,1986,22,1,40,0,20000,5000,2,0,0,0,0,0,0,0
+2,1986,22,1,40,0,20000,0,2,0,0,0,0,0,0,0
+# 1983 Form 1040 line 59. A dependent parent is not a qualifying child. EIC is $0.
+3,1983,0,3,40,8000,3000,0,2,1,70,-3000,0,0,0,0
+# 1978 EIC worksheet. Personal fees of $1,000 give $100. Alimony does not count. Main offsets two errors here.
+4,1978,0,3,40,0,1000,0,2,1,4,0,1000,0,0,0
+# Idaho 1977 ch. 83. Personal fees support the $2,000 deduction. Correct AGI is $20,000. #239 covers double-counted fees.
+5,1984,13,3,40,0,20000,0,2,1,4,0,2000,2000,0,0
+# 1983 EIC table. $451 is in the $450-$500 interval, giving $48.
+6,1983,0,3,40,451,29,0,2,1,4,0,0,0,0,0
+# 1979 EIC table, $6,100-$6,150. Law gives $484. Preserve main's $484.37 until #385 replaces the continuous rule.
+10242,1979,24,3,75,6000,0,0,2,5,4,0,0,1500,200,25

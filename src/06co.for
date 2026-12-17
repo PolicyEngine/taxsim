@@ -722,42 +722,50 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       fedded=0.d0
       strbt=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      txp = d(7)                                                             
-      agi = c(2)                                                       
-      taxinc1 = c(222)-c(221)      
+      agi=c(2)
       taxinc1=c(29)
-
-c Addback to taxable income
-      if(c(2).gt.500000*txp) then 
-         qbid=c(181)
+      qbid=0d0
+      stadd=0d0
+      dedadd=0d0
+      if(law.eq.2022) then
+c DR 0104 line 1 includes negative federal taxable income.
+         if(int(d(101)).ge.1987)
+     &      taxinc1=c(222)-c(181)-c(194)-c(221)
+c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
+c threshold. Compare AGI in cents for both lines 3 and 4.
+         fedagi=anint(100d0*agi)/100d0
+         qbcut=500000d0
+         if(mst.eq.2) qbcut=1000000d0
+         if(fedagi.gt.qbcut) qbid=c(181)
+         if(c(26).gt.0d0) then
+c Line 2 excludes sales and property taxes. State income tax is
+c limited to the remaining SALT deduction and the excess over the
+c available standard deduction (zero if filing separately).
+            fsded=c(177)
+            if(sep.eq.2) fsded=0d0
+            salt=c(215)
+            if(int(d(101)).ge.2018) salt=salt-d(51)-d(54)
+            if(d(50).gt.saletx(d,law))
+     &         stadd=max(0d0,min(d(50),salt,c(24)-fsded))
+c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
+c Separate and head of household returns use the single limit.
+c Reduce the excess by the individual income tax on line 2.
+            if(fedagi.ge.400000d0) then
+               dedlim=30000d0
+               if(mst.eq.2) dedlim=60000d0
+               dedadd=max(0d0,c(24)-dedlim-stadd)
+            endif
+         endif
       else
-         qbid=0
-      endif
-      if(law.ge.2023.and.agi.gt.300000d0) then 
-         sttaxr=c(201)
-         deduc=max(c(3),c(24))
-         dedadd=max(0d0,deduc-12000)
-         if(mst.eq.2) dedadd=max(0d0,deduc-16000)
-c 39-22-104(3)(p): in 2022, itemizers with AGI of $400,000 or more add
-c back itemized deductions over $30,000 ($60,000 joint). 1 CCR 201-2,
-c Rule 39-22-104(3)(p)(2)-(3): separate and head of household filers
-c are single filers, and the addition is reduced by the (3)(d)(I)
-c state income tax addback.
-      elseif(law.eq.2022.and.agi.ge.400000d0.and.c(26).gt.0) then
-         dedadd=max(0d0,c(24)-30000)
-         if(mst.eq.2) dedadd=max(0d0,c(24)-60000)
-         dedadd=max(0d0,dedadd-min(c(215),d(50)))
-      else
-         dedadd=0
-      endif
-    
-      if(c(26).gt.0.) then
-          stadd=min(c(215),d(50))
-      else 
-          stadd=0
+         if(agi.gt.500000d0*d(7)) qbid=c(181)
+         if(c(26).gt.0d0) stadd=min(c(215),d(50))
+         if(agi.gt.300000d0) then
+            deduc=max(c(3),c(24))
+            dedadd=max(0d0,deduc-12000)
+            if(mst.eq.2) dedadd=max(0d0,deduc-16000)
+         endif
       endif
       addback=stadd+dedadd+qbid
- 
 
 c Subraction from Taxable Income
 c Social Security Exclusion

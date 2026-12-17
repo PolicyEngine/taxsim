@@ -52,3 +52,30 @@ branches. Run the Delaware couples separately and in both orders.
   All 1,001 AGIs are over $24,000 and at most $26,000. The exact
   credit stays $528 throughout. A zero loss still needs the rate
   step, even though correcting the business input has no effect.
+
+The following related profiles are pending under the same rules.
+All unspecified amounts are zero. Use detailed output.
+
+* **#143.** For each year 1977–86, file jointly with both spouses
+  aged 35, then both aged 70. Check $1,980 alimony plus $5,820 rent
+  and three children aged 5, 8 and 11, then $10,500 rent with a $2,200
+  primary business loss. Also check the age-35 couple with $6,200 wages,
+  a $1,000 professional loss and one child aged 5. In 1986 include
+  the age-35 couple with $3,000 wages, a $1,000 business loss, $3,000
+  S corporation income and one child aged 5, and the couple with
+  $15,000 wages, $8,000 unemployment and $7,500 spouse fees.
+  Expected order effect on every field is zero under §§1107–1109.
+  Test the separate deduction calculation even when joint tax wins.
+* **#241.** For 1977–86, test $9,000 wages and $1,000 fees at age 35
+  for single, joint (spouse 35) and separate filers. Also test the
+  single filer with $6,200 wages, a $1,000 professional loss and a
+  five-year-old. With no public retirement or disability income,
+  Schedule R is zero. Federal tax is regular tax less the allowed
+  general and earned income credits. See [1977 Schedule R](https://www.irs.gov/pub/irs-prior/f1040sr--1977.pdf),
+  [P.L. 98-21 §122](https://www.govinfo.gov/content/pkg/STATUTE-97/pdf/STATUTE-97-Pg65.pdf#page=20)
+  and [1986 Schedule R](https://www.irs.gov/pub/irs-prior/f1040sr--1986.pdf).
+* **#228.** Repeat the care row at ages 35 and 70 in each year from
+  [1982](https://www.irs.gov/pub/irs-prior/f2441--1982.pdf) through
+  [1986](https://www.irs.gov/pub/irs-prior/f2441--1986.pdf). The exact
+  $25,000 step gives $528. Without option 88, the continuous mode
+  on the care branch gives $540.

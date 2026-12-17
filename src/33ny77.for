@@ -649,31 +649,37 @@ c Standard deductions for dependents
 c Itemized Deductions                                                           
       xitded = 0.                                                               
       if(c(26).gt.0.and.law.le.2017) then
-        if(law.le.1990) then                                                    
-           xitded = max(0.d0,c(24) - d(50))                             
-        else                                                                    
-c IT-201-D lines 8-10 prorate the subtraction for the federal
-c limitation. Tax Law 615(c)(1) excludes sales tax from 2010.
-           base = c(30)-d(50)
-           if(law.ge.2010) call nysalt(d,c,base,sttax)
-c A zero federal SALT limit can leave only property on IT-201-D.
-           if(c(30).gt.0d0) base=base*c(24)/c(30)
-           xitded = max(0d0,base)
-        endif                                                                   
-      endif                                                                     
+c IT-201 subtracts only income tax included on Schedule A.
+c Through 2009 the subtraction excludes elected sales tax.
+         sttax=d(50)
+         if(law.ge.1985.and.int(extnd(49)).eq.50) sttax=0d0
+         if(law.ge.2004.and.law.le.2009.and.d(101).lt.2018
+     &      .and.c(215).gt.c(217)) sttax=0d0
+         if(law.le.1990) then
+            xitded=max(0d0,c(24)-sttax)
+         else
+            base=c(30)-sttax
+            if(law.ge.2010) call nysalt(d,c,base,sttax)
+            if(c(30).gt.0d0) base=base*c(24)/c(30)
+            xitded=max(0d0,base)
+         endif
+      endif
 c reduced itemized deducs for high income taxpayers                             
       if(law.ge.1988.and.law.le.1990)then                                       
         reduce = 0.                                                             
         xover = 0.                                                              
         if(agi.gt.100000..and.agi.le.475000)                                    
      &    xover=(twn(agi-xded(mst),0.0d0,50000.0d0))/50000.                     
-        if(agi.gt.475000.and.agi.le.525000)xover=(agi-475000.)/50000.           
-        if(agi.gt.525000)xover=2.                                               
-        if(law.eq.1988)reduce=xover*.1                                          
-        if(law.ge.1989)reduce=xover*.25                                         
-        xitded=max(0.0d0,xitded-(xitded*reduce))                                
-      endif                                                                     
-      call nyitem(d,c,law,agi,agieic,xitded)
+c Worksheet B adds both reductions on the same net amount.
+        if(agi.gt.475000.and.agi.le.525000)
+     &    xover=1d0+(agi-475000d0)/50000d0
+        if(agi.gt.525000)xover=2.
+        if(law.eq.1988)reduce=xover*.10d0
+        if(law.ge.1989)reduce=xover*.25d0
+        xitded=max(0d0,xitded-xitded*reduce)
+      else if(law.ge.1991) then
+        call nyitem(d,c,law,agi,agieic,0d0,xitded)
+      endif
       deduc=max(stded,xitded)
                                                    
 c Exemptions for Dependents ONLY                                                

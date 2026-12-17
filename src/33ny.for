@@ -44,12 +44,11 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
       return
       end
 
-      subroutine nyitem(d,c,law,agi,fedagi,xitded)
+      subroutine nyitem(d,c,law,agi,fedagi,pcred,xitded)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
-      common/calc/ before(7),pcred,after(17)
       logical exact
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
@@ -58,19 +57,6 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
      & 278300,334000,306150,167000, 282400,338850,310600,169400,
      & 290850,349000,319950,174500, 313200,375850,344500,187900,
      & 330200,396250,363250,198100, 340700,408850,374800,204400/
-
-c Tax Law 615(f) starts in 1988. For 1988-90 nytax77 already
-c applies the scaled reduction in the second band. The first
-c reduction is also due on the original itemized amount.
-      if(law.le.1990) then
-         if(law.ge.1988.and.agi.gt.475000d0.and.agi.le.525000d0)
-     &   then
-            rate=.25d0
-            if(law.eq.1988) rate=.10d0
-            xitded=max(0d0,xitded-rate*max(0d0,c(24)-d(50)))
-         endif
-         return
-      endif
 
 c IT-196 line 19 starts with allowable Schedule A gifts. Even
 c with the 2020-21 cash election, total gifts cannot exceed AGI.
@@ -466,7 +452,7 @@ c otherwise line 20 is the whole amount from table A or B
       endif
 
 c Itemized Deductions
-      call nyitem(d,c,law,agi,c(2),xitded)
+      call nyitem(d,c,law,agi,c(2),pcred,xitded)
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))

@@ -1818,8 +1818,12 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       deduc=max(stded,xitded)
 c 290.0131 subds. 3 and 12: the combined additions cannot
 c exceed the positive excess of Schedule A over the standard.
-      if(in(law,2013,2017).and.c(26).gt.0d0)
-     &   deduc = min(c(24),deduc)
+      if(in(law,2013,2017).and.c(26).gt.0d0) then
+         deduc = min(c(24),deduc)
+c M1M (2017 line 38) restores the federal section 68 limit
+c up to the shortfall of Schedule A below the worksheet amount.
+         deduc = deduc+min(c(34),max(0d0,stded-c(24)))
+      endif
 c Age 65 or older/disabled subtraction
 c exclude xl3 less amount of ssb excluded on 1040
 c and less 50% of agi above xl10.

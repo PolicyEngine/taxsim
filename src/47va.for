@@ -61,8 +61,8 @@ c this return's tax after credits stands in for prior-year liability.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/uisplitc/uisplit
-      logical in,uisplit
+      common/xcom/x(55)
+      logical in
       dimension d(255),c(255)                                           
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
@@ -377,9 +377,16 @@ c filers and applies this credit first, up to the tax after
 c the 58.1-321 filing exclusion.
       reform=0d0
       if(law.eq.1989) then
-c Allow for binary addition at inclusive limits on mixed income.
-         tol=4d0*spacing(agi)
-         if(agi+tol.lt.sorm(mst,5000d0,8000d0/sep)) statax=0d0
+c Scale by the inputs to law87 and Virginia AGI. Wages,
+c self-employment and other business income can offset.
+c d(17) includes the spouse's self-employment in d(216).
+         agiscale=sum(abs(d(85:86)))+abs(d(12))+abs(d(14))
+     &      +abs(d(17)-d(216))+abs(d(216))+sum(abs(d(211:215)))
+     &      +sum(abs(d(19:25)))+sum(abs(d(27:30)))+abs(d(62))
+     &      +abs(d(68))+abs(d(70))+sum(abs(d(72:79)))+abs(d(82))
+     &      +sum(abs(d(91:92)))+abs(d(124))+abs(d(142))+abs(d(224))
+         tol=64d0*epsilon(1d0)*agiscale
+         if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
          agecap=statax
          base=17000d0
          step=2d0
@@ -387,10 +394,14 @@ c Allow for binary addition at inclusive limits on mixed income.
             base=34000d0
             step=1d0
          endif
-         vagi89=agi-tol
-         if(vagi89.le.2d0*base.and.d(105).eq.0d0) then
-            bands=ceiling(max(0d0,vagi89-base)/1000d0)
-            perex=35d0-step*bands
+c Compare each excess directly. Rounding the tolerance into the
+c last cutoff can admit one more band than the schedule allows.
+         if(agi-2d0*base.le.tol.and.d(105).eq.0d0) then
+            iband=0
+            do while(agi-(base+1000d0*iband).gt.tol)
+               iband=iband+1
+            enddo
+            perex=35d0-step*iband
             reform=min(statax,perex*(d(7)+d(8)))
          endif
       endif
@@ -410,8 +421,10 @@ c Option 89 repurposes the primary's two business fields.
            endif
            if(i49.ne.214) agiw=agiw+.5d0*d(214)
            if(i49.ne.215) agiw=agiw+.5d0*d(215)
-           if(uisplit.and.i49.ne.82)
-     &        agiw=agiw+d(180)-.5d0*d(82)
+c 23 VAC 10-110-170 B 2. AGI already splits total UI equally.
+c Keep each recipient's share and split only unassigned UI.
+c x(35) is primary UI, d(180) spouse UI. Omitted inputs are zero.
+           if(i49.ne.82) agiw=agiw+.5d0*(d(180)-x(35))
         endif
         agih = agi-agiw
       endif                    
@@ -480,8 +493,7 @@ c excls were never set, so pass zeros as other states do.
          taxybig=max(taxyoth,halftaxy)
          call look(tab,taxyles,4,n,taxles,1.0d00,0.0d0,rt,d)                  
          call look(tab,taxybig,4,n,taxbig,1.0d00,0.0d0,rt,d)
-         sum=taxbig+taxles
-         spa=max(0d0,taxbc-sum)
+         spa=max(0d0,taxbc-(taxbig+taxles))
          twocrd=spa
          twocrd = min(259.d0,twocrd)   
          statax = max(0.d0,taxbc - twocrd) 

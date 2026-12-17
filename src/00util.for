@@ -261,9 +261,11 @@ c amount even if more slots follow.
          tablki = table(2,num)
       else
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
-c From table(2,num-1) at the lower threshold to table(2,num) at the
-c upper one, rising or falling
-         tablki = (1-w)*table(2,num-1) + w*table(2,num)
+         if(table(2,num).gt.table(2,num-1)) then                                
+           tablki = (1-w)*table(2,num-1) + w*table(2,num)
+         else                                                                   
+           tablki = (1-w)*table(2,num) + w*table(2,num-1)
+         endif                        
       endif
       if(int(extnd(88)).gt.0) tablki=table(2,num)
       return                                                                    

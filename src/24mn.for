@@ -1565,8 +1565,12 @@ c MN doesn't adopt the federal increase (only for 2005)
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1300.d0/sep                                            
-       if((law.eq.2008.or.law.eq.2009).and.d(51).gt.0) stded =               
-     &  stded - min(d(51),500.d0*txp)                                        
+c Minn. Laws 2009 ch. 12 sec. 3, subd. 19a(14), effective
+c in 2008. Back out the federal real estate addition once.
+       if((law.eq.2008.or.law.eq.2009).and.d(51).gt.0) then
+          stded=stded-min(d(51),500d0*max(1,txp))
+          if(d(105).gt.0) stded=max(0d0,stded)
+       endif
        if(law.eq.2013.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 2050.d0/sep                                            
        if(law.eq.2012.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
@@ -2733,11 +2737,14 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
       stded=stded-stdpo
 
 c  Itemized Deductions                                                          
-      sttax = min(saltlimf(law)/sep,d(50)+d(51)+d(54))                    
-      stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
-      subtr = stt
-      subtr=max(0d0,d(51)+d(54)-saltlimf(law))
-      xitded = c(30) - subtr
+c M1SA lines 5-8. On the dependent loss calculation, swap
+c federal Schedule A taxes for the allowed property taxes.
+      if(d(105).gt.0.and.c(227).lt.0) then
+         subtr=c(215)-min(10000d0/sep,d(51)+d(54))
+      else
+         subtr=max(0d0,d(51)+d(54)-saltlimf(law))
+      endif
+      xitded=c(30)-subtr
       dedphs=0d0
 
 c itemized deduction limitation
@@ -3046,6 +3053,9 @@ c Renter's Tax Credit
          rntcr=0
       endif 
       pcred=max(rntcr,homcr)
+c M1PR instructions p. 2. A business loss cannot qualify
+c a dependent homeowner for a property tax refund.
+      if(d(105).gt.0.and.c(227).lt.0) pcred=0d0
 
 c MN has a new refundable credit - an Education credit since 1999.              
       edcred = 0.                                                               

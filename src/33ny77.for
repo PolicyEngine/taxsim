@@ -1477,6 +1477,8 @@ c      if(.25*d(160).gt.350.d0) pcred=0.
       if(law.ge.2010) then 
          if(d(160)/12.gt.450) pcred=0
       endif
+c 2021 IT-214. Claimable dependents remain ineligible.
+      if(law.eq.2021.and.d(105).gt.0.and.c(227).lt.0) pcred=0d0
 
       if(hhsep86) then
 c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend

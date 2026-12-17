@@ -36,9 +36,21 @@ c try compulsory itemize
 c Start with the standard deduction. State tax can make federal
 c itemization worthwhile on a later pass.
          ds=d
-         ds(50:63)=0
-         ds(65:66)=0
-         if(lawyr.le.1975) ds(64)=0
+c Form 461 net business losses (c(227)) can change the
+c winning trial. Preserve the state Schedule A inputs where
+c state itemization is independent of the federal election.
+         lawst=lawyr+int(extnd(79))
+         if(d(105).gt.0.and.lawyr.ge.2021.and.citm(227).lt.0
+     &      .and.lawst.ge.2021.and.lawst.le.2025.and.
+     &      any(int(abs(d(6))).eq.(/1,4,5,12,24,33,38/))) then
+c Start with the normal federal election. The state still
+c receives eligible expenses if the standard deduction wins.
+            ds(4)=0
+         else
+            ds(50:63)=0
+            ds(65:66)=0
+            if(lawyr.le.1975) ds(64)=0
+         endif
          call tcalc2(ds,lawyr,paid)
          cstd=c
          ststd=st

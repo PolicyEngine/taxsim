@@ -12,6 +12,7 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
+      logical depwork
       dimension cphas(7)
       data saltlim/10000d0/
       dimension buslima(2021:2025)
@@ -47,7 +48,7 @@ c
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
-     3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
+     3addsen,taxin1,eip1,eip2,eip3,busdis,businc,ssbast,ssbass,
      & comadd(26)  
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
@@ -308,8 +309,14 @@ c Option 86 supplies only the Schedule E total.
       if(lawyr.ne.2020) ti = ti + untax
 c  Keoughs & ira                                                                
 c  next 2 c lines is for heritage                                               
-      retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
-     & .15*max(d(145)-d(114),0.0d0)                                       
+c Section 404(a)(8). Nonbusiness income (d(21)) cannot
+c support the dependent filer's self-employed plan deduction.
+      if(d(105).gt.0) then
+         retlim=.15d0*max(0d0,d17)
+      else
+         retlim=max(0d0,.15*(d17+d(76)+d(21)))
+     &          +.15*max(d(145)-d(114),0d0)
+      endif
 c IRC 404 and 415(c) apply per participant, including dependents.
       kghmax = 30000.d0*max(1d0,d(7))
       keogh = min(retlim,kghmax,d(28))                                       
@@ -652,12 +659,22 @@ c MSF wants a limit for itemized deductions
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
       endif   
 c   Zero bracket amount, includes calculations for dependent returns            
-      earnkd = d(11)+max(0.0d0,d17-d(124))                                
+c Dependent worksheets for the property addition and Form 461.
+c Count Schedule C losses against wages before comparing trials.
+      depwork=d(105).gt.0.and.d17.lt.0.and.
+     &   (lawyr.ge.2021.or.(in(lawyr,2008,2009).and.d(51).gt.0))
+      earnkd = d(11)+max(0.0d0,d17-d(124))
+      if(depwork) earnkd=d(11)+d17-seded
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
       if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
       if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
       if(lawyr.ge.2022) earnkd = earnkd+400. 
-      if (d(105).gt.0.)zbr = min(zbr,max(zbrmia,earnkd))
+      if(depwork) then
+         zbr=min(zbrack(nfile,lawyr),max(zbrmia,earnkd))
+     &       +bbrack(nfile,lawyr)*blind
+      else if(d(105).gt.0.) then
+         zbr=min(zbr,max(zbrmia,earnkd))
+      endif
 c 2008 Form 1040 worksheet and 2009 Schedule L, lines 7-9.
 c Add real estate tax after limiting the basic standard deduction.
       realtax = 0d0
@@ -801,7 +818,12 @@ c a flag to turn off the personal exemption
      & pexem=1.                            
 c taxable income                                                                
       if (d(105).eq.0.) then                                                 
-        taxin1 = yad-amex-zbr 
+        taxin1 = yad-amex-zbr
+      else if(depwork) then
+c The dependent worksheet above already limits the basic
+c deduction. Do not cap the additional amounts a second time.
+        taxin1=agi-deduc
+        if(cded.eq.0) taxin1=agi-zbr-cas
       else                                                                      
         if (lawyr.le.1997) then                                                 
            taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))                  

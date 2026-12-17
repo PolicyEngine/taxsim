@@ -306,7 +306,7 @@ c
      1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
-     3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
+     3addsen,taxin1,eip1,eip2,eip3,busdis,businc,ssbast,ssbass,
      &comadd(26) 
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
@@ -477,7 +477,11 @@ c extnd(86) : use d(142) instead of schede
       untax = d(82)                                                          
 
 c Form 461 Limitation on business losses
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+c Form 461 lines 2-14. Net the dependent's full Schedule C
+c with Schedule E before applying the single-return limit.
       businc=d(17)+d(21)+schede
+      if(d(105).gt.0) businc=d17+schede
 c IRC 461(l)(3)(A)(ii)(II) doubles the threshold on joint returns.
       buslim=buslima(lawyr)*max(1d0,d(7))
       if(businc.lt.-buslim) then 
@@ -499,18 +503,29 @@ c all business losses (each Schedule C and Schedule E item), as law87
          eblinv=max(0d0,-d(79))+max(0d0,-d(213))
          eblbus=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
      &         +max(0d0,-d(77))+max(0d0,-d(78))+eblinv
-     &         +max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
-     &         +max(0d0,-d(21))
+         if(d(105).gt.0) then
+            eblbus=eblbus+max(0d0,-(d(17)-d(216)+d(211)))
+     &             +max(0d0,-(d(216)+d(214)))
+     &             +max(0d0,-d(212))+max(0d0,-d(215))
+         else
+            eblbus=eblbus+max(0d0,-(d(17)-d(216)))
+     &             +max(0d0,-d(216))+max(0d0,-d(21))
+         endif
          if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
       endif
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
      & d(22)+d(23)+d(72)+schede+d17+                       
      & d(21)+d(24)+d(19)+d(224)+untax+busdis
 
 c  Keoughs & ira                                                                
-      retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
-     & .15*max(d(145)-d(114),0.0d0)                                       
+c Section 404(a)(8). Nonbusiness income (d(21)) cannot
+c support the dependent filer's self-employed plan deduction.
+      if(d(105).gt.0) then
+         retlim=.15d0*max(0d0,d17)
+      else
+         retlim=max(0d0,.15*(d17+d(76)+d(21)))
+     &          +.15*max(d(145)-d(114),0d0)
+      endif
 c IRC 404 and 415(c) apply per participant, including dependents.
       kghmax = 30000.d0*max(1d0,d(7))
       keogh = min(retlim,kghmax,d(28))                                       

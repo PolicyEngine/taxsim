@@ -300,13 +300,22 @@ c AGI
 
 c Standard Deduction
       stded=stda(m)
-      if(d(105).gt.0) stded=stded+3100
+      if(d(105).gt.0) then
+         stded=stded+3100
+c IT-201 line 34, single, item C Yes. For a dependent
+c deducting a Form 461 loss, $3,100 is the entire amount.
+         if(c(227).lt.0) stded=3100d0
+      endif
 
 c Itemized Deductions 
       stmisc=max(0.0d0,d(63)-.02*agix)
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       stat=  d(51)+d(54)
       sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
+c IT-196: back out taxes actually included on Schedule A
+c before restoring NY items. The federal cap rose in 2025.
+      if(law.eq.2025.and.d(105).gt.0.and.c(227).lt.0)
+     &   sttax=c(215)
       dedsop= dedsopa(m,law)
       excess=max(0d0,c(2)-dedsop)
       dedphs=min(.8d0*c(24),.03d0*excess)
@@ -435,6 +444,9 @@ c otherwise line 20 is the whole amount from table A or B
             if(ptax.gt.po) pcred=pmax
          endif
       endif
+
+c IT-214 line 4. A loss cannot make a dependent eligible.
+      if(d(105).gt.0.and.c(227).lt.0) pcred=0d0
 
 c College Tuition Credit
       ctuit = d(143)+d(144)

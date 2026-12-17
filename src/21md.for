@@ -300,6 +300,10 @@ c capital gains stuff:discontinued in 1992
       endif                    
 c Standard Deduction                                                            
       txpded = txp                                                              
+c Form 502. A dependent using the 2008-09 federal real
+c estate addition still has the single Maryland limits.
+      if(in(law,2008,2009).and.d(105).gt.0.and.d(51).gt.0)
+     &   txpded=1
       if(mst.eq.4.or.mst.eq.7) txpded = txpded+1                                
       if(law.le.1978) then                                                      
         stded = min(txpded*500.,.1*max(0.0d0,agi))                              
@@ -334,6 +338,16 @@ c Itemized Deductions
             capptax=min(cap,d(51))
             xitded=max(0.d0,c(30)-capsalt)+capptax
          endif
+      endif
+
+c Form 502 lines 19a-b. A Keogh contribution can cross the
+c federal phaseout. On both sides, back out the allowed share
+c of state tax. No federal standard amount is a Maryland item.
+      if(d(105).gt.0.and.((law.eq.2007.and.c(14).gt.0).or.
+     &  (in(law,2008,2009).and.d(51).gt.0))) then
+         xitded=0d0
+         if(c(26).gt.0.and.c(30).gt.0)
+     &      xitded=max(0d0,c(24)*(1d0-d(50)/c(30)))
       endif
 
 c Itemized deduction phaseout

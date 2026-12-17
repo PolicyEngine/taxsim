@@ -284,12 +284,13 @@ c Pension exclusion can't be taken with pension credit
       endif
       if(spec65) penexc=0d0
 
-c Capital Gains (big gains will file jointly)
+c AR1000D lines 7-12. The net gain ceiling also applies
+c to a dependent filing a single return (Act 1173 of 2015).
       if(c(6).gt.0) then
          if(d(68).lt.0) then
-            capgn=.5d0*min(d(7)*10d6,d(70)+d(68))
+            capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(d(7)*10d6,d(70))+d(68)
+            capgn=.5d0*min(m*10d6,d(70))+d(68)
          endif
       else
          capgn = c(6)
@@ -306,6 +307,10 @@ c AGI
 
 c Taxable Income
       stded = stda(law)*d(7)
+c AR1000F line 27. On returns eligible for a Keogh deduction
+c (federal limit c(10)), use the single standard deduction
+c at both endpoints before applying the recapture brackets.
+      if(d(105).gt.0.and.c(10).gt.0) stded=stda(law)*m
       agix = max(0.d0,agi)
       edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       tmisc = max(0.0d0,d(63)-.02*agix)
@@ -331,6 +336,9 @@ c Tax
                call tminus(tab25,37,taxinc,taxreg,rt)
             else
                taxreg=.039d0*(taxinc-100000)+3809
+c Keep the bracket rate when a dependent's taxable gain
+c takes this return above the recapture table.
+               if(d(105).gt.0.and.d(70).gt.0) rt=.039d0
             endif
       end select
       if(d(2).eq.6.and.d(8).gt.0) then

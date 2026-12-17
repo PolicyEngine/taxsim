@@ -8,8 +8,11 @@
       logical in
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision hd(255),htol
-      parameter (htol=1.d-6)
+      common/xcom/x(55)
+      double precision hd(255),htol,xtol,seded(2)
+c Scale by the magnitudes summed, including offsetting losses.
+c Measured up to three epsilons on cent splits at the limits.
+      parameter (errfac=4.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
 c       and the /year/                                                          
@@ -535,12 +538,12 @@ c new in 2011 Child Care Expenses subtraction
 c Schedule WD line 28 uses Wisconsin ordinary income. Restore
 c the federal loss after the other Wisconsin adjustments. The
 c $500 limit through 2022 also applies to separate returns.
-      wiloss = 0.d0
+      wiord = 0.d0
       if(law.ge.1987.and.c(6).lt.0.d0) then
          caplss = -c(6)
          agi = agi + caplss
-         wiloss = min(caplss,500.d0,max(0.d0,agi))
-         agi = agi - wiloss
+         wiord = agi
+         agi = agi - min(caplss,500.d0,max(0.d0,agi))
       endif
 c Standard Deduction
       if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
@@ -1270,33 +1273,60 @@ c honor option 49, whose input nlaw has already restored.
       hd(12) = hd(12) - .001d0
       i49 = int(extnd(49))
       if(in(i49,1,255)) hd(i49) = 0.d0
-c 71.05(1)(f) excluded S corporation pass-throughs before 1979.
+c Federal AGI contains the dividend increment unless suppressed.
+      bump = .001d0
+      if(i49.eq.12) bump = 0.d0
 c Option 86 replaces Schedule E. Option 89 includes business
 c income in both otherprop and the active business fields.
-      if(law.le.1978) hd(213) = 0.d0
       if(law.ge.1987.and.extnd(86).gt.0.d0) then
+        hd(73:78) = 0.d0
         hd(79) = c(8)
         hd(213) = 0.d0
       else if(extnd(89).gt.0.d0.and.i49.ne.79) then
         hd(79) = hd(79) - d(211) - d(212)
+        bump = bump + d(211) + d(212)
       endif
-c Schedule H question 1d tests wages plus net self-employment
-c separately by spouse. c(37) includes nonprop and floors the
-c combined amount. Neither maintenance nor S income qualifies.
-      earnh = hd(85) + hd(17) - hd(216) + hd(211) + hd(212)
+c Apply Schedule D before removing S corporation amounts from
+c Wisconsin income under 71.05(1)(f) for 1977-78.
+      wiloss = 0.d0
+      if(law.le.1986) wiloss = wihloss(hd,c,law,extnd(17))
+      if(law.le.1978) hd(213) = 0.d0
+c Schedule H question 1d tests each spouse separately. Use
+c primary psemp directly. Only the marginal increment at 17
+c belongs to the primary beyond the original CSV amounts.
+      pse = x(53) + (d(17) - (x(53)+x(54)))
+      if(i49.eq.17) then
+        pse = 0.d0
+        hd(216) = 0.d0
+      endif
+      if(i49.eq.11) hd(85:86) = 0.d0
+      earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
-      if(i49.eq.11) then
-        earnh = earnh - hd(85)
-        earns = earns - hd(86)
+c 71.05(6)(b)43, Schedule SB. Form 2441 lines 4-5 use signed
+c earnings less each spouse's deductible SE tax. In 2011-12
+c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
+      hcare = 0.d0
+      if(in(law,2011,2021).and.hd(3).ne.2.d0) then
+        seded = .5d0*c(209:210)
+        if(law.le.2012) seded = seded + .096d0*
+     &    max(0.d0,c(209:210)-.029d0*c(219:220))
+        hcare = min(hd(64),chexp(law)*min(2,nfedcare(hd)),
+     &              earnh-seded(1))
+        if(mst.eq.2) hcare = min(hcare,earns-seded(2))
+        hcare = max(0.d0,hcare)
       endif
 c 2017 Act 59. Schedule H adds back disqualified losses for
 c nonfarmers from 2018. Do not net losses against profits.
       if(law.ge.2018) then
-        hd(17) = max(0.d0,hd(17)-hd(216)) + max(0.d0,hd(216))
+        hd(17) = max(0.d0,pse) + max(0.d0,hd(216))
         hd(79) = max(0.d0,hd(79))
         hd(211:215) = max(0.d0,hd(211:215))
       endif
-      hymod = hhincome(hd) - child
+c Marginal passes can add taxable pensions (72), Schedule E
+c income (73-78) or capital gain distributions (18). Net the
+c distribution as long-term gain before flooring total gains.
+      hd(70) = hd(70) + hd(18)
+      hymod = hhincome(hd) + sum(hd(72:78)) - hcare
 c d(159) floors the combined business amount. Allow current
 c losses through 2017. Retain the Schedule SE deduction.
       hymod = hymod + min(0.d0,sum(hd(211:215)))
@@ -1319,32 +1349,42 @@ c (DOR Bulletins 24 and 33). d(159) already counts full gains.
           hymod = hymod - min(hd(12),100.d0*filers)
         endif
 c Wisconsin taxed full gains through 1981 and 80% of net
-c long-term gain in 1982. c(7) is the federal 60% exclusion.
-        if(law.eq.1982) hymod = hymod - c(7)/3.d0
+c long-term gain in 1982. c(7) omits distributions at 18.
+        if(law.eq.1982) hymod = hymod -
+     &    .2d0*max(0.d0,min(hd(70),hd(68)+hd(70)))
       endif
-c Before 1987, c(6) is limited by federal ordinary income.
-c Apply Schedule D to c(5) using Wisconsin ordinary income.
-      if(law.le.1986.and.c(5).lt.0.d0) then
-        xnet = min(0.d0,max(c(5),hd(70)))
-        caplim = 3000.d0
-        if(law.eq.1977) caplim = 2000.d0
-        caplss = max(-caplim/sep,c(5)-.5d0*xnet)
-        if(law.le.1981) then
-c 71.05(1)(j). Extra long-term loss up to $1,000 per filer.
-          caplss = caplss + min(0.d0,
-     &        max(xnet,-1000.d0*filers)-.5d0*xnet)
+c 71.05(10)(c), Schedule WD. Limit current losses to Wisconsin
+c ordinary income. Remove the dividend increment before limiting
+c the loss and use Schedule H's own Form 2441 calculation.
+      if(in(law,1987,2017).and.c(6).lt.0.d0) then
+        wiord = wiord - bump + child - hcare
+c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
+c split equally on joint returns. Gross pensions remain in H.
+        filers = max(1.d0,txp)
+        if(law.ge.2009.and.c(2)-bump.lt.15000.d0*filers) then
+          rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
+          if(hd(205).ge.65.d0) wiord = wiord - rshare
+          if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
         endif
-        ordinc = hymod - hd(41) - hd(82) - hd(91)
-        hymod = hymod + max(caplss,-max(0.d0,ordinc))
-      else if(in(law,1987,2017)) then
-c Schedule WD limits the current loss to $500 through 2017.
-        hymod = hymod - wiloss
+c law87 includes distributions in c(5) and c(6) from 1997.
+        caplss = -c(6)
+        if(law.lt.1997) caplss = max(0.d0,-c(5)-hd(18))
+        wiloss = min(caplss,500.d0,max(0.d0,wiord))
       endif
+c From 2018 Schedule H adds back the nonfarmer's current loss.
+      hymod = hymod - wiloss
       if(law.le.1978.and.(d(9).gt.0.d0.or.
      &   maxval(d(243:252)).ge.65.d0)) hymod = hymod - 600.d0
       if(in(law,1989,2009)) hymod = hymod - 250.d0*d(8)
       if(law.ge.2010) hymod = hymod - 500.d0*d(8)
 
+c Sum of magnitudes = twice the positive terms less the net.
+c Include the separate SE amounts before any cancellation.
+      posinc = hhincome(max(0.d0,hd)) + max(0.d0,hd(21))
+     &       + sum(max(0.d0,hd(72:78)))
+      if(law.lt.2018) posinc = posinc - max(0.d0,hd(17))
+     &       + max(0.d0,pse) + max(0.d0,hd(216))
+      htol = errfac*(2.d0*posinc-hymod)
       pcred = 0.d0
       tablea = 0.d0
       pmax = 0.d0
@@ -1393,7 +1433,9 @@ c Schedule H line 12c (2010), 71.54(1)(g)2.
 c Wis. Stat. 71.09(7)(hm), then 71.54(3). Keep continuous
 c amounts through the minimum and allow for roundoff at zero.
       tableb = min(pmax,ptax) - tablea
-      if(tableb.gt.htol) pcred = max(10.d0,.8d0*tableb)
+c The largest phase-out rate transmits at most 15% of htol.
+      xtol = .15d0*htol + errfac*(abs(min(pmax,ptax))+tablea)
+      if(tableb.gt.xtol) pcred = max(10.d0,.8d0*tableb)
 c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
 c Either spouse can claim. Dependents qualify at 62.
       if(in(int(d(205)),1,17).and.
@@ -1435,3 +1477,75 @@ c
 40     witab=tab2(2,num)+(plus*depadd)                                          
        return                                                                   
        end                                                                      
+
+      double precision function wihloss(d,c,law,indexss)
+c 1977-86 Schedule D and Form 1040. Reg. 1.1211-1(b)(2),(4)-(7).
+c law79 limits c(6) to gross income. The loss actually used is
+c limited by ordinary taxable income before personal exemptions.
+      implicit none
+      integer law,mst
+      double precision d(255),c(255),filing,filers,net,short,half
+      double precision cap,oldlim,invest,earned,ordinary,zba,ex
+      double precision base,indexss,xndxa
+      wihloss = 0.d0
+      net = -c(5) - d(18)
+      if(net.le.0.d0) return
+      mst = int(d(2))
+      filers = max(1.d0,d(7))
+c The federal base before capital transactions is not stored.
+c Count each business once with federal adjustments. IRC 116
+c excludes dividends (also interest in 1981), even after the 1983 change
+c to Wisconsin's household income definition.
+      invest = d(14) + max(0.d0,d(12)-100.d0*filers)
+      if(law.eq.1981) invest = max(0.d0,d(12)+d(14)-200.d0*filers)
+      earned = d(11)+d(17)+d(211)+d(212)+d(214)+d(215)
+      ordinary = earned + invest + sum(d(19:24)) + sum(d(72:79))
+     &         + d(213) + d(224) - c(17)
+c Refigure Form 1040 without capital transactions. c(78) and
+c c(79) already reflect the loss. IRC 85 and 86 measure income
+c before the two-earner deduction, c(32).
+      if(law.ge.1979.and.d(82).gt.0.d0) then
+        base = filing(mst,20000.,25000.,20000.,0.)
+        if(law.ge.1982) base = filing(mst,12000.,18000.,12000.,0.)
+        ordinary = ordinary + min(d(82),.5d0*
+     &             max(0.d0,ordinary+c(32)+d(82)-base))
+      endif
+      if(law.ge.1984.and.d(91).gt.0.d0) then
+        base = filing(mst,25000.,32000.,25000.,0.)
+        if(indexss.ne.0.d0) base = base*xndxa(law)/xndxa(1984)
+        ordinary = ordinary + .5d0*min(d(91),
+     &             max(0.d0,ordinary+c(32)+.5d0*d(91)-base))
+      endif
+c IRC 63. c(3) uses approximate inflation factors in 1985-86.
+      zba = c(3)
+      if(law.eq.1985) zba = filing(mst,2390.,3540.,2390.,1770.)
+      if(law.eq.1986) zba = filing(mst,2480.,3670.,2480.,1835.)
+      if(d(105).gt.0.d0) then
+c Dependent's unused zero bracket amount, Form 1040 worksheet.
+        ex = 1000.d0
+        if(law.le.1978) ex = 750.d0
+        if(law.eq.1985) ex = 1040.d0
+        if(law.eq.1986) ex = 1080.d0
+        if(ordinary-earned.ge.ex) zba = min(zba,max(0.d0,earned))
+      endif
+      if(c(26).gt.0.d0) then
+c Forced itemization can select less than the zero bracket.
+c Only excess itemized deductions reduce the ordinary base.
+        zba = max(zba,c(24))
+      else if(law.ge.1982) then
+        zba = zba + c(23)
+      endif
+c Apply short-term losses first, then half the net long loss.
+      short = max(0.d0,min(net,-d(68)))
+      half = .5d0*(net-short)
+      cap = 3000.d0
+      if(law.eq.1977) cap = 2000.d0
+      if(mst.eq.3.or.mst.eq.6) cap = cap/2.d0
+      if(law.le.1981) then
+c Wis. Stat. 71.05(1)(j). Only the unused part of the old
+c allowance can improve on the federal long-term deduction.
+        oldlim = max(0.d0,1000.d0*filers-short)
+        half = max(half,min(net-short,oldlim))
+      endif
+      wihloss = min(short+half,cap,max(0.d0,ordinary-zba))
+      end

@@ -28,9 +28,9 @@ taxsimid,year,state,mstat,page,pwages,nonprop,dividends,intrec,stcg,ltcg,rentpai
 13,2003,50,1,70,12000,3000,0,0,0,0,0,3500,0,85,2,0,0,0,0,0,0
 # 14. Exclude $100 dividends and deduct both current losses in 1979, paying $627.20.
 14,1979,50,8,70,6539,989,409,48,-762,-179,4229,0,3002,66,2,0,0,0,0,0,0
-# 15. After the $200 exclusion and both losses, the 1981 credit is $613.40.
+# 15. After $911 short and $182.50 long, income is below $6,000, paying $613.40.
 15,1981,50,8,70,4122,2698,254,21,-911,-365,3067,0,566,66,2,0,0,0,0,0,0
-# 16. The $200 exclusion and current losses leave $6,503 income, paying $605.70.
+# 16. $1,208 short and half of $285 long leave $6,645.50, paying $591.45.
 16,1981,50,8,70,5453,2451,205,87,-1208,-285,3280,0,999,66,2,0,0,0,0,0,0
 # 17. With option 49 omitting business income, $12,000 pays $362.40.
 17,1983,50,1,70,12000,0,0,0,0,0,5500,0,0,85,2,49,211,1000,0,0,0

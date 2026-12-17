@@ -679,7 +679,7 @@ c credit absorbs the remaining federal tax. Keep its slope first.
 c At the zero bracket boundary with no credits, the next
 c cent is taxable under the 1983-86 schedules.
       if(taxbc.le.credit.and.(credit.gt.0.or.lawyr.lt.1983))
-     &   rate=0.                                               
+     &   rate=0.
       credit = min(credit,taxbc)                                                
       tax = taxbc-credit                                                        
       taxaft = tax                                                              

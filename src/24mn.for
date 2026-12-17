@@ -1697,22 +1697,30 @@ c deductions
         stded=min((2000*stdaif(law))/sep,.1*ag)                                 
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
-c M1 starts from the federal deduction taken. For Schedule A
-c filers the addition worksheet uses the pre-election standard.
-       if(in(law,2013,2017).and.c(26).gt.0d0) stded = c(177)
 c MN doesn't adopt the federal increase (only for 2005)                         
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1300.d0/sep                                            
        if((law.eq.2008.or.law.eq.2009).and.d(51).gt.0) stded =               
      &  stded - min(d(51),500.d0*txp)                                        
-       if(law.eq.2013.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
-     &   stded = stded - 2050.d0/sep                                            
+c M1 line 2 uses the Minnesota year's table for Schedule A
+c filers. Dependents use the federal worksheet. Standard filers
+c start with the deduction actually taken on Form 1040.
+       if(in(law,2013,2017).and.c(26).gt.0d0) then
+          if(d(105).gt.0d0) then
+             stded = c(177)
+          else if(nfile.eq.2.or.sepx.eq.2d0) then
+             stded = stnd(law,2)/sepx+stnd(law,5)*num
+          else
+             stded = stnd(law,nfile)+stnd(law,4)*num
+          endif
+       else if(law.eq.2013.and.mst.eq.2) then
+          stded = stded-2050.d0/sep
+       endif
        if(law.eq.2012.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 2000.d0/sep                                            
        if(law.eq.2011.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1950.d0/sep                                            
-c 2014-2017 no difference between fed and MN State stded                        
        if(law.eq.2018) then                                                     
 c 2018 M1SA standard deduction table: separate uses $6,500
 c and $1,300 for each age or blindness box.

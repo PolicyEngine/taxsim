@@ -93,9 +93,11 @@ have the same statutory liability.
   and [2025 instructions](https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=24)
   on pp. 24 and 26 allow subtraction of all federally taxable Social
   Security below $100,000 joint AGI and a full $300 property credit
-  through $70,500. With at most $38,501 in wages and a $24,000
-  exemption, tax before credits is at most $290.02. The payment
-  covers it even before the personal credit.
+  through $70,500. With a $24,000 exemption, IDs 23–84 owe at most
+  $290.02 before credits. IDs 155–186 also test the election when
+  both calculations overstate tax. Up to $40,001, the joint rate
+  is 2% and Table E allows at least 30% of the resulting $320.02
+  or less. The property credit covers the balance.
 * Separate returns around $19,900 and $38,500 use the same legal
   calculations as IDs 401 and 1001 above. The incorrect single
   column at `src/07ct.for:102,113–115,168–176,236–245` persists

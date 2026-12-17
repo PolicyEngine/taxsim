@@ -239,6 +239,55 @@ def check_1976_credit_rates(exe):
     ])
 
 
+def check_1983_86_brackets(exe):
+    # PL 97-34 sections 101 and 104. Each threshold starts the
+    # indicated rate on the next cent. Separate returns halve Y.
+    single = (2300, 3400, 4400, 6500, 8500, 10800, 12900, 15000,
+              18200, 23500, 28800, 34100, 41500, 55300, 81800)
+    joint = (3400, 5500, 7600, 11900, 16000, 20200, 24600, 29900,
+             35200, 45800, 60000, 85600, 109400, 162400)
+    head = (2300, 4400, 6500, 8700, 11800, 15000, 18200, 23500,
+            28800, 34100, 44700, 60600, 81800, 108300)
+    rates83 = {
+        single: (11, 13, 15, 15, 17, 19, 21, 24, 28, 32, 36, 40, 45, 50),
+        joint: (11, 13, 15, 17, 19, 23, 26, 30, 35, 40, 44, 48, 50),
+        head: (11, 13, 15, 18, 19, 21, 25, 29, 34, 37, 44, 48, 50),
+    }
+    rates84 = {
+        single: (11, 12, 14, 15, 16, 18, 20, 23, 26, 30, 34, 38, 42, 48, 50),
+        joint: (11, 12, 14, 16, 18, 22, 25, 28, 33, 38, 42, 45, 49, 50),
+        head: (11, 12, 14, 17, 18, 20, 24, 28, 32, 35, 42, 45, 48, 50),
+    }
+    # Pensions avoid EITC and Schedule W. A single pass prevents
+    # state tax from feeding back into the federal deduction.
+    batch = ["taxsimid,year,state,mstat,page,depx,pensions,opt1,opt1v,idtl"]
+    expected = []
+    for year, factor, ri in ((1983, 1, .2675), (1984, 1, .255),
+                             (1985, 1.04, .2315), (1986, 1.08, .2221)):
+        # Match the precision of law79's index to hit equality exactly.
+        index = ctypes.c_float(factor).value
+        rates = rates83 if year == 1983 else rates84
+        for status, deps, schedule in ((1, 0, single), (2, 0, joint),
+                                       (6, 0, joint), (1, 1, head)):
+            scale = index / (2 if status == 6 else 1)
+            exempt = 1000 * index * (1 + deps + (status == 2))
+            previous = rate = tax = 0
+            for limit, following in zip(schedule, rates[schedule]):
+                boundary = limit * scale
+                tax += (boundary - previous) * rate / 100
+                for step, marginal in ((-1, rate), (0, following), (1, following)):
+                    income = boundary + exempt + step
+                    batch.append(f"{len(batch)},{year},40,{status},40,{deps},{income},91,1,2")
+                    expected.append((tax + step * marginal / 100, ri * marginal))
+                previous, rate = boundary, following
+    results = run_csv(exe, "\n".join(batch) + "\n")
+    for i, (row, (tax, rate)) in enumerate(zip(results.values(), expected), 1):
+        if (abs(number(row["v19"]) - tax) > .0051 or
+                abs(number(row["v41"]) - rate) > .0051):
+            raise ValueError(f"Expected tax {tax} and RI rate {rate}, got "
+                             f"{row['v19']} and {row['v41']} for {batch[i]}")
+
+
 def check_eic_age_rates(exe):
     # idtl=5 prints the EIC's rate. When the age test removes the credit,
     # it removes the rate too, and the decomposition's total falls by that
@@ -1235,7 +1284,8 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
-              check_actc_rates, check_1976_credit_rates, check_eic_age_rates,
+              check_actc_rates, check_1976_credit_rates, check_1983_86_brackets,
+              check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 

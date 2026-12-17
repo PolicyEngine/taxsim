@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,idtl
+# ORS 316.087 requires eligibility for the federal elderly credit.
+1,1986,38,1,35,0,10000,2
+2,1977,38,1,35,0,10000,2
+3,1986,38,1,65,0,10000,2
+4,1986,38,2,35,65,15000,2

@@ -580,7 +580,8 @@ c Credits
 c ORS 316.087 allows 15% of the federal elderly credit claimed.
 c From 1984 the care credit uses available federal tax first.
       ecred = 0.
-      if(law.le.1986) then
+c Schedule R requires age 65 for filers with wages alone.
+      if(law.le.1986.and.d(9).gt.0) then
         taxleft=c(52)
         if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
         ecred=.15d0*min(taxleft,c(54))

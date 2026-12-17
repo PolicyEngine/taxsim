@@ -56,28 +56,6 @@ transfers. Apply Tables A–E (pp. 19–23) to wages and round final tax to cent
   `src/tcalc.for:38–45` clears the payment on the federal standard trial
   before `src/07ct.for:248–254` reads it (#254).
 
-## 1991 Schedule 394
-
-[Schedule 394, lines 1–25](https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf#page=10)
-excludes taxable Social Security on line 3 and allows $100 per filer and
-age or blindness box on line 20. Tax the excess gain at 4.75%, capped at
-3.4% of line 1. Line 25 says “IF AMOUNT IS LESS THAN $10, NO TAX IS DUE”.
-
-* `ct-394-waivers` 1 and `ct-schedule-394` 1 qualify for the age exception
-  below $10,000 excluding gains. Round the two components before testing
-  $10. On waivers 4–6 they sum to $9.99, $10 and $10.01. ID 32 repeats
-  4. ID 24 has $350 of excess gain, or $16.625 rounded to cents.
-* Waivers 7–9, 11, 14, 17, 20, 23, 26 and 33 and
-  `ct-dependent-controls` 5 fall under the filing exception. See
-  [1991 Form 1040 Charts A–C](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=8).
-  A single dependent with only unearned income must exceed $550.
-* On `ct-dependent-schedule` 16–19 apply the filer exemption, senior
-  exception and $10 test. On `ct-schedule-394` 3 the cap is 3.4% of
-  $66,000, or $2,244, on top of $990 ordinary tax. IDs 4–7 reach the
-  0.75% interest band at $54,000 on line 3, adding $30.
-
-Tracked in [PolicyEngine/taxsim#285](https://github.com/PolicyEngine/taxsim/issues/285).
-
 ### Additional transfer controls
 
 `ct-transfer-controls` uses the same 2024 and 2025 schedules, with
@@ -102,3 +80,25 @@ have the same statutory liability.
   calculations as IDs 401 and 1001 above. The incorrect single
   column at `src/07ct.for:102,113–115,168–176,236–245` persists
   for separate filers without dependents (#238).
+
+## 1991 Schedule 394
+
+[Schedule 394, lines 1–25](https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf#page=10)
+excludes taxable Social Security on line 3 and allows $100 per filer and
+age or blindness box on line 20. Tax the excess gain at 4.75%, capped at
+3.4% of line 1. Line 25 says “IF AMOUNT IS LESS THAN $10, NO TAX IS DUE”.
+
+* `ct-394-waivers` 1 and `ct-schedule-394` 1 qualify for the age exception
+  below $10,000 excluding gains. Round the two components before testing
+  $10. On waivers 4–6 they sum to $9.99, $10 and $10.01. ID 32 repeats
+  4. ID 24 has $350 of excess gain, or $16.625 rounded to cents.
+* Waivers 7–9, 11, 14, 17, 20, 23, 26 and 33 and
+  `ct-dependent-controls` 5 fall under the filing exception. See
+  [1991 Form 1040 Charts A–C](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=8).
+  A single dependent with only unearned income must exceed $550.
+* On `ct-dependent-schedule` 16–19 apply the filer exemption, senior
+  exception and $10 test. On `ct-schedule-394` 3 the cap is 3.4% of
+  $66,000, or $2,244, on top of $990 ordinary tax. IDs 4–7 reach the
+  0.75% interest band at $54,000 on line 3, adding $30.
+
+Tracked in [PolicyEngine/taxsim#285](https://github.com/PolicyEngine/taxsim/issues/285).

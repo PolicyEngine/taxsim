@@ -99,7 +99,7 @@ c GA retirement income exclusion is available to those 62+ or disabled
          businc=max(0d0,sum(d(211:215)))
          rty=sum(d([12,14,23]))+businc+max(0d0,c(6))
          if(d(205).ge.62.and.d(206).le.61) then
-            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/d(7)
+            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/max(1d0,d(7))
             sriex14=0d0
          elseif(d(206).ge.62.and.d(205).le.61) then 
             sriex14=min(d(86),rtmxern)+d(20)+d(72)+rty/d(7)

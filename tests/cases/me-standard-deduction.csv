@@ -3,7 +3,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,dividends,pensions,g
 # IDs 5-6. $40,400 taxable in 2024 gives $2,479.63 before credits.
 # IDs 188 and 229. A dependent excludes $100 of dividends in 1981
 # only. Maine AGI is $20,400 in 1981 and $20,500 in 1987.
-# IDs 216-217. $36 property plus $100 sales credit, 3% marginal rate.
+# IDs 216-217. Law gives $36 property plus $100 sales credit and a 3%
+# rate. The standard trial misses the property credit pending #269.
 1,2000,20,1,40,0,0,0,60000,0,0,0,0,0,0,0,0,0,0,2,0,0
 2,2006,20,3,40,0,1,10,60000,0,0,0,0,0,0,0,0,0,0,2,0,0
 3,2010,20,1,40,0,0,0,60000,0,0,0,0,0,0,0,0,0,0,2,0,0

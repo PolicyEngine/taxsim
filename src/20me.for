@@ -8,7 +8,6 @@ c guessed xmp,child,xitd,pended
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common/data51/d51
       common/temp/count                                                         
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -16,22 +15,19 @@ c guessed xmp,child,xitd,pended
       logical in,eicunder25
       dimension d(255),c(255),std(7)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
-      dimension xmp18(2018:last),tab88(2,4),eicr(2000:last)
-      dimension tab(2,8),xitmax(2013:last),tab77(2,8)
-      double precision meitem,metrade
+      dimension tab88(2,4),eicr(2000:last)
+      dimension tab(2,8),xitmax(2013:2021),tab77(2,8)
+      double precision meitem
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax                   
       dimension ptfcp(2014:last),ptfcb(2014:last)
       dimension ptfca(0:2,2014:last),ptfcd(2014:last)
       double precision nmsta(2,3)                          
-      dimension phaseda(2021:last)
-      namelist/me20/x1,x2,x3,x4,x5,x7,x8,stded2,
+      namelist/me20/agi,stded,xitded,deduc,exemp,
      &  y1t,y1s,y2,y3,y4,y5t,y5s,
      &  crdnon,chcrn,encred,eicnon,xmpcrd,depnon,
      &  refcrd,eldcr,chcrr,stfc,ptfc,eicref,depref,base,
      &  pent,pens
-c phaseda is line2 of itemized deduction worksheet over 83850.
-      data phaseda/1.d0,1.0238d0,1.0915d0,las*1.1586d0,1.1926/
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
       data ptfcb/4*2000.d0,2*2050.d0,2*2100.d0,2200.d0,2300d0,
      4 2450d0,2550d0/
@@ -48,10 +44,6 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
       data eicr/
      & 3*.05d0,3*.0492d0,3*.05d0,2*.04d0,9*.05d0,.12d0,.2d0,.25d0,           
      3 .25d0,.25d0,las*.25/
-c Take value from worksheet for standard/itemized deduction line2
-c and divide by 80000.               
-      data xmp18/1.d0, 1.018d0,1.03625d0,1.048125d0,1.073,1.1491d0,
-     4  1.215d0,1.25d0/                            
 c Sales Tax Fairness income limits from tables in PTFC/STFC instructions.
 c               s        hoh      joint
       data sft/20000.d0,30000.d0,40000.d0,                                      
@@ -79,9 +71,9 @@ c Maximum Allowable Deduction from Maine Schedule 1S line P2
       data pended/14*6000.d0,8*10000.d0,25000d0,30000d0,45864d0,
      5 48216d0/ 
 
-c Maine itemized deductions are limited to (from quick facts in tax booklet) 
-      data xitmax/27500.d0,27950.d0,28350.d0,28450.d0,28600.d0,29050.d0,          
-     & 29550.d0,30050.d0,30400.d0,31150d0,33200d0,35000d0,36300d0/                                              
+c Schedule 2, line 5. Later caps are in metax22.
+      data xitmax/27500,27950,28350,28450,28600,29050,
+     &            29550,30050,30400/
 
       data tab77/2000.d0,1.d0,4000.d0,2.d0,6000.d0,4.d0,8000.d0,6.d0,           
      & 10000.d0,7.d0,15000.d0,8.d0,25000.d0,9.d0,1.e20,10.d0/                   
@@ -179,10 +171,9 @@ c  standard deduc from itemized deducs in 1988
             if(law.eq.1988) xitded=max(0.0d0,xitded- c(3))                    
          else if(law.ge.1989.and.law.le.2012) then                                
             xitded=max(0.0d0,c(24)-d(50))                                 
-         elseif(law.ge.2018.and.d(105).gt.0d0) then
-            xitded=meitem(d,c,xitmax(law))
-         elseif(law.ge.2021) then
-            xitded=min(xitmax(law),d(51)+d(54)+d(56))
+         elseif(law.ge.2021.or.
+     &          (law.ge.2018.and.d(105).gt.0d0)) then
+            xitded=meitem(d,c,xitmax(law),int(extnd(49)))
          else
             statit=d(50)-d(50)*(c(30)-c(24))/c(30)
             xitded=min(xitmax(law),max(0d0,c(24)-statit))
@@ -191,45 +182,6 @@ c  standard deduc from itemized deducs in 1988
       else                                                                      
          deduc = stded                                                            
       endif                     
-c Remove sub-cent residue after netting the deduction (the same
-c SE adjustment may occur in both). Preserve fractional changes
-c from the Maine phaseouts for the one-cent marginal pass.
-      full=deduc
-      amount=agi-full
-      if(law.ge.1989) amount=anint(100d0*amount)/100d0
-      if(law.ge.2016.and.law.le.2017) then                                      
-c Phase out of standard/itemized deductions for 2016 and 2017                   
-        if(mst.eq.4.or.mst.eq.7) then                                           
-          phased = 105000.d0                                                    
-          thrsh = 112500.d0                                                     
-        else                                                                    
-          phased = 70000*max(1.d0,d(7))                                      
-          thrsh = 75000*max(1.d0,d(7))                                       
-        endif                                                                   
-        if(agi.gt.phased)                                                       
-     &  deduc = max(0.0d0,deduc - deduc*(agi-phased)/thrsh)                     
-      endif                                                                     
-      if(law.ge.2018) then                                                      
-
-c Phase out of standard/itemized deductions for 2018                            
-      phased = filing(mst,80000.,160000.,120000.,80000.)*xmp18(law)
-         if(law.ge.2021) then
-            phased = filing(mst,83850.,167700.,125750.,83850.)
-            phased=phaseda(law)*phased
-         endif
-         if(agi.ge.phased) then
-            x1=agi
-            x2=phased
-            x3=x1-x2
-            x4=filing(mst,75000.,150000.,112500.,75000.)
-            x5=min(1d0,x3/x4)
-            x6=deduc
-            x7=x6*x5
-            x8=max(0d0,x6-x7)
-            deduc=x8
-            stded2=stded-stded*x5
-         endif
-      endif
 c  Exemptions                                                                   
 c  exemptions are a credit in 1988; xmp(1988)=0                                 
       if(law.le.2012) then                                                      
@@ -262,16 +214,19 @@ c Keep federal exemptions and AGI, including option adjustments.
          endif
       else if(in(law,2018,last)) then                                                 
          exemp = xmp(law)*txp     
-         phasex = filing(mst,266700.,320000.,293350.,160000.)*xmp18(law)        
-         if(agi.gt.phasex) then                                                 
-            exemp=exemp*(1d0-min(1.d0,(agi-phasex)/(125000d0/sep)))        
-         endif
          if(d(105).gt.0.d0) exemp = 0.d0 
       else
          exemp=0d0                                    
       endif                                                                     
 
-      taxinc=max(0d0,amount+(full-deduc)-exemp)
+      amount=agi
+      if(law.ge.2016) then
+         call mephase(law,mst,sep,agi,deduc,exemp,amount)
+      else
+         amount=amount-deduc
+         if(law.ge.1989) amount=anint(100d0*amount)/100d0
+      endif
+      taxinc=max(0d0,amount-exemp)
 c before 1978, heads of household are taxed at the single rate                  
       if(law.ge.1977.and.law.le.1987) then                                      
          do 1000 i=1,8                                                          
@@ -449,9 +404,6 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
       else if(law.ge.2014) then                
          base=ptfcb(law)
          ptax=d(51)+.15d0*d(160)
-c In the 2016 repeal year use the original tax on the home
-c for this credit only, including on the federal standard trial.
-         if(law.eq.2016) ptax=d51+.15d0*d(160)
          if(law.ge.2017) then 
            if(mst.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
            if(mst.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
@@ -464,12 +416,6 @@ c for this credit only, including on the federal standard trial.
           if(law.ge.2024.and.d(9).ge.1d0) base=4000d0
          base=min(ptax,base)
          agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
-c Section 5219-KK(1)(D). Add back the capital and Schedule E
-c losses in AGI, trade losses and deductions including half SE
-c tax. There was no excess business loss limit in 2016.
-         if(law.eq.2016) agix=max(0d0,c(2)+c(17)+d(91)-c(79)
-     &      -min(0d0,c(6))-min(0d0,c(8))
-     &      -min(0d0,metrade(d,int(extnd(49)))))
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)
          ptfc=min(ptfca(0,law),base)
@@ -605,14 +551,14 @@ c guessed xmp,child,xitd,pended
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/me20/agi,ssagi,p1,p2,p3,p4,p5,excpen,p6,p7,p8,
      &  mst,m124,numd,agix,is65,x3,x5a,x5c,x5d,x5e,x6,x8,x9,x10,x11,
-     & x12,pcred,chcrr,nexem,nmst,stfc,poamt,earncr,phased,
+     & x12,pcred,chcrr,nexem,nmst,stfc,poamt,earncr,
      & deduc, ssben,ssbs,ssbt,crdnon,crdref,rebate,penex,
      & x3p,x4p,x5p
 
       integer txp,sep                                                           
       logical in,eicunder25
       dimension d(255), c(255)               
-      dimension xmp(2022:last),xmp18(2022:last)                
+      dimension xmp(2022:last)
       dimension xitmax(2022:last)
       double precision meitem
       dimension pended(2022:last),sft(1:3,2022:last),sfcr(0:3,2022:last)        
@@ -620,9 +566,6 @@ c guessed xmp,child,xitd,pended
       dimension ptfcp(2022:last),ptfcb(2022:last)
       dimension ptfca(0:2,2022:last)
       double precision nmsta(2,3)                          
-      dimension phaseda(2022:last)
-c phaseda is line2 of itemized deduction worksheet over 83850.
-      data phaseda/1.0238d0,1.0915d0,1.1586d0,1.1926/
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
       data ptfcb/2200.d0,2300d0,2450d0,2550d0/
 
@@ -640,10 +583,6 @@ c phaseda is line2 of itemized deduction worksheet over 83850.
      3 2300,2300,2300, 3000,3000,3700, 3000,3700,3700,
      4 2450,2450,2450, 3200,3200,3900, 3200,3900,3900,
      5 2550,2550,2550, 3300,3300,4050, 3300,4050,4050/
-
-c Take value from worksheet for standard/itemized deduction line2
-c and divide by 80000.               
-      data xmp18/1.073,1.1491d0,1.215d0,1.25d0/                            
 
 c Sales Tax Fairness income limits from tables in PTFC/STFC instructions.
 c               s        hoh      joint
@@ -665,8 +604,8 @@ c                 s      1dep   2dep   3+deps
 c Maximum Allowable Deduction from Maine Schedule 1S line P2
       data pended/ 25000d0,30000d0,45864d0,48216d0/ 
 
-c Maine itemized deductions are limited to (from quick facts in tax booklet) 
-      data xitmax/31150d0,33200d0,35000d0,36300d0/                                              
+c Schedule 2, line 5. Medical and dental expenses are separate.
+      data xitmax/31150,33200,35250,36300/
 
       data xmp/4450,4700,5000,5150/
       mst = int(d(2))                                                        
@@ -711,36 +650,16 @@ c Maine may use its standard amount even on a federal itemizer.
       call mestandard(d,c,law,mst,sep,stded)
       xitded=0d0
       if(int(c(26)).eq.1.and.c(30).gt.0d0) then
-         if(d(105).gt.0d0) then
-            xitded=meitem(d,c,xitmax(law))
-         else
-            xitded=min(xitmax(law),d(51)+d(54)+d(56))
-         endif
+         xitded=meitem(d,c,xitmax(law),int(extnd(49)))
       endif
       deduc=max(stded,xitded)
-      full=deduc
+      exemp=xmp(law)*txp
+      if(d(105).gt.0d0) exemp=0d0
 
-c Phase out of standard/itemized deductions for 2018                            
-      phased = filing(mst,83850.,167700.,125750.,83850.)
-      phased=phaseda(law)*phased
-      if(agi.ge.phased) then
-         x4 = filing(mst,75000.,150000.,112500.,75000.)
-         excess=max(0d0,agi-phased)
-         deduc = deduc*(1.d0 - min(1.d0,excess/x4))
-      endif
-
-c  Exemptions                                                                   
-      exemp = xmp(law)*txp     
-      phasex = filing(mst,266700.,320000.,293350.,160000.)*xmp18(law)        
-      if(agi.gt.phasex) then                                                 
-         exemp=exemp*(1d0-min(1.d0,(agi-phasex)/(125000d0/sep)))        
-      endif
-      if(d(105).gt.0.d0) exemp = 0.d0 
-
-c As in metax77, keep the phaseout changes at full precision.
-      amount=fagi-c(79)-d(22)-fullpen-full
-      amount=anint(100d0*amount)/100d0
-      taxinc=max(0d0,amount+(fullpen-penex)+(full-deduc)-exemp)
+c Retain fractional cents from the 2025 pension phaseout.
+      amount=fagi-c(79)-d(22)-fullpen
+      call mephase(law,mst,sep,agi,deduc,exemp,amount)
+      taxinc=max(0d0,amount+(fullpen-penex)-exemp)
       call meschedule(law,mst,taxinc,rt,statax)
 c    Extra Tax                                                                  
       iratax=.15*d(42)                                        
@@ -968,14 +887,68 @@ c (Schedule E) and the entry removed on the federal trial.
       metrade=sum(d(trade),mask=trade.ne.iomit)
       end
 
-c Section 5125. Start with federal itemization, including otheritem
-c (d(66)). Replace the federal SALT deduction with property taxes.
-c Before 2018 c(215) excludes property already included in c(24).
-      double precision function meitem(d,c,cap)
+c Form 1040ME, lines 17 and 18. See doc/maine/me-round-3.md.
+c Filing order is single, joint, head, separate. For deductions,
+c separate follows single. Before 2018 exemptions follow IRC 151.
+      subroutine mephase(law,mst,sep,agi,deduc,exemp,amount)
+      implicit double precision(a-h,o-z)
+      integer sep
+      dimension dstart(3,2016:2025),estart(4,2018:2025)
+      data dstart/
+     6  70000,140000,105000,
+     7  70000,140000,105000,
+     8  80000,160000,120000,
+     9  81450,162950,122200,
+     &  82900,165800,124350,
+     1  83850,167700,125750,
+     2  85850,171700,128750,
+     3  91500,183050,137300,
+     4  97150,194300,145750,
+     5 100000,200050,150000/
+      data estart/
+     8 266700,320000,293350,160000,
+     9 271650,325950,298800,162975,
+     & 276350,331600,304000,165800,
+     1 279500,335400,307450,167700,
+     2 286200,343400,314800,171700,
+     3 305150,366100,335650,183050,
+     4 323900,388650,356300,194325,
+     5 333450,400100,366750,200050/
+
+      j=int(filing(mst,1.,2.,3.,1.))
+c Below both thresholds net any shared SE adjustment first.
+      if(agi.lt.dstart(j,law)) then
+         amount=anint(100d0*(amount-deduc))/100d0
+         return
+      endif
+c Round the income base once, before applying any fractions.
+c AGI less amount is the pension phaseout on 2025 returns.
+      base=anint(100d0*amount)/100d0
+      phaseagi=base+(agi-amount)
+      excess=phaseagi-dstart(j,law)
+      width=filing(mst,75000.,150000.,112500.,75000.)
+      deduc=deduc*(1d0-twn(excess/width,0d0,1d0))
+      amount=base-deduc
+
+      if(law.ge.2018) then
+         if(sep.eq.2) j=4
+         excess=phaseagi-estart(j,law)
+         exemp=exemp*(1d0-twn(excess/(125000d0/sep),0d0,1d0))
+      endif
+      end
+
+c Section 5125(3). Schedule 2 replaces Schedule A line 5e with
+c lines 5b and 5c before the SALT cap. Option 49 zeros the
+c omitted federal line even though nlaw restores its input.
+c Before 2018 c(215) excludes property already in c(24).
+      double precision function meitem(d,c,cap,iomit)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       amount=c(24)-c(215)
-      if(d(101).ge.2018) amount=amount+d(51)+d(54)
+      if(d(101).ge.2018) then
+         if(iomit.ne.51) amount=amount+d(51)
+         if(iomit.ne.54) amount=amount+d(54)
+      endif
       meitem=min(cap+c(20),max(0d0,amount))
       end
 

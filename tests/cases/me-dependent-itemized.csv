@@ -11,7 +11,8 @@ taxsimid,year,state,mstat,page,intrec,otheritem,mortgage,proptax,idtl,opt1,opt1v
 4,2024,20,8,18,30000,1200,0,0,2,51,2,0,0
 # ID 5. Federal option 49 drops otheritem. Only $2,000 remains.
 5,2024,20,8,18,30000,12550,2000,0,2,49,66,0,0
-# ID 6. $38,000 of expenses limited to $35,000 leaves $5,000.
+# ID 6. $38,000 of expenses limited to $35,250 leaves $4,750.
+# The 2024 schedule gives $275.50 before and after credits.
 6,2024,20,8,18,40000,18000,20000,0,2,51,2,0,0
 # ID 7. Before 2021, property over the federal cap still counts.
 # $18,000 itemized leaves $12,000 taxable.
@@ -21,3 +22,6 @@ taxsimid,year,state,mstat,page,intrec,otheritem,mortgage,proptax,idtl,opt1,opt1v
 8,2018,20,8,19,22000,0,0,0,2,0,0,1000,-3000
 # ID 9. Option 49 excludes wages federally. Use the $1,300 floor.
 9,2024,20,8,19,22000,0,0,0,2,49,11,10000,0
+# ID 10. Option 49 removes Schedule A line 5b. Only the $2,000
+# mortgage remains. $43,001 taxable gives $2,694.69 under section 5111.
+10,2019,20,8,18,45001,0,2000,5000,2,49,51,0,0

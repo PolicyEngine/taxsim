@@ -223,7 +223,7 @@ IDs 188–213 check the specific field affected by each rule. See the
 [credit and pension discussion](me-credits.md) for eligibility and the
 separate filers’ final taxes. With a child, the adult comparison filer
 is treated as head of household. The 1987 check isolates the exemption
-credit. IDs 216 and 217 check the same home with
+credit. IDs 216 and 217 [still miss the property credit](me-round-3.md#property-and-sales-credits-left-to-269) on the same home with
 and without option 88. IDs 218 and 219 force the two federal elections.
 The 2014 exemption on IDs 220 and 221 is $3,950 on both builds.
 
@@ -258,8 +258,8 @@ The 2014 exemption on IDs 220 and 221 is $3,950 on both builds.
 | 213 | 2025 | v32 / v34 | 187946 / 17000 | 200000 / 16600 | 200000 / 16600 |
 | 214 | 2000 | siitax | 0 | 411.50 | 411.50 |
 | 215 | 2008 | siitax | 2158.75 | 2761.75 | 2761.75 |
-| 216 | 2016 | v37 / siitax | 0 / -136 | 36 / -136 | 36 / -136 |
-| 217 | 2016 | v37 / siitax | 0 / -136 | 36 / -136 | 36 / -136 |
+| 216 | 2016 | v37 / siitax | 0 / -136 | 0 / -100 | 36 / -136 |
+| 217 | 2016 | v37 / siitax | 0 / -136 | 0 / -100 | 36 / -136 |
 | 218 | 2021 | v34 / siitax | 1100 / 400.20 | 2800 / 301.60 | 2800 / 301.60 |
 | 219 | 2021 | v34 / siitax | 14250 / 0 | 2800 / 301.60 | 2800 / 301.60 |
 | 223 | 1989 | v34 | 12550 | 2750 | 2750 |

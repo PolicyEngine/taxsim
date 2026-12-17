@@ -1100,6 +1100,7 @@ c bracket to whole dollars before adding the next.
       endif
 
 c Use the same taxable income for selection and taxable excess.
+c Income within tolerance below a bound counts as at the bound.
 c Keep fractional cents of tax for the marginal-rate calculation.
       bottom=0d0
       base=0d0
@@ -1109,7 +1110,7 @@ c Keep fractional cents of tax for the marginal-rate calculation.
          base=bases(i)
       enddo
       rt=rates(i)/100d0
-      tax=base+(taxinc-bottom)*rates(i)/100d0
+      tax=base+max(0d0,taxinc-bottom)*rates(i)/100d0
 c CSV uses ties-to-even. Multiplying and adding can put a half
 c cent just below the tie. Recover it within machine precision
 c and choose the next value so the printed tax rounds up.

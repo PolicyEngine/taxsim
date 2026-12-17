@@ -465,11 +465,22 @@ then #346, then #395. Property and sales credits remain with #269.
 
 ## Precision checks
 
-The [ten exact ties](../../tests/cases/me-income-ties.csv) each failed
+The first [ten exact ties](../../tests/cases/me-income-ties.csv) each failed
 on a diagnostic copy with the comparison allowance set to zero.
 A 600-case run used seven income amounts per return, then repeated
 the design with offsetting Schedule C losses and S corporation
 income. All 600 passed here. The zero-allowance build failed 234.
+
+IDs 11 and 12 cover a defect found after the lane's report. Selecting
+the 2013–15 bracket within the allowance could leave income a hair
+below $5,200, so tax came out near −1e-12 and `twn` printed
+`Error in TWN` into the CSV. `meschedule` now counts income within
+the allowance as at the bound. Of 2,880 returns placed exactly on a
+bracket edge from 1977 to 2025, with S corporation losses up to
+$900,000, 22 printed the error before this fix and none do now.
+Tax before credits matches a return with the same interest and total
+income on all but 40, the 2021–25 returns whose loss exceeds the
+[§461(l)](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section461) limit.
 
 | Income in dollars | Cases | Failures without tolerance, ordinary / offset | Failures on build |
 |---|---:|---:|---:|
@@ -492,7 +503,7 @@ in place of the supplied child age.
 as amended by [PL 1989 c.880 §G-3](https://lldc.mainelegislature.org/Open/Laws/1989/1989_PL_c880.pdf#page=14)
 excludes taxable state income tax refunds. See [2018 Schedule 1](https://www.maine.gov/REVENUE/forms/1040/2018/18_1040me_book_noncon.pdf#page=17)
 and [2024 Schedule 1S](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_Form%201040ME_Sch%201S_ff.pdf#page=1).
-Applying that meaning to the [ten exact ties](../../tests/cases/me-income-ties.csv)
+Applying that meaning to the first [ten exact ties](../../tests/cases/me-income-ties.csv)
 makes IDs 3–8 farther because main omits the subtraction (#447).
 Removing the refund from `nonprop` in the control leaves the same
 lawful Maine AGI. For 2018 the tax falls by 8.294% of the refund,
@@ -613,7 +624,7 @@ The 1977–88 build comparison has no new legal reference.
 
 ## Cases and snapshots
 
-The final comparison is **6,448 snapshot rows in 257 files**
+The final comparison is **6,450 snapshot rows in 257 files**
 against **5,935 rows in 237 files** on `f81a9d6`. Both sides include
 the 22 new charity and 34 New York rows added to main during the run.
 
@@ -626,7 +637,7 @@ main, build and statutory results.
 |---|---|---|
 | [me-se-marginals](../../tests/cases/me-se-marginals.csv) | 1–16, 17–56, 57–58 | Both low-income returns, five SE rates in both modes, two genuine sub-cent residuals on opposite sides of $2,000. |
 | [me-credit-thresholds](../../tests/cases/me-credit-thresholds.csv) | 1–12, 13–60 | Six exact sums in both modes, then wages, dividends and profit at four increments on the two requested boundaries. |
-| [me-income-ties](../../tests/cases/me-income-ties.csv) | 1–10 | Seven inputs, repeated with offsetting trades and active S corporation income. |
+| [me-income-ties](../../tests/cases/me-income-ties.csv) | 1–12 | Seven inputs, repeated with offsetting trades and active S corporation income. Then two at the 6.5% bracket's start. |
 | [me-schedule-2-expenses](../../tests/cases/me-schedule-2-expenses.csv) | 1–2 | Line 27 and property tax have the same $19,288.10 deduction. |
 | [me-schedule-2-limit](../../tests/cases/me-schedule-2-limit.csv) | 9–10 | No state tax in the allocation under 91=1 or 49=50. |
 | [me-exemption-steps](../../tests/cases/me-exemption-steps.csv) | 1–4, 5–7, 8–10 | The review's shifted-year cases, exact thresholds in 2015–17 and one full separate step. |

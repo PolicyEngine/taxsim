@@ -17,3 +17,9 @@ taxsimid,year,state,mstat,page,depx,age1,idtl,opt1,opt1v,intrec,dividends,stcg,l
 # IDs 9-10. Credit at $150,000 is $285 / $305 / $305.
 9,2025,20,2,40,1,10,2,88,1,27.66,38.42,2.23,3.09,16.13,23.57,149888.90,0,0,0,40
 10,2025,20,2,40,1,10,2,88,1,23.32,11.24,13.68,2.96,10.75,5.17,149928.39,-336336.57,-284997.94,621339.00,40
+# IDs 11-12. Exactly $5,200 taxable, where the 6.5% bracket starts. Large S
+# corporation losses leave binary income a hair below it. Tax can't go below
+# zero, which would print "Error in TWN" into the CSV.
+# ID 11 is -$12 / $0 / $0. ID 12 is $0 / $0 / $0.
+11,2013,20,1,66,0,0,2,88,1,22.08,0,0,0,0,0,140097.24,0,0,-123419.32,0
+12,2015,20,6,66,0,0,2,88,1,133.84,0,0,0,0,0,140041.00,0,0,-123424.84,0

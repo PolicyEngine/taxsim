@@ -33,3 +33,22 @@ branches. Run the Delaware couples separately and in both orders.
   sets the rate at 22% for AGI over $24,000 through $26,000. The loss
   leaves $25,000. Applying that step to $2,400 gives $528. Interpolation
   gives $516 and happens to give $528 if the loss is deducted twice.
+
+## Additional order and range checks
+
+* **Delaware rate, #143.** In `de-business-loss-rate`, run 926, 925,
+  924, then reverse them. Each spouse's deduction starts fresh.
+  In row 924, $10,500 less $2,200 leaves $8,300. Subtract $830 and
+  $4,000 for $3,470 taxable. The
+  [1985 Tax Reduction Act, §2](https://legis.delaware.gov/SessionLaws/Chapter?id=22909)
+  puts $3,000–$4,000 in the 3.5% band for 1986. The reported rate
+  must match the isolated return in either order.
+* **Maximum tax, #256.** Vary the fees in row 5 from $1 to $1,000
+  by $1. Each additional dollar adds $0.50 to $14,415. For a filer
+  aged 70, subtract $375 for the second exemption. The
+  [1978 form](https://www.irs.gov/pub/irs-prior/f4726--1978.pdf)
+  has the same thresholds as 1977.
+* **Care, #228.** Vary the 1984 loss from $0 to $1,000 by $1.
+  All 1,001 AGIs are over $24,000 and at most $26,000. The exact
+  credit stays $528 throughout. A zero loss still needs the rate
+  step, even though correcting the business input has no effect.

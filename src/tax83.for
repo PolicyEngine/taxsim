@@ -14,5 +14,9 @@ c
       rate = tmrtab(itab)                                                       
       tax = (acctab(itab)+rate*(faster-toptab(itab-1)))/sepret                  
       if(tax.le.0) rate=0.                                                      
+c Tax through the boundary uses this bracket. The next cent
+c uses the following bracket, including at the zero bracket.
+      if(faster.eq.toptab(itab).and.itab.lt.size(tmrtab))
+     &   rate = tmrtab(itab+1)
       return                                                                    
       end                                                                       

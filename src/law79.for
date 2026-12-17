@@ -676,7 +676,10 @@ c credit absorbs the remaining federal tax. Keep its slope first.
       if(taxbc.le.credit) rold=0.
       if(rold.ne.0) pold=1.
       rate=rate+rold+rchild                                                     
-      if(taxbc.le.credit) rate=0.                                               
+c At the zero bracket boundary with no credits, the next
+c cent is taxable under the 1983-86 schedules.
+      if(taxbc.le.credit.and.(credit.gt.0.or.lawyr.lt.1983))
+     &   rate=0.                                               
       credit = min(credit,taxbc)                                                
       tax = taxbc-credit                                                        
       taxaft = tax                                                              
@@ -727,11 +730,7 @@ c     Earned income credit
           endif                                                                 
         endif                                                                   
         reic=reic*100                                                           
-        if(credit.lt.taxbc) then                                                
-         rate=rate+reic                                                         
-        else                                                                    
-         rate=reic                                                              
-        endif                                                                   
+        rate=rate+reic
       endif                                                                     
 c     Alternative Minimum tax                                                   
       almtax = 0.                                                               

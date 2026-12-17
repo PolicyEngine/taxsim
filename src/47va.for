@@ -424,10 +424,17 @@ c Option 89 repurposes the primary's two business fields.
 c 23 VAC 10-110-170 B 2. AGI already splits total UI equally.
 c Keep each recipient's share and split only unassigned UI.
 c x(35) is primary UI, d(180) spouse UI. Omitted inputs are zero.
-c Federal AGI can hold just the taxable part, c(78), when option
-c 79 applies 1989 law to a year with an exclusion.
-           if(i49.ne.82.and.d(82).gt.0d0)
-     &        agiw=agiw+.5d0*(d(180)-x(35))*min(1d0,c(78)/d(82))
+           if(i49.ne.82) agiw=agiw+.5d0*(d(180)-x(35))
+c Option 79 can apply 1989 law to 2009 or 2020, when federal AGI
+c leaves out part of UI. Take each recipient's exclusion from
+c their own column, up to the total that federal AGI left out.
+           uilim=0d0
+           if(law-int(extnd(79)).eq.2009) uilim=2400d0
+           if(law-int(extnd(79)).eq.2020) uilim=10200d0
+           exclp=min(x(35),uilim)
+           excls=min(d(180),uilim)
+           if(i49.ne.82.and.exclp+excls.gt.0d0) agiw=agiw
+     &        +.5d0*(exclp-excls)*min(1d0,(d(82)-c(78))/(exclp+excls))
         endif
         agih = agi-agiw
       endif                    

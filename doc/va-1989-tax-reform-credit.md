@@ -552,3 +552,12 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,mortgage,idtl,opt1,opt1v,
 ```
 
 </details>
+
+## Round 3: zero taxable income and partly taxable unemployment
+
+Round 3 is the Poverty session's own edit, not a lane's.
+
+- **Zero taxable income.** The age-credit tests compared each spouse's taxable income with exactly zero. They now use 64 × epsilon × the sum of the inputs' absolute values, deductions and exemptions included. In 9,000 couples built around zero (3,807 exactly on it), each with a wages-only twin, round 2 missed 452 and this version misses none.
+- **Unemployment under option 79.** Option 79 can apply 1989 Virginia law to 2009 or 2020, when federal AGI leaves out part of unemployment. Each spouse's exclusion now comes out of that spouse's column. In 12,000 such couples, this version matches the twin with the taxable benefits as wages every time. Couples who both received 2009 benefits aren't in that count, because TAXSIM gives them one federal exclusion instead of two (#479).
+
+The 17 rows are in [va-1989-spouse-income](../tests/cases/va-1989-spouse-income.csv).

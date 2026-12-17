@@ -177,7 +177,7 @@ c 2009 KY has not adopted federal $2400 for unemployment
 c fed also has $100 dividend exclusion before 1986;                             
 c ky keeps after 86 through 1989                                                
       if(law.ge.1987.and.law.le.1989) agi=agi-divexc(d,c,law)           
-      if(law.le.1997) agi=agi-twn(d(12),0.0d0,100.*d(7))
+      if(law.le.1997) agi=agi-twn(d(12),0.0d0,100.*d(7))                  
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)

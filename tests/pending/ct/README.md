@@ -73,9 +73,16 @@ qualify. Rates use one-cent wage differences before rounding tax.
   `src/00util.for:253,270` advance the step.
   ISSUE: to be filed (ct-band-endpoints)
 * `ct-single-property` 3 owes $2,070 less $255. `ct-property-election`
-  1 owes $6,250 plus $240 less $30. The [2022 federal standard deduction](https://www.irs.gov/pub/irs-prior/f1040--2022.pdf)
+  1–4 owe $6,250 plus $240 less $30. The [2022 federal standard deduction](https://www.irs.gov/pub/irs-prior/f1040--2022.pdf)
   of $25,900 leaves $104,100 taxable jointly. The
   [IRS worksheet, section B](https://www.irs.gov/pub/irs-prior/i1040tt--2022.pdf#page=15)
   gives $14,136. The standard trial at `src/tcalc.for:38–45` clears the
   payment read at `src/07ct77.for:590`. See
   [#254](https://github.com/PolicyEngine/taxsim/issues/254).
+
+* `ct-separate-property-controls` extends the same 100% reduction to
+  other payments, federal deductions and options at $79,999–80,001
+  and $95,249. The separate credit interval in
+  `src/07ct77.for:596–604` leaves relief after the last band, even
+  when the default calculation interpolates between steps.
+  ISSUE: to be filed (ct-separate-schedules)

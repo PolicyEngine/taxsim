@@ -24,6 +24,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,idtl,opt1,o
 12,2012,20,1,40,0,0,0,120000,0,6000,2,51,2,91,1
 # ID 13. Shift to 2014 joint. Two exemptions of $3,950.
 13,2013,20,2,40,40,0,0,50000,0,0,2,79,1,0,0
+# IDs 14-15. The next penny costs $81 more exemption, even in default mode.
+# Main / head / law rates are 7.15 / 999 / 999%.
 # ID 14. 2017 single exemption $4,050, no reduction at $261,500.
 14,2018,20,1,40,0,0,0,261500,0,0,2,79,-1,0,0
 # ID 15. $2,500 above the threshold leaves $3,969 after 2%.

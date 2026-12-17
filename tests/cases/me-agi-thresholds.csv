@@ -4,7 +4,8 @@ taxsimid,year,state,mstat,page,pensions,pwages,intrec,pbusinc,idtl,opt1,opt1v
 1,2025,20,6,66,100000,24999.99,0,0,2,52,0.01
 2,2025,20,6,66,100000,24999,0,0,2,52,1
 # 2018 line 17. The cent of wages raises the dependent deduction
-# from $1,896.46 to $1,896.47. Both have $78,103.53 taxable and
-# $5,177.78 tax. ID 3 has a zero marginal rate.
+# from $1,896.46 to $1,896.47. Both have $78,103.53 taxable.
+# Main / head / law tax $5,174.78 / $5,177.78 / $5,177.78.
+# ID 3 has a zero marginal rate on all three.
 3,2018,20,8,18,0,1000,78453.53,588,2,0,0
 4,2018,20,8,18,0,1000.01,78453.53,588,2,0,0

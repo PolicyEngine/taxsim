@@ -1,6 +1,6 @@
 
 
-      subroutine metax77(d,c,statax,law)                                  
+      subroutine metax77(d,c,statax,law,tol)
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
@@ -17,7 +17,7 @@ c guessed xmp,child,xitd,pended
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
       dimension tab88(2,4),eicr(2000:last)
       dimension tab(2,8),xitmax(2013:2021),tab77(2,8)
-      double precision meitem,medepcredit,mecents
+      double precision meitem,medepcredit,meunits
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax                   
       dimension ptfcp(2014:last),ptfcb(2014:last)
@@ -138,7 +138,6 @@ c for taxpayer and his spouse; 2014+ up to $10000
       if(law.ge.2000)  then 
          agi=agi-y5s-y5t
       endif                                             
-      agi=mecents(agi)
 
 c Standard Deductions and Exemptions                                            
       if(law.le.1982) then                                                      
@@ -178,15 +177,23 @@ c  standard deduc from itemized deducs in 1988
      &          (law.ge.2018.and.d(105).gt.0d0)) then
             xitded=meitem(d,c,xitmax(law),int(extnd(49)))
          else
-c Schedule 2, line 2a. Allocate the federal limit c(34) only
-c among expenses subject to it (IRC 68). For these worksheets
-c otheritem is deductible investment interest. c(31) includes
-c mortgage interest, which stays in the denominator.
+c Schedule 2 line 2a. Federal law87 lines 565-570,623 use
+c deduc1 less d(57) and d(168). In 2013-17 busint cancels
+c d(57), persin and xmov are zero. Keep otheritem, charity
+c and miscellaneous deductions. Skip restored option 49 inputs.
             if(law.le.2017.and.c(34).gt.0d0) then
-               exempt=c(20)+d(66)+max(0d0,c(31)-d(56))
-               subject=c(30)-exempt
-               if(subject.gt.0d0) then
-                  share=anint(10000d0*statit/subject)/10000d0
+               iomit=int(extnd(49))
+               subject=c(23)+statit+d(56)+c(97)+d(66)
+               if(iomit.ne.51) subject=subject+d(51)
+               if(iomit.ne.54) subject=subject+d(54)
+               if(iomit.ne.168) subject=subject-d(168)
+               if(subject.gt.tol) then
+c Round the share half up at four decimals on the worksheet.
+                  scaled=10000d0*statit/subject
+                  half=aint(scaled)+.5d0
+                  if(abs(10000d0*statit-half*subject)
+     &               .le.10000d0*tol) scaled=half
+                  share=anint(scaled)/10000d0
                   statit=max(0d0,statit-share*c(34))
                endif
             elseif(law.ge.2018) then
@@ -224,8 +231,8 @@ c Keep federal exemptions and AGI, including option adjustments.
      &            filing(mst,259400.,311300.,285350.,155650.)
                if(law.eq.2017) threshold=
      &            filing(mst,261500.,313800.,287650.,156900.)
-               excess=max(0d0,anint(c(2)*100d0)/100d0-threshold)
-               steps=ceil(excess/(2500d0/sep))
+               steps=ceiling(meunits(c(2)-threshold,2500d0/sep,
+     &                               tol))
                exemp=exemp*max(0d0,1d0-steps*.02d0)
             endif
          endif
@@ -237,10 +244,7 @@ c Keep federal exemptions and AGI, including option adjustments.
       endif                                                                     
 
       if(law.ge.2016) call mephase(law,mst,sep,agi,deduc,exemp)
-c Both federal AGI and dependent earnings already include the
-c SE deduction. Keep its full precision in the tax and the cap.
-      amount=mecents(agi-deduc)
-      taxinc=max(0d0,amount-exemp)
+      taxinc=max(0d0,agi-deduc-exemp)
 c before 1978, heads of household are taxed at the single rate                  
       if(law.ge.1977.and.law.le.1987) then                                      
          do 1000 i=1,8                                                          
@@ -299,7 +303,7 @@ c before 1978, heads of household are taxed at the single rate
          endif
          statax=stat*texp
       else
-         call meschedule(law,mst,taxinc,rt,statax)
+         call meschedule(law,mst,taxinc,rt,statax,tol)
       endif
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
@@ -328,7 +332,7 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       if(in(law,2020,2021).and.eicunder25(d,18)) then
          earncr=eicr(law)*c(188)
       endif                                     
-      depcrd=medepcredit(d,law,mst,agi)
+      depcrd=medepcredit(d,law,mst,agi,tol)
       ctc=depcrd
 c Section 5219-A. Take 20% of the allowed federal credit, capped
 c at Maine tax below. Keep the pre-1989 calculation.
@@ -405,7 +409,7 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
          bagix = .1*agix                                                        
          base = d(51) + .25*.85*d(160)                                    
          if(law.ge.2021)base = d(51) + .15d0*d(160)
-         if(agix.le.40000.and.base.gt.bagix) then                               
+         if(agix-40000d0.le.tol.and.base-bagix.gt.tol) then
            ptfc = min(300.d0/sep,.4*(base - bagix))                             
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
@@ -461,7 +465,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
         if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
             pout=nmsta(2,nmst)         
-            steps=ceil(exc/step)
+            steps=ceil(meunits(exc,step,tol))
             poamt=steps*pout
          endif
          stfc=max(0d0,sfcr(nexem,law)-poamt)
@@ -511,7 +515,7 @@ c 2016+ the Earned Income Credit is refundable
 c Section 5219-N. Same limit for all statuses. No credit for
 c dependents or minimum-tax filers. Keep tax before credits.
       if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
-     &   .and.taxinc.le.2000d0) crdnon=taxbc
+     &   .and.taxinc-2000d0.le.tol) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
       refcrd=chcrr+stfc+ptfc+eicref+depref
       if(law.lt.1989) refcrd=eldcr+refcrd
@@ -523,7 +527,7 @@ c https://www.maine.gov/governor/mills/relief-checks
       if(law.ge.2021.and.d(105).eq.0.d0) then
          agilim=100000.d0*d(7)
          if(d(2).eq.4) agilim=150000.d0 
-         if(c(2).lt.agilim) then
+         if(c(2)-agilim.lt.-tol) then
             rebate=850.d0*d(7)
          else
             rebate=0.d0
@@ -536,13 +540,13 @@ c https://www.maine.gov/governor/mills/relief-checks
       if(int(extnd(30)).eq.120) write(*,me20)
       return                                                                    
       end                                                                       
-c Recover exact cents lost to binary arithmetic without rounding
-c away actual fractions from SE tax or the deduction phase-outs.
-      double precision function mecents(x)
+c Express excess dollars in worksheet steps. Resolve ties in
+c dollars, keeping all real fractional excess.
+      double precision function meunits(excess,width,tol)
       implicit double precision(a-h,o-z)
-      penny=anint(100d0*x)/100d0
-      mecents=x
-      if(abs(x-penny).le.4d0*spacing(x)) mecents=penny
+      meunits=max(0d0,excess)/width
+      whole=anint(meunits)
+      if(abs(excess-whole*width).le.tol) meunits=whole
       end
 
 c Identify the federal pass used for Maine, even if the allowed
@@ -556,7 +560,6 @@ c credit is zero. Use the state year, including option 79.
 
       subroutine metax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      double precision mecents
       logical meschedr
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -569,7 +572,16 @@ c tcalc2 already removed the increment on the Schedule R pass.
 c Any remaining dividend there is real, including an mtr step.
       offset=0d0
       if(.not.meschedr(d,law)) offset=min(.001d0,max(0d0,c(4)))
-      c(2)=mecents(c(2)-offset)
+      c(2)=c(2)-offset
+c Scale comparisons by gross inputs, including deductions and
+c rent. See taxsim.for. Wages are d(85:86), d(17) combines the
+c two SE amounts, and d(211:215) includes separate trades and
+c S corporations. Large losses can cancel almost all income.
+      scale=sum(abs(d(85:86)))+sum(abs(d(12:16)))
+     &     +abs(d(17)-d(216))+abs(d(216))+sum(abs(d(211:215)))
+     &     +sum(abs(d(18:84)))+sum(abs(d(87:99)))
+     &     +abs(d(160))+abs(d(168))+abs(d(180))
+      tol=64d0*epsilon(1d0)*scale
       if(law.eq.1981) then
          c(4)=c(4)-offset
          d(12)=d(12)-.001d0
@@ -582,13 +594,13 @@ c included in AGI and the expenses included on Schedule A.
          d(iomit)=0d0
       end select
       if(law.le.2021) then
-         call metax77(d,c,statax,law)
+         call metax77(d,c,statax,law,tol)
       else
-         call metax22(d,c,statax,law)
+         call metax22(d,c,statax,law,tol)
       endif
       return
       end
-      subroutine metax22(d,c,statax,law)                                  
+      subroutine metax22(d,c,statax,law,tol)
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
@@ -610,7 +622,7 @@ c guessed xmp,child,xitd,pended
       dimension d(255), c(255)               
       dimension xmp(2022:last)
       dimension xitmax(2022:last)
-      double precision meitem,medepcredit,mecents
+      double precision meitem,medepcredit,meunits
       dimension pended(2022:last),sft(1:3,2022:last),sfcr(0:3,2022:last)        
       double precision iratax                   
       dimension ptfcp(2022:last),ptfcb(2022:last)
@@ -693,7 +705,7 @@ c after 2025. Separate returns phase out over $50,000.
 
 
 c AGI
-      agi=mecents(fagi-c(79)-d(22)-penex)
+      agi=fagi-c(79)-d(22)-penex
 
 c Maine may use its standard amount even on a federal itemizer.
       call mestandard(d,c,law,mst,sep,stded)
@@ -706,8 +718,8 @@ c Maine may use its standard amount even on a federal itemizer.
       if(d(105).gt.0d0) exemp=0d0
 
       call mephase(law,mst,sep,agi,deduc,exemp)
-      taxinc=max(0d0,mecents(agi-deduc)-exemp)
-      call meschedule(law,mst,taxinc,rt,statax)
+      taxinc=max(0d0,agi-deduc-exemp)
+      call meschedule(law,mst,taxinc,rt,statax,tol)
 c    Extra Tax                                                                  
       iratax=.15*d(42)                                        
       statax=statax+iratax                                                  
@@ -723,7 +735,7 @@ c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
          earncr=.5d0*c(59)
       endif
 
-      ctc=medepcredit(d,law,mst,agi)
+      ctc=medepcredit(d,law,mst,agi,tol)
       
 c Child Care Credit (up to $500 refundable)                                     
       chcr=.25d0*c(53)            
@@ -789,7 +801,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
          if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
             pout=nmsta(2,nmst)         
-            steps=ceil(exc/step)
+            steps=ceil(meunits(exc,step,tol))
             poamt=steps*pout
          endif
 
@@ -820,7 +832,7 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
          if(in(law,2021,2022)) then
             agilim=100000.d0*d(7)
             if(d(2).eq.4) agilim=150000.d0 
-            if(c(2).lt.agilim) then
+            if(c(2)-agilim.lt.-tol) then
                rebate=850.d0
             else
                rebate=0.d0
@@ -828,9 +840,9 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
             rebate=rebatef(rebate,law,2021,2022)
          elseif(in(law,2025,2026)) then 
             if(d(2).eq.4) then 
-               if(c(2).lt.75000) rebate=300
+               if(c(2)-75000d0.lt.-tol) rebate=300
             else
-               if(c(2).lt.50000*d(7)) rebate=300*d(7)
+               if(c(2)-50000d0*d(7).lt.-tol) rebate=300*d(7)
             endif
             rebate=rebatef(rebate,law,2025,2026)
          endif
@@ -844,23 +856,24 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
 
 c Section 5219-SS. Count all qualifying dependents on line 13a.
 c A dependent cannot claim another dependent (IRC 152(b)(1)).
-      double precision function medepcredit(d,law,mst,agi)
+      double precision function medepcredit(d,law,mst,agi,tol)
       implicit double precision(a-h,o-z)
       dimension d(255)
+      double precision meunits
       medepcredit=0d0
       if(law.lt.2018.or.d(105).gt.0d0) return
       if(law.le.2024) then
 c Schedule A takes $7.50 per $1,000 or part above the threshold.
          thres=200000d0
          if(mst.eq.2) thres=400000d0
-         exc=max(0d0,agi-thres)
-         medepcredit=max(0d0,300d0*d(8)-7.5d0*ceiling(exc/1000d0))
+         steps=ceiling(meunits(agi-thres,1000d0,tol))
+         medepcredit=max(0d0,300d0*d(8)-7.5d0*steps)
       else
 c 2025 worksheet lines 1-10. Children under six count twice.
          depmax=305*(d(8)+numlt(6,d))
          thres=filing(mst,100000.,150000.,125000.,75000.)
-         exc=max(0d0,agi-thres)
-         medepcredit=max(0d0,depmax-ceil(exc/500d0)*20d0)
+         steps=ceil(meunits(agi-thres,500d0,tol))
+         medepcredit=max(0d0,depmax-steps*20d0)
       endif
       end
 
@@ -998,7 +1011,7 @@ c Before 2018 c(215) excludes property already in c(24).
 
 c Section 5111. The printed columns are single/MFS, head and joint.
 c See doc/maine/me-rates.md. Use each new bracket at equality.
-      subroutine meschedule(law,mst,taxinc,rt,tax)
+      subroutine meschedule(law,mst,taxinc,rt,tax,tol)
       implicit double precision(a-h,o-z)
       dimension tab93(3,3,2001:2012),rate93(4)
       dimension tab90(3,3,1989:1990),tab91(2,4,3),rate91(5)
@@ -1091,7 +1104,7 @@ c Keep fractional cents of tax for the marginal-rate calculation.
       bottom=0d0
       base=0d0
       do i=1,n
-         if(taxinc.lt.bounds(i)) exit
+         if(taxinc-bounds(i).lt.-tol) exit
          bottom=bounds(i)
          base=bases(i)
       enddo
@@ -1101,6 +1114,6 @@ c CSV uses ties-to-even. Multiplying and adding can put a half
 c cent just below the tie. Recover it within machine precision
 c and choose the next value so the printed tax rounds up.
       cents=100d0*tax
-      if(abs(mod(cents,1d0)-.5d0).le.2d0*spacing(cents))
+      if(abs(mod(cents,1d0)-.5d0).le.100d0*tol)
      &   tax=nearest(anint(2d0*cents)/200d0,1d0)
       end

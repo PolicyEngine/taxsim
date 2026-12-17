@@ -57,15 +57,12 @@ c  Marital status and sepret
         nfile=3                                                                 
       endif                                                                     
 c   Taxable income                                                              
-      div = d(12)                                                            
+      div = d(12)
+      if(d(176)+d(177).gt.0.d0) div = d(176)+d(177)
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
-      if(lawyr.gt.1964) divexc = 2*divexc                                       
-      if(d(176)+d(177).gt.0.0d0) then                                     
-        divall = max(0.0d0,d(176)+d(177)-divexc)                          
-      else                                                                      
-        divall = max(0.0d0,d(12)-divexc)                                     
-      endif                                                                     
+      if(lawyr.ge.1964) divexc = 2*divexc
+      divall = max(0.d0,div-divexc)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
@@ -693,7 +690,20 @@ c Retirement income credit or Jobs Credit
 c Residential Energy Credit                                                     
       energy = 0.                                                               
       if (lawyr.gt.1974) energy =d(38)                                       
-      credit = chcr+candid+elder+gencr+win+energy+invest+                       
+c Dividends received credit, 1954 Code sec. 34, repealed for 1965.
+c Limit by taxable income and tax after the foreign credit.
+      divcr = 0.d0
+      if(lawyr.le.1964) then
+         divpct = .04d0
+         if(lawyr.eq.1964) divpct = .02d0
+c Keep taxsim.for's $0.001 in AGI but out of eligible dividends
+c and, when those are positive, out of the taxable-income limit.
+         divbase = max(0.d0,div-.001d0-divexc)
+         divtin = max(0.d0,taxinc-.001d0)
+         divcr = min(divpct*min(divbase,divtin),
+     &               max(0.d0,taxbc-forgn))
+      endif
+      credit = chcr+candid+elder+gencr+win+energy+invest+divcr+
      &         forgn+jobs+d(40)                                              
       if(credit.ge.tax) rate=0.                                                 
       crdnoa = credit                                                           

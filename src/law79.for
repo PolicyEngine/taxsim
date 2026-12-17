@@ -620,8 +620,15 @@ c percentage applied before rounding.
          endif
 c One point per $2,000 or fraction over $10,000. On the steps
 c use whole cents, allowing for roundoff at half-cent ties.
+c Roundoff grows with gross amounts that can cancel in the net.
          cents=careagi*100d0
-         if(int(extnd(88)).eq.1) cents=anint(cents+4*spacing(cents))
+         if(int(extnd(88)).eq.1) then
+            caresum=50000d0+abs(d(62))+abs(d(68))+abs(d(70))+abs(d(82))+
+     &         abs(d(85))+abs(d(86))+abs(d(91))+abs(d(176))+
+     &         abs(d(177))+abs(d(224))+sum(abs(d(11:30)))+
+     &         sum(abs(d(72:79)))+sum(abs(d(211:215)))
+            cents=anint(cents+64*epsilon(cents)*100*caresum)
+         endif
          steps=ceil(max(0d0,cents-1000000d0)/200000d0)
          chr=max(20d0,30d0-steps)/100d0
 c Only the continuous percentage falls within a band.

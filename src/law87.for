@@ -2139,9 +2139,9 @@ c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
           if(agi.gt.phcare) then                                                
-            eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
-            eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
-            if(eip1+eip2.gt.0.d0) rcare = .05                                   
+            eip1 = max(0.0d0,eip1 - .05d0*(agi - phcare))
+            eip2 = max(0.0d0,eip2 - .05d0*(agi - phcare))
+            if(eip1+eip2.gt.0.d0) rcare = .05
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  

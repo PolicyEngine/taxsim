@@ -110,12 +110,12 @@ def rejection(exe, batch, message, code, control=None):
         f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
         "TAXSIM: Data record, as converted:",
     ]
-    # The converted record has 55 fields, four per line except the last.
+    # The converted record has 58 fields, four per line except the last.
     record = lines[len(start):-2]
-    if (lines[:len(start)] != start or len(record) != 14
+    if (lines[:len(start)] != start or len(record) != 15
             or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
                    for line in record[:-1])
-            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3}", record[-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){2}", record[-1])
             or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
             or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
         reason = "pre-1977 state" if code == 16 else message

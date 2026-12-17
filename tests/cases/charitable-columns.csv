@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,charcash,charprop,charother,mtr,opt1,opt1v,idtl
+# Each pair enters the same gift on the base pass and the rate pass.
+# 2019 single. The rate uses the tax difference divided by $20,000.
+1,2019,0,1,40,50000,20000,0,0,85,0,0,2
+2,2019,0,1,40,50000,0,0,0,58,52,20000,2
+# 2024 single. Both routes give a $35,000 Schedule A gift.
+3,2024,0,1,40,100000,35000,0,0,85,0,0,2
+4,2024,0,1,40,100000,0,0,0,58,52,35000,2
+# Property in both slots, with cash on the base pass or rate pass.
+5,2024,0,1,40,100000,15000,12000,8000,85,0,0,2
+6,2024,0,1,40,100000,0,12000,8000,58,52,15000,2
+# Explicit zeros after a mixed gift restore the standard deduction.
+7,2024,0,1,40,100000,0,0,0,85,0,0,2

@@ -7,7 +7,6 @@ c    ******************************************************************
 c                                                                               
       subroutine law60(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
-      logical primarybinds
       dimension d(255)                                                       
       dimension ebs(1971:1979),ebm(1971:1979),ebh(1971:1979),                   
      & ebsep(1971:1979)                                                         
@@ -67,8 +66,6 @@ c   Taxable income
       else                                                                      
         divall = max(0.0d0,d(12)-divexc)                                     
       endif                                                                     
-c Only taxable dividends in dollars and cents enter income.
-      divall = anint(divall*100d0)/100d0
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
@@ -638,7 +635,7 @@ c  Child care credit   chr = 20% for 1976-1979
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
-          chwage = careearn(d,primarybinds)
+          chwage = careearn(d)
           child = min(chmax,chwage,d(64))                                    
           chr = 0.2                                                             
           chcr = child * chr                                                    
@@ -733,8 +730,8 @@ c  Earned Income Tax Credit
       earncr = 0.                                                               
       crmax = 400.                                                              
       ymax = 4000.                                                              
-      rtbase = .1d0
-      rtless = .1d0
+      rtbase = .1                                                               
+      rtless = .1                                                               
 c     amax = 8000.                                                              
       if(lawyr.eq.1979) then                                                    
          crmax = 500.                                                           

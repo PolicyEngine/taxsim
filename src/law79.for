@@ -5,7 +5,6 @@ c
       subroutine law79(d,lawyr)                                              
       implicit double precision (A-H,O-Z)
       parameter(last=2026)                                       
-      logical primarybinds
       dimension d(255)                                                       
       double precision ints,iramax,iralim,ira,keogh,kghmax,kghlim               
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
@@ -87,8 +86,6 @@ c
            divall = max(0.0d0,d(12) - divexc)                                
         endif                                                                   
       endif                                                                     
-c Only taxable dividends in dollars and cents enter income.
-      divall = anint(divall*100d0)/100d0
 c                                                                               
 c     Capital gains                                                             
 c                                                                               
@@ -143,16 +140,12 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-      twoded = 0.
-      twoslope = 0d0
-      if (lawyr.ge.1982.and.mstat.eq.2) then
-         wife = max(0.0d0,min(d(85),d(86)))
-         tworate=.1d0
-         if(lawyr.eq.1982) tworate=.05d0
-         twoded=tworate*min(30000d0,wife)
-         if(d(85).ge.0d0.and.d(85).lt.min(d(86),30000d0))
-     &      twoslope=tworate
-      endif
+      twoded = 0.                                                               
+      if (lawyr.ge.1982.and.mstat.eq.2) then                                    
+         wife = max(0.0d0,min(d(85),d(86)))                               
+         twoded = min(3000.0d0,.1*wife)                                         
+         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
+      endif                                                                     
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              
 c                                                                               
@@ -400,9 +393,7 @@ c Casualty marginal rate
       rcasu = 0.                                                                
       if(lawyr.ge.1983.and.d(61)-100.gt..1*agix) pcasu = 1.                  
       if(pcasu.eq.1.) rcasu = .1*rgrate                                         
-c The two-earner deduction rises with the lower wage.
-      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab
-      rate = rate-twoslope*(rgrate+runemp)
+      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab                  
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
@@ -444,7 +435,7 @@ c     Preference income
             exded = max(0.0d0,deduc-edical-d(61)-.60*agi)                    
             if (exded.gt.agi*.4) exded = agi*.4                                 
             pref = capded+d(18)+d(81)+d(82)+d(83)+                  
-     &             d(84)+d(87)+exded
+     &             d(84)+d(11)+d(87)+exded                             
             pref = max(0.0d0,pref)                                              
          else                                                                   
             prfded = max(0.0d0,deduc-edical-d(61)-d(50))                  
@@ -472,21 +463,20 @@ c Maximum tax on earned income
          psinc = earned + max(0.0d0,d(75))+                                  
      &           d(20)+d(72)-d(138)                                    
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
-         if (sepret.eq.2.or.agi.le.0.or.psinc.le.0) goto 444
-c Form 4726 includes the zero bracket in personal service
-c taxable income. Only the 1977-78 rate table excludes it.
-         if (lawyr.eq.1978) then
-c Line 3 rounds the service percentage to two decimal places.
-            points=anint(psinc*10000d0/agi)
-            eratio=points/10000d0
-            eti=taxy*points/10000d0-pref
-         else
-            eratio=psinc/agi
-            eti=taxy*eratio-pref
-         endif
-         etop = eti - ebot
-         if (etop.le.0.) go to 444
-         if (lawyr.le.1978) call tax77(eti-zbr,sepret,nfile,z,partax)
+         if (sepret.eq.2) goto 444                                              
+         if (agi.ne.0.) goto 4422                                               
+         eratio = 1.0                                                           
+         goto 4424                                                              
+4422     eratio = min(psinc/agi,1.0d0)                                          
+         if (eratio.le.0..or.agi.le.0.) goto 444                                
+4424     if(lawyr.ge.1979) then                                                 
+            eti = taxy*eratio-pref                                              
+         else                                                                   
+            eti = taxinc*eratio-pref                                            
+         endif                                                                  
+         etop = eti - ebot                                                      
+         if (etop.le.0.) go to 444                                              
+         if (lawyr.le.1978) call tax77(eti,sepret,nfile,z,partax)               
          if (in(lawyr,1979,1981))                                               
      &      call tax79(eti,sepret,nfile,z,partax)                               
          if(lawyr.eq.1981) then                                                 
@@ -583,13 +573,8 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-c The rounded 1978 share is constant between steps.
-         dservice=1d0-(agi-psinc)*(agi-taxy)/(agi*agi)
-         if(lawyr.eq.1978) dservice=eratio
-c Form 4726 (1981), lines 17-20, reduces only the schedule tax.
-         schedrate=regrat-z*dservice
-         if(lawyr.eq.1981) schedrate=.9875d0*schedrate
-         retax=100d0*(schedrate+.5d0*dservice)
+         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/                
+     &(agi*agi))                                                                
          if(int(calt).eq.3)                                                          
      &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
@@ -603,34 +588,62 @@ c Child care credit
       else                                                                      
         chmax=2400.*ncccr                                                       
       endif                                                                     
-      chwage = careearn(d,primarybinds)
+      chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
-      chr = .2d0
-      if(lawyr.ge.1982) then
-c Form 2441 takes one point per $2,000 or fraction over $10,000.
-c Compare whole cents on the steps. Allow for roundoff at a
-c half-cent tie when the taxable part of benefits enters AGI.
-         cents=agi*100d0
+      chr = 0.2                                                                 
+      rchild=0d0
+      if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
+c Form 2441 uses AGI including taxable benefits. Compute their
+c taxable amounts with dividends in cents and the Schedule W
+c percentage applied before rounding.
+         careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0
+         caretwo=0d0
+         deductslope=0d0
+         if(mstat.eq.2) then
+            carepct=.1d0
+            if(lawyr.eq.1982) carepct=.05d0
+            caretwo=carepct*max(0d0,min(d(85),d(86),30000d0))
+            careagi=careagi+twoded-caretwo
+            if(d(85).ge.0d0.and.d(85).lt.min(d(86),30000d0))
+     &         deductslope=carepct
+         endif
+         careslope=1d0-pira+pdisab-deductslope
+         careui=d(82)+careagi-uxemp
+         careagi=careagi+min(.5d0*max(careui,0d0),d(82))
+         if(careui.ge.0d0.and.careui.lt.2d0*d(82))
+     &      careslope=1.5d0*careslope
+         if(lawyr.ge.1984.and.ssa.gt.0d0) then
+            caress=careagi+.5d0*ssa+caretwo-ssexcl
+            careagi=careagi+.5d0*min(ssa,max(0d0,caress))
+            if(caress.ge.0d0.and.caress.lt.ssa)
+     &         careslope=careslope+.5d0*(careslope+deductslope)
+         endif
+c One point per $2,000 or fraction over $10,000. On the steps
+c use whole cents, allowing for roundoff at half-cent ties.
+         cents=careagi*100d0
          if(int(extnd(88)).eq.1) cents=anint(cents+4*spacing(cents))
          steps=ceil(max(0d0,cents-1000000d0)/200000d0)
          chr=max(20d0,30d0-steps)/100d0
+c Only the continuous percentage falls within a band.
+         if(int(extnd(88)).ne.1.and.careagi.ge.10000d0.and.
+     &      careagi.lt.30000d0) rchild=child*careslope/2000d0
       endif
-      chcr = child*chr
+      chcr=child*chr
       chcrbc=min(chcr,taxbc)
-c The stepped rate is constant within each band. The continuous
-c rate falls with AGI, including taxable benefits.
       pchild=0d0
-      rchild=0d0
       if(child.gt.0) pchild=1d0
-      if(lawyr.ge.1982.and.int(extnd(88)).ne.1.and.
-     &   agi.ge.10000d0.and.agi.lt.30000d0) then
-         dagi=(1d0-twoslope-pira+pdisab)*(1d0+.5d0*punemp)
-         dagi=dagi+.5d0*pssa*(dagi+twoslope)
-         rchild=child*dagi/2000d0
+c A wage increase can raise eligible costs only when the primary
+c earner limits the expense. At a tie the spouse's limit holds.
+      if(chwage.lt.min(chmax,d(64))) then
+         if(d(2).eq.2) then
+            primary=d(85)+d(17)-d(216)+d(211)+d(212)
+            spouse=d(86)+d(216)+d(214)+d(215)
+            if(primary.ge.0d0.and.primary.lt.spouse)
+     &         rchild=rchild-100d0*chr
+         else if(d(11)+d(17)+d(211)+d(212).ge.0d0) then
+            rchild=rchild-100d0*chr
+         endif
       endif
-c A dollar of primary wages can also raise eligible expenses.
-      if(primarybinds.and.chwage.lt.min(chmax,d(64)))
-     &   rchild=rchild-100d0*chr
 c Limits for elderly                                                            
       exagi = agi-10000./sepret                                                 
       if (nfile.ne.2) exagi = agi-7500.                                         
@@ -689,69 +702,44 @@ c     Earned income credit
         if (lawyr.le.1978) then                                                 
          crmax = 400.                                                           
          ymax = 4000.                                                           
-         rtbase = .1d0
-         rtless = .1d0
+         rtbase = .1                                                            
+         rtless = .1                                                            
          amax = 8000.                                                           
         else if (lawyr.ge.1979.and.lawyr.le.1984) then                          
          crmax = 500.                                                           
          ymax = 6000.                                                           
-         rtbase = .1d0
+         rtbase = .1                                                            
          rtless = .125                                                          
          amax = 10000.                                                          
         else if (lawyr.ge.1985) then                                            
          crmax = 550.                                                           
          ymax = 6500.                                                           
-         rtbase = .11d0
-c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
-         rtless = 11d0/90d0
+         rtbase = .11                                                           
+         rtless = .1222                                                         
          amax = 11000.                                                          
         endif                                                                   
-c Both earned income and AGI must be below the EIC limit.
-        highinc=max(agi,earned)
-        if(anint(highinc*100d0).lt.amax*100d0) then
-           earncr=min(crmax,rtbase*earned)
-           reduction=rtless*max(0d0,highinc-ymax)
-           if(lawyr.ge.1985) then
-c Form 1040 worksheet takes the smaller of the two credits.
-              if(int(extnd(88)).eq.1) then
-c The table uses $50 bands, upper endpoint included, and
-c whole dollars of credit at the midpoint of each band.
-                 emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
-                 hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
-                 earncr=anint(min(rtbase*emid,crmax,
-     &                            (amax-hmid)*11d0/90d0))
-              else
-                 earncr=min(earncr,crmax-reduction)
-              endif
-           else
-              earncr=earncr-reduction
-           endif
-        endif
+        if(max(agi,earned).le.amax) then                                        
+           earncr =  min(crmax,rtbase*earned)                                   
+           if(max(agi,earned).gt.ymax)                                          
+     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
+        endif                                                                   
+        ncr=0                                                                   
+        if(earncr.lt.crmax) ncr=1                                               
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          peic=1.
-          if(lawyr.ge.1985) then
-c Within a table band the credit is constant.
-             if(int(extnd(88)).ne.1) then
-                if(rtbase*earned.lt.crmax-reduction) then
-                   reic=-rtbase
-                else
-                   reic=rtless
-                   if(agi.gt.earned)
-     &                reic=reic*(1+.5*pssa+.5*punemp)
-                endif
-             endif
-          else
-             reic=-rtbase
-             if(highinc.gt.ymax) then
-                reic=-rtbase+rtless
-                if(agi.gt.earned)
-     &             reic=reic*(1+.5*pssa+.5*punemp)
-             endif
-          endif
-        endif
+          reic=-rtbase                                                          
+          peic=1.                                                               
+          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
+           if(ncr.eq.1)reic=-rtbase+rtless                                      
+           if(ncr.eq.0)reic=rtless                                              
+           if(agi.gt.earned) then                                               
+            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
+            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
+           endif                                                                
+          endif                                                                 
+        endif                                                                   
         reic=reic*100                                                           
         if(credit.lt.taxbc) then                                                
          rate=rate+reic                                                         

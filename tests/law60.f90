@@ -10,6 +10,8 @@ program test_law60
   character(128) :: line
 
   ! No age or dependent-count inputs: numlt uses depx alone.
+  isexe = .false.
+  ispuf = .false.
   agevars = .false.
   depvars = .false.
   read (*, '(a)') line
@@ -29,4 +31,22 @@ program test_law60
     print '(i0,",",f0.2,",",f0.5)', id, c(1), c(58)
   end do
 100 continue
+
+  ! Schedule RP (1976), line 2b(ii). The reported credit equals
+  ! the falling cap, so the next wage dollar costs 25 - 2 + 7.5%.
+  ispuf = .true.
+  d = 0d0
+  c = 0d0
+  d(2:3) = 1
+  d(7) = 1
+  d(205) = 62
+  d(11) = 1500
+  d(85) = 1500
+  d(20) = 9000
+  d(32) = 352.50d0
+  d(96) = -1
+  d(103) = 1976
+  call law60(d, 1976)
+  if (abs(c(54) - 352.50d0) > 1d-6) error stop "Schedule RP credit"
+  if (abs(c(72) - 30.50d0) > 1d-5) error stop "Schedule RP rate"
 end program

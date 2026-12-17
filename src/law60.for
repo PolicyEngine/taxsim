@@ -382,9 +382,15 @@ c Refund half tax on sale of principal residence
 c  Preference Income                                                            
       pref = 0.                                                                 
       if (lawyr.le.1978) then                                                   
-        exded  = deduc - edical - d(62)-.6*agi                               
-        if (exded.gt.agi*.4) exded = agi *.4                                    
-        if (exded.lt.0..or.cded.lt.1.) exded = 0.                               
+        if(lawyr.eq.1976) then
+c Form 4625 line 1(a) excludes medical and casualty deductions.
+          adjded = deduc-edical-cas
+          exded = max(0.d0,min(agix,adjded)-.6d0*agix)
+        else
+          exded = deduc-edical-d(62)-.6*agi
+          if (exded.gt.agi*.4) exded = agi*.4
+          if (exded.lt.0..or.cded.lt.1.) exded = 0.
+        endif
         pref = capded + d(18)+d(81)+d(82)-d(83)+                    
      &         d(84)-d(87)+exded+d(95)                                 
       endif                                                                     
@@ -759,7 +765,9 @@ c and child care credits, in that order, against minimum tax.
         offset = max(10000.d0/sepret,
      &               .5d0*(tax+d(39)+d(40)+d(42)))
         credm = max(0.d0,gencr+elder+candid+energy+chcr-taxbc)
-        addmin = max(0.d0,.15d0*(d(81)+capgn-offset)-credm)
+c Line 1(k) includes only the gain excluded on Schedule D.
+        addmin = max(0.d0,.15d0*(d(81)+capded+exded-offset)
+     &               -credm)
       endif
 c While unused credits offset minimum tax, the regular tax
 c and credit slopes still affect total liability.
@@ -780,7 +788,7 @@ c  Marginal rate for elderly credit
       pold=0.                                                                   
       rold=0.                                                                   
       if(tax+addmin.gt.0.and.elder.gt.0.and.eldrate.gt.0.and.
-     &   (.not.ispuf.or.eldlim.lt.d(32))) then
+     &   (.not.ispuf.or.eldlim.le.d(32))) then
         pold=1.
         rold=eldrate
       endif
@@ -867,7 +875,15 @@ c  Minimum tax 1970-79
       if (lawyr.ge.1969.and.lawyr.le.1979.and.addmin.gt.0.                      
      & and.almtax.lt.1) then                                                    
         if(offset.gt.10000/sepret) rate=rate-rate*.5*.15                        
-        if(chcr.gt.0) rate=rate-rchild                                          
+        if(chcr.gt.0) rate=rate-rchild
+c The preference falls by 60% of additional AGI unless the
+c adjusted deductions grow or are limited to AGI.
+        if(lawyr.eq.1976.and.exded.gt.0.and.pira.eq.0) then
+          rpref = -.6d0
+          if(d(58)+d(59)+d(60).gt..5d0*agi) rpref = -.1d0
+          if(adjded.gt.agi) rpref = .4d0
+          rate = rate+15.d0*rpref
+        endif                                          
       endif                                                                     
 c     almtax = max(0.0d0,tax - taxaft)                                          
       almpay = 0.                                                               

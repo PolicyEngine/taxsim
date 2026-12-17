@@ -5,3 +5,6 @@ taxsimid,year,state,mstat,page,pwages,mortgage,idtl
 2,2008,45,8,19,13000,0,2
 5,2018,45,8,19,20000,0,2
 6,2024,45,8,19,20000,0,2
+# Mortgage interest alone gives a $360 or $390 credit.
+3,2008,45,8,19,8000,6000,2
+4,2017,45,8,19,8000,6500,2

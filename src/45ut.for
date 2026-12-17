@@ -322,18 +322,35 @@ c credtx taxpayer tax credit
          credtx=0.d0 
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
-c TC-40 line 14 excludes sales tax from Schedule A line 5a.
+c TC-40 line 14 excludes sales tax from Schedule A.
+            savehy=hy
+            xl14=0d0
+            if(d(50).gt.saletx(d,law).and.extnd(49).ne.50) then
+               if(law.ge.2018) then
 c Utah Code 59-10-1018 limits the subtraction to $10,000.
-               savehy=hy
-               xl14=0d0
-               if(d(50).gt.saletx(d,law).and.extnd(49).ne.50)
-     &            xl14=min(10000d0,d(50))
-               hy=savehy
-               xl15=xl13-xl14
+                  xl14=min(10000d0,d(50))
+               else if(d(101).ge.2018) then
+c A later federal Schedule A includes property taxes on line 5e.
+                  xl14=c(215)
+                  if(extnd(49).ne.51) xl14=xl14-d(51)
+                  if(extnd(49).ne.54) xl14=xl14-d(54)
+                  xl14=max(0d0,xl14)
+               else if(c(215).eq.c(217)) then
+c Line 14 worksheet. Prorate the overall itemized deduction
+c reduction over the deductions subject to that limitation.
+                  xl14=c(217)
+                  if(c(34).gt.0d0) then
+                     casu=max(0d0,d(61)-100d0-.1d0*c(2))
+                     if(d(101).eq.2009)
+     &                  casu=max(0d0,d(61)-max(500d0,.1d0*c(2)))
+                     subject=c(30)-c(20)-d(53)-casu-d(57)-d(168)
+                     if(subject.gt.0d0)
+     &                  xl14=xl14*(1d0-c(34)/subject)
+                  endif
+               endif
             endif
+            hy=savehy
+            xl15=xl13-xl14
          else 
             xl13=c(3)+exemp
             xl15=xl13

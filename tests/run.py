@@ -1012,6 +1012,24 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_dc_schedule_h_limits(exe):
+    # Schedule H p. 3 includes the last cent of the under-70 band.
+    # At $24,000 rent, 20% of rent less 5% of AGI exceeds both caps.
+    for year, limit, cap in ((2024, 63900, 1375), (2025, 66000, 1425)):
+        lines = ["taxsimid,year,state,mstat,page,pwages,pensions,gssi,rentpaid,idtl"]
+        for cents in range(100):
+            wages = 32000 + cents / 100
+            lines.append(f"{cents + 1},{year},9,1,68,{wages:.2f},{limit - wages:.2f},0,24000,2")
+        # The federal taxable benefit reaches 85% throughout this range.
+        for n in range(1, 101):
+            lines.append(f"{100 + n},{year},9,1,68,{limit - 85*n},0,{100*n},24000,2")
+        rows = run_csv(exe, "\n".join(lines) + "\n")
+        for (pos, _), row in rows.items():
+            if number(row["v10"]) != limit or number(row["v37"]) != cap:
+                raise ValueError(f"Expected AGI {limit} and Schedule H credit {cap} "
+                                 f"for {lines[pos]}, got {row['v10']} and {row['v37']}")
+
+
 def check_deduction_passes(exe):
     # A negative ID traces the passes. With no state tax and one
     # election (51=3), the federal result repeats on the second pass.
@@ -1195,7 +1213,8 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
               check_actc_rates, check_eic_age_rates,
-              check_care_credit_limit, check_actc_amt, check_actc_payroll)
+              check_care_credit_limit, check_actc_amt, check_actc_payroll,
+              check_dc_schedule_h_limits)
 
 
 def main():

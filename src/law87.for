@@ -1153,7 +1153,8 @@ c need to be adjusted
      &    (lawyr.ge.2013.and.lawyr.le.2016.and.d(9).gt.0))                   
      &     addprf = addprf+min(.025*agix,edical)                                
 c         if(lawyr.gt.2005) addprf = addprf - misc                              
-          if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs          
+c Form 6251 line 3 (1991-92) reverses the Schedule A limit.
+c deducp already contains deductions before that reduction.
           alminy = max(0.0d0,agi - deducp +d(116)+ addprf)
           if(in(lawyr,1983,1986)) alminy=alminy-d(54)                   
           if(d(4).eq.-1.d0.and.deducp.eq.0.d0)                               
@@ -2077,28 +2078,31 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
          if(lawyr.ge.2013) then                                                 
             thres = 200000.d0                                                    
             if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
-            if(agi.gt.thres) then                                                
+            agi8960=agi-min(.001d0,max(0d0,d(12)))
+            if(agi8960.gt.thres) then
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
-               dinc=max(0.0d0,d(14)+d(12)+capgn)
+               dinc=max(0.0d0,d(14)+max(0d0,d(12)-.001d0)+capgn)
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted  
+c Form 8960 lines 9a-b. Allocate tax on gross income, then
+c subtract the investment interest actually deducted on A.
                if(cded.eq.1) then                                         
                   if(lawyr.le.2017) then                                            
-                     expnse=d(50)*min(1.d0,dinc/agi)                          
+                     expnse=d(50)*min(1d0,dinc/agi8960)
                   else                                                              
-                     expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi)                                            
+                     expnse=min(d(50),10000d0/sepret)*
+     &                      min(1d0,dinc/agi8960)
                   endif
+                  expnse=expnse+busint
                else
                     expnse=0
                endif                                                             
                dinc = max(0.0d0,dinc - expnse) 
-               dicare = .038*min(dinc,agi-thres)                                 
-               if(agi-thres.lt.dinc) then                                        
+               dicare = .038d0*min(dinc,agi8960-thres)
+               if(agi8960-thres.lt.dinc) then
                   pmcare = 1.d0                                                 
                   rmcare = 3.8d0                                                
                endif                                                             

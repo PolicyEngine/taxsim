@@ -234,8 +234,11 @@ c Itemized Deduct
       xitded=max(0.0d0,c(30)-d(50))
       if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017).and.                   
      & c(26).gt.0.) then                                                   
-       xlin3=c(24)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
-       xlin5=c(30)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
+c Iowa rule 701-41.11. Allocate the federal reduction to
+c income tax after removing protected Schedule A deductions.
+       protect=c(20)+c(230)+max(0d0,d(61)-.1d0*agi)
+       xlin3=c(24)-protect
+       xlin5=c(30)-protect
        if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
       endif                                                                     
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
@@ -262,22 +265,17 @@ c Itemized Deductions
          tmisc = max(0.0d0,d(63)-.02*agix)                                   
          edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
-         persin = min(d(57),2000.0d0)                                        
-         busint = max(0.0d0,d(57)-persin)                                    
-         xid = max(0.0d0,d(12)+d(14)+c(6))                           
-         dedint = min(xid,busint)                                               
-         deduc1 = char+d(51)+d(54)+d(56)+                              
-     &   tmisc+busint+persin+d(66)+d(26)                                  
-         dedint = d(56)+busint+persin                                        
+c IA 1040 Schedule A line 12 uses federal allowed interest.
+         deduc1=char+d(51)+d(54)+d(56)+tmisc+c(230)+d(66)+d(26)
          deduc2 = casu+edical+d(53)                                          
          deducp = deduc1+deduc2                                                 
          dlim1 = .03*max(0.0d0,agi-phas92)                                      
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168))                        
+         dlim2=.8d0*max(0d0,deduc1-c(230)-d(168))
          dedphs = min(dlim1,dlim2)                                              
          deduc1 = deduc1 - dedphs                                               
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
-        xitded = d(51)+d(54)+d(56)
+        xitded=d(51)+d(54)+d(56)+c(230)
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       

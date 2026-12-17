@@ -185,11 +185,21 @@ Use `mtr=57` with option 52 to measure the effect of an increase in gross
 investment interest expense. Option 51 set to 2 requests itemization.
 There is no CSV column for the expense itself, for expenses of earning
 investment income, or for unused interest carried forward from another
-year. The deduction is limited to investment income each year: from 1993
-it counts net short-term gain but not net capital gain, and from 2003 it
-counts no dividends, because TAXSIM treats every dividend as qualified.
-TAXSIM assumes no election to include net capital gain or qualified
-dividends in Form 4952 investment income.
+year. You can step investment expenses separately with `mtr=63`.
+
+The regular federal deduction is unrestricted through 1971. From 1972
+through 1990, allowances or transition rules can permit a deduction above
+investment income. From 1991, the deduction is limited to net investment
+income. Beginning in 1993 only short-term gain remaining after long-term
+losses counts. From 2003 TAXSIM treats dividends in the `dividends` column
+as qualified and excludes them. It assumes no election to include net
+capital gain or qualified dividends on Form 4952.
+
+TAXSIM counts positive `otherprop` as portfolio income, such as royalties
+or nonqualified dividends. This gives an upper bound because the column
+can also contain passive rents or partnership income that does not qualify.
+For itemizers, the allowed interest also reduces net investment income
+on Form 8960 from 2013.
 
 ## Filing status (`mstat`)
 

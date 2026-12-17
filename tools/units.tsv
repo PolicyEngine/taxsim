@@ -31,6 +31,7 @@ atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
 artax77	04ar77.for
+ca3526	05ca.for
 caeic	05ca.for
 caeic2	05ca.for
 caeic2a	05ca.for
@@ -48,6 +49,7 @@ cttax77	07ct77.for
 detax	08de.for
 detax24	08de.for
 detax77	08de77.for
+dcitemlim	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -138,6 +140,7 @@ nmtax77	32nm.for
 hhsepny	33ny.for
 nyctc	33ny.for
 nyctc18	33ny.for
+nyitemized	33ny.for
 nymakewks	33ny.for
 nyminus	33ny.for
 nytax	33ny.for
@@ -259,6 +262,7 @@ getline	getline.for
 testgetline	getline.for
 im1	im1.for
 in	in.for
+portprop	invint.for
 form4952income	invint.for
 pre87income	invint.for
 itablt	itablt.for

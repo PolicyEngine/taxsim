@@ -128,6 +128,62 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       end
       
 
+c NY Tax Law 615(a),(c),(f),(g). IT-196 for residents, 2018+.
+c NY can itemize even when the federal return takes the standard
+c deduction. Use potential deductions c(30), not claimed c(24).
+      double precision function nyitemized(d,c,law,agi)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),threshold(4,2018:2025)
+      double precision nyagi,medical
+c IT-196-I Table 1 in each year, single, joint, head, separate.
+      data threshold/
+     8 266700,320000,293350,160000,  273150,327750,300450,163850,
+     & 278300,334000,306150,167000,  282400,338850,310600,169400,
+     2 290850,349000,319950,174500,  313200,375850,344500,187900,
+     4 330200,396250,363250,198100,  340700,408850,374800,204400/
+
+      mst=int(d(2))
+      m=int(filing(mst,1.,2.,3.,4.))
+      i49=int(extnd(49))
+      divoff=.001d0
+      if(i49.eq.12) divoff=0d0
+      fagi=c(2)-divoff
+      nyagi=agi-divoff
+c Line 40 worksheet. Replace Schedule A capped taxes with the
+c full amount, including the income or sales tax on line 5.
+      prop=d(51)+d(54)
+      if(i49.eq.51.or.i49.eq.54) prop=prop-d(i49)
+      tax5=max(0d0,c(217)-prop)
+      agix=max(0d0,fagi)
+      medical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
+      stmisc=max(0d0,d(63)-.02d0*agix)
+      total=c(30)-c(215)+c(217)-c(20)+medical+stmisc
+c Line 2 protects line 14 investment interest and lines 4 and 20.
+      casu=max(0d0,d(61)-100d0-.1d0*agix)
+      subject=max(0d0,total-medical-casu-c(230))
+      excess=max(0d0,fagi-threshold(m,law))
+      disallow=min(.8d0*subject,.03d0*excess)
+c Line 41 worksheet 2, lines 1-8. Remove only the part of line 5
+c that survived line 40. The form rounds the ratio to four places.
+      ratio=0d0
+      if(subject.gt.0d0) ratio=anint(1d4*disallow/subject)/1d4
+      subtotal=max(0d0,total-disallow-tax5*(1d0-ratio))
+c Line 46 worksheets 3 and 4. The separate adjustment applies to
+c all of line 45, including investment interest.
+      start=filing(mst,100000.,200000.,150000.,100000.)
+      first=min(5d4,max(0d0,nyagi-start))
+      second=min(5d4,max(0d0,nyagi-475000d0))
+c Round each excess / $50,000 to four places before taking 25%.
+      adj=(anint(first/5d0)+anint(second/5d0))/4d4
+      nyitemized=subtotal*(1d0-adj)
+c Above $1 million only the charitable amount survives (worksheets
+c 5-6 through 2024, line 47 in 2025).
+      if(nyagi.gt.1d6) nyitemized=min(subtotal,.5d0*c(23))
+      if(nyagi.gt.1d7) nyitemized=min(subtotal,.25d0*c(23))
+      end
+
       subroutine nytax22(d,c,statax,law)
       implicit double precision(a-h,o-z)
 
@@ -223,19 +279,7 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
       dimension stda(4)
       data stda/8000,16050,11200,8000/
 
-c Itemized deduction limitation (s,j,h,separate): IT-196-I Table 1
-c and line 40 worksheet line 6. Married filing separately has its own
-c amount (2022: $174,500), not half the single amount.
-      dimension dedsopa(4,2021:2025)
-      data dedsopa/
-     1 282400,338850,310600,169400,  290850,349000,319950,174500,
-     3 313200,375850,344500,187900,  330200,396250,363250,198100,
-     5 340700,408850,374800,204400/ 
-      dimension dedadjsopa(3)
-      data dedadjsopa/100000,200000,150000/
-
-      dimension dedtab(2,4)
-      data dedtab/100000,0, 475000,.25, 525000,.25, 1d20,.5/
+      double precision nyitemized
 
 c Household Credit
       dimension hhca(2,9,2)
@@ -296,46 +340,15 @@ c Pension Exclusion
 
 c AGI
       agi=c(2)-penex
-      agix=max(0d0,agi)
 
 c Standard Deduction
       stded=stda(m)
-      if(d(105).gt.0) stded=stded+3100
+c IT-201 line 34, 2022-25. The amount for a single filer
+c who can be claimed as a dependent replaces the basic amount.
+      if(d(105).gt.0) stded=3100d0
 
 c Itemized Deductions 
-      stmisc=max(0.0d0,d(63)-.02*agix)
-      edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
-      stat=  d(51)+d(54)
-      sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
-      dedsop= dedsopa(m,law)
-      excess=max(0d0,c(2)-dedsop)
-      dedphs=min(.8d0*c(24),.03d0*excess)
-      xitded=c(30)-c(20)+edical+stat+stmisc-sttax-dedphs
-      phasit=0
-      procen=0
-
-c Itemized deduction adjustment
-      if(agi.gt.100000.and.agi.le.475000) then
-c IT-196-I worksheet 3 line 2: status 1 or 3 $100,000, status 4
-c $150,000, status 2 or 5 $200,000 (Tax Law 615(f)(1)). filing()
-c takes the mstat code, not the column index m.
-         phasit=filing(mst,100000.,200000.,150000.,100000.)
-         procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
-         adjust = .25*xitded*procen
-      else if(agi.gt.475000.and.agi.le.525000) then
-c IT-196-I worksheet 4: line 5 = 25% of line 45 (line 3) plus the
-c phased 25% (line 4) (Tax Law 615(f)(1) plus (f)(2)).
-         procen = (agi-475000.)/50000.
-         adjust = .25*xitded + .25*xitded*procen
-      else if(agi.gt.525000.and.agi.le.1000000) then
-         adjust = .5*xitded
-      elseif(agi.gt.1000000) then 
-         adjust=xitded
-      else
-         adjust = 0
-      endif
-      xitded = max(0.d0,xitded-adjust)
-      deduc=max(stded,xitded)
+      xitded=nyitemized(d,c,law,agi)
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))

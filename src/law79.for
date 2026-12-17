@@ -217,7 +217,8 @@ c Casualty or Theft Losses
       casu = max(0.0d0,d(61)-100.)                                           
       if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)                          
 c Section 163(d) as amended by the Tax Reform Act of 1976.
-      dedint=d(56)+min(d(57),10000d0/sepret+pre87income(d,divall,ints))
+      portfolio=pre87income(d,divall,ints,lawyr)
+      dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
       deduc = edical+polcon+d(50)+d(51)+d(52)+
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        

@@ -1069,8 +1069,8 @@ def check_deduction_limit(exe):
         or lines[4] != lines[5]
         or lines[6] != lines[7]
         or lines[8] != lines[9]
-        # #266 corrects California's deduction order and moves srate to 9.54.
-        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 8.73)
+        # Schedule CA removes capped SALT before the limitation.
+        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 9.54)
                for i in (10, 11))
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",

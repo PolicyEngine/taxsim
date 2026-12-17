@@ -70,7 +70,7 @@ c   Taxable income
       dedint=d(56)+d(57)
       ordinary=0d0
       if(lawyr.ge.1972.and.d(57).gt.0d0) then
-         portfolio=pre87income(d,divall,ints)
+         portfolio=pre87income(d,divall,ints,lawyr)
          if(lawyr.ge.1976) then
             dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
          else
@@ -513,7 +513,17 @@ c             = 4 average tax
             altax = etax                                                        
             calt  = 2.                                                          
         endif                                                                   
-        if (etax.lt.regtax.and.acgsav.gt.0) then                                
+        if(lawyr.eq.1974.and.capded.gt.0d0) then
+c Form 4726 lines 19-34. Line 20 is cg1 after the Schedule D
+c adjustment. Lines 28 and 32 together are cgtx2 + cgtx3.
+c Line 29 taxes the overlap with earned income at 50 percent.
+            tax29=cgtx1
+            if(eti.gt.cg1) tax29=partax-.5d0*(eti-cg1)
+            tax33=etax-(regtax-tax29)+cgtx2+cgtx3
+            altax=min(etax,tax33)
+            calt=2
+            if(tax33.lt.etax) calt=3
+        else if (etax.lt.regtax.and.acgsav.gt.0) then
             altax = etax - acgsav                                               
             calt  = 3.                                                          
         endif                                                                   
@@ -796,12 +806,20 @@ c      credm  = chcr + candid + elder + d(38)
       if(lawyr.le.1975) then                                                    
        offset = 30000.d0/sepret+                                                
      &      tax+d(39)+d(40)+d(42)+d(80)-credit                      
-       addmin=max(0d0,(d(81)+capgn-ordinary-offset)*.10
-     &                -credm-gencr)
+c Form 4625 line 1j (1976 line 1k). Section 57(a)(9) uses
+c the excluded half of net long-term gain. In 1972-75 capded
+c already excludes the amount reclassified by section 163(d).
+       if(lawyr.ge.1972) then
+         addmin=max(0d0,(d(81)+capded-offset)*.10d0-credm-gencr)
+       else
+         addmin=max(0d0,(d(81)+capgn-offset)*.10-credm-gencr)
+       endif
       else                                                                      
        offset = .5*(tax+d(39)+d(40)+d(42) - credit)                    
        if (offset.lt.10000./sepret) offset= 10000./sepret                       
-       if(lawyr.le.1978) then                                                   
+       if(lawyr.eq.1976) then
+         addmin=max(0d0,(d(81)+capded-offset)*.15d0-credm)
+       else if(lawyr.le.1978) then
          addmin = max(0.0d0,(d(81) + capgn - offset)*.15 - credm)            
        else                                                                     
 c Capital Gains are preferance items for the AMT since 1979                     

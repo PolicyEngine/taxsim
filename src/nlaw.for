@@ -76,6 +76,13 @@ c offsets all the payroll tax and leaves no ACTC.
           call law24(data,lawyr)
       endif              
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
-      if(i.gt.0) data(i) = datai                                                
+c Preserve federal amounts for states before restoring option 49.
+c c(31) includes mortgage interest. States with their own limits
+c also need portfolio income before dividends and gains, and net
+c short-term gain separately. c(179) uses the EITC definition.
+      comnew(230)=max(0d0,comnew(31)-data(56))
+      comnew(231)=data(14)+portprop(data,lawyr)
+      comnew(232)=max(0d0,min(data(68),comnew(5)))
+      if(i.gt.0) data(i) = datai
       return                                                                    
       end                                                                       

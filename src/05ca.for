@@ -20,7 +20,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
      &tab12(2,9),ts12(8),th12(8)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
-     &lowcr,noncr,line5da,line5ea
+     &lowcr,noncr
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
@@ -356,7 +356,7 @@ c 2011-2012 -- 5.65% instead of 7.65%
         endif                                                                   
         agi = agi+addit-subtra                                                  
 c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))                          
-        xitded=max(0.d0,c(30)-d(50)+d(27))                          
+        if(law.lt.2003) xitded=max(0d0,c(30)-d(50)+d(27))
         if(mst.eq.1.or.sep.eq.2) then                                           
           phaded=100000.                                                        
           if(law.ge.1992) phaded=100000.*aifded(law)                            
@@ -373,17 +373,12 @@ c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))
            if(mst.eq.2.or.mst.eq.5) phaded=424581.d0
            xitded = d(51) + d(56)
         endif                                   
-        if(law.ge.1991.and.c(2).gt.phaded) then                            
+        if(law.ge.2003) then
+           call ca3526(d,c,law,phaded,xitded,reduce)
+        else if(law.ge.1991.and.c(2).gt.phaded) then
           reduce = min(.8*xitded,.06d0*(c(2)-phaded))
-          xitded = xitded-reduce                                                
-        endif     
-c Schedule CA (540), Part II, line 5e, column C. Keep cents
-c as the state tax feeds back into the next deduction pass.
-        if(c(201).gt.0d0) then 
-           line5da=d(50)+d(51)+d(54)
-           line5ea=min(10000d0,line5da)
-           xitded=xitded+max(0d0,line5da-line5ea)
-        endif     
+          xitded = xitded-reduce
+        endif
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
         taxinc=max(0.0d0,agi-deduc)                                             
@@ -1020,6 +1015,45 @@ c alt_po_pc        - 2nd phaseout ratio
       return
       end
 
+c Schedule CA (540), Part II. From 2003 the federal default
+c excludes qualified dividends. FTB 3526 still counts them.
+      subroutine ca3526(d,c,law,phaded,xitded,reduce)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c FTB 3526 lines 4a-8, no capital gain election or carryover.
+c Item 63 and item 57 cannot both be stepped from CSV.
+      drop=min(.001d0,max(0d0,c(4)))
+      portfolio=c(231)+(c(4)-drop)+c(232)
+      caint=min(max(0d0,d(57)),max(0d0,portfolio))
+      i49=int(extnd(49))
+      if(i49.eq.57) caint=0d0
+c FTB 3526 lines 9-10 replace federal investment interest.
+      total=c(30)-c(230)+caint+d(27)
+      if(law.ge.2018) then
+c Schedule CA lines 5a and 5e. Remove the actual Schedule A
+c deduction and restore uncapped property taxes only.
+         total=total-c(215)
+         if(i49.ne.51) total=total+d(51)
+         if(i49.ne.54) total=total+d(54)
+      else
+         total=total-d(50)
+      endif
+c Itemized Deductions Worksheet line 2 uses California amounts
+c through 2016, then refers to the federal Schedule A amount.
+      exempt=caint
+      if(law.ge.2017) exempt=c(230)
+c 2025 Schedule CA line 29, Worksheet line 6. These are
+c separately indexed amounts for the itemized deduction.
+      threshold=phaded
+      if(law.eq.2025)
+     &   threshold=filing(int(d(2)),252203.,504411.,378310.,252203.)
+      reduce=min(.8d0*max(0d0,total-exempt),
+     &           .06d0*max(0d0,c(2)-drop-threshold))
+      xitded=max(0d0,total-reduce)
+      end
+
       subroutine catax21(d,c,statax,law)                                 
 
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
@@ -1028,6 +1062,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       dimension d(255),c(255)
+      double precision depmin(2021:last),depadd(2021:last)
       dimension aif(2021:last)                            
       dimension xmpaif(2021:last)            
       dimension xmpdep(2021:last),renta(2021:last)          
@@ -1164,6 +1199,10 @@ c Current expemption from form 540/$50.
       data xmpaif/2.58d0, 2.8d0, 2.88d0, 2.98d0, 3.06d0/                               
 
 c From tax brackets
+c Form 540 line 18, Standard Deduction Worksheet for Dependents.
+c The first line uses the federal dependent worksheet, line 2.
+      data depmin/1100d0,1150d0,1250d0,1300d0,1350d0/
+      data depadd/350d0,400d0,400d0,450d0,450d0/
       data aif/  
      & 4.803d0, 5.202d0, 5.363d0, 5.540d0, 5.706d0/                                                       
 
@@ -1197,8 +1236,11 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      if(d(105).gt.0.) then                     
-         stded = min(stded, max(c(37),800.))                                
+c A dependent single has no exemption (d(7)=0), but still
+c gets the single standard deduction up to the earned limit.
+      if(d(105).gt.0d0) then
+         stded=min(1000d0*aif(law),
+     &             max(depmin(law),c(37)+depadd(law)))
       endif         
       reduce = 0.d0                                                           
       agi = c(2)                                                         
@@ -1206,7 +1248,6 @@ c
 c Social Security Benefits are not taxable in California                        
       subtra = d(22)+c(78)+c(79)                                 
       agi = agi+addit-subtra                                                  
-      xitded=max(0.d0,c(30)-d(50)+d(27))                     
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
       else if(mst.eq.4.or.mst.eq.7) then                                      
@@ -1214,13 +1255,7 @@ c Social Security Benefits are not taxable in California
       else if(mst.eq.2.or.mst.eq.5) then                                      
          phaded=100000.*aifded(law)*2. 
       endif
-      if(c(2).gt.phaded) then                            
-         reduce = min(.8*xitded,.06d0*(c(2)-phaded))
-         xitded = xitded-reduce                                               
-      endif     
-c CA doesn't limit SALT deduction. Part II Schedule CA
-c yes it does
-c      xitded=xitded+c(201)
+      call ca3526(d,c,law,phaded,xitded,reduce)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
       if(mst.eq.4) then                                           

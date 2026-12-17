@@ -1473,20 +1473,23 @@ c Credit if no AMT
 c 2013+ Additional Medicare tax on "unearned" Investment Income                 
       thres = 200000.d0                                                    
       if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
-      if(agi.gt.thres) then                                                
+      agi8960=agi-min(.001d0,max(0d0,d(12)))
+      if(agi8960.gt.thres) then
 c when d213 is available, schede won't include d213.                            
 c  So leave only 'schede' then(06.18.2019)                                      
 c otherprop (rents, passive income) is net investment income, Form
 c 8960 line 4a, as in law87
-          dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted                                          
+          dinc=max(0d0,d(14)+max(0d0,d(12)-.001d0)+capgn
+     &             +d(213)+d(79)+eblnii)
+c Form 8960 lines 9a-b. Allocate tax on gross income, then
+c subtract the investment interest actually deducted on A.
           if(cded.gt.0) then 
-             expnse = min(d(50),10000.d0/sepret)*min(1.d0,dinc/agi)                                            
-             dinc = max(0.0d0,dinc - expnse)                                  
+             expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi8960)
+             expnse=expnse+allowed
+             dinc=max(0d0,dinc-expnse)
           endif 
-          dicare = .038*max(0d0,min(dinc,agi-thres))                                 
-          if(agi-thres.lt.dinc.and.dicare.gt.0) then                                        
+          dicare = .038d0*max(0d0,min(dinc,agi8960-thres))
+          if(agi8960-thres.lt.dinc.and.dicare.gt.0) then
              pmcare = 1.d0                                                 
              rmcare = 3.8d0                                                
           endif                                                             

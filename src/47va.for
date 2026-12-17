@@ -61,7 +61,8 @@ c this return's tax after credits stands in for prior-year liability.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in
+      common/uisplitc/uisplit
+      logical in,uisplit
       dimension d(255),c(255)                                           
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
@@ -152,8 +153,10 @@ c Two-earner deduction is an addition to Federal AGI
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)                       
 c Social security benefits in AGI - are not taxable in Virginia                 
       if(law.ge.1984) agi = agi-c(79)                                      
-c Unemployment Compensation Benefits are not taxable                            
-      agi = agi - c(78)
+c Include unemployment in 1989 VAGI. The subtraction in
+c 1999 Acts ch. 588 could first apply in 2000. Other years
+c retain the existing treatment.
+      if(law.ne.1989) agi=agi-c(78)
 c We read Va. Code 58.1-321(A)(1) to test income before the age
 c deduction. Printed Form 760 line 9 tests income after it.
       filingagi=agi
@@ -163,9 +166,17 @@ c Qualifying Retirement income sutraction for 1989
       x14=0d0
       iaget=d(205)  
       iages=d(206)            
-      if(law.eq.1989) then                                                    
-        if(retiry.le.16000.) then                                             
-          agi = agi-twn(d(20)+d(72),0.0d0,16000.0d0)                    
+      if(law.eq.1989) then
+c Remove taxsim.for's dividend before testing the credit bands
+c and computing the tax cap. Option 49 can already exclude it.
+        i49=int(extnd(49))
+        if(i49.ne.12) agi=agi-.001d0
+c 1989 Special Session II ch. 3 requires age 55. Attribute
+c household retirement income to an eligible spouse if present.
+        if(i49.eq.20) retiry=d(72)
+        if(max(iaget,iages).lt.55) retiry=0d0
+        if(retiry.le.16000.) then
+          agi=agi-max(0d0,retiry)
         else if(retiry.ge.16001.and.retiry.le.40000) then                     
           agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)                    
         endif                                                                 
@@ -358,35 +369,92 @@ c Calculation of State Tax
       if(law.ge.2018.and.d(105).gt.0d0) then
          if(filingagi.lt.vagi(law)) statax=0d0
       endif
+c Former 58.1-335 (1989 Acts ch. 590, 1990 Acts ch. 875).
+c Proposed VR 630-2-335, 6 VA.R. 884-886 (later withdrawn).
+c Section 1 excludes extra age/blind exemptions. Section 3 A
+c counts each started $1,000. Section 3 E excludes dependent
+c filers and applies this credit first, up to the tax after
+c the 58.1-321 filing exclusion.
+      reform=0d0
+      if(law.eq.1989) then
+c Allow for binary addition at inclusive limits on mixed income.
+         tol=4d0*spacing(agi)
+         if(agi+tol.lt.sorm(mst,5000d0,8000d0/sep)) statax=0d0
+         agecap=statax
+         base=17000d0
+         step=2d0
+         if(mst.eq.2) then
+            base=34000d0
+            step=1d0
+         endif
+         vagi89=agi-tol
+         if(vagi89.le.2d0*base.and.d(105).eq.0d0) then
+            bands=ceiling(max(0d0,vagi89-base)/1000d0)
+            perex=35d0-step*bands
+            reform=min(statax,perex*(d(7)+d(8)))
+         endif
+      endif
       if(mst.eq.2) then                                                         
         agimod  = agi - d(11)                                                
         agiw = .5*agimod + d(86) + elder/2d0                                             
-        agih = agi-agiw                                                         
+        if(law.eq.1989) then
+c 58.1-324 C 1. Each spouse's tax caps their credit, so
+c put their own wages and business profit in that column.
+c Option 49 restores the input after omitting it from AGI.
+           if(i49.eq.11) agiw=.5d0*agi
+           if(i49.ne.17) agiw=agiw+d(216)-.5d0*d(17)
+c Option 89 repurposes the primary's two business fields.
+           if(extnd(89).le.0d0) then
+              if(i49.ne.211) agiw=agiw-.5d0*d(211)
+              if(i49.ne.212) agiw=agiw-.5d0*d(212)
+           endif
+           if(i49.ne.214) agiw=agiw+.5d0*d(214)
+           if(i49.ne.215) agiw=agiw+.5d0*d(215)
+           if(uisplit.and.i49.ne.82)
+     &        agiw=agiw+d(180)-.5d0*d(82)
+        endif
+        agih = agi-agiw
       endif                    
       if(mst.eq.2.and.law.le.1999.and.agi.gt.0) then                            
-c for separate returns , filed combined                                         
-        xitdh=0.                                                                
-        xitdw=0.                                                                
-        if(xitded.gt.0) then                                                    
-c         xitdh= xitded*agih/agi                                                
-         xitdw= xitded*agiw/agi                                                 
-         xitdh = xitded - xitdw                                                 
-        endif                                                                   
-c        dedh=stded*agih/agi                                                    
-        dedw = stded*agiw/agi                                                   
-        dedh = stded - dedw                                                     
-c        exempw = xmp(law)                                                      
-        exempw = exemp*agiw/agi                                                 
-        exemph = exemp - exempw                                                 
-        if(xitded.gt.stded) then                                                
-         dedh=xitdh                                                             
-         dedw=xitdw                                                             
-        endif                                                                   
-        taxyw = max(0.0d0,agiw-dedw-exempw)                                     
-        taxyh = taxinc - taxyw                                                  
+c Proposed VR 630-2-335 section 4 ties each credit to the
+c exemptions claimed. Keep personal exemptions with their
+c owners (58.1-324 C 5). Assume the primary claims dependents.
+        if(law.eq.1989) then
+c Split the full deduction, including child care, by income.
+           dedw=deduc*twn(agiw/agi,0d0,1d0)
+           dedh=deduc-dedw
+           exempw=xmp(law)
+           if(iages.ge.65) exempw=2d0*xmp(law)
+           exemph=exemp-exempw
+           taxyw=max(0d0,agiw-dedw-exempw)
+           taxyh=max(0d0,agih-dedh-exemph)
+c VR 630-2-330 B. If just one spouse has taxable income,
+c that spouse alone owes the joint tax for the age credit.
+           if(taxyw.eq.0d0.and.iaget.lt.62) agecap=0d0
+           if(taxyh.eq.0d0.and.iages.lt.62) agecap=0d0
+        else
+           dedw=max(stded,xitded)*agiw/agi
+           exempw=exemp*agiw/agi
+           taxyw=max(0d0,agiw-dedw-exempw)
+           taxyh=taxinc-taxyw
+        endif
         call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)                      
         call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)                      
-        statax=min(statax,taxh+taxw)
+        if(reform.gt.0d0) then
+c Use combined VAGI but cap each spouse's share separately.
+c Choose joint or combined by the tax remaining after credit.
+           combcr=min(taxh,perex*(1d0+d(8)))+min(taxw,perex)
+           if(taxh+taxw-combcr.lt.statax-reform) then
+              statax=taxh+taxw
+              reform=combcr
+c The later age credit can only use the claimant's balance.
+              if(iaget.lt.62) agecap=max(0d0,taxw-perex)
+              if(iages.lt.62)
+     &           agecap=max(0d0,taxh-perex*(1d0+d(8)))
+           endif
+        else
+           statax=min(statax,taxh+taxw)
+        endif
       endif                         
 
 c CREDITS                                                                   
@@ -423,6 +491,7 @@ c -- Old Age Credit  was repealed in 1990
         bens = c(84)                                                       
         ocred = .05*(max(0.0d0,((socmax(law)*d(9))-bens -resid*2.)))         
         if(law.eq.1989.and.retiry.ge.2000)  ocred = 0.                          
+        if(law.eq.1989) ocred=min(ocred,agecap)
       endif                                                                     
 c -- Energy credit for 1983-1986                                                
       encred = 0.                                                               
@@ -456,7 +525,7 @@ c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
       endif
 
 c Form 760ADJ  
-      crednot=min(twocrd+ocred+encred,taxbc)
+      crednot=min(reform+twocrd+ocred+encred,taxbc)
       stax1=max(0d0,taxbc-crednot-crlow)
       stax2=max(0d0,taxbc-crednot-eicnot)
       stax3=taxbc-crednot-eicref

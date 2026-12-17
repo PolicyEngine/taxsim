@@ -340,13 +340,9 @@ c Calculation of Tax
          call cttab(tab  ,10,band,d(12),divtax,rt)
          taxinc = gain + d(12)                                                 
          statax=cgtax+divtax
-      else if(law.eq.1983) then                                                 
-c Preserve the inherited 1983 schedule and fractional lookup.
-c Its $20,000 floor should have risen to $50,000 (PA 83-1).
-         call cttab(tab  ,10,agi,divint,divtax,rt)                              
-         taxinc = gain + divint                                                 
-         statax=cgtax+divtax                                                    
-      else if(law.eq.1984) then                                                 
+c June Sp. Sess. PA 83-1 applies to the full 1983 income year.
+c CT FY 1984 budget, Revenue Changes p. 7 (dividends and interest).
+      else if(law.le.1984) then
          call cttab(tab84,6,band,divint,divtax,rt)
          taxinc = gain + divint                                                 
          statax=cgtax+divtax                                                    

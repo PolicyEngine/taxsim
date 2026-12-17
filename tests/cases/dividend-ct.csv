@@ -29,7 +29,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,dividends,intrec,ltcg,idtl,mtr
 14,1981,7,1,40,0,19199,0,1000,0,0,2,12,52,100
 # 15. AGI crosses $20,000. Tax rises from $0 to $11 (11%).
 15,1982,7,1,40,0,19099,0,1000,0,0,2,12,52,100
-# 16. AGI below the statutory $50,000 floor. Law gives 0%, old table still starts at $20,000.
+# 16. PA 83-1 applies all year. Crossing $20,000 stays below $50,000 AGI, so $0 tax and 0%.
 16,1983,7,1,40,0,19099,0,1000,0,0,2,12,52,100
 # 17. AGI crosses $50,000. Tax rises from $0 to $66 (66%).
 17,1984,7,1,40,0,49099,0,1000,0,0,2,12,52,100

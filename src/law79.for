@@ -11,6 +11,7 @@ c
       integer nfile,lawyr,dyr,sepret                                         
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
@@ -33,7 +34,7 @@ c
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,                  
      &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,                  
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,                  
-     &electrt,amtrt,c143,c144,red81,c146,c147,c148,c149,c150,
+     &electrt,amtrt,c143,c144,red81,amtbc,divinc,c148,c149,c150,
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
@@ -583,6 +584,22 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
 c Pre-credit wage bracket for state percentage taxes (c(141)).
 c Hold the state deduction fixed. Keep the unreduced 1981 rate.
       electrt = regrat
+c Save the taxable part of the CSV dividend increment (c(147)).
+c Form 4726 may already use the original, unadjusted amount.
+      divinc = 0.d0
+      if (isexe) then
+         if (d(176).eq.x(13)+.001d0.or.d(12).eq.x(13)+.001d0)
+     &      divinc=min(.001d0,divall)
+      endif
+c Schedule X, Y or Z. tax77 returns zero at the zero bracket,
+c including when the unfloored income is exactly at its end.
+      if (lawyr.le.1978) then
+         above = taxy-divinc-zbr
+c Allow for cancellation when deducting nearly all of AGI.
+         tol=8.d0*spacing(max(abs(agi),deduc))
+         if (above.lt.-tol) electrt=0.d0
+         if (abs(above).le.tol) electrt=.14d0
+      endif
       if (calt.eq.4) then
 c IRC 1301. Five times the tax on one fifth of the increment.
          electrt = arate1
@@ -856,32 +873,57 @@ c         credm = chcr+candid+elder+d(38)
 c Direct tentative minimum tax bracket (c(142)), before
 c zero-bracket and credit adjustments to the federal rate.
       amtrt = 0.d0
+      amtbc = 0.d0
       if (almtax.gt.0.) then
+c Save tentative tax before credits for states (c(146)).
+c The dividend increment also reaches the state deduction
+c on the next pass. Remove its taxable part before the lookup.
+         amtinc=alminy-divinc
+c Allow for cancellation of large gains against losses.
+         tol=8.d0*spacing(max(abs(agi),abs(alminy),capded))
+         if (in(lawyr,1981,1982)) then
+c Form 6251. Use gross tax before the Part II credit limit.
+c Keep all bands in double precision for deduction feedback.
+            if (lawyr.eq.1982.and.exded.gt.0)
+     &         amtinc=amtinc+.6d0*min(divinc,prfddy)
+            amtbc=.1d0*(max(0.d0,amtinc-20000.d0/sepret)
+     &                 +max(0.d0,amtinc-60000.d0/sepret))
+            if (lawyr.eq.1981)
+     &         amtbc=amtbc+.05d0*max(0.d0,amtinc-100000.d0/sepret)
+         else
+c Reverse the actual Form 6251 offsets before subtracting EITC.
+            amtbc=tax+d(34)
+            if (lawyr.le.1980) amtbc=amtbc+d(39)
+         endif
          amtrt = .20d0
-         if (lawyr.le.1981) amtrt=almrat
-         if (lawyr.eq.1982) amtrt=almr
 c At a break use the rate on the next dollar.
-         if (lawyr.le.1982.and.alminy.ge.60000.d0/sepret)
-     &      amtrt=.20d0
-         if (lawyr.le.1981.and.alminy.ge.100000.d0/sepret)
+         if (lawyr.le.1982.and.amtinc.lt.60000.d0/sepret)
+     &      amtrt=.10d0
+         if (lawyr.le.1981.and.amtinc.ge.100000.d0/sepret)
      &      amtrt=.25d0
-c ERTA sec. 102(b). When the gains ceiling reduces the 1981
-c top-bracket tax, only the excess over gains uses the schedule.
-c Ignore roundoff when comparing the two tentative taxes.
-         if (lawyr.eq.1981.and.capded.gt.0.and.amtrt.eq..25d0
-     &       .and.tax+d(39)+d(34)+1.d-7.lt.
-     &       .25d0*alminy-13000.d0/sepret) then
-            ordinary = alminy-capded/.6d0
-            amtrt = 0.d0
-            if (ordinary.ge.20000.d0/sepret) amtrt=.1d0
-            if (ordinary.ge.60000.d0/sepret.or.ordinary.lt.0)
-     &         amtrt=.2d0
-            if (ordinary.ge.100000.d0/sepret) amtrt=.25d0
+c ERTA sec. 102(b), as corrected by PL 97-448 sec. 101(aa).
+c Form 6251 lines 22-27. At equality take the lower slope.
+         if (lawyr.eq.1981.and.capded.gt.0.and.amtrt.eq..25d0) then
+            ordinary=amtinc-capded/.6d0
+            capamt=.2d0*min(amtinc,capded/.6d0)
+     &         +.1d0*max(0.d0,ordinary-20000.d0/sepret)
+     &         +.1d0*max(0.d0,ordinary-60000.d0/sepret)
+     &         +.05d0*max(0.d0,ordinary-100000.d0/sepret)
+            if (capamt.le.amtbc+tol) then
+               amtbc=min(amtbc,capamt)
+               amtrt=0.d0
+               if (ordinary+tol.ge.20000.d0/sepret) amtrt=.1d0
+               if (ordinary+tol.ge.60000.d0/sepret.or.
+     &             ordinary.lt.-tol) amtrt=.2d0
+               if (ordinary+tol.ge.100000.d0/sepret) amtrt=.25d0
+            endif
          endif
 c IRC 55, 57. Above the adjusted itemized deduction threshold
 c each extra dollar cuts the preference by sixty cents.
-         if (lawyr.le.1982) then
-            if (exded.gt.0.and.prfddy.gt.0) amtrt=.4d0*amtrt
+         if (lawyr.le.1982.and.exded.gt.0) then
+c With a positive preference, deduc-prfded is the excluded
+c amount. prfddy floors negative adjusted AGI to zero.
+            if (agi-divinc+tol.ge.deduc-prfded) amtrt=.4d0*amtrt
          endif
       endif
       palm=0                                                                    

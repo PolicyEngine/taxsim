@@ -10,6 +10,8 @@ c guessed cred,st,addst,aif14
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
+      logical uses79
+      integer fedyr
       dimension d(255),c(255)                                           
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -286,6 +288,13 @@ c
      1 44460.d0,59560.d0,1.d0,45790.d0,61760.d0,.4d0,
      3 493100d0,66510d0,.6d0/
 c---------------------------------------                                        
+c Form 6251, 1979-81. Tax before credits and next-dollar rate.
+      gross79(a)=.10d0*(max(0d0,a-20000d0/sep)
+     &                 +max(0d0,a-60000d0/sep))
+     &          +.05d0*max(0d0,a-100000d0/sep)
+      slope79(a)=.10d0*merge(1,0,a.ge.20000d0/sep)
+     &          +.10d0*merge(1,0,a.ge.60000d0/sep)
+     &          +.05d0*merge(1,0,a.ge.100000d0/sep)
       sabs(2,1) = 0.                                                            
       sabj(2,1) = 0.                                                            
       sabh(2,1) = 0.                                                            
@@ -498,38 +507,118 @@ c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
 c federal tax before credits. c(77) can undo income averaging,
 c maximum tax on earnings or the alternative tax on gains.
          fedtax=c(52)
-c law79 saves the bracket for the winning tax computation.
-         bracket=c(141)
+c Option 79 shifts state law only. Other federal routines use
+c the saved law79 slots for different amounts.
+         fedyr=int(d(101))
+         uses79=in(fedyr,1977,1986)
+         bracket=c(66)/100.d0
+         divinc=0d0
+         if(uses79) then
+            bracket=c(141)
+            divinc=c(147)
+c Preserve the scale when wages and losses nearly cancel.
+c These inputs bound roundoff only. Use federal income below.
+            tol=4d0*epsilon(1d0)*(abs(d(11))+abs(d(17))
+     &          +abs(d(12))+abs(d(68))+abs(d(70))+abs(c(24))
+     &          +sum(abs(d(211:215)))+abs(c(2))+abs(c(7)))
+            if(fedyr.ge.1979) tol=tol+
+     &          4d0*epsilon(1d0)*abs(c(69))
+c In 1978-81 Form 4726 can already remove the CSV mill.
+c Check the taxable amount c(4) against the unshifted input.
+c In 1981 interest shares the dividend exclusion. Option 49
+c can suppress interest inside nlaw and restore it afterwards.
+            if(divinc.gt.0d0.and.in(fedyr,1978,1981)) then
+               excl=merge(200d0,100d0,mst.eq.2)
+               if(fedyr.eq.1981) then
+                  excl=2d0*excl
+                  if(int(extnd(49)).ne.14) excl=excl-d(14)
+               endif
+               if(c(4).eq.d(12)-.001d0-excl) divinc=0d0
+            endif
+         else
+            tol=4d0*epsilon(1d0)*(abs(c(2))+abs(c(24)))
+         endif
 c Reverse only the 1981 rate reduction from IRC 6428.
-         if(law.eq.1981) fedtax=fedtax+c(145)
+         if(uses79.and.law.eq.1981) fedtax=fedtax+c(145)
 c IRC 56(b), 58(h). No prior income to absorb a loss. Only
 c preferences above the shortfall in unfloored taxable income
 c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
          if(law.le.1978) then
+c Use the same dividend amount on both sides of zero. Remove
+c the taxable CSV increment at the regular rate if elected.
+            agi77=c(2)-divinc
+            if(uses79.and.fedtax.eq.c(28)) then
+               fedtax=max(0d0,fedtax-divinc*c(66)/100d0)
+c The first taxable dollar after the 1977-78 zero bracket.
+               if(fedyr.le.1978.and.abs(c(27)-divinc-c(3))
+     &            .le.tol) bracket=.14d0
+            endif
             offset=max(10000d0/sep,.5d0*fedtax)
-            base=c(2)-c(83)-c(80)-c(3)
+            base=agi77-c(83)-c(80)-c(3)
             prefs=c(35)+c(7)+min(0d0,base)
-            if(prefs.gt.offset) then
+            if(prefs.gt.offset+tol) then
                slope=0d0
-               if(base.lt.0d0) slope=1d0
+               if(base.lt.-tol) slope=1d0
 c Sec. 57. The deduction preference is capped at 40% of AGI.
                if(c(35).gt.0d0) then
                   slope=slope-.6d0
-                  if(c(24).gt.c(2)) slope=slope+1d0
+                  if(c(24).gt.agi77+tol) slope=slope+1d0
                endif
-               if(.5d0*fedtax.ge.offset) slope=slope-.5d0*bracket
-               bracket=bracket+.15d0*slope
+               if(.5d0*fedtax+tol.ge.offset)
+     &            slope=slope-.5d0*bracket
+               if(uses79) bracket=bracket+.15d0*slope
                fedtax=fedtax+.15d0*(prefs-offset)
             endif
          else
 c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
 c tentative minimum tax with pre-credit regular plus add-on.
-c c(70) is only the excess over federal tax AFTER credits.
+c c(70) is net of credits. law79 saves gross tax in c(146).
             fedtax=fedtax+c(63)
-            tentative=c(52)-c(58)+c(63)+c(70)
-            if(c(70).gt.0d0.and.tentative.gt.fedtax) then
+            if(uses79) then
+               tentative=c(146)
+               amtrate=c(142)
+c PL 96-603 sec. 4 applies from 1980. c(146) may be net
+c of a credit against AMT. Also use the federal AMTI line
+c when the dividend adjustment preceded the AMT lookup.
+               if(in(fedyr,1979,1981).and.c(70).gt.0d0) then
+                  amti=c(69)-divinc
+                  tentative=gross79(amti)
+                  amtrate=slope79(amti+tol)
+c ERTA sec. 102 and PL 97-448 sec. 101(aa). A binding
+c ceiling limits the gain to AMTI. Take the lower slope
+c at a tie, holding the state deduction fixed.
+                  if(fedyr.eq.1981.and.c(7).gt.0d0) then
+                     gain=c(7)/.6d0
+                     ordinary=amti-gain
+                     ceiling=gross79(ordinary)+.2d0*min(gain,amti)
+                     if(ceiling.le.tentative+tol) then
+                        tentative=min(ceiling,tentative)
+                        amtrate=slope79(ordinary+tol)
+                        if(ordinary.lt.-tol) amtrate=.2d0
+                     endif
+                  endif
+c With positive adjusted deductions, AGI less deductions
+c plus the preference has the sign of adjusted AGI.
+                  if(c(35).gt.0d0.and.c(2)+tol.ge.
+     &               c(24)-c(35)+.4d0*divinc)
+     &               amtrate=.4d0*amtrate
+               else if(fedyr.eq.1982.and.c(35).gt.0d0) then
+c With a preference, AGI minus deductions plus c(35) is
+c 40% of positive adjusted AGI, or all of a negative one.
+                  adj=c(2)-c(24)+c(35)
+                  amti=c(69)-divinc+.6d0*min(divinc,
+     &                 2.5d0*max(0d0,adj))
+                  amtrate=merge(.2d0,.1d0,amti+tol.ge.
+     &                    60000d0/sep)
+                  if(adj+tol.ge..4d0*divinc)
+     &               amtrate=.4d0*amtrate
+               endif
+            else
+               tentative=c(52)-c(58)+c(63)+c(70)
+            endif
+            if(c(70).gt.0d0.and.tentative.gt.fedtax+tol) then
                fedtax=tentative
-               bracket=c(142)
+               if(uses79) bracket=amtrate
             endif
          endif
 c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.

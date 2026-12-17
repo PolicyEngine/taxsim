@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,proptax,gssi,stcg,idtl
+# 8. Property tax replaces interest at $60,000 AGI. Form 6251 disallows
+# property tax. AMT $6,000, Nebraska $1,140, direct rate 3.80% (#365).
+# 9. Nontaxable benefits keep AGI at $14,500 and clear the erroneous
+# Schedule R credit (#241). Federal table $1,334, schedule $1,337.27.
+# 209. Schedule D loss limited to $3,000. Form 6251 starts at the same
+# $97,000 AGI with no unused loss to subtract. Federal tax $13,400.
+# 210. Omit the fully excluded dividend. AGI and AMTI are now both
+# $100,000. Federal tax is $14,000 on this version of Form 6251.
+# 211. Wages replace business profit at $2,500 AGI (#239). The 1977
+# exemption and zero bracket leave the entire $20 Nebraska refund.
+# 212. An independent filer at the same $2,500 AGI gets a $750
+# exemption, the $20 refund under LB30 and a zero state rate.
+8,1986,28,1,40,60000,60000,0,0,2
+9,1984,28,1,40,14500,4000,5000,0,2
+209,1984,28,1,40,100000,80000,0,-3000,2
+210,1984,28,1,40,100000,51000,0,0,2
+211,1977,28,1,40,2500,0,0,0,2
+212,1977,28,1,19,2500,0,0,0,2

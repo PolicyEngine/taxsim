@@ -1,5 +1,8 @@
 # Maine review, PR #346, round 2
 
+This historical report describes the second revision. [Round 3](me-round-3.md)
+supersedes its property-credit treatment, phase-outs and comparison counts.
+
 **The 2012 elderly-credit rate remains a blocker.** TAXSIM does not
 save the federal credit allowed after the tax limit. Decision 6 rules
 out reconstruction in Maine. The 2021 business-loss example also
@@ -35,7 +38,8 @@ repeals the credit from 2013. Lines 557–561 apply it against tax due,
 exclude dependents and Maine minimum-tax filers, and test taxable income
 in cents. `staxbc` and `v40` each show the canceled amount. At exactly
 $2,000 the next cent loses the entire credit and TAXSIM caps `srate`
-at 999% (`src/taxsim.for:396`).
+at 999% (`src/taxsim.for:396`) if losing the credit increases net
+tax enough. Other credits can leave the rate at zero.
 
 | me-low-income ID, interest | Taxable | Field | Main | Head | Revised | Law |
 |---|---:|---|---:|---:|---:|---:|

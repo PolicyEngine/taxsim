@@ -76,16 +76,16 @@ Calculations retain cents and round only the displayed results.
 | ID | Pension | Phaseout | v32 (patched agrees with law) | v36 | Law v36 | siitax | Law tax |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 209 | 125,000 | 0% | 76,784 → 76,784 | 54,634 → 55,034 | 55,034 | 3,433.20 → 3,459.80 | 3,459.80 |
-| 210 | 150,000 | 50% | 113,838 → 125,892 | 94,824.73 → 109,872.87 | 109,872.76 | 6,271.38 → 7,347.24 | 7,347.23 |
-| 211 | 160,000 | 70% | 128,659.60 → 145,535.20 | 113,005.89 → 133,863.77 | 133,863.66 | 7,571.33 → 9,062.58 | 9,062.58 |
+| 210 | 150,000 | 50% | 113,838 → 125,892 | 94,824.73 → 109,872.76 | 109,872.76 | 6,271.38 → 7,347.23 | 7,347.23 |
+| 211 | 160,000 | 70% | 128,659.60 → 145,535.20 | 113,005.89 → 133,863.66 | 133,863.66 | 7,571.33 → 9,062.58 | 9,062.58 |
 | 212 | 175,000 | 100% | 150,892 → 175,000 | 140,277.63 → 169,850 | 169,850 | 9,521.26 → 11,635.60 | 11,635.60 |
 | 213 | 200,000 | 100% | 187,946 → 200,000 | 182,796 → 194,850 | 194,850 | 12,561.33 → 13,423.10 | 13,423.10 |
 
 The schedule gives $1,554 + 6.75% of the excess over $26,800 on ID 209
 and $4,028 + 7.15% of the excess over $63,450 on IDs 210–213. The
-remaining difference of one cent in tax on ID 210 comes from the
-modeled deduction threshold of $83,850 × 1.1926 = $99,999.51 on
-IDs 210–211. The rate calculation now uses the printed bases and bounds.
+[2025 worksheet][instructions] starts the deduction phase-out at
+$100,000 on separate returns. The exemption starts phasing out at
+$200,050, so ID 213 still receives the full $5,150.
 
 ## Elderly or disabled credit
 
@@ -110,8 +110,8 @@ In IDs 216–217 of `me-standard-deduction`, the 2016 refund comes from
 [Schedule PTFC/STFC](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/16_1040me_book_download.pdf#page=14).
 The property credit is ($978 − 6% × $15,100) × 50% = $36, and the
 [single-filer sales credit](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/16_1040me_book_download.pdf#page=16)
-is $100. For 2016 only, the credit uses the saved home tax directly on
-both trials and adds back losses included in AGI. [#269](https://github.com/PolicyEngine/taxsim/pull/269)
+is $100. The standard trial still loses the property credit. Without
+the repealed elderly credit the model refunds only $100. [#269](https://github.com/PolicyEngine/taxsim/pull/269)
 covers the general treatment of property tax on the federal standard trial.
 
 [law]: https://legislature.maine.gov/statutes/36/title36sec5122.html

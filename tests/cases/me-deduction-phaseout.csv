@@ -1,0 +1,28 @@
+taxsimid,year,state,mstat,page,sage,pwages,depx,age1,mortgage,idtl
+# Form 1040ME lines 17-18. Full allowances at each worksheet start.
+# ID 1. Head at $145,750 keeps $21,900. Tax after $300 credit is $7,457.60.
+1,2024,20,3,40,0,145750,1,10,0,2
+# ID 2. Joint at $200,050 keeps $30,000. Tax is $10,405.78.
+2,2025,20,2,40,40,200050,0,0,0,2
+# ID 3. Joint at $400,100 keeps both exemptions ($10,300). Tax is $26,854.35.
+3,2025,20,2,40,40,400100,0,0,0,2
+# ID 4. Separate at $160,000. No deduction after $156,450, full $4,200
+# exemption through $162,975. Tax is $10,725.15 and the rate is 7.15%.
+4,2019,20,6,40,0,160000,0,0,20000,2
+# ID 5. Joint at $162,950 keeps $24,400 and $8,400. Taxable $130,150.
+5,2019,20,2,40,40,162950,0,0,0,2
+# ID 6. Separate at $162,975 keeps the $4,200 exemption. Taxable $158,775.
+6,2019,20,6,40,0,162975,0,0,0,2
+# ID 7. Head at $124,350 keeps $18,650 and $4,300. Taxable $101,400.
+7,2020,20,3,40,0,124350,1,10,0,2
+# ID 8. Separate at $167,700 keeps the $4,300 exemption. Taxable $163,400.
+8,2021,20,6,40,0,167700,0,0,0,2
+# ID 9. Half of $12,950 remains at $85,850 + $37,500. Taxable $112,425.
+9,2022,20,1,40,0,123350,0,0,0,2
+# ID 10. Joint at $183,050 keeps $27,700 and $9,400. Taxable $145,950.
+10,2023,20,2,40,40,183050,0,0,0,2
+# ID 11. Separate at $194,325 + $31,250 keeps $2,500. Taxable $223,075.
+11,2024,20,6,40,0,225575,0,0,0,2
+# ID 12. Head $1 over $137,300. The $20,800 deduction falls by
+# $20,800 / 112,500, leaving $111,801.18 taxable and $6,997.13 tax.
+12,2023,20,3,40,0,137301,1,10,0,2

@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,pensions,intrec,otheritem,pwages,mortgage,idtl,opt1,opt1v
+# Schedule 2 line 1 includes investment interest against taxable interest.
+# ID 1. Both spouses itemize. $96,427.20 less $20,000 and $5,150
+# leaves $71,277.20. Tax is $4,587.64.
+1,2025,20,6,66,115000,20000,20000,0,0,2,0,0
+# IDs 2-5. Each year allows $20,000. Taxable income is $35,700,
+# $35,550, $35,300 and $35,000 respectively.
+2,2021,20,1,40,0,60000,20000,0,0,2,0,0
+3,2022,20,1,40,0,60000,20000,0,0,2,0,0
+4,2023,20,1,40,0,60000,20000,0,0,2,0,0
+5,2024,20,1,40,0,60000,20000,0,0,2,0,0
+# ID 6. Option 49 omits otheritem. Only $18,000 of mortgage remains.
+6,2025,20,1,40,0,60000,20000,0,18000,2,49,66
+# ID 7. The full $35,250 is within the 2024 cap. Tax is $1,760.75.
+7,2024,20,1,40,0,0,0,70000,35250,2,0,0
+# ID 8. The 2025 cap is $36,300. Taxable income is $28,550.
+8,2025,20,1,40,0,0,0,70000,38000,2,0,0

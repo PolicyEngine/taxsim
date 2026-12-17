@@ -850,7 +850,7 @@ c       if(law.le.1983)xitded=xitded+c(76)
 c 1986 Wisconsin 71.09(6r). Portfolio interest is subject
 c to the other-interest ceiling (no employee stock loan).
         if(law.eq.1986) xitded=health+contr+d(56)
-     &                         +min(1200d0/sep,c(230))
+     &                         +min(1200d0/sep,c(236))
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
       endif                                                                     

@@ -116,12 +116,12 @@ c XITDED
 c Ala. Code 40-18-15(a)(2), Act 88-954. Section 163 limit
 c from 1988, including its transition amounts through 1990.
       alint=d(57)
-      if(law.ge.1988) alint=c(230)
+      if(law.ge.1988) alint=c(236)
 c Form 4952A lines 4 and 6 (forms checked from 2006) count net
 c capital gain and exclude qualified dividends. Item 63 cannot
 c be stepped with item 57 in the CSV interface.
       if(law.ge.2006) then
-         portinc=c(231)+max(0d0,c(5))
+         portinc=c(237)+max(0d0,c(5))
          alint=min(max(0d0,d(57)),max(0d0,portinc))
          if(int(extnd(49)).eq.57) alint=0d0
       endif

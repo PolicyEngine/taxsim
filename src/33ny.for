@@ -162,7 +162,7 @@ c full amount, including the income or sales tax on line 5.
       total=c(30)-c(215)+c(217)-c(20)+medical+stmisc
 c Line 2 protects line 14 investment interest and lines 4 and 20.
       casu=max(0d0,d(61)-100d0-.1d0*agix)
-      subject=max(0d0,total-medical-casu-c(230))
+      subject=max(0d0,total-medical-casu-c(236))
       excess=max(0d0,fagi-threshold(m,law))
       disallow=min(.8d0*subject,.03d0*excess)
 c Line 41 worksheet 2, lines 1-8. Remove only the part of line 5
@@ -343,9 +343,7 @@ c AGI
 
 c Standard Deduction
       stded=stda(m)
-c IT-201 line 34, 2022-25. The amount for a single filer
-c who can be claimed as a dependent replaces the basic amount.
-      if(d(105).gt.0) stded=3100d0
+      if(d(105).gt.0) stded=stded+3100
 
 c Itemized Deductions 
       xitded=nyitemized(d,c,law,agi)

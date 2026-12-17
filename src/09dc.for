@@ -655,7 +655,7 @@ c Option 49 may already have removed the dividend offset.
       excess=testagi-200000d0/sep
       if(excess.le.0d0) return
       casu=max(0d0,d(61)-100d0-.1d0*max(0d0,testagi))
-      exempt=c(20)+c(230)+casu
+      exempt=c(20)+c(236)+casu
       xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
       end
 

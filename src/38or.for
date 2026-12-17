@@ -402,7 +402,7 @@ c It is outside the section 68 base used to prorate Oregon
 c income tax (OAR 150-316-0557, 2017 Pub. OR-17, page 88).
 c From 2018 Schedule OR-A line 16 uses Form 4952 directly.
         xlin12=d(56)+d(53)
-        if(law.ge.2018) xlin12=xlin12+c(230)
+        if(law.ge.2018) xlin12=xlin12+c(236)
         xlin16=d(58)+d(59)+d(60)                                       
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
         xlin18=d(26)                                                         
@@ -963,7 +963,7 @@ c State Tax Declaration Phaseout
       xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
       xl11=d(53)                                                         
 c Schedule OR-A line 16, taxable portfolio investments.
-      xl12=d(56)+d(53)+c(230)
+      xl12=d(56)+d(53)+c(236)
       xl16=d(58)+d(59)+d(60)                                       
       xl17=max(0.0d0,d(61)-.1*ag)                                        
       xl18=d(26)                                                         

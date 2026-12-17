@@ -20,7 +20,7 @@ c nlaw has refreshed c even when no state calculation runs.
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
-c The standard trial normally clears property tax and interest.
+c The standard-deduction trial clears property tax and interest.
       call priorrebate(d,lawyr+int(extnd(79)),paid)
 
 c Optimal choice, default
@@ -36,19 +36,9 @@ c try compulsory itemize
 c Start with the standard deduction. State tax can make federal
 c itemization worthwhile on a later pass.
          ds=d
-c Schedule CA and Iowa Schedule A allow independent itemizing.
-c Preserve expenses for the state interest calculation and
-c force the federal standard deduction in this trial.
-         lawst=lawyr+int(extnd(79))
-         if((abs(d(6)).eq.5.and.lawst.ge.2003).or.
-     &      (abs(d(6)).eq.16.and.lawst.ge.2018.and.
-     &       lawst.le.2022)) then
-            ds(4)=-2
-         else
-            ds(50:63)=0
-            ds(65:66)=0
-            if(lawyr.le.1975) ds(64)=0
-         endif
+         ds(50:63)=0
+         ds(65:66)=0
+         if(lawyr.le.1975) ds(64)=0
          call tcalc2(ds,lawyr,paid)
          cstd=c
          ststd=st

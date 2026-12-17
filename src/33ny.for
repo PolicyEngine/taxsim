@@ -291,7 +291,8 @@ c Pension Exclusion
       elseif(oldt.or.olds) then
          penex=min(pension,20000d0)+c(79)
       else
-         penex=0d0
+c IT-201 line 27 subtracts taxable Social Security at any age
+         penex=c(79)
       endif
 
 c AGI
@@ -362,7 +363,7 @@ c married filing separately - filing status 1 and 3").
       endif
 c Filing Requirement
       if(d(105).eq.1) then
-         if(agi.le.4000) taxbc=0
+         if(agi.le.3100) taxbc=0
       else
          if(agi.le.3000) taxbc=0
       endif

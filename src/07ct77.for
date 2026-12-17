@@ -440,7 +440,7 @@ c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax
         if(mst.eq.4) then 
           rtax=rup(rtax1,70d0)
         else
-          rtax=rup(rtax1,90d0*d(7))
+          rtax=rup(rtax1,90d0*max(1d0,d(7)))
         endif
             endif                                                               
             if(mst.eq.4.or.mst.eq.7) then                                       
@@ -498,7 +498,7 @@ c credp - fraction rate---
          if(mst.eq.4.or.mst.eq.7) then
             credp=tablki(ptc91h,6,agi,d)                 
          else
-            credp=tablki(ptc91s,6,agi/d(7),d)
+            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then

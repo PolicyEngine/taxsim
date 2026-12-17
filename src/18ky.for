@@ -374,6 +374,8 @@ c and have family size of three or less
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -508,16 +510,33 @@ c Taxable Income
 c Child Care Credit
       chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
       num=min(4,max(1,numlt(24,d)+int(d(7))))  
-      penlim=31100
-      penex=min(pension,d(9)*penlim)
-      agimod=agi-penex
-
 c Family Size Credit
       do ii=1,11
          fam(1,ii)=fam22(num,ii,law)
          fam(2,ii)=fam22(5,ii,law)
       enddo
-      if(agi.gt.fam(1,10)) then 
+      if(d(105).gt.0) then
+c 740 instructions, modified gross income worksheet. No separate
+c municipal bond or lump-sum distribution input. Remove TAXSIM's
+c dividend unless option 49 has already excluded dividends.
+         agimod=max(c(2),agi)
+         if(int(extnd(49)).ne.12) agimod=agimod-.001d0
+c Schedule ITC section C includes each upper endpoint. Allow
+c for offsetting AGI components, including business losses.
+         scale=sum(abs(c((/4,6,8,17,78,79,226/))))
+     &        +sum(abs(d((/11,14,17,19,20,21,22,23,24,72,
+     &                     211,212,214,215,224/))))
+         if(int(extnd(49)).ne.12) scale=scale+.001d0
+         scale=scale+abs(addit)+abs(subtra)+abs(c(79))
+     &        +max(d(29),0d0)+abs(retexc)
+         tol=2d0*epsilon(1d0)*scale
+         do ii=1,10
+            if(agimod.le.fam(1,ii)+tol) then
+               famcr=statax*fam(2,ii)/100d0
+               exit
+            endif
+         enddo
+      elseif(agi.gt.fam(1,10)) then
          famcr=0d0
       else
          famcr=.01*tablki(fam,11,c(2),d)*statax

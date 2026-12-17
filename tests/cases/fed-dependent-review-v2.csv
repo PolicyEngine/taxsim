@@ -1,0 +1,63 @@
+taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,idtl,mtr,opt1,opt1v,opt2,opt2v,proptax,gssi,mortgage,depx,age1,ltcg,stcg
+# MN 25. A prize raises AGI to $8,000, not earnings. Federal taxable $4,550, M1 taxable $4,600.
+25,2024,24,8,19,13000,-10000,5000,0,2,0,0,0,0,0,0,0,0,0,0,0,0
+# OR 2. With no earnings, $1,350 plus $1,200 for age leaves $750 taxable.
+2,2025,38,8,70,0,0,2300,1000,2,0,0,0,0,0,0,0,0,0,0,0,0
+# Federal 2. At zero loss, age and property tax still apply. $250 taxable at both ends, 0%.
+2,2008,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,500,6000,0,0,0,0,0
+# Federal 17. The age addition survives at zero loss. $150 taxable at both ends, 0%.
+17,2023,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,0,6000,0,0,0,0,0
+# MD 31. Itemize $3,000 before and after the Keogh. State rate -4.75%.
+31,2007,21,8,19,75000,10000,0,0,2,28,51,3,52,1000,0,0,3000,0,0,0,0
+# MD 11. Itemize $3,000 then $4,000 including property tax. State rate -4.75%.
+11,2009,21,8,19,75000,0,0,0,2,51,51,3,52,1000,0,0,3000,0,0,0,0
+# CA 61. Deduct $5,706 at both ends. Table tax $181, no CalEITC, state rate 0%.
+61,2025,5,8,18,20345,-1,0,0,2,17,52,1,51,3,0,0,0,0,0,0,0
+# CA 4. Filer is a qualifying child of a filing parent. CalEITC and YCTC both $0.
+4,2025,5,8,18,33000,-1000,0,0,2,0,0,0,0,0,0,0,0,1,2,0,0
+# AR 7. Deduct $2,470 even at zero self-employment income. State rate 3.90%.
+7,2025,4,8,19,150000,0,0,0,2,17,52,1000,51,3,0,0,0,0,0,0,0
+# AR 8. Half the gain offsets the $2,470 standard deduction. Taxable $30,000.
+8,2025,4,8,19,30000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,4940,0
+# AR 4. Offset gains net to zero. Bracket rate above $100,000 is 3.90%.
+4,2025,4,8,19,150000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,10000,-10000
+# HI 17. Standard filer gets no extra deduction for a $300 gift. State rate 0%.
+17,2025,12,8,18,20000,-1,0,0,2,58,52,300,51,0,0,0,0,0,0,0,0
+# MN 33. A dependent gets no M1PR refund with or without a loss. State rate 0%.
+33,2024,24,8,19,10000,-1000,0,0,2,17,52,1000,51,3,1000,0,9500,0,0,0,0
+# NY 45. No IT-214 credit for a dependent at either endpoint. State rate 0%.
+45,2025,33,8,19,10000,-1000,0,0,2,17,52,1000,51,3,1000,0,9500,0,0,0,0
+# MN 11. M1SA excludes state income tax. $20,000 at both ends, 6.80% by table.
+11,2024,24,8,19,100000,-1000,0,0,2,17,52,1000,51,3,0,0,20000,0,0,0,0
+# NY 11. IT-196 prorates the tax subtraction. $13,429 items and $39,228 filed tax.
+11,2025,33,8,19,586100,-1,0,0,2,0,51,3,0,0,0,0,30050,0,0,0,0
+# KY 12037. Both $13,589 and $13,590 qualify for the full family credit. State rate 0%.
+12037,2022,18,8,19,23589,-10000,0,0,2,17,52,1,51,3,0,0,0,0,0,0,0
+# MD 14. Standard $2,000 at zero and positive property tax. State rate 0%.
+14,2009,21,8,19,20000,0,0,0,2,51,51,3,52,1000,0,0,0,0,0,0,0
+# 2009 senior. Standard reaches $3,200 at zero loss. Federal rate 0%.
+2009,2009,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,500,6000,0,0,0,0,0
+# 2021 senior. Standard reaches $3,050 at zero loss. Federal rate 0%.
+2021,2021,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,0,6000,0,0,0,0,0
+# 2022 senior. Standard reaches $3,150 at zero loss. Federal rate 0%.
+2022,2022,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,0,6000,0,0,0,0,0
+# HI 2022. A gift below the standard deduction saves no tax, 0%.
+2122,2022,12,8,18,20000,-1,0,0,2,58,52,300,51,3,0,0,0,0,0,0,0
+# HI 2023. A gift below the standard deduction saves no tax, 0%.
+2123,2023,12,8,18,20000,-1,0,0,2,58,52,300,51,3,0,0,0,0,0,0,0
+# HI 2024. A gift below the standard deduction saves no tax, 0%.
+2124,2024,12,8,18,20000,-1,0,0,2,58,52,300,51,3,0,0,0,0,0,0,0
+# Federal 2025. Same prize as MN 25, taxable $4,550.
+2025,2025,0,8,19,13000,-10000,5000,0,2,0,0,0,0,0,0,0,0,0,0,0,0
+# MD 2008. Property tax increases items from $3,000 to $4,000. State rate -4.75%.
+2008,2008,21,8,19,75000,0,0,0,2,51,51,3,52,1000,0,0,3000,0,0,0,0
+# KY 12038. The step out of the full-credit band leaves 90% credit at $13,591.
+12038,2022,18,8,19,23590,-10000,0,0,2,17,52,1,51,3,0,0,0,0,0,0,0
+# CA 62. Even the zero-earnings YCTC path excludes a parent's qualifying child. Both credits $0.
+62,2025,5,8,18,1000,-1000,0,0,2,0,0,0,0,0,0,0,0,1,2,0,0
+# CA 63. With the dividend excluded by option 49, $14,650.50 files as $14,651, table tax $183.
+63,2025,5,8,18,20356.50,0,0,0,2,0,49,12,0,0,0,0,0,0,0,0,0
+# KY 12039. With no loss, the step to the exact same $13,590 endpoint still gives 0%.
+12039,2022,18,8,19,13589,0,0,0,2,85,52,1,51,3,0,0,0,0,0,0,0
+# NY 46. A 2021 dependent also receives no IT-214 credit at zero business income.
+46,2021,33,8,19,10000,0,0,0,2,17,52,1,51,3,1000,0,9500,0,0,0,0

@@ -338,9 +338,10 @@ c For years before 1987 std(law,mst) is the zero bracket amount
       ided = int(d(4))                                                       
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded.and.law.ge.2020) then                                  
+c N-11 line 23. The dependent worksheet's cash gift addition
+c (lines F-G in 2021) expires after 2021.
+      if(stded.gt.xitded.and.law.ge.2020.and.
+     &   (law.le.2021.or.d(105).eq.0)) then
          casmax = 300.d0                                                        
          if(law.ge.2021) casmax = 600.d0                                        
          agi  = agi - min(casmax/sep,d(58))                                  
@@ -642,8 +643,8 @@ c No nonrefundable credits on this path
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
 c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. The federal c(37)
-c also includes nonprop, which can be a deductible IRA contribution.
+c signed business income less half the SE tax. Before 2021 c(37)
+c includes nonprop, which can be a deductible IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       earned=d(11)+semp-.5d0*c(175)
       hidepstd=min(full,max(500d0,earned))
@@ -771,9 +772,9 @@ c 2019+ All taxpayers are subject to 10% for medical expenses
          xitded = xitded-reduce
       endif       
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded) then 
+c N-11 line 23 no longer adds cash gifts for a dependent.
+c A gift may still increase itemized deductions on line 22.
+      if(stded.gt.xitded.and.d(105).eq.0) then
          casmax = 600.d0                                        
          agi  = agi - min(casmax/sep,d(58))                                  
       endif

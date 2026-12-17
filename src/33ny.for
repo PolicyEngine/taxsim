@@ -131,6 +131,8 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       subroutine nytax22(d,c,statax,law)
       implicit double precision(a-h,o-z)
 
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -311,39 +313,87 @@ c Itemized Deductions
       stmisc=max(0.0d0,d(63)-.02*agix)
       edical=max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       stat=  d(51)+d(54)
-      sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
-c IT-196: back out taxes actually included on Schedule A
-c before restoring NY items. The federal cap rose in 2025.
-      if(law.eq.2025.and.d(105).gt.0.and.c(227).lt.0)
-     &   sttax=c(215)
       dedsop= dedsopa(m,law)
-      excess=max(0d0,c(2)-dedsop)
-      dedphs=min(.8d0*c(24),.03d0*excess)
-      xitded=c(30)-c(20)+edical+stat+stmisc-sttax-dedphs
-      phasit=0
-      procen=0
+      if(law.eq.2025.and.d(105).gt.0) then
+c IT-196 uses whole-dollar entries. Remove TAXSIM's dividend
+c unless option 49 already excluded it from federal AGI.
+         divadj=0d0
+         if(int(extnd(49)).ne.12) divadj=.001d0
+c Scale the rounding allowance to the AGI components so it
+c still covers cancellation of large offsetting amounts.
+         scale=sum(abs(c((/4,6,8,17,78,79,226/))))
+     &        +sum(abs(d((/11,14,17,19,20,21,22,23,24,72,
+     &                     211,212,214,215,224/))))
+         scale=scale+divadj
+         tol=2d0*epsilon(1d0)*scale
+         fedagi=anint(c(2)-divadj+tol)
+         tol=2d0*epsilon(1d0)*(scale+abs(penex))
+         stateagi=anint(agi-divadj+tol)
+c Line 40 worksheet. Replace capped Schedule A taxes (c(215))
+c with property tax and full income or sales tax (line 5).
+c Medical, investment interest and casualty losses are exempt
+c from the limitation.
+         tax5=anint(max(0d0,d(50),c(217)-stat))
+         other=c(30)-c(215)-c(20)-c(31)-c(23)
+         tol=2d0*epsilon(1d0)*sum(abs(c((/30,215,20,31,23/))))
+         total=tax5+anint(stat)+anint(c(31))+anint(c(23))
+     &        +anint(stmisc)+anint(other+tol)
+         exempt=max(0d0,d(61)-100d0-.1d0*max(0d0,fedagi))
+         base40=max(0d0,total-anint(exempt)-anint(d(57)))
+         excess=max(0d0,fedagi-dedsop)
+         dedphs=anint(min(.8d0*base40,.03d0*excess))
+c Worksheet 2 lines 3-8. Only subtract the portion of line 5
+c remaining after the overall limitation.
+         ratio=0d0
+         if(base40.gt.0) ratio=anint(10000d0*dedphs/base40)
+         sub41=tax5-anint(tax5*ratio/10000d0)
+         xitded=total+anint(edical)-dedphs-sub41
+c IT-196 lines 46-47, worksheets 3 and 4, single filer.
+         if(stateagi.gt.1000000) then
+c Retain the existing omission of line 47 charity above $1m.
+            xitded=0d0
+         elseif(stateagi.gt.525000) then
+            xitded=xitded-anint(xitded/2)
+         elseif(stateagi.gt.100000) then
+            quarter=anint(xitded/4)
+            ramp=min(50000d0,stateagi-100000d0)
+            if(stateagi.gt.475000) then
+               xitded=xitded-quarter
+               ramp=stateagi-475000d0
+            endif
+            xitded=xitded-anint(quarter*anint(ramp/5)/10000d0)
+         endif
+         xitded=max(0d0,xitded)
+      else
+         sttax= min(10000.d0/sep,d(51)+d(50)+d(54))
+         excess=max(0d0,c(2)-dedsop)
+         dedphs=min(.8d0*c(24),.03d0*excess)
+         xitded=c(30)-c(20)+edical+stat+stmisc-sttax-dedphs
+         phasit=0
+         procen=0
 
 c Itemized deduction adjustment
-      if(agi.gt.100000.and.agi.le.475000) then
+         if(agi.gt.100000.and.agi.le.475000) then
 c IT-196-I worksheet 3 line 2: status 1 or 3 $100,000, status 4
 c $150,000, status 2 or 5 $200,000 (Tax Law 615(f)(1)). filing()
 c takes the mstat code, not the column index m.
-         phasit=filing(mst,100000.,200000.,150000.,100000.)
-         procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
-         adjust = .25*xitded*procen
-      else if(agi.gt.475000.and.agi.le.525000) then
+            phasit=filing(mst,100000.,200000.,150000.,100000.)
+            procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)
+            adjust = .25*xitded*procen
+         else if(agi.gt.475000.and.agi.le.525000) then
 c IT-196-I worksheet 4: line 5 = 25% of line 45 (line 3) plus the
 c phased 25% (line 4) (Tax Law 615(f)(1) plus (f)(2)).
-         procen = (agi-475000.)/50000.
-         adjust = .25*xitded + .25*xitded*procen
-      else if(agi.gt.525000.and.agi.le.1000000) then
-         adjust = .5*xitded
-      elseif(agi.gt.1000000) then 
-         adjust=xitded
-      else
-         adjust = 0
+            procen = (agi-475000.)/50000.
+            adjust = .25*xitded + .25*xitded*procen
+         else if(agi.gt.525000.and.agi.le.1000000) then
+            adjust = .5*xitded
+         elseif(agi.gt.1000000) then
+            adjust=xitded
+         else
+            adjust = 0
+         endif
+         xitded = max(0.d0,xitded-adjust)
       endif
-      xitded = max(0.d0,xitded-adjust)
       deduc=max(stded,xitded)
 
 c College Tuition Deduction not implemented
@@ -445,8 +495,8 @@ c otherwise line 20 is the whole amount from table A or B
          endif
       endif
 
-c IT-214 line 4. A loss cannot make a dependent eligible.
-      if(d(105).gt.0.and.c(227).lt.0) pcred=0d0
+c IT-214 line 4 excludes anyone claimable as a dependent.
+      if(d(105).gt.0) pcred=0d0
 
 c College Tuition Credit
       ctuit = d(143)+d(144)

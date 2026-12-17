@@ -1050,6 +1050,11 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       namelist/ca05/excrd,nexmp,ndep
       namelist/cape/xa,xb,xc,xd,xe,xf,xg,xh,xi,xj,xk,xl,xm,excrd
 
+c Form 540 line 18 references the federal dependent worksheet,
+c line 2, before the federal cap and age or blindness additions.
+      dimension depmin(2021:last),depadd(2021:last)
+      data depmin/1100,1150,1250,1300,1350/
+      data depadd/350,400,400,450,450/
       dimension tsx12(8),thx12(8)
       dimension yctca(3,2019:last)
       data yctca/
@@ -1197,14 +1202,17 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      if(d(105).gt.0.) then                     
-         stded = min(stded, max(c(37),800.))                                
-      endif         
+      if(d(105).gt.0) then
+         stded=min(1000d0*aif(law),max(depmin(law),
+     &                                  c(37)+depadd(law)))
+      endif
       reduce = 0.d0                                                           
       agi = c(2)                                                         
       addit = 0.d0                                                            
 c Social Security Benefits are not taxable in California                        
       subtra = d(22)+c(78)+c(79)                                 
+c Option 49 can already have removed taxsim.for's added dividend.
+      if(d(105).gt.0.and.int(extnd(49)).ne.12) agi=agi-.001d0
       agi = agi+addit-subtra                                                  
       xitded=max(0.d0,c(30)-d(50)+d(27))                     
       if(mst.eq.1.or.sep.eq.2) then                                           
@@ -1223,7 +1231,20 @@ c yes it does
 c      xitded=xitded+c(201)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
-      if(mst.eq.4) then                                           
+c Form 540 line 31. The single dependent uses the tax table
+c through $100,000. Bands end at $50, $150, ..., $99,950,
+c $100,000. Use the whole-dollar line 19 only for this lookup.
+c Allow for roundoff from offsetting income in federal AGI.
+      scale=abs(d(11))+abs(d(14))+abs(d(17))+sum(abs(d(19:24)))
+     &     +abs(d(72))+sum(abs(d(211:215)))+abs(c(4))+abs(c(6))
+     &     +abs(c(8))+abs(c(17))+abs(c(78))+abs(c(79))
+     &     +abs(c(226))+abs(subtra)+abs(deduc)
+      filed=dnint(taxinc+2d0*epsilon(1d0)*scale)
+      if(d(105).gt.0.and.filed.le.100000) then
+         band=min(99975d0,100d0*aint((filed+49d0)/100d0))
+         call look(tabs(1,1,law),band,9,n,taxbc,1d0,d(2),rt,d)
+         taxbc=dnint(taxbc)
+      else if(mst.eq.4) then
          call look(tabh(1,1,law),taxinc,9,n,taxbc,1d0,.0d0,rt,d)
       else
          call look(tabs(1,1,law),taxinc,9,n,taxbc,1d0,d(2),rt,d)
@@ -1418,12 +1439,9 @@ c leave line 5 blank and take the earned income credit (line 2)
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
       if(sep.eq.2) earncr=0d0
-c FTB 3514 Step 4. A loss reducing AGI cannot qualify a
-c dependent without a qualifying child for the CalEITC.
-      if(ieic.eq.0.and.d(105).gt.0.and.c(227).lt.0) earncr=0d0
 c Apply the 2021-22 childless restrictions after the worksheet.
       if(in(law,2021,2022).and.ieic.eq.0) then
-         if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
+         if(d(3).eq.2d0) earncr=0d0
          age=max(d(205),d(206))
          if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
       endif
@@ -1442,6 +1460,13 @@ c exceed the limit
             endif
          endif                                                                
       endif                               
+c FTB 3514 steps 3, 4 and 8. A dependent with a child is
+c barred if also a qualifying child, even for zero-income
+c YCTC. Like eiccr, assume no student or disability exception.
+      if(d(105).gt.0.and.(ieic.eq.0.or.d(205).lt.19)) then
+         earncr=0d0
+         young=0d0
+      endif
       ctc=young
 
 c Mental Health Services Tax 

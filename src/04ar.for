@@ -296,8 +296,11 @@ c to a dependent filing a single return (Act 1173 of 2015).
          capgn = c(6)
       endif
 
-c AGI
-      agi=d(11)+d(12)+d(14)+d(23)+d(17)+d(19)+
+c Leave taxsim.for's added dividend out of the dependent's
+c taxable income before choosing a rate or recapture bracket.
+      div=d(12)
+      if(d(105).gt.0) div=div-.001d0
+      agi=d(11)+div+d(14)+d(23)+d(17)+d(19)+
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
@@ -306,11 +309,9 @@ c AGI
       endif
 
 c Taxable Income
-      stded = stda(law)*d(7)
-c AR1000F line 27. On returns eligible for a Keogh deduction
-c (federal limit c(10)), use the single standard deduction
-c at both endpoints before applying the recapture brackets.
-      if(d(105).gt.0.and.c(10).gt.0) stded=stda(law)*m
+c AR1000F line 27. The standard deduction is per taxpayer,
+c including the dependent whether or not there is a Keogh.
+      stded = stda(law)*m
       agix = max(0.d0,agi)
       edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       tmisc = max(0.0d0,d(63)-.02*agix)
@@ -332,13 +333,22 @@ c Tax
          case(2024)
             call tminus(tab24,37,taxinc,taxreg,rt)
          case(2025)
-            if(taxinc.le.100000) then 
+c Keep an exact $100,000 in the table after offsetting income.
+            tol=0d0
+            if(d(105).gt.0) then
+               scale=abs(d(11))+abs(div)+abs(d(14))+abs(d(17))
+     &              +sum(abs(d(19:24)))+abs(d(26))+abs(d(124))
+     &              +abs(d(62))+abs(d(72))+abs(penexc)+abs(capgn)
+     &              +abs(c(8))+abs(c(14))+sum(abs(d(211:215)))
+     &              +abs(d(82))+abs(deducj)
+               tol=2d0*epsilon(1d0)*scale
+            endif
+            if(taxinc.le.100000d0+tol) then
                call tminus(tab25,37,taxinc,taxreg,rt)
             else
                taxreg=.039d0*(taxinc-100000)+3809
-c Keep the bracket rate when a dependent's taxable gain
-c takes this return above the recapture table.
-               if(d(105).gt.0.and.d(70).gt.0) rt=.039d0
+c Report the same rate regardless of the source of income.
+               if(d(105).gt.0) rt=.039d0
             endif
       end select
       if(d(2).eq.6.and.d(8).gt.0) then

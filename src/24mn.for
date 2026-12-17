@@ -2737,9 +2737,9 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
       stded=stded-stdpo
 
 c  Itemized Deductions                                                          
-c M1SA lines 5-8. On the dependent loss calculation, swap
-c federal Schedule A taxes for the allowed property taxes.
-      if(d(105).gt.0.and.c(227).lt.0) then
+c M1SA lines 5-8. Replace federal Schedule A taxes with
+c allowed property taxes for dependents regardless of earnings.
+      if(d(105).gt.0) then
          subtr=c(215)-min(10000d0/sep,d(51)+d(54))
       else
          subtr=max(0d0,d(51)+d(54)-saltlimf(law))
@@ -3053,9 +3053,9 @@ c Renter's Tax Credit
          rntcr=0
       endif 
       pcred=max(rntcr,homcr)
-c M1PR instructions p. 2. A business loss cannot qualify
-c a dependent homeowner for a property tax refund.
-      if(d(105).gt.0.and.c(227).lt.0) pcred=0d0
+c Minn. Stat. 290A.03 subd. 8 and 290.0693 subd. 5 exclude
+c dependent homeowners and renters respectively.
+      if(d(105).gt.0) pcred=0d0
 
 c MN has a new refundable credit - an Education credit since 1999.              
       edcred = 0.                                                               

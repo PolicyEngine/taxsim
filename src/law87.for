@@ -359,7 +359,16 @@ c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
 c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
-      earny = max(0.0d0,d(11)+d17+d(21)-seded)
+c Form 1040 dependent worksheet. Net Schedule C against wages
+c on both sides of zero. Treat nonprop as nonbusiness income
+c (e.g. Schedule 1 prizes), not compensation for services.
+      depwork=d(105).gt.0.and.(lawyr.ge.2021.or.
+     &                         in(lawyr,2008,2009))
+      if(depwork) then
+         earny=max(0d0,d(11)+d17-seded)
+      else
+         earny=max(0d0,d(11)+d17+d(21)-seded)
+      endif
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
@@ -659,12 +668,8 @@ c MSF wants a limit for itemized deductions
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
       endif   
 c   Zero bracket amount, includes calculations for dependent returns            
-c Dependent worksheets for the property addition and Form 461.
-c Count Schedule C losses against wages before comparing trials.
-      depwork=d(105).gt.0.and.d17.lt.0.and.
-     &   (lawyr.ge.2021.or.(in(lawyr,2008,2009).and.d(51).gt.0))
       earnkd = d(11)+max(0.0d0,d17-d(124))
-      if(depwork) earnkd=d(11)+d17-seded
+      if(depwork) earnkd=earned
       if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
       if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
       if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
@@ -672,12 +677,13 @@ c Count Schedule C losses against wages before comparing trials.
       if(depwork) then
          zbr=min(zbrack(nfile,lawyr),max(zbrmia,earnkd))
      &       +bbrack(nfile,lawyr)*blind
+c 2009 Schedule L also adds qualified vehicle tax after the cap.
+         if(lawyr.eq.2009) zbr=zbr+max(0d0,d(55))
       else if(d(105).gt.0.) then
          zbr=min(zbr,max(zbrmia,earnkd))
       endif
 c 2008 Form 1040 worksheet and 2009 Schedule L, lines 7-9.
 c Add real estate tax after limiting the basic standard deduction.
-      realtax = 0d0
       if(lawyr.eq.2008.or.lawyr.eq.2009) then
          realtax = min(d(51),500d0*max(1d0,d(7)))
          zbr = zbr + realtax
@@ -834,17 +840,9 @@ c deduction. Do not cap the additional amounts a second time.
            taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))             
         elseif (in(lawyr,2006,2012)) then                                       
            depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,
-     &                 min(zbr,max(depstd,earned+300.)+realtax))
-        elseif(in(lawyr,2013,2021)) then
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+350.)))
-c Form 1040 line 12c adds line 12b only for nonitemizers.
-           if(cded.eq.0) taxin1 = taxin1-cas
-c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
-        elseif(lawyr.ge.2022) then
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+400.)))
+           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))
+        else
+           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+350.)))
         endif                                                                   
       endif
       taxinc = taxin1

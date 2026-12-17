@@ -77,3 +77,26 @@ age or blindness box on line 20. Tax the excess gain at 4.75%, capped at
   0.75% interest band at $54,000 on line 3, adding $30.
 
 Tracked in [PolicyEngine/taxsim#285](https://github.com/PolicyEngine/taxsim/issues/285).
+
+### Additional transfer controls
+
+`ct-transfer-controls` uses the same 2024 and 2025 schedules, with
+age omitted or set to 40 or 65. The default and stepped calculations
+have the same statutory liability.
+
+* The single returns at $106,099 and $106,100 require the full $25
+  step, which `src/07ct.for:221–222,229` prorates.
+  ISSUE: to be filed (ct-2024-table-d-steps)
+* Joint returns lose the property payment on the standard trial at
+  `src/tcalc.for:38–45` before `src/07ct.for:248–254` uses it (#254).
+  The [2024](https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=24)
+  and [2025 instructions](https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=24)
+  on pp. 24 and 26 allow subtraction of all federally taxable Social
+  Security below $100,000 joint AGI and a full $300 property credit
+  through $70,500. With at most $38,501 in wages and a $24,000
+  exemption, tax before credits is at most $290.02. The payment
+  covers it even before the personal credit.
+* Separate returns around $19,900 and $38,500 use the same legal
+  calculations as IDs 401 and 1001 above. The incorrect single
+  column at `src/07ct.for:102,113–115,168–176,236–245` persists
+  for separate filers without dependents (#238).

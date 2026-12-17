@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,pui,idtl,opt1,opt1v
+# Awaiting #241. No public retirement income at age 40.
+10,1980,0,0,40,5025,2125,2,0,0
+# Option 49 clears the federal filing status without suppressing frate.
+2,1982,0,1,40,10000,4000,2,49,2

@@ -49,4 +49,15 @@ program test_law60
   call law60(d, 1976)
   if (abs(c(54) - 352.50d0) > 1d-6) error stop "Schedule RP credit"
   if (abs(c(72) - 30.50d0) > 1d-5) error stop "Schedule RP rate"
+
+  ! A separate filer can only elect the former retirement
+  ! income credit. Its individual base cannot exceed $1,524.
+  d(2) = 6
+  d(9) = 1
+  d(11) = 0
+  d(85) = 0
+  d(205) = 72
+  c = 0d0
+  call law60(d, 1976)
+  if (abs(c(54) - 228.60d0) > 1d-6) error stop "Former section 37"
 end program

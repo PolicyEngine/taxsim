@@ -619,22 +619,24 @@ c Indicator for Child Care Credit Phaseout
        endif                                                                    
       endif                                                                     
 c Limits for elderly                                                            
-      eldbase = 10000.d0/sepret
+      eldbase = 10000.d0
       if (nfile.ne.2) eldbase = 7500.d0
       exagi = max(0.d0,agi-eldbase)
       eldlim = 2500.                                                            
       if (nfile.eq.2) then                                                      
          eldlim = 3750.                                                         
          if (int(d(9)).eq.1) eldlim = 2500.                                  
-         if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
       eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))
       if (eldlim.lt.0.) eldlim = 0.
-      if(ispuf) then 
+c Schedule R requires a joint return for spouses who lived
+c together at any time, as assumed for both benefit tests.
+      if(sepret.eq.2) then
+         elder = 0.
+      else if(ispuf) then
          elder = min(eldlim,d(32))                                              
       else if(d(9).gt.0) then
-c Assume separate filers lived apart all year.
          elder = eldlim
       else
 c CSV cannot identify qualifying public pensions or disability.

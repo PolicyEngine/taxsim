@@ -663,15 +663,34 @@ c Section 37 from 1976. All Social Security is nontaxable.
       exagi=0.                                                                  
       eldlim = 0.
       eldrate = 0.
-      if (lawyr.eq.1976) then
-        eldbase = 10000.d0/sepret
+c Spouses filing separately lived together during the year.
+c Only the 1976 election of former section 37 (PL 95-30,
+c sec. 403) permits a reported retirement income credit.
+      if(lawyr.eq.1976.and.sepret.eq.2) then
+        elder = 0.
+        if(ispuf.and.d(32).gt.0) then
+c The reported credit establishes the election, earnings
+c history and qualifying retirement income. Schedule R
+c limits the base to $1,524 less exempt benefits and earnings.
+          cut = 0.
+          if(d(205).lt.62) then
+            cut = max(0.d0,earned-900.d0)
+            if(earned.ge.900) eldrate = 15.d0
+          else if(d(205).lt.72) then
+            cut = max(0.d0,.5d0*(earned-1200),earned-1450)
+            if(earned.ge.1200) eldrate = 7.5d0
+            if(earned.ge.1700) eldrate = 15.d0
+          endif
+          eldlim = .15d0*max(0.d0,1524.d0-d(91)-cut)
+          elder = min(eldlim,d(32))
+        endif
+      else if(lawyr.eq.1976) then
+        eldbase = 10000.d0
         if (nfile.ne.2) eldbase = 7500.d0
         exagi = max(0.d0,agi-eldbase)
         if(agi.ge.eldbase.and.pira.eq.0) eldrate = 7.5d0
         eldlim = 2500.
         if(nfile.eq.2.and.d(9).gt.1) eldlim = 3750.
-c Assume separate filers lived apart all year.
-        if(sepret.eq.2) eldlim = 1875.
         eldlim = .15d0*max(0.d0,eldlim - .5*exagi - d(91))
         if(ispuf) then
 c Schedule RP lines 1-6 limit a public retiree's credit by
@@ -687,7 +706,6 @@ c qualifying pensions and the spouses' allocation on joint returns.
             endif
           else if(d(9).eq.0) then
             rpbase = 2500.d0
-            if(sepret.eq.2) rpbase = 1875.d0
             eldrate = 0.
             if(d(205).lt.62) then
               cut = max(0.d0,earned-900.d0)
@@ -883,7 +901,7 @@ c adjusted deductions grow or are limited to AGI.
           if(d(58)+d(59)+d(60).gt..5d0*agi) rpref = -.1d0
           if(adjded.gt.agi) rpref = .4d0
           rate = rate+15.d0*rpref
-        endif                                          
+        endif
       endif                                                                     
 c     almtax = max(0.0d0,tax - taxaft)                                          
       almpay = 0.                                                               

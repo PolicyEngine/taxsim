@@ -22,6 +22,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FC = os.environ.get("FC", "gfortran")
+# Same constants as tools/build.sh: double precision.
+REAL8 = ("-fdefault-real-8", "-fdefault-double-8")
 
 DRIVER = """\
       program tkchk
@@ -93,7 +95,7 @@ def main():
         f = os.path.join(tmp, "tkchk.f")
         open(f, "w").write(DRIVER + "\n" + extract_tablki())
         exe = os.path.join(tmp, "tkchk")
-        subprocess.run([FC, "-O0", "-w", "-o", exe, f], check=True)
+        subprocess.run([FC, *REAL8, "-O0", "-w", "-o", exe, f], check=True)
         lines, cases = ["%d" % (2 * len(tables))], []
         for opt in (0, 1):
             for th, amt in tables:

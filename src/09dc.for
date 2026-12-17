@@ -252,8 +252,14 @@ c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
         xitded=c(30)-d(50)
-        if(law.le.1981) xitded=xitded-d(60)-d(65)
-     &   -max(c(23)-.15d0*max(agi,0d0),0d0)
+        if(law.le.1981) then
+c The 15% limit applies to the full eligible gift, including
+c cash and property on a separate D.C. itemized return.
+           gift=c(23)
+           if(in(int(d(101)),1982,1986)) gift=c(21)+c(22)
+           xitded=xitded-d(60)-d(65)
+     &        -max(gift-.15d0*max(agi,0d0),0d0)
+        endif
        else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
        else if (law.ge.2018) then                                               

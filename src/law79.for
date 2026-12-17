@@ -156,7 +156,8 @@ c
      &     d(23)+d(24)+d(72)+d(213)+d(224)
 c Treat active businesses as services unless separately identified
 c as S corporation income. No capital share is supplied.
-      earned = max(0.d0,d(11)+d17+d(21))
+c The earned income credit excludes alimony and passive rents.
+      earned = max(0.d0,d(11)+d17)
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn                                                     
@@ -165,7 +166,8 @@ c     Unemployment compensation
 c                                                                               
       uxemp = uxemp1(mstat)                                                     
       if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
-      untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))                    
+c Section 85 measures income before the Schedule W deduction.
+      untax = min(.5d0*max(d(82)+agi+twoded-uxemp,0.d0),d(82))
       if (lawyr.le.1978) untax = 0.                                             
       agi = agi+untax                                                           
 c                                                                               

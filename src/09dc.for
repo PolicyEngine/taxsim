@@ -199,7 +199,8 @@ c  Standard Deduction
 c D-40 line 17 requires the federal real estate tax increase.
 c Only 2008 and 2009 allow it, including for dependent filers.
         stded=4000d0/sep
-        if(in(int(d(101)),2008,2009)) then
+        if(in(int(d(101)),2008,2009).and.int(extnd(49)).ne.51)
+     &     then
            proplim=500d0
            if(mst.eq.2) proplim=1000d0
            stded=stded+min(d(51),proplim)
@@ -723,10 +724,11 @@ c   stded calculations for dependent returns
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
       if(c(26).gt.0..and.c(30).gt.0) then                             
-c Calculation F retains real estate tax once. Before 2018
-c Schedule A lists it separately from income or sales tax.
+c Calculation F line d takes real estate tax from Schedule A
+c line 5b. Before 2018 it is already outside the income tax line.
          xitded=c(24)-c(215)
-         if(d(101).ge.2018) xitded=xitded+d(51)
+         if(d(101).ge.2018.and.int(extnd(49)).ne.51)
+     &      xitded=xitded+d(51)
          if(d(101).lt.1987) xitded=c(24)-d(50)
 c allowable itemized deductions for agi>200k/sep                                
          if(agi.gt.200000.d0/sep) then                                            

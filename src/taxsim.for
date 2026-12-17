@@ -27,8 +27,8 @@ cftp  character(len=64) arg
       common/notpufc/notpuf
       common/newshr/comnew(255)
       common/comold/d(255)
-      logical schronly
-      common/baseschr/schronly
+      logical schronly,uionly,combined
+      common/baseschr/schronly,uionly,combined
       common/dindiv/data(255)
       common/xcom/x(nx)
       double precision csvrow(nx+1)
@@ -284,12 +284,24 @@ c111   continue
       ficavars=0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
-c Michigan needs to distinguish a standalone Schedule R from a
-c combined pension or investment claim on the original return.
-c Federal investment income includes positive Schedule E and
-c the $.001 dividend increment. Keep this flag fixed on probes.
-      schronly=comnew(54).gt.0d0.and.data(20)+data(72).le.0d0
-     &   .and.anint(100d0*(comnew(179)-max(0d0,comnew(8)))).le.0d0
+c Classify Michigan's original claim once, before itemization
+c and marginal probes. Exclude the same input as nlaw.
+      schronly=.false.
+      uionly=.false.
+      combined=.false.
+      if(data(105).gt.0d0) then
+         lawmi=lawyr+int(extnd(79))
+         call misubbase(data,comnew,lawmi,pension,unearned,
+     &                  divadj,schr,fedagi,tol)
+         if(pension.gt.0d0.or.unearned.gt.0d0) then
+            combined=comnew(78).gt.0d0.or.
+     &               (lawmi.ge.2007.and.schr.gt.0d0)
+         else
+            schronly=schr.gt.0d0
+            uionly=comnew(78).gt.0d0.and.
+     &             2*comnew(78)+tol.ge.fedagi
+         endif
+      endif
       call sstax(data,comnew,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0

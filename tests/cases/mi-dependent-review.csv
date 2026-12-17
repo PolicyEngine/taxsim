@@ -63,3 +63,22 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 2442,2024,23,8,19,1,13.0264,1600,0,0,0,0,0,85,0,0,0,0,2
 2444,2024,23,8,19,1,13.0364,1600,0,0,0,0,0,85,0,0,0,0,2
 2446,2024,23,8,19,1,13.0464,1600,0,0,0,0,0,85,0,0,0,0,2
+# 2447-48. MCL 206.52 and 2024 Schedule SE lines 4a and 10-13.
+# Exact AGI $1,499.999999865 gives zero tax. A $.001 raise crosses
+# the cutoff. At $1,500.0000001925 the $105.02 Michigan base already
+# gives $4.46 before credits. Both returns have cent inputs.
+2447,2024,23,8,19,0,1020.51,515.94,0,0,0,0,0,85,52,0.001,0,0,2
+2448,2024,23,8,19,0,118.49,1486.53,0,0,0,0,0,85,52,0.001,0,0,2
+# 2449-50. 2016 and 2024 Schedule R lines 13-19. Real AGI stays
+# under $17,500 on both passes. The $.001 dividend can zero out
+# the federal credit on the probe. Michigan Schedule 1 loses half
+# the step in relief. Interest gives 2.125% and wages 6.375%.
+2449,2016,23,8,85,0,0,17754.30,0,0,1000,0,0,14,52,0.001,0,0,2
+2450,2024,23,8,85,0,0,17754.30,0,0,1000,0,0,85,52,0.001,0,0,2
+# 2451. 2011 Schedule R lines 13-19. True AGI $17,500.00000000418
+# exhausts the federal base. Interest is fully sheltered (0% rate).
+# The inherited standalone allowance misses $2,400 of senior relief.
+2451,2011,23,8,85,0,1355.10,16295.93,0,0,1000,0,0,14,52,0.001,0,0,2
+# 2452. 2016 Schedule R lines 13-19. At AGI $7,499.99999998,
+# only $.00099998 of a $.001 step phases out relief. Rate 2.1249575%.
+2452,2016,23,8,85,0,2298.51,4520.88,0,0,1000,0,0,14,52,0.001,0,0,2

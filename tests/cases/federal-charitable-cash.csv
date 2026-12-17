@@ -1,0 +1,40 @@
+taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,charother,idtl
+# 3. Higher-income single, gift at 55%. Allow $165,000.
+3,2024,0,1,40,0,300000,165000,0,0,2
+# 4. Earlier law87 single, 55% gift. Allow $55,000.
+4,2019,0,1,40,0,100000,55000,0,0,2
+# 5. Joint law87, 65% gift. Allow $120,000.
+5,2023,0,2,40,40,200000,130000,0,0,2
+# 6. Elected 2020 cash above AGI. Allow $100,000, taxable income $0.
+6,2020,0,1,40,0,100000,125000,0,0,2
+# 8. Property capped at 30%, cash $19,000. Allow $49,000.
+8,2023,0,1,40,0,100000,19000,20000,11000,2
+# 9. Remaining 50% room limits property to $29,000. Allow $50,000.
+9,2024,0,1,40,0,100000,21000,20000,11000,2
+# 10. 55% cash exhausts 50% room. Allow $55,000 and no property.
+10,2025,0,1,40,0,100000,55000,10000,0,2
+# 11. 2017 control. Allow $50,000 under the former cash limit.
+11,2017,0,1,40,0,100000,65000,0,0,2
+# 12. First TCJA year. Allow $60,000.
+12,2018,0,1,40,0,100000,65000,0,0,2
+# 13. First year after the election. Allow $60,000.
+13,2022,0,1,40,0,100000,110000,0,0,2
+# 14. 2020 property $30,000 first, elected cash $70,000. Allow $100,000.
+14,2020,0,1,40,0,100000,85000,15000,16000,2
+# 19. CA retains $50,000 even though federal cash is $60,000.
+19,2024,5,1,40,0,100000,65000,0,0,2
+# 20. AR 2018 allows $50,000 while the federal limit is $60,000.
+20,2018,4,1,40,0,100000,65000,0,0,2
+# 21. AR 2020 allows $60,000 while federal elected cash is $100,000.
+21,2020,4,1,40,0,100000,125000,0,0,2
+# 22. AR 2021 retains $60,000 while federal elected cash is $100,000.
+22,2021,4,1,40,0,100000,125000,0,0,2
+# 26-27. Federal-only versions of the $30,000 returns in #397.
+26,2024,0,1,40,0,30000,16500,0,0,2
+27,2024,0,1,40,0,30000,20000,0,0,2
+# 28. AR 2020. Federal $75,000, state $55,000 with no property room.
+28,2020,4,1,40,0,100000,55000,20000,0,2
+# 29. AR 2021. Federal $100,000, state $60,000.
+29,2021,4,1,40,0,100000,75000,20000,10000,2
+# 30. CA 2020. Federal elected $85,000, state $50,000.
+30,2020,5,1,40,0,100000,55000,20000,10000,2

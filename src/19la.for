@@ -639,27 +639,32 @@ c Charitable contributions
       pchar2=0.                                                                 
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
-      alim50 = .5*agix                                                          
-      unchar = 0.                                                               
-      if (agi.lt.0.) then                                                       
-         cash = 0.                                                              
-         asset = 0.                                                             
-      else                                                                      
-         if (cash.gt.alim50) then                                               
-            cash = alim50                                                       
-            asset = 0.                                                          
-            pchar1=1                                                            
-         else                                                                   
-            unchar = alim50 - cash                                              
-            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1                   
-            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1                   
-c            asset = min(asset,.3*agi,unchar)                                   
-c            asset = max(0.0d0,asset)                                           
-         endif                                                                  
-      endif                                                                     
-      asset = min(.3*agix,asset)                                                
-      char = min(alim50,cash+asset)                                             
-      char = max(0.0d0,char)                                                    
+      if(lawyr.le.2025) then
+         giftagi=agix
+         if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+         call giftlimit(giftagi,cash,asset,pchar1,pchar2)
+         char=cash+asset
+      else
+         alim50 = .5*agix
+         unchar = 0.
+         if (agi.lt.0.) then
+            cash = 0.
+            asset = 0.
+         else
+            if (cash.gt.alim50) then
+               cash = alim50
+               asset = 0.
+               pchar1=1
+            else
+               unchar = alim50 - cash
+               if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
+               if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+            endif
+         endif
+         asset = min(.3*agix,asset)
+         char = min(alim50,cash+asset)
+         char = max(0.0d0,char)
+      endif
       pchar=pchar1+pchar2                                                       
 
 c Miscelleneous deduction                                                       

@@ -309,7 +309,16 @@ c Taxable Income
       agix = max(0.d0,agi)
       edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       tmisc = max(0.0d0,d(63)-.02*agix)
-      xitded = edical+d(51)+d(54)+d(56)+c(23)+tmisc     
+c 2021 AR3 line 16 retains the 60% cash limit.
+      argift=c(23)
+      if(law.eq.2021) then
+         arbase=max(0d0,agi-.001d0)
+         arcash=c(21)
+         arprop=c(22)
+         call giftlimit(arbase,arcash,arprop,pc1,pc2)
+         argift=arcash+arprop
+      endif
+      xitded=edical+d(51)+d(54)+d(56)+argift+tmisc
       deducj=max(stded,xitded)
       deducc=max(stded,xitded)
       taxinc=max(0d0,agi-deducj)

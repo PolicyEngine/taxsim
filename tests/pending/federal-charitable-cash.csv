@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,charother,idtl
+# #432 16. 2021 nonitemizers keep the $600 joint cash allowance.
+16,2021,0,2,40,40,200000,1000,0,0,2
+# #432 17. 2020 nonitemizer subtracts $300 cash from AGI.
+17,2020,0,1,40,0,100000,1000,0,0,2
+# #432 #340 23. MA allows $1,000 even with the federal standard deduction.
+23,2024,22,1,40,0,30000,1000,0,0,2
+# #432 24. Dependent taking the 2021 standard deduction can add $300.
+24,2021,0,8,19,0,30000,500,0,0,2
+# #432 Colorado deducts gifts above $500 for federal nonitemizers.
+31,2024,6,1,40,0,100000,1000,0,0,2
+# #436 Nonitemizer gifts in 1982 and 1986. Allow $25 and $100.
+32,1982,0,1,40,0,30000,100,0,0,2
+# #436 Last year of the former federal allowance.
+33,1986,0,1,40,0,30000,100,0,0,2

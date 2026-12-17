@@ -906,25 +906,25 @@ c reinstated the $750 ceiling effective November 20, 1979.
          if(law.ne.1978) pcred=min(750d0,pcred)
       else
          if(d(160).gt.0d0) ptax=.20d0*d(160)
-c The filing unit's federal AGI determines both limit and rate.
-c Exclude TAXSIM's .001 dividend offset in state-year dollars.
-         offset=.001d0
+c Compare federal AGI in cents before projecting the thresholds.
+c Use unrounded AGI for the percentage of income on Schedule H.
+         agix=max(0d0,c(2))
+         factor=1d0
          iyear=int(d(101))+int(extnd(79))
-         if(iyear.gt.2025) offset=offset*xndxa(2025)/xndxa(iyear)
-         if(int(extnd(49)).eq.12) offset=0d0
-         agix=max(0d0,c(2)-offset)
+         if(iyear.gt.2025) factor=xndxa(iyear)/xndxa(2025)
+         hinc=dnint(100d0*agix*factor)/100d0/factor
          nqu=0
          if(maxage.ge.70) nqu=1
          rate=.03d0
          if(nqu.eq.0) then
-            if(law.ge.2019.and.agix.ge.52000d0) then
+            if(law.ge.2019.and.hinc.ge.52000d0) then
                rate=.05d0
-            elseif(agix.ge.25000d0) then
+            elseif(hinc.ge.25000d0) then
                rate=.04d0
             endif
          endif
          pcredu=0d0
-         if(agix.le.prop(1+nqu,law)) pcredu=max(0d0,ptax-rate*agix)
+         if(hinc.le.prop(1+nqu,law)) pcredu=max(0d0,ptax-rate*agix)
          pcred=min(prop(3,law),pcredu)
       endif
 c A dependent claimant must be at least 65.

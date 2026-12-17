@@ -1,32 +1,216 @@
 #!/usr/bin/env python3
-"""Run every test case through a TAXSIM build.
+"""Check TAXSIM output against tests/expected and report PolicyEngine agreement.
 
-Usage: python3 tests/run.py [path/to/taxsim]   (default build/taxsim)
-       Add --inputs-only to run just the input and report checks.
+Usage: python3 tests/run.py [path/to/taxsim] [--update | --inputs-only]
 
-For each tests/cases/<name>.csv it:
-  1. compares the output with tests/expected/<name>.csv (the snapshot of the
-     current build). Any change in any column fails the run, so an edit cannot
-     change results without the change being visible.
-  2. reports how many rows agree with PolicyEngine (tests/pe/<name>.csv) on
-     fiitax and siitax within $1. This is the scoreboard for fixes; it never
-     fails the run, because PolicyEngine is a comparison, not ground truth.
-
-After an intended change, refresh the snapshot with --update and commit the
-new tests/expected files together with the source change.
+Only validated runs can refresh snapshots. PolicyEngine is advisory: count rows
+within $1 on both fiitax and siitax, and report missing comparisons separately.
 """
-import csv, glob, io, os, subprocess, sys
+import argparse
+import csv
+import ctypes
+import io
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+from collections import defaultdict, deque
+from itertools import zip_longest
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TESTS = Path(__file__).resolve().parent
+TIMEOUT = 60
+# The nonconvergence diagnostic in src/tcalc2.for is the only saved warning.
+CONVERGENCE_WARNING = re.compile(
+    r"TAXSIM warning: no convergence after 21 passes for record [0-9]+ "
+    r"taxsimid=-?[0-9]+\. year=[0-9]+ state=-?[0-9]+"
+)
+
+sys.path.insert(0, str(TESTS.parent / "tools"))
+from taxsim_csv import duplicate_columns, identity, integer, layout, number, rows
+sys.path.pop(0)
+
+
+def label(position, expected):
+    tid, year, state = expected
+    return f"row {position} (taxsimid {tid}, year {year}, state {state})"
+
+
+def execute(exe, text, keys=None, *, rejection=False, allow_stderr=False):
+    try:
+        result = subprocess.run([exe], input=text, capture_output=True, text=True,
+                                timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"timed out after {TIMEOUT}s") from None
+    status = 1 if rejection else 0
+    if rejection:
+        stderr_ok = result.stderr in ("STOP 1", "STOP 1\n")
+    elif allow_stderr:
+        stderr_ok = all(CONVERGENCE_WARNING.fullmatch(line)
+                        for line in result.stderr.splitlines())
+    else:
+        stderr_ok = not result.stderr
+    if (result.returncode != status or not stderr_ok
+            or "floating-point exceptions" in result.stderr or "IEEE_" in result.stderr):
+        where = ""
+        if keys:
+            # The first missing output identifies the input that stopped a batch.
+            done = max(0, len(result.stdout.splitlines()) - 1)
+            if done < len(keys):
+                key = list(keys)[done]
+                where = label(key[0], keys[key]) + ": "
+        raise ValueError(f"{where}exit status {result.returncode}, stderr: {result.stderr!r}")
+    # A wrapper can merge a runtime note into the verbose report's debug tail.
+    note = re.search(r"^.*(?:IEEE_|floating-point exceptions).*$", result.stdout, re.MULTILINE)
+    if note:
+        raise ValueError(f"Unexpected floating-point note on stdout: {note[0]}")
+    return result
+
+
+def run(exe, text, keys=None, *, rejection=False):
+    return execute(exe, text, keys, rejection=rejection).stdout
+
+
+def validated(text, columns, keys):
+    result = {}
+    for key, row in zip_longest(keys, rows(text, columns)):
+        if key is None:
+            raise ValueError(f"unexpected extra output row {identity(row)}")
+        expected = keys[key]
+        if row is None:
+            raise ValueError(f"missing {label(key[0], expected)}")
+        if identity(row) != expected:
+            raise ValueError(f"expected {label(key[0], expected)}, got {identity(row)}")
+        result[key] = row
+    return result
+
+
+def run_csv(exe, batch):
+    columns, keys = layout(batch, default_id="0")
+    return validated(run(exe, batch, keys), columns, keys)
+
+
+def rejection(exe, batch, message, code, control=None):
+    out = run(exe, batch, rejection=True)
+    prefix, _, diagnostic = out.partition("TAXSIM:")
+    lines = [" ".join(line.split()) for line in diagnostic.splitlines()]
+    # List-directed Fortran output pads decimal arguments with trailing zeros.
+    if lines:
+        lines[0] = re.sub(r"\d+\.\d+", lambda m: m[0].rstrip("0").rstrip("."), lines[0])
+    count = int(bool(control))
+    request = list(csv.DictReader(io.StringIO(batch)))[count]
+    fips = int(number(request.get("statefip", "0")))
+    # src/check.for prints the reason, converted record, error code and version.
+    start = [
+        *message.splitlines(),
+        f"TAXSIM: Logical Record Number : {count}",
+        f"TAXSIM: Law Year : {request['year']}",
+        f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
+        "TAXSIM: Data record, as converted:",
+    ]
+    # The converted record has 55 fields, four per line except the last.
+    record = lines[len(start):-2]
+    if (lines[:len(start)] != start or len(record) != 14
+            or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
+                   for line in record[:-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3}", record[-1])
+            or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
+            or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
+        reason = "pre-1977 state" if code == 16 else message
+        raise ValueError(f"Expected {reason} rejection (code {code}) for:\n{batch}{out}")
+    if control:
+        return next(iter(validated(prefix.rstrip(), *layout(control)).values()))
+    if prefix.strip():
+        raise ValueError(f"Unexpected output before rejection: {prefix}")
+
+
+def validate_report(out, tid, year, state):
+    # Input Data echoes the ID too. Validate the calculation itself, through
+    # the final two F12.2 rates. Debug dumps can follow them (src/out.for).
+    parts = out.split("Basic Output:")
+    if len(parts) != 2:
+        raise ValueError("Missing or duplicate verbose report")
+    lines = [" ".join(line.split()) for line in parts[1].splitlines() if line.strip()]
+    if (len(lines) < 3 or lines[0] != f"1. Record ID: {tid}."
+            or lines[1] != f"2. Year: {year}"
+            or (state and not lines[2].startswith(f"3. State (SOI code): {state} "))
+            or (not state and lines[2] != "State not specified")):
+        raise ValueError(f"Expected verbose report for ID {tid}, year {year}, state {state}")
+
+    # Field 23 has no period. The state and later-law sections are conditional.
+    expected = list(range(4, 41 if state else 30))
+    if year > 2018:
+        expected.append(42)
+    if year >= 2013:
+        expected.extend((43, 44))
+    if year in (2020, 2021):
+        expected.append(45)
+    fields = []
+    for index, line in enumerate(lines[3:], 3):
+        if line == "Decomposition of Federal Marginal Rate":
+            break
+        match = re.match(r"([0-9]{1,2})\.? ", line)
+        if match:
+            field = int(match[1])
+            fields.append(field)
+            for value in line.split()[-(2 if field >= 10 else 1):]:
+                number(value)
+    else:
+        raise ValueError("Missing verbose rate decomposition")
+    if fields != expected:
+        raise ValueError(f"Incomplete verbose calculation for ID {tid}: fields {fields}")
+    # src/out.for prints both sets of components even when only one applies.
+    regular = [
+        "Bracket rate from X,Y or Z", "Deduction Phaseout:", "Exemption Phaseout:",
+        "Social Security Phasein:", "Child Tax Credit:", "Child Care Credit:",
+        "Refundable Part of CTC:", "Earned Income Credit:", "Surtax on 15% bracket:",
+        "Exemption Surtax:", "Unemployment Insurance:",
+    ]
+    if 1971 <= year <= 1981:
+        regular.append("Max Tax on Earned Income:")
+    regular.extend(["Elderly Credit:", "Dependent Care Credit:", "Percentage Std Deduction:",
+                    "Medicare tax on Unearned Inco", "Cares Recovery Rebates:"])
+    tail = iter(lines[index + 1:])
+    if next(tail, "") != "(taxpayer earned income)":
+        raise ValueError("Missing verbose rate components")
+    for heading, components in (
+        ("Regular Income Tax", regular),
+        ("Alternative Minimum Income Tax", ["AMT Bracket Rate", "AMT Phaseout"]),
+    ):
+        if next(tail, "") != heading:
+            raise ValueError(f"Missing verbose section: {heading}")
+        for component in components:
+            name, _, value = next(tail, "").rpartition(" ")
+            if name != component:
+                raise ValueError(f"Missing verbose rate: {component}")
+            try:
+                number(value)
+            except ValueError:
+                raise ValueError(f"Invalid verbose rate: {name} {value}") from None
+    if (next(tail, "") not in ("Only Regular Tax Relevant", "Only AMT Rate Relevant")
+            or not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", next(tail, ""))
+            or not re.fullmatch(r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}", next(tail, ""))):
+        raise ValueError("Incomplete verbose final rates")
+
+
+def report_for(exe, batch):
+    row = next(csv.DictReader(io.StringIO(batch)))
+    out = run(exe, batch)
+    # F20.0 rounds the special -1.5 diagnostic ID to -2.
+    validate_report(out, round(number(row.get("taxsimid", "0"))),
+                    integer(row["year"]), integer(row.get("state", "0")))
+    return out
 
 
 def check_report(exe, batch, checks):
-    out = subprocess.check_output([exe], input=batch, text=True)
+    out = report_for(exe, batch)
     for label, index, expected in checks:
-        values = [float(line.split()[index]) for line in out.splitlines()
+        values = [number(line.split()[index]) for line in out.splitlines()
                   if line.strip().startswith(label)]
         if values != [expected]:
-            sys.exit(f"Expected {label} {expected}, got {values} for:\n{batch}")
+            raise ValueError(f"Expected {label} {expected}, got {values} for:\n{batch}")
     return out
 
 
@@ -48,10 +232,10 @@ def check_eic_age_rates(exe):
                 ("Earned Income Credit:", -1, rate),
                 ("25. Earned Income Credit", -2, credit),
             ])
-            totals += [float(line.split()[-1]) for line in out.splitlines()
+            totals += [number(line.split()[-1]) for line in out.splitlines()
                        if line.strip().startswith("Total Marginal Rate:")]
         if len(totals) != 2 or round(totals[0] - totals[1], 2) != eic:
-            sys.exit(f"Expected the {year} decomposition total to fall by {eic}, got {totals}")
+            raise ValueError(f"Expected the {year} decomposition total to fall by {eic}, got {totals}")
     # A dependent aged 20 isn't a qualifying child, so the age test
     # applies: $983.33 at age 30, nothing at 18.
     single = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
@@ -134,11 +318,11 @@ def check_care_credit_limit(exe):
     for options in ("0,0", "88,1"):
         batch = (header + ",opt1,opt1v\n"
                  f"1,1999,45,2,45,45,1,5,60000,60000,2400,39750,70000,2,{options}\n")
-        row = rows(subprocess.check_output([exe], input=batch, text=True))["1"]
-        actual = tuple(float(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
+        row = next(iter(run_csv(exe, batch).values()))
+        actual = tuple(number(row[k]) for k in ("fiitax", "siitax", "frate", "srate"))
         expected = (1016.09, 107.29, 11.59, 3.96)
         if actual != expected:
-            sys.exit(f"Expected {expected}, got {actual} for:\n{batch}")
+            raise ValueError(f"Expected {expected}, got {actual} for:\n{batch}")
 
 
 def check_actc_rates(exe):
@@ -261,11 +445,11 @@ def check_actc_amt(exe):
         ])
         # ID -1.5 dumps c(93) to three decimals. The normal +$1
         # column rounds the QBI example's $253.792 to $253.79.
-        higher = subprocess.check_output([exe], input=request(wages + 1), text=True)
-        base, extra = (float(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
+        higher = report_for(exe, request(wages + 1))
+        base, extra = (number(r.split("comnew=", 1)[1].split()[93 - 1]) for r in (out, higher))
         difference = round(100 * (base - extra), 2)
         if (base, difference) != (refund, rate):
-            sys.exit(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
+            raise ValueError(f"Unexpected ACTC {base} or $1 change {difference}% for:\n{request(wages)}")
 
 
 def check_actc_payroll(exe):
@@ -276,10 +460,10 @@ def check_actc_payroll(exe):
         base = out.split("comnew=", 1)[1].split()
         # c(207), c(118), c(144) and c(72) are the payroll alternative,
         # EIC, applied ACTC and total marginal rates, respectively.
-        rates = tuple(float(base[i - 1]) for i in (207, 118, 144, 72))
+        rates = tuple(number(base[i - 1]) for i in (207, 118, 144, 72))
         expected = (payroll, 0, applied, applied)
         if rates != expected:
-            sys.exit(f"Expected payroll, EIC, ACTC and total rates {expected}, "
+            raise ValueError(f"Expected payroll, EIC, ACTC and total rates {expected}, "
                      f"got {rates} for:\n{batch}")
 
     header = ("taxsimid,year,state,mstat,page,depx,age1,age2,age3,"
@@ -347,31 +531,12 @@ def check_actc_payroll(exe):
                   f"9,9,9,9,0,5,88,1,{options}\n", rate, rate, difference=-2.35)
 
 
-def rows(text):
-    lines = [l for l in text.splitlines() if l[:1].isdigit() or l.startswith("taxsimid")]
-    return {r["taxsimid"].split(".")[0]: r for r in csv.DictReader(io.StringIO("\n".join(lines)))}
-
-
-def num(r, k):
-    try:
-        return float(r.get(k, "nan"))
-    except (TypeError, ValueError):
-        return float("nan")
-
-
 def check_federal_year(exe):
     # A positive age1 exercises the age tables before year validation.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,idtl\n"
     for year, age in ((1959, 8), (2026, 6), (2026, 8), (2027, 8)):
         batch = header + f"1,{year},0,1,40,1,{age},24000,2\n"
-        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-        if (
-            result.returncode != 1
-            or "Federal tax calculator available" not in result.stdout
-            or rows(result.stdout)
-        ):
-            sys.exit(f"Expected a federal year rejection for:\n{batch}"
-                     f"{result.stdout}{result.stderr}")
+        rejection(exe, batch, "Federal tax calculator available 1960 - 2025 only.", 14)
 
 
 def check_options(exe):
@@ -381,14 +546,8 @@ def check_options(exe):
                  "1,1960,0,1,40,24000,100,1\n"
                  f"2,1960,0,1,40,24000,{option},1\n"
                  "3,1960,0,1,40,24000,0,0\n")
-        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-        if (
-            result.returncode != 1
-            or f"Unsupported option {field} = {option}" not in " ".join(result.stdout.split())
-            or set(rows(result.stdout)) != {"1"}
-        ):
-            sys.exit(f"Expected an option rejection for:\n{batch}"
-                     f"{result.stdout}{result.stderr}")
+        control = "".join(batch.splitlines(keepends=True)[:2])
+        rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
 
 
 def check_get(exe):
@@ -399,10 +558,12 @@ def check_get(exe):
     short = fields + "&idtl=5&pwages=24000"
     prefix = fields.replace("=", "%3D") + "&idtl=5&pwages="
     full = prefix.ljust(1024 - len("24000"), "+") + "24000"
-    expected = subprocess.check_output([exe], input=short + "\n", text=True)
-    actual = subprocess.check_output([exe], input=full + "\n", text=True)
-    if "Basic Output" not in expected or actual != expected:
-        sys.exit("The 1024-character GET did not reproduce the short report")
+    expected = run(exe, short + "\n")
+    actual = run(exe, full + "\n")
+    validate_report(expected, 1, 2025, 0)
+    validate_report(actual, 1, 2025, 0)
+    if actual != expected:
+        raise ValueError("The 1024-character GET did not reproduce the short report")
 
 
 def check_state_year(exe):
@@ -421,14 +582,8 @@ def check_state_year(exe):
     ):
         for previous in ("", michigan):
             batch = header + previous + request + "\n"
-            result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-            if (
-                result.returncode != 1
-                or "State tax calculator available 1977+ only" not in result.stdout
-                or set(rows(result.stdout)) != ({"1"} if previous else set())
-            ):
-                sys.exit(f"Expected a pre-1977 state rejection for:\n{batch}"
-                         f"{result.stdout}{result.stderr}")
+            rejection(exe, batch, "State tax calculator available 1977+ only", 16,
+                      header + previous if previous else None)
 
 
 def check_dependent_counts(exe):
@@ -443,18 +598,10 @@ def check_dependent_counts(exe):
         column = columns.split(",")[0]
         batch = (f"taxsimid,year,state,mstat,page,pwages,depx,{columns},idtl\n"
                  f"1,{row.format(1)}\n2,{row.format(2)}\n")
-        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-        output = rows(result.stdout)
-        if (
-            result.returncode != 1
-            or f"TAXSIM: {column} exceeds depx" not in result.stdout
-            or set(output) != {"1"}
-        ):
-            sys.exit(f"Expected only the second row to exceed depx for:\n{batch}"
-                     f"{result.stdout}{result.stderr}")
-        control = output["1"]
-        if column == "dep6" and (num(control, "sctc"), num(control, "v25")) != (440, 4213):
-            sys.exit(f"Wrong one-child Massachusetts credit or EITC:\n{result.stdout}")
+        first = "".join(batch.splitlines(keepends=True)[:2])
+        control = rejection(exe, batch, f"{column} exceeds depx: 2 1", 7, first)
+        if column == "dep6" and (number(control["sctc"]), number(control["v25"])) != (440, 4213):
+            raise ValueError(f"Wrong one-child Massachusetts credit or EITC:\n{control}")
 
 
 def check_credit_counts(exe):
@@ -479,15 +626,16 @@ def check_credit_counts(exe):
             row = dict(taxsimid=1, year=year, state=state, mstat=mstat, page=40,
                        pwages=wages, depx=len(ages), idtl=detail, **extras, **columns)
             batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
-            out = subprocess.check_output([exe], input=batch, text=True)
             if detail == 5:
+                out = report_for(exe, batch)
                 # The verbose report shows the base and the +$1 trial.
-                actual = next((float(line.split()[-2]) for line in out.splitlines()
+                actual = next((number(line.split()[-2]) for line in out.splitlines()
                                if line.strip().startswith(field)), None)
             else:
-                actual = num(rows(out).get("1", {}), field)
+                out = next(iter(run_csv(exe, batch).values()))
+                actual = number(out[field])
             if actual != target:
-                sys.exit(f"Expected {field} {target} for:\n{batch}{out}")
+                raise ValueError(f"Expected {field} {target} for:\n{batch}{out}")
 
     # Maine and Vermont apply 25% and 38% of the one-child federal EITC.
     # An 18-year-old still qualifies even with an explicit dep17 of zero.
@@ -669,20 +817,18 @@ def check_credit_counts(exe):
 def check_statefip(exe):
     # A conflict stops the run even when both codes name valid states.
     header = "taxsimid,year,state,statefip,mstat,pwages,idtl\n"
-    invalid = "is not a valid FIPS state code"
-    for state, fips, message in (
-        (5, 26, "State and statefip disagree"),
-        (5, 56, "State and statefip disagree"),
-        (5, 3, "State and statefip disagree"),
-        (0, 1.5, "State code must be integer"),
-        (0, -1, invalid),
-        (0, 87, invalid),
+    invalid = ("{} is not a valid FIPS state code\n"
+               "TAXSIM:https://usa.ipums.org/usa-action/variables/STATEFIP")
+    for state, fips, message, code in (
+        (5, 26, "State and statefip disagree. 5 26", 21),
+        (5, 56, "State and statefip disagree. 5 56", 21),
+        (5, 3, "State and statefip disagree. 5 3", 21),
+        (0, 1.5, "State code must be integer. 0 1.5", 13),
+        (0, -1, invalid.format(-1), 20),
+        (0, 87, invalid.format(87), 20),
     ):
         batch = header + f"1,2024,{state},{fips},1,50000,2\n"
-        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-        if result.returncode != 1 or message not in result.stdout or rows(result.stdout):
-            sys.exit(f"Expected a state code rejection for:\n{batch}"
-                     f"{result.stdout}{result.stderr}")
+        rejection(exe, batch, message, code)
     # A nonzero state must match FIPS 1-56 and wins outside that range.
     for state, fips, expected in (
         (0, 3, 0), (0, 57, 0), (0, 72, 0), (0, 86, 0), (51, 86, 51),
@@ -690,22 +836,19 @@ def check_statefip(exe):
         (5, -1, 5), (5, 87, 5),
     ):
         batch = header + f"1,2024,{state},{fips},1,50000,2\n"
-        result = subprocess.run([exe], input=batch, capture_output=True, text=True)
-        got = [float(r["state"]) for r in rows(result.stdout).values()]
-        if result.returncode != 0 or got != [expected]:
-            sys.exit(f"Expected state {expected} for:\n{batch}"
-                     f"{result.stdout}{result.stderr}")
+        got = next(iter(run_csv(exe, batch).values()))
+        if integer(got["state"]) != expected:
+            raise ValueError(f"Expected state {expected} for:\n{batch}{got}")
 
 
 def check_all_state_ficar(exe):
-    # All states share one taxsimid, so rows() would keep only the last.
+    # All states share one taxsimid.
     request = ("year,state,mstat,pwages,swages,mtr,idtl\n"
                "2024,-1,2,180000,60000,11,2\n")
-    out = subprocess.check_output([exe], input=request, text=True)
-    rates = [(int(r["state"]), r["ficar"]) for r in csv.DictReader(io.StringIO(out))]
+    rates = [(integer(r["state"]), r["ficar"]) for r in run_csv(exe, request).values()]
     # The taxpayer's 75% share faces 2.90% and the spouse's 25% faces 15.30%.
     if rates != [(state, "6.00") for state in range(1, 52)]:
-        sys.exit(f"Expected 6.00% FICA in all 51 states, got {rates}")
+        raise ValueError(f"Expected 6.00% FICA in all 51 states, got {rates}")
 
 
 def verbose_rates(report):
@@ -722,13 +865,13 @@ def check_combined_wages(exe):
     header = "year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,idtl\n"
     for mstat in (1, 2, 3, 6, 8, 33, 66):
         request = header + f"2010,{mstat},0,0,100000,11,52,50000,"
-        out = subprocess.check_output([exe], input=request + "2\n", text=True)
-        report = subprocess.check_output([exe], input=request + "5\n", text=True)
+        out = run_csv(exe, request + "2\n")
+        report = report_for(exe, request + "5\n")
         rate = "12.68" if mstat == 2 else "6.48"
-        csv_rates = [r["ficar"] for r in csv.DictReader(io.StringIO(out))]
+        csv_rates = [r["ficar"] for r in out.values()]
         verbose = verbose_rates(report)[2:]
         if csv_rates != [rate] or verbose != [rate, rate]:
-            sys.exit(f"Expected {rate}% FICA for mstat={mstat}, "
+            raise ValueError(f"Expected {rate}% FICA for mstat={mstat}, "
                      f"got CSV {csv_rates} and verbose {verbose}")
 
 
@@ -745,14 +888,15 @@ def check_verbose(exe):
         # increase in verbose mode, so the income rates stay at their +$1 values.
         ("3,2024,5,1,40,50000,5,85,52,150000\n", "12.00", "6.00", "12.70"),
     ):
-        alone = subprocess.check_output([exe], input=header + request, text=True)
-        after = subprocess.check_output([exe], input=header + michigan + request, text=True)
-        if "Basic Output" not in alone or not after.endswith(alone):
-            sys.exit(f"Verbose report changed after Michigan for {request}")
+        alone = report_for(exe, header + request)
+        after = run(exe, header + michigan + request)
+        if not after.endswith(alone):
+            raise ValueError(f"Verbose report changed after Michigan for {request}")
+        validated(after.removesuffix(alone), *layout(header + michigan))
         rates = verbose_rates(alone)
         expected = [federal, state, fica, fica]
         if rates != expected:
-            sys.exit(f"Expected verbose rates {expected}, got {rates} for {request}")
+            raise ValueError(f"Expected verbose rates {expected}, got {rates} for {request}")
 
     # The default cent stays below the 2024 wage base. The $1 detail
     # crosses it halfway, unless option 30 suppresses the marginal pass.
@@ -762,22 +906,22 @@ def check_verbose(exe):
         ("30,1", "0.00", "0.00", "168599.50", "25795.72"),
     ):
         request = f"4,2024,0,1,0,168599.50,5,85,{options}\n"
-        report = subprocess.check_output([exe], input=header + request, text=True)
+        report = report_for(exe, header + request)
         rates = verbose_rates(report)
         detail = [line.split()[-2:] for line in report.splitlines()
                   if line.strip().startswith(("10. Federal AGI", "29. FICA"))]
         expected = [["168599.50", agi], ["25795.72", fica]]
         if rates != [federal, "0.00", rate, rate] or detail != expected:
-            sys.exit(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
+            raise ValueError(f"Unexpected verbose rates {rates} or AGI/FICA {detail} for {request}")
 
     batch = ("year,mstat,page,depx,dep13,dep17,dep18,pwages,idtl\n"
              "2025,1,40,14,14,14,14,24000,5\n")
-    report = subprocess.check_output([exe], input=batch, text=True)
+    report = report_for(exe, batch)
     # Ten age slots, but all fourteen dependents count for the credits.
     expected = ("7. Dependent Ages " + "0 " * 10 + "Birth years " + "2025 " * 10
                 + "8. #deps for CCC/CTC/EIC: 14 14 14")
-    if expected not in " ".join(report.split()) or "Basic Output" not in report:
-        sys.exit(f"Unexpected dependent ages for:\n{batch}{report}")
+    if expected not in " ".join(report.split()):
+        raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
 
 
 def check_ptc(exe, case):
@@ -790,17 +934,16 @@ def check_ptc(exe, case):
     writer = csv.DictWriter(buf, fieldnames=records[0].keys(), lineterminator="\n")
     writer.writeheader()
     writer.writerows(dict(r, taxsimid="-1.5") for r in records)
-    out = subprocess.run([exe], input=buf.getvalue(), capture_output=True,
-                         text=True, check=True).stdout
+    out = run(exe, buf.getvalue())
     # taxsim.for prints one block per marginal-rate pass (isgn=0 is the
     # base pass, isgn=1 adds the rate difference); keep the base pass.
     results = []
     for block in out.split("isgn=")[1:]:
         head, _, rest = block.partition("comnew=")
-        if int(head.split()[0]) == 0:
+        if integer(head.split()[0]) == 0:
             results.append(rest.split())
     if len(results) != len(records):
-        sys.exit(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
+        raise ValueError(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
 
     # IRC 36B(d)(2)(B): AGI plus untaxed Social Security, tax-exempt
     # interest and section 911 exclusions. The last two are zero here.
@@ -820,15 +963,15 @@ def check_ptc(exe, case):
         20_936, 20_936, 31_436,  # 28-30
     )
     if len(records) != len(expected_hagi):
-        sys.exit(f"Expected {len(expected_hagi)} PTC rows, got {len(records)}")
+        raise ValueError(f"Expected {len(expected_hagi)} PTC rows, got {len(records)}")
     hagi_slot = 196  # /newshr/ in law87 and law24
     for record, result, magi in zip(records, results, expected_hagi):
-        hagi = float(result[hagi_slot - 1])
+        hagi = number(result[hagi_slot - 1])
         # taxsim.for adds $0.001 to dividends (data(12)), even when omitted.
         # Include it to check all three decimal places of the diagnostic.
         expected = magi + 0.001
         if hagi != expected:
-            sys.exit(f"PTC row {record['taxsimid']} hagi: expected {expected}, got {hagi}")
+            raise ValueError(f"PTC row {record['taxsimid']} hagi: expected {expected}, got {hagi}")
 
     # Transfers must leave all four values unchanged. With a zero premium
     # the credit can stay zero even when Social Security raises MAGI.
@@ -836,10 +979,10 @@ def check_ptc(exe, case):
              (72, "total marginal rate")]
     for i in range(0, len(records), 3):
         for slot, label in slots:
-            base, transfers = (float(r[slot - 1]) for r in results[i:i + 2])
+            base, transfers = (number(r[slot - 1]) for r in results[i:i + 2])
             if transfers != base:
                 ids = ", ".join(r["taxsimid"] for r in records[i:i + 2])
-                sys.exit(f"PTC rows {ids} {label} changed with transfers "
+                raise ValueError(f"PTC rows {ids} {label} changed with transfers "
                          f"(base {base}, transfers {transfers})")
 
 
@@ -849,22 +992,22 @@ def check_eitc(exe):
 
     def check(row, credit, rate, ri=None, tolerance=0):
         request = header + f"1,{row},5\n"
-        report = subprocess.check_output([exe], input=request, text=True)
+        report = report_for(exe, request)
 
         def value(label, column=-1):
             for line in report.splitlines():
                 if line.strip().startswith(label):
-                    return float(line.split()[column])
-            sys.exit(f"Missing {label} for {request}")
+                    return number(line.split()[column])
+            raise ValueError(f"Missing {label} for {request}")
 
         # The first of the two dollar amounts is the base return (v25).
         actual = value("25. Earned Income Credit", -2)
         component = value("Earned Income Credit:")
         if not (abs(actual - credit) <= tolerance and component == rate):
-            sys.exit(f"Expected EITC ${credit} +/- {tolerance} and {rate}% for {request}"
+            raise ValueError(f"Expected EITC ${credit} +/- {tolerance} and {rate}% for {request}"
                      f"Got ${actual} and {component}%")
         if ri is not None and value("Bracket Rate", -2) != ri:
-            sys.exit(f"Expected Rhode Island v41 {ri}% for {request}{report}")
+            raise ValueError(f"Expected Rhode Island v41 {ri}% for {request}{report}")
 
     # IRS one-child EIC tables (1996 Form 1040 instructions, 1997-2012
     # Pub. 596, 2013-25 Form 1040 instructions). Each pair gives the
@@ -921,14 +1064,15 @@ def check_deduction_passes(exe):
         ("30,1,91,60", 1, 2),
     ):
         batch = header + f"-1,2024,0,1,40,50000,{options}\n"
-        output = subprocess.check_output([exe], input=batch, text=True)
+        output = run(exe, batch)
         lines = output.splitlines()
         passes = [int(line.split()[1]) for line in lines
                   if line.lstrip().startswith("iteration ")]
         if passes != list(range(1, count + 1)) * calls:
-            sys.exit(f"Expected {count} passes per calculation for:\n{batch}Got {passes}")
-        if num(next(csv.DictReader(lines[-2:])), "fiitax") != 4016:
-            sys.exit(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
+            raise ValueError(f"Expected {count} passes per calculation for:\n{batch}Got {passes}")
+        output = validated("\n".join(lines[-2:]), *layout(batch))
+        if number(output[1, 0]["fiitax"]) != 4016:
+            raise ValueError(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
 
 
 def check_deduction_limit(exe):
@@ -955,86 +1099,251 @@ def check_deduction_limit(exe):
         "59331,2019,5,1,40,0,250000,0,0,0,0,0\n"
         "232,2019,5,1,40,0,250000.31,0,0,0,0,0\n"
     )
-    result = subprocess.run([exe], input=batch, capture_output=True, text=True, check=True)
+    result = execute(exe, batch, allow_stderr=True)
     lines = result.stdout.splitlines()
-    output = rows(result.stdout)
+    output = validated(result.stdout, *layout(batch))
     warning = "TAXSIM warning: no convergence after 21 passes for record "
     if (
         len(lines) != 12
-        or set(output) != {"5546", "4", "5012", "59331", "232"}
         or not (lines[1] == lines[2] == lines[3])
         or lines[4] != lines[5]
         or lines[6] != lines[7]
         or lines[8] != lines[9]
         # #266 corrects California's deduction order and moves srate to 9.54.
-        or any((num(output[i], "frate"), num(output[i], "srate")) != (35, 8.73)
-               for i in ("59331", "232"))
+        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 8.73)
+               for i in (10, 11))
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",
             warning + "3 taxsimid=5546. year=1992 state=37",
             warning + "8 taxsimid=5546. year=1992 state=37",
         ]
     ):
-        sys.exit(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+        raise ValueError(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
+def differences(path, new):
+    old = list(rows(path.read_text())) if path.exists() else []
+    for before, item in zip_longest(old, new.items()):
+        if item is None:
+            yield f"{path.name}: removed {identity(before)}"
+            continue
+        (pos, _), after = item
+        name = f"{path.name} {label(pos, identity(after))}"
+        if before is None:
+            yield f"{name}: added"
+            continue
+        diff = [f"{k} {before.get(k)} -> {after.get(k)}"
+                for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)]
+        if diff:
+            yield name + ": " + ", ".join(diff)
+
+
+def score(path, new):
+    # A PE row can score only one occurrence, even if the inputs repeat an ID.
+    pe = defaultdict(deque)
+    with path.open() as source:
+        reader = csv.DictReader(source)
+        if duplicate_columns(reader.fieldnames):
+            return 0, 0
+        for row in reader:
+            try:
+                pe[identity(row)].append(row)
+            except (KeyError, ValueError):
+                continue  # An unidentifiable reference cannot score an input.
+    agree = scored = 0
+    for row in new.values():
+        matches = pe[identity(row)]
+        if not matches:
+            continue
+        ref = matches.popleft()
+        try:
+            errors = [abs(number(row[k]) - number(ref[k])) for k in ("fiitax", "siitax")]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not all(map(math.isfinite, errors)):
+            continue
+        scored += 1
+        agree += max(errors) < 1
+    return agree, scored
+
+
+# The helper owns the directory. Even os._exit() or SIGKILL in the runner
+# closes the pipe, letting the helper clean up the unpublished or old set.
+STAGING_HELPER = """
+import shutil
+import sys
+from tempfile import mkdtemp
+tmp = mkdtemp(dir=sys.argv[1])
+try:
+    print(tmp, flush=True)
+    sys.stdin.read()
+finally:
+    # TemporaryDirectory can chmod shared files when unlink fails.
+    shutil.rmtree(tmp)
+"""
+
+
+def exchange(left, right):
+    """Swap two nonempty directories in one filesystem operation."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    a, b = os.fsencode(left), os.fsencode(right)
+    if sys.platform == "darwin":
+        result = libc.renamex_np(a, b, 2)  # RENAME_SWAP
+    elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        # AT_FDCWD, RENAME_EXCHANGE
+        result = libc.renameat2(-100, a, -100, b, 2)
+    else:
+        raise OSError("Atomic snapshot updates require renameat2 or renamex_np")
+    if result:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), right)
+
+
+def update_snapshots(pending):
+    expected = TESTS / "expected"
+    # After the swap we must be able to remove the old tree without changing
+    # its permissions. A read-only file is fine in a writable directory.
+    for directory, _, _ in os.walk(expected):
+        if not os.stat(directory).st_mode & 0o222 or not os.access(directory, os.W_OK):
+            raise PermissionError(f"Read-only snapshot directory: {directory}")
+    with subprocess.Popen([sys.executable, "-c", STAGING_HELPER, str(TESTS)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          text=True, start_new_session=True) as helper:
+        name = helper.stdout.readline().rstrip("\n")
+        if not name:
+            raise OSError("Could not create snapshot staging directory")
+        tmp = Path(name)
+        staged = tmp / "expected"
+        if expected.exists():
+            shutil.copytree(expected, staged, symlinks=True)
+        else:
+            staged.mkdir()
+        for path, out in pending.items():
+            (tmp / path.name).write_text(out)
+        for path in pending:
+            (tmp / path.name).replace(staged / path.name)
+        if expected.exists():
+            exchange(staged, expected)
+        else:
+            staged.replace(expected)
+    if helper.returncode:
+        raise OSError("Snapshots updated but could not clean up staging directory")
+
+
+INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
+                check_dependent_counts, check_statefip, check_all_state_ficar,
+                check_verbose, check_combined_wages)
+TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
+              check_actc_rates, check_eic_age_rates,
+              check_maximum_tax_rates, check_early_care_rates,
+              check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a not in ("--update", "--inputs-only")]
-    update = "--update" in sys.argv
-    exe = os.path.abspath(args[0] if args else os.path.join(ROOT, "build", "taxsim"))
-    check_federal_year(exe)
-    check_options(exe)
-    check_get(exe)
-    check_state_year(exe)
-    check_dependent_counts(exe)
-    check_statefip(exe)
-    check_all_state_ficar(exe)
-    check_verbose(exe)
-    check_combined_wages(exe)
-    if "--inputs-only" in sys.argv:
-        return
-    check_credit_counts(exe)
-    check_eitc(exe)
-    check_deduction_passes(exe)
-    check_deduction_limit(exe)
-    changed, agree, total = [], 0, 0
-    check_actc_rates(exe)
-    check_eic_age_rates(exe)
-    check_maximum_tax_rates(exe)
-    check_early_care_rates(exe)
-    check_care_credit_limit(exe)
-    check_actc_amt(exe)
-    check_actc_payroll(exe)
-    for case in sorted(glob.glob(os.path.join(ROOT, "tests", "cases", "*.csv"))):
-        name = os.path.basename(case)
-        if name == "ptc-magi-transfers.csv":
-            check_ptc(exe, case)
-        out = subprocess.run([exe], stdin=open(case), capture_output=True, text=True).stdout
-        exp_path = os.path.join(ROOT, "tests", "expected", name)
-        if update:
-            open(exp_path, "w").write(out)
-        new, old = rows(out), rows(open(exp_path).read())
-        for t in sorted(set(new) | set(old), key=lambda x: int(x)):
-            a, b = old.get(t, {}), new.get(t, {})
-            diff = [k for k in set(a) | set(b) if not k.startswith("cd20") and a.get(k) != b.get(k)]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", nargs="?", type=Path, default=TESTS.parent / "build/taxsim")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--update", action="store_true")
+    mode.add_argument("--inputs-only", action="store_true")
+    args = parser.parse_args()
+    if not args.update:
+        return check_cases(args)
+    if sys.platform != "darwin" and not sys.platform.startswith("linux"):
+        sys.exit("Atomic snapshot updates require renameat2 or renamex_np")
+    import fcntl
+
+    # Lock the stable parent. Publishing replaces the expected directory itself.
+    lock = os.open(TESTS, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("Cannot refresh snapshots while another update is in progress")
+        # A directory swap replaces links instead of updating their targets.
+        expected = TESTS / "expected"
+        if expected.is_symlink():
+            sys.exit(f"Cannot update symlinked snapshot directory: {expected}")
+        for path in expected.rglob("*"):
+            if path.is_symlink():
+                sys.exit(f"Cannot update symlinked snapshot: {path}")
+        check_cases(args)
+    finally:
+        os.close(lock)
+
+
+def check_cases(args):
+    exe = args.exe.resolve()
+    cases = [] if args.inputs_only else sorted((TESTS / "cases").glob("*.csv"))
+    if not cases and not args.inputs_only:
+        sys.exit("No test cases found")
+    pending, changed, scores, errors = {}, [], [], []
+    total = scored = agree = 0
+    for case in cases:
+        try:
+            text = case.read_text()
+            columns, keys = layout(text)
+            if case.name == "ptc-magi-transfers.csv":
+                check_ptc(exe, case)
+            path = TESTS / "expected" / case.name
+            stderr_path = path.with_suffix(".stderr")
+            stderr = stderr_path.read_text() if stderr_path.exists() else None
+            result = execute(exe, text, keys, allow_stderr=stderr is not None)
+            if stderr is not None and result.stderr != stderr:
+                if not args.update:
+                    raise ValueError(f"stderr differs from {stderr_path.name}: {result.stderr!r}")
+                changed.append(f"{stderr_path.name}: {stderr!r} -> {result.stderr!r}")
+                pending[stderr_path] = result.stderr
+            out = result.stdout
+            new = validated(out, columns, keys)
+            diff = list(differences(path, new))
             if diff:
-                changed.append(f"{name} row {t}: " + ", ".join(
-                    f"{k} {a.get(k)} -> {b.get(k)}" for k in sorted(diff)))
-        pe_path = os.path.join(ROOT, "tests", "pe", name)
-        if os.path.exists(pe_path):
-            pe = rows(open(pe_path).read())
-            n = sum(1 for t in new if t in pe and all(
-                abs(num(new[t], k) - num(pe[t], k)) < 1 for k in ("fiitax", "siitax")))
+                changed.extend(diff)
+                pending[path] = out
             total += len(new)
-            agree += n
-            print(f"{name}: {n}/{len(new)} rows agree with PolicyEngine")
-    print(f"TOTAL: {agree}/{total} rows agree with PolicyEngine")
-    if changed:
-        print("\nOutput changed from tests/expected:")
-        print("\n".join(changed))
-        sys.exit(0 if update else 1)
-    print("Output matches tests/expected.")
+            pe = TESTS / "pe" / case.name
+            if pe.exists():
+                n, count = score(pe, new)
+                agree += n
+                scored += count
+                scores.append(f"{case.name}: {n}/{count} rows agree with PolicyEngine, "
+                              f"{len(new) - count} unscored")
+        except (OSError, ValueError, csv.Error, LookupError) as err:
+            errors.append(f"{case.name}: {err}")
+
+    for check in INPUT_CHECKS + (() if args.inputs_only else TAX_CHECKS):
+        try:
+            check(exe)
+        except (OSError, ValueError, csv.Error, LookupError) as err:
+            errors.append(f"{check.__name__}: {err}")
+    if errors:
+        # Limit this diagnostic to validated cases. Reserve TOTAL for a full run.
+        if scored:
+            print("Partial results for validated rows only: "
+                  f"{agree}/{scored} agree with PolicyEngine, {total - scored} unscored",
+                  file=sys.stderr)
+        if changed:
+            print("Output changed from tests/expected:")
+            print("\n".join(changed), flush=True)
+        sys.exit("\n".join(errors))
+    if args.inputs_only:
+        return
+    for line in scores:
+        print(line)
+    print(f"TOTAL: {agree}/{scored} rows agree with PolicyEngine, "
+          f"{scored - agree} disagree, {total - scored} unscored")
+    if not changed:
+        print("Output matches tests/expected.")
+        return
+    print("\nOutput changed from tests/expected:")
+    print("\n".join(changed), flush=True)
+    if not args.update:
+        sys.exit(1)
+    update_snapshots(pending)
+    print(f"Updated {len(pending)} snapshots.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, csv.Error) as err:
+        sys.exit(str(err))

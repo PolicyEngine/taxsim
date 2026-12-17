@@ -424,7 +424,10 @@ c Option 89 repurposes the primary's two business fields.
 c 23 VAC 10-110-170 B 2. AGI already splits total UI equally.
 c Keep each recipient's share and split only unassigned UI.
 c x(35) is primary UI, d(180) spouse UI. Omitted inputs are zero.
-           if(i49.ne.82) agiw=agiw+.5d0*(d(180)-x(35))
+c Federal AGI can hold just the taxable part, c(78), when option
+c 79 applies 1989 law to a year with an exclusion.
+           if(i49.ne.82.and.d(82).gt.0d0)
+     &        agiw=agiw+.5d0*(d(180)-x(35))*min(1d0,c(78)/d(82))
         endif
         agih = agi-agiw
       endif                    
@@ -441,6 +444,10 @@ c Split the full deduction, including child care, by income.
            exemph=exemp-exempw
            taxyw=max(0d0,agiw-dedw-exempw)
            taxyh=max(0d0,agih-dedh-exemph)
+c Treat a binary residual as zero taxable income.
+           told=tol+64d0*epsilon(1d0)*(sum(abs(d(49:66)))+exemp+deduc)
+           if(taxyw.le.told) taxyw=0d0
+           if(taxyh.le.told) taxyh=0d0
 c VR 630-2-330 B. If just one spouse has taxable income,
 c that spouse alone owes the joint tax for the age credit.
            if(taxyw.eq.0d0.and.iaget.lt.62) agecap=0d0

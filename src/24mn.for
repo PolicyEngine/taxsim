@@ -1868,6 +1868,10 @@ c Through 2017 M1M requires that no federal Schedule A was filed.
          if(c(26).eq.0d0) then
             amtded = subgift
             subrac = subrac+amtded
+         else if(law.le.2016.and.d(9).gt.0d0) then
+c M1MT line 2 adds back the smaller of Schedule A line 4
+c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
+            amtded = amtitems-min(c(230),.025d0*max(0d0,c(2)))
          endif
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).

@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,dividends,idtl,opt1,opt1v
+# PA-40 line 9 is 7,900 + 101, so Schedule SP forgives 30%.
+8,2023,39,1,40,0,7899.50,100.50,0,2,88,1
+18,2023,39,1,40,0,7899.50,0,100.50,2,30,1
+# A penny increase still reports $6,500. At $6,500.50 it is $6,501.
+9,2023,39,1,40,0,6500,0,0,2,88,1
+19,2023,39,1,40,0,6500.01,0,0,2,88,1
+20,2023,39,1,40,0,6500.50,0,0,2,88,1
+# Two entries round down. Joint $13,000 is still fully forgiven.
+21,2023,39,2,40,40,12900.40,100.40,0,2,88,1
+# The first verified PA-40 booklet requires whole-dollar entries.
+22,2008,39,1,40,0,6500.01,0,0,2,88,1
+# Historical control. Fractional reporting before 2008 is unverified.
+23,2007,39,1,40,0,6500,0,0,2,30,1

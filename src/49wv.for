@@ -284,9 +284,12 @@ c State Tax Calculation
         statax=stat/sep
       endif       
                                                                      
-c-- Surtax  --                                                                  
+c Section 11-21-3(a)(2) tests WV taxable income, strictly above
+c $10,000 for individuals (including dependents), $20,000 joint.
       if(law.ge.1983.and.law.le.1985) then                                      
-        if(taxinc.gt.10000.*d(7)) statax=surtax(law)*statax                  
+        surtinc=taxinc
+        if(d(105).gt.0d0) surtinc=dnint(100d0*taxinc)/100d0
+        if(surtinc.gt.10000d0*max(1d0,d(7))) statax=surtax(law)*statax
       endif                                                                     
       
 c Credits

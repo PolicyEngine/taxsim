@@ -380,7 +380,7 @@ c Standard Deduction
         if(d(7).lt.1.)stded=500.0d0                                          
       else if(law.ge.2002) then                                                 
         if(d(105).gt.0) then
-           stded=ordepstd(law,c(37),depcap(law))
+           stded=ordepstd(law,d,c,depcap(law))
         else
            stded=stand02(mst)*aifst(law)
         endif
@@ -581,7 +581,8 @@ c For filing jointly, hoh, or qualifying widow with dependent child
       taxbc = statax                  
 
 c Credits
-      txp=d(7)                                                               
+c Credit 811 uses the single limits for a dependent taxpayer.
+      txp=max(1d0,d(7))
       ecred = 0.                                                                
 
 c Child Care
@@ -631,7 +632,7 @@ c Retirement Credit
 
 c Exemption Credit                                                              
       gcred = 0.                                                                
-      ngcred = int(txp)                                                         
+      ngcred = int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
       if((law.ge.1983.and.law.le.2012).or.(law.ge.2013.and.                     
      & c(2).le.100000.1*ngcred)) gcred = xcred(law)*c(68)
@@ -771,12 +772,19 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
 c Limit the basic amount before adding amounts for age or blindness.
-      double precision function ordepstd(law,earned,cap)
+      double precision function ordepstd(law,d,c,cap)
       implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
       dimension depmin(2002:2025),addon(2002:2025)
       data depmin/2*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
       data addon/4*250,7*300,9*350,2*400,2*450/
+c Earned income is pay for work and net self-employment less
+c deductible SE tax. Alimony and IRA adjustments affect AGI only.
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      seded=.5d0*c(175)
+      if(law.eq.2011.or.law.eq.2012) seded=c(214)
+      earned=d(11)+semp-seded
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))
       return
       end
@@ -964,7 +972,7 @@ c The subtraction is limited by the AGI phaseouts
 c Standard Deduction   
       m123=m123a(int(d(2)))                                                         
       stded=stdeda(m123,law)
-      if(d(105).gt.0) stded=ordepstd(law,c(37),stded)
+      if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
       stded=stded+(d(9)+d(10))*old(mst)
 
 c State Tax Declaration Phaseout                                                
@@ -996,7 +1004,8 @@ c State Tax Declaration Phaseout
       taxbc = statax                  
 
 c Credits
-      txp=d(7)                                                               
+c Credit 811 uses the single limits for a dependent taxpayer.
+      txp=max(1d0,d(7))
       ecred = 0.                                                                
 
 c Child Care
@@ -1005,13 +1014,19 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-      if(pension.gt.0.and.agi.le.(22500.*txp)) then
+c OR-17, household income. Limit each net loss to $1,000.
+c Add back only losses still included after Form 461.
+      business=d(17)+d(211)+d(214)+d(212)+d(215)
+      excess=max(0d0,-1000d0-business)+max(0d0,-1000d0-c(8))
+      household=c(2)-c(79)+d(41)+max(0d0,-1000d0-c(6))
+     &         +max(0d0,excess-c(226))
+      if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
          if(d(206).lt.62) pens=0
          retinc=maX(0.d0,pent+pens)             !xline3
          base=max(0d0,7500.d0*txp-d(91))        !xline6
-         h=max(0d0,agi+d(41)-(15000.d0*txp))    !xline9                     
+         h=max(0d0,household-15000d0*txp)        !xline9
          rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
       endif
 
@@ -1019,7 +1034,7 @@ c Retirement Credit
       altcr=min(d(38),1000.0d0)                                              
 
 c Exemption Credit                                                              
-      ngcred = int(txp)                                                         
+      ngcred = int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
       if(c(2).le.100000*ngcred) then 
          gcred = xcred(law)*c(68)

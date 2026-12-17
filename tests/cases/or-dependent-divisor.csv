@@ -12,3 +12,5 @@ taxsimid,year,state,mstat,page,pwages,pensions,pbusinc,psemp,ltcg,idtl,opt1,opt1
 8,2024,38,1,63,0,20000,0,0,-1000,2,0,0,0,0
 # The 2023 minimum covers ID 9. Tax and kicker are zero.
 9,2023,38,8,19,0,1000,0,0,0,2,0,0,0,0
+# Credit 811 of $315 plus a $249 exemption credit.
+7,2024,38,1,63,0,20000,0,0,-3000,2,0,0,0,0

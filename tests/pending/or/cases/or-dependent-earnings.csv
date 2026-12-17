@@ -1,7 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,pbusinc,psemp,ltcg,pensions,idtl,opt1,opt1v
-# IDs 1 and 4 need the federal Form 461 single limit (#189).
-# On IDs 14 and 15 credit 811 uses $19,000 household income (#288).
 1,2022,38,8,19,2000,-1000,0,1050,0,2,27,2
 4,2023,38,8,19,2000,-1000,0,1050,0,2,27,2
-14,2024,38,8,63,0,0,0,-3000,20000,2,0,0
-15,2024,38,8,63,0,0,0,-1000,20000,2,0,0
+16,2021,38,8,19,4100,-1000,0,7.89,0,2,27,2

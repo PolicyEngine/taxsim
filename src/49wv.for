@@ -13,7 +13,8 @@ c guessed at fcp* pbase,ssperc,xmp
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)                                           
 c      dimension altmin(1977:1998)                                              
-      dimension tab77(2,24),tab83h(2,24),tab83(2,24)                            
+      logical wvitemok
+      dimension tab77(2,24)
       dimension tab84(2,17),tab84h(2,18)                                        
       dimension tab87(2,5),tab23(2,5,2023:2024),tab25(2,5,2025:last)                                                      
       dimension xmp(1977:last),surtax(1983:1985),sspctlo(2020:last)              
@@ -82,24 +83,6 @@ c family tax credit tables (start of phaseout) from form it140
      6     50000.0d0,  7.50d0,  60000.0d0,  7.9d0, 70000.0d0,  8.2d0,           
      7     80000.0d0,  8.60d0,  90000.0d0,  8.8d0,100000.0d0,  9.1d0,           
      8    150000.0d0,  9.30d0, 200000.0d0,  9.5d0,     1.e20,  9.6d0 /          
-      data tab83/                                                               
-     &      2000.0d0,  2.10d0 ,  4000.0d0,  2.3d0  ,  6000.0d0, 2.80d0,         
-     &      8000.0d0,  3.20d0 , 10000.0d0,  3.5d0  , 12000.0d0, 4.00d0,         
-     &     14000.0d0,  5.12d0 , 16000.0d0,  5.65d0 , 18000.0d0, 6.42d0,         
-     &     20000.0d0,  6.90d0 , 22000.0d0,  7.65d0 , 26000.0d0, 8.42d0,         
-     &     32000.0d0,  9.50d0 , 38000.0d0, 10.40d0 , 44000.0d0,11.25d0,         
-     &     50000.0d0, 11.55d0 , 60000.0d0, 11.65d0 , 70000.0d0,11.80d0,         
-     &     80000.0d0, 11.90d0 , 90000.0d0, 11.95d0 ,100000.0d0,12.02d0,         
-     &    150000.0d0, 12.025d0,200000.0d0, 12.125d0,     1.e20,12.15d0/         
-      data tab83h/                                                              
-     7      2000.0d0, 2.10d0 ,   4000.0d0,  2.30d0 ,  6000.0d0, 2.80d0,         
-     &      8000.0d0, 3.20d0 ,  10000.0d0,  3.50d0 , 12000.0d0, 3.85d0,         
-     &     14000.0d0, 4.67d0 ,  16000.0d0,  5.20d0 , 18000.0d0, 5.90d0,         
-     &     20000.0d0, 6.30d0 ,  22000.0d0,  7.05d0 , 26000.0d0, 7.67d0,         
-     &     32000.0d0, 8.75d0 ,  38000.0d0,  9.50d0 , 44000.0d0,10.35d0,         
-     &     50000.0d0,10.57d0 ,  60000.0d0, 10.67d0 , 70000.0d0,10.82d0,         
-     &     80000.0d0,11.90d0 ,  90000.0d0, 11.95d0 ,100000.0d0,12.02d0,         
-     &    150000.0d0,12.025d0, 200000.0d0, 12.125d0,     1.e20,12.15d0/         
       data tab84/                                                               
      &      2000.0d0, 2.10d0 ,   4000.0d0,  2.30d0 ,  6000.0d0, 2.8d0,          
      &      8000.0d0, 3.20d0 ,  10000.0d0,  3.50d0 , 12000.0d0, 4.0d0,          
@@ -135,6 +118,33 @@ c "exemption allowance is" in instructions
 c     AGI                                                                       
       fagi= c(2)
       agi = fagi
+c Law79 excludes the first $100 ($200 joint) of dividends. Remove
+c only the taxable part of taxsim's artificial mill, before limits.
+      if(in(law,1983,1986).and.c(4).gt.0d0) then
+        agi=agi-min(.001d0,c(4))
+c A taxable dividend can also increase taxable unemployment
+c compensation (IRC 85). Remove that increment at both limits.
+        if(c(78).gt.0d0) then
+          base=12000d0
+          if(mst.eq.2) base=18000d0
+          if(mst.eq.6) base=0d0
+          agi=agi-c(78)
+          ui=max(0d0,(agi-c(79)+d(82)-base)/2)
+          agi=agi+min(ui,c(78))
+        endif
+c Only the unused-bracket test needs taxable Social Security.
+c Keep WV's subtraction of c(79) below, but remove the mill's
+c indirect effect (IRC 86) from dependent federal AGI as well.
+        fagi=agi
+        if(d(105).gt.0d0.and.c(79).gt.0d0) then
+          base=25000d0
+          if(extnd(17).ne.0d0)
+     &      base=base*xndxa(law)/xndxa(1984)
+          fagi=agi-c(79)
+          ss=max(0d0,(fagi+.5d0*c(84)-base)/2)
+          fagi=fagi+min(ss,c(79))
+        endif
+      endif
 
 c 2earner deduc                                                                 
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)
@@ -215,34 +225,36 @@ c         agi=agi-ssexmp
       agi=agi-subtr
        
 
-c The standard deduction as well as all itemized deductions have                
-c been eliminated since 1987                                                    
-c --  Standard Deduction                                                        
-      if(law.le.1986) then                                                      
-        stded = min(.1*max(0.0d0,agi), 1000.0d0)                                
-      else if(law.ge.1987) then                                                 
-        stded=0.                                                                
-      endif 
-                                                                    
-c -- Itemized Deductions                                                        
-      if(law.le.1986) then                                                      
-c     deduc,other stat&loc tax ,flad for itmzd deduc                            
-         xitded=(c(24)-d(55))*c(26)                                 
-      else if(law.ge.1987) then                                                 
-         xitded=0.                                                               
-      endif                                                                     
-      deduc =max(stded,xitded)                                                  
-c --                                                                            
-c      schedm=olded
-c      agi=agi-schedm
+c W. Va. Code 11-21-14 and -15 (1961 SB 106). A federal
+c itemizer may elect WV itemization without any income taxes.
+      stded=0d0
+      xitded=0d0
+      if(law.le.1982) then
+         stded=min(.1*max(0d0,agi),1000d0)
+         xitded=(c(24)-d(55))*c(26)
+      else if(law.le.1986) then
+         stded=min(.1d0*max(0d0,agi),1000d0)
+c Law79 keeps potential items in c(30) even when its automatic
+c trial clears c(24). Test eligibility at the printed bracket
+c below. The standard trial already cleared the input items.
+         feditems=c(30)
+         if(int(extnd(49)).ne.50) feditems=feditems-d(50)
+         xitded=feditems
+         if(int(extnd(49)).ne.55) xitded=xitded-d(55)
+         if(xitded.le.stded) xitded=0d0
+      endif
 
-c Exemptions                                                                    
-      exemp = c(68)*xmp(law)                                               
+c Section 11-21-16(a), 1983 SB 310. Until 1987 a dependent
+c had a personal exemption in addition to any age exemption.
+      exemp=c(68)*xmp(law)
+      if(in(law,1983,1986).and.d(105).gt.0d0)
+     &   exemp=exemp+xmp(law)
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)                     
       if(law.ge.1987.and.d(105).gt.0.0d0)exemp=500.                          
 
-c Taxable Income                                                                
-      taxinc = max(0.0d0,agi-exemp-deduc) 
+c A failed itemized election below retries once with the standard.
+   10 deduc=max(stded,xitded)
+      taxinc=max(0d0,agi-exemp-deduc)
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c For dependents, round away the $0.001 added to dividends in taxsim.
@@ -256,20 +268,28 @@ c State Tax Calculation
       if(law.le.1982) then                                                      
         call look(tab77,taxy,24,n,statax,1.0d00,0.0d0,rt,d)                  
         if(mst.eq.2.or.mst.eq.5)statax=statax*2.                                
-      else if(law.eq.1983) then                                                 
-        if(mst.ne.4.and.mst.ne.7) then                                          
-          call look(tab83,taxy,24,n,statax,1.0d00,0.0d0,rt,d)                
-          if(mst.eq.2.or.mst.eq.5)statax=statax*2.                              
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          call look(tab83h,taxy,24,n,statax,1.0d00,0.0d0,rt,d)               
-        endif                                                                   
-      else if(law.ge.1984.and.law.le.1986) then                                 
-        if(mst.ne.4.and.mst.ne.7) then                                          
-          call look(tab84,taxy,17,n,statax,1.0d00,0.0d0,rt,d)                
-          if(mst.eq.2.or.mst.eq.5)statax=statax*2.                              
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          call look(tab84h,taxy,18,n,statax,1.0d00,0.0d0,rt,d)               
-        endif                                                                   
+      else if(law.le.1986) then
+c All 1983-86 breakpoints occur in tab77. At an exact tie,
+c cancellation in the deductions can put the displayed basic
+c rate in the lower band. Preserve real sub-cent differences.
+        tol=16*spacing(max(agi,10000d0))
+        do i=1,23
+          if(abs(taxy-tab77(1,i)).le.tol) taxy=tab77(1,i)
+          if(taxy.le.tab77(1,i)) exit
+        enddo
+        if(mst.eq.4.or.mst.eq.7) then
+          call look(tab84h,taxy,18,n,statax,1d0,0d0,rt,d)
+        else
+          call look(tab84,taxy,17,n,statax,1d0,0d0,rt,d)
+        endif
+c Sections 11-21-4c through -4e. Prorate the two tentative taxes
+c at April 1, 1983 without first rounding the blended rates.
+        if(law.eq.1983) then
+          call look(tab77,taxy,24,n,first,1d0,0d0,rt1,d)
+          statax=(first+3*statax)/4
+          rt=(rt1+3*rt)/4
+        endif
+        if(mst.eq.2.or.mst.eq.5) statax=statax*2
       elseif(in(law,1987,2022)) then                                                 
         taxy=taxinc*sep                                                         
         call look(tab87,taxy,5,n,stat,1.0d00,0.0d0,rt,d)                     
@@ -284,14 +304,26 @@ c State Tax Calculation
         statax=stat/sep
       endif       
                                                                      
-c Section 11-21-3(a)(2) tests WV taxable income, strictly above
-c $10,000 for individuals (including dependents), $20,000 joint.
-      if(law.ge.1983.and.law.le.1985) then                                      
-        surtinc=taxinc
-        if(d(105).gt.0d0) surtinc=dnint(100d0*taxinc)/100d0
-        if(surtinc.gt.10000d0*max(1d0,d(7))) statax=surtax(law)*statax
-      endif                                                                     
-      
+c Section 11-21-3(a)(2). Ignore only floating point cancellation
+c from removing income taxes, keeping sub-cent MTR steps intact.
+c Allow 16 spacings here and in wvitemok for the sums, benefit
+c adjustments and subtractions before each comparison.
+      if(in(law,1983,1985)) then
+        cut=10000d0
+        if(mst.eq.2) cut=20000d0
+        if(taxinc-cut.gt.16*spacing(max(agi,cut)))
+     &     statax=surtax(law)*statax
+      endif
+
+c Price the federal election with this candidate's WV tax.
+c Using the previous pass's tax here can alternate indefinitely.
+      if(in(law,1983,1986).and.xitded.gt.0d0) then
+        if(.not.wvitemok(d,c,law,feditems,statax,fagi)) then
+          xitded=0d0
+          goto 10
+        endif
+      endif
+
 c Credits
       taxbc=statax
       credit=0.                                                                 
@@ -350,6 +382,33 @@ c Senior citizens refundable credit can't be modeled without more info.
       return                                                                    
       end                                                                       
       
+      logical function wvitemok(d,c,law,feditems,statax,fagi)
+c IRC 63(e),(g), 1983-86 Forms 1040. The compulsory federal trial
+c can itemize even below the year's zero bracket amount.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      mst=int(d(2))
+      zba=filing(mst,2300.,3400.,2300.,1700.)
+      if(law.eq.1985) zba=filing(mst,2390.,3540.,2390.,1770.)
+      if(law.eq.1986) zba=filing(mst,2480.,3670.,2480.,1835.)
+      total=feditems
+      if(int(extnd(49)).ne.50.and.int(extnd(91)).ne.1)
+     &   total=total+statax
+      tol=16*spacing(max(zba,total))
+      wvitemok=total-zba.gt.tol
+c A dependent with an unused zero bracket amount must itemize.
+      if(d(105).gt.0d0.and.zba-max(c(37),total).gt.tol) then
+        exempt=1000d0
+        if(law.eq.1985) exempt=1040d0
+        if(law.eq.1986) exempt=1080d0
+c Fagi excludes the artificial dividend and its taxable effects.
+        unearn=fagi-c(37)
+        wvitemok=exempt-unearn.le.16*spacing(max(zba,fagi))
+      endif
+      end
+
       subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)

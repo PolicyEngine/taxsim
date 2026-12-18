@@ -202,7 +202,12 @@ c
 c Dollar scale of federal AGI, shared with the state cutoffs.
 c nlaw starts c(166) with the components of retained totals.
 c Use effective amounts after option 49 for the other inputs.
-      c166 = c166+abs(div)+abs(d(14))+abs(d(68))+abs(d(70))
+c Keep offsetting gains separate unless the loss limit binds.
+c Only the allowed loss then reaches AGI and the share midpoint.
+      cgscale = abs(d(68))+abs(d(70))
+      if (fullcg.lt.0.d0.and.capgn.eq.-min(clslim,max(ti,0.d0)))
+     &   cgscale = abs(capgn)
+      c166 = c166+abs(div)+abs(d(14))+cgscale
      &   +sum(abs(d(18:24)))+abs(disab)+abs(ira)+abs(keogh)
      &   +abs(d(26))+abs(d(27))+abs(d(30))+abs(d(62))
      &   +sum(abs(d(72:78)))+sum(abs(d(213:215)))+abs(d(224))
@@ -534,11 +539,11 @@ c amounts are adjustments, not alimony.
      &           +d(20)+d(72)-d(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
          if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
-c Form 4726 line 3 in 1977 uses the unrounded share. In 1978
-c line 3 and in 1979-81 line 5 round only the percentage to
-c hundredths. Preserve sub-cent amounts on the marginal pass.
+c Keep the share continuous for marginal rates and always in 1977.
+c Under option 88, round to 0.01% on Form 4726, line 3 in 1978
+c and line 5 in 1979-81.
          eratio = psinc/agi
-         if (lawyr.ge.1978) then
+         if (lawyr.ge.1978.and.int(extnd(88)).gt.0) then
 c Gains and taxable unemployment can leave fractions of a cent.
 c Test the midpoint in dollars, allowing for cancellation in AGI
 c and service income. Keep both wages and both SE amounts separate.

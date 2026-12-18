@@ -1,11 +1,20 @@
-taxsimid,year,state,mstat,page,pwages,intrec,idtl
+taxsimid,year,state,mstat,page,pwages,intrec,idtl,opt1,opt1v
+# Default mode smooths the Form 4726 share, a known difference from the law. Option 88 uses the printed percentage.
 # Form 4726 dollar steps from #445. Main / f8cc88b / law. In 1977 vary the unrounded 80% share. $20165 / $20077 / $20077 and -99 / 57.01 / 57.01%.
-1,1977,0,1,35,42560,10640,2
+1,1977,0,1,35,42560,10640,2,0,0
 # In 1978 hold 80.00% on the wage step. Main / f8cc88b / law $20165 / $20077 / $20077 and -99 / 58 / 58%.
-2,1978,0,1,35,42560,10640,2
+2,1978,0,1,35,42560,10640,2,0,0
 # In 1980 hold 80.00%. Main / f8cc88b / law $24503 each and 58.02 / 59 / 59%.
-3,1980,0,1,35,50000,12500,2
+3,1980,0,1,35,50000,12500,2,0,0
 # In 1981 the $200 combined interest and dividend exclusion leaves $62500 AGI and an 80% share. Main / f8cc88b / law $24244.84 each and 57.91 / 58.76 / 58.76%.
-4,1981,0,1,35,50000,12700,2
+4,1981,0,1,35,50000,12700,2,0,0
 # With $62700 after exclusion round 79.7448% to 79.74%. Main / f8cc88b / law $24369.15 / $24369.28 / $24369.28 and 57.91 / 58.77 / 58.77%.
-5,1981,0,1,35,50000,12900,2
+5,1981,0,1,35,50000,12900,2,0,0
+# Option 88 for row 2. 1978 line 3 gives 80.00% and a 58% wage rate.
+6,1978,0,1,35,42560,10640,2,88,1
+# Option 88 for row 3. 1980 line 5 gives 80.00% and a 59% wage rate.
+7,1980,0,1,35,50000,12500,2,88,1
+# Option 88 for row 4. 1981 line 5 gives 80.00% and a 58.76% wage rate.
+8,1981,0,1,35,50000,12700,2,88,1
+# Option 88 for row 5. 1981 line 5 gives 79.74% and a 58.77% wage rate.
+9,1981,0,1,35,50000,12900,2,88,1

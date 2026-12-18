@@ -1070,14 +1070,15 @@ def check_maximum_tax(exe):
 
 def check_maximum_tax_limits(exe):
     header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,"
-              "dividends,ltcg,mortgage,childcare,gssi,idtl\n")
+              "dividends,ltcg,mortgage,childcare,gssi,idtl,opt1,opt1v\n")
     cases = []
 
     def add(year, wages, tax, *, status=1, age=40, deps=0, interest=0, dividends=0,
-            gain=0, mortgage=0, care=0, ss=0, **checks):
+            gain=0, mortgage=0, care=0, ss=0, exact=False, **checks):
         spouse = age if status == 2 else 0
+        options = "88,1" if exact else "0,0"
         row = (f"{len(cases)+1},{year},0,{status},{age},{spouse},{deps},{4 if care else 0},"
-               f"{wages},{interest},{dividends},{gain},{mortgage},{care},{ss},2\n")
+               f"{wages},{interest},{dividends},{gain},{mortgage},{care},{ss},2,{options}\n")
         cases.append((row, dict(fiitax=tax, **checks)))
 
     # Form 4625 line 17. Apply the elderly and care credits to tax
@@ -1126,8 +1127,16 @@ def check_maximum_tax_limits(exe):
         (0,    120450.45, 101184.00),
         (.01,  120455.24, 101188.12),
     ):
-        add(1978, 194868, first, interest=29394+delta, gain=39345, frate=53.76)
-        add(1978, 174105, second, dividends=16953+delta, gain=38900, frate=53.14)
+        add(1978, 194868, first, interest=29394+delta, gain=39345, frate=53.76, exact=True)
+        add(1978, 174105, second, dividends=16953+delta, gain=38900, frate=53.14, exact=True)
+        # Default mode keeps the actual share on both wage passes.
+        for wages, agi, gain, income in (
+            (194868, 240000+delta, 39345, dict(interest=29394+delta)),
+            (174105, 206518+delta, 38900, dict(dividends=16953+delta)),
+        ):
+            personal = (agi - 750) * wages / agi
+            tax = 13290 + .5 * (personal - 40200) + .7 * (agi - 750 - personal)
+            add(1978, wages, round(tax - .03 * gain - 180, 2), gain=gain, frate=50.01, **income)
 
     # 1979-81 Form 4726 line 5. Keep AGI at $200k on both sides
     # of 95.005%. Line 9 = $81,296.75 * rounded share - $3.25.
@@ -1135,14 +1144,17 @@ def check_maximum_tax_limits(exe):
         for wages, share in ((190009.99, .95), (190010, .9501),
                              (190010.01, .9501), (190012, .9501)):
             interest = round(200000 - wages + (200 if year == 1981 else 0), 2)
-            personal = 81296.75 * share - 3.25
-            schedule = 13392 + .63 * (81296.75 - personal)
-            tax = .5 * (personal - 41500) + schedule * (.9875 if year == 1981 else 1)
-            add(year, wages, round(tax, 2), interest=interest, mortgage=120003.25)
+            for exact, ratio in ((False, wages / 200000), (True, share)):
+                personal = 81296.75 * ratio - 3.25
+                schedule = 13392 + .63 * (81296.75 - personal)
+                tax = .5 * (personal - 41500) + schedule * (.9875 if year == 1981 else 1)
+                add(year, wages, round(tax, 2), interest=interest, mortgage=120003.25, exact=exact)
 
     # Form 4726 lines 13-15. The 47.37% share gives $89,529.30
     # on line 9. Keep both schedule taxes unrounded ($106,660.726).
-    add(1979, 90000, 106660.73, gain=250000)
+    add(1979, 90000, 106660.73, gain=250000, exact=True)
+    # At 9/19 instead of .4737, line 9 falls to $89,526.3158.
+    add(1979, 90000, 106661.26, gain=250000)
 
     # 1981 Form 4726 lines 12-20 give a marginal rate of
     # .5*1.6 + .9875*(.64 - .59*1.6).

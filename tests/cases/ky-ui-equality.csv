@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ui,pui,sui,idtl,mtr,opt1,opt1v
 # 7. Total equals the sum in cents. Tax $3,192.20 and rate 5.80%.
 # 8. Omitting the redundant total gives the same result.
 # 9. Another $100 of primary benefits adds $5.80. Tax $3,198.
-# 10. $100 of unassigned UI stays shared. Tax $3,196.10 and rate 3.90%.
+# 10. With sui, the extra $100 goes to the primary. Tax $3,198, rate 5.80%.
 7,2012,18,2,40,40,52290,2900,10000.04,8000.03,2000.01,2,82,52,.01,51,3
 8,2012,18,2,40,40,52290,2900,0,8000.03,2000.01,2,82,52,.01,51,3
 9,2012,18,2,40,40,52290,2900,10100.04,8100.03,2000.01,2,82,52,.01,51,3

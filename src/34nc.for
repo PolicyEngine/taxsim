@@ -136,7 +136,7 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
       exss=c(2)-c(79)
       tol=0d0
       if(law.ge.2016) then
-         call kyncagi(d,c,fedagi,exss,scale)
+         call kyncagi(d,c,fedagi,exss,scale,ui)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
       agi=fedagi
@@ -392,7 +392,7 @@ c not to exceed a total of $100,000.
      &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
-           agi = agi + d(82) - c(78)                                    
+           agi = agi + d(82) - ui
            if(c(26).lt.1.d0) agi = agi + min(300.d0,d(58))              
         endif                                                                   
         if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
@@ -633,7 +633,7 @@ c "income tax rate of" in D-401 instructions
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
-      call kyncagi(d,c,fedagi,exss,scale)
+      call kyncagi(d,c,fedagi,exss,scale,ui)
       tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       agi=exss-d(22)
       ch = min(int(d(8)),2)                                                                    
@@ -693,47 +693,85 @@ c Keep its ordinary interpolation and option 88 everywhere.
       childnc=tablki(table,n,y,d)
       end
 
-      subroutine kyncagi(d,c,fedagi,exss,scale)
+      subroutine kyncagi(d,c,fedagi,exss,scale,ui)
 c Federal AGI with and without taxable Social Security for the
 c KY and NC income tests. Leave the federal return untouched.
       implicit double precision (a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),v(255)
+      double precision income,loss
+      integer year
+      year=int(d(101))
       v=d
       i49=int(extnd(49))
       if(i49.gt.0) v(i49)=0d0
+c law79 floors the taxable dividend (including 1981 interest)
+c at zero after the exclusion. The change on removing TAXSIM's
+c dividend is exactly the smaller of c(4) and the added amount.
       extra=0d0
       if(c(4).ne.0d0) extra=.001d0
+      if(year.le.1986) extra=min(extra,c(4))
+      ui=c(78)
+      gain=c(6)
       fedagi=c(2)-extra
       exss=fedagi-c(79)
+c law79 retains income before adjustments, gains, UI and benefits
+c in c(65). Removing the dividend can also reduce the loss allowed
+c against that income and the taxable part of unemployment.
+      if(year.le.1986) then
+         income=c(65)-extra
+         gain=max(gain,-max(0d0,income))
+         exss=income-c(17)+gain
+         if(year.ge.1979.and.extra.ne.0d0.and.ui.gt.0d0) then
+            base=20000d0
+            if(d(2).eq.2d0) base=25000d0
+            if(year.ge.1982) then
+               base=12000d0
+               if(d(2).eq.2d0) base=18000d0
+            endif
+            if(d(2).eq.6d0) base=0d0
+            ui=min(v(82),.5d0*max(0d0,v(82)+exss-base))
+         endif
+         exss=exss+ui
+         fedagi=exss+c(79)
+      endif
 c In 2020 the federal worksheet precedes the cash deduction
 c for standard filers and uses gross UI even under ARPA.
       gift=0d0
-      if(d(101).eq.2020.and.c(26).eq.0d0)
+      if(year.eq.2020.and.c(26).eq.0d0)
      & gift=min(v(58),300d0/d(3))
 c c(2) includes benefits. When they are large, subtracting
 c c(79) can lose the cents needed for Kentucky's income test.
 c No federal slot retains AGI before benefits. Use the allowed
 c gains, Schedule E, UI and adjustments from this federal pass.
-      if(c(79).gt.0d0.and.d(101).ge.1987) then
+      if(c(79).gt.0d0.and.year.ge.1987) then
          business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
-         if(d(101).ge.2021) business=business+c(226)
+         if(year.ge.2021) business=business+c(226)
          exss=v(11)+(c(4)-extra)+v(14)+v(20)+v(22)+v(23)+v(72)
-     &       +c(6)+v(21)+v(24)+v(19)+v(224)+business+c(78)
+     &       +gain+v(21)+v(24)+v(19)+v(224)+business+ui
      &       -c(17)-gift
       endif
 c law87 can take the separate filer's benefits directly instead.
       if(extra.ne.0d0.and.c(79).gt.0d0.and..not.
-     &   (extnd(86).gt.0d0.and.d(3).eq.2d0.and.d(101).le.2023)) then
+     &   (extnd(86).gt.0d0.and.d(3).eq.2d0.and.
+     &    year.ge.1987.and.year.le.2023)) then
 c IRC 86. tax01 reuses c(152), so recover provisional income
 c from AGI. Keep the federal base (option 17) and .85 precision.
          provisional=exss+.5d0*c(84)
-         if(d(101).eq.2020)
-     &      provisional=provisional+gift+v(82)-c(78)
-         excess=max(0d0,provisional-c(203))
+         if(year.eq.2020) provisional=provisional+gift+v(82)-ui
+         if(year.le.1986) then
+c In 1984-86 add back the two-earner deduction. law79 keeps
+c the worksheet base local, including option 17's indexation.
+            provisional=provisional+c(32)
+            base=filing(int(d(2)),25000.,32000.,25000.,0.)
+            if(extnd(17).ne.0d0) base=base*xndxa(year)/xndxa(1984)
+         else
+            base=c(203)
+         endif
+         excess=max(0d0,provisional-base)
          ss=.5d0*min(c(84),excess)
-         if(d(101).ge.1994) then
+         if(year.ge.1994) then
             width=filing(int(d(2)),9000.,12000.,9000.,0.)
             ss=min(.85*c(84),min(ss,.5d0*width)
      &         +.85*max(0d0,excess-width))
@@ -744,31 +782,47 @@ c from AGI. Keep the federal base (option 17) and .85 precision.
 c Absolute AGI terms before netting, excluding taxable benefits.
 c nlaw masks one slot after computing payroll. Masking a component
 c does not clear an already combined d(11) or d(17).
-      scale=abs(c(4)-extra)+abs(v(14))+abs(v(20))+abs(v(72))
+      scale=abs(c(4)-extra)+abs(v(20))+abs(v(72))
      &     +abs(v(21))+abs(v(22))+abs(v(23))+abs(v(24))
-     &     +abs(v(19))+abs(v(224))+abs(c(78))+abs(c(17))+gift
+     &     +abs(v(19))+abs(v(224))+abs(ui)+abs(c(17))+gift
+      if(year.ne.1981) scale=scale+abs(v(14))
       if(i49.ne.11) scale=scale+abs(d(85))+abs(d(86))
-c When the capital loss limit binds, only the allowed loss
-c enters income. Otherwise count both sides of a net gain/loss.
-      if(c(5).lt.c(6)) then
-         scale=scale+abs(c(6))
+c Test the loss after law79's long-term fraction, before the
+c dollar and income limits. A fraction alone leaves both sides
+c of an offsetting pair in the calculation.
+      loss=c(5)
+      if(year.le.1986) then
+         if(loss.lt.0d0.and.v(70).lt.0d0)
+     &      loss=loss-.5d0*max(loss,v(70))
+         fraction=.4d0
+         if(year.eq.1977) fraction=.5d0
+         scale=scale+fraction*abs(v(18))
+      endif
+      if(loss.lt.gain.or.(year.le.1986.and.
+     &   v(68)*v(70).ge.0d0)) then
+         scale=scale+abs(gain)
       else
-         scale=scale+abs(v(68))+abs(v(70))+abs(v(18))
+         scale=scale+abs(v(68))+abs(v(70))
+         if(year.ge.1997) scale=scale+abs(v(18))
       endif
 c Form 461. law87 adds only the allowed business loss. law24
 c instead adds the components and the disallowed amount back.
-      if(d(101).ge.2021.and.d(101).le.2023.and.c(226).gt.0d0) then
+      if(year.ge.2021.and.year.le.2023.and.c(226).gt.0d0) then
          business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
          scale=scale+abs(business+c(226))
       else
-         scale=scale+abs(v(211))+abs(v(212))
-     &              +abs(v(214))+abs(v(215))
+         schedc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
+         scale=scale+schedc
          if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
-         if(extnd(86).gt.0d0) then
+         if(year.le.1986) then
+c law79 adds Schedule C both in d17 and again in ti. It adds
+c S corporations separately from Schedule E even with option 86.
+            scale=scale+schedc+abs(c(8))+abs(v(213))
+         else if(extnd(86).gt.0d0) then
             scale=scale+abs(c(8))
          else
             scale=scale+abs(v(79))+abs(v(213))
          endif
-         if(d(101).ge.2024) scale=scale+abs(c(226))
+         if(year.ge.2024) scale=scale+abs(c(226))
       endif
       end

@@ -3,7 +3,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,idtl,opt1,opt1v,opt2,
 # 4. Wages alone give the same AGI and deduction.
 # 7. 2018 head of household at $30,000 after a loss. Tax $742.365.
 # 8. Whole dollars leave the same $2,500 deduction and $742.365 tax.
+# 103-104. Default interpolation gives $1,571.85 at the same
+# incomes as 3-4. Law and option 88 give $1,596.80, capped 999% rate.
+# The Schedule E losses in rows 7-8 are assumed currently allowable.
 3,2022,34,2,40,40,1,16,560000,-500000,2,88,1,51,3,0
 4,2022,34,2,40,40,1,16,60000,0,2,88,1,51,3,0
 7,2018,34,1,40,0,1,8,273645.59,0,2,0,0,0,0,-243645.59
 8,2018,34,1,40,0,1,8,273645,0,2,0,0,0,0,-243645
+103,2022,34,2,40,40,1,16,560000,-500000,2,0,0,51,3,0
+104,2022,34,2,40,40,1,16,60000,0,2,0,0,51,3,0

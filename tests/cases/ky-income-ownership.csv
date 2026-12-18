@@ -2,8 +2,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,pui,nonprop,otherprop
 # 2012 Form 740 and Schedule M. CSV gives a household pension.
 # 17-18. Both 55 or older, assume equal shares. Tax $4,192 each.
 # 27-28. Only the spouse is 55 or older. Tax $4,272 and $5,867.62.
-# 29-30. Primary UI and equally shared taxable nonprop or otherprop
-#        give $3,572.30. Sole primary ownership would give $3,825.
+# 29-30. With no sui header, split both UI and ordinary income equally.
+#        Tax $3,508.18. Primary ownership of the ordinary income gives $3,572.30.
 17,2012,18,2,60,65,42290,42290,42489.31,0,0,0,2
 18,2012,18,2,60,65,42290,42290,70000,0,0,0,2
 27,2012,18,2,40,65,42290,42290,42489.31,0,0,0,2

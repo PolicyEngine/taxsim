@@ -10,11 +10,11 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       integer count,sep                                                         
-      common/xcom/x(55)
+      common/uisplitc/uisplit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension dd(255),cc(255)
-      logical in,spl,bycol
+      logical in,spl,bycol,uisplit
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
@@ -167,6 +167,7 @@ c      if(law.ge.2013)
 c     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                    
 c     AGI                                                                       
       fagi=c(2)
+      ui=c(78)
       dd=d
       if(in(law,2004,2013)) then
 c nlaw restores option 49's input. Keep the federal pension in
@@ -179,7 +180,18 @@ c both Schedule M and splitagi (no separate c slot for pensions).
          endif
 c Kentucky excludes taxable benefits. The family-size test also
 c needs federal AGI before that subtraction (see 34nc.for).
-         call kyncagi(d,c,fagi,exss,scale)
+         call kyncagi(d,c,fagi,exss,scale,ui)
+c With no sui header splitagi halves gross UI. law87 sees a
+c zero spouse amount instead. Use both recipients' exclusions
+c in the KY copy when the federal 2020 exclusion applies.
+         if(mst.eq.2.and..not.uisplit.and.d(101).eq.2020
+     &      .and.ui.lt.dd(82)) then
+            shared=2d0*max(0d0,dd(82)/2d0-10200d0)
+            exss=exss+(shared-ui)
+            fagi=fagi+(shared-ui)
+            scale=scale-ui+shared
+            ui=shared
+         endif
       endif
 c ky agi becomes more like fed agi in 1990                                      
 c self-employed health ins deduction is an addition to federal agi              
@@ -193,7 +205,7 @@ c self-employed health ins deduction is an addition to federal agi
          agi=fagi+addit-subtra
       endif
 c 2009 KY has not adopted federal $2400 for unemployment                        
-      if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + dd(82)
+      if(law.eq.2009.or.law.eq.2020) agi=agi-ui+dd(82)
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984.and..not.in(law,2004,2013)) agi=agi-c(79)
@@ -272,41 +284,38 @@ c Taxable Income
       spl=mst.eq.2.and.agi.gt.0d0
       if(spl) then
          deds=max(ded(law),.5d0*xitded)
-         if(bycol) then
-c Option 79 moves the state year only. Apply the federal
-c exclusion to the spouse as well as using taxable UI in total.
-c Kentucky's 2009 Schedule M restores gross benefits instead.
-            ui=c(78)
-            uiexcl=0d0
-            if(law.eq.2009) then
-               ui=dd(82)
-            else if(int(d(101)).eq.2009.and.extnd(44).eq.0d0) then
-               uiexcl=2400d0
-            else if(int(d(101)).eq.2020.and.ui.lt.dd(82)) then
-               uiexcl=10200d0
+         uishift=0d0
+c Kentucky 2009 restores gross UI. Otherwise give splitagi
+c the taxable total and the spouse's own taxable amount.
+         if(bycol.and.law.ne.2009) then
+            if(d(101).le.1986) then
+c The historical worksheet taxes part of household UI. Assign
+c that part to the primary first, up to their gross share.
+c Without sui, splitagi gives each half of the taxable amount.
+               if(uisplit) then
+                  dd(180)=max(0d0,ui-(dd(82)-dd(180)))
+               else
+                  uishift=min(dd(82)/2d0,ui)-ui/2d0
+               endif
+            else
+c With sui the primary receives the balance, including any
+c excess in the federal 2009 household total (issue 479).
+               uiexcl=0d0
+               if(d(101).eq.2009.and.extnd(44).eq.0d0)
+     &            uiexcl=2400d0
+               if(d(101).eq.2020.and.ui.lt.dd(82))
+     &            uiexcl=10200d0
+               dd(180)=min(ui,max(0d0,dd(180)-uiexcl))
             endif
-            spouseui=min(ui,max(0d0,dd(180)-uiexcl))
-c Test the CSV amounts on both passes. With no unassigned UI
-c the entire marginal change in d(82) belongs to the primary.
-            uitol=64d0*epsilon(1d0)*
-     &            (abs(x(21))+abs(x(35))+abs(x(36)))
-            if(x(21)-(x(35)+x(36)).gt.uitol)
-     &         ui=min(ui,max(0d0,x(35)-uiexcl)+spouseui)
-            uishift=ui/2d0-spouseui
-c Let splitagi share UI regardless of the presence of a sui
-c header, then move the known benefits to their owners.
-            dd(82)=0d0
-            dd(180)=0d0
+            dd(82)=ui
          endif
 c Schedule M has already removed taxable benefits. Do not
 c add them to pensions and subtract them again in each column.
          cc=c
          if(bycol) cc(79)=0d0
          call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
-         if(bycol) then
-            agih=agih+uishift
-            agiw=agiw-uishift
-         endif
+         agih=agih+uishift
+         agiw=agiw-uishift
          taxinh=max(0d0,agih-deds)
          taxinw=max(0d0,agiw-deds)
          taxinb=taxinh+taxinw

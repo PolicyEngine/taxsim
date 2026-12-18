@@ -106,207 +106,6 @@ c taxbc add lines 3,4,9
       return 
       end
 
-      double precision function ny21round(amount,scale)
-c Round a half-unit tie away from zero. The error bound uses
-c the inputs before cancellation, in the same units (dollars
-c or cents) as the amount being rounded.
-      implicit none
-      double precision amount,scale,tie
-      tie=aint(abs(amount))+.5d0
-      if(abs(abs(amount)-tie).le.64d0*epsilon(1d0)*scale) then
-         ny21round=anint(sign(tie,amount))
-      else
-         ny21round=anint(amount)
-      endif
-      end
-
-      subroutine ny21eiclines(d,c,extnd,earned,fagi)
-c IT-201-I (2021), p. 3 and IT-215-I, pp. 2-3. Round each form
-c line to whole dollars before adding the lines for each lookup.
-      implicit none
-      double precision d(255),c(255),dd(255),extnd(0:100)
-      double precision x(55),step(0:99),fdiff,line(18),scale(18)
-      double precision ssmax,base,net,room,tax,seded,profit(3,2)
-      double precision filing,width,excess,gross,earned,fagi
-      double precision ny21round,pscale,dedscale,adjust,losslim
-      double precision escale,rent,bus,bscale,other,oscale
-      double precision gains(2),prop(4)
-      integer i49,k,mtr
-      common/xcom/x
-      common/mtrstep/fdiff,mtr
-
-c Net original components first, then add the actual trial step.
-c Never recover the step by subtracting two large amounts.
-      step=0d0
-      step(mtr)=fdiff
-      i49=int(extnd(49))
-      profit(:,1)=[x(53),d(211),d(212)]
-      profit(:,2)=[x(54),d(214),d(215)]
-
-c Schedule SE lines 4a, 4c and 9-13 for each spouse, before
-c option 49. The business slots already reflect option 89.
-c d(85:86) include the payroll split of a combined wage step.
-      base=ssmax(2021)
-      seded=0d0
-      do k=1,2
-         net=sum(profit(:,k))
-         pscale=sum(abs(profit(:,k)))
-         if(k.eq.1) then
-            net=net+step(17)
-            pscale=pscale+abs(step(17))
-         endif
-         if(net.le.0d0) cycle
-         net=ny21round(92.35d0*net,100d0*pscale)
-         if(net.lt.40000d0) cycle
-c Lines 10 and 11 start with rounded cents. Only a binding
-c wage ceiling brings the wage subtraction into line 10.
-         room=100d0*max(0d0,base-max(0d0,d(84+k)))
-         tax=ny21round(.029d0*net,net)
-         if(net.le.room) then
-            tax=tax+ny21round(.124d0*net,net)
-         elseif(room.gt.0d0) then
-            pscale=100d0*(base+max(0d0,d(84+k)))
-            tax=tax+ny21round(.124d0*room,pscale)
-         endif
-         seded=seded+ny21round(tax/2d0,tax)
-      enddo
-      seded=seded/100d0
-      dedscale=abs(seded)
-
-c nlaw restores excluded inputs. Omit them from the worksheet,
-c keeping the payroll deduction. Take dividends directly from x
-c before taxsim adds its mill, including for combined income.
-      dd=d
-      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
-      line=0d0
-      scale=0d0
-c Option 49 can exclude total wages (11). Omitting a payroll
-c slot (85 or 86) does not remove wages already in the total.
-      if(i49.ne.11) then
-         line(1)=x(11)+x(12)+step(11)+step(85)+step(86)
-         scale(1)=sum(abs(x(11:12)))+sum(abs(step([11,85,86])))
-      endif
-      line(2)=dd(14)
-      if(i49.ne.14) scale(2)=abs(x(14))+abs(step(14))
-      if(i49.ne.12) then
-         line(3)=x(13)+step(12)
-         scale(3)=abs(x(13))+abs(step(12))
-      endif
-      line(4)=dd(22)
-      scale(4)=abs(dd(22))
-      line(5)=dd(21)+dd(23)
-      scale(5)=abs(dd(23))
-      if(i49.ne.21) scale(5)=scale(5)+abs(x(18))+abs(step(21))
-
-      if(i49.eq.17) then
-         profit(1,:)=0d0
-         step(17)=0d0
-      endif
-      profit(2:3,1)=dd(211:212)
-      profit(2:3,2)=dd(214:215)
-      line(6)=sum(profit)+step(17)
-      scale(6)=sum(abs(profit))+abs(step(17))
-
-c Schedule D lines 16 and 21. Only the allowed loss reaches AGI.
-      gains=x(15:16)
-      if(i49.eq.68) gains(1)=0d0
-      if(i49.eq.70) gains(2)=0d0
-      if(i49.eq.68.or.i49.eq.70) step(i49)=0d0
-      line(7)=sum(gains)+step(68)+step(70)+dd(18)
-      scale(7)=sum(abs(gains))+abs(step(68))+abs(step(70))
-     &        +abs(dd(18))
-      losslim=filing(int(d(2)),3000.,3000.,3000.,1500.)
-      if(line(7).le.-losslim) then
-         line(7)=-losslim
-         scale(7)=losslim
-      endif
-      line(8)=dd(19)
-      scale(8)=abs(dd(19))
-      line(10)=dd(20)+dd(72)
-      scale(10)=abs(dd(72))
-      if(i49.ne.20) scale(10)=scale(10)+abs(x(19))+abs(step(20))
-
-c Schedule E. Option 89 includes both professional amounts in
-c otherprop before exclusions. Keep law87's option 86 override
-c and rental loss limit for a negative rent trial.
-      prop=[x(17),0d0,0d0,dd(213)]
-      if(extnd(89).gt.0d0) prop(2:3)=[x(3),x(23)]
-      if(i49.eq.79) then
-         prop(1:3)=0d0
-         step(79)=0d0
-      endif
-      line(11)=sum(prop)+sum(dd(74:78))+step(79)
-      escale=sum(abs(prop))+sum(abs(dd(74:78)))+abs(step(79))
-      if(extnd(86).gt.0d0) then
-         line(11)=c(8)
-         escale=abs(c(8))
-      else
-         line(11)=line(11)+max(0d0,dd(73))
-         escale=escale+max(0d0,dd(73))
-      endif
-c law87 adds any allowed rental loss after Form 461.
-      rent=min(0d0,c(151))
-      line(11)=line(11)+rent
-      scale(11)=escale+abs(rent)
-
-c Keep federal UI, excess business loss and other adjustments.
-c Replace only the combined payroll deduction.
-      line(14)=c(78)
-      if(i49.ne.82) scale(14)=max(x(21),x(35)+x(36))+abs(step(82))
-      other=dd(24)+dd(224)
-      oscale=abs(dd(24))+abs(dd(224))
-      line(16)=other+c(226)
-      scale(16)=oscale
-      bus=line(6)+line(11)
-      bscale=scale(6)+scale(11)
-      if(c(226).gt.0d0) then
-c Form 461 lines 14-16. Gross components feed the add-back,
-c but only the allowed loss and later rent reach section 86.
-         losslim=262000d0*dd(7)
-         scale(16)=oscale+scale(6)+escale+losslim
-         bus=-losslim+rent
-         bscale=losslim+abs(rent)
-      endif
-      adjust=c(17)-.5d0*c(175)
-      line(18)=adjust+seded
-      scale(18)=abs(adjust)+dedscale
-
-c IRC 86. Use unrounded lines and law87's exclusion (option 17).
-c Keep half of gross benefits through both tiers.
-      gross=c(84)
-      if(gross.gt.0d0) then
-         excess=max(0d0,sum(line(1:5))+sum(line(7:10))+bus
-     &          +line(14)+other-line(18)
-     &          +.5d0*gross-c(203))
-         width=filing(int(dd(2)),9000.,12000.,9000.,0.)
-         line(15)=min(.85d0*gross,.5d0*min(gross,width,excess)
-     &            +.85d0*max(0d0,excess-width))
-c Either gross-benefit cap can make the income inputs inactive.
-         if(excess.gt.0d0) then
-            scale(15)=abs(x(20))+abs(step(91))
-            if(line(15).lt..85d0*gross.and.
-     &         (excess.gt.width.or.excess.lt.gross)) then
-               scale(15)=scale(15)+sum(scale(1:5))+sum(scale(7:10))
-     &            +bscale+scale(14)+oscale+scale(18)+abs(c(203))
-               if(excess.gt.width) scale(15)=scale(15)+width
-            endif
-         endif
-      endif
-
-c IT-215 lines 6 and 8. Exclude alimony from earnings. Only
-c benefits, excess losses and adjustments go through cents.
-      earned=ny21round(line(6)-seded,scale(6)+dedscale)
-      do k=1,18
-         if(k.eq.15.or.k.eq.16.or.k.eq.18) then
-            line(k)=ny21round(100d0*line(k),100d0*scale(k))/100d0
-            scale(k)=abs(line(k))
-         endif
-         line(k)=ny21round(line(k),scale(k))
-      enddo
-      earned=line(1)+earned
-      fagi=sum(line(1:16))-line(18)
-      end
-
       subroutine nytax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -366,7 +165,7 @@ c     bracket rates
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
       logical in,hhsep86,childless21
-      double precision nyearn,nyagi,ny21round
+      double precision modagi
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1483,9 +1282,6 @@ c CREDITS
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
       hhsep86=.false.
-      childless21=.false.
-      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
-      if(childless21) call ny21eiclines(d,c,extnd,nyearn,nyagi)
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
@@ -1519,19 +1315,10 @@ c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
               hcred=(max(0.d0,30.d0-ex/500.d0)*c(68)/sep)
             endif
          else if(law.ge.2017) then
-c IT-201 line 40 also offsets IT-215. Use the same filed FAGI
-c and inclusive table band for both credits, even at zero EIC.
-            if(childless21) then
-              fedagi=nyagi
-              ih=merge(1,2,mst.eq.1)
-              ib=1+count(fedagi.gt.hhca(1,1:8,ih))
-              hcred=hhca(2,ib,ih)
-            elseif(mst.eq.1) then
+            if(mst.eq.1) then
               hcred=tablki(hhca(1,1,1),9,c(2),d)
             else
               hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
-            endif
-            if(mst.ne.1) then
               numex=int(d(7)+d(8))-1
 c IT-201 household credit table 2: each extra person adds $15 up to
 c $20,000, $10 up to $25,000 and $5 up to $32,000 ("but not over")
@@ -1716,26 +1503,50 @@ c New York State earned income credit - refundable
       if(law.ge.2020) then                                                      
         earny = c(37)
         call eiccr(d,law,agieic,earny,eitc,rtbs)
-c NY Tax Law 606(d), 607(a): IT-215-I (2021), line 10 worksheet.
-c Keep eiccr's eligibility checks (including separate returns).
-c Without an EIC child use the pre-ARP age test and the indexed
-c 2021 amounts in Rev. Proc. 2020-45 sec. 3.07. Reproduce the two
-c IT-215-I lookups (pp. 5-7) at $50 band midpoints. Use earnings
-c for phase-in and the higher of earnings and NY recomputed FAGI
-c for phase-out. Round the table credit before NY's 30% share.
+c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
+c eligibility checks, but use the pre-ARP age rule and indexed
+c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
+c As in eiccr, use federal MAGI and the published maximum in
+c both modes. The phase-in at $7,100 would otherwise pay $543.15.
+        childless21=law.eq.2021.and.sep.eq.1.and.numlt(19,d).eq.0
         if(childless21.and.eitc.gt.0d0) then
           call eicage(2020,d,eicf)
+          modagi=eicmagi(d,law)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
-          earny=nyearn
-          agieic=nyagi
-          earnmid=50d0*aint(earny/50d0)+25d0
-          highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
-          eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))
-          tabcr=.0765d0*max(0d0,eicbase)
-          eitc=eicf*ny21round(tabcr,tabcr)
-          if(earny.lt.1d0) eitc=0d0
-        endif                                                                   
+          excess=max(0d0,max(earny,modagi)-eicstart)
+          eitc=eicf*max(0d0,min(.0765d0*earny,
+     &                          543d0-.0765d0*excess))
+c IT-215-I starts at $1. Allow for cancellation only in this
+c test, leaving c(37) and the credit continuous. Count only the
+c terms in federal earnings after option 49.
+          if(earny.lt.1d0) then
+            i49=int(extnd(49))
+            eicscale=0d0
+c Each trial wage includes its own share of the marginal step.
+            if(i49.ne.11) eicscale=eicscale+abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+            if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+            if(i49.ne.21) eicscale=eicscale+abs(x(18))
+     &        +abs(d(21)-x(18))
+c Option 79 can shift the state year. Unlike law79, law87 and
+c law24 include business and professional income and deduct
+c the federal SE adjustment (computed separately in 2011-12).
+            if(d(101).ge.1987) then
+              if(i49.ne.211) eicscale=eicscale+abs(d(211))
+              if(i49.ne.212) eicscale=eicscale+abs(d(212))
+              if(i49.ne.214) eicscale=eicscale+abs(d(214))
+              if(i49.ne.215) eicscale=eicscale+abs(d(215))
+              if(in(int(d(101)),2011,2012)) then
+                eicscale=eicscale+abs(c(214))
+              else
+                eicscale=eicscale+.5d0*abs(c(175))
+              endif
+            endif
+            if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
+          endif
+        endif
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
      &         max(0d0,c(6))+max(0d0,c(8))

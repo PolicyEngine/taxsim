@@ -1,9 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,pbusinc,pprofinc,sbusinc,sprofinc,otherprop,scorp,mortgage,idtl
-# 1 Six business amounts total $1.50 and file as $2. Joint FAGI $21,900 gives $0.
-# 2 The same tie with offsetting businesses and Schedule E amounts also gives $0.
-# 3 The business total is just below $1.50. Joint FAGI $21,899 gives $0.90.
-# 4 Schedule E nets to $1.50. Its own line rounds up and the credit is $0.
-1,2021,33,2,30,30,21898,1.61,5.78,-4.68,18.79,-14.13,-5.87,0,0,40000,2
-2,2021,33,2,30,30,21898,2.41,.80,-4194315.57,4194315.34,-15.80,14.32,4194304,-4194304,40000,2
-3,2021,33,2,30,30,21898,2.41,.80,-4194315.57,4194315.3399,-15.80,14.32,4194304,-4194304,40000,2
-4,2021,33,2,30,30,21898,0,0,0,0,0,0,4194304.003,-4194302.503,40000,2

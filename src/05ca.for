@@ -273,14 +273,16 @@ c
         stded=1000.*txp                                                         
       else                                                                      
         stded=1000.*aif(law)*txp
-        if(law.ge.1988.and.d(105).gt.0.)                                     
-     &    stded = min(stded, max(c(37),500.                                
+        if(d(105).gt.0d0.and.law.ge.2015) then
+          stded = cadepstd(d,c,law,1000d0*aif(law))
+        else if(law.ge.1988.and.d(105).gt.0d0) then
+          stded = min(stded, max(c(37),500.
      & +xif(law.ge.1991,50.0d0)+xif(law.ge.1992,50.0d0)                         
      & +xif(law.ge.1995,50.0d0)+xif(law.ge.1998,50.0d0)                         
      & +xif(law.ge.2001,50.0d0)+xif(law.ge.2004,50.0d0)                         
      & +xif(law.ge.2006,50.0d0)+xif(law.ge.2008,50.0d0)                         
-     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)                         
-     & +xif(law.ge.2015,50.0d0)+xif(law.ge.2019,50.0d0)))                       
+     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)))
+        endif
       endif         
       if(law.le.1986) then                                                      
 c AGI                                                                           
@@ -1008,6 +1010,22 @@ c alt_po_pc        - 2nd phaseout ratio
       end
 
        
+c Form 540, line 18, California Standard Deduction Worksheet
+c for Dependents. The cap is the single amount even when the
+c filer cannot claim a personal exemption (lines 6 and 7).
+      double precision function cadepstd(d,c,law,single)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255),flooramt(2015:2025),extra(2015:2025)
+      data flooramt/4*1050d0,3*1100d0,1150d0,1250d0,1300d0,1350d0/
+      data extra/7*350d0,2*400d0,2*450d0/
+c Federal dependent worksheet: wages plus net business earnings
+c less deductible SE tax. Exclude nonprop before the zero floor
+c in c(37) so it cannot offset wages or count as earnings.
+      earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-.5d0*c(175)
+      cadepstd = min(single,max(flooramt(law),earned+extra(law)))
+      return
+      end
+
       subroutine catax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -1197,9 +1215,7 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      if(d(105).gt.0.) then                     
-         stded = min(stded, max(c(37),800.))                                
-      endif         
+      if(d(105).gt.0d0) stded = cadepstd(d,c,law,1000d0*aif(law))
       reduce = 0.d0                                                           
       agi = c(2)                                                         
       addit = 0.d0                                                            

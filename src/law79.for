@@ -199,14 +199,29 @@ c
          eicagi = eicagi+min(.5d0*max(d(82)+eicagi-uxemp,0.d0),
      &                      d(82))
       endif
+c Dollar scale of federal AGI, shared with the state cutoffs.
+c nlaw starts c(166) with the components of retained totals.
+c Use effective amounts after option 49 for the other inputs.
+      c166 = c166+abs(div)+abs(d(14))+abs(d(68))+abs(d(70))
+     &   +sum(abs(d(18:24)))+abs(disab)+abs(ira)+abs(keogh)
+     &   +abs(d(26))+abs(d(27))+abs(d(30))+abs(d(62))
+     &   +sum(abs(d(72:78)))+sum(abs(d(213:215)))+abs(d(224))
+      if (ispuf.and.lawyr.eq.1979) c166=c166+abs(d(13))
+      if (extnd(89).le.0.d0.or.int(extnd(49)).eq.79)
+     &   c166=c166+abs(d(79))+abs(d(211))+abs(d(212))
+      if (lawyr.ge.1979) c166=c166+abs(d(82))
+      if (lawyr.ge.1984) c166=c166+abs(ssa)
+      if (int(extnd(49)).eq.11) c166=c166+abs(twoded)
 c Itemized deductions                                                           
       agix = max(0.0d0,agi)                                                     
 c Medical                                                                       
-      drugs = d(48)-.01*agix                                                 
+c Schedule A medical floors. Single precision can move a tie
+c in the Form 6251 preference even with whole-dollar expenses.
+      drugs = d(48)-.01d0*agix
       if (drugs.lt.0.) drugs = 0.                                               
       hins = .5*d(47)                                                        
       if (hins.gt.150.) hins = 150.                                             
-      if (lawyr.le.1982) edical = drugs+d(47)-hins+d(49)-.03*agix         
+      if (lawyr.le.1982) edical = drugs+d(47)-hins+d(49)-.03d0*agix
       if (lawyr.ge.1983) edical = drugs+d(47)+d(49)-.05*agix              
       if (edical.lt.0.) edical = 0.                                             
       if (lawyr.le.1982) edical = edical+hins                                   
@@ -429,6 +444,9 @@ c The full schedule rate for large gains is already in regrat.
       endif                                                                     
 c Section 57.  Only the adjusted itemized deduction depends
 c on itemizing.  Wages and unemployment are not preferences.
+c c(169) carries the dollar scale of c(36) for Oregon. Only
+c include deductions when they enter the preference.
+      c169 = 0.d0
       pref = 0.d0
       prfddy = 0.d0
       exded = 0.d0
@@ -438,21 +456,59 @@ c already the total.  CSV returns supply the components instead.
          if (cded.gt.0.) exded = max(0.d0,
      &      min(agi,deduc-edical-casu)-.6d0*agix)
          pref = cgded+exded
-         if (d(81).gt.0.) pref = d(81)
+         c169=abs(d(68))+abs(d(70))+abs(d(18))
+         if (exded.gt.0.d0) then
+            c169=c166
+c Form 4625 caps eligible deductions at AGI.
+            if (deduc-edical-casu.lt.agi)
+     &         c169=c169+abs(edical)+abs(casu)+abs(polcon)
+     &               +abs(char)+sum(abs(d(50:57)))
+     &               +abs(d(63))+abs(d(66))
+         endif
+         if (d(81).gt.0.) then
+            pref = d(81)
+            c169 = pref
+         endif
       else if (lawyr.le.1982) then
 c Form 6251 line 4a excludes taxes, medical and casualty deductions
 c from both amounts.  Line 4b adds capital gains separately.
          if (cded.gt.0.) then
             excl = edical+casu+d(50)+d(51)+d(52)+d(54)+d(55)
-            prfded = max(0.d0,deduc-excl)
-            prfddy = max(0.d0,agi-excl)
+c CSV otheritem pools taxes, medical and miscellaneous expenses.
+c Assume taxes or medical here and interest in mortgage. The CSV
+c has no separate amounts for the other uses of either field.
+            if (.not.ispuf) excl = excl+d(66)
+c Sum the included items directly. Subtracting large excluded
+c taxes from total deductions loses precision even when the
+c reduced AGI has already reached its floor.
+            prfded = d(53)+d(56)+d(57)+d(63)+char
+            if (ispuf) prfded=prfded+d(66)
+            prfded = max(0.d0,prfded)
+c New York adjusts the excluded taxes before applying this floor.
+            c168 = agi-excl
+            prfddy = max(0.d0,c168)
             exded = max(0.d0,prfded-.6d0*prfddy)
          endif
 c Form 4726 line 8 includes adjusted deductions and Form 4625
 c preferences, or the reported maximum-tax total in d(164).
          if (lawyr.le.1981) then
             pref = exded+max(0.d0,d(81))
-            if (d(164).gt.0.) pref = d(164)
+            c169=max(0.d0,d(81))
+            if (exded.gt.0.d0) then
+               c169=c169+abs(d(53))+abs(d(56))+abs(d(57))
+     &              +abs(d(63))+abs(char)
+               if (ispuf) c169=c169+abs(d(66))
+               if (prfddy.gt.0.d0) then
+                  c169=c169+c166+abs(edical)+abs(casu)
+     &                 +abs(d(50))+abs(d(51))+abs(d(52))
+     &                 +abs(d(54))+abs(d(55))
+                  if (.not.ispuf) c169=c169+abs(d(66))
+               endif
+            endif
+            if (d(164).gt.0.) then
+               pref = d(164)
+               c169 = pref
+            endif
          endif
       endif
 c Maximum tax on personal service income
@@ -486,11 +542,7 @@ c hundredths. Preserve sub-cent amounts on the marginal pass.
 c Gains and taxable unemployment can leave fractions of a cent.
 c Test the midpoint in dollars, allowing for cancellation in AGI
 c and service income. Keep both wages and both SE amounts separate.
-            pscale = abs(d(85))+abs(d(86))+abs(d(17)-d(216))
-     &         +abs(d(216))+sum(abs(d(12:14)))+sum(abs(d(18:30)))
-     &         +abs(d(62))+abs(d(68))+abs(d(70))+sum(abs(d(72:79)))
-     &         +abs(d(82))+abs(d(138))+sum(abs(d(211:215)))
-     &         +abs(d(224))
+            pscale = c166+abs(d(138))
             ptol = 64.d0*epsilon(1.d0)*pscale
             units = aint(10000.d0*eratio)
             if (units.lt.10000.d0.and.
@@ -875,6 +927,7 @@ c         credm = chcr+candid+elder+d(38)
            prfded = d(116)                                                   
            if(lawyr.eq.1986) prfded = charni+d(116)                          
          endif                                                                  
+         c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
          if(fullcg.lt.0) pref = fullcg-capgn+d(81)+                          
      & (1.-caprat)*max(0.0d0,d(18))                                          

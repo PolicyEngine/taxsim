@@ -10,7 +10,7 @@
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
 c       and the /year/                                                          
       double precision s077(8,11),s177(5,14)                                    
-      double precision m077(9,17),m177(5,21),m277(9,17)                         
+      double precision m077(9,17),m177(5,21),m277(9,25)
       dimension s079(3,10),s179(3,14),chcrd(1984:2022) 
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc                  
       dimension dept77(2,7), dept79(2,9), aif(1979:1985),                       
@@ -22,7 +22,7 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension tabj98(2,3),tabp98(2,3),tabs98(2,3),aif98(1998:1999)            
       dimension tab77(2,15),tab79(2,8)                                          
       dimension tabj86(2,4),tabp86(2,4),tabs86(2,4)                             
-      dimension tab(2,8), tb2(2,26)                                             
+      dimension tab(2,8)
       dimension tab00s(2,5), tab00j(2,5),tab00n(2,5)                            
       dimension tab01s(2,4), tab01j(2,5),tab01n(2,5)                            
       dimension tab05s(2,4), tab05j(2,4)                                        
@@ -224,8 +224,8 @@ c
      &               1.e20,-3000.0d0,-3000.0d0,-3000.0d0,-3000.0d0/             
       data m077/                                                                
      1 5200.0d0, 4000.0d0, 4700.0d0, 6*5200.0d0,                                
-     2 5300.0d0, 3900.0d0, 7*5300.0d0,                                          
-     3 5400.0d0, 2*3600.0d0, 4300.0d0, 5000.0d0, 4*5400.0d0,                    
+     2 5300.0d0, 3900.0d0, 4600.0d0, 6*5300.0d0,
+     3 5400.0d0, 3600.0d0, 4300.0d0, 5000.0d0, 5*5400.0d0,
      4 5500.0d0, 3300.0d0, 4000.0d0, 4700.0d0, 5400.0d0, 4*5500.0d0,            
      5 5600.0d0, 3000.0d0, 3700.0d0, 4400.0d0, 5100.0d0, 4*5600.0d0,            
      6 5700.0d0, 2750.0d0, 3450.0d0, 4150.0d0, 4850.0d0, 5550.0d0,              
@@ -272,20 +272,36 @@ c
      &            8000.0d0, 1300.0d0, 1800.0d0, 2300.0d0, 2800.0d0,             
      &            8677.0d0, 1300.0d0, 1700.0d0, 2100.0d0, 2500.0d0,             
      &            1.e20 ,4*-3000.0d0/                                           
+c Figure 71.02(2)(gq)3.e steps every $100. Keep each intervening
+c row so equality at a breakpoint selects the next $100 band.
        data m277/                                                               
      1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,4*7300.0d0,             
+     & 7400.0d0, 5300.0d0, 5800.0d0, 6300.0d0, 6800.0d0, 7300.0d0,
+     & 7800.0d0, 8300.0d0, 8800.0d0,
      2 7500.0d0, 4950.0d0, 5450.0d0, 5950.0d0, 6450.0d0,  6950.0d0,             
      & 7450.0d0, 7500.0d0, 7500.0d0,                                            
+     & 7600.0d0, 4650.0d0, 5150.0d0, 5650.0d0, 6150.0d0, 6650.0d0,
+     & 7150.0d0, 7650.0d0, 8150.0d0,
      3 7700.0d0, 4450.0d0, 4950.0d0, 5450.0d0, 5950.0d0,  6450.0d0,             
      & 6950.0d0, 7450.0d0, 7700.0d0,                                            
+     & 7800.0d0, 4200.0d0, 4700.0d0, 5200.0d0, 5700.0d0, 6200.0d0,
+     & 6700.0d0, 7200.0d0, 7700.0d0,
      4 7900.0d0, 4050.0d0, 4550.0d0, 5050.0d0, 5550.0d0,  6050.0d0,             
      & 6550.0d0, 7050.0d0, 7550.0d0,                                            
+     & 8000.0d0, 3850.0d0, 4350.0d0, 4850.0d0, 5350.0d0, 5850.0d0,
+     & 6350.0d0, 6850.0d0, 7350.0d0,
      5 8100.0d0, 3650.0d0, 4050.0d0, 4450.0d0, 4850.0d0,  5250.0d0,             
      & 5650.0d0, 6050.0d0, 6450.0d0,                                            
+     & 8200.0d0, 3450.0d0, 3850.0d0, 4250.0d0, 4650.0d0, 5050.0d0,
+     & 5450.0d0, 5850.0d0, 6250.0d0,
      6 8300.0d0, 3300.0d0, 3700.0d0, 4100.0d0, 4500.0d0,  4900.0d0,             
      & 5300.0d0, 5700.0d0, 6100.0d0,                                            
+     & 8400.0d0, 3100.0d0, 3500.0d0, 3900.0d0, 4300.0d0, 4700.0d0,
+     & 5100.0d0, 5500.0d0, 5900.0d0,
      7 8500.0d0, 2950.0d0, 3350.0d0, 3750.0d0, 4150.0d0,  4550.0d0,             
      & 4950.0d0, 5350.0d0, 5750.0d0,                                            
+     & 8600.0d0, 2800.0d0, 3200.0d0, 3600.0d0, 4000.0d0, 4400.0d0,
+     & 4800.0d0, 5200.0d0, 5600.0d0,
      8 8700.0d0, 2600.0d0, 3000.0d0, 3400.0d0, 3800.0d0,  4200.0d0,             
      & 4600.0d0, 5000.0d0, 5400.0d0,                                            
      9 8800.0d0, 2450.0d0, 2850.0d0, 3250.0d0, 3650.0d0,  4050.0d0,             
@@ -296,6 +312,8 @@ c
      & 4150.0d0, 4550.0d0, 4950.0d0,                                            
      2 9100.0d0, 2000.0d0, 2300.0d0, 2600.0d0, 2900.0d0,  3200.0d0,             
      & 3500.0d0, 3800.0d0, 4100.0d0,                                            
+     & 9200.0d0, 1900.0d0, 2200.0d0, 2500.0d0, 2800.0d0, 3100.0d0,
+     & 3400.0d0, 3700.0d0, 4000.0d0,
      3 9300.0d0, 1800.0d0, 2100.0d0, 2400.0d0, 2700.0d0,  3000.0d0,             
      & 3300.0d0, 3600.0d0, 3900.0d0,                                            
      4 9400.0d0, 1700.0d0, 2000.0d0, 2300.0d0, 2600.0d0,  2900.0d0,             
@@ -395,7 +413,6 @@ c    &             150000.,  3750., 200000.,  2500.,   1.e20,     0./
 c     data requ/  9*3200., 14*5200.,                                            
 c    &            9*5200., 7200., 5*7560., 8*8900.,                             
 c    &            9*1000., 500., 11*510.,2*524./                                
-      data tb2/ 52*0.0d0/                                                       
       data alms /9*30000.0d0,6*33750.0d0,3*35750.0d0,40250.0d0,                 
      &11*33750.0d0,54300.0d0,  70300.0d0/                                       
       data almm /9*40000.0d0,6*45000.0d0,3*49000.0d0,58000.0d0,                 
@@ -805,31 +822,61 @@ c  low income allowance only before 1986
       lowinc = 0.                                                               
       nold = int(d(9))                                                       
       idep = int(d(8))+2                                                     
-      if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
-      if(law.ge.1979)depadd=tablki(dept79,9,agi,d)                           
-      if(law.le.1978) then                                                      
+      if(law.le.1978) then
+c WI subtracts UI and can use the capital loss inputs even
+c when option 49 masked them for the federal calculation.
+         wiscale=c(166)+max(0d0,d(82))
+c Only an active loss adjustment uses a federally masked gain.
+c For two losses the adjustment uses just the long-term loss.
+         if(c(5).le.0d0) then
+            if(d(68).ge.0d0) then
+               if(xnet.gt.-2000*txp.and.xnet.lt.0d0)
+     &            wiscale=wiscale+abs(xnet-c(5))
+            else if(c(5).eq.d(68).and.d(70).gt.-2000*txp
+     &              .and.d(70).lt.0d0) then
+               wiscale=wiscale+abs(d(70))
+            endif
+         endif
+         witol=64d0*epsilon(1d0)*wiscale
+         wiagi=agi
+c law79 removed the dividend mill in 1978. For 1977 remove the
+c taxable part and any increase in the WI unemployment amount.
+         if(int(d(103)).eq.1977.and.c(4).gt.0d0) then
+            divmill=min(.001d0,c(4))
+            wiagi=agi-divmill
+            if(d(82).gt.0d0) then
+               ubase=max(0d0,fagiwi-phas-c(79)-d(22))
+               over=max(0d0,ubase-2d0*d(82))
+               wiagi=wiagi-.5d0*min(ubase,max(0d0,divmill-over))
+            endif
+         endif
+c Only dependents beyond the width of a table use depadd.
+         do i=1,5
+            if(abs(wiagi-dept77(1,i)).le.witol) wiagi=dept77(1,i)
+         enddo
+         depadd=tablki(dept77,7,wiagi,d)
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s077,tb2,8,11,agi,idep,depadd)                           
+          lowinc=witab(s077,8,11,wiagi,idep,depadd,law,witol)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s177,tb2,5,14,agi,idep,depadd)                           
+          lowinc=witab(s177,5,14,wiagi,idep,depadd,law,witol)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m077,tb2,9,17,agi,idep,depadd)                           
+          lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m177,tb2,5,21,agi,idep,depadd)                           
+          lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m277,tb2,9,17,agi,idep,depadd)                           
+          lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol)
         endif                                                                   
       else if(law.ge.1979.and.law.le.1985) then                                 
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s079,tb2,3,10,agi,idep,depadd)                           
+          lowinc=witab(s079,3,10,agi,idep,depadd,law,0d0)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s179,tb2,3,14,agi,idep,depadd)                           
+          lowinc=witab(s179,3,14,agi,idep,depadd,law,0d0)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m079,tb2,3,12,agi,idep,depadd)                           
+          lowinc=witab(m079,3,12,agi,idep,depadd,law,0d0)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m179,tb2,3,15,agi,idep,depadd)                           
+          lowinc=witab(m179,3,15,agi,idep,depadd,law,0d0)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m279,tb2,3,19,agi,idep,depadd)                           
+          lowinc=witab(m279,3,19,agi,idep,depadd,law,0d0)
         endif                                                                   
       endif               
       stded=max(stded,lowinc)                                                   
@@ -1361,29 +1408,19 @@ c big notch on earned income at 0.
       return                                                                    
       end                                                                       
 c                                                                               
-      double precision function witab(tab,tab2,m,n,y,ndx,depadd)                
-      implicit double precision(a-h,o-z)                                        
-      dimension tab2(2,n), tab(m,n)                                             
-      do 20 i=1,n                                                               
-         tab2(1,i)=tab(1,i)                                                     
-20    continue                                                                  
-      plus=max(0,ndx-m)                                                         
-      if(ndx.le.m) then                                                         
-          do 22 i=1,n                                                           
-            tab2(2,i)=tab(ndx,i)                                                
-22        continue                                                              
-      elseif(ndx.gt.m) then                                                     
-          do 24 i=1,n                                                           
-              tab2(2,i)=tab(m,i)                                                
-24        continue                                                              
-       endif                    
-       do i=1,n
-       enddo                                                
-       do 30 j=1,n                                                              
-         num=j
-         if(y.le.tab2(1,j)) go to 40                                            
-         witab=0.                                                               
-30     continue                                                                 
-40     witab=tab2(2,num)+(plus*depadd)                                          
+      double precision function witab(tab,m,n,y,ndx,depadd,law,tol)
+      implicit double precision(a-h,o-z)
+      dimension tab(m,n)
+c Wis. Stat. 71.02(2)(gq)3.a-e and 4.a use exclusive upper
+c bounds. The last finite entry in each 1977-78 table is only
+c the switch to the percentage deduction, not a statutory edge.
+      do j=1,n-1
+         if(law.le.1978.and.j.lt.n-1) then
+            if(y-tab(1,j).lt.-tol) exit
+         else
+            if(y.le.tab(1,j)) exit
+         endif
+      enddo
+      witab=tab(min(m,ndx),j)+max(0,ndx-m)*depadd
        return                                                                   
        end                                                                      

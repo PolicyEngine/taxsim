@@ -1214,7 +1214,19 @@ c
         if(agi.gt.0) percen = min(1.d0,psinc/agi)                               
 c     pstinc - Personal Service Taxable income                                  
         pstinc=percen*taxy   
-        pstinc=max(0.0d0,pstinc-max(d(81),c(36)))
+        prefny=max(d(81),c(36))
+c Tax Law 622(b)(5), TSB-M-80(11)I. Restore disallowed income
+c tax to AGI before applying the 60% limit, keeping both bases
+c nonnegative. In 1982 Form 6251 still supplies the adjusted
+c deduction c(35), but there is no Form 4726 total in c(36).
+        if(in(law,1980,1982)) then
+           if(law.eq.1982) prefny=max(0d0,d(81))+c(35)
+           sttax=max(0d0,d(50))
+           if(int(extnd(49)).eq.50) sttax=0d0
+           restored=min(sttax,max(0d0,c(168)+sttax))
+           prefny=max(d(81),prefny-min(c(35),.6d0*restored))
+        endif
+        pstinc=max(0d0,pstinc-prefny)
 c     subtract the 'extra' tax on personal income over a certain level          
         if(law.eq.1978.or.law.eq.1979) then                                     
           call look(max78,pstinc,3,n,save,1.0d00,0.0d0,psrt,d)               
@@ -1284,7 +1296,17 @@ c     household credit: not refundable.
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
-            hcred=(tablki(htab1,5,fedagi,d)
+c Section 606(b) uses exclusive upper bounds. Treat a numerical
+c tie as the exact threshold for the lookup, including $25,000.
+            hhagi=fedagi
+            if(law.le.1981) then
+               hhtol=64d0*epsilon(1d0)*c(166)
+               do i=1,4
+                  if(abs(fedagi-htab1(1,i)).le.hhtol)
+     &               hhagi=htab1(1,i)
+               enddo
+            endif
+            hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
          else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
 c The per-person schedule began in 1986. Federal AGI replaced

@@ -331,6 +331,10 @@ c Social Security Benefits are not taxable in Oregon
                      
 c federal tax deduction                                                         
       fedtax= max(0.0d0,c(52)-d(44)-c(58))              
+c ORS 316.067(1)(b), 316.068(4). Include the Form 4625
+c income tax (IRC 56) before applying the separate or full cap.
+      if (law.le.1978.and.in(int(d(103)),1977,1978))
+     &   fedtax=fedtax+c(63)
       if(ided.eq.-2.and.law.eq.1997) fedtax=max(0.0d0,c(52))               
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
@@ -568,7 +572,10 @@ c For filing jointly, hoh, or qualifying widow with dependent child
       if(law.le.1986) then                                                      
         prefs=c(36)                                                        
         qual=0                                                                  
-        if(prefs.gt.10000.d0/sep) qual=1                                        
+c ORS 316.037(2),(5). Both preference limits are exclusive.
+c A tie has zero excess. Only positive excess can reach look.
+        preftol = 64.d0*epsilon(1.d0)*c(169)
+        if (prefs-10000.d0/sep.gt.preftol) qual=1
 c ORS 316.037(2),(4)(a) uses federal AGI before Oregon adjustments.
 c In 1978-81 law79 already removes TAXSIM's dividend mill.
 c Otherwise remove only the part included in federal AGI.
@@ -597,15 +604,10 @@ c change below its cap, limited to the amount actually taxable.
            endif
            prefagi = prefagi-divmill
         endif
-c Keep both earners and offsetting business inputs in the error
-c bound. The two-earner deduction can leave real sub-cent income.
-        agiscale = abs(d(85))+abs(d(86))+abs(d(17)-d(216))
-     &     +abs(d(216))+sum(abs(d(12:14)))+sum(abs(d(18:30)))
-     &     +abs(d(62))+abs(d(68))+abs(d(70))+sum(abs(d(72:79)))
-     &     +abs(d(82))+abs(d(91))+sum(abs(d(211:215)))+abs(d(224))
-        agitol = 64.d0*epsilon(1.d0)*agiscale
+c law79 retains the magnitudes behind federal AGI in c(166).
+        agitol = 64.d0*epsilon(1.d0)*c(166)
         if (prefagi-20000.d0/sep.ge.-agitol.and.
-     &      prefs.gt.3000.d0/sep) qual=1
+     &      prefs-3000.d0/sep.gt.preftol) qual=1
         if(qual.eq.1)                                                           
      &   call look(tabmin,prefs,6,n,altax,1.d0/sep,0.d0,art,d)
       endif                                                                     

@@ -506,9 +506,10 @@ c Remove the CSV dividend increment from the gift base only.
 c Option 49 can have removed the entire dividend already.
       if(lawyr.ge.2018.and.d(12).ne.0d0)
      &   agix=max(0d0,agi-.001d0)
-c Apply the property ceiling in double precision before the election.
+c Share the elected limits with Alabama. The Pub. 526 block
+c below leaves these double-precision amounts unchanged.
       if(lawyr.eq.2020.or.lawyr.eq.2021)
-     &   asset=min(asset,.3d0*agix)
+     &   call giftelect(agix,cash,asset)
       alim50 = .5*agix                                                          
 c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.

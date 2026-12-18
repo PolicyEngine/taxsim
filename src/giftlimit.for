@@ -1,6 +1,6 @@
 c IRC 170(b)(1)(A), (C) and (G). Pub. 526 Worksheet 2.
 c Ordinary public-charity cash reduces the 50% room for both
-c capital gain property inputs. Elected cash is handled in law87.
+c capital gain property inputs.
       subroutine giftlimit(base,cash,asset,pchar1,pchar2)
       implicit none
       double precision base,cash,asset,pchar1,pchar2,room
@@ -13,4 +13,13 @@ c capital gain property inputs. Elected cash is handled in law87.
       if(asset.gt.room.and.room.lt..3d0*base.and.
      &   cash.le..5d0*base) pchar1=1d0
       asset=min(asset,.3d0*base,room)
+      end
+
+c CARES Act Sec. 2205 and CAA 2021 Div. EE Sec. 213.
+c Elected cash uses the contribution base left after property.
+      subroutine giftelect(base,cash,asset)
+      implicit none
+      double precision base,cash,asset
+      asset=min(.3d0*base,max(0d0,asset))
+      cash=min(max(0d0,cash),base-asset)
       end

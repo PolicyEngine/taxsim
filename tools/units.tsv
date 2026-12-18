@@ -25,6 +25,7 @@ aktax	02ak.for
 aztax	03az.for
 aztax23	03az.for
 aztax77	03az.for
+argift	04ar.for
 artax	04ar.for
 artax21	04ar.for
 atcqif	04ar.for
@@ -257,6 +258,7 @@ filing	filing.for
 bnmls	getline.for
 getline	getline.for
 testgetline	getline.for
+giftelect	giftlimit.for
 giftlimit	giftlimit.for
 im1	im1.for
 in	in.for

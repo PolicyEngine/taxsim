@@ -309,16 +309,7 @@ c Taxable Income
       agix = max(0.d0,agi)
       edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       tmisc = max(0.0d0,d(63)-.02*agix)
-c 2021 AR3 line 16 retains the 60% cash limit.
-      argift=c(23)
-      if(law.eq.2021) then
-         arbase=max(0d0,agi-.001d0)
-         arcash=c(21)
-         arprop=c(22)
-         call giftlimit(arbase,arcash,arprop,pc1,pc2)
-         argift=arcash+arprop
-      endif
-      xitded=edical+d(51)+d(54)+d(56)+argift+tmisc
+      xitded=edical+d(51)+d(54)+d(56)+argift(d,agi,law)+tmisc
       deducj=max(stded,xitded)
       deducc=max(stded,xitded)
       taxinc=max(0d0,agi-deducj)
@@ -464,4 +455,20 @@ c TA and PE get this wrong, spouse is entitled to atcqiw
       endif
       if(int(extnd(30)).eq.104) write(*,ar04)
       return
+      end
+
+c AR3 limits gifts before prorating deductions between spouses.
+c Act 155 of 2017 kept 50%. Act 870 of 2019 adopted the 60%
+c cash limit from 2019, without the federal 2020-21 election.
+      double precision function argift(d,agi,law)
+      implicit none
+      integer law
+      double precision d(255),agi,base,cash,asset,pc1,pc2
+      base=max(0d0,agi)
+      if(d(12).ne.0d0) base=max(0d0,agi-.001d0)
+      cash=d(58)
+      if(law.eq.2018) cash=min(cash,.5d0*base)
+      asset=d(59)+d(60)
+      call giftlimit(base,cash,asset,pc1,pc2)
+      argift=cash+asset
       end

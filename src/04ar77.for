@@ -251,17 +251,7 @@ c Arkansas has not conformed to certain provisions in TCJA
         agix = max(0.d0,agi)                                                    
         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                  
         tmisc = max(0.0d0,d(63)-.02*agix)                                    
-c AR3 line 16. Act 870 of 2019 adopted the 60% limit from 2019.
-        argift=c(23)
-        if(law.eq.2018) argift=min(argift,.5d0*max(0d0,agi-.001d0))
-        if(law.eq.2020) then
-           arbase=max(0d0,agi-.001d0)
-           arcash=c(21)
-           arprop=c(22)
-           call giftlimit(arbase,arcash,arprop,pc1,pc2)
-           argift=arcash+arprop
-        endif
-        xitded=edical+d(51)+d(54)+d(56)+argift+tmisc
+        xitded=edical+d(51)+d(54)+d(56)+argift(d,agi,law)+tmisc
       endif                                                                     
       if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                    
         reduce = min(.8*xitded,.03*(agi-phas92))                                

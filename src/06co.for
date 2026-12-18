@@ -835,16 +835,25 @@ c 2001+ Qualifying Charitable Contributions
 c DR 0104AMT line 1 uses signed Form 6251 income less exemption.
 c Form 6251 lines 1-4 retain losses before the AMT adjustments.
          amti=c(69)
+         amtex=c(40)
          if(dedadd.gt.0d0.and.int(d(101)).ge.2018) then
             base=agi-c(30)+d(116)+c(71)
-            if(base.lt.0d0.or.amti.eq.0d0)
-     &         amti=base+extnd(68)-c(181)
+            if(base.lt.0d0.or.amti.eq.0d0) then
+               amti=base+extnd(68)-c(181)
+c 2022 Form 6251 line 5 phases out the exemption on line 4.
+               if(int(d(101)).eq.2022) then
+                  phase=539900d0
+                  if(mst.eq.2) phase=1079800d0
+                  amtex=max(0d0,c(49)-.25d0*max(0d0,amti-phase))
+               endif
+            endif
          endif
 c DR 0104AMT line 2 includes DR 0104 lines 3 and 4. Form 6251
 c line 2a already disallows SALT, including any part of line 4
 c attributable to taxes other than the line 2 income tax.
          amtadd=qbid+max(0d0,dedadd-(c(215)-stadd))
-         altax=.0347d0*max(0d0,amti-c(40)+amtadd)
+c Line 4 includes the pension and social security subtractions.
+         altax=.0347d0*max(0d0,amti-amtex+amtadd-subtr)
          amt=max(0d0,altax-statax)
          statax=statax+amt
       else

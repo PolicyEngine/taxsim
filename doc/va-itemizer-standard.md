@@ -25,9 +25,13 @@ Virginia requires federal itemizers to itemize even if their Virginia deduction 
 § 58.1-335](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/89-211),
 which was [repealed from 1990](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/90-233)
 (#433). Main's 1989 fallback to the larger deduction offset it on some
-returns; this PR doesn't keep that offset. On review 107 Virginia tax is
-$405 on $10,700 of taxable income, the law's tax before the missing $105
-credit.
+returns. On review 107 the wages-only return has $10,700 of taxable
+income and $405 of tax before the missing $105 credit. Replacing $1,000
+of wages with private pension income at age 40 or unemployment lowers
+the modeled precredit tax to $355. Both returns should still show $405.
+[#450](https://github.com/PolicyEngine/taxsim/pull/450) addresses these
+1989 subtractions and the credit.
+
 The zero floor prevents a negative residual from increasing taxable
 income. Care is a separate deduction on either eligible path. Applying the
 election alone exposed errors in the amounts behind it. For example, the
@@ -49,6 +53,10 @@ property taxes excluded by the federal cap.
   1995–2009 and 2013–17, before multiplying by income tax. See
   [1995 instructions, p. 20](https://web.archive.org/web/20000903041521id_/http://www.tax.state.va.us/pdfs/taxforms/1995/i76095.pdf#page=23)
   and [2017 instructions, Part B](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2017-form-760-instructions.pdf#page=19).
+  Use a private federal calculation without the artificial $0.001
+  dividend for the numerator and denominator at the current payment.
+  Restore the statutory 3% rate and 80% ceiling for the ratio because
+  the federal calculation uses single precision constants.
   The 1991–94 worksheet precision is unverified, so the fraction remains
   continuous. The income tax exclusion cannot create a deduction.
   [IRC § 68(f)–(g), 2011 edition](https://www.govinfo.gov/content/pkg/USCODE-2011-title26/html/USCODE-2011-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
@@ -79,6 +87,14 @@ property taxes excluded by the federal cap.
   other deductions, $10,000 of income tax and $50,000 of excess AGI,
   the net deduction is $40,000 − $1,500 × 40/50 = $38,800.
 
+Both three-place worksheets round half up. Compare the reduction
+with the midpoint times the eligible base, in dollars. For example,
+on [row 984](../tests/cases/va-itemizer-boundaries.csv), $787.71
+divided by $15,004 is exactly .0525. The adjustment uses .053 and
+the allowed amount is $5,004 − $787.71 + $530 = $4,746.29. The
+unrounded reduction still appears in the calculation. On 985 the
+fraction $29.85 / $19,900.01 is just below .0015 and rounds to .001.
+
 ### Combined returns, age and filing
 
 Under [§ 58.1-324(C)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-324/)
@@ -105,7 +121,14 @@ shows the addition. The later recovery requires prior-year data.
 applies to each eligible spouse. Through 1994 gross benefits (`c(84)`)
 reduce the age deduction to a minimum of zero. Taxable Social Security
 (`c(79)`) is already removed from federal AGI. TAXSIM supplies household
-benefits. See also [the combined-return guidance](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/92-32).
+benefits only. For 1990–94, assign half to each spouse on a joint
+return and floor each remaining age deduction separately, as in
+[1993 Form 760 Part I](https://rga.lis.virginia.gov/Published/1994/HD23/PDF#page=28).
+When both spouses are 63 on row 903, each has $6,472 less $4,500.
+If one spouse actually received all $9,000, the other could deduct
+the full $6,472. The distinction changes tax from $4,598.72 under
+the equal split to $4,453.36 with one recipient.
+See also [the combined-return guidance](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/92-32).
 
 | Tax years | Age 62–64 | Age 65+ | Authority |
 |---|---:|---:|---|
@@ -138,12 +161,25 @@ despite line 9 income of $8,000.
 | Years | Single | Joint | Separate | Authority |
 |---|---:|---:|---:|---|
 | 1977–78 | — | — | — | [1978 ch. 796](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/78-120) took effect in 1979 |
-| 1979–86 | $3,000 | $3,000 | $3,000 combined | Same act and [1984 instructions](https://register.dls.virginia.gov/vol01/iss09/v01i09.pdf#page=144). Only the filing spouse’s income is available. |
+| 1979–86 | $3,000 | $3,000 | $3,000 combined | Same act and [1984 instructions](https://register.dls.virginia.gov/vol01/iss09/v01i09.pdf#page=144). The other spouse’s income is unavailable, so omit this test for separate filers. |
 | 1987–2004 | $5,000 | $8,000 | $4,000 | [1987 ch. 9](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/87-3) |
 | 2005–07 | $7,000 | $14,000 | $7,000 | [2004 ch. 3](https://legacylis.virginia.gov/cgi-bin/legp604.exe?042+ful+HB5018ER+pdf=#page=3) |
 | 2008–09 | $11,250 | $22,500 | $11,250 | [2007 ch. 527](https://legacylis.virginia.gov/cgi-bin/legp604.exe?071+ful+CHAP0527+pdf=) |
 | 2010–11 | $11,650 | $23,300 | $11,650 | [§ 58.1-321(A)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-321/) |
 | 2012–21 | $11,950 | $23,900 | $11,950 | Same section |
+
+Income exactly at the threshold is taxable. The 1984 separate filer
+on row 909 owes $25 if both spouses earn $2,500. The input cannot
+distinguish a spouse with no income. For the filing comparison remove
+only the taxable portion of the extra $0.001 dividend, including its
+effect on income-tested age relief. If taxable unemployment or Social
+Security would be subtracted again, use the federal components before
+both additions to avoid losing precision.
+
+Filing thresholds, Schedule A midpoints and the 1977–78 replay use
+64 times double precision epsilon times the sum of absolute amounts
+entering the comparison. Count each spouse’s wages and business income
+before offsetting losses. Apply the same rule to each marginal trial.
 
 ### Child and dependent care
 
@@ -162,8 +198,15 @@ cover children under 15 through 1988 and under 13 afterward. For up to two
 qualifying children the per-child limits were $2,000 through 1981, $2,400
 in 1982–2002, $3,000 in 2003–20 and $8,000 in 2021. The federal calculation
 applies earnings limits, including self-employment. On nonjoint returns
-from 1987 the state caps expenses at `c(37)` less taxable alimony unless
-option 49 already removed that input ([#267](https://github.com/PolicyEngine/taxsim/issues/267)).
+from 1987 exclude `nonprop` from care earnings unless option 49 already
+excluded it ([#267](https://github.com/PolicyEngine/taxsim/issues/267)).
+Assume positive amounts are unearned, for example taxable alimony, and
+negative amounts are adjustments such as deductible IRA contributions.
+A negative adjustment may have reduced both earnings and qualifying
+expenses to zero. Recompute the federal expense limit without that
+adjustment and retain the original AGI and federal credit. Rows 904–905
+have $47,000 AGI and $3,000 qualifying wages under the
+[2017 Form 2441 instructions](https://www.irs.gov/pub/irs-prior/i2441--2017.pdf#page=3).
 Joint federal care still uses net self-employment earnings instead of
 profit less deductible self-employment tax ([#379](https://github.com/PolicyEngine/taxsim/issues/379)).
 That leaves Virginia $1.75 high on review 118. Count
@@ -249,11 +292,25 @@ When itemizing lowers Virginia tax, the state routine tries the new tax
 in the federal calculation. If this switches to standard and Virginia
 tax returns exactly to its previous value, both calculations keep the
 standard election. Option 91 still shows the requested fixed passes.
+Run `python3 tests/va_itemizer_ties.py` for all 601 ties in both years.
 The [regression cases](../tests/cases/va-itemizer-cycle.csv) cover the
 two 1978 returns where the other trial wins, the 1977 cycle on row 70
 in the round 2 comparison below, and the $3,200 boundary. On row 71,
 $3,194 of tax plus $6 of interest is exactly $3,200. One cent more in
 wages on row 72 makes the itemized election valid.
+
+The replay treats an excess within the tolerance as equality. It tests
+the candidate without the extra dividend when the exclusion is exhausted.
+If necessary it requests a complete federal standard calculation on the
+original inputs. On 971, $3,193.77 plus $6.23 ties the $3,200 bracket.
+The standard calculation gives $3,309.13 of Virginia tax.
+
+On 992–993 in 1982, $2,060 of interest plus $237 of itemized tax falls
+below $2,300. Substituting $265 of standard tax moves the total back
+above the bracket. For a forced trial that repeats exactly, keep the
+same federal calculation at $237 and the Virginia standard result of
+$265 that the old iteration returned on its last odd pass. Explicit
+fixed passes continue to show each side of the cycle.
 
 ### Existing snapshots
 
@@ -345,6 +402,7 @@ reform credit is zero at the couple's $192,361 income.
 Two other limitations affect the 1977–78 examples. The federal maximum
 tax calculation on row 70 uses income after subtracting the zero bracket
 ([1977 Form 4726](https://www.irs.gov/pub/irs-prior/f4726--1977.pdf)).
-At exact election boundaries, the program's extra $0.001 dividend can
-change the federal election if the dividend exclusion is exhausted.
-The cycle check uses the federal election returned by TAXSIM.
+On the itemized path, [law79](../src/law79.for#L437) also counts
+wages as preference income. On row 72 federal tax is $23,125.18
+instead of $22,783.00. On row 971 the standard path uses a base
+$3,200 too low and displays $21,181.11 instead of $22,781.12.

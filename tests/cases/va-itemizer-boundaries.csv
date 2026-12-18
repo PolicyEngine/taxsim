@@ -1,0 +1,95 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,dividends,otherprop,nonprop,scorp,gssi,ui,childcare,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# 971 Mortgage plus itemized tax equals $3,200. Standard Virginia tax $3,309.13.
+971,1978,47,2,40,40,2,5,8,34799.23,34803,0,0,0,0,0,0,0,0,4000,6.23,2,51,3,0,0
+# 421 1984 joint income exactly $3,000 after the addition. Tax $10, rate 2%.
+421,1984,47,2,40,40,0,0,0,2200.02,600.01,0,199.97,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 422 Reallocate two cents to interest. Same $10 tax and 2% rate.
+422,1984,47,2,40,40,0,0,0,2200,600.01,0,199.99,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 318 Option 49 removes dividends. At $23,900 tax is $672 and rate 5%.
+318,2017,47,2,40,40,0,0,0,23000.01,800.01,0,99.98,0,0,0,0,0,0,0,0,2,49,12,0,0
+# 319 Move one cent to interest at the joint threshold. Same $672 and 5%.
+319,2017,47,2,40,40,0,0,0,23000,800.01,0,99.99,0,0,0,0,0,0,0,0,2,49,12,0,0
+# 901 After the SE and age deductions, income is just below $11,950. No tax.
+901,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,27,2
+# 902 Removing dividends with option 49 leaves the same exemption. No tax.
+902,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,49,12
+# 984 $787.71 / $15,004 rounds to .053. Deduct $4,746.29. Tax $16,936.77.
+984,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
+# 985 $29.85 / $19,900.01 rounds to .001. Deduct $9,880.16. Tax $15,189.
+985,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,51,3,27,2
+# 986 The same ratio without the synthetic dividend. Tax $15,189.
+986,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,49,12,27,2
+# 903 Equal benefits leave $3,944 age relief and $4,598.72 tax. One recipient would owe $4,453.36.
+903,1993,47,2,63,63,0,0,0,90000,0,0,0,0,0,0,0,9000,0,0,0,2,51,2,0,0
+# 904 IRA adjustment leaves $3,000 care earnings despite the federal floor. Tax $1,993.05.
+904,2017,47,1,40,0,1,5,0,3000,0,0,47000,0,0,-3000,0,0,0,3000,0,2,0,0,0,0
+# 905 Same $47,000 AGI without adjustment. Deduct $3,000 care. Tax $1,993.05.
+905,2017,47,1,40,0,1,5,0,3000,0,0,44000,0,0,0,0,0,0,3000,0,2,0,0,0,0
+# 906 Age deduction bars EIC. Law $556.30. Inherited $167.17 credit leaves $389.13.
+906,2017,47,1,70,0,1,5,0,0,0,37000,0,0,0,0,0,0,0,3000,0,2,0,0,0,0
+# 907 Same AGI, investment income blocks federal EIC. Virginia tax $556.30.
+907,2017,47,1,70,0,1,5,0,0,0,31000,5576.1135,0,0,0,0,0,0,3000,0,2,0,0,0,0
+# 909 Other spouse earns $2,500. Separate filer owes $25 at 2%.
+909,1984,47,6,40,0,0,0,0,2500,0,0,0,0,0,0,0,0,0,0,0,2,51,1,0,0
+# 977 1977 federal law $15,893.43. Omitting the minimum tax leaves $14,934.91.
+977,1977,47,2,40,40,0,0,0,130000,30000,0,0,0,0,0,0,0,0,0,110000,2,0,0,0,0
+# 983 1982 federal law $3,791. Interpolation reduces the care credit by $12.
+983,1982,47,1,40,0,1,5,0,27000,0,0,0,0,0,0,0,0,0,2400,3394.69,2,0,0,0,0
+# 992 Default 1982 trial settles on Virginia standard tax $265 without a warning.
+992,1982,47,1,40,0,0,0,0,10000,0,0,0,0,0,0,0,0,0,0,2060,2,51,0,0,0
+# 993 Forced trial repeats the $237 itemized tax. Virginia standard tax $265.
+993,1982,47,1,40,0,0,0,0,10000,0,0,0,0,0,0,0,0,0,0,2060,2,51,2,0,0
+# 972 1977 twin. The same strict excess rule gives $3,309.13.
+972,1977,47,2,40,40,2,5,8,34799.23,34803,0,0,0,0,0,0,0,0,4000,6.23,2,51,3,0,0
+# 973 A cent less in wages keeps standard. Virginia tax $3,309.13.
+973,1978,47,2,40,40,2,5,8,34799.22,34803,0,0,0,0,0,0,0,0,4000,6.23,2,51,3,0,0
+# 974 A cent more sustains itemization. Virginia tax $3,193.77.
+974,1978,47,2,40,40,2,5,8,34799.24,34803,0,0,0,0,0,0,0,0,4000,6.23,2,51,3,0,0
+# 975 Exhausted dividend exclusion at the exact tie. Standard tax $3,309.35.
+975,1978,47,2,40,40,2,5,8,34803,34803,0,0,200,0,0,0,0,0,4000,6,2,51,3,0,0
+# 910 Only one spouse qualifies. Half the benefits leave $1,972 age relief, v36 $86,428.
+910,1993,47,2,63,40,0,0,0,90000,0,0,0,0,0,0,0,9000,0,0,0,2,51,2,0,0
+# 911 Unequal allowances. Each bears $7,500, leaving $5,444 age relief, v36 $82,156.
+911,1993,47,2,63,66,0,0,0,90000,0,0,0,0,0,0,0,15000,0,0,0,2,51,2,0,0
+# 912 Reverse ages. The same $5,444 remains, v36 $82,156.
+912,1993,47,2,66,63,0,0,0,90000,0,0,0,0,0,0,0,15000,0,0,0,2,51,2,0,0
+# 913 Adjustment exceeds earnings. Only $1,000 supports care. Tax $1,935.55.
+913,2017,47,1,40,0,1,5,0,1000,0,0,47000,0,0,-4000,0,0,0,3000,0,2,0,0,0,0
+# 914 Option 49 already removed the adjustment. Deduct only $1,000. Tax $2,165.55.
+914,2017,47,1,40,0,1,5,0,1000,0,0,47000,0,0,-3000,0,0,0,3000,0,2,49,21,0,0
+# 915 Unfloored negative adjustment. Full $3,000 supported. Tax $1,993.05.
+915,2017,47,1,40,0,1,5,0,3000,0,0,45000,0,0,-1000,0,0,0,3000,0,2,0,0,0,0
+# 916 With option 49 removing expenses there is no care deduction. Tax $2,165.55.
+916,2017,47,1,40,0,1,5,0,3000,0,0,47000,0,0,-3000,0,0,0,3000,0,2,49,64,0,0
+# 917 No wages. A negative adjustment cannot create care earnings. Tax $2,165.55.
+917,2017,47,1,40,0,1,5,0,0,0,0,50000,0,0,-3000,0,0,0,3000,0,2,0,0,0,0
+# 987 One cent short of the midpoint rounds to .052. Deduct $4,736.29.
+987,2021,47,1,40,0,0,0,0,304706.99,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
+# 988 One cent above the midpoint rounds to .053. Deduct $4,746.29.
+988,2021,47,1,40,0,0,0,0,304707.01,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
+# 989 Midpoint with ordinary dividends enabled. Deduct $4,746.29.
+989,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,51,3,27,2
+# 923 Separate 1987 filer below $4,000 is exempt.
+923,1987,47,6,40,0,0,0,0,3999,0,0,0,0,0,0,0,0,0,0,0,2,51,1,0,0
+# 924 Separate 1987 filer at $4,000 owes $46.
+924,1987,47,6,40,0,0,0,0,4000,0,0,0,0,0,0,0,0,0,0,0,2,51,1,0,0
+# 925 Offsetting income at the 1989 filing threshold. Tax before credits $24.
+925,1989,47,1,40,0,0,0,0,36160.49,0,0,0,0,-31160.49,0,0,0,0,0,0,2,51,1,0,0
+# 926 Whole-dollar control for the same $5,000. Tax before credits $24.
+926,1989,47,1,40,0,0,0,0,36160,0,0,0,0,-31160,0,0,0,0,0,0,2,51,1,0,0
+# 927 Offsetting income one cent below the threshold. No tax.
+927,1989,47,1,40,0,0,0,0,36160.48,0,0,0,0,-31160.49,0,0,0,0,0,0,2,51,1,0,0
+# 928 Six amounts net to $5,000. Tax before credits $24.
+928,1989,47,1,40,0,0,0,0,33615.38,0,0,12.32,46.14,-31160.49,-5.59,2492.24,0,0,0,0,2,51,1,0,0
+# 929 Ignored Schedule E loss cannot extend the $5,000 threshold. No tax.
+929,1989,47,1,40,0,0,0,0,4947.12,0,0,12.32,46.14,-999999999999,-5.59,0,0,0,0,0,2,51,1,86,1
+# 930 Taxable federal unemployment cancels. At $11,950 tax before credits is $421.
+930,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
+# 931 Same unemployment a cent short. No tax before credits.
+931,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
+# 932 Taxable benefits cancel. At $11,950 tax before credits is $421.
+932,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2
+# 933 Same benefits a cent short. No tax before credits.
+933,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2
+# 934 1981 combined interest and dividend exclusion. Income $3,000, tax $22.
+934,1981,47,1,40,0,0,0,0,2700,0,0,-999999999500,1000000000000,0,0,0,0,0,0,0,2,51,1,0,0

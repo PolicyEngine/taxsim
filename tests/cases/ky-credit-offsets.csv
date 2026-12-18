@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,psemp,idtl,depx,age1,otherprop
+# 2004 Form 740 line 19. Kentucky AGI includes both columns.
+# 1. A $2.1 million business loss leaves exactly $10,000. Tax $102.
+# 2. The same amounts without cancellation give the same 50% credit.
+# 3. $5,000 after a passive loss qualifies for full relief. Tax $0.
+# 4. The whole-dollar pair also leaves $5,000 and no tax.
+1,2004,18,2,40,65,2103070,1250,5680,-2100000,2,0,0,0
+2,2004,18,2,40,65,3070,1250,5680,0,2,0,0,0
+3,2004,18,1,40,0,526674.91,0,0,0,2,0,0,-521674.91
+4,2004,18,1,40,0,526674,0,0,0,2,0,0,-521674

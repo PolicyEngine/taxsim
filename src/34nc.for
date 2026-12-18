@@ -131,10 +131,14 @@ c
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-c D-400 line 6. Remove taxsim.for's .001 dividend only when
-c federal dividends include it (option 49 can remove them).
+c D-400 line 6 and the Schedule S Social Security subtraction.
       fedagi=c(2)
-      if(law.ge.2016.and.c(4).ne.0.d0) fedagi=fedagi-.001d0
+      exss=c(2)-c(79)
+      tol=0d0
+      if(law.ge.2016) then
+         call kyncagi(d,c,fedagi,exss,scale)
+         tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
+      endif
       agi=fedagi
       if(law.le.1988)agi=agi+ d(62)                                          
 c Social Security Benefits are not taxable in NC                                
@@ -304,9 +308,10 @@ c and are subject to certain limitations.
           xitded =                                                              
      &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
-          if(law.ge.2015.and.law.lt.2020) xitded = xitded + c(20)          
+          if(law.ge.2015.and.law.lt.2019) xitded=xitded+c(20)
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.
-          if(law.ge.2020) xitded=xitded+
+c S.L. 2020-58 applies the 7.5% floor to 2019 as well.
+          if(law.ge.2019) xitded=xitded+
      &      max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
           deduc = max(stded,xitded)                                             
         endif                                                                   
@@ -383,7 +388,7 @@ c not to exceed a total of $100,000.
         adjbus = 0                                                              
         if (law.eq.2012.or.law.eq.2013) adjbus =                                
      &  min(d(7)*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))              
-        agi = fedagi-d(22)-c(79)-
+        agi = exss-d(22)-
      &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
@@ -394,16 +399,12 @@ c 2020 CARES Act
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
         mri=ifile(mst)
-c The child bands include their upper end. Allow for arithmetic
-c at a tie, as tablki compares with strict less-than.
-        childagi=fedagi
-        if(law.ge.2016) childagi=fedagi-4*spacing(fedagi)
 c G.S. 105-153.5(a1): each child with a federal child tax credit
         nkid=nfedctc(d)
         if(law.ge.2018.and.law.le.2021) then
-          chded=tablki(chd18(1,1,mri),6,childagi,d)*nkid
+          chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
         elseif(law.ge.2022) then
-          chded=tablki(chd22(1,1,mri),7,childagi,d)*nkid
+          chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
         else
           chded=0.d0
         endif
@@ -565,9 +566,11 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           endif                                                                 
         endif                                                                   
         if(law.ge.2014) then                                                    
-          if(childagi.le.chlow(ind)) chld = nfedctc(d)*125
-          if(childagi.gt.chlow(ind).and.childagi.le.chhigh(ind))
-     &    chld = nfedctc(d)*ctc95(law)
+          if(fedagi-chlow(ind).le.tol) then
+             chld=nfedctc(d)*125
+          else if(fedagi-chhigh(ind).le.tol) then
+             chld=nfedctc(d)*ctc95(law)
+          endif
         endif
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
@@ -629,11 +632,10 @@ c "income tax rate of" in D-401 instructions
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
-c D-400 line 6. Option 49 can already remove the .001 dividend.
-      fedagi=c(2)
-      if(c(4).ne.0.d0) fedagi=fedagi-.001d0
-c Mortgage interest belongs on Schedule A, not in D-400 AGI.
-      agi=fedagi-c(79)-d(22)
+c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
+      call kyncagi(d,c,fedagi,exss,scale)
+      tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
+      agi=exss-d(22)
       ch = min(int(d(8)),2)                                                                    
 
 c standard deduction chart in D-401 instructions                                                  
@@ -664,11 +666,9 @@ c Schedule A lines 7b-7d use federal AGI before NC adjustments.
 c Child Deduction                                                     
       chded = 0.                                                              
       mri=ifile(mst)
-c tablki is strict. Include the upper end of each band as above.
-      childagi=fedagi-4*spacing(fedagi)
 c G.S. 105-153.5(a1): each child with a federal child tax credit
       nkid=nfedctc(d)
-      chded=tablki(chd22(1,1,mri),7,childagi,d)*nkid
+      chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc
       statax=taxbc
@@ -676,3 +676,99 @@ c Credits
       credit = 0.                                                               
       return                                                                    
       end                                                                       
+
+      double precision function childnc(table,n,agi,tol,d)
+c The NC child chart includes its upper endpoints. Only at a tie,
+c pass the last value in the band to tablki's strict comparison.
+c Keep its ordinary interpolation and option 88 everywhere.
+      implicit double precision (a-h,o-z)
+      dimension table(2,n),d(255)
+      y=agi
+      do i=1,n-1
+         if(abs(agi-table(1,i)).le.tol) then
+            y=nearest(table(1,i),-1d0)
+            exit
+         endif
+      enddo
+      childnc=tablki(table,n,y,d)
+      end
+
+      subroutine kyncagi(d,c,fedagi,exss,scale)
+c Federal AGI with and without taxable Social Security for the
+c KY and NC income tests. Leave the federal return untouched.
+      implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      v=d
+      i49=int(extnd(49))
+      if(i49.gt.0) v(i49)=0d0
+      extra=0d0
+      if(c(4).ne.0d0) extra=.001d0
+      fedagi=c(2)-extra
+      exss=fedagi-c(79)
+c In 2020 the federal worksheet precedes the cash deduction
+c for standard filers and uses gross UI even under ARPA.
+      gift=0d0
+      if(d(101).eq.2020.and.c(26).eq.0d0)
+     & gift=min(v(58),300d0/d(3))
+c c(2) includes benefits. When they are large, subtracting
+c c(79) can lose the cents needed for Kentucky's income test.
+c No federal slot retains AGI before benefits. Use the allowed
+c gains, Schedule E, UI and adjustments from this federal pass.
+      if(c(79).gt.0d0.and.d(101).ge.1987) then
+         business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
+         if(d(101).ge.2021) business=business+c(226)
+         exss=v(11)+(c(4)-extra)+v(14)+v(20)+v(22)+v(23)+v(72)
+     &       +c(6)+v(21)+v(24)+v(19)+v(224)+business+c(78)
+     &       -c(17)-gift
+      endif
+c law87 can take the separate filer's benefits directly instead.
+      if(extra.ne.0d0.and.c(79).gt.0d0.and..not.
+     &   (extnd(86).gt.0d0.and.d(3).eq.2d0.and.d(101).le.2023)) then
+c IRC 86. tax01 reuses c(152), so recover provisional income
+c from AGI. Keep the federal base (option 17) and .85 precision.
+         provisional=exss+.5d0*c(84)
+         if(d(101).eq.2020)
+     &      provisional=provisional+gift+v(82)-c(78)
+         excess=max(0d0,provisional-c(203))
+         ss=.5d0*min(c(84),excess)
+         if(d(101).ge.1994) then
+            width=filing(int(d(2)),9000.,12000.,9000.,0.)
+            ss=min(.85*c(84),min(ss,.5d0*width)
+     &         +.85*max(0d0,excess-width))
+         endif
+         fedagi=exss+ss
+      endif
+
+c Absolute AGI terms before netting, excluding taxable benefits.
+c nlaw masks one slot after computing payroll. Masking a component
+c does not clear an already combined d(11) or d(17).
+      scale=abs(c(4)-extra)+abs(v(14))+abs(v(20))+abs(v(72))
+     &     +abs(v(21))+abs(v(22))+abs(v(23))+abs(v(24))
+     &     +abs(v(19))+abs(v(224))+abs(c(78))+abs(c(17))+gift
+      if(i49.ne.11) scale=scale+abs(d(85))+abs(d(86))
+c When the capital loss limit binds, only the allowed loss
+c enters income. Otherwise count both sides of a net gain/loss.
+      if(c(5).lt.c(6)) then
+         scale=scale+abs(c(6))
+      else
+         scale=scale+abs(v(68))+abs(v(70))+abs(v(18))
+      endif
+c Form 461. law87 adds only the allowed business loss. law24
+c instead adds the components and the disallowed amount back.
+      if(d(101).ge.2021.and.d(101).le.2023.and.c(226).gt.0d0) then
+         business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
+         scale=scale+abs(business+c(226))
+      else
+         scale=scale+abs(v(211))+abs(v(212))
+     &              +abs(v(214))+abs(v(215))
+         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         if(extnd(86).gt.0d0) then
+            scale=scale+abs(c(8))
+         else
+            scale=scale+abs(v(79))+abs(v(213))
+         endif
+         if(d(101).ge.2024) scale=scale+abs(c(226))
+      endif
+      end

@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,idtl,opt1,opt1v
+# 10. 2012 Form 740 with 2009 federal AGI. Spouse UI fully excluded.
+#     The $2,400 exclusion leaves $56,290 of wages and tax of $2,710.20.
+# 11. With no UI the same wages give the same tax.
+# 12. Only $1,000 of $3,400 spouse UI is taxable. Tax $2,730.20.
+# 13. In federal 2020 the spouse excludes $10,200. Tax $2,710.20.
+# 14. Another $1,000 then raises tax by $20 to $2,730.20.
+# 19. Kentucky 2009 restores all $2,400, to the primary. Tax $2,865.30.
+10,2009,18,2,40,40,52290,4000,0,2400,2,79,3
+11,2009,18,2,40,40,52290,4000,0,0,2,79,3
+12,2009,18,2,40,40,52290,4000,0,3400,2,79,3
+13,2020,18,2,40,40,52290,4000,0,10200,2,79,-8
+14,2020,18,2,40,40,52290,4000,0,11200,2,79,-8
+19,2009,18,2,40,65,52290,6000,2400,0,2,0,0

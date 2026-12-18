@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,mortgage,proptax,nonprop,gssi
+# 17. At $80,000 in 2016 retain $100 per child. Tax $3,741.
+# 18. At $32,000 retain $125. Tax $956.
+# 20. At $600,000 the 2025 SALT floor limits property tax. Tax $24,777.50.
+# 21. Sales tax wins federally. State tax $166.34, federal EIC table $2,764.
+# 22. Taxable alimony gives $293.16. An unidentified refund would give $143.46.
+# 23. Wages are taxable in NC. Tax $293.16.
+# 24. $3,000 taxable Social Security is subtracted in NC. Tax $143.46.
+17,2016,34,3,40,1,10,80000,2,0,0,0,0
+18,2016,34,3,40,1,10,32000,2,0,0,0,0
+20,2025,34,1,40,0,0,600000,2,7000,25000,0,0
+21,2018,34,3,40,1,17,23025,2,20000,0,0,0
+22,2022,34,3,40,1,17,22000,2,0,0,3000,0
+23,2022,34,3,40,1,17,25000,2,0,0,0,0
+24,2022,34,3,40,1,17,22000,2,0,0,0,18000

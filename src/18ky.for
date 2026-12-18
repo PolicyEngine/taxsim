@@ -13,7 +13,7 @@ c adjustment retire just extended as is.
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension dd(255)
+      dimension dd(255),cc(255)
       logical in,spl,bycol
       dimension rate(2018:last)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
@@ -177,8 +177,9 @@ c both Schedule M and splitagi (no separate c slot for pensions).
             dd(82)=0d0
             dd(180)=0d0
          endif
-c Remove taxsim's extra dividend unless nlaw already omitted it.
-         if(i49.ne.12) fagi=fagi-.001d0
+c Kentucky excludes taxable benefits. The family-size test also
+c needs federal AGI before that subtraction (see 34nc.for).
+         call kyncagi(d,c,fagi,exss,scale)
       endif
 c ky agi becomes more like fed agi in 1990                                      
 c self-employed health ins deduction is an addition to federal agi              
@@ -186,12 +187,16 @@ c self-employed health ins deduction is an addition to federal agi
       subtra=d(22)                                                           
       if(law.eq.1990) subtra=subtra+c(1)                                   
       if(law.le.1989) agi=c(2)-fedtax-xif(law.eq.1985,excli)
-      if(law.ge.1990) agi=fagi+addit-subtra
+      if(in(law,2004,2013)) then
+         agi=exss+addit-subtra
+      else if(law.ge.1990) then
+         agi=fagi+addit-subtra
+      endif
 c 2009 KY has not adopted federal $2400 for unemployment                        
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + dd(82)
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
-      if(law.ge.1984) agi=agi-c(79)
+      if(law.ge.1984.and..not.in(law,2004,2013)) agi=agi-c(79)
 c fed also has $100 dividend exclusion before 1986;                             
 c ky keeps after 86 through 1989                                                
       if(law.ge.1987.and.law.le.1989) agi=agi-divexc(d,c,law)           
@@ -212,11 +217,6 @@ c Use splitagi's ownership estimate (55 is not an age test).
          exclh=min(retire(law,1),pent)
          excls=min(retire(law,1),pens)
          retexc=exclh+excls
-c splitagi assigns taxable Social Security along with pensions.
-c Remove each exclusion from the column that received the income.
-         call penalloc(d,c(79),55,ssah,ssas)
-         exclh=exclh+ssah
-         excls=excls+ssas
       else if(law.ge.1995) then
          call penalloc(d,pension,25,pent,pens)
          retexc=min(31110d0,pent)+min(31110d0,pens)
@@ -273,18 +273,36 @@ c Taxable Income
       if(spl) then
          deds=max(ded(law),.5d0*xitded)
          if(bycol) then
-c Use this pass's UI including any marginal change, with the
-c 2009 add-back. Leave any unassigned household UI shared.
+c Option 79 moves the state year only. Apply the federal
+c exclusion to the spouse as well as using taxable UI in total.
+c Kentucky's 2009 Schedule M restores gross benefits instead.
             ui=c(78)
-            if(law.eq.2009) ui=dd(82)
-            if(x(21).gt.x(35)+x(36)) ui=min(ui,x(35)+x(36))
-            uishift=ui/2d0-dd(180)
+            uiexcl=0d0
+            if(law.eq.2009) then
+               ui=dd(82)
+            else if(int(d(101)).eq.2009.and.extnd(44).eq.0d0) then
+               uiexcl=2400d0
+            else if(int(d(101)).eq.2020.and.ui.lt.dd(82)) then
+               uiexcl=10200d0
+            endif
+            spouseui=min(ui,max(0d0,dd(180)-uiexcl))
+c Test the CSV amounts on both passes. With no unassigned UI
+c the entire marginal change in d(82) belongs to the primary.
+            uitol=64d0*epsilon(1d0)*
+     &            (abs(x(21))+abs(x(35))+abs(x(36)))
+            if(x(21)-(x(35)+x(36)).gt.uitol)
+     &         ui=min(ui,max(0d0,x(35)-uiexcl)+spouseui)
+            uishift=ui/2d0-spouseui
 c Let splitagi share UI regardless of the presence of a sui
 c header, then move the known benefits to their owners.
             dd(82)=0d0
             dd(180)=0d0
          endif
-         call splitagi(agi,exclh,excls,dd,c,agih,agiw)
+c Schedule M has already removed taxable benefits. Do not
+c add them to pensions and subtract them again in each column.
+         cc=c
+         if(bycol) cc(79)=0d0
+         call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
          if(bycol) then
             agih=agih+uishift
             agiw=agiw-uishift
@@ -378,15 +396,17 @@ c Low Income Credit
          endif
          agimod=max(fagi+d(41),agi)
          if(law.ge.1990.and.law.le.2004) then                                    
-c 2004 Form 740 line 19 includes each upper endpoint. Allow
-c arithmetic noise below the $2.5e-9 grid from Schedule SE.
-             testagi=agi
-             if(law.eq.2004) testagi=agi-1d-10
-             if(testagi.le.25000) lowcrd=statax*.05
-             if(testagi.le.20000) lowcrd=statax*.15
-             if(testagi.le.15000) lowcrd=statax*.25
-             if(testagi.le.10000) lowcrd=statax*.5
-             if(testagi.le.5000) lowcrd=statax
+c 2004 Form 740 line 19 includes each upper endpoint. Use
+c the amounts summed before cancellation, plus KY adjustments.
+             tol=0d0
+             if(law.eq.2004) tol=64d0*epsilon(1d0)*
+     &         (scale+abs(addit)+abs(subtra)+max(0d0,d(29))
+     &          +abs(retexc))
+             if(agi-25000d0.le.tol) lowcrd=statax*.05
+             if(agi-20000d0.le.tol) lowcrd=statax*.15
+             if(agi-15000d0.le.tol) lowcrd=statax*.25
+             if(agi-10000d0.le.tol) lowcrd=statax*.5
+             if(agi-5000d0.le.tol) lowcrd=statax
              credit=chcr+lowcrd                                                 
              statax=max(statax-credit,0.0d0)
              credit = credit + gcred                                            

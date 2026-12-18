@@ -269,18 +269,18 @@ c table(1,i) threshold, table(2,i) amount up to threshold
       w=-1.d0                   
   210 continue
       if(extnd(30).eq.200)write(*,*)'unum',num,table(2,num)
-      if(num.eq.1) then                                                         
-         tablki = table(2,num)              
-      else if(num.lt.n) then                                                    
+c Above the last finite threshold, use the open-ended band's
+c amount even if more slots follow.
+      if(num.eq.1.or.table(1,num).gt.1d19) then
+         tablki = table(2,num)
+      else
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
          if(table(2,num).gt.table(2,num-1)) then                                
            tablki = (1-w)*table(2,num-1) + w*table(2,num)
          else                                                                   
            tablki = (1-w)*table(2,num) + w*table(2,num-1)
          endif                        
-      else if(num.eq.n) then                                                    
-         tablki=table(2,n)                                   
-      endif 
+      endif
       if(int(extnd(88)).gt.0) tablki=table(2,num)
       return                                                                    
       end                                                                       

@@ -5,7 +5,7 @@
 c IT-558 requires federal amounts recomputed under the Code
 c as of March 1, 2020 for tax years beginning before 2022.
          statec=c
-         if(law.ge.2021) statec(2)=c(2)+(old461(d,law,1d0)-c(226))
+         if(law.ge.2018) statec(2)=c(2)+(old461(d,law,1d0)-c(226))
          call nytax77(d,statec,statax,law)
       else
          call nytax22(d,c,statax,law)

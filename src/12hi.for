@@ -221,7 +221,7 @@ c Hawaii does not tax Social Security Benefits and
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
-      if(law.ge.2021) agi=agi+(old461(d,law,1d0)-c(226))
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
       if(law.eq.2020.or.law.eq.2021) agi = agi+d(82)-c(78)              
 c (02.23.2017 change) Pensions are not taxable in HI 

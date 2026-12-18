@@ -513,6 +513,8 @@ c Lines 1 and 7 include employee pay and unemployment benefits.
 c Only married filing jointly doubles the indexed threshold.
       if(law.lt.2021) then
          threshold=early(law)
+c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
+         if(law.eq.2020.and.abs(d(6)).eq.18) threshold=255000d0
          if(d(2).eq.2) threshold=2d0*threshold
       else
          threshold=-eblf(law,d)

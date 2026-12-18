@@ -1,5 +1,5 @@
 ! Neither 2016 nor 2026 reaches povertf through an active CSV calculation.
-! gfortran -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
+! gfortran -fdefault-real-8 -fdefault-double-8 -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
 program test_povertf
   implicit none
   double precision, external :: povertf

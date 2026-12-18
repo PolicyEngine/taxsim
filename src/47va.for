@@ -62,7 +62,7 @@ c this return's tax after credits stands in for prior-year liability.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      logical in
+      logical in,limited
       dimension d(255),c(255),u(255)
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
@@ -176,19 +176,29 @@ c mask for the income calculation and its scale.
         cash=0d0
         if(iyear.eq.2020.and.c(26).eq.0d0)
      &     cash=min(300d0/d(3),max(0d0,u(58)))
-c Adding and then subtracting taxable Social Security can lose
-c the excess over a credit limit. law79 saves income before
-c benefits in c(65). Later years include them in both c(65)
-c and c(2), so use the federal components without Social Security.
-        if(c(79).ne.0d0) then
+c Avoid adding then removing large amounts near credit limits.
+c law79 saves income before Social Security in c(65). Later
+c years include benefits in c(65), so use the components.
+        limited=.false.
+        if(iyear.ge.2021) limited=c(226).gt.0d0
+        if(c(79).ne.0d0.or.limited) then
            if(iyear.le.1986) then
               agi=c(65)-c(17)+c(6)+c(78)-d(22)
            else
-              agi=c(4)+c(6)+c(8)+u(11)+u(14)+u(17)+u(19)
-     &           +u(20)+u(21)+u(22)+u(23)+u(24)+u(72)+u(211)
-     &           +u(212)+u(214)+u(215)+u(224)+c(78)-c(17)
-     &           -cash-d(22)
-              if(iyear.ge.2021) agi=agi+c(226)
+c Recover the allowed loss using the same Form 461 group
+c as law87 or law24. Only that amount enters household AGI.
+              business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
+              other=u(21)
+              if(limited) then
+                 if(iyear.ge.2024) then
+                    business=u(17)+u(21)+c(8)
+                    other=u(211)+u(214)+u(212)+u(215)
+                 endif
+                 business=business+c(226)
+              endif
+              agi=u(11)+c(4)+u(14)+u(20)+u(22)+u(23)+u(72)
+     &           +c(6)+other+u(24)+u(19)+u(224)
+              agi=agi+business+c(78)-c(17)-cash-d(22)
            endif
         endif
 c Remove only the synthetic dividend included in federal AGI.
@@ -416,23 +426,48 @@ c Option 89 also folds the primary's two amounts into otherprop.
          prop=prop+abs(u(73))+abs(u(74))+abs(u(75))
      &      +abs(u(76))+abs(u(77))+abs(u(78))
          if(iyear.ge.1987.and.extnd(86).gt.0d0) prop=abs(u(142))
+         otheramt=abs(u(21))
+         splitamt=0d0
+         if(limited) then
+c The spouse split below still uses individual business amounts.
+            splitamt=profit
+            profit=0d0
+            prop=abs(business)
+            if(iyear.ge.2024) then
+               otheramt=0d0
+            else
+               splitamt=splitamt+abs(u(214))+abs(u(215))
+               if(extnd(89).le.0d0) splitamt=splitamt+
+     &            abs(u(211))+abs(u(212))
+               bus=0d0
+            endif
+         endif
 c law79 includes the four additional business fields twice.
          if(iyear.le.1986) bus=2d0*bus
-c In 1981 interest and dividends can cancel before the exclusion.
-         divamt=c(4)
+c In 1981 interest and dividends share an exclusion.
+         divscale=abs(c(4))+abs(u(14))
          if(iyear.eq.1981) then
             divamt=u(176)+u(177)
             if(divamt.le.0d0) divamt=u(12)
+            divscale=abs(divamt)+abs(u(14))
+            if(c(4).eq.0d0) divscale=0d0
          endif
-c Use the actual federal adjustments, taxable benefits and
-c Virginia retirement subtraction, not their gross inputs.
-         agiscale=wages+profit+bus+prop+abs(divamt)+abs(u(14))
-     &      +abs(u(19))+abs(u(20))+abs(u(21))+abs(u(22))
-     &      +abs(u(23))+abs(u(24))+abs(u(68))+abs(u(70))
+c Keep offsetting gains separately until the loss limit binds.
+c In law79 only half of a net long-term loss is deductible.
+         gains=abs(u(68))+abs(u(70))
+         if(iyear.ge.1997) gains=gains+abs(u(18))
+         if(c(5).lt.0d0) then
+            uncapped=c(5)
+            if(iyear.le.1986.and.u(70).lt.0d0)
+     &         uncapped=.5d0*(c(5)+min(0d0,u(68)))
+            if(c(6).gt.uncapped) gains=abs(c(6))
+         endif
+         if(iyear.le.1986) gains=gains+abs(u(18))
+c Use actual adjustments, taxable UI and retirement subtraction.
+         agiscale=wages+profit+bus+prop+divscale+gains+otheramt
+     &      +abs(u(19))+abs(u(20))+abs(u(22))+abs(u(23))+abs(u(24))
      &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
      &      +cash+abs(d(22))+abs(prior-agi)
-         if(iyear.le.1986.or.iyear.ge.1997)
-     &      agiscale=agiscale+abs(u(18))
          tol=64d0*epsilon(1d0)*agiscale
          if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
          agecap=statax
@@ -514,8 +549,8 @@ c Split the full deduction, including child care, by income.
            taxyh=max(0d0,agih-dedh-exemph)
 c Only the allowed deduction (including capped care) enters
 c these tests. Gross UI matters here only for the taxable split.
-           splitamt=0d0
-           if(c(78).gt.0d0) splitamt=max(0d0,d(82)-c(78))
+           if(c(78).gt.0d0)
+     &        splitamt=splitamt+max(0d0,d(82)-c(78))
            told=tol+64d0*epsilon(1d0)*(splitamt+exemp+deduc)
            if(taxyw.le.told) taxyw=0d0
            if(taxyh.le.told) taxyh=0d0

@@ -733,7 +733,11 @@ c DR 0104 line 1 includes negative federal taxable income.
      &      taxinc1=c(222)-c(181)-c(194)-c(221)
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Compare AGI in cents for both lines 3 and 4.
-         fedagi=anint(100d0*agi)/100d0
+c The dividend increment is not income. Option 49 can already
+c have excluded dividends from the federal return.
+         fedagi=agi
+         if(int(extnd(49)).ne.12) fedagi=fedagi-.001d0
+         fedagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
          if(fedagi.gt.qbcut) qbid=c(181)

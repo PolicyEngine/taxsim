@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,pprofinc,scorp,otheritem,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# DR 0104 lines 3 and 4. Half SE tax leaves AGI at 399999.99448125.
+700,2022,6,1,40,398988.72,1025,0,0,40000,2,30,1,0,0
+710,2022,6,1,40,398988.72,1025,0,0,40000,2,30,1,49,12
+720,2022,6,1,40,398988.72,1025,0,0,40000,2,0,0,0,0
+# The requested wage increase still leaves AGI below the next cent.
+703,2022,6,1,40,399999.99,0,0,0,40000,2,52,0.0045,0,0
+705,2022,6,1,40,450000,0,50000,40000,0,2,52,0.0045,0,0
+21,2022,6,1,40,450000.004,0,50000,40000,0,2,0,0,0,0
+22,2022,6,2,40,950000.004,0,50000,70000,0,2,0,0,0,0
+# With dividends excluded the half-cent rounds up to the threshold.
+711,2022,6,1,40,399999.995,0,0,0,40000,2,30,1,49,12

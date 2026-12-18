@@ -25,3 +25,17 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,pbusinc,
 11,1998,50,2,40,40,0,0,1550152.65,116128.60,-1649891.85,0,0,0,0,0,5453.11,85,0,0,2
 # 12. A $0.0000004 excess remains positive after a large loss, $10.
 12,2002,50,2,40,40,0,0,1011774.67,1000000,-2000000,0,0,0,0,0,1658.59,85,0,0,2
+# 13. Three terms cancel. Credit $0, then $1,168 on the next cent.
+13,2022,50,1,40,0,0,0,1000.10,0,1000.20,0,-2000.30,0,0,0,7300,85,0,0,2
+# 14. A smaller SE component also leaves exactly zero, credit $0.
+14,2022,50,1,40,0,0,0,1000.10,0,0.20,0,-1000.30,0,0,0,7300,85,0,0,2
+# 15. A marginal cent only reaches zero. Credit $0 and rate 0%.
+15,2022,50,1,40,0,0,0,1000.10,0,0.20,0,-1000.31,0,0,0,7300,85,0,0,2
+# 16. One real cent of primary earnings qualifies for $1,168.
+16,2022,50,1,40,0,0,0,1000.11,0,0.20,0,-1000.30,0,0,0,7300,85,0,0,2
+# 17. Spouse terms cancel. Credit $0, then $1,168 on the next cent.
+17,2022,50,2,40,40,0,0,0,1000.10,0,1000.20,0,-2000.30,0,0,7300,86,0,0,2
+# 18. The spouse reaches zero on the marginal cent, $0 and 0%.
+18,2022,50,2,40,40,0,0,0,1000.10,0,0.20,0,-1000.31,0,0,7300,86,0,0,2
+# 19. A spouse's real $0.001 increment qualifies, $0 then $1,168.
+19,2022,50,2,40,40,0,0,0,1000.10,0,0.20,0,-1000.30,0,0,7300,86,52,0.001,2

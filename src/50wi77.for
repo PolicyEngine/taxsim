@@ -9,10 +9,8 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      double precision hd(255),htol,xtol,seded(2)
-c Scale by the magnitudes summed, including offsetting losses.
-c Measured up to three epsilons on cent splits at the limits.
-      parameter (errfac=4.d0*epsilon(1.d0))
+      double precision hd(255),htol,ptol,stol,seded(2)
+      parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
 c       and the /year/                                                          
@@ -450,8 +448,11 @@ c Leave agi paired with the full c(6) add-back on Schedule WD.
             phas = 0.d0
             fagiwi = fagiwi + max(0.d0,-c(6)-1500.d0)
          endif
-         if(d(82).gt.0) agi = agi - d(82) +
-     &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
+         if(d(82).gt.0) then
+            uitax = min(d(82),.5d0*
+     &              max(0.d0,fagiwi-phas-c(79)-d(22)))
+            agi = agi - d(82) + uitax
+         endif
       endif
 c different capital loss rules                                                  
       if(c(5).le.0.0d0) then                                               
@@ -1294,7 +1295,8 @@ c Wisconsin income under 71.05(1)(f) for 1977-78.
 c Schedule H question 1d tests each spouse separately. Use
 c primary psemp directly. Only the marginal increment at 17
 c belongs to the primary beyond the original CSV amounts.
-      pse = x(53) + (d(17) - (x(53)+x(54)))
+      seincr = d(17) - (x(53)+x(54))
+      pse = x(53) + seincr
       if(i49.eq.17) then
         pse = 0.d0
         hd(216) = 0.d0
@@ -1302,6 +1304,20 @@ c belongs to the primary beyond the original CSV amounts.
       if(i49.eq.11) hd(85:86) = 0.d0
       earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
+c Compare each signed sum on its own scale, before loss addbacks.
+      ptol = errfac*(abs(hd(85))+abs(pse)+sum(abs(hd(211:212))))
+      stol = errfac*(abs(hd(86))+abs(hd(216))
+     &              + sum(abs(hd(214:215))))
+c For household limits count both sides of offsets, including
+c gains, businesses, deductions, property tax and gross rent.
+c Payroll uses the original business amounts even under option 49.
+      htol = errfac*(sum(abs(d(85:86))) + abs(hd(12))+abs(d(14))
+     &     + abs(x(53))+abs(seincr)+abs(d(216)) + sum(abs(d(18:24)))
+     &     + abs(d(41)) + sum(abs(d(47:66))) + abs(d(68))
+     &     + abs(d(70)) + sum(abs(d(72:78))) + abs(hd(79))
+     &     + abs(d(82))+abs(d(91)) + sum(abs(d(143:144)))
+     &     + abs(d(160))
+     &     + sum(abs(d(211:215))) + abs(d(224)))
 c 71.05(6)(b)43, Schedule SB. Form 2441 lines 4-5 use signed
 c earnings less each spouse's deductible SE tax. In 2011-12
 c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
@@ -1358,10 +1374,18 @@ c ordinary income. Remove the dividend increment before limiting
 c the loss and use Schedule H's own Form 2441 calculation.
       if(in(law,1987,2017).and.c(6).lt.0.d0) then
         wiord = wiord - bump + child - hcare
+c Schedule WD line 28 omits capital transactions. Replace the
+c taxable unemployment figured after the loss with the Form 1
+c worksheet on pre-loss AGI. Option 49 can omit UI altogether.
+        if(d(82).gt.0.d0) then
+          uibase = c(2)-bump-c(6)-c(79)-hd(22)-phas
+          wiord = wiord + (d(82)-hd(82)) - uitax
+     &          + min(hd(82),.5d0*max(0.d0,uibase))
+        endif
 c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
 c split equally on joint returns. Gross pensions remain in H.
         filers = max(1.d0,txp)
-        if(law.ge.2009.and.c(2)-bump.lt.15000.d0*filers) then
+        if(law.ge.2009.and.c(2)-bump.lt.15000.d0*filers-htol) then
           rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
           if(hd(205).ge.65.d0) wiord = wiord - rshare
           if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
@@ -1378,13 +1402,6 @@ c From 2018 Schedule H adds back the nonfarmer's current loss.
       if(in(law,1989,2009)) hymod = hymod - 250.d0*d(8)
       if(law.ge.2010) hymod = hymod - 500.d0*d(8)
 
-c Sum of magnitudes = twice the positive terms less the net.
-c Include the separate SE amounts before any cancellation.
-      posinc = hhincome(max(0.d0,hd)) + max(0.d0,hd(21))
-     &       + sum(max(0.d0,hd(72:78)))
-      if(law.lt.2018) posinc = posinc - max(0.d0,hd(17))
-     &       + max(0.d0,pse) + max(0.d0,hd(216))
-      htol = errfac*(2.d0*posinc-hymod)
       pcred = 0.d0
       tablea = 0.d0
       pmax = 0.d0
@@ -1433,9 +1450,7 @@ c Schedule H line 12c (2010), 71.54(1)(g)2.
 c Wis. Stat. 71.09(7)(hm), then 71.54(3). Keep continuous
 c amounts through the minimum and allow for roundoff at zero.
       tableb = min(pmax,ptax) - tablea
-c The largest phase-out rate transmits at most 15% of htol.
-      xtol = .15d0*htol + errfac*(abs(min(pmax,ptax))+tablea)
-      if(tableb.gt.xtol) pcred = max(10.d0,.8d0*tableb)
+      if(tableb.gt.htol) pcred = max(10.d0,.8d0*tableb)
 c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
 c Either spouse can claim. Dependents qualify at 62.
       if(in(int(d(205)),1,17).and.
@@ -1443,9 +1458,9 @@ c Either spouse can claim. Dependents qualify at 62.
       if(d(105).gt.0.d0.and.d(205).lt.62) pcred = 0.d0
 c 2017 Schedule H. Assume no disability without that input.
       if(law.ge.2017.and.d(205).lt.62.and.
-     &   (in(int(d(205)),1,17).or.earnh.le.0.d0).and.
+     &   (in(int(d(205)),1,17).or.earnh.le.ptol).and.
      &   (mst.ne.2.or.(d(206).lt.62.and.
-     &   (d(206).lt.18.or.earns.le.0.d0)))) pcred = 0.d0
+     &   (d(206).lt.18.or.earns.le.stol)))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
       return                                                                    

@@ -124,7 +124,13 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      fagi = c(2) -.002d0
+      if(in(law,1988,1991)) then
+c Remove TAXSIM's dividend offset unless option 49 excluded it.
+        fagi=c(2)
+        if(c(4).ne.0d0) fagi=fagi-.001d0
+      else
+        fagi = c(2) -.002d0
+      endif
       agi=fagi-d(22)  
       if(law.le.1987)agi=agi-xjobs(d,law)                                    
 
@@ -187,7 +193,7 @@ c the $5000/$10000 special tax limitation on the federal tax income deduction
 c expired on December 31,1984.                                                  
 c in 1987 all taxpayers are allowed to deduct their federal income tax          
       fedtax=max(0.0d0,c(1))                                               
-      if(law.le.1982.or.(law.ge.1987.and.law.le.1988)) then                     
+      if(law.le.1982.or.law.eq.1987) then
         fedded=fedtax                                                           
       else if(law.eq.1983.or.law.eq.1984) then                                  
         if(fedtax.le.5000.*d(7)) then                                        
@@ -199,8 +205,8 @@ c in 1987 all taxpayers are allowed to deduct their federal income tax
         endif                                                                   
       else if(law.ge.1985.and.law.le.1986) then                                 
         fedded=fedtax*max(agi,0.0d0)/max(c(2),1.0d0)                       
-      else if(law.ge.1989) then                                                 
-        fedded=0.                                                               
+      else
+        fedded=0d0
       endif                                                                     
 c Itemized Deductions                                                           
 c if you did not itemize your deductions on your federal return,                
@@ -267,24 +273,34 @@ c Taxable Income
 c Calculation of Tax                                                            
       if (law.le.1987) then                                                     
        call look(tab,taxinc,8,n,statax,1.0d00,-d(2),rt,d)                 
-      else if(law.eq.1988.or.law.eq.1989)then                                   
+      else if(law.eq.1988) then
+       fedtax=0d0
        if(mst.ne.2)                                                             
      &  call look(tabs88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
        if(mst.eq.2)                                                             
      &  call look(tabj88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.eq.1990.or.law.eq.1991) then                                  
+      else if(in(law,1989,1991)) then
        if(mst.ne.2)                                                             
      &  call look(tabs90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
        if(mst.eq.2)                                                             
      &  call look(tabj90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.ge.1989.and.law.le.1991) then                                 
-c if claiming a deduct for fed inc tax....only lasts through 1991               
-        taxy=max(0.0d0,taxinc-fedtax)                                           
-        if(mst.ne.2)                                                            
-     &   call look(ftabs,taxy,5,n,ftax,1.0d00,0.0d0,rt,d)                    
-        if(mst.eq.2)                                                            
-     &   call look(ftabm,taxy,4,n,ftax,1.0d00,0.0d0,rt,d)                    
-        statax=min(statax,ftax)                                                 
+c K.S.A. 79-32,110(a)(3)-(4) and 79-32,120(c)(3).
+c K-40FD deducts the Kansas share of federal liability, capped
+c at the full liability. Keep the ordinary schedule on a tie.
+       if(fagi.gt.0d0) fedded=fedtax*(min(ag,fagi)/fagi)
+       taxy=max(0d0,taxinc-fedded)
+       if(mst.eq.2) then
+         call look(ftabm,taxy,4,n,ftax,1d0,0d0,frt,d)
+       else
+         call look(ftabs,taxy,5,n,ftax,1d0,0d0,frt,d)
+       endif
+       fedtax=0d0
+       if(ftax.lt.statax) then
+         statax=ftax
+         taxinc=taxy
+         rt=frt
+         fedtax=fedded
+       endif
       else if(law.ge.1992.and.law.le.2012) then                                 
         if(mst.ne.2) then                                                       
            if(law.le.1996) then                                                 

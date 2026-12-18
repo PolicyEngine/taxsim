@@ -374,7 +374,9 @@ c Option 49 can suppress the entire dividend in the federal pass.
       fagi=c(2)-offset
       taxable=c(79)
       ui=c(78)
-      if(taxable.gt.0d0) then
+c The dividend cannot affect benefits supplied under option 86.
+c law87 flags that override in c(227) on the federal pass.
+      if(taxable.gt.0d0.and.c(227).eq.0d0) then
 c tax01 reuses c(152). Recover provisional income from AGI,
 c taxable and gross benefits. Pub. 915 Worksheet 1 includes UI
 c before the 2020 exclusion. Use the federal base in c(203).

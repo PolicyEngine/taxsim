@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,pui,intrec,dividends,ltcg,stcg,proptax,mortgage,pbusinc,psemp,depx,age1,age2,childcare,opt1,opt1v,idtl
+# Issue 404. Form 540 line 18 (2020 and 2024, p. 13).
+# Single caps $4,601 and $5,540 leave $25,399 and $24,460 taxable.
+501,2020,5,8,20,0,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+502,2024,5,8,20,0,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2

@@ -52,17 +52,9 @@ The two loss fields give the same result in each year.
 | State | Issue | 2024 IDs | 2025 IDs | Reason for excluding the federal adjustment |
 |---|---|---|---|---|
 | Alabama | #283 | 1, 101 | 201, 301 | Form 40 uses the Schedule C loss. |
-| Hawaii | #283 | 12, 112 | 212, 312 | Wages eliminate the 2019-law excess. |
 | Mississippi | #283 | 25, 125 | 225, 325 | Current business losses remain deductible. |
 | Wisconsin | #283 | 50, 150 | 250, 350 | Schedule I reverses the federal excess. |
 
-[Hawaii §235-2.4(cc)](https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0235/HRS_0235-0002_0004.htm)
-adopts §461 “in the form that it existed as of December 31, 2019.”
-[Form 461 line 1](https://www.irs.gov/pub/irs-prior/i461--2019.pdf)
-said “Enter any wages, salaries, and tips”. With $54,456 taxable,
-Hawaii net tax under continuous rates is
-[$3,746.22 in 2024](https://files.hawaii.gov/tax/forms/2024/n11ins.pdf#page=48)
-and [$3,029.86 in 2025](https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=50).
 For Mississippi, apply the [state rates](https://www.dor.ms.gov/general-information)
 to $41,700 after deductions, the exemption and the zero-rate band. This
 gives $1,959.90 in 2024 and $1,834.80 in 2025. With TAXSIM's deductions,

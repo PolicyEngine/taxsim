@@ -41,7 +41,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 5002,2022,9,1,3,0,1,3,0,0,200000,0,1000,0,0,42800,0,0,2
 # 5004 DC 2022 Schedule ELC, §47-1806.15(d)(5), taxable $157,200. $500 reduction. siitax main / head / law 11698.00 / 11762.00 / 10762.00 (12c3148 11762.00).
 5004,2022,9,1,3,0,1,3,0,0,210000,0,1000,0,0,53300,0,0,2
-# 5005 DC 2022 Schedule ELC, §47-1806.15(d)(5), taxable $157,200. Option 49 removes dividends, .05 is single precision. siitax main / head / law 11698.00 / 11762.00 / 10762.00 (12c3148 11762.00).
+# 5005 DC 2022 Schedule ELC, §47-1806.15(d)(5), taxable $157,200. Option 49 removes dividends. The double-precision 5% phaseout preserves the tie. siitax main / head / law 11698.00 / 10762.00 / 10762.00.
 5005,2022,9,1,3,0,1,3,0,0,210000,0,1000,0,0,53300,49,12,2
 # 5003 DC 2022 Schedule ELC, §47-1806.15(d)(5), taxable $157,200. Standard deduction control. siitax main / head / law 11698.00 / 10762.00 / 10762.00 (12c3148 10762.00).
 5003,2022,9,1,3,0,1,3,0,0,176600,0,1000,0,0,0,0,0,2

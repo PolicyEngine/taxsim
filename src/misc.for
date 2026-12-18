@@ -530,6 +530,9 @@ c Gross dollars entering the earlier EIC investment test, or AGI
 c for the state care bands. Extra holds computed state amounts.
       implicit double precision (a-h,o-z)
       dimension d(255),c(255),a(255)
+c Form 461 line 15. law87 saves busdis in c(226), not busallow.
+      double precision, parameter :: buslim(2021:2023) =
+     &   (/262000d0,270000d0,289000d0/)
       logical invest
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -552,7 +555,10 @@ c Count both once, even if 49 clears just one of the two paths.
       endif
       a(79)=a(79)+abs(d(79)-prop)
       if(.not.invest) then
-         a(11)=abs(x(11))+abs(x(12))+abs(d(11)-(x(11)+x(12)))
+c Joint mtr 11 splits the step before recomputing combined wages.
+c Option 49 can clear 85 or 86 after forming 11 without undoing it.
+         a(11)=abs(x(11))+abs(d(85)-x(11))
+     &        +abs(x(12))+abs(d(86)-x(12))
          a(17)=abs(x(53))+abs(x(54))+abs(d(17)-(x(53)+x(54)))
          a(20)=abs(x(19))+abs(d(20)-x(19))
          a(21)=abs(x(18))+abs(d(21)-x(18))
@@ -564,19 +570,36 @@ c Count both once, even if 49 clears just one of the two paths.
 c nlaw restores the omitted input before calling the states.
       i49=int(extnd(49))
       if(i49.gt.0.and.i49.le.255) a(i49)=0d0
-      scale=a(12)+a(14)+a(68)+a(70)+a(18)
+c Keep offsetting inputs when the net survives. A binding cap
+c replaces full gains c(5) with the allowed amount c(6).
+      gains=a(68)+a(70)+a(18)
+      if(c(5).lt.c(6)) gains=abs(c(6))
+      if(invest.and.c(6).lt.0d0) gains=0d0
+      scale=a(12)+a(14)+gains
+c c(151) is the rent left after the passive loss limitation.
       if(extnd(86).gt.0d0) then
-         scale=scale+a(142)
+         sched=a(142)
       else
-         scale=scale+sum(a(73:79))+a(213)
+         sched=abs(c(151))+sum(a(74:79))+a(213)
          if(extnd(89).gt.0d0.and.i49.ne.79) then
             a(211)=0d0
             a(212)=0d0
          endif
       endif
-      if(.not.invest) then
+      if(invest) then
+c Disqualified income floors Schedule E independently of gains.
+         if(c(8).ge.0d0) scale=scale+sched
+      else
+c law87 adds only busallow, then any allowed rental loss. law24
+c sums gross terms with the add-back. Option 79 shifts state law
+c only, so select the federal calculation by the original year.
+         business=a(17)+a(211)+a(212)+a(214)+a(215)+sched
+         iyear=int(x(2))
+         if(iyear.ge.2021.and.iyear.le.2023.and.c(226).gt.0d0) then
+            business=buslim(iyear)*a(7)+abs(min(0d0,c(151)))
+         endif
 c law87 and law24 total income, then actual federal adjustments.
-         scale=scale+a(11)+a(17)+a(211)+a(212)+a(214)+a(215)
+         scale=scale+a(11)+business
      &        +a(19)+a(20)+a(21)+a(23)+a(24)+a(72)+a(224)
      &        +abs(c(17))+extra
          select case(int(d(6)))

@@ -89,16 +89,13 @@ c years. Pub. 596 (2020 p. 2, 2022 p. 2), Table 1.
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.
-      earnings=earned
-      if(eicf.ne.0d0.and.d(21).eq.0d0) then
+      if(eicf.ne.0d0.and.earned.eq.c(37)) then
          eicmd19=c(59)
          if(c(59).gt.0d0.or.prop.lt.dy(law)) return
-c Retain the federal earnings exclusions (including option 49).
-         earnings=c(37)
       endif
-      higher=max(c(2),earnings)
+      higher=max(c(2),earned)
       phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
-      eicmd19=max(0d0,min(rtbase(law,nkids)*earnings,
+      eicmd19=max(0d0,min(rtbase(law,nkids)*earned,
      &                    crmax(law,nkids,m)-phaseout))
       end
 
@@ -179,9 +176,21 @@ c Schedule E is supplied as a total under option 86.
       if(extnd(86).gt.0d0) then
          propscale=propscale+abs(c(8))
       else
-         do i=73,79
+         do i=73,78
             if(i.ne.iomit) propscale=propscale+abs(d(i))
          enddo
+c Option 89 added two Schedule C inputs before option 49.
+c For AGI, earnscale already includes each surviving input.
+         if(iomit.ne.79) then
+            prop=d(79)
+            if(extnd(89).gt.0d0) then
+               prop=prop-d(211)-d(212)
+               do i=211,212
+                  if(eic.or.i.eq.iomit) propscale=propscale+abs(d(i))
+               enddo
+            endif
+            propscale=propscale+abs(prop)
+         endif
          if(iomit.ne.213) propscale=propscale+abs(d(213))
       endif
       end
@@ -213,9 +222,18 @@ c operands. No amount for the return is computed from this sum.
          i=fields(j)
          if(i.ne.iomit) agiscale=agiscale+abs(d(i))
       enddo
-c Skip the section 86 calculation when agimd takes the override.
       mst=int(d(2))
       if(iomit.eq.2) mst=0
+c law24 adds disallowed losses separately. In 2020 only,
+c law87 subtracts a capped cash gift after computing c(17).
+      if(d(101).ge.2024d0) agiscale=agiscale+abs(c(226))
+      if(d(101).eq.2020d0.and.c(26).eq.0d0.and.iomit.ne.58
+     &   .and.d(58).gt.0d0) then
+         cap=300d0
+         if(mst.eq.3.or.mst.eq.6) cap=150d0
+         agiscale=agiscale+min(cap,d(58))
+      endif
+c Skip the section 86 calculation when agimd takes the override.
       if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) then
          agiscale=agiscale+abs(c(79))
          return
@@ -224,13 +242,18 @@ c Skip the section 86 calculation when agimd takes the override.
      &                        +abs(c(203))
       end
 
-c Round to cents only for worksheet limits. The largest measured
-c error in 100*x was 2.10 epsilon times 100*scale. Use 64-bit
-c cents to allow large gains. See doc/md-worksheets.md.
+c Round only for worksheet limits. Test the distance to the
+c half cent without adding the allowance to income. Even with
+c large offsets, rounding can advance at most one cent.
       double precision function centmd(x,scale)
       implicit double precision(a-h,o-z)
-      tol=3d0*epsilon(1d0)*100d0*scale
-      centmd=floor(100d0*x+.5d0+tol,kind=8)/100d0
+      integer(kind=8) whole
+      cents=100d0*x
+      whole=floor(cents,kind=8)
+      frac=cents-whole
+      tol=64d0*epsilon(1d0)*100d0*scale
+      if(frac.gt.0d0.and..5d0-frac.le.tol) whole=whole+1
+      centmd=whole/100d0
       end
 
       double precision function fagimd(d,c,law)
@@ -273,16 +296,33 @@ c apply the filing test before computing nonrefundable credits.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical mdmustfile
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer, parameter :: business(*)=(/17,211,214,212,215/)
 c Tax-General 10-809 preserves refundable credits for nonfilers.
       if(.not.mdmustfile(d,c,law,sub)) taxbc=0d0
 c IRC 32(c)(2), EIC Worksheet B and Tax-General 10-709.
-c Include signed SE income less half the SE tax. Taxable alimony
-c stays in AGI but is excluded from earnings for both credits.
-      business=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=max(0d0,d(11)+business-.5d0*c(175))
-c Both worksheets use the same earnings test. Capital gains do
-c not contribute to the error in earnings.
-      scale=earnscale(d,0)+.5d0*abs(c(175))
+c Federal earny (c(37)) already includes signed business income
+c less half the SE tax, after option 49. Remove only the nonprop
+c it included (e.g. taxable alimony, #267). nlaw restored d(21).
+      iomit=int(extnd(49))
+      other=d(21)
+      if(iomit.eq.21) other=0d0
+      earned=max(0d0,c(37)-other)
+      scale=earnscale(d,iomit)+.5d0*abs(c(175))
+      if(other.lt.0d0.and.c(37).eq.0d0) then
+c A negative adjustment can hide wages at earny's zero floor.
+c Neither federal routine saves the signed amount before flooring.
+         profit=0d0
+         do j=1,size(business)
+            i=business(j)
+            if(i.ne.iomit) profit=profit+d(i)
+         enddo
+         if(iomit.ne.11) profit=profit+d(11)
+         earned=max(0d0,profit-.5d0*c(175))
+      else
+         scale=scale+abs(other)
+      endif
       ecents=centmd(earned,scale)
       base=eicmd19(d,c,law,earned,ecents)
 c 2021 Ch. 40 restricts 18A.1 to individuals without a qualifying
@@ -332,7 +372,6 @@ c no source for 2024 stdm,pex just guessed
       integer sep                                                               
       common/uisplitc/uisplit
       logical in,uisplit
-      double precision mdbump
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
 
@@ -578,11 +617,9 @@ c Itemized Deductions
          xitded = max(c(30)-d(50),c(3))                             
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
-c Use Maryland AGI net of benefits. Undo the option 30 adjustment
-c and the dividend increment for this comparison only.
-         scale=agiscale(d,c)+abs(c(2)-agi)
-         testagi=centmd(agi+mrh*16d-4-mdbump(),scale)
-         if(testagi.gt.phas92.and.c(30).gt.0)
+c Worksheet 14A starts from the limited federal deduction.
+c Use federal AGI before Maryland subtractions (including SSA).
+         if(fagimd(d,c,law).gt.phas92.and.c(30).gt.0d0)
      &      xitded=max(0.d0,c(24)-d(50)*c(24)/c(30))
       else if(law.ge.2018) then 
          if(c(26).gt.0d0.and.c(30).gt.0d0) then

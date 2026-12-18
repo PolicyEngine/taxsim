@@ -359,42 +359,88 @@ c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
 c taxsim affects both AGI and the section 86 benefits worksheet.
       subroutine wvbenefits(d,c,flate,fagi,taxable,err,ssqual)
       implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),dd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical ssqual
+c nlaw restores the input it cleared. Match its federal pass,
+c including the actual marginal trial, without changing d.
+      dd=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       offset=.001d0/flate
 c Option 49 can suppress the entire dividend in the federal pass.
-      if(int(extnd(49)).eq.12) offset=0d0
+      if(i49.eq.12) offset=0d0
       fagi=c(2)-offset
       taxable=c(79)
+      ui=c(78)
       if(taxable.gt.0d0) then
 c tax01 reuses c(152). Recover provisional income from AGI,
 c taxable and gross benefits. Pub. 915 Worksheet 1 includes UI
 c before the 2020 exclusion. Use the federal base in c(203).
          provisional=fagi-c(79)+.5d0*c(84)
-         if(int(d(101)).eq.2020.and.int(extnd(49)).ne.82)
-     &      provisional=provisional+d(82)-c(78)
+         if(int(d(101)).eq.2020) then
+            ui=dd(82)
+            provisional=provisional+ui-c(78)
+         endif
          excess=max(0d0,provisional-c(203))
          band=filing(int(d(2)),9000.,12000.,9000.,0.)/flate
          taxable=min(.85d0*c(84),.5d0*min(excess,band,c(84))
      &           +.85d0*max(0d0,excess-band))
          fagi=fagi-c(79)+taxable
       endif
-c Bound roundoff by gross input magnitudes before cancellation.
-c Split SE and UI totals by spouse. Option 89 includes two
-c business inputs in other property income as well.
-      other=d(79)
-      if(extnd(89).gt.0d0) other=other-d(211)-d(212)
-      scale=abs(d(85))+abs(d(86))+abs(d(12)-.001d0/flate)
-     &     +abs(d(14))+abs(d(17)-d(216))+abs(d(216))
-     &     +sum(abs(d(211:215)))+abs(d(82)-d(180))+abs(d(180))
-     &     +abs(d(91))+abs(d(92))+abs(d(68))+abs(d(70))
-     &     +sum(abs(d(72:78)))+abs(other)+abs(d(142))
-c Other income and adjustments in law87 and law24, including
-c items that can enter only through a marginal trial.
-     &     +sum(abs(d(18:30)))+abs(d(43))+abs(d(62))
-     &     +abs(d(124))+abs(d(224))
+c law87 and law24 total income. Count only the taxable benefit
+c and the UI used above. Slots 19,22,23,24,72 are trial inputs.
+      scale=abs(c(4)-offset)+abs(dd(14))+abs(dd(19))+abs(dd(20))
+     &     +abs(dd(21))+abs(dd(22))+abs(dd(23))+abs(dd(24))
+     &     +abs(dd(72))+abs(ui)+abs(taxable)
+c Wages and SE are combined before option 49. Clearing a spouse
+c slot leaves that income in the total. Keep both magnitudes
+c when the total survives, even if they cancel.
+      if(i49.ne.11) scale=scale+abs(d(85))+abs(d(86))
+c Schedule D: a binding loss limit replaces the whole sum.
+      if(c(5).lt.c(6)) then
+         scale=scale+abs(c(6))
+      else
+         scale=scale+abs(dd(68))+abs(dd(70))+abs(dd(18))
+      endif
+c law87 adds only the allowed business loss. Recover it from
+c Schedule C, Schedule E and the Form 461 disallowance. law24
+c instead adds the gross terms and the add-back to total income.
+      if(int(d(101)).le.2023.and.c(226).gt.0d0) then
+         schedc=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+         scale=scale+abs(schedc+c(8)+c(226))
+      else
+         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         if(extnd(86).gt.0d0) then
+c Schedule E total replaces all of its components.
+            scale=scale+abs(c(8))
+         else
+c Option 89 also folded 211 and 212 into 79 before the clear.
+c Count each once if it survives by either route.
+            other=dd(79)
+            if(extnd(89).gt.0d0.and.i49.ne.79) then
+               other=other-d(211)-d(212)
+               dd(211)=d(211)
+               dd(212)=d(212)
+            endif
+            scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
+     &           +abs(dd(76))+abs(dd(77))+abs(dd(78))
+     &           +abs(other)+abs(dd(213))
+         endif
+         scale=scale+abs(dd(211))+abs(dd(212))
+     &        +abs(dd(214))+abs(dd(215))
+      endif
+c Adjustments: allowed disability, Keogh, IRA, two-earner and
+c half SE tax (payroll precedes option 49), plus direct trials.
+      scale=scale+abs(c(82))+abs(c(14))+abs(c(12))+abs(c(32))
+     &     +.5d0*abs(c(175))+abs(dd(26))+abs(dd(27))
+     &     +abs(dd(30))+abs(dd(62))
+c In 2020 law87 subtracts a limited cash gift after adjustments.
+c Only the gap between total income less adjustments and AGI
+c reaches the test. The gross gift can be much larger.
+      if(int(d(101)).eq.2020.and.dd(58).gt.0d0.and.c(26).eq.0d0)
+     &   scale=scale+abs(c(65)-c(17)-c(2))
       err=64d0*epsilon(fagi)*scale
 c Compare unrounded AGI. A dependent gets the single limit.
       limit=50000*max(1,int(d(7)))

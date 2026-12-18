@@ -106,98 +106,164 @@ c taxbc add lines 3,4,9
       return 
       end
 
-      subroutine ny21eiclines(d,c,i49,earned,fagi)
+      double precision function ny21round(amount,scale)
+c Round a half-unit tie away from zero. The error bound uses
+c the inputs before cancellation, in the same units (dollars
+c or cents) as the amount being rounded.
+      implicit none
+      double precision amount,scale,tie
+      tie=aint(abs(amount))+.5d0
+      if(abs(abs(amount)-tie).le.64d0*epsilon(1d0)*scale) then
+         ny21round=anint(sign(tie,amount))
+      else
+         ny21round=anint(amount)
+      endif
+      end
+
+      subroutine ny21eiclines(d,c,extnd,earned,fagi)
 c IT-201-I (2021), p. 3 and IT-215-I, pp. 2-3. Round each form
 c line to whole dollars before adding the lines for each lookup.
       implicit none
-      double precision d(255),c(255),dd(255),line(18),earned,fagi
-      double precision ssmax,base,net,room,tax,seded,business
-      double precision bias,change,filing,width,excess,gross
-      double precision units,cent,x(55),gains(3)
+      double precision d(255),c(255),dd(255),extnd(0:100)
+      double precision x(55),step(0:99),fdiff,line(18),scale(18)
+      double precision ssmax,base,net,room,tax,seded,profit(3,2)
+      double precision filing,width,excess,gross,earned,fagi
+      double precision ny21round,pscale,wscale,dedscale
+      double precision gains(2),prop(4)
+      integer i49,k,mtr
       common/xcom/x
-      integer i49,k
-c nlaw restores the input omitted from the federal return.
-      dd=d
-      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
+      common/mtrstep/fdiff,mtr
 
-c Choose decimal units from the original amounts and options,
-c before floating-point sums or the marginal pass. Start with
-c mills for the dividend increment. Keep finer inputs and
-c option 52 steps when present.
-      units=1000d0
-      do k=4,precision(units)
-         if(all(anint(units*x(11:54))/units.eq.x(11:54))) exit
-         units=10d0*units
-      enddo
-      cent=units/100d0
+c Net original components first, then add the actual trial step.
+c Never recover the step by subtracting two large amounts.
+      step=0d0
+      step(mtr)=fdiff
+      i49=int(extnd(49))
+      profit(:,1)=[x(53),d(211),d(212)]
+      profit(:,2)=[x(54),d(214),d(215)]
 
-c Schedule SE (2021), lines 4a, 4c and 9-13. sstax saves each
-c spouse's net earnings at 92.35% before option 49. Use the same
-c pre-exclusion wages. Work in cents through each separate half.
+c Schedule SE lines 4a, 4c and 9-13 for each spouse, before
+c option 49. The business slots already reflect option 89.
+c d(85:86) include the payroll split of a combined wage step.
       base=ssmax(2021)
       seded=0d0
+      dedscale=0d0
       do k=1,2
-c The 92.35% product carries four more decimal places.
-         net=anint(anint(1d4*units*c(218+k))/(100d0*units))
+         net=sum(profit(:,k))
+         pscale=sum(abs(profit(:,k)))
+         if(k.eq.1) then
+            net=net+step(17)
+            pscale=pscale+abs(step(17))
+         endif
+         net=ny21round(92.35d0*max(0d0,net),100d0*pscale)
          if(net.lt.40000d0) cycle
          room=100d0*max(0d0,base-max(0d0,d(84+k)))
-         tax=anint(124d0*min(net,room)/1000d0)
-     &       +anint(29d0*net/1000d0)
-         seded=seded+anint(tax/2d0)
+         wscale=base+abs(x(10+k))+abs(step(84+k))+abs(step(11))
+         tax=ny21round(.124d0*min(net,room),100d0*(pscale+wscale))
+     &       +ny21round(.029d0*net,100d0*pscale)
+         seded=seded+ny21round(tax/2d0,tax)
+         dedscale=dedscale+pscale+wscale
       enddo
-      change=seded/100d0-.5d0*c(175)
+      seded=seded/100d0
 
-c IT-201. Keep law87's limited gain, Schedule E and UI.
+c nlaw restores excluded inputs. Omit them from the worksheet,
+c keeping the payroll deduction. Take dividends directly from x
+c before taxsim adds its mill, including for combined income.
+      dd=d
+      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       line=0d0
-      line(1)=dd(11)
+      scale=0d0
+c Option 49 can exclude total wages (11). Omitting a payroll
+c slot (85 or 86) does not remove wages already in the total.
+      if(i49.ne.11) then
+         line(1)=x(11)+x(12)+step(11)+step(85)+step(86)
+         scale(1)=sum(abs(x(11:12)))+sum(abs(step([11,85,86])))
+      endif
       line(2)=dd(14)
-      line(3)=c(4)
+      if(i49.ne.14) scale(2)=abs(x(14))+abs(step(14))
+      if(i49.ne.12) then
+         line(3)=x(13)+step(12)
+         scale(3)=abs(x(13))+abs(step(12))
+      endif
       line(4)=dd(22)
+      scale(4)=abs(dd(22))
       line(5)=dd(21)+dd(23)
-c Signed business income is local to law87. d(17) includes d(216).
-      line(6)=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-c Schedule D lines 16 and 21. When every component is in cents,
-c the limited net must be in cents too. Recover that precision
-c even when large offsetting gains lose more than a mill.
-      gains=dd([68,70,18])
-      line(7)=c(6)
-      if(all(anint(100d0*gains)/100d0.eq.gains))
-     &   line(7)=anint(100d0*c(6))/100d0
+      scale(5)=abs(dd(23))
+      if(i49.ne.21) scale(5)=scale(5)+abs(x(18))+abs(step(21))
+
+      if(i49.eq.17) then
+         profit(1,:)=0d0
+         step(17)=0d0
+      endif
+      profit(2:3,1)=dd(211:212)
+      profit(2:3,2)=dd(214:215)
+      line(6)=sum(profit)+step(17)
+      scale(6)=sum(abs(profit))+abs(step(17))
+
+c Schedule D lines 16 and 21. Separate filers are ineligible.
+      gains=x(15:16)
+      if(i49.eq.68) gains(1)=0d0
+      if(i49.eq.70) gains(2)=0d0
+      if(i49.eq.68.or.i49.eq.70) step(i49)=0d0
+      line(7)=max(-3000d0,sum(gains)+step(68)+step(70)+dd(18))
+      scale(7)=sum(abs(gains))+abs(step(68))+abs(step(70))
+     &        +abs(dd(18))
       line(8)=dd(19)
+      scale(8)=abs(dd(19))
       line(10)=dd(20)+dd(72)
-      line(11)=c(8)
-      line(14)=c(78)
-      line(16)=dd(24)+dd(224)+c(226)
-      line(18)=c(17)+change
+      scale(10)=abs(dd(72))
+      if(i49.ne.20) scale(10)=scale(10)+abs(x(19))+abs(step(20))
 
-c Remove taxsim's one mill from dividends and combined income
-c unless option 49 already excluded dividends.
-      line=anint(units*line)
-      bias=units/1000d0
-      if(i49.eq.12) bias=0d0
-      line(3)=line(3)-bias
-
-c IRC 86. tax01 reuses c(152), so start with AGI less taxable
-c benefits and use law87's exclusion (including option 17).
-c Keep half of gross benefits exact through both tiers.
-      if(c(84).gt.0d0) then
-         gross=anint(units*c(84))
-         excess=max(0d0,anint(units*(c(2)-c(79)-change
-     &          +(line(7)/units-c(6))))-bias+.5d0*gross
-     &          -units*c(203))
-         width=units*filing(int(dd(2)),9000.,12000.,9000.,0.)
-         line(15)=min(85d0*gross,50d0*min(gross,width,excess)
-     &            +85d0*max(0d0,excess-width))/100d0
+c Schedule E. Option 89 includes both professional amounts in
+c otherprop before exclusions. Keep law87's option 86 override
+c and rental loss limit for a negative rent trial.
+      prop=[x(17),0d0,0d0,dd(213)]
+      if(extnd(89).gt.0d0) prop(2:3)=[x(3),x(23)]
+      if(i49.eq.79) then
+         prop(1:3)=0d0
+         step(79)=0d0
+      endif
+      line(11)=sum(prop)+sum(dd(73:78))+step(79)
+      scale(11)=sum(abs(prop))+sum(abs(dd(73:78)))+abs(step(79))
+      if(dd(73).lt.0d0) line(11)=c(8)
+      if(extnd(86).gt.0d0) then
+         line(11)=c(8)
+         scale(11)=abs(c(8))
       endif
 
-c Only benefits, excess losses and adjustments go through
-c cents before whole dollars. Line 17 is the subtotal.
-      line(15:18)=cent*anint(line(15:18)/cent)
-c IT-215 lines 6 and 8, IRC 32(c)(2) and 164(f). Alimony is
-c income on IT-201 line 5 but does not belong in earnings.
-      business=line(6)-cent*seded
-      line=anint(line/units)
-      earned=line(1)+anint(business/units)
+c Keep federal UI, excess business loss and other adjustments.
+c Replace only the combined payroll deduction.
+      line(14)=c(78)
+      if(i49.ne.82) scale(14)=abs(x(21))+sum(abs(x(35:36)))
+     &                       +abs(step(82))
+      line(16)=dd(24)+dd(224)+c(226)
+      scale(16)=abs(dd(24))+abs(dd(224))+scale(6)+scale(11)
+      line(18)=c(17)-.5d0*c(175)+seded
+      scale(18)=abs(c(17))+abs(c(175))+dedscale
+
+c IRC 86. Use unrounded lines and law87's exclusion (option 17).
+c Keep half of gross benefits through both tiers.
+      gross=c(84)
+      if(gross.gt.0d0) then
+         excess=max(0d0,sum(line(1:14))+line(16)-line(18)
+     &          +.5d0*gross-c(203))
+         width=filing(int(dd(2)),9000.,12000.,9000.,0.)
+         line(15)=min(.85d0*gross,.5d0*min(gross,width,excess)
+     &            +.85d0*max(0d0,excess-width))
+         scale(15)=sum(scale)+abs(x(20))+abs(step(91))+c(203)
+      endif
+
+c IT-215 lines 6 and 8. Exclude alimony from earnings. Only
+c benefits, excess losses and adjustments go through cents.
+      earned=ny21round(line(6)-seded,scale(6)+dedscale)
+      do k=1,18
+         if(k.eq.15.or.k.eq.16.or.k.eq.18) then
+            line(k)=ny21round(100d0*line(k),100d0*scale(k))/100d0
+            scale(k)=abs(line(k))
+         endif
+         line(k)=ny21round(line(k),scale(k))
+      enddo
+      earned=line(1)+earned
       fagi=sum(line(1:16))-line(18)
       end
 
@@ -259,7 +325,8 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86
+      logical in,hhsep86,childless21
+      double precision nyearn,nyagi,ny21round
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1376,6 +1443,9 @@ c CREDITS
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
       hhsep86=.false.
+      childless21=.false.
+      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
+      if(childless21) call ny21eiclines(d,c,extnd,nyearn,nyagi)
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
@@ -1409,10 +1479,19 @@ c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
               hcred=(max(0.d0,30.d0-ex/500.d0)*c(68)/sep)
             endif
          else if(law.ge.2017) then
-            if(mst.eq.1) then
+c IT-201 line 40 also offsets IT-215. Use the same filed FAGI
+c and inclusive table band for both credits, even at zero EIC.
+            if(childless21) then
+              fedagi=nyagi
+              ih=merge(1,2,mst.eq.1)
+              ib=1+count(fedagi.gt.hhca(1,1:8,ih))
+              hcred=hhca(2,ib,ih)
+            elseif(mst.eq.1) then
               hcred=tablki(hhca(1,1,1),9,c(2),d)
             else
               hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
+            endif
+            if(mst.ne.1) then
               numex=int(d(7)+d(8))-1
 c IT-201 household credit table 2: each extra person adds $15 up to
 c $20,000, $10 up to $25,000 and $5 up to $32,000 ("but not over")
@@ -1604,15 +1683,17 @@ c 2021 amounts in Rev. Proc. 2020-45 sec. 3.07. Reproduce the two
 c IT-215-I lookups (pp. 5-7) at $50 band midpoints. Use earnings
 c for phase-in and the higher of earnings and NY recomputed FAGI
 c for phase-out. Round the table credit before NY's 30% share.
-        if(law.eq.2021.and.numlt(19,d).eq.0.and.eitc.gt.0d0) then
+        if(childless21.and.eitc.gt.0d0) then
           call eicage(2020,d,eicf)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
-          call ny21eiclines(d,c,int(extnd(49)),earny,agieic)
+          earny=nyearn
+          agieic=nyagi
           earnmid=50d0*aint(earny/50d0)+25d0
           highmid=50d0*aint(max(earny,agieic)/50d0)+25d0
           eicbase=min(earnmid,7100d0-max(0d0,highmid-eicstart))
-          eitc=eicf*anint(.0765d0*max(0d0,eicbase))
+          tabcr=.0765d0*max(0d0,eicbase)
+          eitc=eicf*ny21round(tabcr,tabcr)
           if(earny.lt.1d0) eitc=0d0
         endif                                                                   
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 

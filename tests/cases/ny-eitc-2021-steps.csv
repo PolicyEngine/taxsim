@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,pwages,psemp,pprofinc,dividends,intrec,stcg,ltcg,pui,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl
+# 1 Net $8.03 - $6.53 before rounding. $1.50 files as $2 and the credit is $0 before and after the wage step.
+# 2 Excluded interest cannot move $256.50 of dividends below $257. FAGI $15,950 gives $0.
+# 3 Gains net to $1.500 even with sub-cent components. FAGI $15,950 gives $0.
+# 4 Both endpoints file as -$2. 30% of $169 less $45 gives $5.70, rates 4% and 26.82%.
+# 5 Exact $1.49 to $1.4999 gives $1.20 throughout. At this scale both are within the
+#   double-precision tie bound ($0 credit). Compare gains 4 at smaller magnitudes.
+# 6 A $0.001 step to -$1.50 keeps -$2 on line 7, giving $1.20 and srate 0%.
+# 7 A $0.005 step to the same tie keeps $1.20 and srate 0%.
+# 8 A $0.01 step to the same tie keeps $1.20 and srate 0%.
+# 9 A $1 step from -$2.50 to -$1.50 keeps $1.20 and srate 0%.
+# 10 An unused option must not overflow or alter row 3. The credit is $0.
+1,2021,33,1,30,15948,8.03,-6.53,0,0,0,0,0,40000,85,52,.333333333333333,0,0,2
+2,2021,33,1,30,15693,0,0,256.50,.33333333333333,0,0,0,40000,85,49,14,0,0,2
+3,2021,33,1,30,15948,0,0,0,.3333333333,4194304.003,-4194302.503,0,40000,85,49,14,0,0,2
+4,2021,33,1,30,13798,0,0,0,.3333333333,-262145.54,262144.03,3,0,68,49,14,51,2,2
+5,2021,33,1,30,15948,0,0,0,0,549755813888.06,-549755813886.57,0,40000,68,52,.0099,0,0,2
+6,2021,33,1,30,15948,0,0,0,.33333333333,-262144.008,262142.507,3,40000,68,49,14,52,.001,2
+7,2021,33,1,30,15948,0,0,0,.33333333333,-262143.001,262141.496,3,40000,68,49,14,52,.005,2
+8,2021,33,1,30,15948,0,0,0,.33333333333,-262145.54,262144.03,3,40000,68,49,14,52,.01,2
+9,2021,33,1,30,15948,0,0,0,.33333333333,-262144.002,262141.502,3,40000,68,49,14,52,1,2
+10,2021,33,1,30,15948,0,0,0,.3333333333,4194304.003,-4194302.503,0,40000,85,49,14,90,1e306,2

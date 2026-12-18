@@ -143,7 +143,8 @@ c North Carolina D-400 Schedule A allows a separate election.
 c Federal Form 1040 lines 10b (2020) and 12b (2021) allow
 c current cash gifts regardless of state law.
       if(in(lawyr,2020,2021)) ds(58)=d(58)
-      if(items.or.gifts.or.current.or.ds(58).ne.0d0.or.
+      if(i51.eq.1.or.items.or.gifts.or.current.or.
+     &   ds(58).ne.0d0.or.
      &   int(saved49).eq.4) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
       end subroutine standardtrial

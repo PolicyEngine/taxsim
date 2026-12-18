@@ -537,11 +537,11 @@ c Medical Deduction
       edical = d(47)+d(48)+d(49)                                       
       if((lawyr.ge.2013.and.lawyr.le.2016).and.d(9).lt.1) then               
          edical = max(0.0d0,edical-.1*agix)                                     
-      else if(lawyr.le.2018) then                                               
-         edical = max(0.0d0,edical-.075*agix)                                   
-      else                                                                      
-         edical = max(0.0d0,edical-.1*agix)                                     
-      endif                                                                     
+      else
+         edical = max(0d0,edical-.075d0*agix)
+      endif
+c Gross Schedule A includes medical costs before the election.
+      schedmed=edical
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            

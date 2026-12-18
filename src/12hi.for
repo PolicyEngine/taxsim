@@ -272,6 +272,7 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
+      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
       if(law.ge.2018) then
 c        state income tax deduction is NOT capped as under federal TCJA
          overcap = max(0.d0, d(50)+d(51)-10.d3/sep)
@@ -296,15 +297,15 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
 c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
 c for the item. deduction for medical expenses                                  
 c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
+c Reconcile the medical amount included in gross items.
       edical=0.
       posagi=0.
-      if(law.ge.2017.and.c(20).gt.0) then                                  
+      if(law.ge.2017.and.c(230).gt.0) then
          posagi = max(0.d0,c(2))                                           
          edical = d(47)+d(48)+d(49)                                    
          if((law.le.2018.and.d(9).gt.0).or.law.ge.2019) then                 
             xitded =                                                            
-     &max(0.d0,xitded-c(20)+max(0.0d0,edical-emed(law)*posagi))            
+     &max(0.d0,xitded-c(230)+max(0.0d0,edical-emed(law)*posagi))
          endif                                                                  
       endif 
       if(agi.gt.100000.d0/sep.and.law.ge.1991.and.law.le.2010) then             
@@ -338,12 +339,11 @@ c For years before 1987 std(law,mst) is the zero bracket amount
       ided = int(d(4))                                                       
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded.and.law.ge.2020) then                                  
-         casmax = 300.d0                                                        
-         if(law.ge.2021) casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
+c N-11 allows an extra cash deduction only for 2021.
+      if(stded.gt.xitded.and.law.eq.2021) then
+         casmax=300d0
+         if(mst.eq.2) casmax=600d0
+         agi=agi-min(casmax,d(58))
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if (mst.eq.4.or.mst.eq.7) then                                            
@@ -756,13 +756,13 @@ c DEDUCTIONS
 c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
 c for the item. deduction for medical expenses                                  
 c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
+c Reconcile the medical amount included in gross items.
       edical=0.
       agix=0.
-      if(c(20).gt.0) then                                  
+      if(c(230).gt.0) then
          agix = max(0.d0,c(2))                                           
          edical = d(47)+d(48)+d(49)                                    
-         xitded=max(0d0,xitded-c(20)+max(0d0,edical-emed(law)*agix))            
+         xitded=max(0d0,xitded-c(230)+max(0d0,edical-emed(law)*agix))
       endif 
 
       hiphas=166800
@@ -771,12 +771,6 @@ c 2019+ All taxpayers are subject to 10% for medical expenses
          xitded = xitded-reduce
       endif       
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded) then 
-         casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
-      endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mst.eq.4.or.mst.eq.7) then
          if(law.le.2024) then  

@@ -1670,10 +1670,7 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
         endif                                                                   
         xitded = xitded - (disalt + disagi)                                     
       else if(law.ge.2020) then                                                 
-        sttax = min(10000.d0/sep,d(50)+d(51)+d(54))                    
-        stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
-        subtr = stt
-        xitded = c(30) - subtr
+        xitded=c(30)-c(215)+min(10000d0/sep,d(51)+d(54))
       endif
       dedphs=0d0
 c itemized deduction limitation             
@@ -2744,11 +2741,8 @@ c 290.0123 subd 5(c): separate filers use half the AGI amounts
       stded=stded-stdpo
 
 c  Itemized Deductions                                                          
-      sttax = min(saltlimf(law)/sep,d(50)+d(51)+d(54))                    
-      stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
-      subtr = stt
-      subtr=max(0d0,d(51)+d(54)-saltlimf(law))
-      xitded = c(30) - subtr
+c M1SA allows property taxes but excludes income and sales tax.
+      xitded=c(30)-c(215)+min(10000d0/sep,d(51)+d(54))
       dedphs=0d0
 
 c itemized deduction limitation

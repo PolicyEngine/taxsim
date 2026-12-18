@@ -90,7 +90,7 @@ c      if(int(d(2)).eq.4) stded=6500
       stded=stded+(bexp*2500.)                                               
 c Itemized deductions                                                           
       sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
-      xitded = c(20)+d(51)+d(52)+d(54)+d(55)
+      xitded = c(230)+d(51)+d(52)+d(54)+d(55)
      & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)

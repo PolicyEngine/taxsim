@@ -307,7 +307,7 @@ c
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &comadd(26) 
+     &schedmed,comadd(25)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -668,7 +668,8 @@ c Miscelleneous deduction
 
 c Medical Deduction                                                             
       edical = d(47)+d(48)+d(49)                                       
-      edical = max(0.0d0,edical-.1*agix)                                     
+      edical = max(0d0,edical-.075d0*agix)
+      schedmed=edical
 
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           

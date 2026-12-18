@@ -1206,7 +1206,7 @@ c
 c Social Security Benefits are not taxable in California                        
       subtra = d(22)+c(78)+c(79)                                 
       agi = agi+addit-subtra                                                  
-      xitded=max(0.d0,c(30)-d(50)+d(27))                     
+      xitded=max(0d0,c(30)-c(215)+d(51)+d(54)+d(27))
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
       else if(mst.eq.4.or.mst.eq.7) then                                      

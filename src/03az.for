@@ -225,7 +225,11 @@ c itemized deduction=federal itemized deduct
      &   max(0.0d0,health -.04*c(2)-c(20))                            
         if(law.eq.1994)xitded = xitded+                                         
      &   max(0.0d0,health -.02*c(2)-c(20))                            
-        if(law.ge.1994)xitded = xitded+max(0.0d0,-c(20)+health)            
+        if(law.ge.2000) then
+          xitded=xitded+max(0d0,health-c(230))
+        else if(law.ge.1994) then
+          xitded=xitded+max(0d0,health-c(20))
+        endif
       endif                                                                     
 c state income tax is an allowable deduction after 1980                         
       aiflk=1.                                                                  
@@ -473,7 +477,7 @@ c The published amounts need no further rounding under option 88.
 c what is the difference here between this & medical expenses--see 1992?        
       health = d(47)+d(48)+d(49)                                       
       xitded=c(30)                                                       
-      xitded = xitded+max(0.0d0,-c(20)+health)            
+      xitded=xitded+max(0d0,health-c(230))
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

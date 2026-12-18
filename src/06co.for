@@ -268,6 +268,7 @@ c Separate filers have no standard deduction when either itemizes.
                      if(ioage.ge.65) fsded = fsded + 1.7d3
                   endif
                endif
+               if(in(law,2011,2020).and.sep.eq.1) fsded=c(177)
                dxamt = max(0.d0,c(24)-fsded)
                adback = min(axamt,dxamt)
                taxinc = taxinc + adback

@@ -989,7 +989,7 @@ c
       if(law.ge.2009.and.law.le.2011) then                                      
         if(agi.gt.100000.and.agi.le.150000) then                                
 c tax computation worksheet 1                                                   
-           excess = taxinc * .0685 - statax                                     
+           excess = taxinc * .0685d0 - statax                                   
            ratio = min(50000.0d0,agi-100000)/50000                              
            ratio = anint(ratio*1d4)/1d4
            statax = statax + ratio * excess                                     

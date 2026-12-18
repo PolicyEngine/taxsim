@@ -381,13 +381,21 @@ c before the 2020 exclusion. Use the federal base in c(203).
      &           +.85d0*max(0d0,excess-band))
          fagi=fagi-c(79)+taxable
       endif
-c Bound binary error in the income sum and benefit replacement.
-c Include magnitudes before cancellation, e.g. wages and losses.
-      scale=abs(d(85))+abs(d(86))+abs(d(12))+abs(d(14))
-     &     +abs(d(17))+abs(d(20))+abs(d(21))+abs(d(22))
-     &     +abs(d(68))+abs(d(70))+abs(d(79))+abs(c(78))
-      scale=max(scale,abs(c(2)))+offset+abs(c(79))+abs(taxable)
-      err=1.6d0*epsilon(fagi)*scale
+c Bound roundoff by gross input magnitudes before cancellation.
+c Split SE and UI totals by spouse. Option 89 includes two
+c business inputs in other property income as well.
+      other=d(79)
+      if(extnd(89).gt.0d0) other=other-d(211)-d(212)
+      scale=abs(d(85))+abs(d(86))+abs(d(12)-.001d0/flate)
+     &     +abs(d(14))+abs(d(17)-d(216))+abs(d(216))
+     &     +sum(abs(d(211:215)))+abs(d(82)-d(180))+abs(d(180))
+     &     +abs(d(91))+abs(d(92))+abs(d(68))+abs(d(70))
+     &     +sum(abs(d(72:78)))+abs(other)+abs(d(142))
+c Other income and adjustments in law87 and law24, including
+c items that can enter only through a marginal trial.
+     &     +sum(abs(d(18:30)))+abs(d(43))+abs(d(62))
+     &     +abs(d(124))+abs(d(224))
+      err=64d0*epsilon(fagi)*scale
 c Compare unrounded AGI. A dependent gets the single limit.
       limit=50000*max(1,int(d(7)))
       ssqual=fagi-limit.le.err

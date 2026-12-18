@@ -225,7 +225,13 @@ c itemized deduction=federal itemized deduct
      &   max(0.0d0,health -.04*c(2)-c(20))                            
         if(law.eq.1994)xitded = xitded+                                         
      &   max(0.0d0,health -.02*c(2)-c(20))                            
-        if(law.ge.1994)xitded = xitded+max(0.0d0,-c(20)+health)            
+c Schedule A lines 1-3 allow the costs missing from federal
+c gross items, even on a federal standard deduction return.
+        if(law.ge.2017) then
+          xitded = xitded+max(0d0,health-c(230))
+        else if(law.ge.1994) then
+          xitded = xitded+max(0d0,health-c(20))
+        endif
       endif                                                                     
 c state income tax is an allowable deduction after 1980                         
       aiflk=1.                                                                  
@@ -468,13 +474,10 @@ c The published amounts need no further rounding under option 88.
       if(mst.eq.2) stded = 2.d0*std(law)
       if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
 
-      ag=max(0.0d0,c(2))                                                   
-
 c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
-      fedmed = max(0d0,health-.075d0*ag)
-      xitded = c(30)+max(0d0,health-fedmed)
+      xitded = c(30)+max(0d0,health-c(230))
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

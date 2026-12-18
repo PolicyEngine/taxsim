@@ -20,6 +20,8 @@ cftp  character(len=64) arg
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
+c Preserve the actual trial increment separately from the sum.
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -320,6 +322,7 @@ c Option 30 leaves only the base pass.
          data(86) = data86      
          data(159) = dat159
          data(6) = istate
+         fdiff = 0.d0
          call tcalc (data,lawyr)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),

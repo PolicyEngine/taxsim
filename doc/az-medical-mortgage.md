@@ -1,9 +1,9 @@
 # Arizona itemization with the federal standard deduction
 
-These seven synthetic cases await #254. The federal standard deduction
-trial in `src/tcalc.for` clears mortgage interest before Arizona chooses
-its deduction. The expected CSV gives signed percentage responses to a
-$9,000 premium increase with one pass (option 91).
+In tests/cases/az-medical-mortgage.csv, rows 319 through 3251
+measure the response to a $9,000 premium increase with one pass
+(option 91). Both the federal and Arizona trials include mortgage
+interest on Schedule A.
 
 Arizona Form 140 Schedule A instructions, page 1, for 2019 say “You may
 itemize on your Arizona return, even if you do not itemize on your federal

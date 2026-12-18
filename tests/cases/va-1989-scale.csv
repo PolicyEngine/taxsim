@@ -1,11 +1,11 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,dividends,opt1,opt1v,depx,age1,childcare,psemp,idtl
-# 1 Excluded dividends cannot absorb the older spouse's taxable cent. Main / head / law (review age-cap convention) 0 / 23 / 0.
+# 1 Excluded dividends cannot absorb the older spouse's taxable cent. Main / head / law 0 / 0 / 23 with the individual age limit.
 1,1989,47,2,40,65,9799.98,3200.02,6500,1000000000000,49,12,0,0,0,0,2
-# 2 Same cent without dividends. Main / head / law 0 / 0 / 0.
+# 2 Same cent without dividends. Main / head / law 0 / 0 / 23 with the individual age limit.
 2,1989,47,2,40,65,9799.98,3200.02,6500,0,49,12,0,0,0,0,2
-# 3 Prorating the care deduction leaves positive sub-cent income. Main / head / law 0 / 120.33 / 0.
+# 3 Prorating the care deduction leaves positive sub-cent income. Main / head / law 0 / 0 / 120.33 with the individual age limit.
 3,1989,47,2,40,65,12936.85,2377.39,0,500000,49,12,1,5,7.65,0,2
-# 4 Same care deduction without dividends. Main / head / law 0 / 0 / 0.
+# 4 Same care deduction without dividends. Main / head / law 0 / 0 / 120.33 with the individual age limit.
 4,1989,47,2,40,65,12936.85,2377.39,0,0,49,12,1,5,7.65,0,2
-# 5 No qualifying child, so no care deduction reaches the comparison. Main / head / law 0 / 23 / 0.
+# 5 No qualifying child, so no care deduction reaches the comparison. Main / head / law 0 / 0 / 23 with the individual age limit.
 5,1989,47,2,40,65,9799.98,3200.02,6500,0,0,0,0,0,1000000000000,0,2

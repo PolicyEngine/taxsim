@@ -398,6 +398,14 @@ c A dependent's own $930 exemption is unverified. Keep d(7)=0.
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - deduc - exemp)
 
+c Old age credit (repealed in 1990), before liability limits.
+      ocred=0d0
+      if(law.le.1989) then
+         resid=max(0d0,agi-12000d0)
+         ocred=.05d0*max(0d0,socmax(law)*d(9)-c(84)-2d0*resid)
+         if(law.eq.1989.and.retiry.ge.2000d0) ocred=0d0
+      endif
+
 c Calculation of State Tax                                                      
       tab(1,3) = most(law)                                                      
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
@@ -412,9 +420,9 @@ c filers and applies this credit first, up to the tax after
 c the 58.1-321 filing exclusion.
       reform=0d0
       if(law.eq.1989) then
-c Wages and self-employment were combined before the mask.
-c Count each spouse's inputs separately when the total is used.
-         wages=abs(d(85))+abs(d(86))
+c Count both original wages and both trial increments (mtr 11).
+         wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
+     &      +abs(d(86)-x(12))
          if(i49.eq.11) wages=0d0
          profit=abs(d(17)-d(216))+abs(d(216))
          if(i49.eq.17) profit=0d0
@@ -470,21 +478,17 @@ c Use actual adjustments, taxable UI and retirement subtraction.
      &      +cash+abs(d(22))+abs(prior-agi)
          tol=64d0*epsilon(1d0)*agiscale
          if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
-         agecap=statax
-         base=17000d0
-         step=2d0
-         if(mst.eq.2) then
-            base=34000d0
-            step=1d0
-         endif
-c Compare each excess directly. Rounding the tolerance into the
-c last cutoff can admit one more band than the schedule allows.
+         perex=0d0
+         base=merge(34000d0,17000d0,mst.eq.2)
+         step=merge(1d0,2d0,mst.eq.2)
          if(agi-2d0*base.le.tol.and.d(105).eq.0d0) then
-            iband=0
-            do while(agi-(base+1000d0*iband).gt.tol)
-               iband=iband+1
-            enddo
-            perex=35d0-step*iband
+c Snap only a tie to its lower boundary. TAXSIM's ceil counts
+c started thousands under option 88 and is linear otherwise.
+            bands=min(base,max(0d0,agi-base))/1000d0
+            whole=aint(bands)
+            if(int(extnd(88)).eq.1.and.
+     &         agi-(base+1000d0*whole).le.tol) bands=whole
+            perex=35d0-step*ceil(bands)
             reform=min(statax,perex*(d(7)+d(8)))
          endif
       endif
@@ -551,13 +555,10 @@ c Only the allowed deduction (including capped care) enters
 c these tests. Gross UI matters here only for the taxable split.
            if(c(78).gt.0d0)
      &        splitamt=splitamt+max(0d0,d(82)-c(78))
-           told=tol+64d0*epsilon(1d0)*(splitamt+exemp+deduc)
+           told=tol+64d0*epsilon(1d0)*(splitamt+abs(exemp)
+     &          +abs(deduc))
            if(taxyw.le.told) taxyw=0d0
            if(taxyh.le.told) taxyh=0d0
-c VR 630-2-330 B. If just one spouse has taxable income,
-c that spouse alone owes the joint tax for the age credit.
-           if(taxyw.eq.0d0.and.iaget.lt.62) agecap=0d0
-           if(taxyh.eq.0d0.and.iages.lt.62) agecap=0d0
         else
            dedw=max(stded,xitded)*agiw/agi
            exempw=exemp*agiw/agi
@@ -566,17 +567,18 @@ c that spouse alone owes the joint tax for the age credit.
         endif
         call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)                      
         call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)                      
-        if(reform.gt.0d0) then
-c Use combined VAGI but cap each spouse's share separately.
-c Choose joint or combined by the tax remaining after credit.
-           combcr=min(taxh,perex*(1d0+d(8)))+min(taxw,perex)
-           if(taxh+taxw-combcr.lt.statax-reform) then
+        if(law.eq.1989) then
+c VR 630-2-330 B-C limits a sole claimant to their own tax.
+c Assume the same separate post-reform limit on a joint return.
+           hcr=min(taxh,perex*(1d0+d(8)))
+           wcr=min(taxw,perex)
+           if(iaget.lt.62) ocred=min(ocred,max(0d0,taxw-wcr))
+           if(iages.lt.62) ocred=min(ocred,max(0d0,taxh-hcr))
+           baljoint=max(0d0,statax-reform-ocred)
+           balcomb=max(0d0,taxh+taxw-(hcr+wcr)-ocred)
+           if(baljoint-balcomb.gt.told) then
               statax=taxh+taxw
-              reform=combcr
-c The later age credit can only use the claimant's balance.
-              if(iaget.lt.62) agecap=max(0d0,taxw-perex)
-              if(iages.lt.62)
-     &           agecap=max(0d0,taxh-perex*(1d0+d(8)))
+              reform=hcr+wcr
            endif
         else
            statax=min(statax,taxh+taxw)
@@ -611,15 +613,6 @@ c excls were never set, so pass zeros as other states do.
          twocrd = min(259.d0,twocrd)   
          statax = max(0.d0,taxbc - twocrd) 
       endif        
-c -- Old Age Credit  was repealed in 1990                                       
-      ocred = 0.                                                                
-      if(law.le.1989) then                                                      
-        resid = max(0.0d0,agi-12000)                                            
-        bens = c(84)                                                       
-        ocred = .05*(max(0.0d0,((socmax(law)*d(9))-bens -resid*2.)))         
-        if(law.eq.1989.and.retiry.ge.2000)  ocred = 0.                          
-        if(law.eq.1989) ocred=min(ocred,agecap)
-      endif                                                                     
 c -- Energy credit for 1983-1986                                                
       encred = 0.                                                               
       if(law.ge.1983.and.law.le.1986) then                                      

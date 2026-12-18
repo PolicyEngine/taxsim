@@ -116,6 +116,9 @@ c Delaware 30 Del. C. 1109 allows a separate election.
       case(12)
 c Hawaii N-11 compares state items with the state standard.
          items=in(lawst,2013,2025)
+      case(16)
+c Iowa Code 422.9 allows the larger Iowa deduction.
+         items=in(lawst,1992,2022)
       case(17)
 c Kansas SB 50 section 10 allows a separate election.
          items=in(lawst,2021,2025)

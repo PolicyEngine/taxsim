@@ -128,7 +128,8 @@ c line to whole dollars before adding the lines for each lookup.
       double precision x(55),step(0:99),fdiff,line(18),scale(18)
       double precision ssmax,base,net,room,tax,seded,profit(3,2)
       double precision filing,width,excess,gross,earned,fagi
-      double precision ny21round,pscale,wscale,dedscale
+      double precision ny21round,pscale,dedscale,adjust,losslim
+      double precision escale,rent,bus,bscale,other,oscale
       double precision gains(2),prop(4)
       integer i49,k,mtr
       common/xcom/x
@@ -147,7 +148,6 @@ c option 49. The business slots already reflect option 89.
 c d(85:86) include the payroll split of a combined wage step.
       base=ssmax(2021)
       seded=0d0
-      dedscale=0d0
       do k=1,2
          net=sum(profit(:,k))
          pscale=sum(abs(profit(:,k)))
@@ -155,16 +155,23 @@ c d(85:86) include the payroll split of a combined wage step.
             net=net+step(17)
             pscale=pscale+abs(step(17))
          endif
-         net=ny21round(92.35d0*max(0d0,net),100d0*pscale)
+         if(net.le.0d0) cycle
+         net=ny21round(92.35d0*net,100d0*pscale)
          if(net.lt.40000d0) cycle
+c Lines 10 and 11 start with rounded cents. Only a binding
+c wage ceiling brings the wage subtraction into line 10.
          room=100d0*max(0d0,base-max(0d0,d(84+k)))
-         wscale=base+abs(x(10+k))+abs(step(84+k))+abs(step(11))
-         tax=ny21round(.124d0*min(net,room),100d0*(pscale+wscale))
-     &       +ny21round(.029d0*net,100d0*pscale)
+         tax=ny21round(.029d0*net,net)
+         if(net.le.room) then
+            tax=tax+ny21round(.124d0*net,net)
+         elseif(room.gt.0d0) then
+            pscale=100d0*(base+max(0d0,d(84+k)))
+            tax=tax+ny21round(.124d0*room,pscale)
+         endif
          seded=seded+ny21round(tax/2d0,tax)
-         dedscale=dedscale+pscale+wscale
       enddo
       seded=seded/100d0
+      dedscale=abs(seded)
 
 c nlaw restores excluded inputs. Omit them from the worksheet,
 c keeping the payroll deduction. Take dividends directly from x
@@ -200,14 +207,19 @@ c slot (85 or 86) does not remove wages already in the total.
       line(6)=sum(profit)+step(17)
       scale(6)=sum(abs(profit))+abs(step(17))
 
-c Schedule D lines 16 and 21. Separate filers are ineligible.
+c Schedule D lines 16 and 21. Only the allowed loss reaches AGI.
       gains=x(15:16)
       if(i49.eq.68) gains(1)=0d0
       if(i49.eq.70) gains(2)=0d0
       if(i49.eq.68.or.i49.eq.70) step(i49)=0d0
-      line(7)=max(-3000d0,sum(gains)+step(68)+step(70)+dd(18))
+      line(7)=sum(gains)+step(68)+step(70)+dd(18)
       scale(7)=sum(abs(gains))+abs(step(68))+abs(step(70))
      &        +abs(dd(18))
+      losslim=filing(int(d(2)),3000.,3000.,3000.,1500.)
+      if(line(7).le.-losslim) then
+         line(7)=-losslim
+         scale(7)=losslim
+      endif
       line(8)=dd(19)
       scale(8)=abs(dd(19))
       line(10)=dd(20)+dd(72)
@@ -223,34 +235,62 @@ c and rental loss limit for a negative rent trial.
          prop(1:3)=0d0
          step(79)=0d0
       endif
-      line(11)=sum(prop)+sum(dd(73:78))+step(79)
-      scale(11)=sum(abs(prop))+sum(abs(dd(73:78)))+abs(step(79))
-      if(dd(73).lt.0d0) line(11)=c(8)
+      line(11)=sum(prop)+sum(dd(74:78))+step(79)
+      escale=sum(abs(prop))+sum(abs(dd(74:78)))+abs(step(79))
       if(extnd(86).gt.0d0) then
          line(11)=c(8)
-         scale(11)=abs(c(8))
+         escale=abs(c(8))
+      else
+         line(11)=line(11)+max(0d0,dd(73))
+         escale=escale+max(0d0,dd(73))
       endif
+c law87 adds any allowed rental loss after Form 461.
+      rent=min(0d0,c(151))
+      line(11)=line(11)+rent
+      scale(11)=escale+abs(rent)
 
 c Keep federal UI, excess business loss and other adjustments.
 c Replace only the combined payroll deduction.
       line(14)=c(78)
-      if(i49.ne.82) scale(14)=abs(x(21))+sum(abs(x(35:36)))
-     &                       +abs(step(82))
-      line(16)=dd(24)+dd(224)+c(226)
-      scale(16)=abs(dd(24))+abs(dd(224))+scale(6)+scale(11)
-      line(18)=c(17)-.5d0*c(175)+seded
-      scale(18)=abs(c(17))+abs(c(175))+dedscale
+      if(i49.ne.82) scale(14)=max(x(21),x(35)+x(36))+abs(step(82))
+      other=dd(24)+dd(224)
+      oscale=abs(dd(24))+abs(dd(224))
+      line(16)=other+c(226)
+      scale(16)=oscale
+      bus=line(6)+line(11)
+      bscale=scale(6)+scale(11)
+      if(c(226).gt.0d0) then
+c Form 461 lines 14-16. Gross components feed the add-back,
+c but only the allowed loss and later rent reach section 86.
+         losslim=262000d0*dd(7)
+         scale(16)=oscale+scale(6)+escale+losslim
+         bus=-losslim+rent
+         bscale=losslim+abs(rent)
+      endif
+      adjust=c(17)-.5d0*c(175)
+      line(18)=adjust+seded
+      scale(18)=abs(adjust)+dedscale
 
 c IRC 86. Use unrounded lines and law87's exclusion (option 17).
 c Keep half of gross benefits through both tiers.
       gross=c(84)
       if(gross.gt.0d0) then
-         excess=max(0d0,sum(line(1:14))+line(16)-line(18)
+         excess=max(0d0,sum(line(1:5))+sum(line(7:10))+bus
+     &          +line(14)+other-line(18)
      &          +.5d0*gross-c(203))
          width=filing(int(dd(2)),9000.,12000.,9000.,0.)
          line(15)=min(.85d0*gross,.5d0*min(gross,width,excess)
      &            +.85d0*max(0d0,excess-width))
-         scale(15)=sum(scale)+abs(x(20))+abs(step(91))+c(203)
+c Either gross-benefit cap can make the income inputs inactive.
+         if(excess.gt.0d0) then
+            scale(15)=abs(x(20))+abs(step(91))
+            if(line(15).lt..85d0*gross.and.
+     &         (excess.gt.width.or.excess.lt.gross)) then
+               scale(15)=scale(15)+sum(scale(1:5))+sum(scale(7:10))
+     &            +bscale+scale(14)+oscale+scale(18)+abs(c(203))
+               if(excess.gt.width) scale(15)=scale(15)+width
+            endif
+         endif
       endif
 
 c IT-215 lines 6 and 8. Exclude alimony from earnings. Only

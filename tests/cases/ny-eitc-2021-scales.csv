@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,pprofinc,ltcg,pui,ui,gssi,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl
+# 1 Medicare uses $2,882.24 of net SE earnings. The $220.49 deduction leaves $0 EIC.
+# 2 The computed $608.49 deduction files as $608, leaving $15,950 FAGI and $0 EIC.
+# 3 IT-215 line 8 stays below $500.50. Both endpoints pay $12 and srate is 0%.
+# 4 Excluded wages use the payroll ceiling only. $1,199.4995 files as $1,199 for $27.
+# 5 Zero net business income. Benefits file as $3,500 and the household credit is $40.
+# 6 Benefits file as $500. The $0.60 credit ends on the cent step under cents-first rounding.
+#   Exact benefits stay below $500.50 at both endpoints, retaining $0.60.
+# 7 Only $3,000 of loss counts. The household credit stays $25 and srate is 4%.
+# 8 Identical total and primary UI count once. Both endpoints pay $1.20 and srate is 0%.
+1,2021,33,1,30,0,0,10000003121,-10000000000,0,13049,0,0,40000,0,0,0,0,0,2
+2,2021,33,1,30,0,0,200000008613,-200000000000,0,7945,0,0,40000,0,0,0,0,0,2
+3,2021,33,1,30,0,49,538.54,0,0,0,0,0,0,17,52,.009999999,0,0,2
+4,2021,33,1,30,0,50000000000,1215.7795,0,0,0,0,0,0,0,49,11,0,0,2
+5,2021,33,1,64,0,21499.51,55000000000,-55000000000,-.49,0,0,21003.93,0,56,88,1,51,2,2
+6,2021,33,2,64,30,13.07,50000000000,-50000000000,0,21386,0,23203.83,40000,0,0,0,0,0,2
+7,2021,33,2,64,30,34500,0,0,-200000000000,0,0,3001.95,0,0,0,0,0,0,2
+8,2021,33,1,30,0,7949,0,0,0,8000.48999999985,8000.48999999985,0,40000,82,0,0,0,0,2

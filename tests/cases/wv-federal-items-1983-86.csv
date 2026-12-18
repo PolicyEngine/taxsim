@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,proptax,mortgage,idtl
 # WV 11-21-15 and annual Form 1040. Federal law below uses table tax and schedule slope.
-# Snapshots retain TAXSIM's federal schedule, exemption, credit and literal precision errors.
+# Snapshots retain TAXSIM's federal schedule, exemption and credit differences.
+# The nine precision controls below now use double-precision constants (#457).
 # 602843. $26,299.50784 stays below $26,300. WV $758.89. Federal $3,774 / 23.94%.
 602843,1985,49,2,60,40,28548.40,0,2950,2
 # 303265. 1983 rate breakpoint. WV $246.50. Federal $1,091 / 17%.

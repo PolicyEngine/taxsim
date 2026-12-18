@@ -22,3 +22,5 @@ taxsimid,year,state,mstat,page,pwages,psemp,intrec,proptax,idtl,mtr
 17,1984,49,8,20,1200000.01,-1188200.13,.12,0,2,85
 # 18. Same $11,800 AGI in wages alone. WV $278 / 999%.
 18,1984,49,8,20,11800,0,0,0,2,85
+# 111. Without row 11's $0.12 interest, AGI is $12,049.87. WV $322.55 / 4.48%.
+111,1984,49,1,40,1200000,-1187950.13,0,2050,2,85

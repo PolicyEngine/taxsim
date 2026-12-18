@@ -13,12 +13,14 @@ c guessed at fcp* pbase,ssperc,xmp
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)                                           
 c      dimension altmin(1977:1998)                                              
+      common/xcom/x(55)
       logical wvitemok
       double precision, parameter :: eps=64*epsilon(1d0)
-      integer, parameter :: income(8)=[14,20,79,211,212,213,214,215]
+      integer, parameter :: business(4)=[211,212,214,215]
       integer, parameter :: gains(2)=[68,70]
-      integer omit
-      double precision itemscale
+      integer, parameter :: unearned(8)=[14,19,20,22,23,24,72,224]
+      integer omit,fedyr
+      double precision itemscale,mill
       dimension tab77(2,24)
       dimension tab84(2,17),tab84h(2,18)                                        
       dimension tab87(2,5),tab23(2,5,2023:2024),tab25(2,5,2025:last)                                                      
@@ -123,26 +125,48 @@ c "exemption allowance is" in instructions
 c     AGI                                                                       
       fagi= c(2)
       agi = fagi
-c WV excludes taxable Social Security in 1984-86. Use law79's
-c AGI just before benefits so even large benefits cancel exactly.
-      if(in(law,1984,1986)) then
-        agi=fagi-c(79)
-        if(in(int(d(101)),1983,1986))
-     &     agi=c(65)-c(17)+c(6)+c(78)
-      endif
-c Law79 excludes the first $100 ($200 joint) of dividends. Remove
-c only the taxable part of taxsim's artificial mill, before limits.
-      if(in(law,1983,1986).and.c(4).gt.0d0) then
-        agi=agi-min(.001d0,c(4))
-c A taxable dividend can also increase taxable unemployment
-c compensation (IRC 85). Remove that increment at both limits.
-        if(c(78).gt.0d0) then
-          base=12000d0
-          if(mst.eq.2) base=18000d0
-          if(mst.eq.6) base=0d0
-          agi=agi-c(78)
-          ui=max(0d0,(agi+d(82)-base)/2)
-          agi=agi+min(ui,c(78))
+c Option 79 shifts WV law, but nlaw used the federal year.
+      fedyr=int(d(101))
+      omit=int(extnd(49))
+      if(in(law,1983,1986)) then
+c WV 1984 SB 82 excludes taxable benefits back to 1983.
+c Remove only the taxable part of taxsim's artificial dividend.
+        mill=min(.001d0,max(0d0,c(4)))
+        ssremoved=0d0
+        if(fedyr.le.1986) then
+c Law79 retains income before UI and taxable Social Security.
+          agi=c(65)-c(17)+c(6)-mill
+          ui=c(78)
+c IRC 85. Correct the mill's indirect effect only in years of
+c partial inclusion, using the same bases as law79.
+          if(fedyr.ge.1979.and.mill.gt.0d0.and.ui.gt.0d0) then
+            base=20000d0
+            if(mst.eq.2) base=25000d0
+            if(fedyr.ge.1982) then
+              base=12000d0
+              if(mst.eq.2) base=18000d0
+            endif
+            if(mst.eq.6) base=0d0
+            ui=min(ui,max(0d0,(agi+d(82)-base)/2))
+          endif
+          agi=agi+ui
+        else if(c(37).gt.0d0.and.c(226).eq.0d0.and.
+     &          fedyr.ne.2020) then
+c Law87 and law24 add benefits to both AGI and total income.
+c Positive federal earnings retain wages and business income
+c before benefits. Undo the SE adjustment in earnings before
+c applying federal adjustments. The remaining CSV income outside
+c the federal subtotals is interest and pensions.
+          seded=c(175)/2
+          if(in(fedyr,2011,2012)) seded=c(214)
+          agi=c(37)+(seded-c(17))+(c(4)-mill)+c(6)+c(8)+c(78)
+     &        +sum(d(unearned),mask=unearned.ne.omit)
+        else
+c Floored earnings, a business loss limit or 2020's separate
+c charity adjustment can break that identity. Remove the mill
+c before subtracting the taxable benefits in these cases.
+          ssremoved=c(79)
+          agi=(fagi-mill)-ssremoved
         endif
       endif
 
@@ -232,22 +256,63 @@ c itemizer may elect WV itemization without any income taxes.
          stded=min(.1*max(0d0,agi),1000d0)
          xitded=(c(24)-d(55))*c(26)
       else if(law.le.1986) then
-c Scale ties by the summands in law79, before gains and losses
-c offset. Option 49 clears one slot for law79 and restores it
-c before the state call. Slots 11 and 17 already combine spouses.
-         omit=int(extnd(49))
-         earnscale=0d0
-         if(omit.ne.11) earnscale=abs(d(85))+abs(d(86))
-         if(omit.ne.17) earnscale=earnscale+abs(d(17)-d(216))
-     &                              +abs(d(216))
-         if(omit.ne.21) earnscale=earnscale+abs(d(21))
-c Interest, pensions, rents and pass-through income. Only the
-c allowed capital loss reaches AGI once the loss limit binds.
+c Option 49 clears one slot for nlaw, then restores it before
+c the state call. Slots 11 and 17 already combine spouses.
+         pay=0d0
+         if(omit.ne.11) pay=abs(d(85))+abs(d(86))
+         sescale=0d0
+         if(omit.ne.17) sescale=abs(d(17)-d(216))+abs(d(216))
+         if(omit.ne.21) pay=pay+abs(d(21))
+         earnscale=pay+sescale
+c Only the allowed capital loss reaches AGI at a binding limit.
          cgscale=sum(abs(d(gains)),mask=gains.ne.omit)
-         if(c(5).lt.0d0.and.(c(6).le.-3000d0/sep.or.
-     &      c(6).eq.-max(c(65),0d0))) cgscale=abs(c(6))
-         agiscale=earnscale+sum(abs(d(income)),mask=income.ne.omit)
-     &      +cgscale+abs(c(4))+abs(c(78))+abs(c(32))+abs(subtr)
+c IRC 1211(b). Law79 uses $2,000 in 1977, then $3,000.
+         cglim=merge(2000d0,3000d0,fedyr.eq.1977)/sep
+         if(c(5).lt.0d0.and.(c(6).le.-cglim.or.
+     &      (fedyr.le.1986.and.c(6).eq.-max(c(65),0d0))))
+     &      cgscale=abs(c(6))
+c Law79 still includes rents and S corporations under option 86.
+c Later routines substitute d(142) for all of Schedule E.
+         buscale=sescale+sum(abs(d(business)),mask=business.ne.omit)
+         if(fedyr.ge.1987.and.extnd(86).gt.0d0) then
+            buscale=buscale+abs(c(8))
+         else
+            if(omit.ne.213) buscale=buscale+abs(d(213))
+            if(omit.ne.79) then
+               if(extnd(89).gt.0d0) then
+c The original state and rent survive in 79 even if 49 clears
+c their direct business slots. Include any marginal step on 79.
+                  step79=d(79)-(x(17)+x(3)+x(23))
+                  buscale=buscale+abs(x(17))+abs(x(3))
+     &                    +abs(x(23))+abs(step79)
+               else
+                  buscale=buscale+abs(d(79))
+               endif
+            endif
+         endif
+c Law87 adds only the allowed business loss when Form 461 binds.
+         if(in(fedyr,2021,2023).and.c(226).gt.0d0) then
+            bus=c(8)+sum(d(business),mask=business.ne.omit)
+            if(omit.ne.17) bus=bus+d(17)
+            buscale=abs(bus+c(226))
+         endif
+         agiscale=pay+buscale+cgscale+abs(c(4))+abs(c(78))
+     &      +abs(c(17))+abs(subtr)
+     &      +abs(ssremoved)
+         if(fedyr.ge.1987) then
+            agiscale=agiscale+sum(abs(d(unearned)),
+     &                            mask=unearned.ne.omit)
+         else
+            if(omit.ne.20) agiscale=agiscale+abs(d(20))
+            if(omit.ne.14) then
+               if(fedyr.ne.1981) then
+                  agiscale=agiscale+abs(d(14))
+               else if(c(4).gt.0d0) then
+c In 1981 negative interest can offset dividends inside c(4).
+                  agiscale=agiscale+2*max(0d0,-d(14))
+               endif
+            endif
+         endif
          stded=min(.1d0*max(0d0,agi),1000d0)
 c Law79 keeps potential items in c(30) even when its automatic
 c trial clears c(24). Test eligibility at the printed bracket
@@ -343,7 +408,7 @@ c Section 11-21-3(a)(2). No supplement at the cutoff.
 c Price the federal election with this candidate's WV tax.
 c Using the previous pass's tax here can alternate indefinitely.
       if(in(law,1983,1986).and.xitded.gt.0d0) then
-        if(.not.wvitemok(d,c,law,feditems,statax,tol,
+        if(.not.wvitemok(d,c,fedyr,feditems,statax,tol,
      &                   eps*itemscale,eps*earnscale)) then
           xitded=0d0
           goto 10
@@ -408,25 +473,42 @@ c Senior citizens refundable credit can't be modeled without more info.
       return                                                                    
       end                                                                       
       
-      logical function wvitemok(d,c,law,feditems,statax,taxtol,
+      logical function wvitemok(d,c,fedyr,feditems,statax,taxtol,
      &                          itemtol,earntol)
-c IRC 63(e),(g), 1983-86 Forms 1040. The compulsory federal trial
-c can itemize even below the year's zero bracket amount.
+c Use the federal election regime even when WV law differs.
       implicit double precision(a-h,o-z)
+      integer fedyr
       double precision itemtol
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      mst=int(d(2))
-      zba=filing(mst,2300.,3400.,2300.,1700.)
-      if(law.eq.1985) zba=filing(mst,2390.,3540.,2390.,1770.)
-      if(law.eq.1986) zba=filing(mst,2480.,3670.,2480.,1835.)
       total=feditems
       tol=itemtol
       if(int(extnd(49)).ne.50.and.int(extnd(91)).ne.1) then
         total=total+statax
         tol=taxtol
       endif
+c From 1987 IRC 63(e) permits an election below the standard.
+c The automatic trial compares items with its federal standard.
+      if(fedyr.ge.1987) then
+c Option 49 may have cleared the compulsory election in nlaw.
+        if(d(4).eq.-1d0.and.int(extnd(49)).ne.4) then
+          wvitemok=.true.
+        else if(c(34).gt.0d0) then
+c Under IRC 68 the federal limit depends on the composition of
+c the items. Use the election after law87 applied that limit.
+          wvitemok=c(26).gt.0d0
+        else
+          wvitemok=total-c(3).gt.tol
+        endif
+        return
+      endif
+      mst=int(d(2))
+c Law79 saves the printed bracket through 1984. For 1985-86
+c replace its indexed estimate with the Schedule A amounts.
+      zba=c(177)
+      if(fedyr.eq.1985) zba=filing(mst,2390.,3540.,2390.,1770.)
+      if(fedyr.eq.1986) zba=filing(mst,2480.,3670.,2480.,1835.)
       wvitemok=total-zba.gt.tol
 c IRC 63(e),(g)(3). A dependent must itemize if both earnings
 c and items fall short. The filing threshold does not apply.

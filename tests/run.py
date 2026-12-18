@@ -110,12 +110,12 @@ def rejection(exe, batch, message, code, control=None):
         f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
         "TAXSIM: Data record, as converted:",
     ]
-    # The converted record has 55 fields, four per line except the last.
+    # The converted record has 58 fields, four per line except the last.
     record = lines[len(start):-2]
-    if (lines[:len(start)] != start or len(record) != 14
+    if (lines[:len(start)] != start or len(record) != 15
             or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
                    for line in record[:-1])
-            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){3}", record[-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){2}", record[-1])
             or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
             or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
         reason = "pre-1977 state" if code == 16 else message
@@ -882,6 +882,22 @@ def check_verbose(exe):
                 + "8. #deps for CCC/CTC/EIC: 14 14 14")
     if expected not in " ".join(report.split()):
         raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
+
+    # Echo the amounts entered, even when the federal deduction is capped.
+    header = "year,mstat,pwages,charcash,charprop,charother,idtl\n"
+    for gifts, expected in (
+        ("15000,12000,8000", ["31. Cash gifts (charcash): 15000.00",
+                             "32. Property (charprop): 12000.00",
+                             "33. Property (charother): 8000.00"]),
+        ("0,0,40000", ["33. Property (charother): 40000.00"]),
+        ("0,0,0", []),
+    ):
+        report = report_for(exe, header + f"2024,1,100000,{gifts},5\n")
+        inputs = report.split("Basic Output:")[0]
+        lines = [" ".join(line.split()) for line in inputs.splitlines()
+                 if line.strip().startswith(("31.", "32.", "33."))]
+        if lines != expected:
+            raise ValueError(f"Expected gift inputs {expected}, got {lines}")
 
 
 def check_ptc(exe, case):

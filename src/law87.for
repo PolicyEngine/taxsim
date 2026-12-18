@@ -2020,18 +2020,14 @@ c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted  
-               if(cded.eq.1) then                                         
-                  if(lawyr.le.2017) then                                            
-                     expnse=d(50)*min(1.d0,dinc/agi)                          
-                  else                                                              
-                     expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi)                                            
-                  endif
-               else
-                    expnse=0
-               endif                                                             
-               dinc = max(0.0d0,dinc - expnse) 
+c Form 8960 line 9b excludes general sales taxes.
+               expnse=0d0
+               if(cded.eq.1.and.saletax.eq.0d0) then
+                  expnse=d(50)
+                  if(lawyr.ge.2018) expnse=min(expnse,stxlim)
+                  expnse=expnse*min(1d0,dinc/agi)
+               endif
+               dinc=max(0d0,dinc-expnse)
                dicare = .038*min(dinc,agi-thres)                                 
                if(agi-thres.lt.dinc) then                                        
                   pmcare = 1.d0                                                 
@@ -2216,6 +2212,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       call actcprobe(d,lawyr,step,base,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
+      c(208) = base(208)
       call law87(wages,lawyr)
 c With combined wages suppressed, only indirect changes such
 c as the SE tax deduction can move the EIC. Replace its slope

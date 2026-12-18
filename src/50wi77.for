@@ -846,7 +846,8 @@ c  low income allowance only before 1986
       stded=max(stded,lowinc)                                                   
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
-      inrst=int(d(56)+d(57))                                              
+c Truncate interest without overflowing a default integer.
+      inrst=aint(d(56)+d(57))
       contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
         xitded=c(30)                                                       
@@ -1305,19 +1306,10 @@ c belongs to the primary beyond the original CSV amounts.
       earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
 c Compare each signed sum on its own scale, before loss addbacks.
-      ptol = errfac*(abs(hd(85))+abs(pse)+sum(abs(hd(211:212))))
+      ptol = errfac*(abs(hd(85))+abs(pse)
+     &              + abs(hd(211))+abs(hd(212)))
       stol = errfac*(abs(hd(86))+abs(hd(216))
-     &              + sum(abs(hd(214:215))))
-c For household limits count both sides of offsets, including
-c gains, businesses, deductions, property tax and gross rent.
-c Payroll uses the original business amounts even under option 49.
-      htol = errfac*(sum(abs(d(85:86))) + abs(hd(12))+abs(d(14))
-     &     + abs(x(53))+abs(seincr)+abs(d(216)) + sum(abs(d(18:24)))
-     &     + abs(d(41)) + sum(abs(d(47:66))) + abs(d(68))
-     &     + abs(d(70)) + sum(abs(d(72:78))) + abs(hd(79))
-     &     + abs(d(82))+abs(d(91)) + sum(abs(d(143:144)))
-     &     + abs(d(160))
-     &     + sum(abs(d(211:215))) + abs(d(224)))
+     &              + abs(hd(214))+abs(hd(215)))
 c 71.05(6)(b)43, Schedule SB. Form 2441 lines 4-5 use signed
 c earnings less each spouse's deductible SE tax. In 2011-12
 c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
@@ -1331,44 +1323,65 @@ c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
         if(mst.eq.2) hcare = min(hcare,earns-seded(2))
         hcare = max(0.d0,hcare)
       endif
+c Both AGI and H use the combined wage and SE slots. Clearing a
+c spouse slot alone does not clear the corresponding combined slot.
+      wagescale = abs(d(85)) + abs(d(86))
+      if(i49.eq.11) wagescale = 0.d0
+      sescale = abs(x(53)) + abs(x(54)) + abs(seincr)
+      if(i49.eq.17) sescale = 0.d0
 c 2017 Act 59. Schedule H adds back disqualified losses for
 c nonfarmers from 2018. Do not net losses against profits.
       if(law.ge.2018) then
         hd(17) = max(0.d0,pse) + max(0.d0,hd(216))
+        sescale = hd(17)
         hd(79) = max(0.d0,hd(79))
         hd(211:215) = max(0.d0,hd(211:215))
       endif
+c Terms common to hhincome and the 2009-17 federal AGI test.
+c Use the effective Schedule E and keep signed offsets separate.
+      shared = wagescale + sescale + abs(hd(12)) + abs(hd(14))
+     &       + abs(hd(19)) + abs(hd(20)) + abs(hd(23))
+     &       + abs(hd(72)) + abs(hd(74)) + abs(hd(75))
+     &       + abs(hd(76)) + abs(hd(77)) + abs(hd(78))
+     &       + abs(hd(79)) + abs(hd(211)) + abs(hd(212))
+     &       + abs(hd(213)) + abs(hd(214)) + abs(hd(215))
 c Marginal passes can add taxable pensions (72), Schedule E
 c income (73-78) or capital gain distributions (18). Net the
 c distribution as long-term gain before flooring total gains.
+      gainscale = abs(hd(68)) + abs(hd(70)) + abs(hd(18))
       hd(70) = hd(70) + hd(18)
       hymod = hhincome(hd) + sum(hd(72:78)) - hcare
 c d(159) floors the combined business amount. Allow current
 c losses through 2017. Retain the Schedule SE deduction.
       hymod = hymod + min(0.d0,sum(hd(211:215)))
+      hse = 0.d0
       if(in(law,2011,2012)) then
-        hymod = hymod - c(214)
+        hse = c(214)
       else if(law.ge.1990) then
-        hymod = hymod - .5d0*c(175)
+        hse = .5d0*c(175)
       endif
+      hymod = hymod - hse
 c Treat positive nonprop as maintenance, negative as an IRA
 c deduction. The IRA and investment addbacks start in 1983
 c (DOR Bulletins 24 and 33). d(159) already counts full gains.
+      hother = hd(21)
+      hexcl = 0.d0
+      hlt = 0.d0
       if(law.ge.1983) then
-        hymod = hymod + max(0.d0,hd(21))
+        hother = max(0.d0,hother)
       else
-        hymod = hymod + hd(21)
         filers = max(1.d0,txp)
         if(law.eq.1981) then
-          hymod = hymod - min(hd(12)+hd(14),200.d0*filers)
+          hexcl = min(hd(12)+hd(14),200.d0*filers)
         else
-          hymod = hymod - min(hd(12),100.d0*filers)
+          hexcl = min(hd(12),100.d0*filers)
         endif
 c Wisconsin taxed full gains through 1981 and 80% of net
 c long-term gain in 1982. c(7) omits distributions at 18.
-        if(law.eq.1982) hymod = hymod -
+        if(law.eq.1982) hlt =
      &    .2d0*max(0.d0,min(hd(70),hd(68)+hd(70)))
       endif
+      hymod = hymod + hother - hexcl - hlt
 c 71.05(10)(c), Schedule WD. Limit current losses to Wisconsin
 c ordinary income. Remove the dividend increment before limiting
 c the loss and use Schedule H's own Form 2441 calculation.
@@ -1385,10 +1398,20 @@ c worksheet on pre-loss AGI. Option 49 can omit UI altogether.
 c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
 c split equally on joint returns. Gross pensions remain in H.
         filers = max(1.d0,txp)
-        if(law.ge.2009.and.c(2)-bump.lt.15000.d0*filers-htol) then
-          rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
-          if(hd(205).ge.65.d0) wiord = wiord - rshare
-          if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
+        if(law.ge.2009) then
+c law87: use taxable UI and Social Security, allowed rental
+c income, adjustments and the capital loss after its limit.
+          capscale = gainscale
+          if(c(6).gt.c(5)) capscale = abs(c(6))
+          atol = errfac*(shared + capscale + abs(hd(21))
+     &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
+     &         + abs(c(151)) + abs(c(78)) + abs(c(79))
+     &         + abs(c(17)))
+          if(c(2)-bump.lt.15000.d0*filers-atol) then
+            rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
+            if(hd(205).ge.65.d0) wiord = wiord - rshare
+            if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
+          endif
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)
@@ -1397,10 +1420,20 @@ c law87 includes distributions in c(5) and c(6) from 1997.
       endif
 c From 2018 Schedule H adds back the nonfarmer's current loss.
       hymod = hymod - wiloss
+      hallow = 0.d0
       if(law.le.1978.and.(d(9).gt.0.d0.or.
-     &   maxval(d(243:252)).ge.65.d0)) hymod = hymod - 600.d0
-      if(in(law,1989,2009)) hymod = hymod - 250.d0*d(8)
-      if(law.ge.2010) hymod = hymod - 500.d0*d(8)
+     &   maxval(d(243:252)).ge.65.d0)) hallow = 600.d0
+      if(in(law,1989,2009)) hallow = 250.d0*d(8)
+      if(law.ge.2010) hallow = 500.d0*d(8)
+      hymod = hymod - hallow
+c H includes gross benefits and transfers. A net loss enters
+c only as the loss allowed above. Count computed deductions once.
+      if(hd(68)+hd(70).lt.0.d0) gainscale = 0.d0
+      hscale = shared + gainscale + abs(hd(73)) + abs(hd(82))
+     &       + abs(hd(91)) + abs(hd(41)) + abs(hother)
+     &       + abs(hcare) + abs(hse) + abs(hexcl) + abs(hlt)
+     &       + abs(wiloss) + abs(hallow)
+      htol = errfac*hscale
 
       pcred = 0.d0
       tablea = 0.d0
@@ -1450,7 +1483,13 @@ c Schedule H line 12c (2010), 71.54(1)(g)2.
 c Wis. Stat. 71.09(7)(hm), then 71.54(3). Keep continuous
 c amounts through the minimum and allow for roundoff at zero.
       tableb = min(pmax,ptax) - tablea
-      if(tableb.gt.htol) pcred = max(10.d0,.8d0*tableb)
+c Only the capped property amount reaches Table B. Keep both
+c components below the cap. A floored Table A contributes zero.
+      bscale = abs(d(51)) + abs(renttax)
+      if(ptax.gt.pmax) bscale = pmax
+      if(tablea.gt.0.d0) bscale = bscale + hscale
+      btol = errfac*bscale
+      if(tableb.gt.btol) pcred = max(10.d0,.8d0*tableb)
 c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
 c Either spouse can claim. Dependents qualify at 62.
       if(in(int(d(205)),1,17).and.

@@ -661,7 +661,7 @@ c     & ,earncr,chcr,ctc,strbt,propcr,fuelcr,foodcr,itc,encr
 c     & ,taborcr
 c     & ,shcred
       integer ym,dm,sep                                                         
-      dimension ctca(2,4)
+      dimension ctca(2,4),fd(255)
       dimension d(255), c(255), coctc(2022:2023)                              
       dimension pnsion(2022:last),rate(2022:last),reic(2022:last)                                                        
       dimension tab77(2,11),tab79(2,11),tab84(2,11)              
@@ -745,12 +745,16 @@ c have excluded dividends from the federal return.
 c Line 2 excludes sales and property taxes. State income tax is
 c limited to the remaining SALT deduction and the excess over the
 c available standard deduction (zero if filing separately).
+c Schedule A contains only taxes included in the federal trial.
+            fd=d
+            i49=int(extnd(49))
+            if(i49.ge.1.and.i49.le.255) fd(i49)=0d0
             fsded=c(177)
             if(sep.eq.2) fsded=0d0
             salt=c(215)
-            if(int(d(101)).ge.2018) salt=salt-d(51)-d(54)
-            if(d(50).gt.saletx(d,law))
-     &         stadd=max(0d0,min(d(50),salt,c(24)-fsded))
+            if(int(d(101)).ge.2018) salt=salt-fd(51)-fd(54)
+            if(fd(50).gt.saletx(fd,int(d(101))))
+     &         stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
 c Separate and head of household returns use the single limit.
 c Reduce the excess by the individual income tax on line 2.
@@ -837,7 +841,7 @@ c Form 6251 lines 1-4 retain losses before the AMT adjustments.
          amti=c(69)
          amtex=c(40)
          if(dedadd.gt.0d0.and.int(d(101)).ge.2018) then
-            base=agi-c(30)+d(116)+c(71)
+            base=agi-c(30)+fd(116)+c(71)
             if(base.lt.0d0.or.amti.eq.0d0) then
                amti=base+extnd(68)-c(181)
 c 2022 Form 6251 line 5 phases out the exemption on line 4.

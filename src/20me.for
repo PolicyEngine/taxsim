@@ -1,6 +1,6 @@
 
 
-      subroutine metax77(d,c,statax,law,tol)
+      subroutine metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
@@ -15,9 +15,10 @@ c guessed xmp,child,xitd,pended
       logical in,eicunder25
       dimension d(255),c(255),std(7)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
-      dimension tab88(2,4),eicr(2000:last)
+      dimension tab88(2,4),eicr(2000:last),expense(8)
       dimension tab(2,8),xitmax(2013:2021),tab77(2,8)
       double precision meitem,medepcredit,meunits
+      double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision mxmp(2,3), sxmp(2,3), hxmp(2,3),iratax                   
       dimension ptfcp(2014:last),ptfcb(2014:last)
@@ -102,7 +103,9 @@ c    *** missing values for 85, 86 and 89: guessed
 c zero bracket amount for itemized deductions; 1988 law                         
       rt=0.                                                                     
 c AGI                                                                           
-      agi=c(2)  
+      tol=basetol+err*abs(c(79))
+      agi=c(2)
+      if(law.ge.1984) agi=beforeSS
       if(law.ge.1979)agi=agi-d(22)
       if(law.ge.1981)agi=agi-xjobs(d,law)                                    
 c fed and maine have different div and int exclusions in 1981                   
@@ -113,8 +116,6 @@ c PL 1981 c. 463, Part C. Each individual gets the exclusion.
       endif     
              
 c Social Security benefits are not taxable in Maine                             
-      ssben=c(79)
-      if(law.ge.1984) agi=agi-c(79)
 c New in 2000 : Pension Benefits Income Deduction up to $6000                   
 c for taxpayer and his spouse; 2014+ up to $10000        
       pension=d(20)+d(72)
@@ -139,6 +140,7 @@ c for taxpayer and his spouse; 2014+ up to $10000
          agi=agi-y5s-y5t
       endif                                             
 
+      agitol=basetol+err*(abs(y5t)+abs(y5s))
 c Standard Deductions and Exemptions                                            
       if(law.le.1982) then                                                      
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
@@ -183,16 +185,19 @@ c d(57), persin and xmov are zero. Keep otheritem, charity
 c and miscellaneous deductions. Skip restored option 49 inputs.
             if(law.le.2017.and.c(34).gt.0d0) then
                iomit=int(extnd(49))
-               subject=c(23)+statit+d(56)+c(97)+d(66)
-               if(iomit.ne.51) subject=subject+d(51)
-               if(iomit.ne.54) subject=subject+d(54)
-               if(iomit.ne.168) subject=subject-d(168)
-               if(subject.gt.tol) then
+               expense=(/c(23),statit,d(56),c(97),d(66),
+     &                   d(51),d(54),-d(168)/)
+               if(iomit.eq.51) expense(6)=0d0
+               if(iomit.eq.54) expense(7)=0d0
+               if(iomit.eq.168) expense(8)=0d0
+               subject=sum(expense)
+               sharetol=err*sum(abs(expense))
+               if(subject.gt.sharetol) then
 c Round the share half up at four decimals on the worksheet.
                   scaled=10000d0*statit/subject
                   half=aint(scaled)+.5d0
                   if(abs(10000d0*statit-half*subject)
-     &               .le.10000d0*tol) scaled=half
+     &               .le.10000d0*sharetol) scaled=half
                   share=anint(scaled)/10000d0
                   statit=max(0d0,statit-share*c(34))
                endif
@@ -245,6 +250,7 @@ c Keep federal exemptions and AGI, including option adjustments.
 
       if(law.ge.2016) call mephase(law,mst,sep,agi,deduc,exemp)
       taxinc=max(0d0,agi-deduc-exemp)
+      taxtol=agitol+err*(abs(deduc)+abs(exemp))
 c before 1978, heads of household are taxed at the single rate                  
       if(law.ge.1977.and.law.le.1987) then                                      
          do 1000 i=1,8                                                          
@@ -295,15 +301,22 @@ c before 1978, heads of household are taxed at the single rate
       endif                                                                     
       if(law.le.1988) then
          texp=filing(mst,1.,2.,1.5,1.)
-         tinc=taxinc/texp
+         nband=8
          if(law.eq.1988) then
-            call look(tab88,tinc,4,n,stat,1d0,0d0,rt,d)
-         else
-            call look(tab,tinc,8,n,stat,1d0,0d0,rt,d)
+            nband=4
+            tab(:,:4)=tab88
          endif
+c LOOK compares directly. At a lower bound, clamp only the
+c lookup excess to zero. Test in dollars before status scaling.
+         tinc=taxinc/texp
+         do i=1,nband-1
+            if(taxinc-texp*tab(1,i).lt.-taxtol) exit
+            tinc=max(tinc,tab(1,i))
+         enddo
+         call look(tab,tinc,nband,n,stat,1d0,0d0,rt,d)
          statax=stat*texp
       else
-         call meschedule(law,mst,taxinc,rt,statax,tol)
+         call meschedule(law,mst,taxinc,rt,statax,taxtol)
       endif
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
@@ -332,7 +345,7 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       if(in(law,2020,2021).and.eicunder25(d,18)) then
          earncr=eicr(law)*c(188)
       endif                                     
-      depcrd=medepcredit(d,law,mst,agi,tol)
+      depcrd=medepcredit(d,law,mst,agi,agitol)
       ctc=depcrd
 c Section 5219-A. Limit the credit to tax due on the 1989+
 c returns. Keep the earlier calculation and stop after repeal.
@@ -409,7 +422,8 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
          bagix = .1*agix                                                        
          base = d(51) + .25*.85*d(160)                                    
          if(law.ge.2021)base = d(51) + .15d0*d(160)
-         if(agix-40000d0.le.tol.and.base-bagix.gt.tol) then
+         ptol=agitol+err*(abs(d(51))+abs(d(160)))
+         if(agix-40000d0.le.agitol.and.base-bagix.gt.ptol) then
            ptfc = min(300.d0/sep,.4*(base - bagix))                             
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
@@ -441,11 +455,6 @@ c 2017+ married filing separate are prohibited from claiming PTFC
 c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)               
       stfc = 0.                                                                 
       nmst = 0      
-      bloss=min(0d0,d(17)+d(211)+d(212)+d(213)+d(214)+d(215))            
-      tis=c(2)-bloss+c(17)+d(91)-c(79)-min(0.0d0,c(6))         
-      if(law.eq.2020) then                                                      
-        tis = tis + d(82) - c(78)                                       
-      endif                                                                     
 
       if(mst.eq.1) then                                                         
            nmst = 1                                                             
@@ -465,7 +474,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
         if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
             pout=nmsta(2,nmst)         
-            steps=ceil(meunits(exc,step,tol))
+            steps=ceil(meunits(exc,step,stol))
             poamt=steps*pout
          endif
          stfc=max(0d0,sfcr(nexem,law)-poamt)
@@ -515,7 +524,7 @@ c 2016+ the Earned Income Credit is refundable
 c Section 5219-N. Same limit for all statuses. No credit for
 c dependents or minimum-tax filers. Keep tax before credits.
       if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
-     &   .and.taxinc-2000d0.le.tol) crdnon=taxbc
+     &   .and.taxinc-2000d0.le.taxtol) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
       refcrd=chcrr+stfc+ptfc+eicref+depref
       if(law.lt.1989) refcrd=eldcr+refcrd
@@ -552,6 +561,11 @@ c dollars, keeping all real fractional excess.
       subroutine metax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      double precision metrade
+      integer, parameter :: direct(*)=(/11,14,19,20,21,22,23,24,
+     &                                  72,224/)
+      integer, parameter :: trades(*)=(/211,212,214,215/)
+      integer, parameter :: gains(*)=(/68,70/)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c statax passes private copies. Remove taxsim's dividend increment
@@ -560,18 +574,19 @@ c dividend exclusion and option 49. In 1981 divexc reverses the
 c federal exclusion before applying Maine's own.
       offset=min(.001d0,max(0d0,c(4)))
       c(2)=c(2)-offset
-c Scale comparisons by gross inputs, including deductions and
-c rent. See taxsim.for. Wages are d(85:86), d(17) combines the
-c two SE amounts, and d(211:215) includes separate trades and
-c S corporations. Large losses can cancel almost all income.
-      scale=sum(abs(d(85:86)))+sum(abs(d(12:16)))
-     &     +abs(d(17)-d(216))+abs(d(216))+sum(abs(d(211:215)))
-     &     +sum(abs(d(18:84)))+sum(abs(d(87:99)))
-     &     +abs(d(160))+abs(d(168))+abs(d(180))
-      tol=64d0*epsilon(1d0)*scale
-      if(law.eq.1981) then
-         c(4)=c(4)-offset
-         d(12)=d(12)-.001d0
+c The federal charity amounts already reflect option 49 and
+c the selected trial. Reapply the percentage ceilings with
+c mill-free AGI before using Schedule A or the Schedule 2 share.
+c Federal 2020-21 suspends the combined ceiling only.
+      if(c(26).gt.0d0.and.c(23).gt.0d0) then
+         agix=max(0d0,c(2))
+         gift=c(23)
+         if(d(101).ge.1987d0)
+     &      gift=min(gift,c(21)+.3d0*agix)
+         if(d(101).ne.2020d0.and.d(101).ne.2021d0)
+     &      gift=min(gift,.5d0*agix)
+         c(24)=max(0d0,c(24)-(c(23)-gift))
+         c(23)=gift
       endif
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.
@@ -580,14 +595,73 @@ c included in AGI and the expenses included on Schedule A.
       case(20,50,56,66,72)
          d(iomit)=0d0
       end select
-      if(law.le.2021) then
-         call metax77(d,c,statax,law,tol)
+c Maine excludes taxable Social Security. Federal AGI already
+c includes it, so subtracting c(79) can lose the last cents of
+c the other income. Use the federal lines before that addition.
+c law79 saves that subtotal in c(65), before gains and UI.
+      beforeSS=c(2)
+      if(c(79).ne.0d0) then
+         if(d(101).lt.1987d0) then
+            beforeSS=c(65)+c(6)+c(78)-c(17)-offset
+         else
+c law87 and law24 include benefits in c(65). Keep their net
+c gain, Schedule E, disallowed loss, UI and adjustments.
+            beforeSS=sum(d(direct),mask=direct.ne.iomit)
+     &           +metrade(d,iomit)+(c(4)-offset)+c(6)+c(8)
+     &           +c(226)+c(78)-c(17)
+         endif
+      endif
+c Wages and SE combine two inputs before nlaw omits a line.
+      scale=sum(abs(d(direct(2:))),mask=direct(2:).ne.iomit)
+     &     +sum(abs(d(trades)),mask=trades.ne.iomit)
+     &     +sum(abs(d(gains)),mask=gains.ne.iomit)
+     &     +abs(c(4)-offset)+abs(c(17))+abs(c(78))
+      if(iomit.ne.11) scale=scale+abs(d(85))+abs(d(86))
+      if(iomit.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+c The 2020 nonitemizer deduction comes after the benefit test.
+      if(d(101).eq.2020d0.and.c(26).eq.0d0.and.iomit.ne.58) then
+         limit=300
+         if(d(2).eq.3.or.d(2).eq.6) limit=150
+         above=min(dble(limit),max(0d0,d(58)))
+         scale=scale+above
+         if(c(79).ne.0d0) beforeSS=beforeSS-above
+      endif
+c Option 86 replaces Schedule E from 1987 on.
+      if(extnd(86).gt.0d0.and.d(101).ge.1987d0) then
+         if(iomit.ne.142) scale=scale+abs(d(142))
       else
-         call metax22(d,c,statax,law,tol)
+         if(iomit.ne.79) scale=scale+abs(d(79))
+         if(iomit.ne.213) scale=scale+abs(d(213))
+      endif
+      if(law.eq.1981) then
+         c(4)=c(4)-offset
+         d(12)=d(12)-.001d0
+      endif
+      basetol=64d0*epsilon(1d0)*scale
+c The sales worksheet reads gross benefits and adds back losses.
+c Count restored inputs only if they enter those adjustments.
+      bloss=min(0d0,d(17)+d(211)+d(212)+d(213)+d(214)+d(215))
+      tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
+      if(law.eq.2020) tis=tis+d(82)-c(78)
+      scale=scale+abs(d(91))
+      if(law.eq.2020) scale=scale+abs(d(82))
+      if(bloss.lt.0d0) then
+         if(iomit.eq.17) scale=scale+abs(d(17)-d(216))
+     &                             +abs(d(216))
+         if(any(iomit.eq.trades))
+     &      scale=scale+abs(d(iomit))
+         if(iomit.eq.213.or.extnd(86).gt.0d0)
+     &      scale=scale+abs(d(213))
+      endif
+      stol=64d0*epsilon(1d0)*scale
+      if(law.le.2021) then
+         call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+      else
+         call metax22(d,c,statax,law,beforeSS,basetol,stol,tis)
       endif
       return
       end
-      subroutine metax22(d,c,statax,law,tol)
+      subroutine metax22(d,c,statax,law,beforeSS,basetol,stol,tis)
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
@@ -610,6 +684,7 @@ c guessed xmp,child,xitd,pended
       dimension xmp(2022:last)
       dimension xitmax(2022:last)
       double precision meitem,medepcredit,meunits
+      double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2022:last),sft(1:3,2022:last),sfcr(0:3,2022:last)        
       double precision iratax                   
       dimension ptfcp(2022:last),ptfcb(2022:last)
@@ -669,6 +744,7 @@ c zero bracket amount for itemized deductions; 1988 law
 
 c AGI                                                                           
       fagi=c(2)
+      tol=basetol+err*abs(c(79))
 
 
 c Workshet for pension income deduction
@@ -692,7 +768,8 @@ c after 2025. Separate returns phase out over $50,000.
 
 
 c AGI
-      agi=fagi-c(79)-d(22)-penex
+      agi=beforeSS-d(22)-penex
+      agitol=basetol+err*abs(penex)
 
 c Maine may use its standard amount even on a federal itemizer.
       call mestandard(d,c,law,mst,sep,stded)
@@ -706,7 +783,8 @@ c Maine may use its standard amount even on a federal itemizer.
 
       call mephase(law,mst,sep,agi,deduc,exemp)
       taxinc=max(0d0,agi-deduc-exemp)
-      call meschedule(law,mst,taxinc,rt,statax,tol)
+      taxtol=agitol+err*(abs(deduc)+abs(exemp))
+      call meschedule(law,mst,taxinc,rt,statax,taxtol)
 c    Extra Tax                                                                  
       iratax=.15*d(42)                                        
       statax=statax+iratax                                                  
@@ -722,7 +800,7 @@ c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
          earncr=.5d0*c(59)
       endif
 
-      ctc=medepcredit(d,law,mst,agi,tol)
+      ctc=medepcredit(d,law,mst,agi,agitol)
       
 c Child Care Credit (up to $500 refundable)                                     
       chcr=.25d0*c(53)            
@@ -762,8 +840,6 @@ c Assume renter pays own utilities.
 c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)               
       stfc = 0.                                                                 
       nmst = 0      
-      bloss=min(0d0,d(17)+d(211)+d(212)+d(213)+d(214)+d(215))            
-      tis=c(2)-bloss+c(17)+d(91)-c(79)-min(0.0d0,c(6))         
 
       if(mst.eq.1) then                                                         
            nmst = 1                                                             
@@ -788,7 +864,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
          if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
             pout=nmsta(2,nmst)         
-            steps=ceil(meunits(exc,step,tol))
+            steps=ceil(meunits(exc,step,stol))
             poamt=steps*pout
          endif
 
@@ -901,11 +977,11 @@ c Sections 5124-B and 5124-C(1-B) set Maine basic amounts.
          if(nfile.eq.2.and.in(law,2003,2013)) basic=joint(law)/sep
          if(d(105).gt.0d0) then
 c Federal earnings already net Schedule C losses and deductible
-c SE tax. Remove nonprop (e.g. a state refund) unless option 49
-c excluded it. No deduction for half the SE tax before 1990.
+c SE tax. Count positive nonprop as taxable fellowships (Pub.
+c 501). A negative adjustment is not a loss of earnings.
             iomit=int(extnd(49))
             earned=c(37)
-            if(iomit.ne.21) earned=earned-d(21)
+            if(iomit.ne.21) earned=earned-min(0d0,d(21))
             if(d(101).lt.1990) earned=earned+.5d0*c(175)
 c Negative nonprop can push federal earnings down to the zero
 c floor. In that case keep the signed Maine worksheet instead.

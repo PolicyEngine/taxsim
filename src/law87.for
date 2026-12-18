@@ -275,7 +275,9 @@ c (Form 1040 Schedule 1 lines 3 and 5)
       busallow=businc
       busdis=0
       if(lawyr.ge.2021) then
-         buslim=buslima(lawyr)*d(7)  
+         buslim=buslima(lawyr)*d(7)
+c 2022 Form 461 line 15. Dependents get the nonjoint limit.
+         if(lawyr.eq.2022.and.d(105).eq.1d0) buslim=buslima(lawyr)
          if(businc.lt.-buslim) then
             buslos=-businc
             busallow=-min(buslim,buslos)

@@ -327,6 +327,12 @@ c Only age1 through age10 exist, even when dep13 is larger.
      &    '29. opt1/value:              ',x(39),x(40)
         if(x(42).gt.0) write(*,2) 
      &    '30. opt2/value:              ',x(41),x(42)
+        if(x(56).ne.0) write(*,2)
+     &    '31. Cash gifts (charcash): ',x(56)
+        if(x(57).ne.0) write(*,2)
+     &    '32. Property (charprop):   ',x(57)
+        if(x(58).ne.0) write(*,2)
+     &    '33. Property (charother):  ',x(58)
       endif
       if(ierr.ne.0) stop 1
       return

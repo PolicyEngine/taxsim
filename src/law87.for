@@ -1264,7 +1264,8 @@ c
       if (lawyr.le.1996) then                                                   
          tamt = almrat*alminc-almbak                                            
       elseif (lawyr.ge.1997) then                                               
-        if(ltg.gt.1) then                                                       
+c 1997 Form 6251 Part IV covers the first dollar of gain too.
+        if(ltg.gt.1.or.(lawyr.eq.1997.and.ltg.gt.0)) then
          xl37 = max(0.0d0,d(176)-d(138))+ ltg - d(176) -               
      &          min(d(115)+d(117),ltg - d(176))                        
          xl38 = d(115)                                                       
@@ -1492,8 +1493,32 @@ c Form 2441 lines 4-5 count each spouse's own self-employment loss.
          if(sew.lt.0d0) earnw=d(86)+sew
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
+c Form 2441 uses the smaller earned income on a joint return.
+c For the rate, only the primary earner's wages increase.
+      if(lawyr.lt.1998) then
+         careup=min(d(64),2400d0*ncccr)
+         if(mstat.eq.2) then
+            careup=max(0d0,min(careup,earnh+1d0,earnw))
+         else
+            careup=max(0d0,min(careup,earny+1d0))
+         endif
+      endif
       chr = 0.                                                                  
-      if(lawyr.le.2002) then                                                    
+      if(lawyr.lt.1998) then
+c Form 2441 takes one point per $2,000 or fraction above $10,000.
+c Exclude the CSV dividend adjustment from the table comparison.
+         careagi=agi
+         if(.not.ispuf.and.int(extnd(49)).ne.12)
+     &      careagi=agi-.001d0
+         step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+         stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
+         if(int(extnd(88)).eq.1) then
+            step=ceiling(step)
+            stepup=ceiling(stepup)
+         endif
+         chr=(30d0-step)/100d0
+         careup=careup*(30d0-stepup)/100d0
+      else if(lawyr.le.2002) then
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
       else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
@@ -1510,7 +1535,9 @@ c Form 2441 lines 4-5 count each spouse's own self-employment loss.
       else if(lawyr.ge.2022) then
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
       endif
-      if(int(extnd(88)).eq.1) chr=real(int((chr+.00001)*100))/100d0                                                                     
+      if(lawyr.ge.1998.and.int(extnd(88)).eq.1) then
+         chr=real(int((chr+.00001)*100))/100d0
+      endif
 c 2021 chcr is refundable       
       chcr = chr*child
       chcrst = chcr
@@ -1536,6 +1563,11 @@ c Indicator for Child Care Credit Phaseout!
          pchild = 0                                                             
          rchild = 0                                                             
         endif                                                                   
+      endif
+      if(lawyr.lt.1998) then
+         rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup)
+         pchild=0d0
+         if(rchild.ne.0d0) pchild=1d0
       endif
 c Elder credit                                                                  
 c      elder = d(32)                                                         
@@ -1798,7 +1830,19 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
-      if(lawyr.ne.2021) then
+c Section 26(a), Form 2441 and Schedule R. Subtract tentative
+c minimum tax before the AMT foreign tax credit, even if no AMT
+c is due. Care comes first, then Schedule R, then other credits.
+c Keep the tentative Schedule R amount for state calculations.
+      if(lawyr.lt.1998) then
+         avail=max(0d0,taxbc-tamt)
+         chcr=min(chcrbc,avail)
+         eldallow=min(elder,avail-chcr)
+         othercr=d(34)+d(35)+d(37)+d(38)+d(40)
+         oldcr=chcr+eldallow+
+     &         min(othercr,avail-chcr-eldallow)
+         crdlst=max(0d0,chcrbc+elder+othercr-avail)
+      else if(lawyr.ne.2021) then
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
@@ -1822,7 +1866,7 @@ c total non-refundable credits
 c                                   
       if(lawyr.ge.2000) then                                                    
         crdlst = max(0.0d0,credit - taxbc - almtax)                             
-      else                                                                      
+      else if(lawyr.ge.1998) then
         crdlst = max(0.0d0,chcr + elder + ctcred - taxbc)
 c In 1998-99 oldcr includes care before the Form 2441 limit.
 c Form 1040 line 49 caps credits at regular tax even with no CTC.
@@ -1886,7 +1930,9 @@ c
 c Phase-out indicator for Almtax                                                
       palm = 0.                                                                 
       ralm = 0.                                                                 
-      if(almtax.gt.0.and.d(105).ne.1) then                                   
+c The credit limit can put tax on the AMT schedule without AMT.
+      if((almtax.gt.0.or.(lawyr.lt.1998.and.crdlst.gt.0.and.
+     &    tamt.gt.0)).and.d(105).ne.1) then
          coeff=1.                                                               
          if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.                        
@@ -1906,7 +1952,8 @@ c Phase-out indicator for Almtax
          endif                                                                  
          if(taxbca.lt.credit) ralm=ralm-                                        
      & rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem                     
-        if(lawyr.ge.1997.and.ltg.gt.alminc+100.) then                          
+        if((lawyr.eq.1997.and.ltg.gt.alminc).or.
+     &     (lawyr.ge.1998.and.ltg.gt.alminc+100.)) then
             if(amtr25.gt.0) then                                                
                ralm = .25*coeff*100*dagidw                                      
             else if(amtr15.gt.0.and.amtr25.eq.0) then                           
@@ -2007,7 +2054,7 @@ c        if(d(91).gt.0.and.earnch.eq.0.)
          if(d(91).gt.0)                                                      
      & wpaycr = max(0.0d0,wpaycr - min(d(91),d(7)*250))                   
       endif                                                                     
-      credit = credit+d(34)                                                  
+      if(lawyr.ge.1998) credit = credit+d(34)
 c            write(0,*) '3 credit', int(credit) 
 c 2014+ Premium Tax Credit (form 8962)
       ptcr = 0
@@ -2100,9 +2147,18 @@ c the investment income to be deducted
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
-c Only the phased-down credit can exhaust tax. taxbca includes
-c AMT starting in 2000.
-      if(crdlst.gt.0.or.
+      if(lawyr.lt.1998) then
+c While regular tax less credits is below tentative minimum tax,
+c the next dollar bears the minimum tax rate plus any EIC slope.
+c A care percentage step can cross the limit in that dollar.
+         if(crdlst.gt.0.and.almtax.eq.0) then
+            floorate=0d0
+            if(tamt.gt.0) floorate=rrate+ralm
+            rate=reic+max(floorate,rrate-100d0*crdlst)
+         endif
+c From 1998 only the phased-down credit can exhaust tax.
+c taxbca includes AMT starting in 2000.
+      else if(crdlst.gt.0.or.
      & (lawyr.ne.2021.and.ctcred.gt.0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      

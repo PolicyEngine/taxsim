@@ -267,15 +267,19 @@ c Taxable Income
            taxcmb = stath+statw                                     
         endif                                                                   
         call look(tab,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
-c Federal AGI sums several inputs before we undo the .001.
-c Allow for cancellation at the scale of the inputs. Use
-c this only at band edges, leaving continuous tax untouched.
-c Use separate wage and business amounts before netting.
-        scale=sum(abs(d(12:16)))+sum(abs(d(18:24)))
-     &       +abs(d(85))+abs(d(86))+abs(d(68))+abs(d(70))
-     &       +sum(abs(d(211:215)))+abs(d(17)-d(216))+abs(d(216))
-     &       +abs(d(72))+abs(d(79))+abs(d(82))+abs(d(91))
-        tol=2d0*epsilon(agi)*scale
+c Allow for roundoff only at bracket and credit boundaries.
+c Sum gross income, adjustments and deductions (taxsim.for,
+c law79.for and law87.for). Keep both wages, both SE amounts
+c and all five business inputs separate even if they cancel.
+        scale=sum(abs(d(85:86)))+abs(d(17)-d(216))+abs(d(216))
+     &       +sum(abs(d(211:215)))+sum(abs(d(12:16)))
+     &       +sum(abs(d(18:44)))+sum(abs(d(47:84)))
+     &       +abs(d(87))+sum(abs(d(90:92)))
+     &       +sum(abs(d(114:117)))+sum(abs(d(119:121)))
+     &       +abs(d(124))+abs(d(138))+abs(d(142))+abs(d(145))
+     &       +abs(d(153))+abs(d(160))+abs(d(164))+abs(d(177))
+     &       +abs(d(224))
+        tol=64d0*epsilon(agi)*scale
 c LOOK reports the upper rate at an exact bracket edge.
         do i=1,4
            if(abs(taxinc-tab(1,i)).le.tol) rt=tab(2,i+1)/100d0

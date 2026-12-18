@@ -156,6 +156,8 @@ c use single rate rate schedule from The TaxBook
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)                 
+c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
+      if(law.ge.2021) agi=agi+(old461(d,law,1d0)-c(226))
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
         agi = agi-d(22)-d(38)                                             

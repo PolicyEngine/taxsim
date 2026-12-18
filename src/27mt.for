@@ -26,7 +26,8 @@ c
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
-      logical cmbsep
+      common/uisplitc/uisplit
+      logical cmbsep,uisplit
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -388,7 +389,14 @@ c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
             call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
             exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
             exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
-            call splitagi(agi+retexc-exh-exw,exh,exw,d,c,agih,agiw)
+c Form 2 subtractions line 7 follows the recipient of the
+c unemployment income. The pension test above uses federal AGI.
+            colagi=agi+retexc-exh-exw
+            if(law.ge.2021.and.uisplit) then
+               exh=exh+(d(82)-d(180))
+               exw=exw+d(180)
+            endif
+            call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
             call splitagi(agi,0d0,0d0,d,c,agih,agiw)
          endif

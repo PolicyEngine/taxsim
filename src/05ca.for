@@ -1039,7 +1039,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in
+      logical in,useband
       integer sep,hoh                                                           
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1187,7 +1187,11 @@ c
 
                                                               
 c nlaw restores the input that option 49 omitted federally.
-      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+      fed(i)=merge(0d0,d(i),i.eq.int(extnd(49)))
+      fedabs(i)=abs(fed(i))
+c Form 540 lines 18 and 19 are nonnegative. Round half up.
+      whole(v,s)=aint(v)+merge(1d0,0d0,
+     &            .5d0-mod(v,1d0).le.64d0*epsilon(1d0)*s)
 
       rt=0.                                                                     
       stded=0.
@@ -1205,32 +1209,36 @@ c nlaw restores the input that option 49 omitted federally.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      tol=0d0
+      useband=d(105).gt.0.and.int(extnd(88)).gt.0
       if(d(105).gt.0) then
-c Federal wages and SE use totals formed before option 49.
          i49=int(extnd(49))
-         wages=0d0
-         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
-         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
-         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
-c Only earnings enter the dependent deduction, including
-c half of the actual SE tax (computed before option 49).
-         tol=64d0*epsilon(1d0)*(wages+schedc+fedabs(21)
-     &                          +.5d0*abs(c(175)))
-c Form 540 line 18. Enter whole dollars on the worksheet.
-         basic=min(1000d0*aif(law),max(depmin(law),
+c Form 540 line 18, dependent worksheet. Smooth in default mode.
+         stded=min(1000d0*aif(law),max(depmin(law),
      &                                 c(37)+depadd(law)))
-         stded=aint(basic)
-         if(basic-stded.ge.0.5d0-tol) stded=stded+1d0
+         if(d(101).ge.2021) then
+c Form 461 net plus its disallowed loss, then allowed negative
+c rent (added after Form 461). Do not mix in excluded benefits.
+            allowed=c(227)+c(226)+min(0d0,c(151))
+            divs=c(4)
+            if(i49.ne.12) divs=divs-.001d0
+            other=fed(21)
+c Without the dependent flag, law24 groups 21 instead of the
+c four additional business slots with 17 on Form 461.
+            if(i49.eq.105.and.d(101).ge.2024)
+     &         other=fed(211)+fed(214)+fed(212)+fed(215)
+            agi=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
+     &         +c(6)+other+fed(24)+fed(19)+fed(224)
+     &         +allowed-c(17)
+c A restored refund is still subtracted under option 49.
+            if(i49.eq.22) agi=agi-d(22)
+         else
+c Option 79 can pair the state return with earlier federal law.
+            agi=c(2)-d(22)-c(78)-c(79)
+            if(i49.ne.12) agi=agi-.001d0
+         endif
+      else
+         agi=c(2)-(d(22)+c(78)+c(79))
       endif
-      reduce = 0.d0                                                           
-      agi = c(2)                                                         
-      addit = 0.d0                                                            
-c Social Security Benefits are not taxable in California                        
-      subtra = d(22)+c(78)+c(79)                                 
-c Option 49 can already have removed taxsim.for's added dividend.
-      if(d(105).gt.0.and.int(extnd(49)).ne.12) agi=agi-.001d0
-      agi = agi+addit-subtra                                                  
       xitded=max(0.d0,c(30)-d(50)+d(27))                     
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
@@ -1250,9 +1258,19 @@ c      xitded=xitded+c(201)
       taxinc=max(0.0d0,agi-deduc)                                           
 c Form 540 line 31. The single dependent uses the tax table
 c through $100,000. Bands end at $50, $150, ..., $99,950,
-c $100,000. Use the whole-dollar line 19 only for this lookup.
-c Allow for roundoff from offsetting income in federal AGI.
-      if(d(105).gt.0) then
+c $100,000. Only option 88 uses the printed table.
+      if(useband) then
+c Federal wages and SE use totals formed before option 49.
+         wages=0d0
+         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
+         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
+c Only earnings enter the dependent worksheet. Round the items
+c separately before subtracting the larger line 18 amount.
+         stded=whole(stded,wages+schedc+fedabs(21)
+     &                         +.5d0*abs(c(175)))
+         dedscl=abs(c(30))+abs(d(50))+abs(d(27))+abs(reduce)
+         filedit=whole(xitded,dedscl)
 c Schedule E uses the allowed rental amount. Option 86
 c supplies the total instead. Under 89, the two amounts folded
 c into 79 survive there even if 49 clears one on Schedule C.
@@ -1270,28 +1288,33 @@ c into 79 survive there even if 49 clears one on Schedule C.
                business=business+abs(other)
             endif
          endif
-c law87 adds only the allowed loss. law24 adds the disallowed
-c amount back to the original terms. Negative rent comes later.
-         if(d(101).lt.2024.and.c(226).gt.0) then
+c Only the allowed loss and subsequent rent reach this sum.
+         separate=fedabs(21)
+         if(c(226).gt.0) then
             business=abs(c(227)+c(226))+max(0d0,-c(151))
-         elseif(d(101).ge.2024) then
-            business=business+abs(c(226))
+            if(i49.eq.105.and.d(101).ge.2024)
+     &         separate=fedabs(211)+fedabs(212)
+     &                 +fedabs(214)+fedabs(215)
          endif
          gains=fedabs(68)+fedabs(70)+fedabs(18)
          if(c(5).lt.c(6)) gains=abs(c(6))
          scale=wages+business+gains+fedabs(14)+fedabs(19)
-     &        +fedabs(20)+fedabs(21)+fedabs(23)+fedabs(24)
+     &        +fedabs(20)+separate+fedabs(23)+fedabs(24)
      &        +fedabs(72)+fedabs(224)+abs(c(17))
          if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
-c UI, taxable Social Security and refunds are subtracted
-c above. A restored refund still comes out under option 49.
          if(i49.eq.22) scale=scale+abs(d(22))
-         tol=64d0*epsilon(1d0)*(scale+abs(deduc))
+         deduc=max(stded,filedit)
+         filed=whole(max(0d0,agi-deduc),scale+deduc)
+         useband=filed.le.100000
+         if(useband) then
+            xitded=filedit
+            taxinc=filed
+         else
+            taxinc=max(0d0,agi-max(stded,xitded))
+         endif
       endif
-      filed=aint(taxinc)
-      if(taxinc-filed.ge.0.5d0-tol) filed=filed+1d0
-      if(d(105).gt.0.and.filed.le.100000) then
-         band=min(99975d0,100d0*aint((filed+49d0)/100d0))
+      if(useband) then
+         band=min(99975d0,100d0*aint((taxinc+49d0)/100d0))
          call look(tabs(1,1,law),band,9,n,taxbc,1d0,d(2),rt,d)
          taxbc=dnint(taxbc)
       else if(mst.eq.4) then

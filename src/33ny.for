@@ -270,48 +270,72 @@ c 2025 propterty tax credit - Table 1, table A, table B
      & 1d20,1d20/   
 
 
-      logical oldt,olds,in
+      logical oldt,olds,in,exact
       dimension ptaba(2,8)
       data ptaba/
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
      &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
 
 c nlaw restores the input that option 49 omitted federally.
-      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+      fed(i)=merge(0d0,d(i),i.eq.int(extnd(49)))
+      fedabs(i)=abs(fed(i))
 
-c IT-196 whole dollars. Allow for binary error only at a half.
-      whole(v,s)=sign(aint(abs(v))+merge(1d0,0d0,
-     &          .5d0-mod(abs(v),1d0).le.64d0*epsilon(1d0)*s),v)
+c IT-196. Round only in exact mode. Allow for binary error on
+c input lines. Subsequent fractions use whole-dollar operands.
+      whole(v,s)=merge(sign(aint(abs(v))+merge(1d0,0d0,
+     &   .5d0-mod(abs(v),1d0).le.64d0*epsilon(1d0)*s),v),v,exact)
+      rounded(v)=merge(anint(v),v,exact)
 
+      exact=int(extnd(88)).gt.0
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
 c Pension Exclusion
-      numpen=0
-      if(x(5).ge.59.5) numpen=1
-      if(x(6).ge.59.5) numpen=numpen+1
-      penex=min(d(20)+d(72),numpen*20000d0)+c(79)
       oldt=d(205).gt.59
       olds=d(206).gt.59
       pension=d(20)+d(72)
-      if(oldt.and.olds) then 
-         penex=min(pension,40000d0)+c(79)
+      pensub=0d0
+      if(oldt.and.olds) then
+         pensub=min(pension,40000d0)
       elseif(oldt.or.olds) then
-         penex=min(pension,20000d0)+c(79)
-      else
-         penex=0d0
+         pensub=min(pension,20000d0)
       endif
+      penex=0d0
+      if(oldt.or.olds) penex=pensub+c(79)
 
 c AGI
       agi=c(2)-penex
       if(d(105).gt.0) then
-c Remove the synthetic dividend unless option 49 already did.
-         depagi=c(2)
-         if(int(extnd(49)).ne.12) depagi=depagi-.001d0
-         agi=depagi-penex
-c Federal wages and SE use totals formed before option 49.
          i49=int(extnd(49))
+         if(d(101).ge.2021) then
+c Form 461 net plus its disallowed loss, then allowed negative
+c rent (added after Form 461). Do not mix in excluded benefits.
+            allowed=c(227)+c(226)+min(0d0,c(151))
+            divs=c(4)
+            if(i49.ne.12) divs=divs-.001d0
+            other=fed(21)
+c Without the dependent flag, law24 groups 21 instead of the
+c four additional business slots with 17 on Form 461.
+            if(i49.eq.105.and.d(101).ge.2024)
+     &         other=fed(211)+fed(214)+fed(212)+fed(215)
+            agi=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
+     &         +c(6)+other+fed(24)+fed(19)+fed(224)
+     &         +allowed-c(17)
+            agi=agi+fed(22)+c(78)
+            depagi=agi+c(79)
+            if(oldt.or.olds) then
+               agi=agi-pensub
+            else
+               agi=depagi
+            endif
+         else
+c Option 79 can pair the state return with earlier federal law.
+            depagi=c(2)
+            if(i49.ne.12) depagi=depagi-.001d0
+            agi=depagi-penex
+         endif
+c Federal wages and SE use totals formed before option 49.
          wages=0d0
          if(i49.ne.11) wages=abs(d(85))+abs(d(86))
          schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
@@ -333,24 +357,25 @@ c into 79 survive there even if 49 clears one on Schedule C.
                business=business+abs(other)
             endif
          endif
-c law87 adds only the allowed loss. law24 adds the disallowed
-c amount back to the original terms. Negative rent comes later.
-         if(d(101).lt.2024.and.c(226).gt.0) then
+c Only the allowed loss and subsequent rent reach this sum.
+         separate=fedabs(21)
+         if(c(226).gt.0) then
             business=abs(c(227)+c(226))+max(0d0,-c(151))
-         elseif(d(101).ge.2024) then
-            business=business+abs(c(226))
+            if(i49.eq.105.and.d(101).ge.2024)
+     &         separate=fedabs(211)+fedabs(212)
+     &                 +fedabs(214)+fedabs(215)
          endif
          gains=fedabs(68)+fedabs(70)+fedabs(18)
          if(c(5).lt.c(6)) gains=abs(c(6))
          scale=wages+business+gains+fedabs(14)+fedabs(19)
-     &        +fedabs(20)+fedabs(21)+fedabs(23)+fedabs(24)
+     &        +fedabs(20)+separate+fedabs(23)+fedabs(24)
      &        +fedabs(72)+fedabs(224)+abs(c(17))
          if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
 c IT-201 filing depends on federal AGI before NY subtractions.
          scale=scale+fedabs(22)+abs(c(78))
          stscale=scale+abs(c(79))
 c For older filers penex removes taxable Social Security.
-         if(oldt.or.olds) stscale=scale+abs(penex-c(79))
+         if(oldt.or.olds) stscale=scale+abs(pensub)
          scale=scale+abs(c(79))
          tol=64d0*epsilon(1d0)*scale
       endif
@@ -393,28 +418,31 @@ c Each rounded worksheet line has its own operands.
          casualty=whole(exempt,abs(d(61))+.1d0*max(0d0,fedagi))
          base40=max(0d0,total-casualty-whole(d(57),abs(d(57))))
          excess=max(0d0,fedagi-dedsop)
-         dedphs=anint(min(.8d0*base40,.03d0*excess))
+         dedphs=rounded(min(.8d0*base40,.03d0*excess))
 c Worksheet 2 lines 3-8. Only subtract the portion of line 5
 c remaining after the overall limitation.
          ratio=0d0
-         if(base40.gt.0) ratio=anint(10000d0*dedphs/base40)
-         sub41=tax5-anint(tax5*ratio/10000d0)
+         if(base40.gt.0) ratio=rounded(10000d0*dedphs/base40)
+         sub41=tax5-rounded(tax5*ratio/10000d0)
          edscale=abs(d(47))+abs(d(48))+abs(d(49))+.1d0*agix
          xitded=total+whole(edical,edscale)-dedphs-sub41
 c IT-196 lines 46-47, worksheets 3 and 4, single filer.
-         if(stateagi.gt.1000000) then
+c Section 615(g) still applies to unrounded income by default.
+         sttol=64d0*epsilon(1d0)*stscale
+         if(exact) sttol=0d0
+         if(stateagi-1000000d0.gt.sttol) then
 c Retain the existing omission of line 47 charity above $1m.
             xitded=0d0
          elseif(stateagi.gt.525000) then
-            xitded=xitded-anint(xitded/2)
+            xitded=xitded-rounded(xitded/2)
          elseif(stateagi.gt.100000) then
-            quarter=anint(xitded/4)
+            quarter=rounded(xitded/4)
             ramp=min(50000d0,stateagi-100000d0)
             if(stateagi.gt.475000) then
                xitded=xitded-quarter
                ramp=stateagi-475000d0
             endif
-            xitded=xitded-anint(quarter*anint(ramp/5)/10000d0)
+            xitded=xitded-rounded(quarter*rounded(ramp/5)/10000d0)
          endif
          xitded=max(0d0,xitded)
       else

@@ -17,15 +17,15 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,ltcg,proptax,mortgage
 125,2024,24,8,19,13000,-10000,0,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
 # Oregon prize as interest. $3,300 AGI, $2,550 state standard and $750 state taxable.
 102,2025,38,8,70,0,0,0,3300,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# Form 540. Round deduction to $1,351. $50 taxable and $0 table tax at both ends, 0%.
+# Filed Form 540. Round deduction to $1,351. $50 taxable and $0 table tax at both ends, 0%.
 4,2021,5,8,25,1000.51,0,0,300.25,100.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
-# Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
+# Filed Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
 4,2022,5,8,25,1000.51,0,0,300.25,150.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
-# Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
+# Filed Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
 4,2023,5,8,25,1000.51,0,0,300.25,150.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
-# Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
+# Filed Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
 4,2024,5,8,25,1000.51,0,0,300.25,200.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
-# Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
+# Filed Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
 4,2025,5,8,25,1000.51,0,0,300.25,200.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
 # MD 502. Retain $1,000 of sales tax. State items $6,000 to $7,000, -4.75% continuous.
 10,2007,21,8,19,14000,0,0,0,0,0,6000,0,0,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0

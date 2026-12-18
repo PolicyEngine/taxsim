@@ -645,6 +645,7 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
+      logical coadd
       logical in,age55t,age55s,age65t,age65s,ss55all,eicunder25,exact
       parameter(last=2025,las=1)
       external tablki
@@ -727,10 +728,12 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       qbid=0d0
       stadd=0d0
       dedadd=0d0
-      if(law.eq.2022) then
+c The coordinated additions require the combined Schedule A
+c tax deduction and Form 6251 adjustments available from 2018.
+      coadd=law.eq.2022.and.int(d(101)).ge.2018
+      if(coadd) then
 c DR 0104 line 1 includes negative federal taxable income.
-         if(int(d(101)).ge.1987)
-     &      taxinc1=c(222)-c(181)-c(194)-c(221)
+         taxinc1=c(222)-c(181)-c(194)-c(221)
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Compare AGI in cents for both lines 3 and 4.
 c The dividend increment is not income. Option 49 can already
@@ -752,7 +755,7 @@ c Schedule A contains only taxes included in the federal trial.
             fsded=c(177)
             if(sep.eq.2) fsded=0d0
             salt=c(215)
-            if(int(d(101)).ge.2018) salt=salt-fd(51)-fd(54)
+            salt=salt-fd(51)-fd(54)
             if(fd(50).gt.saletx(fd,int(d(101))))
      &         stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
@@ -767,7 +770,7 @@ c Reduce the excess by the individual income tax on line 2.
       else
          if(agi.gt.500000d0*d(7)) qbid=c(181)
          if(c(26).gt.0d0) stadd=min(c(215),d(50))
-         if(agi.gt.300000d0) then
+         if(law.ge.2023.and.agi.gt.300000d0) then
             deduc=max(c(3),c(24))
             dedadd=max(0d0,deduc-12000)
             if(mst.eq.2) dedadd=max(0d0,deduc-16000)
@@ -835,12 +838,12 @@ c 2001+ Qualifying Charitable Contributions
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
       statax = rate(law)*taxinc
       rt = rate(law)
-      if(law.eq.2022) then
+      if(coadd) then
 c DR 0104AMT line 1 uses signed Form 6251 income less exemption.
 c Form 6251 lines 1-4 retain losses before the AMT adjustments.
          amti=c(69)
          amtex=c(40)
-         if(dedadd.gt.0d0.and.int(d(101)).ge.2018) then
+         if(dedadd.gt.0d0) then
             base=agi-c(30)+fd(116)+c(71)
             if(base.lt.0d0.or.amti.eq.0d0) then
                amti=base+extnd(68)-c(181)

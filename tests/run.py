@@ -995,7 +995,8 @@ def check_eitc_limits(exe):
     # Rows 7-10 use 20.22 for 2+ children in 1995 (PL 103-66 §13131).
     # 113-154: at the earned income amount, $1 more and $1,050,
     # use min(rate * wages, published maximum). At 7.65%, $1,050
-    # distinguishes a double precision rate from a REAL literal.
+    # distinguished a double precision rate from a REAL literal in
+    # builds before #457, which compiled unsuffixed literals as REAL.
     # 155-204: at the published end and $1 more, the rounded maximum
     # can leave a residual. E.g. 1996: 323 - .0765 * (9500 - 5280)
     # = .17. Check the table limit itself via eiccr's option 30 dump

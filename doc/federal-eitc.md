@@ -9,7 +9,7 @@ min(wages × phase-in rate,
 
 The annual tables give the source amounts. S means single or head of household, J means joint and 3 means three or more qualifying children. Dollars are nominal. Each year’s investment limit applies to both statuses and every child count.
 
-* Through 1986, `law60.for` and `law79.for` set the parameters directly. The early rows below show statutory rates. The implementation still uses single-precision literals for some rates and approximates the 1985–86 phase-out rate as 12.22%.
+* Through 1986, `law60.for` and `law79.for` set the parameters directly. The early rows below show statutory rates. Some rates are unsuffixed literals, which builds before #457 stored in single precision; `tools/build.sh` now compiles them in double precision. The implementation approximates the 1985–86 phase-out rate as 12.22%.
 * From 1987, `eiccr` in [misc.for](../src/misc.for) reads the rates from `rtbase` and `rtless`, the phase-out start from `ymaxf` and the investment limit from `dy`. The maximum (`crmax`) caps the phase-in and is the starting credit for the phase-out. There is no separate earned income amount parameter.
 * The published end (`amax`) appears in federal diagnostics. Rounding the maximum can shift the continuous formula’s zero by a few dollars from this end. Some state calculations use the end directly, including the New Mexico rebate for qualifying year 2020.
 * The correction tables compare the federal parameters with main at `e220dcd`. The rates come from the statutes where the procedures give only dollar amounts. Quoted table entries preserve the source order with whitespace collapsed.
@@ -287,7 +287,7 @@ The IRS excerpts below give the exact changed cells from those rows, with table 
 | 2022 | S 3+ | End | 53,059 | 53,057 | “$53,057” |
 | 2022–25 | Both 0 | Phase-in | 7.64999985694885% | 7.65% | [§32(b)(1)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf) “No qualifying children 7.65 .............. 7.65” |
 
-The last row concerns the precision of the Fortran constant. `4*.0765` first rounds the four rates to single precision. `4*.0765d0` assigns the statutory rate in double precision, matching the phase-out rate.
+The last row concerns the precision of the Fortran constant in builds before #457, where `4*.0765` first rounded the four rates to single precision. `4*.0765d0` assigns the statutory rate in double precision, matching the phase-out rate. Since #457 the build also compiles unsuffixed literals in double precision.
 
 ## Checking the corrected cells
 

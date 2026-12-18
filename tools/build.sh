@@ -18,5 +18,5 @@ case "$(uname -s)" in
   *) static="-static" ;;
 esac
 real8="-fdefault-real-8 -fdefault-double-8"
-$FC $real8 ${FFLAGS:--O0 -w $static} build/taxsim.f -o "${1:-build/taxsim}"
+$FC ${FFLAGS:--O0 -w $static} $real8 build/taxsim.f -o "${1:-build/taxsim}"
 echo "built ${1:-build/taxsim}"

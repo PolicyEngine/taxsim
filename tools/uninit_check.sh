@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 FC=${FC:-gfortran}
 # Same constants as tools/build.sh: double precision.
 real8="-fdefault-real-8 -fdefault-double-8"
-$FC $real8 ${FFLAGS:--O0 -w} -finit-local-zero build/taxsim.f -o build/taxsim-zero
+$FC ${FFLAGS:--O0 -w} $real8 -finit-local-zero build/taxsim.f -o build/taxsim-zero
 status=0
 for f in tests/cases/*.csv; do
   build/taxsim < "$f" > build/out-default.csv

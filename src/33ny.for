@@ -276,9 +276,12 @@ c 2025 propterty tax credit - Table 1, table A, table B
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
      &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
 
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
 c IT-196 whole dollars. Allow for binary error only at a half.
-      whole(v,t)=sign(aint(abs(v))+merge(1d0,0d0,
-     &                 .5d0-mod(abs(v),1d0).le.t),v)
+      whole(v,s)=sign(aint(abs(v))+merge(1d0,0d0,
+     &          .5d0-mod(abs(v),1d0).le.64d0*epsilon(1d0)*s),v)
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -307,15 +310,48 @@ c Remove the synthetic dividend unless option 49 already did.
          depagi=c(2)
          if(int(extnd(49)).ne.12) depagi=depagi-.001d0
          agi=depagi-penex
-c Include income and deduction inputs before netting. Wages
-c are 85/86, SE is 17 less 216 and 216. Option 89 folds
-c business income into 79, so include the original otherprop.
-         other=d(79)
-         if(extnd(89).gt.0) other=other-d(211)-d(212)
-         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
-     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
-     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
-     &        +sum(abs(d((/124,142,160,180,224/))))
+c Federal wages and SE use totals formed before option 49.
+         i49=int(extnd(49))
+         wages=0d0
+         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
+         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
+c Schedule E uses the allowed rental amount. Option 86
+c supplies the total instead. Under 89, the two amounts folded
+c into 79 survive there even if 49 clears one on Schedule C.
+         business=schedc+abs(c(8))
+         if(extnd(86).le.0) then
+            business=schedc+abs(c(151))+fedabs(74)+fedabs(75)
+     &              +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(i49.ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) then
+                  other=other-d(211)-d(212)
+                  if(i49.eq.211.or.i49.eq.212)
+     &               business=business+abs(d(i49))
+               endif
+               business=business+abs(other)
+            endif
+         endif
+c law87 adds only the allowed loss. law24 adds the disallowed
+c amount back to the original terms. Negative rent comes later.
+         if(d(101).lt.2024.and.c(226).gt.0) then
+            business=abs(c(227)+c(226))+max(0d0,-c(151))
+         elseif(d(101).ge.2024) then
+            business=business+abs(c(226))
+         endif
+         gains=fedabs(68)+fedabs(70)+fedabs(18)
+         if(c(5).lt.c(6)) gains=abs(c(6))
+         scale=wages+business+gains+fedabs(14)+fedabs(19)
+     &        +fedabs(20)+fedabs(21)+fedabs(23)+fedabs(24)
+     &        +fedabs(72)+fedabs(224)+abs(c(17))
+         if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
+c IT-201 filing depends on federal AGI before NY subtractions.
+         scale=scale+fedabs(22)+abs(c(78))
+         stscale=scale+abs(c(79))
+c For older filers penex removes taxable Social Security.
+         if(oldt.or.olds) stscale=scale+abs(penex-c(79))
+         scale=scale+abs(c(79))
          tol=64d0*epsilon(1d0)*scale
       endif
       agix=max(0d0,agi)
@@ -335,18 +371,27 @@ c Itemized Deductions
       stat=  d(51)+d(54)
       dedsop= dedsopa(m,law)
       if(law.eq.2025.and.d(105).gt.0) then
-         fedagi=whole(depagi,tol)
-         stateagi=whole(agi,tol)
+         fedagi=whole(depagi,scale)
+         stateagi=whole(agi,stscale)
 c Line 40 worksheet. Replace capped Schedule A taxes (c(215))
 c with property tax and full income or sales tax (line 5).
 c Medical, investment interest and casualty losses are exempt
 c from the limitation.
-         tax5=whole(max(0d0,d(50),c(217)-stat),tol)
+c Each rounded worksheet line has its own operands.
+         tax5=max(0d0,d(50),c(217)-stat)
+         taxes=abs(d(51))+abs(d(54))
+         taxscale=tax5
+         if(tax5.gt.max(0d0,d(50))) taxscale=abs(c(217))+taxes
+         tax5=whole(tax5,taxscale)
          other=c(30)-c(215)-c(20)-c(31)-c(23)
-         total=tax5+whole(stat,tol)+whole(c(31),tol)+whole(c(23),tol)
-     &        +whole(stmisc,tol)+whole(other,tol)
+         residual=abs(c(30))+abs(c(215))+abs(c(20))
+     &           +abs(c(31))+abs(c(23))
+         total=tax5+whole(stat,taxes)+whole(c(31),abs(c(31)))
+     &        +whole(c(23),abs(c(23)))+whole(other,residual)
+     &        +whole(stmisc,abs(d(63))+.02d0*agix)
          exempt=max(0d0,d(61)-100d0-.1d0*max(0d0,fedagi))
-         base40=max(0d0,total-whole(exempt,tol)-whole(d(57),tol))
+         casualty=whole(exempt,abs(d(61))+.1d0*max(0d0,fedagi))
+         base40=max(0d0,total-casualty-whole(d(57),abs(d(57))))
          excess=max(0d0,fedagi-dedsop)
          dedphs=anint(min(.8d0*base40,.03d0*excess))
 c Worksheet 2 lines 3-8. Only subtract the portion of line 5
@@ -354,7 +399,8 @@ c remaining after the overall limitation.
          ratio=0d0
          if(base40.gt.0) ratio=anint(10000d0*dedphs/base40)
          sub41=tax5-anint(tax5*ratio/10000d0)
-         xitded=total+whole(edical,tol)-dedphs-sub41
+         edscale=abs(d(47))+abs(d(48))+abs(d(49))+.1d0*agix
+         xitded=total+whole(edical,edscale)-dedphs-sub41
 c IT-196 lines 46-47, worksheets 3 and 4, single filer.
          if(stateagi.gt.1000000) then
 c Retain the existing omission of line 47 charity above $1m.

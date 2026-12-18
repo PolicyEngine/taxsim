@@ -255,6 +255,9 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
      & 97600,3.90,119.30,  97700,3.90,109.30,  97800,3.90, 99.30,
      & 1d20, 3.90, 89.30/      
 
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
@@ -323,17 +326,39 @@ c shouldn't this be taxinc, not agi?
       atcqi=atcqif(taxinc,law)*d(7)
 
 c Tax
-c Include each wage, SE and deduction input in the allowance for
-c offsetting amounts at the low-income and regular table limits.
+c The low table uses AGI. Only the regular table uses the
+c selected deduction. State inputs have been restored by nlaw.
       tol=0d0
-      if(d(105).gt.0) then
-         other=d(79)
-         if(extnd(89).gt.0) other=other-d(211)-d(212)
-         scale=abs(div)+sum(abs(d(13:16)))+abs(other)
-     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
-     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
-     &        +sum(abs(d((/124,142,160,180,224/))))
-         tol=64d0*epsilon(1d0)*scale
+      taxtol=0d0
+      if(d(105).gt.0.and.law.ge.2022) then
+         scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
+     &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
+     &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
+     &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
+     &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
+     &        +abs(d(214))+abs(d(215))+abs(d(82))
+c Only Schedule E, Keogh and the federal loss use federal inputs.
+         if(extnd(86).gt.0) then
+            scale=scale+abs(c(8))
+         else
+            scale=scale+abs(c(151))+fedabs(74)+fedabs(75)
+     &           +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(int(extnd(49)).ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) other=other-d(211)-d(212)
+               scale=scale+abs(other)
+            endif
+         endif
+c Keep offsetting gains separate unless a ceiling or floor binds.
+         gains=abs(capgn)
+         if(c(6).gt.0) then
+            if(d(70)+min(0d0,d(68)).le.m*10d6)
+     &         gains=abs(d(68))+abs(d(70))
+         elseif(c(5).ge.c(6)) then
+            gains=fedabs(68)+fedabs(70)+fedabs(18)
+         endif
+         tol=64d0*epsilon(1d0)*(scale+gains)
+         taxtol=64d0*epsilon(1d0)*(scale+gains+abs(deducj))
       endif
       select case (law)
          case(2021)
@@ -345,7 +370,7 @@ c offsetting amounts at the low-income and regular table limits.
          case(2024)
             call tminus(tab24,37,taxinc,taxreg,rt)
          case(2025)
-            if(taxinc.le.100000d0+tol) then
+            if(taxinc.le.100000d0+taxtol) then
                call tminus(tab25,37,taxinc,taxreg,rt)
             else
                taxreg=.039d0*(taxinc-100000)+3809

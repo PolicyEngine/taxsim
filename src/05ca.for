@@ -1186,6 +1186,9 @@ c     standard deduction, exemptions and tax barackets are indexed
 c                       
 
                                                               
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
       rt=0.                                                                     
       stded=0.
       reduce=0.
@@ -1204,14 +1207,16 @@ c
       stded=1000.*aif(law)*txp
       tol=0d0
       if(d(105).gt.0) then
-c Include deduction inputs, separate wages and each SE amount.
-         other=d(79)
-         if(extnd(89).gt.0) other=other-d(211)-d(212)
-         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
-     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
-     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
-     &        +sum(abs(d((/124,142,160,180,224/))))
-         tol=64d0*epsilon(1d0)*scale
+c Federal wages and SE use totals formed before option 49.
+         i49=int(extnd(49))
+         wages=0d0
+         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
+         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
+c Only earnings enter the dependent deduction, including
+c half of the actual SE tax (computed before option 49).
+         tol=64d0*epsilon(1d0)*(wages+schedc+fedabs(21)
+     &                          +.5d0*abs(c(175)))
 c Form 540 line 18. Enter whole dollars on the worksheet.
          basic=min(1000d0*aif(law),max(depmin(law),
      &                                 c(37)+depadd(law)))
@@ -1247,6 +1252,42 @@ c Form 540 line 31. The single dependent uses the tax table
 c through $100,000. Bands end at $50, $150, ..., $99,950,
 c $100,000. Use the whole-dollar line 19 only for this lookup.
 c Allow for roundoff from offsetting income in federal AGI.
+      if(d(105).gt.0) then
+c Schedule E uses the allowed rental amount. Option 86
+c supplies the total instead. Under 89, the two amounts folded
+c into 79 survive there even if 49 clears one on Schedule C.
+         business=schedc+abs(c(8))
+         if(extnd(86).le.0) then
+            business=schedc+abs(c(151))+fedabs(74)+fedabs(75)
+     &              +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(i49.ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) then
+                  other=other-d(211)-d(212)
+                  if(i49.eq.211.or.i49.eq.212)
+     &               business=business+abs(d(i49))
+               endif
+               business=business+abs(other)
+            endif
+         endif
+c law87 adds only the allowed loss. law24 adds the disallowed
+c amount back to the original terms. Negative rent comes later.
+         if(d(101).lt.2024.and.c(226).gt.0) then
+            business=abs(c(227)+c(226))+max(0d0,-c(151))
+         elseif(d(101).ge.2024) then
+            business=business+abs(c(226))
+         endif
+         gains=fedabs(68)+fedabs(70)+fedabs(18)
+         if(c(5).lt.c(6)) gains=abs(c(6))
+         scale=wages+business+gains+fedabs(14)+fedabs(19)
+     &        +fedabs(20)+fedabs(21)+fedabs(23)+fedabs(24)
+     &        +fedabs(72)+fedabs(224)+abs(c(17))
+         if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
+c UI, taxable Social Security and refunds are subtracted
+c above. A restored refund still comes out under option 49.
+         if(i49.eq.22) scale=scale+abs(d(22))
+         tol=64d0*epsilon(1d0)*(scale+abs(deduc))
+      endif
       filed=aint(taxinc)
       if(taxinc-filed.ge.0.5d0-tol) filed=filed+1d0
       if(d(105).gt.0.and.filed.le.100000) then

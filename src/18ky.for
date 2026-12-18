@@ -442,6 +442,9 @@ c (108% of 15,650, KRS 141.066(2)(c)2)
      & 20815, 28130, 35445, 42760,  10,
      &  1d20,  1d20,  1d20,  1d20,   0/     
      
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
       excli=.15*twn(d(14)-d(57),0.0d0,450*d(7))                        
       fedtax=max(0.0d0,c(1)-c(175)-                                   
      & max(0.0d0,c(70)-c(28)))                                        
@@ -524,13 +527,46 @@ c dividend unless option 49 has already excluded dividends.
          if(int(extnd(49)).ne.12) agimod=agimod-.001d0
 c Schedule ITC section C includes each upper endpoint. Allow
 c for offsetting AGI components, including business losses.
-c Use the separate wages, SE amounts and business inputs.
-         other=d(79)
-         if(extnd(89).gt.0) other=other-d(211)-d(212)
-         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
-     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
-     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
-     &        +sum(abs(d((/124,142,160,180,224/))))
+c Federal wages and SE use totals formed before option 49.
+         i49=int(extnd(49))
+         wages=0d0
+         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
+         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
+c Schedule E uses the allowed rental amount. Option 86
+c supplies the total instead. Under 89, the two amounts folded
+c into 79 survive there even if 49 clears one on Schedule C.
+         business=schedc+abs(c(8))
+         if(extnd(86).le.0) then
+            business=schedc+abs(c(151))+fedabs(74)+fedabs(75)
+     &              +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(i49.ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) then
+                  other=other-d(211)-d(212)
+                  if(i49.eq.211.or.i49.eq.212)
+     &               business=business+abs(d(i49))
+               endif
+               business=business+abs(other)
+            endif
+         endif
+c law87 adds only the allowed loss. law24 adds the disallowed
+c amount back to the original terms. Negative rent comes later.
+         if(d(101).lt.2024.and.c(226).gt.0) then
+            business=abs(c(227)+c(226))+max(0d0,-c(151))
+         elseif(d(101).ge.2024) then
+            business=business+abs(c(226))
+         endif
+         gains=fedabs(68)+fedabs(70)+fedabs(18)
+         if(c(5).lt.c(6)) gains=abs(c(6))
+         scale=wages+business+gains+fedabs(14)+fedabs(19)
+     &        +fedabs(20)+fedabs(21)+fedabs(23)+fedabs(24)
+     &        +fedabs(72)+fedabs(224)+abs(c(17))
+         if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
+         scale=scale+fedabs(22)+abs(c(78))+abs(c(79))
+c Count state adjustments only when state AGI wins the maximum.
+         if(agi.gt.c(2)) scale=scale+abs(addit)+abs(subtra)
+     &        +max(d(29),0d0)+abs(retexc)
          tol=64d0*epsilon(1d0)*scale
          do ii=1,10
             if(agimod.le.fam(1,ii)+tol) then

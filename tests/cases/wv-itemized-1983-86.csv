@@ -60,11 +60,11 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 1016051,1986,49,8,20,12230.01,0,2230,0,0,0,2,85,52,0.01,0,51,3,0
 # 1017000. 1986 automatic trial, one mill. Tax $234.32, slope 3.5%.
 1017000,1986,49,8,20,11800,0,2248,0,0,0,2,85,52,0.001,0,51,3,0
-# 1400016. 1983 Form 1040 p. 13 and IRC 85. Below $1,000 unearned, WV $38.22.
+# 1400016. IRC 63(e),(g) and 85. Below $1,000 unearned, items still apply. WV $17.85 / 3.15%.
 1400016,1983,49,8,20,1799.999,0,1250,0,200,11900,2,85,51,3,0,52,.001,0
-# 1400017. At $1,000 including $900 UI, the unused bracket allows items. WV $17.85.
+# 1400017. At $1,000 including $900 UI, the same unused bracket rule gives WV $17.85 / 3.15%.
 1400017,1983,49,8,20,1800,0,1250,0,200,11900,2,85,51,3,0,52,.001,0
-# 1400018. 1986 Form 1040 p. 13 and IRC 86. Below $1,080 unearned, WV $19.11.
+# 1400018. IRC 63(e),(g) and 86. Below $1,080 unearned, items still give WV $0 / 0%.
 1400018,1986,49,8,20,1799.999,0,1250,0,200,0,2,85,51,3,50120,52,.001,0
 # 1400019. At $1,080 including $980 taxable benefits, WV items reduce tax to zero.
 1400019,1986,49,8,20,1800,0,1250,0,200,0,2,85,51,3,50120,52,.001,0
@@ -80,5 +80,5 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 1380006,1983,49,6,40,4566.71,0,0,3000.13,100,13700.13,2,85,52,0.01,0,51,3,0
 # 1380022. 1983 sec. 15. Federal items clear $2,300 by $0.0000000125. WV $664.01.
 1380022,1983,49,8,20,6297.12,0,0,1635.99,100,30891.39,2,85,52,0.01,0,51,3,0
-# 1380030. 1984 IRC 85 and 86. Exactly $1,000 unearned gives $7.35 WV tax.
+# 1380030. IRC 85 and 86. With partial UI and benefits, unused bracket gives WV $7.35.
 1380030,1984,49,8,20,1800.05,0,0,1250,100.01,11399.58,2,85,52,0.01,46800.92,51,3,0

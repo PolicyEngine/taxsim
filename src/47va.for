@@ -167,11 +167,33 @@ c Qualifying Retirement income sutraction for 1989
       iaget=d(205)  
       iages=d(206)            
       if(law.eq.1989) then
+c nlaw restores the input removed by option 49. Use the same
+c mask for the income calculation and its scale.
+        i49=int(extnd(49))
+        iyear=int(d(101))
+        u=d
+        if(i49.gt.0) u(i49)=0d0
+        cash=0d0
+        if(iyear.eq.2020.and.c(26).eq.0d0)
+     &     cash=min(300d0/d(3),max(0d0,u(58)))
+c Adding and then subtracting taxable Social Security can lose
+c the excess over a credit limit. law79 saves income before
+c benefits in c(65). Later years include them in both c(65)
+c and c(2), so use the federal components without Social Security.
+        if(c(79).ne.0d0) then
+           if(iyear.le.1986) then
+              agi=c(65)-c(17)+c(6)+c(78)-d(22)
+           else
+              agi=c(4)+c(6)+c(8)+u(11)+u(14)+u(17)+u(19)
+     &           +u(20)+u(21)+u(22)+u(23)+u(24)+u(72)+u(211)
+     &           +u(212)+u(214)+u(215)+u(224)+c(78)-c(17)
+     &           -cash-d(22)
+              if(iyear.ge.2021) agi=agi+c(226)
+           endif
+        endif
 c Remove only the synthetic dividend included in federal AGI.
 c c(4) reflects option 49 and law79's dividend exclusion,
 c including the shared exclusion with interest in 1981.
-        i49=int(extnd(49))
-        iyear=int(d(101))
         agi=agi-min(.001d0,c(4))
 c 1989 Special Session II ch. 3 requires age 55. Attribute
 c household retirement income to an eligible spouse if present.
@@ -380,11 +402,8 @@ c filers and applies this credit first, up to the tax after
 c the 58.1-321 filing exclusion.
       reform=0d0
       if(law.eq.1989) then
-c Recreate nlaw's option 49 mask for the income scale only.
 c Wages and self-employment were combined before the mask.
 c Count each spouse's inputs separately when the total is used.
-         u=d
-         if(i49.gt.0) u(i49)=0d0
          wages=abs(d(85))+abs(d(86))
          if(i49.eq.11) wages=0d0
          profit=abs(d(17)-d(216))+abs(d(216))
@@ -411,11 +430,9 @@ c Virginia retirement subtraction, not their gross inputs.
      &      +abs(u(19))+abs(u(20))+abs(u(21))+abs(u(22))
      &      +abs(u(23))+abs(u(24))+abs(u(68))+abs(u(70))
      &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
-     &      +abs(c(79))+abs(d(22))+abs(prior-agi)
+     &      +cash+abs(d(22))+abs(prior-agi)
          if(iyear.le.1986.or.iyear.ge.1997)
      &      agiscale=agiscale+abs(u(18))
-         if(iyear.eq.2020.and.c(26).eq.0d0)
-     &      agiscale=agiscale+min(300d0/d(3),max(0d0,u(58)))
          tol=64d0*epsilon(1d0)*agiscale
          if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
          agecap=statax

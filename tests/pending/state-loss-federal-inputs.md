@@ -1,7 +1,8 @@
 # State results that depend on federal Form 461
 
 Run [these synthetic inputs](state-loss-federal-inputs.csv) individually.
-Issue #167 and PR #143 cover the federal loss set and dependent limit.
+PR #384 covers the dependent limit on 5 and 17. Issue #167 and
+PR #143 cover the federal loss inputs on 31 and 19.
 Use the following targets once the federal computation is available.
 
 | ID | Federal AGI (v10) | State AGI (v32) | State tax |
@@ -22,7 +23,11 @@ Use the following targets once the federal computation is available.
   is $187,000. [Massachusetts Schedule X, line 6](https://www.mass.gov/doc/2025-form-1-instructions/download#page=21)
   takes the “Excess Business Loss Adjustment”. The projected tax should
   match the self-employment control in ma-projected-business.csv, row 32.
-* On 17 the federal adjustment is $50,000.
+* On 17 the federal adjustment is $50,000. With the single limit
+  from PR #384, a dependent with no living parent and no other
+  deductions itemizes the Wisconsin tax. The [2025 tax computation
+  worksheet](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=80)
+  gives 24% of ($110,000 − $2,132.14) less $7,153, or $18,735.29.
   [Wisconsin Schedule I, section 6](https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf#page=6)
   says “The excess business loss limitation does not apply for Wisconsin.”
   The tax column holds TAXSIM's deductions and continuous rates fixed.

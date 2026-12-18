@@ -63,7 +63,7 @@ c this return's tax after credits stands in for prior-year liability.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       logical in
-      dimension d(255),c(255)                                           
+      dimension d(255),c(255),u(255)
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
       dimension aif92(1991:2012),aif13(2013:2017)                               
@@ -171,16 +171,19 @@ c Remove only the synthetic dividend included in federal AGI.
 c c(4) reflects option 49 and law79's dividend exclusion,
 c including the shared exclusion with interest in 1981.
         i49=int(extnd(49))
+        iyear=int(d(101))
         agi=agi-min(.001d0,c(4))
 c 1989 Special Session II ch. 3 requires age 55. Attribute
 c household retirement income to an eligible spouse if present.
         if(i49.eq.20) retiry=d(72)
         if(max(iaget,iages).lt.55) retiry=0d0
+        retadj=0d0
         if(retiry.le.16000.) then
-          agi=agi-max(0d0,retiry)
+          retadj=max(0d0,retiry)
         else if(retiry.ge.16001.and.retiry.le.40000) then                     
-          agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)                    
+          retadj=twn((64000-retiry)/6,0d0,7992d0)
         endif                                                                 
+        agi=agi-retadj
 c Age 65 and older deduction worksheet
       elseif(in(law,1990,2003)) then 
          if(in(iaget,62,64))   x14=x14+reta(law)
@@ -378,14 +381,42 @@ c filers and applies this credit first, up to the tax after
 c the 58.1-321 filing exclusion.
       reform=0d0
       if(law.eq.1989) then
-c Scale by the inputs to law87 and Virginia AGI. Wages,
-c self-employment and other business income can offset.
-c d(17) includes the spouse's self-employment in d(216).
-         agiscale=sum(abs(d(85:86)))+abs(d(12))+abs(d(14))
-     &      +abs(d(17)-d(216))+abs(d(216))+sum(abs(d(211:215)))
-     &      +sum(abs(d(19:25)))+sum(abs(d(27:30)))+abs(d(62))
-     &      +abs(d(68))+abs(d(70))+sum(abs(d(72:79)))+abs(d(82))
-     &      +sum(abs(d(91:92)))+abs(d(124))+abs(d(142))+abs(d(224))
+c Recreate nlaw's option 49 mask for the income scale only.
+c Wages and self-employment were combined before the mask.
+c Count each spouse's inputs separately when the total is used.
+         u=d
+         if(i49.gt.0) u(i49)=0d0
+         wages=abs(d(85))+abs(d(86))
+         if(i49.eq.11) wages=0d0
+         profit=abs(d(17)-d(216))+abs(d(216))
+         if(i49.eq.17) profit=0d0
+         bus=abs(u(211))+abs(u(212))+abs(u(214))+abs(u(215))
+         prop=abs(u(79))+abs(u(213))
+c Option 89 also folds the primary's two amounts into otherprop.
+         if(extnd(89).gt.0d0.and.i49.ne.79) prop=abs(u(213))
+     &      +abs(d(79)-d(211)-d(212))+abs(d(211))+abs(d(212))
+         prop=prop+abs(u(73))+abs(u(74))+abs(u(75))
+     &      +abs(u(76))+abs(u(77))+abs(u(78))
+         if(iyear.ge.1987.and.extnd(86).gt.0d0) prop=abs(u(142))
+c law79 includes the four additional business fields twice.
+         if(iyear.le.1986) bus=2d0*bus
+c In 1981 interest and dividends can cancel before the exclusion.
+         divamt=c(4)
+         if(iyear.eq.1981) then
+            divamt=u(176)+u(177)
+            if(divamt.le.0d0) divamt=u(12)
+         endif
+c Use the actual federal adjustments, taxable benefits and
+c Virginia retirement subtraction, not their gross inputs.
+         agiscale=wages+profit+bus+prop+abs(divamt)+abs(u(14))
+     &      +abs(u(19))+abs(u(20))+abs(u(21))+abs(u(22))
+     &      +abs(u(23))+abs(u(24))+abs(u(68))+abs(u(70))
+     &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
+     &      +abs(c(79))+abs(d(22))+retadj
+         if(iyear.le.1986.or.iyear.ge.1997)
+     &      agiscale=agiscale+abs(u(18))
+         if(iyear.eq.2020.and.c(26).eq.0d0)
+     &      agiscale=agiscale+min(300d0/d(3),max(0d0,u(58)))
          tol=64d0*epsilon(1d0)*agiscale
          if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
          agecap=statax
@@ -425,7 +456,6 @@ c Option 89 repurposes the primary's two business fields.
 c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
 c Move half the difference to put it in the recipients' columns.
 c c(78) is zero for fully excluded UI, including option 49=82.
-           iyear=int(d(101))
            if(c(78).gt.0d0.and.d(82).gt.0d0) then
               uidiff=d(180)-x(35)
               if(iyear.eq.2009.or.iyear.eq.2020) then
@@ -466,8 +496,11 @@ c Split the full deduction, including child care, by income.
            exemph=exemp-exempw
            taxyw=max(0d0,agiw-dedw-exempw)
            taxyh=max(0d0,agih-dedh-exemph)
-c Treat a binary residual as zero taxable income.
-           told=tol+64d0*epsilon(1d0)*(sum(abs(d(49:66)))+exemp+deduc)
+c Only the allowed deduction (including capped care) enters
+c these tests. Gross UI matters here only for the taxable split.
+           splitamt=0d0
+           if(c(78).gt.0d0) splitamt=max(0d0,d(82)-c(78))
+           told=tol+64d0*epsilon(1d0)*(splitamt+exemp+deduc)
            if(taxyw.le.told) taxyw=0d0
            if(taxyh.le.told) taxyh=0d0
 c VR 630-2-330 B. If just one spouse has taxable income,

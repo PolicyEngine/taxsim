@@ -961,12 +961,15 @@ c block /fed/ with these names, never filled, used to hide them)
       dimension exem18(2018:lamn)                                           
       dimension dedlima(2018:lamn),dedrnga(2023:last),dedb(2023:last)
       dimension stdpo23(2,2023:last)
+      dimension depmin(2018:2023)
       namelist/mnm1r/sspos,ssmaxex,ssexcess,ssz,okssexc,agi,penex,
      & x5,x8,x10,x11,x12,x13
       namelist/xnml/x1,x2,x3,x4,x5,x6,x7,x8,x9,x10,x11,
      & x12,x13,x14,x15,x19,x20,x21,x22,x23,
      & x24,x25,x26,x27,x28,x29,x30,agi,taxinc
       data stdpo23/220650d0,304970d0,232500d0,321350d0/
+c M1 line 4 dependent minimum, Minn. Stat. 290.0123 subds. 3, 6
+      data depmin/1050d0,3*1100d0,1150d0,1200d0/
       data dedlima/190050d0,194650d0,197850d0,199850d0,
      2 206050d0,220650d0,232500d0/
       data dedrnga/84320d0,88850d0/
@@ -1592,8 +1595,6 @@ c 2018 stded calculation
             stded = 9550.d0 + 1600.d0*num                                       
          endif                           
 
-         if(d(105).gt.0.d0)                                                  
-     &   stded = min(stded,max(1050.d0,c(37) + 350.d0))                    
        elseif(law.ge.2019) then                                                                  
           if(nfile.eq.1) then                                                   
             stded = stnd(law,1)+ stnd(law,4)*num                                
@@ -1603,9 +1604,10 @@ c 2018 stded calculation
             stded = stnd(law,3)+ stnd(law,4)*num                                
           endif           
           if(sep.eq.2) stded = stded/sep                                        
-          if(d(105).gt.0.d0)                                                 
-     &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
+       if(law.ge.2018.and.d(105).gt.0) then
+          stded=min(stded,max(depmin(law),c(37)+350d0))
+       endif
       endif
       if(law.ge.2019.and.law.le.2022) then
          excess=max(0d0,c(2)-phded)

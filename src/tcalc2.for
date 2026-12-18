@@ -22,7 +22,12 @@ c Keep the same side of a two-pass cycle as the original three passes.
       settled=.false.
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
+c Form 502 needs the election behind the preceding pass's d(50).
+c nlaw clears c(208) along with the rest of the federal result.
+        if(i.gt.1) sales=c(208)
         call nlaw(d,lawyr)
+        if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
+     &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
         c(74) = 0.
         do 20 ii=1,25
         st(ii) = 0.

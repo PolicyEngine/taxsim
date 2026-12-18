@@ -339,8 +339,13 @@ c Back out the income tax included on Schedule A after its
 c proportional share of the federal reduction, even at zero
 c Keogh contributions or zero real estate tax.
       elseif(dep502) then
-         if(c(26).gt.0d0.and.c(30).gt.0d0)
-     &      xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
+         if(c(26).gt.0d0.and.c(30).gt.0d0) then
+c Keep estimated sales tax (c(208)) or explicit sales tax.
+c law87 copies c(217) to c(215) unless d(52) wins instead.
+            xitded=c(24)
+            if(c(208).eq.0d0.and.c(215).eq.c(217))
+     &         xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
+         endif
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
          if(agi.gt.phas92.and.c(30).gt.0)                                  

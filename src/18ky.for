@@ -509,7 +509,8 @@ c Taxable Income
 
 c Child Care Credit
       chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
-      num=min(4,max(1,numlt(24,d)+int(d(7))))  
+c Schedule ITC, section C. A dependent still counts as a filer.
+      num=min(4,numlt(24,d)+max(1,int(d(7))))
 c Family Size Credit
       do ii=1,11
          fam(1,ii)=fam22(num,ii,law)
@@ -523,13 +524,14 @@ c dividend unless option 49 has already excluded dividends.
          if(int(extnd(49)).ne.12) agimod=agimod-.001d0
 c Schedule ITC section C includes each upper endpoint. Allow
 c for offsetting AGI components, including business losses.
-         scale=sum(abs(c((/4,6,8,17,78,79,226/))))
-     &        +sum(abs(d((/11,14,17,19,20,21,22,23,24,72,
-     &                     211,212,214,215,224/))))
-         if(int(extnd(49)).ne.12) scale=scale+.001d0
-         scale=scale+abs(addit)+abs(subtra)+abs(c(79))
-     &        +max(d(29),0d0)+abs(retexc)
-         tol=2d0*epsilon(1d0)*scale
+c Use the separate wages, SE amounts and business inputs.
+         other=d(79)
+         if(extnd(89).gt.0) other=other-d(211)-d(212)
+         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
+     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
+     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
+     &        +sum(abs(d((/124,142,160,180,224/))))
+         tol=64d0*epsilon(1d0)*scale
          do ii=1,10
             if(agimod.le.fam(1,ii)+tol) then
                famcr=statax*fam(2,ii)/100d0

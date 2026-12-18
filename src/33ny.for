@@ -276,6 +276,10 @@ c 2025 propterty tax credit - Table 1, table A, table B
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
      &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
 
+c IT-196 whole dollars. Allow for binary error only at a half.
+      whole(v,t)=sign(aint(abs(v))+merge(1d0,0d0,
+     &                 .5d0-mod(abs(v),1d0).le.t),v)
+
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
       sep=d(3)
@@ -298,6 +302,22 @@ c Pension Exclusion
 
 c AGI
       agi=c(2)-penex
+      if(d(105).gt.0) then
+c Remove the synthetic dividend unless option 49 already did.
+         depagi=c(2)
+         if(int(extnd(49)).ne.12) depagi=depagi-.001d0
+         agi=depagi-penex
+c Include income and deduction inputs before netting. Wages
+c are 85/86, SE is 17 less 216 and 216. Option 89 folds
+c business income into 79, so include the original otherprop.
+         other=d(79)
+         if(extnd(89).gt.0) other=other-d(211)-d(212)
+         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
+     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
+     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
+     &        +sum(abs(d((/124,142,160,180,224/))))
+         tol=64d0*epsilon(1d0)*scale
+      endif
       agix=max(0d0,agi)
 
 c Standard Deduction
@@ -315,31 +335,18 @@ c Itemized Deductions
       stat=  d(51)+d(54)
       dedsop= dedsopa(m,law)
       if(law.eq.2025.and.d(105).gt.0) then
-c IT-196 uses whole-dollar entries. Remove TAXSIM's dividend
-c unless option 49 already excluded it from federal AGI.
-         divadj=0d0
-         if(int(extnd(49)).ne.12) divadj=.001d0
-c Scale the rounding allowance to the AGI components so it
-c still covers cancellation of large offsetting amounts.
-         scale=sum(abs(c((/4,6,8,17,78,79,226/))))
-     &        +sum(abs(d((/11,14,17,19,20,21,22,23,24,72,
-     &                     211,212,214,215,224/))))
-         scale=scale+divadj
-         tol=2d0*epsilon(1d0)*scale
-         fedagi=anint(c(2)-divadj+tol)
-         tol=2d0*epsilon(1d0)*(scale+abs(penex))
-         stateagi=anint(agi-divadj+tol)
+         fedagi=whole(depagi,tol)
+         stateagi=whole(agi,tol)
 c Line 40 worksheet. Replace capped Schedule A taxes (c(215))
 c with property tax and full income or sales tax (line 5).
 c Medical, investment interest and casualty losses are exempt
 c from the limitation.
-         tax5=anint(max(0d0,d(50),c(217)-stat))
+         tax5=whole(max(0d0,d(50),c(217)-stat),tol)
          other=c(30)-c(215)-c(20)-c(31)-c(23)
-         tol=2d0*epsilon(1d0)*sum(abs(c((/30,215,20,31,23/))))
-         total=tax5+anint(stat)+anint(c(31))+anint(c(23))
-     &        +anint(stmisc)+anint(other+tol)
+         total=tax5+whole(stat,tol)+whole(c(31),tol)+whole(c(23),tol)
+     &        +whole(stmisc,tol)+whole(other,tol)
          exempt=max(0d0,d(61)-100d0-.1d0*max(0d0,fedagi))
-         base40=max(0d0,total-anint(exempt)-anint(d(57)))
+         base40=max(0d0,total-whole(exempt,tol)-whole(d(57),tol))
          excess=max(0d0,fedagi-dedsop)
          dedphs=anint(min(.8d0*base40,.03d0*excess))
 c Worksheet 2 lines 3-8. Only subtract the portion of line 5
@@ -347,7 +354,7 @@ c remaining after the overall limitation.
          ratio=0d0
          if(base40.gt.0) ratio=anint(10000d0*dedphs/base40)
          sub41=tax5-anint(tax5*ratio/10000d0)
-         xitded=total+anint(edical)-dedphs-sub41
+         xitded=total+whole(edical,tol)-dedphs-sub41
 c IT-196 lines 46-47, worksheets 3 and 4, single filer.
          if(stateagi.gt.1000000) then
 c Retain the existing omission of line 47 charity above $1m.
@@ -421,7 +428,8 @@ c married filing separately - filing status 1 and 3").
       endif
 c Filing Requirement
       if(d(105).eq.1) then
-         if(agi.le.4000) taxbc=0
+c IT-201, Who must file, Tax Law 651(a)(1)(B). No NY additions.
+         if(depagi-3100d0.le.tol) taxbc=0
       else
          if(agi.le.3000) taxbc=0
       endif

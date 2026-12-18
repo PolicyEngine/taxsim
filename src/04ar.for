@@ -34,13 +34,13 @@ c .false.  for deduction
             d(8)=j
             do k=15000,30000,5000
                agi=k
-               call taxlow(agi,d,2024,tax)
+               call taxlow(agi,d,2024,tax,0d0)
             enddo
          enddo
       enddo
       stop
       end
-      subroutine taxlow(agi,d,law,tlitt)
+      subroutine taxlow(agi,d,law,tlitt,tol)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -87,20 +87,20 @@ c should replace start with 2nd value.
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
 c the low income table stops at finish, as in the opt1=30 branch
-          if(agi.gt.finish) tlitt=1d20
+          if(agi.gt.finish+tol) tlitt=1d20
       else
-         if(agi.lt.start) then 
+         if(agi.lt.start-tol) then
             tlitt=0d0
-         elseif(agi.gt.finish) then 
+         elseif(agi.gt.finish+tol) then
             tlitt=1d20
          else
-           exc=agi-start
+           exc=max(0d0,agi-start)
            rate=(ftax-stax)/yrange
            bias=.5*rate*100d0
            tlitt=stax+rate*exc+bias
          endif
          if(law.eq.2025.and.int(d(2)).eq.1) then
-            if(agi.le.14701d0) then 
+            if(agi.le.14701d0+tol) then
                tlitt=29
             endif
          endif
@@ -323,6 +323,18 @@ c shouldn't this be taxinc, not agi?
       atcqi=atcqif(taxinc,law)*d(7)
 
 c Tax
+c Include each wage, SE and deduction input in the allowance for
+c offsetting amounts at the low-income and regular table limits.
+      tol=0d0
+      if(d(105).gt.0) then
+         other=d(79)
+         if(extnd(89).gt.0) other=other-d(211)-d(212)
+         scale=abs(div)+sum(abs(d(13:16)))+abs(other)
+     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
+     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
+     &        +sum(abs(d((/124,142,160,180,224/))))
+         tol=64d0*epsilon(1d0)*scale
+      endif
       select case (law)
          case(2021)
             call tminus(tab21,12,taxinc,taxreg,rt)
@@ -333,16 +345,6 @@ c Tax
          case(2024)
             call tminus(tab24,37,taxinc,taxreg,rt)
          case(2025)
-c Keep an exact $100,000 in the table after offsetting income.
-            tol=0d0
-            if(d(105).gt.0) then
-               scale=abs(d(11))+abs(div)+abs(d(14))+abs(d(17))
-     &              +sum(abs(d(19:24)))+abs(d(26))+abs(d(124))
-     &              +abs(d(62))+abs(d(72))+abs(penexc)+abs(capgn)
-     &              +abs(c(8))+abs(c(14))+sum(abs(d(211:215)))
-     &              +abs(d(82))+abs(deducj)
-               tol=2d0*epsilon(1d0)*scale
-            endif
             if(taxinc.le.100000d0+tol) then
                call tminus(tab25,37,taxinc,taxreg,rt)
             else
@@ -357,7 +359,7 @@ c The low-income tables have no separate-return column.
       elseif(law.eq.2021) then
          call taxlow21(agi,d,law,tlitt)
       else
-         call taxlow(agi,d,law,tlitt)
+         call taxlow(agi,d,law,tlitt,tol)
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt

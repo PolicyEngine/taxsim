@@ -1202,9 +1202,21 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
+      tol=0d0
       if(d(105).gt.0) then
-         stded=min(1000d0*aif(law),max(depmin(law),
-     &                                  c(37)+depadd(law)))
+c Include deduction inputs, separate wages and each SE amount.
+         other=d(79)
+         if(extnd(89).gt.0) other=other-d(211)-d(212)
+         scale=abs(d(12)-.001d0)+sum(abs(d(13:16)))+abs(other)
+     &        +sum(abs(d(18:78)))+sum(abs(d(80:91)))
+     &        +abs(d(17)-d(216))+sum(abs(d(211:216)))
+     &        +sum(abs(d((/124,142,160,180,224/))))
+         tol=64d0*epsilon(1d0)*scale
+c Form 540 line 18. Enter whole dollars on the worksheet.
+         basic=min(1000d0*aif(law),max(depmin(law),
+     &                                 c(37)+depadd(law)))
+         stded=aint(basic)
+         if(basic-stded.ge.0.5d0-tol) stded=stded+1d0
       endif
       reduce = 0.d0                                                           
       agi = c(2)                                                         
@@ -1235,11 +1247,8 @@ c Form 540 line 31. The single dependent uses the tax table
 c through $100,000. Bands end at $50, $150, ..., $99,950,
 c $100,000. Use the whole-dollar line 19 only for this lookup.
 c Allow for roundoff from offsetting income in federal AGI.
-      scale=abs(d(11))+abs(d(14))+abs(d(17))+sum(abs(d(19:24)))
-     &     +abs(d(72))+sum(abs(d(211:215)))+abs(c(4))+abs(c(6))
-     &     +abs(c(8))+abs(c(17))+abs(c(78))+abs(c(79))
-     &     +abs(c(226))+abs(subtra)+abs(deduc)
-      filed=dnint(taxinc+2d0*epsilon(1d0)*scale)
+      filed=aint(taxinc)
+      if(taxinc-filed.ge.0.5d0-tol) filed=filed+1d0
       if(d(105).gt.0.and.filed.le.100000) then
          band=min(99975d0,100d0*aint((filed+49d0)/100d0))
          call look(tabs(1,1,law),band,9,n,taxbc,1d0,d(2),rt,d)

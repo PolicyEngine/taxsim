@@ -359,16 +359,8 @@ c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
 c Earned income (sec. 32(c)(2)): d17 already excludes S corporations.
-c Form 1040 dependent worksheet. Net Schedule C against wages
-c on both sides of zero. Treat nonprop as nonbusiness income
-c (e.g. Schedule 1 prizes), not compensation for services.
-      depwork=d(105).gt.0.and.(lawyr.ge.2021.or.
-     &                         in(lawyr,2008,2009))
-      if(depwork) then
-         earny=max(0d0,d(11)+d17-seded)
-      else
-         earny=max(0d0,d(11)+d17+d(21)-seded)
-      endif
+c Keep nonprop in earnings, including taxable fellowships.
+      earny=max(0d0,d(11)+d17+d(21)-seded)
       earned = earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
@@ -669,18 +661,24 @@ c MSF wants a limit for itemized deductions
       endif   
 c   Zero bracket amount, includes calculations for dependent returns            
       earnkd = d(11)+max(0.0d0,d17-d(124))
-      if(depwork) earnkd=earned
-      if(lawyr.ge.1998.and.lawyr.le.2005) earnkd = earnkd+250.                  
-      if(lawyr.ge.2006.and.lawyr.le.2012) earnkd = earnkd+300.                  
-      if(lawyr.ge.2013.and.lawyr.le.2021) earnkd = earnkd+350. 
-      if(lawyr.ge.2022) earnkd = earnkd+400. 
+      depinc=0d0
+      if(in(lawyr,1998,2005)) depinc=250d0
+      if(in(lawyr,2006,2012)) depinc=300d0
+      if(in(lawyr,2013,2021)) depinc=350d0
+      if(lawyr.ge.2022) depinc=400d0
+      depwork=d(105).gt.0.and.(lawyr.ge.2021.or.
+     &                         in(lawyr,2008,2009))
       if(depwork) then
-         zbr=min(zbrack(nfile,lawyr),max(zbrmia,earnkd))
-     &       +bbrack(nfile,lawyr)*blind
+c The separate wage and business ceiling excludes nonprop.
+c Net losses against earnings including taxable fellowships.
+         earnkd=min(earnkd,max(earned,d(11)+d17-seded))
+         zbr=min(zbrack(nfile,lawyr),max(zbrmia,earnkd+depinc))
+         depbasic=zbr
+         zbr=zbr+bbrack(nfile,lawyr)*blind
 c 2009 Schedule L also adds qualified vehicle tax after the cap.
          if(lawyr.eq.2009) zbr=zbr+max(0d0,d(55))
       else if(d(105).gt.0.) then
-         zbr=min(zbr,max(zbrmia,earnkd))
+         zbr=min(zbr,max(zbrmia,earnkd+depinc))
       endif
 c 2008 Form 1040 worksheet and 2009 Schedule L, lines 7-9.
 c Add real estate tax after limiting the basic standard deduction.
@@ -688,6 +686,9 @@ c Add real estate tax after limiting the basic standard deduction.
          realtax = min(d(51),500d0*max(1d0,d(7)))
          zbr = zbr + realtax
       endif
+c For tax the second ceiling uses signed earnings and dstdea.
+c Age, blindness and Schedule L additions are outside that cap.
+      if(depwork) depcap=max(dstdea,earned+depinc)+(zbr-depbasic)
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -829,7 +830,7 @@ c taxable income
 c The dependent worksheet above already limits the basic
 c deduction. Do not cap the additional amounts a second time.
         taxin1=agi-deduc
-        if(cded.eq.0) taxin1=agi-zbr-cas
+        if(cded.eq.0) taxin1=agi-min(zbr,depcap)-cas
       else                                                                      
         if (lawyr.le.1997) then                                                 
            taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))                  

@@ -548,13 +548,8 @@ c Other adjustments
       amov = d(26)                                         
 
 c Earned income                                                                 
-c Form 1040 dependent worksheet. Nonbusiness prizes (Schedule 1
-c line 8i) belong in AGI, not earnings. States also use c(37).
-      if(d(105).gt.0.and.lawyr.le.2025) then
-         earny=max(0d0,d(11)+d17-.5d0*setax)
-      else
-         earny=max(0d0,d(11)+d17+d(21)-.5d0*setax)
-      endif
+c TAXSIM nonprop includes taxable nonwage fellowships.
+      earny=max(0d0,d(11)+d17+d(21)-.5d0*setax)
       earned = earny
 
 c Total adjustments

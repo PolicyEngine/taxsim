@@ -1,0 +1,63 @@
+taxsimid,year,state,mstat,page,sage,pwages,otheritem,mtr,opt1,opt1v,idtl
+# #453. Each rate is 100 times (tax after - tax before) / opt1v.
+# Use continuous schedules, including the switch from the standard deduction.
+# Tax amounts below are rounded to cents and rates to 0.01 percentage point.
+# https://www.law.cornell.edu/uscode/text/26/170
+# https://www.govinfo.gov/content/pkg/PLAW-115publ97/pdf/PLAW-115publ97.pdf#page=22
+# https://www.irs.gov/pub/irs-prior/p526--2020.pdf#page=19
+# https://www.irs.gov/pub/irs-prior/p526--2021.pdf#page=19
+# 3. High-income single, 55% cash. Allow $165,000 instead of $14,600.
+# 35%, 32% and 24% bands. $70,264.75 to $25,442.50 gives -27.165%,
+# frate -27.16% rounded to even.
+3,2024,0,1,40,0,300000,0,58,52,165000,2
+# 4. Earlier 55% gift. Allow $55,000 instead of $12,200.
+# 24% and 22%, $15,246.50 to $5,758.50 gives frate -17.25%.
+4,2019,0,1,40,0,100000,0,58,52,55000,2
+# 5. Joint, cap the 65% gift at $120,000. Taxable income falls from
+# $172,300 to $80,000 at 22% and 12%. $19,361 saved gives frate -14.89%.
+5,2023,0,2,40,40,200000,0,58,52,130000,2
+# 6. The 2020 election permits $100,000, wiping out $87,600 of taxable
+# income. Saving $15,103.50 on $125,000 gives frate -12.08%.
+6,2020,0,1,40,0,100000,0,58,52,125000,2
+# 108 and 8. Start with $19,000 cash. The excess over $13,850 saves
+# $5,150 x 22% = $1,133, giving frate -5.96%.
+108,2023,0,1,40,0,100000,0,58,52,19000,2
+# Hold that $19,000 as otheritem. The remaining $31,000 of 50% room
+# exceeds the 30% property cap. $30,000 x 22% / $31,000 gives frate -21.29%.
+8,2023,0,1,40,0,100000,19000,59,52,31000,2
+# 11. Pre-TCJA 50% cap. $50,000 replaces $6,350 with the exemption
+# unchanged. $43,650 x 25% = $10,912.50 saved, frate -16.79%.
+11,2017,0,1,40,0,100000,0,58,52,65000,2
+# 12. First 60% year. Allow $60,000 instead of $12,000. At 24% and
+# 22%, tax falls from $15,409.50 to $4,739.50, frate -16.42%.
+12,2018,0,1,40,0,100000,0,58,52,65000,2
+# 13. After the election expires, allow $60,000 instead of $12,950.
+# At 22% and 12%, $14,768 to $4,594.50 gives frate -9.25%.
+13,2022,0,1,40,0,100000,0,58,52,110000,2
+# 114 and 14. Take property first. Allow $30,000 instead of $12,400.
+# At 24% and 22%, $15,103.50 to $11,190 gives frate -12.62%.
+114,2020,0,1,40,0,100000,0,60,52,31000,2
+# Hold the allowed property as otheritem. Only $70,000 of elected cash
+# can reduce taxable income, saving $11,190 on $85,000, frate -13.16%.
+14,2020,0,1,40,0,100000,30000,58,52,85000,2
+# State cases include the state tax paid in federal itemized deductions.
+# https://www.ftb.ca.gov/forms/2024/2024-540-tax-rate-schedules.pdf
+# 19. CA R&TC 17201 keeps 50%. CA allows $50,000, $5,178.14 to
+# $1,428.56, srate -5.77%. Federal $60,000 plus $1,428.56 brings
+# tax from $13,841 to $4,396.57, frate -14.53%.
+19,2024,5,1,40,0,100000,0,58,52,65000,2
+# 20. AR 2018 allows $50,000, $5,739.46 to $2,196.05, srate -5.45%.
+# Federal $60,000 plus $2,196.05, $15,409.50 to $4,345.97, frate -17.02%.
+20,2018,4,1,40,0,100000,0,58,52,65000,2
+# 21. AR allows $60,000, $5,610.10 to $1,556.80, srate -3.24%.
+# Federal election allows $100,000, $15,103.50 to zero, frate -12.08%.
+21,2020,4,1,40,0,100000,0,58,52,125000,2
+# 22. AR still allows $60,000, $5,493.70 to $1,533.75, srate -3.17%.
+# Federal election allows $100,000, $15,009 to zero, frate -12.01%.
+22,2021,4,1,40,0,100000,0,58,52,125000,2
+# 29. Same ceilings with a $105,000 cash step. $100,000 federal saves
+# $15,009, frate -14.29%. $60,000 AR saves $3,959.95, srate -3.77%.
+29,2021,4,1,40,0,100000,0,58,52,105000,2
+# 30. CA allows $50,000, $5,876.77 to $1,766.89, srate -4.84%.
+# Federal $85,000 plus $1,766.89, $15,103.50 to $1,390.47, frate -16.13%.
+30,2020,5,1,40,0,100000,0,58,52,85000,2

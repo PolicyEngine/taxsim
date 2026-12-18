@@ -48,6 +48,20 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+An ordinary case fails on any stderr. For expected deduction convergence
+warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
+The runner requires an exact match, including whitespace. Only the
+`TAXSIM warning: no convergence after 21 passes` lines from `src/tcalc2.for`
+can be saved. An expected rejection must exit with status 1 and print only
+`STOP 1` on stderr. Any stop diagnostic on a successful case or any gfortran
+floating-point note fails, even with a snapshot or during `--update`.
+
+To see a single case's stderr, rerun it with stdout discarded.
+
+```bash
+build/taxsim < tests/cases/de-dependents.csv >/dev/null
+```
+
 To check array bounds, run each case row in a fresh process so a failure
 on one return leaves the remaining rows testable.
 
@@ -73,6 +87,18 @@ defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Use `charcash` for gifts to public charities. TAXSIM assumes eligible
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a shared 30% limit starting in 1987. Some state
+routines treat the slots differently. For example, TAXSIM's
+[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
+but omits `charother`, even though both qualify under the same rules.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
@@ -206,7 +232,16 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 1. Change the files in `src/`. A new external routine needs a row in
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
-3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
+3. If every change is intended, run `python3 tests/run.py --update` and commit
+   the source change with the new `tests/expected` files. This refreshes CSV
+   snapshots and existing `.stderr` snapshots. Unexpected stderr still blocks
+   the whole update.
+
+Run one update at a time. `--update` refuses symbolic links at
+`tests/expected` or anywhere inside it. Updating existing snapshots requires
+an atomic directory swap on Linux (`renameat2`) or macOS (`renamex_np`) and a
+filesystem that supports it. Windows builds can run comparisons, but
+`--update` is unavailable on Windows.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,

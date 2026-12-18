@@ -47,14 +47,18 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
           FFLAGS: ${{ matrix.flags }}
         run: tools/build.sh build/${{ matrix.name }}
-      - name: Test (Linux is the reference platform)
-        if: matrix.os == 'ubuntu-latest'
-        run: python3 tests/run.py build/${{ matrix.name }}
       - name: Test HHS poverty guidelines directly
         if: matrix.os == 'ubuntu-latest'
         run: |
           gfortran -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
           build/test-povertf
+      - name: Test dividend credits before cent rounding
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran -O0 -w -fcheck=bounds tests/law60.f90 \
+            src/{law60,bl62,tax62,tax64,tax70,tax74,tax77,tax79,rtax77,rtax79,numlt,earnmin,twn}.for \
+            -o build/test-law60
+          build/test-law60 < tests/cases/law60/dividends.csv | diff -u tests/expected/law60/dividends.csv -
       - name: Check input bounds including rejected requests and verbose reports
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -67,6 +71,14 @@ jobs:
           FC: gfortran
           FFLAGS: ${{ matrix.flags }}
         run: cp build/${{ matrix.name }} build/taxsim && tools/uninit_check.sh
+      - name: Test (Linux is the reference platform)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python3 tests/test_runner.py
+          python3 tests/run.py build/${{ matrix.name }}
+      - name: Check the tablki table lookup (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tests/tablki_check.py
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

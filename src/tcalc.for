@@ -106,7 +106,7 @@ c Arkansas AR1000F line 27 compares AR3 with the standard.
          items=in(lawst,2021,2025)
       case(5)
 c California Schedule CA Part II permits a separate election.
-         items=in(lawst,2017,2025)
+         items=in(lawst,2003,2025)
       case(6)
 c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=in(lawst,2011,2025)

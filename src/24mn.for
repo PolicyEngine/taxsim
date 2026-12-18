@@ -1617,7 +1617,15 @@ c 2018 stded calculation
          if(agi.ge.1d6) stdpo=.8*stded
          stded=stded-stdpo
       endif
-c  Itemized Deductions                                                          
+c  Itemized Deductions
+c M1SA lines 1-4 use 10% of AGI (290.0122 subd. 6).
+c c(230) is the medical deduction included in gross items.
+      fedmed = c(20)
+      statemed = fedmed
+      if(law.ge.2019) then
+         fedmed = c(230)
+         statemed = max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,c(2)))
+      endif
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1645,13 +1653,14 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
        xitded = max(0.0d0,deduc1+deduc2)                                        
       else if(law.ge.2018.and.law.le.2019) then                                 
         salt = d(51) + d(50) + d(54)                                   
-        xitded = max(0d0,c(30)-min(10000.d0/sep,salt)+salt)                     
+        xitded = max(0d0,c(30)-fedmed+statemed
+     &                  -min(10000.d0/sep,salt)+salt)
         disalt = min(max(0.d0,xitded - stded),d(50) + d(54))              
         disagi = 0.d0                                                           
         if(c(2).gt.phded) then                                             
           casu = max(0.0d0,d(61)-100.)                                       
           casu = max(0.0d0,casu-.1*max(0.d0,c(2)))                         
-          dedphs = min(.8*(xitded-c(20)-casu),                             
+          dedphs = min(.8*(xitded-statemed-casu),
      &                    .03*(c(2)-phded))                                
           alostd = disalt + dedphs                                              
           exces = max(0.0d0,xitded - stded)                                     
@@ -1667,14 +1676,14 @@ c       deduc1 = c(23)+sttax+d(51)+d(54)+d(56)+
         sttax = min(10000.d0/sep,d(50)+d(51)+d(54))                    
         stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
         subtr = stt
-        xitded = c(30) - subtr
+        xitded = c(30) - fedmed + statemed - subtr
       endif
       dedphs=0d0
 c itemized deduction limitation             
       if(in(law,2018,2022)) then 
          dedlim=dedlima(law)         
          exc1=max(0d0,c(2)-dedlim)                              
-         dedphs=min(.8*(c(30)-c(20)),.03*exc1)          
+         dedphs=min(.8*(c(30)-fedmed),.03*exc1)
       elseif(law.ge.2023) then 
          if(c(2).gt.dedb(law)) then 
             dedphs=.8d0*xitded
@@ -2737,7 +2746,9 @@ c  Itemized Deductions
       stt=min(d(50),max(0.d0,sttax-(d(51)+d(54))))                         
       subtr = stt
       subtr=max(0d0,d(51)+d(54)-saltlimf(law))
-      xitded = c(30) - subtr
+c M1SA lines 1-4 replace the federal medical deduction.
+      statemed = max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,c(2)))
+      xitded = c(30) - c(230) + statemed - subtr
       dedphs=0d0
 
 c itemized deduction limitation

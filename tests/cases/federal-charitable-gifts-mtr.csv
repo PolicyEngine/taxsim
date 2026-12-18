@@ -7,8 +7,8 @@ taxsimid,year,state,mstat,page,sage,pwages,otheritem,mtr,opt1,opt1v,idtl
 # https://www.irs.gov/pub/irs-prior/p526--2020.pdf#page=19
 # https://www.irs.gov/pub/irs-prior/p526--2021.pdf#page=19
 # 3. High-income single, 55% cash. Allow $165,000 instead of $14,600.
-# 35%, 32% and 24% bands. $70,264.75 to $25,442.50 gives -27.165%,
-# frate -27.16% rounded to even.
+# 35%, 32% and 24% bands. $70,264.75 to $25,442.50 gives exactly -27.165%.
+# An exact tie, so frate can print -27.16% or -27.17%.
 3,2024,0,1,40,0,300000,0,58,52,165000,2
 # 4. Earlier 55% gift. Allow $55,000 instead of $12,200.
 # 24% and 22%, $15,246.50 to $5,758.50 gives frate -17.25%.

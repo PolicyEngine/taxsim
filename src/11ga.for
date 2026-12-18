@@ -54,10 +54,6 @@ c 2020 unemployment compension is taxable
       if(law.eq.2020) then                                                      
         agi = agi + d(82) - c(78)                                       
       endif                                                                     
-c 2021 please add back you up to $300 cash contributions if cded eq 0           
-      if(law.eq.2021.and.c(26).le.0.d0.and.d(58).gt.0.d0) then          
-         agi = agi + min(300.d0*d(7),d(58))                               
-      endif                                                                     
 c for years 1982-1986 (inclusive) Georgia used 1981 federal law                 
       if(law.ge.1982.and.law.le.1986) then                                      
          stira = min(max(d(29)-(c(11)-500.),0.0d0),500.0d0)             

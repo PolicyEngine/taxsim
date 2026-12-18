@@ -1350,7 +1350,7 @@ c 2009 unemployment compensation is taxed in full
 c 2020 CARES act                                                                
       if(law.eq.2020) then                                                      
          agi = agi +d(82) - c(78)                                       
-         if(c(26).lt.1.d0)agi = agi + min(300.d0,d(58))                 
+         if(c(26).lt.1.d0)agi = agi + c(235)
       endif                   
       if(law.le.1982)agi=agi-d(33)                                           
       if(law.le.1984)agi=agi-xjobs(d,law)                                    

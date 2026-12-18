@@ -64,7 +64,7 @@ c 2020 unemployment compensation
       if(law.eq.2020) agi = agi + d(82) - c(78)                         
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
-     & agi = agi + min(300.d0,d(58)) 
+     & agi = agi + c(235)
       if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
      & d(7))                                                                 
 c 2009 you must add back the unemployment compensation                          

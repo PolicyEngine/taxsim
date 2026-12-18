@@ -160,8 +160,7 @@ c IA allows fraction of qbid
         seihfrac=1
       endif
 
-c 2020 up to $300 cash contribution is added back                               
-      if(law.eq.2020.and.c(26).lt.1.d0)agi=agi+min(300.d0,d(58))        
+c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
       agi = agi - d(22)
 c Iowa doesn't tax Social Security benefits in the same manner as IRS           

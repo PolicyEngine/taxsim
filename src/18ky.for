@@ -172,7 +172,7 @@ c self-employed health ins deduction is an addition to federal agi
 c 2009 KY has not adopted federal $2400 for unemployment                        
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
-     & agi = agi + min(300.d0,d(58))
+     & agi = agi + c(235)
       if(law.ge.1984) agi=agi-c(79)
 c fed also has $100 dividend exclusion before 1986;                             
 c ky keeps after 86 through 1989                                                

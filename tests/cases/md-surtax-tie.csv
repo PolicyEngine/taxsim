@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,dividends,ltcg,otherprop,idtl
-# 9591. Joint, 2025: AGI exactly $350,000.005 rounds to $350,000.01, over the limit, so TG 10-105(a)(3) adds 2% of the $2,042.806 gain. Double-precision AGI falls more than 4e-9 cents short here.
+# 9591. Joint AGI $350,000.005 rounds up. Surtax 2% of $2,042.806 despite a shortfall over 4e-9 cents. siitax main 17534.11, head 17534.11, law 17534.11.
 9591,2025,21,2,45,45,279932.589,11953.638,55717.997,0.577,2042.806,352.398,2
-# 9593. The same return at $350,000.004 rounds to $350,000.00, at the limit, so no surtax.
+# 9593. Joint AGI $350,000.004 rounds to the limit. No surtax. siitax main 17534.11, head 17493.25, law 17493.25.
 9593,2025,21,2,45,45,221193.736,11953.638,114456.849,0.577,2042.806,352.398,2

@@ -421,20 +421,34 @@ c Option 89 repurposes the primary's two business fields.
            endif
            if(i49.ne.214) agiw=agiw+.5d0*d(214)
            if(i49.ne.215) agiw=agiw+.5d0*d(215)
-c 23 VAC 10-110-170 B 2. AGI already splits total UI equally.
-c Keep each recipient's share and split only unassigned UI.
-c x(35) is primary UI, d(180) spouse UI. Omitted inputs are zero.
-           if(i49.ne.82) agiw=agiw+.5d0*(d(180)-x(35))
-c Option 79 can apply 1989 law to 2009 or 2020, when federal AGI
-c leaves out part of UI. Take each recipient's exclusion from
-c their own column, up to the total that federal AGI left out.
-           uilim=0d0
-           if(law-int(extnd(79)).eq.2009) uilim=2400d0
-           if(law-int(extnd(79)).eq.2020) uilim=10200d0
-           exclp=min(x(35),uilim)
-           excls=min(d(180),uilim)
-           if(i49.ne.82.and.exclp+excls.gt.0d0) agiw=agiw
-     &        +.5d0*(exclp-excls)*min(1d0,(d(82)-c(78))/(exclp+excls))
+c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
+c Move half the difference to put it in the recipients' columns.
+c c(78) is zero for fully excluded UI, including option 49=82.
+           iyear=int(d(101))
+           if(c(78).gt.0d0.and.d(82).gt.0d0) then
+              uidiff=d(180)-x(35)
+              if(iyear.eq.2009.or.iyear.eq.2020) then
+c Split the unassigned gross benefits before applying IRC 85
+c to each recipient. Limit exclusions to what AGI left out.
+                 extra=.5d0*max(0d0,d(82)-(x(35)+d(180)))
+                 uilim=2400d0
+                 if(iyear.eq.2020) uilim=10200d0
+                 exclp=min(x(35)+extra,uilim)
+                 excls=min(d(180)+extra,uilim)
+                 if(exclp+excls.gt.0d0) then
+                    share=min(1d0,(d(82)-c(78))/(exclp+excls))
+                    uidiff=uidiff+(exclp-excls)*share
+                 endif
+c Federal law87 assigns unnamed UI to the primary. If that
+c excludes more, neither column can get more than the total.
+                 uidiff=max(-c(78),min(c(78),uidiff))
+              else
+c The 1979-86 household exclusion has no per-recipient limit.
+c Allocate the taxable fraction in proportion to gross UI.
+                 uidiff=uidiff*(c(78)/d(82))
+              endif
+              agiw=agiw+.5d0*uidiff
+           endif
         endif
         agih = agi-agiw
       endif                    

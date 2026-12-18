@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,ui,opt1,opt1v,idtl
+# 1 IRC 85 (1979), only 2000 of the primary's 6000 is taxable. Main / head / law 625.83 / 594.00 / 626.00.
+1,1979,47,2,40,40,3000,20000,6000,0,0,79,10,2
+# 2 Row 1 with taxable UI in wages. Main / head / law 686.40 / 626.00 / 626.00.
+2,1979,47,2,40,40,5000,20000,0,0,0,79,10,2
+# 3 Gross income including UI is below 25000. Main / head / law 499.80 / 404.00 / 470.00.
+3,1979,47,2,40,40,2000,18000,4000,0,0,79,10,2
+# 4 Row 3 without the exempt UI. Main / head / law 499.80 / 470.00 / 470.00.
+4,1979,47,2,40,40,2000,18000,0,0,0,79,10,2
+# 5 ARPA 9042. Split 4000 first. Only the spouse has taxable UI (2000). Main / head / law 625.83 / 648.00 / 626.00.
+5,2020,47,2,40,40,20000,3000,8200,10200,22400,79,-31,2
+# 6 Row 5 explicitly assigning both shares. Main / head / law 625.83 / 626.00 / 626.00.
+6,2020,47,2,40,40,20000,3000,10200,12200,22400,79,-31,2
+# 7 Split 4400 first. The spouse has 2200 after the 10200 exclusion. Main / head / law 619.00 / 677.20 / 628.06.
+7,2020,47,2,40,40,21000,1000,8000,10200,22600,79,-31,2
+# 8 Row 7 explicitly assigning both shares. Main / head / law 619.00 / 628.06 / 628.06.
+8,2020,47,2,40,40,21000,1000,10200,12400,22600,79,-31,2
+# 9 Row 7 with the taxable 2200 in wages. Main / head / law 680.18 / 628.06 / 628.06.
+9,2020,47,2,40,40,21000,3200,0,0,0,79,-31,2

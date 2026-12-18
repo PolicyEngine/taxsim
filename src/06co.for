@@ -1071,7 +1071,12 @@ c smoothing, tablki jumps to tier 6 at the upper limit of tier 5.
       statax=statax-(earncr+chcr+ctc+shcred+taborcr)
       statax=statax-strbt
       credit = credit + earncr + chcr + ctc + shcred + gcred
-      rebate=rebatef(750d0*d(7),law,2021,2022)
+c SB 22-233 sec. 2 includes dependent filers age 18 by the
+c end of 2021. Assume timely filing and full-year residence.
+      payees=d(7)
+      if(law.eq.2022.and.d(105).eq.1d0.and.d(205).ge.19d0)
+     &   payees=1d0
+      rebate=rebatef(750d0*payees,law,2021,2022)
       statax=statax-rebate
       if(int(extnd(30)).eq.106) write(*,co06)
       return                                                                    

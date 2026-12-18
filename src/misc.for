@@ -525,18 +525,81 @@ c Either spouse can qualify. Age zero means no age was supplied.
      &              int(d(203)),.false.)
       end
 
-      double precision function childtol(d)
-c Roundoff allowance for state child credit thresholds. Use
-c gross inputs from taxsim.for, including deductions for DC.
-c d(17) combines both spouses. Undo that sum before taking abs.
-      implicit none
-      double precision d(255),scale
-      scale=sum(abs(d(85:86)))+abs(d(17)-d(216))+abs(d(216))
-     &     +sum(abs(d(211:215)))+abs(d(12))+abs(d(14))
-     &     +abs(d(68))+abs(d(70))+abs(d(79))+abs(d(21))
-     &     +abs(d(20))+abs(d(91))+abs(d(82))+abs(d(41))
-     &     +abs(d(160))+abs(d(51))+abs(d(66))+abs(d(64))
-     &     +abs(d(56))+sum(abs(d(58:60)))
+      double precision function childtol(d,c,law,invest,extra)
+c Gross dollars entering the earlier EIC investment test, or AGI
+c for the state care bands. Extra holds computed state amounts.
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255),a(255)
+      logical invest
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+
+c Recover the trial increment separately from each original input.
+c Slots with no CSV amount (e.g. 18, 73:78) hold just the step.
+      a=abs(d)
+      a(12)=abs(x(13))+abs(d(12)-(x(13)+.001d0))
+      a(14)=abs(x(14))+abs(d(14)-x(14))
+      a(68)=abs(x(15))+abs(d(68)-x(15))
+      a(70)=abs(x(16))+abs(d(70)-x(16))
+      prop=x(17)
+      a(79)=abs(prop)
+      if(extnd(89).gt.0d0) then
+c Option 89 copies state and rent into 211 and 212 as well.
+c Count both once, even if 49 clears just one of the two paths.
+         prop=prop+x(3)+x(23)
+         a(79)=a(79)+abs(x(3))+abs(x(23))
+      endif
+      a(79)=a(79)+abs(d(79)-prop)
+      if(.not.invest) then
+         a(11)=abs(x(11))+abs(x(12))+abs(d(11)-(x(11)+x(12)))
+         a(17)=abs(x(53))+abs(x(54))+abs(d(17)-(x(53)+x(54)))
+         a(20)=abs(x(19))+abs(d(20)-x(19))
+         a(21)=abs(x(18))+abs(d(21)-x(18))
+         ui=max(x(21),x(35)+x(36))
+         a(82)=abs(ui)+abs(d(82)-ui)
+         a(91)=abs(x(20))+abs(d(91)-x(20))
+      endif
+
+c nlaw restores the omitted input before calling the states.
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) a(i49)=0d0
+      scale=a(12)+a(14)+a(68)+a(70)+a(18)
+      if(extnd(86).gt.0d0) then
+         scale=scale+a(142)
+      else
+         scale=scale+sum(a(73:79))+a(213)
+         if(extnd(89).gt.0d0.and.i49.ne.79) then
+            a(211)=0d0
+            a(212)=0d0
+         endif
+      endif
+      if(.not.invest) then
+c law87 and law24 total income, then actual federal adjustments.
+         scale=scale+a(11)+a(17)+a(211)+a(212)+a(214)+a(215)
+     &        +a(19)+a(20)+a(21)+a(23)+a(24)+a(72)+a(224)
+     &        +abs(c(17))+extra
+         select case(int(d(6)))
+         case(5)
+            scale=scale+a(22)+a(82)+a(91)
+         case(16)
+c Iowa uses restored refund, SS and UI even under option 49.
+            scale=scale+abs(d(22))+abs(d(91))+a(82)
+            if(i49.eq.82) scale=scale+
+     &         max(0d0,min(d(82),2400d0*d(7)))
+         case(9)
+c DC subtracts the taxable amounts included in federal AGI.
+c Their cancellation still loses precision at the ELC limit.
+            scale=scale+abs(d(22))+abs(c(79))
+            if(law.ge.2021) then
+               scale=scale+abs(c(78))
+            else
+               scale=scale+a(82)
+               if(law.eq.2020.and.c(26).eq.0.and.i49.ne.58)
+     &            scale=scale+max(0d0,min(300d0,d(58)))
+            endif
+         end select
+      endif
       childtol=64d0*epsilon(1d0)*scale
       end
 
@@ -666,7 +729,8 @@ c #161).
       c(179)=disqy        
 c Preserve the regular federal calculation's cents convention.
       if(old) then
-         overlim=disqy-offset.gt.dylim+childtol(d)
+         overlim=disqy-offset.gt.dylim+
+     &           childtol(d,c,law,.true.,0d0)
       else
          overlim=anint(disqy*100d0).gt.dylim*100d0
       endif

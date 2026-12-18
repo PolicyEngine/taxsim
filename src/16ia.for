@@ -520,7 +520,8 @@ c Select by eligible people even below the expense limit.
            if(int(extnd(49)).ne.12) posagi=max(0d0,agi-.001d0)
 c Section 422.12C uses fixed percentages, including the
 c lower endpoint. Count the six boundaries reached.
-           cuterr=childtol(d)
+           cuterr=childtol(d,c,law,.false.,
+     &                     abs(penexc)+.5d0*abs(c(175)))
            iband=1+count(posagi.ge.chcr06(1,1:6)-cuterr)
            chcr=c(230)*chcr06(2,iband)
         else

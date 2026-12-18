@@ -392,8 +392,8 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,chcrklim(2,law),d,
-     &            int(extnd(49)))) then
+         if(dcelc(taxinc,chcrklim(2,law),d,c,law,
+     &            int(extnd(49)),abs(deduc)+abs(exemp))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
             chcrkca=0d0
@@ -642,17 +642,18 @@ c  Property tax credit is a refund
       tax=taxh+taxw
       return                                                                    
       end                                                                       
-      logical function dcelc(taxinc,limit,d,i49)
+      logical function dcelc(taxinc,limit,d,c,law,i49,extra)
 c DC Code 47-1806.15(d)(5) excludes income above the limit.
 c The full limit does not apply to separate filers. Preserve
 c their existing test until the separate threshold is modeled.
       implicit none
-      double precision taxinc,limit,income,d(255),childtol
-      integer i49
+      double precision taxinc,limit,income,d(255),c(255),childtol
+      double precision extra
+      integer law,i49
       income=taxinc
 c Option 49 can already have removed taxsim.for's dividend.
       if(i49.ne.12) income=income-.001d0
-      dcelc=income.le.limit+childtol(d)
+      dcelc=income.le.limit+childtol(d,c,law,.false.,extra)
       if(int(d(3)).eq.2) dcelc=taxinc.lt.limit
       end
 
@@ -878,8 +879,8 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(dcelc(taxinc,chcrklim(2,law),d,
-     &         int(extnd(49)))) then
+      if(dcelc(taxinc,chcrklim(2,law),d,c,law,
+     &         int(extnd(49)),abs(deduc)+sedis)) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else
          chcrkca=0d0

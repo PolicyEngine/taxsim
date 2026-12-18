@@ -618,7 +618,7 @@ c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(233)).gt.nfedcare(d)) then
            fedcare=c(230)
            if(int(extnd(49)).ne.12) fagi=fagi-.001d0
-           cuterr=childtol(d)
+           cuterr=childtol(d,c,law,.false.,0d0)
         endif
         if(fagi.le.40000d0+cuterr) then
            chcr=.50*fedcare

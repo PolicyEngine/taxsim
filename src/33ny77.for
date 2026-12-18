@@ -164,7 +164,8 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86
+      logical in,hhsep86,childless21
+      double precision modagi
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1524,12 +1525,50 @@ c New York State earned income credit - refundable
       if(law.ge.2020) then                                                      
         earny = c(37)
         call eiccr(d,law,agieic,earny,eitc,rtbs)
-c 2021 NYS EIC for individuals with No Qualifying Children                      
-        if(law.eq.2021.and.mst.eq.1.and.d(208).lt.1.d0) then                 
-          agieic = agieic*.99d0                                                 
-          call eiccr(d,2020,agieic,earny,eitc,rtbs)                          
-          eitc = 1.01*eitc
-        endif                                                                   
+c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
+c eligibility checks, but use the pre-ARP age rule and indexed
+c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
+c As in eiccr, use federal MAGI and the published maximum in
+c both modes. The phase-in at $7,100 would otherwise pay $543.15.
+        childless21=law.eq.2021.and.sep.eq.1.and.numlt(19,d).eq.0
+        if(childless21.and.eitc.gt.0d0) then
+          call eicage(2020,d,eicf)
+          modagi=eicmagi(d,law)
+          eicstart=8880d0
+          if(mst.eq.2) eicstart=14820d0
+          excess=max(0d0,max(earny,modagi)-eicstart)
+          eitc=eicf*max(0d0,min(.0765d0*earny,
+     &                          543d0-.0765d0*excess))
+c IT-215-I starts at $1. Allow for cancellation only in this
+c test, leaving c(37) and the credit continuous. Count only the
+c terms in federal earnings after option 49.
+          if(earny.lt.1d0) then
+            i49=int(extnd(49))
+            eicscale=0d0
+c Each trial wage includes its own share of the marginal step.
+            if(i49.ne.11) eicscale=eicscale+abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+            if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+            if(i49.ne.21) eicscale=eicscale+abs(x(18))
+     &        +abs(d(21)-x(18))
+c Option 79 can shift the state year. Unlike law79, law87 and
+c law24 include business and professional income and deduct
+c the federal SE adjustment (computed separately in 2011-12).
+            if(d(101).ge.1987) then
+              if(i49.ne.211) eicscale=eicscale+abs(d(211))
+              if(i49.ne.212) eicscale=eicscale+abs(d(212))
+              if(i49.ne.214) eicscale=eicscale+abs(d(214))
+              if(i49.ne.215) eicscale=eicscale+abs(d(215))
+              if(in(int(d(101)),2011,2012)) then
+                eicscale=eicscale+abs(c(214))
+              else
+                eicscale=eicscale+.5d0*abs(c(175))
+              endif
+            endif
+            if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
+          endif
+        endif
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
      &         max(0d0,c(6))+max(0d0,c(8))

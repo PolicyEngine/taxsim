@@ -177,13 +177,12 @@ c 1989 Special Session II ch. 3 requires age 55. Attribute
 c household retirement income to an eligible spouse if present.
         if(i49.eq.20) retiry=d(72)
         if(max(iaget,iages).lt.55) retiry=0d0
-        retadj=0d0
+        prior=agi
         if(retiry.le.16000.) then
-          retadj=max(0d0,retiry)
+          agi=agi-max(0d0,retiry)
         else if(retiry.ge.16001.and.retiry.le.40000) then                     
-          retadj=twn((64000-retiry)/6,0d0,7992d0)
+          agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)
         endif                                                                 
-        agi=agi-retadj
 c Age 65 and older deduction worksheet
       elseif(in(law,1990,2003)) then 
          if(in(iaget,62,64))   x14=x14+reta(law)
@@ -412,7 +411,7 @@ c Virginia retirement subtraction, not their gross inputs.
      &      +abs(u(19))+abs(u(20))+abs(u(21))+abs(u(22))
      &      +abs(u(23))+abs(u(24))+abs(u(68))+abs(u(70))
      &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
-     &      +abs(c(79))+abs(d(22))+retadj
+     &      +abs(c(79))+abs(d(22))+abs(prior-agi)
          if(iyear.le.1986.or.iyear.ge.1997)
      &      agiscale=agiscale+abs(u(18))
          if(iyear.eq.2020.and.c(26).eq.0d0)

@@ -6,6 +6,9 @@ c adjustment retire just extended as is.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision gross(255)
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
@@ -200,8 +203,10 @@ c Retirement income exclusion
       endif
       agi = agi-retexc
 c 1987-1989 KY gives a 60% exclusion for long term capital gains                
+      cgexc=0d0
       if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
-        agi = agi - .6*max(0.0d0,min(d(70),d(70)+d(60)))               
+        cgexc=.6*max(0.0d0,min(d(70),d(70)+d(60)))
+        agi=agi-cgexc
       endif                  
 c Deductions                                                                    
       stded = ded(law)
@@ -267,22 +272,64 @@ c Taxable Income
            taxcmb = stath+statw                                     
         endif                                                                   
         call look(tab,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
-c Allow for roundoff only at bracket and credit boundaries.
-c Sum gross income, adjustments and deductions (taxsim.for,
-c law79.for and law87.for). Keep both wages, both SE amounts
-c and all five business inputs separate even if they cancel.
-        scale=sum(abs(d(85:86)))+abs(d(17)-d(216))+abs(d(216))
-     &       +sum(abs(d(211:215)))+sum(abs(d(12:16)))
-     &       +sum(abs(d(18:44)))+sum(abs(d(47:84)))
-     &       +abs(d(87))+sum(abs(d(90:92)))
-     &       +sum(abs(d(114:117)))+sum(abs(d(119:121)))
-     &       +abs(d(124))+abs(d(138))+abs(d(142))+abs(d(145))
-     &       +abs(d(153))+abs(d(160))+abs(d(164))+abs(d(177))
-     &       +abs(d(224))
+c NLaw restores option 49's omitted slot before the state runs.
+c Match its income inputs without changing the return. The wage
+c and SE totals were formed before the omission (taxsim.for).
+        gross=d
+        i49=int(extnd(49))
+        if(i49.ge.1.and.i49.le.255) gross(i49)=0d0
+        iyr=int(d(101))
+        scale=0d0
+        if(i49.ne.11) scale=abs(d(85))+abs(d(86))
+        if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+c Law79 pools interest with dividends in 1981. Keep the two
+c inputs separate even if they cancel. Otherwise c(4) already
+c reflects the federal exclusion and any option 49 omission.
+        if(iyr.eq.1981) then
+           div=gross(176)+gross(177)
+           if(div.le.0d0) div=gross(12)
+           scale=scale+abs(div-.001d0)
+        else
+           scale=scale+abs(c(4)-min(.001d0,c(4)))
+        endif
+        scale=scale+abs(gross(14))+abs(gross(68))+abs(gross(70))
+     &       +abs(gross(19))+abs(gross(20))+abs(gross(21))
+     &       +abs(gross(22))+abs(gross(23))+abs(gross(24))
+     &       +abs(gross(72))+abs(gross(224))
+        if(iyr.le.1986.or.iyr.ge.1997) scale=scale+abs(gross(18))
+c Law87 option 86 supplies just the Schedule E total. Otherwise
+c keep its components, including S corporations, separate.
+        if(iyr.ge.1987.and.extnd(86).gt.0d0) then
+           scale=scale+abs(c(8))
+        else
+c Option 89 also folded the two remapped inputs into d(79).
+           if(extnd(89).gt.0d0.and.i49.ne.79) then
+              gross(79)=d(79)-d(211)-d(212)
+              gross(211)=d(211)
+              gross(212)=d(212)
+           endif
+           if(iyr.ge.1987) gross(73)=c(151)
+           scale=scale+abs(gross(73))+abs(gross(74))+abs(gross(75))
+     &          +abs(gross(76))+abs(gross(77))+abs(gross(78))
+     &          +abs(gross(79))+abs(gross(213))
+        endif
+        scale=scale+abs(gross(211))+abs(gross(212))
+     &       +abs(gross(214))+abs(gross(215))
+c Count actual federal adjustments, taxable UI and taxable Social
+c Security. Only the latter amount enters and leaves AGI.
+        scale=scale+abs(c(17))+abs(c(78))+abs(c(79))
+        if(law.le.1989) scale=scale+fedtax
+        if(law.eq.1985) scale=scale+abs(excli)
+        if(law.ge.1987) scale=scale+max(d(29),0d0)+cgexc
+        if(law.ge.1990) scale=scale+abs(addit)+abs(subtra)
+        scale=scale+abs(retexc)
+c The credit uses AGI. Only the bracket uses the deduction
+c actually taken, never the expenses or sales-tax table inputs.
         tol=64d0*epsilon(agi)*scale
+        brktol=64d0*epsilon(agi)*(scale+abs(deduc))
 c LOOK reports the upper rate at an exact bracket edge.
         do i=1,4
-           if(abs(taxinc-tab(1,i)).le.tol) rt=tab(2,i+1)/100d0
+           if(abs(taxinc-tab(1,i)).le.brktol) rt=tab(2,i+1)/100d0
         enddo
                            
       else if(in(law,2005,2017)) then                                 

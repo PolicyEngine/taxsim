@@ -151,8 +151,15 @@ c (108% of 15,650, KRS 141.066(2)(c)2)
      &           19952.0d0, 0.d0,20434.0d0, 0.d0, 20917.0d0, 0.d0,              
      &           21400.0d0, 0.d0,    1.e20, .0d0/                               
       excli=.15*twn(d(14)-d(57),0.0d0,450*d(7))                        
-      fedtax=max(0.0d0,c(1)-c(175)-                                   
-     & max(0.0d0,c(70)-c(28)))                                        
+c KRS 141.010(10)(f)-(g). Only prior years' federal payments
+c and refunds count in 1990. Neither is an input. Report zero
+c for the federal deduction in the verbose calculation too.
+      if(law.eq.1990) then
+         fedtax=0d0
+      else
+         fedtax=max(0.0d0,c(1)-c(175)-
+     &      max(0.0d0,c(70)-c(28)))
+      endif
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -169,8 +176,6 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
-c KRS 141.010(10)(f)-(g). A refundable credit is not tax paid.
-      if(law.eq.1990) subtra=subtra+max(0d0,c(1))
 c taxsim.for adds .001 even at zero. Remove only the portion
 c included in federal AGI. Through 1986 c(4) is net of IRC 116
 c (including interest in 1981). Option 49 can also remove it.

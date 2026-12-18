@@ -2,14 +2,20 @@
 
 **Historical comparison.** The tables below describe the first version of
 the dividend change. Later revisions of [#342](https://github.com/PolicyEngine/taxsim/pull/342)
-also apply the personal credits for 1977–89 and 2004, floor the 1990 federal
-tax subtraction at zero, and remove the taxable part of the dividend offset
-through 2004, including on a marginal pass from zero. The current
+also apply the personal credits for 1977–89 and 2004 and remove the taxable
+part of the dividend offset through 2004, including on a marginal pass from
+zero. The current
 [personal credit examples](../tests/cases/ky-dividend-personal.csv) give
 $1,089.68 in 1980, $1,210.63 in 1986 and $1,257.88 in 1988 for the
 $90 example. See the [credit limits](../tests/cases/ky-dividend-credit.csv)
 and [pending deduction elections](../tests/pending/ky/README.md) for
 the continuous calculations and the federal effects of changing trials.
+
+For 1990, [KRS 141.010(10)(f)–(g)][cle] limited the federal income tax
+deduction to payments for earlier years. TAXSIM has no input for those
+payments or refunds and assumes zero for both. In the
+[1990 cases](../tests/cases/ky-federal-deduction-1990.csv), a single filer
+with $30,000 of wages owes $1,541.00, or $1,546.40 with $90 of dividends.
 
 ## Original analysis
 

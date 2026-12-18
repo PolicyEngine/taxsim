@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,dividends,pensions,gssi,stcg,ltcg,mortgage,proptax,psemp,nonprop,idtl,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Issue 287, last comment. See doc/maine/me-rates.md for the calculations.
 # IDs 5-6. $40,400 taxable in 2024 gives $2,479.63 before credits.
 # IDs 188 and 229. A dependent excludes $100 of dividends in 1981

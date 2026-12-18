@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,mortgage,idtl,mtr,opt1,opt1v,opt2,op
 16,2000,20,1,40,80000.01,1000.11,76136.71,2,12,88,0,52,1
 # SE trials, option 88 off then on for each row. Rates are main / head / law.
 # IDs 17-24 and 25-32. Wages exhaust both 1990 ceilings, 8.50 / 8.50 / 8.50%.
-# The first tax is $3,408.29 on all three. The mortgage is acquisition interest.
+# Printed tax $3,408.29, default $3,408.54. Acquisition mortgage.
 17,1990,20,1,40,60000,1000.52,12417.64,2,17,88,0,52,.001
 18,1990,20,1,40,60000,1000.52,12417.64,2,17,88,0,52,.005
 19,1990,20,1,40,60000,1000.52,12417.64,2,17,88,0,52,.01

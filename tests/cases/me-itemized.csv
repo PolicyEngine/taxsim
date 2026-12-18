@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pensions,intrec,otheritem,pwages,mortgage,idtl,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Schedule 2 line 1 includes investment interest against taxable interest.
 # ID 1. Both spouses itemize. $96,427.20 less $20,000 and $5,150
 # leaves $71,277.20. Tax is $4,587.64.

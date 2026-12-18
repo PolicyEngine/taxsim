@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,intrec,otheritem,mortgage,proptax,idtl,opt1,opt1v,pwages,nonprop
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Section 5125. ID 1 deducts the full $12,550 contribution,
 # leaving $17,450 taxable at 5.8%, or $1,012.10.
 1,2024,20,8,18,30000,12550,0,0,2,0,0,0,0

@@ -89,7 +89,7 @@ c change law to lawyr for updated states
       case(19)
       call latax(ds,coms,stax,law)                                              
       case(20)
-      call metax(ds,coms,stax,law)                                              
+      call metax(ds,coms,stax,law,flate)
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)

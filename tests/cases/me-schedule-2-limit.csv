@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,intrec,otheritem,idtl,mortgage,proptax,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Schedule 2 line 2a. As on federal Schedule A, otheritem is subject to the limit.
 # ID 1. Review v3. Main / head / law with line 27 expenses give itemized
 # $12,015.60 / $12,016.30 / $12,016.30 and tax $22,676.30 / $22,719.23 / $22,719.23.

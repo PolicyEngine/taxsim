@@ -167,10 +167,11 @@ c Qualifying Retirement income sutraction for 1989
       iaget=d(205)  
       iages=d(206)            
       if(law.eq.1989) then
-c Remove taxsim.for's dividend before testing the credit bands
-c and computing the tax cap. Option 49 can already exclude it.
+c Remove only the synthetic dividend included in federal AGI.
+c c(4) reflects option 49 and law79's dividend exclusion,
+c including the shared exclusion with interest in 1981.
         i49=int(extnd(49))
-        if(i49.ne.12) agi=agi-.001d0
+        agi=agi-min(.001d0,c(4))
 c 1989 Special Session II ch. 3 requires age 55. Attribute
 c household retirement income to an eligible spouse if present.
         if(i49.eq.20) retiry=d(72)

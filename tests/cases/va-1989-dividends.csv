@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,dividends,opt1,opt1v,opt2,opt2v,idtl
+# 1 Schedule W leaves 68000.0005. The 1982 dividend exclusion already removed the synthetic dividend. Main / head / law 3030.50 / 3028.50 / 3030.50.
+1,1982,47,2,40,40,39500.01,29999.99,0,79,7,0,0,2
+# 2 The same unrounded excess with option 49=12. Main / head / law 3030.50 / 3030.50 / 3030.50.
+2,1982,47,2,40,40,39500.01,29999.99,0,79,7,49,12,2
+# 3 The separate dividend copy still reaches 1982 AGI under 49=12. Main / head / law 530.00 / 497.00 / 495.00.
+3,1982,47,1,40,0,16100,0,1000,79,7,49,12,2

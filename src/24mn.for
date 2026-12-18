@@ -1573,7 +1573,9 @@ c for the standard deduction for married taxpayers
      &   stded = stded - 2000.d0/sep                                            
        if(law.eq.2011.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1950.d0/sep                                            
-c 2014-2017 no difference between fed and MN State stded                        
+c M1 line 2 limits the addition to the excess over the standard
+c available before the federal itemization election.
+       if(in(law,2014,2017)) stded=c(177)
        if(law.eq.2018) then                                                     
 c 2018 stded calculation                                                        
          if(mst.eq.1.or.sep.eq.2) then                                          
@@ -1627,7 +1629,11 @@ c  Itemized Deductions
      &  xitded-max(c(23)-.3*ag,0.0d0))                                     
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
-      else if(law.ge.2013.and.law.le.2017) then                                 
+      else if(in(law,2014,2017)) then
+c Federal items net of the income tax addition, with a floor
+c of the applicable standard in the comparison below.
+       xitded=max(0d0,c(24)-d(50))
+      else if(law.eq.2013) then
 c       xitded = c(30)*c(26)                                          
 c 2013+ differences between federal and state xitded ded phaseout               
        sttax = d(50)                                                         
@@ -1716,7 +1722,7 @@ c Form M1 -- line 2 state income tax addition for itemizers
         endif                                                                   
       endif                                                                     
       add = 0.                                                                  
-      if(c(26).gt.0.and.law.le.2017) then                                  
+      if(c(26).gt.0.and.law.le.2013) then
          if(law.ge.1988) then                                                   
            add=min(max(c(24)-stnd(law,nfile)/sep-oldd,0.0d0),              
      &      d(50))                                                           
@@ -1730,8 +1736,13 @@ c Form M1 -- line 2 state income tax addition for itemizers
 c     subrac=d(22)+eldded                                                    
       subrac= eldded
       
-      if(law.ge.1999.and.stded.gt.xitded)                                       
-     &   subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)             
+      if(in(law,2014,2017)) then
+c Schedule M1M allows half the excess only to nonitemizers.
+         if(c(26).eq.0d0) subrac=subrac+
+     &      .5d0*max(0d0,d(58)+d(59)+d(60)-500d0)
+      else if(law.ge.1999.and.stded.gt.xitded) then
+         subrac = subrac + .5*max(0.0d0,c(21)+c(22)-500.)
+      endif
 c Schedule M1M -- adiitions and subtractions to taxable income
       subss=0d0
       if(in(law,2017,2022).and.c(79).gt.0) then       

@@ -1434,9 +1434,11 @@ c leave line 5 blank and take the earned income credit (line 2)
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
       if(sep.eq.2) earncr=0d0
-c Apply the 2021-22 childless restrictions after the worksheet.
+c FTB 3514, Step 4. A filer without a qualifying child cannot
+c claim the credit if someone else can claim the filer.
+      if(ieic.eq.0.and.d(105).gt.0d0) earncr=0d0
       if(in(law,2021,2022).and.ieic.eq.0) then
-         if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
+         if(d(3).eq.2d0) earncr=0d0
          age=max(d(205),d(206))
          if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
       endif

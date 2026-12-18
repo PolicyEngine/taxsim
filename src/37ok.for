@@ -638,9 +638,13 @@ c Form 511, line 10: dependents get the full single deduction.
       else                                                                    
          stded = ded(2,law)*d(7)                                            
       endif                                                                   
-      xitded=c(24)-c(201)
-      if(c(26).gt.0) then 
-         deduc=min(17000d0,xitded)+c(20)+c(23)
+      if(c(26).gt.0) then
+c Schedule 511-D lines 1-11 exclude the share of line 5a
+c in Schedule A line 5e. Medical expenses and contributions
+c are outside the $17,000 limit.
+         stt = max(0d0,c(215)-d(51)-d(54))
+         xitded = max(0d0,c(24)-stt-c(20)-c(23))
+         deduc = min(17000d0,xitded)+c(20)+c(23)
       else
          deduc=stded
          xitded=0

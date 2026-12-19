@@ -12,7 +12,8 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf
+      logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
+     &        waspuf
       d(50)=0.
       sales=0d0
       lawst = lawyr + int(extnd(79))
@@ -31,12 +32,15 @@ c a credit or AMT threshold. Restore federal results afterward.
 c The election belongs to the pass that supplied d(50).
         if(schr) then
            clean=d
-           if(.not.ispuf.and.lawyr.ge.1987.and.lawyr.ne.2001.and.
-     &        lawyr.ne.2002) then
+           waspuf=ispuf
+           if(.not.ispuf.and.lawyr.ge.1987) then
               clean(12)=d(12)-.001d0
-              if(extnd(86).le.0d0) clean(176)=clean(12)
+              if(extnd(86).le.0d0.or.d(176).eq.d(12))
+     &           clean(176)=clean(12)
+              ispuf=.true.
            endif
            call nlaw_salt(clean,lawyr,sales)
+           ispuf=waspuf
         else
            call nlaw_salt(d,lawyr,sales)
         endif

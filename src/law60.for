@@ -969,3 +969,25 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
+
+c Schedule R for Maine only. Use federal AGI, nontaxable benefits
+c and the room left by that year's credit worksheet. Consistent with
+c federal c(54) (IRC 22(e)(1) lived-together MFS convention), married
+c separate returns (d(2) = 3 or 6) receive zero credit.
+      double precision function eldschr(d,lawyr,agi,ssagi,room)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      eldschr=0d0
+      if(d(9).le.0d0.or.room.le.0d0) return
+      if(d(2).eq.3d0.or.d(2).eq.6d0) return
+      initial=5000
+      threshold=7500d0
+      if(d(2).eq.2d0) then
+         if(d(9).ge.2d0) initial=7500
+         threshold=10000d0
+      endif
+      if(lawyr.lt.1984) initial=initial/2
+      excess=max(0d0,agi-threshold)
+      base=max(0d0,initial-(d(91)-ssagi)-.5d0*excess)
+      eldschr=min(room,.15d0*base)
+      end

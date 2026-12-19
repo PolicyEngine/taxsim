@@ -307,7 +307,7 @@ c
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(25)
+     &schedmed,comadd(8),busraw,comadd2(16)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -470,6 +470,7 @@ c extnd(86) : use d(142) instead of schede
 
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
      &             eblnii,ptbus,ptsst)
+      busraw = d17+schede
 c Add the allowed Form 461 loss before combining with other
 c income. A disallowed loss can otherwise absorb fractional
 c dollars that decide the Schedule 8812 phaseout.
@@ -482,9 +483,16 @@ c dollars that decide the Schedule 8812 phaseout.
       ti=ti+d(21)+d(24)+d(19)+d(224)+untax
 
 c  Keoughs & ira                                                                
-      retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
-     & .15*max(d(145)-d(114),0.0d0)                                       
-      kghmax = 30000.*d(7)                                                   
+c Section 404(a)(8). Nonbusiness income (d(21)) cannot
+c support the dependent filer's self-employed plan deduction.
+      if(d(105).gt.0) then
+         retlim=.15d0*max(0d0,d17)
+      else
+         retlim=max(0d0,.15*(d17+d(76)+d(21)))
+     &          +.15*max(d(145)-d(114),0d0)
+      endif
+c IRC 404 and 415(c) apply per participant, including dependents.
+      kghmax = 30000.d0*max(1d0,d(7))
       keogh = min(retlim,kghmax,d(28))                                       
       if(extnd(86).gt.0.0d0)  keogh = d(28)                                  
       ira = 0.     
@@ -505,7 +513,8 @@ c Other adjustments
       amov = d(26)                                         
 
 c Earned income                                                                 
-      earny = max(0.0d0,d(11)+d17+d(21)-.5*setax)
+c TAXSIM nonprop includes taxable nonwage fellowships.
+      earny=max(0d0,d(11)+d17+d(21)-.5d0*setax)
       earned = earny
 
 c Total adjustments
@@ -597,9 +606,10 @@ c for the Social Security benefits worksheet under section 86.
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
       call phasebase(d,lawyr,phagi,agitol)
-c Enhanced Deduction for Seniors
+c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
       if(lawyr.ge.2025) then
-          excess=twn(agix-75000*d(7),0d0,100000d0)
+          excess=twn(agix-75000d0*merge(1d0,d(7),d(105).gt.0d0),
+     &               0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
           if(sepret.eq.2.and.d(8).gt.0) addsen=0
@@ -1115,11 +1125,16 @@ c Form 8812
       x1=agi
       x3=x1
       x4=ideps
+      x7=500*(d(8)-x4)
+c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
+      if(d(105).gt.0) then
+         x4=0
+         x7=0
+      endif
       x5=x4*chcmax
       precrd=x5
-      x7=500*(d(8)-x4)
       x8=x5+x7
-      x9=int(d(7)*200000)
+      x9=200000d0*max(1d0,d(7))
       cphase=x9
       steps=phaseunits(phagi,x9,1000d0,agitol)
       x10=steps*1000

@@ -15,6 +15,8 @@ c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -44,8 +46,8 @@ c standard deduction chart in D-401 instructions or 1989+ from tax form
      & 2*17500.d0,20000.d0,2*21500.d0,3*25500.d0,las*25500d0/                                          
       data stds/25*3000.d0,2*7500.d0,8250.d0,2*8750.d0,10000.d0,                
      & 2*10750.d0,3*12750.d0,las*12750d0/                                                              
-      data stdh/25*4400.d0,3*12000.d0,13200.d0,2*14000.d0,15000.d0,             
-     & 2*16125.d0,2*19125d0,las*19125d0/                                                              
+      data stdh/25*4400.d0,2*12000.d0,13200.d0,2*14000.d0,15000.d0,
+     & 2*16125.d0,3*19125d0,las*19125d0/
 c 2018 new Child deduction                                                      
       data chd18/
      s   20000.d0,2500.d0, 30000.d0,2000.d0,40000.d0,1500.d0,          
@@ -131,8 +133,15 @@ c
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-c     AGI                                                                       
-      agi=c(2)                                                             
+c D-400 line 6 and the Schedule S Social Security subtraction.
+      fedagi=c(2)
+      exss=c(2)-c(79)
+      tol=0d0
+      if(law.ge.2016) then
+         call kyncagi(d,c,fedagi,exss,scale,ui)
+         tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
+      endif
+      agi=fedagi
       if(law.le.1988)agi=agi+ d(62)                                          
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
@@ -149,7 +158,6 @@ c need to check this see page 8 1991 form??????
 c Inna's answer is that calculations of North Car. taxable income               
 c have nothing to do with agi (06/22/98)                                        
       if(law.ge.1991) agi=agi-d(56)
-      agix = max(0d0,c(2))
       ch = 0                                                                    
       if(d(8).gt.0.and.d(8).lt.2) ch = 1                                  
       if(d(8).gt.1) ch = 2                                                   
@@ -302,9 +310,11 @@ c and are subject to certain limitations.
           xitded =                                                              
      &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
-          if(law.ge.2015.and.law.lt.2018) xitded = xitded + c(20)
-          if(law.ge.2018)
-     & xitded = xitded + max(0.d0,d(47)+d(48)+d(49)-.075d0*agix)
+          if(law.ge.2015.and.law.lt.2018) xitded=xitded+c(20)
+c Schedule A lines 7b-7d use federal AGI before NC adjustments.
+c S.L. 2020-58 applies the 7.5% floor to 2019 as well.
+          if(law.ge.2018) xitded=xitded+
+     &      max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
           deduc = max(stded,xitded)                                             
         endif                                                                   
 c no exemptions until 1990 and 2014+                                            
@@ -380,24 +390,30 @@ c not to exceed a total of $100,000.
         adjbus = 0                                                              
         if (law.eq.2012.or.law.eq.2013) adjbus =                                
      &  min(d(7)*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))              
-        agi = c(2)-d(22)-c(79)-                                    
-     &  min(d(20)+d(72),pens*2000.)                                       
+        agi = exss-d(22)-
+     &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
-           agi = agi + d(82) - c(78)                                    
+           agi = agi + d(82) - ui
            if(c(26).lt.1.d0) agi = agi + c(235)
         endif                                                                   
         if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
         mri=ifile(mst)
-        fedagi=max(0.d0,c(2)-.0015)
-        nkid=numlt(17,d)
-        if(law.eq.2021) nkid=numlt(18,d)
+c G.S. 105-153.5(a1): each child with a federal child tax credit.
+c Under option 79, apply the selected NC year's federal age rule
+c on the age route so age and count routes agree.
+        if(agevars) then
+           nkid=numlt(17,d)
+           if(law.eq.2021) nkid=numlt(18,d)
+        else
+           nkid=nfedctc(d)
+        endif
         if(law.ge.2018.and.law.le.2021) then
-          chded=tablki(chd18(1,1,mri),6,fedagi,d)*nkid
+          chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
         elseif(law.ge.2022) then
-          chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+          chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
         else
           chded=0.d0
         endif
@@ -559,9 +575,11 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           endif                                                                 
         endif                                                                   
         if(law.ge.2014) then                                                    
-          if(c(2).le.chlow(ind)) chld = nfedctc(d)*125
-          if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
-     &    chld = nfedctc(d)*ctc95(law)
+          if(fedagi-chlow(ind).le.tol) then
+             chld=nfedctc(d)*125
+          else if(fedagi-chhigh(ind).le.tol) then
+             chld=nfedctc(d)*ctc95(law)
+          endif
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)
@@ -597,6 +615,8 @@ c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -625,10 +645,10 @@ c "income tax rate of" in D-401 instructions
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
-c     AGI                                                                       
-c Schedule A line 7b uses federal AGI before state deductions.
-      agi=c(2)-c(79)-d(22)
-      agix = max(0d0,c(2))
+c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
+      call kyncagi(d,c,fedagi,exss,scale,ui)
+      tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
+      agi=exss-d(22)
       ch = min(int(d(8)),2)                                                                    
 
 c standard deduction chart in D-401 instructions                                                  
@@ -640,22 +660,33 @@ c standard deduction chart in D-401 instructions
          stded=25500d0/sep                                                   
       endif                                                                   
 
-c Itemized Deductions                                                           
-c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
-c and are subject to certain limitations.                                       
-      retax =min(10.d3/sep,d(51))
-      xitded=min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
-      xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075d0*agix)
-      deduc=max(stded,xitded)                                             
-
-      taxinc = max(0.0d0,c(2)-deduc-d(22)-c(79))                  
+c S.L. 2026-31 sec. 12 adopts the 2025 Schedule A line 5e limit.
+c Use real estate taxes paid. Federal SALT (c(215)) can omit
+c them or include income taxes. CSV has no foreign exclusions.
+      saltlim=10000.d0
+      if(law.eq.2025) then
+         excess=max(0.d0,fedagi-500000.d0/sep)
+         saltlim=max(10000.d0,40000.d0-.30d0*excess)
+      endif
+      retax=min(d(51),saltlim/sep)
+      xitded=min(20000.d0,d(56)+retax)+d(58)+d(59)+d(60)
+c Schedule A lines 7b-7d use federal AGI before NC adjustments.
+      xitded=xitded+
+     &  max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
+      deduc=max(stded,xitded)
+      taxinc=max(0.d0,agi-deduc)
 
 c Child Deduction                                                     
       chded = 0.                                                              
       mri=ifile(mst)
-      fedagi=max(0.d0,c(2)-.0015)
-      nkid=numlt(17,d)
-      chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
+c G.S. 105-153.5(a1): each child with a federal child tax credit.
+c Under option 79, apply the selected NC year's federal age rule.
+      if(agevars) then
+         nkid=numlt(17,d)
+      else
+         nkid=nfedctc(d)
+      endif
+      chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc
       statax=taxbc
@@ -663,3 +694,165 @@ c Credits
       credit = 0.                                                               
       return                                                                    
       end                                                                       
+
+      double precision function childnc(table,n,agi,tol,d)
+c The NC child chart includes its upper endpoints. Only at a tie,
+c pass the last value in the band to tablki's strict comparison.
+c Keep its ordinary interpolation and option 88 everywhere.
+      implicit double precision (a-h,o-z)
+      dimension table(2,n),d(255)
+      y=agi
+      do i=1,n-1
+         if(abs(agi-table(1,i)).le.tol) then
+            y=nearest(table(1,i),-1d0)
+            exit
+         endif
+      enddo
+      childnc=tablki(table,n,y,d)
+      end
+
+      subroutine kyncagi(d,c,fedagi,exss,scale,ui)
+c Federal AGI with and without taxable Social Security for the
+c KY and NC income tests. Leave the federal return untouched.
+      implicit double precision (a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      double precision income,loss
+      integer year
+      year=int(d(101))
+      v=d
+      i49=int(extnd(49))
+      if(i49.gt.0) v(i49)=0d0
+c law60/law79 (<=1986), law87 (2001-02), PUF and option 49=12
+c already remove TAXSIM's .001 dividend offset federally.
+      extra=0d0
+      if(.not.ispuf.and.i49.ne.12.and.c(4).ne.0d0.and.
+     &   year.gt.1986.and.year.ne.2001.and.year.ne.2002)
+     &   extra=.001d0
+      ui=c(78)
+      gain=c(6)
+      fedagi=c(2)-extra
+      exss=fedagi-c(79)
+c law79 retains income before adjustments, gains, UI and benefits
+c in c(65). Removing the dividend can also reduce the loss allowed
+c against that income and the taxable part of unemployment.
+      if(year.le.1986) then
+         income=c(65)-extra
+         gain=max(gain,-max(0d0,income))
+         exss=income-c(17)+gain
+         if(year.ge.1979.and.extra.ne.0d0.and.ui.gt.0d0) then
+            base=20000d0
+            if(d(2).eq.2d0) base=25000d0
+            if(year.ge.1982) then
+               base=12000d0
+               if(d(2).eq.2d0) base=18000d0
+            endif
+            if(d(2).eq.6d0) base=0d0
+            ui=min(v(82),.5d0*max(0d0,v(82)+exss-base))
+         endif
+         exss=exss+ui
+         fedagi=exss+c(79)
+      endif
+c In 2020 the federal worksheet precedes the cash deduction
+c for standard filers and uses gross UI even under ARPA.
+      gift=0d0
+      if(year.eq.2020.and.c(26).eq.0d0) gift=c(235)
+c c(2) includes benefits. When they are large, subtracting
+c c(79) can lose the cents needed for Kentucky's income test.
+c No federal slot retains AGI before benefits. Use the allowed
+c gains, Schedule E, UI and adjustments from this federal pass.
+      if(c(79).gt.0d0.and.year.ge.1987) then
+         if(year.ge.2021.and.c(226).gt.0d0) then
+            business=eblf(year,d)
+         else
+            business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
+         endif
+         exss=v(11)+(c(4)-extra)+v(14)+v(20)+v(22)+v(23)+v(72)
+     &       +gain+v(21)+v(24)+v(19)+v(224)+business+ui
+     &       -c(17)-gift
+      endif
+c law87 can take the separate filer's benefits directly instead.
+      if(extra.ne.0d0.and.c(79).gt.0d0.and..not.
+     &   (extnd(86).gt.0d0.and.d(3).eq.2d0.and.
+     &    year.ge.1987.and.year.le.2023)) then
+c IRC 86. tax01 reuses c(152), so recover provisional income
+c from AGI. Keep the federal base (option 17) and .85 precision.
+         provisional=exss+.5d0*c(84)
+         if(year.eq.2020) provisional=provisional+gift+v(82)-ui
+         if(year.le.1986) then
+c In 1984-86 add back the two-earner deduction. law79 keeps
+c the worksheet base local, including option 17's indexation.
+            provisional=provisional+c(32)
+            base=filing(int(d(2)),25000.,32000.,25000.,0.)
+            if(extnd(17).ne.0d0) base=base*xndxa(year)/xndxa(1984)
+         else
+            base=c(203)
+         endif
+         excess=max(0d0,provisional-base)
+         ss=.5d0*min(c(84),excess)
+         if(year.ge.1994) then
+            width=filing(int(d(2)),9000.,12000.,9000.,0.)
+            ss=min(.85*c(84),min(ss,.5d0*width)
+     &         +.85*max(0d0,excess-width))
+         endif
+         fedagi=exss+ss
+      endif
+
+c Absolute AGI terms before netting, excluding taxable benefits.
+c nlaw masks one slot after computing payroll. Masking a component
+c does not clear an already combined d(11) or d(17).
+      scale=abs(v(20))+abs(v(72))
+     &     +abs(v(21))+abs(v(22))+abs(v(23))+abs(v(24))
+     &     +abs(v(19))+abs(v(224))+abs(ui)+abs(c(17))+gift
+      if(year.eq.1981.and.c(4).gt.0d0.and.v(14).lt.0d0) then
+         div=v(176)+v(177)
+         if(div.le.0d0) div=v(12)
+         scale=scale+abs(div-merge(0d0,.001d0,ispuf))+abs(v(14))
+      else
+         scale=scale+abs(c(4)-extra)
+         if(year.ne.1981) scale=scale+abs(v(14))
+      endif
+      if(i49.ne.11) scale=scale+abs(x(11))+abs(x(12))
+     &     +abs(d(85)-x(11))+abs(d(86)-x(12))
+c Test the loss after law79's long-term fraction, before the
+c dollar and income limits. A fraction alone leaves both sides
+c of an offsetting pair in the calculation.
+      loss=c(5)
+      if(year.le.1986) then
+         if(loss.lt.0d0.and.v(70).lt.0d0)
+     &      loss=loss-.5d0*max(loss,v(70))
+         fraction=.4d0
+         if(year.eq.1977) fraction=.5d0
+         scale=scale+fraction*abs(v(18))
+      endif
+      if(loss.lt.gain.or.(year.le.1986.and.
+     &   v(68)*v(70).ge.0d0)) then
+         scale=scale+abs(gain)
+      else
+         scale=scale+abs(v(68))+abs(v(70))
+         if(year.ge.1997) scale=scale+abs(v(18))
+      endif
+c Form 461. Both law87 and law24 add only the allowed loss eblf.
+      if(year.ge.2021.and.c(226).gt.0d0) then
+         scale=scale+abs(eblf(year,d))
+      else
+         schedc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
+         scale=scale+schedc
+         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         if(year.le.1986) then
+c law79 adds S corporations separately from Schedule E even with 86.
+            scale=scale+abs(c(8))+abs(v(213))
+         else if(extnd(86).gt.0d0) then
+            scale=scale+abs(c(8))
+         else if(extnd(89).gt.0d0.and.i49.ne.79) then
+            scale=scale+abs(d(79)-x(17)-x(3)-x(23))
+     &           +abs(x(17))+abs(x(3))+abs(x(23))+abs(v(213))
+         else
+            scale=scale+abs(v(79))+abs(v(213))
+         endif
+      endif
+      end

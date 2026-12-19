@@ -383,6 +383,10 @@ c Standard Deduction
         stded=stand02(mst)*aifst(law)+((d(9)+d(10))*old(mst))             
         if(law.le.2003.and.d(7).lt.1.) then                                  
            stded=max(750.0d0,c(37)+250.0d0)                                
+        else if(law.eq.2021.and.d(105).gt.0.and.c(239).lt.0) then
+c OR-40 line 17 worksheet. Net earnings come from law87.
+           stded=min(2350d0,max(1100d0,c(37)+350d0))
+     &          +1200d0*(d(9)+d(10))
         else if(law.ge.2004.and.d(7).lt.1.) then                             
            stded=max(800.0d0,c(37)+250.0d0)                                
         endif                                                                   
@@ -858,6 +862,9 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
 
+      dimension depmin(2022:last),depadd(2022:last)
+      data depmin/1150,1250,1300,1350/
+      data depadd/400,400,450,450/
       dimension stdeda(3,2022:last)
       data stdeda/
      2 2420,4840,3895,  2605,5210,4195, 2745,5495,4420,
@@ -1003,7 +1010,15 @@ c The subtraction is limited by the AGI phaseouts
 c Standard Deduction   
       m123=m123a(int(d(2)))                                                         
       if(d(105).gt.0) then                             
-          stded=max(800.0d0,c(37)+250.0d0)                                
+c OR-40 line 17. When a business loss or senior deduction
+c changes federal tax, limit the basic amount before adding age.
+          if(c(239).lt.0.or.(law.eq.2025.and.d(9).gt.0)) then
+             stded=min(stdeda(m123,law),
+     &                 max(depmin(law),c(37)+depadd(law)))
+     &             +(d(9)+d(10))*old(mst)
+          else
+             stded=max(800d0,c(37)+250d0)
+          endif
       else
           stded=stdeda(m123,law)+((d(9)+d(10))*old(mst))
       endif                                                                   

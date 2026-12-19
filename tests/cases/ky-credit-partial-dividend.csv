@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,opt1,opt1v
+# 1985 Form 1040. Both dividends fall below $100 before TAXSIM adds $0.001.
+# 1. Only $0.0005 passed the exclusion. 2. None passed.
+# Both 2004 incomes exceed $10,000 by $0.0001. Tax $200.85, wage rate 4.50%.
+1,1985,18,1,40,10000.0001,99.9995,2,79,19
+2,1985,18,1,40,10000.0001,99.99,2,79,19

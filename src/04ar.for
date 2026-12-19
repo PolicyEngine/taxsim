@@ -34,13 +34,13 @@ c .false.  for deduction
             d(8)=j
             do k=15000,30000,5000
                agi=k
-               call taxlow(agi,d,2024,tax)
+               call taxlow(agi,d,2024,tax,0d0)
             enddo
          enddo
       enddo
       stop
       end
-      subroutine taxlow(agi,d,law,tlitt)
+      subroutine taxlow(agi,d,law,tlitt,tol)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -87,20 +87,20 @@ c should replace start with 2nd value.
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
 c the low income table stops at finish, as in the opt1=30 branch
-          if(agi.gt.finish) tlitt=1d20
+          if(agi.gt.finish+tol) tlitt=1d20
       else
-         if(agi.lt.start) then 
+         if(agi.lt.start-tol) then
             tlitt=0d0
-         elseif(agi.gt.finish) then 
+         elseif(agi.gt.finish+tol) then
             tlitt=1d20
          else
-           exc=agi-start
+           exc=max(0d0,agi-start)
            rate=(ftax-stax)/yrange
            bias=.5*rate*100d0
            tlitt=stax+rate*exc+bias
          endif
          if(law.eq.2025.and.int(d(2)).eq.1) then
-            if(agi.le.14701d0) then 
+            if(agi.le.14701d0+tol) then
                tlitt=29
             endif
          endif
@@ -255,6 +255,9 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
      & 97600,3.90,119.30,  97700,3.90,109.30,  97800,3.90, 99.30,
      & 1d20, 3.90, 89.30/      
 
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
@@ -284,19 +287,23 @@ c Pension exclusion can't be taken with pension credit
       endif
       if(spec65) penexc=0d0
 
-c Capital Gains (big gains will file jointly)
+c AR1000D lines 7-12. The net gain ceiling also applies
+c to a dependent filing a single return (Act 1173 of 2015).
       if(c(6).gt.0) then
          if(d(68).lt.0) then
-            capgn=.5d0*min(d(7)*10d6,d(70)+d(68))
+            capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(d(7)*10d6,d(70))+d(68)
+            capgn=.5d0*min(m*10d6,d(70))+d(68)
          endif
       else
          capgn = c(6)
       endif
 
-c AGI
-      agi=d(11)+d(12)+d(14)+d(23)+d(17)+d(19)+
+c Leave taxsim.for's added dividend out of the dependent's
+c taxable income before choosing a rate or recapture bracket.
+      div=d(12)
+      if(d(105).gt.0) div=div-.001d0
+      agi=d(11)+div+d(14)+d(23)+d(17)+d(19)+
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
@@ -305,7 +312,9 @@ c AGI
       endif
 
 c Taxable Income
-      stded = stda(law)*d(7)
+c AR1000F line 27. The standard deduction is per taxpayer,
+c including the dependent whether or not there is a Keogh.
+      stded = stda(law)*m
       agix = max(0.d0,agi)
       edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
       tmisc = max(0.0d0,d(63)-.02*agix)
@@ -317,6 +326,40 @@ c shouldn't this be taxinc, not agi?
       atcqi=atcqif(taxinc,law)*d(7)
 
 c Tax
+c The low table uses AGI. Only the regular table uses the
+c selected deduction. State inputs have been restored by nlaw.
+      tol=0d0
+      taxtol=0d0
+      if(d(105).gt.0.and.law.ge.2022) then
+         scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
+     &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
+     &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
+     &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
+     &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
+     &        +abs(d(214))+abs(d(215))+abs(d(82))
+c Only Schedule E, Keogh and the federal loss use federal inputs.
+         if(extnd(86).gt.0) then
+            scale=scale+abs(c(8))
+         else
+            scale=scale+abs(c(151))+fedabs(74)+fedabs(75)
+     &           +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(int(extnd(49)).ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) other=other-d(211)-d(212)
+               scale=scale+abs(other)
+            endif
+         endif
+c Keep offsetting gains separate unless a ceiling or floor binds.
+         gains=abs(capgn)
+         if(c(6).gt.0) then
+            if(d(70)+min(0d0,d(68)).le.m*10d6)
+     &         gains=abs(d(68))+abs(d(70))
+         elseif(c(5).ge.c(6)) then
+            gains=fedabs(68)+fedabs(70)+fedabs(18)
+         endif
+         tol=64d0*epsilon(1d0)*(scale+gains)
+         taxtol=64d0*epsilon(1d0)*(scale+gains+abs(deducj))
+      endif
       select case (law)
          case(2021)
             call tminus(tab21,12,taxinc,taxreg,rt)
@@ -327,10 +370,12 @@ c Tax
          case(2024)
             call tminus(tab24,37,taxinc,taxreg,rt)
          case(2025)
-            if(taxinc.le.100000) then 
+            if(taxinc.le.100000d0+taxtol) then
                call tminus(tab25,37,taxinc,taxreg,rt)
             else
                taxreg=.039d0*(taxinc-100000)+3809
+c Report the same rate regardless of the source of income.
+               if(d(105).gt.0) rt=.039d0
             endif
       end select
       if(d(2).eq.6) then
@@ -340,7 +385,7 @@ c couples must file a joint return (Filing Status 2) to qualify".
       elseif(law.eq.2021) then
          call taxlow21(agi,d,law,tlitt)
       else
-         call taxlow(agi,d,law,tlitt)
+         call taxlow(agi,d,law,tlitt,tol)
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt

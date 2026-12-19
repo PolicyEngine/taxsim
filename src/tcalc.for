@@ -170,6 +170,17 @@ c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
          items=in(lawst,2008,2009)
       end select
 
+      if(i51.eq.0.and..not.items.and.d(105).gt.0d0.and.
+     &   lawyr.ge.2021) then
+         if(citm(239).lt.0d0.and.in(lawst,2021,2025).and.
+     &      any(int(abs(d(6))).eq.(/1,33,38/))) then
+            ds=d
+            ds(4)=0
+            call tcalc2(ds,lawyr,paid)
+            return
+         endif
+      endif
+
       if(items) ds=d
       if(gifts) ds(58:60)=d(58:60)
       if(current) ds(58:60)=d(58:60)

@@ -1,5 +1,5 @@
       subroutine hitax77(d,c, statax,law) 
-c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
+c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
@@ -20,14 +20,13 @@ c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       dimension htab16(2,9),stab16(2,9)                                         
       dimension htab18(2,12),stab18(2,12)                                       
       dimension htab25(2,12),stab25(2,12)
-      dimension food(1977:1998),emed(2017:last)                                 
+      dimension food(1977:1998)
       dimension food08(2,8),fd16(2,8),fds16(2,6)
       dimension fds23(2,6),fdj23(2,8)
       double precision lowcr                                                    
 c    all are Ok,  except hh(pre 1987) -I kept the old value in                  
       dimension d(255), c(255), std(1977:   last,7),                       
      &   xmp(1977:last),gencrd(1977:1995),rtab(1977:last)                       
-      data emed/4*.1d0,4*.075d0,las*.075/                                                  
       data hiphas /166800./                                                     
 c   separate tax rates for single&married and heads of households               
       data stab77/   500.0d0,  2.25d0, 1000.0d0, 3.25d0,                        
@@ -220,6 +219,8 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
       if(law.eq.2020.or.law.eq.2021) agi = agi+d(82)-c(78)              
 c (02.23.2017 change) Pensions are not taxable in HI 
@@ -272,6 +273,7 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
+      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
       if(law.ge.2018) then
 c        state income tax deduction is NOT capped as under federal TCJA
          overcap = max(0.d0, d(50)+d(51)-10.d3/sep)
@@ -293,20 +295,13 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
         if(law.le.2013) sttax = max(sttax,d(52))                             
         if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
       endif                
-c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
-c for the item. deduction for medical expenses                                  
-c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
-      edical=0.
-      posagi=0.
-      if(law.ge.2017.and.c(20).gt.0) then                                  
-         posagi = max(0.d0,c(2))                                           
-         edical = d(47)+d(48)+d(49)                                    
-         if((law.le.2018.and.d(9).gt.0).or.law.ge.2019) then                 
-            xitded =                                                            
-     &max(0.d0,xitded-c(20)+max(0.0d0,edical-emed(law)*posagi))            
-         endif                                                                  
-      endif 
+c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
+c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
+      if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
+         edical = d(47)+d(48)+d(49)
+         xitded = max(0d0,xitded-c(230)
+     &      +max(0d0,edical-.075d0*max(0d0,agi)))
+      endif
       if(agi.gt.100000.d0/sep.and.law.ge.1991.and.law.le.2010) then             
        reduce = min(.8*xitded,.03*(agi-100000.d0/sep))                          
        if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3.                     
@@ -338,12 +333,11 @@ c For years before 1987 std(law,mst) is the zero bracket amount
       ided = int(d(4))                                                       
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded.and.law.ge.2020) then                                  
-         casmax = 300.d0                                                        
-         if(law.ge.2021) casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
+c N-11 allows an extra cash deduction only for 2021.
+      if(stded.gt.xitded.and.law.eq.2021) then
+         casmax=300d0
+         if(mst.eq.2) casmax=600d0
+         agi=agi-min(casmax,d(58))
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if (mst.eq.4.or.mst.eq.7) then                                            
@@ -667,7 +661,7 @@ c also includes nonprop, which can be a deductible IRA contribution.
       end
 
       subroutine hitax23(d,c, statax,law) 
-c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
+c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
@@ -679,11 +673,9 @@ c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension htab18(2,12),stab18(2,12)                                       
       dimension htab25(2,12),stab25(2,12)
-      dimension emed(2021:last)                                 
       dimension fds23(2,6),fdj23(2,8)
       double precision lowcr                                                    
       dimension d(255), c(255)                       
-      data emed/4*.075d0,las*.075d0/                                                  
 
 c   separate tax rates for single&married and heads of households               
       data stab18/  2400.0d0, 1.4d0 ,  4800.0d0, 3.2d0,                         
@@ -737,6 +729,14 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c HRS 235-2.4(cc). Project business income to N-11 dollars.
+      iyear=int(d(101))+int(extnd(79))
+      flate=1d0
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+      endif
+      agi=agi+(old461(d,law,flate)-c(226))
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)
@@ -769,17 +769,13 @@ c DEDUCTIONS
       endif                                                                   
       sttax = d(50)                                                        
       if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
-c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
-c for the item. deduction for medical expenses                                  
-c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
-      edical=0.
-      agix=0.
-      if(c(20).gt.0) then                                  
-         agix = max(0.d0,c(2))                                           
-         edical = d(47)+d(48)+d(49)                                    
-         xitded=max(0d0,xitded-c(20)+max(0d0,edical-emed(law)*agix))            
-      endif 
+c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
+c Schedule A medical amount in c(30) before adding Hawaii's.
+      if(int(d(4)).ne.2.or.sep.ne.2) then
+         edical = d(47)+d(48)+d(49)
+         xitded = max(0d0,xitded-c(230)
+     &      +max(0d0,edical-.075d0*max(0d0,agi)))
+      endif
 
       hiphas=166800
       if(agi.gt.hiphas/sep) then                                
@@ -787,12 +783,6 @@ c 2019+ All taxpayers are subject to 10% for medical expenses
          xitded = xitded-reduce
       endif       
       deduc=max(xitded,stded)  
-c 2020 take up to $300/sep cash contributions if you take stded                 
-c 2021 take up to $600/sep cash contributions if you take stded                 
-      if(stded.gt.xitded) then 
-         casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
-      endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mst.eq.4.or.mst.eq.7) then
          if(law.le.2024) then  

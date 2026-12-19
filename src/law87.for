@@ -1842,10 +1842,10 @@ c Keep the tentative Schedule R amount for state calculations.
       if(lawyr.lt.1998) then
          avail=max(0d0,taxbc-tamt)
          chcr=min(chcrbc,avail)
-         eldallow=min(elder,avail-chcr)
-         othercr=d(34)+d(35)+d(37)+d(38)+d(40)
-         oldcr=chcr+eldallow+
-     &         min(othercr,avail-chcr-eldallow)
+         eldok=min(elder,avail-chcr)
+         othercr=d(35)+d(37)+d(38)+d(40)
+         oldcr=chcr+eldok+
+     &         min(othercr,avail-chcr-eldok)
          crdlst=max(0d0,chcrbc+elder+othercr-avail)
       else if(lawyr.ne.2021) then
         chcr = min(chcr,avail)                                                  
@@ -2059,7 +2059,7 @@ c        if(d(91).gt.0.and.earnch.eq.0.)
          if(d(91).gt.0)                                                      
      & wpaycr = max(0.0d0,wpaycr - min(d(91),d(7)*250))                   
       endif                                                                     
-      if(lawyr.ge.1998) credit = credit+d(34)
+      credit = credit+d(34)
 c            write(0,*) '3 credit', int(credit) 
 c 2014+ Premium Tax Credit (form 8962)
       ptcr = 0

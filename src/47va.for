@@ -204,7 +204,8 @@ c zero excess, even if the federal trial forced itemization.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      logical in,limited,itemize
+      common/uisplitc/uisplit
+      logical in,limited,itemize,uisplit
       dimension d(255),c(255),u(255)
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
@@ -495,9 +496,6 @@ c Virginia removes only state and local income taxes, not elected
 c federal general sales taxes (VA Tax Bulletin 05-1; VA Sch A line 18).
          vinc=d(50)
          if(c(208).gt.0d0.or.mask.eq.50) vinc=0d0
-         if(law.ge.2018.and.vinc.gt.0d0.and.
-     &      abs(c(217)-(d(50)+d(51)+d(54))).gt.
-     &      1d-6*max(1d0,abs(c(217)))) vinc=0d0
          if(law.le.2017) then
 c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.
@@ -633,8 +631,8 @@ c with each spouse and assign dependents to the primary filer.
          total=agi+elder
          agiw=d(86)+.5d0*(total-d(11))
 c 23 VAC 10-110-170 B 2: assign taxable UI to each recipient's column.
-         if(c(78).gt.0d0.and.d(82).gt.0d0) then
-            uidiff=(d(180)-x(35))*(c(78)/d(82))
+         if(c(78).gt.0d0.and.d(82).gt.0d0.and.uisplit) then
+            uidiff=(2d0*d(180)-d(82))*(c(78)/d(82))
             agiw=agiw+.5d0*max(-c(78),min(c(78),uidiff))
          endif
          agih=total-agiw
@@ -906,9 +904,9 @@ c Credit for low income individuals since 2000
          eicnot=0
          credref=0
       endif
-c Va. Code 58.1-339.8(D): claiming the age deduction bars both the
-c Credit for Low-Income Individuals and the Virginia EITC.
-      if(elder.gt.0.d0) then
+c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
+c age/blind exemption bars both CLI and the Virginia EITC.
+      if(elder.gt.0.d0.or.d(9).gt.0.d0.or.d(10).gt.0.d0) then
          crlow = 0.d0
          eicnot = 0.d0
          eicref = 0.d0
@@ -1185,15 +1183,20 @@ c Standard Deductions
          stded=vastded(d,c,law)
       endif                      
 
-c Itemized Deductions                                                           
+c Itemized Deductions
+c VA Sch A lines 5a, 5b/5c, 18: SALT cap applies to line 5a (income
+c or elected general sales tax), not property taxes; line 18 removes
+c only state/local income tax, leaving elected sales tax deductible.
       if(c(26).gt.0.d0) then
          vinc=d(50)
          if(c(208).gt.0d0.or.int(extnd(49)).eq.50) vinc=0d0
-         if(vinc.gt.0d0.and.
-     &      abs(c(217)-(d(50)+d(51)+d(54))).gt.
-     &      1d-6*max(1d0,abs(c(217)))) vinc=0d0
-         stx = min(d(50),max(0.d0,saltlimf(law)/sep-d(51)))
-         stxinc = min(vinc,stx)
+         if(c(208).gt.0d0) then
+            stx = min(c(208),saltlimf(law)/sep)
+            stxinc = 0d0
+         else
+            stx = min(vinc,saltlimf(law)/sep)
+            stxinc = stx
+         endif
          xlin1 = stx+d(51)+d(54)+d(56)+d(66)+
      &        c(23)+c(97)
          casu = max(0.d0,d(61)-100.d0)
@@ -1219,9 +1222,9 @@ c Itemized Deductions
                xitded = max(0.d0,alin17-alin18)
             endif
          else
-            xitded = xitded-vinc
+            xitded = xitded-stxinc
          endif
-      endif                                                                     
+      endif
 
 c Child and Dependent Care expenses                                             
       child = 0.                                                                
@@ -1297,9 +1300,9 @@ c Credit for low income individuals since 2000
       endif
       x13=min(x13,taxbc-twocrd)
 
-c Va. Code 58.1-339.8(D): claiming the age deduction bars both the
-c Credit for Low-Income Individuals and the Virginia EITC.
-      if(elded.gt.0.d0) then
+c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
+c age/blind exemption bars both CLI and the Virginia EITC.
+      if(elded.gt.0.d0.or.d(9).gt.0.d0.or.d(10).gt.0.d0) then
          crlow = 0.d0
          x13 = 0.d0
          x14 = 0.d0

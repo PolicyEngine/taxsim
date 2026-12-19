@@ -66,7 +66,8 @@ c 2011 and 2012 have 5.65% instead of 7.65%
            halfse = .5*c(175) + 1067                                       
           endif                                                                 
       endif                                                                     
-      agi=c(2)+divexc(d,c,law)+ halfse                             
+c Notice 80-19-001 allows current losses without the federal cap.
+      agi=c(2)-c(226)+divexc(d,c,law)+halfse
       if(law.eq.2017) agi = agi - .17*c(175)                               
       if(law.eq.2018) agi = agi - .34*c(175)                               
       if(law.ge.2019) agi = agi - .5*c(175)                                
@@ -258,7 +259,8 @@ c Schedule of Tax Computation in form 80-100
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c AGI                                                                           
-      agi=c(2)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+c Form 80-105 takes the full current loss (Notice 80-19-001).
+      agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
       d20=d(20)
       d72=d(72)
       d(20)=0

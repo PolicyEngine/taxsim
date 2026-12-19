@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,gssi,proptax,mortgage,idtl,mtr,opt1,opt1v,opt2,opt2v
+# Schedule A lines 7b-7d. Federal AGI $117,000 gives an $8,775 floor.
+# 16. In 2025 the $8,000 increase gives no deduction. Rate 0%.
+# 17. $9,000 exceeds the floor by $225. Rate -0.11% in 2025.
+# 18-22. With $10,000 of interest and property tax each, $8,000
+#         remains below the 2020-24 medical floor. Rate 0% each year.
+16,2025,34,1,40,100000,20000,25000,0,2,47,52,8000,51,3
+17,2025,34,1,40,100000,20000,25000,0,2,47,52,9000,51,3
+18,2020,34,1,40,100000,20000,10000,10000,2,47,52,8000,51,3
+19,2021,34,1,40,100000,20000,10000,10000,2,47,52,8000,51,3
+20,2022,34,1,40,100000,20000,10000,10000,2,47,52,8000,51,3
+21,2023,34,1,40,100000,20000,10000,10000,2,47,52,8000,51,3
+22,2024,34,1,40,100000,20000,10000,10000,2,47,52,8000,51,3

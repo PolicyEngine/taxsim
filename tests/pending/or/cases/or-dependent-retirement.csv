@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pensions,gssi,idtl
+# Credit 811 covers the single tax. Assume no prior-year liability.
+2,2023,38,8,66,9000,0,2
+4,2025,38,8,66,9000,0,2
+# Column S gives $135 before a $90 retirement credit.
+5,2024,38,8,62,4500,6500,2

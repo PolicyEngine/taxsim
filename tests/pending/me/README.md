@@ -1,78 +1,56 @@
-# Maine
+# Maine cases awaiting other changes
 
-For pension and elderly credit fixtures, the expected CSVs give the
-checked fields by input ID. `v34` is the state standard deduction,
-`v40` the credits and `siitax` final tax. Assume eligible periodic
-pension payments. Keep the state-year dependent deduction independent
-of federal itemization and add age once (#189, PR #234).
+Run each CSV under `cases/` on stdin. Compare the columns named in
+the matching `expected/` file. The [round 4 report](../../../doc/maine/me-round-4.md)
+has the sources, calculations and scratch-merge results.
 
-## Pension, deductions and credits
+## Property and sales credits, #269
 
-* [36 MRS §5122(2)(M)–(M-2)](https://legislature.maine.gov/statutes/36/title36sec5122.pdf#page=5)
-  prescribes “Six thousand dollars reduced by the total amount of the
-  individual's social security benefits” from 2000. The limit increases
-  to $10,000 in 2014. On `me-dependent-pension` 2 there is no subtraction.
-  The [1999 schedule](https://www11.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/1999sep.pdf#page=2)
-  gives “$268 plus 7.0% of excess over $8,250” on $8,300.
-* On IDs 3–5 and `dependent-filer-divisor` 5, the
-  [2000 schedule and worksheet](https://legislature.maine.gov/legis/ofpr/compendium/previous_compendiums/2000COMPEND.pdf#page=28)
-  use “the greater of $700 or earned income plus $250” up to $4,400,
-  plus $1,100 for age. Apply 2% through $4,150, then 4.5% of the
-  excess. [§5219-N](https://lldc.mainelegislature.org/Open/Laws/1997/1997_PL_c557.pdf#page=9)
-  excludes dependents from the low-income credit. On ID 5 subtract
-  a $7.50 elderly credit from $143.75. Adult `me-pension-controls` 5
-  has $2,650 taxable after its exemption, giving $53 less $7.50.
-* IDs 6–7 have $3,000 and $0 state AGI, with a $1,000 dependent
-  minimum under [2013](https://www.irs.gov/pub/irs-prior/p501--2013.pdf)
-  and [2014 Pub. 501](https://www.irs.gov/pub/irs-prior/p501--2014.pdf#page=27).
-  For `me-pension-controls` 1 the $1,550 age addition gives $2,550.
-  The [2014 Maine schedule](https://legislature.maine.gov/doc/143#page=11)
-  gives “6.5% of excess over $5,200”. Tax on $8,450 is $211.25.
-  Main's $12,550 deduction masked its omitted $10,000 subtraction.
-* On ID 10 and `dependent-filer-divisor` 7, Social Security leaves
-  $4,000 of pension relief. The [2018 worksheet](https://www.irs.gov/pub/irs-prior/p501--2018.pdf#page=25)
-  gives $1,050 plus $1,600, leaving $2,350 taxable at 5.8%.
-  On ID 14 the [2021 amount](https://www.irs.gov/pub/irs-prior/p501--2021.pdf#page=26)
-  of $2,800 exceeds the $2,000 itemized deduction.
-* For `me-elderly-credit` 1, 3 and 7 the [2015 schedule](https://www.maine.gov/REVENUE/forms/1040/2015/15_1040me_book_download_jan2016.pdf#page=17)
-  and [PL 1977 c. 686 §11](https://lldc.mainelegislature.org/Open/Laws/1977/1977_PL_c686.pdf#page=7)
-  allow a “credit against state taxes due equal to 20%” of the federal
-  amount. Tax limits the credit to zero on 1 and $13 on 7.
-  The [2016 booklet](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/16_1040me_book_download.pdf#page=2)
-  lists “Credit for the elderly or disabled” among repealed credits.
-  For IDs 2 and 4 the $13,150 deduction leaves $0 and $1,850 taxable.
+[me-property-credit](cases/me-property-credit.csv) checks home tax
+on both deduction trials, loss add-backs and the 2015 senior ceiling.
+[#269](https://github.com/PolicyEngine/taxsim/pull/269) at `5edbd96`
+restores the property input on the standard trial. IDs 2–4 and 10–12
+still need corrections to credit income or the age ceiling.
 
-The older `me-rate-schedules` full snapshots record the withdrawn schedule
-experiment. They depend on getting the base right. In particular ID 8
-needs the [$8,350 head-of-household deduction](https://www.maine.gov/REVENUE/publications/alerts/2008/TAOct2008_Vol18_Iss7.pdf#page=9)
-and $2,035.50 tax.
+## Investment interest and NIIT, #392
 
-## Pension subtractions that expose other errors
+[me-niit](cases/me-niit.csv) assumes deductible investment interest
+equal to interest income. [#392](https://github.com/PolicyEngine/taxsim/pull/392)
+at `f53fbb3` uses the allowed interest from `d(57)`. The CSV has only
+`otheritem`, which enters `d(66)`. Both tests still require an input
+that distinguishes this expense. Both Maine tax amounts already pass.
 
-`me-2014-pension-offset` and `me-pension-controls` ID 1 cover the six
-2014 comparisons above. The pension less loss is $21,000. The $10,000
-pension subtraction leaves $11,000 of state AGI (`v32`). Add age to the
-dependent minimum to obtain $2,550 and $8,450 taxable (`v36`).
+## Pension losses and the federal calculation, #384
 
-`me-pension-losses` covers 36 comparisons under 2021 law. Each $3,000
-current loss is allowable. [Schedule D line 21](https://www.irs.gov/pub/irs-prior/f1040sd--2021.pdf#page=2)
-allows the capital loss. The [2021 Form 461 instructions](https://www.irs.gov/pub/irs-prior/i461--2021.pdf#page=1)
-give a $262,000 single threshold. #189 covers the zero threshold in
-24 unshifted business-loss cases. The six shifted business losses and
-six capital losses avoid that add-back.
+The 24 remaining rows of `me-pension-losses` use 2021 federal and Maine
+law. [Issue #189](https://github.com/PolicyEngine/taxsim/issues/189)
+tracks the federal business loss limit. TAXSIM multiplies it by zero
+personal exemptions on a dependent's return and adds back the entire
+$3,000 loss. The [2021 Form 461 instructions](https://www.irs.gov/pub/irs-prior/i461--2021.pdf#page=1)
+set the single threshold at $262,000. Maine starts with federal AGI.
+A state-only correction would subtract the same loss twice once #189 lands.
+All 24 match with [#384](https://github.com/PolicyEngine/taxsim/pull/384)
+at `e96914a`, which fixes [#353](https://github.com/PolicyEngine/taxsim/issues/353).
 
-* The [state pension worksheet](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_1S_dwnldff.pdf#page=2)
-  says taxpayers “may each deduct up to $10,000 of other eligible pension income”.
-  That leaves $7,000 or $11,000 state AGI.
-* The [Maine Compendium](https://legislature.maine.gov/doc/8031#page=10)
-  follows the federal standard deduction. [Pub. 501 Table 8](https://www.irs.gov/pub/irs-prior/p501--2021.pdf#page=26)
-  gives a $1,100 minimum and says “multiply $1,700” for age. Use $2,800
-  at age 65 or above even on 2020 inputs shifted to 2021 state law.
-  The model can lose age (#189, PR #234) or substitute the adult deduction
-  when the federal election changes.
-* [1040ME line 20](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_dwnldff.pdf#page=2)
-  permits the [rate schedule](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_tax_tables.pdf#page=5).
-  Apply “5.8% of Maine taxable income” to $4,200, $5,900, $8,200 or
-  $9,900, giving $243.60, $342.20, $475.60 or $574.20.
+IDs 3–14 use default options. IDs 17–28 repeat them with option 88.
+Allow the full loss and the [$10,000 pension subtraction](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_1S_dwnldff.pdf#page=2).
+The [2021 dependent worksheet](https://www.irs.gov/pub/irs-prior/p501--2021.pdf#page=26)
+allows $1,100 plus $1,700 at 65. The [2021 Maine schedule](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_tax_tables.pdf#page=5)
+applies 5.8% to these taxable amounts.
 
-Tracked in [PolicyEngine/taxsim#287](https://github.com/PolicyEngine/taxsim/issues/287).
+| IDs | State AGI | Deduction | Taxable | Tax |
+|---|---:|---:|---:|---:|
+| 3–4, 11–12, 17–18, 25–26 | 7,000 | 1,100 | 5,900 | 342.20 |
+| 5–6, 13–14, 19–20, 27–28 | 7,000 | 2,800 | 4,200 | 243.60 |
+| 7–8, 21–22 | 11,000 | 1,100 | 9,900 | 574.20 |
+| 9–10, 23–24 | 11,000 | 2,800 | 8,200 | 475.60 |
+
+The other 44 [#287](https://github.com/PolicyEngine/taxsim/issues/287)
+rows now run in the [regular suite](../../cases/). See the
+[checks and sources](../../../doc/maine/me-287.md).
+
+## Federal controls, #384 and #395
+
+[me-federal-controls](cases/me-federal-controls.csv) ID 1 needs #384
+for the $2,000 loss. ID 2 needs [#395](https://github.com/PolicyEngine/taxsim/pull/395)
+for the allowed Schedule R credit. Each matched its own scratch merge.

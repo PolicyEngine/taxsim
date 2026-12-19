@@ -93,10 +93,13 @@ c change law to lawyr for updated states
       case(19)
       call latax(ds,coms,stax,law)                                              
       case(20)
-      call metax(ds,coms,stax,law)                                              
+      call metax(ds,coms,stax,law,flate)
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
+c Massachusetts combines Schedule C with Schedule E and Form 461
+c in the same dollars on Form 1.
+      if(lawyr.gt.lastat) ds(211:216)=d(211:216)/flate
       call matax(ds,coms,stax,law)                                              
       case(23)
       call mitax(ds,coms,stax,law)                                              
@@ -148,6 +151,8 @@ c change law to lawyr for updated states
       case(49)
       call wvtax(ds,coms,stax,law,flate)
       case(50)
+c Schedule I removes Form 461 from federal AGI for Wisconsin.
+      coms(2)=coms(2)-coms(226)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0

@@ -482,11 +482,12 @@ c IT-201-I and IT-196-I require whole-dollar amounts on each income,
 c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(17)+c(6)+d(20)+d(72)+
-     &         c(8)+c(78)+c(79)+d(21))
-         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(17))+rdol(c(6))+
-     &       rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+rdol(c(79))+
-     &       rdol(d(21))+rdol(frest)-rdol(c(17))
+         schc=d(17)+d(211)+d(214)+d(212)+d(215)
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+d(20)+
+     &         d(72)+c(8)+c(78)+c(79))
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
+     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
          else
@@ -498,11 +499,22 @@ c joint column.
          rmisc=max(0d0,rdol(d(63))-rdol(.02d0*ragix))
          rchar=rdol(c(23))
          if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0)
-     &      rchar=rdol(d(58))+rdol(d(59))+rdol(d(60))
-         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)
-         rxit=redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
-     &        rmisc+rdol(xrest)-rdol(dedphs)
-         rxit=max(0d0,rxit-rdol(adjust))
+     &      rchar=rdol(d(58))+rdol(d(59)+d(60))
+         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)-d(53)
+         rdedphs=0d0
+         if(rc2.gt.dedsop)
+     &      rdedphs=rdol(min(.8d0*rdol(c(24)),.03d0*(rc2-dedsop)))
+         rxit=max(0d0,redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
+     &        rdol(d(53))+rmisc+rdol(xrest)-rdedphs)
+         radj=0d0
+         if(ragi.gt.100000d0.and.ragi.le.475000d0) then
+            rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)
+            if(int(x(4)).eq.5) rphas=200000d0
+            rproc=anint(1d4*max(0d0,min(50000d0,ragi-rphas))/50000d0)
+     &            /1d4
+            radj=rdol(rproc*rdol(.25d0*rxit))
+         endif
+         rxit=max(0d0,rxit-radj)
          rded=max(stded,rxit)
          rtaxi=max(0d0,ragi-rded-anint(exemp))
          usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0

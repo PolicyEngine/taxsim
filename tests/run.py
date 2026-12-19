@@ -393,6 +393,46 @@ def check_eic_age_rates(exe):
         ])
 
 
+def check_early_care_rates(exe):
+    # Form 2441 lines 4-7. On a joint return at $29,000 AGI the
+    # lower primary wage also raises the two-earner deduction.
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,"
+              "swages,intrec,childcare,idtl,opt1,opt1v\n")
+    for year in (1977, 1981):
+        for primary, spouse, care in ((1000, 23000, -20), (23000, 1000, 0), (1000, 1000, 0)):
+            batch = (header + f"1,{year},0,2,35,35,1,5,{primary},{spouse},"
+                     "20000,2400,5,0,0\n")
+            check_report(exe, batch, [("Child Care Credit:", -1, care)])
+
+    for wages, spouse, interest, option, care, total in (
+        (27000, 0, 0, 88, 0, 28),
+        (1000, 0, 28000, 0, -20, 8),
+        (1000, 28000, 100, 0, -20.05, 2.45),
+        (1000, 28000, 100, 88, -20, 2.50),
+        (28000, 1000, 100, 0, .50, 25.50),
+        (1000, 1000, 27100, 0, .50, 25.50),
+    ):
+        status = "2,35,35" if spouse else "1,35,0"
+        batch = (header + f"1,1984,0,{status},1,5,{wages},{spouse},{interest},"
+                 f"2400,5,{option},{int(option != 0)}\n")
+        checks = [
+            ("Child Care Credit:", -1, care),
+            ("7. Federal Marginal Rate:", -1, total),
+        ]
+        # Schedule W's separate contribution to the analytical total
+        # on a rising lower wage is covered by #241.
+        if not spouse or wages >= spouse:
+            checks.append(("Total Marginal Rate:", -1, total))
+        check_report(exe, batch, checks)
+
+    # With no expenses, the care calculation cannot change the rate.
+    header = "taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,idtl\n"
+    check_report(exe, header + "1,1984,0,2,35,35,29000,31000,10000,5\n", [
+        ("Child Care Credit:", -1, 0),
+        ("Total Marginal Rate:", -1, 42),
+    ])
+
+
 def check_care_credit_limit(exe):
     # 1998-99 Forms 2441 and 1040 cap care at regular tax, before
     # AMT. With the CTC phased out, check total credits (c(58)) too.
@@ -1455,7 +1495,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_deduction_passes, check_deduction_limit, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
-              check_eic_age_rates,
+              check_eic_age_rates, check_early_care_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 

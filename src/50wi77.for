@@ -1304,12 +1304,14 @@ c such as mtr=66. Remove its dividend increment exactly and
 c honor option 49, whose input nlaw has already restored.
       hd = d
       hd(51) = d51
-      hd(12) = hd(12) - .001d0
+      if(.not.ispuf) hd(12) = hd(12) - .001d0
       i49 = int(extnd(49))
       if(in(i49,1,255)) hd(i49) = 0.d0
-c Federal AGI contains the dividend increment unless suppressed.
+c Federal AGI contains the dividend increment unless suppressed
+c or removed federally by law60/law79 (<=1986) or law87 (2001-02).
       bump = .001d0
-      if(i49.eq.12) bump = 0.d0
+      if(ispuf.or.i49.eq.12.or.int(d(101)).le.1986.or.
+     &   int(d(101)).eq.2001.or.int(d(101)).eq.2002) bump = 0.d0
 c Option 86 replaces Schedule E. Option 89 includes business
 c income in both otherprop and the active business fields.
       dup89 = extnd(89).gt.0.d0.and.i49.ne.79

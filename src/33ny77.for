@@ -990,14 +990,14 @@ c
       if(law.ge.2009.and.law.le.2011) then                                      
         if(agi.gt.100000.and.agi.le.150000) then                                
 c tax computation worksheet 1                                                   
-           excess = taxinc * .0685d0 - statax                                   
-           ratio = min(50000.0d0,agi-100000)/50000                              
-           ratio = anint(ratio*1d4)/1d4
-           statax = statax + ratio * excess                                     
+           excess = taxinc * .0685d0 - statax
+           ratio = min(50000.0d0,agi-100000)/50000
+           if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+           statax = statax + ratio * excess
         else if(agi.gt.150000.and.agi.le.500000) then                           
 c Worksheet 3, lines 8-10 are zero for AGI up to $300,000.
             ratio = twn(agi-300000,0d0,50000d0)/50000
-            ratio = anint(ratio*1d4)/1d4
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
             if(mri.eq.3) then                                                   
                if(taxinc.le.300000) then                                        
 c tax computation worksheet 2                                                   
@@ -1025,7 +1025,7 @@ c tax computation worksheet 3
         else if(agi.gt.500000.and.agi.le.550000) then                           
 c Worksheets 4 and 5 use the same AGI fraction for all filers.
             ratio = min(50000d0,agi-500000)/50000
-            ratio = anint(ratio*1d4)/1d4
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
             if(mri.eq.3) then
                cutoff = 300000
                base4 = 794

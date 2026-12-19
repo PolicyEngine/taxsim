@@ -445,6 +445,9 @@ c   Alternative computation of tax (for capital gains)
       acgtax = -1.                                                              
       garb=0.                                                                   
       garb1=0.                                                                  
+      garb2=0.
+      cg3=0.
+      cgfirst=0.
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
 c comes off taxable income.  The 25% rate applies to the first
 c $50,000 of net long-term gain, before the section 1202 deduction.
@@ -565,9 +568,9 @@ c amounts are adjustments, not alimony.
      &           +d(20)+d(72)-d(138)
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
          if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
-c Keep the share continuous for marginal rates and always in 1977.
-c Under option 88, round to 0.01% on Form 4726, line 3 in 1978
-c and line 5 in 1979-81.
+c Keep the share continuous in 1977 and in default mode; under
+c option 88 from 1978, round to 0.01% on Form 4726 (line 3 in 1978,
+c line 5 in 1979-81).
          eratio = psinc/agi
          if (lawyr.ge.1978.and.int(extnd(88)).gt.0) then
 c Gains and taxable unemployment can leave fractions of a cent.
@@ -698,10 +701,31 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/
-     &(agi*agi))
-         if(int(calt).eq.3)
-     &  retax=retax-100*max(0.0d0,regrat-garb1)
+c Form 4726 uses the full taxable income, including the zero
+c bracket. From 1978 under option 88 the rounded service share is
+c fixed within each step; in 1977 and default mode it varies.
+         dservice=eratio
+         if(lawyr.eq.1977.or.int(extnd(88)).le.0)
+     &      dservice=1d0-(agi-psinc)*(agi-taxy)/(agi*agi)
+c In 1981 lines 17-20 reduce only the schedule portion.
+         schedrate=regrat-z*dservice
+         if(lawyr.eq.1981) schedrate=.9875d0*schedrate
+         retax=100d0*(schedrate+.5d0*dservice)
+         if(int(calt).eq.3) then
+            dcgtx3=0d0
+            if(cgnet.gt.cgfirst) then
+               dcgtx3=regrat
+               if(cg3.gt.0d0) dcgtx3=regrat-garb2
+            endif
+            if(lawyr.eq.1978.and.eti.gt.cg1+zbr) then
+c Line 24 cap: altax = eacc + .5*(cg1+zbr-ebot) + cgtx2 + cgtx3.
+               retax=100d0*(.5d0+dcgtx3)
+            else
+               dcgtx1=0d0
+               if(cg1.gt.0d0) dcgtx1=garb1
+               retax=retax-100d0*(regrat-dcgtx1-dcgtx3)
+            endif
+         endif
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     

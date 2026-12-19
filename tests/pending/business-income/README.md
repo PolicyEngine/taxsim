@@ -1,22 +1,9 @@
 # Pre-1987 business income
 
 The expected files list the fields to check when integrating the named
-branches. Run the Delaware couples separately and in both orders.
+branches. (The Delaware `#143` cases were promoted to `tests/cases/` and
+`tests/expected/` once `#143` merged to `main`.)
 
-* **Delaware, #143 (`unset-locals`).** The first couple has $20,000 +
-  $15,000 − $4,000 of AGI. The next couple takes its own deductions.
-  [57 Del. Laws ch. 737, §§1107–1109](https://legis.delaware.gov/SessionLaws/Chapter?id=28246)
-  bases the standard deduction on “his or their adjusted gross income”.
-  [59 Del. Laws ch. 19](https://legis.delaware.gov/SessionLaws/Chapter?id=25994)
-  refers to itemized deductions on the filer's federal return. State tax
-  flows to [1985 Schedule A, line 6](https://www.irs.gov/pub/irs-prior/f1040sab--1985.pdf).
-  The 1985 couple deducts $3,000 on [Schedule W](https://www.irs.gov/pub/irs-prior/f1040--1985.pdf)
-  from $100,000 of wages. With fresh deductions they pay $7,647.60 state
-  and $27,759.78 federal, regardless of the first return. The
-  [1987 law](https://legis.delaware.gov/SessionLaws/Chapter?id=23193)
-  and [1987 Schedule A, line 5](https://www.irs.gov/pub/irs-prior/f1040sab--1987.pdf)
-  give a separate control of $6,543.20 and $24,469.88. The dollar targets
-  are standalone TAXSIM values. The legal test is independence of order.
 * **Professional fees, #256 (`fix/max-tax-preferences`).** With no
   preferences, [1977](https://www.irs.gov/pub/irs-prior/f4726--1977.pdf)
   and [1978](https://www.irs.gov/pub/irs-prior/f4726--1978.pdf) Forms 4726,
@@ -34,15 +21,8 @@ branches. Run the Delaware couples separately and in both orders.
   leaves $25,000. Applying that step to $2,400 gives $528. Interpolation
   gives $516 and happens to give $528 if the loss is deducted twice.
 
-## Additional order and range checks
+## Additional range checks
 
-* **Delaware rate, #143.** In `de-business-loss-rate`, run 926, 925,
-  924, then reverse them. Each spouse's deduction starts fresh.
-  In row 924, $10,500 less $2,200 leaves $8,300. Subtract $830 and
-  $4,000 for $3,470 taxable. The
-  [1985 Tax Reduction Act, §2](https://legis.delaware.gov/SessionLaws/Chapter?id=22909)
-  puts $3,000–$4,000 in the 3.5% band for 1986. The reported rate
-  must match the isolated return in either order.
 * **Maximum tax, #256.** Vary the fees in row 5 from $1 to $1,000
   by $1. Each additional dollar adds $0.50 to $14,415. For a filer
   aged 70, subtract $375 for the second exemption. The
@@ -56,16 +36,6 @@ branches. Run the Delaware couples separately and in both orders.
 The following related profiles are pending under the same rules.
 All unspecified amounts are zero. Use detailed output.
 
-* **#143.** For each year 1977–86, file jointly with both spouses
-  aged 35, then both aged 70. Check $1,980 alimony plus $5,820 rent
-  and three children aged 5, 8 and 11, then $10,500 rent with a $2,200
-  primary business loss. Also check the age-35 couple with $6,200 wages,
-  a $1,000 professional loss and one child aged 5. In 1986 include
-  the age-35 couple with $3,000 wages, a $1,000 business loss, $3,000
-  S corporation income and one child aged 5, and the couple with
-  $15,000 wages, $8,000 unemployment and $7,500 spouse fees.
-  Expected order effect on every field is zero under §§1107–1109.
-  Test the separate deduction calculation even when joint tax wins.
 * **#241.** For 1977–86, test $9,000 wages and $1,000 fees at age 35
   for single, joint (spouse 35) and separate filers. Also test the
   single filer with $6,200 wages, a $1,000 professional loss and a

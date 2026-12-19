@@ -37,7 +37,7 @@ c
      &c151,c152,c153,taxaft,taxnoa,c156,c157,c158,c159,c160,                    
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comadd2(51)                            
+     &comadd2(35),eldallow,tail(15)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       data ebs/6*38000.,2*40200.,41500./                                        
@@ -766,6 +766,16 @@ c CSV cannot identify qualifying public retirement income.
       else                                                                      
         elder = d(32)                                                        
       endif                                                                     
+c The age credit starts in 1976. Schedule R line 7 uses Form 1040
+c line 18, after the general credit. Earlier retirement income
+c credits are not elderly credits. CSV has ages but no claimed
+c credit in d(32). As in law79, use Schedule R for these filers.
+      eldallow=0d0
+      if(lawyr.eq.1976) then
+         eldroom=taxbc-gencr
+         if(d(32).gt.0d0) eldroom=min(eldroom,d(32))
+         eldallow=eldschr(d,lawyr,agi,0d0,eldroom)
+      endif
 c Credit for contributions to candidates for public office                      
       if (lawyr.ge.1972) then                                                   
          canlim=25    
@@ -959,3 +969,25 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
+
+c Schedule R for Maine only. Use federal AGI, nontaxable benefits
+c and the room left by that year's credit worksheet. Consistent with
+c federal c(54) (IRC 22(e)(1) lived-together MFS convention), married
+c separate returns (d(2) = 3 or 6) receive zero credit.
+      double precision function eldschr(d,lawyr,agi,ssagi,room)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      eldschr=0d0
+      if(d(9).le.0d0.or.room.le.0d0) return
+      if(d(2).eq.3d0.or.d(2).eq.6d0) return
+      initial=5000
+      threshold=7500d0
+      if(d(2).eq.2d0) then
+         if(d(9).ge.2d0) initial=7500
+         threshold=10000d0
+      endif
+      if(lawyr.lt.1984) initial=initial/2
+      excess=max(0d0,agi-threshold)
+      base=max(0d0,initial-(d(91)-ssagi)-.5d0*excess)
+      eldschr=min(room,.15d0*base)
+      end

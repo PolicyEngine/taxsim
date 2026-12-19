@@ -448,6 +448,15 @@ c Property tax credit
       if(d(25).gt.0)qual=1.                                                  
       if(law.le.1987) then
         hy=max(0d0,d(159))                                                      
+c PL 1977 ch. 686, sec. 16. The limit includes its last cent.
+c Household members include dependents (36 MRSA sec. 6103).
+c Include taxable alimony (PL 1971 ch. 503, sec. 6103(5)) and
+c use taxable dividends matching Maine AGI (c(4)).
+        if(law.eq.1978) then
+          hy=max(0d0,d(159)-d(12)+c(4)+max(0d0,d(21)))
+          hy=anint(hy*100d0)/100d0
+          if(d(8).gt.0) txp=2
+        endif
         if(hy.le.hylim(law,txp)) then                                    
           if(law.eq.1977) then                                                  
             pcred=twn(ptax-.1*max(0.0d0,d(159)-3000.),0.0d0,400.0d0)         

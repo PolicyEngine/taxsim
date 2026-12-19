@@ -1018,13 +1018,23 @@ c nlaw restores the field omitted by option 49.
       q=d
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) q(i)=0d0
-      call cabusiness(d,q,c,biznet,exclude,services,bscale)
+c Deflate d(211:216) when statax deflated the rest of d and c
+c in projected years. priorrebate calls catax77 with law=2020
+c without deflating.
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(law.eq.2025.and.lawst.gt.2025)
+     &   flate=xndxa(lawf)/xndxa(2025)
+      if(flate.ne.1d0) q(211:216)=q(211:216)/flate
+      call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
       if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
 c The qualifying return in priorrebate already removed the offset.
       div=c(4)
-      if(div.ne.0d0) div=div-divadj
+      if(div.ne.0d0) div=div-divadj/flate
       fagi=c(2)
-      if(c(4).ne.0d0) fagi=fagi-divadj
+      if(c(4).ne.0d0) fagi=fagi-divadj/flate
 c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
       if(d(101).eq.2020.and.c(26).eq.0d0) then
@@ -1049,6 +1059,7 @@ c Signed income and each spouse's marginal wage increment.
 c Group the federal allowed loss before combining it with wages.
 c Schedule E in federal AGI includes option 89's duplicate.
       bus=q(17)+q(211)+q(214)+q(212)+q(215)+c(8)+c(226)
+      gbscale=bscale
       if(c(226).gt.0d0) bscale=abs(bus)
       fscale=gross+bscale+abs(q(22))+abs(c(78))+abs(c(79))
 c No federal slot stores AGI before UI and Social Security. Use
@@ -1060,7 +1071,7 @@ c Option 79 can pair newer state law with law79. Its c(8)
 c omits S corporations and 1981 c(4) includes interest.
          agi=fagi-(q(22)+c(78)+c(79))
          biznet=biznet+q(213)
-      else if(int(d(101))+int(extnd(79)).gt.2025) then
+      else if(law.eq.2025.and.lawst.gt.2025) then
 c statax deflates the federal totals, but leaves business
 c fields above slot 199 in current dollars.
          agi=fagi-(q(22)+c(78)+c(79))
@@ -1085,7 +1096,11 @@ c state limit once even when option 79 shifts the federal base.
             bus=bus-c(226)+addback
             agi=other+bus
          endif
-         if(biznet.lt.-allowance) bscale=abs(bus)
+         if(biznet.lt.-allowance) then
+            bscale=abs(bus)
+         else
+            bscale=gbscale
+         endif
       endif
       scale=gross+bscale
 c California did not conform to the 2011-12 payroll tax holiday.
@@ -1217,7 +1232,7 @@ c through 2020. From 2021 look already doubles the exact X edges.
 c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
 c Treat each Schedule C field as a separate service business.
 c Count profits before losses for the child and receipts tests.
-      subroutine cabusiness(d,q,c,biznet,exclude,services,bscale)
+      subroutine cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),q(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1230,8 +1245,9 @@ c Count profits before losses for the child and receipts tests.
       services=max(0d0,q(211))+max(0d0,q(212))
      &        +max(0d0,q(214))+max(0d0,q(215))
 c d(17) combines both spouses. d(216) is the spouse's share.
-      if(i.ne.17) services=services+max(0d0,d(17)-d(216))
-     &                             +max(0d0,d(216))
+      s216=d(216)/flate
+      if(i.ne.17) services=services+max(0d0,d(17)-s216)
+     &                             +max(0d0,s216)
       sche=c(8)
       receipts=services
       if(extnd(86).gt.0d0) then
@@ -1246,8 +1262,8 @@ c contains the primary business and professional amounts.
          prop=q(79)
          if(extnd(89).gt.0d0.and.i.ne.79) then
             bscale=bscale+abs(x(3))+abs(x(23))
-            prop=prop-d(211)-d(212)
-            sche=sche-d(211)-d(212)
+            prop=prop-(d(211)+d(212))/flate
+            sche=sche-(d(211)+d(212))/flate
          endif
          if(i.ne.79) bscale=bscale+abs(x(17))+abs(prop-x(17))
          receipts=receipts+max(0d0,prop)+max(0d0,q(213))
@@ -1642,14 +1658,14 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
       totprf=0.
       if(xitded.gt.stded) then                                                
          agix = max(0.d0,agi)                                                 
-         addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)        
+         addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)-reduce
       else                
           addprf = stded                                                       
       endif            
       totprf = addprf + d(81) - d(116)                                  
 c Schedule P lines 15, 17 and 18. Keep negative income, exclude
 c business income and reverse the itemized deduction limitation.
-      alminy=agi+(totprf-deduc)-exclude-reduce
+      alminy=agi+(totprf-deduc)-exclude
 c Restore surviving spouse status lost in the HOH conversion.
       tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
      &          cachildex(law,d,services))

@@ -15,6 +15,20 @@ c +1 617-617-682-6204
 
 c feenberg@nber.org
 
+c Household income for d(159). The marginal pass can also use
+c this calculation when the increment is not all income.
+      double precision function hhincome(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhincome = d(11) + d(12)  + d(19)  + d(20)
+     &          + d(82)  + d(91)  + d(41)
+     &          + d(14) + d(23)
+     &          + max(0d0,
+     &            d(211) + d(213)  + d(214)
+     &          + d(215) + d(212)) + d(17) + d(79)
+     &          + max(d(68)+d(70),0.d0)
+      end
+
       subroutine splithw(d,c,agih,agiw)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -255,18 +269,18 @@ c table(1,i) threshold, table(2,i) amount up to threshold
       w=-1.d0                   
   210 continue
       if(extnd(30).eq.200)write(*,*)'unum',num,table(2,num)
-      if(num.eq.1) then                                                         
-         tablki = table(2,num)              
-      else if(num.lt.n) then                                                    
+c Above the last finite threshold, use the open-ended band's
+c amount even if more slots follow.
+      if(num.eq.1.or.table(1,num).gt.1d19) then
+         tablki = table(2,num)
+      else
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
          if(table(2,num).gt.table(2,num-1)) then                                
            tablki = (1-w)*table(2,num-1) + w*table(2,num)
          else                                                                   
            tablki = (1-w)*table(2,num) + w*table(2,num-1)
          endif                        
-      else if(num.eq.n) then                                                    
-         tablki=table(2,n)                                   
-      endif 
+      endif
       if(int(extnd(88)).gt.0) tablki=table(2,num)
       return                                                                    
       end                                                                       
@@ -407,6 +421,15 @@ c     computes amount of federal disability exclusion
       end                                                                       
 c                                                                               
 c                                                                               
+c MI-1040CR and NY IT-214 use qualifying homestead taxes
+c even when the federal return takes the standard deduction.
+      double precision function d51()
+      implicit double precision (A-H,O-Z)
+      common/data51/paid
+      d51=paid
+      return
+      end
+
       double precision function renter(data,comnew)                             
       implicit double precision (A-H,O-Z)                                       
 c     determines whether a return with no property tax is likely to             
@@ -414,12 +437,16 @@ c     pay rent
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/data51/d51
       dimension data(255), comnew(255)                                          
       renter=0.                                                                 
 c      agi=max(0.0d0,comnew(2))                                                 
       y=data(11)+data(23)                                                       
       y=y+comnew(84)                                                            
-      if(data(51).lt.1.and.data(160).gt.0.) renter=1.                           
+c CA Form 540 tests the homeowners' exemption separately.
+c The CSV has no exemption flag. Using property tax as a proxy
+c excludes eligible tenants who paid possessory interest tax.
+      if(d51.lt.1.and.data(160).gt.0.) renter=1.
       return                  
       end
 

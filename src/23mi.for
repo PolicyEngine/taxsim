@@ -1,4 +1,4 @@
-      subroutine mitax77(d,c,statax,law)                                  
+      subroutine mitax77(d,c,statax,law,flate)
 cpension exclusion needs work
 c rate from str13mar2024
 c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
@@ -177,7 +177,7 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       unearned=d(12)+d(14)
       divadj=0d0
       schr=c(54)/.15d0
-      if(dependent) call misubbase(d,c,law,pension,unearned,
+      if(dependent) call misubbase(d,c,law,flate,pension,unearned,
      &                             divadj,schr,fedagi,tol)
       agi=c(2)
       if(.not.dependent) agi=agi+min(d(65),d(7)*50.)
@@ -386,10 +386,10 @@ c Non-negative total household resources
       all = pallow(law)                                                         
       if(hhy.le.all+9000.d0) then                                               
         if(law.le.2017) then                                                    
-           ptax=d(51)+xif(law.le.1993,.17*d(160))                         
+           ptax=d51()+xif(law.le.1993,.17*d(160))
      &          +xif(law.ge.1994,.2*d(160))                                  
         else                                                                    
-           ptax=d(51)+.23d0*d(160)                                       
+           ptax=d51()+.23d0*d(160)
         endif    
         if(old.lt.1.) then                                                      
           if(law.le.2017) then                                                  
@@ -475,16 +475,25 @@ c only regularly non-refundable credit
 
       subroutine mitax(d,c,statax,law)
       implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
+      flate=1d0
+      lawst=int(d(101))+int(extnd(79))
+      if(lawst.gt.law) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(law)
+      endif
       if(law.le.2020) then
-         call mitax77(d,c,statax,law)
+         call mitax77(d,c,statax,law,flate)
       else
-         call mitax21(d,c,statax,law)
+         call mitax21(d,c,statax,law,flate)
       endif
       return
       end
 
-      subroutine mitax21(d,c,statax,law)                                  
+      subroutine mitax21(d,c,statax,law,flate)
 cpension exclusion needs work
 c rate from str13mar2024
 c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
@@ -616,7 +625,7 @@ c MI AGI SchR income subtraction for elderly
       pension=d(20)+d(72)
       capinc=d(12)+d(14)+c(6)
       schr=c(54)/.15d0
-      if(dependent) call misubbase(d,c,law,pension,capinc,
+      if(dependent) call misubbase(d,c,law,flate,pension,capinc,
      &                             divadj,schr,fedagi,tol)
       agi=agi-schr
 
@@ -713,7 +722,7 @@ c alternative pcred for senior renters
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
       x34=.032d0*hy
-      ptax=d(51)+.23*d(160)  
+      ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0
       x38=0
@@ -868,43 +877,107 @@ c Caps are pended() from 23mi77.for (1994-2025).
       return
       end
 
-      subroutine misubbase(d,c,law,pension,invest,divadj,schr,
+      subroutine misubbase(d,c,law,flate,pension,invest,divadj,schr,
      &                     fedagi,tol)
 c Income in federal AGI available for Michigan subtractions.
       implicit double precision (a-h,o-z)
       double precision invest
       common/himaxc/himax(1960:2026)
+      common/xcom/x(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),dd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c nlaw restores the option 49 input after computing c().
       dd=d
+      if(flate.ne.1d0) then
+         dd(211:216)=dd(211:216)/flate
+         dd(224)=dd(224)/flate
+      endif
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
+      iyr=int(d(101))
       pension=dd(20)+dd(72)
-      divadj=.001d0
-      if(i49.eq.12) divadj=0d0
-c Before 1996 there is no c(179). Use the same components as
-c eiccr, omitting Schedule E. Michigan first counts gains in 1997.
-      if(law.ge.1997.and.d(101).ge.1996) then
-         invest=c(179)-(max(0d0,c(8))+divadj)
+c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
+c already removed the CLI dividend offset federally.
+      divadj=.001d0/flate
+      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+     &   iyr.eq.2002) divadj=0d0
+c Before 1996 there is no c(179). Use federally included
+c dividends and interest (post-exclusion for pre-1987).
+      if(law.ge.1997.and.iyr.ge.1996) then
+         invest=max(0d0,c(179)-(max(0d0,c(8))+divadj))
       else
-         invest=dd(12)-divadj+dd(14)
+         if(iyr.eq.1981) then
+            invest=c(4)
+         elseif(iyr.lt.1987) then
+            invest=c(4)+dd(14)
+         else
+            invest=max(0d0,c(4)-divadj)+dd(14)
+         endif
          if(law.ge.1997) invest=invest+max(0d0,c(6))
       endif
-c Before 1987 the federal dividend exclusion can absorb the
-c increment. In that case there is nothing to remove from AGI.
-      if(d(101).lt.1987.and.c(4).eq.0d0) divadj=0d0
-c For inclusive AGI tests, scale roundoff by the magnitudes
-c of the income and adjustment terms, even if they cancel.
+c Remove both the artificial dividend mill and its indirect
+c effect on IRC 86 taxable Social Security (unless option 86).
       fedagi=c(2)-divadj
-      scale=abs(dd(11))+abs(c(4))+abs(dd(14))+abs(dd(17))
-     &     +abs(dd(20))+abs(dd(21))+abs(dd(72))+abs(c(6))
-     &     +abs(c(8))+abs(c(17))+abs(c(78))+abs(c(79))+divadj
-c blkfica stores single-precision rates. Replace only the SE
-c deduction for these comparisons using Schedule SE's rates
-c on the federal earnings bases. Keep the federal floor test.
-      iyr=int(d(101))
+      taxable=c(79)
+      ui=c(78)
+      if(taxable.gt.0d0.and.c(227).eq.0d0.and.divadj.gt.0d0) then
+         provisional=fedagi-c(79)+.5d0*c(84)
+         if(iyr.eq.2020) then
+            ui=dd(82)
+            provisional=provisional+ui-c(78)+c(235)
+         endif
+         excess=max(0d0,provisional-c(203))
+         if(iyr.le.1993) then
+            taxable=.5d0*min(excess,c(84))
+         else
+            band=filing(int(d(2)),9000.,12000.,9000.,0.)/flate
+            taxable=min(.85d0*c(84),.5d0*min(excess,band,c(84))
+     &              +.85d0*max(0d0,excess-band))
+         endif
+         fedagi=fedagi-c(79)+taxable
+      endif
+c For inclusive AGI tests, scale roundoff by the magnitudes of
+c all income and adjustment terms entering AGI, even if they cancel.
+      scale=abs(c(4)-divadj)+abs(dd(14))+abs(dd(19))+abs(dd(20))
+     &     +abs(dd(21))+abs(dd(22))+abs(dd(23))+abs(dd(24))
+     &     +abs(dd(72))+abs(dd(224))+abs(ui)+abs(taxable)+divadj
+      if(i49.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
+     &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
+      if(c(5).lt.c(6)) then
+         scale=scale+abs(c(6))
+      else
+         scale=scale+abs(dd(68))+abs(dd(70))+abs(dd(18))
+      endif
+      if(iyr.le.2023.and.c(226).gt.0d0) then
+         schedc=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+         scale=scale+abs(schedc+c(8)+c(226))
+      else
+         if(i49.ne.17) scale=scale+abs(d(17)-d(216)/flate)
+     &        +abs(d(216)/flate)
+         if(extnd(86).gt.0d0) then
+            scale=scale+abs(c(8))
+         else
+            other=dd(79)
+            if(extnd(89).gt.0d0.and.i49.ne.79) then
+               other=other-(d(211)+d(212))/flate
+               dd(211)=d(211)/flate
+               dd(212)=d(212)/flate
+            endif
+            scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
+     &           +abs(dd(76))+abs(dd(77))+abs(dd(78))
+     &           +abs(other)+abs(dd(213))
+         endif
+         scale=scale+abs(dd(211))+abs(dd(212))
+     &        +abs(dd(214))+abs(dd(215))
+      endif
+      scale=scale+abs(c(17))+abs(c(82))+abs(c(14))+abs(c(12))
+     &     +abs(c(32))+.5d0*abs(c(175))+abs(dd(26))+abs(dd(27))
+     &     +abs(dd(30))+abs(dd(62))
+      if(iyr.eq.2020) scale=scale+abs(c(235))
+c Replace SE deduction using Schedule SE rates on federal bases.
       if(iyr.ge.1990.and.c(175).gt.0d0) then
          ficaded=c(175)/2
          ssrate=.062d0
@@ -918,24 +991,24 @@ c on the federal earnings bases. Keep the federal floor test.
             if(c(208+k).le.0d0) cycle
             se=c(218+k)
             wages=c(204+k)-se
-            ss=ssrate*min(se,max(0d0,ssmax(iyr)-wages))
-            hi=.0145d0*min(se,max(0d0,himax(iyr)-wages))
+            ss=ssrate*min(se,max(0d0,ssmax(iyr)/flate-wages))
+            hi=.0145d0*min(se,max(0d0,himax(iyr)/flate-wages))
             fedagi=fedagi-ss-hi
             scale=scale+ss+hi
          enddo
       endif
-      tol=2d0*epsilon(1d0)*scale
+      tol=64d0*epsilon(1d0)*scale
 c Adjust the federal pre-limit credit for the change in
 c excess AGI on Schedule R, including the extra dividend.
       schr=c(54)/dble(.15)
       if(iyr.ge.1987.and.dd(9).eq.1d0) then
-         excess=max(0d0,fedagi-7500d0)
+         excess=max(0d0,fedagi-7500d0/flate)
          if(schr.gt.0d0) then
             schr=schr+.5d0*(c(55)-excess)
          else if(excess.lt.c(55)) then
 c A zero federal credit hides the distance to the floor.
 c Recover the single filer's base before applying the floor.
-            schr=5000d0-(dd(91)-c(79))-.5d0*excess
+            schr=5000d0/flate-(dd(91)-taxable)-.5d0*excess
          endif
          if(schr.le.tol) schr=0d0
       else if(schr.gt.0d0) then

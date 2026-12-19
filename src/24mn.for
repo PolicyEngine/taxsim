@@ -1143,7 +1143,7 @@ c M1DQC steps 5-8: an 18-year-old must be younger than the
 c taxpayer or, on a joint return, either spouse. Use original CSV
 c parent ages so an omitted spouse age imputed to 40 is not known.
       implicit none
-      double precision d(255),x(55),age
+      double precision d(255),x(55),age,cap
       logical isexe,agevars,depvars,ispuf
       common/xcom/x
       common/comexe/isexe,agevars,depvars,ispuf
@@ -1154,8 +1154,12 @@ c parent ages so an omitted spouse age imputed to 40 is not known.
          age=x(5)
          if(d(2).eq.2) age=max(age,x(6))
       endif
+c Unknown parent ages (both zero) count as eligible, matching mnwfcq
+c and mnwfca; when any parent age is supplied, require child < age.
+      cap=19d0
+      if(age.gt.0d0) cap=min(cap,age)
       mnolder=count(d(243:252).ge.18d0.and.
-     &              d(243:252).lt.min(19d0,age))
+     &              d(243:252).lt.cap)
       end
 
       integer function mnwfcq(d,imax)
@@ -2551,7 +2555,7 @@ c Form 2441 before the tax limit, with Minnesota deemed expenses.
 c Laws 2014 c 150 art 1 s 17 freezes IRC 21 at June 1, 2001
 c for 2013. M1CD uses whole percentage points on $2,400/person.
                if(law.eq.2013.or.(stepped.and.law.le.2002)) then
-                  steps=ceiling(max(0d0,fagi-10000d0)/2000d0)
+                  steps=ceil(max(0d0,fagi-10000d0)/2000d0)
                   cost=child*max(.20d0,.30d0-.01d0*steps)
                elseif(law.le.1986) then
                   cost=c(53)

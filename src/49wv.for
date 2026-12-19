@@ -373,9 +373,9 @@ c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
       if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
-c Use the payment saved before tcalc clears itemized deductions.
+c Section 11-21-23(a) limits the credit to tax above 4% of income.
       xlin4=max(0d0,c(2)+d(91)-c(79))
-      wvhomestead=min(1000d0,max(0d0,d51/flate-.04d0*xlin4))
+      wvhomestead=min(1000d0,max(0d0,d51-.04d0*xlin4))
 c Section 11-21-23(b) bars refunds below $10. Keep the part
 c offsetting tax after other credits, even if it is under $10.
       refund=(wvhomestead-statax)*flate

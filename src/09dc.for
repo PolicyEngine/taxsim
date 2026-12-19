@@ -1,6 +1,6 @@
                                                       
       subroutine dctax77(d,c, statax,law)
-c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd,prop,pagi,prlim
+c guessed bbrack,prlim,xmp,prop,pagi
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -20,8 +20,6 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
      &,tab15(2,5),tab16(2,6),tab22(2,7)                                                    
-      dimension crmaxd(2015:last),amaxd(2015:last),ymaxd(2015:last), 
-     & dyd(2015:last)                                                           
       dimension prop(2014:last),pagi(2014:last),prlim(2014:last)                
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
@@ -53,17 +51,6 @@ c      data astd/65,70,64,64,64,62,65,64/
       data reic/
      & .1d0,4*.25d0,3*.35d0,7*.4d0,7*.4d0,2*.7d0,.85d0,
      5 1.00d0/
-      data crmaxd 
-     & /503.d0,506.d0,510.d0,519.d0,529.d0,538.d0,1502.d0,560.d0,
-     3 600,632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
-      data amaxd/24040.d0,24254.d0, 24630.d0,24982.d0,25477.d0,25833.d0,        
-     & 37455.d0,27136.d0,28963,2*30019d0/                                                                
-      data ymaxd/18111.d0,18292.d0, 18622.d0,18862.d0,19239.d0,19489.d0,        
-     & 19743.d0,20532.d0,21888,2*22566d0/                                                                
-      data dyd /
-     & 2*3400.d0,3450.d0,3500.d0,3600.d0,3650.d0,10000.d0,10300.d0,
-     3 11000d0,11600d0,11950d0/             
       data bbrack/1600.d0,1300.d0,1600.d0, 1650.d0,1300.d0,1650.d0,             
      &            1650.d0,1300.d0,1650.d0, 1700.d0,1350.d0,1700.d0,
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
@@ -450,7 +437,12 @@ c to avoid notches we interpolate % of household income
                  endif
               endif
            endif                                         
-           pcred=max(0d0,min(pcred,pcreda(5,law)))
+c Schedule H line 5 limit, every age. pcreda starts in 2019.
+           if(law.le.2018) then
+              pcred=max(0d0,min(pcred,prlim(law)))
+           else
+              pcred=max(0d0,min(pcred,pcreda(5,law)))
+           endif
       endif
 c if you are under 65 and not climed as a dependent on another return,          
 c you are eligible for pcred                                                    
@@ -512,51 +504,14 @@ c the federal minimum income requirements
       stat1 =max(0.0d0,statax-ycr)
 c New in 2000 + earned income credit                                            
       earncr = 0                                                                
-      earned = c(37)
-      agimax = max(earned,c(2))                                            
-
-      if(in(law,2000,2014)) then
+c D.C. Code 47-1806.04(f). The separate worksheet starts in
+c 2015 and uses the qualifying child count even if EIC is zero.
+      if(in(law,2000,2014).or.
+     &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         if(d(8).gt.0d0) earncr=reic(law)*c(59)
-      endif 
-c 2015+ special rule for childless people 
-      if(law.ge.2015.and.d(8).eq.0.d0) then                                  
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then 
-            if(in(law,2015,2020)) then
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)         
-            else if(law.eq.2021) then                                               
-               earncr=min(cr,.1530*earned)-.0848*max(0.0d0,agimax-ym)          
-            elseif(law.ge.2022) then 
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)        
-            endif
-         endif
-
-c disqy is c(179) from fed18c.for but dc is different according to TA                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)-d(20)-d(72)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-c         if(law.ne.2021.and.d(9).ge.d(7)) earncr = 0.                     
-c Childless people younger than 25 y.o. are not eligible for the EITC           
-c n205 -- the age of the older taxpayer                                         
-c n206 -- the age of the younger taxpayer                                       
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-        if(law.ne.2021) then 
-           if(n205.lt.25.and.n205.gt.0) earncr=0
-           if(n205.ge.65.and.n206.lt.25.and.n206.gt.0) earncr = 0 
-           if(int(d(7)).eq.1.and.n205.ge.65) earncr=0
-           if(int(d(7)).eq.2.and.n206.ge.65) earncr=0
-        else
-           if(n205.lt.19.and.n205.gt.0) earncr=0
-           if(n206.lt.19.and.n206.gt.0) earncr=0
-        endif
-      endif     
+         call dcchildless(d,c,law,sep,earncr)
+      endif
       stat2 = statax - earncr
 c Taxpayer may not claim both the Low Income Credit and the EITC.               
       if(stat1.le.stat2) then                                                  
@@ -570,6 +525,43 @@ c  Property tax credit is a refund
       statax = statax - pcred   
       return                                                                    
       end                                                                       
+      subroutine dcchildless(d,c,law,sep,earncr)
+c D.C. credit for filers without a qualifying child.
+      implicit none
+      integer law,sep
+      double precision d(255),c(255),earncr,eicf,earned,dy,
+     & tol,disqy,agimax,rate,maximum,limit,peak(2015:2025),
+     & start(2015:2025)
+c Annual D-40 starts. The statutory ceiling itself reaches zero.
+      data start/18111,18292,18622,18862,19239,19489,19743,
+     &           20532,21888,22566,23288/
+c DC Code 47-1806.04(f)(4) uses the federal earned income amount.
+c No qualifying child, 2015-25. Rev. Procs. 2014-61, 2015-53,
+c 2016-55, 2018-18, 2018-57, 2019-44, 2021-23, 2021-45,
+c 2022-38, 2023-34 and 2024-40, respectively.
+      data peak/6580,6610,6670,6780,6920,7030,9820,7320,
+     &          7840,8260,8490/
+      earncr=0d0
+c Section A. Either spouse may meet the age test.
+      if(d(105).gt.0.or.sep.eq.2) return
+      call eicage(law,d,eicf)
+      if(eicf.eq.0d0) return
+c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
+c Filing Schedule E alone does not bar the credit.
+      call eicinvest(d,c,disqy,tol)
+      if(disqy-dy(law).gt.tol) return
+      earned=c(37)
+      agimax=max(earned,c(2))
+c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
+c Phase out the unrounded maximum, then limit the earnings
+c credit to that amount (#361).
+      rate=.0765d0
+      if(law.eq.2021) rate=.153d0
+      maximum=rate*peak(law)
+      limit=maximum-.0848d0*max(0d0,agimax-start(law))
+      earncr=max(0d0,min(rate*min(earned,peak(law)),limit))
+      end
+
       subroutine dcstax(law,taxyh,taxyw,tax,d)         
       implicit double precision (A-H,O-Z)
       logical in
@@ -706,7 +698,7 @@ c  Property tax credit is a refund
       return 
       end
       subroutine dctax24(d,c, statax,law)
-c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
+c guessed bbrack,prlim,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -720,8 +712,6 @@ c guessed bbrack,crmaxd,prlim,xmp,crmaxd,amaxd
       common/times/zitem,ptax,txrate,h                                          
       dimension prop1(2,7), prop2(2,5), xmp(2024:last)                          
       dimension d(255),c(255),tab22(2,7)                                                    
-      dimension crmaxd(2024:last),amaxd(2024:last),ymaxd(2024:last), 
-     & dyd(2024:last)                                                           
       dimension prop(5,2024:last),pagi(2024:last),prlim(2024:last)                
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
@@ -737,11 +727,6 @@ c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
 c income plus $450. 2025 has no dependent worksheet.
       data zbrmindep/450d0,450d0/
       data reic/ .7d0,1.00d0/
-      data crmaxd/ 632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
-      data amaxd/30019d0,30941/                                                                
-      data ymaxd/22566,23288d0/                                                                
-      data dyd /11600d0,11950d0/             
       data bbrack/
      4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
       data zbrmin/1300d0,1350d0/
@@ -895,35 +880,12 @@ c if you are under 65 and not claimed as a dependent on another return,
 c you are eligible for pcred
                           
       if(d(9).lt.1.d0.and.d(105).gt.0.d0) pcred = 0.d0                    
-      earned = c(37)
-      agimax = max(earned,c(2))                                            
-
-      if(d(8).gt.0d0) earncr=reic(law)*c(59)
-c 2015+ special rule for childless people 
-      if(d(8).eq.0.d0) then                                  
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then
-           earnpo=.0848*max(0.0d0,agimax-ym) 
-           earncr=max(0d0,min(cr,.0765*earned)-earnpo)   
-         endif
-c disqy is c(179) from fed18c.for                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-         if(int(d(7)).eq.1) then
-            if(n205.ge.65) earncr=0
-            if(n205.lt.25) earncr=0
-         else
-            if(n206.ge.65.and.n205.ge.65) earncr=0
-            if(n206.lt.25.and.n205.lt.25) earncr=0
-         endif
-      endif     
+c D-40 lines 27d-e. A dependent parent is not an EIC child.
+      if(numlt(19,d).gt.0) then
+         earncr=reic(law)*c(59)
+      else
+         call dcchildless(d,c,law,sep,earncr)
+      endif
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      
       statax = max(0d0,taxbc-credno)-credref

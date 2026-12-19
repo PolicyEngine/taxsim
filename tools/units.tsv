@@ -1,4 +1,5 @@
 ceil	00util.for
+d51	00util.for
 disab	00util.for
 disap	00util.for
 divexc	00util.for
@@ -34,6 +35,7 @@ artax77	04ar77.for
 cabracktol	05ca.for
 cabusiness	05ca.for
 cachildex	05ca.for
+cadepstd	05ca.for
 caeic	05ca.for
 caeic2	05ca.for
 caeic2a	05ca.for
@@ -60,6 +62,7 @@ cttax77	07ct77.for
 detax	08de.for
 detax24	08de.for
 detax77	08de77.for
+dcchildless	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -84,6 +87,7 @@ idmustfile	13id.for
 iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
+eicagin	15in.for
 intax	15in.for
 intax23	15in.for
 intax77	15in.for
@@ -113,12 +117,15 @@ mdtax77	21md.for
 matax	22ma.for
 matax22	22ma.for
 matax77	22ma.for
+nmadep	22ma.for
 miretsub	23mi.for
 mitax	23mi.for
 mitax21	23mi.for
 mitax77	23mi.for
 crmarr1	24mn.for
 mncred	24mn.for
+mndeduc	24mn.for
+mnitems	24mn.for
 mnrate	24mn.for
 mnrate24	24mn.for
 mntax	24mn.for
@@ -153,6 +160,7 @@ nyctc	33ny.for
 nyctc18	33ny.for
 nymakewks	33ny.for
 nyminus	33ny.for
+nytable	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
@@ -288,12 +296,16 @@ blocexe	misc.for
 chmax	misc.for
 crmarr124	misc.for
 crmax	misc.for
+dolsum	misc.for
 dummy	misc.for
 dy	misc.for
 ealim	misc.for
 eblf	misc.for
 eiccr	misc.for
+eicdiv	misc.for
+eicinvest	misc.for
 eicmagi	misc.for
+eicprop	misc.for
 eicunder25	misc.for
 exem	misc.for
 old461	misc.for

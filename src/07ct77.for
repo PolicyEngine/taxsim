@@ -28,6 +28,7 @@ c Tax Recapture
       integer ptcdex
       dimension ptcdex(2000:last),ptcb(2,8)
       dimension staxpo(3,7)
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -584,12 +585,13 @@ c line 7 Form CT-1040 in 1994
 c Credit for property taxes paid on your primary residence and/or               
 c motor vehicle : since 1996 year and not more than $100                        
 c $500 in 2000, $425 in 1999, $350 in 1998, $215 in 1997                        
+c CGS 12-704c credits local property tax paid on the home.
       pcred = 0.d0                                                              
       if(law.eq.1996)  then                                                     
-         pcred = min(prop(law),d(51))
+         pcred = min(prop(law),d51)
 c Credit for property taxes paid is subject to limitations since 1997           
       elseif(law.ge.1997) then 
-         pcred=min(prop(law),d(51))                                                    
+         pcred=min(prop(law),d51)
          if(mst.eq.1) then                                                       
             phse = phses(law)                                                    
          elseif(mst.eq.4.or.mst.eq.7) then                                      

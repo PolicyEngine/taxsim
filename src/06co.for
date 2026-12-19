@@ -449,23 +449,29 @@ c Modified CO AGI includes Gross SSB
         stref = 15.d0                                                              
       else if (law.eq.2015)  then                                               
         stref = tablki(ref15,6,coagi,d)                                         
-      else if (law.eq.2021)  then                                               
-c 2021 DR 0104 TABOR sales tax refund tiers include each band's upper
-c limit. Strip TAXSIM's synthetic $.001 dividend before tier lookup.
+      else if (law.eq.2021)  then
+c 2021 DR 0104 lines 27-28 add whole-dollar federal AGI and nontaxable
+c Social Security; line 32 tiers include each band's upper dollar.
+c Strip TAXSIM's synthetic $.001 dividend and any SS phase-in shift.
         mill=0d0
         ifedyr=int(d(101))
         if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
-     &     ifedyr.ne.2001.and.ifedyr.ne.2002) then
-           flate=1d0
-           iyear=ifedyr+int(extnd(79))
-           if(iyear.gt.law) then
-              if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-              flate=xndxa(iyear)/xndxa(law)
-           endif
-           mill=min(.001d0/flate,max(0d0,c(4)))
+     &     ifedyr.ne.2001.and.ifedyr.ne.2002)
+     &     mill=min(.001d0,max(0d0,c(4)))
+        slope=1d0
+        ssmill=0d0
+        if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0) then
+           slope=c(91)
+           if(c(105).gt.0d0.and.c(121).eq.0d0.and.c(127).eq.0d0)
+     &        ssmill=max(0d0,(slope-1d0)*mill)
         endif
-        coagim=coagi-mill
-        tabagi=anint(100d0*coagim)/100d0
+        agim=c(2)-mill*slope
+        ssnt=d(91)-(c(79)-ssmill)
+        coagim=agim+ssnt
+        tol=0d0
+        if(mill.gt.0d0) tol=64d0*epsilon(1d0)*
+     &     max(1d0,abs(c(2))+abs(d(91)))
+        tabagi=anint(agim+sign(tol,agim))+anint(ssnt+sign(tol,ssnt))
         if(int(extnd(88)).gt.0.or.tabagi.ge.ref21(1,5)) then
            do itab=1,5
               if(tabagi.le.ref21(1,itab)) exit
@@ -814,9 +820,11 @@ c Reduce the excess by the individual income tax on line 2.
       else
          mill=0d0
          ifedyr=int(d(101))
+         if(ifedyr.ge.2018)
+     &      taxinc1=c(222)-c(181)-c(194)-c(221)
+         flate=1d0
          if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
      &      ifedyr.ne.2001.and.ifedyr.ne.2002) then
-            flate=1d0
             iyear=ifedyr+int(extnd(79))
             if(iyear.gt.law) then
                if(int(extnd(21)).gt.1) iyear=int(extnd(21))
@@ -824,7 +832,11 @@ c Reduce the excess by the individual income tax on line 2.
             endif
             mill=min(.001d0/flate,max(0d0,c(4)))
          endif
-         fedagi=anint(100d0*(agi-mill))/100d0
+         slope=1d0
+         if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)
+     &      slope=c(91)*flate
+         fedagi=agi-mill*slope
+         if(exact) fedagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
          if(fedagi.gt.qbcut) qbid=c(181)
@@ -836,8 +848,13 @@ c Reduce the excess by the individual income tax on line 2.
                fsded=c(177)
                if(sep.eq.2) fsded=0d0
                salt=c(215)-fd(51)-fd(54)
-               if(c(208).eq.0d0)
-     &            stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+               if(c(208).eq.0d0) then
+                  if(int(extnd(79)).ge.0) then
+                     stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+                  elseif(fd(50).gt.saletx(fd,ifedyr)) then
+                     stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+                  endif
+               endif
             else
                stadd=min(c(215),d(50))
             endif

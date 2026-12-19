@@ -470,9 +470,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2023) then 
-         cexp = min(d(64),2400.d0*min(2,nfedcare(d)))
+         cexp = min(d(64),2400.d0*min(2,ndepcare(d)))
       else
-         cexp=min(d(64),10000d0*numlt(13,d))
+         cexp=min(d(64),10000d0*ndeplt(13,d))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
@@ -835,9 +835,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2022) then 
-         cexp = min(d(64),2400.d0*numlt(13,d))
+         cexp = min(d(64),2400.d0*ndeplt(13,d))
       else
-         cexp=min(d(64),10000d0*min(2,numlt(13,d)))
+         cexp=min(d(64),10000d0*min(2,ndeplt(13,d)))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))

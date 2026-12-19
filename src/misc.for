@@ -619,10 +619,130 @@ c Either spouse can qualify. Age zero means no age was supplied.
       end
 
       subroutine eiccr(d,law,agi,earny,earncr,rtbs)                        
-c remove code before eicage, move eligibility to top, return if not elig
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      call eiccount(d,law,earny,earncr,rtbs,int(d(225)),
+     &              int(d(225)),.false.)
+      end
+
+      double precision function childtol(d,c,law,invest,extra)
+c Gross dollars entering the earlier EIC investment test, or AGI
+c for the state care bands. Extra holds computed state amounts.
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255),a(255)
+      double precision eblf
+      logical invest,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+
+      iyear=int(d(101))
+      flate=1d0
+      if(.not.invest) then
+         lawst=iyear+int(extnd(79))
+         if(lawst.gt.2025) then
+            lawf=lawst
+            if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+            flate=xndxa(lawf)/xndxa(2025)
+         endif
+      endif
+c Recover the trial increment separately from each original input.
+c Slots with no CSV amount (e.g. 18, 73:78) hold just the step.
+      a=abs(d)
+      if(.not.ispuf) then
+         a(12)=abs(x(13))/flate+abs(d(12)-(x(13)+.001d0)/flate)
+         a(14)=abs(x(14))/flate+abs(d(14)-x(14)/flate)
+         a(68)=abs(x(15))/flate+abs(d(68)-x(15)/flate)
+         a(70)=abs(x(16))/flate+abs(d(70)-x(16)/flate)
+         prop=x(17)
+         a(79)=abs(prop)/flate
+         if(extnd(89).gt.0d0) then
+c Option 89 copies state and rent into 211 and 212 as well.
+c Count both once, even if 49 clears just one of the two paths.
+            prop=prop+x(3)+x(23)
+            a(79)=a(79)+(abs(x(3))+abs(x(23)))/flate
+         endif
+         a(79)=a(79)+abs(d(79)-prop/flate)
+         if(.not.invest) then
+c Joint mtr 11 splits the step before recomputing combined wages.
+c Option 49 can clear 85 or 86 after forming 11 without undoing it.
+            a(11)=(abs(x(11))+abs(x(12)))/flate
+     &           +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
+            a(17)=(abs(x(53))+abs(x(54)))/flate
+     &           +abs(d(17)-(x(53)+x(54))/flate)
+            a(20)=abs(x(19))/flate+abs(d(20)-x(19)/flate)
+            a(21)=abs(x(18))/flate+abs(d(21)-x(18)/flate)
+            ui=max(x(21),x(35)+x(36))
+            a(82)=abs(ui)/flate+abs(d(82)-ui/flate)
+            a(91)=abs(x(20))/flate+abs(d(91)-x(20)/flate)
+         endif
+      endif
+
+c nlaw restores the omitted input before calling the states.
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) a(i49)=0d0
+c Keep offsetting inputs when the net survives. A binding cap
+c replaces full gains c(5) with the allowed amount c(6).
+      gains=a(68)+a(70)+a(18)
+      if(c(5).lt.c(6)) gains=abs(c(6))
+      if(invest.and.c(6).lt.0d0) gains=0d0
+      scale=a(12)+a(14)+gains
+c c(151) is the rent left after the passive loss limitation.
+      if(extnd(86).gt.0d0) then
+         sched=a(142)
+      else
+         sched=abs(c(151))+sum(a(74:79))+a(213)
+         if(extnd(89).gt.0d0.and.i49.ne.79) then
+            a(211)=0d0
+            a(212)=0d0
+         endif
+      endif
+      if(invest) then
+c Disqualified income floors Schedule E independently of gains.
+         if(c(8).ge.0d0) scale=scale+sched
+      else
+c law87 adds only busallow, then any allowed rental loss. law24
+c sums gross terms with the add-back. Option 79 shifts state law
+c only, so select the federal calculation by the original year.
+         business=a(17)+(a(211)+a(212)+a(214)+a(215))/flate+sched
+         if(iyear.ge.2021.and.c(226).gt.0d0) then
+            allowed=eblf(iyear,d)/flate
+            if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
+            business=abs(allowed)+abs(min(0d0,c(151)))
+         endif
+c law87 and law24 total income, then actual federal adjustments.
+         scale=scale+a(11)+business
+     &        +a(19)+a(20)+a(21)+a(23)+a(24)+a(72)+a(224)
+     &        +abs(c(17))+extra
+         select case(int(d(6)))
+         case(5)
+            scale=scale+a(22)+a(82)+a(91)
+         case(16)
+c Iowa uses restored refund, SS and UI even under option 49.
+            scale=scale+abs(d(22))+abs(d(91))+a(82)
+            if(i49.eq.82) scale=scale+
+     &         max(0d0,min(d(82),2400d0*d(7)))
+         case(9)
+c DC subtracts the taxable amounts included in federal AGI.
+c Their cancellation still loses precision at the ELC limit.
+            scale=scale+abs(d(22))+abs(c(79))
+            if(law.ge.2021) then
+               scale=scale+abs(c(78))
+            else
+               scale=scale+a(82)
+            endif
+            if(iyear.eq.2020.and.c(235).gt.0d0)
+     &         scale=scale+abs(c(235))
+         end select
+      endif
+      childtol=64d0*epsilon(1d0)*scale
+      end
+
+      subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
-      logical in,age19ok,age25ok
+      logical in,old,overlim
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/ c(255)                                               
@@ -652,7 +772,7 @@ c Indicator for EIC Phase-out
       peic = 0.                                                                 
       reic = 0                                                                  
 
-      ieic=int(d(225))
+      ieic=nkids
       if(law.le.1990) then 
          ieic=min(ieic,1)
       elseif(law.le.2008) then 
@@ -664,13 +784,18 @@ c Indicator for EIC Phase-out
 c Modified AGI for the phase-out (32(c)(5)); Minnesota's working
 c family credit uses the same measure for 1998-2001.
       modagi = eicmagi(d,law)
+c The alternate 2009 calculation uses actual dollars at both
+c thresholds. Option 49 can already have removed the dividend.
+      offset=0d0
+      if(old.and..not.ispuf.and.int(extnd(49)).ne.12) offset=.001d0
+      modagi=modagi-offset
 
 c EITC parameters     
 c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
-      nelig=min(3d0,d(225))
+      nelig=min(3,nrate)
       if(depvars) nelig=ieic
       rtbs = rtbase(law,nelig)
       rtlw = rtless(law,nelig)
@@ -725,9 +850,14 @@ c #161).
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
       endif
       c(179)=disqy        
-c Compare cents so the .001 added to dividends in taxsim.for
-c does not push income at the inclusive 32(i) limit over it.
-      if(anint(disqy*100d0).gt.dylim*100d0) then
+c Preserve the regular federal calculation's cents convention.
+      if(old) then
+         overlim=disqy-offset.gt.dylim+
+     &           childtol(d,c,law,.true.,0d0)
+      else
+         overlim=anint(disqy*100d0).gt.dylim*100d0
+      endif
+      if(overlim) then
           inelig=1
           dyeic=1
       else

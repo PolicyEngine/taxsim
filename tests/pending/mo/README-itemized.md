@@ -1,23 +1,5 @@
 # Missouri itemized deductions
 
-## State income tax after the federal SALT phaseout
-
-ISSUE: #522
-
-In `mo-itemized-salt`, IDs 3063 and 3064 are the same single filer
-with defaults and option 88. The [2025 MO-1040 instructions, p. 16](https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=16)
-require the worksheet above $500,000. The [MO-A worksheet, line 6](https://dor.mo.gov/forms/MO-A_2025.pdf#page=2)
-uses federal Schedule A line 5e. The [2025 federal worksheet](https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7)
-allows $40,000 less 30% of $65,000, or $20,500. All of it is state
-income tax. Add $10,918.20 Social Security, $8,192.50 Medicare and
-$3,285 additional Medicare to $53,297 and subtract $20,500.
-Expected `v35` is $55,192.70. The [2025 tax chart](https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=21)
-gives $23,785 on $509,807 taxable.
-
-At `src/26mo.for:603–611,616` the full cap lets the worksheet subtract
-the entire state bill. Before correcting the duplicate reported in #246, the
-duplicate $3,285 offset the excess $23,785 − $20,500 exactly.
-
 ## Missouri business income
 
 ISSUE: #523

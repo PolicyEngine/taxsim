@@ -373,7 +373,7 @@ c Form 140 Instructions table 1.
       pofrac=0d0   
       if(law.ge.2019) then     
         ctc=25*d(8)                                                 
-        ctc=ctc+75*numlt(17,d)                           
+        ctc=ctc+75*ndeplt(17,d)
         cphase = 200000.d0*d(7)
         if(c(2).gt.cphase) then                                            
           excess = c(2)-cphase
@@ -394,7 +394,7 @@ c Credit For Increased Excise Taxes  2001+  refunadable
          
       statax = statax-credit
       if(law.ge.2021.and.d(105).le.0.and.statax.gt.0) then 
-         rebate=numlt(17,d)*250+100*(d(8)-numlt(17,d))
+         rebate=ndeplt(17,d)*250+100*(d(8)-ndeplt(17,d))
          rebate=rebatef(rebate,law,2021,2023)
       endif
       statax=statax-rebate
@@ -537,7 +537,7 @@ c 2019+ Dependent Tax Credit --  non-refundable
 c Form 140 Instructions table 1.
       pofrac=0d0                                              
       ctc=25*d(8)                                                 
-      ctc=ctc+75*numlt(17,d)                         
+      ctc=ctc+75*ndeplt(17,d)
       cphase = 200000.d0*d(7)
       if(c(2).gt.cphase) then                                            
          excess = c(2)-cphase
@@ -557,7 +557,7 @@ c Credit For Increased Excise Taxes  2001+  refunadable
       statax = statax-credit
 
       if(d(105).gt.0.and.statax.ge.1) then
-         rebate=numlt(17,d)*250+100*(d(8)-numlt(17,d))
+         rebate=ndeplt(17,d)*250+100*(d(8)-ndeplt(17,d))
          rebate=rebatef(rebate,law,2021,2023)
       endif
       statax=statax-rebate

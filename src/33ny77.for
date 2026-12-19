@@ -145,7 +145,8 @@ c tax rates for NY State Tax
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
       dimension xded(7),xmp(1977:last),rbt22(2,4)
-      dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)                     
+      dimension htab1(2,5)
+      double precision hhcredny
       integer sep                                                               
       dimension add12(7,2012:2022),rtmax(0:3,2012:last),ss(2018:2025)           
       data rebate23/10000d0,1d0,25000d0,.75d0,50000d0,.5d0,1d20,0d0/
@@ -161,7 +162,7 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86,childless21
+      logical in,hhsep86,childless21,oldt,olds
       double precision modagi
 
 c Empire State Child Credit (worksheet A)
@@ -504,17 +505,6 @@ c 2022
       data htab1/                                                               
      &      5000.0d0,  65.0d0 ,   6000.0d0,50.0d0,   7000.0d0, 40.0d0,          
      &     25000.0d0,  35.0d0 ,      1.e20,  .0d0/                              
-      data htabs/                                                               
-     &      5000.0d0,  75.0d0 ,   6000.0d0,60.0d0,   7000.0d0, 50.0d0,          
-     &     20000.0d0,  45.0d0 ,  25000.0d0,40.0d0,  28000.0d0, 20.0d0,          
-     &         1.e20,    .0d0/                                                  
-      data htabm/                                                               
-     &      5000.0d0,  90.0d0 ,   6000.0d0,75.0d0,   7000.0d0, 65.0d0,          
-     &     20000.0d0,  60.0d0 ,  22000.0d0,60.0d0,  25000.0d0, 50.0d0,          
-     &     28000.0d0,  40.0d0 ,  32000.0d0,20.0d0,      1.e20,   .0d0/          
-      data htabd/                                                               
-     &     20000.0d0,  15.0d0 ,  25000.0d0,10.0d0,  32000.0d0,  5.0d0,          
-     &         1.e20,    .0d0/                                                  
 c  not                                                                          
       data max78/                                                               
      &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,      1.e20,  2.0d0/          
@@ -572,16 +562,23 @@ c SOI variable post-84, when
 c recomputed federal AGI for NYS EIC                                            
       agieic = agi                                                              
 
-c New York State AGI ----------------  
-      pension=d(20)+d(72)
-      call penalloc(d,pension,59,pent,pens)
-      if(d(205).lt.59.5) then 
-         pent=0
+c New York State AGI ----------------
+c NY Tax Law 612(c)(3-a), IT-201 line 29: age 59.5+, up to $20,000
+c per qualifying spouse from pensions included in federal AGI.
+      i49=int(extnd(49))
+      pension=0d0
+      if(i49.ne.20) pension=pension+d(20)
+      if(i49.ne.72) pension=pension+d(72)
+      pension=max(0d0,pension)
+      oldt=d(205).ge.59.5d0
+      olds=mst.eq.2.and.d(206).ge.59.5d0
+      pensub=0d0
+      if(oldt.and.olds) then
+         pensub=min(pension,40000d0)
+      elseif(oldt.or.olds) then
+         pensub=min(pension,20000d0)
       endif
-      if(d(206).lt.59.5) then 
-         pens=0
-      endif
-      agi=agi-d(22)-min(pent,20000d0)-min(pens,20000d0)
+      agi=agi-d(22)-pensub
       if(law.eq.1977)  agi=agi+(.2*max(0.0d0,c(5)))                        
       if(law.ge.1978.and.law.le.1982)agi=agi+(.1*max(0.0d0,c(5)))          
       if(law.ge.1984)agi=agi-c(79) 
@@ -1279,37 +1276,13 @@ c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
                if(law.eq.2020) hhagi=agieic
                hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
             endif
-         else if(law.ge.1986.and.law.le.1989) then
-            if(mst.eq.1) then                                                     
-               hcred = tablki(htabs,7,fedagi,d)                                 
-            else                                                                  
-               hcred = (tablki(htabm,9,fedagi,d)                               
-     &        +(c(68)-1)*tablki(htabd,4,fedagi,d))/sep
-            endif                       
-         else if(in(law,1990,2016)) then 
-            if(mst.eq.1) then
-              ex=max(0.d0,fedagi-10000.d0)
-              hcred=max(0.d0,15.d0-ex/500.d0)
-            else
-              ex=max(0.d0,fedagi-15000.d0)
-              hcred=(max(0.d0,30.d0-ex/500.d0)*c(68)/sep)
-            endif
-         else if(law.ge.2017) then
-            if(mst.eq.1) then
-              hcred=tablki(hhca(1,1,1),9,c(2),d)
-            else
-              hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
-              numex=int(d(7)+d(8))-1
-c IT-201 household credit table 2: each extra person adds $15 up to
-c $20,000, $10 up to $25,000 and $5 up to $32,000 ("but not over")
-              if(fedagi.le.20000d0) then
-                 hcred=hcred+15*numex/sep
-              elseif(fedagi.le.25000d0) then
-                 hcred=hcred+10*numex/sep
-              elseif(fedagi.le.32000d0) then
-                 hcred=hcred+5*numex/sep
-              endif
-            endif
+         else if(law.ge.1986) then
+            hhagi=fedagi
+c 2020 IT-201-I uses recomputed federal AGI (including A-011 UI).
+            if(law.eq.2020) hhagi=agieic
+            ih=int(d(7)+d(8))
+            if(law.eq.1986) ih=int(c(68))
+            hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
          endif                                                                 
       endif
       hcred=min(hcred,statax)
@@ -1651,7 +1624,7 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.nfed.gt.0) then
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.ndeplt(17,d).gt.0) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

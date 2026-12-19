@@ -566,7 +566,10 @@ c (2025 ch 407, retrospective to 2025).
       if(law.ge.2024) then
          ncage=4
          if(law.ge.2025) ncage=6 
-         if(numlt(ncage,d).ge.1) then
+c A section 24(h)(4) other dependent also meets the credit
+c requirement. Apply Utah's age limit to the original ages.
+         nkids=ndeplt(ncage,d)
+         if(nkids.ge.1) then
 c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             if(mst.eq.2) then 
                exc=max(0d0,agi-54000d0)
@@ -575,7 +578,7 @@ c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             else
                exc=max(0d0,agi-43000d0)
             endif 
-            ctc=max(0d0,1000*numlt(ncage,d)-.1*exc)
+            ctc=max(0d0,1000*nkids-.1*exc)
          endif
       else
          ctc=0d0

@@ -144,12 +144,12 @@ c For 1999,an additional exemption of $500 for elder with fedagi < $40k
      &      xif(c(2).lt.40000.,500.0d0)*d(9)                            
       endif               
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
-      neic=int(d(8)-d(209))
-      if(d(255).eq.0.d0) neic=int(d(8))     
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
       if(law.eq.1997.or.law.eq.1998) then                                       
-         exemp = exemp + 500.*neic                                           
+         exemp = exemp + 500.*nchild
       elseif(law.ge.1999) then
-         exemp = exemp + 1500.*neic
+         exemp = exemp + 1500.*nchild
       endif                         
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -326,9 +326,9 @@ c Exemptions
       exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
 
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
-      neic=int(d(8)-d(209))
-      if(d(255).eq.0.d0) neic=int(d(8))     
-      exemp = exemp + 1500.*neic
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
+      exemp = exemp + 1500.*nchild
 
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         

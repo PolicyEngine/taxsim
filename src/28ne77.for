@@ -1051,7 +1051,7 @@ c refundable child care expenses credit after 1998
             chcref=0
          endif                                                
       elseif(law.ge.2024) then
-         numelig=numlt(6,d)
+         numelig=ndeplt(6,d)
          if(mst.eq.2) then 
             earnmin=min(c(205),c(206))
          else

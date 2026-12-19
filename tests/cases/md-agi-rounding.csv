@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,ltcg,gssi,rentpaid,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v,age3
+# Dollar amounts. Law uses the published tables. Negative tax is a refund.
+# 1. Control. AGI $100,000.005 gives no senior credit. siitax main 3723.92, head 3723.92, law 3725.00.
+1,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,49,14,0
+# 2. Option 49 excludes $0.001 interest. Still no senior credit. siitax main 3723.92, head 3723.92, law 3725.00.
+2,2023,21,1,67,0,0,0,0,84653.51,0,0,0.001,0,18054.70,0,0,0,2,88,1,49,14,0
+# 3. Same base tax with option 52 set to $0.001. siitax main 3723.92, head 3723.92, law 3725.00.
+3,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,52,0.001,0
+# 4. Wages and interest reach the tie without benefits. No senior credit. siitax main 4452.88, head 4452.88, law 4454.00.
+4,2023,21,1,67,0,0,0,0,99999.995,0,0,0.01,0,0,0,0,0,2,88,1,0,0,0
+# 5. The simulated $1,000.005 secondary-earner deduction leaves $150,000.005. No senior credit. v40 main 0.00, head 0.00, law 0.00.
+5,2023,21,2,67,67,0,0,0,140999.96,10000.05,0,0,0,0,0,0,0,2,69,0.1,70,100000,0
+# 6. Option 17 puts AGI just above $15,000.005. No child credit. sctc main 0.00, head 0.00, law 0.00.
+6,2023,21,2,45,45,1,5,0,499.98,13000,0,0,0,180966.37435722413,0,0,0,2,88,1,17,1,0
+# 7. Option 89 puts AGI at $100,000.005. Exemption $1,600 plus $1,000 for age. v33 main 2600.00, head 2600.00, law 2600.00.
+7,2023,21,1,67,0,0,0,0,49579.945,0,0,0,0,76337.86,42.1125,0,0,2,88,1,89,1,0
+# 8. AGI rounds to the strict $53,057 limit. No EIC. v39 main 0.29, head 0.00, law 0.00.
+8,2022,21,1,35,0,3,7,8,52056.995,0,0,1000,0,0,0,0,0,2,0,0,0,0,9
+# 9. AGI rounds to $53,056.99. Federal table EIC $1. At +$1 the EIC ends (srate 33.48%). v39 main 0.29, head 0.29, law 0.50.
+9,2022,21,1,35,0,3,7,8,52056.9949,0,0,1000,0,0,0,0,0,2,0,0,0,0,9
+# 10. AGI exceeds the 32-bit cent range. No senior credit, only the age exemption. v33 main 1000.00, head 1000.00, law 1000.00.
+10,2023,21,1,67,0,0,0,0,30000000,0,0,0,0,0,0,0,0,2,88,1,0,0,0
+# 15. Negative AGI. One child qualifies for Worksheet 21C. sctc main 1750.00, head 500.00, law 500.00.
+15,2025,21,1,35,0,1,5,0,0,0,-10000,0,0,0,0,0,0,2,0,0,0,0,0

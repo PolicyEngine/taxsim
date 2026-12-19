@@ -5,6 +5,8 @@ c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),aif(1977:last)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -24,7 +26,9 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok,caeicfiler,qss
+      logical in,overlim,eicok,caeicfiler,qss,isexe,agevars,depvars,
+     &        ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       integer sep,hoh                                                           
       common/xcom/x(55)
       common/mrhc/mrh
@@ -555,9 +559,24 @@ c c(176) = total amount of the federal cccr before avail
         if(fagi.gt.40000.and.fagi.le.70000.) chcr = .53*c(176)             
         if(fagi.gt.70000.and.fagi.le.100000.) chcr = .42*c(176)            
       else if(law.ge.2003.and.law.le.2020) then                                                 
-        if(fagi.le.40000.) chcr = .50*c(176)                               
-        if(fagi.gt.40000.and.fagi.le.70000.) chcr = .43*c(176)             
-        if(fagi.gt.70000.and.fagi.le.100000.) chcr = .34*c(176)
+c R&TC 17024.5, 17052.6. January 2005 Code through 2009.
+        fedcare=c(176)
+        cuterr=0d0
+c Select by eligible people even below the expense limit.
+        if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
+           fedcare=c(245)
+           iyr=int(d(101))
+           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &        iyr.ne.2001.and.iyr.ne.2002) fagi=fagi-.001d0
+           cuterr=childtol(d,c,law,.false.,0d0)
+        endif
+        if(fagi.le.40000d0+cuterr) then
+           chcr=.50*fedcare
+        elseif(fagi.le.70000d0+cuterr) then
+           chcr=.43*fedcare
+        elseif(fagi.le.100000d0+cuterr) then
+           chcr=.34*fedcare
+        endif
       else if(law.ge.2021) then 
          ncccr = min(2,numlt(13,d))
          chmax=min(3000.d0*ncccr,6000.d0)

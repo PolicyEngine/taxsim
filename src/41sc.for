@@ -329,7 +329,7 @@ c is allowed for each eligible dependent.
         exemp = 0.d0            
         child6x=0.d0
         if(in(law,2003,2022)) child6x=child6(law)
-        if(law.ge.2018) exemp = xmp(law)*(d(8)+d(210))                    
+        if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
@@ -541,7 +541,7 @@ c a federal law change not adopted by South Carolina
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
       exemp = 0.d0            
-      child6x=child6a(law)*numlt(6,d)
+      child6x=child6a(law)*ndeplt(6,d)
       exemp = xmp(law)*d(8)        
 
 c QBI,addsen,stded does not conform to OBBB.

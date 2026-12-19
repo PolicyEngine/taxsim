@@ -493,7 +493,7 @@ c Skip to here for no tax status
 c Child tax credit
       ctc=0.d0
       if(law.ge.2022) then
-         ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
+         ctc=depage5(d)*tablki(child22(1,1,law),6,taxinc,d)
       endif
       statax=statax-rescr-pcred
 

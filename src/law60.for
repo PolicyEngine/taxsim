@@ -65,7 +65,8 @@ c   Taxable income
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
       if(lawyr.ge.1964) divexc = 2*divexc
-      divall = max(0.d0,div-divexc)
+c Exclude the CLI offset once, before AGI and the credit limits.
+      divall = max(0.d0,div-merge(0.d0,.001d0,ispuf)-divexc)
       ints=d(14)                                                             
       dedint=d(56)+d(57)
       ordinary=0d0
@@ -527,9 +528,13 @@ c             = 4 average tax
 c Form 4726 lines 19-34. Line 20 is cg1 after the Schedule D
 c adjustment. Lines 28 and 32 together are cgtx2 + cgtx3.
 c Line 29 taxes the overlap with earned income at 50 percent.
-            tax29=cgtx1
-            if(eti.gt.cg1) tax29=partax-.5d0*(eti-cg1)
-            tax33=etax-(regtax-tax29)+cgtx2+cgtx3
+            if(cg1.le.ebot) then
+               tax33=acgtax
+            else
+               tax29=cgtx1
+               if(eti.gt.cg1) tax29=partax-.5d0*(eti-cg1)
+               tax33=etax-(regtax-tax29)+cgtx2+cgtx3
+            endif
             altax=min(etax,tax33)
             calt=2
             if(tax33.lt.etax) calt=3
@@ -793,11 +798,7 @@ c Limit by taxable income and tax after the foreign credit.
       if(lawyr.le.1964) then
          divpct = .04d0
          if(lawyr.eq.1964) divpct = .02d0
-c Keep taxsim.for's $0.001 in AGI but out of eligible dividends
-c and, when those are positive, out of the taxable-income limit.
-         divbase = max(0.d0,div-.001d0-divexc)
-         divtin = max(0.d0,taxinc-.001d0)
-         divcr = min(divpct*min(divbase,divtin),
+         divcr = min(divpct*min(divall,max(0.d0,taxinc)),
      &               max(0.d0,taxbc-forgn))
       endif
       credit = chcr+candid+elder+gencr+win+energy+invest+divcr+

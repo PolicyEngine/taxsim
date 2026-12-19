@@ -130,9 +130,12 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
       if(in(law,1988,1991)) then
-c Remove TAXSIM's dividend offset unless option 49 excluded it.
+c Remove TAXSIM's dividend offset unless option 49 or federal
+c law (<=1986, 2001-02) already excluded it.
         fagi=c(2)
-        if(c(4).ne.0d0) fagi=fagi-.001d0
+        iyr=int(d(101))
+        if(c(4).ne.0d0.and.iyr.ge.1987.and.iyr.ne.2001.and.
+     &     iyr.ne.2002) fagi=fagi-.001d0
       else
         fagi = c(2) -.002d0
       endif

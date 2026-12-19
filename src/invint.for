@@ -10,7 +10,8 @@ c interest than the previous uncapped deduction.
       prop=d(79)
 c Option 89 folds business income into otherprop. Option 86
 c replaces Schedule E in law87 and law24.
-      if(extnd(89).gt.0) prop=prop-d(211)-d(212)
+      if(extnd(89).gt.0.and.int(extnd(49)).ne.79)
+     &   prop=prop-d(211)-d(212)
       if(lawyr.ge.1987.and.extnd(86).gt.0) prop=d(142)
       portprop=max(0d0,prop)
       end
@@ -23,8 +24,10 @@ c for interest carried forward under section 163(d)(2).
       implicit none
       integer lawyr
       double precision d(255),divo,fullcg,divs,gain,portprop
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
 c Remove taxsim's dividend offset before testing the limit.
-      divs=max(0d0,d(12)-.001d0)
+      divs=max(0d0,d(12)-merge(0d0,.001d0,ispuf))
       if(lawyr.ge.2003) divs=divo
 c Lines 4d-f. Long-term losses can absorb short-term gains,
 c but a net loss cannot offset interest or dividends.
@@ -40,6 +43,7 @@ c gain. Assume portfolio debt with no grandfathered terms.
       implicit none
       integer lawyr
       double precision d(255),divall,ints,portprop
-      pre87income=max(0d0,ints+max(0d0,divall-.001d0)
+c law60 and law79 already stripped the CLI dividend offset.
+      pre87income=max(0d0,ints+max(0d0,divall)
      &               +max(0d0,d(68))+portprop(d,lawyr)-d(63))
       end

@@ -178,11 +178,12 @@ c self-employed health ins deduction is an addition to federal agi
       addit=d(124)                                                           
       subtra=d(22)                                                           
       iyr=int(d(101))
-c taxsim.for adds .001 even at zero. Remove only the portion
-c included in federal AGI. Through 1986 c(4) is net of IRC 116
-c (including interest in 1981). Option 49 can also remove it.
+c taxsim.for adds .001 even at zero. law79 (<=1986) and law87
+c (2001-02) already remove it federally; strip it here only for
+c 1987-2000 and 2003-04. Option 49 can also remove it.
       agi=c(2)
-      if(law.le.2004) agi=agi-min(.001d0,c(4))
+      if(law.le.2004.and.iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &   agi=agi-min(.001d0,c(4))
       if(law.le.1989) agi=agi-fedtax-xif(law.eq.1985,excli)
       if(law.ge.1990) agi=agi+addit-subtra
 c Form 461-K, lines 1-16, before the 2022 Code update.
@@ -197,7 +198,8 @@ c 1986 ch. 459, 1990 ch. 476). Pre-1987 federal AGI already
 c applies IRC 116; subtract it only when federal law is 1987+.
       divexc=0d0
       if(iyr.ge.1987.and.law.le.1989) then
-         div=c(4)-min(.001d0,c(4))
+         div=c(4)
+         if(iyr.ne.2001.and.iyr.ne.2002) div=div-min(.001d0,c(4))
          divexc=twn(div,0d0,100d0*max(1d0,d(7)))
          agi=agi-divexc
       endif

@@ -353,7 +353,6 @@ c Keep the supplied AGI for older, mismatched federal formulas.
      &           +d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+d(72)
      &           +d(224)-c(17)+c(79)
             nyagi=fagi+(agi-recomp)
-            if(law.eq.2021) nyagi=nyagi+(recomp-c(2))
          endif
       endif
       gains=abs(d(68))+abs(d(70))
@@ -413,7 +412,6 @@ c components when combined wages have already reached AGI.
       if(law.eq.2020) fscale=fscale+
      &    abs(recomp-c(2)-(d(82)-c(78)))
       agiscale=fscale+abs(recomp-agi)
-      if(law.eq.2021) agiscale=agiscale+abs(recomp-c(2))
       nytol=64d0*epsilon(1d0)*agiscale
       agix=max(0d0,fagi)
       medical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)

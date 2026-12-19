@@ -338,7 +338,7 @@ c Taxable Income
      &                exclude,services)
         phaded=caphase(law,mst)
         if(law.ge.2003) then
-          call ca3526(d,c,law,fagi,phaded,xitded,reduce)
+          call ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
         else
           xitded=caitem(d,c)
           if(law.ge.1991.and.fagi.gt.phaded) then
@@ -970,14 +970,23 @@ c Deflate d(211:215), which statax does not scale in projected years.
 
 c Schedule CA (540), Part II. From 2003 the federal default
 c excludes qualified dividends. FTB 3526 still counts them.
-      subroutine ca3526(d,c,law,fagi,phaded,xitded,reduce)
+      subroutine ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c FTB 3526 lines 4a-8, no capital gain election or carryover.
 c Item 63 and item 57 cannot both be stepped from CSV.
-      drop=min(.001d0,max(0d0,c(4)))
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(law.eq.2025.and.lawst.gt.2025)
+     &   flate=xndxa(lawf)/xndxa(2025)
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
+      drop=min(divoff,max(0d0,c(4)))
       portfolio=c(237)+(c(4)-drop)+c(238)
       caint=min(max(0d0,d(57)),max(0d0,portfolio))
       i49=int(extnd(49))
@@ -1069,11 +1078,15 @@ c without deflating.
       if(flate.ne.1d0) q(211:216)=q(211:216)/flate
       call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
       if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
-c The qualifying return in priorrebate already removed the offset.
+c The qualifying return in priorrebate already removed the offset,
+c as do law79 (<=1986) and law87 (2001-02).
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       div=c(4)
-      if(div.ne.0d0) div=div-divadj/flate
+      if(div.ne.0d0) div=div-divoff
       fagi=c(2)
-      if(c(4).ne.0d0) fagi=fagi-divadj/flate
+      if(c(4).ne.0d0) fagi=fagi-divoff
 c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
       if(d(101).eq.2020.and.c(26).eq.0d0) then
@@ -1589,7 +1602,7 @@ c Keep the federal status and filer count unchanged.
       call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
      &                exclude,services)
       phaded=caphase(law,mst)
-      call ca3526(d,c,law,fagi,phaded,xitded,reduce)
+      call ca3526(d,c,law,.001d0,fagi,phaded,xitded,reduce)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
       tol=cabracktol(d,c,scale,stded,xitded,reduce)

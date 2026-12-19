@@ -470,9 +470,16 @@ c extnd(86) : use d(142) instead of schede
 
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
      &             eblnii,ptbus,ptsst)
-      ti = capgn+d(11)+divall+d(14)+d(20)+                             
-     & d(22)+d(23)+d(72)+schede+d17+                       
-     & d(21)+d(24)+d(19)+d(224)+untax+busdis
+c Add the allowed Form 461 loss before combining with other
+c income. A disallowed loss can otherwise absorb fractional
+c dollars that decide the Schedule 8812 phaseout.
+      ti=capgn+d(11)+divall+d(14)+d(20)+d(22)+d(23)+d(72)
+      if(busdis.gt.0d0) then
+         ti=ti+eblf(lawyr,d)
+      else
+         ti=ti+schede+d17
+      endif
+      ti=ti+d(21)+d(24)+d(19)+d(224)+untax
 
 c  Keoughs & ira                                                                
       retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
@@ -570,10 +577,10 @@ c for the Social Security benefits worksheet under section 86.
          xlin13 = .5 *                                                      
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
          xlin14 = min(xlin13, .5*ssa)
-         ssagi = min(.85*ssa, xlin14 + .85*xlin11)
-         agi = agi + ssagi            
-         ti = ti + ssagi                                                        
-         if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1           
+         ssagi = min(.85d0*ssa, xlin14 + .85d0*xlin11)
+         agi = agi + ssagi
+         ti = ti + ssagi
+         if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11) pssa=1
          if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
       endif        
       pssa1=0.                                                                  
@@ -589,6 +596,7 @@ c for the Social Security benefits worksheet under section 86.
       dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab                               
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
+      call phasebase(d,lawyr,phagi,agitol)
 c Enhanced Deduction for Seniors
       if(lawyr.ge.2025) then
           excess=twn(agix-75000*d(7),0d0,100000d0)
@@ -893,11 +901,9 @@ c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
       endif                                                                  
       almrat = almrat*(1+extnd(77)/100)                                         
 c                                                                               
-c  Starting in 1997, tax capital gains for purposes of the minimum tax          
-c  at no more than 20%.  We ignore the 10% rate due to complexity and           
-c  low probability that anyone will benefit from this rate                      
-c                                                                               
-      if(ltg.gt.1) then                                                       
+c Form 6251 Part III applies to any positive net capital gain
+c or qualified dividend.
+      if(ltg.gt.0d0) then
          xl37 = max(0.0d0,d(176)-d(138))+ ltg - d(176) -               
      &       min(d(115)+d(117),ltg - d(176))                        
          xl38 = d(115)                                                       
@@ -949,6 +955,7 @@ c line14 from sch D worksheet
 c Form 6251 Part III, same separate 15% limits as tax01.
             if(lawyr.eq.2024) topbrk=291850d0
             if(lawyr.eq.2025) topbrk=300000d0
+            if(lawyr.ge.2026) topbrk=306850d0*xndx/xndxa(2026)
          elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 
@@ -1114,7 +1121,7 @@ c Form 8812
       x8=x5+x7
       x9=int(d(7)*200000)
       cphase=x9
-      steps=max(0d0,ceil((x3-x9-.001)/1000))
+      steps=phaseunits(phagi,x9,1000d0,agitol)
       x10=steps*1000
       x11=.05*x10
       xb1=0

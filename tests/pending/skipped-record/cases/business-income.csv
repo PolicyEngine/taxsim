@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,pbusinc,pui,idtl
-# Awaiting #239. Income including benefits is at the base and $1,000 over it.
-20,1982,0,0,40,6000,2000,4000,2
-22,1982,0,0,40,11500,500,1000,2

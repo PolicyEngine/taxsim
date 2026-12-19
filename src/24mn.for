@@ -1107,14 +1107,117 @@ c On equal totals prefer the larger deduction, then M1SA.
       enddo
       end
 
+      double precision function mncare(d,c,law,nqual)
+c Schedule M1CD, worksheet for a child born in the tax year.
+c 290.067 subd. 1(c) uses combined earnings for newborns on joint
+c returns from 1994. From 2023 unmarried filers also qualify.
+      implicit none
+      double precision d(255),c(255),limit,seded,earns
+      integer law,nqual,born,ifed
+      limit=3000d0
+      if(law.le.2002.or.law.eq.2013) limit=2400d0
+c Counts by age band cannot establish a birth in the tax year.
+      born=0
+      if(law.ge.2023.or.(law.ge.1994.and.d(2).eq.2))
+     &   born=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+      if(born.gt.0) then
+c M1CD p. 5 lines 2-3 count Form 1040 wages plus net self-employment
+c income (excluding d(21) alimony included in c(37)).
+         ifed=int(d(101))
+         seded=.5d0*c(175)
+         if(ifed.eq.2011.or.ifed.eq.2012) seded=c(214)
+         earns=max(0d0,
+     &      d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-seded)
+c Assume no pretax benefits. Assign reported care to any older
+c qualifying children, for whom the usual earnings limit applies.
+         mncare=min(earns,limit*min(2,born))
+         if(born.lt.nqual) mncare=mncare+c(204)
+      else
+         mncare=c(204)
+      endif
+      mncare=min(mncare,limit*min(2,nqual))
+      end
+
+      integer function mnolder(d)
+c M1DQC steps 5-8: an 18-year-old must be younger than the
+c taxpayer or, on a joint return, either spouse. Use original CSV
+c parent ages so an omitted spouse age imputed to 40 is not known.
+      implicit none
+      double precision d(255),x(55),age,cap
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(ispuf) then
+         age=d(205)
+         if(d(2).eq.2) age=max(age,d(206))
+      else
+         age=x(5)
+         if(d(2).eq.2) age=max(age,x(6))
+      endif
+c Unknown parent ages (both zero) count as eligible, matching mnwfcq
+c and mnwfca; when any parent age is supplied, require child < age.
+      cap=19d0
+      if(age.gt.0d0) cap=min(cap,age)
+      mnolder=count(d(243:252).ge.18d0.and.
+     &              d(243:252).lt.cap)
+      end
+
+      integer function mnwfcq(d,imax)
+c 290.0671 subd. 1a follows IRC 32(c): a qualifying child under
+c imax must be younger than the taxpayer (or either spouse on a
+c joint return) when a parent age is supplied.
+      implicit none
+      double precision d(255),x(55),age,cap
+      integer imax,numlt
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(.not.agevars) then
+         mnwfcq=numlt(imax,d)
+         return
+      endif
+      if(ispuf) then
+         age=d(205)
+         if(d(2).eq.2) age=max(age,d(206))
+      else
+         age=x(5)
+         if(d(2).eq.2) age=max(age,x(6))
+      endif
+      cap=dble(imax)
+      if(age.gt.0d0) cap=min(cap,age)
+      mnwfcq=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
+      end
+
+      logical function mnwfca(d,law)
+c 290.0671 subd. 1(a): with no qualifying child, a filer
+c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
+c s 10). Laws 2023 c 1 ss 5, 27 exclude IRC 32(n) from Minnesota's
+c retroactive conformity for the 2021 working family credit.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      integer law,lo,hi,nold,nyng
+      lo=21
+      if(law.ge.2021) lo=19
+      hi=64
+      nold=int(d(205))
+      nyng=int(d(206))
+c unknown ages count as eligible, as for the federal EIC and the
+c 2023+ credit
+      mnwfca=(nold.ge.lo.and.nold.le.hi).or.
+     &       (nyng.ge.lo.and.nyng.le.hi).or.
+     &       d(205)+d(206).eq.0d0
+      return
+      end
+
       subroutine mntax77(d,c,statax,law)
-      implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      implicit double precision (A-H,O-Z)
+      double precision niit,mncare
       parameter(last=2024,lamn=2024,las=2)
-      integer deps,sep,txp                                                      
-      logical in,is1964
+      integer deps,sep,txp,nqual,mnolder,mnwfcq
+      logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
 
       common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/spec65c/spec65
 c zbrack and exem are the federal functions in misc.for (a common
@@ -1322,12 +1425,12 @@ c maximum working family credit by (law,nkid) (0-3)
 c start of wfc phaseout (law,nkid,mst)
       data wfcspo/
      s  8130.d0, 8260.d0, 8300.d0, 8360.d0, 8530.d0, 8730.d0,
-     s  8900.d0, 8960.d0, 9240.d0,
+     s  8870.d0, 8960.d0, 9240.d0,
      1 21190.d0,21520.d0,21620.d0,21800.d0,22230.d0,22770.d0,
      1 23150.d0,23380.d0, 24110.d0,
-     2 225130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,
+     2 25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,
      2 27450.d0,27720.d0, 28590.d0,
-     3 225130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,
+     3 25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,
      3 27300.0d0, 27750.d0,28030.d0, 28900.d0,
      j 13560.d0, 13780.d0, 13840.d0, 13950.d0, 14230.d0, 14570.d0,
      j 14810.d0, 14960.d0, 15430.d0,
@@ -1347,7 +1450,7 @@ c wfc phasein rate (law,nkid)
 
 c wfc phaseout rate (law,nkid)
       data wfcpor/
-     & 5* 2.10d0,3* 2.00d0,2.00d0,
+     & 5* 2.01d0,3* 2.00d0,2.00d0,
      1 5* 6.02d0,3* 6.00d0,6.00d0,
      2 5*10.82d0,3*10.50d0,10.50d0,
      3 5*10.82d0,3*10.50d0,10.50d0/
@@ -1378,7 +1481,7 @@ c wfc phaseout rate (law,nkid)
       data wf0 /  130.0d0,  132.0d0,  133.d0,  134.d0,  136.d0, 279.d0,         
      & 284.d0,286.d0, 295.d0/                                                           
       data w01 / 6180.0d0, 6280.0d0, 6310.d0, 6360.d0, 6480.d0,7150.d0,         
-     & 7350.d0, 7340.d0, 7570.d0 /                                                       
+     & 7270.d0, 7340.d0, 7570.d0 /                                                       
       data w02 / 8130.0d0, 8260.0d0, 8300.d0, 8360.d0, 8530.d0,8730.d0,         
      & 8870.d0, 8960.d0, 9240.d0/                                                        
       data wj02/13560.0d0,13780.0d0,13840.d0,13950.d0,14230.d0,14570.d0,        
@@ -1386,7 +1489,7 @@ c wfc phaseout rate (law,nkid)
       data wf1 / 1040.0d0, 1057.0d0, 1061.d0, 1070.d0, 1091.d0,1117.d0,         
      & 1136.d0,1147.d0,1183.d0/                                                         
       data w11 /11120.0d0,11300.0d0,11350.d0,11440.d0,11670.d0,11950.d0,        
-     & 12150.d0,12270.d0,12560.d0/                                                       
+     & 12150.d0,12270.d0,12650.d0/                                                       
       data w12 /21190.0d0,21520.0d0,21620.d0,21800.d0,22230.d0,22770.d0,        
      & 23150.d0,23380.d0, 24110.d0/                                                       
       data wj12/26620.0d0,27040.0d0,27160.d0,27390.d0,27930.d0,28610.d0,        
@@ -1394,13 +1497,13 @@ c wfc phaseout rate (law,nkid)
       data wf2 / 2006.0d0, 2038.0d0, 2047.d0, 2064.d0, 2104.d0,2156.d0,         
      & 2191.d0,2213.d0, 2283.d0/                                                         
       data w21 /18240.0d0,18530.0d0,18610.d0,18760.d0,19130.d0,19600.d0,        
-     & 19950.d0,20120.d0,20750.d0/                                                       
+     & 19920.d0,20120.d0,20750.d0/                                                       
       data w22 /25130.0d0,25530.0d0,25640.d0,25850.d0,26360.d0,27000.d0,        
      & 27450.d0,27720.d0, 28590.d0/                                                       
       data wj22/30560.0d0,31050.0d0,31180.d0,31440.d0,32060.d0,32840.d0,        
      & 33380.d0,33720.d0, 34770.d0/                                                       
       data wf3 / 2500.0d0,2541.d0,2566.d0, 2646.d0/                                      
-      data w31 /20000.0d0, 20350.d0,20530.d0, 21170.d0/                                   
+      data w31 /20000.0d0, 20330.d0,20530.d0, 21170.d0/
       data w32 /27300.0d0, 27750.d0,28030.d0, 28900.d0/                                   
       data wj32/33140.0d0, 33690.d0,34030.d0, 35090.d0/                                   
 c standard deductions for 2022 from instructions for line 7 of form M1                                                                                
@@ -1464,7 +1567,10 @@ c                mj,both     mj,one    s          mc
       data cred  /  21.0d0,  40.0d0,  55.0d0,  60.0d0,  66.0d0,                 
      & 67.0d0,  68.0d0, 2* 70.0d0,  73.0d0/                                     
       data plmax /  2*25.0d0,8*50.0d0/                                          
-c shild and dependent care form M1CD line 8
+c M1CD. Keep the historical thresholds for the smooth calculation.
+c The 1987-93 tables use the amounts below (indexing from 1991).
+      dimension cdstep(1987:1993)
+      data cdstep/2*12200d0,2*13350d0,13990d0,14730d0,15180d0/
       data cded/                                                                
      &         4*12000.0d0, 2*15000.0d0, 14000.0d0, 5*10000.0d0,                
      &         5*13351.0d0,   15640.0d0, 16050.0d0,   16500.0d0,                
@@ -1520,9 +1626,18 @@ c indexing covers brackets,standard deduction and general credit.
       if(int(d(2)).eq.6) mst=6
 c Separate returns use the married column with divisor sep.
       nfile = int(filing(mst,1.,2.,3.,2.))
-      sep = 1                                                                   
-      nkid=min(3,int(d(8)))                                                         
-      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      sep = 1
+c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
+c 32(c). Without student or disability data, count ages under 19.
+      if(law.ge.2023) then
+         num18=mnwfcq(d,18)
+         numo=mnolder(d)
+         numkid=num18+numo
+      else
+         numkid=mnwfcq(d,19)
+      endif
+      nkid=min(3,numkid)
+      if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = int(d(7))                                                        
 c  AGI                                                                          
       agi = c(2)-d(22)
@@ -2151,87 +2266,98 @@ c 1991 credit for working family - refundable
       else if(((law.ge.1998.and.law.le.2018).and.c(59).ge.5).              
      & or.law.ge.2019) then                                                     
 
-c Eligibility for the federal EIC causes the eligibility for                    
-c the Minnesota Working Family Credit                                           
-c 2019+ WFC does not depend of EIC eligiblity                                   
-        base(1) = c(37)                                                    
-        base(2) = c(2)                                                     
+c Eligibility for the federal EIC causes the eligibility for
+c the Minnesota Working Family Credit
+c 2019+ WFC does not depend of EIC eligiblity
+        divadj=0d0
+        if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+        base(1) = c(37)
+        base(2) = c(2)-divadj
 c 1998-2001: the credit phases out on modified AGI, in the meaning of
 c IRC 32(c) (290.0671 subd. 1a; Laws 1998 c 389 art 6 s 8); from 2002
 c subd. 1a uses AGI (Laws 1Sp2001 c 5 art 10 s 8)
         if(in(law,1998,2001)) base(2) = eicmagi(d,law)
-c 2020 Cares                                                                    
-        if(law.eq.2020) base(2) = base(2) +d(82) - c(78)                
+c 2020 Cares
+        if(law.eq.2020) base(2) = base(2) +d(82) - c(78)
         if(in(law,2019,last)) then
-c 2019+                
+c 2019+
 c starting 2023 no kids valid only for ages 19-64.
-          law2022=min(law,2022)                                                         
-          wmax = max(base(1),base(2))  
+          law2022=min(law,2022)
+          wmax = max(base(1),base(2))
           is1964=.true.
-          if(law.ge.2023) then 
+          if(law.ge.2023) then
              if(d(9).ge.d(7)) is1964=.false.
-             if(d(205)+d(206).gt.0) then 
+             if(d(205)+d(206).gt.0) then
                 if(d(7).eq.1.and.d(205).lt.18) is1964=.false.
-                if(d(7).eq.2.) then 
+                if(d(7).eq.2.) then
                    if(d(205).lt.18.and.d(206).lt.18)is1964=.false.
                 endif
              endif
-          endif   
-          if(nkid.eq.0.and.is1964) then                                                 
-            work = wf0(law2022)
-            if(base(1).le.w01(law2022)) work = .039*base(1)                         
-            if(mst.eq.2) wbase = wj02(law2022)                                      
-            if(mst.ne.2) wbase = w02(law2022) 
-            work = max(0.0d0,work - .02*max(0.0d0,wmax-wbase))                  
+          endif
+          if(nkid.eq.0.and.is1964) then
+            wcap = wf0(law2022)
+            work = wcap
+            if(base(1).le.w01(law2022)) work = .039d0*base(1)
+            if(mst.eq.2) wbase = wj02(law2022)
+            if(mst.ne.2) wbase = w02(law2022)
+            work = min(work,
+     &         max(0.0d0,wcap - .02d0*max(0.0d0,wmax-wbase)))
 c           determine age eligiblity for MN WFC filers with no kids
-            nold = int(d(205))
-            noldelig = 0
-            if(nold.ge.19.and.nold.le.64) noldelig = 1
-            nyng = int(d(206))
-            nyngelig = 0
-            if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-            if(noldelig.eq.0.and.nyngelig.eq.0) work = 0.d0
-         else if(nkid.eq.1) then                                               
-            work = wf1(law2022)                                                     
-            if(base(1).le.w11(law2022)) work = .0935*base(1)                        
-            if(mst.eq.2) wbase = wj12(law2022)                                      
-            if(mst.ne.2) wbase = w12(law2022)                                       
-            work = max(0.0d0,work - .06*max(0.0d0,wmax-wbase))                  
-          else if(nkid.eq.2) then                                               
-            work = wf2(law2022)                                                     
-            if(base(1).le.w21(law2022)) work = .11*base(1)
-            if(mst.eq.2) wbase = wj22(law2022)                                      
-            if(mst.ne.2) wbase = w22(law2022)                                       
-            work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))
-          else if(nkid.gt.2) then                                               
-            work = wf3(law2022)                                                     
-            if(base(1).le.w31(law2022)) work = .125*base(1)                         
-            if(mst.eq.2) wbase = wj32(law2022)                                      
-            if(mst.ne.2) wbase = w32(law2022)                                       
-            work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))
-          endif                                                                 
-        else if(law.ge.2014.and.law.le.2018) then                               
-c 2014-2018 The Minnesota Working Family Credit calculation was simplified      
-          wmax = max(base(1),base(2))                                           
-          if(nkid.lt.1) then                                                    
-            work = wf0(law)                                                     
-            if(base(1).le.w01(law)) work = .021*base(1)                         
-            if(mst.eq.2) wbase = wj02(law)                                      
-            if(mst.ne.2) wbase = w02(law)                                       
-            work = max(0.0d0,work - .0201*max(0.0d0,wmax-wbase))                
-          else if(nkid.eq.1) then                                               
-            work = wf1(law)                                                     
-            if(base(1).le.w11(law)) work = .0935*base(1)                        
-            if(mst.eq.2) wbase = wj12(law)                                      
-            if(mst.ne.2) wbase = w12(law)                                       
-            work = max(0.0d0,work - .0602*max(0.0d0,wmax-wbase))                
-          else if(nkid.gt.1) then                                               
-            work = wf2(law)                                                     
-            if(base(1).le.w21(law)) work = .11*base(1)                          
-            if(mst.eq.2) wbase = wj22(law)                                      
-            if(mst.ne.2) wbase = w12(law)                                       
-            work = max(0.0d0,work - .1082*max(0.0d0,wmax-wbase))                
-          endif                                                                 
+            if(.not.mnwfca(d,law)) work = 0.d0
+         else if(nkid.eq.1) then
+c M1WFC: apply 9.35 percent to the first $12,650 in 2022.
+c Keep cents at the ceiling as on the rising part of the schedule.
+            wcap=.0935d0*w11(law2022)
+            work=.0935d0*min(base(1),w11(law2022))
+            if(mst.eq.2) wbase = wj12(law2022)
+            if(mst.ne.2) wbase = w12(law2022)
+            work = min(work,
+     &         max(0.0d0,wcap - .06d0*max(0.0d0,wmax-wbase)))
+          else if(nkid.eq.2) then
+            wcap = wf2(law2022)
+            work = wcap
+            if(base(1).le.w21(law2022)) work = .11d0*base(1)
+            if(mst.eq.2) wbase = wj22(law2022)
+            if(mst.ne.2) wbase = w22(law2022)
+            work = min(work,
+     &         max(0.0d0,wcap - .105d0*max(0.0d0,wmax-wbase)))
+          else if(nkid.gt.2) then
+            wcap = wf3(law2022)
+            work = wcap
+            if(base(1).le.w31(law2022)) work = .125d0*base(1)
+            if(mst.eq.2) wbase = wj32(law2022)
+            if(mst.ne.2) wbase = w32(law2022)
+            work = min(work,
+     &         max(0.0d0,wcap - .105d0*max(0.0d0,wmax-wbase)))
+          endif
+        else if(law.ge.2014.and.law.le.2018) then
+c 2014-2018 The Minnesota Working Family Credit calculation was simplified
+          wmax = max(base(1),base(2))
+          if(nkid.lt.1) then
+            wcap = wf0(law)
+            work = wcap
+            if(base(1).le.w01(law)) work = .021d0*base(1)
+            if(mst.eq.2) wbase = wj02(law)
+            if(mst.ne.2) wbase = w02(law)
+            work = min(work,
+     &         max(0.0d0,wcap - .0201d0*max(0.0d0,wmax-wbase)))
+          else if(nkid.eq.1) then
+            wcap = wf1(law)
+            work = wcap
+            if(base(1).le.w11(law)) work = .0935d0*base(1)
+            if(mst.eq.2) wbase = wj12(law)
+            if(mst.ne.2) wbase = w12(law)
+            work = min(work,
+     &         max(0.0d0,wcap - .0602d0*max(0.0d0,wmax-wbase)))
+          else if(nkid.gt.1) then
+            wcap = wf2(law)
+            work = wcap
+            if(base(1).le.w21(law)) work = .11d0*base(1)
+            if(mst.eq.2) wbase = wj22(law)
+            if(mst.ne.2) wbase = w22(law)
+            work = min(work,
+     &         max(0.0d0,wcap - .1082d0*max(0.0d0,wmax-wbase)))
+          endif
         else if(law.ge.1998.and.law.le.2013) then
 c Taxpayer with no children                                                     
          if(nkid.lt.1) then                                                     
@@ -2257,8 +2383,8 @@ c Taxpayer with no children
              work = min(workcr(1),workcr(2))                                    
           endif
          endif                                                                  
-c Taxpayer with one child                                                       
-         if(nkid.gt.0.and.d(8).lt.2) then                                    
+c Taxpayer with one child
+         if(nkid.eq.1) then
           wfc11 = wfc1(law,4)                                                   
           if(mst.eq.2) then                                                     
            if((law.ge.2002.and.law.le.2011).or.law.eq.2013)                     
@@ -2316,27 +2442,23 @@ c Taxpayer with two or more children
       earncr = work
        if(in(law,2019,2021)) then
           wfcrate=wfcr(law,nkid)/100.d0
-          wfcporate=wfcpor(law,nkid)/100.d0 
+          wfcporate=wfcpor(law,nkid)/100.d0
           wfcbfpo=min(c(37)*wfcrate,wfcmax(law,nkid))
           wfcbfpo=max(wfcbfpo,0d0)
-          exc=max(c(2),c(37))
+          exc=max(c(2)-divadj,c(37))
 c A dependent's return has d(7)=0; it gets no credit (d(105)
 c below), but the index must stay in range
           id7=max(1,int(d(7)))
           exc=max(0.d0,exc-wfcspo(law,nkid,id7))
-          earncr=max(0.d0,wfcbfpo-wfcporate*exc)
+c M1WFC line 5 takes the lesser of the phase-in and phase-out amounts.
+          earncr=min(wfcbfpo,
+     &       max(0.d0,wfcmax(law,nkid)-wfcporate*exc))
 
 c determine age eligiblity for MN WFC filers with no kids
-          if(nkid.eq.0) then 
-             nold = int(d(205))
-             noldelig = 0
-             if(nold.ge.19.and.nold.le.64) noldelig = 1
-             nyng = int(d(206))
-             nyngelig = 0
-             if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-             if(noldelig.eq.0.and.nyngelig.eq.0) earncr = 0.d0
+          if(nkid.eq.0) then
+             if(.not.mnwfca(d,law)) earncr = 0.d0
           endif
-c 2023+: with no dependent, a filer must be aged 19-64 (Schedule
+c 2023+: with no qualifying child, a filer must be aged 19-64 (Schedule
 c M1CWFC); unknown ages count as eligible, as for the federal EIC
        elseif(law.ge.2023.and.(nkid.ge.1.or.in(int(d(205)),19,64)
      &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
@@ -2345,20 +2467,10 @@ c line2
           earned=min(eica(law),c(37))
 c line4
           earncr1=.04*earned
-c line5
-          numkid=int(d(8)-d(209))
-c qualifying older student would have to be in school, we don't have that
-          numo=0
-          do i=43,52
-c Qualifying older child (M1DQC): age 18, or a student under 24.
-c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts (an age of 18.5 is past eicage there too)
-             if(x(i).eq.18d0) numo=numo+1
-          enddo
-c line6
+c lines 5-6
           earncr2=earncr1+wfcnumo(min(numo,3))
 c line8
-          ctc=1750d0*numlt(18,d)
+          ctc=1750d0*num18
 c line9
           a9=earncr2+ctc
 c line10
@@ -2371,7 +2483,7 @@ c line12
 c line13
           wfcpor23=.12d0
 c 9% when there are older children but no line 8 child under 18
-          if(numo.gt.0.and.numlt(18,d).eq.0) wfcpor23=.09d0
+          if(numo.gt.0.and.num18.eq.0) wfcpor23=.09d0
 c line14
           wfcpo=wfcpor23*excess
 c line15
@@ -2384,79 +2496,103 @@ c line15
        endif
 c M1WFC / M1CWFC follow 26 U.S.C. 32(d): TAXSIM assumes separate
 c filers did not live apart, so they cannot claim this credit.
-      if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
-      if(law.ge.1996) then 
-        if(c(179).gt.dy(law)) earncr=0d0
+      if(d(105).gt.0.d0.or.sep.eq.2.or.d(3).eq.2) earncr = 0.d0
+      if(law.ge.1996) then
+         disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+         if(anint(disqy*100d0).gt.dy(law)*100d0) earncr=0d0
       endif
 
-c child care credit: refundable                                                 
-      chcr=0.                                                                   
-      deps=int(min(d(8),2.0d0))                                              
-c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
-c assumed not to live apart) gets no credit.
-      if(deps.gt.0.0d0.and.sep.eq.1) then
-         cdcy=hy
-         if(law.gt.2017) cdcy=c(2)
-         if(cdcy.lt.cymax(law,deps)) then
-            cost=0.                                                                
-            if(law.le.1980) then                                                    
-               cost=c(204)/2.                                                         
-            else if(law.eq.1981) then                                               
-               cost=c(204)                                                     
-            else if(law.eq.1982.or.law.eq.1983) then                                
-               cost=.2*c(204)                                                  
-            else if((law.ge.1984.and.law.le.2012).or.law.ge.2014)then            
-               cost=c(204)                                                      
-            else if(law.eq.2013) then                                               
-c Schedule M1CD 2013                                                            
-c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-c For Minnesota,  $2,400 for 1 and $4,800 for 2+. The credit is not more than 30
-               ncccr = min(2,numlt(13,d))
-               child = min(d(64),2400.0d0*ncccr,c(205))                                  
-               if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
-               chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
-               cost = chr*child                                                     
-            endif             
-            if(law.ge.2017) then                                                    
-               over = max(0.d0,c(2) - cded(law))                               
-            else                                                                    
-               over=max(0.0d0,hy-cded(law))  
+c 290.067 follows federal eligibility (IRC 44A, then 21).
+c Separate calculations on one MN form through 1984 still required
+c federal eligibility. TAXSIM assumes spouses did not live apart.
+      chcr=0d0
+      nqual=nfedcare(d)
+      deps=min(2,nqual)
+      if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
+c Discard the .001 dividend added by taxsim before testing brackets.
+         divadj=0d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+         fagi=anint((c(2)-divadj)*100d0)/100d0
+         cdcy=anint((hy-divadj)*100d0)/100d0
+         stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
+c The original 1984-86 table and the 2017+ phaseout use AGI.
+         if(law.ge.2017.or.stepped) cdcy=fagi
+         if(stepped.and.law.ge.1987) then
+c M1CD lines 1-6: household income includes untaxed benefits,
+c deductible retirement contributions and allowed passive losses.
+c Treat transfers as countable aid and otherprop as passive income.
+c Use active d(79) so MTR perturbations on otherprop update losses.
+            cdcy=c(2)-divadj
+            if(law.le.1990) cdcy=max(0d0,cdcy)
+            cdcy=cdcy+max(0d0,d(91)-c(79))+c(12)+c(14)+d(41)
+     &           +max(0d0,d(82)-c(78))
+            if(extnd(86).eq.0) then
+               ploss=d(79)
+               if(extnd(89).gt.0d0) ploss=ploss-d(211)-d(212)
+               cdcy=cdcy+max(0d0,-ploss)
+            endif
+         endif
+c M1CD p. 4 rounds household income to whole dollars for the table.
+         if(stepped) cdcy=max(0d0,anint(cdcy))
+c The stepped maximum falls to zero after the last inclusive band.
+         if(stepped.or.cdcy.lt.cymax(law,deps)) then
+            over=max(0d0,cdcy-cded(law))
+            if(stepped.and.in(law,1987,1993))
+     &         over=max(0d0,cdcy-cdstep(law))
+            if(law.le.1983) then
+               cost=c(204)
+               if(law.le.1980) cost=cost/2
+               if(law.ge.1982) cost=.2*cost
                cost=min(cost,cmax(law,deps))
-            endif
-            if(law.le.1982) then
-               chcr=max(0.0d0,cost-(.05*over))  
-            else if(law.ge.1983.and.law.le.2016) then                               
-               chcr=max(0.0d0,cost-(.052*deps*over))
-            else if(law.ge.2017.and.law.le.2020) then
-               alo=c(73)*c(204)                                               
-               if(over.le.50000.d0) then                                             
-                 chcr = alo
-               else 
-                 chcr=min(alo,max(0.d0,cmax(law,deps)-(.05*over)))
-               endif
-            elseif(law.ge.2021) then
-               ncccr = min(2,numlt(13,d))
-               cost = min(d(64), ncccr*3000.d0)
-               if(int(d(2)).eq.2) then
-                  exps = min(cost, c(205), c(206))
+               if(law.le.1982) then
+                  chcr=max(0d0,cost-.05*over)
                else
-                  exps = min(cost, c(205))
+                  chcr=max(0d0,cost-.052*deps*over)
                endif
-               fagi = c(2)
-               if(fagi.gt.15000.d0) then
-                  steps = ceil((fagi - 15000.d0) / 2000.d0)
+            else
+c Form 2441 before the tax limit, with Minnesota deemed expenses.
+               child=mncare(d,c,law,nqual)
+c Laws 2014 c 150 art 1 s 17 freezes IRC 21 at June 1, 2001
+c for 2013. M1CD uses whole percentage points on $2,400/person.
+               if(law.eq.2013.or.(stepped.and.law.le.2002)) then
+                  steps=ceil(max(0d0,fagi-10000d0)/2000d0)
+                  cost=child*max(.20d0,.30d0-.01d0*steps)
+               elseif(law.le.1986) then
+                  cost=c(53)
+               elseif(law.ge.2021.or.int(extnd(88)).eq.1) then
+c Minnesota excludes the 2021 ARPA expansion (2023 c 1 s 25).
+                  steps=ceil(max(0d0,fagi-15000d0)/2000d0)
+                  cost=child*max(.20d0,.35d0-.01d0*steps)
                else
-                  steps = 0.d0
+                  cost=c(73)*child
                endif
-               frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
-               chcr = frac * exps
-               if(fagi.gt.cded(law)) then
-                  chcrh=max(0d0,600d0*ncccr-.05*over)
-                  chcr=min(chcr,chcrh)
+c 290.067 subd. 2 through 2016 reduces the maximum, not expenses.
+c From 2017 subd. 1(h) limits the credit only above the threshold.
+               chcr=cost
+               if(law.le.2016) then
+                  if(.not.stepped) then
+                     red=.052d0*over
+                  elseif(law.le.1986) then
+c 1984 c 514 art 2 s 16: $660 from $10,001 through $11,000.
+                     red=0d0
+                     if(over.gt.0d0) red=60d0+
+     &                  10d0*ceil(max(0d0,over-1000d0)/200d0)
+                  elseif(law.le.1988) then
+c 1987 c 268 art 1 s 36
+                     red=12d0*ceil(over/200d0)
+                  else
+c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
+                     red=18d0*ceil(over/350d0)
+                  endif
+                  cap=cmax(law,deps)-red*deps
+                  chcr=min(cost,max(0d0,cap))
+               elseif(over.gt.0d0) then
+                  cap=cmax(law,deps)-.05d0*over
+                  chcr=min(cost,max(0d0,cap))
                endif
             endif
-         endif                                                                    
-      endif               
+         endif
+      endif
 
 c pcred calculation removed per mrh pointing out it isn't on M1 form.                                                            
 c      call mncred(d,c,law)                                              
@@ -2579,12 +2715,12 @@ c 165,205 in 2025)
       stop
       end   
 
-      subroutine mntax24(d,c,statax,law)                                  
-      implicit double precision (A-H,O-Z)                                       
-      double precision niit
+      subroutine mntax24(d,c,statax,law)
+      implicit double precision (A-H,O-Z)
+      double precision niit,mncare
       parameter(last=2025,las=1)
-      integer deps,sep,txp                                                      
-      logical in,is1964
+      integer deps,sep,txp,nqual,mnolder,mnwfcq
+      logical in,mnwfca,isexe,agevars,depvars,ispuf
 
       dimension exdepmaxa(3,2022:last)
 c joint,hoh,single
@@ -2597,6 +2733,7 @@ c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
                                            
 
       common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
       common/spec65c/spec65
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,energy,ctc,gcred,amt,fedtax,
@@ -2617,8 +2754,7 @@ c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
       namelist/homnml/step1,step2,step3,aifhom,step4,step5
      & ,step6,step7,step8,homcr,pcred
       namelist/nml24/ agi,deduc,exemp,ssbenadj,taxinc
-      namelist/mnchcr24/chcr,deps,cdcy,cost,ncccr,child,
-     & chr,over,steps,frac,chcrh
+      namelist/mnchcr24/chcr,deps,cdcy,child,over,steps,frac,chcrh
 c  start of earn arrays
       dimension eam(2024:last)                                                         
       data eam/              
@@ -2639,7 +2775,7 @@ c Schedule M1MT, Alternative Minimum Tax
 
       dimension wfcnumo(0:3,2024:last),thrcw(2,2024:last)                                                           
       dimension cded(2024:last)                
-      dimension stnd(2024:last,5),base(2),workcr(2)                             
+      dimension stnd(2024:last,5)
       dimension cmax(1977:last,2), seless(1977:last)         
       dimension pnsion (1977:1986,2),semax(2024:last)                           
 c cymax max hy for Child and Dependent Care credit Form M1CD                    
@@ -2685,14 +2821,6 @@ c M1MT line 21 married filing separately (DOR inflation-adjusted
 c amounts, 290.091 subd 3): 46,360 (2024), 47,660 (2025)
       dimension exclms(2024:last)
       data exclms/46360d0,47660d0/
-      dimension wfcpor(2014:2022,0:3)
-      
-c wfc phaseout rate (law,nkid)
-      data wfcpor/
-     & 5* 2.10d0,3* 2.00d0,2.00d0,
-     1 5* 6.02d0,3* 6.00d0,6.00d0,
-     2 5*10.82d0,3*10.50d0,10.50d0,
-     3 5*10.82d0,3*10.50d0,10.50d0/
 
 c standard deductions for 2022 from instructions for line 7 of form M1                                                                                
       data stnd/
@@ -2803,9 +2931,14 @@ c child and dependent care form M1CD line 8
 c married filing separately keeps mst=6 (sep=2), not the joint return
       if(int(d(2)).eq.6) mst=6
       nfile = int(filing(int(d(2)),1.,2.,3.,1.))
-      sep = 1                                                                   
-      nkid=min(3,int(d(8)))                                                         
-      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      sep = 1
+c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
+c 32(c). Without student or disability data, count ages under 19.
+      num18=mnwfcq(d,18)
+      numo=mnolder(d)
+      numkid=num18+numo
+      nkid=min(3,numkid)
+      if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = int(d(7))                                                        
 c  AGI                                                                          
       call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
@@ -3032,80 +3165,19 @@ c credit for elderly and disabled
       eldcr=0.                                                                  
       credit=polcr                                     
 
-      credit = credit + crmar                
-c 1991 credit for working family - refundable                                   
-      earncr = 0.
-      work=0.                                                               
-
-c Eligibility for the federal EIC causes the eligibility for                    
-c the Minnesota Working Family Credit                                           
-c 2019+ WFC does not depend of EIC eligiblity                                   
-      base(1) = c(37)                                                    
-      base(2) = c(2)                                                     
-c 2020 Cares                                                                    
-c starting 2023 no kids valid only for ages 19-64.
-      law2022=min(law,2022)                                                         
-      wmax = max(base(1),base(2))  
-      if(in(int(d(205)),19,64).or.in(int(d(206)),19,64).or.
-     &   d(205)+d(206).eq.0d0) then
-         is1964=.true.
-      else
-         is1964=.false.
-      endif
-      if(nkid.eq.0.and.is1964) then                                                 
-         work = 295
-         if(base(1).le.1879) work = .039*base(1)                         
-         if(mst.eq.2) wbase = 15430                                      
-         if(mst.ne.2) wbase = 9240 
-         work = max(0.0d0,work - .02*max(0.0d0,wmax-wbase))                  
-c        determine age eligiblity for MN WFC filers with no kids
-         nold = int(d(205))
-         noldelig = 0
-         if(nold.ge.19.and.nold.le.64) noldelig = 1
-         nyng = int(d(206))
-         nyngelig = 0
-         if(nyng.ge.19.and.nyng.le.64) nyngelig = 1
-         if(noldelig.eq.0.and.nyngelig.eq.0) work = 0.d0
-      else if(nkid.eq.1) then                                               
-         work = 1183                                                     
-         if(base(1).le.12560) work = .0935*base(1)                        
-         if(mst.eq.2) wbase = 30290                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .06*max(0.0d0,wmax-wbase))                  
-      else if(nkid.eq.2) then                                               
-         work = 2283                                                     
-         if(base(1).le.20750) work = .11*base(1)                          
-         if(mst.eq.2) wbase = 34770                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))                 
-      else if(nkid.gt.2) then                                               
-         work = 2646                                                     
-         if(base(1).le.21170) work = .125*base(1)                         
-         if(mst.eq.2) wbase = 34770                                      
-         if(mst.ne.2) wbase = 24110                                       
-         work = max(0.0d0,work - .105*max(0.0d0,wmax-wbase))
-      endif                                                                 
-      earncr = work                                                             
-      if(law.le.2022.or.is1964.or.nkid.ge.1) then
+      credit = credit + crmar
+c Schedule M1CWFC: with no qualifying child, either filer must
+c be 19-64. Unknown ages count as eligible as for federal EIC.
+      earncr=0d0
+      if(nkid.ge.1.or.mnwfca(d,law)) then
 c line numbers from Form m1cwfc for 2024
 c line2
           earned=min(eica(law),c(37))
 c line4
           earncr1=.04*earned
-c line5
-          numkid=int(d(8)-d(209))
-c qualifying older student would have to be in school, we don't have that
-          numo=0
-          do i=43,52
-c Qualifying older child (M1DQC): age 18, or a student under 24.
-c TAXSIM has no student input, so as for the federal EIC (eicage 18)
-c only age 18 counts (an age of 18.5 is past eicage there too)
-             if(x(i).eq.18d0) numo=numo+1
-          enddo
-c line6
+c lines 5-6
           earncr2=earncr1+wfcnumo(min(numo,3),law)
 c line8
-          num18=numlt(18,d)
           ctc=1750d0*num18
 c line9
           a9=earncr2+ctc
@@ -3127,8 +3199,8 @@ c Line 15 is one credit, reported whole in earncr (v39) as in 2023;
 c the line 14 phase-out is not a credit, so sctc stays 0
           ctc=0d0
           if(a10.lt.thres) earncr=a9
-       if(d(100).eq.6724524) then 
-c      if(extnd(30).eq.124) then 
+       if(d(100).eq.6724524) then
+c      if(extnd(30).eq.124) then
           write(8,*)'u2',int(earned)
           write(8,*)'u4',int(earncr1)
           write(8,*)'u5',numkid
@@ -3145,48 +3217,28 @@ c      if(extnd(30).eq.124) then
      & int(a9),int(wfcpo)
       endif
       endif
-      if(d(105).gt.0.d0) earncr = 0.d0 
-      disqy=d(12)+d(14)+d(68)+d(70)                                        
-      if(disqy.gt.dy(law)) earncr=0
+c 290.0671 and IRC 32(d): spouses filing separately are assumed
+c to have lived together.
+      if(d(105).gt.0.d0.or.sep.eq.2.or.d(3).eq.2) earncr = 0.d0
+      disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+      if(anint(disqy*100d0).gt.dy(law)*100d0) earncr=0d0
 *********************************************************************************
-c child care credit: refundable                                                 
-      chcr=0.                                                                   
-      deps=int(min(d(8),2.0d0))                                              
-c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
-c assumed not to live apart) gets no credit.
-      if(deps.gt.0.0d0.and.sep.eq.1) then
-         cdcy=c(2)
-         ncccr = min(2,numlt(13,d))
-         cost=0.
-         if(cdcy.lt.cymax(deps,law)) then
-c Federally, expenses $3,000 for 1 and $6,000 for 2+. The maximum percentage of 
-             child = min(d(64),3000.0d0*ncccr,c(205))                                  
-             if(mst.eq.2)child=max(0d0,min(child,c(205),c(206)))                       
-             chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))               
-             cost = chr*child
-         else
-             child=0
-         endif             
-         over = max(0.d0,c(2) - cded(law))                               
-         if(int(d(2)).eq.2) then
-            exps = min(child, c(205), c(206))
-         else
-            exps = min(child, c(205))
-         endif
-         fagi = c(2)
-         
-         if(fagi.gt.15000.d0) then
-            steps = ceil((fagi - 15000.d0) / 2000.d0)
-         else
-            steps = 0.d0
-         endif
-         frac = max(0.20d0, 0.35d0 - 0.01d0 * steps)
-         chcr = frac * exps
-         if(fagi.gt.cded(law)) then
-            chcrh=max(0d0,600d0*ncccr-.05*over)
-            chcr=min(chcr,chcrh)
-         endif
-      endif                                                                     
+c 290.067 and IRC 21(e): d(3) retains separate filing status.
+      divadj=0d0
+      if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+      nqual=nfedcare(d)
+      deps=min(2,nqual)
+      cdcy=anint((c(2)-divadj)*100d0)/100d0
+      child=0d0
+      if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
+         if(cdcy.lt.cymax(deps,law)) child=mncare(d,c,law,nqual)
+      endif
+      steps=ceil(max(0d0,cdcy-15000d0)/2000d0)
+      frac=max(.20d0,.35d0-.01d0*steps)
+      chcr=frac*child
+      over=max(0d0,cdcy-cded(law))
+      chcrh=max(0d0,600d0*deps-.05d0*over)
+      if(over.gt.0d0) chcr=min(chcr,chcrh)
 
 c Homestead Credit Refund Table
  

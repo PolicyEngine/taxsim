@@ -6,6 +6,10 @@ c adjustment retire just extended as is.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/xcom/x(55)
+      double precision gross(255)
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
@@ -148,8 +152,15 @@ c (108% of 15,650, KRS 141.066(2)(c)2)
      &           19952.0d0, 0.d0,20434.0d0, 0.d0, 20917.0d0, 0.d0,              
      &           21400.0d0, 0.d0,    1.e20, .0d0/                               
       excli=.15*twn(d(14)-d(57),0.0d0,450*d(7))                        
-      fedtax=max(0.0d0,c(1)-c(175)-                                   
-     & max(0.0d0,c(70)-c(28)))                                        
+c KRS 141.010(10)(f)-(g). Only prior years' federal payments
+c and refunds count in 1990. Neither is an input. Report zero
+c for the federal deduction in the verbose calculation too.
+      if(law.eq.1990) then
+         fedtax=0d0
+      else
+         fedtax=max(0.0d0,c(1)-c(175)-
+     &      max(0.0d0,c(70)-c(28)))
+      endif
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -166,9 +177,14 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
-      if(law.eq.1990) subtra=subtra+c(1)                                   
-      if(law.le.1989) agi=c(2)-fedtax-xif(law.eq.1985,excli)
-      if(law.ge.1990) agi=c(2)+addit-subtra
+      iyr=int(d(101))
+c taxsim.for adds .001 even at zero. Remove only the portion
+c included in federal AGI. Through 1986 c(4) is net of IRC 116
+c (including interest in 1981). Option 49 can also remove it.
+      agi=c(2)
+      if(law.le.2004) agi=agi-min(.001d0,c(4))
+      if(law.le.1989) agi=agi-fedtax-xif(law.eq.1985,excli)
+      if(law.ge.1990) agi=agi+addit-subtra
 c Form 461-K, lines 1-16, before the 2022 Code update.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2009 KY has not adopted federal $2400 for unemployment                        
@@ -176,10 +192,15 @@ c 2009 KY has not adopted federal $2400 for unemployment
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984) agi=agi-c(79)
-c fed also has $100 dividend exclusion before 1986;                             
-c ky keeps after 86 through 1989                                                
-      if(law.ge.1987.and.law.le.1989) agi=agi-divexc(d,c,law)           
-      if(law.le.1997) agi=agi-twn(d(12),0.0d0,100.*d(7))                  
+c KRS 141.010(3) kept the 1985 Code until 1990 (Ky. Acts
+c 1986 ch. 459, 1990 ch. 476). Pre-1987 federal AGI already
+c applies IRC 116; subtract it only when federal law is 1987+.
+      divexc=0d0
+      if(iyr.ge.1987.and.law.le.1989) then
+         div=c(4)-min(.001d0,c(4))
+         divexc=twn(div,0d0,100d0*max(1d0,d(7)))
+         agi=agi-divexc
+      endif
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)
@@ -194,8 +215,10 @@ c Retirement income exclusion
       endif
       agi = agi-retexc
 c 1987-1989 KY gives a 60% exclusion for long term capital gains                
+      cgexc=0d0
       if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
-        agi = agi - .6*max(0.0d0,min(d(70),d(70)+d(60)))               
+        cgexc=.6*max(0.0d0,min(d(70),d(70)+d(60)))
+        agi=agi-cgexc
       endif                  
 c Deductions                                                                    
       stded = ded(law)
@@ -208,8 +231,12 @@ c      if(int(d(2)).eq.2) stded=2*stded
 c Itemized Deduction                                                            
       if(law.le.2017) then                                                      
         xitded=max(0.d0,c(30)-d(50))                                    
-        if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                  
-          reduce = min(.8*xitded,.03*(agi-phas92))                              
+        if(law.ge.1991.and.agi.gt.phas92) then
+          if(law.le.2004) then
+             reduce=min(.8d0*xitded,.03d0*(agi-phas92))
+          else
+             reduce=min(.8*xitded,.03*(agi-phas92))
+          endif
           if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3                   
           if(law.ge.2008.and.law.le.2009) reduce = reduce/3                     
           if(law.eq.2010.and.law.le.2012) reduce = 0.d0                         
@@ -218,7 +245,7 @@ c Itemized Deduction
         if(law.le.1989)then                                                     
           child=0                                                               
           ytest=agi+fedtax                                                      
-          if(ytest.le.44600.) then                                              
+          if(ytest.le.44600d0) then
             if(d(8).gt.0..and.d(8).lt.2.) then                            
               child=min(2400.0d0,c(53))                                    
             else if(d(8).gt.1.and.d(8).lt.3.) then                        
@@ -226,7 +253,8 @@ c Itemized Deduction
             else if(d(8).gt.2.) then                                         
               child=min(4800.0d0,c(53))                                    
             endif                                                               
-            if(ytest.ge.35000.)child=max(0.0d0,child-((ytest-35000)/2.))        
+            if(ytest.gt.35000d0)
+     &         child=max(0d0,child-(ytest-35000d0)/2d0)
           endif                                                                 
           xitded=xitded+child                                                   
         endif                                                                   
@@ -256,6 +284,102 @@ c Taxable Income
            taxcmb = stath+statw                                     
         endif                                                                   
         call look(tab,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
+c NLaw restores option 49's omitted slot before the state runs.
+c Match its income inputs without changing the return. The wage
+c and SE totals were formed before the omission (taxsim.for).
+        gross=d
+        i49=int(extnd(49))
+        if(i49.ge.1.and.i49.le.255) gross(i49)=0d0
+        iyr=int(d(101))
+c A joint wage trial adds a share to each original wage. Either
+c share can nearly cancel its wage before the two are summed.
+        scale=0d0
+        if(i49.ne.11) scale=abs(x(11))+abs(x(12))
+     &       +abs(d(85)-x(11))+abs(d(86)-x(12))
+c The 1981 pool contributes nothing at its floor. Keep the two
+c inputs when negative interest offsets a taxable dividend.
+        if(iyr.eq.1981.and.c(4).gt.0d0.and.gross(14).lt.0d0) then
+           div=gross(176)+gross(177)
+           if(div.le.0d0) div=gross(12)
+           scale=scale+abs(div-.001d0)+abs(gross(14))
+        else
+           scale=scale+abs(c(4)-min(.001d0,c(4)))
+           if(iyr.ne.1981) scale=scale+abs(gross(14))
+        endif
+c Schedule D. Compare the loss before the dollar and income
+c limits with the amount actually allowed, c(6). Law79 halves
+c a net long-term loss before applying either limit.
+        capnet=c(5)
+        if(in(iyr,1977,1986).and.capnet.lt.0d0
+     &       .and.gross(70).lt.0d0)
+     &       capnet=capnet-.5d0*max(capnet,gross(70))
+        if(capnet.lt.c(6).or.(iyr.le.1986.and.
+     &       gross(68)*gross(70).ge.0d0)) then
+           scale=scale+abs(c(6))
+        else
+           scale=scale+abs(gross(68))+abs(gross(70))
+           if(iyr.ge.1997) scale=scale+abs(gross(18))
+        endif
+c Before 1987 capital gain distributions enter separately.
+        if(iyr.le.1986) scale=scale+
+     &       merge(.5d0,.4d0,iyr.le.1977)*abs(gross(18))
+        scale=scale+abs(gross(19))+abs(gross(20))
+     &       +abs(gross(22))+abs(gross(23))+abs(gross(24))
+     &       +abs(gross(72))+abs(gross(224))
+c Form 461. Recover the allowed loss using the disallowed
+c amount in c(226). Both law87 and law24 cap d17 and Schedule E.
+        schedc=abs(gross(211))+abs(gross(212))
+     &        +abs(gross(214))+abs(gross(215))
+        if(i49.ne.21)
+     &       scale=scale+abs(x(18))+abs(d(21)-x(18))
+        if(iyr.ge.2021.and.c(226).gt.0d0) then
+           business=gross(17)+gross(211)+gross(214)
+     &             +gross(212)+gross(215)+c(8)
+           scale=scale+abs(business+c(226))
+        else
+           if(i49.ne.17) scale=scale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+           scale=scale+schedc
+c Law79 and Law60 include these amounts in both d17 and ti.
+           if(iyr.le.1986) scale=scale+schedc
+c Option 86 substitutes the Schedule E total from 1987 on.
+           if(iyr.ge.1987.and.extnd(86).gt.0d0) then
+              scale=scale+abs(c(8))
+           else
+c Option 89 also folded the two remapped inputs into d(79).
+              if(extnd(89).gt.0d0.and.i49.ne.79) then
+                 gross(79)=d(79)-d(211)-d(212)
+                 scale=scale+abs(d(211))+abs(d(212))
+              endif
+              if(iyr.ge.1987) gross(73)=c(151)
+              scale=scale+abs(gross(73))+abs(gross(74))
+     &             +abs(gross(75))+abs(gross(77))+abs(gross(79))
+     &             +abs(gross(213))
+              if(iyr.ge.1977) scale=scale+abs(gross(76))
+     &             +abs(gross(78))
+           endif
+        endif
+c The 2020 nonitemizer gift is the only AGI deduction outside
+c c(17). Use the amount taken. Law87 can reset the itemizing
+c flag after computing AGI (lines 703-706 and 872-877).
+        if(iyr.eq.2020.and.gross(58).gt.0d0)
+     &       scale=scale+max(0d0,c(65)-c(17)-c(2))
+c Count actual federal adjustments, taxable UI and taxable Social
+c Security. Only the latter amount enters and leaves AGI.
+        scale=scale+abs(c(17))+abs(c(78))+abs(c(79))
+        if(law.le.1989) scale=scale+fedtax+divexc
+        if(law.eq.1985) scale=scale+abs(excli)
+        if(law.ge.1987) scale=scale+max(d(29),0d0)+cgexc
+        if(law.ge.1990) scale=scale+abs(addit)+abs(subtra)
+        scale=scale+abs(retexc)
+c The credit uses AGI. Only the bracket uses the deduction
+c actually taken, never the expenses or sales-tax table inputs.
+        tol=64d0*epsilon(agi)*scale
+        brktol=64d0*epsilon(agi)*(scale+abs(deduc))
+c LOOK reports the upper rate at an exact bracket edge.
+        do i=1,4
+           if(abs(taxinc-tab(1,i)).le.brktol) rt=tab(2,i+1)/100d0
+        enddo
                            
       else if(in(law,2005,2017)) then                                 
          if(spl) then                                         
@@ -272,34 +396,49 @@ c Taxable Income
          endif
          statax=rate(law)*taxinc
       endif
-      if(spl) then
-         if(taxcmb.lt.statax) statax=taxcmb
+c KRS 141.020(3), 103 KAR 17:070. Each eligible exemption
+c gets $20, plus $40 each for age 65 and blindness.
+      if(law.le.2004) then
+         count=int(d(7)+d(8)+2d0*(d(9)+d(10)))
+         gcred=20d0*count
+      else if(law.ge.2014.and.law.le.2017) then
+         gcred=10d0*(d(7)+d(8))+40d0*(d(9)+d(10))
+      else if(law.ge.2018) then
+         gcred=40d0*(d(9)+d(10))
       endif
       taxbc=statax
-      gcred = 0.                                                                
-      lowcrd = 0.                                                               
-      chcr = 0.                                                                 
-      credit = 0.                                                               
-c Child Care Credit
-      if(law.ge.1990) then
-         chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
+      statax=max(0d0,taxbc-gcred)
+      if(spl) then
+         if(law.le.1989.or.law.eq.2004) then
+c Combined returns keep personal credits in each column.
+c Dependents may go in either column (103 KAR 17:070 sec. 4,
+c 2004 Form 740 lines 5-8 and 16). CSV has no blindness field.
+            th=stath-20d0
+            tw=statw-20d0
+            if(d(205).ge.65d0) th=th-40d0
+            if(d(206).ge.65d0) tw=tw-40d0
+            do i=0,int(d(8))
+               coltax=max(0d0,th-20d0*i)
+     &               +max(0d0,tw-20d0*(d(8)-i))
+               if(coltax.lt.statax) then
+                  taxbc=taxcmb
+                  statax=coltax
+               endif
+            enddo
+         else
+            taxbc=min(taxbc,taxcmb)
+            statax=max(0d0,taxbc-gcred)
+         endif
       endif
-      if(law.le.1989) then                                                      
-         if(law.ge.1984.and.law.le.1986) credit=min(d(38),1500d0)          
-         statax=max(statax-credit,0.0d0)                                         
+      lowcrd=0d0
+      chcr=0d0
+      credit=0d0
+      if(law.le.1989) then
+         if(law.ge.1984.and.law.le.1986) credit=min(d(38),1500d0)
+         statax=max(statax-credit,0d0)
+         credit=credit+gcred
       else
-c elderly and blind get 2 credits for each condition (Personal Credits)         
-         if(law.lt.2004) then                                                    
-            count=int(d(7)+d(8)+2.d0*(d(9)+d(10)))                   
-            gcred=20.*count                                                      
-         else if(law.ge.2014.and.law.le.2017) then                               
-            gcred = 10.d0*(d(7) + d(8)) + 40.d0*(d(9)+d(10))         
-         else if(law.ge.2018) then                                               
-c 2018+ PERSONAL TAX CREDITS?if you are 65 or over, blind.                      
-c All other personal tax credits were repealed.                                 
-            gcred = 4*(d(9)+d(10))*10.d0                                   
-         endif             
-         statax=max(statax-gcred,0.0d0)
+         chcr=min(max(0d0,c(52)+c(63)),c(53)*.2)
 c Low Income Credit
          num=min(4,max(1,numlt(24,d)+int(d(7))))  
          if(law.ge.2005) then 
@@ -314,11 +453,18 @@ c Low Income Credit
          endif
          agimod=max(c(2)+d(41),agi)
          if(law.ge.1990.and.law.le.2004) then                                    
-             if(agi.le.5000.)lowcrd=statax*1.                                   
-             if(agi.gt.5000..and.agi.le.10000.)lowcrd=statax*.5                 
-             if(agi.gt.10000..and.agi.le.15000.)lowcrd=statax*.25               
-             if(agi.gt.15000..and.agi.le.20000.)lowcrd=statax*.15               
-             if(agi.gt.20000..and.agi.le.25000.)lowcrd=statax*.05               
+c KRS 141.066(2)(c) includes the upper end of each band.
+             if(agi.le.5000d0+tol) then
+                lowcrd=statax
+             else if(agi.le.10000d0+tol) then
+                lowcrd=statax*.5d0
+             else if(agi.le.15000d0+tol) then
+                lowcrd=statax*.25d0
+             else if(agi.le.20000d0+tol) then
+                lowcrd=statax*.15d0
+             else if(agi.le.25000d0+tol) then
+                lowcrd=statax*.05d0
+             endif
              credit=chcr+lowcrd                                                 
              statax=max(statax-credit,0.0d0)
              credit = credit + gcred                                            

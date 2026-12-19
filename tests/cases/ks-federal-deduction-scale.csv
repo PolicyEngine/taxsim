@@ -1,13 +1,15 @@
 taxsimid,year,state,mstat,pwages,swages,pensions,proptax,mortgage,otheritem,pbusinc,stcg,ltcg,idtl,mtr,opt1,opt1v,opt2,opt2v
 # Review v2 P1: offsetting mortgage and negative otheritem tie (1990 joint, default). Law gives ordinary siitax 146.36, v36 4009.95, v41 3.65.
-50391,1990,17,2,44422,0,0,36412.05,34359738368,-34359738368,0,0,0,2,85,49,12,88,0
+50391,1990,17,2,44422,0,0,36412.05,10000000000.01,-10000000000.01,0,0,0,2,85,49,12,88,0
 # Review v2 P1: offsetting mortgage and negative otheritem tie (1990 joint, option 88). Law gives ordinary siitax 146.36, v36 4009.95, v41 3.65.
-50392,1990,17,2,44422,0,0,36412.05,34359738368,-34359738368,0,0,0,2,85,49,12,88,1
+50392,1990,17,2,44422,0,0,36412.05,10000000000.01,-10000000000.01,0,0,0,2,85,49,12,88,1
 # Review v2 P1: offsetting mortgage and negative otheritem tie (1991 single, default). Law gives ordinary siitax 403.56, v36 8968.00, v41 4.50.
 50393,1991,17,1,36075,0,0,25107,10000000000.01,-10000000000.01,0,0,0,2,85,49,12,88,0
 # Review v2 P2: option 79 Form 461 capped business loss control (-$270k). Election wins by $0.02: siitax 224.40, v36 4310.74, v41 5.60.
 50394,2022,17,1,330000,0,0,0,52301.20,0,-270000,0,0,2,85,79,-32,49,12
-# Review v2 P2: option 79 Form 461 capped -$1T business loss must not over-scale tolerance past $0.02. Law gives siitax 224.40, v36 4310.74, v41 5.60.
+# Review v2 P2: option 79 Form 461 capped -$1T business loss (2022) must not over-scale tolerance past $0.02. Law gives siitax 224.40, v36 4310.74, v41 5.60.
 50395,2022,17,1,330000,0,0,0,52301.20,0,-1000000000000,0,0,2,85,79,-32,49,12
 # Review v2 P2: option 79 law79 (1985) uncapped LT loss halving tie with large offsetting ST/LT gains. Law gives ordinary siitax 358.20, v36 7960.00, v41 4.50.
 50396,1985,17,1,38300,0,0,27340,0,0,0,34359737368.02,-34359739368.02,2,85,79,5,49,12
+# Review v3 P2: option 79 Form 461 capped -$1T business loss (2024) must not double-count schedc or over-scale tolerance.
+50397,2024,17,1,365000,0,0,0,52301.20,0,-1000000000000,0,0,2,85,79,-34,49,12

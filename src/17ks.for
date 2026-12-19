@@ -308,10 +308,9 @@ c actually deducted. nlaw restored the slot omitted by option 49.
        div=c(4)
        if(div.ne.0d0) div=div-.001d0
        scale=abs(div)+abs(dd(14))+abs(dd(19))+abs(dd(20))
-     &      +abs(d(22))+abs(dd(23))+abs(dd(24))
+     &      +abs(dd(21))+abs(d(22))+abs(dd(23))+abs(dd(24))
      &      +abs(dd(72))+abs(dd(224))+abs(c(78))+abs(c(79))
      &      +abs(c(17))+abs(exemp)+abs(fedded)
-       if(iyr.lt.2024.or.c(226).eq.0d0) scale=scale+abs(dd(21))
 c Include gross itemized deduction inputs when itemizing so
 c offsetting mortgage and otheritem do not under-scale ties.
        if(c(26).gt.0d0.and.xitded.ge.stded) then
@@ -341,18 +340,15 @@ c Law79 halves a net long-term loss before applying the limit.
        else
          scale=scale+abs(dd(68))+abs(dd(70))
        endif
-c Form 461 (2021+ under option 79): count only the allowed loss
-c when c(226) caps business and Schedule E losses.
+c Form 461 (2021+ under option 79): count the allowed loss at
+c full weight and raw capped magnitudes at 1/32 weight so cents
+c rounding is covered without over-scaling past one cent.
        schedc=abs(dd(211))+abs(dd(212))
      &       +abs(dd(214))+abs(dd(215))
        if(iyr.ge.2021.and.c(226).gt.0d0) then
-         if(iyr.le.2023) then
-           business=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)+c(8)
-         else
-           business=dd(17)+dd(21)+c(8)
-           scale=scale+schedc
-         endif
+         business=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)+c(8)
          scale=scale+abs(business+c(226))
+     &        +(abs(dd(17))+schedc+abs(c(226)))/32d0
        else
          if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
          if(extnd(86).gt.0d0) then

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,opt1,opt1v
+# Schedule A excludes property tax. Joint line 2 is limited to $4,100.
+404,2022,6,1,40,400000,20000,10000,2,49,51
+414,2022,6,1,40,400000,20000,0,2,49,51
+862,2022,6,6,40,400000,20000,10000,2,49,51
+861,2022,6,2,40,400000,20000,10000,2,49,51
+# Option 49 can instead exclude the income tax from Schedule A.
+863,2022,6,1,40,400000,20000,0,2,49,50

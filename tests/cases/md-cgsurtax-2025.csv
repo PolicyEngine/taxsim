@@ -1,6 +1,12 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,stcg,ltcg,idtl,opt1,opt1v
+# Section 10-105(a)(3). The 2% surtax applies to net capital gain when federal AGI exceeds $350,000.
+# 1. Net long-term gain $200,000. Surtax $4,000. siitax main 35925.75, head 35925.75, law 35925.75.
 1,2025,21,2,50,50,200000,100000,1000,100000,200000,2,30,1
+# 2. Short-term loss leaves $150,000 of net gain. Surtax $3,000. siitax main 26300.75, head 26300.75, law 26300.75.
 2,2025,21,2,50,50,200000,100000,1000,-50000,200000,2,30,1
+# 3. Long-term loss. No surtax. siitax main 30200.75, head 30200.75, law 30200.75.
 3,2025,21,2,50,50,300000,200000,1000,100000,-30000,2,30,1
+# 4. Short-term gain alone. No surtax. siitax main 24699.88, head 24699.88, law 24699.88.
 4,2025,21,1,45,0,400000,0,1000,60000,0,2,30,1
+# 5. Below $350,000 AGI. No surtax. siitax main 17224.88, head 17224.88, law 17224.88.
 5,2025,21,1,45,0,300000,0,1000,10000,20000,2,30,1

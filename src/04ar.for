@@ -378,8 +378,9 @@ c Report the same rate regardless of the source of income.
                if(d(105).gt.0) rt=.039d0
             endif
       end select
-      if(d(2).eq.6.and.d(8).gt.0) then
-c The low-income tables have no separate-return column.
+      if(d(2).eq.6) then
+c The low-income tables have no separate-return column: "Married
+c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
       elseif(law.eq.2021) then
          call taxlow21(agi,d,law,tlitt)

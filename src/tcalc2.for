@@ -2,7 +2,7 @@
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
-      dimension d(255)
+      dimension d(255),fed(255)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -13,6 +13,7 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical fixed,settled
       d(50)=0.
+      sales=0d0
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
       fixed=extnd(91).gt.0.d0
@@ -22,10 +23,8 @@ c Keep the same side of a two-pass cycle as the original three passes.
       settled=.false.
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
-c Form 502 needs the election behind the preceding pass's d(50).
-c nlaw clears c(208) along with the rest of the federal result.
-        if(i.gt.1) sales=c(208)
-        call nlaw(d,lawyr)
+c The election belongs to the pass that supplied d(50).
+        call nlaw_salt(d,lawyr,sales)
         if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
      &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
         c(74) = 0.
@@ -33,7 +32,11 @@ c nlaw clears c(208) along with the rest of the federal result.
         st(ii) = 0.
 20      continue
         if(d(6).ne.0) then
-          call statax(d,lawst,c)
+c A state can call nlaw for its own worksheet. Keep the elected
+c federal deduction and NIIT together across those calls.
+          fed=c
+          call statax(d,lawst,fed)
+          c=fed
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)
@@ -49,6 +52,7 @@ c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
              else
                 c(208)=0d0
              endif
+             sales=c(208)
           endif
         endif
 c Federal tax uses the preceding pass's state deduction. Require an
@@ -56,7 +60,7 @@ c exact repeat to exit early, since even small changes can affect
 c rate rounding. At the limit, allow for floating-point roundoff.
         if(.not.fixed.and.i.gt.1) then
           change=max(abs(c(1)-prevfed),abs(c(74)-prevstate),
-     &               abs(d(50)-prevded))
+     &               abs(d(50)-prevded),abs(sales-prevsales))
           settled=change.eq.0.d0.or.(i.eq.iters.and.change.lt.warntol)
         endif
         if(d(100).eq.-2.and.(i.eq.iters.or.settled)) then
@@ -68,6 +72,7 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         prevfed=c(1)
         prevstate=c(74)
         prevded=d(50)
+        prevsales=sales
 10    continue
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then

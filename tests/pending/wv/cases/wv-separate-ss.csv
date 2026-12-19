@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,pwages,gssi,idtl
+# See tests/pending/wv/README-separate.md for the form lines and amounts.
+1,2023,49,6,63,42260.75,9105,2
+2,2023,49,6,70,33000,20000,2

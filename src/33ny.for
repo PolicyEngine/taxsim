@@ -282,11 +282,12 @@ c 2025 propterty tax credit - Table 1, table A, table B
 
 
       logical oldt,olds,in,usetab
-      double precision nytable
+      double precision nytable,rdol
       dimension ptaba(2,8)
       data ptaba/
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
      &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
+      rdol(v)=anint(anint(100d0*v)/100d0)
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -369,18 +370,32 @@ c married filing separately - filing status 1 and 3").
       if(m.eq.4) mtab=1
       usetab=.false.
       if(int(extnd(88)).eq.1) then
-c IT-201-I requires whole-dollar amounts on lines 19, 27, 29, 33, 34,
-c 36 and 38 and puts qualifying surviving spouses (mstat=5, converted
-c to HOH by taxsim.for when depx>0) in the joint column.
-         rc2=anint(anint(100d0*c(2))/100d0)
+c IT-201-I and IT-196-I require whole-dollar amounts on each income,
+c subtraction, deduction and exemption line, and put qualifying
+c surviving spouses (mstat=5, converted to HOH when depx>0) in the
+c joint column.
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(17)+c(6)+d(20)+d(72)+
+     &         c(8)+c(78)+c(79)+d(21))
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(17))+rdol(c(6))+
+     &       rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+rdol(c(79))+
+     &       rdol(d(21))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
-            rpen=anint(anint(100d0*(penex-c(79)))/100d0)
-     &           +anint(anint(100d0*c(79))/100d0)
+            rpen=rdol(penex-c(79))+rdol(c(79))
          else
             rpen=0d0
          endif
          ragi=rc2-rpen
-         rded=anint(anint(100d0*deduc)/100d0)
+         ragix=max(0d0,ragi)
+         redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*ragix))
+         rmisc=max(0d0,rdol(d(63))-rdol(.02d0*ragix))
+         rchar=rdol(c(23))
+         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0)
+     &      rchar=rdol(d(58))+rdol(d(59))+rdol(d(60))
+         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)
+         rxit=redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
+     &        rmisc+rdol(xrest)-rdol(dedphs)
+         rxit=max(0d0,rxit-rdol(adjust))
+         rded=max(stded,rxit)
          rtaxi=max(0d0,ragi-rded-anint(exemp))
          usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
       endif

@@ -360,8 +360,8 @@ c     Regular tax
       if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)            
       rgrate = regrat*100
 c The 1981 rate reduction credit is 1.25% of regular tax.
+      regtx1 = regtax
       if (lawyr.eq.1981) then
-         regtx1 = regtax
          regtax = .9875d0*regtax
          rgrate = .9875d0*rgrate
       endif
@@ -443,6 +443,12 @@ c while increasing the two-earner deduction by 5 or 10 cents.
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
+      cg1 = 0.d0
+      cg3 = 0.d0
+      cgfirst = 0.d0
+      cgtx1 = 0.d0
+      cgtx2 = 0.d0
+      cgtx3 = 0.d0
       garb=0.                                                                   
       garb1=0.                                                                  
       garb2=0.
@@ -549,6 +555,7 @@ c Maximum tax on personal service income
       etax = -1.
       etop = -1.d0
       eti = 0.d0
+      eacc = 0.d0
       eratio = 0.d0
       rawps = 0.d0
       if (lawyr.le.1981) then                                                   

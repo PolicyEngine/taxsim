@@ -17,5 +17,9 @@ c
       tax = (xndx*acctab(itab)+rate*(faster-xndx*toptab(itab-1)))/              
      &            sepret                                                        
       if(tax.le.0) rate=0.                                                      
+c Tax through the boundary uses this bracket. The next cent
+c uses the following bracket, including at the zero bracket.
+      if(abs(faster-xndx*toptab(itab)).le.1.d-9.and.
+     &   itab.lt.size(tmrtab)) rate = tmrtab(itab+1)
       return                                                                    
       end                                                                       

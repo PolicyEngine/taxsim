@@ -238,8 +238,14 @@ c         agi=agi-ssexmp
             ssexmp=ssexmp*.65
          endif
          ssded=ssdedt+ssdeds
-         sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
-         sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
+c Schedule M line 45: only the income of a spouse aged 65 or
+c older qualifies for the senior citizen deduction.
+         sendedt=0d0
+         sendeds=0d0
+         if(d(205).ge.65d0)
+     &      sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
+         if(d(206).ge.65d0)
+     &      sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
          sended=sendedt+sendeds
          subtr=ssexmp+sended
       else
@@ -671,7 +677,7 @@ c For dependents, round away the $0.001 added to dividends in taxsim.
 
 c State Tax Calculation (tab() is for married-separate)
       kfac=2
-      if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) kfac=1
+      if(sep.eq.2) kfac=1
       taxy=taxinc/kfac
       call look(tab(1,1,law),taxy,5,n,stat,1d0,1d0,rt,d)
       statax=stat*kfac

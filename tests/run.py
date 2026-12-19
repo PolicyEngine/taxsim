@@ -962,6 +962,105 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_eitc_duplicate_limits():
+    # Ignore fixed-form comments, continuation markers and whitespace.
+    # In each (1987:last,0:3,1:2) table, years vary fastest.
+    with (TESTS.parent / "src/misc.for").open() as f:
+        source = "".join(line[6:72] for line in f if line.startswith(" "))
+    source = "".join(source.lower().split())
+    for name in ("amaxa", "crmaxa", "ymaxa"):
+        data = source.partition(f"data{name}/")[2].partition("/")[0]
+        values = []
+        for item in data.split(","):
+            # ymaxa begins each status with 7*0.d0.
+            count, _, value = item.rpartition("*")
+            values.extend([number(value.replace("d", "e"))] * int(count or 1))
+        years, remainder = divmod(len(values), 8)
+        if remainder or years < 2009 - 1987:
+            raise ValueError(f"Unexpected EITC {name} table size")
+        for status in (1, 2):
+            for year in range(1987, 2009):
+                top = 1 if year <= 1990 else 2
+                i = ((status - 1) * 4 + top) * years + year - 1987
+                for children in range(top + 1, 4):
+                    if values[i] != values[i + (children - top) * years]:
+                        raise ValueError(f"EITC {name} {year} status {status} differs "
+                                         f"for {top} and {children} children")
+
+
+def check_eitc_limits(exe):
+    # fed-eitc-thresholds uses the amounts cited above amax in misc.for.
+    # 1-112: at phase-out + $0/$1, v25 is the maximum less 0/one
+    # phase-out increment (7.65, 15.98, 20.22 or 21.06 cents per dollar).
+    # Rows 7-10 use 20.22 for 2+ children in 1995 (PL 103-66 §13131).
+    # 113-154: at the earned income amount, $1 more and $1,050,
+    # use min(rate * wages, published maximum). At 7.65%, $1,050
+    # distinguished a double precision rate from a REAL literal in
+    # builds before #457, which compiled unsuffixed literals as REAL.
+    # 155-204: at the published end and $1 more, the rounded maximum
+    # can leave a residual. E.g. 1996: 323 - .0765 * (9500 - 5280)
+    # = .17. Check the table limit itself via eiccr's option 30 dump
+    # because the continuous federal calculation does not use it.
+    # 205-216: keep the 1991 zero-credit probes at $21,242 and $21,243.
+    # Rev. Proc. 91-46 §2 sets the table cutoff at $21,250.
+    # 217: 2002 single, 376 - .0765 * (9001 - 6150) = 157.8985.
+    # Before 2009 eiccr caps the count at two (one through 1990).
+    # The 1991 and 1999 three-child cases therefore read the two-child
+    # limits. eitcr has no callers. Check the unused cells in source.
+    check_eitc_duplicate_limits()
+    first, last = 155, 216
+    with (TESTS / "cases/fed-eitc-thresholds.csv").open() as f:
+        records = [r for r in csv.DictReader(line for line in f if not line.startswith("#"))
+                   if first <= integer(r["taxsimid"]) <= last]
+    limits = {}
+    for record in records:
+        row = integer(record["taxsimid"])
+        limits[row] = (21250 if record["year"] == "1991"
+                       else integer(record["pwages"]) - (row - first) % 2)
+    if len(records) != last - first + 1 or len(limits) != len(records):
+        raise ValueError("Missing or duplicate EITC completed phase-out cases")
+    batch = io.StringIO()
+    writer = csv.DictWriter(batch, fieldnames=[*records[0], "opt1", "opt1v"],
+                            lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(dict(r, opt1=30, opt1v=160) for r in records)
+    text = batch.getvalue()
+    columns, keys = layout(text)
+
+    # Each federal pass prints a namelist before the CSV row. The first
+    # row's dumps also precede the header. Validate the remaining CSV as usual.
+    output = []
+    reported = set()
+    lines = iter(run(exe, text, keys).splitlines())
+    for line in lines:
+        if line.strip() == "&EICCRNML":
+            fields = {}
+            for field in lines:
+                if field.strip() == "/":
+                    break
+                name, _, value = field.strip().partition("=")
+                if name in fields:
+                    raise ValueError(f"Duplicate EITC diagnostic field {name}")
+                fields[name] = number(value.rstrip(","))
+            else:
+                raise ValueError("Incomplete EITC diagnostic")
+            if "AM" not in fields:
+                raise ValueError("Missing EITC amax diagnostic")
+            reported.add(fields["AM"])
+            continue
+        output.append(line)
+        if line.startswith("taxsimid,"):
+            continue
+        row = integer(line.split(",")[0])
+        limit = limits.get(row)
+        if reported != {limit}:
+            raise ValueError(f"EITC row {row} expected amax {limit}, got {reported}")
+        reported.clear()
+    if reported:
+        raise ValueError("Unexpected trailing EITC diagnostics")
+    validated("\n".join(output), columns, keys)
+
+
 def check_eitc(exe):
     # Only idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
@@ -999,8 +1098,6 @@ def check_eitc(exe):
     ]
     for year, (limit, table_credit) in enumerate(limits, 1996):
         # Allow $1 for rounding the maximum credit and the IRS table entry.
-        # ymaxf also starts phase-out $10/$10/$40 late in these three years.
-        offset = {2010: 10, 2012: 10, 2015: 40}.get(year, 0)
         for delta in (-1, 0, 1):
             phase_in = f"{year},0,1,35,1,18,2025,{limit + delta},0,0"
             phase_out = f"{year},0,1,35,1,18,21025,{limit + delta},0,0"
@@ -1009,7 +1106,7 @@ def check_eitc(exe):
                 check(phase_out, 0, 0)
             else:
                 check(phase_in, 689, -34, tolerance=0.50)
-                check(phase_out, table_credit, 15.98, tolerance=1 + 0.1598 * (offset - delta))
+                check(phase_out, table_credit, 15.98, tolerance=1 - 0.1598 * delta)
 
     # TAXSIM uses continuous slopes. The corresponding 2000 Pub. 596
     # table credits (p. 49) are $637, $581 and $781.
@@ -1209,8 +1306,8 @@ def update_snapshots(pending):
 INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
-TAX_CHECKS = (check_credit_counts, check_eitc, check_deduction_passes, check_deduction_limit,
-              check_actc_rates, check_eic_age_rates,
+TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
+              check_deduction_passes, check_deduction_limit, check_actc_rates, check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 

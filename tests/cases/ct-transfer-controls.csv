@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,gssi,proptax,mortgage,transfers,idtl,opt1,opt1v
-# See tests/pending/ct/README.md for the form lines and amounts.
+# Promoted from tests/pending/ct: 2024-2025 CT-1040 controls across filing statuses, ages, and options (#238, #526).
 1,2024,7,1,0,0,106099,0,0,0,300,2,30,1
 2,2024,7,1,0,0,106099,0,0,0,300,2,88,1
 3,2024,7,1,40,0,106099,0,0,0,300,2,30,1

@@ -23,8 +23,11 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       dimension st(25),num24st(25)   
       
       common/data51/d51
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      double precision mill
 
       namelist/ct07/law,agi,mst1,
      & spo,excpe,row,exemp,
@@ -113,16 +116,31 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
       amtplus=0d0
       mst=d(2)
       mst1=mst124(mst)
-      if(mst.eq.6.and.d(8).gt.0) mst1=3
+      if(mst.eq.3.or.mst.eq.6) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
-      mst5=mst5a(mst)      
+      mst5=mst5a(mst)
+
+c Strip TAXSIM's synthetic $0.001 dividend marker before threshold tests.
+      mill=0d0
+      ifedyr=int(d(101))
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
+         flate=1d0
+         iyear=ifedyr+int(extnd(79))
+         if(iyear.gt.law) then
+            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+            flate=xndxa(iyear)/xndxa(law)
+         endif
+         mill=min(.001d0/flate,max(0d0,c(4)))
+      endif
 
 C Social Security and Pension Deductions
-c ssbded recomputed below - this may be unnecessary
+c CT-1040 Pension and Annuity Worksheet: full exclusion applies only
+c strictly below $75,000 ($100,000 MFJ); at the threshold use 85%.
       thres=thresa(mst2)
-      fagi=c(2)
-      if(fagi.le.thres) then 
+      fagi=anint(100d0*(c(2)-mill))/100d0
+      if(fagi.lt.thres) then 
          ssbded=c(79)
          pended=d(20)+d(72)
       else
@@ -136,7 +154,12 @@ c ssbded recomputed below - this may be unnecessary
          excess=max(0d0,compinc-base)
          ssbded=max(0d0,c(79)-min(.25*d(91),excess))
          range=rangea(mst4)
-         frac=tablki(pentab(1,1,mst2),10,fagi,d)
+         if(int(extnd(88)).gt.0) then
+            penagi=fagi
+         else
+            penagi=max(thres,c(2)-mill)
+         endif
+         frac=tablki(pentab(1,1,mst2),10,penagi,d)
          pended=frac*(d(20)+d(72))
       endif
 
@@ -146,9 +169,9 @@ c Social Security Benefit Deduction
          if(mst.eq.2.or.mst.eq.4) then 
             thres=100000
          else
-            thes=75000
+            thres=75000
          endif
-         if(c(2).ge.thres) then    
+         if(fagi.ge.thres) then    
             aa=d(91)
             bb=c(2)-c(79)+.5*d(91)-c(203)
             cc=min(aa,bb)
@@ -190,41 +213,50 @@ c Tax Before Credits
       else
          call look(tab24,taxinc,7,n,regtax,1d0,1d0,rt,d)
       endif
-c Addbacks of tax savings from lower initial rates
+c Addbacks of tax savings from lower initial rates (CT-1040 Tables C-D)
 c https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
 c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
+c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
+c stepped schedules so default-mode marginal rates remain continuous.
+      agim=agi-mill
+      ptcagi=anint(100d0*agim)/100d0
+      if(int(extnd(88)).eq.1) then
+         recagi=ptcagi
+      else
+         recagi=agim
+      endif
       if(int(d(2)).eq.4) then
-         exc1=max(0d0,agi-78000d0)
-         recap1=twn(exc1*50d0/5000d0,0d0,400d0)
-         exc2=max(0d0,agi-168000d0)
-         recap2=twn((40d0/8000d0)*exc2,0d0,400d0) 
-         exc3=max(0d0,agi-320000d0)
-         recap3=twn((140d0/8000d0)*exc3,0d0,4200d0)
-         exc4=max(0d0,agi-800000d0)
-         recap4=twn((80d0/8000d0)*exc4,0d0,720d0)
+         exc1=max(0d0,recagi-pobrk1a(1,4))
+         recap1=twn(ceil(exc1/4000d0)*40d0,0d0,400d0)
+         exc2=max(0d0,recagi-168000d0)
+         recap2=twn(ceil(exc2/8000d0)*40d0,0d0,400d0)
+         exc3=max(0d0,recagi-320000d0)
+         recap3=twn(ceil(exc3/8000d0)*140d0,0d0,4200d0)
+         exc4=max(0d0,recagi-800000d0)
+         recap4=twn(ceil(exc4/8000d0)*80d0,0d0,720d0)
       elseif(int(d(2)).eq.2) then
-         exc1=max(0d0,agi-100500)
+         exc1=max(0d0,recagi-100500d0)
          recap1=twn(ceil(exc1/ 5000d0)* 50d0,0d0, 500d0)
-         exc2=max(0d0,agi-210000d0)
+         exc2=max(0d0,recagi-210000d0)
          recap2=twn(ceil(exc2/10000d0)* 50d0,0d0, 500d0)
-         exc3=max(0d0,agi-400000d0)
+         exc3=max(0d0,recagi-400000d0)
          recap3=twn(ceil(exc3/10000d0)*180d0,0d0,5400d0)
-         exc4=max(0d0,agi-1000000d0)
+         exc4=max(0d0,recagi-1000000d0)
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
-         exc1=max(0d0,agi-56500d0)
+         exc1=max(0d0,recagi-56500d0)
          if(mst1.eq.3) then
-            exc1=max(0d0,agi-pobrk1a(1,3))
-            recap1=twn(ceil(exc1/2500)*25,0d0,250d0)
+            exc1=max(0d0,recagi-pobrk1a(1,3))
+            recap1=twn(ceil(exc1/2500d0)*25d0,0d0,250d0)
          else
-            recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+            recap1=twn(ceil(exc1/5000d0)*25d0,0d0,250d0)
          endif
-         exc2=max(0d0,agi-105000d0)
-         recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
-         exc3=max(0d0,agi-200000d0)
-         recap3=twn((90d0/5000d0)*exc3,0d0,2700d0)
-         exc4=max(0d0,agi-500000d0)
-         recap4=twn((50d0/5000d0)*exc4,0d0,450d0)
+         exc2=max(0d0,recagi-105000d0)
+         recap2=twn(ceil(exc2/5000d0)*25d0,0d0,250d0)
+         exc3=max(0d0,recagi-200000d0)
+         recap3=twn(ceil(exc3/5000d0)*90d0,0d0,2700d0)
+         exc4=max(0d0,recagi-500000d0)
+         recap4=twn(ceil(exc4/5000d0)*50d0,0d0,450d0)
       endif
       recap=recap1+recap3+recap4
       if(law.ge.2024) recap=recap+recap2
@@ -233,8 +265,6 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
-c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
-      ptcagi=anint(100d0*agi)/100d0
       do i=1,28
          ii=i
          if(mst1.eq.3) then
@@ -252,11 +282,11 @@ c half the joint threshold and half the joint band width.
       m=mst5
       proppos=propa(m,law)
       width=10000d0
-      if(mst.eq.6) then
+      if(mst1.eq.3) then
          proppos=propa(2,law)/2
          width=5000d0
       endif
-      exc=max(0d0,ptcagi-proppos)
+      exc=max(0d0,recagi-proppos)
       steps=ceil(exc/width)
       pctpt=min(100d0,15*steps)
 c Lines 65-68 subtract the rounded reduction from the capped tax.

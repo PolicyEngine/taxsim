@@ -502,7 +502,7 @@ c For dependents, round away the $0.001 added to dividends in taxsim.
 
 c State Tax Calculation (tab() is for married-separate)
       kfac=2
-      if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) kfac=1
+      if(sep.eq.2) kfac=1
       taxy=taxinc/kfac
       call look(tab(1,1,law),taxy,5,n,stat,1d0,1d0,rt,d)
       statax=stat*kfac

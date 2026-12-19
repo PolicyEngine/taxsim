@@ -1,0 +1,48 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,ltcg,pensions,idtl,mtr,opt1,opt1v,opt2,opt2v
+# PR 343 review IDs. The snapshots record TAXSIM output, including known
+# differences from the optional tables (2019-22) and Form 140 (2023 onward).
+# 2020 v34 matches $18,650. The $31,500 band gives $816, TAXSIM $815.93.
+1,2020,3,1,40,1,10,50153.04,0,0,0,2,85,0,0,0,0
+# 2023 v34 matches $20,800. Line 46 gives $200, TAXSIM $200.02.
+2,2023,3,1,40,1,10,28803.09,0,0,0,2,85,0,0,0,0
+# Below the $20,800 deduction, v36 and tax before credits both match $0.
+3,2023,3,1,40,1,10,20000,0,0,0,2,85,0,0,0,0
+# With tax paid equal to liability, v35 is $711.97 vs $713. v34 matches $18,650.
+4,2020,3,1,40,1,12,50000,0,0,0,2,85,0,0,0,0
+# v34 matches $19,400. TAXSIM misses the $50 excise credit, $42.74 vs -$7.
+5,2022,3,1,40,1,10,25000,0,0,0,2,85,0,0,0,0
+# No family credit after adding back $2,100. TAXSIM gives -$50 vs -$45
+# and 17.32% vs 5% over the $40 wage step to row 7.
+6,2021,3,1,67,1,18,22095,0,0,0,2,85,52,40,0,0
+# $32 table tax less $25 and $50 gives -$43. TAXSIM gives -$43.07.
+7,2021,3,1,67,1,18,22135,0,0,0,2,85,52,40,0,0
+# $1,192 state tax paid gives $19,400 on Schedule A. Both rates should be
+# zero to row 9. TAXSIM gives -6.36% federal and -1.35% state.
+8,2022,3,1,40,1,10,70051,18208,0,0,2,56,52,1,0,0
+# $19,401 on Schedule A stays in the same IRS band. Federal $3,788 vs TAXSIM $3,785.06.
+9,2022,3,1,40,1,10,70051,18209,0,0,2,56,52,1,0,0
+# Table Y uses a $1,461 base. Gross tax is $1,857 vs TAXSIM $1,857.70.
+10,2022,3,1,40,1,10,90010,0,0,0,2,85,0,0,0,0
+# Option 88 matches $23,625. Net $809.38 matches to cents, Form 140 reports $809.
+11,2025,3,1,40,1,10,60000,0,0,0,2,85,88,1,0,0
+# v34 matches $18,800. With no gain v32 should be $60,000, TAXSIM $59,997.75.
+15,2021,3,1,40,1,10,60000,0,0,0,2,85,0,0,0,0
+# At $200,000 option 88 matches $23,625 but gives $95 credit vs $100.
+20,2025,3,1,40,1,10,200000,0,0,0,2,85,88,1,0,0
+# Without a rebate, $4,485 less $95 gives $4,390. TAXSIM gives $4,385.94.
+21,2023,3,1,40,1,10,200200,0,0,0,2,85,27,2,0,0
+# $11,500 band gives $298 vs TAXSIM $297.91. v34 matches $18,350.
+25,2019,3,1,40,1,10,29852.36,0,0,0,2,85,0,0,0,0
+# $1,500 band gives $39 vs TAXSIM $39.40. v34 matches $18,800.
+26,2021,3,1,40,1,10,20323.34,0,0,0,2,85,0,0,0,0
+# Assuming eligibility for a $250 rebate, net is $4,140 vs TAXSIM $4,135.94.
+27,2023,3,1,40,1,10,200200,0,0,0,2,85,0,0,0,0
+# v34 matches $18,650. For a qualifying gain, v32 is $67,500 vs TAXSIM $70,000.
+# This tests the return with a gain. CSV cannot specify a 2015 purchase.
+30,2020,3,1,40,1,10,60000,0,10000,0,2,85,0,0,0,0
+# Surviving spouse (#371). Arizona v34 matches $19,400. Federal v13 is $0
+# vs $25,900 and v17 is $19,400.53 vs $0.
+31,2022,3,5,40,1,10,70051,18209,0,0,2,56,52,1,0,0
+# At $200,000, $5,035 paid keeps both rates at zero over $1 of interest.
+# TAXSIM gives -31.07% federal and -2.89% state with a $95 vs $100 credit.
+35,2022,3,1,40,1,10,200000,14360,0,0,2,56,88,1,52,1

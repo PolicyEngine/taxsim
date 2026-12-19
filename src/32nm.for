@@ -1,5 +1,7 @@
 
 
+
+
       subroutine nmtax77(d,c,statax,law)                                  
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
@@ -7,6 +9,7 @@ c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -72,7 +75,8 @@ c exlow from form PIT-1 line 14 instructions
      4           36667.0d0,55000.0d0,                                           
      5           36667.0d0,55000.0d0/                                           
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
-      data eicr/.08d0,11*.1d0,4*.2d0,2*.25d0,las*.25d0/                                     
+      data eicr/.08d0,11*.1d0,2*.17d0,2*.2d0,
+     &          2*.25d0,las*.25d0/
       data tab77m/  2000.0d0, 0.80d0,  4000.0d0, 1.0d0,  6000.0d0,              
      & 1.40d0,  8000.0d0, 1.80d0,                                               
      & 10000.0d0, 2.20d0, 12000.0d0, 2.60d0, 14000.0d0, 3.0d0,                  
@@ -808,13 +812,13 @@ c NM cdcc: child day care credit only since 1981
             iselig = 0
             earnh = c(205)
             if(mst.eq.2) then
-               earns = d(206)
+               earns = c(206)
                if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
             else
                if(earnh.gt.0.d0) iselig = 1
             endif
             if(iselig.eq.1) then
-               child = min(int(d(207)),4)
+               child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
                allowexp = min(0.4d0*avgexp, 480.d0)
@@ -829,7 +833,8 @@ c  with a Modified AGI of $16k or less
       pcred=0.                
       if(d(9).gt.0..and.modagi.le.16000.) then                               
        pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-       ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+       ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 c Since 2007 -- Working families tax credit                                     
@@ -855,45 +860,27 @@ c Since 2023 Child Tax Credit
       statax = statax-refcrd
       credit=refcrd                
 
-c https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf
-
-      rebate1=0
-      rebate2=0
-      rebate3=0
-      rebate4=0
-      if(law.eq.2020.and.earncr.gt.0.and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-             if(agi.le.31200) then 
-                rebate1=600
-             endif
-         else
-             if(agi.le.39000) then 
-                rebate1=600
-             endif
-         endif
-      endif
-c rebate 4 is from 7-2-7.7
-c rebate 3 is from 7-2-7.6
-      if(in(law,2021,2023).and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-            if(agi.lt.75000*d(7)) rebate2=250
-            rebate3=2*250
-            rebate4=500
-         else
-            if(agi.lt.150000) rebate2=500
-            rebate3=2*500
-            rebate4=1000
-         endif
-      endif
-      rebate1=rebatef(rebate1,law,2020,2021)
-      rebate2=rebatef(rebate2,law,2021,2022)
-      rebate3=rebatef(rebate3,law,2021,2023)
-      rebate4=rebatef(rebate4,law,2021,2023)
-      rebate=rebate1+rebate2+rebate3+rebate4
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       
+
+      integer function nmcare(d)
+c PIT-RC counts children under 15. The dep17 band also covers
+c ages 15 and 16, so count only children known to be younger
+c from dep13 or dep6. With ages, use the actual cutoff.
+      implicit none
+      double precision d(255)
+      integer numlt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(depvars) then
+         nmcare=int(max(d(207),d(210)))
+      else
+         nmcare=numlt(15,d)
+      endif
+      end
 
       subroutine nmtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
@@ -912,6 +899,7 @@ c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1243,7 +1231,7 @@ c cdcc: child day care credit
             if(earnh.gt.0.d0) iselig = 1
          endif
          if(iselig.eq.1) then
-            child = min(int(d(207)),4)
+            child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
             if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)
@@ -1257,7 +1245,8 @@ c  with a Modified AGI of $16k or less
       pcred=0.                
       if(d(9).gt.0..and.modagi.le.16000.) then                               
          pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-         ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+         ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 
@@ -1279,20 +1268,8 @@ c Since 2023 Child Tax Credit
       refcrd=earncr+pcred+ycred+chcr+ctc
       statax = statax-refcrd
       credit=refcrd                
-c https://www.tax.newmexico.gov/rebates/
-      rebate=0.d0
-      if(d(105).eq.0.d0) then 
-         if(agi.lt.75000*d(7)) then 
-            if(mst.eq.1.or.mst.eq.3) then 
-              rebate=500d0
-            else
-              rebate=1000d0
-            endif
-         endif
-      endif
-      rebate22=rebatef(rebate,law,2021,2022)
-      rebate=rebate22
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       

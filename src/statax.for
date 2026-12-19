@@ -6,6 +6,7 @@ c subroutine calls appropirate state routine based on d(6)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
+      common/data51/d51
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -36,10 +37,13 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
          law=lawyr
       endif
                                                                                   
-c Optionally deflate data and federal caculations to lastat       
+c State credits use property tax in the same year's dollars as
+c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
       if(lawyr.gt.lastat) then 
+         saved51=d51
+         d51=saved51/flate
          do i=11,99                                                            
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
@@ -137,16 +141,17 @@ c change law to lawyr for updated states
       case(46)
       call vttax(ds,coms,stax,law)                                              
       case(47)
-      call vatax(ds,coms,stax,law)                                              
+      call vatax(ds,coms,stax,law,lawyr)
       case(48)
       call watax(ds,coms,stax,law)
       case(49)
-      call wvtax(ds,coms,stax,law)                                              
+      call wvtax(ds,coms,stax,law,flate)
       case(50)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0
       end select
+      if(lawyr.gt.lastat) d51=saved51
       c(74) = stax*flate
       do i=1,25
          s(i)=s(i)*flate

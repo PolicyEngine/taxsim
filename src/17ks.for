@@ -4,6 +4,7 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -30,7 +31,7 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       data hyprc/16800.d0,2*17500.d0,17700.d0,18200.d0,18600.d0,                
      &           18900.d0,  19100.d0,19200.d0,19500.d0,19800.d0,                
      &           20300.d0,  20700.d0,20900.d0,22000.d0,23700d0,
-     4           24974d0,25380d0/                                  
+     4           24500d0,25380d0/
       data prop/7*25001.d0,26301.d0,27001.d0,28001.d0,29101.d0,                 
      &              29701.d0,31301.d0,30801.d0,31201.d0,32401.d0,               
      &              32901.d0,33401.d0,34001.d0,34101.d0,34451.d0,               
@@ -156,13 +157,30 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
+c 2018-20 K-40 Worksheet II applies to claimed dependents with
+c income other than earnings. Check dividends, interest, net gains,
+c Schedule E, pensions, taxable unemployment and Social Security
+c separately so losses cannot mask income. Ignore the .001 dividend.
+        if(law.ge.2018.and.d(105).gt.0d0) then
+          unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
+          if(dnint(100d0*unearned).gt.0d0) then
+c Worksheet II line 1 uses earnings before IRA contributions.
+c Exclude negative nonprop before the zero floor in law87's c(37).
+            semp=d(17)+d(211)+d(214)+d(212)+d(215)
+            earned=d(11)+semp+max(0d0,d(21))-.5d0*c(175)
+            stded=min(stded,max(500d0,earned))
+          endif
+        endif
       elseif(law.ge.2021) then
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
-c Standard Deduction for Dependents                                             
-        if(d(105).gt.0.) stded = min(stded,max(500.0d0,c(37)))          
-c Standard Deduction for People 65 or Older and/or Blind                        
+      endif
+c Add the age or blindness amount after any dependent limit.
+      if(law.ge.2018) then
         nxstd = int(d(9)+d(10))                                           
-        xstd = nxstd*sorm(mst,850.0d0,700.0d0)                                  
+c Separate filers with dependents have mst=4 but retain d(3)=2.
+        mstadd=mst
+        if(law.le.2020.and.d(3).eq.2d0) mstadd=6
+        xstd = nxstd*sorm(mstadd,850.0d0,700.0d0)
         stded = stded+xstd                                                      
       endif                                                                     
 c Federal tax deduction                                                         
@@ -337,6 +355,7 @@ c the solar energy credit expired as December 31,1985
 c Homestead and Food Sales Tax                                                  
 c food credit                                                                   
       pcred=0                                                                   
+c K.S.A. 79-4508 bases the refund on accrued homestead tax.
       if(law.eq.1977.or.law.eq.1978) then                                       
         if(law.eq.1977) then                                                    
            bound=8150.                                                          
@@ -344,7 +363,7 @@ c food credit
            bound=9200.                                                          
         endif                                                                   
         if(d(159).le.bound) then                                             
-         pr1=d(51)+.12*d(160)                                             
+         pr1=d51+.12*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -361,7 +380,7 @@ c            if(pcred.lt.5.) pcred=0.
         endif                                                                   
 c formulas interpolate the table in the booklet                                 
       else if(law.ge.1979.and.law.le.1988.and.d(159).le.12800.)then          
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -382,7 +401,7 @@ c using int doesn't give us a monotone function
 c            if(pcred.lt.5.) pcred=0.                                           
          endif                                                                  
       else if(law.ge.1989.and.law.le.1994.and.d(159).le.15000.)then          
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -399,7 +418,7 @@ c            if(pcred.lt.5.) pcred=0.
          endif                  
 c Homestead refund                                                              
       else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
-         pr1=d(51)+.15*d(160)                                             
+         pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -417,11 +436,11 @@ c            if(pcred.lt.5.) pcred=0.
       else if(law.ge.1997) then                                                 
 c Kansas provides a homestead refund                                            
          if(law.le.2007) then                                                   
-            ptax = min(pt(law),d(51)+.2*d(160))                           
+            ptax = min(pt(law),d51+.2*d(160))
          else if(law.ge.2008.and.law.le.2012) then                              
-            ptax = min(pt(law),d(51)+.15*d(160))                          
+            ptax = min(pt(law),d51+.15*d(160))
          else                                                                   
-            ptax = min(pt(law),d(51))                                        
+            ptax = min(pt(law),d51)
          endif                                                                  
          if(law.le.2005) then                                                   
             hhy = hy                                                            
@@ -440,7 +459,15 @@ c         if(d(9).gt.0.d0.and.d(51).gt.0.d0.and.law.ge.2008) then
 c           if(hy.lt.hyprc(law)) pcred = prc(law)*d(51)                       
 c         endif                                                                  
       endif                                                                     
-c Kansas food sales tax refund                                                  
+c K.S.A. 79-4502(e). Either spouse can qualify. The January 1
+c age fell from 60 in 1977 to 55 in 1982. Ages here are year-end.
+c A resident dependent under 18 qualifies the household from 1978.
+c The CSV has no disability or widow status.
+      minage=55+max(0,1982-law)
+      if(int(max(d(205),d(206))).le.minage.and.d(10).eq.0d0) then
+         if(law.eq.1977.or.numlt(18,d).eq.0) pcred=0d0
+      endif
+c Kansas food sales tax refund
       fd=0.                                                                     
       if(law.le.1985) then                                                      
        if(d(159).le.10000.)                                                  
@@ -519,6 +546,7 @@ c partial refundability of eic is gotten wrong.
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -530,8 +558,7 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
-      data hyprc/  
-     3 23700d0,24974d0,25380d0/                                  
+      data hyprc/23700d0,24500d0,25380d0/
       data prop/
      3 40050d0,42212d0,43389d0/                        
       data aifstd/1.0d0,1.03d0,1.03/
@@ -570,7 +597,6 @@ c AGI
 
 c Standard Deduction                                                            
       stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
-      if(d(105).gt.0.) stded = min(stded,max(500.0d0,c(37)))          
       nxstd = int(d(9)+d(10))                                           
       xstd = nxstd*sorm(mst,850.0d0,700.0d0)                                  
       stded = stded+xstd                                                      
@@ -589,8 +615,8 @@ c Exemptions
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*2250
       elseif(law.ge.2024) then
-c K-40 2024+: $9,160 each filer ($18,320 joint), $2,320 per dependent
-         exemp=9160d0*d(7)+2320d0*d(8)
+c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
+         exemp=9160d0*txp+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                
@@ -599,8 +625,9 @@ c Taxable Income
 c Calculation of Tax                                                            
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
-         if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
-         if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
+c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint). Compare
+c cents to keep the .001 dividend from crossing the cutoff.
+         if(dnint(100d0*taxinc).le.250000d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))
          call look(tab24(1,1,id7,law),taxinc,2,n,statax,1d0,0d0,rt,d)                          
@@ -632,9 +659,13 @@ c         endif
 c      endif
 c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
 c Claimants who receive this property tax refund cannot claim a Homestead refund
-      if(d(9).gt.0.d0.and.d(51).gt.0.d0) then          
-         if(hy.lt.hyprc(law)) pcred = .75*d(51)                       
-      endif                                                                  
+c K-40PT lines 3-12 require age 65 all year (66 at year-end).
+c Include federal EIC and compare cents at the inclusive limit,
+c ignoring the .001 dividend.
+      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
+         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
+         if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
+      endif
 
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
@@ -644,6 +675,9 @@ c Kansas food sales tax refund
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
          if(kids.gt.0.or.elders.gt.0) then
             if(c(2).le.30615) then
+c 2024 eligibility for claimed filers is unverified. K-40 lines
+c E-H use Kansas exemptions, but K.S.A. 79-32,271(d) specifies
+c federal exemptions. Retain the federal count pending clarification.
                fd = 125*c(68)
             endif
          endif

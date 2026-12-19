@@ -60,6 +60,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -104,7 +105,7 @@ c startofphaseout,maxstd,phaseoutrate
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
       data msts/1,2,3,1,1,3,1/
-      data msta/1,2,3,4,1,1,1/
+      data msta/1,2,3,4,1,3,1/
 
 c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
@@ -125,7 +126,7 @@ c s is for separate, & for sngl, j for joint
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
      j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
-     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d9,
+     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
      4   14320d0,3.50d0,     0d0,  28640d0,4.40d0,  128.88d0,
      &  315310d0,5.30d0,386.64d0,     1d20,7.65d0, 7796.43d0,
@@ -139,12 +140,14 @@ c s is for separate, & for sngl, j for joint
      &  431061d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
      s    9790d0,3.50d0,     0d0,  33650d0,4.40d0,   88.11d0,
      &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0/
-c Capital Loss Limit
-      dimension cglim(2022:2025)
-      data cglim/500d0,3*3000d0/
-
       sep=d(3)
       aif=aif22(law)
+
+c From 2023 Schedule WD line 28 and IRC 1211(b) have the same
+c limit. Undo any excess federal loss from a head of household
+c recode before computing Wisconsin subtractions.
+      caplim=3000d0/sep
+      fagi=c(2)+max(0d0,-c(6)-caplim)
       
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
@@ -160,7 +163,7 @@ c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
       if(numold.gt.0) then
          if(law.ge.2025.and.spec67) then 
             retded=min(24000d0*numold,retinc)
-         elseif(c(2).lt.15000*numold) then
+         elseif(fagi.lt.15000*numold) then
             retded=min(5000d0*numold,retinc)
          else
             retded=0
@@ -175,7 +178,6 @@ c Unemployment compensation worksheet
          phos=12000d0
       endif
       ui=d(82)
-      fagi=c(2)
       excess=max(0d0,fagi-(c(79)+phos+d(22)))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
@@ -195,11 +197,13 @@ c Child Care Deduction
       endif
 
 c Capital gains and losses
-      agi=c(2)
+      sb=chcrded+uided+tuided+c(79)+retded
+      agi=fagi
       if(c(5).lt.0d0) then
-          caplosus=abs(c(6))
-          agipos=max(0d0,agi)
-          caploswi=min(caplosus,cglim(law),agipos)
+c Schedule WD limits the loss to ordinary income before losses.
+          caplosus=min(-c(6),caplim)
+          agipos=max(0d0,agi+caplosus-sb)
+          caploswi=min(caplosus,agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
           capgn=min(d(70),c(5))
@@ -211,7 +215,6 @@ c Personal Exemption
       exemp=700*c(68)+250*d(9)
 
 c Taxable Income     
-      sb=chcrded+uided+tuided+c(79)+retded
       agi=max(0d0,agi-sb)
 
 c Sliding Scale Standard Deduction
@@ -237,7 +240,7 @@ c Sliding Scale Standard Deduction
 C Tax Calculation
       m=msts(int(d(2)))
       call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
-      tax=tax
+
       taxbc=tax
 
 c Married Couple Tax Credit
@@ -254,17 +257,17 @@ c Itemized Deduction Tax Credit
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
-      ptax=min(1460d0,d(51)+.20*d(160))
-      pcred=.12*min(300d0/sep,ptax)
-      ptax=d(51)+.20*d(160)
-      pcred=min(300d0,.12*d(51))
-      rcred=max(0d0,min(300d0-pcred,.12*.20*d(160)))
+c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
+      schoolmax=300d0/sep
+      ptax=d51+.20*d(160)
+      pcred=min(schoolmax,.12d0*d51)
+      rcred=max(0d0,min(schoolmax-pcred,.024d0*d(160)))
       
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
-      elseif(law.ge.2024) then
-         chcrexpmax=10000*min(d(207),2d0)
+      elseif(law.ge.2024.and.d(2).ne.6) then
+         chcrexpmax=10000d0*min(2,numlt(13,d))
          if(d(7).gt.1) then
             earn=min(c(205),c(206))
          else
@@ -293,7 +296,9 @@ c Total Non-refundable credits
 
 c Earned Income Tax Credit
       numkids=int(d(8)-d(209))
-      if(numkids.le.0) then
+c A separate return cannot establish the federal living-apart
+c exception with the available inputs. sep comes from d(3).
+      if(numkids.le.0.or.sep.eq.2) then
          earncr=0d0
       elseif(numkids.eq.1) then 
          earncr=.04d0*c(59)
@@ -310,7 +315,8 @@ c Homestead Credit
      & (is62.or.(c(37).gt.0d0))
       if(iselig) then
          propmax=1460 
-         ptax=min(propmax,d(51)+.2*d(160))
+c Schedule H line 13 uses net tax on the homestead.
+         ptax=min(propmax,d51+.2*d(160))
          pos=(aif/aif22(2025))*8060
          pos=8060
          tablea=.08785*max(0d0,(hy-500*d(8)-pos))

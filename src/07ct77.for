@@ -28,6 +28,7 @@ c Tax Recapture
       integer ptcdex
       dimension ptcdex(2000:last),ptcb(2,8)
       dimension staxpo(3,7)
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -299,14 +300,19 @@ c Exemptions
          endif
       endif
       if(law.ge.2021) then
+c Table A includes the upper end of each exemption band.
+c The extra $.001 of dividends must not lower the exemption.
          if(mst.eq.1) then
-            steps = rup(agi-30.d3,1000.d0)
+            steps = rup(agi-.002d0-30.d3,1000.d0)
             exemp = max(0.d0,15.d3-steps)
          else if(mst.eq.2) then
-            steps = rup(agi-48.d3,1000.d0)
+            steps = rup(agi-.002d0-48.d3,1000.d0)
             exemp = max(0.d0,24.d3-steps)
+         else if(sep.eq.2.and.d(8).gt.0) then
+            steps = rup(agi-.002d0-24.d3,1000.d0)
+            exemp = max(0.d0,12.d3-steps)
          else
-            steps = rup(agi-38.d3,1000.d0)
+            steps = rup(agi-.002d0-38.d3,1000.d0)
             exemp = max(0.d0,19.d3-steps)
          endif
       endif
@@ -425,13 +431,17 @@ c              stax = min(stax2,.004*max(0.0d0,agi-stax1))
         endif
               else
         stax = min(200.0d0,.03*1000*max(0.0d0,agi - 56200.d0)/2500.d0)
+        if(sep.eq.2.and.d(8).gt.0.and.law.ge.2021) then
+           steps=rup(agi-staxpo(1,mst),staxpo(2,mst))
+           stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
+        endif
               endif
 c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax                      
         rtax1 = min(rates(law)*max(0.d0,agi-ragis(law)),rmaxs(law))
         if(mst.eq.4) then 
           rtax=rup(rtax1,70d0)
         else
-          rtax=rup(rtax1,90d0*d(7))
+          rtax=rup(rtax1,90d0*max(1d0,d(7)))
         endif
             endif                                                               
             if(mst.eq.4.or.mst.eq.7) then                                       
@@ -489,7 +499,7 @@ c credp - fraction rate---
          if(mst.eq.4.or.mst.eq.7) then
             credp=tablki(ptc91h,6,agi,d)                 
          else
-            credp=tablki(ptc91s,6,agi/d(7),d)
+            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
          endif                 
       elseif(in(law,1995,1999)) then
          if(mst.eq.1) then
@@ -575,12 +585,13 @@ c line 7 Form CT-1040 in 1994
 c Credit for property taxes paid on your primary residence and/or               
 c motor vehicle : since 1996 year and not more than $100                        
 c $500 in 2000, $425 in 1999, $350 in 1998, $215 in 1997                        
+c CGS 12-704c credits local property tax paid on the home.
       pcred = 0.d0                                                              
       if(law.eq.1996)  then                                                     
-         pcred = min(prop(law),d(51))
+         pcred = min(prop(law),d51)
 c Credit for property taxes paid is subject to limitations since 1997           
       elseif(law.ge.1997) then 
-         pcred=min(prop(law),d(51))                                                    
+         pcred=min(prop(law),d51)
          if(mst.eq.1) then                                                       
             phse = phses(law)                                                    
          elseif(mst.eq.4.or.mst.eq.7) then                                      
@@ -596,9 +607,11 @@ c Credit for property taxes paid is subject to limitations since 1997
 c Property Tax Credit Limitation  
          pcred = pcred - pct*pcred                    
       endif                                                                    
-c 2017+ The property tax credit can not be claimed if you were not 65+,         
-c or if you did not claim at least 1 dependent on our federal return.           
-      if(law.ge.2017) then                                                     
+c In 2017-2021 the property credit requires a filer aged 65
+c or older or a dependent claimed on the federal return.
+c PA 22-118, section 408, ends that restriction after 2021
+c and raises the cap to $300 beginning in 2022.
+      if(law.ge.2017.and.law.le.2021) then
          if(d(8).lt.1.d0.and.d(9).lt.1.d0) pcred = 0.d0                   
       endif                                                                     
       statax=max(0.0d0,statax-pcred)
@@ -614,7 +627,8 @@ c New in 2011 - Connecticut EITC - disq same as federal
       rebate=0.d0
       if(law.ge.2021) then
          rebmax=100000.d0*filing(mst,1.,2.,1.60,1.)
-         rebate=min(3d0,d(208))*250d0
+c DRS TSSB 2022-5, Q14 includes dependents through age 18.
+         rebate=min(3,numlt(19,d))*250d0
          excess=max(0d0,agi-rebmax)
          frac=max(0d0,1-ceil(excess/1000d0)/10d0)
          rebate=frac*rebate

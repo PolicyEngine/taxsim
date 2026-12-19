@@ -1,64 +1,187 @@
 #!/usr/bin/env python3
-"""Split Dan Feenberg's single-file taxsim.f into src/*.for, one file per state.
+"""Split a fixed-form taxsim.f into a new directory using tools/units.tsv."""
 
-Usage: python3 tools/split.py path/to/taxsim.f
+import argparse
+import re
+from collections import defaultdict
+from pathlib import Path
 
-Each program unit (subroutine, function, program) goes to the file that
-tools/units.tsv names for it. Comment lines just above a unit travel with it.
-A unit that is not in units.tsv goes to the state file named by its first two
-letters when they are a state code (for example "aztax23" -> 03az.for), or to
-misc.for; new assignments are appended to units.tsv so the next split is the
-same. `cat src/*.for` rebuilds a program that compiles to the same output.
-"""
-import collections, os, re, sys
-
+MAP = Path(__file__).with_name("units.tsv")
+# Fixed form ignores spaces in keywords and identifiers. Match a whole
+# statement only where a definition can begin.
 UNIT = re.compile(
-    r"^\s{6}\s*(?:(?:double precision|real|integer|logical)\s+)?"
-    r"(subroutine|function|program|block data)\s*(\w*)", re.I)
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAP = os.path.join(ROOT, "tools", "units.tsv")
-STATES = ("al ak az ar ca co ct de dc fl ga hi id il in ia ks ky la me md ma mi mn "
-          "ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa "
-          "wv wi wy").split()
-STATE_FILE = {s: f"{i + 1:02d}{s}.for" for i, s in enumerate(STATES)}
+    rb"(?:program|blockdata|(?:recursive|pure|impure|elemental)*subroutine)"
+    rb"([a-z]\w*)(?:\([\w,*]*\))?"
+)
+# Only functions can have a type prefix. Without the argument list,
+# "integer function b" can declare the variable functionb in an unnamed main.
+FUNCTION = re.compile(
+    rb"(?:recursive|pure|impure|elemental|"
+    rb"(?:doubleprecision|real|integer|logical|complex|character)"
+    rb"(?:\*(?:\d+|\(\*\))|\([^()]*\))?)*"
+    rb"function([a-z]\w*)\((?:[a-z]\w*(?:,[a-z]\w*)*)?\)(?:result\([a-z]\w*\))?"
+)
+END = re.compile(rb"end(?:(?:program|blockdata|subroutine|function)\w*)?")
 
 
-def is_code(line):
-    return line[:1] not in "cC*!" and line.strip() != ""
+def read_map():
+    owners = {}
+    filenames = {}
+    for number, raw in enumerate(MAP.read_bytes().splitlines(), 1):
+        try:
+            row = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{MAP}:{number}: invalid UTF-8") from error
+        match = re.fullmatch(r"(\w+)\t([\w-]+\.for)", row)
+        if not match:
+            raise ValueError(f"{MAP}:{number}: expected a unit, a tab and a .for filename")
+        name, filename = match.groups()
+        name = name.lower()
+        if name in owners:
+            raise ValueError(f"{MAP}:{number}: duplicate mapping for {name}")
+        other = filenames.setdefault(filename.casefold(), filename)
+        if other != filename:
+            raise ValueError(f"{MAP}:{number}: {filename} conflicts with {other}")
+        owners[name] = filename, number
+    return owners
 
 
-def main(path):
-    lines = open(path, errors="surrogateescape").read().split("\n")
-    starts = [i for i, l in enumerate(lines) if is_code(l) and UNIT.match(l)]
-    bounds = []
-    for k, s in enumerate(starts):
-        j, prev = s, (starts[k - 1] if k else -1)
-        while j - 1 > prev and not is_code(lines[j - 1]):
-            j -= 1
-        bounds.append(j)
-    bounds[0] = 0
-    owner = dict(l.rstrip("\n").split("\t") for l in open(MAP)) if os.path.exists(MAP) else {}
-    files, added = collections.defaultdict(list), []
-    for k, b in enumerate(bounds):
-        end = bounds[k + 1] if k + 1 < len(bounds) else len(lines)
-        m = UNIT.match(lines[starts[k]])
-        name = (m.group(2) or m.group(1)).lower()
-        if name not in owner:
-            owner[name] = STATE_FILE.get(name[:2], "misc.for") if name != "taxsim" else "taxsim.for"
-            added.append(name)
-        files[owner[name]].append("\n".join(lines[b:end]))
-    src = os.path.join(ROOT, "src")
-    for f in os.listdir(src):
-        if f.endswith(".for"):
-            os.remove(os.path.join(src, f))
-    for f, parts in files.items():
-        with open(os.path.join(src, f), "w", errors="surrogateescape") as out:
-            out.write("\n".join(parts) + "\n")
-    with open(MAP, "w") as out:
-        for name in sorted(owner, key=lambda n: (owner[n], n)):
-            out.write(f"{name}\t{owner[name]}\n")
-    print(f"{len(starts)} units -> {len(files)} files; new in units.tsv: {', '.join(added) or 'none'}")
+def statement_field(line):
+    """Return the continuation flag and columns 7-72 of a fixed-form card."""
+    line = line.rstrip(b"\r\n")
+    if line.startswith((b"c", b"C", b"*", b"!")) or line[:5].lstrip(b" ").startswith(b"!"):
+        return False, b""
+    tab = line[:6].find(b"\t")
+    if tab >= 0:
+        # A leading tab advances to the statement field. A nonzero digit
+        # immediately after it occupies the continuation column instead.
+        rest = line[tab + 1:]
+        continued = bool(rest) and rest[0] in b"123456789"
+        line = (b"     " if continued else b"      ") + rest
+    field = line[6:72].strip()
+    if field.startswith(b"!"):
+        return False, b""
+    return line[5:6] not in (b"", b" ", b"0"), field
+
+
+def is_comment_or_blank(line):
+    return not statement_field(line)[1]
+
+
+def statements(lines):
+    """Yield the first physical line index and compact text for each statement."""
+    parts = []
+    for i, line in enumerate(lines):
+        continued, field = statement_field(line)
+        if not field:
+            continue
+        if b";" in field:
+            raise ValueError(f"line {i + 1}: semicolon in statement field")
+        if not continued:
+            if parts:
+                yield start, b"".join(parts)
+            start = i
+            parts = []
+        elif not parts:
+            raise ValueError(f"line {i + 1}: unexpected continuation")
+        # Only headers and structural statements are inspected. Keep the
+        # original lines intact for output, including comments and padding.
+        parts.append(b"".join(field.partition(b"!")[0].lower().split()))
+    if parts:
+        yield start, b"".join(parts)
+
+
+def unit_headers(lines):
+    """Yield top-level definitions. Procedures after CONTAINS stay in their host."""
+    depth = 0
+    need_header = True
+    for i, statement in statements(lines):
+        if depth and END.fullmatch(statement):
+            depth -= 1
+            need_header = True
+        elif need_header:
+            match = UNIT.fullmatch(statement) or FUNCTION.fullmatch(statement)
+            if not match:
+                raise ValueError(f"line {i + 1}: unnamed or unsupported program unit")
+            if depth == 0:
+                yield i, match[1].decode("ascii")
+            depth += 1
+            need_header = False
+        elif statement == b"contains":
+            need_header = True
+        elif statement.startswith((b"interface", b"abstractinterface", b"include'", b'include"')):
+            raise ValueError(f"line {i + 1}: unsupported INTERFACE or INCLUDE")
+    if depth:
+        raise ValueError(f"line {i + 1}: missing END for program unit")
+
+
+def split(lines, owners):
+    seen = {}
+    starts = []
+    for i, name in unit_headers(lines):
+        if name in seen:
+            raise ValueError(f"line {i + 1}: duplicate unit {name} (first on line {seen[name]})")
+        if name not in owners:
+            raise ValueError(f"line {i + 1}: unit {name} is missing from {MAP}")
+        seen[name] = i + 1
+
+        start = 0
+        if starts:
+            start = i
+            while start and is_comment_or_blank(lines[start - 1]):
+                start -= 1
+        starts.append((name, start))
+
+    missing = [
+        f"{MAP}:{row}: mapped unit missing from input: {name}"
+        for name, (_, row) in owners.items() if name not in seen
+    ]
+    if missing:
+        raise ValueError("\n".join(missing))
+    if not starts:
+        raise ValueError("no program units found in input")
+
+    files = defaultdict(list)
+    for i, (name, start) in enumerate(starts):
+        end = starts[i + 1][1] if i + 1 < len(starts) else len(lines)
+        filename, _ = owners[name]
+        files[filename].extend(lines[start:end])
+    return files
+
+
+def write_files(destination, files):
+    # An existing directory must never enter the cleanup path.
+    destination.mkdir(parents=True)
+    created = []
+    try:
+        for filename, lines in files.items():
+            path = destination / filename
+            with path.open("xb") as out:
+                created.append(path)
+                out.writelines(lines)
+    except BaseException:
+        for path in created:
+            path.unlink()
+        destination.rmdir()
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="joined taxsim.f")
+    parser.add_argument("destination", type=Path, help="new directory for .for files")
+    args = parser.parse_args()
+    try:
+        owners = read_map()
+        with args.source.open("rb") as source:
+            files = split(source.readlines(), owners)
+        write_files(args.destination, files)
+    except FileExistsError as error:
+        parser.error(f"{error.filename} already exists. Choose a new directory.")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(f"{len(owners)} units -> {len(files)} files in {args.destination}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main()

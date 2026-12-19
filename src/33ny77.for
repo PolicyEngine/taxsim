@@ -106,17 +106,16 @@ c taxbc add lines 3,4,9
       return 
       end
 
-      subroutine nytax77(d,c,statax,law)                                  
+      subroutine nytax77(d,c,statax,law,propcr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
+      common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/rates/mrate                                                        
-      common/mrhc/mrh
-      common/xcom/t(55)
       double precision mrate,famded, lowfam(2,9)                                
       dimension d(255),c(255),aif92(1991:2012)                          
       dimension hifam1(2,7), hifam2(2,9), famtab(2,4)                           
@@ -124,7 +123,7 @@ c tax rates for NY State Tax
       dimension tab(2,15), tab86(2,13),chld96(2,12),earate(1994:last)           
       dimension tb(2,15)                                                        
       dimension tab87m(2,8), tab87s(2,8),tab87h(2,8)                            
-      dimension tab88m(2,7), tab88s(2,7), tab88h(2,7), ptab85(2,8)              
+      dimension tab88m(2,7), tab88s(2,7), tab88h(2,7)
       dimension tab89m(2,5), tab89s(2,5), tab89h(2,5)                           
       dimension tab95m(2,4), tab95s(2,7), tab95h(2,4)                           
       dimension tab96m(2,5), tab96s(2,5), tab96h(2,5)                           
@@ -138,12 +137,10 @@ c tax rates for NY State Tax
       dimension tab18m(2,8), tab18s(2,8), tab18h(2,8),tab18(2,8)                
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
-      dimension pmxt78(2,4), emax78(2,4), ptab78(2,4), etab78(2,4)              
-      dimension emax81(2,3), ptab81(2,4), etab81(2,5), ptab82(2,5)              
       dimension ed(2001:last), perc(2001:last), aif12(2012:last)                
       dimension rebate23(2,4)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),             
-     & max86(2,6),old(2,19),young(2,19)                                         
+     & max86(2,6)
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
@@ -165,7 +162,8 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in
+      logical in,hhsep86,childless21
+      double precision modagi
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -435,15 +433,15 @@ c 2006
 c 2009                                                                          
       data tab09m/                                                              
      &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,          
-     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0, 7.860d0,          
+     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09s/                                                              
      &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,          
-     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09h/                                                              
      &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,          
-     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
 c 2012                                                                          
       data tab12m/                                                              
@@ -566,43 +564,8 @@ c          87-95       1996     1997-2012    2013     2014-2022
      2     las*3100.d0/              
       data stdmax/                                                              
      &     2000.0d0,  3*2400.0d0, 4*2500.0d0/                                   
-      data pmxt78/  5400.0d0,  20.0d0,  7200.0d0, 15.0d0, 12000.0d0,            
-     & 10.0d0,  1.e20, 0.0d0/                                                   
-      data emax78/7200.0d0, 200.0d0, 10000.0d0, 40.0d0, 12000.0d0,              
-     & 15.0d0,  1.e20, 0.0d0/                                                   
-      data ptab78/  5400.0d0,  .050d0, 10000.0d0, .060d0, 12000.0d0,            
-     & .070d0,  1.e20,0.0d0/                                                    
-      data etab78/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,              
-     & .060d0,  1.e20,0.0d0/                                                    
-      data emax81/7200.0d0, 250.0d0, 13500.0d0,100.0d0,1.e20,0.0d0/             
-      data ptab81/  5400.0d0,  .050d0, 10000.0d0, .060d0, 13500.0d0,            
-     & .070d0,  1.e20,0.0d0/                                                    
-      data etab81/3600.0d0,  .040d0,  5400.0d0, .050d0,  7200.0d0,              
-     & .060d0,  13500.0d0,  .070d0, 1.e20,0.0d0/                                
-      data ptab82/  3600.0d0,  .040d0,  5400.0d0,.0450d0, 10000.0d0,            
-     & .0550d0, 16000.0d0, .0650d0,  1.e20, 0.0d0/                              
-      data ptab85/                                                              
-     & 3000.d0,.035d0, 5000.d0,.04d0, 7000.d0,.045d0, 9000.d0,.05d0,            
-     &11000.d0,.055d0,14000.d0,.06d0,18000.d0,.065d0,   1.e20,0.d0/             
       data xded/ 100000.0d0, 200000.0d0, 100000.0d0,150000.0d0,                 
      & 200000.0d0, 100000.0d0,150000.0d0/                                       
-      data old/ 1001.0d0,375.0d0, 2001.0d0,358.0d0, 3001.0d0,341.0d0,           
-     & 4001.0d0,324.0d0,                                                        
-     &          5001.0d0,307.0d0, 6001.0d0,290.0d0, 7001.0d0,273.0d0,           
-     & 8001.0d0,256.0d0,                                                        
-     &          9001.0d0,239.0d0,10001.0d0,222.0d0,11001.0d0,205.0d0,           
-     & 12001.0d0,188.0d0,                                                       
-     &         13001.0d0,171.0d0,14001.0d0,154.0d0,15001.0d0,137.0d0,           
-     & 16001.0d0,120.0d0,                                                       
-     &         17001.0d0,103.0d0,18001.0d0, 86.0d0,1d20,0d0/                             
-      data young/                                                               
-     & 1001.0d0, 75.0d0, 2001.0d0, 73.0d0, 3001.0d0, 71.0d0,                    
-     & 4001.0d0, 69.0d0, 5001.0d0, 67.0d0, 6001.0d0, 65.0d0,                    
-     & 7001.0d0, 63.0d0, 8001.0d0, 61.0d0, 9001.0d0, 59.0d0,                    
-     &10001.0d0, 57.0d0,11001.0d0, 55.0d0,12001.0d0, 53.0d0,                    
-     &13001.0d0, 51.0d0,14001.0d0, 49.0d0,15001.0d0, 47.0d0,                    
-     &16001.0d0, 45.0d0,17001.0d0, 43.0d0,18001.0d0, 41.0d0,
-     &     1d20,  0.0d0/                    
 c The federal disability income exclusion figure in to the NY pnsion            
 c exclusion, but it's not worth calculating since we have no                    
 c SOI variable post-84, when        
@@ -726,13 +689,11 @@ c Exemptions for Dependents ONLY
 c Taxable Income                                                                
       taxinc=max(0.0d0,agi-deduc-exemp)
       taxy = taxinc                                                             
-c family adjustment; allows deduction of income taxed at usual rates,           
-c ONLY for 1985-1986                                                            
+c 1985-86 IT-201 lines 49-52. Separate federal returns require
+c separate NY forms (status 4), with no family adjustment.
+c Only a joint return pays the line 52 tax on the adjustment.
       famded = 0.                                                               
-      if((mst.eq.2.or.mst.eq.3.or.mst.eq.6).and.                                
-     &(law.eq.1985.or.law.eq.1986)) then                                        
-c based on combined income of separate filers                                   
-        if(mst.ne.2)taxy=taxinc*2.                                              
+      if(mst.eq.2.and.in(law,1985,1986)) then
         if(law.eq.1985) then                                                    
           lowfam(2,7)=1.e20                                                     
           lowfam(2,8)=1.e20                                                     
@@ -992,71 +953,65 @@ c
       if(law.ge.2009.and.law.le.2011) then                                      
         if(agi.gt.100000.and.agi.le.150000) then                                
 c tax computation worksheet 1                                                   
-           excess = taxinc * .0685 - statax                                     
-           ratio = min(50000.0d0,agi-100000)/50000                              
-           statax = statax + ratio * excess                                     
+           excess = taxinc * .0685d0 - statax
+           ratio = min(50000.0d0,agi-100000)/50000
+           if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+           statax = statax + ratio * excess
         else if(agi.gt.150000.and.agi.le.500000) then                           
+c Worksheet 3, lines 8-10 are zero for AGI up to $300,000.
+            ratio = twn(agi-300000,0d0,50000d0)/50000
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
             if(mri.eq.3) then                                                   
                if(taxinc.le.300000) then                                        
 c tax computation worksheet 2                                                   
                  statax = taxinc * .0685                                        
                else                                                             
 c tax computation worksheet 3                                                   
-                 excess = taxinc * .0785 - statax - 794                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 794
                  statax = statax + ratio * excess + 794                         
                endif                                                            
             else if (mri.eq.1) then                                             
                if(taxinc.le.200000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 397                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 397
                  statax = statax + ratio * excess + 397                         
                endif                                                            
             else if (mri.eq.2) then                                             
                if(taxinc.le.250000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 563                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 563
                  statax = statax + ratio * excess + 563                         
                endif                                                            
             endif                                                               
         else if(agi.gt.500000.and.agi.le.550000) then                           
-            if(mri.eq.3) then                                                   
-               if(taxinc.le.300000) then                                        
-c tax computation worksheet 4                                                   
-                 excess = taxinc * .0897 - statax - 794                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 794                         
-               else                                                             
-c tax computation worksheet 5                                                   
-                 excess = taxinc * .0897 - statax - 3794                        
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 3794                        
-               endif                                                            
-            else if (mri.eq.1) then                                             
-               if(taxinc.le.200000) then                                        
-                 excess = taxinc * .0897 - statax - 397                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 397                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 2397                        
-                 ratio = min(50000.0d0,agi-200000)/50000                        
-                 statax = statax + ratio * excess + 2397                        
-               endif                                                            
-            else if (mri.eq.2) then                                             
-               if(taxinc.le.250000) then                                        
-                 excess = taxinc * .0897 - statax - 563                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 563                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 3063                        
-                 ratio = min(50000.0d0,agi-250000)/50000                        
-                 statax = statax + ratio * excess + 3063                        
-               endif                                                            
-            endif                                                               
+c Worksheets 4 and 5 use the same AGI fraction for all filers.
+            ratio = min(50000d0,agi-500000)/50000
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+            if(mri.eq.3) then
+               cutoff = 300000
+               base4 = 794
+               base5 = 3794
+            else if(mri.eq.1) then
+               cutoff = 200000
+               base4 = 397
+               base5 = 2397
+            else
+               cutoff = 250000
+               base4 = 563
+               base5 = 3063
+            endif
+            taxmax = taxinc * .0897d0
+            if(taxinc.le.cutoff) then
+c Worksheet 4 floors line 7 at zero and limits line 12 to line 3.
+               excess = max(0d0,taxmax - statax - base4)
+               statax = min(taxmax,statax + ratio * excess + base4)
+            else
+c tax computation worksheet 5
+               excess = taxmax - statax - base5
+               statax = statax + ratio * excess + base5
+            endif
         else if(agi.gt.550000) then                                             
 c tax computation worksheet 6                                                   
             statax = taxinc * .0897
@@ -1200,12 +1155,7 @@ c tax computation worksheet 10
       elseif(law.ge.2023) then
          call nytax23(agi,taxinc,mri,statax,tab23)
       endif
-c     tax on shifted 'family adjustment' income                                 
-c The Tax Reform and Reduction Act of 1987 has eliminated the difficult         
-c maximum tax and family adjustment calculations                                
-c                                                                               
-c Family adjustment ONLY for 1985-1986 and for married people :                 
-c joint and separate                                                            
+c IT-201 line 52 tax on the joint family adjustment
       famtax = 0.                                                               
       if(famded.gt.0)                                                           
      & call look(famtab,famded,4,n,famtax,1.0d00,0.0d0,frt,d)                
@@ -1288,12 +1238,25 @@ c for 1988 +
 c CREDITS                                     
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
+      hhsep86=.false.
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
             hcred=(tablki(htab1,5,fedagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
-         else if(law.ge.1986.and.law.le.1989) then                                               
+         else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
+c The per-person schedule began in 1986. Federal AGI replaced
+c New York AGI in 1987 (TSB-M-87(9)I).
+            if(law.eq.1986) then
+c IT-220 needs the real property credit calculated below.
+               hhsep86=.true.
+            else
+               hhagi=fedagi
+c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
+               if(law.eq.2020) hhagi=agieic
+               hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
+            endif
+         else if(law.ge.1986.and.law.le.1989) then
             if(mst.eq.1) then                                                     
                hcred = tablki(htabs,7,fedagi,d)                                 
             else                                                                  
@@ -1393,10 +1356,10 @@ c over $15,000, not less than .20.
             chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
          endif
          if(law.le.2017) then 
-            ndep=min(d(207),2d0)
+            ndep=min(2,numlt(13,d))
          elseif(law.ge.2018) then 
 c IT-216 line 5: 9,000 if five or more qualifying persons
-            ndep=min(d(207),5d0)
+            ndep=min(5,numlt(13,d))
          endif        
          chcrmax=chcrm(ndep)
          chcrmin=min(c(205),d(64))
@@ -1416,60 +1379,32 @@ c IT-216 line 13: NYS child and dependent care credit limitation table
             frac=pnycdc(agi)
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
+         if(sep.eq.2) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
       else                                                                      
          statax = max(0.0d0,statax - chcr)                                      
       endif
-c Real Property Tax Credit - refundable                                         
-c elderly have bigger deductions.                                               
-      if(law.le.1980) then                                                      
-        ptax=.25*d(160)+.5*d(51)                                          
-      else                                                                      
-        ptax=.25*d(160)+d(51)                                             
-      endif                                                                     
-      pcred=0.d0                         
-      hy = max(0d0,c(2)+d(91)-c(79)+d(41))                                       
-      if(law.ge.1978.and.law.le.1980.and.hy.le.12000.d0) then                   
-       if(law.eq.1979.and.reald.gt.0.d0) then                                   
-        pcred = 0.d0                                                            
-       else                                                                     
-        if(d(9).lt.1.d0) then                                                
-          pmax=tablki(pmxt78,4,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(ptab78,4,hy,d)),0.0d0,pmax)              
-        else if(d(9).gt.0.d0) then                                           
-          pmax=tablki(emax78,4,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(etab78,4,hy,d)),0.0d0,pmax)              
-        endif                                                                   
-       endif                                                                    
-      else if(law.eq.1981.and.hy.le.13500.d0) then                              
-        if(d(9).lt.1.d0) then                                                
-          pmax=45.d0                                                            
-          pcred=twn(ptax-(hy*tablki(ptab81,4,hy,d)),0.0d0,pmax)              
-        else if(d(9).gt.0.d0) then                                           
-          pmax=tablki(emax81,3,hy,d)                                         
-          pcred=twn(ptax-(hy*tablki(etab81,5,hy,d)),0.0d0,pmax)              
-        endif                                                                   
-      else if(law.ge.1982.and.law.le.1984.and.hy.le.16000.d0) then              
-        if(d(9).lt.1.d0) then                                                
-          pmax=45.d0                                                            
-        else if(d(9).gt.0.d0) then                                           
-          if(hy.le.7200.d0) pmax=250.d0                                         
-          if(hy.gt.7200.d0) pmax=100.d0                                         
-        endif                                                                   
-        pcred=twn(ptax-(hy*tablki(ptab82,5,hy,d)),0.0d0,pmax)
-      else if(law.ge.1985.and.hy.le.18000.d0) then                              
-       if(d(9).gt.0.d0) pmax=tablki(old,19,hy,d)                          
-       if(d(9).lt.1.d0) pmax=tablki(young,19,hy,d)                        
-       pcred = max(0.0d0,ptax-hy*tablki(ptab85,8,hy,d))
-       if( d(51).gt.0.d0) pcred = twn(.25*pcred,0d0,pmax)                         
-       if(d(160).gt.0.d0) pcred = twn( .5*pcred,0d0,pmax)
-      endif     
-c Schedule B - to be completed by renters                                       
-c      if(.25*d(160).gt.350.d0) pcred=0.                                      
-      if(law.ge.2010) then 
-         if(d(160)/12.gt.450) pcred=0
+c Real Property Tax Credit - refundable. A household taking the
+c 1979 property tax deduction cannot also claim IT-214.
+      hy=max(0d0,c(2)+d(91)-c(79)+d(41))
+      pcred=propcr
+      if(law.eq.1979.and.reald.gt.0d0) pcred=0d0
+
+      if(hhsep86) then
+c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend
+c exclusion and capital gain deduction, then subtract the separate
+c deduction and NY tax after the specified credits.
+         hhpref=max(0d0,d(12)-c(4))+c(7)+d(81)
+         hhtax=max(0d0,taxbc-chcr-pcred)
+         hhmin=max(0d0,hhpref-2500d0-hhtax)
+c IT-201 Worksheet II adds minimum taxable income to NY income.
+c Line 47 includes federal age exemptions plus the other spouse's
+c own exemption when combining the two returns.
+         hcred=hhsepny(law,agi+hhmin,1+int(c(68)),hhca)
+         hcred=min(hcred,statax)
+         statax=statax-hcred
       endif
 
 c New York State earned income credit - refundable                              
@@ -1481,12 +1416,50 @@ c New York State earned income credit - refundable
       if(law.ge.2020) then                                                      
         earny = c(37)
         call eiccr(d,law,agieic,earny,eitc,rtbs)
-c 2021 NYS EIC for individuals with No Qualifying Children                      
-        if(law.eq.2021.and.mst.eq.1.and.d(208).lt.1.d0) then                 
-          agieic = agieic*.99d0                                                 
-          call eiccr(d,2020,agieic,earny,eitc,rtbs)                          
-          eitc = 1.01*eitc
-        endif                                                                   
+c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
+c eligibility checks, but use the pre-ARP age rule and indexed
+c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
+c As in eiccr, use federal MAGI and the published maximum in
+c both modes. The phase-in at $7,100 would otherwise pay $543.15.
+        childless21=law.eq.2021.and.sep.eq.1.and.numlt(19,d).eq.0
+        if(childless21.and.eitc.gt.0d0) then
+          call eicage(2020,d,eicf)
+          modagi=eicmagi(d,law)
+          eicstart=8880d0
+          if(mst.eq.2) eicstart=14820d0
+          excess=max(0d0,max(earny,modagi)-eicstart)
+          eitc=eicf*max(0d0,min(.0765d0*earny,
+     &                          543d0-.0765d0*excess))
+c IT-215-I starts at $1. Allow for cancellation only in this
+c test, leaving c(37) and the credit continuous. Count only the
+c terms in federal earnings after option 49.
+          if(earny.lt.1d0) then
+            i49=int(extnd(49))
+            eicscale=0d0
+c Each trial wage includes its own share of the marginal step.
+            if(i49.ne.11) eicscale=eicscale+abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+            if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+            if(i49.ne.21) eicscale=eicscale+abs(x(18))
+     &        +abs(d(21)-x(18))
+c Option 79 can shift the state year. Unlike law79, law87 and
+c law24 include business and professional income and deduct
+c the federal SE adjustment (computed separately in 2011-12).
+            if(d(101).ge.1987) then
+              if(i49.ne.211) eicscale=eicscale+abs(d(211))
+              if(i49.ne.212) eicscale=eicscale+abs(d(212))
+              if(i49.ne.214) eicscale=eicscale+abs(d(214))
+              if(i49.ne.215) eicscale=eicscale+abs(d(215))
+              if(in(int(d(101)),2011,2012)) then
+                eicscale=eicscale+abs(c(214))
+              else
+                eicscale=eicscale+.5d0*abs(c(175))
+              endif
+            endif
+            if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
+          endif
+        endif
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
      &         max(0d0,c(6))+max(0d0,c(8))
@@ -1502,30 +1475,28 @@ c College Tuition Credit
       endif     
 
 c Empire State child credit - refundable                                        
-      numctc=0              
-      numage=0
-      do i=43,52
-         if(t(i).gt.0) numage=1 
-         if(t(i).gt.0.and.t(i).le.16) numctc=numctc+1
-      enddo
-      if(numage.eq.0) numctc=d(203)                          
-      numctc=numlt(17,d)-numlt(4,d)
+c IT-213 line 4 includes age 17 in 2021. Line 5 still excludes
+c ages under 4 and over 16 when individual ages are available.
+      nfed = nfedctc(d)
+      numctc = min(nfed,numlt(17,d))-numlt(4,d)
       eschcr = 0.d0
-      precrd=0d0                                                             
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
+c With dependents, d(2) can be head of household on a separate return.
+      if(d(3).eq.2) cphase = 55000d0
       ctcred=0.d0                               
       
-      if(law.ge.2006.and.law.le.2017) then                                      
-        if(c(2).le.cphase) then                                                  
-           eschcr = max(100d0*numctc,.33*(c(93)+c(176)))
-        if(mrh.eq.1)eschcr=max(100d0*numctc,.33*(c(93)+c(81)))
-        endif
-        precrd=1000d0*numctc
-
-c Empire State Child Credit
-
-      else if(in(law,2018,2023).and.numctc.gt.0.d0) then
+      if(in(law,2006,2017)) then
+c        IT-213 lines 6-8: federal CTC plus additional CTC.
+         flin8 = c(81)+c(93)
+         alin2 = anint(c(2))
+c        Cap the combined credit at the separate-return limit.
+c        Match law87's phaseout, including option 88 rounding.
+         if(d(3).eq.2) then
+            steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
+            flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
+         endif
+      else if(in(law,2018,2023).and.numctc.gt.0) then
 c        NY decouples from federal CTC beginning in 2018
 c        Form IT-213 lines are denoted by flin? variables
 c        this code due to mrh
@@ -1533,24 +1504,15 @@ c        this code due to mrh
          flin7 = 0.d0
 c        Worksheet A for NY Form IT-213, Line 6, by alin? variables
 c        Worksheet C for NY Form IT-213, Line 7, by clin? variables
-         alin1 = 1000.d0*numctc
+         alin1 = 1000.d0*nfed
          alin2 = c(2)
          if(law.eq.2020) alin2 = alin2+d(82)-c(78)
-         if (alin2.gt.cphase) then
-            if(extnd(30).eq.0) then 
-               alin4=alin2-cphase+500
-            else
-               alin4 = 1.d3*ceil((alin2-cphase)/1.d3)
-            endif  
-          alin5 = 0.05d0*alin4
-         else
-            alin5 = 0.d0
-         endif
-         if(alin1.gt.alin5) then
-            alin6 = alin1-alin5
-         else
-            alin6 = 0.d0
-         endif
+c        Worksheet A lines 4-6: round the whole-dollar excess up
+c        to a multiple of $1,000 before applying the 5% reduction.
+         alin2 = anint(alin2)
+         alin4 = 1000d0*ceiling(max(0d0,alin2-cphase)/1000d0)
+         alin5 = .05d0*alin4
+         alin6 = max(0d0,alin1-alin5)
          if(alin6.gt.0.d0) then
 c           Part 2 of Worksheet A
             alin7 = c(52)
@@ -1581,7 +1543,7 @@ c           Worksheet C
      &                 d(86)+d(214)+d(215)+d(17)
                   clin4a = earn
                   clin6 = 0.15d0*max(0.d0,clin4a-3.d3)
-                  if(d(208).gt.2.d0) then
+                  if(nfed.ge.3) then
 c                    handle case with 3+ CTC-eligible children
                      if(clin6.ge.clin3) then
                         flin7 = clin3
@@ -1601,9 +1563,12 @@ c     enter the amount from your federal Schedule 8812, line 25, on clin7
             endif
          endif
          flin8 = flin6+flin7
-         ctcmin = 0.d0
-         if(alin2.le.cphase) ctcmin = 100.d0
-         eschcr = max(ctcmin*numctc,0.33d0*flin8)
+      endif
+c IT-213 lines 9-16: allocate line 8 to NY qualifying children.
+c Only the $100 minimum per child is subject to the line 3 limit.
+      if(in(law,2006,2023).and.numctc.gt.0) then
+         eschcr = .33d0*flin8*numctc/nfed
+         if(alin2.le.cphase) eschcr = max(eschcr,100d0*numctc)
       elseif(law.ge.2024) then
          alin1=numctc*1000
          alin5=ctca24(mst)
@@ -1661,7 +1626,7 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.d(208).gt.0.d0) then        
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.nfed.gt.0) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

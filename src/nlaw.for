@@ -31,9 +31,17 @@ c
       dimension data(255)                                                       
       logical in
       integer lawyr                                                             
+c Direct federal calculations start without a sales tax election.
+      sales=0d0
+      go to 2
+c Schedule A line 5a and Form 8960 line 9b use the same election.
+      entry nlaw_salt(data,lawyr,election)
+      sales=election
+2     continue
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
 1     continue                                                                  
+      comnew(208)=sales
       if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                
@@ -47,7 +55,13 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
       endif                                                                     
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
-      i = int(extnd(49))                                                             
+      i = int(extnd(49))
+c Like sstax, the ACTC payroll probe needs the original inputs.
+c Count children as law87 does (nfedctc), before option 49; law87
+c ignores the probe when option 49 removes them.
+      if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
+     &   nfedctc(data).ge.3)
+     &   comnew(207) = -actcpayrate(data,lawyr,comnew)
       if(i.gt.0) then                                                           
         datai = data(i)                                                         
         data(i) = 0.                                                            
@@ -58,6 +72,14 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
+c Probe a positive ACTC under AMT. When option 49 removes
+c combined wages, also probe the EIC slope even if the EIC
+c offsets all the payroll tax and leaves no ACTC.
+          if((comnew(70).gt.0.and.comnew(143).eq.1.and.
+     &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
+             if(i.gt.0) data(i) = datai
+             call actcamtrate(data,lawyr,i)
+          endif
       else
           call law24(data,lawyr)
       endif              

@@ -22,6 +22,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       equivalence(st,hy)
       dimension st(25),num24st(25)   
       
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -67,7 +68,13 @@ c sngl/joint/sep/hoh
      & 200000d0,6.00d0, 250000d0,6.5d0, 500000d0,6.90d0,     
      &     1d20,6.99d0/
 
-      dimension ptca(3,28),ptcb(28)
+      dimension ptca(3,28),ptcb(28),ptcsep(28)
+c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
+      data ptcsep/
+     & 15000,15500,16000,16500,17000,17500,18000,
+     & 18500,20000,20500,21000,21500,25000,25500,
+     & 26000,26500,27000,48000,48500,49000,49500,
+     & 50000,50500,51000,51500,52000,52500,1d20/
       data ptca/
      7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
      6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
@@ -106,6 +113,7 @@ c sngl/joint/sep/hoh
       amtplus=0d0
       mst=d(2)
       mst1=mst124(mst)
+      if(mst.eq.6.and.d(8).gt.0) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
       mst5=mst5a(mst)      
@@ -152,15 +160,16 @@ c Social Security Benefit Deduction
          endif
       endif
 
-c AGI 
-      agi=c(2)+d(41)-ff-pended
+c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
+c transfers (d(41)) are not in federal AGI and are not an addition.
+      agi=c(2)-ff-pended
 
 c Personal Exemption Phaseout starts at twice max exemption
      
       spo=2d0*xmp(mst1)
       excpe=agi-spo-.02
       row=max(0d0,excpe/1000d0)
-      if(int(extnd(88)).eq.1) then 
+      if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
       else
          row=row+.5d0
@@ -204,7 +213,12 @@ c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
          exc1=max(0d0,agi-56500d0)
-         recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         if(mst1.eq.3) then
+            exc1=max(0d0,agi-pobrk1a(1,3))
+            recap1=twn(ceil(exc1/2500)*25,0d0,250d0)
+         else
+            recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+         endif
          exc2=max(0d0,agi-105000d0)
          recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
          exc3=max(0d0,agi-200000d0)
@@ -219,20 +233,39 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
+c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
+      ptcagi=anint(100d0*agi)/100d0
       do i=1,28
          ii=i
-         if(agi.lt.ptca(mst5,i)) exit
+         if(mst1.eq.3) then
+            if(ptcagi.le.ptcsep(i)) exit
+         else
+            if(agi.lt.ptca(mst5,i)) exit
+         endif
       enddo
       ptc=taxbc*ptcb(ii)
  
 c Property Tax Credit
-      proptax=min(300d0,d(51))
-      m=mst5a(int(d(2)))
+c CT-1040 Schedule 3, CGS 12-704c(c). Separate returns have
+c half the joint threshold and half the joint band width.
+      proptax=min(300d0,d51)
+      m=mst5
       proppos=propa(m,law)
-      exc=max(0d0,agi-proppos)
-      steps=ceiling(exc/10000d0)
-      pctpt=twn(steps*.15d0,0d0,1d0)
-      pcred=(1d0-pctpt)*proptax
+      width=10000d0
+      if(mst.eq.6) then
+         proppos=propa(2,law)/2
+         width=5000d0
+      endif
+      exc=max(0d0,ptcagi-proppos)
+      steps=ceil(exc/width)
+      pctpt=min(100d0,15*steps)
+c Lines 65-68 subtract the rounded reduction from the capped tax.
+      if(int(extnd(88)).eq.1) then
+         proptax=anint(proptax)
+         pcred=proptax-anint(proptax*pctpt/100)
+      else
+         pcred=proptax-proptax*pctpt/100
+      endif
 
 c Earned Income Credit
       earncr=.4d0*c(59)

@@ -390,7 +390,13 @@ c State Tax Declaration Phaseout
       endif                                                                     
       if(law.ge.1991) then                                                      
         ag = max(0.0d0,c(2))                                               
-        xlin4=max(0.0d0,d(49)-.075*ag)                                       
+c Schedule OR-A lines 1-4 include premiums and prescriptions,
+c even when the federal return takes the standard deduction.
+        if(law.ge.2018) then
+           xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+        else
+           xlin4=c(230)
+        endif
         if(law.le.2017) then                                                    
           xlin8=tx+d(51)+d(54)                                            
         else                                                                    
@@ -577,16 +583,22 @@ c For filing jointly, hoh, or qualifying widow with dependent child
 
 c Credits
       txp=d(7)                                                               
-      ecred = 0.                                                                
+c ORS 316.087 allows 15% of the federal elderly credit claimed.
+c From 1984 the care credit uses available federal tax first.
+      ecred = 0.
+c Schedule R requires age 65 for filers with wages alone.
+      if(law.le.1986.and.d(9).gt.0) then
+        taxleft=max(0.d0,c(52)-c(51))
+        if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
+        ecred=.15d0*min(taxleft,c(54))
+      endif
 
 c Child Care
       chcr = 0.                                                                 
       if(law.le.1978) then                                                      
-        ecred=.15*c(32)                                                    
         chcr=.4*c(53)                                                      
       else if(law.ge.1979.and.law.lt.1987) then                                 
         taxmax=max(0.0d0,c(1)-c(58))                                  
-        ecred=min(.15*taxmax,.15*c(32))                                    
         chcr=min(.4*taxmax,.4*c(53))                                       
       else if(law.ge.1987.and.law.le.2015) then                                 
 c child and dependent care credit expired as of January 1, 2016                 
@@ -660,8 +672,9 @@ c Working Family Child Care Credit(refundable)
       numhh = int(max(1.0d0,min(8.0d0,c(68))))                             
 c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund               
       famcr = 0.                                                                
-c ORS 315.262(1)(f): qualifying child must be under 13 (d(207))
-      if(in(law,1997,2015).and.sep.eq.1.and.d(207).gt.0.d0) then
+c ORS 315.262(1)(f) requires a qualifying child under 13.
+      ncccr = min(2,numlt(13,d))
+      if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
         if(c(37).ge.wfei(law).and.                                         
      &       d(12)+d(14)+max(0.0d0,c(6)).lt.wfdiv(law)) then         
         do 1 i=1,6                                                              
@@ -689,10 +702,10 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
-      if(law.ge.2016.and.d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
+     &   d(64).gt.0.d0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
-            ncccr = int(min(d(207),2.0d0))
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
             if(mst.eq.2) then
@@ -953,8 +966,15 @@ c Standard Deduction
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
       ag = max(0.0d0,c(2))                                               
-      xl4=max(0.0d0,d(49)-.075*ag)                                       
-      xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
       xl11=d(53)                                                         
       xl12=d(56)+d(53)+d(57)                                       
       xl16=d(58)+d(59)+d(60)                                       
@@ -973,7 +993,7 @@ c State Tax Declaration Phaseout
       else
         num=d(7)
       endif
-      taxy=taxinc/num
+      taxy=taxinc/max(1,num)
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  
@@ -1027,10 +1047,10 @@ c non-refundable credits
       statax = statax - earncr             
       credit = credit + earncr          
       wfhdc = 0.d0
-      if(d(207).gt.0.d0.and.d(64).gt.0.d0) then
+      ncccr = min(2,numlt(13,d))
+      if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,c(2))-0.003d0
          if(agip.gt.0d0) then
-            ncccr = int(min(d(207),2.0d0))
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
             if(mst.eq.2) then
@@ -1067,6 +1087,7 @@ c            agi24=agip*povert(1,2024)/povert(1,law)
 
 c Oregon Kids Credit
       numkid=numlt(6,d)
+      if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
       factor=twn((agi-(ctcspo(law)))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)

@@ -1,9 +1,9 @@
       subroutine hitax77(d,c, statax,law) 
-c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
+c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in
+      logical in, rentok
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -20,14 +20,13 @@ c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
       dimension htab16(2,9),stab16(2,9)                                         
       dimension htab18(2,12),stab18(2,12)                                       
       dimension htab25(2,12),stab25(2,12)
-      dimension food(1977:1998),emed(2017:last)                                 
+      dimension food(1977:1998)
       dimension food08(2,8),fd16(2,8),fds16(2,6)
       dimension fds23(2,6),fdj23(2,8)
       double precision lowcr                                                    
 c    all are Ok,  except hh(pre 1987) -I kept the old value in                  
       dimension d(255), c(255), std(1977:   last,7),                       
      &   xmp(1977:last),gencrd(1977:1995),rtab(1977:last)                       
-      data emed/4*.1d0,4*.075d0,las*.075/                                                  
       data hiphas /166800./                                                     
 c   separate tax rates for single&married and heads of households               
       data stab77/   500.0d0,  2.25d0, 1000.0d0, 3.25d0,                        
@@ -220,6 +219,8 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
       if(law.eq.2020.or.law.eq.2021) agi = agi+d(82)-c(78)              
 c (02.23.2017 change) Pensions are not taxable in HI 
@@ -267,6 +268,7 @@ c DEDUCTIONS
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
       if(law.eq.1986) stded=stded + d(58)+d(59)
+      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -292,20 +294,13 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
         if(law.le.2013) sttax = max(sttax,d(52))                             
         if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
       endif                
-c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
-c for the item. deduction for medical expenses                                  
-c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
-      edical=0.
-      posagi=0.
-      if(law.ge.2017.and.c(20).gt.0) then                                  
-         posagi = max(0.d0,c(2))                                           
-         edical = d(47)+d(48)+d(49)                                    
-         if((law.le.2018.and.d(9).gt.0).or.law.ge.2019) then                 
-            xitded =                                                            
-     &max(0.d0,xitded-c(20)+max(0.0d0,edical-emed(law)*posagi))            
-         endif                                                                  
-      endif 
+c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
+c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
+      if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
+         edical = d(47)+d(48)+d(49)
+         xitded = max(0d0,xitded-c(230)
+     &      +max(0d0,edical-.075d0*max(0d0,agi)))
+      endif
       if(agi.gt.100000.d0/sep.and.law.ge.1991.and.law.le.2010) then             
        reduce = min(.8*xitded,.03*(agi-100000.d0/sep))                          
        if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3.                     
@@ -475,9 +470,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2023) then 
-         cexp = min(d(64),2400.d0*min(2d0,d(207)))
+         cexp = min(d(64),2400.d0*min(2,nfedcare(d)))
       else
-         cexp=min(d(64),10000d0*d(207))
+         cexp=min(d(64),10000d0*numlt(13,d))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
@@ -496,6 +491,7 @@ c Child care credit
          endif
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
 
 c The General Income Tax Credit is not available in 1996+                       
       gencr = 0.                                                                
@@ -530,7 +526,10 @@ c   credits which can be included in a refund
 c   actual law treats surviving spouse as joint return                          
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if((d(160).ge.1000.).and.                                              
+c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
+      rentok=d(160).ge.1000d0
+      if(law.ge.2018) rentok=d(105).eq.0d0.and.d(160).gt.1000d0
+      if(rentok.and.
      &   ((law.le.1988.and.agi.lt.20000).or.                                    
      &    (law.ge.1989.and.agi.lt.30000)))rcred= rtab(law)*xnum                 
 c renters credit 30% of fed credit (1990)                                       
@@ -561,25 +560,25 @@ c taxpayers with AGI=< $20k  in 1999
 c Refundable Food/Excise Credit in 2008
         exc = (d(8)+d(7))*tablki(food08,8,fedagi,d)                    
       elseif(in(law,2016,2022)) then                                                  
-c The Refundable Food/Excise Tax Credit is amended for 2016+                    
-        if(mst.ne.1) then                                                       
+c N-311 lines 4-7 use the married table and combined federal AGI.
+c Assume the other spouse files separately with zero AGI.
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fd16,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fd16,8,fedagi,d)
         else                                                                    
             exc = (d(8)+d(7))*tablki(fds16,6,fedagi,d)                 
         endif 
       elseif(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
         endif 
       endif     
-c Redundable Food/Excise Credit Form N-311  
-c Nearly every full time resident of Hawaii                                     
-c who files a tax return, is not a dependent,                                   
-c and earns less than $50k per year                                             
-c ($30k for those filing single or separately),                                 
-c is eligible.                                                                  
+c A dependent cannot claim the N-311 credit.
       if(d(105).gt.0.d0) then                                                
         exc = 0.d0                                                              
         foodcr = 0.d0                                                           
@@ -596,6 +595,8 @@ c the refundable credits, food/excise, renters and child care
       endif
       gcred=gencr+exc+foodcr+lowcr
       credref = gcred+rcred+chcr+earncr
+c No nonrefundable credits on this path
+      credno = 0d0
       statax=statax-credref
       
       statax = max(statax,statax-credno)
@@ -631,8 +632,20 @@ c the refundable credits, food/excise, renters and child care
       return
       end
 
+      double precision function hidepstd(d,c,full)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
+c signed business income less half the SE tax. The federal c(37)
+c also includes nonprop, which can be a deductible IRA contribution.
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      earned=d(11)+semp-.5d0*c(175)
+      hidepstd=min(full,max(500d0,earned))
+      return
+      end
+
       subroutine hitax23(d,c, statax,law) 
-c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
+c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
@@ -644,11 +657,9 @@ c stded for 2024 from str 12jun2024,emed,xmp,rtab guessed
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension htab18(2,12),stab18(2,12)                                       
       dimension htab25(2,12),stab25(2,12)
-      dimension emed(2021:last)                                 
       dimension fds23(2,6),fdj23(2,8)
       double precision lowcr                                                    
       dimension d(255), c(255)                       
-      data emed/4*.075d0,las*.075d0/                                                  
 
 c   separate tax rates for single&married and heads of households               
       data stab18/  2400.0d0, 1.4d0 ,  4800.0d0, 3.2d0,                         
@@ -702,6 +713,14 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c HRS 235-2.4(cc). Project business income to N-11 dollars.
+      iyear=int(d(101))+int(extnd(79))
+      flate=1d0
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+      endif
+      agi=agi+(old461(d,law,flate)-c(226))
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)
@@ -722,6 +741,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mst,law)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
       xitded = c(30)+c(201)
       if(mst.eq.4.or.mst.eq.7) then                                           
@@ -733,17 +753,13 @@ c DEDUCTIONS
       endif                                                                   
       sttax = d(50)                                                        
       if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
-c 2017-8 65 y.o and older taxpayers are subject to 10% threshold                
-c for the item. deduction for medical expenses                                  
-c                                                                               
-c 2019+ All taxpayers are subject to 10% for medical expenses                   
-      edical=0.
-      agix=0.
-      if(c(20).gt.0) then                                  
-         agix = max(0.d0,c(2))                                           
-         edical = d(47)+d(48)+d(49)                                    
-         xitded=max(0d0,xitded-c(20)+max(0d0,edical-emed(law)*agix))            
-      endif 
+c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
+c Schedule A medical amount in c(30) before adding Hawaii's.
+      if(int(d(4)).ne.2.or.sep.ne.2) then
+         edical = d(47)+d(48)+d(49)
+         xitded = max(0d0,xitded-c(230)
+     &      +max(0d0,edical-.075d0*max(0d0,agi)))
+      endif
 
       hiphas=166800
       if(agi.gt.hiphas/sep) then                                
@@ -809,9 +825,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Child care credit                                                             
       if(law.le.2022) then 
-         cexp = min(d(64),2400.d0*d(207))
+         cexp = min(d(64),2400.d0*numlt(13,d))
       else
-         cexp=min(d(64),10000d0*min(2d0,d(207)))
+         cexp=min(d(64),10000d0*min(2,numlt(13,d)))
       endif
       if(mst.eq.2) cexp = min(cexp,c(205),c(206))
       if(mst.ne.2) cexp = min(cexp,c(205))
@@ -824,13 +840,19 @@ c Child care credit
          crate = 0.15d0
       endif
       chcr = crate*cexp
+      if(sep.eq.2) chcr=0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if(d(160).ge.1000..and.agi.lt.30000)rcred=50*xnum                 
+c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
+      if(d(105).eq.0d0.and.d(160).gt.1000d0.and.agi.lt.30000)
+     &   rcred=50*xnum
 
       fedagi = max(0.0d0,c(2)) 
       if(law.ge.2023) then 
-        if(mst.ne.1) then                                                       
+c N-311 lines 4-7. The other spouse files separately with zero AGI.
+        if(mst.eq.6.and.d(8).gt.0) then
+            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
+        elseif(mst.ne.1) then
             exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
         else        
             exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
@@ -838,12 +860,7 @@ c Child care credit
       else
         exc=0
       endif     
-c Redundable Food/Excise Credit Form N-311  
-c Nearly every full time resident of Hawaii                                     
-c who files a tax return, is not a dependent,                                   
-c and earns less than $50k per year                                             
-c ($30k for those filing single or separately),                                 
-c is eligible.                                                                  
+c A dependent cannot claim the N-311 credit.
       if(d(105).gt.0.d0) then                                                
         exc = 0.d0                                                              
         foodcr = 0.d0                                                           

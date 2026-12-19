@@ -3,7 +3,7 @@ c guessed at 2024 values for tabt1,aifret,retlim,minst,st,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
-      namelist/mt27/cnonref,fitaxp,fitaxc,xitded
+      namelist/mt27/fitaxu,fitaxc,xitded
      &,exemph,exempw,yh,yw,exempd,exempdh,exempdw,taxyhs,taxyws,stdedh,
      & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
      & yaftw,age65ded,crdnon
@@ -11,6 +11,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -25,7 +26,7 @@ c
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
-      logical in,cmbsep
+      logical cmbsep
       integer sep  
       dimension pcrdmaxa(1994:last)
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
@@ -241,7 +242,8 @@ c Filing separately returns can't claim the marriage deduction.
 c So this federal deduction becomes an addition to the Montana AGI              
       if(law.ge.1983.and.law.le.1986.and.sep.eq.2) agi = agi+c(32)         
 c Capital Loss for filing separately                                            
-      if(law.ge.1984.and.sep.eq.2.and.c(5).lt.0.) then                     
+c Federal AGI includes the allowable loss (2007 Form 2, line 13).
+      if(law.ge.1984.and.law.le.2006.and.sep.eq.2.and.c(5).lt.0.) then
         caplss = max(-1500.d0,c(5))                                        
         agi = agi + caplss
       endif                             
@@ -283,24 +285,24 @@ c indexed to inflation, but not in the same way as the brackets
       if(law.ge.1981) stded = min(st(law)*txp,.2*max(.0d0,agi))
       if(law.ge.1996) stded = max(minst(law)*txp,stded)
 c Itemized Deduction                                                            
-c 2008 is different because of Federal Economic Stimulus Package                
       xitded=max(0.d0,c(30)-d(50))
-      fitaxu=max(0d0,c(52)-c(54))
+c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
+c Use federal tax after nonrefundable credits (taxaft in law87)
+c before EITC, refundable child credits and recovery rebates.
+c Option 79 shifts Montana's law year. The federal year is d(101).
+c In law79 only the EITC is subtracted from that liability.
+      fitaxu=c(154)
+      if(d(101).lt.1987) fitaxu=max(0d0,c(1)+c(59))
+c 2009 Form 2, Worksheet II, lines 1-2. TAXSIM has no advance
+c input, so assume the 2008 advance equals the computed rebate
+c (t08crd) and subtract it once from federal tax paid.
+      if(law.eq.2008) fitaxu=max(0d0,fitaxu-c(202))
       fitaxc=min(5000d0*d(7),fitaxu)
-      if(law.le.2004) then                                                      
-         xitded=xitded+max(.0d0,c(1))                                       
-      elseif(in(law,2005,2007).or.law.ge.2009) then                                                         
-         cnonref = c(54)
-         if(law.ne.2021) cnonref = cnonref+c(53)
-         fitaxp = max(0.d0,c(52)-cnonref)
-         fitaxp=max(0d0,c(1))
-         fitaxu=fitaxp
-         fitaxc=min(5000d0*d(7),fitaxp)
-         xitded = xitded+min(5.d3*d(7),fitaxp)
-      elseif(law.eq.2008) then                                                         
-         fitaxp=max(0.0d0,c(1)-600*d(7)-300*d(8))       
-         xitded=xitded+min(5000d0*d(7),fitaxp)
-      endif                                   
+      if(law.le.2004) then
+         xitded=xitded+fitaxu
+      else
+         xitded=xitded+fitaxc
+      endif
       if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017)) then                  
           xitemp = c(30)-d(50)                                          
           reduce = max(0d0,min(.8*xitemp,.03*(agi-phas92)))                              
@@ -405,7 +407,7 @@ c and federal AGI by column as in splitagi.
          xitdh=0.                                                                 
          xitdw=0.                                                                 
 c        allocate itemized deductions among spouses
-c        : allocate fitaxc in proportion to agih and agiw
+c        : allocate fitaxu in proportion to agih and agiw
          pagih = max(0.d0,agih)
          pagiw = max(0.d0,agiw)
          pagic = pagih+pagiw
@@ -511,10 +513,11 @@ c           file jointly on same return
 
 c Credits                                                                       
 c Elderly Homeowner/Renter Credit                                               
+c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(law.eq.1981) then                                                      
-          ptax=max(d(51),.15*d(160))                                      
+          ptax=max(d51,.15*d(160))
       else                                                                      
-          ptax=d(51)+.15*d(160)                                           
+          ptax=d51+.15*d(160)
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
@@ -555,8 +558,9 @@ c total non refundable credits
 c Total tax after credits                        
       statax=max(0.0d0,statax-credit)
 c 2007 Homeowner Income Tax credit for Property Taxes (refundable)              
+c 2007 special session HB 9 requires tax on a primary residence.
       howcrd = 0.                                                               
-      if(law.eq.2007.and.d(51).gt.0) howcrd = 140.                           
+      if(law.eq.2007.and.d51.gt.0) howcrd = 140.
 c 2019+ Montana EITC 3% of the federal EIC (refundable)                         
       earncr = 0.d0                                                             
       if(law.ge.2019) earncr = eicr(law)*c(59)                             

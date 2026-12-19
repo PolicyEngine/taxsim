@@ -8,19 +8,31 @@
       endif
       return
       end
+
+      logical function njsepnotax(law,agi)
+      implicit double precision(a-h,o-z)
+c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
+c in 1994-98, 1999, 2000 and from 2001, regardless of dependents.
+      dimension thres(1993:2001)
+      data thres/1500d0,5*3750d0,5000d0,7500d0,10000d0/
+c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
+      iyear=max(1993,min(law,2001))
+      njsepnotax=anint(100d0*agi).le.100d0*thres(iyear)
+      return
+      end
+
       subroutine njtax21(d,c,statax,law)
-c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax
+      logical in,notax,njsepnotax
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
       dimension child22(2,6,2022:last)
       dimension chcr21(2,6)
       dimension eicmin(2021:last)
-c if so, enter $ in NJ1040 instructions
+c NJ-1040 amounts for filers ineligible for federal EIC due to age.
       data eicmin/601d0,224d0,240d0,253d0,260d0/ 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -69,8 +81,6 @@ c Joint
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
 
-c Property Tax Deduction on Worksheet H on NJ-1040 instructions
-
       data chcr21/ 30000.d0,.5d0, 60000.d0,.4d0,90000.d0,.3d0,
      &            120000.d0,.2d0,150000.d0,.1d0,1.d20,   .0d0/
       data child22/30000.d0,500.d0,40000.d0,400.d0,50000.d0,300.d0,
@@ -88,11 +98,14 @@ c NJEITC on form NJ-1040
       chcrref=0d0
       chcrnref=0d0
       mst=int(d(2))
+c Separate filers with dependents retain the separate rate schedule.
+      if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) m=2
+      if(law.eq.2021.and.mst.eq.5) m=2
 
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
@@ -173,90 +186,62 @@ c Calculate tax assuming property tax will be credit
 
 c Credits
 
-c  1990+ Homestead Property Tax credit
-   
-      ptax=d(51)+.18*d(160)
-c hack to allow pcred for non-itemizers
-      if(d51.gt.0.and.d(51).eq.0) then 
-         ptax=d51+.18*d(160)
-      endif
-
-c No tax status, still gets refundable credits
-      thres=10000*m
-      if(agi.le.thres/sep) then
-         notax=.true.
+c NJ-1040 line 29. The filing threshold includes its last cent.
+      thres=10000d0*m
+      if(mst.eq.5) thres=20000d0
+      if(sep.eq.2) then
+         notax=njsepnotax(law,agi)
       else
-         notax=.false.
+         notax=dnint(100d0*agi)/100d0.le.thres
       endif
 
-c Taxpayers under age 65 and not totally and permanently disabled
-      pcred=0
-      if(.not.notax) then 
-         if(d(51).gt.0.and.agi.lt.40000) then
-            pcred = 90.d0/sep
-         elseif(d(160).gt.0) then
-            pcred = 150.d0/sep
-         endif
-      else
-         pcred=0
-      endif
-
-c Property Tax as a deduction
-c taxid/taxic taxable income with deduction/credit
-      pded =min(15000d0/sep,ptax)
-      taxid = max(0.0d0,taxic-pded)
-     
-      if(notax) then 
-         taxbc=0
-         taxd=0
-      endif
-      call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rt,d)
-      if(ptax.gt.0) then 
-         if((taxc-taxd).ge.50d0/sep) then
+c NJ-1040 Worksheets G and H. Owners and tenants compare the
+c tax saved by deducting home tax and 18% of rent with $50.
+      ptax=d51+.18d0*d(160)
+      pcred=0d0
+      if(notax) then
+c N.J.S.A. 54A:3A-20 allows the credit to elderly, blind or
+c disabled nonfilers. A deduction cannot reduce zero tax.
+         taxbc=0d0
+         if(ptax.gt.0d0.and.d(9)+d(10).gt.0d0) pcred=50d0/sep
+      elseif(ptax.gt.0d0) then
+         pded=min(15000d0/sep,ptax)
+         taxid=max(0d0,taxic-pded)
+         call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
+         if(taxc-taxd.ge.50d0/sep) then
             taxinc=taxid
             taxbc=taxd
-            pcred=0d0
-         else 
-            taxinc=taxic
-            if(extnd(30).gt.0) pcred = 50d0/sep
-            taxbc=taxc
-         endif
-         if(notax) then
-            taxbc=0
-            if(int(d(9)+d(10)).eq.0) pcred=0
+            rt=rtd
+         else
+            pcred=50d0/sep
          endif
       endif
+
 c Child and dependent care credit
       chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
 
 c Child tax credit
-      if(law.ge.2022) then
+      if(law.ge.2022.and.sep.eq.1) then
          ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
       else
          ctc=0
       endif
 
 c NJEITC Earned Income Credit since 2000
-      if(law.le.2023) then 
-         earncr=.4d0*c(59)
-      elseif(law.ge.2024) then 
-         earncr=.4d0*c(188)
-      endif
+      earncr=.4d0*c(59)
+c P.L. 2021, c.130. d(3) preserves separate status after HOH recoding.
+c Pub. 596 requires at least $1 earned. Both AGI and earnings
+c must be below the limit.
+c The continuous phaseout can leave a positive c(188) at the cutoff.
       call eicage(law,d,eicf)
-      if(c(188).gt.0.and.eicf.le.0) then
-         eicp=0
-         eics=0
-         if(int(d(105)).eq.0.and.mst.ne.4) then
-            if(c(205).gt.0.and.d(205).ge.18) then
-               eicp=max(eicmin(law),c(205)*.4d0)
-            endif
-            if(c(206).gt.0.and.d(206).ge.18) then
-               eics=max(eicmin(law),c(206)*.4d0)             
-            endif
-         endif
-         earnmin=min(eicmin(law),eicp)+min(eicmin(law),eics)
-         earnmin=min(earnmin,eicmin(law))
-         earncr=max(earnmin,earncr)
+      eiclim=amax(law,0,max(1,int(d(7))))
+c Exclude alimony in c(37) from wages and net SE earnings.
+      earned=max(0d0,d(11)+d17-.5d0*c(175))
+      if(d(3).eq.2.and.numlt(19,d).eq.0) then
+         earncr=0d0
+      elseif(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18
+     &   .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
+         earncr=eicmin(law)
       endif
 
       credit=earncr+ctc+chcr+pcred

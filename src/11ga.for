@@ -34,7 +34,8 @@ c Georgia unemployment income limits
 c Federal unemployment income limits                                            
       data fmp/ 12000.0d0, 18000.0d0, 3*20000.0d0, 0.0d0, 12000.0d0/            
 c Retirement exclusion                                                          
-      data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,4*8000.0d0,                   
+c 1989 $8,000; 1990-1993 $10,000; O.C.G.A. 48-7-27(a)(5)(A)(i)-(ii)
+      data rtmax/ 5*0.0d0, 4*2000.0d0, 3*4000.0d0,8000.0d0,3*10000.0d0,
      & 10000.0d0,11000.0d0,4*12000.0d0,                                         
      & 13000.0d0,13500.0d0,14000.0d0,14500.0d0,3*15000.0d0,25000.0d0,           
      & 30000.0d0,4*35000.0d0,13*65000.0d0,las*65000.d0/                                      
@@ -84,44 +85,19 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
       endif                                           
       old = d(9) + d(10)                                                  
 
-c GA retirement income exclusion is available to those 62+ or disabled
-      iageh = int(d(205))
-      iagew = int(d(206))
-      rtexc = 0.d0
-      if(law.le.2023) then 
-         rtmxern=4000d0
-      else
-         rtmxern=5000d0
-      endif
-      triex14=0
-      sriex14=0
-      if(law.ge.1989) then 
-         businc=max(0d0,sum(d(211:215)))
-         rty=sum(d([12,14,23]))+businc+max(0d0,c(6))
-         if(d(205).ge.62.and.d(206).le.61) then
-            triex14=min(d(85),rtmxern)+d(20)+d(72)+rty/d(7)
-            sriex14=0d0
-         elseif(d(206).ge.62.and.d(205).le.61) then 
-            sriex14=min(d(86),rtmxern)+d(20)+d(72)+rty/d(7)
-            triex14=0d0
-         elseif(d(205).ge.62.and.d(206).ge.62) then 
-            triex14=min(d(85),rtmxern)+(d(20)+d(72)+rty)/2d0
-            sriex14=min(d(86),rtmxern)+(d(20)+d(72)+rty)/2d0
-         else
-         endif 
-         if(law.ge.2021) then 
-            if(in(iageh,62,64)) then 
-               rtmaxt=35000
-            else
-               rtmaxt=rtmax(law)
-            endif
-            if(in(iagew,62,64)) then
-               rtmaxs=35000
-            else
-               rtmaxs=rtmax(law)
-            endif
+c IT-511 retirement worksheet, lines 15-17. Before 2012 one
+c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
+      if(law.ge.1989) then
+         call ga_retirement(d,c,agi,law,1d0,4000d0,
+     &                      x5t,x5s,x14t,x14s)
+         rtmaxt=rtmax(law)
+         rtmaxs=rtmax(law)
+         if(law.ge.2012) then
+            if(d(205).lt.65) rtmaxt=35000d0
+            if(d(206).lt.65) rtmaxs=35000d0
          endif
-         rtexc=max(0d0,min(triex14,rtmaxt)+min(sriex14,rtmaxs))
+         rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
+         agi=agi-rtexc
       endif
 c  Social Security Benefits (taxable portion)                                   
       if(law.ge.1988)agi = agi - c(79)                 
@@ -155,6 +131,8 @@ c exemption even though d(7)=0. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
+        elseif(sep.eq.2.and.d(8).gt.0) then
+           exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
         exemp=4000d0*d(8)
@@ -178,9 +156,10 @@ c Standard Deductions
         if(law.le.2023) stded = stded + old*stold(law)
       endif      
 
-c ITEMIZED DEDUCTIONS                                                           
-      xitded=c(24)                            
-      if(law.le.1986) then                                                      
+c Georgia follows the federal election (cded) throughout 1977-2023.
+c See Ga. Laws 1975, p. 844 and former O.C.G.A. 48-7-27(a)(1).
+      xitded=c(24)
+      if(law.le.1986.and.c(26).gt.0d0) then
         schedA=d(50)+d(55)                                                
         xitded=(c(24)-schedA)                                   
 c GA uses 1982 fed medical and casualty provisions, 1983-86                     
@@ -191,10 +170,8 @@ c GA uses 1982 fed medical and casualty provisions, 1983-86
         gxit=max((gmed-c(20)),0.0d0)                                       
         if(law.ge.1983)xitded=xitded+gxit                                       
       endif  
-      ided = int(d(4))                                                       
-      if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
-      deduc = max(xitded,stded)                                                 
-      taxinc = max(0.0d0,agi-deduc-exemp-rtexc)
+      deduc = merge(xitded,stded,c(26).gt.0d0)
+      taxinc = max(0.0d0,agi-deduc-exemp)
       if(law.le.2018) then                                                      
         if(nfile.eq.1) then                                                     
           call look(tabs,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                
@@ -243,35 +220,103 @@ c Low-Income Credit does not exist 1987-1991
        endif                                                                    
        ycred=max(0.0d0,min((15.*txp),(15.*txp-(c(2)-(3000.*txp)))))        
       else if(law.ge.1992) then                                                 
-        ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)              
+        ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
       endif     
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              
 
-c Georgia Resident Itemizer Tax Credit
-      if(law.ge.2024) then
-         if(xitded.gt.stded) then 
-           gritc=min(taxbc,300d0*d(7))
-         else
-           gritc=0d0
-         endif
-      else
-         gritc=0d0
-      endif
-
       if(law.le.2009) then                                                      
         statax=max(0.0d0,statax-chcr-solar)-ycred                         
       else                                                                      
-        statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
+        statax=max(0.0d0,statax-chcr-solar-ycred)
       endif                                                                     
-      credit = chcr + solar + ycred +gritc
+      credit = chcr + solar + ycred
       if(law.ge.2021.and.taxbc.gt.0d0) then
          rebate=gasurplus(d,c,nfile,taxbc,law,1d0)
          statax=statax-rebate
       endif
       return                                                                    
       end                                                                       
+
+      subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
+     &                         x5t,x5s,x14t,x14s)
+c IT-511 retirement income exclusion worksheet, lines 1-14.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255),losst,losss,losse
+      dimension d(255),c(255)
+c Statax projects d(17), wages and federal results to state law
+c dollars. Use the same dollars for the business and spouse shares.
+      d=input
+      d(211:216)=d(211:216)/flate
+c Match option 49's federal income without changing eligibility.
+c AGI uses the totals in d(11) and d(17). Omitting an ownership
+c share alone leaves the corresponding total intact.
+      i=int(extnd(49))
+      select case(i)
+      case(11)
+         d(85:86)=0d0
+      case(17)
+         d(17)=0d0
+         d(216)=0d0
+      case(12,14,20,21,23,72,74:79,211:215)
+         d(i)=0d0
+      end select
+c Net each person's wages and business income before the earned
+c limit. As in sstax, d(17) includes the spouse's d(216).
+      selft=d(17)-d(216)
+      selfs=d(216)
+      bust=selft+d(211)+d(212)
+      buss=selfs+d(214)+d(215)
+      earnedt=d(85)+bust
+      earneds=d(86)+buss
+c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
+c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
+      shared=d(12)+d(14)+d(23)+c(6)+c(8)
+c IT-511 Schedule 1 retains section 461(l) before CARES.
+c The low-income credit still uses federal AGI.
+      excess=c(226)
+      if(law.ge.2018) then
+         excess=old461(input,law,flate)
+         agi=agi+(excess-c(226))
+      endif
+      if(excess.gt.0d0) then
+c Prorate the Georgia Form 461 line 16 adjustment over gross
+c losses from each activity. Nonbusiness income is excluded.
+c Rental losses enter Schedule E after the limit. Option 86
+c supplies only a Schedule E total.
+         losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
+         if(extnd(86).gt.0) losse=max(0d0,-c(8))
+         losst=max(0d0,-selft)+max(0d0,-d(211))+max(0d0,-d(212))
+         losss=max(0d0,-selfs)+max(0d0,-d(214))+max(0d0,-d(215))
+         total=losst+losss+losse
+         if(total.gt.0d0) then
+            share=min(1d0,excess/total)
+            earnedt=earnedt+share*losst
+            earneds=earneds+share*losss
+            shared=shared+share*losse
+         endif
+      endif
+c Treat unallocated investments as jointly held.
+      if(d(2).eq.2) shared=shared/2d0
+      call penalloc(d,d(20)+d(72),62,pent,pens)
+      x5t=0d0
+      x5s=0d0
+      x14t=0d0
+      x14s=0d0
+      if(d(205).ge.62) then
+         x5t=max(0d0,min(earnedt,rtmxern))
+         x14t=max(0d0,pent+shared)
+      endif
+      if(d(2).eq.2.and.d(206).ge.62) then
+         x5s=max(0d0,min(earneds,rtmxern))
+         x14s=max(0d0,pens+shared)
+      endif
+      return
+      end
+
       subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -287,7 +332,7 @@ c Georgia Resident Itemizer Tax Credit
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,itemize
       namelist/ga11/gritc,x5t,x5s,x14t,x14s,x15t,x15s,x16t,x16s,
      & x17t,x17s,rtexc,rtmxern,agi
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -313,45 +358,20 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
 c AGI                                                                           
       agi=c(2)                                                             
-c GA retirement income exclusion is available to those 62+ or disabled
-c From 2024 Retirement Exclusion Worksheet
-      iaget = int(d(205))
-      iages = int(d(206))
-      rtexc=0
+c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      pension=d(20)+d(72)
-      call penalloc(d,pension,62,pent,pens)
-      call penalloc(d,c(79),62,ssat,ssas)
-c what about other pass-thrus?
-      pui=d(82)-d(180)
-      sui=d(180)
-      pension=d(20)+d(72)
-      call penalloc(d,pension,62,pent,pens)
-      x5t=xif(iaget.ge.62,min(rtmxern,c(205)))
-      x5s=xif(iages.ge.62,min(rtmxern,c(206)))
-      x14t=(d(12)+d(14)+c(8))/d(7)+d(211)+pent
-      x14s=(d(12)+d(14)+c(8))/d(7)+d(212)+pens
+      call ga_retirement(d,c,agi,law,flate,rtmxern,
+     &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s
-      if(in(iaget,62,64)) then
-         x16t=min(35000d0,x15t)
-      elseif(iaget.ge.65) then
-         x16t=min(65000d0,x15t)
-      else
-         x16t=0
-      endif
-      if(in(iages,62,64)) then 
-         x16s=min(35000d0,x15s)
-      elseif(iages.ge.65) then 
-         x16s=min(65000d0,x15s)
-      else
-         x16s=0
-      endif
+      x16t=35000d0
+      x16s=35000d0
+      if(d(205).ge.65) x16t=65000d0
+      if(d(206).ge.65) x16s=65000d0
       x17t=min(x15t,x16t)
       x17s=min(x15s,x16s)
-      rtexc=max(0d0,x17t+x17s)
+      rtexc=x17t+x17s
       agi=agi-rtexc
-     
 c  Social Security Benefits (taxable portion)                                   
       agi = agi - c(79)                 
 
@@ -365,9 +385,11 @@ c Standard Deductions
          stded = 24000/sep                                                
       endif                                                                   
 
-c ITEMIZED DEDUCTIONS                                                           
-      xitded=c(24)                            
-      deduc = max(xitded,stded)                                                 
+c Form 500 lines 11, 12 and 19 (2024 IT-511, pp. 16-17).
+c Federal cded records the election even for a small Schedule A.
+      xitded=c(24)
+      itemize=c(26).gt.0d0
+      deduc=merge(xitded,stded,itemize)
 
       taxinc = max(0.0d0,agi-deduc-exemp)                                       
       if(law.eq.2024) then 
@@ -386,22 +408,19 @@ c Child Care Credit is not allowable in 1987-2005
 
 c Low-Income Credit does not exist 1987-1991       
       old=d(9)+d(10)
-      ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)              
+      ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              
 
-c Georgia Resident Itemizer Tax Credit
-      if(xitded.gt.stded) then 
-         gritc=min(taxbc,300d0*d(7))
-      else
-         gritc=0d0
-      endif
+c Georgia Resident Itemizer Tax Credit, O.C.G.A. 48-7-27.1.
+      filers=d(7)+d(105)
+      gritc=0d0
+      if(itemize) gritc=min(taxbc,300d0*filers)
 
-      statax=max(0.0d0,statax-chcr-solar-ycred-gritc)                         
-
-c Credits
-      credit = chcr + solar + ycred +gritc
+c Form 500 lines 22-23 limit credits used to line 16 tax.
+      credit=min(taxbc,chcr+solar+ycred+gritc)
+      statax=taxbc-credit
       if(taxbc.gt.0d0) then
          rebate=gasurplus(d,c,nfile,taxbc,lawyr,flate)
          statax=statax-rebate

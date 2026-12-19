@@ -2,8 +2,11 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,idmustfile
+      double precision idbasic
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -155,13 +158,22 @@ c use single rate rate schedule from The TaxBook
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)                 
+c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
+      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12) then
+         divoff=.001d0
+         if(int(d(101)).gt.2025)
+     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+         agi=agi-divoff
+      endif
+c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
         agi = agi-d(22)-d(38)                                             
 c Child and dependent care expenses                                             
-        if(law.le.2002) then                                                         
+        if(law.le.2002.and.sep.eq.1) then
            agi=agi-min(d(64),c(37),2400.*min(2.0d0,d(8)))             
-        elseif(law.ge.2003) then                                                         
+        elseif(law.ge.2003.and.sep.eq.1) then
            seinc=d(17)
            if(mst.eq.2) then 
               earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
@@ -246,24 +258,11 @@ c Standard deduction
       elseif(in(law,2008,2009)) then 
             stded = stded + min(500.*d(7),d(51)) 
       elseif(in(law,2010,2024)) then
-c worksheet is unclear. line 2 is not used.
-c line 4 is undocumented for non-dependent taxpayers
-         if(mst.eq.4) then
-            x1=stda(2,law)
+         basic=idbasic(d,c,law,stda(1,law))
+         if(mst.eq.2) then
+            stded=basic+stda(6,law)*(d(9)+d(10))
          else
-            x1=stda(1,law)*d(7)
-         endif
-         x2=-1
-         x3=max(stda(5,law),c(211)+stda(4,law))
-         if(d(105).gt.0d0) then 
-            x4=min(x1,x3)
-         else
-            x4=x1
-         endif
-         if(mst.eq.2) then 
-            stded=x4+stda(6,law)*(d(9)+d(10))
-         else
-            stded=x4+stda(7,law)*(d(9)+d(10))
+            stded=basic+stda(7,law)*(d(9)+d(10))
          endif
       else
          stded=c(3)
@@ -401,18 +400,23 @@ c Permanent Building Fund
             xage=filing(mst,1700.,1350.,1700.,1300.)
             if(d(9).gt.0) xlim=xlim+xage*d(9)
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(idmustfile(d,c,law,stded,gy.gt.xlim)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
+c Idaho Code 63-3024B. Approximate prior Form 40 line 20 with
+c current income tax before credits and the building fund charge.
+      filers=max(1d0,d(7))
+      people=filers+d(8)
       rebate=0.d0
       if(in(law,2020,2021)) then
-         rebate=max( 50d0*(d(7)+d(8)),.09*statax)
+         rebate=max(50d0*people,.09d0*taxbc)
          rebate=rebatef(rebate,law,2020,2021)
-      elseif(in(law,2021,2022)) then
-         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
-         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
+      elseif(law.eq.2022) then
+c The special session minimum is $300 per return, $600 joint.
+         rebate=max(75d0*people,.12d0*taxbc)
+     &         +max(300d0*filers,.10d0*taxbc)
          rebate=rebatef(rebate,law,2020,2022)
       endif
 
@@ -434,8 +438,11 @@ c Permanent Building Fund
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,idmustfile
+      double precision idbasic
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -491,7 +498,7 @@ c 2023-5 values guessed
      2 12950,19400,750,400,1150,1400,1750,
      3 13850,20800,850,400,1250,1500,1850,
      4 14600,21900,850,450,1300,1550,1950,
-     5 15000,22500,900,450,1350,1600,2000/
+     5 15750,22500,900,450,1350,1600,2000/
 
 c  XYZ rate tables                                                              
 c use single rate rate schedule from The TaxBook
@@ -508,6 +515,13 @@ c use single rate rate schedule from The TaxBook
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)      
+c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
+      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12) then
+         divoff=.001d0
+         if(int(d(101)).gt.2025)
+     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+         agi=agi-divoff
+      endif
 c state tax refunds,alt energy costs                                            
       agi = agi-d(22)-d(38)  
 c Child and dependent care expenses                                             
@@ -527,7 +541,7 @@ c Child and dependent care expenses
          expense=min(d(64),earnh,earnw)
          chcrded=min(earnh,earnw,expense,chcrmax(law))
       endif
-      agi=agi-chcrded
+      if(sep.eq.1) agi=agi-chcrded
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       
@@ -542,26 +556,14 @@ c Deductions
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
       xitded = max(0.d0,usitded-sitax)
 
-c Standard deduction 
-c       worksheet is unclear. line 2 is not used.
-c line 4 is undocumented for non-dependent taxpayers
+c Filing follows the state year's basic deduction even when
+c forced federal itemization sets c(3) to zero.
+      basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.4) then
-            x1=stda(2,law)
+         if(mst.eq.2) then
+            stded=basic+stda(6,law)*(d(9)+d(10))
          else
-            x1=stda(1,law)*d(7)
-         endif
-         x2=-1
-         x3=max(stda(5,law),c(211)+stda(4,law))
-         if(d(105).gt.0d0) then
-            x4=min(x1,x3)
-         else
-            x4=x1
-         endif
-         if(mst.eq.2) then 
-            stded=x4+stda(6,law)*(d(9)+d(10))
-         else
-            stded=x4+stda(7,law)*(d(9)+d(10))
+            stded=basic+stda(7,law)*(d(9)+d(10))
          endif
       else
          stded=c(3)
@@ -640,17 +642,80 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(gy.gt.xlim) bfund=10d0           
+         if(idmustfile(d,c,law,basic,gy.gt.xlim)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
       rebate=0.d0
-      if(in(law,2021,2022)) then
-         rebate=max( 75d0*(d(7)+d(8)),.12*statax)
-         rebate=rebate+max(300d0*(d(7)+d(8)),.10*statax)
-         rebate=rebatef(rebate,law,2020,2022)
-      endif
-
-      statax=statax-rebate
       return                                                                    
       end                                                                       
+
+      double precision function idbasic(d,c,law,stda)
+c Form 40 standard deduction worksheet before age and blindness.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),stda(7)
+      if(d(2).eq.4d0) then
+         idbasic=stda(2)
+      elseif(law.ge.2018.and.d(105).gt.0d0) then
+c Dependents use the single cap even with d(7)=0. The Form 1040
+c worksheet subtracts the deductible half of self-employment tax.
+c Include synthetic mtr=86 spouse-wage steps on single dependents.
+         earned=c(211)-.5d0*c(175)
+         if(d(2).eq.1d0) earned=earned+d(86)
+         idbasic=min(stda(1),max(stda(5),earned+stda(4)))
+      else
+         idbasic=stda(1)*d(7)
+      endif
+      return
+      end
+
+      logical function idmustfile(d,c,law,basic,fallback)
+c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
+c for singles under 65 with only wages, taxable interest and
+c taxable dividends.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/xcom/x(55)
+      logical fallback
+      idmustfile=fallback
+      if(law.lt.2018.or.law.gt.2025) return
+      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
+c Choose the chart from the original row, then test this pass's income.
+      if(min(x(11)+x(12),x(14)).lt.0d0) return
+      if(any(x(15:20).ne.0d0)) return
+      if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
+      if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
+
+c The dependent tests reduce to gross income above the worksheet
+c deduction. Other singles must file at the threshold itself.
+c Form 40 and Form 1040 Chart A count gross receipts and gains.
+c A loss in one category cannot reduce income from another.
+c Remove the .001 dividend offset added by taxsim.for.
+      gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-.001d0)
+     &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &     +sum(max(0d0,d(72:79)))+max(0d0,d(82))
+c Count only the taxable part of Social Security. On a benefits
+c probe the single filer's Form 1040 worksheet uses gross income
+c before benefits, without the dividend offset.
+      taxable=c(79)
+      if(taxable.gt.0d0.and.d(101).ge.2018d0) then
+         excess=max(0d0,gross+.5d0*d(91)-c(203))
+         taxable=min(.85d0*d(91),.5d0*min(d(91),9000d0,excess)
+     &           +.85d0*max(0d0,excess-9000d0))
+      endif
+      gross=gross+taxable
+c Compare directly with a binary-roundoff tolerance so exact ties
+c (including half-cent totals and large cancellations) stay tied
+c while genuine fractional-cent steps remain distinct.
+      scale=abs(d(11))+abs(d(14))+abs(d(12))+sum(abs(d(17:24)))
+     &     +abs(d(68))+abs(d(70))+sum(abs(d(72:79)))+abs(d(82))
+     &     +abs(taxable)+abs(basic)+abs(x(11))+abs(x(12))
+     &     +abs(x(13))+abs(x(14))+1d0
+      tol=64d0*epsilon(1d0)*scale
+      if(d(105).gt.0d0) then
+         idmustfile=gross-basic.gt.tol
+      else
+         idmustfile=gross-basic.ge.-tol
+      endif
+      return
+      end

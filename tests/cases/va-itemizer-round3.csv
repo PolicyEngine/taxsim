@@ -21,8 +21,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 109,2017,47,6,40,0,0,0,0,0,11000,0,0,0,0,0,0,0,0,2,51,2,27,2
 # 110 2019 joint below $23,900. Tax and srate zero.
 110,2019,47,2,40,40,0,0,0,0,22000,0,0,0,0,0,0,0,0,2,51,2,27,2
-# 111 Schedule A line 11 rounds to .027. Deduct $22,120. Tax $16,153.
+# 111 Worksheet rule. Schedule A line 11 rounds to .027. Deduct $22,120. Tax $16,153.
+# 111 Default tax 16152.72, srate 5.87%.
 111,2021,47,1,40,0,0,0,0,0,308450,0,0,0,0,0,250,22500,0,2,27,2,0,0
+# 1111 option 88 for 111. Tax 16153.00, srate 5.92%.
+1111,2021,47,1,40,0,0,0,0,0,308450,0,0,0,0,0,250,22500,0,2,27,2,88,1
 # 119 #267. Only $1,000 wages count for care. Tax $2,280.55, srate zero.
 119,2017,47,1,40,0,1,5,0,0,1000,0,0,49000,0,3000,0,0,0,2,0,0,0,0
 # 125 Option 49 removes alimony once. Care remains $1,000, taxable $44,140.
@@ -41,10 +44,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 132,1992,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
 # 134 Addition expired. Virginia income equals federal AGI.
 134,1994,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
-# 135 Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 135 Worksheet rule. Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 135 Default tax 15764.60, srate 5.87%.
 135,2019,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,0,0
-# 136 Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 1135 option 88 for 135. Tax 15764.88, srate 5.92%.
+1135,2019,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,88,1
+# 136 Worksheet rule. Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 136 Default tax 15764.60, srate 5.87%.
 136,2020,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,0,0
+# 1136 option 88 for 136. Tax 15764.88, srate 5.92%.
+1136,2020,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,88,1
 # 140 Joint, zero tax before credits below $3,000.
 140,1979,47,2,40,40,0,0,0,0,2999,0,0,0,0,0,0,0,0,2,51,2,27,2
 # 141 Joint, positive tax before credits at $3,000.

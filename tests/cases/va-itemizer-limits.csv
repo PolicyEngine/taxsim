@@ -9,14 +9,20 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,gssi,prop
 4,2020,47,6,40,0,0,0,0,150000,0,0,0,7000,4000,0,2,51,2,27,2
 # 5 Issue 236. Keep $10,000 property and $25,000 mortgage.
 5,2021,47,1,40,0,0,0,0,100000,0,0,0,10000,25000,0,2,51,3,27,2
-# 6 Line 11 stays .030 on the wage probe. Deduct $38,800, srate 5.92%.
+# 6 Worksheet rule. Line 11 stays .030 on the wage probe. Deduct $38,800, srate 5.92%.
+# 6 Default tax 16343.90, srate 5.89%.
 6,2021,47,1,40,0,0,0,0,328450,0,0,0,10000,30000,0,2,51,3,27,2
+# 1006 option 88 for 6. Tax 16343.90, srate 5.92%.
+1006,2021,47,1,40,0,0,0,0,328450,0,0,0,10000,30000,0,2,51,3,88,1
 # 7 Suspension begins. Deduct $4,000 mortgage in full.
 7,2010,47,1,40,0,0,0,0,220000,0,0,0,0,4000,0,2,51,3,27,2
 # 8 Suspended. No itemized amount remains after income tax.
 8,2011,47,1,40,0,0,0,0,220000,0,0,0,0,0,0,2,51,3,27,2
-# 9 Section 68 resumes. Round Part B to .039. Deduct $3,845.93.
+# 9 Worksheet rule. Section 68 resumes. Round Part B to .039. Deduct $3,845.93.
+# 9 Default tax 15280.47, srate 5.78%.
 9,2013,47,1,40,0,0,0,0,275000,0,0,0,0,4000,0,2,51,3,27,2
+# 1009 option 88 for 9. Tax 15280.38, srate 5.91%.
+1009,2013,47,1,40,0,0,0,0,275000,0,0,0,0,4000,0,2,51,3,88,1
 # 10 Section 68 at one third strength. Income tax alone leaves zero.
 10,2009,47,1,40,0,0,0,0,240000,0,0,0,0,0,0,2,51,3,27,2
 # 11 Spouse age 65 keeps both $800 exemptions. Split the $12,000 age deduction.

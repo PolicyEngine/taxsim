@@ -49,14 +49,16 @@ property taxes excluded by the federal cap.
   In 1991–2009 and 2013–17 use the actual federal reduction (`c(34)`)
   and the pre-limit base (`c(30)` less excluded items) to allocate that
   reduction proportionally. This includes the 2006–09 phase-down.
-  Round the ratio to three places for the documented worksheets in
+  Under option 88, round the ratio to three places for the worksheets in
   1995–2009 and 2013–17, before multiplying by income tax. See
   [1995 instructions, p. 20](https://web.archive.org/web/20000903041521id_/http://www.tax.state.va.us/pdfs/taxforms/1995/i76095.pdf#page=23)
   and [2017 instructions, Part B](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2017-form-760-instructions.pdf#page=19).
   Use a private federal calculation without the artificial $0.001
   dividend for the numerator and denominator at the current payment.
-  Restore the statutory 3% rate and 80% ceiling for the ratio because
-  the federal calculation uses single precision constants.
+  The payment in slot 50 can still reflect the dividend from an earlier
+  pass. For example, on [row 1051](../tests/cases/va-itemizer-ties.csv)
+  this moves the 2017 ratio below .0015. Clearing slot 12 before the
+  first pass on row 1052 restores the .002 result.
   The 1991–94 worksheet precision is unverified, so the fraction remains
   continuous. The income tax exclusion cannot create a deduction.
   [IRC § 68(f)–(g), 2011 edition](https://www.govinfo.gov/content/pkg/USCODE-2011-title26/html/USCODE-2011-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
@@ -80,19 +82,25 @@ property taxes excluded by the federal cap.
   [worksheet, parts A and B](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf#page=2)
   includes income tax up to $10,000/$5,000 separately from property,
   then subtracts the reduced income-tax share. Subtract line 9 in
-  full. For the income tax adjustment alone, round line 11 to three
-  decimals before multiplying by line 13. Review 111 has a $900
+  full. Under option 88, round line 11 to three decimals before
+  multiplying by line 13 for the income tax adjustment. Row 1111 has a $900
   reduction on a $32,750 base. The rounded fraction is 0.027, so the
   net deduction is $22,750 − $900 + $270 = $22,120. With $40,000 of
   other deductions, $10,000 of income tax and $50,000 of excess AGI,
   the net deduction is $40,000 − $1,500 × 40/50 = $38,800.
 
-Both three-place worksheets round half up. Compare the reduction
+In default mode, both worksheets use the unrounded fraction for the
+base return and every marginal trial. For example, on row 111 the
+deduction is $22,750 − $900 + $10,000 × ($900 / $32,750) = $22,124.81.
+The [paired rate tests](../tests/cases/va-worksheet-rounding.csv)
+cover one-cent and one-dollar wage changes across a rounding boundary.
+
+Under option 88 both worksheets round half up. Compare the reduction
 with the midpoint times the eligible base, in dollars. For example,
-on [row 984](../tests/cases/va-itemizer-boundaries.csv), $787.71
+on [row 1984](../tests/cases/va-itemizer-boundaries.csv), $787.71
 divided by $15,004 is exactly .0525. The adjustment uses .053 and
 the allowed amount is $5,004 − $787.71 + $530 = $4,746.29. The
-unrounded reduction still appears in the calculation. On 985 the
+unrounded reduction still appears in the calculation. On 1985 the
 fraction $29.85 / $19,900.01 is just below .0015 and rounds to .001.
 
 ### Combined returns, age and filing
@@ -176,10 +184,12 @@ effect on income-tested age relief. If taxable unemployment or Social
 Security would be subtracted again, use the federal components before
 both additions to avoid losing precision.
 
-Filing thresholds, Schedule A midpoints and the 1977–78 replay use
+Filing thresholds, Schedule A midpoints and zero-bracket elections use
 64 times double precision epsilon times the sum of absolute amounts
 entering the comparison. Count each spouse’s wages and business income
-before offsetting losses. Apply the same rule to each marginal trial.
+before they offset. When the federal loss limit binds, count only
+the capital loss in slot 6 or the business loss allowed after Form 461.
+Apply the same rule to each marginal trial.
 
 ### Child and dependent care
 
@@ -279,7 +289,7 @@ The tests also cover the age adjustment to the threshold on nine
 single returns, and the 1982–86 zero bracket when a standard trial
 has no Virginia tax.
 
-### 1977–78 election cycles
+### Zero-bracket ties and election cycles
 
 The standard trial clears expenses, but Virginia income tax alone can
 exceed the federal zero bracket. In 1977–78, itemizing can then unlock
@@ -304,6 +314,13 @@ the candidate without the extra dividend when the exclusion is exhausted.
 If necessary it requests a complete federal standard calculation on the
 original inputs. On 971, $3,193.77 plus $6.23 ties the $3,200 bracket.
 The standard calculation gives $3,309.13 of Virginia tax.
+
+The 1982–86 check also applies the tolerance when testing an increase
+or replaying a decrease in the payment. At $44,390.19 of wages in
+1982, $2,297.81 of Virginia itemized tax plus $2.19 of interest equals
+the $2,300 bracket. Virginia uses the standard deduction even on the
+forced federal trial. The same test script checks 7,952 ties per year
+in 1982–84, including the resulting federal itemized amounts.
 
 On 992–993 in 1982, $2,060 of interest plus $237 of itemized tax falls
 below $2,300. Substituting $265 of standard tax moves the total back

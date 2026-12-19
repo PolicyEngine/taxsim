@@ -13,12 +13,21 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,di
 901,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,27,2
 # 902 Removing dividends with option 49 leaves the same exemption. No tax.
 902,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,49,12
-# 984 $787.71 / $15,004 rounds to .053. Deduct $4,746.29. Tax $16,936.77.
+# 984 Worksheet rule. $787.71 / $15,004 rounds to .053. Deduct $4,746.29. Tax $16,936.77.
+# 984 Default tax 16937.05, srate 5.81%.
 984,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
-# 985 $29.85 / $19,900.01 rounds to .001. Deduct $9,880.16. Tax $15,189.
+# 1984 option 88 for 984. Tax 16936.77, srate 5.92%.
+1984,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,88,1
+# 985 Worksheet rule. $29.85 / $19,900.01 rounds to .001. Deduct $9,880.16. Tax $15,189.
+# 985 Default tax 15188.72, srate 5.84%.
 985,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,51,3,27,2
-# 986 The same ratio without the synthetic dividend. Tax $15,189.
+# 1985 option 88 for 985. Tax 15189.00, srate -99.00%.
+1985,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,51,3,88,1
+# 986 Worksheet rule. The same ratio without the synthetic dividend. Tax $15,189.
+# 986 Default tax 15188.72, srate 5.84%.
 986,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,49,12,27,2
+# 1986 option 88 for 986. Tax 15189.00, srate -99.00%.
+1986,2021,47,1,40,0,0,0,0,279445,0,0,0,0,0,0,0,0,0,0,9900.01,2,49,12,88,1
 # 903 Equal benefits leave $3,944 age relief and $4,598.72 tax. One recipient would owe $4,453.36.
 903,1993,47,2,63,63,0,0,0,90000,0,0,0,0,0,0,0,9000,0,0,0,2,51,2,0,0
 # 904 IRA adjustment leaves $3,000 care earnings despite the federal floor. Tax $1,993.05.
@@ -63,12 +72,21 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,di
 916,2017,47,1,40,0,1,5,0,3000,0,0,47000,0,0,-3000,0,0,0,3000,0,2,49,64,0,0
 # 917 No wages. A negative adjustment cannot create care earnings. Tax $2,165.55.
 917,2017,47,1,40,0,1,5,0,0,0,0,50000,0,0,-3000,0,0,0,3000,0,2,0,0,0,0
-# 987 One cent short of the midpoint rounds to .052. Deduct $4,736.29.
+# 987 Worksheet rule. One cent short of the midpoint rounds to .052. Deduct $4,736.29.
+# 987 Default tax 16937.05, srate 5.81%.
 987,2021,47,1,40,0,0,0,0,304706.99,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
-# 988 One cent above the midpoint rounds to .053. Deduct $4,746.29.
+# 1987 option 88 for 987. Tax 16937.34, srate -99.00%.
+1987,2021,47,1,40,0,0,0,0,304706.99,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,88,1
+# 988 Worksheet rule. One cent above the midpoint rounds to .053. Deduct $4,746.29.
+# 988 Default tax 16937.05, srate 5.81%.
 988,2021,47,1,40,0,0,0,0,304707.01,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,27,2
-# 989 Midpoint with ordinary dividends enabled. Deduct $4,746.29.
+# 1988 option 88 for 988. Tax 16936.77, srate 5.92%.
+1988,2021,47,1,40,0,0,0,0,304707.01,0,0,0,0,0,0,0,0,0,0,5004,2,49,12,88,1
+# 989 Worksheet rule. Midpoint with ordinary dividends enabled. Deduct $4,746.29.
+# 989 Default tax 16937.05, srate 5.81%.
 989,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,51,3,27,2
+# 1989 option 88 for 989. Tax 16936.77, srate 5.92%.
+1989,2021,47,1,40,0,0,0,0,304707,0,0,0,0,0,0,0,0,0,0,5004,2,51,3,88,1
 # 923 Separate 1987 filer below $4,000 is exempt.
 923,1987,47,6,40,0,0,0,0,3999,0,0,0,0,0,0,0,0,0,0,0,2,51,1,0,0
 # 924 Separate 1987 filer at $4,000 owes $46.
@@ -83,11 +101,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,di
 928,1989,47,1,40,0,0,0,0,33615.38,0,0,12.32,46.14,-31160.49,-5.59,2492.24,0,0,0,0,2,51,1,0,0
 # 929 Ignored Schedule E loss cannot extend the $5,000 threshold. No tax.
 929,1989,47,1,40,0,0,0,0,4947.12,0,0,12.32,46.14,-999999999999,-5.59,0,0,0,0,0,2,51,1,86,1
-# 930 Taxable federal unemployment cancels. At $11,950 tax before credits is $421.
+# 930 UI cancels at $11,950. Removing deductible sales tax gives $421 before credits in the model. Law $0.
 930,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
 # 931 Same unemployment a cent short. No tax before credits.
 931,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
-# 932 Taxable benefits cancel. At $11,950 tax before credits is $421.
+# 932 Benefits cancel at $11,950. Removing deductible sales tax gives $421 before credits in the model. Law $0.
 932,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2
 # 933 Same benefits a cent short. No tax before credits.
 933,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2

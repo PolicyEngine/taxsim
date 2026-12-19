@@ -264,13 +264,14 @@ c  Itemized Deductions
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
        endif                                                                    
-c allowable itemized deductions for agi>200k/sep                                
-       if(agi.gt.200000.d0/sep) then                                            
-          excess = agi-200000.d0/sep                                            
+       if(law.ge.2011) then
+          call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
+       else if(agi.gt.200000.d0/sep) then
+          excess = agi-200000.d0/sep
           casu = max(0.0d0,d(61)-100.)                                       
           casu = max(0.0d0,casu-.1*agi)                                         
-          xitded = c(20)+casu+                                             
-     &    max(0.d0,xitded-c(20)-casu-.05*excess)                           
+          xitded = c(20)+casu+
+     &    max(0.d0,xitded-c(20)-casu-.05*excess)
        endif                                                                    
        deduc = xitded                                                           
       endif                                                                     
@@ -635,6 +636,27 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
+c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
+c protects section 163(d) interest after the other limits.
+      subroutine dcitemlim(d,c,agi,sep,xitded,i49)
+      implicit none
+      integer sep,i49,iyr
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision d(255),c(255),agi,xitded,testagi,excess
+      double precision casu,exempt
+c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      iyr=int(d(101))
+      testagi=agi
+      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+     &   iyr.ne.2001.and.iyr.ne.2002) testagi=agi-.001d0
+      excess=testagi-200000d0/sep
+      if(excess.le.0d0) return
+      casu=max(0d0,d(61)-100d0-.1d0*max(0d0,testagi))
+      exempt=c(20)+c(236)+casu
+      xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
+      end
+
       subroutine dctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -796,13 +818,7 @@ c  Itemized Deductions
       xitded = 0.                                                               
       if(c(26).gt.0..and.c(30).gt.0) then                             
          xitded = c(24)+c(201)
-c allowable itemized deductions for agi>200k/sep                                
-         if(agi.gt.200000.d0/sep) then                                            
-            exc = agi-200000.d0/sep                                            
-            casu = max(0.0d0,d(61)-100.)                                       
-            casu = max(0.0d0,casu-.1*agi)                                         
-            xitded = c(20)+casu+max(0.d0,xitded-c(20)-casu-.05*exc)
-         endif                                                                    
+         call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
          deduc = xitded                                                           
       endif                                                                     
 

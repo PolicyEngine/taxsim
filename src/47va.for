@@ -77,8 +77,6 @@ c Option 89 puts the two primary business amounts in otherprop too.
       otherscale=abs(other)
       business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
       if(iyear.le.1986) then
-c law79 includes the four business amounts twice.
-         bus=2d0*bus
          prop=prop+abs(u(73))
       else
 c Slot 151 is rent after the passive loss limit. Option 86
@@ -86,17 +84,10 @@ c replaces Schedule E, including rent, with slot 142.
          prop=prop+abs(c(151))
          if(extnd(86).gt.0d0) prop=abs(u(142))
          if(iyear.ge.2021.and.c(226).gt.0d0) then
-c Only the allowed Form 461 loss reaches income. Combine the
-c disallowed amount with the same group as law87 or law24
-c before adding wages or other income. In law24 the four extra
-c business amounts are outside the group and slot 21 is in it.
-            if(iyear.ge.2024) then
-               business=u(17)+u(21)+c(8)
-               other=u(211)+u(214)+u(212)+u(215)
-               otherscale=0d0
-            else
-               bus=0d0
-            endif
+c Only the allowed Form 461 loss reaches income. Both law87 and
+c law24 cap d(17), the four business fields and Schedule E via
+c form461, keeping slot 21 outside the cap.
+            bus=0d0
             business=business+c(226)
             profit=abs(business)
             prop=0d0
@@ -274,7 +265,10 @@ c Option 79 shifts the state year. d(101) stays federal.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c     AGI                                                                       
       agi=baseagi-d(22)
-      if(law.lt.1984) agi=agi+c(79)
+      if(law.lt.1984) then
+         agi=agi+c(79)
+         vscale=vscale+abs(c(79))
+      endif
 c Former 58.1-322(B)(8). Restore the federal IRC 164(f)
 c deduction included in AGI (law87, including option 87).
       if(in(law,1990,1993).and.lawyr.ge.1990) then
@@ -459,7 +453,8 @@ c Form 760 worksheet, Part B (verified from 1995).
                      denom=work(30)-work(20)-d(53)-d(57)-d(168)
                      scale=scale+abs(work(215))+abs(trial(51))
      &                    +abs(trial(54))
-                     if(law.eq.2009) scale=scale+abs(trial(55))
+                     if(lawyr.eq.2009.or.lawyr.eq.2010)
+     &                  scale=scale+abs(trial(55))
 c Recover the phase threshold from the AGI-based reduction.
 c At the 80% ceiling the ratio is independent of the threshold.
                      factor=1d0
@@ -769,6 +764,7 @@ c candidate payment. Isolate this trial from both live blocks.
                state=saved
             endif
             change=paid-d(50)
+            if(mask.eq.50) change=0d0
             total=work(24)+max(0d0,change)
             excess=vaexcess(trial,work,iyear,total,max(paid,d(50)),
      &                      tscale,mask)

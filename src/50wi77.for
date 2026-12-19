@@ -1089,7 +1089,7 @@ c 6.  Earned Income Credit
 c Wis. Stat. 71.07(9e), Form 1. Count children as in eiccr,
 c retaining a third child even when the federal table stops at
 c one or two. A childless federal credit earns no Wisconsin EIC.
-      nfed = max(0,min(3,numlt(19,d)))
+      nfed = max(0,min(3,int(d(225))))
       ieic = nfed
 c Before 1992 the rate used resident dependent children.
 c Approximate adult children by a 15-year gap to the older

@@ -112,9 +112,16 @@ la_base_nonfiler	19la.for
 latax21	19la.for
 law24	19la.for
 latax77	19la77.for
+medepcredit	20me.for
+meitem	20me.for
+mephase	20me.for
+meschedule	20me.for
+mestandard	20me.for
 metax	20me.for
 metax22	20me.for
 metax77	20me.for
+metrade	20me.for
+meunits	20me.for
 eicmd19	21md.for
 mdtax	21md.for
 mdtax22	21md.for
@@ -195,6 +202,7 @@ ohtax77	36oh.for
 oktax	37ok.for
 oktax22	37ok.for
 oktax77	37ok.for
+ordepstd	38or.for
 ortax	38or.for
 ortax22	38or.for
 ortax77	38or.for
@@ -207,6 +215,7 @@ sctax	41sc.for
 sctax22	41sc.for
 sctax77	41sc.for
 tntax	43tn.for
+utphase	45ut.for
 uttax	45ut.for
 uttax21	45ut.for
 uttax77	45ut.for

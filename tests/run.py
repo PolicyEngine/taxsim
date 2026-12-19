@@ -9,7 +9,9 @@ within $1 on both fiitax and siitax, and report missing comparisons separately.
 import argparse
 import csv
 import ctypes
+import hashlib
 import io
+import json
 import math
 import os
 import re
@@ -2044,6 +2046,18 @@ def check_deduction_limit(exe):
         raise ValueError(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
 
 
+def snapshot_digest(new):
+    # Census batches store a single digest keyed by unique TAXSIM ID.
+    # validated() has checked row order, identity and the literal trailer.
+    data = {}
+    for row in new.values():
+        tid = str(identity(row)[0])
+        if tid in data:
+            raise ValueError(f"duplicate taxsimid {tid} in digest snapshot")
+        data[tid] = {k: v for k, v in row.items() if k != "trailer"}
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
 def check_ny_itemized(exe):
     # See cases/ny-itemized-worksheets.md for the worksheet calculations.
     header = ("year,state,mstat,page,pwages,proptax,mortgage,otheritem,pensions,"
@@ -2287,10 +2301,19 @@ def check_cases(args):
                 check_ca_business_loss(by_taxsimid(new))
             if case.name == "ca-survivor-worksheet.csv":
                 check_ca_worksheet(by_taxsimid(new))
-            diff = list(differences(path, new))
-            if diff:
-                changed.extend(diff)
-                pending[path] = out
+            digest_path = path.with_suffix(".csv.sha256")
+            if digest_path.exists():
+                if path.exists():
+                    raise ValueError("found both CSV and digest snapshots")
+                digest = snapshot_digest(new)
+                if digest != digest_path.read_text().strip():
+                    changed.append(f"{case.name}: output SHA-256 changed to {digest}")
+                    pending[digest_path] = digest + "\n"
+            else:
+                diff = list(differences(path, new))
+                if diff:
+                    changed.extend(diff)
+                    pending[path] = out
             total += len(new)
             pe = TESTS / "pe" / case.name
             if pe.exists():

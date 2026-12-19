@@ -333,18 +333,17 @@ c each person over seven separately (notes 3 and 5).
 
       double precision function hhcredny(d,c,law,agiin,mst,isep,ih,hhca)
       implicit double precision(a-h,o-z)
-c NY Tax Law 606(b)(2), effective taxable years from 1986.
-c Single uses Table 1; joint, surviving spouse and head of household
-c use Table 2 (other separate returns divide Table 2 by isep).
+c NY Tax Law 606(b)(2), effective taxable years after 1986 (1986
+c retains its table in nytax77). Single uses Table 1; joint,
+c surviving spouse and head of household use Table 2 (other
+c separate returns divide Table 2 by isep).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       integer law,mst,isep,ih,i,iyr,iyear,lawf,nadd
-      dimension d(255),c(255),hhca(2,9,2),extra(8),htabd(2,4)
+      dimension d(255),c(255),hhca(2,9,2),extra(8)
       data extra/4*15d0,2*10d0,2*5d0/
-      data htabd/
-     &     20000d0,15d0, 25000d0,10d0, 32000d0,5d0, 1d20,0d0/
       flate=1d0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then
@@ -383,12 +382,21 @@ c dollar from 2012. Each statutory band runs "over ... not over".
             enddo
          endif
       else
-c Default continuous mode interpolates inside each table band.
+c Default mode keeps tablki for the base table and flat per-person
+c add-ons so multi-person households do not drift upward inside bands.
          if(mst.eq.1) then
             hhcredny=tablki(hhca(1,1,1),9,fagi,d)
          else
-            hhcredny=(tablki(hhca(1,1,2),9,fagi,d)
-     &               +nadd*tablki(htabd,4,fagi,d))/isep
+            hhcredny=tablki(hhca(1,1,2),9,fagi,d)/isep
+            if(fagi.le.20000d0) then
+               hhcredny=hhcredny+15d0*nadd
+            elseif(fagi.le.25000d0) then
+               hhcredny=hhcredny+10d0*nadd
+            elseif(fagi.le.32000d0) then
+               hhcredny=hhcredny+5d0*nadd
+            else
+               hhcredny=0d0
+            endif
          endif
       endif
       end

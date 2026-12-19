@@ -117,15 +117,15 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 4103,1986,49,1,40,13200,0,2200,0,0,0,2,0,51,3,0,52,1,0,0,300,0,0,0,0
 # 4104. Same failed 1986 election under option 88. WV $334.00 / 4.00%.
 4104,1986,49,1,40,13200,0,2200,0,0,0,2,0,51,3,0,88,1,0,0,300,0,0,0,0
-# 8101. Row 600 with charcash a cent below $325.00. WV $235.13 / 3.50%.
+# 8101. Row 600 with charcash a cent below $325.00 (no unused ZBA; federal standard). WV $307.38 / 4.36%.
 8101,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,324.99,0,0,0,0
 # 8102. Row 600 with charcash a cent above $325.00. WV $235.13 / 3.50%.
 8102,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,325.01,0,0,0,0
-# 8103. Row 601 with charprop a cent below $325.00. WV $235.13 / 3.50%.
+# 8103. Row 601 with charprop a cent below $325.00 (no unused ZBA; federal standard). WV $307.38 / 4.36%.
 8103,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,324.99,0,0,0
 # 8104. Row 601 with charprop a cent above $325.00. WV $235.13 / 3.50%.
 8104,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,325.01,0,0,0
-# 8105. Row 602 with charother a cent below $325.00. WV $235.13 / 3.50%.
+# 8105. Row 602 with charother a cent below $325.00 (no unused ZBA; federal standard). WV $307.38 / 4.36%.
 8105,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,324.99,0,0
 # 8106. Row 602 with charother a cent above $325.00. WV $235.13 / 3.50%.
 8106,1983,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,325.01,0,0
@@ -133,13 +133,13 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 8107,1983,49,8,20,2000,0,2299.99,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,0,0,0
 # 8108. Row 603 with proptax a cent above $2,300.00. WV $236.00 / 3.50%.
 8108,1983,49,8,20,2000,0,2300.01,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,0,0,0
-# 8109. Row 604 with charcash a cent below $375.00. WV $229.88 / 3.50%.
+# 8109. Row 604 with charcash a cent below $375.00 (no unused ZBA; federal standard). WV $311.36 / 4.48%.
 8109,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,374.99,0,0,0,0
-# 8110. Row 605 with charprop a cent below $375.00. WV $229.88 / 3.50%.
+# 8110. Row 605 with charprop a cent below $375.00 (no unused ZBA; federal standard). WV $311.36 / 4.48%.
 8110,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,374.99,0,0,0
 # 8111. Row 605 with charprop a cent above $375.00. WV $229.88 / 3.50%.
 8111,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,375.01,0,0,0
-# 8112. Row 606 with charother a cent below $375.00. WV $229.88 / 3.50%.
+# 8112. Row 606 with charother a cent below $375.00 (no unused ZBA; federal standard). WV $311.36 / 4.48%.
 8112,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,374.99,0,0
 # 8113. Row 606 with charother a cent above $375.00. WV $229.88 / 3.50%.
 8113,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,375.01,0,0
@@ -147,15 +147,15 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 8114,1984,49,8,20,2000,0,2299.99,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,0,0,0
 # 8115. Row 607 with proptax a cent above $2,300.00. WV $232.50 / 3.50%.
 8115,1984,49,8,20,2000,0,2300.01,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,0,0,0
-# 8116. Row 608 with charcash a cent below $600.00. WV $218.85 / 3.50%.
+# 8116. Row 608 with charcash a cent below $600.00 (no unused ZBA; federal standard). WV $294.68 / 4.24%.
 8116,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,599.99,0,0,0,0
 # 8117. Row 608 with charcash a cent above $600.00. WV $218.85 / 3.50%.
 8117,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,600.01,0,0,0,0
-# 8118. Row 609 with charprop a cent below $600.00. WV $218.85 / 3.50%.
+# 8118. Row 609 with charprop a cent below $600.00 (no unused ZBA; federal standard). WV $294.68 / 4.24%.
 8118,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,599.99,0,0,0
 # 8119. Row 609 with charprop a cent above $600.00. WV $218.85 / 3.50%.
 8119,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,600.01,0,0,0
-# 8120. Row 610 with charother a cent below $600.00. WV $218.85 / 3.50%.
+# 8120. Row 610 with charother a cent below $600.00 (no unused ZBA; federal standard). WV $294.68 / 4.24%.
 8120,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,599.99,0,0
 # 8121. Row 610 with charother a cent above $600.00. WV $218.85 / 3.50%.
 8121,1985,49,8,20,2000,0,2090,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,600.01,0,0
@@ -165,7 +165,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,proptax,mortgage,dividends,ui,idtl,m
 8123,1985,49,8,20,2000,0,2390.01,0,0,0,2,0,51,3,0,49,50,0,9800.01,0,0,0,0,0
 # 8124. Row 615 with charcash a cent above $375.01. WV $229.87 / 3.50%.
 8124,1984,49,8,20,2000,0,2000,0,0,0,2,0,51,3,0,49,50,0,9800.01,375.02,0,0,0,0
-# 8125. Row 4100 with charcash a cent below $375.00. WV $229.88.
+# 8125. Row 4100 with charcash a cent below $375.00 (no unused ZBA; federal standard). WV $311.36.
 8125,1984,49,8,20,2000,0,2000,0,0,0,2,0,30,1,0,0,0,0,9800.01,374.99,0,0,0,0
 # 8126. Row 4100 with charcash a cent above $375.00. WV $229.88.
 8126,1984,49,8,20,2000,0,2000,0,0,0,2,0,30,1,0,0,0,0,9800.01,375.01,0,0,0,0

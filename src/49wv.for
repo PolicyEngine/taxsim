@@ -19,10 +19,8 @@ c      dimension altmin(1977:1998)
       integer, parameter :: business(4)=[211,212,214,215]
       integer, parameter :: gains(2)=[68,70]
       integer, parameter :: unearned(8)=[14,19,20,22,23,24,72,224]
-      double precision, parameter :: losscap(2021:2025)=
-     &   [262000d0,270000d0,289000d0,305000d0,313000d0]
       integer omit,fedyr
-      double precision itemscale,mill,fd(255),newcut
+      double precision itemscale,mill,fd(255),newcut,wages,wtol
       logical payment
       dimension tab77(2,24)
       dimension tab84(2,17),tab84h(2,18)                                        
@@ -160,21 +158,18 @@ c partial inclusion, using the same bases as law79.
               if(mst.eq.2) base=18000d0
             endif
             if(mst.eq.6) base=0d0
-            ui=min(ui,max(0d0,(agi+d(82)-base)/2))
+            uibase=agi+c(32)+fd(82)
+            if(fedyr.le.1983) uibase=uibase+c(82)
+            ui=min(ui,max(0d0,(uibase-base)/2))
           endif
           agi=agi+ui
         else if(fedyr.ge.2021.and.c(226).gt.0d0) then
-c Form 461 binds. Neither law87 nor law24 saves the allowed
-c loss before benefits. Use the cap directly to avoid losing
-c the wage increment to the disallowed loss or large benefits.
-          allowed=-losscap(min(fedyr,2025))*fd(7)
-          agi=fd(11)+allowed+sum(fd(unearned))+(c(4)-mill)
+c Form 461 binds. Both law87 and law24 cap d17 and Schedule E
+c via form461, keeping nonprop (21) outside the cap. Use eblf
+c directly so dependent filers (d(7)=0) keep their single cap.
+          allowed=eblf(fedyr,fd)
+          agi=fd(11)+fd(21)+allowed+sum(fd(unearned))+(c(4)-mill)
      &       +c(6)+c(78)-c(17)
-          if(fedyr.le.2023) then
-            agi=agi+fd(21)
-          else
-            agi=agi+sum(fd(business))
-          endif
         else if(c(37).gt.0d0.and.c(226).eq.0d0.and.
      &          fedyr.ne.2020) then
 c Law87 and law24 add benefits to both AGI and total income.
@@ -289,15 +284,15 @@ c itemizer may elect WV itemization without any income taxes.
       else if(law.le.1986) then
 c Option 49 clears one slot for nlaw, then restores it before
 c the state call. Slots 11 and 17 already combine spouses.
-         pay=0d0
+         wages=0d0
 c The joint trial can move both wages by large amounts in
 c opposite directions. Count each increment before it offsets.
-         if(omit.ne.11) pay=abs(x(11))+abs(x(12))
+         if(omit.ne.11) wages=abs(x(11))+abs(x(12))
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
          sescale=0d0
          if(omit.ne.17) sescale=abs(d(17)-d(216))+abs(d(216))
-         if(fedyr.lt.2024.or.c(226).eq.0d0) pay=pay+abs(fd(21))
-         earnscale=pay+sescale
+         pay=wages+abs(fd(21))
+         earnscale=wages+sescale+sum(abs(fd(business)))
 c Only the allowed capital loss reaches AGI at a binding limit.
          cgscale=sum(abs(d(gains)),mask=gains.ne.omit)
 c IRC 1211(b). Law79 uses $2,000 in 1977, then $3,000.
@@ -324,13 +319,10 @@ c their direct business slots. Include any marginal step on 79.
                endif
             endif
          endif
-c Law87 adds only the allowed business loss when Form 461 binds.
-         if(in(fedyr,2021,2023).and.c(226).gt.0d0) then
+c Both law87 and law24 add only the allowed business loss when
+c Form 461 binds.
+         if(fedyr.ge.2021.and.c(226).gt.0d0) then
             buscale=abs(allowed)
-         else if(fedyr.ge.2024.and.c(226).gt.0d0) then
-c Law24 limits 17, 21 and Schedule E together. The four
-c additional business amounts enter total income separately.
-            buscale=abs(allowed)+sum(abs(fd(business)))
          endif
          agiscale=pay+buscale+cgscale+abs(c(4)-mill)+abs(c(78))
      &      +abs(c(17))+abs(subtr)
@@ -375,6 +367,12 @@ c tax but excludes income taxes from federal items.
 c Separate signed otheritem from the nonnegative payments.
          itemscale=abs(gross-fd(66))+abs(fd(66))
      &            +min(sales,room)+cutback
+         if(phlim.gt.0d0.and.
+     &      cutback.lt.phrate*.8d0*max(0d0,subject))
+     &      itemscale=itemscale+phrate*.03d0*agiscale
+         if(fedyr.ge.2025.and.fagi.gt.500000d0/sep.and.
+     &      fagi.lt.600000d0/sep)
+     &      itemscale=itemscale+(.3d0/sep)*agiscale
          if(xitded-stded.le.eps*(itemscale+stdscale)) xitded=0d0
       endif
    10 deduc=max(stded,xitded)
@@ -401,15 +399,17 @@ c Keep the continuous tax base intact, including at a band edge.
           taxscale=taxscale+stded
         endif
         tol=eps*taxscale
+        wtol=tol
+        if(mst.eq.2.or.mst.eq.5) wtol=tol/2
         if(mst.eq.4.or.mst.eq.7) then
-          call wvlook(tab84h,18,taxy,tol,statax,rt,d)
+          call wvlook(tab84h,18,taxy,wtol,statax,rt,d)
         else
-          call wvlook(tab84,17,taxy,tol,statax,rt,d)
+          call wvlook(tab84,17,taxy,wtol,statax,rt,d)
         endif
 c Sections 11-21-4c through -4e. Prorate the two tentative taxes
 c at April 1, 1983 without first rounding the blended rates.
         if(law.eq.1983) then
-          call wvlook(tab77,24,taxy,tol,first,rt1,d)
+          call wvlook(tab77,24,taxy,wtol,first,rt1,d)
           statax=(first+3*statax)/4
           rt=(rt1+3*rt)/4
         endif
@@ -447,7 +447,7 @@ c Replacing sales by income tax can only increase WV tax.
           endif
           if(sales.eq.0d0) then
             statepaid=min(statax,room)
-            if(statax.lt.room) then
+            if(statax.gt.0d0.and.statax.lt.room) then
               electtol=tol
             else
               electtol=electtol+eps*statepaid
@@ -671,7 +671,7 @@ c replace its indexed estimate with the Schedule A amounts.
       wvitemok=gap.gt.itemtol
 c IRC 63(e),(g)(3). A dependent must itemize if both earnings
 c and items fall short. The filing threshold does not apply.
-      if(d(105).gt.0d0.and.gap.lt.-itemtol.and.
+      if(d(105).gt.0d0.and.zba-total.gt.itemtol.and.
      &   zba-c(37).gt.earntol) wvitemok=.true.
       end
 

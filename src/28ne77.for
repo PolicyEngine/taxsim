@@ -523,7 +523,7 @@ c Preserve the full federal input scale when large inputs cancel.
             tol=4d0*epsilon(1d0)*(abs(c(2))+abs(c(24)))
          endif
 c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
-         if(uses79.and.law.eq.1981) fedtax=fedtax+c(143)
+         if(uses79.and.fedyr.eq.1981) fedtax=fedtax+c(143)
 c IRC 56(b), 58(h). No prior income to absorb a loss. Only
 c preferences above the shortfall in unfloored taxable income
 c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
@@ -534,31 +534,35 @@ c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
             offset=max(10000d0/sep,.5d0*fedtax)
             base=agi77-c(83)-c(80)-c(3)
             prefs=c(35)+c(7)+min(0d0,base)
-            if(prefs.gt.offset+tol) then
+            if(prefs.ge.offset-tol) then
                slope=0d0
                if(base.lt.-tol) slope=1d0
 c Sec. 57. The deduction preference is capped at 40% of AGI.
                if(c(35).gt.0d0) then
                   slope=slope-.6d0
-                  if(c(24).gt.agi77+tol) slope=slope+1d0
+                  if(c(24)-c(20)-max(0d0,d(61)-100d0).gt.agi77+tol)
+     &               slope=slope+1d0
                endif
                if(.5d0*fedtax+tol.ge.offset)
      &            slope=slope-.5d0*bracket
-               if(uses79) bracket=bracket+.15d0*slope
-               fedtax=fedtax+.15d0*(prefs-offset)
+               if(prefs.gt.offset+tol) then
+                  if(uses79) bracket=bracket+.15d0*slope
+                  fedtax=fedtax+.15d0*(prefs-offset)
+               else if(uses79.and.slope.gt.0d0) then
+                  bracket=bracket+.15d0*slope
+               endif
             endif
          else
 c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
 c tentative minimum tax with pre-credit regular plus add-on.
 c c(70) is net of credits. law79 saves gross tax in c(146).
             fedtax=fedtax+c(63)
+            amtrate=0d0
             if(uses79) then
                tentative=c(146)
                amtrate=c(142)
-c PL 96-603 sec. 4 applies from 1980. c(146) may be net
-c of a credit against AMT. Also use the federal AMTI line
-c when the dividend adjustment preceded the AMT lookup.
-               if(in(fedyr,1979,1981).and.c(70).gt.0d0) then
+c Recompute 1979-82 AMT bands with full state tolerance for ties.
+               if(in(fedyr,1979,1981).and.amtrate.gt.0d0) then
                   amti=c(69)
                   tentative=gross79(amti)
                   amtrate=slope79(amti+tol)
@@ -578,18 +582,25 @@ c at a tie, holding the state deduction fixed.
 c With positive adjusted deductions, c(168) is adjusted AGI.
                   if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
-               else if(fedyr.eq.1982.and.c(70).gt.0d0) then
+               else if(fedyr.eq.1982.and.amtrate.gt.0d0) then
                   amti=c(69)
                   amtrate=merge(.2d0,.1d0,amti+tol.ge.60000d0/sep)
                   if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
                endif
+               if(tentative.gt.fedtax+tol) then
+                  fedtax=tentative
+                  bracket=amtrate
+               else if(amtrate.gt.0d0.and.
+     &                 abs(tentative-fedtax).le.tol) then
+                  bracket=max(bracket,amtrate)
+               endif
             else
                tentative=c(52)-c(58)+c(63)+c(70)
-            endif
-            if(c(70).gt.0d0.and.tentative.gt.fedtax+tol) then
-               fedtax=tentative
-               if(uses79) bracket=amtrate
+               if(c(70).gt.0d0.and.tentative.gt.fedtax+tol) then
+                  fedtax=tentative
+                  bracket=c(99)
+               endif
             endif
          endif
 c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
@@ -1085,7 +1096,7 @@ c limits belong to the AGI system. law79 never sets c(137).
          statax=max(0d0,min(statax,c(137)))
       else
          statax=statax-gcred
-         if(statax.lt.0d0.and.statax.gt.-2d0) statax=0d0
+         if(statax.lt.0d0.and.statax.gt.-2d0+rate(law)*tol) statax=0d0
          credit=taxbc-statax
       endif
       statax=statax - chcref 

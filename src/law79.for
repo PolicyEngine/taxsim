@@ -12,7 +12,6 @@ c
       double precision min77,cr77(5)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common/xcom/x(55)
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
@@ -544,7 +543,11 @@ c preferences, or the reported maximum-tax total in d(164).
          endif
       endif
 c Maximum tax on personal service income
-      etax = -1.                                                                
+      etax = -1.
+      etop = -1.d0
+      eti = 0.d0
+      eratio = 0.d0
+      rawps = 0.d0
       if (lawyr.le.1981) then                                                   
          if(mstat.eq.1) then                                                    
            ebot = ebs(lawyr)                                                    
@@ -564,6 +567,7 @@ c not personal service income on Form 4726. Negative d(21)
 c amounts are adjustments, not alimony.
          psinc = max(0.d0,earned-max(0.d0,d(21)))+max(0.d0,d(75))
      &           +d(20)+d(72)-d(138)
+         rawps = psinc
          if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                              
          if (sepret.eq.2.or.agi.le.0.or.psinc.le.0.) goto 444
 c Keep the share continuous for marginal rates and always in 1977.
@@ -745,15 +749,19 @@ c IRC 1301. Five times the tax on one fifth of the increment.
       else if (petax.gt.0) then
 c IRC 1348. Form 4726 applies eratio to taxy (including zbr).
 c Under option 88 in 1978-81 eratio is rounded (locally constant);
-c otherwise differentiate continuous psinc/agi.
+c otherwise differentiate continuous psinc/agi using d(psinc)/dW.
          if (lawyr.le.1978) then
             call tax77(eti-zbr+ttol,sepret,nfile,zup,tdum)
          else
             call tax79(eti+ttol,sepret,nfile,zup,tdum)
          endif
+         dpsinc = 0.d0
+         if (d(11)+d17-max(0.d0,d(21)).ge.-ttol) dpsinc = 1.d0
          deti = eratio
-         if (lawyr.eq.1977.or.int(extnd(88)).le.0)
-     &      deti = deti+taxy*(agi-psinc)/(agi*agi)
+         if (lawyr.eq.1977.or.int(extnd(88)).le.0) then
+            if (rawps.le.agi+ttol)
+     &         deti = deti+taxy*(dpsinc*agi-psinc)/(agi*agi)
+         endif
          if (exded.gt.0.d0) then
             if (lawyr.le.1978.and.d(81).le.0.d0) then
                deti = deti+.6d0
@@ -768,23 +776,60 @@ c on ordinary income by the maximum-tax calculation.
          if (calt.eq.3) then
             call tax77(cg1+ttol,sepret,nfile,g1up,tdum)
             electrt = electrt-max(0.d0,regup-g1up)
-            if (lawyr.eq.1978.and.eti.gt.cg1+zbr) electrt=.5d0
+            if (lawyr.eq.1978.and.(eti.gt.cg1+zbr+ttol.or.
+     &          (abs(eti-cg1-zbr).le.ttol.and.deti.gt.1.d0)))
+     &         electrt = .5d0
             if (cgtx3.gt.0) then
                call tax77(cg3+ttol,sepret,nfile,g2up,tdum)
                electrt = electrt+regup-g2up
             endif
          endif
-      else if (calt.eq.1.and.acgtax.lt.regtax) then
+      else if (calt.eq.1.and.acgtax.le.regtax+ttol) then
          if (lawyr.eq.1981) then
-            call tax79(cg1+ttol,sepret,nfile,electrt,tdum)
+            call tax79(cg1+ttol,sepret,nfile,schdrt,tdum)
          else
 c Schedule D. The flat gain slice has no wage slope. Above
 c the ceiling, retain the difference of the two schedule rates.
-            call tax77(cg1+ttol,sepret,nfile,electrt,tdum)
+            call tax77(cg1+ttol,sepret,nfile,schdrt,tdum)
             if (cgtx3.gt.0.and.cg1.gt.0) then
                call tax77(cg3+ttol,sepret,nfile,g2up,tdum)
-               electrt = electrt+regup-g2up
+               schdrt = schdrt+regup-g2up
             endif
+         endif
+         if (acgtax.lt.regtax-ttol) then
+            electrt = schdrt
+         else
+            electrt = min(regup,schdrt)
+         endif
+      endif
+c At an exact Form 4726 50%-cap threshold tie (etop == 0), the next
+c wage dollar enters Form 4726 if deti > 0 and lowers the marginal rate.
+      if (petax.eq.0.and.calt.ne.4.and.lawyr.le.1981.and.
+     &    sepret.ne.2.and.agi.gt.0.d0.and.psinc.gt.0.d0.and.
+     &    abs(etop).le.ttol) then
+         if (calt.eq.0.or.(calt.eq.1.and.acgtax.ge.regtax-ttol)) then
+            if (lawyr.le.1978) then
+               call tax77(eti-zbr+ttol,sepret,nfile,zup,tdum)
+            else
+               call tax79(eti+ttol,sepret,nfile,zup,tdum)
+            endif
+            dpsinc = 0.d0
+            if (d(11)+d17-max(0.d0,d(21)).ge.-ttol) dpsinc = 1.d0
+            deti = eratio
+            if (lawyr.eq.1977.or.int(extnd(88)).le.0) then
+               if (rawps.le.agi+ttol)
+     &            deti = deti+taxy*(dpsinc*agi-psinc)/(agi*agi)
+            endif
+            if (exded.gt.0.d0) then
+               if (lawyr.le.1978.and.d(81).le.0.d0) then
+                  deti = deti+.6d0
+               else if (lawyr.ge.1979.and.d(164).le.0.d0.and.
+     &                  prfddy.gt.0.d0) then
+                  deti = deti+.6d0
+               endif
+            endif
+            if (deti.gt.0.d0)
+     &         electrt = min(electrt,regup-(zup-.5d0)*deti)
          endif
       endif
 c IRC 6428. Save the 1981 reduction on the elected computation
@@ -793,7 +838,7 @@ c for states using pre-credit tax (c(143)). Exclude flat taxes.
       if (lawyr.eq.1981.and.regtax.gt.0.d0) then
          flat = 0.d0
          if (calt.eq.2) flat=.5d0*etop
-         if (calt.eq.1.and.acgtax.lt.regtax) flat=cgtx2
+         if (calt.eq.1.and.acgtax.le.regtax+ttol) flat=cgtx2
          red81 = (taxbc-flat)*(regtx1-regtax)/regtax
       endif
 c Child care credit                                                             
@@ -1125,53 +1170,55 @@ c Direct tentative minimum tax bracket (c(142)), before
 c zero-bracket and credit adjustments to the federal rate.
       amtrt = 0.d0
       amtbc = 0.d0
-      if (almtax.gt.0.) then
-c Save tentative tax before credits for states (c(146)).
-c Allow for cancellation across full federal AGI/deduction inputs.
-         amtinc=alminy
+      if (lawyr.ge.1979) then
          amtol=64.d0*epsilon(1.d0)*max(c166+abs(deduc)+abs(exemps)
      &         +abs(zbr)+abs(amex)+abs(capded)+abs(c169)+abs(alminy),
      &         1.d0)
-         if (in(lawyr,1981,1982)) then
-c Form 6251. Use gross tax before the Part II credit limit.
-c Keep all bands in double precision for deduction feedback.
-            amtbc=.1d0*(max(0.d0,amtinc-20000.d0/sepret)
-     &                 +max(0.d0,amtinc-60000.d0/sepret))
-            if (lawyr.eq.1981)
-     &         amtbc=amtbc+.05d0*max(0.d0,amtinc-100000.d0/sepret)
+         if (lawyr.le.1982) then
+            amtex=20000.d0/sepret
          else
-c Reverse the actual Form 6251 offsets before subtracting EITC.
-            amtbc=tax+d(34)
-            if (lawyr.le.1980) amtbc=amtbc+d(39)
+            amtex=offset
          endif
-         amtrt = .20d0
+         if (almtax.gt.0.d0.or.alminy+amtol.ge.amtex) then
+            amtinc=alminy
+            if (lawyr.le.1982) then
+c Form 6251. Use gross tax before the Part II credit limit.
+               amtbc=.1d0*(max(0.d0,amtinc-20000.d0/sepret)
+     &                    +max(0.d0,amtinc-60000.d0/sepret))
+               if (lawyr.le.1981)
+     &            amtbc=amtbc+.05d0*max(0.d0,amtinc-100000.d0/sepret)
+            else
+               amtbc=.2d0*max(0.d0,amtinc-amtex)
+            endif
+            amtrt = .20d0
 c At a break use the rate on the next dollar.
-         if (lawyr.le.1982.and.amtinc.lt.60000.d0/sepret-amtol)
-     &      amtrt=.10d0
-         if (lawyr.le.1981.and.amtinc+amtol.ge.100000.d0/sepret)
-     &      amtrt=.25d0
+            if (lawyr.le.1982.and.amtinc.lt.60000.d0/sepret-amtol)
+     &         amtrt=.10d0
+            if (lawyr.le.1981.and.amtinc+amtol.ge.100000.d0/sepret)
+     &         amtrt=.25d0
 c ERTA sec. 102(b), as corrected by PL 97-448 sec. 101(aa).
 c Form 6251 lines 22-27. At equality take the lower slope.
-         if (lawyr.eq.1981.and.capded.gt.0.and.amtrt.eq..25d0) then
-            ordinary=amtinc-capded/.6d0
-            capamt=.2d0*min(amtinc,capded/.6d0)
-     &         +.1d0*max(0.d0,ordinary-20000.d0/sepret)
-     &         +.1d0*max(0.d0,ordinary-60000.d0/sepret)
-     &         +.05d0*max(0.d0,ordinary-100000.d0/sepret)
-            if (capamt.le.amtbc+amtol) then
-               amtbc=min(amtbc,capamt)
-               amtrt=0.d0
-               if (ordinary+amtol.ge.20000.d0/sepret) amtrt=.1d0
-               if (ordinary+amtol.ge.60000.d0/sepret.or.
-     &             ordinary.lt.-amtol) amtrt=.2d0
-               if (ordinary+amtol.ge.100000.d0/sepret) amtrt=.25d0
+            if (lawyr.eq.1981.and.capded.gt.0.and.amtrt.eq..25d0) then
+               ordinary=amtinc-capded/.6d0
+               capamt=.2d0*min(amtinc,capded/.6d0)
+     &            +.1d0*max(0.d0,ordinary-20000.d0/sepret)
+     &            +.1d0*max(0.d0,ordinary-60000.d0/sepret)
+     &            +.05d0*max(0.d0,ordinary-100000.d0/sepret)
+               if (capamt.le.amtbc+amtol) then
+                  amtbc=min(amtbc,capamt)
+                  amtrt=0.d0
+                  if (ordinary+amtol.ge.20000.d0/sepret) amtrt=.1d0
+                  if (ordinary+amtol.ge.60000.d0/sepret.or.
+     &                ordinary.lt.-amtol) amtrt=.2d0
+                  if (ordinary+amtol.ge.100000.d0/sepret) amtrt=.25d0
+               endif
             endif
-         endif
 c IRC 55, 57. Above the adjusted itemized deduction threshold
 c each extra dollar cuts the preference by sixty cents.
-         if (lawyr.le.1982.and.exded.gt.0) then
+            if (lawyr.le.1982.and.exded.gt.0) then
 c With a positive preference, prfddy floors adjusted AGI at zero.
-            if (c168+amtol.ge.0.d0) amtrt=.4d0*amtrt
+               if (c168+amtol.ge.0.d0) amtrt=.4d0*amtrt
+            endif
          endif
       endif
       palm=0                                                                    

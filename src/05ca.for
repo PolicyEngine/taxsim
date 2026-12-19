@@ -246,8 +246,6 @@ c
       rt=0.                                                                     
       stded=0.
       reduce=0.
-      subtra=0.
-      addit=0.
       amt=0.
       alminy=0.
       mst = int(d(2))                                                        
@@ -334,24 +332,8 @@ c Taxable Income
         taxinc = max(agi - deduc,0.0d0)
       else                                                                      
         reduce = 0.d0                                                           
-c Remove TAXSIM's dividend once. Option 49 can omit it.
-        fagi=c(2)
-        if(c(4).ne.0d0) fagi=fagi-divadj
-        agi=fagi
-        addit = 0.d0                                                            
-c Social Security Benefits are not taxable in California                        
-        subtra = d(22)+c(78)+c(79)                                 
-        if(law.eq.2011.or.law.eq.2012) then                                     
-c Effective Jan 1,2011, federal law increased the amount of adj.                
-c CA does not confirm.                                                          
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(c(175).le.14204) then                                         
-            subtra = subtra - (.5751-.5)*c(175)                            
-          else                                                                  
-            subtra = subtra - 1067                                              
-          endif                                                                 
-        endif                                                                   
-        agi = agi+addit-subtra                                                  
+        call caincome(law,d,c,divadj,fagi,agi,fscale,scale,
+     &                exclude,services)
         xitded=caitem(d,c)
         phaded=caphase(law,mst)
         if(law.ge.1991.and.fagi.gt.phaded) then
@@ -424,7 +406,7 @@ c             use indexed tax bracket values in other years
 55      continue                                                                
       endif                                                                     
       if(qss) then
-        tol=catol(d,c,abs(subtra)+deduc+2d0*reduce)
+        tol=cabracktol(d,c,scale,stded,xitded,reduce)
         call cascheduley(law,taxinc,statax,rt,d,tol)
       else if(law.le.1981) then
         if(hoh.ne.1)                                                            
@@ -492,18 +474,21 @@ c limiting the exemption credit by federal AGI
             if(law.lt.1998) then                                                   
                excess=fagi-phaded
                if(qss) then
-                  cnt=caexsteps(fagi,phaded,d,c)
+                  cnt=caexsteps(fagi,phaded,fscale)
                   cut=6d0*cnt
                   excrd=max(0d0,excrd-(nexmp+dep)*cut)
-                  if(cnt.gt.10d0) excrd=0d0
+                  if(cnt-10d0.gt.catol(fscale)/2500d0) excrd=0d0
                else if(excess.gt.25000.*aif2(law)/sep) then
                   excrd = 0.
                else          
                   excrd=max(0d0,excrd-nexmp*6d0*excess/2500d0/sep)                       
                endif
             else                                                                   
-               cnt = ceil((fagi-phaded)/(2500.d0/sep))
-               if(qss) cnt=caexsteps(fagi,phaded,d,c)
+               if(qss) then
+                  cnt=caexsteps(fagi,phaded,fscale)
+               else
+                  cnt=ceil((fagi-phaded)/(2500.d0/sep))
+               endif
                xe = cnt * 6.d0
                ntxp = 1
                if(mst.eq.2.or.mst.eq.5) ntxp = 2
@@ -627,15 +612,13 @@ c           addprf = stded-unused
         totprf = addprf + d(81) - d(116)                                  
 c Schedule P line 15 keeps AGI less deductions even if negative.
 c Signed nonprop is already in AGI.
-        alminy=totprf+(agi-deduc)-cadeploss(law,d,c)
-        if(law.ge.1996) then
-           alminy=alminy-cabusiness(d,c)
-        else
-           alminy=alminy+max(0d0,-d(17))+max(0d0,-c(8))
-        endif
+c A deductible loss alone is no preference. TAXSIM has no
+c separate IRC 469(m) transitional passive loss deduction.
+        alminy=agi+(totprf-deduc)
+        if(law.ge.1996) alminy=alminy-exclude
 c Restore surviving spouse status lost in the HOH conversion.
         tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
-     &            cachildex(law,d,c))
+     &            cachildex(law,d,services))
         amt=max(0d0,tmt-taxbc)
       endif
 c R&TC 17039(c), 17054. 1989 ch. 1352 removed the exception
@@ -701,7 +684,7 @@ c 1998 -- a credit is back
       else if(law.ge.1998) then                                                 
           jrent = 2                                                             
           if(int(d(2)).eq.1.or.sep.eq.2) jrent = 1                                
-          if(agi.le.25000.d0*jrent*aifrent(law))                                
+          if(agi-25000.d0*jrent*aifrent(law).le.catol(scale))
      &          rcred = jrent*60.*renter(d,c)                              
       endif       
       statax = max(0.0d0,statax-rcred)
@@ -993,25 +976,138 @@ c 2010 and 2025 factors, and option 88 treatment of $6 steps.
       caexstart=caexstart*filing(mst,1.,2.,1.5,1.)
       end
 
-c Keep the federal AGI from c(2). Only the roundoff bound
-c needs magnitudes before large incomes and losses cancel.
-c Include the additional subtractions for taxable income.
-      double precision function catol(d,c,extra)
+c Federal AGI drives the credit and itemized limits. California
+c AGI excludes taxable Social Security, unemployment and refunds.
+c Keep the scale of the amounts reaching each comparison separate.
+      subroutine caincome(law,d,c,divadj,fagi,agi,fscale,scale,
+     &                    exclude,services)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      gross=abs(d(11))+abs(d(12))+abs(d(14))+abs(d(17))
-     &     +sum(abs(d(19:30)))+abs(d(62))+sum(abs(d(68:79)))
-     &     +abs(d(82))+sum(abs(d(211:215)))+abs(d(224))
-     &     +abs(c(226))
-      catol=3d0*epsilon(1d0)*(max(gross,abs(c(2)))+extra)
+      dimension d(255),c(255),q(255)
+      common /xcom/ x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c nlaw restores the field omitted by option 49.
+      q=d
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) q(i)=0d0
+      call cabusiness(d,q,c,biznet,exclude,services,bscale)
+      if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
+c The qualifying return in priorrebate already removed the offset.
+      div=c(4)
+      if(div.ne.0d0) div=div-divadj
+      fagi=c(2)
+      if(c(4).ne.0d0) fagi=fagi-divadj
+c Federal 2020 nonitemizer cash deduction is outside c(17).
+      gift=0d0
+      if(d(101).eq.2020.and.c(26).eq.0d0) then
+         cap=300d0
+         if(q(2).eq.3.or.q(2).eq.6) cap=150d0
+         gift=min(cap,max(0d0,q(58)))
+      endif
+c Signed income and each spouse's marginal wage increment.
+      gross=abs(div)+abs(c(17))+gift+abs(q(19))+abs(q(20))
+     &     +abs(q(23))+abs(q(24))+abs(q(72))+abs(q(224))
+      if(i.ne.11) gross=gross+abs(x(11))+abs(x(12))
+     &     +abs(d(85)-x(11))+abs(d(86)-x(12))
+      if(i.ne.14) gross=gross+abs(x(14))+abs(d(14)-x(14))
+      if(i.ne.21) gross=gross+abs(x(18))+abs(d(21)-x(18))
+      if(c(5).lt.c(6)) then
+         gross=gross+abs(c(6))
+      else
+         if(i.ne.68) gross=gross+abs(x(15))+abs(d(68)-x(15))
+         if(i.ne.70) gross=gross+abs(x(16))+abs(d(70)-x(16))
+         if(d(101).ge.1997) gross=gross+abs(q(18))
+      endif
+c Group the federal allowed loss before combining it with wages.
+c Schedule E in federal AGI includes option 89's duplicate.
+      bus=q(17)+q(211)+q(214)+q(212)+q(215)+c(8)+c(226)
+      if(c(226).gt.0d0) bscale=abs(bus)
+      fscale=gross+bscale+abs(q(22))+abs(c(78))+abs(c(79))
+c No federal slot stores AGI before UI and Social Security. Use
+c the allowed components when subtracting large excluded amounts
+c or a capped loss would lose precision in the rest of income.
+      agi=fagi
+      if(d(101).lt.1987) then
+c Option 79 can pair newer state law with law79. Its c(8)
+c omits S corporations and 1981 c(4) includes interest.
+         agi=fagi-(q(22)+c(78)+c(79))
+         biznet=biznet+q(213)
+      else if(int(d(101))+int(extnd(79)).gt.2025) then
+c statax deflates the federal totals, but leaves business
+c fields above slot 199 in current dollars.
+         agi=fagi-(q(22)+c(78)+c(79))
+      else if(c(78).ne.0d0.or.c(79).ne.0d0.or.q(22).ne.0d0.or.
+     &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
+         other=q(11)+div+q(14)+q(20)+q(23)+q(72)+c(6)
+     &        +q(21)+q(24)+q(19)+q(224)-c(17)-gift
+         if(c(226).gt.0d0)
+     &      fagi=other+bus+q(22)+c(78)+c(79)
+         agi=other+bus
+      endif
+c R&TC 17560.5. Schedule CA 8f, Form 461 (2019) and FTB 3461
+c (2020), lines 10-16. Exclude employee pay and UI. Apply the
+c state limit once even when option 79 shifts the federal base.
+      if(law.eq.2019.or.law.eq.2020) then
+         allowance=merge(255000d0,259000d0,law.eq.2019)
+         if(q(2).eq.2) allowance=2d0*allowance
+         addback=max(0d0,-biznet-allowance)
+         if(d(101).lt.1987) then
+            agi=agi+addback
+         else
+            bus=bus-c(226)+addback
+            agi=other+bus
+         endif
+         if(biznet.lt.-allowance) bscale=abs(bus)
+      endif
+      scale=gross+bscale
+c California did not conform to the 2011-12 payroll tax holiday.
+      if(law.eq.2011.or.law.eq.2012) then
+         adj=1067d0
+         if(c(175).le.14204d0) adj=(.5751d0-.5d0)*c(175)
+         agi=agi+adj
+         scale=scale+abs(adj)
+      endif
       end
 
-c Form 540 exemption worksheet. A new $2,500 step starts only
-c above the boundary. Do not round AGI or deductions.
-      double precision function caexsteps(agi,start,d,c)
+      double precision function catol(scale)
+      implicit double precision(a-h,o-z)
+      catol=64d0*epsilon(1d0)*scale
+      end
+
+c Count only the deduction taken. Separate signed otheritem
+c from nonnegative deductions before replacing the tax line.
+      double precision function cabracktol(d,c,scale,stded,
+     &                                    xitded,reduce)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      caexsteps=ceiling((agi-start-catol(d,c,0d0))/2500d0)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      extra=stded
+      if(xitded.gt.stded) then
+         other=d(66)
+         if(int(extnd(49)).eq.66) other=0d0
+         extra=abs(c(30)-other)+abs(other)+abs(d(27))+reduce
+         if(d(101).ge.2018) then
+            extra=extra+abs(c(215))+abs(d(51))+abs(d(54))
+         else
+            extra=extra+abs(d(50))
+         endif
+      endif
+      cabracktol=catol(scale+extra)
+      end
+
+c Form 540 line 32. Only option 88 uses whole dollars (half
+c up) and started $2,500 steps. Keep the default continuous.
+      double precision function caexsteps(agi,start,scale)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      base=agi
+      if(int(extnd(88)).eq.1) then
+         base=aint(agi)
+         if(.5d0-(agi-base).le.catol(scale)) base=base+1d0
+      endif
+      caexsteps=ceil(max(0d0,base-start)/2500d0)
       end
 
 c Keep look's continuous tax. At a printed bracket boundary v41
@@ -1090,46 +1186,58 @@ c through 2020. From 2021 look already doubles the exact X edges.
       call calook(tab,nb,income,0,tax,rt,d,tol)
       end
 
-c Schedule P line 15 for dependents. R&TC 17560.5, Schedule CA
-c line 8p. With no personal exemption the federal loss limit
-c is zero in TAXSIM. c(226) then holds the entire disallowed
-c loss. Restore up to the CA allowance before computing AMT.
-      double precision function cadeploss(law,d,c)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      integer allowance(2019:2025)
-      data allowance/255000,259000,262000,270000,289000,305000,
-     &               313000/
-      cadeploss=0d0
-      if(d(105).eq.0d0.or.c(226).le.0d0) return
-      cadeploss=c(226)
-      if(law.ge.2019)
-     &   cadeploss=min(cadeploss,dble(allowance(law)))
-      end
-
 c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
-c Assume aggregate gross receipts below $1 million (no input).
-c Net both spouses' businesses before flooring. d(17) includes
-c d(216). Treat Schedule E c(8), including scorp and otherprop,
-c as business income. Deduct half of SE tax and Keogh expenses.
-      double precision function cabusiness(d,c)
+c Treat each Schedule C field as a separate service business.
+c Count profits before losses for the child and receipts tests.
+      subroutine cabusiness(d,q,c,biznet,exclude,services,bscale)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),q(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xcom/ x(55)
+      i=int(extnd(49))
+      bscale=abs(q(211))+abs(q(212))+abs(q(214))+abs(q(215))
+      if(i.ne.17) bscale=bscale+abs(x(53))+abs(x(54))
+     &            +abs(d(17)-(x(53)+x(54)))
+      services=max(0d0,q(211))+max(0d0,q(212))
+     &        +max(0d0,q(214))+max(0d0,q(215))
+c d(17) combines both spouses. d(216) is the spouse's share.
+      if(i.ne.17) services=services+max(0d0,d(17)-d(216))
+     &                             +max(0d0,d(216))
       sche=c(8)
-c Option 89 also puts the primary amounts in otherprop.
-      if(extnd(89).gt.0.and.extnd(86).eq.0) sche=sche-d(211)-d(212)
-      cabusiness=max(0d0,d(17)+d(211)+d(212)+d(214)+d(215)
-     &                  +sche-.5d0*c(175)-c(14))
+      receipts=services
+      if(extnd(86).gt.0d0) then
+c Option 86 supplies only a Schedule E total.
+         receipts=receipts+max(0d0,sche)
+         bscale=bscale+abs(sche)
+      else
+c Use otherprop as business income. Under option 89 it also
+c contains the primary business and professional amounts.
+         bscale=bscale+abs(q(213))+abs(q(74))+abs(q(75))
+     &         +abs(q(76))+abs(q(77))+abs(q(78))+max(0d0,q(73))
+         prop=q(79)
+         if(extnd(89).gt.0d0.and.i.ne.79) then
+            bscale=bscale+abs(x(3))+abs(x(23))
+            prop=prop-d(211)-d(212)
+            sche=sche-d(211)-d(212)
+         endif
+         if(i.ne.79) bscale=bscale+abs(x(17))+abs(prop-x(17))
+         receipts=receipts+max(0d0,prop)+max(0d0,q(213))
+      endif
+      biznet=q(17)+q(211)+q(214)+q(212)+q(215)+sche
+c Positive profits are a lower bound on aggregate receipts.
+c Assume eligibility only if that bound is below $1 million.
+      exclude=0d0
+      if(1d6-receipts.gt.catol(receipts))
+     &   exclude=max(0d0,biznet-.5d0*c(175)-c(14))
       end
 
 c IRC 59(j), Schedule P line 22 worksheet, lines 7-10.
 c Use dependent status as a proxy for the parent, support and
 c student tests. Before 1998 the calculation needed parent data.
-      double precision function cachildex(law,d,c)
+      double precision function cachildex(law,d,services)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255)
       integer extra(1998:2025)
       data extra /
      & 5000,5100,5200,5350,5500,5500,5750,5850, ! 1998-2005
@@ -1139,9 +1247,9 @@ c student tests. Before 1998 the calculation needed parent data.
       cachildex=huge(0d0)
       if(law.lt.1998.or.d(105).eq.0d0) return
       if(d(205).ge.merge(14,24,law.lt.2010)) return
-c IRC 911(d)(2). sstax keeps wages plus positive SE profit
-c separately for each person, before SE tax and without nonprop.
-      cachildex=c(211)+c(212)+extra(law)
+c IRC 911(d)(2). Wages and service income before SE tax.
+c Schedule SE nets losses across businesses for payroll only.
+      cachildex=services+extra(law)
       end
 
 c Schedule P lines 21-24. See doc/ca-schedule-p.md for sources.
@@ -1381,8 +1489,6 @@ c
       rt=0.                                                                     
       stded=0.
       reduce=0.
-      subtra=0.
-      addit=0.
       amt=0.
       alminy=0.
       mst = int(d(2))                                                        
@@ -1402,14 +1508,8 @@ c Keep the federal status and filer count unchanged.
          stded = min(stded, max(c(37),800.))                                
       endif         
       reduce = 0.d0                                                           
-c Remove TAXSIM's dividend once. Option 49 can omit it.
-      fagi=c(2)
-      if(c(4).ne.0d0) fagi=fagi-.001d0
-      agi=fagi
-      addit = 0.d0                                                            
-c Social Security Benefits are not taxable in California                        
-      subtra = d(22)+c(78)+c(79)                                 
-      agi = agi+addit-subtra                                                  
+      call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
+     &                exclude,services)
       xitded=caitem(d,c)
       phaded=caphase(law,mst)
       if(fagi.gt.phaded) then
@@ -1418,7 +1518,7 @@ c Social Security Benefits are not taxable in California
       endif
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
-      tol=catol(d,c,abs(subtra)+deduc+2d0*reduce)
+      tol=cabracktol(d,c,scale,stded,xitded,reduce)
       if(mst.eq.4) then
          call calook(tabh(1,1,law),9,taxinc,mst,taxbc,rt,d,tol)
       else
@@ -1438,8 +1538,11 @@ c Only surviving spouses change exemption treatment here.
          xa=fagi
          xb=phaded
          xc=max(0d0,xa-xb)
-         xd=ceil(xc/(2500/sep))
-         if(qss) xd=caexsteps(fagi,phaded,d,c)
+         if(qss) then
+            xd=caexsteps(fagi,phaded,fscale)
+         else
+            xd=ceil(xc/(2500/sep))
+         endif
          xe = xd*6.d0
          ntxp = 1
          if(mst.eq.2.or.mst.eq.5) ntxp = 2
@@ -1511,8 +1614,6 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
       amt=0.                                                                    
       alminy=0.
       totprf=0.
-      subtra=0.
-      addit=0.
       if(xitded.gt.stded) then                                                
          agix = max(0.d0,agi)                                                 
          addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)        
@@ -1522,11 +1623,10 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
       totprf = addprf + d(81) - d(116)                                  
 c Schedule P lines 15, 17 and 18. Keep negative income, exclude
 c business income and reverse the itemized deduction limitation.
-      alminy=totprf+(agi-deduc)-cabusiness(d,c)-reduce
-     &       -cadeploss(law,d,c)
+      alminy=agi+(totprf-deduc)-exclude-reduce
 c Restore surviving spouse status lost in the HOH conversion.
       tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
-     &          cachildex(law,d,c))
+     &          cachildex(law,d,services))
       amt=max(0d0,tmt-taxbc)
 c Schedule P Part III lines 1-3 and A1 line 5, before Section B
 c rent. TMT limits care even if no AMT is due (R&TC 17039).
@@ -1539,10 +1639,12 @@ c 1998 -- a credit is back
 
       if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
          renty=renta(law)
-         if(int(agi).le.renty) rcred = 120*renter(d,c)
+c Preserve the existing whole-dollar gate. The first ineligible
+c dollar must stay ineligible after summing cent amounts.
+         if(renty+1d0-agi.gt.catol(scale)) rcred=120*renter(d,c)
       else
          renty=renta(law)/2
-         if(int(agi).le.renty) rcred = 60.*renter(d,c)
+         if(renty+1d0-agi.gt.catol(scale)) rcred=60*renter(d,c)
       endif
       statax = max(0.0d0,statax-rcred)
 

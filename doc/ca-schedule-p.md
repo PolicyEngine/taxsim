@@ -140,23 +140,38 @@ It assumes a living parent and, where applicable, the support and
 student conditions. An omitted age is zero and passes the cutoff.
 For [IRC §911(d)(2)](https://www.law.cornell.edu/uscode/text/26/911#d_2)
 assume self-employment profit is compensation for services. TAXSIM
-has no split between labor and capital. The payroll routine records
-each person's wages plus positive net self-employment profit before
-payroll tax in `c(211)` and `c(212)`. A net loss does not offset
-wages or the other person's profit. Neither amount includes `nonprop`.
+has no split between labor and capital. Count wages plus the positive
+profit of each service business separately. This includes `psemp`,
+`pbusinc` and `pprofinc` and the spouse equivalents, following
+[the payroll classification](../src/sstax.for). A loss on one
+Schedule C does not reduce another business's service income for the
+child's exemption. Payroll totals would net those losses first.
+Exclude Schedule E, `nonprop` and the deduction for half of SE tax
+from this earnings calculation.
 
-For a dependent the federal routine uses zero as the business loss
-allowance, putting the whole loss in `c(226)`. For Schedule P line 15,
-restore the California allowance under
-[R&TC §17560.5](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17560.5.).
-California adopted the limit from 2019. See
-[AB 91](https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=201920200AB91)
-and [2019 Form 461, line 15](https://www.irs.gov/pub/irs-prior/f461--2019.pdf)
-for the original $255,000. The annual Schedule CA instructions below
-give $259,000, $262,000, $270,000, $289,000, $305,000 and $313,000
-for 2020–25 respectively. This adjustment is confined to AMTI.
-The federal AGI and regular California AGI still include the
-disallowance. TAXSIM has no separate California loss carryover input.
+### California excess business losses
+
+[R&TC §17560.5, enacted by AB 91 §13](https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=201920200AB91)
+limits business losses from 2019. California retained the limit
+during the federal suspension. Use $255,000 in 2019 and $259,000 in
+2020, doubled for a joint return. Include the disallowed loss once
+in California AGI for all filers. Schedule P starts with the resulting
+income. From 2021 the federal calculation already applies the annual
+limit, including on a dependent's return. TAXSIM has no separate
+California loss carryover input.
+
+[2019 Schedule CA, Part I, section B, lines 7 and 8f](https://www.ftb.ca.gov/forms/2019/2019-540-CA-instructions.html)
+uses [Form 461](https://www.irs.gov/pub/irs-prior/f461--2019.pdf)
+with California amounts. On that form and
+[2020 FTB 3461](https://www.ftb.ca.gov/forms/2020/2020-3461.pdf),
+line 1 collects wages before lines 10–13 remove nonbusiness items.
+Line 15 gives the limit. Employee pay does not absorb a business
+loss. The [2019 instructions](https://www.irs.gov/pub/irs-prior/i461--2019.pdf)
+and [2020 instructions](https://www.ftb.ca.gov/forms/2020/2020-3461-instructions.pdf)
+use a general business test. This interpretation follows the
+[2018 congressional explanation, p. 40 n. 209](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/pdf/CPRT-115JPRT33137.pdf#page=56)
+and the [FTB clarification of Form 3461](https://www.ftb.ca.gov/tax-pros/tax-form-changes.html).
+California excludes unemployment compensation on Schedule CA line 7.
 
 The [FTB 3800 instructions](https://www.ftb.ca.gov/forms/2025/2025-3800-instructions.html)
 describe the age tests. [FTB 3800 lines 4–5](https://www.ftb.ca.gov/forms/2025/2025-3800.pdf)
@@ -196,15 +211,20 @@ worksheets, including the decline from $7,950 to $7,850 in 2021.
 [FTB 6839, questions 1–4](https://www.zillionforms.com/2003/P53986.PDF)
 (FTB publication on a mirror) confirms the 1996 start and explains the
 deductions. [Schedule P, General Information G and line 17](https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html)
-covers business income including pass-through shares. TAXSIM has no
-gross receipts. Assume aggregate receipts after returns and allowances,
-including proportionate shares, are below $1 million for the whole return.
+covers business income including pass-through shares.
+[2020 Schedule P, General Information G](https://www.ftb.ca.gov/forms/2020/2020-540p-instructions.html)
+applies the $1 million receipts test to the return, regardless of
+filing status. TAXSIM has no receipts input. Sum positive business
+profits across the return before losses as a lower bound on receipts.
+At $1 million or above there is no exclusion. Below that bound assume
+aggregate receipts after returns and allowances, including proportionate
+shares, qualify.
 
 Combine business profits and losses across both spouses. Subtract the
 deductible half of self-employment tax (`c(175) / 2`) and the Keogh
 deduction (`c(14)`, no direct CSV input). Exclude the positive balance.
 A net loss gives a zero exclusion and stays in income to the extent
-allowed. The pre-1996 loss adjustments are unchanged. California's
+allowed. California's
 [2012 Schedule CA instructions, line 27](https://taxsim.nber.org/historical_state_tax_forms/CA/2012/2012%20Instructions%20for%20Schedule%20CA%20%28540%29%20--%20California%20Adjustments%20%E2%80%94%20Residents%20-%2012_540cains.pdf#page=5)
 retain the half deduction during the federal payroll tax holiday. The
 existing 2011–12 California AGI adjustment is approximate.
@@ -276,23 +296,20 @@ See the contemporaneous Forms 6251 for
 [1990](https://www.irs.gov/pub/irs-prior/f6251--1990.pdf), and
 [California's historical renter credit table](https://www.ftb.ca.gov/forms/2016/16_540xins.pdf#page=4).
 
-The pre-1996 calculation still adds back the loss. Signed income on
-line 15 now cancels the standard deduction. The model therefore taxes
-$80,000 less $30,000 at 7% or 8.5%, then subtracts the $60 credit.
-The tests preserve the modeled amounts. The separate refund issue in
-[#270](https://github.com/PolicyEngine/taxsim/issues/270) arises when
-the renter credit exceeds tax and the model floors liability at zero.
-Each pair below is **AMT / net state tax**.
+For 1987–95 neither an active business loss nor a negative Schedule E
+total by itself establishes an AMT adjustment. Under
+[1987 chapter 1138 §41](https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/archive/Statutes/1987/87Vol3.PDF#page=35)
+and [IRC §58(b)(2)](https://www.govinfo.gov/content/pkg/USCODE-1996-title26/html/USCODE-1996-title26-chap1-subchapA-partVI-sec58.htm),
+the passive-loss calculation for AMT omits the §469(m) transition
+for pre-enactment interests. The 1987–90 percentages were 65%, 40%,
+20% and 10%. Only the extra ordinary deduction attributable to that
+transition would need reversal. TAXSIM supplies neither the vintage
+nor such a deduction. Assume the model's allowed loss is also
+deductible for AMT.
 
-| ID | Year | Main | Before signed income | Signed income | Form under these assumptions |
-|---|---|---:|---:|---:|---:|
-| 8 | 1987 | 4,409.80 / 4,349.80 | 3,631.60 / 3,571.60 | 3,500 / 3,440 | 0 / −60 |
-| 9 | 1988 | 4,419.66 / 4,359.66 | 3,639.72 / 3,579.72 | 3,500 / 3,440 | 0 / −60 |
-| 10 | 1989 | 4,425.95 / 4,365.95 | 3,644.90 / 3,584.90 | 3,500 / 3,440 | 0 / −60 |
-| 11 | 1990 | 4,434.37 / 4,374.37 | 3,651.83 / 3,591.83 | 3,500 / 3,440 | 0 / −60 |
-| 12 | 1991 | 4,442.27 / 4,382.27 | 4,442.27 / 4,382.27 | 4,250 / 4,190 | 0 / −60 |
-| 13 | 1992 | 4,449.16 / 4,389.16 | 4,449.16 / 4,389.16 | 4,250 / 4,190 | 0 / −60 |
-
+Cases 8–13 now have $0 regular tax, $0 AMT and a $60 credit. The
+remaining $0 net liability instead of a $60 refund comes from the
+existing liability floor in [#270](https://github.com/PolicyEngine/taxsim/issues/270).
 
 ## Regular tax and itemized deductions
 
@@ -321,23 +338,28 @@ When the input status is 5, use Schedule Y and two personal
 exemptions even if the federal routine selects head of household.
 The annual booklets below give the standard deduction, the personal
 credit per exemption and the Schedule Y brackets. TAXSIM integrates
-the rates continuously, including below the tax table cutoff. The
-surviving spouse exemption worksheet uses $6 per exemption for each
-started $2,500 of excess federal AGI. In 1992 and 1994 all exemptions
-end above $25,000 of excess. From 1998 floor the personal and
-dependent amounts separately. Other filers retain TAXSIM's existing
-choice of continuous or stepped credit reductions.
+the rates continuously, including below the tax table cutoff. For surviving spouses the
+[Form 540 line 32 worksheet](https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html)
+reduces each credit by $6 for every started $2,500 of excess federal
+AGI. Under option 88 round AGI to whole dollars, half up, before
+subtracting the threshold. Default mode reduces credits continuously.
+In 1992 and 1994 all exemptions end above $25,000 of excess. From
+1998 floor the personal and dependent amounts separately. Other
+filers retain TAXSIM's existing credit reductions.
 
-A sum of wages, interest and net business income can land just above
-or below a boundary after the synthetic dividend is removed. For
-example, $141,623.29 + $362,497.95 + $289.76 equals the 2025 survivor
-threshold of $504,411. The next $18 reduction starts above that sum.
-For these credit steps and the printed rate brackets, the tolerance
-is three times double-precision machine epsilon times the sum of
-absolute input amounts. This accounts for large offsetting income
-and deductions. At a bracket boundary
-`v41` reports the rate on the next dollar. This comparison leaves
-continuous AGI, deductions and tax unchanged.
+For example, $141,623.29 + $362,497.95 + $289.76 is $504,411.
+The 2025 survivor threshold is exactly that sum. Under option 88
+the first $18 reduction for two personal exemptions and one child
+starts at $504,411.50. The default slope across the first band
+includes 0.72 percentage points from the continuous reduction.
+
+Use 64 times double-precision machine epsilon times the sum of the
+absolute amounts reaching each comparison. Count offsetting amounts
+separately and capped losses at the amount allowed. The exemption
+worksheet uses federal AGI. Bracket comparisons use California income,
+excluding taxable Social Security and UI, and the deduction actually
+taken. At a bracket boundary `v41` reports the rate on the next dollar.
+The comparison does not change continuous AGI or tax.
 
 The three limits are the federal AGI thresholds on Schedule CA,
 in dollars. Reduce affected itemized deductions by the lesser of

@@ -1020,40 +1020,75 @@ def check_ca_schedule_p(results):
         "75": check(2414.25, samt=2414.25),
         "76": check(2250.50, samt=2250.50),
         "77": check(0, samt=0),
-        # Wages count despite the loss. In 79 the federal loss
-        # limitation still creates $20,000 regular taxable income.
+        # Wages count despite the loss. The federal single allowance
+        # applies to the dependent in 79 too.
         "78": check(0, samt=0),
-        "79": check(289.21, staxbc=289.21, samt=0),
+        "79": check(0, v32=25000, staxbc=0, samt=0),
         "80": check(0, samt=0, v32=12000),
         "81": check(9889.51, 631, staxbc=6347.28, samt=4173.23),
-        "82": check(39170.62, 691, v34=11412, v41=9.30, srate=9.30),
-        "83": check(39179.92, 691, v34=11412, v41=9.30, srate=9.30),
+        "82": check(39168.52, 693.10, v34=11412, v41=9.30, srate=10.02),
+        "83": check(39178.54, 692.38, v34=11412, v41=9.30, srate=10.02),
         "84": check(9634.96, 781, staxbc=10415.96),
         "85": check(1417.50, samt=1417.50),
         "86": check(283.50, samt=283.50),
-        "87": check(41052.66, 439, v35=27264.66, srate=9.86),
+        "87": check(41038.90, 452.76, v35=27264.66, srate=10.58),
         # Exact Schedule Y and exemption boundaries with income
         # split across wages, interest and business profit.
         "88": check(1656.92, 405, v36=59700, v41=8, srate=8),
-        "89": check(19684.26, 405, v32=261664, srate=27.30),
-        "90": check(31939.25, 658, v32=424581, srate=27.30),
+        "89": check(19684.26, 405, v32=261664, srate=10.02),
+        "90": check(31939.25, 658, v32=424581, srate=10.02),
         "91": check(2687.74, 658, v36=96870, v41=8, srate=8),
-        "92": check(37945.18, 781, v32=504411, srate=27.30),
+        "92": check(37945.18, 781, v32=504411, srate=10.02),
         "93": check(3193.82, 781, v36=115084, v41=8, srate=8),
         # Large offsetting amounts at the same 2021 boundaries.
         "94": check(2687.74, 658, v32=106476, v36=96870, v41=8),
-        "95": check(31939.25, 658, v32=424581, srate=27.30),
+        "95": check(31939.25, 658, v32=424581, srate=10.02),
     }
-    # The pre-1996 loss addback remains. Signed line 15
-    # cancels the standard deduction, leaving $80,000 of modeled
-    # AMTI. The form would give a $60 refund on an ordinary loss.
+    # No AMT preference. The separate rent floor (#270) still
+    # prevents payment of the $60 refundable credit.
     for row in range(8, 14):
-        tmt = 3500 if row < 12 else 4250  # 7% or 8.5% of $50,000
-        checks[str(row)] = check(tmt - 60, 60, staxbc=0, samt=tmt)
+        checks[str(row)] = check(0, 60, staxbc=0, samt=0, srate=0)
     for row in range(40, 48):
         checks[str(row)] = check(13387.89, 236)
         checks[str(row + 8)] = check(11337.31, 306)
     check_ca_fields(results, checks, "Schedule P")
+
+
+def check_ca_business_loss(results):
+    checks = {}
+    for row, agi, tax in (
+        (1, 195000, 13107.50), (2, 191000, 12813.50),
+        (3, 191000, 8135.40), (4, 145000, 9488.50),
+        (5, 137000, 8907.50), (6, 145000, 9488.50),
+        (7, 137000, 8907.50),
+    ):
+        checks[str(row)] = dict(v32=agi, siitax=tax, samt=tax)
+    for row in (9, 10, 16, 17):
+        checks[str(row)] = dict(v32=191000, siitax=14339.77, samt=0)
+    for row in (11, 12, 13, 20, 21, 22, 23):
+        checks[str(row)] = dict(siitax=0, samt=0)
+    for row in (24, 25, 26, 27):
+        checks[str(row)] = dict(siitax=70000, srate=7)
+    checks["8"] = dict(v32=195000)
+    checks["18"] = dict(v32=190000)
+    checks["19"] = dict(v32=182000)
+    checks["28"] = dict(samt=62027.44)
+    checks["29"] = dict(samt=0)
+    checks["30"] = dict(v32=65000)
+    checks["31"] = dict(v32=90000)
+    check_ca_fields(results, checks, "business loss")
+
+
+def check_ca_worksheet(results):
+    checks = {}
+    for row, credit in ((1, 186), (3, 631), (5, 781), (7, 763), (9, 763)):
+        checks[str(row)] = dict(v40=credit, srate=10.02)
+        checks[str(row + 1)] = dict(v40=credit, srate=9.30)
+    # Only the exact calculation starts a new step at half a dollar.
+    for row, credit in ((11, 763), (15, 195)):
+        for offset in range(4):
+            checks[str(row + offset)] = dict(v40=credit - (18 if offset == 3 else 0))
+    check_ca_fields(results, checks, "exemption worksheet")
 
 
 def by_taxsimid(results):
@@ -1545,6 +1580,10 @@ def check_cases(args):
                 check_ca_deductions(by_taxsimid(new))
             if case.name == "ca-schedule-p.csv":
                 check_ca_schedule_p(by_taxsimid(new))
+            if case.name == "ca-business-loss.csv":
+                check_ca_business_loss(by_taxsimid(new))
+            if case.name == "ca-survivor-worksheet.csv":
+                check_ca_worksheet(by_taxsimid(new))
             diff = list(differences(path, new))
             if diff:
                 changed.extend(diff)

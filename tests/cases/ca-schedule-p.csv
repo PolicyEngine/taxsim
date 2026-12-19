@@ -23,8 +23,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 7,1998,5,1,35,0,0,44200,0,0,38200,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
 # 1992 Schedule H lines 8-9 and Form 540 line 40. Report $60
 # refundable rent even with no regular tax in each AMT year through 1992.
-# Ordinary loss gives a $60 refund. With the loss added back, signed
-# line 15 leaves $80,000 AMTI, tax $3,440 ($4,190 from 1991) net of rent.
+# The deductible loss leaves AMTI and AMT zero. The law gives a $60
+# refund. TAXSIM's historical rent floor (#270) leaves zero liability.
 8,1987,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
 9,1988,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
 10,1989,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
@@ -181,8 +181,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 # $25,000 AMTI below $20,000 + $7,500. Tax and AMT both zero.
 78,2017,5,8,17,0,0,20000,-20000,25000,25000,0,0,0,0,2,51,3,0,0,0,0,0,0,0,0,0
 # 79. 2025 same loss. Schedule CA 8p and P line 22 give $25,000
-# AMTI below $29,750. Law gives tax and AMT zero. The federal
-# loss limit still leaves $289.21 of regular tax in TAXSIM.
+# AMTI below $29,750. The full loss is allowed. Tax and AMT zero.
 79,2025,5,8,17,0,0,20000,-20000,25000,25000,0,0,0,0,2,51,3,0,0,0,0,0,0,0,0,0
 # 80. 2020 deductible IRA in nonprop. $12,000 AMTI below $6,000
 # wages + $7,950. Law gives tax and AMT zero.
@@ -193,7 +192,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 81,2020,5,5,40,1,8,260000,0,0,120000,10000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
 # 82. 2025 survivor. $11,412 standard. Y gives $39,861.62.
 # Five $2,500 steps reduce $781 by $90. Tax $39,170.62,
-# bracket and marginal rate both 9.30%.
+# bracket and marginal rate both 9.30%. Default smooths these steps.
+# See ca-survivor-worksheet 19-24 for both modes of 82, 83 and 87.
 82,2025,5,5,40,1,8,516620,0,0,0,0,0,0,0,2,52,100,0,0,0,0,0,0,0,0,0
 # 83. Another $100 leaves credits at $691, tax $39,179.92.
 83,2025,5,5,40,1,8,516720,0,0,0,0,0,0,0,2,52,100,0,0,0,0,0,0,0,0,0
@@ -212,6 +212,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 # 88. 2001 Schedule Y at $59,700. Next dollar at 8%. Table tax
 # $2,062 minus $405 gives $1,657 ($1,656.92 continuous).
 88,2001,5,5,40,1,8,65520,100,0,0,0,0,0,0,2,51,3,0,0,0,0,0,0,0,0,0
+# Default smooths the $18 reduction over $2,500 for 89, 90, 92 and 95.
+# The statutory $100 increase costs $27.30, versus $10.02 smoothed.
 # 89. 2001. Split income totals exactly $261,664. All $405 of
 # exemptions remain. Schedule Y gives $19,684.26 net.
 89,2001,5,5,40,1,8,111981.44,127.72,149554.84,0,0,0,0,0,2,52,100,0,0,0,0,0,0,0,0,0

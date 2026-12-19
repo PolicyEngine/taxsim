@@ -1,5 +1,6 @@
       subroutine witax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -381,8 +382,8 @@ c
       data rmax/ 4*149.d0,3*99.d0,158.0d0, 138.0d0, 170.0d0, 9*200.0d0,         
      & 350.0d0,.0d0,22*300.0d0,300.d0/                                                 
 c Homeowners School Property Tax Credit Table
-      data teach/ 4*1.2d0,3*1.d0,.785d0, .69d0, .85d0, 9*1.0d0,                 
-     & 1.4d0,.0d0,22*1.22d0,1.22/                                                    
+      data teach/4*1.2d0,3*1.d0,.79d0,.69d0,.85d0,9*1.d0,
+     & 1.4d0,0d0,23*1.2d0/
 c Renters School Property Tax Credit Table
       data reach
      & /4*2.4d0,3*2.d0,1.58,1.38,1.7,9*2.,2.8,0.,22*2.4,2.4d0/            
@@ -677,17 +678,11 @@ c for head of household
            endif
          else if(law.ge.2016) then                                              
            b = 14800*coeff                                                      
-           cc = 43237*coeff                                                      
-           dd = 100383*coeff                                                     
-           if(agi.le.b) then                                                    
-             stded = 13260*coeff                                                
-           else if(agi.gt.b.and.agi.le.cc) then                                  
-             stded = 13260*coeff - .22515*(agi-b)                               
-           else if(agi.gt.cc.and.agi.lt.dd) then                                  
-             stded = 10270*coeff - .12*(agi-cc)                                  
-           else                                                                 
-             stded = 0.                                                         
-           endif                                                                
+c The steep phase-out ends where the single filer's deduction is
+c larger. Taking the larger amount leaves no jump where they meet.
+           xb = max(0d0,agi-b)
+           stded = max(0d0,13260*coeff-.22515d0*xb,
+     &                 10270*coeff-.12d0*xb)
          endif                                                                  
         else if(mst.eq.2.or.mst.eq.5) then                                      
 c for married jointly                                                           
@@ -787,17 +782,17 @@ c           joint
 c           head of household
             h = 14.470d3*coef
             b = 16.150d3*coef
-            r = 0.22d0
-            bx = 47.248d3*coef
-            rx = 0.12d0
-            stded = h
-            if(agi.gt.b.and.agi.le.bx) stded = max(0.d0, h-(agi-b)*r)
-            if(agi.gt.bx) stded = max(0.d0, h-(bx-b)*r-(agi-bx)*rx)
+            r = 0.22515d0
+            hs = 11.200d3*coef
+            rs = 0.12d0
+c Not less than the single filer's deduction
+            xb = max(0d0,agi-b)
+            stded = max(0d0,h-r*xb,hs-rs*xb)
          else
 c           separate
             h = 9.850d3*coef
             b = 11.060d3*coef
-            r = 0.19778d0*coef
+            r = 0.19778d0
             stded = h
             if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
          endif
@@ -851,7 +846,11 @@ c       if(law.le.1983)xitded=xitded+c(76)
           xitded=max(0.d0,xitded-d(50)-d(51)-d(52)-d(55))           
         endif                                                                   
       else if(law.ge.1986) then                                                 
-        health=c(20)                                                       
+        health=c(20)
+c Schedule I, Part II: Wisconsin retained the 10% floor
+c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
+        if(law.eq.2019.or.law.eq.2020) health =
+     &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst                                               
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
@@ -1045,20 +1044,17 @@ c The School property tax/rent credit is 0 for 1999
         if(d(160).gt.0.0d0) then                                             
           spcred = 40.d0                                                        
         else                                                                    
-          spcred = twn(.1*d(51),40.0d0,100.0d0)                              
+c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
+          spcred = twn(.1*d51,40.0d0,100.0d0)
         endif                                                                   
       else if(law.ge.1979) then                                                 
-c numbers are given if Heat Is Included in Rent                                 
-c        cmax=rmax(law)/sep                                                      
-c        if(d(160).gt.0.d0) then                                              
-c          spcred = min(  reach(law)*renter(d,c)/100,cmax)                 
-c        else                                                                    
-c          spcred = min(teach(law)*d(51)/10,cmax)                             
-c        endif                                                                   
-
+c Form 1 school credit includes rent with heat. From 1986
+c separate returns have half the combined limit (Act 261).
+          schoolmax = rmax(law)
+          if(law.ge.1986) schoolmax = schoolmax/sep
           rcrd = reach(law) * d(160) / 100
-          tcrd = teach(law) * d(51) / 10
-          spcred = min(rcrd + tcrd, rmax(law))
+          tcrd = teach(law) * d51 / 10
+          spcred = min(rcrd + tcrd, schoolmax)
       endif
 
 c 4. Child and Dependent Care Credit only for 1984 - 1985,2022+                       
@@ -1262,11 +1258,12 @@ c     endif
 c     Refundable Credits                          
 c  9.  Wisconsin Homestead Credit                                               
       pcred=0.                                                                  
+c Schedule H uses net property tax on the homestead.
       tablea = 0.                                                               
       if(law.eq.1977.or.law.eq.1978) then                                       
        if(d(159).le.9300.0d0) then                                           
 c for year 1977,1978                                                            
-        ptax = min(800.0d0,d(51) + d(160)/4)                              
+        ptax = min(800.0d0,d51 + d(160)/4)
         if(d(159).gt.4000)tablea = (d(159)-4000)*.15                      
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
@@ -1278,7 +1275,7 @@ c for year 1977,1978
       else if(law.ge.1979.and.law.le.1982) then                                 
        if(d(159).le.14000.0d0) then                                          
 c for year 1979-1982                                                            
-        ptax = min(1000.0d0,d(51) + d(160)/4)                             
+        ptax = min(1000.0d0,d51 + d(160)/4)
         if(d(159).gt.5000.) tablea = (d(159)-5000)*.111                   
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0.and.tableb.le.15) then                                   
@@ -1289,7 +1286,7 @@ c for year 1979-1982
        endif                                                                    
       else if(law.eq.1983.and.d(159).le.15500.0d0) then                      
 c for year 1983                                                                 
-        ptax = min(1100.0d0,d(51) + d(160)/5)                             
+        ptax = min(1100.0d0,d51 + d(160)/5)
         if(d(159).gt.7000) tablea = (d(159)-7000)*.1294                   
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
@@ -1299,7 +1296,7 @@ c for year 1983
         endif                                                                   
       elseif(law.ge.1984.and.law.le.1988.and.d(159).le.16500.0d0)then        
 c for years 1984-1988                                                           
-        ptax = min(1200.0d0,d(51) + d(160)/4)                             
+        ptax = min(1200.0d0,d51 + d(160)/4)
         if(d(159).gt.7400.) tablea = (d(159)-7400)*.13167                 
         tableb = max(0.0d0,ptax - tablea)                                       
         if(tableb.gt.0..and.tableb.le.10.) then                                 
@@ -1311,7 +1308,7 @@ c for years 1984-1988
 c for year 1989-1990                                                            
         hymod = max(0.0d0,d(159) - 250*d(8))                              
         if(hymod.le.18000.0d0) then                                             
-          ptax = min(1350.0d0,d(51) + d(160)/4)                           
+          ptax = min(1350.0d0,d51 + d(160)/4)
           if(hymod.gt.8000.) tablea = (hy-8000.)*.135                           
           tableb = max(0.0d0,ptax - tablea)                                     
           if(tableb.gt.0..and.tableb.le.10.0d0) then                            
@@ -1333,7 +1330,7 @@ c .5 factor is from mrh - not sure it is right
      &     (law.eq.1999.and.hymod.le.20290.d0).or.                              
      &     ((law.ge.2000.and.law.le.2009).and.hymod.le.24500.d0).or.            
      &     (law.ge.2010.and.hymod.le.24680.d0)) then                            
-          ptax = d(51) + d(160)/5                                         
+          ptax = d51 + d(160)/5
           pmax = 1450.                                                          
           if(law.ge.2010) pmax = 1460.                                          
           ptax = min(pmax,ptax) 

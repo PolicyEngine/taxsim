@@ -87,7 +87,6 @@ c in 2019 tax rate was reduced
      &                1.e20, .0d0/                                              
       data xmp/2*10.0d0,11.0d0,12.0d0,13.0d0,14.0d0,12*15.0d0,                  
      &        27*40.0d0,40.d0/                                                        
-      parameter (aif20=1.638d0)
       data aif/                                                                 
      &         2*1.0d0  , 8*1.023d0, 2*1.0d0, 1.016d0, 1.038d0,                 
      &         4*1.060d0,   1.068d0, 1.089d0, 1.112d0, 1.136d0,                 
@@ -95,7 +94,7 @@ c in 2019 tax rate was reduced
      &           1.242d0,   1.269d0, 1.30d0 , 1.343d0, 1.379d0,                 
      &           1.407d0,   1.428d0, 1.439d0, 1.469d0, 1.494d0,                 
      &           1.515d0,   1.539d0, 1.554d0, 1.573d0, 1.598d0,                 
-     &           1.638d0,     aif20, 1.676d0, 1.743d0/
+     &           1.638d0,   1.666d0, 1.676d0, 1.743d0/
       data stnd/ 2*.10d0,    8*.150d0,  35*1.0d0,1.d0,  
      s         2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,          
      i           1310.0d0,   1330.0d0,   1340.0d0, 1360.0d0, 1380.0d0,          
@@ -120,9 +119,6 @@ c y levels for other and single filers which exempt them from taxes
      & 29*13500.0d0,13500.d0/                                                      
 c only income brackets and a pnsion exclusion are indexed pre-1987.             
 c indexing is contingent on a general fund surplus.
-c DATA is saved between calls. Restore the default 2020 index
-c when this return does not request option 30.
-      aif(2020)=merge(1.666d0,aif20,mrh.eq.1)
       xlin3 = 0.                                                                
       xlin5 = 0.                                                                
       rt = 0.                                                                   
@@ -277,7 +273,9 @@ c Itemized Deductions
          deduc1 = deduc1 - dedphs                                               
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
-        xitded = d(51)+d(54)+d(56)
+c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.
+        xitded = max(0d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
+     &         + d(51)+d(54)+d(56)
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       
@@ -405,7 +403,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf = d(51)+c(20)+c(97)+d(81)-c(34)
+c IA 6251 has no medical adjustment to the 2020 deduction.
+         addprf = d(51)+c(97)+d(81)-c(34)
+         if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
          if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
          exclnt = alt1(mst)
@@ -451,7 +451,6 @@ c Personal Exemption Credit
          gcred = (xmp(law)/2.)*(d(7)+d(9)+d(10))
          if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
       else                                                                      
-         if(nfile.eq.3)gcred = gcred+xmp(law)
          xm=xmp(law)
          xma=xmp(law)/2
          gcredh=xm
@@ -470,8 +469,9 @@ c Personal Exemption Credit
          else
             gcred=min(taxbc,gcredh+gcredw+ndep*xmp(law))
          endif
+c Head of household: one more credit (before 1998, added above)
+         if(nfile.eq.3)gcred = gcred+xm
       endif
-      if(nfile.eq.3)gcred = gcred+xm
 
 c dependents filing their own returns: You may claim a $40 exemp crd even       
 c if you are claimed as a dependent on another person's Iowa return             
@@ -487,7 +487,8 @@ c for years 1985+ min tax is calculated using Form 6251
 c rat(law) is only a guess for 1986-1995 because of the absence                 
 c of the form  6251 for these years                                             
       else if(law.ge.1985) then                                                 
-       addprf = d(51)+c(20)+c(97)+d(81)-c(34)              
+       addprf = d(51)+c(97)+d(81)-c(34)
+       if(law.lt.2020) addprf = addprf+c(20)
        alminy = taxinc + addprf     
        if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
        exclnt = alt1(mst)                                                       

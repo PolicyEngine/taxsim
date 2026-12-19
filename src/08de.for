@@ -55,7 +55,7 @@ c Pension exclusion
       pension=d(20)+d(72)
       bexp=d(9)+d(10)
       call penalloc(d,pension,55,x1t,x1s)
-      x5=(d(12)+d(14)+c(6))/d(7)
+      x5=(d(12)+d(14)+c(6))/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 
          x8t=min(x1t,2000d0)
@@ -89,8 +89,16 @@ c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
 c      if(int(d(2)).eq.4) stded=6500
       stded=stded+(bexp*2500.)                                               
 c Itemized deductions                                                           
-      sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
-      xitded = c(20)+d(51)+d(52)+d(54)+d(55)
+c On PIT-RSA omit Delaware income tax before applying the federal
+c SALT limit. For 2024 the limit is $10,000. In 2025 it is
+c $40,000 less 30% of MAGI over $500,000, with a $10,000 floor.
+c Separate filers use a $250,000 threshold in 2025 and halve
+c the resulting limit in both years.
+      saltlm=10000d0
+      if(law.ge.2025) saltlm=max(10000d0,40000d0-.3d0*max(0d0,
+     &   c(2)-500000d0/sep))
+      sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
+      xitded = c(20)+sttax
      & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)

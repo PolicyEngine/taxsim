@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,dep13,pwages,ltcg,mortgage,childcare,idtl,opt1,opt1v
+# Pending #256. PL 96-603 sec. 4(c) applies in 1980. Form 6251 AMTI
+# stays $382,000. Nebraska uses 15% of $82,500 before credits.
+# 300. $440 limit allows $300. Federal $82,200, Nebraska $12,319.
+# 301. $140 limit allows $140. Federal $82,360, Nebraska $12,319.
+# 302. $0 limit allows nothing. Federal $82,500, Nebraska $12,319.
+300,1980,28,1,40,1,1,390000,300000,363600,1500,2,91,1
+301,1980,28,1,40,1,1,390000,300000,366600,1500,2,91,1
+302,1980,28,1,40,1,1,390000,300000,368000,1500,2,91,1

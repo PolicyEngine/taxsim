@@ -8,7 +8,10 @@
 c IT-558 requires federal amounts recomputed under the Code
 c as of March 1, 2020 for tax years beginning before 2022.
          statec=c
-         if(law.ge.2018) statec(2)=c(2)+(old461(d,law,1d0)-c(226))
+         if(law.ge.2018) then
+            statec(226)=old461(d,law,1d0)
+            statec(2)=c(2)+(statec(226)-c(226))
+         endif
          call nytax77(d,statec,statax,law,propcr)
       else
          call nytax22(d,c,statax,law,propcr)
@@ -181,11 +184,13 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
       return
       end
 
-      subroutine nyitem(d,c,law,agi,fedagi,pcred,xitded)
+      subroutine nyitem(input,c,law,agi,fedagi,pcred,xitded)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255)
       dimension d(255),c(255)
+      double precision nyagi,nyratio,nytol
       logical exact
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
@@ -195,76 +200,103 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
      & 290850,349000,319950,174500, 313200,375850,344500,187900,
      & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
+      d=input
+      mst=int(d(2))
+      i49=int(extnd(49))
+c Keep federal option 49 exclusions on non-restored inputs.
+      if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
+     &   .and.i49.ne.101.and.i49.ne.51.and.i49.ne.54
+     &   .and.i49.ne.56.and.i49.ne.66) d(i49)=0d0
+      call nyagibasis(d,c,law,agi,fedagi,divoff,fagi,nyagi,fscale)
+      if(law.eq.2020) fscale=fscale+
+     &   abs(fedagi-c(2)-(d(82)-c(78)))
+      agiscale=fscale+abs(fedagi-agi)
+      nytol=64d0*epsilon(1d0)*agiscale
 c IT-196 line 19 starts with allowable Schedule A gifts. Even
 c with the 2020-21 cash election, total gifts cannot exceed AGI.
-      gifts=min(c(23),max(0d0,fedagi))
-c Tax Law 615(g). Above $1 million only the specified share of
-c gifts before the overall limitation survives (IT-196 line 19).
-c Through 2017 New York requires federal itemization.
-      stateagi=anint(100d0*agi)/100d0
-      if(law.ge.2009.and.stateagi.gt.1000000d0) then
-         xitded=.50d0*gifts
-         if(law.ge.2010.and.law.lt.2030.and.stateagi.gt.1d7)
-     &      xitded=.25d0*gifts
-         if(law.lt.2018.and.c(26).eq.0d0) xitded=0d0
-         return
-      endif
+      agix=max(0d0,fagi)
+      gifts=min(c(23),agix)
 
-      mst=int(d(2))
 c IT-196-I rounds Worksheets 2, 3 and 4 to four decimal places
 c on lines 3, 5 and 2 respectively.
       exact=law.ge.2018.and.int(extnd(88)).eq.1
       if(law.ge.2018) then
-         call nysalt(d,c,base,tax)
+         call nysalt(input,c,base,tax)
 c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
 c mortgage interest and other items even if omitted on Schedule A.
-         i=int(extnd(49))
-         if(i.eq.51.or.i.eq.54.or.i.eq.56.or.i.eq.66) base=base+d(i)
+         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
+     &      base=base+input(i49)
 c From 2022 IT-196 line 6 reduces real estate taxes by property
 c tax credits claimed. Rent alone cannot reduce other expenses.
-         if(law.ge.2022) base=base-min(max(0d0,d(51)),pcred)
+         if(law.ge.2022) base=base-min(max(0d0,input(51)),pcred)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
 c In 2020 IT-201 line 19a includes excluded unemployment benefits.
-         fagi=max(0d0,fedagi)
-         edical=max(0d0,d(47)+d(48)+d(49)-.10d0*fagi)
+         edical=max(0d0,d(47)+d(48)+d(49)-.10d0*agix)
 c IT-196 lines 23-28 apply the 2% floor once. Before 1987
 c Schedule A includes gross expenses instead of c(97).
-         if(d(101).lt.1987.and.i.ne.63) base=base-d(63)
-         stmisc=max(0d0,d(63)-.02d0*fagi)
+         if(d(101).lt.1987.and.i49.ne.63) base=base-input(63)
+         stmisc=max(0d0,d(63)-.02d0*agix)
          fedmed=c(20)
          if(d(101).ge.1977) fedmed=c(230)
          base=base-fedmed-c(97)+edical+stmisc
          base=base-(c(23)-gifts)
-c Line 40 includes uncapped taxes. Medical, investment interest,
-c casualty and gambling losses are outside the 80% limit.
+c Line 40 includes uncapped taxes. Medical, allowed investment
+c interest c(236), casualty and gambling losses are outside 80%.
          m=int(filing(mst,1.,2.,3.,4.))
          excess=max(0d0,fagi-threshold(m,law))
-         casu=max(0d0,d(61)-100d0-.10d0*fagi)
-         subject=base+tax-edical-d(57)-casu-d(168)
+         casu=max(0d0,d(61)-100d0-.10d0*max(0d0,c(2)-divoff))
+         subject=max(0d0,base+tax-edical-c(236)-casu-d(168))
 c IT-196 line 16a excludes elected cash from the line 40 limit.
 c Assume all cash qualifies. Noncash gifts count toward AGI first.
          if(law.eq.2020.or.law.eq.2021)
-     &      subject=subject-max(0d0,gifts-c(22))
-         disallow=min(.8d0*max(0d0,subject),.03d0*excess)
+     &      subject=max(0d0,subject-max(0d0,gifts-c(22)))
+         disallow=min(.8d0*subject,.03d0*excess)
 c Worksheet 2 reduces the line 41(A) subtraction by the share
 c already disallowed on line 40.
          share=0d0
-         if(subject.gt.0d0) share=disallow/subject
-         if(exact) share=anint(10000d0*share)/10000d0
+         if(subject.gt.0d0) then
+            scale=fscale+abs(tax)+abs(input(51))+abs(input(54))
+     &           +abs(input(56))+abs(c(23))+abs(d(53))+abs(input(66))
+     &           +stmisc
+            if(d(101).ge.1987.and.d(101).lt.1994)
+     &         scale=scale+abs(d(26))
+            if(d(101).lt.1987.or.d(101).eq.2009.or.d(101).eq.2010)
+     &         scale=scale+abs(d(55))
+            if(d(101).le.1978) scale=scale+abs(c(25))
+            share=disallow/subject
+            if(exact.and.disallow.lt..8d0*subject)
+     &         share=nyratio(excess,subject/.03d0,scale)
+         endif
 c A rounded share cannot leave more than the eligible expenses.
-         xitded=min(base,base-disallow+share*tax)
+         subtotal=min(base,max(0d0,base-disallow+share*tax))
+         start=filing(mst,100000.,200000.,150000.,100000.)
+         first=min(5d4,max(0d0,nyagi-start))
+         second=min(5d4,max(0d0,nyagi-475000d0))
+         adj=.25d0*(nyratio(first,5d4,agiscale)
+     &             +nyratio(second,5d4,agiscale))
+         xitded=subtotal*(1d0-adj)
+c Tax Law 615(g). Above $1 million only the specified share of
+c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
+         if(law.eq.2025) subtotal=gifts
+         if(nyagi-1d6.gt.nytol) xitded=min(subtotal,.50d0*gifts)
+         if(nyagi-1d7.gt.nytol) xitded=min(subtotal,.25d0*gifts)
+         return
       endif
 
-c Tax Law 615(f). IT-196-I Worksheets 3 and 4 phase in two
-c successive 25% reductions of the amount after subtractions.
+c Pre-2018 Tax Law 615(f) & 615(g) high-income adjustments.
+      if(law.ge.2009.and.nyagi-1d6.gt.nytol) then
+         xitded=.50d0*gifts
+         if(law.ge.2010.and.law.lt.2030.and.nyagi-1d7.gt.nytol)
+     &      xitded=.25d0*gifts
+         if(c(26).eq.0d0) xitded=0d0
+         return
+      endif
       if(agi.le.475000d0) then
          start=filing(mst,100000.,200000.,150000.,100000.)
          phase=max(0d0,min(1d0,(agi-start)/50000d0))
-         if(exact) phase=anint(10000d0*phase)/10000d0
          rate=.25d0*phase
       else if(agi.le.525000d0) then
          phase=(agi-475000d0)/50000d0
-         if(exact) phase=anint(10000d0*phase)/10000d0
          rate=.25d0+.25d0*phase
       else
          rate=.5d0
@@ -397,6 +429,116 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       return
       end
       
+
+c Sum of magnitudes entering AGI, before pension exclusions.
+c Keep offsetting earnings separate, but count only allowed losses
+c and computed adjustments. Option 49 runs after payroll.
+      subroutine nyagibasis(d,c,law,agi,recomp,
+     &                       divoff,fagi,nyagi,fscale)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/xcom/raw(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),c(255),x(55)
+      double precision nyagi,interest
+      i49=int(extnd(49))
+c statax deflates c and d(11:99), but not the CSV amounts
+c or the later business slots. Work in the same state dollars.
+      flate=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+         d(211:215)=d(211:215)/flate
+         d(224)=d(224)/flate
+      endif
+      x=raw/flate
+c law60/law79 (<=1986) and law87 (2001-02) already stripped the mill.
+      iyr=int(d(101))
+      divoff=.001d0/flate
+      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+     &   iyr.eq.2002) divoff=0d0
+c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
+c all refer to IT-201 line 19a, before NY pension exclusions.
+      fagi=c(2)-divoff
+      if(law.eq.2020) fagi=recomp-divoff
+      nyagi=agi-divoff
+c Option 49 on 85 or 86 does not clear combined wages d(11).
+c Count the two shares of a joint marginal increment separately.
+      wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
+     &     +abs(d(86)-x(12))
+      if(i49.eq.11) wages=0d0
+      ui=abs(c(78))
+      if(law.eq.2020) ui=abs(d(82))
+      business=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
+      if(i49.ne.17) business=business+abs(x(53))+abs(x(54))
+     &                    +abs(d(17)-(x(53)+x(54)))
+c Schedule E. Use the rental loss after its own passive loss limit.
+      prop=abs(d(79))
+      if(extnd(89).gt.0d0.and.i49.ne.79)
+     &    prop=abs(x(17))+abs(x(3))+abs(x(23))
+     &        +abs(d(79)-(x(17)+x(3)+x(23)))
+      rent=c(151)
+      if(d(101).lt.1987) rent=d(73)
+      sched=abs(rent)+abs(d(74))+abs(d(75))+abs(d(76))
+     &     +abs(d(77))+abs(d(78))+prop+abs(d(213))
+      if(extnd(86).gt.0d0.and.d(101).ge.1987) sched=abs(d(142))
+      business=business+sched
+c Form 461. In law24 the gross loss and its disallowed part
+c are added on opposite sides of other income. A large loss can
+c erase a real fraction of a cent from c(2). Only in this case
+c regroup those terms before testing IT-196 rounding points.
+      if(c(226).gt.0d0) then
+         payui=d(11)+c(78)
+c State law through 2021 includes pay and UI in the loss limit.
+         if(law.le.2021) then
+            allowed=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
+            if(d(101).lt.1987) allowed=allowed+d(213)
+            allowed=allowed+d(11)+d(82)+c(226)
+            payui=0d0
+            wages=0d0
+            ui=0d0
+         else
+c Passive rental losses are applied after Form 461.
+            allowed=eblf(int(d(101)),d)/flate+min(0d0,c(151))
+         endif
+         business=abs(allowed)
+c Keep the supplied AGI for older, mismatched federal formulas.
+         if(d(101).eq.law.or.law.ge.2022) then
+            fagi=payui+allowed+(c(4)-divoff)+c(6)+d(14)
+     &           +d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+d(72)
+     &           +d(224)-c(17)+c(79)
+            nyagi=fagi+(agi-recomp)
+         endif
+      endif
+      gains=abs(d(68))+abs(d(70))
+      if(d(101).ge.1997) gains=gains+abs(d(18))
+      if(c(5).lt.c(6)) gains=abs(c(6))
+      if(d(101).lt.1987) gains=gains+abs(d(18))
+c In 1981 interest is included in c(4).
+      interest=abs(d(14))
+      if(d(101).eq.1981) interest=0d0
+      fscale=wages+ui+business+gains+abs(c(4)-divoff)
+     &    +interest+abs(d(19))+abs(d(20))+abs(d(21))
+     &    +abs(d(22))+abs(d(23))+abs(d(24))+abs(d(72))
+     &    +abs(d(224))+abs(c(17))+abs(c(79))
+      end
+
+c IT-196-I worksheets 2-4. In exact mode compare the unrounded
+c numerator with the half point in dollars, then round ties up.
+      double precision function nyratio(amount,base,scale)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      nyratio=amount/base
+      if(int(extnd(88)).ne.1.or.amount.le.0d0) return
+      units=aint(1d4*nyratio)
+      half=(units+.5d0)*base/1d4
+      if(half-amount.le.64d0*epsilon(1d0)*scale) units=units+1d0
+      nyratio=min(1d0,units/1d4)
+      end
 
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
@@ -604,7 +746,7 @@ c joint column.
          if(rexcs.gt.0d0) then
             rcasu=max(0d0,rdol(d(61))-100d0-rdol(.10d0*rc2x))
             rtaxr=rdol(rtax)
-            rsubj=rxit+rtaxr-redic-rdol(d(57))-rcasu-rdol(d(168))
+            rsubj=rxit+rtaxr-redic-rdol(c(236))-rcasu-rdol(d(168))
             rdis=rdol(min(.8d0*max(0d0,rsubj),.03d0*rexcs))
             rshr=0d0
             if(rsubj.gt.0d0) rshr=anint(1d4*rdis/rsubj)/1d4

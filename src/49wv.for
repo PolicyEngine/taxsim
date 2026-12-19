@@ -134,15 +134,11 @@ c WV 1984 SB 82 excludes taxable benefits back to 1983.
 c Remove only the taxable part of taxsim's artificial dividend.
         fd=d
         if(omit.gt.0) fd(omit)=0d0
-        mill=min(.001d0,max(0d0,c(4)))
-        if(fedyr.eq.1981) then
-c Law79 pools dividends with interest before the exclusion.
-c Remove the mill before combining large offsetting amounts.
-          div=fd(176)+fd(177)
-          if(div.le.0d0) div=fd(12)
-          pool=div-.001d0+fd(14)-merge(400d0,200d0,mst.eq.2)
-          mill=c(4)-max(0d0,pool)
-        endif
+c law79 (<=1986) and law87 (2001-02) already remove the .001
+c CLI dividend offset federally.
+        mill=0d0
+        if(fedyr.ge.1987.and.fedyr.ne.2001.and.fedyr.ne.2002)
+     &    mill=min(.001d0,max(0d0,c(4)))
         ssremoved=0d0
         if(fedyr.le.1986) then
 c Law79 retains income before UI and taxable Social Security.

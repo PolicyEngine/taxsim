@@ -1005,6 +1005,96 @@ def verbose_rates(report):
             if line.strip().startswith(labels)]
 
 
+def check_dividend_rates(exe):
+    # Alaska follows Alabama. Neither the dividend nor the federal
+    # exclusion from Alabama's increase may survive into Alaska's base.
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v"
+    batch = header + ",mortgage\n2,1986,-1,1,40,60000,500,1000,2,12,52,100,6000\n"
+    states = run_csv(exe, batch)
+    alaska = states[1, 2]
+    if (number(alaska["fiitax"]), number(alaska["frate"])) != (16177.80, 42):
+        raise ValueError(f"Expected Alaska federal tax $16177.80 and rate 42%, got {alaska}")
+    # Deducting $6 of Tennessee tax leaves $94 in the 42% federal bracket.
+    tn = states[1, 43]
+    if (number(tn["frate"]), number(tn["srate"])) != (39.48, 6):
+        raise ValueError(f"Expected Tennessee rates (39.48, 6), got {tn}")
+
+    # Kansas's increase must not affect Kentucky. Compare the same
+    # filer alone so this isolation test also works after #319.
+    batch = header + "\n1,1986,-1,1,40,30000,0,0,2,12,52,90\n"
+    ky = run_csv(exe, batch)[1, 18]
+    alone = run_csv(exe, batch.replace(",-1,", ",18,"))[1, 18]
+    if any(ky[k] != alone[k] for k in ("fiitax", "siitax", "frate", "srate")):
+        raise ValueError(f"Kentucky differs after Kansas: {ky} vs {alone}")
+
+    # Printed taxes can hide fractions of a cent. Check the last excluded
+    # cent and the first taxable cent directly, net of the credit through 1964.
+    for year, interest, limit, rate in (
+        (1963, 0, 50, 58), (1964, 0, 100, 54),
+        (1976, 0, 100, 45), (1978, 0, 100, 45),
+        (1981, 0, 200, 43.45), (1981, 100, 100, 43.45), (1986, 0, 100, 30),
+    ):
+        filer = f"{year},0,1,40,30000,{interest}"
+        batch = (header + f"\n1,{filer},{limit - 0.01:.2f},2,12,0,0\n"
+                 f"2,{filer},{limit},2,12,0,0\n")
+        actual = [number(r["frate"]) for r in run_csv(exe, batch).values()]
+        if actual != [0, rate]:
+            raise ValueError(f"Expected dividend rates [0, {rate}], got {actual} for:\n{batch}")
+
+    # Illinois adds the federal exclusion back. Tennessee's small-income
+    # cutoff is strict, including when cents sum to just under $25 in binary.
+    for row, rates in (
+        ("1986,14,1,40,30000,0,500,2,12,0,0", (30, 2.5)),
+        ("1980,43,1,40,30000,3.90,21.08,2,12,52,0.02", (0, 999)),
+        ("1980,43,1,40,30000,0,25,2,12,52,1", (0, 6)),
+    ):
+        result = next(iter(run_csv(exe, header + f"\n1,{row}\n").values()))
+        actual = number(result["frate"]), number(result["srate"])
+        if actual != rates:
+            raise ValueError(f"Expected dividend rates {rates}, got {actual} for {row}")
+
+    # Verbose uses $1. At $99.50 only half of that dollar is taxable.
+    for dividends, rate in ((99, 0), (99.50, 15)):
+        batch = header + f"\n1,1986,0,1,40,30000,0,{dividends},5,12,0,0\n"
+        check_report(exe, batch, [("7. Federal Marginal Rate:", -1, rate)])
+
+    # Option 30 repeats the base calculation in both verbose columns.
+    for row, label, tax in (
+        ("1986,0,1,40,30000,0,100.05", "19. Federal Regular Tax", 5506.22),
+        ("1986,7,1,40,53099,0,1000", "Tax before credits", 0),
+    ):
+        batch = header + f"\n1,{row},5,12,30,1\n"
+        check_report(exe, batch, [(label, -2, tax), (label, -1, tax)])
+
+    # For a $100 increase, the tax change in dollars is the rate in percent.
+    # Test both explicitly calculated returns, including the ordinary dividend
+    # treatment under AMT and suppression of qualified dividends by option 49.
+    cases = [(year, 0, 30000, 500, 1000)
+             for year in (1960, 1964, 1970, 1978, 1981, 1986, 2003, 2021)]
+    cases += [(1981, 0, 30000, 0, 50), (2003, 0, 90000, 500, 1000),
+              (1978, 22, 30000, 500, 1000), (1986, 19, 30000, 500, 1000),
+              (2021, 35, 90000, 500, 1000)]
+    pairs = [(f"{year},{state},1,40,{wages},{interest}", dividends, "0,0,0,0", None)
+             for year, state, wages, interest, dividends in cases]
+    for year, prop in ((2001, 39170), (2002, 39070)):
+        filer = f"{year},0,1,40,40000,0"
+        pairs.append((filer, 2000, "1000,41000,0,0", (1825, 1851)))
+        pairs.append((filer, 1020, f"1000,{prop},0,0", (1570.20, 1591.20)))
+    pairs.append(("2023,0,1,40,30000,0", 0, "0,0,49,12", (1718, 1718)))
+    for filer, dividends, extra, taxes in pairs:
+        batch = (header + ",ltcg,proptax,opt2,opt2v\n"
+                 f"1,{filer},{dividends},2,12,52,100,{extra}\n"
+                 f"2,{filer},{dividends + 100},2,12,52,100,{extra}\n")
+        base, raised = run_csv(exe, batch).values()
+        if taxes and (number(base["fiitax"]), number(raised["fiitax"])) != taxes:
+            raise ValueError(f"Expected federal taxes {taxes} for:\n{batch}{base}\n{raised}")
+        for rate, tax in (("frate", "fiitax"), ("srate", "siitax")):
+            expected = number(raised[tax]) - number(base[tax])
+            actual = number(base[rate])
+            if abs(actual - expected) > 0.0150001:
+                raise ValueError(f"Expected dividend {rate} {expected:.2f}, got {actual} for:\n{batch}")
+
+
 def check_combined_wages(exe):
     # 2010 Schedule SE leaves $14,450 of the $106,800 Social Security
     # base after $92,350 of net earnings. Only a joint return puts
@@ -1785,6 +1875,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_eic_age_rates, check_early_care_rates,
+              check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 

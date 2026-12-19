@@ -562,6 +562,8 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
      &    chld = nfedctc(d)*ctc95(law)
         endif
+c The child tax credit is nonrefundable.
+        chld=min(statax,chld)
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
       endif                                                                     

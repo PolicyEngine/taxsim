@@ -113,8 +113,10 @@ c
       kghmax = 7500.                                                            
       if (in(lawyr,1982,1983)) kghmax = 15000.                                  
       if (lawyr.ge.1984) kghmax = 30000.                                        
-c     bus = d(17)+d(75)+d(79)                                          
-      bus = d(17)+max(0.0d0,d(75))+max(0.0d0,d(79))+                   
+c Schedule C profits and losses enter both retirement limits and
+c total income through d17. S corporation income stays separate.
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      bus = d17+max(0.0d0,d(75))+max(0.0d0,d(79))+
      &max(0.d0,d(21))                                                        
       retlim = max(0.0d0,.15*bus)                                               
       kghlim = min(retlim,kghmax)*d(7)                                       
@@ -128,11 +130,10 @@ c     bus = d(17)+d(75)+d(79)
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             
      &         d(77)+d(78)+d(79)              
-       d17 = d(17)+d(211)+d(214)+d(212)+d(215)                         
-      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+             
+      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+
      &            d(19)+d(20)+d(21)+d(22)+d(23)+                 
      &            d(24)-(ira+d(26)+d(27)+keogh+d(30)-               
-     &            d(62))+d(72)                                            
+     &            d(62))+d(72)+d(213)+d(224)
       disab = d(25)                                                          
       exagi = preagi-15000.                                                     
       if (exagi.lt.0.) exagi = 0.                                               
@@ -142,18 +143,21 @@ c
 c                                                                               
       twoded = 0.                                                               
       if (lawyr.ge.1982.and.mstat.eq.2) then                                    
-         wife = max(0.0d0,min(d(85),d(86)))                               
-         twoded = min(3000.0d0,.1*wife)                                         
-         if (lawyr.eq.1982) twoded = min(1500.0d0,.05*wife)                     
+c Schedule W takes up to $30,000 of the lower earner's wages
+c and net self-employment income, as on Form 2441.
+         twoded = .1d0*min(30000.d0,careearn(d))
+         if (lawyr.eq.1982) twoded = .5d0*twoded
       endif                                                                     
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              
 c                                                                               
       ti = divall+schede+d(11)+ints+d17+((1.-caprat)*                   
      &     d(18))+d(19)+d(20)+d(21)+d(22)+                
-     &     d(23)+d(24)+d(72)+                                    
-     &  d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned =  max(0.0d0,d(11)+d(17)+d(21))                           
+     &     d(23)+d(24)+d(72)+d(213)+d(224)
+c Treat active businesses as services unless separately identified
+c as S corporation income. No capital share is supplied.
+c The earned income credit excludes alimony and passive rents.
+      earned = max(0.d0,d(11)+d17)
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn                                                     
@@ -162,7 +166,8 @@ c     Unemployment compensation
 c                                                                               
       uxemp = uxemp1(mstat)                                                     
       if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
-      untax = min(.5*max(d(82)+agi-uxemp,0.0d0),d(82))                    
+c Section 85 measures income before the Schedule W deduction.
+      untax = min(.5d0*max(d(82)+agi+twoded-uxemp,0.d0),d(82))
       if (lawyr.le.1978) untax = 0.                                             
       agi = agi+untax                                                           
 c                                                                               
@@ -664,44 +669,63 @@ c     Earned income credit
         if (lawyr.le.1978) then                                                 
          crmax = 400.                                                           
          ymax = 4000.                                                           
-         rtbase = .1                                                            
-         rtless = .1                                                            
+         rtbase = .1d0
+         rtless = .1d0
          amax = 8000.                                                           
         else if (lawyr.ge.1979.and.lawyr.le.1984) then                          
          crmax = 500.                                                           
          ymax = 6000.                                                           
-         rtbase = .1                                                            
+         rtbase = .1d0
          rtless = .125                                                          
          amax = 10000.                                                          
         else if (lawyr.ge.1985) then                                            
          crmax = 550.                                                           
          ymax = 6500.                                                           
-         rtbase = .11                                                           
-         rtless = .1222                                                         
+         rtbase = .11d0
+c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
+         rtless = 11d0/90d0
          amax = 11000.                                                          
         endif                                                                   
-        if(max(agi,earned).le.amax) then                                        
-           earncr =  min(crmax,rtbase*earned)                                   
-           if(max(agi,earned).gt.ymax)                                          
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
-        endif                                                                   
-        ncr=0                                                                   
-        if(earncr.lt.crmax) ncr=1                                               
+c Both earned income and AGI must be below the EIC limit.
+        highinc=max(agi,earned)
+c The 1985-86 worksheet compares income in dollars and cents.
+        if(lawyr.ge.1985) highinc=anint(highinc*100d0)/100d0
+        if(anint(highinc*100d0).lt.amax*100d0) then
+           earncr=min(crmax,rtbase*earned)
+c Through 1978 the reduction applies to the earned credit.
+c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
+           phase=rtless*max(0d0,highinc-ymax)
+           if(lawyr.le.1978) then
+              earncr=earncr-phase
+           else if(lawyr.ge.1985.and.int(extnd(88)).eq.1) then
+c The 1985-86 table uses $50 bands, upper endpoint included, and
+c whole dollars of credit at the midpoint of each band.
+              emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
+              hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
+              earncr=anint(min(rtbase*emid,crmax,
+     &                         (amax-hmid)*11d0/90d0))
+           else
+              earncr=min(earncr,crmax-phase)
+           endif
+        endif
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          reic=-rtbase                                                          
-          peic=1.                                                               
-          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
-           if(ncr.eq.1)reic=-rtbase+rtless                                      
-           if(ncr.eq.0)reic=rtless                                              
-           if(agi.gt.earned) then                                               
-            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
-            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
-           endif                                                                
-          endif                                                                 
-        endif                                                                   
+          peic=1.
+c Within a 1985-86 table band the credit is constant.
+          if(.not.(lawyr.ge.1985.and.int(extnd(88)).eq.1)) then
+c From 1979 only the binding limit determines the marginal rate.
+            if(rtbase*earned.lt.crmax) reic=-rtbase
+            if(phase.gt.0.and.
+     &         (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
+               if(lawyr.ge.1979) reic=0.d0
+               slope=rtless
+               if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
+               reic=reic+slope
+            endif
+          endif
+        endif
         reic=reic*100                                                           
         if(credit.lt.taxbc) then                                                
          rate=rate+reic                                                         
@@ -814,6 +838,14 @@ c         credm = chcr+candid+elder+d(38)
          endif                                                                  
       endif                                                                     
       if(lawyr.ge.1983) almtax = max(0.0d0,tax-taxaft)                          
+c IRC 32(h), 1985-86 (PL 98-369 sec. 1042(c)): reduce EIC by AMT.
+      if(lawyr.ge.1985.and.almtax.gt.0d0) then
+         earncr=max(0d0,earncr-almtax)
+         if(earncr.le.0d0) then
+            peic=0.
+            reic=0.
+         endif
+      endif
       palm=0                                                                    
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   

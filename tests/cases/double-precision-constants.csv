@@ -1,0 +1,57 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,ltcg,gssi,pui,mortgage,opt1,opt1v,idtl
+# Rates and amounts the source writes without d0. Each comment works out
+# TAXSIM's calculation with exact decimal rates. Where the form uses a table
+# or rounds to whole dollars, the comment also gives the form's figure.
+# Option 49=12 leaves out TAXSIM's internal $0.001 dividend.
+# 1. NIIT: 100,000.66 x 3.8% = 3,800.02508, so niit 3,800.03.
+1,2024,0,1,40,0,0,200000,100000.66,0,0,0,49,12,2
+# 2. TAXSIM uses the EITC phase-in rate. 5,008.17 x 7.65% = 383.125005,
+# so v25 383.13. The 2024 EIC table gives $384 for this income.
+2,2024,0,1,40,0,0,5008.17,0,0,0,0,49,12,2
+# 3. Additional Medicare tax: 100,001.67 x 0.9% = 900.01503, so 900.02.
+3,2024,0,1,40,0,0,300001.67,0,0,0,0,0,0,2
+# 4. Taxable benefits: 30,000.17 x 85% = 25,500.1445, so v12 25,500.14.
+4,2024,0,1,67,0,0,90000,0,30000.17,0,0,49,12,2
+# 5. Head of household with one child. TAXSIM treats mstat=1 with a
+# dependent as head of household. AGI is 174,500 + 85% x 30,000 = 200,000
+# exactly, so v22 is the full $2,000 child tax credit.
+5,2024,0,1,67,1,10,174500,0,30000,0,0,30,1,2
+# 6. 2020: modified AGI 124,499.94 + 85% x 30,000.07 = 149,999.9995, under
+# 150,000, so all 10,200 of unemployment is excluded and v11 is 0.
+6,2020,0,1,67,0,0,124499.94,0,30000.07,10200,0,49,12,2
+# 7. For a single filer in 2024, ordinary taxable income is
+# 114,600 - 14,600 = 100,000. The Tax Computation Worksheet gives
+# 22% x 100,000 - 4,947 = 17,053. Adding the tax on gains gives
+# 17,053 + 15% x 100,000.03 = 32,053.0045, so v28 32,053.00.
+7,2024,0,1,40,0,0,114600,100000.03,0,0,0,49,12,2
+# 8. 2017 itemized limit: 3% x (561,500.17 - 261,500) = 9,000.0051, so v16
+# 9,000.01.
+8,2017,0,1,40,0,0,561500.17,0,0,0,30000,49,12,2
+# 9. 1965: 55,490 + 70% x (998,400 - 100,000) = 684,370.
+9,1965,0,1,40,0,0,1000000,0,0,0,0,49,12,2
+# 10. Arizona: 1,000,000.19 x 2.5% = 25,000.00475, so 25,000.00.
+10,2025,3,1,40,0,0,1015750.19,0,0,0,0,0,0,2
+# 11. Colorado: 300,000.10 x 4.63% = 13,890.00463, so 13,890.00.
+11,2018,6,1,40,0,0,312000.10,0,0,0,0,0,0,2
+# 12. Illinois allows no exemption for a single filer with AGI above
+# $250,000 under 35 ILCS 5/204(g). 1,200,000.51 x 4.95% = 59,400.025245,
+# so 59,400.03. IL-1040 rounds the tax to whole dollars ($59,400).
+12,2025,14,1,40,0,0,1200000.51,0,0,0,0,0,0,2
+# 13. Indiana tax is 200,000.79 x 3.15% = 6,300.024885, so 6,300.02.
+# IT-40 rounds the tax to whole dollars ($6,300).
+13,2023,15,1,40,0,0,201000.79,0,0,0,0,0,0,2
+# 14. Iowa: 100,000.66 x 3.8% - 40 = 3,760.02508, so 3,760.03.
+14,2025,16,1,40,0,0,115750.66,0,0,0,0,0,0,2
+# 15. Louisiana tax is 400,000.17 x 3% = 12,000.0051, so 12,000.01.
+# IT-540 rounds the tax to whole dollars ($12,000).
+15,2025,19,1,40,0,0,412500.17,0,0,0,0,0,0,2
+# 16. With 49=12, Michigan tax is 150,002.47 x 4.25% = 6,375.104975,
+# so 6,375.10. MI-1040 rounds the tax to whole dollars ($6,375).
+16,2025,23,1,40,0,0,155802.47,0,0,0,0,49,12,2
+# 17. New Jersey: 4,000,000 x 8.97% - 15,126.25 = 343,673.75.
+17,2017,31,1,40,0,0,4001000,0,0,0,0,0,0,2
+# 18. TAXSIM follows New York's 2021 IT-201-I worksheet 8, which gives
+# 6.85% of taxable income. 500,000.08 x 6.85% = 34,250.00548, so 34,250.01.
+# The statute's recapture amounts ($526 and $1,120) give $34,250.11.
+# IT-201 rounds the tax to whole dollars ($34,250).
+18,2021,33,1,40,0,0,508000.08,0,0,0,0,0,0,2

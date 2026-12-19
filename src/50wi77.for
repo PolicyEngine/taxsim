@@ -10,8 +10,8 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
-      double precision hc(255)
-      logical recalcse,dup89
+      double precision hc(255),pay(255)
+      logical recalcse,dup89,roundh
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -1290,13 +1290,14 @@ c the repurposed rent. Subtracting it from d(79) loses cents.
         hd(79) = x(17)
         if(mtr.eq.79) hd(79) = hd(79) + fdiff
       endif
-c Apply Schedule D before removing S corporation amounts from
-c Wisconsin income under 71.05(1)(f) for 1977-78.
-      wiloss = 0.d0
-      gainscale = abs(hd(68)) + abs(hd(70)) + abs(hd(18))
-      if(law.le.1986) wiloss = wihloss(hd,c,law,extnd(17),
-     &                                gainscale)
-      if(law.le.1978) hd(213) = 0.d0
+c The standard trial clears 50:63, including paid alimony.
+c Restore the qualifying payment on H and in the pre-loss base.
+c Slot 62 has no CSV input, only the marginal increment.
+      hc = c
+      almpaid = hd(62)
+      if(mtr.eq.62.and.i49.ne.62) almpaid = fdiff
+      almdiff = almpaid - hd(62)
+      hc(17) = hc(17) + almdiff
 c Schedule H question 1d tests each spouse separately. Use
 c primary psemp directly. Only the marginal increment at 17
 c belongs to the primary beyond the original CSV amounts.
@@ -1309,6 +1310,15 @@ c belongs to the primary beyond the original CSV amounts.
         pscale = 0.d0
         hd(216) = 0.d0
       endif
+      hd(17) = pse + hd(216)
+      sescale = pscale + abs(hd(216))
+c Apply Schedule D before removing S corporation amounts from
+c Wisconsin income under 71.05(1)(f) for 1977-78.
+      wiloss = 0.d0
+      gainscale = abs(hd(68)) + abs(hd(70)) + abs(hd(18))
+      if(law.le.1986) wiloss = wihloss(hd,hc,law,extnd(17),
+     &                                gainscale)
+      if(law.le.1978) hd(213) = 0.d0
 c Count the two wage increments at their destinations. The combined
 c slot still includes both wages when only 85 or 86 is suppressed.
       pwscale = abs(x(11)) + abs(d(85)-x(11))
@@ -1322,33 +1332,45 @@ c slot still includes both wages when only 85 or 86 is suppressed.
       if(i49.eq.11.or.i49.eq.86) swscale = 0.d0
       earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
-c Compare each signed sum on its own scale, before loss addbacks.
-      ptol = errfac*(pwscale + pscale + abs(hd(211))+abs(hd(212)))
-      stol = errfac*(swscale + abs(hd(216))
-     &              + abs(hd(214))+abs(hd(215)))
-c nlaw computes payroll before option 49. When it removes pay,
-c use the same Schedule SE on the surviving amounts for H only.
-      hc = c
+c Federal payroll runs before option 49. Preserve each signed
+c business sum for Schedule SE before applying the loss floors.
+c Use separate business slots so sstax never needs to recover
+c the primary amount by subtracting the spouse from a total.
       recalcse = law.ge.1990.and.(i49.eq.11.or.i49.eq.17.or.
      &         i49.eq.85.or.i49.eq.86.or.i49.eq.211.or.
-     &         i49.eq.212.or.i49.eq.214.or.i49.eq.215.or.i49.eq.216)
-      if(recalcse) call sstax(hd,hc,law)
+     &         i49.eq.212.or.i49.eq.214.or.i49.eq.215.or.
+     &         i49.eq.216.or.hd(216).ne.0.d0)
+      if(recalcse) then
+        pay = hd
+        pay(11) = 0.d0
+        pay(17) = 0.d0
+        pay(216) = 0.d0
+        pay(211) = pse + hd(211)
+        pay(214) = hd(216) + hd(214)
+        call sstax(pay,hc,law)
+      endif
 c 71.05(6)(b)43, Schedule SB. Form 2441 lines 4-5 use signed
 c earnings less each spouse's deductible SE tax. In 2011-12
 c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
+      seded = .5d0*hc(209:210)
+      if(in(law,2011,2012)) seded = seded + .096d0*
+     &  max(0.d0,hc(209:210)-.029d0*hc(219:220))
       hcare = 0.d0
       if(in(law,2011,2021).and.hd(3).ne.2.d0) then
-        seded = .5d0*hc(209:210)
-        if(law.le.2012) seded = seded + .096d0*
-     &    max(0.d0,hc(209:210)-.029d0*hc(219:220))
         hcare = min(hd(64),chexp(law)*min(2,nfedcare(hd)),
      &              earnh-seded(1))
         if(mst.eq.2) hcare = min(hcare,earns-seded(2))
         hcare = max(0.d0,hcare)
       endif
-c Clearing 216 alone leaves the combined SE slot intact.
-      sescale = pscale + abs(x(54))
-      if(i49.eq.17) sescale = 0.d0
+c 2021 Act 1, ss. 89 and 133(1). From 2021 the earnings test
+c includes each spouse's own IRC 164(f) deduction.
+      if(law.lt.2021) seded = 0.d0
+      earnh = earnh - seded(1)
+      earns = earns - seded(2)
+      ptol = errfac*(pwscale + pscale + abs(hd(211))
+     &              + abs(hd(212)) + abs(seded(1)))
+      stol = errfac*(swscale + abs(hd(216)) + abs(hd(214))
+     &              + abs(hd(215)) + abs(seded(2)))
 c 2017 Act 59. Schedule H adds back disqualified losses for
 c nonfarmers from 2018. Do not net losses against profits.
       if(law.ge.2018) then
@@ -1370,7 +1392,45 @@ c Marginal passes can add taxable pensions (72), Schedule E
 c income (73-78) or capital gain distributions (18). Net the
 c distribution as long-term gain before flooring total gains.
       hd(70) = hd(70) + hd(18)
+      roundh = law.ge.2002.and.extnd(88).gt.0.d0
+c Cash support and, from 2008, all Social Security are separate
+c nontaxable entries on Schedule H line 9. Keep their whole
+c dollars out of the rounding decision on the other income.
+      extra9 = 0.d0
+      grossss = hd(91)
+      if(roundh) then
+        extra9 = wihdollar(hd(41),errfac*abs(hd(41)))
+        hd(41) = 0.d0
+        if(law.ge.2008) then
+          extra9 = extra9 + wihdollar(grossss,errfac*abs(grossss))
+          hd(91) = 0.d0
+        endif
+      endif
       hymod = hhincome(hd) + sum(hd(72:78)) - hcare
+c Form 1 includes ordinary income at 24. Taxable recoveries
+c at 22 drop out in 1980. Keep these local to Wisconsin.
+      refund = 0.d0
+      if(law.lt.1980) refund = hd(22)
+      hymod = hymod + refund + hd(24)
+c Deduct qualifying adjustments to income. Moving expenses
+c were itemized in 1987-93. IRA and Keogh contributions are
+c added back from 1983 and 1987 respectively (WTB 33, 52).
+      hmove = hd(26)
+      if(in(law,1987,1993)) hmove = 0.d0
+      hira = 0.d0
+      hkeogh = 0.d0
+      if(law.le.1982.and.hd(29).gt.0.d0) hira = max(0.d0,c(12))
+      if(law.le.1986.and.hd(28).gt.0.d0) hkeogh = c(14)
+c CARES Act sec. 2204. In 2020 only, the nonitemizer amount
+c reduces AGI. Restore a marginal gift lost on the standard trial.
+      gift = 0.d0
+      if(law.eq.2020.and.c(26).eq.0.d0.and.i49.ne.58) then
+        gift = hd(58)
+        if(mtr.eq.58) gift = fdiff
+        gift = min(gift,300.d0/sep)
+      endif
+      hymod = hymod - hd(27) - hd(30) - almpaid - hmove
+     &              - hira - hkeogh - gift
 c d(159) floors the combined business amount. Allow current
 c losses through 2017. Retain the Schedule SE deduction.
       hymod = hymod + min(0.d0,sum(hd(211:215)))
@@ -1408,8 +1468,8 @@ c the loss and use Schedule H's own Form 2441 calculation.
       if(in(law,1987,2017).and.c(6).lt.0.d0) then
 c Start before the state adjustments. Do not cancel restored UI
 c against itself. Federal AGI already honors option 49.
-        before = c(2) - bump - c(6) - c(79)
-        hadj = c(17)
+        before = c(2) - bump - c(6) - c(79) - almdiff
+        hadj = hc(17)
         if(dup89.or.recalcse) then
 c No federal slot excludes the option 89 duplicate or the SE
 c deduction on suppressed pay. Use law87's allowed rent, UI
@@ -1430,10 +1490,10 @@ c it excluded all benefits in 2008 (71.05(6)(b)21).
         wiord = before - hd(22) - hcare - tuided
         if(hd(82).gt.0.d0) wiord = wiord - hd(82) +
      &    min(hd(82),.5d0*max(0.d0,before-hd(22)-phas))
-        if(law.lt.2008.and.hd(91).gt.0.d0) then
+        if(law.lt.2008.and.grossss.gt.0.d0) then
 c c(203) is law87's filing threshold, including option 17.
-          hss = .5d0*min(hd(91),max(0.d0,
-     &          before+.5d0*hd(91)-c(203)))
+          hss = .5d0*min(grossss,max(0.d0,
+     &          before+.5d0*grossss-c(203)))
           if(extnd(86).gt.0.d0.and.sep.eq.2) hss = hd(92)
           wiord = wiord + hss
         endif
@@ -1449,11 +1509,11 @@ c Refigure the taxable share on the corrected federal base
 c (IRC 86). Under option 86 retain supplied separate benefits.
           fagi = before + c(6)
           fedss = c(79)
-          if(hd(91).gt.0.d0.and.
+          if(grossss.gt.0.d0.and.
      &       (extnd(86).le.0.d0.or.sep.ne.2)) then
-            excess = max(0.d0,fagi+.5d0*hd(91)-c(203))
+            excess = max(0.d0,fagi+.5d0*grossss-c(203))
             band = filing(mst,9000.,12000.,9000.,0.)
-            fedss = min(.85d0*hd(91),.5d0*min(hd(91),excess,band)
+            fedss = min(.85d0*grossss,.5d0*min(grossss,excess,band)
      &            + .85d0*max(0.d0,excess-band))
           endif
           fagi = fagi + fedss
@@ -1489,14 +1549,22 @@ c From 2018 Schedule H adds back the nonfarmer's current loss.
      &   maxval(d(243:252)).ge.65.d0)) hallow = 600.d0
       if(in(law,1989,2009)) hallow = 250.d0*d(8)
       if(law.ge.2010) hallow = 500.d0*d(8)
-      hymod = hymod - hallow
 c From 2018 a net loss contributes nothing, even to the scale.
       if(law.ge.2018.and.hd(68)+hd(70).lt.0.d0) gainscale = 0.d0
       hscale = shared + gainscale + abs(hd(73)) + abs(hd(82))
      &       + abs(hd(91)) + abs(hd(41)) + abs(hother)
      &       + abs(hcare) + abs(hse) + abs(hexcl) + abs(hlt)
-     &       + abs(hallow)
-      htol = errfac*hscale
+     &       + abs(refund) + abs(hd(24))
+     &       + abs(hd(27)) + abs(hd(30)) + abs(almpaid)
+     &       + abs(hmove) + abs(hira) + abs(hkeogh) + abs(gift)
+      if(roundh) then
+        hymod = wihdollar(hymod,errfac*hscale) + extra9
+        htol = 0.d0
+      else
+        hscale = hscale + abs(hallow)
+        htol = errfac*hscale
+      endif
+      hymod = hymod - hallow
 
       pcred = 0.d0
       abase = 0.d0
@@ -1561,21 +1629,28 @@ c Schedule H line 12c (2010), 71.54(1)(g)2.
         abase = 8060.d0
         arate = .08785d0
       endif
+      if(extnd(88).gt.0.d0.and.law.ge.1995) then
+c Wis. Stat. 71.55(9). Published Schedule H tables verified
+c from 1995. Use the continuous formula for earlier years.
+        if(pmax.gt.0.d0) pcred = wihtable(law,hymod,htol,
+     &    hd(51),hd(160),abase,arate,pmax,errfac)
+      else
 c Decide the floor in income dollars, before choosing the scale
 c for the property comparison. A tie contributes no reduction.
-      tablea = 0.d0
-      if(hymod.gt.abase+htol)
-     &  tablea = max(0.d0,hymod-abase)*arate
+        tablea = 0.d0
+        if(hymod.gt.abase+htol)
+     &    tablea = max(0.d0,hymod-abase)*arate
 c Wis. Stat. 71.09(7)(hm), then 71.54(3). Keep continuous
 c amounts through the minimum and allow for roundoff at zero.
-      tableb = min(pmax,ptax) - tablea
+        tableb = min(pmax,ptax) - tablea
 c Only the capped property amount reaches Table B. Keep both
 c components below the cap. A floored Table A contributes zero.
-      bscale = abs(hd(51)) + abs(renttax)
-      if(ptax.gt.pmax) bscale = pmax
-      if(tablea.gt.0.d0) bscale = bscale + hscale
-      btol = errfac*bscale
-      if(tableb.gt.btol) pcred = max(10.d0,.8d0*tableb)
+        bscale = abs(hd(51)) + abs(renttax)
+        if(ptax.gt.pmax) bscale = pmax
+        if(tablea.gt.0.d0) bscale = bscale + hscale
+        btol = errfac*bscale
+        if(tableb.gt.btol) pcred = max(10.d0,.8d0*tableb)
+      endif
 c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
 c Either spouse can claim. Dependents qualify at 62.
       if(in(int(d(205)),1,17).and.
@@ -1617,6 +1692,74 @@ c
 40     witab=tab2(2,num)+(plus*depadd)                                          
        return                                                                   
        end                                                                      
+
+      double precision function wihtable(law,hh,htol,prop,rent,
+     &                                   base,rate,cap,eps)
+c Schedule H, credit computation tables A and B (option 88).
+c Price the midpoint of each half-open band, including the
+c shortened last band. The 2010 indexed table uses the full
+c cap / span ratio, not the statutory rate rounded to .08785.
+      implicit none
+      integer law
+      double precision hh,htol,prop,rent,base,rate,cap,eps
+      double precision width,top,slope,h,tol,p,btol,lo,mid,a,b
+      double precision wihdollar
+      width = 115.d0
+      slope = rate
+      if(law.le.1998) then
+        width = 80.d0
+        top = 19154.d0
+      else if(law.eq.1999) then
+        width = 85.d0
+        top = 20290.d0
+      else if(law.le.2009) then
+        top = 24500.d0
+      else
+        top = 24680.d0
+        slope = cap/(top-base)
+      endif
+c From 2002 the form requires whole-dollar entries. Round
+c the rent before multiplying, then round the share separately.
+      h = hh
+      tol = htol
+      p = prop + rent/5.d0
+      btol = eps*(abs(prop)+abs(rent/5.d0))
+      if(law.ge.2002) then
+        p = wihdollar(prop,eps*abs(prop)) +
+     &      wihdollar(wihdollar(rent,eps*abs(rent))/5.d0,0.d0)
+        btol = 0.d0
+      endif
+      wihtable = 0.d0
+      if(h.ge.top-tol) return
+      a = 0.d0
+      if(h.ge.base-tol) then
+        lo = base + width*aint(max(0.d0,h-base)/width)
+        if(h.ge.lo+width-tol) lo = lo + width
+        mid = (lo+min(top,lo+width))/2.d0
+        a = aint((mid-base)*slope+.5d0)
+      endif
+c Table A is now a printed integer. Only uncapped property
+c inputs can carry an error into B. Its first paid band
+c starts at one cent. The cap has a row of its own.
+      if(p.ge.cap-btol) then
+        p = cap
+        btol = 0.d0
+      endif
+      b = p-a
+      if(b.lt..01d0-btol) return
+      lo = 10.d0*aint(max(0.d0,b)/10.d0)
+      if(b.ge.lo+10.d0-btol) lo = lo + 10.d0
+      wihtable = max(10.d0,.8d0*min(cap,lo+5.d0))
+      end
+
+      double precision function wihdollar(x,tol)
+c Schedule H lines with preprinted cents. Half dollars round up.
+      implicit none
+      double precision x,tol,whole
+      whole = aint(abs(x))
+      if(abs(x)-whole.ge..5d0-tol) whole = whole + 1.d0
+      wihdollar = sign(whole,x)
+      end
 
       double precision function wihloss(d,c,law,indexss,gainscale)
 c 1977-86 Schedule D and Form 1040. Reg. 1.1211-1(b)(2),(4)-(7).

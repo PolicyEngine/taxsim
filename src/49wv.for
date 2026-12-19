@@ -234,28 +234,46 @@ c         agi=agi-ssexmp
       endif
 
        if(d(205).ge.65.or.d(206).ge.65.or.d(9).gt.0) then
-         if(law.ge.2020) then
-            call wvbenalloc(d,c,agi,ss,65,agit,agis,ssbent,ssbens)
+         if(law.le.1979) then
+c 1976 HB 904 11-21-12(c)(6): 1977-79 senior subtraction covers
+c qualifying pensions/annuities up to $8,000 per person (before
+c 1980 HB 1384 broadened the deduction to other income).
+            sendedt=0d0
+            sendeds=0d0
+            if(d(205).eq.0d0.and.d(206).eq.0d0.and.d(9).gt.0d0) then
+               sended=twn(d(20)+d(72),0d0,8000d0*d(9))
+            else
+               call penalloc(d,d(20)+d(72),65,pent,pens)
+               if(d(205).ge.65d0) sendedt=twn(pent,0d0,8000d0)
+               if(d(206).ge.65d0) sendeds=twn(pens,0d0,8000d0)
+               sended=sendedt+sendeds
+            endif
+            ssded=0d0
+            subtr=sended
          else
-            call splitagi(agi,0d0,0d0,d,c,agit,agis)
-         endif
-         ssdedt=0d0
-         ssdeds=0d0
-         if(ssqual) then
-            ssdedt=sspctlo(law)*ssbent
-            ssdeds=sspctlo(law)*ssbens
-         endif
-         ssded=ssdedt+ssdeds
+            if(law.ge.2020) then
+               call wvbenalloc(d,c,agi,ss,65,agit,agis,ssbent,ssbens)
+            else
+               call splitagi(agi,0d0,0d0,d,c,agit,agis)
+            endif
+            ssdedt=0d0
+            ssdeds=0d0
+            if(ssqual) then
+               ssdedt=sspctlo(law)*ssbent
+               ssdeds=sspctlo(law)*ssbens
+            endif
+            ssded=ssdedt+ssdeds
 c Schedule M line 45: only the income of a spouse aged 65 or
 c older qualifies for the senior citizen deduction.
-         sendedt=0d0
-         sendeds=0d0
-         if(d(205).ge.65d0)
-     &      sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
-         if(d(206).ge.65d0)
-     &      sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
-         sended=sendedt+sendeds
-         subtr=ssded+sended
+            sendedt=0d0
+            sendeds=0d0
+            if(d(205).ge.65d0)
+     &         sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
+            if(d(206).ge.65d0)
+     &         sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
+            sended=sendedt+sendeds
+            subtr=ssded+sended
+         endif
       else
          subtr=ssexmp
       endif
@@ -510,8 +528,9 @@ c under option 88; default mode stays continuous.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))                     
             famcrd = perc * statax
          else
-            if(extnd(88).eq.1) then 
-               nsteps=int(ceiling((fagi-fcp)/(300d0/sep)))
+            if(int(extnd(88)).ge.1) then 
+               hagi=dnint(100d0*fagi)/100d0
+               nsteps=int(ceiling(max(0d0,hagi-fcp)/(300d0/sep)))
                perc=max(0d0,1d0-.1d0*nsteps)
             else   
                perc=.01*max(0d0,100-10*(fagi-fcp)/(300d0/sep))
@@ -794,9 +813,32 @@ c subtract benefits that were assigned to the other spouse.
       subroutine wvbenalloc(d,c,agi,ss,iage,agit,agis,sst,sss)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
+      common/uisplitc/uisplit
+      logical uisplit
       call penalloc(d,c(79),55,fedt,feds)
       call penalloc(d,ss,iage,sst,sss)
-      call splitagi(agi,fedt-sst,feds-sss,d,c,agit,agis)
+c ARPA 9042 (2020): attribute each spouse's up-to-$10,200 UI exclusion
+c to that recipient before splitting residual joint income.
+      uexh=0d0
+      uexs=0d0
+      if(int(d(2)).eq.2.and.int(d(101)).eq.2020.and.
+     &   d(82).gt.c(78)) then
+         if(uisplit) then
+            pui=d(82)-d(180)
+            sui=d(180)
+         else
+            pui=.5d0*d(82)
+            sui=.5d0*d(82)
+         endif
+         exh=min(max(0d0,pui),10200d0)
+         exs=min(max(0d0,sui),10200d0)
+         if(exh+exs.gt.0d0) then
+            share=min(1d0,(d(82)-c(78))/(exh+exs))
+            uexh=exh*share
+            uexs=exs*share
+         endif
+      endif
+      call splitagi(agi,fedt-sst+uexh,feds-sss+uexs,d,c,agit,agis)
       end
 
       double precision function wvhomestead(d,c,statax,law,flate)
@@ -876,6 +918,7 @@ c     AGI
 c Schedule M tests federal AGI before subtracting state refunds.
       fagi=c(2)
       call wvbenefits(d,c,flate,agi,ss,err,ssqual)
+      ftcagi=agi
       agi=agi-d(22)
       if(ssqual) then
          ssfrac=ssfraca(1,law)
@@ -952,18 +995,15 @@ c Family Tax Credit is a new credit in 2007
       nexemp = min(8,int(c(68)))                                                  
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
          fcp = fcpa(nexemp,law)/sep                                     
-         if(fagi.le.fcp) then                                                     
-            famcrd = statax                                       
-         endif                                           
-         if(fagi.gt.fcp) then
-            if(extnd(88).eq.1) then 
-               nsteps=int(ceiling((fagi-fcp)/(300d0/sep)))
-               perc=max(0d0,1d0-.1d0*nsteps)
-            else   
-               perc=.01*max(0d0,100-10*(fagi-fcp)/(300d0/sep))
-            endif
-            famcrd = perc * statax  
-         endif                     
+         if(int(extnd(88)).ge.1) then
+            excess=max(0d0,ftcagi-fcp-err)
+            nsteps=ceiling(min(10d0,excess*sep/300d0))
+            famcrd=statax*(10-nsteps)/10d0
+         else
+            excess=max(0d0,ftcagi-fcp)
+            perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
+            famcrd=perc*statax
+         endif
       endif
       statax = max(0.d0,statax - famcrd-chcr)
          

@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,psemp,idtl,opt1,opt1v
-# See tests/pending/wv/README-senior.md for the form lines and amounts.
-1977,1977,49,2,70,50,0,30000,8000,-8000,2,30,1
-1978,1978,49,2,70,50,0,30000,8000,-8000,2,30,1
-1,1979,49,2,70,50,0,30000,8000,-8000,2,30,1

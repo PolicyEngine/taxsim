@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,idtl
+# Issue #519 (ARPA 9042 / WV SB 693; promoted from tests/pending/wv):
+# 2020 spouse UI exclusion belongs to recipient spouse, preserving senior's $8k deduction.
+2,2020,49,2,70,60,8000,30000,0,10200,2
+# 3: Symmetric control where senior received excluded UI and younger spouse has wages.
+3,2020,49,2,70,60,0,38000,10200,0,2
+# 4: High-AGI ($160k) control where ARPA 9042 exclusion does not apply.
+4,2020,49,2,70,60,8000,142000,0,10200,2

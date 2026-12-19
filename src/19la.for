@@ -1448,12 +1448,11 @@ c Option 86 replaces both passive components with one total.
           else
              dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
           endif
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted                                          
-          if(cded.gt.0) then 
+c Form 8960 line 9b excludes general sales taxes.
+          if(cded.gt.0.and.saletax.eq.0d0) then
              expnse = min(d(50),stxlim)*min(1.d0,dinc/agi)
-             dinc = max(0.0d0,dinc - expnse)                                  
-          endif 
+             dinc = max(0.0d0,dinc - expnse)
+          endif
           dicare = .038*max(0d0,min(dinc,agi-thres))                                 
           if(agi-thres.lt.dinc.and.dicare.gt.0) then                                        
              pmcare = 1.d0                                                 

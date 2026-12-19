@@ -20,7 +20,7 @@ is 65 and has no childless earned income credit.
 `src/39pa.for:47,107–125` omits countable grants from both eligibility
 calculations. The extra mill in dividends had accidentally moved these
 claims to the correct column. Related PR #281 addresses income inputs.
-ISSUE: to be filed (pa-sp-education-grants)
+ISSUE: #510
 
 [Act 46 of 2003 §§7–8 and 33](https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2003/0/0046..HTM)
 applies the rate and dependent allowance from 2004. The annual

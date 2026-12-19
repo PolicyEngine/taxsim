@@ -12,3 +12,10 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,dividends,idtl,opt1,opt1v
 22,2008,39,1,40,0,6500.01,0,0,2,88,1
 # Historical control. Fractional reporting before 2008 is unverified.
 23,2007,39,1,40,0,6500,0,0,2,30,1
+# Default mode removes the artificial mill without cent-rounding,
+# preserving continuous marginal rates for small and sub-cent steps.
+24,2023,39,1,40,0,7000,0,0,2,52,0.001
+25,2023,39,1,40,0,6499.994,0,0,2,0,0
+26,2023,39,1,40,0,6500,0,0,2,0,0
+27,2023,39,1,40,0,6499.99,0,0,2,0,0
+28,2023,39,1,40,0,6500,0,0,2,49,12

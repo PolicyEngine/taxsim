@@ -4,6 +4,8 @@ c property tax; rent rebate is separate and not modeled here. ???
 c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0&act=7#
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -107,19 +109,21 @@ c Joint claim for tax forgiveness
 c PA-40 line 9 adds whole-dollar income entries. Schedule SP
 c uses that sum for its inclusive limits, before rounding tax.
       if(law.ge.2008) then
+         divmill=.001d0
+         if(ispuf.or.int(extnd(49)).eq.12) divmill=0d0
          if(int(extnd(88)).ne.0) then
             comp=d(11)
             if(d(205).lt.60) comp=comp+pent
             if(d(206).lt.60) comp=comp+pens
 c Dividends exclude the artificial mill in taxsim.for.
-            spinc=anint(comp)+anint(d(12)-.001d0)+anint(d(14))
+            spinc=anint(comp)+anint(d(12)-divmill)+anint(d(14))
      &           +anint(max(0d0,d17))+anint(max(0d0,d(18)))
      &           +anint(max(0d0,d(19)))+anint(max(0d0,c(5)))
      &           +anint(max(0d0,c(8)))+anint(max(0d0,d(21)))
      &           +anint(max(0d0,d(24)))
             eligy=max(0d0,spinc)+anint(d(23))
          else
-            eligy=anint(100d0*eligy)/100d0
+            eligy=max(0d0,agi-divmill)+d(23)
          endif
       endif
       remain=max(0d0,eligy-allow)

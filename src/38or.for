@@ -446,7 +446,7 @@ c     Itemized Deductions for old  people
      &   min(d(47)+d(48)+d(49),.075d0*c(2)))                      
       endif                                                                     
 c      if(ided.eq.-2.and.law.eq.1999) xitded=0.                                 
-       if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0.
 c next line is for dctest                                                       
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
@@ -990,7 +990,7 @@ c Schedule OR-A line 16, taxable portfolio investments.
       xl25=d(66)                                                         
       xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
       xitded = xtot                                                           
-      if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2) xitded=0.
       deduc=max(stded,xitded)                                                   
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  

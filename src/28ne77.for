@@ -555,7 +555,14 @@ c mode compares continuous AGI after removing taxsim.for's $0.001.
          nfile = int(filing(mst,1.,2.,3.,2.))                                    
          nblind = int(d(09)+d(10))                                         
          if(law.le.2017) then                                                    
-            stded = c(3)                                                    
+            stded = c(3)
+c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N lines 6-10.
+c Exclude property and vehicle taxes. Federal itemizers may
+c still choose the indexed basic and age or blindness amounts.
+            if(in(law,2008,2010)) then
+               stded=stded-c(242)-c(243)
+               if(c(26).gt.0.and.c(244).gt.0d0) stded=c(244)
+            endif
          else                                                                    
             stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
          endif
@@ -566,9 +573,10 @@ c  std deduction phaseout see instructions p.10,1993
 c  state inc tax refunds                                                        
 c  deduc,state&loc tax flag itmzd                                               
 c  zero bracket amt                                                             
-         if(law.ge.1993.and.law.le.2017) then                                    
+c  Neb. LB 968 (2006) repealed the 10% phaseout after 2006.
+         if(law.ge.1993.and.law.le.2006) then                                    
             diff=max(0.0d0,c(2)-phas92)                                     
-            stded=max(0.0d0,c(3)-.1*diff)                                   
+            stded=max(0.0d0,stded-.1*diff)
 c 2003-2006 diff in fed std and NE std                                          
             if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6) then                
                if(law.eq.2003) stded=max(0.0d0,7950.d0/sep-.1*diff)              
@@ -580,8 +588,6 @@ c 2003-2006 diff in fed std and NE std
             if(mst.eq.1.and.law.eq.2006)stded=max(0.0d0,5130-.1*diff)            
          endif                                                                   
 c        if(law.eq.1987)stded=stded-10.                                         
-         if(law.ge.2008.and.law.le.2009.and.d(51).gt.0) stded =               
-     &          c(3) - min(d(51),d(7)*500)                           
 c  exemps                                                                       
          if(law.gt.1987) then 
             deduc=stded

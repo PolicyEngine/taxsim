@@ -697,6 +697,63 @@ def check_options(exe):
         rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
 
 
+def check_property_tax_options(exe):
+    # 2008 Form 1040, line 40 worksheet. The preliminary calculation
+    # stands for a skipped return, zero iterations or no matching trial.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,mortgage,intrec,idtl,opt1,opt1v\n"
+    owner = "1,2008,0,1,40,30000,2500,0,0,2,0,0\n"
+    for second in (
+        "2,2008,0,0,40,30000,0,0,0,2,0,0\n",
+        "2,2008,0,1,40,30000,0,0,0,2,91,0.5\n",
+        "2,2008,0,1,40,30000,0,0,0,2,51,4\n",
+        "2,2008,0,1,40,30000,2500,0,0,2,49,51\n",
+    ):
+        for pair in (owner + second, second + owner):
+            batch = header + pair
+            result = by_taxsimid(run_csv(exe, batch))
+            for key, expected in (("1", 5950), ("2", 5450)):
+                actual = number(result[key]["v13"])
+                if actual != expected:
+                    raise ValueError(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
+
+
+def check_dependent_additions(exe):
+    # IRC 63(c)(5) limits the basic amount. Add age and any eligible
+    # property tax afterwards (2008 Form 1040, line 40 worksheet).
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr\n"
+    for year, basic, age, prop in (
+        (1987, 1000, 750, 0),
+        (1998, 1250, 1050, 0),
+        (2008, 1300, 1350, 500),
+        (2013, 1350, 1500, 0),
+        (2023, 1400, 1850, 0),
+    ):
+        batch = header + f"1,{year},0,8,66,1000,1000,2300,2,85\n"
+        row = by_taxsimid(run_csv(exe, batch))["1"]
+        deduction = basic + age + prop
+        actual = number(row["v13"]), number(row["v18"])
+        if actual != (deduction, 3300 - deduction):
+            raise ValueError(f"Expected v13={deduction}, v18={3300-deduction}, got {actual} for:\n{batch}")
+
+
+def check_vehicle_addition(exe):
+    # The verbose marginal pass adds $1 to d(55). Schedule L adds
+    # this after the dependent limit. Idaho uses the full amount,
+    # Minnesota and Nebraska exclude both taxes, DC accepts property.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr,opt1,opt1v\n"
+    for year, prop in ((2009, 100), (2010, 0)):
+        federal = 1300 + 1400 + prop
+        for state, standard in ((13, federal + 1), (24, 2700), (28, 2700), (9, 4000 + prop)):
+            for option in (0, 1, 3):
+                batch = header + f"1,{year},{state},8,66,1000,100,5000,5,55,51,{option}\n"
+                check_report(exe, batch, [
+                    ("13. Zero Bracket Amount", -2, federal),
+                    ("13. Zero Bracket Amount", -1, federal + 1),
+                    ("18. Federal Taxable Income", -1, 6000 - federal - 1),
+                    ("34. Standard Deduction", -1, standard),
+                ])
+
+
 def check_get(exe):
     # Ten encoded equals signs let the decoder reach byte 1024. Keep
     # &idtl= literal for GET detection and put the wages at the very end.
@@ -1610,6 +1667,24 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_dc_schedule_h_limits(exe):
+    # Schedule H p. 3 includes the last cent of the under-70 band.
+    # At $24,000 rent, 20% of rent less 5% of AGI exceeds both caps.
+    for year, limit, cap in ((2024, 63900, 1375), (2025, 66000, 1425)):
+        lines = ["taxsimid,year,state,mstat,page,pwages,pensions,gssi,rentpaid,idtl"]
+        for cents in range(100):
+            wages = 32000 + cents / 100
+            lines.append(f"{cents + 1},{year},9,1,68,{wages:.2f},{limit - wages:.2f},0,24000,2")
+        # The federal taxable benefit reaches 85% throughout this range.
+        for n in range(1, 101):
+            lines.append(f"{100 + n},{year},9,1,68,{limit - 85*n},0,{100*n},24000,2")
+        rows = run_csv(exe, "\n".join(lines) + "\n")
+        for (pos, _), row in rows.items():
+            if number(row["v10"]) != limit or number(row["v37"]) != cap:
+                raise ValueError(f"Expected AGI {limit} and Schedule H credit {cap} "
+                                 f"for {lines[pos]}, got {row['v10']} and {row['v37']}")
+
+
 def check_cash_gift_ceiling(exe):
     # The marginal return already owes zero federal tax. Use the -2
     # trace from tcalc2 to check the actual gift and Schedule A total.
@@ -1702,6 +1777,60 @@ def check_deduction_limit(exe):
         ]
     ):
         raise ValueError(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
+
+
+def check_ny_itemized(exe):
+    # See cases/ny-itemized-worksheets.md for the worksheet calculations.
+    header = ("year,state,mstat,page,pwages,proptax,mortgage,otheritem,pensions,"
+              "gssi,idtl,opt1,opt1v,opt2,opt2v,mtr\n")
+
+    def check(request, **expected):
+        result, = run_csv(exe, header + request + "\n").values()
+        for key, value in expected.items():
+            if number(result[key]) != round(value, 2):
+                raise ValueError(f"NY {key}: expected {value:.2f}, got {result[key]} for {request}")
+        return result
+
+    # Before IT-196, omitting income tax federally must produce the same
+    # state deduction as the first pass, when no state tax has been paid.
+    for year in range(1985, 2018):
+        base = f"{year},33,1,40,500000,80000,40000,0,0,0,2,"
+        control = check(base + "91,1,0,0,0")
+        check(base + "49,50,0,0,0", v35=number(control["v35"]))
+    for prop in (60000, 70000, 75000, 79000, 80000, 85000, 90000):
+        deduction = (prop + 40000 - 11842.50) * .625
+        check(f"1992,33,1,40,500000,{prop},40000,0,0,0,2,49,50,0,0,0",
+              v35=deduction, siitax=.07875 * (500000 - deduction))
+
+    # With only tax and medical expenses, removing the surviving tax
+    # leaves all deductible medical expenses, even at the 80% cap.
+    for year in range(1991, 2018):
+        base = f"{year},33,1,70,475001,0,0,0,0,0,2,52,70000,"
+        control = check(base + "49,50,47")
+        check(base + "0,0,47", srate=number(control["srate"]))
+    for status, age, pension, ss, agi, start, stop in (
+        (6, 40, 0, 0, 475001, 47000, 54000),
+        (1, 70, 20000, 30000, 520501, 50000, 56000),
+    ):
+        for cost in range(start, stop + 1, 1000):
+            deduction = (cost - .075 * agi) * (.75 - .25 / 50000)
+            check(f"2017,33,{status},{age},475001,0,0,0,{pension},{ss},2,52,{cost},0,0,47",
+                  srate=-6.85 * max(0, deduction - 8000) / cost)
+
+    # IT-196 allows qualifying attendant care under either federal election.
+    for year in range(2018, 2026):
+        for care in (0, 150, 10000, 20000, 30000):
+            base = f"{year},33,1,40,90000,30000,0,{care},0,0,2,"
+            control = check(base + "0,0,30,1,0", v35=30000 + care)
+            check(base + "49,66,30,1,0", **{k: number(control[k]) for k in ("v35", "v36", "siitax")})
+
+    # Line 6 first includes IT-214 in 2022. Table A changed in 2025.
+    for year, credit in ((2021, 0), (2022, 103), (2023, 103), (2024, 103), (2025, 150)):
+        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=9075 - credit)
+    for cost in range(50, 301, 50):
+        tax = .04 * (17000 - (8975 - 150 + cost)) - 45 - 150
+        check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,49,66,30,1,0", siitax=tax)
+        check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,49,56,30,1,0", siitax=tax)
 
 
 def differences(path, new):
@@ -1818,11 +1947,13 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_deduction_passes, check_deduction_limit,
-              check_cash_gift_ceiling, check_actc_rates,
+              check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,
-              check_care_credit_limit, check_actc_amt, check_actc_payroll)
+              check_care_credit_limit, check_actc_amt, check_actc_payroll,
+              check_dc_schedule_h_limits, check_property_tax_options,
+              check_dependent_additions, check_vehicle_addition)
 
 
 def main():

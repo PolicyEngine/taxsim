@@ -153,9 +153,10 @@ c recode before computing Wisconsin subtractions.
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
 
-c Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae)-(af)):
+c Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae) and (6)(b)54m):
 c age 65+ income-restricted $5,000 subtraction (FAGI < $15k, or
-c < $30k combined for married); age 67+ $24,000 election from 2025.
+c < $30k combined for married; MFS tests filer's single record);
+c age 67+ $24,000 credits-restricted election from 2025.
       retinc=d(20)+d(72)
       num65=0
       num67=0

@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,rentpaid,idtl
-# Wisconsin Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae)-(af)):
+# Wisconsin Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae) and (6)(b)54m):
 # Age 65+ income-restricted $5,000 retirement subtraction (FAGI < $15,000
-# single/HOH, < $30,000 married); age 67+ $24,000 election from 2025.
+# single/HOH, < $30,000 married; MFS tests single record); age 67+ $24,000
+# credits-restricted election from 2025.
 # 1: Issue #514 / promoted from tests/pending/wi: 2024 MFS age 65, FAGI $14k -> $0 tax.
 1,2024,50,6,65,0,9000,0,5000,0,2
 # 2-4: Age 64 (ineligible), 65 (eligible), 66 (eligible) in 2023-2024 single FAGI $14,999.

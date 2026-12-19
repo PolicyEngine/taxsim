@@ -834,9 +834,12 @@ c Count the allowed rent, taxable benefits and deductions once.
       if(extnd(86).gt.0d0) sche=abs(c(8))
       business=schc+sche
       if(law.eq.2021.and.c(226).gt.0d0) then
-c Form 461 caps the combined loss before it enters AGI.
-         business=abs(v(17)+v(211)+v(214)+v(212)+v(215)
-     &                +c(8)+c(226))
+c Form 461 caps the combined loss in AGI, but Indiana Worksheet 3
+c adds back 75% of uncapped negative Schedule C and E totals.
+         semp=v(17)+v(211)+v(214)+v(212)+v(215)
+         business=abs(semp+c(8)+c(226))
+         if(semp.lt.0d0) business=business+.75d0*schc
+         if(c(8).lt.0d0) business=business+.75d0*sche
       endif
       gains=abs(v(68))+abs(v(70))
       if(law.eq.2021) gains=gains+abs(v(18))

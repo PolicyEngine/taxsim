@@ -19,7 +19,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
       dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)                             
-      dimension tab11(2,3)                                                      
+      dimension tab(2,3),b1(2011:2021),b2(2011:2021)
       dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
       dimension stndsep(2003:2010)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
@@ -190,7 +190,14 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
      &     307050.0d0,9.0d0  ,      1.e20,9.90d0/                               
       data tab02m/ 46700.d0,3.75d0,112850.d0,7.d0,171950.d0,7.75d0,             
      &            307050.d0,9.0d0 ,    1.e20,9.9d0/                             
-      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
+c RI Tax Rate Schedules for all filing statuses. The two
+c thresholds are rounded independently each year.
+      data b1/
+     1  55000, 57150, 58600, 59600, 60550, 60850,
+     7  61300, 62550, 64050, 65250, 66200/
+      data b2/
+     1 125000,129900,133250,135500,137650,138300,
+     7 139400,142150,145600,148350,150550/
       mst=int(d(2))                                                          
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1                                                                   
@@ -216,8 +223,8 @@ c No retirement income subtraction before 2017
       subt=0d0
       subs=0d0
       if(law.ge.2017) then                                                      
-c 2017 taxable retirement income up to $15k                                     
-         if(c(2).le.pen4ann(im1(d(7)),law)) then
+c Schedule M requires federal AGI strictly below the income limit.
+         if(fagi-pen4ann(im1(d(7)),law).lt.-agitol) then
             pension=d(20)+d(72)
             call penalloc(d,pension,66,pent,pens)
             subt=min(pent,retlim(law))
@@ -374,7 +381,13 @@ c separate returns. Half the joint amount is $25 too high in 2014.
            deduc = stded/sep
         endif
         taxinc = max(0.0d0,agi-deduc-exemp)
-        call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+        tab(1,1)=b1(law)
+        tab(2,1)=3.75d0
+        tab(1,2)=b2(law)
+        tab(2,2)=4.75d0
+        tab(1,3)=1.d20
+        tab(2,3)=5.99d0
+        call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
       endif
 c Rhode Island Alternative Minimum tax starts in 2001;                          
 c 2011 -- the elimination of AMT                                                
@@ -542,8 +555,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/ri40/agi,divisor,exc,quot,ratio,stded,exemp,deduc
      & ,taxinc,ssat,ssas,fra,pensubt,pensubs,subtr
-      dimension d(255),c(255),aif(2022:last)            
-      dimension tab11(2,3)                                                      
+      dimension d(255),c(255)
+      dimension tab(2,3),b1(2022:last),b2(2022:last)
       dimension stnds(2022:last),stndm(2022:last),stndh(2022:last)              
       dimension stdpoa(2,2022:last)
       dimension ptr(2022:last),retlim(2022:last)                                                           
@@ -583,17 +596,14 @@ c Form TI-1040H Property Tax Relief Claim
       data stdpoa/
      2 217050,6200,  233750,6700,  246450,7050, 254250,7250/                            
 
-c search google for "rhode island recalculated inflation adjusted amount" 
-c divide top threshold by 125000                            
-      data aif/                                                                 
-     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+c RI Tax Rate Schedules for all filing statuses.
+      data b1/ 68200, 73450, 77450, 79900/
+      data b2/155050,166950,176050,181650/
 
       data ptr/                                                                 
      2    600,   650, 675, las*700/                                        
 
       data retlim/15000,20000,20000,las*50000/                                             
-
-      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
 
       mst=int(d(2))                                                          
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
@@ -645,7 +655,7 @@ c Apply the pension limit per qualifying recipient.
       pensubs=0
       pent=0d0
       pens=0d0
-      if((oldt.or.olds).and.c(2).le.penagilim) then
+      if((oldt.or.olds).and.fagi-penagilim.lt.-agitol) then
          pension=d(20)+d(72)
          if(mst.eq.2) then
             if(oldt.and..not.olds) then
@@ -691,7 +701,13 @@ c Apply the pension limit per qualifying recipient.
 c Report the deduction actually used on a separate return.
       if(sep.eq.2.and.d(8).gt.0) stded=deduc
       taxinc = max(0.0d0,agi-deduc-exemp)
-      call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+      tab(1,1)=b1(law)
+      tab(2,1)=3.75d0
+      tab(1,2)=b2(law)
+      tab(2,2)=4.75d0
+      tab(1,3)=1.d20
+      tab(2,3)=5.99d0
+      call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
       taxbc=statax
 
 c Credits                                                                       

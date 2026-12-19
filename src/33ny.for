@@ -145,15 +145,30 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
 c Sum of magnitudes entering AGI, before pension exclusions.
 c Keep offsetting earnings separate, but count only allowed losses
 c and computed adjustments. Option 49 runs after payroll.
-      subroutine nyagibasis(d,c,law,divoff,agi,recomp,
-     &                       fagi,nyagi,fscale)
+      subroutine nyagibasis(d,c,law,agi,recomp,
+     &                       divoff,fagi,nyagi,fscale)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/xcom/x(55)
-      dimension d(255),c(255)
-      double precision nyagi
+      common/xcom/raw(55)
+      dimension d(255),c(255),x(55)
+      double precision nyagi,interest
       i49=int(extnd(49))
+c statax deflates c and d(11:99), but not the CSV amounts
+c or the later business slots. Work in the same state dollars.
+      flate=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+         d(211:215)=d(211:215)/flate
+         d(224)=d(224)/flate
+      endif
+      x=raw/flate
+c Law79 can exclude part or all of the dividend mill.
+      divoff=.001d0/flate
+      if(i49.eq.12) divoff=0d0
+      if(d(101).lt.1987) divoff=min(.001d0/flate,c(4))
 c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
 c all refer to IT-201 line 19a, before NY pension exclusions.
       fagi=c(2)-divoff
@@ -174,7 +189,9 @@ c Schedule E. Use the rental loss after its own passive loss limit.
       if(extnd(89).gt.0d0.and.i49.ne.79)
      &    prop=abs(x(17))+abs(x(3))+abs(x(23))
      &        +abs(d(79)-(x(17)+x(3)+x(23)))
-      sched=abs(c(151))+abs(d(74))+abs(d(75))+abs(d(76))
+      rent=c(151)
+      if(d(101).lt.1987) rent=d(73)
+      sched=abs(rent)+abs(d(74))+abs(d(75))+abs(d(76))
      &     +abs(d(77))+abs(d(78))+prop+abs(d(213))
       if(extnd(86).gt.0d0.and.d(101).ge.1987) sched=abs(d(142))
       business=business+sched
@@ -183,27 +200,38 @@ c are added on opposite sides of other income. A large loss can
 c erase a real fraction of a cent from c(2). Only in this case
 c regroup those terms before testing IT-196 rounding points.
       if(c(226).gt.0d0) then
-         allowed=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
          payui=d(11)+c(78)
-c Through 2021 NY uses the original limit including pay and UI.
+c State law through 2021 includes pay and UI in the loss limit.
          if(law.le.2021) then
-            allowed=allowed+d(11)+d(82)
+            allowed=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
+            if(d(101).lt.1987) allowed=allowed+d(213)
+            allowed=allowed+d(11)+d(82)+c(226)
             payui=0d0
             wages=0d0
             ui=0d0
+         else
+c Passive rental losses are applied after Form 461.
+            allowed=eblf(int(d(101)),d)/flate+min(0d0,c(151))
          endif
-         allowed=allowed+c(226)
          business=abs(allowed)
-         fagi=payui+allowed+(c(4)-divoff)+c(6)+d(14)
-     &        +d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+d(72)
-     &        +d(224)-c(17)+c(79)
-         nyagi=fagi+(agi-recomp)
-         if(law.eq.2021) nyagi=nyagi+(recomp-c(2))
+c Keep the supplied AGI for older, mismatched federal formulas.
+         if(d(101).eq.law.or.law.ge.2022) then
+            fagi=payui+allowed+(c(4)-divoff)+c(6)+d(14)
+     &           +d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+d(72)
+     &           +d(224)-c(17)+c(79)
+            nyagi=fagi+(agi-recomp)
+            if(law.eq.2021) nyagi=nyagi+(recomp-c(2))
+         endif
       endif
-      gains=abs(d(68))+abs(d(70))+abs(d(18))
+      gains=abs(d(68))+abs(d(70))
+      if(d(101).ge.1997) gains=gains+abs(d(18))
       if(c(5).lt.c(6)) gains=abs(c(6))
+      if(d(101).lt.1987) gains=gains+abs(d(18))
+c In 1981 interest is included in c(4).
+      interest=abs(d(14))
+      if(d(101).eq.1981) interest=0d0
       fscale=wages+ui+business+gains+abs(c(4)-divoff)
-     &    +abs(d(14))+abs(d(19))+abs(d(20))+abs(d(21))
+     &    +interest+abs(d(19))+abs(d(20))+abs(d(21))
      &    +abs(d(22))+abs(d(23))+abs(d(24))+abs(d(72))
      &    +abs(d(224))+abs(c(17))+abs(c(79))
       end
@@ -247,10 +275,8 @@ c components when combined wages have already reached AGI.
       i49=int(extnd(49))
       if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
      &   .and.i49.ne.101) d(i49)=0d0
-      divoff=.001d0
-      if(i49.eq.12) divoff=0d0
-      call nyagibasis(d,c,law,divoff,agi,recomp,
-     &                fagi,nyagi,fscale)
+      call nyagibasis(d,c,law,agi,recomp,
+     &                divoff,fagi,nyagi,fscale)
       if(law.eq.2020) fscale=fscale+
      &    abs(recomp-c(2)-(d(82)-c(78)))
       agiscale=fscale+abs(recomp-agi)
@@ -268,10 +294,11 @@ c tax is already in c(30) separately from the income tax.
          total=total-c(215)+c(217)
       else if(d(101).ge.1987) then
          tax5=c(217)
+         if(d(101).ge.2004.and.d(101).le.2013) tax5=c(215)
          total=total-c(97)
       else
 c Law60 and law79 include taxes and item 63 directly.
-         tax5=d(50)
+         tax5=d(50)+d(52)
          total=total-d(63)
       endif
 c Protect the federal casualty amount already included in c(30).
@@ -287,6 +314,11 @@ c Compare in AGI dollars at the 3% limit. Only deductions
 c subject to the limit can move the denominator.
          scale=fscale+abs(tax5)+abs(d(51))+abs(d(54))+abs(d(56))
      &        +abs(c(23))+abs(d(53))+abs(d(66))+stmisc
+         if(d(101).ge.1987.and.d(101).lt.1994)
+     &      scale=scale+abs(d(26))
+         if(d(101).lt.1987.or.d(101).eq.2009.or.d(101).eq.2010)
+     &      scale=scale+abs(d(55))
+         if(d(101).le.1978) scale=scale+abs(c(25))
          ratio=disallow/subject
          if(int(extnd(88)).eq.1.and.disallow.lt..8d0*subject)
      &      ratio=nyratio(excess,subject/.03d0,scale)

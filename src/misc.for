@@ -715,7 +715,7 @@ c law87 and law24 total income, then actual federal adjustments.
          scale=scale+a(11)+business
      &        +a(19)+a(20)+a(21)+a(23)+a(24)+a(72)+a(224)
      &        +abs(c(17))+extra
-         select case(int(d(6)))
+         select case(int(abs(d(6))))
          case(5)
             scale=scale+a(22)+a(82)+a(91)
          case(16)
@@ -734,9 +734,62 @@ c Their cancellation still loses precision at the ELC limit.
             endif
             if(iyear.eq.2020.and.c(235).gt.0d0)
      &         scale=scale+abs(c(235))
+         case default
+            scale=scale+a(22)+a(82)+max(a(91),abs(c(79)))
+            if(iyear.eq.2020.and.c(235).gt.0d0)
+     &         scale=scale+abs(c(235))
          end select
       endif
       childtol=64d0*epsilon(1d0)*scale
+      end
+
+c Federal AGI c(2) in state-year dollars with TAXSIM's synthetic
+c $.001 dividend marker (and any resulting SS phase-in shift)
+c removed. nlaw restored option 49's input before calling statax.
+      double precision function cleanfagi(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleanfagi=c(2)
+      iyear=int(d(101))
+      i49=int(extnd(49))
+      if(ispuf.or.i49.eq.12.or.iyear.le.1986.or.
+     &   iyear.eq.2001.or.iyear.eq.2002) return
+      lawst=iyear+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
+      off=.001d0/flate
+      cleanfagi=c(2)-off
+c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
+c for 1994-2023 and recover provisional income from c(2) in
+c <=1993 and 2024+. c(84) holds post-opt49 ssa; c(227) flags
+c option 86 supplied MFS benefits.
+      if(c(79).gt.0d0.and.c(227).eq.0d0) then
+         ssa=c(84)
+         if(iyear.le.1993) then
+            prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+            ss=.5d0*min(ssa,prov)
+         else
+            if(iyear.le.2023) then
+               prov=max(0d0,c(218)-off)
+            else
+               prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+            endif
+            mstat=int(d(2))
+            if(i49.eq.2) mstat=0
+            span=filing(mstat,9000.,12000.,9000.,0.)/flate
+            ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &         +.85d0*max(0d0,prov-span))
+         endif
+         cleanfagi=cleanfagi+(ss-c(79))
+      endif
       end
 
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)

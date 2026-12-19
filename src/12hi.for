@@ -617,16 +617,11 @@ c No nonrefundable credits on this path
       
       statax = max(statax,statax-credno)
       credit = credref + credno             
-      if(law.eq.2022.and.d(105).eq.0.d0) then
-         if(c(2).lt.d(7)*100000.d0) then 
-           rebate=300.d0
-         else
-           rebate=100.d0
-         endif
-      endif
       if(law.ge.2021.and.d(105).eq.0d0) then
          rebate=0d0
-         if(c(2).lt.d(7)*100000.d0) then 
+         agitol=childtol(d,c,law,.false.,0d0)
+         fagi=cleanfagi(d,c)
+         if(fagi-d(7)*100000.d0.lt.-agitol) then
            rebate=300.d0
          else
            rebate=100.d0

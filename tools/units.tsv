@@ -343,8 +343,10 @@ amt79	law79.for
 actcamtrate	law87.for
 actcpayrate	law87.for
 actcprobe	law87.for
+agiclean	law87.for
 law87	law87.for
 phasebase	law87.for
+phasescale	law87.for
 phaseunits	law87.for
 look	look.for
 look2	look.for
@@ -354,6 +356,7 @@ amax	misc.for
 blocexe	misc.for
 childtol	misc.for
 chmax	misc.for
+cleanfagi	misc.for
 crmarr124	misc.for
 crmax	misc.for
 dolsum	misc.for

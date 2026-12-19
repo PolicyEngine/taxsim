@@ -214,6 +214,152 @@ def check_report(exe, batch, checks):
     return out
 
 
+def check_1976_credit_rates(exe):
+    # Form 1040 line 17b stops at $180. The standard deduction
+    # still grows by 16 cents, so the 25% bracket costs 21%.
+    header = "taxsimid,year,state,mstat,page,pwages,idtl\n"
+    for age, wages, general, rate in (
+        (40, 12500, 180, 21),
+        (40, 11000, 169.80, 19.32),
+        (40, 10625, 163.50, 19.32),
+        # Schedule R starts withdrawing at $7,500.
+        (65, 7500, 86, 26.5),
+    ):
+        check_report(exe, header + f"1,1976,0,1,{age},{wages},5\n", [
+            ("21. General Tax Credit", -2, general),
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
+
+    # The two-senior phaseout ends at the standard deduction cap.
+    check_report(exe, "taxsimid,year,state,mstat,page,sage,pwages,idtl\n"
+                 "1,1976,0,2,65,65,17500,5\n", [
+        ("7. Federal Marginal Rate:", -1, 22),
+        ("Total Marginal Rate:", -1, 22),
+    ])
+
+
+def check_elderly_thresholds(exe):
+    # Schedule R onset and exhaustion, including either qualifying
+    # spouse. At the former separate-return cutoffs no credit applies.
+    header = "taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,ui,idtl"
+    batch = [header]
+    expected = []
+    for year in range(1976, 1987):
+        for status, age, spouse, onset, base in (
+                (1, 65, 0, 7500, 2500), (6, 65, 0, 5000, 1875),
+                (2, 65, 40, 10000, 2500), (2, 40, 65, 10000, 2500),
+                (2, 65, 65, 10000, 3750)):
+            if year >= 1984:
+                base *= 2
+            for benefits in (0, 1500):
+                taxable = benefits // 2 if status == 6 and year >= 1984 else 0
+                for threshold in (onset, onset + 2 * (base - benefits)):
+                    for step in (-1, 0, 1):
+                        agi = threshold + step
+                        credit = .15 * max(0, base - benefits - max(0, agi - onset) / 2)
+                        if status == 6:
+                            credit = 0
+                        fields = f"{status},{age},{spouse},{agi - taxable},0,{benefits},0"
+                        if year == 1976:
+                            case = f"{header}\n1,1976,0,{fields},5\n"
+                            report = report_for(exe, case)
+                            values = {line.split(":")[0].strip(): number(line.split()[-1])
+                                      for line in report.splitlines() if line.strip().startswith(
+                                          ("Elderly Credit:", "Total Marginal Rate:",
+                                           "7. Federal Marginal Rate:"))}
+                            if (abs(values["Elderly Credit"] - credit) > .0051 or
+                                    abs(values["Total Marginal Rate"] -
+                                        values["7. Federal Marginal Rate"]) > .0101):
+                                raise ValueError(f"Expected credit {credit}, got {values} for {case}")
+                        else:
+                            batch.append(f"{len(batch)},{year},40,{fields},2")
+                            expected.append((agi, credit))
+
+        # $1,000 UI at the start of inclusion and, with two
+        # earners, where the entire benefit becomes taxable.
+        for step in (-1, 0, 1):
+            if year >= 1979:
+                wages = (19000 if year < 1982 else 11000) + step
+                agi = wages + max(0, step / 2)
+                limit = 2500 if year < 1984 else 5000
+                batch.append(f"{len(batch)},{year},40,1,65,0,{wages},0,0,1000,2")
+                expected.append((agi, .15 * max(0, limit - (agi - 7500) / 2)))
+            if year < 1982:
+                continue
+            pct = .05 if year == 1982 else .10
+            wages = 8000 + step
+            agi = wages * (1 - pct) + 11000 + 1000 + min(0, step / 2)
+            batch.append(f"{len(batch)},{year},40,2,65,40,{wages},11000,0,1000,2")
+            expected.append((agi, .15 * max(0, limit - (agi - 10000) / 2)))
+            for age, spouse in ((65, 40), (40, 65), (65, 65)):
+                amount = limit * (1.5 if age == spouse else 1)
+                for threshold in (10000, 10000 + 2 * amount):
+                    secondary = threshold - 3000 * (1 - pct)
+                    agi = threshold + step * (1 - pct)
+                    batch.append(f"{len(batch)},{year},40,2,{age},{spouse},"
+                                 f"{3000 + step},{secondary},0,0,2")
+                    expected.append((agi, .15 * max(0, amount - max(0, agi - 10000) / 2)))
+
+    for i, row in enumerate(run_csv(exe, "\n".join(batch) + "\n").values(), 1):
+        agi, credit = expected[i - 1]
+        tax = max(0, number(row["v19"]) - number(row["v21"]) - credit)
+        if (abs(number(row["v10"]) - agi) > .0051 or
+                abs(number(row["fiitax"]) - tax) > .0101 or
+                abs(number(row["srate"]) - number(row["v41"])) > .0101):
+            raise ValueError(f"Expected AGI {agi}, tax {tax} and matching RI rates "
+                             f"for {batch[i]}, got {row}")
+
+
+def check_1983_86_brackets(exe):
+    # PL 97-34 sections 101 and 104. Each threshold starts the
+    # indicated rate on the next cent. Separate returns halve Y.
+    single = (2300, 3400, 4400, 6500, 8500, 10800, 12900, 15000,
+              18200, 23500, 28800, 34100, 41500, 55300, 81800)
+    joint = (3400, 5500, 7600, 11900, 16000, 20200, 24600, 29900,
+             35200, 45800, 60000, 85600, 109400, 162400)
+    head = (2300, 4400, 6500, 8700, 11800, 15000, 18200, 23500,
+            28800, 34100, 44700, 60600, 81800, 108300)
+    rates83 = {
+        single: (11, 13, 15, 15, 17, 19, 21, 24, 28, 32, 36, 40, 45, 50),
+        joint: (11, 13, 15, 17, 19, 23, 26, 30, 35, 40, 44, 48, 50),
+        head: (11, 13, 15, 18, 19, 21, 25, 29, 34, 37, 44, 48, 50),
+    }
+    rates84 = {
+        single: (11, 12, 14, 15, 16, 18, 20, 23, 26, 30, 34, 38, 42, 48, 50),
+        joint: (11, 12, 14, 16, 18, 22, 25, 28, 33, 38, 42, 45, 49, 50),
+        head: (11, 12, 14, 17, 18, 20, 24, 28, 32, 35, 42, 45, 48, 50),
+    }
+    # Pensions avoid EITC and Schedule W. A single pass prevents
+    # state tax from feeding back into the federal deduction.
+    batch = ["taxsimid,year,state,mstat,page,depx,pensions,opt1,opt1v,idtl"]
+    expected = []
+    for year, factor, ri in ((1983, 1, .2675), (1984, 1, .255),
+                             (1985, 1.04, .2315), (1986, 1.08, .2221)):
+        # law79 uses double-precision xndx after #457.
+        index = factor
+        rates = rates83 if year == 1983 else rates84
+        for status, deps, schedule in ((1, 0, single), (2, 0, joint),
+                                       (6, 0, joint), (1, 1, head)):
+            scale = index / (2 if status == 6 else 1)
+            exempt = 1000 * index * (1 + deps + (status == 2))
+            previous = rate = tax = 0
+            for limit, following in zip(schedule, rates[schedule]):
+                boundary = limit * scale
+                tax += (boundary - previous) * rate / 100
+                for step, marginal in ((-1, rate), (0, following), (1, following)):
+                    income = boundary + exempt + step
+                    batch.append(f"{len(batch)},{year},40,{status},40,{deps},{income},91,1,2")
+                    expected.append((tax + step * marginal / 100, ri * marginal))
+                previous, rate = boundary, following
+    results = run_csv(exe, "\n".join(batch) + "\n")
+    for i, (row, (tax, rate)) in enumerate(zip(results.values(), expected), 1):
+        if (abs(number(row["v19"]) - tax) > .0051 or
+                abs(number(row["v41"]) - rate) > .0051):
+            raise ValueError(f"Expected tax {tax} and RI rate {rate}, got "
+                             f"{row['v19']} and {row['v41']} for {batch[i]}")
+
+
 def check_eic_age_rates(exe):
     # idtl=5 prints the EIC's rate. When the age test removes the credit,
     # it removes the rate too, and the decomposition's total falls by that
@@ -1307,7 +1453,9 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
-              check_deduction_passes, check_deduction_limit, check_actc_rates, check_eic_age_rates,
+              check_deduction_passes, check_deduction_limit, check_actc_rates,
+              check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
+              check_eic_age_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll)
 
 

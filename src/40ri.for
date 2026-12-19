@@ -209,6 +209,9 @@ c DECREASING FEDERAL AGI
            if(agi.lt.tssi(1,law)) agi = agi - c(79)
          endif                                                                  
       endif          
+c No retirement income subtraction before 2017
+      subt=0d0
+      subs=0d0
       if(law.ge.2017) then                                                      
 c 2017 taxable retirement income up to $15k                                     
          if(c(2).le.pen4ann(im1(d(7)),law)) then

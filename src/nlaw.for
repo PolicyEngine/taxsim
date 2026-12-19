@@ -31,9 +31,17 @@ c
       dimension data(255)                                                       
       logical in
       integer lawyr                                                             
+c Direct federal calculations start without a sales tax election.
+      sales=0d0
+      go to 2
+c Schedule A line 5a and Form 8960 line 9b use the same election.
+      entry nlaw_salt(data,lawyr,election)
+      sales=election
+2     continue
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
 1     continue                                                                  
+      comnew(208)=sales
       if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                

@@ -295,11 +295,29 @@ c xl18 income subject to phaseout
 c xl19 phaseout amount
 c credtx taxpayer tax credit                                          
          credtx=0.d0 
+         xl14=0d0
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
+            if(law.le.2017) then
+c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only
+c income tax deducted on Schedule A, never sales tax.
+               if(d(101).ge.2018) then
+c With option 79, federal lines 5d and 5e include property
+c taxes. Keep those taxes even when the SALT limit binds.
+                  realty=d(51)
+                  personal=d(54)
+                  if(int(extnd(49)).eq.51) realty=0d0
+                  if(int(extnd(49)).eq.54) personal=0d0
+                  if(c(208).eq.0d0.and.int(extnd(49)).ne.50
+     &               .and.c(217).eq.realty+d(50)+personal)
+     &               xl14=max(0d0,c(215)-realty-personal)
+               elseif(c(208).eq.0d0.and.c(215).eq.c(217)) then
+                  xl14=c(217)
+c Worksheet lines 3-8 prorate the overall reduction c(34) over
+c the deductions subject to the limit c(35).
+                  if(c(35).gt.0d0) xl14=xl14*(1d0-c(34)/c(35))
+               endif
+            else
                d50=d(50)
                c24=c(24)
                call nlaw(d,law)

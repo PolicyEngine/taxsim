@@ -321,8 +321,6 @@ c pass-through income deduction threshold
 c Premium Tax Credit -- form 8962 for yours 2014+
       dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
       double precision  iramaxa(2024:last)
-      dimension buslima(2021:last)
-      data buslima/262000,270000,289000,305000,313000,313000/
       data iramaxa/6500d0,7000d0,7500d0/                                                             
 
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
@@ -458,14 +456,8 @@ c Qualified Dividends
          ltg = divq                                                            
       endif                                                                   
 
-c  Schedule E is given without rent income or loss here    
-c scorp losses are passive no material participaton
-                          
-      scorp=alosslim(d(79)+d(213),313000*d(7)*xndxa(lawyr)/xndxa(2025))
-      scorp=d(213)
-c otherprop d(79) is Schedule 1 line 5 income (Schedule E), as in
-c law87
-      schede = d(74)+d(75)+d(76)+d(77)+d(78)+d(79)+scorp
+c Schedule E includes otherprop and S corporation income once.
+      schede = d(74)+d(75)+d(76)+d(77)+d(78)+d(79)+d(213)
       rent = d(73)                                                           
       if(rent.ge.0) schede = schede+rent                                        
 c extnd(86) : use d(142) instead of schede                                   
@@ -476,33 +468,8 @@ c extnd(86) : use d(142) instead of schede
                                                                      
       untax = d(82)                                                          
 
-c Form 461 Limitation on business losses
-      businc=d(17)+d(21)+schede
-      buslim=buslima(lawyr)*d(7)
-      if(businc.lt.-buslim) then 
-         buslos=-businc
-         busallow=min(buslim,buslos)
-         busdis=max(0d0,buslos-buslim)
-      else
-         busallow=businc
-         busdis=0
-      endif
-c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
-c part of the 461(l) excess business loss (Form 461 line 16) that
-c falls on the Schedule E losses in net investment income is not a
-c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
-c the excess in proportion to the Schedule E losses (each item) over
-c all business losses (each Schedule C and Schedule E item), as law87
-      eblnii=0
-      if(busdis.gt.0.and.extnd(86).eq.0) then
-         eblinv=max(0d0,-d(79))+max(0d0,-d(213))
-         eblbus=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
-     &         +max(0d0,-d(77))+max(0d0,-d(78))+eblinv
-     &         +max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
-     &         +max(0d0,-d(21))
-         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
-      endif
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
+     &             eblnii,ptbus,ptsst)
       ti = capgn+d(11)+divall+d(14)+d(20)+                             
      & d(22)+d(23)+d(72)+schede+d17+                       
      & d(21)+d(24)+d(19)+d(224)+untax+busdis
@@ -750,9 +717,6 @@ c Age and blindness amounts under 63(f) are additional.
       ptded = 0.d0       
                                                       
 c Pass-Through Deduction (QBI)
-        ptbus=d(211)+d(214)+d(213)+d(17)
-c 199A(d)(3) applies the same percentage to SSTB profits and losses.
-        ptsst  =d(212)+d(215)
         ptstrt =phin(lawyr,max(1,int(d(7))))
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
         ptexcs =max(0d0,taxin1-ptstrt)
@@ -1083,13 +1047,14 @@ c Elder credit
       elder = 0.                                                                
       pold=0.                                                                   
       rold=0.                                                                   
-      if(d(9).gt.0) then                                                     
-       exagi = max(0.0d0,agi-10000/sepret)                                      
-       eldlim = 7500/sepret                                                     
-       if(d(9).eq.1.0d0.and.sepret.ne.2) then                                
-         exagi = max(0.0d0,agi-7500)                                            
-         eldlim = 5000.                                                         
-       endif                                                                    
+c Schedule R, lines 10 and 15. Section 22(e) requires spouses
+c living together to file jointly. The joint AGI threshold
+c applies even when only one spouse is 65 or older.
+      if(d(9).gt.0.and.sepret.eq.1) then
+       eldlim = 5000d0
+       if(d(9).gt.1) eldlim = 7500d0
+       exagi = max(0d0,agi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
        a13=d(91)-ssagi
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     
@@ -1475,19 +1440,20 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
       agi8960=agi-min(.001d0,max(0d0,d(12)))
       if(agi8960.gt.thres) then
-c when d213 is available, schede won't include d213.                            
-c  So leave only 'schede' then(06.18.2019)                                      
-c otherprop (rents, passive income) is net investment income, Form
-c 8960 line 4a, as in law87
+c Form 8960 line 4a uses the Schedule E income on Schedule 1.
+c Option 86 replaces both passive components with one total.
+          passive=d(213)+d(79)
+          if(extnd(86).gt.0d0) passive=schede
           dinc=max(0d0,d(14)+max(0d0,d(12)-.001d0)+capgn
-     &             +d(213)+d(79)+eblnii)
-c Form 8960 lines 9a-b. Allocate tax on gross income, then
-c subtract the investment interest actually deducted on A.
-          if(cded.gt.0) then 
-             expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi8960)
-             expnse=expnse+allowed
-             dinc=max(0d0,dinc-expnse)
-          endif 
+     &             +passive+eblnii)
+c Form 8960 lines 9a-b. Allocate income tax on gross income.
+c The sales tax election excludes only the line 9b deduction.
+          if(cded.gt.0) then
+             expnse=0d0
+             if(saletax.eq.0d0)
+     &          expnse=min(d(50),stxlim)*min(1d0,dinc/agi8960)
+             dinc=max(0d0,dinc-(expnse+allowed))
+          endif
           dicare = .038d0*max(0d0,min(dinc,agi8960-thres))
           if(agi8960-thres.lt.dinc.and.dicare.gt.0) then
              pmcare = 1.d0                                                 

@@ -48,6 +48,11 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+Build with `tools/build.sh`, not `gfortran` alone. It adds
+`-fdefault-real-8 -fdefault-double-8`, which store constants such as `.153`
+in double precision. Without them, 15.3% is 15.2999997% and some results
+are off by a cent or more.
+
 An ordinary case fails on any stderr. For expected deduction convergence
 warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
 The runner requires an exact match, including whitespace. Only the
@@ -87,6 +92,18 @@ defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Use `charcash` for gifts to public charities. TAXSIM assumes eligible
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a shared 30% limit starting in 1987. Some state
+routines treat the slots differently. For example, TAXSIM's
+[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
+but omits `charother`, even though both qualify under the same rules.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children

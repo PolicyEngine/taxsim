@@ -57,6 +57,7 @@ dctax77	09dc.for
 dedalloc	09dc.for
 testdedalloc	09dc.for
 fltax	10fl.for
+ga_retirement	11ga.for
 gasurplus	11ga.for
 gatax	11ga.for
 gatax24	11ga.for
@@ -289,6 +290,8 @@ eiccr	misc.for
 eicmagi	misc.for
 eicunder25	misc.for
 exem	misc.for
+old461	misc.for
+form461	misc.for
 logline	misc.for
 m123	misc.for
 oldnytax21	misc.for

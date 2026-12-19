@@ -6,6 +6,7 @@ c subroutine calls appropirate state routine based on d(6)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
+      common/data51/d51
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -36,10 +37,13 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
          law=lawyr
       endif
                                                                                   
-c Optionally deflate data and federal caculations to lastat       
+c State credits use property tax in the same year's dollars as
+c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
       if(lawyr.gt.lastat) then 
+         saved51=d51
+         d51=saved51/flate
          do i=11,99                                                            
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
@@ -89,10 +93,13 @@ c change law to lawyr for updated states
       case(19)
       call latax(ds,coms,stax,law)                                              
       case(20)
-      call metax(ds,coms,stax,law)                                              
+      call metax(ds,coms,stax,law,flate)
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
+c Massachusetts combines Schedule C with Schedule E and Form 461
+c in the same dollars on Form 1.
+      if(lawyr.gt.lastat) ds(211:216)=d(211:216)/flate
       call matax(ds,coms,stax,law)                                              
       case(23)
       call mitax(ds,coms,stax,law)                                              
@@ -138,15 +145,19 @@ c change law to lawyr for updated states
       call vttax(ds,coms,stax,law)                                              
       case(47)
       call vatax(ds,coms,stax,law,lawyr)
+      if(lawyr.le.lastat) c=coms
       case(48)
       call watax(ds,coms,stax,law)
       case(49)
       call wvtax(ds,coms,stax,law,flate)
       case(50)
+c Schedule I removes Form 461 from federal AGI for Wisconsin.
+      coms(2)=coms(2)-coms(226)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0
       end select
+      if(lawyr.gt.lastat) d51=saved51
       c(74) = stax*flate
       do i=1,25
          s(i)=s(i)*flate

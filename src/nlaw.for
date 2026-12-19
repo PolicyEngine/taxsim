@@ -31,9 +31,17 @@ c
       dimension data(255)                                                       
       logical in
       integer lawyr                                                             
+c Direct federal calculations start without a sales tax election.
+      sales=0d0
+      go to 2
+c Schedule A line 5a and Form 8960 line 9b use the same election.
+      entry nlaw_salt(data,lawyr,election)
+      sales=election
+2     continue
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
 1     continue                                                                  
+      comnew(208)=sales
       if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                
@@ -54,11 +62,29 @@ c ignores the probe when option 49 removes them.
       if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
      &   nfedctc(data).ge.3)
      &   comnew(207) = -actcpayrate(data,lawyr,comnew)
+c For law79, preserve the magnitudes behind totals already made
+c by taxsim. Option 49 can hide a component but keep its total.
+c Omit the components if the total itself is removed instead.
+      if (in(lawyr,1977,1986)) then
+         if (i.ne.11) comnew(166)=abs(data(85))+abs(data(86))
+         if (i.ne.17) comnew(166)=comnew(166)
+     &      +abs(data(17)-data(216))+abs(data(216))
+c Option 89 folds state and rent into other property income.
+         if (extnd(89).gt.0.d0.and.i.ne.79) then
+            comnew(166)=comnew(166)+abs(data(211))+abs(data(212))
+     &         +abs(data(79)-data(211)-data(212))
+         endif
+      endif
       if(i.gt.0) then                                                           
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
-      if(lawyr.le.1976) then 
+c Option 49 must also exclude the qualified part of dividends.
+      if(i.eq.12) then
+         divqual = data(176)
+         data(176) = 0d0
+      endif
+      if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
           call law79(data,lawyr)
@@ -70,12 +96,24 @@ c offsets all the payroll tax and leaves no ACTC.
           if((comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
+             if(i.eq.12) data(176) = divqual
              call actcamtrate(data,lawyr,i)
+c State amounts below still need the option 49 omission.
+             if(i.gt.0) data(i) = 0d0
+             if(i.eq.12) data(176) = 0d0
           endif
       else
           call law24(data,lawyr)
       endif              
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
-      if(i.gt.0) data(i) = datai                                                
+c Preserve federal amounts for states before restoring option 49.
+c c(236) excludes the mortgage interest included in c(31).
+c c(237) is portfolio income before dividends and gains.
+c c(238) is net short-term gain. c(179) uses EITC rules.
+      comnew(236)=max(0d0,comnew(31)-data(56))
+      comnew(237)=data(14)+portprop(data,lawyr)
+      comnew(238)=max(0d0,min(data(68),comnew(5)))
+      if(i.gt.0) data(i) = datai
+      if(i.eq.12) data(176) = divqual
       return                                                                    
       end                                                                       

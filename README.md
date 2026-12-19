@@ -48,6 +48,11 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+Build with `tools/build.sh`, not `gfortran` alone. It adds
+`-fdefault-real-8 -fdefault-double-8`, which store constants such as `.153`
+in double precision. Without them, 15.3% is 15.2999997% and some results
+are off by a cent or more.
+
 An ordinary case fails on any stderr. For expected deduction convergence
 warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
 The runner requires an exact match, including whitespace. Only the
@@ -87,6 +92,18 @@ defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Use `charcash` for gifts to public charities. TAXSIM assumes eligible
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a shared 30% limit starting in 1987. Some state
+routines treat the slots differently. For example, TAXSIM's
+[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
+but omits `charother`, even though both qualify under the same rules.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
@@ -160,11 +177,25 @@ $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. Each calculation runs
-at least two passes and stops early only when federal income tax, state
-income tax and the state tax deduction all match the previous pass
-exactly. The default marginal rates use a one-cent wage increase, so a
-$0.000001 tax error can shift a rate by 0.01 percentage points.
+as state tax feeds back into federal deductions. For Arizona from 2017
+and Minnesota from 2018, the federal standard trial retains expenses for
+the state's independent deduction election and keeps the federal return
+on the standard deduction through every pass. For Minnesota in 2013–17,
+the federal standard trial retains current charitable gifts and stays
+standard so nonitemizers can claim the Minnesota charitable subtraction.
+In D.C. the standard trial keeps the federal standard deduction through
+every pass and retains actual expenses for Schedule H and for D.C.'s
+independent deduction election through 1988.
+
+Each calculation runs at least two passes and stops early only when
+federal income tax, state income tax and the state tax deduction all
+match the previous pass exactly. The default marginal rates use a
+one-cent wage increase, so a $0.000001 tax error can shift a rate by
+0.01 percentage points.
+
+For D.C. Schedule H, TAXSIM assumes a filer reporting both rent and
+property tax was renting on December 31. Only the rent share counts
+toward the credit. The input has no year-end housing status.
 
 At 21 passes TAXSIM keeps the last result. The odd limit preserves the
 same side of a two-pass cycle as the original three passes. To allow for
@@ -178,6 +209,28 @@ Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
+
+## Investment interest
+
+Use `mtr=57` with option 52 to measure the effect of an increase in gross
+investment interest expense. Option 51 set to 2 requests itemization.
+There is no CSV column for the expense itself, for expenses of earning
+investment income, or for unused interest carried forward from another
+year. You can step investment expenses separately with `mtr=63`.
+
+The regular federal deduction is unrestricted through 1971. From 1972
+through 1990, allowances or transition rules can permit a deduction above
+investment income. From 1991, the deduction is limited to net investment
+income. Beginning in 1993 only short-term gain remaining after long-term
+losses counts. From 2003 TAXSIM treats dividends in the `dividends` column
+as qualified and excludes them. It assumes no election to include net
+capital gain or qualified dividends on Form 4952.
+
+TAXSIM counts positive `otherprop` as portfolio income, such as royalties
+or nonqualified dividends. This gives an upper bound because the column
+can also contain passive rents or partnership income that does not qualify.
+For itemizers, the allowed interest also reduces net investment income
+on Form 8960 from 2013.
 
 ## Filing status (`mstat`)
 

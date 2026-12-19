@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v,pensions,gssi
+# Section 5219-SS. $500 above the 2018 joint threshold removes
+# a full $7.50. Credit $292.50, tax $27,318.16.
+1,2018,20,2,40,40,1,10,400500,2,88,1,0,0
+# At the 2025 joint threshold keep all $305. Tax $6,590.75.
+2,2025,20,2,40,40,1,10,150000,2,88,1,0,0
+# Schedule A, 2019-24. Exactly $1,000 costs $7.50, another cent
+# costs a second $7.50. Each pair gives $292.50 then $285.
+3,2019,20,2,40,40,1,10,401000,2,88,1,0,0
+4,2020,20,2,40,40,1,10,401000.01,2,88,1,0,0
+5,2021,20,2,40,40,1,10,401000,2,88,1,0,0
+6,2022,20,2,40,40,1,10,401000.01,2,88,1,0,0
+7,2023,20,2,40,40,1,10,401000,2,88,1,0,0
+8,2024,20,2,40,40,1,10,401000.01,2,88,1,0,0
+# 2025. Exactly one $500 step leaves $285, the next cent $265.
+9,2025,20,2,40,40,1,10,150500,2,88,1,0,0
+10,2025,20,2,40,40,1,10,150500.01,2,88,1,0,0
+# Taxable Social Security and the eligible pension both come out of
+# Maine AGI. At exactly $200,000 the 2018 head keeps all $300.
+11,2018,20,1,66,0,1,10,200000,2,88,1,300.34,4818.89

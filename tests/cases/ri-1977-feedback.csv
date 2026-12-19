@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,pwages,idtl
+# Main / 0b364e8 / law. 1977 RI uses federal tax before the general credit.
+# Federal tax 297018.39 / 224626.45 / 224640.55. State tax 50523.73 / 38217.10 / 38188.89.
+17,1977,40,1,40,500000,2

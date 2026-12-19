@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,intrec,pensions,idtl,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
+# Section 5125(3)(A). No state tax on Schedule A. Maine allows
+# the full $12,550 mortgage, leaving $64,600 taxable and $4,804.25 tax.
+1,2012,20,1,40,80000,12550,0,0,2,49,50
+# Section 5122(2)(M-2). No pension in federal AGI in either case.
+# Maine AGI $60,000, taxable income $45,000 and tax $2,782.50.
+2,2025,20,8,18,0,0,60000,20000,2,49,20
+3,2025,20,8,18,0,0,60000,0,2,49,20
+# Same exclusion in the older routine. $60,000 Maine AGI in 2021.
+4,2021,20,8,18,0,0,60000,20000,2,49,20

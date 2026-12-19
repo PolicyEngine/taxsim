@@ -1,0 +1,33 @@
+taxsimid,year,state,mstat,page,pwages,idtl,intrec,opt1,opt1v,proptax,psemp,otherprop,pensions,mortgage,ltcg,mtr,pprofinc
+# 3117 MN 2008 backs out $500. State standard $5,450.
+3117,2008,24,8,50,35082,2,445,51,3,651,0,0,0,0,0,0,0
+# 4223 MN 2009 backs out $500. State standard $5,700, no fuel credit.
+4223,2009,24,8,33,27479,2,1388,51,3,1692,0,0,0,0,0,0,0
+# 3133 MD 2008 federal standard filer. State standard $2,000, items $0.
+3133,2008,21,8,38,99463,2,2998,51,3,990,0,0,0,0,0,0,0
+# 4495 MD 2009 federal standard filer. State standard $2,000, items $0.
+4495,2009,21,8,30,66020,2,1335,51,3,1713,0,0,0,0,0,0,0
+# 32635 AL federal deduction includes Schedule R. State slope 4.125%.
+32635,2025,1,8,73,0,2,1268,0,0,0,0,0,15500,0,0,0,0
+# 32835 AL same worksheet, in the 4% state band the slope is 3.30%.
+32835,2025,1,8,80,0,2,1042,0,0,0,0,0,12045,0,0,0,0
+# 9489 OR dependent earned-income cap $2,350. Taxable $301,321.
+9489,2021,38,8,47,564203,2,775,0,0,0,-261307,0,0,0,0,0,0
+# 43527 MN loses no mortgage interest or property tax. M1SA $13,326.
+43527,2023,24,8,19,23913,2,0,0,0,762,-1000,0,0,12564,0,0,0
+# 43756 MN cannot claim the property tax refund or count income tax on M1SA.
+43756,2024,24,8,19,5887,2,0,51,3,500,-4000,0,5000,4580,0,0,0
+# 43066 NY $0 IT-214 credit, $1,256 taxable.
+43066,2021,33,8,19,4979,2,0,51,3,500,-4000,0,5000,4223,0,0,0
+# 44026 NY standard $3,100 versus $5,119 itemized. $0 IT-214 credit.
+44026,2025,33,8,19,6262,2,0,51,3,500,-4000,0,5000,4619,0,0,0
+# 29877 NY excludes all state income tax from itemization even under the new federal SALT cap.
+29877,2025,33,8,48,590263,2,2695,0,0,0,0,-275249,0,0,0,0,0
+# 43634 AR half of net gain is taxable in 2024. Keogh rate -3.90%.
+43634,2024,4,8,19,84758,2,0,52,1000,0,11000,0,0,0,50000,28,0
+# 43843 2025 Form 461 includes professional losses. Federal AGI $87,000.
+43843,2025,1,8,19,400000,2,0,0,0,0,-19037,0,0,0,0,0,-313000
+# 2313 MD 2007 federal standard cannot enter state items. Keogh rate -4.75%.
+2313,2007,21,8,27,118652,2,936,52,1000,0,37863,0,0,0,0,28,0
+# 43650 AR 2024 single deduction $2,410 keeps both endpoints below recapture. Keogh rate -3.90%.
+43650,2024,4,8,19,81109,2,0,52,1000,0,13445,0,0,0,0,28,0

@@ -4,7 +4,8 @@ c guessed cred,st,addst,aif14
       implicit double precision (A-H,O-Z)     
       parameter(last=2025,las=1)                                  
       integer sep                                                               
-      logical in
+      logical in,fullss,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -286,7 +287,7 @@ c
      7 43000.d0,58000.d0,1.d0,43000.d0,58000.d0,1.d0,
      9 43000.d0,58000.d0,1.d0,44460.d0,59100.d0,1.d0,
      1 44460.d0,59560.d0,1.d0,45790.d0,61760.d0,.4d0,
-     3 493100d0,66510d0,.6d0/
+     3 49310d0,66510d0,.6d0/
 c---------------------------------------                                        
 c Form 6251, 1979-81. Tax before credits and next-dollar rate.
       gross79(a)=.10d0*(max(0d0,a-20000d0/sep)
@@ -512,47 +513,24 @@ c the saved law79 slots for different amounts.
          fedyr=int(d(101))
          uses79=in(fedyr,1977,1986)
          bracket=c(66)/100.d0
-         divinc=0d0
          if(uses79) then
             bracket=c(141)
-            divinc=c(147)
-c Preserve the scale when wages and losses nearly cancel.
-c These inputs bound roundoff only. Use federal income below.
-            tol=4d0*epsilon(1d0)*(abs(d(11))+abs(d(17))
-     &          +abs(d(12))+abs(d(68))+abs(d(70))+abs(c(24))
-     &          +sum(abs(d(211:215)))+abs(c(2))+abs(c(7)))
-            if(fedyr.ge.1979) tol=tol+
-     &          4d0*epsilon(1d0)*abs(c(69))
-c In 1978-81 Form 4726 can already remove the CSV mill.
-c Check the taxable amount c(4) against the unshifted input.
-c In 1981 interest shares the dividend exclusion. Option 49
-c can suppress interest inside nlaw and restore it afterwards.
-            if(divinc.gt.0d0.and.in(fedyr,1978,1981)) then
-               excl=merge(200d0,100d0,mst.eq.2)
-               if(fedyr.eq.1981) then
-                  excl=2d0*excl
-                  if(int(extnd(49)).ne.14) excl=excl-d(14)
-               endif
-               if(c(4).eq.d(12)-.001d0-excl) divinc=0d0
-            endif
+c Preserve the full federal input scale when large inputs cancel.
+            tol=64d0*epsilon(1d0)*max(c(166)+abs(c(24))+abs(c(80))
+     &          +abs(c(83))+abs(c(3))+abs(c(7))+abs(c(35))
+     &          +abs(c(69)),1d0)
          else
             tol=4d0*epsilon(1d0)*(abs(c(2))+abs(c(24)))
          endif
-c Reverse only the 1981 rate reduction from IRC 6428.
-         if(uses79.and.law.eq.1981) fedtax=fedtax+c(145)
+c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
+         if(uses79.and.law.eq.1981) fedtax=fedtax+c(143)
 c IRC 56(b), 58(h). No prior income to absorb a loss. Only
 c preferences above the shortfall in unfloored taxable income
 c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
          if(law.le.1978) then
-c Use the same dividend amount on both sides of zero. Remove
-c the taxable CSV increment at the regular rate if elected.
-            agi77=c(2)-divinc
-            if(uses79.and.fedtax.eq.c(28)) then
-               fedtax=max(0d0,fedtax-divinc*c(66)/100d0)
-c The first taxable dollar after the 1977-78 zero bracket.
-               if(fedyr.le.1978.and.abs(c(27)-divinc-c(3))
-     &            .le.tol) bracket=.14d0
-            endif
+            agi77=c(2)
+            if(uses79.and.fedtax.eq.c(28).and.fedyr.le.1978.and.
+     &         abs(c(27)-c(3)).le.tol) bracket=.14d0
             offset=max(10000d0/sep,.5d0*fedtax)
             base=agi77-c(83)-c(80)-c(3)
             prefs=c(35)+c(7)+min(0d0,base)
@@ -581,7 +559,7 @@ c PL 96-603 sec. 4 applies from 1980. c(146) may be net
 c of a credit against AMT. Also use the federal AMTI line
 c when the dividend adjustment preceded the AMT lookup.
                if(in(fedyr,1979,1981).and.c(70).gt.0d0) then
-                  amti=c(69)-divinc
+                  amti=c(69)
                   tentative=gross79(amti)
                   amtrate=slope79(amti+tol)
 c ERTA sec. 102 and PL 97-448 sec. 101(aa). A binding
@@ -597,20 +575,13 @@ c at a tie, holding the state deduction fixed.
                         if(ordinary.lt.-tol) amtrate=.2d0
                      endif
                   endif
-c With positive adjusted deductions, AGI less deductions
-c plus the preference has the sign of adjusted AGI.
-                  if(c(35).gt.0d0.and.c(2)+tol.ge.
-     &               c(24)-c(35)+.4d0*divinc)
+c With positive adjusted deductions, c(168) is adjusted AGI.
+                  if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
-               else if(fedyr.eq.1982.and.c(35).gt.0d0) then
-c With a preference, AGI minus deductions plus c(35) is
-c 40% of positive adjusted AGI, or all of a negative one.
-                  adj=c(2)-c(24)+c(35)
-                  amti=c(69)-divinc+.6d0*min(divinc,
-     &                 2.5d0*max(0d0,adj))
-                  amtrate=merge(.2d0,.1d0,amti+tol.ge.
-     &                    60000d0/sep)
-                  if(adj+tol.ge..4d0*divinc)
+               else if(fedyr.eq.1982.and.c(70).gt.0d0) then
+                  amti=c(69)
+                  amtrate=merge(.2d0,.1d0,amti+tol.ge.60000d0/sep)
+                  if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
                endif
             else
@@ -647,7 +618,23 @@ c Social Security Income in agi for 2021+
          ms=int(d(7))                           
          ssaded=0.d0                   
          if(in(law,2022,2023)) then
-            if(c(2).lt.ssax(max(1,ms),law)) then
+c 2023 Schedule I line 28 includes nonjoint AGI of $49,310.
+c Form 1040N whole-dollar rounding stays under option 88; default
+c mode compares continuous AGI after removing taxsim.for's $0.001.
+            if(law.eq.2023.and.ms.ne.2) then
+               divmill=.001d0
+               if(ispuf.or.int(extnd(49)).eq.12.or.
+     &            int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
+     &            int(d(101)).eq.2002) divmill=0.d0
+               if(int(extnd(88)).ne.0) then
+                  fullss=anint(c(2)-divmill).le.ssax(1,law)
+               else
+                  fullss=(c(2)-divmill).le.ssax(1,law)
+               endif
+            else
+               fullss=c(2).lt.ssax(max(1,ms),law)
+            endif
+            if(fullss) then
                ssaded=c(79)
             else
                ssaded=c(79)*ssax(3,law)
@@ -666,7 +653,14 @@ c Social Security Income in agi for 2021+
          nfile = int(filing(mst,1.,2.,3.,2.))                                    
          nblind = int(d(09)+d(10))                                         
          if(law.le.2017) then                                                    
-            stded = c(3)                                                    
+            stded = c(3)
+c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N lines 6-10.
+c Exclude property and vehicle taxes. Federal itemizers may
+c still choose the indexed basic and age or blindness amounts.
+            if(in(law,2008,2010)) then
+               stded=stded-c(242)-c(243)
+               if(c(26).gt.0.and.c(244).gt.0d0) stded=c(244)
+            endif
          else                                                                    
             stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
          endif
@@ -677,9 +671,10 @@ c  std deduction phaseout see instructions p.10,1993
 c  state inc tax refunds                                                        
 c  deduc,state&loc tax flag itmzd                                               
 c  zero bracket amt                                                             
-         if(law.ge.1993.and.law.le.2017) then                                    
+c  Neb. LB 968 (2006) repealed the 10% phaseout after 2006.
+         if(law.ge.1993.and.law.le.2006) then                                    
             diff=max(0.0d0,c(2)-phas92)                                     
-            stded=max(0.0d0,c(3)-.1*diff)                                   
+            stded=max(0.0d0,stded-.1*diff)
 c 2003-2006 diff in fed std and NE std                                          
             if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6) then                
                if(law.eq.2003) stded=max(0.0d0,7950.d0/sep-.1*diff)              
@@ -691,8 +686,6 @@ c 2003-2006 diff in fed std and NE std
             if(mst.eq.1.and.law.eq.2006)stded=max(0.0d0,5130-.1*diff)            
          endif                                                                   
 c        if(law.eq.1987)stded=stded-10.                                         
-         if(law.ge.2008.and.law.le.2009.and.d(51).gt.0) stded =               
-     &          c(3) - min(d(51),d(7)*500)                           
 c  exemps                                                                       
          if(law.gt.1987) then 
             deduc=stded

@@ -10,7 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      logical xitem,specitem
+      logical specitem,preferstd
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
@@ -20,8 +20,14 @@ c nlaw has refreshed c even when no state calculation runs.
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
-c The standard-deduction trial clears property tax and interest.
-      call priorrebate(d,lawyr+int(extnd(79)),paid)
+      lawst=lawyr+int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+      call priorrebate(d,lawst,paid)
+
+c Option 49 can exclude a federal input. Slot 4 must still
+c enforce the deduction election through every pass.
+      saved49=extnd(49)
+      if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
@@ -33,20 +39,26 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
-c Start with the standard deduction. State tax can make federal
-c itemization worthwhile on a later pass.
+c Try the federal standard deduction.
          ds=d
          ds(50:63)=0
+c Schedule L allows qualified vehicle taxes without itemizing.
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
-         call tcalc2(ds,lawyr,paid)
+         call standardtrial
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
-         if(taxstd.le.taxitm) then
+c Keep the itemized trial on a tie when the nominal standard trial
+c itself ended up itemizing on a later pass with fewer expenses (#472).
+         preferstd=taxstd.le.taxitm
+         if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
+     &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
+         if(preferstd) then
            c=cstd
            st=ststd
            if(cstd(1).gt.citm(1)) specitem=.true.
@@ -54,36 +66,130 @@ c         write(*,100) (int(citm(i)),i=1,200)
            c=citm
            st=stitm
          endif
-         return
       endif
 
 c Compulsory standard
       if(i51.eq.1) then
          ds=d
          ds(50:63)=0
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
-         call tcalc2(ds,lawyr,paid)
+         call standardtrial
          cstd=c
          ststd=st
+         if(int(extnd(30)).eq.100) write(*,tcalcnml)
       endif
-
 c Compulsory itemization
       if(i51.eq.2) then 
          ds=d
          ds(4)=-1
          call tcalc2(ds,lawyr,paid)
-         return
       endif
 
 c Naive itemization
       if(i51.eq.3) then 
          call tcalc2(d,lawyr,paid)
          tax=c(1)+c(74)
-         return
       endif
 
-
-      if(int(extnd(30)).eq.100) write(*,tcalcnml)
+      extnd(49)=saved49
+c Schedule A limits apply only to the itemized deduction taken.
+      if(c(26).eq.0) c(34)=0d0
       return
+
+      contains
+      subroutine standardtrial
+      logical items,gifts,current,in
+      items=.false.
+      gifts=.false.
+      current=.false.
+c State law can allow expenses without a federal Schedule A.
+      select case(int(abs(d(6))))
+      case(1)
+c Alabama Form 40 allows the larger of standard or itemized deductions.
+         items=in(lawst,2008,2009)
+      case(3)
+c Arizona Form 140 Schedule A permits a separate election.
+         items=lawst.ge.2000
+      case(4)
+c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
+         items=lawst.ge.2021.or.in(lawst,2008,2009)
+      case(5)
+c California Schedule CA Part II permits a separate election.
+         items=lawst.ge.2003
+      case(6)
+c Colorado 39-22-104(4)(m) allows gifts over $500.
+         gifts=lawst.ge.2011
+      case(8)
+c Delaware 30 Del. C. 1109 allows a separate election.
+         items=lawst.ge.2013
+      case(9)
+c D.C. uses actual expenses for Schedule H and for its own
+c deduction election through 1988.
+         items=.true.
+      case(12)
+c Hawaii N-11 compares state items with the state standard.
+         items=lawst.ge.2013
+      case(16)
+c Iowa Code 422.9 allows the larger Iowa deduction.
+         items=in(lawst,1992,2022)
+      case(17)
+c Kansas SB 50 section 10 allows a separate election.
+         items=lawst.ge.2021
+      case(18)
+c Kentucky Form 740 Schedule A permits a separate election.
+         items=lawst.ge.2018.or.in(lawst,2008,2009)
+      case(22)
+c Massachusetts 830 CMR 62.3.2 allows current gifts.
+         current=lawst.eq.2001
+      case(24)
+c Minnesota M1M allows current gifts above $500.
+         current=in(lawst,2013,2017)
+c Minnesota M1SA allows a separate election from 2018.
+         items=lawst.ge.2018
+      case(27)
+c Montana 15-30-2131 allows independent state itemized deductions.
+         items=in(lawst,2008,2009)
+      case(33)
+c New York IT-196 permits a separate election from 2018.
+         items=lawst.ge.2018
+      case(34)
+c North Carolina 105-151.26 credits current gifts.
+         current=in(lawst,1997,2013)
+c North Carolina D-400 Schedule A allows a separate election.
+         items=lawst.ge.2018
+      case(38)
+c Oregon ORS 316.695 allows the larger of standard or itemized.
+         items=in(lawst,2008,2009)
+      case(40)
+c Rhode Island RI-1040 allows the larger of standard or Schedule A.
+         items=in(lawst,2008,2009)
+      case(50)
+c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
+         items=in(lawst,2008,2009)
+      end select
+
+      if(i51.eq.0.and..not.items.and.d(105).gt.0d0.and.
+     &   lawyr.ge.2021) then
+         if(citm(239).lt.0d0.and.in(lawst,2021,2025).and.
+     &      any(int(abs(d(6))).eq.(/1,33,38/))) then
+            ds=d
+            ds(4)=0
+            call tcalc2(ds,lawyr,paid)
+            return
+         endif
+      endif
+
+      if(items) ds=d
+      if(gifts) ds(58:60)=d(58:60)
+      if(current) ds(58:60)=d(58:60)
+c Federal Form 1040 lines 10b (2020) and 12b (2021) allow
+c current cash gifts regardless of state law.
+      if(in(lawyr,2020,2021)) ds(58)=d(58)
+      if(i51.eq.1.or.items.or.gifts.or.current.or.
+     &   ds(58).ne.0d0.or.
+     &   int(saved49).eq.4) ds(4)=-2
+      call tcalc2(ds,lawyr,paid)
+      end subroutine standardtrial
       end

@@ -5,7 +5,6 @@ c for years past LASTYR, use LASTYR and deflate data
       implicit double precision(a-h,o-z)                                        
       parameter (LASTYR=2015,last=2026)                                                  
       common/newshr/comnew(255)                                                 
-      common/calc/hy,st(24)          
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255)                                                       

@@ -11,6 +11,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -22,12 +23,16 @@ c
       dimension tabt1(6,2005:last),tabt(2,7)                                    
      &,aifret(2010:last),eicr(2019:last)                                        
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
+      double precision ebllim(2021:2023)
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
-      logical cmbsep
+      common/uisplitc/uisplit
+      logical cmbsep,uisplit
       integer sep  
       dimension pcrdmaxa(1994:last)
+c Montana Form NOL, single filing thresholds on Form 461.
+      data ebllim/262000,270000,289000/
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
       data pcrdmaxa/28*1000d0,2*1150d0,las*1150d0/
 c retlim from Parital Pension and Annuity Income Exemption Schedule of Form 2.               
@@ -193,10 +198,11 @@ c each taxpayer can deduct up to r360 of annuity, pension and so on.
          agi=agi-min(360.0d0,d(72))                                          
          subtr = subtr + min(360.0d0,d(72))                                  
       endif
-c For aged people there is an exclusion up to $800 of interest income           
+c For aged people (65 or older) there is an exclusion up to $800 of interest
       excint = 0.        
       maxage=max(d(205),d(206))                                                       
-      if(law.ge.1981.and.maxage.gt.65) excint=min(d(14),800*d(9))                          
+      if(law.ge.1981.and.(maxage.ge.65.or.d(9).gt.0))
+     &   excint=max(0d0,min(d(14),800d0*d(9)))
       agi = agi - excint
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
@@ -229,7 +235,8 @@ c           retmax=min(retlim(1,law),d(20)+d(72))
 c           excess=max(0.d0,c(2)-d(7)*retlim(2,law))
 c           retexc=max(0.d0,retmax-2.d0*excess)
 c         endif                                                   
-         agi = max(0.0d0,agi - retexc)
+c Form 2 lines 7, 11 and 14 carry signed AGI; only taxable income floors at 0.
+         agi = agi - retexc
          subtr = subtr + retexc   
       endif
 
@@ -241,7 +248,8 @@ c Filing separately returns can't claim the marriage deduction.
 c So this federal deduction becomes an addition to the Montana AGI              
       if(law.ge.1983.and.law.le.1986.and.sep.eq.2) agi = agi+c(32)         
 c Capital Loss for filing separately                                            
-      if(law.ge.1984.and.sep.eq.2.and.c(5).lt.0.) then                     
+c Federal AGI includes the allowable loss (2007 Form 2, line 13).
+      if(law.ge.1984.and.law.le.2006.and.sep.eq.2.and.c(5).lt.0.) then
         caplss = max(-1500.d0,c(5))                                        
         agi = agi + caplss
       endif                             
@@ -370,7 +378,11 @@ c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
             retcap=3600d0
             retagi=30000d0
-            if(law.ge.2010) then
+c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
+            if(law.ge.2021) then
+               retcap=retlim(1,law)
+               retagi=retlim(2,law)
+            else if(law.ge.2010) then
                retcap=retcap*aifret(law)
                retagi=retagi*aifret(law)
             endif
@@ -381,9 +393,28 @@ c and federal AGI by column as in splitagi.
             call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
             exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
             exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
-            call splitagi(agi+retexc-exh-exw,exh,exw,d,c,agih,agiw)
+c Form 2 subtractions line 7 follows the recipient of the
+c unemployment income. The pension test above uses federal AGI.
+            colagi=agi+retexc-exh-exw
+            if(law.ge.2021.and.uisplit) then
+               exh=exh+(d(82)-d(180))
+               exw=exw+d(180)
+            endif
+            call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
             call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         endif
+c Form 2 subtractions line 22 and additions line 14. Separate
+c columns replace the joint Form 461 adjustment with each spouse's
+c excess at the single threshold. As in splitagi, split unassigned
+c Schedule E income equally, including S corporations.
+         if(law.ge.2021) then
+            bush=d(17)-d(216)+d(211)+d(212)+c(8)/2
+            busw=d(216)+d(214)+d(215)+c(8)/2
+            eblh=max(0d0,-bush-ebllim(law))-c(226)/2
+            eblw=max(0d0,-busw-ebllim(law))-c(226)/2
+            agih=agih+eblh
+            agiw=agiw+eblw
          endif
          stdedw = 0                                                               
          if(law.le.1978) then                                                     
@@ -489,7 +520,9 @@ c        make itemization decision when filing separately
             taxw = taxwi
          endif
          if((taxh+taxw).lt.statax) then
-c           file separately on same return
+c Form 2 line 14 includes each column's pension subtraction
+c and excess business loss adjustment when filing separately.
+            if(law.ge.2021) agi=agih+agiw
             stded = stdedh+stdedw
             xitded = xitdh+xitdw
             if(items.eq.1) then
@@ -511,10 +544,11 @@ c           file jointly on same return
 
 c Credits                                                                       
 c Elderly Homeowner/Renter Credit                                               
+c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(law.eq.1981) then                                                      
-          ptax=max(d(51),.15*d(160))                                      
+          ptax=max(d51,.15*d(160))
       else                                                                      
-          ptax=d(51)+.15*d(160)                                           
+          ptax=d51+.15*d(160)
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
@@ -555,8 +589,9 @@ c total non refundable credits
 c Total tax after credits                        
       statax=max(0.0d0,statax-credit)
 c 2007 Homeowner Income Tax credit for Property Taxes (refundable)              
+c 2007 special session HB 9 requires tax on a primary residence.
       howcrd = 0.                                                               
-      if(law.eq.2007.and.d(51).gt.0) howcrd = 140.                           
+      if(law.eq.2007.and.d51.gt.0) howcrd = 140.
 c 2019+ Montana EITC 3% of the federal EIC (refundable)                         
       earncr = 0.d0                                                             
       if(law.ge.2019) earncr = eicr(law)*c(59)                             

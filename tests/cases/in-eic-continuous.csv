@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pbusinc,scorp,idtl,opt1,opt1v,opt2,opt2v
+# 2018 draw 7798. One qualifying child, $357 earnings and $5857
+# modified AGI. Main / head / IT-40 EIC $12.85 / $10.92 / $12.
+1,2018,15,1,45,0,2,70,17,8357,4000,-12000,-2000,2,0,0,52,.01
+2,2018,15,1,45,0,2,70,17,8357,4000,-12000,-2000,2,88,1,52,.01
+# 2021 joint. Start at $19520 in both modes. Main / head / IT-40
+# EIC $325.62 / $325.43 / $326. The printed band ends at $19550.
+3,2021,15,2,35,35,1,8,0,19533,0,0,0,2,0,0,52,.01
+4,2021,15,2,35,35,1,8,0,19533,0,0,0,2,88,1,52,.01

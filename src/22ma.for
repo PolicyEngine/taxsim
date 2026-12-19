@@ -1,13 +1,35 @@
+      integer function nmadep(d,law)
+c MA Form 1 dependent deduction (line 13), then dependent and
+c child and family credits (line 46). St. 1999 c.127 sec.69,
+c 2021 c.24 sec.29 and 2023 c.50 secs.21-22.
+c Disabled dependents can qualify too. TAXSIM has no such input.
+      implicit none
+      double precision d(255)
+      integer law,numlt
+      if(law.ge.2023) then
+         nmadep=numlt(13,d)
+      else
+         nmadep=numlt(12,d)
+      endif
+c Only count known ages 65-114. With counts alone both terms
+c return depx, so an unknown age is never treated as a senior.
+      if(law.ge.2001) nmadep=nmadep+numlt(115,d)-numlt(65,d)
+      if(law.le.2022) nmadep=min(2,nmadep)
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/xa(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/ma22/bded,excxmp,excxmpd,excxmps,taxinc,xlin2
@@ -21,7 +43,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in
+      logical in,netbiz
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(1977:last),xmplim(1977:last),surtax(1977:last)             
@@ -159,6 +181,14 @@ c primary business amounts folded into Schedule E by option 89.
          d17=max(d(17),-250000*d(7))
       endif
       b1inc=d(11)+d17+d(21)                                               
+c Part B includes net Schedule C income (DOR Directive 86-28).
+c With option 89, Schedule E in c(8) already includes the
+c primary filer's business and professional income.
+      netbiz=law.eq.1977.or.in(law,1979,1986)
+      if(netbiz) then
+        b1inc=d(11)+d(17)+d(21)+d(214)+d(215)
+        if(extnd(89).le.0) b1inc=b1inc+d(211)+d(212)
+      endif
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
       if(law.eq.1977) then                                                      
         b1inc=b1inc+c(8)                                                   
@@ -203,59 +233,52 @@ c Deductions part MA Form 1
 c Amount paid to Soc. Sec , Medicare
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
-c dependents are less than 12 y.o. or over 65 y.o.                              
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
-      chcred = 0.d0                                                             
-      depcrd = 0.d0                                                             
-c d(209) -- number of dependents not eligible for EIC                        
-c d(203) -- number of children eligible for the EIC                          
-c d(8)   -- number of dependents                                             
-      ndep13 = min(2,nfedcare(d))
-      d209 = max(d(209),d(8) - d(203))                                 
-      ndep = int(min(d209+ndep13,2.d0))
-      ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
-      if(ndep1165.gt.0.d0.and.sep.eq.1) then
+c Form 1 line 13. Line 12 is an alternative, with its own ages.
+      ndep = nmadep(d,law)
+      if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
-          if(law.eq.2001) ch=2400.*ndep13                                       
-          if(law.ge.2002.and.law.le.2020) ch=3600.*ndep13                       
-c 2021 ch deduction is 0, but there is chcred                                   
-          if(law.eq.2021) ch = 0.d0                                             
-          if(law.eq.1982) ch=min(ch,2000.d0*ndep13)
-c dependent care expenses up to $4800 (2010+) for one child                     
-          if(law.lt.2010) then                                                  
-            ch1 = min(d(64),2400.d0*ndep13)                                  
-          else if(law.eq.2010.and.law.le.2020) then                             
-            ch1 = min(d(64),4800.d0*ndep13)                                  
-          else if(in(law,2021,2022)) then                                             
-            chcred =  min(d(64),240.d0*ndep1165)                               
-          endif          
+          if(law.eq.2001) ch=2400.*ndep
+          if(in(law,2002,2020)) ch=3600.*ndep
+      endif
+c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
+c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
+      ncare = numlt(13,d)
+      if(agevars.and.law.le.1997) ncare = numlt(15,d)
+      if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
+c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
+          if(law.le.1982) then
+            carelim = 2000.d0
+          elseif(law.le.2000) then
+            carelim = 2400.d0
+          elseif(law.eq.2001) then
+            carelim = 3600.d0
+          else
+            carelim = 4800.d0
+          endif
+          ch1 = min(d(64),carelim*min(2,ncare))
 
-c Limitation on chcred to earned income
-          earned = c(37)                                                   
-          if(mst.ne.2) then                                                     
-             ch1 = max(0.0d0,min(ch1,earned))                                   
-             chcred = max(0.0d0,min(chcred,earned))                             
-          else if(mst.eq.2) then                                                
-            earnww = max(0.d0,earned - d(85) - d(86))                     
-            earnh = d(85) + earnww/2                                         
-            earnw = d(86) + earnww/2                                         
-c qbi for primary taxpayer and spouse separate                                  
-            if(d17.gt.0.d0) then                                                
-              setax = c(175)                                               
-              setaxh = setax*(d(211) + d(212))/d17                        
-              setaxw = setax*(d(214) + d(215))/d17                        
-              seleft = setax - setaxh - setaxw                                  
-              earnww = max(0.0d0,d(17)+d(21)-.5*seleft)                   
-              earnh = max(0.0d0,d(85)+d(211)+d(212)-.5*setaxh)         
-     &        +earnww/2                                                         
-              earnw = max(0.0d0,d(86)+d(214)+d(215)-.5*setaxw)         
-     &        +earnww/2                                                         
-            endif                                                               
-            ch1 = max(0.0d0,min(ch1,earnh,earnw))                               
-            chcred = max(0.0d0,min(chcred,earnh,earnw))                         
-          endif                                                                 
+c Limit care expenses to earned income, as on Form 2441. Count each
+c spouse's own wages and business profit or loss, less half of that
+c spouse's SE tax from 1990. Taxable alimony is not earned income.
+          earnh = d(85)+d(17)-d(216)+d(211)+d(212)
+          earnw = d(86)+d(216)+d(214)+d(215)
+          if(law.ge.1990) then
+            earnh = earnh-.5d0*c(209)
+            earnw = earnw-.5d0*c(210)
+          endif
+c In 2011-12 the deduction was 59.6% of the Social Security part.
+          if(in(law,2011,2012)) then
+            earnh = earnh-.096d0*max(0d0,c(209)-.029d0*c(219))
+            earnw = earnw-.096d0*max(0d0,c(210)-.029d0*c(220))
+          endif
+          if(mst.eq.2) then
+            ch1 = max(0.d0,min(ch1,earnh,earnw))
+          else
+            ch1 = max(0.d0,min(ch1,earnh+earnw))
+          endif
           ch = max(ch,ch1)                                                      
       endif                                                                     
 c  50% rental deduction                                                         
@@ -277,7 +300,11 @@ c provision actually starts earlier;TAXSIM var does not until 1982
       if(law.ge.1982)bus=d(27)                                               
       bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
-      bded=min(bded,c(37)+d(14)+d(20)+d(72))
+      earned=c(37)
+      if(law.eq.1978) earned=max(0.d0,d(11)+d(17)+d(21))
+      bdedlim=earned+d(14)+d(20)+d(72)
+      if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
+      bded=min(bded,bdedlim)
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -319,6 +346,9 @@ c Specific order in which deductions/exemptions must be taken
        if(b1inc.lt.0.)loss1=b1inc                                               
        if(b2inc.lt.0.)loss2=b2inc                                               
        if(law.le.1988) then                                                     
+c Part B AGI precedes section 3B deductions and exemptions
+c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
+         if(netbiz) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -595,12 +625,14 @@ c can receive credits: No Tax Status or Limited Income Credit
         endif                                                                   
       endif                                                                     
 
-c Massachusetts AGI                                                             
+c Massachusetts AGI
+      if(netbiz) then
+        agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+      else if(law.ge.2021) then
 c 2021 Form 1 line 27 worksheet, lines 4-6. Combine a Part B loss
 c with exempt bank interest before adding unrelated Schedule B
 c and D income (G.L. c. 62, section 2). Schedule B line 35 and
 c Schedule D line 19 include only the remaining gain after losses.
-      if(law.ge.2021) then
         agi = max(0d0,binc+min(d(14),100*d(7)))
      &      +max(0d0,xl35)+dxl19
       else
@@ -679,8 +711,8 @@ c Child and Family Credit (CFTC) (Replaces dependent care credit)
       if(law.ge.2021.and.sep.eq.1) then
         num=min(2,numlt(13,d))
         chcr=min(c(204),num*ctca(law))
-c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-        ctc=min(2,numlt(12,d))*180
+c Form 1 lines 45 and 46 are alternatives.
+        ctc=ndep*180
         if(chcr.gt.ctc) then 
            ctc=0
         else
@@ -702,7 +734,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
@@ -740,6 +773,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -852,15 +886,6 @@ c Deductions part MA Form 1
 c Amount paid to Soc. Sec , Medicare
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
-c dependents are less than 12 y.o. or over 65 y.o.                              
-      chcred = 0.d0                                                             
-      depcrd = 0.d0                                                             
-c d(207) -- number of children eligible for the Child Care Credit            
-c d(209) -- number of dependents not eligible for EIC                        
-c d(203) -- number of children eligible for the EIC                          
-c d(8)   -- number of dependents                                             
-      ndep13 = int(min(d(207),2.0d0))                                        
-      d209 = max(d(209),d(8) - d(203))                                 
 
 c  50% rental deduction                                                         
       if(law.ge.2023) then
@@ -1153,15 +1178,13 @@ c 2016+ State Earned Income Credit 23% of federal
       statax=statax-earncr
       credit=credit+earncr
       chcr=0d0
-c line 45 in 2022 credit for child care and other dependent expenses
-c children under age13,or disapbled... Line 46 in 2022.
-      numctc=numlt(13,d)
+      numctc=nmadep(d,law)
       if(sep.eq.2) then
          ctc=0d0
       elseif(in(law,2021,2022)) then
-         chcr=min(min(2,numctc)*ctca(law),c(204))
-c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-         ctc = min(2,numlt(12,d))*180.d0
+c Age 65 alone does not qualify for the line 45 care credit.
+         chcr=min(min(2,numlt(13,d))*ctca(law),c(204))
+         ctc=numctc*180.d0
          if(ctc.gt.chcr) then
             chcr=0
          else
@@ -1184,7 +1207,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   

@@ -95,7 +95,7 @@ c SS benefits and pensions are not taxable in MS
 c 2020 CARES Act                                                                
       if(law.eq.2020) then                                                      
          agi = agi + d(82) - c(78)                                      
-         if(c(26).lt.1.d0) agi = agi + min(300.d0,d(58))                
+         if(c(26).lt.1.d0) agi = agi + c(235)
       endif                  
 c Exemptions                                                                    
       if(mst.ne.1) then                                                         

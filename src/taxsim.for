@@ -4,7 +4,7 @@
 compilation date 2026120313
       parameter(last=2025,las=1)
       implicit double precision(a-h,o-z)
-      parameter(nx=55)
+      parameter(nx=58)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend
       integer list(nx),nuse,isgn
@@ -28,7 +28,7 @@ cftp  character(len=64) arg
       common/newshr/comnew(255)
       common/comold/d(255)
       common/dindiv/data(255)
-      common/xcom/x(nx)
+      common/xcom/x(55)
       double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
@@ -88,8 +88,12 @@ c      endif
         if(iend) goto 999
         csvrow=0d0
         read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
-c Keep the ignored column slot out of /xcom/.
-        x=csvrow(1:nx)
+c Keep the original 55 inputs in /xcom/ for state routines.
+        x=csvrow(1:55)
+      else
+c The HTTP namelist populates /xcom/ directly.
+        csvrow=0d0
+        csvrow(1:55)=x
       endif
       data(255) = 1.
       data(100) = x(1)
@@ -175,6 +179,7 @@ c      data(206) = min(x(5),x(6))
       data(160) = x(23)
       data(51)  = x(24)
       data(66)  = x(25)
+      data(58:60) = csvrow(56:58)
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)
@@ -266,7 +271,7 @@ c Each row without mtr gets the default, 85 (wages)
      &            data(211) + data(213)  + data(214)
      &          + data(215) + data(212)) + data( 17) + data(79) 
      &          + max(data(68)+data(70),0.d0)
-      call check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
+      call check(lawyr,idtl,mtr,csvrow,nx,data,vars,ifipsoi)
 
 c The preliminary federal result stands when tcalc skips a record.
 c Start without the preceding state or its tax deduction.
@@ -399,7 +404,7 @@ c sstax returns combined FICA in slot 75. d holds the base pass.
          frate = twn(frate,-99.d0,999.d0)
          if(isexe) then
            call out
-     &   (mtr,idtl,x,nx,fold,sold,fica,frate,srate,ficar,data)
+     &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)
          else
 c           return
          endif

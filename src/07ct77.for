@@ -312,17 +312,19 @@ c Exemptions
          endif
       endif
       if(law.ge.2021) then
+c Table A includes the upper end of each exemption band.
+c The extra $.001 of dividends must not lower the exemption.
          if(mst.eq.1) then
-            steps = rup(agi-30.d3,1000.d0)
+            steps = rup(agi-.002d0-30.d3,1000.d0)
             exemp = max(0.d0,15.d3-steps)
          else if(mst.eq.2) then
-            steps = rup(agi-48.d3,1000.d0)
+            steps = rup(agi-.002d0-48.d3,1000.d0)
             exemp = max(0.d0,24.d3-steps)
          else if(sep.eq.2.and.d(8).gt.0) then
-            steps = rup(agi-24.d3,1000.d0)
+            steps = rup(agi-.002d0-24.d3,1000.d0)
             exemp = max(0.d0,12.d3-steps)
          else
-            steps = rup(agi-38.d3,1000.d0)
+            steps = rup(agi-.002d0-38.d3,1000.d0)
             exemp = max(0.d0,19.d3-steps)
          endif
       endif
@@ -636,9 +638,11 @@ c Credit for property taxes paid is subject to limitations since 1997
 c Property Tax Credit Limitation  
          pcred = pcred - pct*pcred                    
       endif                                                                    
-c 2017+ The property tax credit can not be claimed if you were not 65+,         
-c or if you did not claim at least 1 dependent on our federal return.           
-      if(law.ge.2017) then                                                     
+c In 2017-2021 the property credit requires a filer aged 65
+c or older or a dependent claimed on the federal return.
+c PA 22-118, section 408, ends that restriction after 2021
+c and raises the cap to $300 beginning in 2022.
+      if(law.ge.2017.and.law.le.2021) then
          if(d(8).lt.1.d0.and.d(9).lt.1.d0) pcred = 0.d0                   
       endif                                                                     
       statax=max(0.0d0,statax-pcred)

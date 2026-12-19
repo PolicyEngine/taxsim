@@ -1,5 +1,4 @@
       subroutine ndtax(d,c,statax,law)                                  
-c 2024 bracets from https://taxnews.ey.com/news/2023-0849-north-dakota-law-lowers-personal-income-tax-rates-retroactive-to-january-1-2023#
 c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -108,17 +107,15 @@ c 2013-2014
 c 2015+                                                                     
       data tab15/0.d0,1.1d0,0.d0,2.04d0,0.d0,2.27d0,0.d0,2.64d0,                
      & 1.e20,2.9d0/ 
-      dimension aif23(2023:last)
-c Use top bracket threshold for MFJ
-      data aif23/275101d0,289976d0,298076d0/
-      dimension tab23(2,3,4),sepbr(2,2023:last)
-c ND-1 separate schedules use their own indexed bracket limits.
-      data sepbr/37375d0,137550d0,39375d0,144975d0,40475d0,149025d0/
-      data tab23/
-     3 44725d0,0d0,225975d0,1.95d0,1d20,2.5d0, 
-     m 74750d0,0d0,275100d0,1.95d0,1d20,2.5d0,
-     c 0d0,0d0,0d0,1.95d0,1d20,2.5d0,
-     h 59950d0,0d0,250550d0,1.95d0,1d20,2.5d0/
+c NDCC 57-38-30.3(1). The commissioner indexes each limit.
+c ND-1 schedules, 2023 tables p. 9, 2024 tables p. 8 and
+c 2025 booklet p. 27. Single, joint, separate, head of household.
+      dimension tab23(2,3),br23(2,4,2023:last)
+      data tab23/0d0,0d0,0d0,1.95d0,1d20,2.5d0/
+      data br23/
+     3 44725,225975, 74750,275100, 37375,137550, 59950,250550,
+     4 47150,238200, 78775,289975, 39375,144975, 63175,264100,
+     5 48475,244825, 80975,298075, 40475,149025, 64950,271450/
 
       data tab15t/
      5 37450.d0, 90750.d0,189300.d0,411500.d0,                       
@@ -371,13 +368,9 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
-            aif2=aif23(law)/aif23(2023)
-            if(sep.eq.2) then
-               m=3
-               tab23(1,1:2,m)=sepbr(:,law)
-               aif2=1d0
-            endif
-            call look(tab23(1,1,m),taxinc,3,n,statax,aif2,0d0,rt,d)
+            if(sep.eq.2) m=3
+            tab23(1,1:2)=br23(:,m,law)
+            call look(tab23,taxinc,3,n,statax,1d0,0d0,rt,d)
         endif
       endif
       taxbc=statax
@@ -449,8 +442,9 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,d)
              if(law.ge.2023) then
-                aif2=aif23(law)/aif23(2023)  
-                call look(tab23(1,1,1),taxin3,3,n,tax3,aif2,0d0,rt,d)
+c ND-1 marriage penalty credit lines 7 and 9 both use single rates.
+                tab23(1,1:2)=br23(:,1,law)
+                call look(tab23,taxin3,3,n,tax3,1d0,0d0,rt3,d)
              endif
              taxin4 = max(taxinc-taxin3,0.0d0) 
              if(law.le.2008)                                                    
@@ -463,10 +457,8 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
      &  call look(tab13,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)                   
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)
-             if(law.ge.2023) then
-                 aif2=aif23(law)/aif23(2023)  
-                 call look(tab23(1,1,1),taxin4,3,n,tax4,aif2,0d0,rt,d)
-             endif
+             if(law.ge.2023)
+     &  call look(tab23,taxin4,3,n,tax4,1d0,0d0,rt4,d)
              crdmar = max(0.0d0,taxbc-tax3-tax4)
              crdmar = min(crmax(law),crdmar)                                    
              credit = credit + crdmar                                           

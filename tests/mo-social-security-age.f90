@@ -2,7 +2,7 @@
 ! The CSV reader derives the count from the ages, so test motax22 here.
 ! From the repository root, after tools/build.sh
 ! sed '/^        program taxsim$/,/^      end *$/d' build/taxsim.f > build/lib.f
-! gfortran -w -fcheck=bounds build/lib.f tests/mo-social-security-age.f90 -o build/test-mo
+! gfortran -w -fdefault-real-8 -fdefault-double-8 -fcheck=bounds build/lib.f tests/mo-social-security-age.f90 -o build/test-mo
 ! build/test-mo 2022
 ! build/test-mo 2023
 program test_mo_social_security_age

@@ -9,7 +9,8 @@
 set -e
 cd "$(dirname "$0")/.."
 FC=${FC:-gfortran}
-FLAGS=${FFLAGS:--O0 -w}
+# Same constants as tools/build.sh: double precision.
+FLAGS="${FFLAGS:--O0 -w} -fdefault-real-8 -fdefault-double-8"
 $FC $FLAGS -finit-local-zero build/taxsim.f -o build/taxsim-zero
 $FC $FLAGS -finit-real=inf -finit-integer=77777 -finit-logical=true \
   build/taxsim.f -o build/taxsim-inf

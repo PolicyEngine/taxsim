@@ -2,8 +2,9 @@
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
-      dimension d(255),fed(255)
+      dimension d(255),fed(255),clean(255)
       common/newshr/c(255)
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
@@ -11,7 +12,8 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical fixed,settled
+      logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
+     &        waspuf
       d(50)=0.
       sales=0d0
       lawst = lawyr + int(extnd(79))
@@ -21,10 +23,27 @@ c Keep the same side of a two-pass cycle as the original three passes.
       iters=21
       if(fixed) iters=int(extnd(91))
       settled=.false.
+c The CSV driver adds .001 to dividends. Run the Maine Schedule R
+c worksheet with the original amount so the increment cannot cross
+c a credit or AMT threshold. Restore federal results afterward.
+      schr=meschedr(d,lawst)
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
-        call nlaw_salt(d,lawyr,sales)
+        if(schr) then
+           clean=d
+           waspuf=ispuf
+           if(.not.ispuf.and.lawyr.ge.1987) then
+              clean(12)=d(12)-.001d0
+              if(extnd(86).le.0d0.or.d(176).eq.d(12))
+     &           clean(176)=clean(12)
+              ispuf=.true.
+           endif
+           call nlaw_salt(clean,lawyr,sales)
+           ispuf=waspuf
+        else
+           call nlaw_salt(d,lawyr,sales)
+        endif
         if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
      &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
         c(74) = 0.
@@ -36,7 +55,15 @@ c A state can call nlaw for its own worksheet. Keep the elected
 c federal deduction and NIIT together across those calls.
           fed=c
           call statax(d,lawst,fed)
-          c=fed
+          if(schr) then
+             sttax=fed(74)
+             eldallow=fed(240)
+             call nlaw_salt(d,lawyr,sales)
+             c(74)=sttax
+             c(240)=eldallow
+          else
+             c=fed
+          endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
              c(208)=saletx(d,lawst)

@@ -313,7 +313,7 @@ c Assume no income or additional dependents on the other return.
       dimension hhca(2,9,2),extra(8)
       data extra/4*15d0,2*10d0,2*5d0/
       hagi=anint(100d0*agi)/100d0
-      if(law.ge.2012) hagi=anint(agi)
+      if(law.ge.2012) hagi=anint(hagi)
       hhsepny=0d0
       do i=1,8
          if(hagi.le.hhca(1,i,2)) then
@@ -329,6 +329,76 @@ c each person over seven separately (notes 3 and 5).
             return
          endif
       enddo
+      end
+
+      double precision function hhcredny(d,c,law,agiin,mst,isep,ih,hhca)
+      implicit double precision(a-h,o-z)
+c NY Tax Law 606(b)(2), effective taxable years from 1986 (1986
+c passes c(68) as household size; 1986 mstat=6 uses IT-220).
+c Single uses Table 1; joint, surviving spouse and head of household
+c use Table 2 (legacy mstat=66 retains its base/isep + add-on rule).
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      integer law,mst,isep,ih,i,iyr,iyear,lawf,nadd
+      dimension d(255),c(255),hhca(2,9,2),extra(8)
+      data extra/4*15d0,2*10d0,2*5d0/
+      flate=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
+      iyr=int(d(101))
+      divoff=.001d0/flate
+      if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986.or.
+     &   iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
+      dmark=min(divoff,max(0d0,c(4)))
+      slope=1d0
+      if(iyr.ge.1987.and.c(91).gt.0d0) slope=c(91)*flate
+      fagi=agiin-dmark*slope
+      hhcredny=0d0
+      nadd=max(0,ih-1)
+      if(int(extnd(88)).gt.0) then
+c IT-201 rounds federal AGI to the cent through 2011 and to the
+c dollar from 2012. Each statutory band runs "over ... not over".
+         hagi=anint(100d0*fagi)/100d0
+         if(law.ge.2012) hagi=anint(hagi)
+         if(mst.eq.1) then
+            do i=1,6
+               if(hagi.le.hhca(1,i,1)) then
+                  hhcredny=hhca(2,i,1)
+                  return
+               endif
+            enddo
+         else
+            do i=1,8
+               if(hagi.le.hhca(1,i,2)) then
+                  hhcredny=hhca(2,i,2)/isep+nadd*extra(i)
+                  return
+               endif
+            enddo
+         endif
+      else
+c Default mode keeps tablki for the base table and flat per-person
+c add-ons so multi-person households do not drift upward inside bands.
+         if(mst.eq.1) then
+            hhcredny=tablki(hhca(1,1,1),9,fagi,d)
+         else
+            hhcredny=tablki(hhca(1,1,2),9,fagi,d)/isep
+            if(fagi.le.20000d0) then
+               hhcredny=hhcredny+15d0*nadd
+            elseif(fagi.le.25000d0) then
+               hhcredny=hhcredny+10d0*nadd
+            elseif(fagi.le.32000d0) then
+               hhcredny=hhcredny+5d0*nadd
+            else
+               hhcredny=0d0
+            endif
+         endif
+      endif
       end
 
       subroutine nyctc18(d,c,law,ctc)
@@ -653,7 +723,7 @@ c Household Credit
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
       logical oldt,olds,in,exact,usetab
-      double precision nytable,rdol
+      double precision nytable,rdol,hhcredny
       rdol(v)=anint(anint(100d0*v)/100d0)
 
 c nlaw restores the input that option 49 omitted federally.
@@ -671,10 +741,21 @@ c input lines. Subsequent fractions use whole-dollar operands.
       m=int(filing(mst,1.,2.,3.,4.))
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
-c Pension Exclusion
-      oldt=d(205).gt.59
-      olds=d(206).gt.59
-      pension=d(20)+d(72)
+c Pension Exclusion (NY Tax Law 612(c)(3-a), IT-201 line 29:
+c age 59.5+, up to $20,000 per qualifying spouse from pensions
+c included in federal AGI. TAXSIM has one combined pension input
+c and year-end ages only: if one spouse is >=59.5 all pension is
+c attributed to that spouse (up to $20k); if both on a joint return
+c are >=59.5 the couple gets up to $40k. Ages >=59.5 qualify fully;
+c ages <59.5 receive $0.)
+      i49=int(extnd(49))
+      p20=d(20)
+      if(i49.eq.20) p20=0d0
+      p72=d(72)
+      if(i49.eq.72) p72=0d0
+      oldt=d(205).ge.59.5d0
+      olds=mst.eq.2.and.d(206).ge.59.5d0
+      pension=max(0d0,p20+p72)
       pensub=0d0
       if(oldt.and.olds) then
          pensub=min(pension,40000d0)
@@ -894,10 +975,10 @@ c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+d(20)+
-     &         d(72)+c(8)+c(78)+c(79))
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+p20+
+     &         p72+c(8)+c(78)+c(79))
          rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
-     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
@@ -974,24 +1055,13 @@ C Credits, Non-Refundable
 
 C Household Credit
       hcred=0d0
-      if(d(105).eq.0) then
-         if(m.eq.1) then 
-            hcred=tablki(hhca(1,1,1),9,c(2),d)
-         elseif(m.eq.4.and.x(4).eq.6) then
+      if(int(d(105)).eq.0) then
+         if(m.eq.4.and.x(4).eq.6) then
 c Status 66 retains its existing treatment.
             hcred=hhsepny(law,c(2),2+int(d(8)),hhca)
-         elseif(m.eq.2.or.m.eq.3) then
-            hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
-            ih=d(7)+d(8)-1
-            if(c(2).le.20000) then 
-               hcred=hcred+15*ih
-            elseif(c(2).le.25000) then 
-               hcred=hcred+10*ih
-            elseif(c(2).le.32000) then 
-               hcred=hcred+5*ih
-            else
-               hcred=0
-            endif
+         elseif(m.eq.1.or.m.eq.2.or.m.eq.3) then
+            ih=int(d(7)+d(8))
+            hcred=hhcredny(d,c,law,c(2),mst,int(sep),ih,hhca)
          endif
       endif
       gcred=min(hcred,taxbc)      

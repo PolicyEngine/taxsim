@@ -360,11 +360,11 @@ c 2020 Maine eic eligibility includes childless people 18-24 y.o.
       endif                                     
       depcrd=medepcredit(d,law,mst,agi,agitol)
       ctc=depcrd
-c Section 5219-A. Limit the credit to tax due on the 1989+
-c returns. Keep the earlier calculation and stop after repeal.
+c Section 5219-A. Take 20% of the allowed federal credit, capped
+c at Maine tax below. Keep the pre-1989 calculation.
       eldcr=0d0
       if(in(law,1978,1988)) eldcr=.2*c(54)
-      if(in(law,1989,2015)) eldcr=.2d0*c(54)
+      if(in(law,1989,2015)) eldcr=.2d0*c(240)
 c  Energy System Credit                                                         
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           
@@ -586,6 +586,16 @@ c dollars, keeping all real fractional excess.
       if(abs(excess-whole*width).le.tol) meunits=whole
       end
 
+c Identify the federal pass used for Maine, even if the allowed
+c credit is zero. Use the state year, including option 79.
+      logical function meschedr(d,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      dimension d(255)
+      meschedr=int(abs(d(6))).eq.20.and.in(law,1989,2015)
+     &         .and.d(9).gt.0d0
+      end
+
       subroutine metax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -596,7 +606,7 @@ c dollars, keeping all real fractional excess.
       integer, parameter :: trades(*)=(/211,212,214,215/)
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
-      logical capped,replaceE,isexe,agevars,depvars,ispuf
+      logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -614,7 +624,7 @@ c already removed the dividend offset federally.
       iomit=int(extnd(49))
       offset=min(.001d0/flate,max(0d0,c(4)))
       if(ispuf.or.iomit.eq.12.or.iyear.le.1986.or.iyear.eq.2001
-     &   .or.iyear.eq.2002) offset=0d0
+     &   .or.iyear.eq.2002.or.meschedr(d,law)) offset=0d0
       c(2)=c(2)-offset
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.

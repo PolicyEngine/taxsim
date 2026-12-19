@@ -1,0 +1,14 @@
+taxsimid,year,mstat,pwages,dividends
+# IRC sections 34 and 116. Assume each spouse can exclude $50.
+# 1 and 5 exclude $50, leaving $12,228 tax and no credit.
+# 2 and 6 earn $0.0004 on the next cent, leaving $12,228.01.
+# 3 and 7 exclude $100 jointly, leaving $8,434 tax and no credit.
+# 4 and 8 earn $0.0004 on the next cent, still owing $8,434.
+1,1955,1,30000,50
+2,1955,1,30000,50.01
+3,1955,2,30000,100
+4,1955,2,30000,100.01
+5,1963,1,30000,50
+6,1963,1,30000,50.01
+7,1963,2,30000,100
+8,1963,2,30000,100.01

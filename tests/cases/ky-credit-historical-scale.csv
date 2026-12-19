@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pwages,pbusinc,pprofinc,otherprop,scorp,idtl,opt1,opt1v,opt2,opt2v
+# 1-2. Schedule C enters law79 once after #239 (row 1 gap $0.01074 exceeds 64*eps*schedc=$0.00781). 3-4. Option 86 retains S corp income.
+# Assume allowable losses. KY 2004 law $200.85 on all four (rows 1, 2, 4 match; row 3 gap is inside 64*eps*scale, tax $133.90).
+1,1985,18,1,40,10000.0107421875,274877906944,-274877906944,0,0,2,79,19,0,0
+2,1985,18,1,40,10000.0107421875,1024,-1024,0,0,2,79,19,0,0
+3,1985,18,1,40,10000.0107421875,0,0,549755813888,-549755813888,2,79,19,86,1
+4,1985,18,1,40,10000.0107421875,0,0,2048,-2048,2,79,19,86,1

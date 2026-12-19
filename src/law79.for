@@ -170,8 +170,8 @@ c The earned income credit excludes alimony and passive rents.
       agi = ti-adjust+capgn
 c Section 85 tests unemployment without the section 221
 c deduction or the former section 105(d) exclusion.
-      uxemp = uxemp1(mstat)
-      if (lawyr.ge.1982) uxemp = uxemp2(mstat)
+      uxemp = uxemp1(max(1,mstat))
+      if (lawyr.ge.1982) uxemp = uxemp2(max(1,mstat))
       uibase = d(82)+agi+twoded
       if(lawyr.le.1983) uibase = uibase+disab
       untax = min(.5d0*max(uibase-uxemp,0.d0),d(82))

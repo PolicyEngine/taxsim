@@ -1,0 +1,28 @@
+taxsimid,year,state,mstat,page,sage,idtl,ltcg,mortgage,pwages,nonprop,intrec,otherprop,proptax,swages,ssemp,opt1,opt1v,ui
+# Main / 0b364e8 / law. Inherited Oregon errors. ORS 316.037, 316.068 and 316.680.
+# Federal itemization precludes Oregon standard. siitax 4155 / 4125 / 4275.
+1,1977,38,1,40,0,2,80000,0,0,0,0,0,0,0,0,0,0,0
+# Equal mortgage. siitax 4155 / 4125 / 4125.
+2,1977,38,1,40,0,2,80000,1500,0,0,0,0,0,0,0,0,0,0
+# Omitted securities gain #475. siitax 2095 / 2095 / 3340.
+3,1979,38,1,40,0,2,80000,0,0,0,0,0,0,0,0,0,0,0
+# Same AGI without preference. siitax 2095 / 2095 / 2095.
+4,1979,38,1,40,0,2,0,0,32000,0,0,0,0,0,0,0,0,0
+# Missing $3500 subtraction. staxbc 22411.50 / 22479 / 22101.
+5,1983,38,6,40,0,2,20000,0,200000,0,0,0,0,0,0,0,0,0
+# No gain. staxbc 22216.50 / 22216.50 / 21838.5.
+6,1983,38,6,40,0,2,0,0,208000,0,0,0,0,0,0,0,0,0
+# Joint control. staxbc 21408 / 21378 / 21378.
+7,1983,38,2,40,40,2,20000,0,200000,0,0,0,0,0,0,0,0,0
+# Schedule W omits profit. staxbc 1424.59 / 1459.59 / 1434.31.
+8,1983,38,2,40,40,2,10000,0,11263.16,0,0,0,0,0,4736.84,91,1,0
+# Spouse wage control. staxbc 1434.31 / 1434.31 / 1434.31.
+9,1983,38,2,40,40,2,10000,0,11263.16,0,0,0,0,4736.84,0,91,1,0
+# Unemployment before Schedule W. staxbc 1552.10 / 1487.10 / regular + 35.
+10,1985,38,2,40,40,2,10000,0,14387,0,0,0,0,300,0,91,1,1999
+# No gain. staxbc 1487.10 / 1487.10 / regular.
+11,1985,38,2,40,40,2,0,0,18387,0,0,0,0,300,0,91,1,1999
+# No deduction control. staxbc 1485.07 / 1520.07 / 1520.07.
+12,1985,38,2,40,40,2,10000,0,14667,0,0,0,0,0,0,91,1,1999
+# Control without gain. staxbc 1485.07 / 1485.07 / 1485.07.
+13,1985,38,2,40,40,2,0,0,18667,0,0,0,0,0,0,91,1,1999

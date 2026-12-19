@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,childcare,idtl,ltcg
+# PL 96-603 section 4(c) first applies in 1980. A $1,270 limit allows $300. Regular tax wins at $9,199 and $9,199.46 (46%).
+1,1980,0,3,40,1,4,223725,189025,1500,2,0
+2,1980,0,3,40,1,4,223726,189025,1500,2,0
+# 1979 Form 6251 lines 15-23 still absorb the credit. AMTI $87,490 gives $9,498 and $9,498.08 (8%).
+3,1979,0,3,40,1,4,223725,189025,1500,2,0
+4,1979,0,3,40,1,4,223726,189025,1500,2,0
+# 1980 Form 6251 lines 1-15 give $82,500 before credits. Limits of $440, $140 and $0 leave $82,200, $82,360 and $82,500.
+5,1980,0,3,40,1,4,390000,363600,1500,2,300000
+6,1980,0,3,40,1,4,390000,366600,1500,2,300000
+7,1980,0,3,40,1,4,390000,368000,1500,2,300000

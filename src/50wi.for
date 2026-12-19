@@ -104,7 +104,7 @@ c startofphaseout,maxstd,phaseoutrate
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
       data msts/1,2,3,1,1,3,1/
-      data msta/1,2,3,4,1,1,1/
+      data msta/1,2,3,4,1,3,1/
 
 c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
@@ -125,7 +125,7 @@ c s is for separate, & for sngl, j for joint
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
      j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
-     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d9,
+     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
      4   14320d0,3.50d0,     0d0,  28640d0,4.40d0,  128.88d0,
      &  315310d0,5.30d0,386.64d0,     1d20,7.65d0, 7796.43d0,
@@ -218,7 +218,6 @@ c Taxable Income
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
-      if(d(2).eq.6.and.d(8).gt.0) m=3
       excess=max(0d0,agi-stda(1,m,law))
       if(m.eq.4.and.agi.lt.stdha(law)) then
          por=stdpoa(4)
@@ -239,13 +238,7 @@ c Sliding Scale Standard Deduction
 
 C Tax Calculation
       m=msts(int(d(2)))
-      if(m.eq.3.and.d(8).gt.0.and.law.eq.2023) then
-c Use the rates directly. The second subtraction in the legacy
-c separate table has exponent 9 ($9,210 x 0.009 is $82.89).
-         call look(tab(1:2,:,m,law),taxinc,4,n,tax,1d0,0d0,rt,d)
-      else
-         call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
-      endif
+      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
 
       taxbc=tax
 

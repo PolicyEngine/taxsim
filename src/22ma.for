@@ -42,7 +42,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in
+      logical in,netbiz
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(1977:last),xmplim(1977:last),surtax(1977:last)             
@@ -173,6 +173,14 @@ c  uses federal agi definitions (w/adjustments) from previous years
 c+d(211)+d(213)+d(214)+d(212)+d(215) 
       d17=max(d17,-250000*d(7))                   
       b1inc=d(11)+d17+d(21)                                               
+c Part B includes net Schedule C income (DOR Directive 86-28).
+c With option 89, Schedule E in c(8) already includes the
+c primary filer's business and professional income.
+      netbiz=law.eq.1977.or.in(law,1979,1986)
+      if(netbiz) then
+        b1inc=d(11)+d(17)+d(21)+d(214)+d(215)
+        if(extnd(89).le.0) b1inc=b1inc+d(211)+d(212)
+      endif
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
       if(law.eq.1977) then                                                      
         b1inc=b1inc+c(8)                                                   
@@ -284,7 +292,11 @@ c provision actually starts earlier;TAXSIM var does not until 1982
       if(law.ge.1982)bus=d(27)                                               
       bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
-      bded=min(bded,c(37)+d(14)+d(20)+d(72))
+      earned=c(37)
+      if(law.eq.1978) earned=max(0.d0,d(11)+d(17)+d(21))
+      bdedlim=earned+d(14)+d(20)+d(72)
+      if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
+      bded=min(bded,bdedlim)
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -326,6 +338,9 @@ c Specific order in which deductions/exemptions must be taken
        if(b1inc.lt.0.)loss1=b1inc                                               
        if(b2inc.lt.0.)loss2=b2inc                                               
        if(law.le.1988) then                                                     
+c Part B AGI precedes section 3B deductions and exemptions
+c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
+         if(netbiz) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -605,7 +620,9 @@ c can receive credits: No Tax Status or Limited Income Credit
 c Massachusetts AGI                                                             
 c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
 c interest and dividends after the capital loss offsets (xl33)
-      if(law.ge.2021) then
+      if(netbiz) then
+        agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+      else if(law.ge.2021) then
         agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
      &      +min(d(14),100*d(7))
       else

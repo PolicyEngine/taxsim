@@ -964,7 +964,12 @@ c from 2018, when c(217) gives the total before the SALT cap.
          salt = tax+prop
       else
          other = c(30)-tax
-         salt = c(217)+(prop-fedprop)
+         if(law.le.2017) then
+            salt = tax
+            prop = min(fedprop,tax)
+         else
+            salt = c(217)+(prop-fedprop)
+         endif
       endif
 c M1NC line 6 restores only the 2020 Form 1040 line 10b amount.
       giftadd = c(235)
@@ -1678,9 +1683,13 @@ c (2014-2023); each status is indexed and rounded on its own.
         lx = min(law,2023)
         ph13 = filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
 c AGI to the cent: the .001 dividend TAXSIM adds must not count as
-c a step when AGI equals the threshold
+c a step when AGI equals the threshold under option 88
         centagi = anint(c(2)*100d0)/100d0
-        excess = max(0d0,centagi-ph13)
+        if(int(extnd(88)).eq.1) then
+           excess = max(0d0,centagi-ph13)
+        else
+           excess = max(0d0,c(2)-ph13)
+        endif
         ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sepx)))
         amphs =  ratio * exemp                                                  
         exemp = exemp - amphs                                                   
@@ -1714,8 +1723,8 @@ c start with the deduction actually taken on Form 1040.
           else
              stded = stnd(law,nfile)+stnd(law,4)*num
           endif
-       else if(law.eq.2013.and.mst.eq.2) then
-          stded = stded-2050.d0/sep
+       else if(law.eq.2013.and.(mst.eq.2.or.sepx.eq.2d0)) then
+          stded = stded-2050.d0/sepx
        endif
        if(law.eq.2012.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 2000.d0/sep                                            
@@ -1739,14 +1748,11 @@ c and $1,300 for each age or blindness box.
          if(d(105).gt.0.d0)                                                  
      &   stded = min(stded,max(1050.d0,c(37) + 350.d0))                    
        elseif(law.ge.2019) then                                                                  
-          if(nfile.eq.1) then                                                   
-            stded = stnd(law,1)+ stnd(law,4)*num                                
-          else if(nfile.eq.2) then                                              
-            stded = stnd(law,2)+ stnd(law,5)*num                                
-          else                                                                  
-            stded = stnd(law,3)+ stnd(law,4)*num                                
-          endif           
-          if(sep.eq.2) stded = stded/sep                                        
+          if(nfile.eq.2.or.sepx.eq.2d0) then
+            stded = stnd(law,2)/sepx+stnd(law,5)*num
+          else
+            stded = stnd(law,nfile)+stnd(law,4)*num
+          endif
           if(d(105).gt.0.d0)                                                 
      &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
@@ -1765,7 +1771,15 @@ c 290.0123 subd. 5: halve the AGI bands for separate returns.
          if(agi.ge.1d6) stdpo=.8*stded
          stded=stded-stdpo
       endif
-c  Itemized Deductions                                                          
+c  Itemized Deductions
+c M1SA lines 1-4 use 10% of AGI (290.0122 subd. 6).
+c c(230) is the medical deduction included in gross items.
+      fedmed = c(20)
+      statemed = fedmed
+      if(law.ge.2019) then
+         fedmed = c(230)
+         statemed = max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,c(2)))
+      endif
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
@@ -1817,11 +1831,11 @@ c stop at the standard deduction
          if(centagi.le.dedb(law)) then
 c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
             dedrng=dedrnga(law)/sepx
-            exc1=min(dedrng,max(0d0,centagi-dedlim))
-            exc2=max(0d0,centagi-dedlim-dedrng)
+            exc1=min(dedrng,max(0d0,c(2)-dedlim))
+            exc2=max(0d0,c(2)-dedlim-dedrng)
             dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
          endif 
-      endif                                                                   
+      endif
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
 c 290.0131 subds. 3 and 12: the combined additions cannot
@@ -2861,7 +2875,11 @@ c  exemptions phaseout needs to be checked.
       endif
 c AGI to the cent: see mntax77
       centagi = anint(c(2)*100d0)/100d0
-      excess = max(0d0,centagi-phded)
+      if(int(extnd(88)).eq.1) then
+         excess = max(0d0,centagi-phded)
+      else
+         excess = max(0d0,c(2)-phded)
+      endif
       ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sep)))                             
       amphs =  ratio * exemp                                                  
       exemp = exemp - amphs                                                   
@@ -2910,8 +2928,8 @@ c itemized deduction limitation
 c 290.0122 subd 2(c): separate filers use half the AGI amounts
          dedlim=dedlima(law)/sep
          dedrng=dedrnga(law)/sep
-         exc1=min(dedrng,max(0d0,centagi-dedlim))
-         exc2=max(0d0,centagi-dedlim-dedrng)
+         exc1=min(dedrng,max(0d0,c(2)-dedlim))
+         exc2=max(0d0,c(2)-dedlim-dedrng)
          dedphs=min(dedphs,exc1*.03d0+exc2*.1d0)
       endif 
       xitded = max(0d0,xitded - max(0d0,dedphs))

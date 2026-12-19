@@ -48,6 +48,11 @@ tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran
 python3 tests/run.py
 ```
 
+Build with `tools/build.sh`, not `gfortran` alone. It adds
+`-fdefault-real-8 -fdefault-double-8`, which store constants such as `.153`
+in double precision. Without them, 15.3% is 15.2999997% and some results
+are off by a cent or more.
+
 An ordinary case fails on any stderr. For expected deduction convergence
 warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
 The runner requires an exact match, including whitespace. Only the
@@ -87,6 +92,18 @@ defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Use `charcash` for gifts to public charities. TAXSIM assumes eligible
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a shared 30% limit starting in 1987. Some state
+routines treat the slots differently. For example, TAXSIM's
+[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
+but omits `charother`, even though both qualify under the same rules.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
@@ -157,30 +174,29 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
-By default, TAXSIM runs two calculations and keeps the one with the
-lower combined federal and state income tax. One requests itemization.
-The other starts with the standard deduction and can switch to
-itemization as state tax feeds back into federal deductions. For
-Minnesota, TAXSIM also tries keeping expenses intact while the federal
-return chooses its deduction. In 2013–17 this third calculation applies
-when current gifts exceed $500, so federal standard filers can claim
-the Minnesota charitable subtraction. From 2018 it applies to all
-Minnesota returns because the state can itemize independently.
+By default, TAXSIM compares two calculations and keeps the lower
+combined federal and state income tax. One requests itemization. The
+other starts with the standard deduction and can switch to itemization
+as state tax feeds back into federal deductions. For Arizona from 2017
+and Minnesota from 2018, the federal standard trial retains expenses for
+the state's independent deduction election and keeps the federal return
+on the standard deduction through every pass. For Minnesota in 2013–17,
+the federal standard trial retains current charitable gifts and stays
+standard so nonitemizers can claim the Minnesota charitable subtraction.
 
-Each calculation, including Minnesota's third, runs at least two passes
-and stops early only when federal income tax, state income tax and the
-state tax deduction all match the previous pass exactly. The default
-marginal rates use a one-cent wage increase, so a $0.000001 tax error
-can shift a rate by 0.01 percentage points.
+Each calculation runs at least two passes and stops early only when
+federal income tax, state income tax and the state tax deduction all
+match the previous pass exactly. The default marginal rates use a
+one-cent wage increase, so a $0.000001 tax error can shift a rate by
+0.01 percentage points.
 
-Each calculation stops at 21 passes, and TAXSIM keeps its last result.
-The odd limit preserves the same side of a two-pass cycle as the
-original three passes. To allow for floating-point roundoff, TAXSIM
-warns on stderr (Fortran unit 0) if any of the three amounts changes by
-$0.00000001 or more between passes 20 and 21. The warning identifies the
-record number, `taxsimid`, year and state. It appears once per record
-and can come from any calculation, including Minnesota's third or a
-marginal rate calculation. CSV output stays on stdout.
+At 21 passes TAXSIM keeps the last result. The odd limit preserves the
+same side of a two-pass cycle as the original three passes. To allow for
+floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
+of the three amounts changes by $0.00000001 or more between passes 20
+and 21. The warning identifies the record number, `taxsimid`, year and
+state. It appears once per record and can come from either calculation
+or a marginal rate calculation. CSV output stays on stdout.
 
 Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`

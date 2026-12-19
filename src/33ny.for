@@ -197,7 +197,7 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
 
 c IT-196 line 19 starts with allowable Schedule A gifts. Even
 c with the 2020-21 cash election, total gifts cannot exceed AGI.
-      gifts=min(c(23),max(0d0,c(2)))
+      gifts=min(c(23),max(0d0,fedagi))
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts before the overall limitation survives (IT-196 line 19).
 c Through 2017 New York requires federal itemization.
@@ -231,7 +231,9 @@ c IT-196 lines 23-28 apply the 2% floor once. Before 1987
 c Schedule A includes gross expenses instead of c(97).
          if(d(101).lt.1987.and.i.ne.63) base=base-d(63)
          stmisc=max(0d0,d(63)-.02d0*fagi)
-         base=base-c(20)-c(97)+edical+stmisc
+         fedmed=c(20)
+         if(d(101).ge.1977) fedmed=c(230)
+         base=base-fedmed-c(97)+edical+stmisc
          base=base-(c(23)-gifts)
 c Line 40 includes uncapped taxes. Medical, investment interest,
 c casualty and gambling losses are outside the 80% limit.
@@ -490,8 +492,11 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
      6      16,       0,     0,      0, 10.9,
      &    10*0/
 
-      dimension stda(4)
+      dimension stda(4),rthrs(4,2022:2025)
       data stda/8000,16050,11200,8000/
+      data rthrs/
+     & 290850,349000,319950,174500, 313200,375850,344500,187900,
+     & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
 c Household Credit
       dimension hhca(2,9,2)
@@ -588,9 +593,23 @@ c joint column.
          if(abs(rgifts-(d(58)+d(59)+d(60))).lt.0.005d0)
      &      rchar=rdol(d(58))+rdol(d(59)+d(60))
          d51net=d(51)-min(max(0d0,d(51)),pcred)
-         xrest=rbase-c(20)-c(97)-c(23)-d(51)-d(54)-d(56)-d(53)
+         fedmed=c(20)
+         if(d(101).ge.1977) fedmed=c(230)
+         xrest=rbase-fedmed-c(97)-c(23)-d(51)-d(54)-d(56)-d(53)
          rxit=max(0d0,redic+rdol(d51net)+rdol(d(54))+rdol(d(56))+rchar+
      &        rdol(d(53))+rmisc+rdol(xrest))
+         m40=int(filing(mst,1.,2.,3.,4.))
+         if(int(x(4)).eq.5) m40=2
+         rexcs=max(0d0,rc2x-rthrs(m40,law))
+         if(rexcs.gt.0d0) then
+            rcasu=max(0d0,rdol(d(61))-100d0-rdol(.10d0*rc2x))
+            rtaxr=rdol(rtax)
+            rsubj=rxit+rtaxr-redic-rdol(d(57))-rcasu-rdol(d(168))
+            rdis=rdol(min(.8d0*max(0d0,rsubj),.03d0*rexcs))
+            rshr=0d0
+            if(rsubj.gt.0d0) rshr=anint(1d4*rdis/rsubj)/1d4
+            rxit=min(rxit,max(0d0,rxit-rdis+rdol(rshr*rtaxr)))
+         endif
          radj=0d0
          if(ragi.gt.100000d0.and.ragi.le.475000d0) then
             rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)

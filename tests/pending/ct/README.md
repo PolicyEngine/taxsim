@@ -30,7 +30,7 @@ instructions. Rates are one-cent wage differences before rounding to cents.
   the property credit by 15 points per $5,000 or fraction over
   $35,250. [2021 Schedule 3](https://portal.ct.gov/-/media/drs/forms/2021/income/ct-1040_1221.pdf#page=4)
   disallows it for these under-65 filers without dependents.
-  ISSUE: to be filed (ct-separate-schedules)
+  ISSUE: #524
 * `ct-exemption-rates` 4 retains $1,000 of joint exemption at $71,000.
   Tax is 90% of $3,100 less 85% of $300, or $2,535. One more cent
   removes the exemption, driving the reported rate to the 999% cap.

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,proptax,mortgage,idtl,age1,age2,age3
+# D-400 lines 6-11. Mortgage interest reduces taxable income once.
+# 94207. State AGI stays $23,176 with $16,000 interest. Tax $8.78.
+# 94607. State AGI stays $24,906 with $12,000 interest. Tax $95.11.
+# 95466. The 2023 return has $25,164 of AGI and zero tax.
+94207,2022,34,3,40,0,2,23176,0,9300,16000,2,16,17,0
+94607,2022,34,3,65,0,3,24906,0,9300,12000,2,16,17,17
+95466,2023,34,3,40,0,3,25164,0,2000,20000,2,17,16,5

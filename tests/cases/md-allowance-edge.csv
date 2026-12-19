@@ -1,0 +1,113 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,dividends,intrec,pensions,otherprop,pui,psemp,pbusinc,pprofinc,scorp,gssi,childcare,idtl,opt1,opt1v
+# 2023 Maryland 502CR Part B. At filed AGI $103,650 the credit is $241.92.
+# Main and head show siitax. Law uses the printed Maryland tax table.
+# A gap of m allowances below $103650.005 is m*(2*offset+103650.006)/(2^46+m) dollars.
+# Rows 10001-10015 use six income inputs. The second group repeats the tests in default mode.
+# 9983. Option 88. Allowance edge, wage only. Control 9987 splits two cents. siitax main 3643.33, head 3885.25, law 3644.08.
+9983,2023,21,1,35,2,7,8,103650.00499999852,0,0,0,0,0,0,0,0,0,0,6000,2,88,1
+# 9987. Option 88. Allowance edge control for 9983. Same AGI, interest and dividends. siitax main 3643.33, head 3643.33, law 3644.08.
+9987,2023,21,1,35,2,7,8,103649.98499999852,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,88,1
+# 9905. Option 88. Allowance edge, small profit first. Control 9908 reverses the order. siitax main 3643.33, head 3885.25, law 3644.08.
+9905,2023,21,1,35,2,7,8,103650,0,0,0,0,0,-80000000,0.004997723735868930816650390625,80000000,0,0,6000,2,88,1
+# 9908. Option 88. Allowance edge control for 9905. Large profit first. siitax main 3643.33, head 3643.33, law 3644.08.
+9908,2023,21,1,35,2,7,8,103650,0,0,0,0,0,-80000000,80000000,0.004997723735868930816650390625,0,0,6000,2,88,1
+# 9952. Option 88. Allowance edge, $0.02 first and $85.1445 taxable benefits. Control 9953. siitax main 3639.29, head 3881.21, law 3640.08.
+9952,2023,21,1,35,2,7,8,103564.84,0,0,0,0,0,-17585000000,0.02,17585000000,0,100.17,6000,2,88,1
+# 9953. Option 88. Allowance edge control for 9952. Same AGI, large profit first. siitax main 3639.29, head 3639.29, law 3640.08.
+9953,2023,21,1,35,2,7,8,103564.84,0,0,0,0,0,-17585000000,17585000000,0.02,0,100.17,6000,2,88,1
+# 9954. Option 88. Allowance edge, $0.01 first and $85.1445 taxable benefits. Control 9955. siitax main 3639.29, head 3639.29, law 3640.08.
+9954,2023,21,1,35,2,7,8,103564.85,0,0,0,0,0,-17595000000,0.01,17595000000,0,100.17,6000,2,88,1
+# 9955. Option 88. Allowance edge control for 9954. Same AGI, large profit first. siitax main 3639.29, head 3881.21, law 3640.08.
+9955,2023,21,1,35,2,7,8,103564.85,0,0,0,0,0,-17595000000,17595000000,0.01,0,100.17,6000,2,88,1
+# 9200. Option 88. Inside allowance, wage only. The same AGI in 9210 also rounds up. siitax main 3643.33, head 3885.25, law 3644.08.
+9200,2023,21,1,35,2,7,8,103650.00499999992,0,0,0,0,0,0,0,0,0,0,6000,2,88,1
+# 9210. Option 88. Inside allowance, split wages. Same AGI as 9200. siitax main 3643.33, head 3885.25, law 3644.08.
+9210,2023,21,1,35,2,7,8,103649.98499999992,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,88,1
+# 9505. Option 88. Outside allowance with an $80 million Form 461 capped loss. Control 9506 has the same capped loss. siitax main 3643.33, head 3643.33, law 3644.08.
+9505,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-80000000,0,6000,2,88,1
+# 9506. Option 88. Outside allowance control for 9505. The loss equals the $289,000 cap. siitax main 3643.33, head 3643.33, law 3644.08.
+9506,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-289000,0,6000,2,88,1
+# 10001. Option 88. Inside allowance, 0.5 times below tie, no offsets. siitax main 3643.33, head 3885.25, law 3644.08.
+10001,2023,21,1,35,2,7,8,103649.50499999926352241175209724,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,88,1
+# 10002. Option 88. Inside allowance, 0.5 times below tie, $1,000,000 offset, small profit first. siitax main 3643.33, head 3885.25, law 3644.08.
+10002,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00499998505266769655019450,1000000,0,0,6000,2,88,1
+# 10003. Option 88. Inside allowance, 0.5 times below tie, $1,000,000 offset, large profit first. siitax main 3643.33, head 3885.25, law 3644.08.
+10003,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00499998505266769655019450,0,0,6000,2,88,1
+# 10004. Option 88. Inside allowance, 0.5 times below tie, $80,000,000 offset, small profit first. siitax main 3643.33, head 3885.25, law 3644.08.
+10004,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00499886239514519559987779,80000000,0,0,6000,2,88,1
+# 10005. Option 88. Inside allowance, 0.5 times below tie, $80,000,000 offset, large profit first. siitax main 3643.33, head 3885.25, law 3644.08.
+10005,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00499886239514519559987779,0,0,6000,2,88,1
+# 10006. Option 88. Outside allowance, 2 times below tie, no offsets. siitax main 3643.33, head 3643.33, law 3644.08.
+10006,2023,21,1,35,2,7,8,103649.50499999705408964700845177,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,88,1
+# 10007. Option 88. Outside allowance, 2 times below tie, $1,000,000 offset, small profit first. siitax main 3643.33, head 3643.33, law 3644.08.
+10007,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00499994021067078620205249,1000000,0,0,6000,2,88,1
+# 10008. Option 88. Outside allowance, 2 times below tie, $1,000,000 offset, large profit first. siitax main 3643.33, head 3643.33, law 3644.08.
+10008,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00499994021067078620205249,0,0,6000,2,88,1
+# 10009. Option 88. Outside allowance, 2 times below tie, $80,000,000 offset, small profit first. siitax main 3643.33, head 3643.33, law 3644.08.
+10009,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00499544958058078249650917,80000000,0,0,6000,2,88,1
+# 10010. Option 88. Outside allowance, 2 times below tie, $80,000,000 offset, large profit first. siitax main 3643.33, head 3643.33, law 3644.08.
+10010,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00499544958058078249650917,0,0,6000,2,88,1
+# 10011. Option 88. Exact half-cent tie, no offsets. siitax main 3643.33, head 3885.25, law 3886.00.
+10011,2023,21,1,35,2,7,8,103649.50500000000000000000000000,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,88,1
+# 10012. Option 88. Exact half-cent tie, $1,000,000 offset, small profit first. siitax main 3643.33, head 3885.25, law 3886.00.
+10012,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00500000000000000000000000,1000000,0,0,6000,2,88,1
+# 10013. Option 88. Exact half-cent tie, $1,000,000 offset, large profit first. siitax main 3643.33, head 3885.25, law 3886.00.
+10013,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00500000000000000000000000,0,0,6000,2,88,1
+# 10014. Option 88. Exact half-cent tie, $80,000,000 offset, small profit first. siitax main 3643.33, head 3885.25, law 3886.00.
+10014,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00500000000000000000000000,80000000,0,0,6000,2,88,1
+# 10015. Option 88. Exact half-cent tie, $80,000,000 offset, large profit first. siitax main 3643.33, head 3885.25, law 3886.00.
+10015,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00500000000000000000000000,0,0,6000,2,88,1
+# 19983. Default. Allowance edge, wage only. Control 19987 splits two cents. siitax main 3642.66, head 3885.25, law 3644.08.
+19983,2023,21,1,35,2,7,8,103650.00499999852,0,0,0,0,0,0,0,0,0,0,6000,2,0,0
+# 19987. Default. Allowance edge control for 19983. Same AGI, interest and dividends. siitax main 3642.66, head 3642.66, law 3644.08.
+19987,2023,21,1,35,2,7,8,103649.98499999852,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,0,0
+# 19905. Default. Allowance edge, small profit first. Control 19908 reverses the order. siitax main 3642.66, head 3885.25, law 3644.08.
+19905,2023,21,1,35,2,7,8,103650,0,0,0,0,0,-80000000,0.004997723735868930816650390625,80000000,0,0,6000,2,0,0
+# 19908. Default. Allowance edge control for 19905. Large profit first. siitax main 3642.66, head 3642.66, law 3644.08.
+19908,2023,21,1,35,2,7,8,103650,0,0,0,0,0,-80000000,80000000,0.004997723735868930816650390625,0,0,6000,2,0,0
+# 19952. Default. Allowance edge, $0.02 first and $85.1445 taxable benefits. Control 19953. siitax main 3638.61, head 3881.21, law 3640.08.
+19952,2023,21,1,35,2,7,8,103564.84,0,0,0,0,0,-17585000000,0.02,17585000000,0,100.17,6000,2,0,0
+# 19953. Default. Allowance edge control for 19952. Same AGI, large profit first. siitax main 3638.61, head 3638.61, law 3640.08.
+19953,2023,21,1,35,2,7,8,103564.84,0,0,0,0,0,-17585000000,17585000000,0.02,0,100.17,6000,2,0,0
+# 19954. Default. Allowance edge, $0.01 first and $85.1445 taxable benefits. Control 19955. siitax main 3638.61, head 3638.61, law 3640.08.
+19954,2023,21,1,35,2,7,8,103564.85,0,0,0,0,0,-17595000000,0.01,17595000000,0,100.17,6000,2,0,0
+# 19955. Default. Allowance edge control for 19954. Same AGI, large profit first. siitax main 3638.61, head 3881.21, law 3640.08.
+19955,2023,21,1,35,2,7,8,103564.85,0,0,0,0,0,-17595000000,17595000000,0.01,0,100.17,6000,2,0,0
+# 19200. Default. Inside allowance, wage only. The same AGI in 19210 also rounds up. siitax main 3642.66, head 3885.25, law 3644.08.
+19200,2023,21,1,35,2,7,8,103650.00499999992,0,0,0,0,0,0,0,0,0,0,6000,2,0,0
+# 19210. Default. Inside allowance, split wages. Same AGI as 19200. siitax main 3642.66, head 3885.25, law 3644.08.
+19210,2023,21,1,35,2,7,8,103649.98499999992,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,0,0
+# 19505. Default. Outside allowance with an $80 million Form 461 capped loss. Control 19506 has the same capped loss. siitax main 3642.66, head 3642.66, law 3644.08.
+19505,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-80000000,0,6000,2,0,0
+# 19506. Default. Outside allowance control for 19505. The loss equals the $289,000 cap. siitax main 3642.66, head 3642.66, law 3644.08.
+19506,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-289000,0,6000,2,0,0
+# 20001. Default. Inside allowance, 0.5 times below tie, no offsets. siitax main 3642.66, head 3885.25, law 3644.08.
+20001,2023,21,1,35,2,7,8,103649.50499999926352241175209724,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,0,0
+# 20002. Default. Inside allowance, 0.5 times below tie, $1,000,000 offset, small profit first. siitax main 3642.66, head 3885.25, law 3644.08.
+20002,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00499998505266769655019450,1000000,0,0,6000,2,0,0
+# 20003. Default. Inside allowance, 0.5 times below tie, $1,000,000 offset, large profit first. siitax main 3642.66, head 3885.25, law 3644.08.
+20003,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00499998505266769655019450,0,0,6000,2,0,0
+# 20004. Default. Inside allowance, 0.5 times below tie, $80,000,000 offset, small profit first. siitax main 3642.66, head 3885.25, law 3644.08.
+20004,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00499886239514519559987779,80000000,0,0,6000,2,0,0
+# 20005. Default. Inside allowance, 0.5 times below tie, $80,000,000 offset, large profit first. siitax main 3642.66, head 3885.25, law 3644.08.
+20005,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00499886239514519559987779,0,0,6000,2,0,0
+# 20006. Default. Outside allowance, 2 times below tie, no offsets. siitax main 3642.66, head 3642.66, law 3644.08.
+20006,2023,21,1,35,2,7,8,103649.50499999705408964700845177,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,0,0
+# 20007. Default. Outside allowance, 2 times below tie, $1,000,000 offset, small profit first. siitax main 3642.66, head 3642.66, law 3644.08.
+20007,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00499994021067078620205249,1000000,0,0,6000,2,0,0
+# 20008. Default. Outside allowance, 2 times below tie, $1,000,000 offset, large profit first. siitax main 3642.66, head 3642.66, law 3644.08.
+20008,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00499994021067078620205249,0,0,6000,2,0,0
+# 20009. Default. Outside allowance, 2 times below tie, $80,000,000 offset, small profit first. siitax main 3642.66, head 3642.66, law 3644.08.
+20009,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00499544958058078249650917,80000000,0,0,6000,2,0,0
+# 20010. Default. Outside allowance, 2 times below tie, $80,000,000 offset, large profit first. siitax main 3642.66, head 3642.66, law 3644.08.
+20010,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00499544958058078249650917,0,0,6000,2,0,0
+# 20011. Default. Exact half-cent tie, no offsets. siitax main 3642.66, head 3885.25, law 3886.00.
+20011,2023,21,1,35,2,7,8,103649.50500000000000000000000000,.10,.10,.10,.10,.10,0,0,0,0,0,6000,2,0,0
+# 20012. Default. Exact half-cent tie, $1,000,000 offset, small profit first. siitax main 3642.66, head 3885.25, law 3886.00.
+20012,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,0.00500000000000000000000000,1000000,0,0,6000,2,0,0
+# 20013. Default. Exact half-cent tie, $1,000,000 offset, large profit first. siitax main 3642.66, head 3885.25, law 3886.00.
+20013,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-1000000,1000000,0.00500000000000000000000000,0,0,6000,2,0,0
+# 20014. Default. Exact half-cent tie, $80,000,000 offset, small profit first. siitax main 3642.66, head 3885.25, law 3886.00.
+20014,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,0.00500000000000000000000000,80000000,0,0,6000,2,0,0
+# 20015. Default. Exact half-cent tie, $80,000,000 offset, large profit first. siitax main 3642.66, head 3885.25, law 3886.00.
+20015,2023,21,1,35,2,7,8,103649.50,.10,.10,.10,.10,.10,-80000000,80000000,0.00500000000000000000000000,0,0,6000,2,0,0

@@ -9,8 +9,37 @@
       return
       end
 
+c TC-40 line 17 (2009 line 16), single/separate, joint, head.
+c A dependent uses the single threshold.
+      double precision function utphase(law,mst)
+      implicit double precision (A-H,O-Z)
+      real phase(3,2008:2025)
+      data phase/
+     8 12000,24000,18000,
+     9 12511,25022,18767,
+     & 12535,25070,18802,
+     1 12720,25440,19080,
+     2 13029,26058,19543,
+     3 13363,26726,20045,
+     4 13590,27180,20385,
+     5 13805,27610,20707,
+     6 13867,27734,20801,
+     7 13978,27956,20968,
+     8 14256,28512,21384,
+     9 14601,29202,21902,
+     & 14879,29758,22318,
+     1 15095,30190,22643,
+     2 15548,31096,23322,
+     3 16742,33484,25114,
+     4 17652,35304,26478,
+     5 18213,36426,27320/
+      utphase=filing(mst,phase(1,law),phase(2,law),
+     &               phase(3,law),phase(1,law))
+      return
+      end
+
       subroutine uttax77(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
@@ -24,7 +53,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
       dimension tab01(2,6),tabm01(2,6)                                          
-      dimension tab06(2,6),tabm06(2,6),aif08(2008:last)                         
+      dimension tab06(2,6),tabm06(2,6)
       dimension pnsion(1977:2007,2),percen(1977:2007),                          
      & xmp(2018:last),rate(2018:last)                                           
       dimension msi(7),ylow(3,2008:last)
@@ -35,10 +64,6 @@ c "social security credit worksheet" single/30000
       data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
      & 2046d0,las*2111d0/                                    
       data rate/4*.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/1.0d0,1.0426d0,1.0446d0,1.06d0,1.0857d0,1.114d0,               
-     4  1.1325d0,1.1504d0,1.1556111d0,1.164833d0,1.188d0,1.21675d0,             
-     &  1.2399d0,1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
       data aif92/                                                               
      &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,            
      &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,            
@@ -295,29 +320,43 @@ c xl18 income subject to phaseout
 c xl19 phaseout amount
 c credtx taxpayer tax credit                                          
          credtx=0.d0 
+         xl14=0d0
          if(c(26).gt.0.d0) then                                            
             xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
-               d50=d(50)
-               c24=c(24)
-               call nlaw(d,law)
-               xl14=c24-c(24)
-               d(50)=d50
-               call nlaw(d,law)
-            endif  
+            if(law.le.2017) then
+c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only
+c income tax deducted on Schedule A, never sales tax.
+               if(d(101).ge.2018) then
+c With option 79, federal lines 5d and 5e include property
+c taxes. Keep those taxes even when the SALT limit binds.
+                  realty=d(51)
+                  personal=d(54)
+                  if(int(extnd(49)).eq.51) realty=0d0
+                  if(int(extnd(49)).eq.54) personal=0d0
+                  if(c(208).eq.0d0.and.int(extnd(49)).ne.50
+     &               .and.c(217).eq.realty+d(50)+personal)
+     &               xl14=max(0d0,c(215)-realty-personal)
+               elseif(c(208).eq.0d0.and.c(215).eq.c(217)) then
+                  xl14=c(217)
+c Worksheet lines 3-8 prorate the overall reduction c(34) over
+c the deductions subject to the limit c(35).
+                  if(c(35).gt.0d0) xl14=xl14*(1d0-c(34)/c(35))
+               endif
+            else
+c TC-40 line 14 excludes sales tax from Schedule A.
+c Utah Code 59-10-1018 limits the subtraction to $10,000 ($5,000 MFS).
+               savehy=hy
+               if(d(50).gt.saletx(d,law).and.int(extnd(49)).ne.50)
+     &            xl14=min(10000d0/sep,d(50))
+               hy=savehy
+            endif
             xl15=xl13-xl14
          else 
             xl13=c(3)+exemp
             xl15=xl13
          endif                                                                  
          xl16 = max(0d0,.06*xl15)
-         if(mst.eq.4.or.mst.eq.7) then                                          
-            xl17 = 18000.*aif08(law)                                             
-         else                                                                   
-            xl17 = 12000.*aif08(law)*d(7)                                     
-         endif             
+         xl17=utphase(law,mst)
          xl18=max(0d0,agi-xl17)                    
          xl19 = .013d0*xl18
          credtx=max(0d0,xl16-xl19)
@@ -383,7 +422,7 @@ c Child Tax Credit
       return                                                                    
       end                                                                       
       subroutine uttax21(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
@@ -394,7 +433,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
-      dimension aif08(2021:last),xmp(2021:last),rate(2021:last)                                           
+      dimension xmp(2021:last),rate(2021:last)
       dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
@@ -403,9 +442,6 @@ c "social security credit worksheet" single/30000
       data xmp/
      1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
       data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/
-     1 1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
 
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -454,23 +490,28 @@ c xl19 phaseout amount
 c gcred taxpayer tax credit                                          
       if(c(26).gt.0.d0) then                                            
          xl13=c(24)+exemp                                            
-         d50=d(50)
-         c24=c(24)
-         call nlaw(d,law)
-         xl14=c24-c(24)
-         d(50)=d50
-         call nlaw(d,law)
+c TC-40 line 14 excludes sales tax. For 2025 subtract property
+c taxes (Schedule A lines 5b and 5c) from the capped line 5e.
+         savehy=hy
+         xl14=0d0
+         if(d(50).gt.saletx(d,law).and.int(extnd(49)).ne.50) then
+            if(law.lt.2025) then
+               xl14=min(10000d0/sep,d(50))
+            else
+               xl14=c(215)
+               if(int(extnd(49)).ne.51) xl14=xl14-d(51)
+               if(int(extnd(49)).ne.54) xl14=xl14-d(54)
+               xl14=max(0d0,xl14)
+            endif
+         endif
+         hy=savehy
          xl15=xl13-xl14
       else 
          xl13=c(3)+exemp
          xl15=xl13
       endif                                                                  
       xl16 = max(0d0,.06*xl15)
-      if(mst.eq.4.or.mst.eq.7) then                                          
-         xl17 = 18000.*aif08(law)                                             
-      else                                                                   
-         xl17 = 12000.*aif08(law)*d(7)                                     
-      endif             
+      xl17=utphase(law,mst)
       xl18=max(0d0,agi-xl17)                    
       xl19 = .013d0*xl18
       gcred=max(0d0,xl16-xl19)

@@ -99,20 +99,20 @@ c dependents without an age in the old depx minus over-18 count.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(agevars) then
-         ndep18=int(d(8))-count(d(243:252).gt.18d0)
+         ndep18=int(d(8))-count(d(243:252).ge.19d0)
       else
          ndep18=int(d(8)-d(209))
       endif
       end
 
       double precision function depage5(d)
-c Preserve d(210)'s inclusive cutoff and raw aggregate input.
+c Preserve d(210)'s under-6 cutoff (including fractional ages) and raw input.
       implicit none
       double precision d(255)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(agevars) then
-         depage5=count(d(243:252).gt.0d0.and.d(243:252).le.5d0)
+         depage5=count(d(243:252).gt.0d0.and.d(243:252).lt.6d0)
       else
          depage5=d(210)
       endif
@@ -127,7 +127,7 @@ c 1988. Only the 2009 and later counts test relative age.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(agevars.and.d(101).ge.2009d0) then
-         ndepcare=count(d(243:252).gt.0d0.and.d(243:252).le.12d0)
+         ndepcare=count(d(243:252).gt.0d0.and.d(243:252).lt.13d0)
       else
          ndepcare=nfedcare(d)
       endif
@@ -143,9 +143,9 @@ c restriction. For counts alone both credits already agree.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(.not.agevars) return
-      c(233)=ndepcare(d)
+      c(248)=ndepcare(d)
       if(lawyr.eq.2009) then
-         c(234)=ndeplt(19,d)
-         c(235)=count(d(243:252).gt.0d0.and.d(243:252).le.18d0)
+         c(249)=ndeplt(19,d)
+         c(250)=c(249)
       endif
       end

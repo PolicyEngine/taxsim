@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ui,pui,sui,idtl,opt1,opt1v
+# 2009 federal Form 1040 line 19. Explicit zero sui puts the full balance with the primary.
+# 1. $14,000 less $2,400. KY 2012 tax $3,383.
+# 2-3. $11,600 of taxable UI gives the same tax with either pui.
+# 4. Reducing taxable UI to $9,600 reduces tax to $3,267.
+1,2009,18,2,40,40,52290,4000,14000,10000,0,2,79,3
+2,2012,18,2,40,40,52290,4000,11600,7600,0,2,0,0
+3,2012,18,2,40,40,52290,4000,11600,11600,0,2,0,0
+4,2012,18,2,40,40,52290,4000,9600,9600,0,2,0,0

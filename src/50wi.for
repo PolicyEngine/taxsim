@@ -37,7 +37,8 @@ c child care needs a look at for 2024
          statax=taxf
          cf=c
          sf=statev
-         if(law.ge.2025.and.(d(205).ge.67.or.d(206).ge.67)) then 
+         if(law.ge.2025.and.(d(205).ge.67.or.
+     &      (int(d(2)).eq.2.and.d(206).ge.67))) then 
             spec67=.true.
             call witax23(d,c,taxt,law,spec67)
             statax=taxt
@@ -60,6 +61,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -104,7 +106,7 @@ c startofphaseout,maxstd,phaseoutrate
 c msts for s,j,sep. msta for s,j,sep,h
       dimension msts(7),msta(7)
       data msts/1,2,3,1,1,3,1/
-      data msta/1,2,3,4,1,1,1/
+      data msta/1,2,3,4,1,3,1/
 
 c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
@@ -125,7 +127,7 @@ c s is for separate, & for sngl, j for joint
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
      j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
-     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d9,
+     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
      4   14320d0,3.50d0,     0d0,  28640d0,4.40d0,  128.88d0,
      &  315310d0,5.30d0,386.64d0,     1d20,7.65d0, 7796.43d0,
@@ -151,24 +153,29 @@ c recode before computing Wisconsin subtractions.
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
 
+c Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae) and (6)(b)54m):
+c age 65+ income-restricted $5,000 subtraction (FAGI < $15k, or
+c < $30k combined for married; MFS tests filer's single record);
+c age 67+ $24,000 credits-restricted election from 2025.
       retinc=d(20)+d(72)
-      numold=0
-      if(d(205).ge.67) then 
-         numold=1
+      num65=0
+      num67=0
+      if(d(205).ge.65) num65=1
+      if(d(205).ge.67) num67=1
+      if(int(d(2)).eq.2) then
+         if(d(206).ge.65) num65=num65+1
+         if(d(206).ge.67) num67=num67+1
       endif
-      if(d(206).ge.67) then 
-         numold=numold+1
+      numold=num65
+      if(law.ge.2025.and.spec67) numold=num67
+      agimax=15000d0
+      if(int(d(2)).eq.2.or.sep.eq.2) agimax=30000d0
+      retded=0d0
+      if(law.ge.2025.and.spec67.and.num67.gt.0) then
+         retded=min(24000d0*num67,retinc)
       endif
-      if(numold.gt.0) then
-         if(law.ge.2025.and.spec67) then 
-            retded=min(24000d0*numold,retinc)
-         elseif(fagi.lt.15000*numold) then
-            retded=min(5000d0*numold,retinc)
-         else
-            retded=0
-         endif
-      else
-         retded=0
+      if(num65.gt.0.and.fagi.lt.agimax) then
+         retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
       if(int(d(2)).eq.2) then 
@@ -218,7 +225,6 @@ c Taxable Income
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
-      if(d(2).eq.6.and.d(8).gt.0) m=3
       excess=max(0d0,agi-stda(1,m,law))
       if(m.eq.4.and.agi.lt.stdha(law)) then
          por=stdpoa(4)
@@ -239,13 +245,7 @@ c Sliding Scale Standard Deduction
 
 C Tax Calculation
       m=msts(int(d(2)))
-      if(m.eq.3.and.d(8).gt.0.and.law.eq.2023) then
-c Use the rates directly. The second subtraction in the legacy
-c separate table has exponent 9 ($9,210 x 0.009 is $82.89).
-         call look(tab(1:2,:,m,law),taxinc,4,n,tax,1d0,0d0,rt,d)
-      else
-         call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
-      endif
+      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
 
       taxbc=tax
 
@@ -263,11 +263,11 @@ c Itemized Deduction Tax Credit
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
-      ptax=min(1460d0,d(51)+.20*d(160))
-      pcred=.12*min(300d0/sep,ptax)
-      ptax=d(51)+.20*d(160)
-      pcred=min(300d0,.12*d(51))
-      rcred=max(0d0,min(300d0-pcred,.12*.20*d(160)))
+c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
+      schoolmax=300d0/sep
+      ptax=d51+.20*d(160)
+      pcred=min(schoolmax,.12d0*d51)
+      rcred=max(0d0,min(schoolmax-pcred,.024d0*d(160)))
       
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
@@ -301,7 +301,8 @@ c Total Non-refundable credits
       crednon=crednon+wfcrd
 
 c Earned Income Tax Credit
-      numkids=int(d(8)-d(209))
+c Form 1 uses the federal EIC qualifying-child count.
+      numkids=int(d(225))
 c A separate return cannot establish the federal living-apart
 c exception with the available inputs. sep comes from d(3).
       if(numkids.le.0.or.sep.eq.2) then
@@ -321,7 +322,8 @@ c Homestead Credit
      & (is62.or.(c(37).gt.0d0))
       if(iselig) then
          propmax=1460 
-         ptax=min(propmax,d(51)+.2*d(160))
+c Schedule H line 13 uses net tax on the homestead.
+         ptax=min(propmax,d51+.2*d(160))
          pos=(aif/aif22(2025))*8060
          pos=8060
          tablea=.08785*max(0d0,(hy-500*d(8)-pos))

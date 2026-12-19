@@ -3,6 +3,8 @@
       parameter(last=2022,las=1)
       logical in
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -263,7 +265,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
         endif                                                                   
         xitded = xitded-reduce                                                  
       endif                                                                     
-      if(ided.eq.-2) xitded=0                                                   
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0
       deduc = max(stded,xitded)                                                 
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
@@ -1174,7 +1176,7 @@ c general cases
          chcr=max(0d0,.1d0*c(53))
 c Act 787 of 2011 sections 33 and 36 update section 21 in 2011.
       elseif(in(law,2009,2010)) then
-         chcr=.2d0*c(231)
+         chcr=.2d0*c(246)
       elseif(law.ge.1998) then
          chcr=max(0d0,.2d0*c(53))
       endif

@@ -62,6 +62,19 @@ c ignores the probe when option 49 removes them.
       if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
      &   nfedctc(data).ge.3)
      &   comnew(207) = -actcpayrate(data,lawyr,comnew)
+c For law79, preserve the magnitudes behind totals already made
+c by taxsim. Option 49 can hide a component but keep its total.
+c Omit the components if the total itself is removed instead.
+      if (in(lawyr,1977,1986)) then
+         if (i.ne.11) comnew(166)=abs(data(85))+abs(data(86))
+         if (i.ne.17) comnew(166)=comnew(166)
+     &      +abs(data(17)-data(216))+abs(data(216))
+c Option 89 folds state and rent into other property income.
+         if (extnd(89).gt.0.d0.and.i.ne.79) then
+            comnew(166)=comnew(166)+abs(data(211))+abs(data(212))
+     &         +abs(data(79)-data(211)-data(212))
+         endif
+      endif
       if(i.gt.0) then                                                           
         datai = data(i)                                                         
         data(i) = 0.                                                            

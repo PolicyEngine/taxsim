@@ -192,8 +192,16 @@ def validate_report(out, tid, year, state):
                 number(value)
             except ValueError:
                 raise ValueError(f"Invalid verbose rate: {name} {value}") from None
-    if (next(tail, "") not in ("Only Regular Tax Relevant", "Only AMT Rate Relevant")
-            or not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", next(tail, ""))
+    if next(tail, "") not in ("Only Regular Tax Relevant", "Only AMT Rate Relevant"):
+        raise ValueError("Incomplete verbose final rates")
+    # 1977-86 wage reports print a measured total and, when it differs
+    # from the internal formula total, the gap on the line above it.
+    total = next(tail, "")
+    if 1977 <= year <= 1986 and total.startswith("Not in the parts above:"):
+        if not re.fullmatch(r"Not in the parts above: -?[0-9]+\.[0-9]{2}", total):
+            raise ValueError(f"Invalid verbose rate: {total}")
+        total = next(tail, "")
+    if (not re.fullmatch(r"Total Marginal Rate: -?[0-9]+\.[0-9]{2}", total)
             or not re.fullmatch(r"FICA \(selected mtr\): -?[0-9]+\.[0-9]{2}", next(tail, ""))):
         raise ValueError("Incomplete verbose final rates")
 
@@ -1509,6 +1517,263 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_maximum_tax(exe):
+    # law79, 1977-78 Forms 4726 and 4625. Keep the form amounts
+    # independent of the snapshots refreshed by --update.
+    header = "taxsimid,year,state,mstat,page,sage,pwages,mortgage,ltcg,proptax,ui,idtl\n"
+    cases = []
+
+    def add(year, status, wages, mortgage, before, *, gain=0, prop=0, ui=0, minimum=0):
+        spouse = 40 if status == 2 else 0
+        row = (f"{len(cases) + 1},{year},0,{status},40,{spouse},{wages},"
+               f"{mortgage},{gain},{prop},{ui},2\n")
+        # Schedule TC general credit is capped at $180 on these returns.
+        total = before - (180 if year <= 1978 else 0) + minimum
+        cases.append((row, (mortgage + prop, round(before, 2), round(total, 2))))
+
+    # Lines 1-3 give 100%. Line 4 deducts only items above the zero
+    # bracket, plus $750 per exemption. With line 6 zero, lines 4,
+    # 5 and 7 agree and lines 11-13 give no additional tax.
+    for year in (1977, 1978):
+        # Large enough to itemize even without the maximum tax.
+        for wages, mortgage in ((100000, 30000), (500000, 150000)):
+            single = wages - (mortgage - 2200) - 750
+            joint = wages - (mortgage - 3200) - 1500
+            # Lines 8-10 and 14-15.
+            add(year, 1, wages, mortgage, 13290 + (single - 40200) / 2)
+            add(year, 2, wages, mortgage, 18060 + (joint - 55200) / 2)
+
+    # Non-itemizers. Schedule Y below the cutoff, then line 4 = $99,250.
+    add(1977, 2, 50000, 0, 14060 + (48500 - 47200) / 2)
+    add(1978, 1, 100000, 0, 13290 + (99250 - 40200) / 2)
+    # Unemployment is neither taxable nor a preference in 1977.
+    add(1977, 1, 100000, 30000, 28915, ui=3000)
+
+    # No itemization. Even below the $10,000 minimum-tax floor, line 7
+    # is .95 * 99,250 - 5,000 = 89,287.50. Schedule X gives lines
+    # 11 and 12. Lines 23-27 replace tax on the gain with $2,500.
+    line15 = 13290 + (89287.50 - 40200) / 2 + 51054.50 - 44209.50
+    add(1977, 1, 95000, 0, line15 - (51054.50 - 47604.50) + 2500, gain=10000)
+
+    # 1977 lines 1-7 give 120/160 * 150,000 - 40,000 = 72,500.
+    # Lines 18-22 give T(150k) - T(135k), line 23 is T(110k).
+    line15 = 13290 + (72500 - 40200) / 2 + 86550 - 32988
+    line27 = (86550 - 76050) + line15 - (86550 - 58550) + 12500
+    # Form 4625 lines 8-10 use half of tax AFTER the credit.
+    add(1977, 1, 120000, 11450, line27, gain=80000,
+        minimum=.15 * (40000 - (line27 - 180) / 2))
+
+    # Both Schedule X amounts are in the 70% bracket. Keep full
+    # precision through line 13. Lines 16-27 save (70%-50%) of $25k.
+    for gain in (50000, 125000):
+        agi = 500000 + gain / 2
+        line4 = agi - (30000 - 2200) - 750
+        line7 = line4 * 500000 / agi - gain / 2
+        line15 = 13290 + (line7 - 40200) / 2 + .70 * (line4 - line7)
+        add(1977, 1, 500000, 30000, line15 - 5000, gain=gain)
+
+    # 1978 post-October gain. The $45,000 deduction stays on 4625
+    # but leaves 4726 line 6. Line 7 = .8 * 140,000 = 112,000.
+    # Lines 18, 20 are $110k, $130k. Apply line 24's special rule.
+    line15 = 13290 + (112000 - 40200) / 2 + 79550 - 59950
+    line24 = 59950 - (112000 - 110000) / 2
+    line28 = (79550 - 72550) + line15 - (79550 - line24) + 12500
+    add(1978, 1, 120000, 11450, line28, gain=75000,
+        minimum=.15 * (45000 - (line28 - 180) / 2))
+
+    # Form 4625 line 1(a). $130k - .6 * $200k offsets $10k on 4726.
+    # At $80k - .6 * $100k, only the minimum tax applies.
+    add(1978, 1, 200000, 130000, 13290 + (61450 - 40200) / 2 + 32310 - 25925)
+    add(1978, 1, 100000, 80000, 4510 + .36 * 1250, minimum=.15 * (20000 - 10000))
+
+    # 1979 Form 4726 line 8 includes $122k - .6 * ($200k - $10k).
+    # Lines 6 and 9 are $69,300 and $61,300, both in the 63% bracket.
+    add(1979, 1, 200000, 122000, 13392 + (61300 - 41500) / 2 + .63 * 8000, prop=10000)
+    # Form 6251 lines 3-7. $54k + ($395k - .6 * $450k) - $20k = $159k.
+    # Schedule X on $56,300. The 25% AMT bracket ends after 1981.
+    for year, regular, tentative in (
+        (1979, 20982 + .63 * 1000, 4000 + 8000 + .25 * 79000),
+        (1982, 12068 + .50 * 14800, 4000 + .20 * 119000),
+    ):
+        add(year, 1, 500000, 395000, regular, prop=50000, minimum=tentative - regular)
+
+    batch = header + "".join(row for row, _ in cases)
+    result = by_taxsimid(run_csv(exe, batch))
+    for i, (row, expected) in enumerate(cases, 1):
+        actual = tuple(num(result.get(str(i), {}), k) for k in ("v17", "v28", "fiitax"))
+        if actual != expected:
+            raise ValueError(f"Expected itemized deductions, tax before credits and final tax {expected}, "
+                             f"got {actual} for:\n{header}{row}")
+
+
+def check_maximum_tax_limits(exe):
+    header = ("taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,"
+              "dividends,ltcg,mortgage,childcare,gssi,idtl,opt1,opt1v\n")
+    cases = []
+
+    def add(year, wages, tax, *, status=1, age=40, deps=0, interest=0, dividends=0,
+            gain=0, mortgage=0, care=0, ss=0, exact=False, **checks):
+        spouse = age if status == 2 else 0
+        options = "88,1" if exact else "0,0"
+        row = (f"{len(cases)+1},{year},0,{status},{age},{spouse},{deps},{4 if care else 0},"
+               f"{wages},{interest},{dividends},{gain},{mortgage},{care},{ss},2,{options}\n")
+        cases.append((row, dict(fiitax=tax, **checks)))
+
+    # Form 4625 line 17. Apply the elderly and care credits to tax
+    # after the general credit. $187.50 - $79 and $300 - $74 cover
+    # even the minimum tax before the tax-benefit adjustment.
+    add(1978, 4000, 0, age=70, gain=15000, mortgage=7475, v28=149)
+    for year in (1977, 1978):
+        add(year, 35000, 0, status=3, deps=1, care=1500, mortgage=32475, v28=144)
+        # Schedule Z less $210 general credit uses $90 or $86 of
+        # Form 2441 line 10. Reg. 1.58-9(c)(5)(ii) reduces the
+        # line 17 credit by the tax saved on lines 8-10.
+        # .15 * (17500 - 10000) - 210, then .15 * 7525 - 314.
+        add(year, 60000, 915, status=3, deps=5, care=1500, mortgage=53500,
+            v28=300, frate=9)
+        add(year, 60000, 814.75, status=3, deps=5, care=2000, mortgage=53525,
+            v28=296, frate=7)
+        # $70 schedule tax uses all $70 of general credit. Restoring
+        # deductions frees another $110 of general credit, covering
+        # $500 + $40/.16. Its reduction cannot reduce line 17(c).
+        add(year, 60000, .15 * (22000 - 750 - 10000) - 300,
+            status=3, deps=1, care=1500, mortgage=58000, v28=70)
+
+        # Schedule Y and Reg. 1.42A-1(b)(2). Only $35 per exemption.
+        # Form 4625 line 10 adds .15 * (15000 - 5000).
+        add(year, 100000, 8155 - 35 + 1500, status=6, mortgage=75000,
+            v28=8155, v21=35, frate=41)
+        # Schedules Y and X, above the zero bracket. Only the single
+        # filer's credit grows by 2% (Reg. 1.42A-1(a)(2)).
+        add(year, 8000, 1053 - 35, status=6, ss=10000, v21=35, frate=22)
+        add(year, 8000, 910.50 - 101, ss=10000, v21=101, frate=19)
+
+        # Form 4625 line 1, section 58(h). Even the full $10k gain
+        # is below $9k exemptions plus the $1,600 zero bracket.
+        # With $20k, $420 general credit covers the first $2,000
+        # plus $110/.19. Only the rest benefits from the deduction.
+        for gain, tax in ((10000, 0), (20000, 273.16)):
+            add(year, 0, tax, status=6, deps=11, gain=gain, ss=10000,
+                frate=15 if gain == 20000 else 0)
+
+    # 1978 Form 4726 line 3. Move one cent each way around 81.195%
+    # and just above 84.305% (after the $100 dividend exclusion).
+    # Lines 15 and 28 use .50 on line 7 above $40,200, .70 on
+    # the rest, and save (.70*.40-.25) times the gain.
+    for delta, first, second in (
+        (-.01, 120450.44, 101183.99),
+        (0,    120450.45, 101184.00),
+        (.01,  120455.24, 101188.12),
+    ):
+        add(1978, 194868, first, interest=29394+delta, gain=39345, frate=53.76, exact=True)
+        add(1978, 174105, second, dividends=16953+delta, gain=38900, frate=53.14, exact=True)
+        # Default mode keeps the actual share on both wage passes.
+        for wages, agi, gain, income in (
+            (194868, 240000+delta, 39345, dict(interest=29394+delta)),
+            (174105, 206518+delta, 38900, dict(dividends=16953+delta)),
+        ):
+            personal = (agi - 750) * wages / agi
+            tax = 13290 + .5 * (personal - 40200) + .7 * (agi - 750 - personal)
+            add(1978, wages, round(tax - .03 * gain - 180, 2), gain=gain, frate=50.01, **income)
+
+    # 1979-81 Form 4726 line 5. Keep AGI at $200k on both sides
+    # of 95.005%. Line 9 = $81,296.75 * rounded share - $3.25.
+    for year in (1979, 1980, 1981):
+        for wages, share in ((190009.99, .95), (190010, .9501),
+                             (190010.01, .9501), (190012, .9501)):
+            interest = round(200000 - wages + (200 if year == 1981 else 0), 2)
+            for exact, ratio in ((False, wages / 200000), (True, share)):
+                personal = 81296.75 * ratio - 3.25
+                schedule = 13392 + .63 * (81296.75 - personal)
+                tax = .5 * (personal - 41500) + schedule * (.9875 if year == 1981 else 1)
+                add(year, wages, round(tax, 2), interest=interest, mortgage=120003.25, exact=exact)
+
+    # Form 4726 lines 13-15. The 47.37% share gives $89,529.30
+    # on line 9. Keep both schedule taxes unrounded ($106,660.726).
+    add(1979, 90000, 106660.73, gain=250000, exact=True)
+    # At 9/19 instead of .4737, line 9 falls to $89,526.3158.
+    add(1979, 90000, 106661.26, gain=250000)
+
+    # 1981 Form 4726 lines 12-20 give a marginal rate of
+    # .5*1.6 + .9875*(.64 - .59*1.6).
+    add(1981, 361500, 52103.65, status=2, mortgage=242900, frate=49.98)
+    # Schedule Z times .9875 less 20% of $2,000 gives $21,898.745005.
+    # An inexact .2 for the care credit loses the last cent.
+    add(1981, 10000, 21898.75, status=3, deps=1, interest=52857.64, care=2000)
+
+    # 1981 Form 6251 lines 22-27. Tax on AMTI less the full gain
+    # is $0 or $700. The third return keeps the lower Part IV tax.
+    add(1981, 200000, 60000, gain=300000, mortgage=207000, v26=307000, v27=1585.75)
+    add(1981, 250000, 60700, gain=300000, mortgage=290000, v26=327000)
+    add(1981, 50000, 11000, gain=100000, mortgage=80000, v26=95000)
+
+    # Form 6251 lines 23-27, ERTA 102(b) as amended by PL 97-448
+    # sec. 101(aa). Line 25 is zero. Cap line 26 at 20% of AMTI.
+    # Each $100 adds $40 of AMTI until the gain ceiling binds.
+    for wages, mortgage, amti, rate in (
+        (0, 150000, 303000, 8),
+        (235000, 325000, 397000, 8),
+        (235100, 325000, 397040, 8),
+        (242500, 325000, 400000, 0),
+        (242600, 325000, 400040, 0),
+    ):
+        add(1981, wages, min(400000, amti) / 5, gain=400000,
+            mortgage=mortgage, v26=amti, frate=rate)
+    # Schedule Y and rate reduction worksheet, $332,666.20 * .9875.
+    add(1981, 500006, 328507.87, status=6, v28=328507.87)
+    # Schedule D lines 32-35, Schedule Y and ERTA 102(a). Reduce
+    # $682,872 and $1,972.50 by 1.25%, then add 20% of the gain.
+    add(1981, 1000000, 676336.10, status=6, interest=500, gain=10000)
+    add(1981, 0, 201947.84, status=6, interest=500, dividends=12000, gain=1000000)
+
+    batch = header + "".join(row for row, _ in cases)
+    result = by_taxsimid(run_csv(exe, batch))
+    for i, (row, expected) in enumerate(cases, 1):
+        actual = {k: num(result.get(str(i), {}), k) for k in expected}
+        if actual != expected:
+            raise ValueError(f"Expected {expected}, got {actual} for:\n{header}{row}")
+
+
+def check_wage_rate_reports(exe):
+    # In 1977-86 the primary wage total uses the same +$1 as line 7.
+    def check(year, wages, rate, *, total=None, gap=0, **fields):
+        data = dict(year=year, mstat=1, page=40, pwages=wages, idtl=5)
+        data.update(fields)
+        request = ",".join(data) + "\n" + ",".join(map(str, data.values())) + "\n"
+        checks = [
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Total Marginal Rate:", -1, rate if total is None else total),
+        ]
+        label = "Not in the parts above"
+        if gap:
+            checks.append((label, -1, gap))
+        report = check_report(exe, request, checks)
+        if not gap and label in report:
+            raise ValueError(f"Unexpected {label} for:\n{request}")
+
+    # General credit grows by 2% while elderly credit phases out (#241 adds rold).
+    check(1977, 8000, 26.5, page=70, mtr=11, gap=-2.0)
+    # The first cent offsets the loss. Only $0.99 earns the 20% credit.
+    check(1978, 3000.01, 12.2, mstat=2, sage=40, depx=1, age1=4,
+          psemp=-3000.02, swages=26000, childcare=1500, gap=-19.8)
+    # Switching to itemizing keeps the minimum tax at zero.
+    check(1978, 2000, 0, mstat=6, depx=5, ltcg=10506.25, gssi=10000, mortgage=3000)
+    # The 1.25% cut takes the 32% bracket to 31.60% (rgrate includes .9875 after #278).
+    check(1981, 30000, 31.6, mstat=2, sage=40, mtr=11)
+    # A split increase and a spouse-only increase match 31.60%.
+    for mtr in (11, 86):
+        check(1981, 15000, 31.6, mstat=2, sage=40, swages=15000, mtr=mtr)
+    # With neither spouse earning wages, mtr=11 splits the dollar evenly.
+    check(1981, 0, 31.6, mstat=2, sage=40, intrec=30400, mtr=11)
+    # Unemployment raises AGI by another $0.50 during the elderly phaseout (#241 adds rold).
+    check(1984, 12000, 38.25, page=70, ui=2000)
+    # Two-earner deduction and care credit give .90 * 28% - 20% (no gap after #228).
+    check(1986, 1000, 5.2, mstat=2, sage=40, depx=1, age1=4, swages=35000,
+          childcare=1500, mtr=85)
+    # 2024 single, age 70. No taxable income or gap line.
+    check(2024, 8000, 0, page=70)
+
+
 def check_eitc_duplicate_limits():
     # Ignore fixed-form comments, continuation markers and whitespace.
     # In each (1987:last,0:3,1:2) table, years vary fastest.
@@ -1963,6 +2228,8 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
+              check_maximum_tax, check_maximum_tax_limits,
+              check_wage_rate_reports,
               check_deduction_passes, check_deduction_limit,
               check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,opt1,opt1v,otherprop
+# Main / 0b364e8 / law. 1978 NY Tax Law 606(b).
+# At $25000, srate 13 / 999 / 13%. v40 0 / 40 / 0.
+1,1978,33,1,40,10000,30.01,15069.99,2,52,1,0
+# Whole dollars. v40 0 / 0 / 0.
+2,1978,33,1,40,10000,30,15070,2,52,1,0
+# Option 88 at cutoff. v40 0 / 35 / 0.
+3,1978,33,1,40,24199.98,400.01,500.01,2,88,1,0
+# Whole dollars. v40 0 / 0 / 0.
+4,1978,33,1,40,24200,400,500,2,88,1,0
+# Passive rent instead of dividends. v40 35 / 35 / 0.
+5,1978,33,1,40,24199.98,400.01,0,2,88,1,400.01

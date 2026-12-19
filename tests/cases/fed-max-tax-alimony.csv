@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,pwages,nonprop,mortgage,idtl
+# IRC 1348. Only wages count toward the 50% personal-service share in both years. Tax is $19,560 at 60%.
+1,1978,0,1,40,30000,30000,10000,2
+2,1977,0,1,40,30000,30000,10000,2

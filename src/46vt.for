@@ -673,7 +673,7 @@ c 2018+ non-refundable crd 5% of the first $20k of char contr
       contr = .05*min(20000.d0,c(23))
 
 c earned income credit
-      if(law.ge.2025.and.numlt(19,d).eq.0) then
+      if(law.ge.2025.and.d(225).eq.0) then
          earncr=c(59)
       else
          earncr=.38*c(59)

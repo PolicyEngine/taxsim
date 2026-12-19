@@ -1087,6 +1087,214 @@ def check_verbose(exe):
             raise ValueError(f"Expected gift inputs {expected}, got {lines}")
 
 
+def check_ca_deductions(results):
+    # 2019 Schedule CA Part II, lines 5a, 5e and 28-30. With no property
+    # tax the only item left is mortgage interest. Form 540 Schedule X
+    # and line 32 give $122 - 20 * $6 = $2 of exemption credit.
+    # 59331 takes $4,537 standard. $2,545.91 + .093 * (245463 - 57824)
+    # less $2 = $19,994.34. TAXSIM indexes brackets and smooths line 32.
+    # 1 loses min(.8 * 10000, .06 * (250000 - 200534)) = $2,967.96.
+    # $2,545.91 + .093 * (242967.96 - 57824) less $2 = $19,762.30.
+    checks = {
+        "59331": dict(v34=4537, v35=0, v36=245463),
+        "1": dict(v35=7032.04, v36=242967.96),
+        # Option 30 isolates property tax. MFS caps are $5k and $20k.
+        "2": dict(v17=15000, v35=18000),
+        "5": dict(v17=20000, v35=25000),
+        "3": dict(v35=5000),     # 2020, 80% of $25,000 is phased out.
+        "4": dict(v35=7737.28),  # 2021, $10,000 - .06 * (250000 - 212288).
+        # Form 540 lines 31-33. In 2020 $124 + $383 applies in full
+        # against $637 table tax ($637.22 continuous).
+        # In 2024 $610 exceeds .02*38920 - .01*21527 ($563 table).
+        # In 2010 add refundable care to .0125*7660 ($96 table).
+        "52019": dict(v38=0, v40=507, siitax=130.22),
+        "6": dict(v38=0, v40=563.13, siitax=0),
+        "7": dict(v38=525, v40=620.75, siitax=-525),
+        # X stays below $371,479 at both ends of a one-cent step.
+        "8": dict(v35=28523.06, v36=371478.94, v41=9.30, srate=9.86,
+                  siitax=30986.18),
+        "9": dict(v35=28523.06, v36=371478.95, v41=9.30, srate=9.86,
+                  siitax=30986.18),
+        "10": dict(v35=39383.14),
+        "11": dict(v35=12132.18),
+        "12": dict(v40=0, siitax=116957.94),
+        "13": dict(v35=52132.18),
+        "14": dict(v35=19531.16),
+        # 2021 survivor. The $1,058 exemptions cover Schedule Y tax
+        # before the care credit. Keep federal and state AGI fixed.
+        "64755": dict(v10=72239, v32=72239, v35=24929, v36=47310,
+                      staxbc=821.62, v38=0, v40=821.62, srebate=1100,
+                      siitax=-1100, srate=0),
+    }
+    check_ca_fields(results, checks, "deductions")
+
+
+def check_ca_schedule_p(results):
+    # The CSV comments give the form values. Use continuous regular
+    # tax here, including for care and total credits on partial claims.
+    def check(tax, credits=0, care=0, **fields):
+        return dict(siitax=tax, v40=credits, v38=care, **fields)
+
+    checks = {
+        "1": check(6621.06, 118, v35=18000, v36=102000),
+        "2": check(6359.29, 129, v35=18000, v36=102000),
+        "3": check(671.01, 467, samt=0),
+        "4": check(688.83, 485),
+        "5": check(128.47, 628, samt=0),
+        "6": check(87.50),
+        "7": check(87.85),
+        "14": check(15810.48, v35=149032.04),
+        # Regular tax less TMT is v40. Remove the exemptions for v38.
+        # In 2018, 6% of 57000 less 1.1461 * (.01*14920 + .02*35351
+        # + .02*45571) gives 1394.11. 2020 uses 55000 and 1.198.
+        "15": check(837.83, 556.28, 71.28, staxbc=1394.11),
+        # .04*61000 - .01*22173 - .02*52530
+        "16": check(494.27, 673.40, 45.40, staxbc=1167.67),
+        # .06*53000 - 1.491 * (.01*9817 + .02*23264 + .02*29988)
+        "17": check(962.08, 483.57, 66.57, staxbc=1445.65),
+        "18": check(575.40, 606.97, 99.97, staxbc=1182.37),
+        # On $6,000 the second bracket gives $120 less 1% of
+        # $3,650 x 1.048 (1988), $3,650 x 1.1014 (1989), or $4,908.
+        "19": check(29.75, 52),
+        "20": check(63, 16.80),
+        "21": check(42, 28.92),
+        "22": check(343.66, 72),
+        # Same brackets as 15 and 16, plus 6% of $5.5675 or 4% of
+        # $0.28375. Both get all $204 after the business exclusion.
+        "23": check(705.44, 689, 204, staxbc=1394.44, samt=0),
+        "24": check(335.68, 832, 204, staxbc=1167.68, samt=0),
+        # 1992 Schedule Z uses .02 * income - .01 * 9105.
+        "25": check(255, 0, samt=46.05),
+        "26": check(127.50, 81.45, samt=0),
+        "27": check(85, 143.95, 19.95, samt=0),
+        "28": check(37525.60),
+        "29": check(245),
+        "30": check(7892.06),
+        "31": check(67200),
+        "32": check(7744.05, 118),
+        "33": check(0, 578.27, samt=0),
+        "34": check(17847.13),
+        "35": check(17862.88),
+        "36": check(15670.48),
+        "37": check(4006.02, 326),
+        "38": check(5375.75, 79),
+        "39": check(7168.26, 99),
+        "56": check(13387.89, 236),
+        "57": check(10637.31, 306),
+        "58": check(27200),
+        "59": check(19950),
+        "60": check(30800),
+        "61": check(30975),
+        "62": check(105, 122, 20),
+        "63": check(29349, 51),
+        "64": check(30748, 52),
+        # Signed Schedule P income, dependent cap and surviving spouse.
+        "65": check(31595.34, samt=31595.34, srate=0, v36=0),
+        "66": check(6317.50, samt=6317.50, staxbc=0),
+        # Continuous HOH regular tax = .02 * 10000 - .01 * 9817.
+        "67": check(4200, staxbc=101.83, samt=4098.17),
+        "68": check(0, samt=0),
+        # 2025 X, Y and Z. The wage increment in 69-70 also reduces
+        # deductions by 6%, so the CSV prints 10.918% as 10.92%.
+        "69": check(30995.33, v35=28432.18, v41=10.30, srate=10.92),
+        "70": check(30995.33, v35=28432.18, v41=10.30, srate=10.92),
+        "71": check(66672.26, v41=10.30),
+        "72": check(49982.86, v41=10.30),
+        # Child exemption starts in 1998. The age rule expands
+        # in 2010. Earnings increase both AMTI and the cap in 76.
+        "73": check(2450, samt=2450),
+        "74": check(0, samt=0),
+        "75": check(2414.25, samt=2414.25),
+        "76": check(2250.50, samt=2250.50),
+        "77": check(0, samt=0),
+        # Wages count despite the loss. The federal single allowance
+        # applies to the dependent in 79 too.
+        "78": check(0, samt=0),
+        "79": check(0, v32=25000, staxbc=0, samt=0),
+        "80": check(0, samt=0, v32=12000),
+        "81": check(9889.51, 631, staxbc=6347.28, samt=4173.23),
+        "82": check(39168.52, 693.10, v34=11412, v41=9.30, srate=10.02),
+        "83": check(39178.54, 692.38, v34=11412, v41=9.30, srate=10.02),
+        "84": check(9634.96, 781, staxbc=10415.96),
+        "85": check(1417.50, samt=1417.50),
+        "86": check(283.50, samt=283.50),
+        "87": check(41038.90, 452.76, v35=27264.66, srate=10.58),
+        # Exact Schedule Y and exemption boundaries with income
+        # split across wages, interest and business profit.
+        "88": check(1656.92, 405, v36=59700, v41=8, srate=8),
+        "89": check(19684.26, 405, v32=261664, srate=10.02),
+        "90": check(31939.25, 658, v32=424581, srate=10.02),
+        "91": check(2687.74, 658, v36=96870, v41=8, srate=8),
+        "92": check(37945.18, 781, v32=504411, srate=10.02),
+        "93": check(3193.82, 781, v36=115084, v41=8, srate=8),
+        # Large offsetting amounts at the same 2021 boundaries.
+        "94": check(2687.74, 658, v32=106476, v36=96870, v41=8),
+        "95": check(31939.25, 658, v32=424581, srate=10.02),
+    }
+    # No AMT preference. The separate rent floor (#270) still
+    # prevents payment of the $60 refundable credit.
+    for row in range(8, 14):
+        checks[str(row)] = check(0, 60, staxbc=0, samt=0, srate=0)
+    for row in range(40, 48):
+        checks[str(row)] = check(13387.89, 236)
+        checks[str(row + 8)] = check(11337.31, 306)
+    check_ca_fields(results, checks, "Schedule P")
+
+
+def check_ca_business_loss(results):
+    checks = {}
+    for row, agi, tax in (
+        (1, 195000, 13107.50), (2, 191000, 12813.50),
+        (3, 191000, 8135.40), (4, 145000, 9488.50),
+        (5, 137000, 8907.50), (6, 145000, 9488.50),
+        (7, 137000, 8907.50),
+    ):
+        checks[str(row)] = dict(v32=agi, siitax=tax, samt=tax)
+    for row in (9, 10, 16, 17):
+        checks[str(row)] = dict(v32=191000, siitax=14339.77, samt=0)
+    for row in (11, 12, 13, 20, 21, 22, 23):
+        checks[str(row)] = dict(siitax=0, samt=0)
+    for row in (24, 25, 26, 27):
+        checks[str(row)] = dict(siitax=70000, srate=7)
+    checks["8"] = dict(v32=195000)
+    checks["18"] = dict(v32=190000)
+    checks["19"] = dict(v32=182000)
+    checks["28"] = dict(samt=62027.44)
+    checks["29"] = dict(samt=0)
+    checks["30"] = dict(v32=65000)
+    checks["31"] = dict(v32=90000)
+    check_ca_fields(results, checks, "business loss")
+
+
+def check_ca_worksheet(results):
+    checks = {}
+    for row, credit in ((1, 186), (3, 631), (5, 781), (7, 763), (9, 763)):
+        checks[str(row)] = dict(v40=credit, srate=10.02)
+        checks[str(row + 1)] = dict(v40=credit, srate=9.30)
+    # Only the exact calculation starts a new step at half a dollar.
+    for row, credit in ((11, 763), (15, 195)):
+        for offset in range(4):
+            checks[str(row + offset)] = dict(v40=credit - (18 if offset == 3 else 0))
+    check_ca_fields(results, checks, "exemption worksheet")
+
+
+def by_taxsimid(results):
+    """Key validated rows by taxsimid, as the California checks expect."""
+    return {str(integer(row["taxsimid"])): row for row in results.values()}
+
+
+def num(row, field):
+    return number(row[field])
+
+
+def check_ca_fields(results, checks, label):
+    for row, fields in checks.items():
+        for field, expected in fields.items():
+            actual = num(results[row], field)
+            if actual != expected:
+                sys.exit(f"California {label} row {row} {field}: expected {expected}, got {actual}")
+
+
 def check_ptc(exe, case):
     """Check PTC MAGI, credit and rates omitted from the CSV."""
     with open(case) as f:
@@ -1393,8 +1601,9 @@ def check_deduction_limit(exe):
         or lines[4] != lines[5]
         or lines[6] != lines[7]
         or lines[8] != lines[9]
-        # #266 corrects California's deduction order and moves srate to 9.54.
-        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 8.73)
+        # Schedule CA removes the whole state income tax and adds back only
+        # the federally disallowed SALT, so both take the standard deduction.
+        or any((number(output[i, 5]["frate"]), number(output[i, 5]["srate"])) != (35, 9.54)
                for i in (10, 11))
         or result.stderr.splitlines() != [
             warning + "1 taxsimid=5546. year=1992 state=37",
@@ -1581,6 +1790,14 @@ def check_cases(args):
                 pending[stderr_path] = result.stderr
             out = result.stdout
             new = validated(out, columns, keys)
+            if case.name == "ca-deduction-order.csv":
+                check_ca_deductions(by_taxsimid(new))
+            if case.name == "ca-schedule-p.csv":
+                check_ca_schedule_p(by_taxsimid(new))
+            if case.name == "ca-business-loss.csv":
+                check_ca_business_loss(by_taxsimid(new))
+            if case.name == "ca-survivor-worksheet.csv":
+                check_ca_worksheet(by_taxsimid(new))
             diff = list(differences(path, new))
             if diff:
                 changed.extend(diff)

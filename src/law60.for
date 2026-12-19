@@ -66,7 +66,7 @@ c   Taxable income
       if(mstat.eq.2) divexc = 2*divexc                                          
       if(lawyr.ge.1964) divexc = 2*divexc
 c Exclude the CLI offset once, before AGI and the credit limits.
-      divall = max(0.d0,div-.001d0-divexc)
+      divall = max(0.d0,div-merge(0.d0,.001d0,ispuf)-divexc)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               

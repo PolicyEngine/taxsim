@@ -1,6 +1,8 @@
       subroutine tntax(data,comnew,statax,law)                                  
 c No income tax 2021+
-      implicit double precision (A-H,O-Z)                                       
+      implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -18,11 +20,12 @@ c     Calculating Taxinc
 c ACIR 1981-82, table 31 note 30.2. Exempt income below $25.
 c Use actual dividend income. Scale the comparison by both
 c terms since negative interest can nearly cancel dividends.
-          agi=(data(12)-.001d0)+data(14)
+          divoff=merge(0d0,.001d0,ispuf)
+          agi=(data(12)-divoff)+data(14)
           taxinc=agi
           rt=.06d0
           statax=rt*taxinc
-          tol=64d0*epsilon(agi)*(abs(data(12)-.001d0)
+          tol=64d0*epsilon(agi)*(abs(data(12)-divoff)
      &                           +abs(data(14)))
           cutoff=25.d0*data(7)
           if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.

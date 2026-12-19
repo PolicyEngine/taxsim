@@ -3,7 +3,10 @@ c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -255,9 +258,16 @@ c Use the same double precision percentage for both exclusions.
 c ND-1 line 13 uses federal qualified dividends. Option 49 can
 c suppress dividends in c(4) even though d(176) was restored.
 c Option 79 may pair ND with a federal year that has already
-c removed the offset. Only undo it in income if carried through.
-           qdiv = min(c(4),max(0d0,d(176)-.001d0))
-           if(d(101).ge.1987.and.c(4).eq.d(12)) taxinc=taxinc-.001d0
+c removed the offset. Deflate in projected years and skip PUF.
+           lawst=int(d(101))+int(extnd(79))
+           lawf=lawst
+           if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+           flate=1d0
+           if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+           divoff=0d0
+           if(.not.ispuf) divoff=.001d0/flate
+           qdiv = min(c(4),max(0d0,d(176)-divoff))
+           if(d(101).ge.1987.and.c(4).eq.d(12)) taxinc=taxinc-divoff
            taxinc = taxinc - qrate*qdiv
         endif
         taxinc = max(0d0,taxinc)

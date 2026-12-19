@@ -218,8 +218,11 @@ c be strictly below the applicable limit, before rounding.
             call eicinvest(d,c,disqy,tol)
             if(disqy-3650d0.gt.tol) elig=0d0
             call dolsum(d,c,law,etol,atol)
+            fdiv=eicdiv()
+            if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
+     &         int(d(101)).eq.2002) fdiv=0d0
             if(cutoff(ieic)-earny.le.etol.or.
-     &         cutoff(ieic)-(modagi-eicdiv()).le.atol) elig=0d0
+     &         cutoff(ieic)-(modagi-fdiv).le.atol) elig=0d0
          endif
          eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
          earncr=elig*max(0d0,min(rtbs*earny,crm-eicpo))

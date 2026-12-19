@@ -749,13 +749,15 @@ c age eligibility
       return                                                                    
       end                                                                       
       double precision function eicdiv()
-c taxsim.for adds a mill to d(12) unless option 49 removes
+c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
 c that input from the federal calculation in nlaw.
       implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       eicdiv=.001d0
-      if(int(extnd(49)).eq.12) eicdiv=0d0
+      if(ispuf.or.int(extnd(49)).eq.12) eicdiv=0d0
       end
 
       double precision function eicprop(v)
@@ -782,15 +784,18 @@ c Mirror nlaw's option 49 mask. The state routines see restored d.
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) v(i49)=0d0
       id=int(abs(d(6)))
+      iyr=int(d(101))
+      fdiv=eicdiv()
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
       disqy=c(179)-eicdiv()
 c Count gross inputs only for positive terms in eiccr.
-      gross=abs(c(4)-eicdiv())+abs(v(14))
+      gross=abs(c(4)-fdiv)+abs(v(14))
       if(c(6).gt.0d0) gross=gross+abs(v(68))+abs(v(70))
      &                           +abs(v(18))
       if(id.eq.50) then
 c Wisconsin keeps its separate floors on the property items.
          prop=sum(max(0d0,v(73:79)))+max(0d0,v(19))
-         disqy=c(4)-eicdiv()+v(14)+max(0d0,c(6))+prop
+         disqy=c(4)-fdiv+v(14)+max(0d0,c(6))+prop
          gross=gross+prop
          if(v(79).gt.0d0) gross=gross-v(79)+eicprop(v)
       elseif(extnd(86).gt.0d0) then
@@ -844,7 +849,10 @@ c adds back 75% of uncapped negative Schedule C and E totals.
       gains=abs(v(68))+abs(v(70))
       if(law.eq.2021) gains=gains+abs(v(18))
       if(c(6).gt.c(5)) gains=abs(c(6))
-      gross=both+business+gains+abs(c(4)-eicdiv())+abs(v(14))
+      iyr=int(d(101))
+      fdiv=eicdiv()
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
+      gross=both+business+gains+abs(c(4)-fdiv)+abs(v(14))
      &     +abs(v(19))+abs(v(20))+sum(abs(v(22:24)))+abs(v(72))
      &     +abs(v(224))+abs(c(78))+abs(c(79))+abs(c(12))
      &     +abs(c(14))+abs(c(32))+abs(c(82))+abs(v(26))

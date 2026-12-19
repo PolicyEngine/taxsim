@@ -577,10 +577,10 @@ c for the Social Security benefits worksheet under section 86.
          xlin13 = .5 *                                                      
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
          xlin14 = min(xlin13, .5*ssa)
-         ssagi = min(.85*ssa, xlin14 + .85*xlin11)
-         agi = agi + ssagi            
-         ti = ti + ssagi                                                        
-         if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1           
+         ssagi = min(.85d0*ssa, xlin14 + .85d0*xlin11)
+         agi = agi + ssagi
+         ti = ti + ssagi
+         if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11) pssa=1
          if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
       endif        
       pssa1=0.                                                                  
@@ -958,6 +958,7 @@ c line14 from sch D worksheet
 c Form 6251 Part III, same separate 15% limits as tax01.
             if(lawyr.eq.2024) topbrk=291850d0
             if(lawyr.eq.2025) topbrk=300000d0
+            if(lawyr.ge.2026) topbrk=306850d0*xndx/xndxa(2026)
          elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 

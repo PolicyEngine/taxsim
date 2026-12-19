@@ -2517,7 +2517,8 @@ c Discard the .001 dividend added by taxsim before testing brackets.
      &      int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
      &      int(d(101)).ne.2002) divadj=.001d0
          fagi=anint((c(2)-divadj)*100d0)/100d0
-         cdcy=anint((hy-divadj)*100d0)/100d0
+         divhy=merge(0d0,.001d0,ispuf)
+         cdcy=anint((hy-divhy)*100d0)/100d0
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
 c The original 1984-86 table and the 2017+ phaseout use AGI.
          if(law.ge.2017.or.stepped) cdcy=fagi

@@ -1136,7 +1136,10 @@ c 1984-1985 Wisconsin EIC - 30% of federal EIC
 c Schedule EICW. Only AGI contains the dividend adjustment.
 c Apply both statutory limits before rounding in either mode.
       elseif(law.eq.1994) then
-         agi94=c(2)-eicdiv()
+         fdiv=eicdiv()
+         if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
+     &      int(d(101)).eq.2002) fdiv=0d0
+         agi94=c(2)-fdiv
          call dolsum(d,c,law,etol,atol)
          if(ieic.gt.0.and.sep.eq.1.and.d(105).eq.0d0.and.
      &      c(37)-23740d0.le.etol.and.agi94-23740d0.le.atol) then

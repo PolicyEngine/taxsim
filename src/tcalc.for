@@ -139,6 +139,9 @@ c Minnesota M1M allows current gifts above $500.
          current=in(lawst,2013,2017)
 c Minnesota M1SA allows a separate election from 2018.
          items=lawst.ge.2018
+      case(33)
+c New York IT-196 permits a separate election from 2018.
+         items=lawst.ge.2018
       case(34)
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)

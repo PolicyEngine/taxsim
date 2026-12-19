@@ -1704,6 +1704,60 @@ def check_deduction_limit(exe):
         raise ValueError(f"Unexpected deduction limit output:\n{result.stdout}{result.stderr}")
 
 
+def check_ny_itemized(exe):
+    # See cases/ny-itemized-worksheets.md for the worksheet calculations.
+    header = ("year,state,mstat,page,pwages,proptax,mortgage,otheritem,pensions,"
+              "gssi,idtl,opt1,opt1v,opt2,opt2v,mtr\n")
+
+    def check(request, **expected):
+        result, = run_csv(exe, header + request + "\n").values()
+        for key, value in expected.items():
+            if number(result[key]) != round(value, 2):
+                raise ValueError(f"NY {key}: expected {value:.2f}, got {result[key]} for {request}")
+        return result
+
+    # Before IT-196, omitting income tax federally must produce the same
+    # state deduction as the first pass, when no state tax has been paid.
+    for year in range(1985, 2018):
+        base = f"{year},33,1,40,500000,80000,40000,0,0,0,2,"
+        control = check(base + "91,1,0,0,0")
+        check(base + "49,50,0,0,0", v35=number(control["v35"]))
+    for prop in (60000, 70000, 75000, 79000, 80000, 85000, 90000):
+        deduction = (prop + 40000 - 11842.50) * .625
+        check(f"1992,33,1,40,500000,{prop},40000,0,0,0,2,49,50,0,0,0",
+              v35=deduction, siitax=.07875 * (500000 - deduction))
+
+    # With only tax and medical expenses, removing the surviving tax
+    # leaves all deductible medical expenses, even at the 80% cap.
+    for year in range(1991, 2018):
+        base = f"{year},33,1,70,475001,0,0,0,0,0,2,52,70000,"
+        control = check(base + "49,50,47")
+        check(base + "0,0,47", srate=number(control["srate"]))
+    for status, age, pension, ss, agi, start, stop in (
+        (6, 40, 0, 0, 475001, 47000, 54000),
+        (1, 70, 20000, 30000, 520501, 50000, 56000),
+    ):
+        for cost in range(start, stop + 1, 1000):
+            deduction = (cost - .075 * agi) * (.75 - .25 / 50000)
+            check(f"2017,33,{status},{age},475001,0,0,0,{pension},{ss},2,52,{cost},0,0,47",
+                  srate=-6.85 * max(0, deduction - 8000) / cost)
+
+    # IT-196 allows qualifying attendant care under either federal election.
+    for year in range(2018, 2026):
+        for care in (0, 150, 10000, 20000, 30000):
+            base = f"{year},33,1,40,90000,30000,0,{care},0,0,2,"
+            control = check(base + "0,0,30,1,0", v35=30000 + care)
+            check(base + "49,66,30,1,0", **{k: number(control[k]) for k in ("v35", "v36", "siitax")})
+
+    # Line 6 first includes IT-214 in 2022. Table A changed in 2025.
+    for year, credit in ((2021, 0), (2022, 103), (2023, 103), (2024, 103), (2025, 150)):
+        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=9075 - credit)
+    for cost in range(50, 301, 50):
+        tax = .04 * (17000 - (8975 - 150 + cost)) - 45 - 150
+        check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,49,66,30,1,0", siitax=tax)
+        check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,49,56,30,1,0", siitax=tax)
+
+
 def differences(path, new):
     old = list(rows(path.read_text())) if path.exists() else []
     for before, item in zip_longest(old, new.items()):
@@ -1818,7 +1872,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_deduction_passes, check_deduction_limit,
-              check_cash_gift_ceiling, check_actc_rates,
+              check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,

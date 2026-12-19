@@ -150,6 +150,161 @@ c From 2025 a positive excess qualifies for the entire table amount.
       end function it214
       end
 
+      subroutine nysalt(d,c,base,tax)
+      implicit double precision(a-h,o-z)
+      integer omit
+      double precision income
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+c IT-201-D takes expenses from Schedule A. Option 79 keeps the
+c federal year in d(101). Option 49 omits one federal input.
+      omit=int(extnd(49))
+      if(d(101).lt.1987) then
+c The 1977-86 total includes income and sales taxes separately.
+c Only one of the two may enter line 5.
+         income=d(50)
+         sales=d(52)
+         if(omit.eq.50) income=0d0
+         if(omit.eq.52) sales=0d0
+         base=c(30)-income-sales
+         tax=max(income,sales)
+      else if(d(101).lt.2018) then
+c Property taxes are separate from income or sales tax.
+         tax=c(215)
+         base=c(30)-tax
+      else
+c Line 5 excludes the property taxes in uncapped federal SALT.
+         prop=0d0
+         if(omit.ne.51) prop=prop+d(51)
+         if(omit.ne.54) prop=prop+d(54)
+         base=c(30)-c(215)+prop
+         tax=c(217)-prop
+      endif
+      return
+      end
+
+      subroutine nyitem(input,c,law,agi,fedagi,pcred,xitded)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255)
+      dimension d(255),c(255)
+      double precision nyagi,nyratio,nytol
+      logical exact
+c IT-196-I line 40 worksheet, single, joint, head, separate.
+      dimension threshold(4,2018:2025)
+      data threshold/
+     & 266700,320000,293350,160000, 273150,327750,300450,163850,
+     & 278300,334000,306150,167000, 282400,338850,310600,169400,
+     & 290850,349000,319950,174500, 313200,375850,344500,187900,
+     & 330200,396250,363250,198100, 340700,408850,374800,204400/
+
+      d=input
+      mst=int(d(2))
+      i49=int(extnd(49))
+c Keep federal option 49 exclusions on non-restored inputs.
+      if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
+     &   .and.i49.ne.101.and.i49.ne.51.and.i49.ne.54
+     &   .and.i49.ne.56.and.i49.ne.66) d(i49)=0d0
+      call nyagibasis(d,c,law,agi,fedagi,divoff,fagi,nyagi,fscale)
+      if(law.eq.2020) fscale=fscale+
+     &   abs(fedagi-c(2)-(d(82)-c(78)))
+      agiscale=fscale+abs(fedagi-agi)
+      nytol=64d0*epsilon(1d0)*agiscale
+c IT-196 line 19 starts with allowable Schedule A gifts. Even
+c with the 2020-21 cash election, total gifts cannot exceed AGI.
+      agix=max(0d0,fagi)
+      gifts=min(c(23),agix)
+
+c IT-196-I rounds Worksheets 2, 3 and 4 to four decimal places
+c on lines 3, 5 and 2 respectively.
+      exact=law.ge.2018.and.int(extnd(88)).eq.1
+      if(law.ge.2018) then
+         call nysalt(input,c,base,tax)
+c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
+c mortgage interest and other items even if omitted on Schedule A.
+         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
+     &      base=base+input(i49)
+c From 2022 IT-196 line 6 reduces real estate taxes by property
+c tax credits claimed. Rent alone cannot reduce other expenses.
+         if(law.ge.2022) base=base-min(max(0d0,input(51)),pcred)
+c IT-196 lines 2 and 26 use federal AGI before state exclusions.
+c In 2020 IT-201 line 19a includes excluded unemployment benefits.
+         edical=max(0d0,d(47)+d(48)+d(49)-.10d0*agix)
+c IT-196 lines 23-28 apply the 2% floor once. Before 1987
+c Schedule A includes gross expenses instead of c(97).
+         if(d(101).lt.1987.and.i49.ne.63) base=base-input(63)
+         stmisc=max(0d0,d(63)-.02d0*agix)
+         fedmed=c(20)
+         if(d(101).ge.1977) fedmed=c(230)
+         base=base-fedmed-c(97)+edical+stmisc
+         base=base-(c(23)-gifts)
+c Line 40 includes uncapped taxes. Medical, allowed investment
+c interest c(236), casualty and gambling losses are outside 80%.
+         m=int(filing(mst,1.,2.,3.,4.))
+         excess=max(0d0,fagi-threshold(m,law))
+         casu=max(0d0,d(61)-100d0-.10d0*max(0d0,c(2)-divoff))
+         subject=max(0d0,base+tax-edical-c(236)-casu-d(168))
+c IT-196 line 16a excludes elected cash from the line 40 limit.
+c Assume all cash qualifies. Noncash gifts count toward AGI first.
+         if(law.eq.2020.or.law.eq.2021)
+     &      subject=max(0d0,subject-max(0d0,gifts-c(22)))
+         disallow=min(.8d0*subject,.03d0*excess)
+c Worksheet 2 reduces the line 41(A) subtraction by the share
+c already disallowed on line 40.
+         share=0d0
+         if(subject.gt.0d0) then
+            scale=fscale+abs(tax)+abs(input(51))+abs(input(54))
+     &           +abs(input(56))+abs(c(23))+abs(d(53))+abs(input(66))
+     &           +stmisc
+            if(d(101).ge.1987.and.d(101).lt.1994)
+     &         scale=scale+abs(d(26))
+            if(d(101).lt.1987.or.d(101).eq.2009.or.d(101).eq.2010)
+     &         scale=scale+abs(d(55))
+            if(d(101).le.1978) scale=scale+abs(c(25))
+            share=disallow/subject
+            if(exact.and.disallow.lt..8d0*subject)
+     &         share=nyratio(excess,subject/.03d0,scale)
+         endif
+c A rounded share cannot leave more than the eligible expenses.
+         subtotal=min(base,max(0d0,base-disallow+share*tax))
+         start=filing(mst,100000.,200000.,150000.,100000.)
+         first=min(5d4,max(0d0,nyagi-start))
+         second=min(5d4,max(0d0,nyagi-475000d0))
+         adj=.25d0*(nyratio(first,5d4,agiscale)
+     &             +nyratio(second,5d4,agiscale))
+         xitded=subtotal*(1d0-adj)
+c Tax Law 615(g). Above $1 million only the specified share of
+c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
+         if(law.eq.2025) subtotal=gifts
+         if(nyagi-1d6.gt.nytol) xitded=min(subtotal,.50d0*gifts)
+         if(nyagi-1d7.gt.nytol) xitded=min(subtotal,.25d0*gifts)
+         return
+      endif
+
+c Pre-2018 Tax Law 615(f) & 615(g) high-income adjustments.
+      if(law.ge.2009.and.nyagi-1d6.gt.nytol) then
+         xitded=.50d0*gifts
+         if(law.ge.2010.and.law.lt.2030.and.nyagi-1d7.gt.nytol)
+     &      xitded=.25d0*gifts
+         if(c(26).eq.0d0) xitded=0d0
+         return
+      endif
+      if(agi.le.475000d0) then
+         start=filing(mst,100000.,200000.,150000.,100000.)
+         phase=max(0d0,min(1d0,(agi-start)/50000d0))
+         rate=.25d0*phase
+      else if(agi.le.525000d0) then
+         phase=(agi-475000d0)/50000d0
+         rate=.25d0+.25d0*phase
+      else
+         rate=.5d0
+      endif
+      xitded=max(0d0,xitded-xitded*rate)
+      return
+      end
+
       double precision function hhsepny(law,agi,ih,hhca)
       implicit double precision(a-h,o-z)
 c NY Tax Law 606(b), IT-201 Table 3. Each separate return gets
@@ -385,95 +540,6 @@ c numerator with the half point in dollars, then round ties up.
       nyratio=min(1d0,units/1d4)
       end
 
-c NY Tax Law 615(a),(c),(f),(g). IT-196 for residents, 2018+.
-c NY can itemize even when the federal return takes the standard
-c deduction. Use potential deductions c(30), not claimed c(24).
-      double precision function nyitemized(input,c,law,agi,recomp)
-      implicit double precision(a-h,o-z)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision input(255)
-      dimension d(255),c(255),threshold(4,2018:2025)
-      double precision nyagi,medical,nyratio,nytol
-c IT-196-I Table 1 in each year, single, joint, head, separate.
-      data threshold/
-     8 266700,320000,293350,160000,  273150,327750,300450,163850,
-     & 278300,334000,306150,167000,  282400,338850,310600,169400,
-     2 290850,349000,319950,174500,  313200,375850,344500,187900,
-     4 330200,396250,363250,198100,  340700,408850,374800,204400/
-
-      d=input
-      mst=int(d(2))
-      m=int(filing(mst,1.,2.,3.,4.))
-c Federal deductions omit the suppressed input. Keep the wage
-c components when combined wages have already reached AGI.
-      i49=int(extnd(49))
-      if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
-     &   .and.i49.ne.101) d(i49)=0d0
-      call nyagibasis(d,c,law,agi,recomp,
-     &                divoff,fagi,nyagi,fscale)
-      if(law.eq.2020) fscale=fscale+
-     &    abs(recomp-c(2)-(d(82)-c(78)))
-      agiscale=fscale+abs(recomp-agi)
-      nytol=64d0*epsilon(1d0)*agiscale
-      agix=max(0d0,fagi)
-      medical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
-      stmisc=max(0d0,d(63)-.02d0*agix)
-      total=c(30)-c(20)+medical+stmisc
-c Option 79 shifts only the state year. Before 2018 property
-c tax is already in c(30) separately from the income tax.
-      if(d(101).ge.2018) then
-         prop=d(51)+d(54)
-         tax5=max(0d0,c(217)-prop)
-         total=total-c(215)+c(217)
-      else if(d(101).ge.1987) then
-         tax5=c(217)
-         if(d(101).ge.2004.and.d(101).le.2013) tax5=c(215)
-         total=total-c(97)
-      else
-c Law60 and law79 include taxes and item 63 directly.
-         tax5=d(50)+d(52)
-         total=total-d(63)
-      endif
-c Protect the federal casualty amount already included in c(30).
-      casu=max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)-divoff))
-      subject=max(0d0,total-medical-casu-c(236))
-      excess=max(0d0,fagi-threshold(m,law))
-      disallow=min(.8d0*subject,.03d0*excess)
-c Line 41 worksheet 2, lines 1-8. Remove only the part of line 5
-c that survived line 40. The form rounds the ratio to four places.
-      ratio=0d0
-      if(subject.gt.0d0) then
-c Compare in AGI dollars at the 3% limit. Only deductions
-c subject to the limit can move the denominator.
-         scale=fscale+abs(tax5)+abs(d(51))+abs(d(54))+abs(d(56))
-     &        +abs(c(23))+abs(d(53))+abs(d(66))+stmisc
-         if(d(101).ge.1987.and.d(101).lt.1994)
-     &      scale=scale+abs(d(26))
-         if(d(101).lt.1987.or.d(101).eq.2009.or.d(101).eq.2010)
-     &      scale=scale+abs(d(55))
-         if(d(101).le.1978) scale=scale+abs(c(25))
-         ratio=disallow/subject
-         if(int(extnd(88)).eq.1.and.disallow.lt..8d0*subject)
-     &      ratio=nyratio(excess,subject/.03d0,scale)
-      endif
-      subtotal=max(0d0,total-disallow-tax5*(1d0-ratio))
-c Line 46 worksheets 3 and 4. The separate adjustment applies to
-c all of line 45, including investment interest.
-      start=filing(mst,100000.,200000.,150000.,100000.)
-      first=min(5d4,max(0d0,nyagi-start))
-      second=min(5d4,max(0d0,nyagi-475000d0))
-c Round each excess / $50,000 to four places before taking 25%.
-      adj=.25d0*(nyratio(first,5d4,agiscale)
-     &          +nyratio(second,5d4,agiscale))
-      nyitemized=subtotal*(1d0-adj)
-c Above $1 million only the charitable amount survives (worksheets
-c 5-6 through 2024, line 47 in 2025).
-      if(law.eq.2025) subtotal=c(23)
-      if(nyagi-1d6.gt.nytol) nyitemized=min(subtotal,.5d0*c(23))
-      if(nyagi-1d7.gt.nytol) nyitemized=min(subtotal,.25d0*c(23))
-      end
-
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
 
@@ -568,15 +634,11 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
      6      16,       0,     0,      0, 10.9,
      &    10*0/
 
-      dimension stda(4)
+      dimension stda(4),rthrs(4,2022:2025)
       data stda/8000,16050,11200,8000/
-      dimension dedsopa(4,2021:2025)
-      data dedsopa/
-     1 282400,338850,310600,169400,  290850,349000,319950,174500,
-     3 313200,375850,344500,187900,  330200,396250,363250,198100,
-     5 340700,408850,374800,204400/
-
-      double precision nyitemized
+      data rthrs/
+     & 290850,349000,319950,174500, 313200,375850,344500,187900,
+     & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
 c Household Credit
       dimension hhca(2,9,2)
@@ -620,8 +682,11 @@ c Standard Deduction
       stded=stda(m)
       if(d(105).gt.0) stded=stded+3100
 
-c Itemized Deductions 
-      xitded=nyitemized(d,c,law,agi,c(2))
+c Real Property Tax Credit IT-214 (computed in nytax via it214())
+      pcred=propcr
+
+c Itemized Deductions
+      call nyitem(d,c,law,agi,c(2),pcred,xitded)
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))
@@ -657,20 +722,36 @@ c joint column.
             rpen=0d0
          endif
          ragi=rc2-rpen
-         ragix=max(0d0,ragi)
-         redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*ragix))
-         rmisc=max(0d0,rdol(d(63))-rdol(.02d0*ragix))
-         rchar=rdol(c(23))
-         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0)
+         rc2x=max(0d0,rc2)
+         rgifts=min(c(23),rc2x)
+         call nysalt(d,c,rbase,rtax)
+         i49=int(extnd(49))
+         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
+     &      rbase=rbase+d(i49)
+         if(d(101).lt.1987.and.i49.ne.63) rbase=rbase-d(63)
+         redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*rc2x))
+         rmisc=max(0d0,rdol(d(63))-rdol(.02d0*rc2x))
+         rchar=rdol(rgifts)
+         if(abs(rgifts-(d(58)+d(59)+d(60))).lt.0.005d0)
      &      rchar=rdol(d(58))+rdol(d(59)+d(60))
-         sttax=min(10000.d0/sep,d(51)+d(50)+d(54))
-         dedsop=dedsopa(m,law)
-         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)-d(53)
-         rdedphs=0d0
-         if(rc2.gt.dedsop)
-     &      rdedphs=rdol(min(.8d0*rdol(c(24)),.03d0*(rc2-dedsop)))
-         rxit=max(0d0,redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
-     &        rdol(d(53))+rmisc+rdol(xrest)-rdedphs)
+         d51net=d(51)-min(max(0d0,d(51)),pcred)
+         fedmed=c(20)
+         if(d(101).ge.1977) fedmed=c(230)
+         xrest=rbase-fedmed-c(97)-c(23)-d(51)-d(54)-d(56)-d(53)
+         rxit=max(0d0,redic+rdol(d51net)+rdol(d(54))+rdol(d(56))+rchar+
+     &        rdol(d(53))+rmisc+rdol(xrest))
+         m40=int(filing(mst,1.,2.,3.,4.))
+         if(int(x(4)).eq.5) m40=2
+         rexcs=max(0d0,rc2x-rthrs(m40,law))
+         if(rexcs.gt.0d0) then
+            rcasu=max(0d0,rdol(d(61))-100d0-rdol(.10d0*rc2x))
+            rtaxr=rdol(rtax)
+            rsubj=rxit+rtaxr-redic-rdol(c(236))-rcasu-rdol(d(168))
+            rdis=rdol(min(.8d0*max(0d0,rsubj),.03d0*rexcs))
+            rshr=0d0
+            if(rsubj.gt.0d0) rshr=anint(1d4*rdis/rsubj)/1d4
+            rxit=min(rxit,max(0d0,rxit-rdis+rdol(rshr*rtaxr)))
+         endif
          radj=0d0
          if(ragi.gt.100000d0.and.ragi.le.475000d0) then
             rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)
@@ -728,9 +809,7 @@ c Status 66 retains its existing treatment.
       endif
       gcred=min(hcred,taxbc)      
 
-c Real Property Tax Credit IT-214
-      pcred=propcr
-
+c Real Property Tax Credit IT-214 set above before nyitem.
 c College Tuition Credit
       ctuit = d(143)+d(144)
       if(tuit.ge.5000.) then 

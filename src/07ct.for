@@ -31,7 +31,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
 
       namelist/ct07/law,agi,mst1,
      & spo,excpe,row,exemp,
-     & taxinc,regtax,regtax2,
+     & taxinc,regtax,
      & recap1,exc2,recap2,exc3,
      & recap3,exc4,recap4,recap,
      & credno,credref,ii,ptc,
@@ -82,8 +82,8 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
      7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
      6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
      4 20800d0, 32000d0,26000d0,  21300d0, 32500d0,26500d0,
-     4 22300d0, 33500d0,27500d0,  21800d0, 33000d0,27000d0,
-     3 25000d0, 40000d0,34500d0,  25500d0, 40500d0,34500d0,
+     4 21800d0, 33000d0,27000d0,  22300d0, 33500d0,27500d0,
+     3 25000d0, 40000d0,34000d0,  25500d0, 40500d0,34500d0,
      2 26000d0, 41000d0,35000d0,  26500d0, 41500d0,35500d0,
      1 31300d0, 50000d0,44000d0,  31800d0, 50500d0,44500d0,
      & 32300d0, 51000d0,45000d0,  32800d0, 51500d0,45500d0,
@@ -91,7 +91,7 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
      & 60500d0, 96500d0,74500d0,  61000d0, 97000d0,75000d0,
      & 61500d0, 97500d0,75500d0,  62000d0, 98000d0,76000d0,
      & 62500d0, 98500d0,76500d0,  63000d0, 99000d0,77000d0,
-     & 63500d0, 99500d0,78000d0,  64000d0,100000d0,78000d0,
+     & 63500d0, 99500d0,77500d0,  64000d0,100000d0,78000d0,
      & 64500d0,100500d0,78500d0,  3*1d20/
       data ptcb/
      1 .75d0,.70d0,.65d0,.60d0,.55d0,.50d0,.45d0,
@@ -121,7 +121,7 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
       mst4=mst4a(mst)
       mst5=mst5a(mst)
 
-c Strip TAXSIM's synthetic $0.001 dividend marker before threshold tests.
+c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
       mill=0d0
       ifedyr=int(d(101))
       if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
@@ -187,10 +187,24 @@ c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
 c transfers (d(41)) are not in federal AGI and are not an addition.
       agi=c(2)-ff-pended
 
+c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
+c stepped schedules so default-mode marginal rates remain continuous.
+      agim=agi-mill
+      ptcagi=anint(100d0*agim)/100d0
+      if(int(extnd(88)).eq.1) then
+         recagi=ptcagi
+      else
+         recagi=agim
+      endif
+
 c Personal Exemption Phaseout starts at twice max exemption
      
       spo=2d0*xmp(mst1)
-      excpe=agi-spo-.02
+      if(int(extnd(88)).eq.1) then
+         excpe=ptcagi-spo
+      else
+         excpe=agi-spo-.02
+      endif
       row=max(0d0,excpe/1000d0)
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
@@ -216,15 +230,6 @@ c Tax Before Credits
 c Addbacks of tax savings from lower initial rates (CT-1040 Tables C-D)
 c https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
 c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
-c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
-c stepped schedules so default-mode marginal rates remain continuous.
-      agim=agi-mill
-      ptcagi=anint(100d0*agim)/100d0
-      if(int(extnd(88)).eq.1) then
-         recagi=ptcagi
-      else
-         recagi=agim
-      endif
       if(int(d(2)).eq.4) then
          exc1=max(0d0,recagi-pobrk1a(1,4))
          recap1=twn(ceil(exc1/4000d0)*40d0,0d0,400d0)
@@ -270,7 +275,7 @@ c Personal Tax Credit Use (1-pofrac) times taxbc
          if(mst1.eq.3) then
             if(ptcagi.le.ptcsep(i)) exit
          else
-            if(agi.lt.ptca(mst5,i)) exit
+            if(ptcagi.le.ptca(mst5,i)) exit
          endif
       enddo
       ptc=taxbc*ptcb(ii)

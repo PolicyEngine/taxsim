@@ -1,9 +1,0 @@
-taxsimid,year,state,mstat,page,pensions,pbusinc,idtl,opt1,opt1v,opt2,opt2v
-# The sixth 2014 comparison is me-pension-controls ID 1.
-# #189 and PR #234. Use the $2,550 state-year dependent deduction.
-# See tests/pending/me/README.md for the $211.25 calculation.
-1,2014,20,8,66,24000,-3000,2,0,0,0,0
-2,2014,20,8,75,24000,-3000,2,0,0,0,0
-3,2014,20,8,75,24000,-3000,2,88,1,0,0
-4,2013,20,8,66,24000,-3000,2,88,1,79,1
-5,2013,20,8,75,24000,-3000,2,88,1,79,1

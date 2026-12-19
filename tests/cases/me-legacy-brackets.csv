@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,pwages,intrec,dividends,scorp,idtl
+# Bracket v41 in percent on main / commit 02196093 / law.
+# 1-2. Age 40, 1987. AGI $4,700 leaves $2,000 taxable. Main / PR #346 / law
+# give 2 / 2 / 2 percent and $11 tax with either allocation.
+1,1987,20,1,40,4447.69,252.28,0,0.03,2
+2,1987,20,1,40,4447.72,252.28,0,0,2
+# 3-4. 1988, $6,000. Same control, 4 / 2, 4 / 4.
+3,1988,20,1,66,5747.69,252.28,0,0.03,2
+4,1988,20,1,66,5747.72,252.28,0,0,2
+# 5-7. 1988 Schedule 1, exact ties. 4 / 2 / 4, 6 / 4 / 6, 8 / 6 / 8.
+5,1988,20,1,40,3458.83,1821.45,719.72,0,2
+6,1988,20,1,40,9252.49,76.13,671.38,0,2
+7,1988,20,1,40,14101.88,1256.05,892.07,0,2
+# 8-9. $16,250 with and without a loss. 8 / 6, 8 / 8.
+8,1988,20,1,40,50539.79,47.29,0,-34337.08,2
+9,1988,20,1,40,16250,0,0,0,2
+# 10. Age 66, same AGI. PL 1987 c.504 and the federal filing floor
+# give zero taxable income and tax. The model misses that floor and
+# the extra age exemption and refunds the elderly credit. Main / head /
+# law give $2,000 / $2,000 / $0 taxable and -$148 / -$148 / $0 tax.
+10,1987,20,1,66,4447.69,252.28,0,0.03,2

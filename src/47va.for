@@ -740,7 +740,10 @@ c Slot 4 in the private run is our override, not the input.
                call nlaw(trial,iyear)
                extnd(49)=opt49
                call vatax77(trial,fed,statax,law,.false.,tscale,divinc)
-               if(statax.eq.d(50)) return
+               if(statax.eq.d(50)) then
+                  c=fed
+                  return
+               endif
             endif
             call vatax77(d,c,statax,law,itemize,tscale,divinc)
 c statax passes a copy of the original federal results in c.
@@ -787,7 +790,10 @@ c standard tax and the itemized computation repeats exactly.
                if(excess.eq.0d0.and.paid.eq.trial(50)) then
                   call vatax77(trial,fed,statax,law,.false.,
      &                         tscale,divinc)
-                  if(statax.eq.d(50)) return
+                  if(statax.eq.d(50)) then
+                     c=fed
+                     return
+                  endif
                endif
                call vatax77(d,c,statax,law,itemize,tscale,divinc)
                fed=c

@@ -142,6 +142,7 @@ c change law to lawyr for updated states
       call vttax(ds,coms,stax,law)                                              
       case(47)
       call vatax(ds,coms,stax,law,lawyr)
+      if(lawyr.le.lastat) c=coms
       case(48)
       call watax(ds,coms,stax,law)
       case(49)

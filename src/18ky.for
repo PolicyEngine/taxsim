@@ -198,7 +198,6 @@ c in the KY copy when the federal 2020 exclusion applies.
             shared=2d0*max(0d0,dd(82)/2d0-10200d0)
             exss=exss+(shared-ui)
             fagi=fagi+(shared-ui)
-            scale=scale-ui+shared
             ui=shared
          endif
       endif
@@ -414,16 +413,14 @@ c amount in c(226). Both law87 and law24 cap d17 and Schedule E.
            if(i49.ne.17) scale=scale+abs(x(53))+abs(x(54))
      &        +abs(d(17)-(x(53)+x(54)))
            scale=scale+schedc
-c Law79 and Law60 include these amounts in both d17 and ti.
-           if(iyr.le.1986) scale=scale+schedc
 c Option 86 substitutes the Schedule E total from 1987 on.
            if(iyr.ge.1987.and.extnd(86).gt.0d0) then
               scale=scale+abs(c(8))
            else
 c Option 89 also folded the two remapped inputs into d(79).
               if(extnd(89).gt.0d0.and.i49.ne.79) then
-                 gross(79)=d(79)-d(211)-d(212)
-                 scale=scale+abs(d(211))+abs(d(212))
+                 gross(79)=d(79)-x(17)-x(3)-x(23)
+                 scale=scale+abs(x(17))+abs(x(3))+abs(x(23))
               endif
               if(iyr.ge.1987) gross(73)=c(151)
               scale=scale+abs(gross(73))+abs(gross(74))
@@ -438,9 +435,14 @@ c c(17). Use the amount taken. Law87 can reset the itemizing
 c flag after computing AGI (lines 703-706 and 872-877).
         if(iyr.eq.2020.and.gross(58).gt.0d0)
      &       scale=scale+max(0d0,c(65)-c(17)-c(2))
-c Count actual federal adjustments, taxable UI and taxable Social
-c Security. Only the latter amount enters and leaves AGI.
-        scale=scale+abs(c(17))+abs(c(78))+abs(c(79))
+c Count actual federal adjustments and taxable UI; taxable Social
+c Security enters and leaves AGI only through 2003 (2004 uses exss).
+        scale=scale+abs(c(17))
+        if(law.le.2003) then
+           scale=scale+abs(c(78))+abs(c(79))
+        else
+           scale=scale+abs(ui)
+        endif
         if(law.le.1989) scale=scale+fedtax+divexc
         if(law.eq.1985) scale=scale+abs(excli)
         if(law.ge.1987) scale=scale+max(d(29),0d0)+cgexc

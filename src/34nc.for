@@ -717,6 +717,7 @@ c KY and NC income tests. Leave the federal return untouched.
       implicit double precision (a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),v(255)
@@ -804,11 +805,19 @@ c the worksheet base local, including option 17's indexation.
 c Absolute AGI terms before netting, excluding taxable benefits.
 c nlaw masks one slot after computing payroll. Masking a component
 c does not clear an already combined d(11) or d(17).
-      scale=abs(c(4)-extra)+abs(v(20))+abs(v(72))
+      scale=abs(v(20))+abs(v(72))
      &     +abs(v(21))+abs(v(22))+abs(v(23))+abs(v(24))
      &     +abs(v(19))+abs(v(224))+abs(ui)+abs(c(17))+gift
-      if(year.ne.1981) scale=scale+abs(v(14))
-      if(i49.ne.11) scale=scale+abs(d(85))+abs(d(86))
+      if(year.eq.1981.and.c(4).gt.0d0.and.v(14).lt.0d0) then
+         div=v(176)+v(177)
+         if(div.le.0d0) div=v(12)
+         scale=scale+abs(div-merge(0d0,.001d0,ispuf))+abs(v(14))
+      else
+         scale=scale+abs(c(4)-extra)
+         if(year.ne.1981) scale=scale+abs(v(14))
+      endif
+      if(i49.ne.11) scale=scale+abs(x(11))+abs(x(12))
+     &     +abs(d(85)-x(11))+abs(d(86)-x(12))
 c Test the loss after law79's long-term fraction, before the
 c dollar and income limits. A fraction alone leaves both sides
 c of an offsetting pair in the calculation.
@@ -827,24 +836,23 @@ c of an offsetting pair in the calculation.
          scale=scale+abs(v(68))+abs(v(70))
          if(year.ge.1997) scale=scale+abs(v(18))
       endif
-c Form 461. law87 adds only the allowed business loss. law24
-c instead adds the components and the disallowed amount back.
-      if(year.ge.2021.and.year.le.2023.and.c(226).gt.0d0) then
-         business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
-         scale=scale+abs(business+c(226))
+c Form 461. Both law87 and law24 add only the allowed loss eblf.
+      if(year.ge.2021.and.c(226).gt.0d0) then
+         scale=scale+abs(eblf(year,d))
       else
          schedc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
          scale=scale+schedc
          if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
          if(year.le.1986) then
-c law79 adds Schedule C both in d17 and again in ti. It adds
-c S corporations separately from Schedule E even with option 86.
-            scale=scale+schedc+abs(c(8))+abs(v(213))
+c law79 adds S corporations separately from Schedule E even with 86.
+            scale=scale+abs(c(8))+abs(v(213))
          else if(extnd(86).gt.0d0) then
             scale=scale+abs(c(8))
+         else if(extnd(89).gt.0d0.and.i49.ne.79) then
+            scale=scale+abs(d(79)-x(17)-x(3)-x(23))
+     &           +abs(x(17))+abs(x(3))+abs(x(23))+abs(v(213))
          else
             scale=scale+abs(v(79))+abs(v(213))
          endif
-         if(year.ge.2024) scale=scale+abs(c(226))
       endif
       end

@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,idtl
+# See tests/pending/wv/README-senior.md for the form lines and amounts.
+2020,2020,49,2,70,40,0,50000,20000,2
+2021,2021,49,2,70,40,0,50000,20000,2

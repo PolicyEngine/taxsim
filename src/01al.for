@@ -224,6 +224,10 @@ c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))
          fedtax=max(part1,part2)
+      else if(law.eq.2025.and.d(105).gt.0.and.c(221).gt.0) then
+c 2025 Form 40 worksheet. The senior deduction changes line
+c 22 of Form 1040, which is net of Schedule R as well.
+         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       else if(law.ge.2022) then 
          fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
       endif

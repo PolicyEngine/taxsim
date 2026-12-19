@@ -524,6 +524,8 @@ c and have family size of three or less
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -590,6 +592,10 @@ c (108% of 15,650, KRS 141.066(2)(c)2)
      & 20815, 28130, 35445, 42760,  10,
      &  1d20,  1d20,  1d20,  1d20,   0/     
      
+c nlaw restores the input that option 49 omitted federally.
+      fed(i)=merge(0d0,d(i),i.eq.int(extnd(49)))
+      fedabs(i)=abs(fed(i))
+
       excli=.15*twn(d(14)-d(57),0.0d0,450*d(7))                        
       fedtax=max(0.0d0,c(1)-c(175)-                                   
      & max(0.0d0,c(70)-c(28)))                                        
@@ -657,17 +663,91 @@ c Taxable Income
 
 c Child Care Credit
       chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
-      num=min(4,max(1,numlt(24,d)+int(d(7))))  
-      penlim=31100
-      penex=min(pension,d(9)*penlim)
-      agimod=agi-penex
-
+c Schedule ITC, section C. A dependent still counts as a filer.
+      num=min(4,numlt(24,d)+max(1,int(d(7))))
 c Family Size Credit
       do ii=1,11
          fam(1,ii)=fam22(num,ii,law)
          fam(2,ii)=fam22(5,ii,law)
       enddo
-      if(agi.gt.fam(1,10)) then 
+      if(d(105).gt.0) then
+c 740 instructions, modified gross income worksheet. No separate
+c municipal bond or lump-sum distribution input. Remove TAXSIM's
+c dividend unless option 49 has already excluded dividends.
+         i49=int(extnd(49))
+         agimod=max(c(2),agi)
+         if(i49.ne.12) agimod=agimod-.001d0
+c law24 adds back the disallowed loss after summing income.
+c Apply that offset inside Form 461 for the credit comparison.
+         if(d(101).ge.2024.and.c(226).gt.0) then
+            allowed=c(239)+c(226)+min(0d0,c(151))
+            divs=c(4)
+            if(i49.ne.12) divs=divs-.001d0
+            other=fed(21)
+            agimod=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
+     &            +c(6)+other+fed(24)+fed(19)+fed(224)
+     &            +allowed-c(17)+fed(22)+c(78)+c(79)
+     &            +max(0d0,agi-c(2))
+         endif
+c Schedule ITC section C includes each upper endpoint. Allow
+c for offsetting AGI components, including business losses.
+c Federal wages and SE use totals formed before option 49.
+         wages=0d0
+         if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+         schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
+         if(i49.ne.17) schedc=schedc+abs(d(17)-d(216))+abs(d(216))
+c Schedule E uses the allowed rental amount. Option 86
+c supplies the total instead. Under 89, the two amounts folded
+c into 79 survive there even if 49 clears one on Schedule C.
+         business=schedc+abs(c(8))
+         if(extnd(86).le.0) then
+            business=schedc+abs(c(151))+fedabs(74)+fedabs(75)
+     &              +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(i49.ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) then
+                  other=other-d(211)-d(212)
+                  if(i49.eq.211.or.i49.eq.212)
+     &               business=business+abs(d(i49))
+               endif
+               business=business+abs(other)
+            endif
+         endif
+c Only the allowed loss and subsequent rent reach this sum.
+         separate=fedabs(21)
+         if(c(226).gt.0) then
+            business=abs(c(239)+c(226))+max(0d0,-c(151))
+         endif
+         gains=fedabs(68)+fedabs(70)+fedabs(18)
+         if(c(5).lt.c(6)) gains=abs(c(6))
+         scale=wages+business+gains+fedabs(14)+fedabs(19)
+     &        +fedabs(20)+separate+fedabs(23)+fedabs(24)
+     &        +fedabs(72)+fedabs(224)+abs(c(17))
+         if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
+         scale=scale+fedabs(22)+abs(c(78))+abs(c(79))
+c Count state adjustments only when state AGI wins the maximum.
+         if(agi.gt.c(2)) scale=scale+abs(addit)+abs(subtra)
+     &        +max(d(29),0d0)+abs(retexc)
+         tol=64d0*epsilon(1d0)*scale
+         if(int(extnd(88)).gt.0) then
+            do ii=1,10
+               if(agimod-fam(1,ii).le.tol) then
+                  famcr=statax*fam(2,ii)/100d0
+                  exit
+               endif
+            enddo
+         else
+c Use the usual tablki interpolation at the corrected income.
+c Resolve numerical ties before its strict endpoint test.
+            do ii=1,10
+               if(abs(agimod-fam(1,ii)).le.tol) then
+                  agimod=fam(1,ii)
+                  exit
+               endif
+            enddo
+            famcr=.01d0*tablki(fam,11,agimod,d)*statax
+         endif
+      elseif(agi.gt.fam(1,10)) then
          famcr=0d0
       else
          famcr=.01*tablki(fam,11,c(2),d)*statax

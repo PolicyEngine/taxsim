@@ -4,6 +4,7 @@ c year-by-year sources and scope notes in doc/md-worksheets.md.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       integer limits(4,2017:2025)
+      double precision mdflate
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -40,7 +41,7 @@ c d(17) includes both spouses' SE income, d(216) the second's.
       profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
       divinc=d(12)
-      if(.not.ispuf) divinc=divinc-.001d0
+      if(.not.ispuf) divinc=divinc-.001d0/mdflate(d)
       gross=max(0d0,d(11))+max(0d0,divinc)+max(0d0,d(14))
      &     +sum(max(0d0,d(18:24)))+max(0d0,c(78))+profit
      &     +max(0d0,d(68))+max(0d0,d(70))+max(0d0,d(72))
@@ -55,7 +56,7 @@ c Option 89 also includes two Schedule C amounts in otherprop.
      &        +max(0d0,d(213))
       endif
 c Only dependent filers subtract other Maryland subtractions.
-c Compare cents to remove the .001 added to dividends.
+c Compare whole cents.
       if(d(105).gt.0d0) gross=gross-sub
       mdmustfile=dnint(100d0*gross).ge.100d0*threshold
       end
@@ -65,12 +66,20 @@ c minimum age for workers without a qualifying child.
       double precision function eicmd19(d,c,law,earned,ecents)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical eicunder25
-      double precision mdbump
+      logical isexe,agevars,depvars,ispuf,eicunder25
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision mdflate
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
-      prop=centmd(c(179)-mdbump(d),propscale(d,c,.true.))
+c c(179) keeps the .001 dividend bump in 2001-02 even though c(2)
+c omits it; before 1996 there is no federal investment-income test.
+      ebump=0d0
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.int(d(101)).ge.1996)
+     &   ebump=.001d0/mdflate(d)
+      prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
       if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
@@ -97,12 +106,29 @@ c too, as for the age waiver and alimony.
      &                    crmax(law,nkids,m)-phaseout))
       end
 
+c Deflation factor nlaw applies to federal inputs and outputs when
+c the requested state law year exceeds Maryland's last modeled year.
+      double precision function mdflate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      lawst=int(d(101))+int(extnd(79))
+      mdflate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         mdflate=xndxa(lawf)/xndxa(2025)
+      endif
+      end
+
 c Option 49, PUF, <=1986 and 2001-02 already omit the dividend
-c increment from federal AGI and EIC investment income.
+c increment from federal AGI.
       double precision function mdbump(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
       logical isexe,agevars,depvars,ispuf
+      double precision mdflate
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -110,14 +136,7 @@ c increment from federal AGI and EIC investment income.
       mdbump=0d0
       if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986
      &   .or.iyr.eq.2001.or.iyr.eq.2002) return
-      lawst=iyr+int(extnd(79))
-      flate=1d0
-      if(lawst.gt.2025) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
-      endif
-      mdbump=.001d0/flate
+      mdbump=.001d0/mdflate(d)
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
@@ -126,12 +145,12 @@ c Federal AGI without the .001 that taxsim.for adds to dividends.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision mdbump
+      double precision mdbump,mdflate
       i49=int(extnd(49))
       bump=mdbump(d)
       agimd=c(2)-bump
       ssa=c(84)
-      if(ssa.eq.0d0) return
+      if(c(79).eq.0d0.or.bump.eq.0d0) return
       mst=int(d(2))
       if(i49.eq.2) mst=0
 c Option 86 supplies c(79) only for separate filers in law87.
@@ -154,7 +173,7 @@ c Before 1994 law87 has only the 50% band and no c(218).
       else
          over=max(0d0,agimd-c(79)+.5d0*ssa-c(203))
       endif
-      band=filing(mst,9000.,12000.,9000.,0.)
+      band=filing(mst,9000.,12000.,9000.,0.)/mdflate(d)
       taxable=.5d0*min(over,band,ssa)+.85d0*max(0d0,over-band)
       agimd=agimd-c(79)+min(.85d0*ssa,taxable)
       end
@@ -211,16 +230,9 @@ c Wages and self-employment combine two filers before nlaw.
       double precision function earnscale(d,iomit)
       implicit double precision(a-h,o-z)
       dimension d(255)
+      double precision mdflate
       common/xcom/x(55)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      lawst=int(d(101))+int(extnd(79))
-      flate=1d0
-      if(lawst.gt.2025) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
-      endif
+      flate=mdflate(d)
       earnscale=0d0
       if(iomit.ne.11) earnscale=(abs(x(11))+abs(x(12)))/flate
      &   +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
@@ -236,7 +248,7 @@ c operands. No amount for the return is computed from this sum.
       double precision function agiscale(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision eblf
+      double precision eblf,mdflate
       logical capped
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -245,13 +257,7 @@ c operands. No amount for the return is computed from this sum.
       integer, parameter :: fields(*)=(/19,20,21,22,23,24,72,82,224/)
       iomit=int(extnd(49))
       iyr=int(d(101))
-      lawst=iyr+int(extnd(79))
-      flate=1d0
-      if(lawst.gt.2025) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
-      endif
+      flate=mdflate(d)
 c From 2021 Form 461 caps Schedule C plus E at eblf(iyr,d). Count
 c only the allowed loss and any passive rent loss c(151) in AGI.
       capped=iyr.ge.2021.and.c(226).gt.0d0
@@ -292,7 +298,7 @@ c Skip the section 86 calculation when agimd takes the override.
          agiscale=agiscale+abs(c(79))
          return
       endif
-      if(c(84).gt.0d0) agiscale=agiscale+c(84)+abs(c(79))
+      if(c(79).gt.0d0) agiscale=agiscale+c(84)+abs(c(79))
      &                        +abs(c(203))
       end
 
@@ -897,13 +903,9 @@ c here would pay it twice on a return exempt under 10-809.
       subroutine mdtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      lawst=int(d(101))+int(extnd(79))
-      if(lawst.gt.2025) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
+      double precision mdflate
+      flate=mdflate(d)
+      if(flate.ne.1d0) then
          d(211:216)=d(211:216)/flate
          d(224)=d(224)/flate
       endif

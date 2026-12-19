@@ -529,17 +529,33 @@ c   actual law treats surviving spouse as joint return
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
       rentok=d(160).ge.1000d0
       if(law.ge.2018) rentok=d(105).eq.0d0.and.d(160).gt.1000d0
+c HRS 235-55.5(b), 235-55.7(c). The excise tables have the
+c same exclusive upper bounds, ending at the renter cutoff.
+c Use the exact edge as the lookup key only on a numerical tie.
+      cragi=agi
+      if(in(law,1978,1981)) then
+         crscale=c(166)
+c Option 30 subtracts pensions even if masked federally.
+         if(extnd(30).eq.1) then
+            if(int(extnd(49)).eq.20) crscale=crscale+abs(d(20))
+            if(int(extnd(49)).eq.72) crscale=crscale+abs(d(72))
+         endif
+         crtol=64d0*epsilon(1d0)*crscale
+         do i=1,11
+            if(abs(agi-ex77(1,i)).le.crtol) cragi=ex77(1,i)
+         enddo
+      endif
       if(rentok.and.
-     &   ((law.le.1988.and.agi.lt.20000).or.                                    
+     &   ((law.le.1988.and.cragi.lt.20000).or.
      &    (law.ge.1989.and.agi.lt.30000)))rcred= rtab(law)*xnum                 
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            
 c The Excise Credit  is repealed in 1995                                        
       exc=0.                                                                    
       if(law.le.1979)then                                                       
-          exc=tablki(ex77,12,agi,d)*max(d(9),1.0d0)*d(7)               
+          exc=tablki(ex77,12,cragi,d)*max(d(9),1.0d0)*d(7)
       else if(law.ge.1980.and.law.le.1987) then                                 
-          exc=tablki(ex80,12,agi,d)*max(d(9),1.0d0)*d(7)               
+          exc=tablki(ex80,12,cragi,d)*max(d(9),1.0d0)*d(7)
       elseif(law.ge.1988.and.law.le.1994) then                                  
           exc=tablki(ex88,8,agi,d)*max(d(9),1.0d0)*d(7)                
       endif

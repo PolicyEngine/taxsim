@@ -274,7 +274,8 @@ c Itemized deductions
       else if(law.ge.2019) then                                                 
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
-         xitded = c(230)+min(10000d0,d(51)+d(52)+d(54)+d(55))
+c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
+         xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
      & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))   
          if(mrh.eq.1)xitded=min(10000.d0/sep,d(51))+d(54)+d(56)
       endif                                                                     

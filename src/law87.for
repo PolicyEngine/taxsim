@@ -2348,6 +2348,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       call actcprobe(d,lawyr,step,base,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
+      if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)
       call law87(wages,lawyr)
 c With combined wages suppressed, only indirect changes such

@@ -233,12 +233,18 @@ c state income tax is an allowable deduction after 1980
       if(law.ge.2019.and.law.le.2021) aiflk = aif19(law)                                        
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
-      else if(law.eq.2020) then                                                 
-        fedchr = min(300.d0/sep,d(58))                                       
-        charity = max(0.d0,.25*(c(23)-fedchr))*(1-c(26))                 
-        deduc = max(stded+charity,xitded)                                          
-      else if(law.ge.2021.or.law.eq.2019) then                                  
-        deduc = max(stded+.25*c(23),xitded)                                
+      else
+c Form 140 line 44C uses allowable Schedule A gifts, including
+c noncash gifts and carryovers. A.R.S. 43-1041(I) indexes the
+c percentage starting in 2022.
+        chrpct=.25d0
+        if(law.eq.2022) chrpct=.27d0
+        if(law.eq.2023) chrpct=.31d0
+        charity=c(23)
+c In 2020 subtract only the cash gift already deducted from AGI.
+        if(law.eq.2020.and.c(26).eq.0)
+     &    charity=max(0d0,charity-min(300d0/sep,d(58)))
+        deduc=max(stded+chrpct*charity,xitded)
       endif      
       taxinc=max(agi - deduc,0.0d0)
       if(law.le.1989) then                                                      
@@ -475,8 +481,11 @@ c what is the difference here between this & medical expenses--see 1992?
       xitded=c(30)                                                       
       xitded = xitded+max(0.0d0,-c(20)+health)            
 
-c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+.25*c(23),xitded) 
+c Form 140 line 44C increases only the standard deduction by a
+c percentage of allowable Schedule A gifts (A.R.S. 43-1041(I)).
+      chrpct=.33d0
+      if(law.eq.2025) chrpct=.34d0
+      deduc=max(stded+chrpct*c(23),xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else

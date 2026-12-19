@@ -1,27 +1,27 @@
 taxsimid,year,state,mstat,page,pwages,psemp,dividends,ui,pensions,otherprop,idtl
-# 1 $17000 after a business loss and UI. Main / head / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
+# 1 $17000 after a business loss and UI. Main (88bc6a5d) / prior PR / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
 1,1989,47,1,40,550000,-533700,0,700,0,0,2
-# 2 $17000 with a two-cent dividend. Main / head / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
+# 2 $17000 with a two-cent dividend. Main (88bc6a5d) / prior PR / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
 2,1989,47,1,40,150000,-133700.02,0.02,700,0,0,2
-# 3 $17000 with wages, loss and dividends in cents. Main / head / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
+# 3 $17000 with wages, loss and dividends in cents. Main (88bc6a5d) / prior PR / law 495 / 495 / 495, $35 credit. Proposed VR 630-2-335 section 3 A.
 3,1989,47,1,40,100000.07,-83800.12,100.05,700,0,0,2
-# 4 $17000 including a taxable pension at age 40. Main / head / law 495 / 495 / 495, $35 credit. 1989 Special Session II ch. 3.
+# 4 $17000 including a taxable pension at age 40. Main (88bc6a5d) / prior PR / law 495 / 495 / 495, $35 credit. 1989 Special Session II ch. 3.
 4,1989,47,1,40,550000,-533700,0,0,700,0,2
-# 5 Exactly $4000 after the pension subtraction. Main / head / law (staxbc,v40) (14,0) / (14,14) / (14,14). Section 58.1-321.
+# 5 Exactly $4000 after the pension subtraction. Main (88bc6a5d) / prior PR / law (staxbc,v40) (14,0) / (14,14) / (14,14). Section 58.1-321.
 5,1989,47,6,55,3999.83,0.17,0,0,14500,0,2
-# 6 Half a millionth of a cent below $17000. Main / head / law 530 / 495 / 495. Proposed VR 630-2-335 section 3 A.
+# 6 Half a millionth of a cent below $17000. Main (88bc6a5d) / prior PR / law 530 / 495 / 495. Proposed VR 630-2-335 section 3 A.
 6,1989,47,1,40,16999.999999995,0,0,0,0,0,2
-# 7 Half a millionth of a cent above $17000. Main / head / law 530 / 497 / 497. Proposed VR 630-2-335 section 3 A.
+# 7 Half a millionth of a cent above $17000. Main (88bc6a5d) / prior PR / law 530 / 497 / 497. Proposed VR 630-2-335 section 3 A.
 7,1989,47,1,40,17000.000000005,0,0,0,0,0,2
-# 8 Just below the separate filing limit. Main / head / law (staxbc,v40) (14,0) / (0,0) / (0,0). Section 58.1-321.
+# 8 Just below the separate filing limit. Main (88bc6a5d) / prior PR / law (staxbc,v40) (14,0) / (0,0) / (0,0). Section 58.1-321.
 8,1989,47,6,40,3999.999999995,0,0,0,0,0,2
-# 9 Just above the separate filing limit. Main / head / law (staxbc,v40) (14,0) / (14,14) / (14,14). Section 58.1-321.
+# 9 Just above the separate filing limit. Main (88bc6a5d) / prior PR / law (staxbc,v40) (14,0) / (14,14) / (14,14). Section 58.1-321.
 9,1989,47,6,40,4000.000000005,0,0,0,0,0,2
-# 10 Exactly $5000 after an offsetting loss. Main / head / law v40 0 / 24 / 24. Proposed VR 630-2-335 section 3 E.
+# 10 Exactly $5000 after an offsetting loss. Main (88bc6a5d) / prior PR / law v40 0 / 24 / 24. Proposed VR 630-2-335 section 3 E.
 10,1989,47,1,40,36160.49,0,0,0,0,-31160.49,2
-# 11 Whole-dollar twin at $5000. Main / head / law v40 0 / 24 / 24. Proposed VR 630-2-335 section 3 E.
+# 11 Whole-dollar twin at $5000. Main (88bc6a5d) / prior PR / law v40 0 / 24 / 24. Proposed VR 630-2-335 section 3 E.
 11,1989,47,1,40,36160,0,0,0,0,-31160,2
-# 12 Excess just above the tolerance at $34000. Main / head / law 1486.50 / 1486.50 / 1486.50, zero credit. Proposed VR 630-2-335 section 3 A.
+# 12 Excess just above the tolerance at $34000. Main (88bc6a5d) / prior PR / law 1486.50 / 1486.50 / 1486.50, zero credit. Proposed VR 630-2-335 section 3 A.
 12,1989,47,1,40,34024.00000000049,0,0,0,0,-24,2
-# 13 Offset loss leaves half a millionth of a cent above $34000. Main / head / law 1486.50 / 1486.50 / 1486.50, zero credit. Proposed VR 630-2-335 section 3 A.
+# 13 Offset loss leaves half a millionth of a cent above $34000. Main (88bc6a5d) / prior PR / law 1486.50 / 1486.50 / 1486.50, zero credit. Proposed VR 630-2-335 section 3 A.
 13,1989,47,1,40,192744.000000005,0,0,0,0,-158744,2

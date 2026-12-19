@@ -259,7 +259,10 @@ c           MO-A worksheet logic
 c           MO-A line 9 logic
                xnet = d(50)
          endif
-         ficaded=c(190)+c(180)
+c MO-A Part 2 lines 2-7 (2018-2021 instructions): employee payroll
+c tax with the additional Medicare tax once (c(190) includes it);
+c self-employment tax less the federal deduction for half of it
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
       endif
 
@@ -615,7 +618,10 @@ c           MO-A worksheet logic
          else
             xnet=d(50)
          endif
-         ficaded=c(190)+c(180)
+c MO-A Part 2 lines 2-7: employee payroll tax with the additional
+c Medicare tax once (c(190) includes it); self-employment tax less
+c the federal deduction for half of it (Schedule 1, line 15)
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    

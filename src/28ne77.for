@@ -525,7 +525,9 @@ c Form 1040N whole-dollar rounding stays under option 88; default
 c mode compares continuous AGI after removing taxsim.for's $0.001.
             if(law.eq.2023.and.ms.ne.2) then
                divmill=.001d0
-               if(ispuf.or.int(extnd(49)).eq.12) divmill=0.d0
+               if(ispuf.or.int(extnd(49)).eq.12.or.
+     &            int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
+     &            int(d(101)).eq.2002) divmill=0.d0
                if(int(extnd(88)).ne.0) then
                   fullss=anint(c(2)-divmill).le.ssax(1,law)
                else

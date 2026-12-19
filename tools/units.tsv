@@ -33,6 +33,7 @@ atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
 artax77	04ar77.for
+ca3526	05ca.for
 cabracktol	05ca.for
 cabusiness	05ca.for
 cachildex	05ca.for
@@ -65,6 +66,7 @@ detax	08de.for
 detax24	08de.for
 detax77	08de77.for
 dcchildless	09dc.for
+dcitemlim	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -162,10 +164,13 @@ nmtax	32nm.for
 nmtax22	32nm.for
 nmtax77	32nm.for
 hhsepny	33ny.for
+nyagibasis	33ny.for
 nyctc	33ny.for
 nyctc18	33ny.for
+nyitemized	33ny.for
 nymakewks	33ny.for
 nyminus	33ny.for
+nyratio	33ny.for
 nytable	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
@@ -298,6 +303,9 @@ getline	getline.for
 testgetline	getline.for
 im1	im1.for
 in	in.for
+portprop	invint.for
+form4952income	invint.for
+pre87income	invint.for
 itablt	itablt.for
 law60	law60.for
 law79	law79.for
@@ -305,6 +313,8 @@ actcamtrate	law87.for
 actcpayrate	law87.for
 actcprobe	law87.for
 law87	law87.for
+phasebase	law87.for
+phaseunits	law87.for
 look	look.for
 look2	look.for
 actca	misc.for

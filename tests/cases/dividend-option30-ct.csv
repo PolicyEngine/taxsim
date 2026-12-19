@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v
+# No increase under option 30. Connecticut tax before credits must stay $0 below $54,000 AGI.
+1,1986,7,1,40,53099,1000,2,12,30,1

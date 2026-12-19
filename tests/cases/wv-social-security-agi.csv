@@ -68,11 +68,11 @@ taxsimid,year,state,mstat,page,pwages,dividends,gssi,idtl,mtr,opt1,opt1v
 6221,2022,49,2,20,89676.55,123.45,12000,2,85,0,0
 # 2022 IT-140 Schedule M line 32. WV AGI $100,000.01, WV rate 6.5%.
 6222,2022,49,2,20,89676.56,123.45,12000,2,85,0,0
-# 2022 IT-140 Schedule M line 32. WV AGI $39,799.99, Schedule II tax $1,894.50 (known mismatch).
+# 2022 IT-140 Schedule M line 32. WV AGI $39,799.99, Schedule II tax $1,894.50.
 6230,2022,49,6,20,39676.54,123.45,12000,2,85,0,0
-# 2022 IT-140 Schedule M line 32. WV AGI $39,800.00, Schedule II tax $1,894.50 (known mismatch).
+# 2022 IT-140 Schedule M line 32. WV AGI $39,800.00, Schedule II tax $1,894.50.
 6231,2022,49,6,20,39676.55,123.45,12000,2,85,0,0
-# 2022 IT-140 Schedule M line 32. WV AGI $50,000.01, Schedule II tax $2,557.50 (known mismatch).
+# 2022 IT-140 Schedule M line 32. WV AGI $50,000.01, Schedule II tax $2,557.50.
 6232,2022,49,6,20,39676.56,123.45,12000,2,85,0,0
 # 2023 Schedule M 32. AGI $49,999.9855, rate 999% on crossing.
 6300,2023,49,8,20,35437.83,0,20800,2,85,0,0
@@ -92,11 +92,11 @@ taxsimid,year,state,mstat,page,pwages,dividends,gssi,idtl,mtr,opt1,opt1v
 6321,2023,49,2,20,89676.55,123.45,12000,2,85,0,0
 # 2023 IT-140 Schedule M line 32. WV AGI $100,000.01, WV rate 5.12%.
 6322,2023,49,2,20,89676.56,123.45,12000,2,85,0,0
-# 2023 IT-140 Schedule M line 32. WV AGI $39,799.99, Schedule II tax $1,491.11 (known mismatch).
+# 2023 IT-140 Schedule M line 32. WV AGI $39,799.99, Schedule II tax $1,491.11.
 6330,2023,49,6,20,39676.54,123.45,12000,2,85,0,0
-# 2023 IT-140 Schedule M line 32. WV AGI $39,800.00, Schedule II tax $1,491.11 (known mismatch).
+# 2023 IT-140 Schedule M line 32. WV AGI $39,800.00, Schedule II tax $1,491.11.
 6331,2023,49,6,20,39676.55,123.45,12000,2,85,0,0
-# 2023 IT-140 Schedule M line 32. WV AGI $50,000.01, Schedule II tax $2,013.35 (known mismatch).
+# 2023 IT-140 Schedule M line 32. WV AGI $50,000.01, Schedule II tax $2,013.35.
 6332,2023,49,6,20,39676.56,123.45,12000,2,85,0,0
 # 2024 Schedule M 34. AGI $49,999.9855, rate 999% on crossing.
 6400,2024,49,8,20,35437.83,0,20800,2,85,0,0
@@ -116,11 +116,11 @@ taxsimid,year,state,mstat,page,pwages,dividends,gssi,idtl,mtr,opt1,opt1v
 6421,2024,49,2,20,89676.55,123.45,12000,2,85,0,0
 # 2024 IT-140 Schedule M line 34. WV AGI $96,430.01, WV rate 5.12%.
 6422,2024,49,2,20,89676.56,123.45,12000,2,85,0,0
-# 2024 IT-140 Schedule M line 34. WV AGI $39,799.99, Schedule II tax $1,491.11 (known mismatch).
+# 2024 IT-140 Schedule M line 34. WV AGI $39,799.99, Schedule II tax $1,491.11.
 6430,2024,49,6,20,39676.54,123.45,12000,2,85,0,0
-# 2024 IT-140 Schedule M line 34. WV AGI $39,800.00, Schedule II tax $1,491.11 (known mismatch).
+# 2024 IT-140 Schedule M line 34. WV AGI $39,800.00, Schedule II tax $1,491.11.
 6431,2024,49,6,20,39676.55,123.45,12000,2,85,0,0
-# 2024 IT-140 Schedule M line 34. WV AGI $46,430.01, Schedule II tax $1,830.57 (known mismatch).
+# 2024 IT-140 Schedule M line 34. WV AGI $46,430.01, Schedule II tax $1,830.57.
 6432,2024,49,6,20,39676.56,123.45,12000,2,85,0,0
 # 2025 Schedule M 34. AGI $49,999.9855, rate 999% on crossing.
 6500,2025,49,8,20,35437.83,0,20800,2,85,0,0
@@ -140,11 +140,11 @@ taxsimid,year,state,mstat,page,pwages,dividends,gssi,idtl,mtr,opt1,opt1v
 6521,2025,49,2,20,89676.55,123.45,12000,2,85,0,0
 # 2025 IT-140 Schedule M line 34. WV AGI $93,370.01, WV rate 4.82%.
 6522,2025,49,2,20,89676.56,123.45,12000,2,85,0,0
-# 2025 IT-140 Schedule M line 34. WV AGI $39,799.99, Schedule II tax $1,402.71 (known mismatch).
+# 2025 IT-140 Schedule M line 34. WV AGI $39,799.99, Schedule II tax $1,402.71.
 6530,2025,49,6,20,39676.54,123.45,12000,2,85,0,0
-# 2025 IT-140 Schedule M line 34. WV AGI $39,800.00, Schedule II tax $1,402.71 (known mismatch).
+# 2025 IT-140 Schedule M line 34. WV AGI $39,800.00, Schedule II tax $1,402.71.
 6531,2025,49,6,20,39676.55,123.45,12000,2,85,0,0
-# 2025 IT-140 Schedule M line 34. WV AGI $43,370.01, Schedule II tax $1,574.78 (known mismatch).
+# 2025 IT-140 Schedule M line 34. WV AGI $43,370.01, Schedule II tax $1,574.78.
 6532,2025,49,6,20,39676.56,123.45,12000,2,85,0,0
 # 2022 Schedule M 32. Option 49 removes the entire dividend. At the
 # clean AGI of $50,000.005, no subtraction. WV AGI is $50,000.005.

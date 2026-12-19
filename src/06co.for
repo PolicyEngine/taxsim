@@ -20,6 +20,9 @@ c income limit. Why is pmax(2,*) not used?
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
       logical in,eldt55,eldt65,elds55,elds65
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision mill
       dimension regctca(2,4)
       data
      & regctca/25000d0,1200d0,50000d0,600d0,75000d0,200d0,1d20,0d0/
@@ -446,8 +449,37 @@ c Modified CO AGI includes Gross SSB
         stref = 15.d0                                                              
       else if (law.eq.2015)  then                                               
         stref = tablki(ref15,6,coagi,d)                                         
-      else if (law.eq.2021)  then                                               
-        stref = tablki(ref21,6,coagi-.001,d)
+      else if (law.eq.2021)  then
+c 2021 DR 0104 lines 27-28 add whole-dollar federal AGI and nontaxable
+c Social Security; line 32 tiers include each band's upper dollar.
+c Strip TAXSIM's synthetic $.001 dividend and any SS phase-in shift.
+        mill=0d0
+        ifedyr=int(d(101))
+        if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &     ifedyr.ne.2001.and.ifedyr.ne.2002)
+     &     mill=min(.001d0,max(0d0,c(4)))
+        slope=1d0
+        ssmill=0d0
+        if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0) then
+           slope=c(91)
+           if(c(105).gt.0d0.and.c(121).eq.0d0.and.c(127).eq.0d0)
+     &        ssmill=max(0d0,(slope-1d0)*mill)
+        endif
+        agim=c(2)-mill*slope
+        ssnt=d(91)-(c(79)-ssmill)
+        coagim=agim+ssnt
+        tol=0d0
+        if(mill.gt.0d0) tol=64d0*epsilon(1d0)*
+     &     max(1d0,abs(c(2))+abs(d(91)))
+        tabagi=anint(agim+sign(tol,agim))+anint(ssnt+sign(tol,ssnt))
+        if(int(extnd(88)).gt.0.or.tabagi.ge.ref21(1,5)) then
+           do itab=1,5
+              if(tabagi.le.ref21(1,itab)) exit
+           enddo
+           stref=ref21(2,itab)
+        else
+           stref=tablki(ref21,6,coagim,d)
+        endif
 c      else if (law.eq.2022) then 
 c        stref = tablki(ref22,6,coagi,d)                                         
 c      else if (law.ge.2023) then
@@ -680,6 +712,7 @@ c     & ,earncr,chcr,ctc,strbt,propcr,fuelcr,foodcr,itc,encr
 c     & ,taborcr
 c     & ,shcred
       integer ym,dm,sep                                                         
+      double precision mill
       dimension ctca(2,4),fd(255)
       dimension d(255), c(255), coctc(2022:2023)                              
       dimension pnsion(2022:last),rate(2022:last),reic(2022:last)                                                        
@@ -785,12 +818,59 @@ c Reduce the excess by the individual income tax on line 2.
             endif
          endif
       else
-         if(agi.gt.500000d0*d(7)) qbid=c(181)
-         if(c(26).gt.0d0) stadd=min(c(215),d(50))
-         if(law.ge.2023.and.agi.gt.300000d0) then
-            deduc=max(c(3),c(24))
-            dedadd=max(0d0,deduc-12000)
-            if(mst.eq.2) dedadd=max(0d0,deduc-16000)
+         mill=0d0
+         ifedyr=int(d(101))
+         if(ifedyr.ge.2018)
+     &      taxinc1=c(222)-c(181)-c(194)-c(221)
+         flate=1d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &      ifedyr.ne.2001.and.ifedyr.ne.2002) then
+            iyear=ifedyr+int(extnd(79))
+            if(iyear.gt.law) then
+               if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+               flate=xndxa(iyear)/xndxa(law)
+            endif
+            mill=min(.001d0/flate,max(0d0,c(4)))
+         endif
+         slope=1d0
+         if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)
+     &      slope=c(91)*flate
+         fedagi=agi-mill*slope
+         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         qbcut=500000d0
+         if(mst.eq.2) qbcut=1000000d0
+         if(fedagi.gt.qbcut) qbid=c(181)
+         if(c(26).gt.0d0) then
+            if(ifedyr.ge.2018) then
+               fd=d
+               i49=int(extnd(49))
+               if(i49.ge.1.and.i49.le.255) fd(i49)=0d0
+               fsded=c(177)
+               if(sep.eq.2) fsded=0d0
+               salt=c(215)-fd(51)-fd(54)
+               if(c(208).eq.0d0) then
+                  if(int(extnd(79)).ge.0) then
+                     stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+                  elseif(fd(50).gt.saletx(fd,ifedyr)) then
+                     stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+                  endif
+               endif
+            else
+               stadd=min(c(215),d(50))
+            endif
+         endif
+c CRS 39-22-104(3)(p.5) and 1 CCR 201-2 Rule 39-22-104(3)(p.5):
+c from 2023, add back federal standard or itemized deductions above
+c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
+         if(law.ge.2023.and.fedagi.ge.300000d0) then
+            if(c(26).gt.0d0) then
+               deduc=c(24)
+            else
+               deduc=c(3)
+            endif
+            dedlim=12000d0
+            if(mst.eq.2) dedlim=16000d0
+            dedadd=max(0d0,deduc-dedlim-stadd)
          endif
       endif
       addback=stadd+dedadd+qbid

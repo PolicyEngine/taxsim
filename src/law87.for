@@ -1624,15 +1624,19 @@ c marginal tax rate for 2021 additional part of CTC
 c                write(0,*) '0 precrd ',precrd                                  
          endif
          if(lawyr.le.2017) then 
-            cphase = cphas(mstat)                                                  
+            cphase = cphas(max(1,mstat))
 c 2018+ new phaseout CTC starts with agi > $400,000 for joints                  
 c and $200,000 for all other taxpayers, 440k and 240k for 2021                  
          else                                                 
             cphase = phctch(lawyr)                                                
             if(mstat.eq.2) cphase = phctcm(lawyr)                                 
          endif                                                                  
-         excess = max(0d0,1000*ceil((agix-cphase-.01)/1000))                                                  
-         reduc = .05*excess
+         if(int(extnd(88)).eq.1) then
+            excess = max(0d0,1000d0*ceil((agix-cphase-.01d0)/1000d0))
+         else
+            excess = max(0d0,agix-cphase)
+         endif
+         reduc = .05d0*excess
          if(lawyr.eq.2021) then 
             chcr1 = max(0.0d0,precrd-reduc)
             if(precrd.ge.reduc) then 
@@ -1927,9 +1931,8 @@ c  of 10 percent of earned income in excess of $10,000
       earnch = max(0.0d0,earned)
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
-         xline8 = max(0.0d0,precrd-ctcred)                                 
-c Form 8812: only unused credit after the separate phaseout.
-         if(sepret.eq.2) xline8=max(0d0,ctcred-chcred)
+c Form 8812 line 8: unused credit after the CTC phaseout.
+         xline8 = max(0d0,ctcred-chcred)
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 

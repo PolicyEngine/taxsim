@@ -198,8 +198,9 @@ c separate table stops at two (IC 6-3.1-21-6).
          elig=1d0
          if(c(59).le.0d0) elig=0d0
          if(ieic.eq.0.and.d(205)+d(206).gt.0d0.and.
-     &      .not.in(int(d(205)),25,64).and.
-     &      (mst.ne.2.or..not.in(int(d(206)),25,64))) elig=0d0
+     &      .not.in(int(d(205)+1d0/365d0+1d-5),25,64).and.
+     &      (mst.ne.2.or.
+     &       .not.in(int(d(206)+1d0/365d0+1d-5),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)

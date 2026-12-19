@@ -21,9 +21,9 @@ c there are no qualifying EIC children.
 c IRS Pub 596 / Rev. Rul. 2003-72: a filer born on January 1 attains
 c the age on December 31 (elapsed age N - 1/365 counts as age N).
         if(d(205).gt.0d0.and.
-     &     in(int(d(205)+1d0/365d0+1d-9),iageeic,imaxage)) eicf=1.d0
+     &     in(int(d(205)+1d0/365d0+1d-5),iageeic,imaxage)) eicf=1.d0
         if(d(206).gt.0d0.and.
-     &     in(int(d(206)+1d0/365d0+1d-9),iageeic,imaxage)) eicf=1.d0
+     &     in(int(d(206)+1d0/365d0+1d-5),iageeic,imaxage)) eicf=1.d0
         if(d(205)+d(206).eq.0.d0)           eicf=1.d0
       else
         eicf=1

@@ -259,6 +259,8 @@ Only Regular Tax Relevant
         for bad in (report.replace("ID: 1.", "ID: 2."), report.replace("2025", "2024"),
                     report.replace("10. Amount 0.00 0.00\n", ""), report[:-1],
                     report.replace(components, ""),
+                    report.replace("Total Marginal Rate:",
+                                   "Not in the parts above: 5.50\nTotal Marginal Rate:"),
                     report.replace("Elderly Credit: 0.00\n", ""),
                     report.replace("AMT Phaseout -26.00\n", ""),
                     report.replace("Z 10.00", "Z NaN"),

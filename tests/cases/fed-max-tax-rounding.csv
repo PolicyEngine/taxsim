@@ -1,0 +1,61 @@
+taxsimid,year,state,mstat,page,pwages,intrec,stcg,idtl,opt1,opt1v
+# 1978 Form 4726 line 3, wages one cent below the 82.495% tie. Law 82.49%, $99826.74. Default keeps the full share (known miss, $99824.75).
+1,1978,0,1,40,165319.97,35080.03,0,2,0,0
+# 1978 Form 4726 line 3, wages one cent below the 82.495% tie. Law 82.49%, $99826.74. Option 88 uses the printed share.
+2,1978,0,1,40,165319.97,35080.03,0,2,88,1
+# 1978 Form 4726 line 3, wages at the 82.495% tie. Law 82.50%, $99822.75. Default keeps the full share (known miss, $99824.75).
+3,1978,0,1,40,165319.98,35080.02,0,2,0,0
+# 1978 Form 4726 line 3, wages at the 82.495% tie. Law 82.50%, $99822.75. Option 88 uses the printed share.
+4,1978,0,1,40,165319.98,35080.02,0,2,88,1
+# 1978 Form 4726 line 3, wages one cent above the 82.495% tie. Law 82.50%, $99822.75. Default keeps the full share (known miss, $99824.74).
+5,1978,0,1,40,165319.99,35080.01,0,2,0,0
+# 1978 Form 4726 line 3, wages one cent above the 82.495% tie. Law 82.50%, $99822.75. Option 88 uses the printed share.
+6,1978,0,1,40,165319.99,35080.01,0,2,88,1
+# 1979 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $99324.99. Default keeps the full share (known miss, $99323.00).
+7,1979,0,1,40,165319.97,35080.03,0,2,0,0
+# 1979 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $99324.99. Option 88 uses the printed share.
+8,1979,0,1,40,165319.97,35080.03,0,2,88,1
+# 1979 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $99321.00. Default keeps the full share (known miss, $99322.99).
+9,1979,0,1,40,165319.98,35080.02,0,2,0,0
+# 1979 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $99321.00. Option 88 uses the printed share.
+10,1979,0,1,40,165319.98,35080.02,0,2,88,1
+# 1979 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $99321.00. Default keeps the full share (known miss, $99322.99).
+11,1979,0,1,40,165319.99,35080.01,0,2,0,0
+# 1979 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $99321.00. Option 88 uses the printed share.
+12,1979,0,1,40,165319.99,35080.01,0,2,88,1
+# 1980 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $99324.99. Default keeps the full share (known miss, $99323.00).
+13,1980,0,1,40,165319.97,35080.03,0,2,0,0
+# 1980 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $99324.99. Option 88 uses the printed share.
+14,1980,0,1,40,165319.97,35080.03,0,2,88,1
+# 1980 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $99321.00. Default keeps the full share (known miss, $99322.99).
+15,1980,0,1,40,165319.98,35080.02,0,2,0,0
+# 1980 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $99321.00. Option 88 uses the printed share.
+16,1980,0,1,40,165319.98,35080.02,0,2,88,1
+# 1980 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $99321.00. Default keeps the full share (known miss, $99322.99).
+17,1980,0,1,40,165319.99,35080.01,0,2,0,0
+# 1980 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $99321.00. Option 88 uses the printed share.
+18,1980,0,1,40,165319.99,35080.01,0,2,88,1
+# 1981 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $98852.08. Default keeps the full share (known miss, $98850.18).
+19,1981,0,1,40,165319.97,35280.03,0,2,0,0
+# 1981 Form 4726 line 5, wages one cent below the 82.495% tie. Law 82.49%, $98852.08. Option 88 uses the printed share.
+20,1981,0,1,40,165319.97,35280.03,0,2,88,1
+# 1981 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $98848.27. Default keeps the full share (known miss, $98850.18).
+21,1981,0,1,40,165319.98,35280.02,0,2,0,0
+# 1981 Form 4726 line 5, wages at the 82.495% tie. Law 82.50%, $98848.27. Option 88 uses the printed share.
+22,1981,0,1,40,165319.98,35280.02,0,2,88,1
+# 1981 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $98848.27. Default keeps the full share (known miss, $98850.17).
+23,1981,0,1,40,165319.99,35280.01,0,2,0,0
+# 1981 Form 4726 line 5, wages one cent above the 82.495% tie. Law 82.50%, $98848.27. Option 88 uses the printed share.
+24,1981,0,1,40,165319.99,35280.01,0,2,88,1
+# 1979 Form 4726 line 5, $3,000 allowed loss. One cent below 99.995%, law 99.99%, $92,145.98. Default gives $92,143.99 (known miss).
+25,1979,0,1,40,199989.99,3010.01,-1000000000000,2,0,0
+# 1979 Form 4726 line 5, $3,000 allowed loss. One cent below 99.995%, law 99.99%, $92,145.98. Option 88 counts only the allowed loss.
+26,1979,0,1,40,199989.99,3010.01,-1000000000000,2,88,1
+# 1979 Form 4726 line 5, $3,000 allowed loss. One cent below 99.995%, law 99.99%, $92,145.98. Default gives $92,143.99 (known miss).
+27,1979,0,1,40,199989.99,3010.01,-3000,2,0,0
+# 1979 Form 4726 line 5, $3,000 allowed loss. One cent below 99.995%, law 99.99%, $92,145.98. Option 88 counts only the allowed loss.
+28,1979,0,1,40,199989.99,3010.01,-3000,2,88,1
+# 1977 Form 4726 line 3 keeps 82.49495%, $99,610.76 by law, also in default mode.
+29,1977,0,1,40,164989.90,35010.10,0,2,0,0
+# 1977 Form 4726 line 3 keeps 82.49495%, $99,610.76 by law, even under option 88.
+30,1977,0,1,40,164989.90,35010.10,0,2,88,1

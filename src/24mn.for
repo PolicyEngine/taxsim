@@ -679,6 +679,12 @@ c Marriage credit
       dimension tab77(2,13),tb77(2,13),aif(1977:1998)                           
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)              
       integer filer,sep                                                         
+      dimension tabms(2,4),brkms(3,2018:2023)
+c M1 rate schedules. From 2019 halve the rounded joint brackets.
+c The inflation factors for the other tables are approximate.
+      data brkms/
+     8 18930,75190,133350, 19385,77010,134505, 19705,78285,136735,
+     1 19905,79070,138100, 20525,81530,142405, 21975,87305,152485/
       data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/                                  
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,          
      & 1.d0,1.0165d0,1.0267722d0,1.0587d0,1.13359,1.1948d0/                                                  
@@ -824,17 +830,33 @@ c top brackets vary from year to year before 1985
           statax=taxb                                                           
           rate=rtb                                                              
         endif                                                                   
-      else if(law.eq.1987) then                                                 
-       if(filer.eq.1)                                                           
-     &  call look(tab87s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                
+      else if(law.eq.1987) then
+c 1985-87 use the single schedule for separate returns. In 1987
+c the second break is $9,000 (290.06 subd. 2c(b)).
+       if(sep.eq.2) then
+         tabms=tab87s
+         tabms(1,2)=9000d0
+         call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+       else if(filer.eq.1) then
+         call look(tab87s,taxinc,4,n,statax,1d0,0d0,rt,d)
+       endif
         if(filer.eq.2)                                                          
      &   call look(tab87j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.3)                                                          
      &   call look(tab87h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         rate=rt                                                                 
-      else if(law.ge.1988.and.law.le.1990) then                                 
-        if(filer.eq.1)                                                          
-     &   call look(tab88s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
+      else if(law.ge.1988.and.law.le.1990) then
+c 290.06 subd. 2c(a): half brackets. The extra 0.5% stops
+c at $82,500 in 1988 and $127,500 in 1989-90 (1989 ch. 28).
+        if(sep.eq.2) then
+          tabms=tab88j
+          tabms(1,1:3)=tab88j(1,1:3)/sep
+          if(law.ge.1989) tabms(1,3)=127500d0
+          tabms(2,4)=8d0
+          call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+        else if(filer.eq.1) then
+          call look(tab88s,taxinc,4,n,statax,1d0,0d0,rt,d)
+        endif
         if(filer.eq.2)                                                          
      &   call look(tab88j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.3)                                                          
@@ -849,10 +871,10 @@ c xyz table for years 1991-1998
           tab91h(j,i)=tb91h(j,i)                                                
 12      continue                                                                
 13      continue                                                                
-        if(filer.eq.1)                                                          
-     &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
-        if(filer.eq.2)                                                          
-     &   call look(tab91j,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
+        if(filer.eq.1.and.sep.eq.1)
+     &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)
+        if(filer.eq.2.or.sep.eq.2)
+     &   call look(tab91j,taxinc,3,n,statax,aif(law)/sep,0d0,rt,d)
         if(filer.eq.3)                                                          
      &   call look(tab91h,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
         rate=rt                                                                 
@@ -878,6 +900,12 @@ c xyz table for years 1991-1998
           statax = statax/sep                                                   
         endif                                                                   
         rate=rt                                                                 
+      else if(sep.eq.2.and.law.ge.2018) then
+        tabms=tab19j
+        if(law.eq.2018) tabms=tab13j
+        tabms(1,1:3)=brkms(:,law)
+        call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+        rate=rt
       else if(law.ge.2013.and.law.le.2018) then                                 
         if(mst.eq.1)                                                            
      &   call look(tab13s,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
@@ -1113,7 +1141,10 @@ c block /fed/ with these names, never filled, used to hide them)
       data dedb/1000000d0,1053750d0/
       common/temp/count                                                         
 c Schedule M1MT, Alternative Minimum Tax                                        
-      dimension phase(3),excl(2001:lamn,3),perc(2001:lamn)                      
+      dimension phase(3),excl(2001:lamn,3),perc(2001:lamn)
+c M1MT line 21 rounds the separate exemption independently.
+      dimension exclms(2018:2023)
+      data exclms/37880d0,38800d0,39440d0,39840d0,41080d0,43990d0/
 c stadd 2011-2013 only                                                          
       dimension aif01(2001:2008),stadd(2011:2013),aif91(2013:2022) 
 c Exemption phaseout thresholds: single, joint, head, separate
@@ -1486,7 +1517,9 @@ c indexing covers brackets,standard deduction and general credit.
       xl15=0.
       mst = min(2,int(d(2)))
       if(int(d(2)).eq.4) mst=4
-      nfile = int(filing(int(d(2)),1.,2.,3.,1.))
+      if(int(d(2)).eq.6) mst=6
+c Separate returns use the married column with divisor sep.
+      nfile = int(filing(mst,1.,2.,3.,2.))
       sep = 1                                                                   
       nkid=min(3,int(d(8)))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -1556,9 +1589,13 @@ c The separate Social Security subtraction starts in 2017.
             ssbenadj=x20
          endif
       elseif(law.ge.2023) then
+c AGI to the cent under option 88: the .001 dividend must not start
+c a $4,000 ($2,000 separate) step when AGI equals the threshold.
           x1=c(2)
+          if(extnd(88).ne.0d0) x1=anint(x1*100d0)/100d0
           m=max(1,int(d(7)))
-          x2=sssub(m,1,law)
+          if(sep.eq.2) m=2
+          x2=sssub(m,1,law)/sep
           x3=x1-x2 
           x4=rup(x3/(4000d0/sep),1d0)
           x5=.1d0*x4
@@ -1612,9 +1649,11 @@ c prorated by minnesota agi / federal agi
 c  Form M1R deduction for the elderly and disabled                                       
       eldded=0.                                                                 
       num=int(d(9)+d(10))
-      if(in(law,1988,2016).and.d(9).gt.0) then
+      if(in(law,1988,2016).and.d(9).gt.0.and.sep.eq.1) then
 c Minn. Stat. 290.0802, subd. 2. TAXSIM has ages but no disability
-c income. Use the separate schedule assuming spouses lived apart.
+c income. A separate filer qualifies only if the spouses lived
+c apart all year; a TAXSIM record cannot say so, so mstat 6 gets
+c none, as in mntax24.
          ndx=3
          if(d(2).eq.2) ndx=merge(1,2,d(9).ge.2)
          if(d(2).eq.3.or.d(2).eq.6) ndx=4
@@ -1641,7 +1680,7 @@ c a phased cap. Use federal provisional income and base amount.
             cap=sscap(ndx,law)*max(0d0,1d0-.2d0*steps)
             eldded=max(eldded,min(ssxtra,cap))
          endif
-      elseif(law.ge.2017.and.num.gt.0) then
+      elseif(law.ge.2017.and.num.gt.0.and.sep.eq.1) then
            ndx=2
            if(d(2).eq.2.and.num.ge.2) ndx=1
            if(d(2).eq.4)              ndx=3
@@ -1852,7 +1891,7 @@ c and less 50% of agi above xl10.
                                                   
       xl3=filing(mst,9600.,12000.,9600.,6000.)
       excess=xl3-(d(92)-c(79))
-      if(d(9)+d(10).gt.0.and.excess.gt.0.d0) then 
+      if(sep.eq.1.and.d(9)+d(10).gt.0.and.excess.gt.0.d0) then
          xl10=filing(mst,14500.,14500.,14500.,9000.)
          if(d(9).gt.1.d0.or.d(10).gt.1.d0)xl10=18000.d0
          spec65=max(0.d0,excess-.5d0*(agi-xl10))
@@ -1921,7 +1960,10 @@ c Schedule M1M -- adiitions and subtractions to taxable income
          xl16 = .2*xl15                                                         
          xl18 = max(0.d0,xl17 -xl16)                                            
          subss= min(c(79),xl18)
-      endif                                                      
+      endif
+c 2023 M1MT line 18 includes the M1M line 12 Social Security
+c subtraction: the same amount as for regular tax.
+      if(law.ge.2023) subss = ssbenadj
       taxinc = taxinc - subrac + add
 c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
 c deductions and exemptions are computed above (Laws 2014, ch. 150,
@@ -1939,7 +1981,7 @@ c line 2 of 2011-2012 Schedule M1M -- worksheet line-by-line
 c if your AGI exceeds the applicable threshold, you are requered                
 c to add back the amount that WOULD HAVE BEEN LIMITED under PRIOR               
 c federal law for itemized deductions and exemptions                            
-       if(c(26).eq.1.and.c(2).gt.ph(law)) then
+       if(c(26).eq.1.and.c(2).gt.ph(law)/sep) then
         xl2 = c(20) + max(0.0d0,d(61) - .1*c(2))                   
         xl4 = .8*max(0.0d0,c(24) - xl2)                                    
         xl8 = .03*max(0.0d0,c(2) - ph(law)/sep)                            
@@ -2017,8 +2059,10 @@ c Since 2001, Alternative Minimum Tax (Schedule M1MT)
       if(law.ge.2018) then
 c M1MT line 4 includes M1NC line 6.
          altbase = c(2)+giftadd-d(22)-subss
+         xln21 = excl(law,nfile)/sep
+         if(sep.eq.2) xln21 = exclms(law)
          call mndeduc(d,c,mst,law,ssbenadj,subrac,amtitems,
-     &                subgift,altbase,excl(law,nfile)/sep,
+     &                subgift,altbase,xln21,
      &                phase(nfile)/sep,stnd(law,2),
      &                deduc,statax,almtax,crmar)
       else if(law.ge.2001) then
@@ -2338,7 +2382,9 @@ c line15
        elseif(law.ge.2023) then
           earncr=0d0
        endif
-      if(d(105).gt.0.d0) earncr = 0.d0                                         
+c M1WFC / M1CWFC follow 26 U.S.C. 32(d): TAXSIM assumes separate
+c filers did not live apart, so they cannot claim this credit.
+      if(d(105).gt.0.d0.or.sep.eq.2) earncr = 0.d0
       if(law.ge.1996) then 
         if(c(179).gt.dy(law)) earncr=0d0
       endif
@@ -2346,7 +2392,9 @@ c line15
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
+c assumed not to live apart) gets no credit.
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=hy
          if(law.gt.2017) cdcy=c(2)
          if(cdcy.lt.cymax(law,deps)) then
@@ -2789,7 +2837,9 @@ c TAXSIM record cannot say so, so mstat 6 gets no M1R subtraction
          m=max(1,int(d(7)))
 c 290.0132 subd 26: separate filers use half the joint amounts
          if(mst.eq.6) m=2
+c AGI to the cent under option 88: the .001 dividend must not start a step
          x1=agi
+         if(extnd(88).ne.0d0) x1=anint(agi*100d0)/100d0
 c         x2=sssub(m,1,law)
          x2=phssb(m,law)/sep
          x3=x1-x2
@@ -2940,7 +2990,7 @@ c and less 50% of agi above xl10.
       if(d(205).ge.62.or.d(20).ge.62.or.d(9).gt.0) then                                                  
          xl3=filing(mst,9600.,12000.,9600.,6000.)
          excess=xl3-(d(92)-c(79))
-         if(d(9)+d(10).gt.0.and.excess.gt.0.d0) then 
+         if(sep.eq.1.and.d(9)+d(10).gt.0.and.excess.gt.0.d0) then
             xl10=filing(mst,14500.,14500.,14500.,9000.)
             if(d(9).gt.1.d0.or.d(10).gt.1.d0)xl10=18000.d0
             spec65=max(0.d0,excess-.5d0*(agi-xl10))
@@ -2952,7 +3002,8 @@ c and less 50% of agi above xl10.
          ssbenadj=0
       endif
       polcr = 0d0
-      altbase = c(2)+giftadd-d(22)
+c M1MT line 18 includes the M1M Social Security subtraction.
+      altbase = c(2)+giftadd-d(22)-ssbenadj
       xln21 = excl(law,nfile)
       xln22 = phase(nfile)
 c M1MT lines 21-22 for married filing separately: own exemption,
@@ -3101,7 +3152,9 @@ c      if(extnd(30).eq.124) then
 c child care credit: refundable                                                 
       chcr=0.                                                                   
       deps=int(min(d(8),2.0d0))                                              
-      if(deps.gt.0.0d0) then
+c 290.067 follows 26 U.S.C. 21(e)(2): a separate filer (spouses
+c assumed not to live apart) gets no credit.
+      if(deps.gt.0.0d0.and.sep.eq.1) then
          cdcy=c(2)
          ncccr = min(2,numlt(13,d))
          cost=0.

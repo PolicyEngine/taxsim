@@ -101,11 +101,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,di
 928,1989,47,1,40,0,0,0,0,33615.38,0,0,12.32,46.14,-31160.49,-5.59,2492.24,0,0,0,0,2,51,1,0,0
 # 929 Ignored Schedule E loss cannot extend the $5,000 threshold. No tax.
 929,1989,47,1,40,0,0,0,0,4947.12,0,0,12.32,46.14,-999999999999,-5.59,0,0,0,0,0,2,51,1,86,1
-# 930 UI cancels at $11,950. Removing deductible sales tax gives $421 before credits in the model. Law $0.
+# 930 UI cancels at $11,950. Deductible sales tax stays in VA itemized deductions -> tax $0.
 930,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
 # 931 Same unemployment a cent short. No tax before credits.
 931,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,0,1000000000000,0,0,2,51,2,27,2
-# 932 Benefits cancel at $11,950. Removing deductible sales tax gives $421 before credits in the model. Law $0.
+# 932 Benefits cancel at $11,950. Deductible sales tax stays in VA itemized deductions -> tax $0.
 932,2017,47,1,40,0,0,0,0,11950,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2
 # 933 Same benefits a cent short. No tax before credits.
 933,2017,47,1,40,0,0,0,0,11949.99,0,0,0,0,0,0,0,1000000000000,0,0,0,2,51,2,27,2

@@ -647,8 +647,10 @@ c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
       logical coadd
       logical in,age55t,age55s,age65t,age65s,ss55all,eicunder25,exact
+      logical isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)
       external tablki
+      common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -735,12 +737,11 @@ c tax deduction and Form 6251 adjustments available from 2018.
 c DR 0104 line 1 includes negative federal taxable income.
          taxinc1=c(222)-c(181)-c(194)-c(221)
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
-c threshold. Compare AGI in cents for both lines 3 and 4.
-c The dividend increment is not income. Option 49 can already
-c have excluded dividends from the federal return.
+c threshold. Remove the dividend increment unless option 49 or PUF
+c omitted it; round to cents under option 88 only.
          fedagi=agi
-         if(int(extnd(49)).ne.12) fedagi=fedagi-.001d0
-         fedagi=anint(100d0*fedagi)/100d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-.001d0
+         if(exact) fedagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
          if(fedagi.gt.qbcut) qbid=c(181)

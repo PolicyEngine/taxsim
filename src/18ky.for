@@ -8,6 +8,7 @@ c adjustment retire just extended as is.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/xcom/x(55)
       double precision gross(255)
       common/mrhc/mrh
       dimension d(255),c(255)                                           
@@ -284,42 +285,85 @@ c and SE totals were formed before the omission (taxsim.for).
         i49=int(extnd(49))
         if(i49.ge.1.and.i49.le.255) gross(i49)=0d0
         iyr=int(d(101))
+c A joint wage trial adds a share to each original wage. Either
+c share can nearly cancel its wage before the two are summed.
         scale=0d0
-        if(i49.ne.11) scale=abs(d(85))+abs(d(86))
-        if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
-c Law79 pools interest with dividends in 1981. Keep the two
-c inputs separate even if they cancel. Otherwise c(4) already
-c reflects the federal exclusion and any option 49 omission.
-        if(iyr.eq.1981) then
+        if(i49.ne.11) scale=abs(x(11))+abs(x(12))
+     &       +abs(d(85)-x(11))+abs(d(86)-x(12))
+c The 1981 pool contributes nothing at its floor. Keep the two
+c inputs when negative interest offsets a taxable dividend.
+        if(iyr.eq.1981.and.c(4).gt.0d0.and.gross(14).lt.0d0) then
            div=gross(176)+gross(177)
            if(div.le.0d0) div=gross(12)
-           scale=scale+abs(div-.001d0)
+           scale=scale+abs(div-.001d0)+abs(gross(14))
         else
            scale=scale+abs(c(4)-min(.001d0,c(4)))
+           if(iyr.ne.1981) scale=scale+abs(gross(14))
         endif
-        scale=scale+abs(gross(14))+abs(gross(68))+abs(gross(70))
-     &       +abs(gross(19))+abs(gross(20))+abs(gross(21))
+c Schedule D. Compare the loss before the dollar and income
+c limits with the amount actually allowed, c(6). Law79 halves
+c a net long-term loss before applying either limit.
+        capnet=c(5)
+        if(in(iyr,1977,1986).and.capnet.lt.0d0
+     &       .and.gross(70).lt.0d0)
+     &       capnet=capnet-.5d0*max(capnet,gross(70))
+        if(capnet.lt.c(6).or.(iyr.le.1986.and.
+     &       gross(68)*gross(70).ge.0d0)) then
+           scale=scale+abs(c(6))
+        else
+           scale=scale+abs(gross(68))+abs(gross(70))
+           if(iyr.ge.1997) scale=scale+abs(gross(18))
+        endif
+c Before 1987 capital gain distributions enter separately.
+        if(iyr.le.1986) scale=scale+
+     &       merge(.5d0,.4d0,iyr.le.1977)*abs(gross(18))
+        scale=scale+abs(gross(19))+abs(gross(20))
      &       +abs(gross(22))+abs(gross(23))+abs(gross(24))
      &       +abs(gross(72))+abs(gross(224))
-        if(iyr.le.1986.or.iyr.ge.1997) scale=scale+abs(gross(18))
-c Law87 option 86 supplies just the Schedule E total. Otherwise
-c keep its components, including S corporations, separate.
-        if(iyr.ge.1987.and.extnd(86).gt.0d0) then
-           scale=scale+abs(c(8))
-        else
-c Option 89 also folded the two remapped inputs into d(79).
-           if(extnd(89).gt.0d0.and.i49.ne.79) then
-              gross(79)=d(79)-d(211)-d(212)
-              gross(211)=d(211)
-              gross(212)=d(212)
+c Form 461. Recover the allowed loss using the disallowed
+c amount in c(226). Law24 limits slot 21 with SE and Schedule E,
+c leaving the four business fields outside the limit.
+        schedc=abs(gross(211))+abs(gross(212))
+     &        +abs(gross(214))+abs(gross(215))
+        if(i49.ne.21.and.(iyr.lt.2024.or.c(226).eq.0d0))
+     &       scale=scale+abs(x(18))+abs(d(21)-x(18))
+        if(iyr.ge.2021.and.c(226).gt.0d0) then
+           if(iyr.le.2023) then
+              business=gross(17)+gross(211)+gross(214)
+     &                +gross(212)+gross(215)+c(8)
+           else
+              business=gross(17)+gross(21)+c(8)
+              scale=scale+schedc
            endif
-           if(iyr.ge.1987) gross(73)=c(151)
-           scale=scale+abs(gross(73))+abs(gross(74))+abs(gross(75))
-     &          +abs(gross(76))+abs(gross(77))+abs(gross(78))
-     &          +abs(gross(79))+abs(gross(213))
+           scale=scale+abs(business+c(226))
+        else
+           if(i49.ne.17) scale=scale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+           scale=scale+schedc
+c Law79 and Law60 include these amounts in both d17 and ti.
+           if(iyr.le.1986) scale=scale+schedc
+c Option 86 substitutes the Schedule E total from 1987 on.
+           if(iyr.ge.1987.and.extnd(86).gt.0d0) then
+              scale=scale+abs(c(8))
+           else
+c Option 89 also folded the two remapped inputs into d(79).
+              if(extnd(89).gt.0d0.and.i49.ne.79) then
+                 gross(79)=d(79)-d(211)-d(212)
+                 scale=scale+abs(d(211))+abs(d(212))
+              endif
+              if(iyr.ge.1987) gross(73)=c(151)
+              scale=scale+abs(gross(73))+abs(gross(74))
+     &             +abs(gross(75))+abs(gross(77))+abs(gross(79))
+     &             +abs(gross(213))
+              if(iyr.ge.1977) scale=scale+abs(gross(76))
+     &             +abs(gross(78))
+           endif
         endif
-        scale=scale+abs(gross(211))+abs(gross(212))
-     &       +abs(gross(214))+abs(gross(215))
+c The 2020 nonitemizer gift is the only AGI deduction outside
+c c(17). Use the amount taken. Law87 can reset the itemizing
+c flag after computing AGI (lines 703-706 and 872-877).
+        if(iyr.eq.2020.and.gross(58).gt.0d0)
+     &       scale=scale+max(0d0,c(65)-c(17)-c(2))
 c Count actual federal adjustments, taxable UI and taxable Social
 c Security. Only the latter amount enters and leaves AGI.
         scale=scale+abs(c(17))+abs(c(78))+abs(c(79))

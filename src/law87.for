@@ -473,9 +473,10 @@ c Flag the supplied c(79) for state calculations.
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
       if(lawyr.eq.2020.and.untax.gt.0.d0) then
-        call phasescale(d,lawyr,0d0,.false.,uiscale)
-        uitol=64d0*epsilon(1d0)*uiscale
-        if(agi-150000.d0.lt.-uitol) then
+        call agiclean(d,lawyr,uioff,uiagi)
+        call phasescale(d,lawyr,uioff,.false.,uiscale)
+        uitol=64d0*epsilon(uiagi)*uiscale
+        if(uiagi-150000.d0.lt.-uitol) then
            exclw = min(d(180),uithrs(lawyr))
            exclh = max(0.d0,min(untax - d(180),uithrs(lawyr)))
            excl = exclw + exclh
@@ -2498,8 +2499,21 @@ c nlaw has already cleared option 49's input on this pass.
       subroutine phasebase(d,lawyr,base,tol)
       implicit double precision(a-h,o-z)
       dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      call agiclean(d,lawyr,off,base)
+      tol=0d0
+      if(int(extnd(88)).ne.1) return
+      call phasescale(d,lawyr,off,.true.,scale)
+      tol=64d0*epsilon(base)*scale
+      end
+
+c Federal AGI c(2) with TAXSIM's synthetic $.001 dividend marker
+c (and any resulting SS phase-in shift) removed.
+      subroutine agiclean(d,lawyr,off,base)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
       common/newshr/c(255)
-      common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf,supplied
@@ -2507,7 +2521,7 @@ c nlaw has already cleared option 49's input on this pass.
       i49=int(extnd(49))
       off=0d0
       if(.not.ispuf.and.i49.ne.12.and.lawyr.ne.2001.and.
-     &   lawyr.ne.2002) off=.001d0
+     &   lawyr.ne.2002) off=min(.001d0,max(0d0,c(4)))
       base=c(2)-off
 c The same increment may also enter taxable Social Security
 c through provisional income (c152). Respect supplied benefits.
@@ -2520,11 +2534,6 @@ c through provisional income (c152). Respect supplied benefits.
      &      +.85d0*max(0d0,prov-span))
          base=base+(ss-c(79))
       endif
-
-      tol=0d0
-      if(int(extnd(88)).ne.1) return
-      call phasescale(d,lawyr,off,.true.,scale)
-      tol=64d0*epsilon(base)*scale
       end
 
 c Gross dollar scale of inputs reaching federal AGI in law87/law24.
@@ -2536,19 +2545,43 @@ c nlaw has already cleared option 49's input on this pass.
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical incui,supplied
+      logical incui,supplied,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       i49=int(extnd(49))
       supplied=lawyr.lt.2024.and.extnd(86).gt.0d0.and.
      &         (d(2).eq.3.or.d(2).eq.6)
+      a12=abs(c(4)-off)
+      a14=abs(d(14))
+      a20=abs(d(20))
+      a21=abs(d(21))
+      a68=abs(d(68))
+      a70=abs(d(70))
+      a79=abs(d(79))
+      a82=abs(d(82))
+      a91=abs(d(91))
+      if(.not.ispuf) then
+         if(i49.ne.12) a12=abs(x(13))+abs((c(4)-off)-x(13))
+         if(i49.ne.14) a14=abs(x(14))+abs(d(14)-x(14))
+         if(i49.ne.20) a20=abs(x(19))+abs(d(20)-x(19))
+         if(i49.ne.21) a21=abs(x(18))+abs(d(21)-x(18))
+         if(i49.ne.68) a68=abs(x(15))+abs(d(68)-x(15))
+         if(i49.ne.70) a70=abs(x(16))+abs(d(70)-x(16))
+         if(i49.ne.79) a79=abs(x(17))+abs(d(79)-x(17))
+         if(i49.ne.82) then
+            ui=max(x(21),x(35)+x(36))
+            a82=abs(ui)+abs(d(82)-ui)
+         endif
+         if(i49.ne.91) a91=abs(x(20))+abs(d(91)-x(20))
+      endif
 c TI plus allowed adjustments, taxable UI and taxable benefits.
-      scale=abs(c(4)-off)+abs(d(14))+sum(abs(d(19:24)))
+      scale=a12+a14+abs(d(19))+a20+a21+sum(abs(d(22:24)))
      &     +abs(d(72))+abs(d(224))+abs(c(17))
       if(incui) scale=scale+abs(c(78))
       if(supplied) then
          scale=scale+abs(c(79))
       else if(c(79).gt.0d0) then
-         scale=scale+abs(d(91))
-         if(lawyr.eq.2020.and..not.incui) scale=scale+abs(d(82))
+         scale=scale+a91
+         if(lawyr.eq.2020.and..not.incui) scale=scale+a82
       endif
 c Joint wage trials split the increment before recombining it.
 c Clearing slot 85 or 86 leaves the previously summed 11 intact.
@@ -2557,28 +2590,38 @@ c Clearing slot 85 or 86 leaves the previously summed 11 intact.
          ws=d(86)
          if(i49.eq.85) wp=d(11)-ws
          if(i49.eq.86) ws=d(11)-wp
-         scale=scale+abs(x(11))+abs(x(12))
-     &        +abs(wp-x(11))+abs(ws-x(12))
+         if(.not.ispuf) then
+            scale=scale+abs(x(11))+abs(x(12))
+     &           +abs(wp-x(11))+abs(ws-x(12))
+         else
+            scale=scale+max(abs(d(11)),abs(wp)+abs(ws))
+         endif
       endif
 c Schedule D and Form 461. Use only the allowed loss when
 c capped, otherwise count offsetting components separately.
       if(c(5).lt.c(6)) then
          scale=scale+abs(c(6))
       else
-         scale=scale+abs(d(68))+abs(d(70))+abs(d(18))
+         scale=scale+a68+a70+abs(d(18))
       endif
       if(c(226).gt.0d0) then
          scale=scale+abs(eblf(lawyr,d))
       else
-         if(i49.ne.17) scale=scale+abs(x(53))+abs(x(54))
-     &      +abs(d(17)-(x(53)+x(54)))
+         if(i49.ne.17) then
+            if(.not.ispuf) then
+               scale=scale+abs(x(53))+abs(x(54))
+     &              +abs(d(17)-(x(53)+x(54)))
+            else
+               scale=scale+abs(d(17))
+            endif
+         endif
          scale=scale+abs(d(211))+abs(d(212))+abs(d(214))
      &      +abs(d(215))
          if(extnd(86).gt.0d0) then
             scale=scale+abs(d(142))
          else
             scale=scale+abs(c(151))+sum(abs(d(74:78)))+abs(d(213))
-            if(extnd(89).gt.0d0.and.i49.ne.79) then
+            if(.not.ispuf.and.extnd(89).gt.0d0.and.i49.ne.79) then
 c Option 89 copies 211 and 212 into 79 before option 49.
 c Count their inputs once, even if one copy was cleared.
                scale=scale+abs(x(17))
@@ -2586,7 +2629,7 @@ c Count their inputs once, even if one copy was cleared.
                if(i49.eq.211) scale=scale+abs(x(3))
                if(i49.eq.212) scale=scale+abs(x(23))
             else
-               scale=scale+abs(d(79))
+               scale=scale+a79
             endif
          endif
       endif

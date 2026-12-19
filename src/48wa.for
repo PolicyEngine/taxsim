@@ -51,12 +51,13 @@ c limit for the tax year (dy(law)); lim was never set.
 c The WFTC table starts in 2022 and has no dependent column (mst=0).
       eicok=.false.
       agitol=childtol(d,c,law,.false.,0d0)
+      fagi=cleanfagi(d,c)
 c In 2022 a separate filer needs a qualifying child and proof of
 c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
       if(law.ge.2022.and.in(mst,1,2).and.
      &   .not.(law.eq.2022.and.d(2).eq.6)) then
          eicok=c(179).lt.dy(law).and.
-     &         agi-wftca(ndep,mst,law).lt.-agitol
+     &         fagi-wftca(ndep,mst,law).lt.-agitol
       endif
       if(eicok) then
 c Either spouse can satisfy the age test on a joint return.
@@ -84,7 +85,7 @@ c Signed joint earned income determines federal EITC eligibility.
             po=exc*por
             earncr=max(0d0,eicmax-po)
             if(int(extnd(30)).eq.148) write(*,wa48)
-            if(c(2)-poe.lt.-agitol) earncr=max(50d0,earncr)
+            if(fagi-poe.lt.-agitol) earncr=max(50d0,earncr)
          endif
       else 
          earncr=0d0

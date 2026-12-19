@@ -213,7 +213,8 @@ c Child Tax Credit
 
       credit=pcred+gcred+earncr+edcred+ctc
       agitol=childtol(d,c,law,.false.,0d0)
-      if(law.ge.2021.and.c(2)-d(7)*200000.d0.lt.-agitol) then
+      fagi=cleanfagi(d,c)
+      if(law.ge.2021.and.fagi-d(7)*200000.d0.lt.-agitol) then
         rebate = 50.d0*d(7)+min(300.d0,d(8)*100.d0)
       else
         rebate = 0.d0

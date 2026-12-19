@@ -743,6 +743,50 @@ c Their cancellation still loses precision at the ELC limit.
       childtol=64d0*epsilon(1d0)*scale
       end
 
+c Federal AGI c(2) in state-year dollars with TAXSIM's synthetic
+c $.001 dividend marker (and any resulting SS phase-in shift)
+c removed. nlaw restored option 49's input before calling statax.
+      double precision function cleanfagi(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical isexe,agevars,depvars,ispuf,supplied
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleanfagi=c(2)
+      iyear=int(d(101))
+      i49=int(extnd(49))
+      if(ispuf.or.i49.eq.12.or.iyear.le.1986.or.
+     &   iyear.eq.2001.or.iyear.eq.2002) return
+      lawst=iyear+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
+      off=min(.001d0/flate,max(0d0,c(4)))
+      if(off.le.0d0) return
+      cleanfagi=c(2)-off
+      mstat=int(d(2))
+      if(i49.eq.2) mstat=0
+      supplied=iyear.lt.2024.and.extnd(86).gt.0d0.and.
+     &         (mstat.eq.3.or.mstat.eq.6)
+      if(c(79).gt.0d0.and..not.supplied) then
+         ssa=max(0d0,d(91))
+         if(i49.eq.91) ssa=0d0
+         prov=max(0d0,c(152)-off-c(203))
+         if(iyear.le.1993) then
+            ss=min(ssa,prov)*.5d0
+         else
+            span=filing(mstat,9000d0,12000d0,9000d0,0d0)/flate
+            ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &         +.85d0*max(0d0,prov-span))
+         endif
+         cleanfagi=cleanfagi+(ss-c(79))
+      endif
+      end
+
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)

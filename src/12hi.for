@@ -620,7 +620,8 @@ c No nonrefundable credits on this path
       if(law.ge.2021.and.d(105).eq.0d0) then
          rebate=0d0
          agitol=childtol(d,c,law,.false.,0d0)
-         if(c(2)-d(7)*100000.d0.lt.-agitol) then
+         fagi=cleanfagi(d,c)
+         if(fagi-d(7)*100000.d0.lt.-agitol) then
            rebate=300.d0
          else
            rebate=100.d0

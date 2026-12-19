@@ -51,3 +51,40 @@ and equal ownership of the investments on joint returns.
   The credit used equals precredit tax on all 22 rows.
 
 Tracked in [PolicyEngine/taxsim#286](https://github.com/PolicyEngine/taxsim/issues/286).
+
+## SALT limit and the tax table (#286)
+
+In `de-salt-table`, [2024 PIT-RSA, line 5f](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT-RSA_2024-01_PaperInteractive.pdf)
+limits deductible property tax to $10,000. All 21 rows owe zero. The
+[2024 table, p. 1](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf#page=1)
+gives $110 throughout the $6,100 to under $6,150 band. The
+[PIT-RES instructions, p. 8](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf#page=8)
+require the table on line 24 below $60,000 and allow the $110 personal
+credit on line 27a. In `src/08de.for:107–110,122`, the continuous
+calculation exceeds the credit from $6,129 taxable. At $6,140 (ID 12)
+it leaves $0.46 due. Option 30 uses the same calculation as option 88.
+
+## State itemization with a federal standard deduction (#254)
+
+For `de-salt-standard-trial`, `src/tcalc.for:38–45,49–56` zeroes
+property tax and mortgage interest on the winning federal standard
+trial. This prevents `src/08de.for:100–104` from counting either expense.
+The 2024 instructions above say “you may still elect to itemize your
+deductions on the Delaware return”. See also the
+[2025 instructions, pp. 8 and 12](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=8).
+
+* ID 1 deducts $10,000 plus $2,100 of interest on PIT-RSA, lines 5f and 8.
+  The [2024 rate schedule](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf#page=3)
+  gives $2,943.50 + 6.6% × $47,900 − $110. A cent of extra interest
+  reduces state tax at 6.6%. The [2024 Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf)
+  allows $14,600 standard. The [IRS worksheet, section A](https://www.irs.gov/pub/irs-prior/i1040tt--2024.pdf#page=15)
+  gives 24% × $105,400 − $6,957.50.
+* ID 2 assumes both spouses itemize in Delaware and take federal
+  standard deductions. The [2025 PIT-RSA](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSA_2025-01_PaperInteractiveIPM.pdf)
+  and [PIT-RSW, lines 5–10](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSW_2025-01_PaperInteractive.pdf)
+  limit property tax to ($40,000 − 30% × $50,000) ÷ 2 = $12,500.
+  Deduct another $1,250 of interest. The [2025 rate schedule](https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf#page=3)
+  gives $2,943.50 + 6.6% × $226,250 − $110. The wage rate is
+  6.6% × 1.15 while the limit falls. The [2025 Form 1040, p. 2](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2)
+  allows $15,750 standard. [IRS Rev. Proc. 2024-40, p. 6](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=6)
+  gives $57,231 + 35% × $33,725.

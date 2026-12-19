@@ -210,6 +210,28 @@ early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
 
+## Investment interest
+
+Use `mtr=57` with option 52 to measure the effect of an increase in gross
+investment interest expense. Option 51 set to 2 requests itemization.
+There is no CSV column for the expense itself, for expenses of earning
+investment income, or for unused interest carried forward from another
+year. You can step investment expenses separately with `mtr=63`.
+
+The regular federal deduction is unrestricted through 1971. From 1972
+through 1990, allowances or transition rules can permit a deduction above
+investment income. From 1991, the deduction is limited to net investment
+income. Beginning in 1993 only short-term gain remaining after long-term
+losses counts. From 2003 TAXSIM treats dividends in the `dividends` column
+as qualified and excludes them. It assumes no election to include net
+capital gain or qualified dividends on Form 4952.
+
+TAXSIM counts positive `otherprop` as portfolio income, such as royalties
+or nonqualified dividends. This gives an upper bound because the column
+can also contain passive rents or partnership income that does not qualify.
+For itemizers, the allowed interest also reduces net investment income
+on Form 8960 from 2013.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.

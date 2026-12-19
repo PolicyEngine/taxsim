@@ -63,30 +63,23 @@ c  Marital status and sepret
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
 c                                                                               
       ints = d(14)                                                           
-      if (lawyr.eq.1981) then                                                   
-         divexc = 200.                                                          
-         if (mstat.eq.2.) divexc = 400.                                         
-      else if(lawyr.eq.1979.and.ispuf) then                                               
-         divexc = d(13)                                                      
-      else                                                                      
-         divexc = 100.                                                          
-         if (mstat.eq.2.) divexc = 200.                                         
-      endif                                                                     
-      if(lawyr.eq.1981) then                                                    
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) + ints - divexc)             
-        else                                                                    
-           divall = max(0.0d0,d(12) + ints - divexc)                         
-        endif                                                                   
-        ints = 0.                                                               
-      else                                                                      
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) - divexc)                    
-        else                                                                    
-           divall = max(0.0d0,d(12) - divexc)                                
-        endif                                                                   
-      endif                                                                     
-c                                                                               
+      div = d(176)+d(177)
+      if(div.le.0.d0) div = d(12)
+c Remove the CLI offset before the exclusion on every pass.
+c Option 49 can already have removed dividends entirely.
+      if(.not.ispuf.and.div.gt.0.d0) div = div-.001d0
+      if(lawyr.eq.1981) then
+         divexc = 200.d0
+         if(mstat.eq.2) divexc = 400.d0
+         div = div+ints
+         ints = 0.d0
+      else if(lawyr.eq.1979.and.ispuf) then
+         divexc = d(13)
+      else
+         divexc = 100.d0
+         if(mstat.eq.2) divexc = 200.d0
+      endif
+      divall = max(0.d0,div-divexc)
 c     Capital gains                                                             
 c                                                                               
       caprat = .6d0                                                             
@@ -234,8 +227,11 @@ c Political Contributions
 c Casualty or Theft Losses                                                      
       casu = max(0.0d0,d(61)-100.)                                           
       if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)                          
-      deduc = edical+polcon+d(50)+d(51)+d(52)+                         
-     &            d(53)+d(54)+d(55)+d(56)+d(57)+                 
+c Section 163(d) as amended by the Tax Reform Act of 1976.
+      portfolio=pre87income(d,divall,ints,lawyr)
+      dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
+      deduc = edical+polcon+d(50)+d(51)+d(52)+
+     &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
       if (lawyr.le.1981) deduc = deduc+char                                     
       zbr = 2300.*xndx                                                          
@@ -284,7 +280,7 @@ c     if(d(4).eq.-2) deduc = 0.
         else                                                                    
 c D.C. can claim full allowable gifts on an independent
 c Schedule A even when federal nonitemizers get only a share.
-          if(d(6).eq.9.and.lawyr+int(extnd(79)).lt.1989)
+          if(int(abs(d(6))).eq.9.and.lawyr+int(extnd(79)).lt.1989)
      &       deducp=deduc+char
 c A state itemizer can still deduct these gifts when the
 c 1982-86 federal return takes the nonitemizer allowance.

@@ -470,9 +470,16 @@ c extnd(86) : use d(142) instead of schede
 
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
      &             eblnii,ptbus,ptsst)
-      ti = capgn+d(11)+divall+d(14)+d(20)+                             
-     & d(22)+d(23)+d(72)+schede+d17+                       
-     & d(21)+d(24)+d(19)+d(224)+untax+busdis
+c Add the allowed Form 461 loss before combining with other
+c income. A disallowed loss can otherwise absorb fractional
+c dollars that decide the Schedule 8812 phaseout.
+      ti=capgn+d(11)+divall+d(14)+d(20)+d(22)+d(23)+d(72)
+      if(busdis.gt.0d0) then
+         ti=ti+eblf(lawyr,d)
+      else
+         ti=ti+schede+d17
+      endif
+      ti=ti+d(21)+d(24)+d(19)+d(224)+untax
 
 c  Keoughs & ira                                                                
       retlim = max(0.0d0,.15*(d17+d(76)+d(21))) +                         
@@ -570,10 +577,10 @@ c for the Social Security benefits worksheet under section 86.
          xlin13 = .5 *                                                      
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
          xlin14 = min(xlin13, .5*ssa)
-         ssagi = min(.85*ssa, xlin14 + .85*xlin11)
-         agi = agi + ssagi            
-         ti = ti + ssagi                                                        
-         if(ssagi.gt.0.and..85*ssa.gt.xlin14 + .85*xlin11) pssa = 1           
+         ssagi = min(.85d0*ssa, xlin14 + .85d0*xlin11)
+         agi = agi + ssagi
+         ti = ti + ssagi
+         if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11) pssa=1
          if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
       endif        
       pssa1=0.                                                                  
@@ -589,6 +596,7 @@ c for the Social Security benefits worksheet under section 86.
       dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab                               
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
+      call phasebase(d,lawyr,phagi,agitol)
 c Enhanced Deduction for Seniors
       if(lawyr.ge.2025) then
           excess=twn(agix-75000*d(7),0d0,100000d0)
@@ -641,12 +649,10 @@ c Casuaty or Theft Losses
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
 
-c Interest deduction                                                            
-      persin = 0.                                                            
-
-      busint = max(0.0d0,d(57)-persin)                                       
-      xid = max(0.0d0,divall+d(14)+capgn)                                    
-      dedint = min(xid,busint)                                                  
+c Form 4952. Miscellaneous investment expenses are suspended.
+      xid=form4952income(d,lawyr,divo,fullcg)
+      allowed=min(max(0d0,d(57)),xid)
+      dedint=d(56)+allowed
       sttaxr=0.d0                                                           
       xmov = 0                                               
       sttax=d(51)+d(50)+d(54)                                       
@@ -680,8 +686,7 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
          endif
       if(extnd(8).eq.-1) stxlim=0
       sttax=min(stxlim,sttax)
-      deduc1 = sttax + d(56)+char+busint+persin+d(66)
-      dedint = d(56)+busint+persin                                           
+      deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
@@ -896,11 +901,9 @@ c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
       endif                                                                  
       almrat = almrat*(1+extnd(77)/100)                                         
 c                                                                               
-c  Starting in 1997, tax capital gains for purposes of the minimum tax          
-c  at no more than 20%.  We ignore the 10% rate due to complexity and           
-c  low probability that anyone will benefit from this rate                      
-c                                                                               
-      if(ltg.gt.1) then                                                       
+c Form 6251 Part III applies to any positive net capital gain
+c or qualified dividend.
+      if(ltg.gt.0d0) then
          xl37 = max(0.0d0,d(176)-d(138))+ ltg - d(176) -               
      &       min(d(115)+d(117),ltg - d(176))                        
          xl38 = d(115)                                                       
@@ -952,6 +955,7 @@ c line14 from sch D worksheet
 c Form 6251 Part III, same separate 15% limits as tax01.
             if(lawyr.eq.2024) topbrk=291850d0
             if(lawyr.eq.2025) topbrk=300000d0
+            if(lawyr.ge.2026) topbrk=306850d0*xndx/xndxa(2026)
          elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
          elseif(mstat.eq.2) then 
@@ -1117,7 +1121,7 @@ c Form 8812
       x8=x5+x7
       x9=int(d(7)*200000)
       cphase=x9
-      steps=max(0d0,ceil((x3-x9-.001)/1000))
+      steps=phaseunits(phagi,x9,1000d0,agitol)
       x10=steps*1000
       x11=.05*x10
       xb1=0
@@ -1439,21 +1443,24 @@ c Credit if no AMT
 c 2013+ Additional Medicare tax on "unearned" Investment Income                 
       thres = 200000.d0                                                    
       if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
-      if(agi.gt.thres) then                                                
+      agi8960=agi-min(.001d0,max(0d0,d(12)))
+      if(agi8960.gt.thres) then
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.
 c Option 86 replaces both passive components with one total.
-          if(extnd(86).gt.0d0) then
-             dinc=max(0d0,d(14)+d(12)+capgn+schede+eblnii)
-          else
-             dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
+          passive=d(213)+d(79)
+          if(extnd(86).gt.0d0) passive=schede
+          dinc=max(0d0,d(14)+max(0d0,d(12)-.001d0)+capgn
+     &             +passive+eblnii)
+c Form 8960 lines 9a-b. Allocate income tax on gross income.
+c The sales tax election excludes only the line 9b deduction.
+          if(cded.gt.0) then
+             expnse=0d0
+             if(saletax.eq.0d0)
+     &          expnse=min(d(50),stxlim)*min(1d0,dinc/agi8960)
+             dinc=max(0d0,dinc-(expnse+allowed))
           endif
-c Form 8960 line 9b excludes general sales taxes.
-          if(cded.gt.0.and.saletax.eq.0d0) then
-             expnse = min(d(50),stxlim)*min(1.d0,dinc/agi)
-             dinc = max(0.0d0,dinc - expnse)
-          endif
-          dicare = .038*max(0d0,min(dinc,agi-thres))                                 
-          if(agi-thres.lt.dinc.and.dicare.gt.0) then                                        
+          dicare = .038d0*max(0d0,min(dinc,agi8960-thres))
+          if(agi8960-thres.lt.dinc.and.dicare.gt.0) then
              pmcare = 1.d0                                                 
              rmcare = 3.8d0                                                
           endif                                                             

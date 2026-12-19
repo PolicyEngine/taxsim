@@ -243,10 +243,14 @@ c excluding income tax, if they exceed the local standard amount.
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
 c cash and property on a separate D.C. itemized return.
+c Exclude disallowed d(60) from gift before applying the 15% cap.
+           d60=0d0
+           if(int(extnd(49)).ne.60) d60=d(60)
            gift=c(23)
            if(d(101).le.1986) gift=max(c(23),c(231))
            if(in(int(d(101)),1982,1986)) gift=c(21)+c(22)
-           xitded=xitded-d(60)-c(25)
+           gift=max(0d0,gift-d60)
+           xitded=xitded-d60-c(25)
      &        -max(gift-.15d0*max(agi,0d0),0d0)
         endif
        else if (law.le.2017) then
@@ -255,13 +259,17 @@ c cash and property on a separate D.C. itemized return.
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
        endif                                                                    
-c allowable itemized deductions for agi>200k/sep                                
-       if(agi.gt.200000.d0/sep) then                                            
-          excess = agi-200000.d0/sep                                            
-          casu = max(0.0d0,d(61)-100.)                                       
-          casu = max(0.0d0,casu-.1*agi)                                         
-          xitded = c(20)+casu+                                             
-     &    max(0.d0,xitded-c(20)-casu-.05*excess)                           
+       if(law.ge.2011) then
+          call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
+       else if(agi.gt.200000.d0/sep) then
+          excess = agi-200000.d0/sep
+          d61=d(61)
+          if(int(extnd(49)).eq.61) d61=0d0
+          casu = max(0.0d0,d61-100.)
+          casu = max(0.0d0,casu-.1*max(0d0,agi))
+          exempt = min(max(0d0,xitded),c(20)+casu)
+          xitded = exempt+
+     &    max(0.d0,xitded-exempt-.05*excess)
        endif                                                                    
        tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
      &    abs(c(25))+abs(agi)+abs(stded))
@@ -573,6 +581,43 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
+c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
+c protects section 163(d) interest after the other limits.
+      subroutine dcitemlim(d,c,agi,sep,xitded,i49)
+      implicit none
+      integer sep,i49,iyr,iyear,lawf
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
+      double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision d(255),c(255),agi,xitded,testagi,excess
+      double precision d61,fagi,casu,exempt,factor,divoff,xndxa
+c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      factor=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         factor=xndxa(lawf)/xndxa(2025)
+      endif
+      iyr=int(d(101))
+      divoff=0d0
+      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+     &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+      testagi=agi-divoff
+      fagi=c(2)-divoff
+      excess=testagi-200000d0/sep
+      if(excess.le.0d0) return
+c Form 4684 applies the 10% floor to federal AGI.
+      d61=d(61)
+      if(i49.eq.61) d61=0d0
+      casu=max(0d0,d61-100d0-.1d0*max(0d0,fagi))
+      exempt=min(max(0d0,xitded),c(20)+c(236)+casu)
+      xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
+      end
+
       subroutine dctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -722,25 +767,8 @@ c line 5b. Before 2018 it is already outside the income tax line.
             xitded=c(24)
             if(int(extnd(49)).ne.50) xitded=xitded-d(50)
          endif
-c allowable itemized deductions for agi>200k/sep
-         if(agi.gt.200000.d0/sep) then
-            exc = agi-200000.d0/sep
-c Line g protects federal Schedule A lines 4, 9 and 15.
-c Form 4684 applies the 10% floor to federal AGI.
-            d61=d(61)
-            if(int(extnd(49)).eq.61) d61=0d0
-            d57=d(57)
-            if(int(extnd(49)).eq.57) d57=0d0
-            d14=d(14)
-            if(int(extnd(49)).eq.14) d14=0d0
-            casu=max(0d0,d61-100d0-.1d0*max(0d0,c(2)))
-c Form 4952 line 4 includes only positive net gains and excludes
-c qualified dividends and net capital gain absent an election.
-            xinv=max(0d0,d14+c(4)+max(0d0,c(6))-c(15))
-            exempt=min(max(0d0,xitded),
-     &         c(20)+casu+min(max(0d0,d57),xinv))
-            xitded=exempt+max(0d0,xitded-exempt-.05d0*exc)
-         endif                                                                    
+         xitded=max(0d0,xitded)
+         call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
          deduc = xitded                                                           
       endif                                                                     
 
@@ -850,7 +878,11 @@ c the year renting. Section A alone applies to that residence.
       ptax=d(51)
       factor=1d0
       iyear=int(d(101))+int(extnd(79))
-      if(iyear.gt.2025) factor=xndxa(iyear)/xndxa(2025)
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         factor=xndxa(lawf)/xndxa(2025)
+      endif
       if(law.le.2013) then
 c Schedule H lines d, f and g include business losses, the
 c reported capital gain or loss and alimony received. Include
@@ -914,15 +946,14 @@ c reinstated the $750 ceiling effective November 20, 1979.
          if(d(160).gt.0d0) ptax=.20d0*d(160)
 c Remove the synthetic dividend mill's effect on federal AGI before
 c rounding to cents for the Schedule H brackets and ceilings.
+c Federal law <=1986 and 2001-02 already stripped .001 from c(2).
+         iyr=int(d(101))
          dmark=0d0
-         if(.not.ispuf.and.int(extnd(49)).ne.12)
+         if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &      iyr.ne.2001.and.iyr.ne.2002)
      &      dmark=min(.001d0/factor,max(0d0,c(4)))
          slope=1d0
-         if(d(101).ge.1987) then
-            if(c(91).gt.0d0) slope=c(91)*factor
-         elseif(d(101).ge.1977) then
-            slope=1d0+(.5d0*c(105)+.5d0*c(133)+c(127))*factor
-         endif
+         if(c(91).gt.0d0) slope=c(91)*factor
          agix=max(0d0,c(2)-dmark*slope)
          hinc=dnint(100d0*agix*factor)/100d0/factor
          nqu=0

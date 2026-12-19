@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ltcg,dividends,intrec,pensions,otherprop,nonprop,pui,gssi,idtl,opt1,opt1v,opt2,opt2v
+# Dollar amounts. Law uses the printed tables. Negative tax is a refund.
+# 9701. 9303, wage step .001. srate main 4.75, head 4.75, law 4.75 percent. Net $6,405.10.
+9701,2025,21,2,67,67,138348.61,10000.11,100.11,100.11,100.09,100.11,100.11,100.11,100.11,100.11,1000.50,2,88,1,52,.001
+# 9702. 9303, wage step .005. srate main 4.75, head 4.75, law 4.75 percent. Net $6,405.10.
+9702,2025,21,2,67,67,138348.61,10000.11,100.11,100.11,100.09,100.11,100.11,100.11,100.11,100.11,1000.50,2,88,1,52,.005
+# 9703. 9303, wage step .01. srate main 4.75, head 4.75, law 4.75 percent. Net $6,405.10.
+9703,2025,21,2,67,67,138348.61,10000.11,100.11,100.11,100.09,100.11,100.11,100.11,100.11,100.11,1000.50,2,88,1,52,.01
+# 9704. 9303, wage step 1. srate main 4.75, head 4.75, law 4.75 percent. Net $6,405.10.
+9704,2025,21,2,67,67,138348.61,10000.11,100.11,100.11,100.09,100.11,100.11,100.11,100.11,100.11,1000.50,2,88,1,52,1

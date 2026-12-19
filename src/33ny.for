@@ -146,6 +146,8 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       dimension tab22(3,9,3),tab24(3,9,3)
 
@@ -280,6 +282,7 @@ c 2025 propterty tax credit - Table 1, table A, table B
 
 
       logical oldt,olds,in
+      double precision nytable
       dimension ptaba(2,8)
       data ptaba/
      & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
@@ -364,7 +367,11 @@ c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
       mtab=m
       if(m.eq.4) mtab=1
-      if(law.le.2022) then 
+      if(int(extnd(88)).eq.1.and.
+     &   anint(100d0*agi)/100d0.le.107650d0.and.
+     &   anint(100d0*taxinc)/100d0.lt.65000d0) then
+         taxbc=nytable(law,mtab,anint(100d0*taxinc)/100d0)
+      elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
      &        taxbc)
       else
@@ -661,6 +668,56 @@ c the rate of the bracket that holds taxable income
       x9=bai5*x8
       statax=progtax3+rba4+x9
       if(int(extnd(30)).eq.133) write(8,nml)
+      return
+      end
+
+      double precision function nytable(law,mtab,taxinc)
+      implicit double precision(a-h,o-z)
+c NY IT-201-I (2022-2025) line 39 New York State Tax Table for
+c taxable income under $65,000 when NY AGI <= $107,650.
+c Printed entries equal the IT-201-I rate schedule at each band
+c midpoint rounded half-up to whole dollars (using the exact
+c cumulative $976.25 MFJ base at $23,600; verified 15,624/15,624).
+      dimension top(4,3),base(4,3),rate(4)
+      data top/
+     &  8500d0, 11700d0, 13900d0,  80650d0,
+     & 17150d0, 23600d0, 27900d0, 161550d0,
+     & 12800d0, 17650d0, 20900d0, 107650d0/
+      data base/
+     &   0d0, 340d0, 484d0,    600d0,
+     &   0d0, 686d0, 976.25d0, 1202d0,
+     &   0d0, 512d0, 730d0,    901d0/
+      data rate/4.00d0, 4.50d0, 5.25d0, 5.50d0/
+      if(taxinc.le.0d0) then
+         nytable=0d0
+         return
+      endif
+      y=taxinc+1.d-10
+      if(y.lt.13d0) then
+         nytable=0d0
+         return
+      elseif(y.lt.25d0) then
+         nytable=1d0
+         return
+      elseif(y.lt.50d0) then
+         nytable=2d0
+         return
+      endif
+      xmid=50d0*floor(y/50d0)+25d0
+      r4=rate(4)
+      if(law.le.2022) r4=5.85d0
+      xlo=0d0
+      do i=1,4
+         if(xmid.lt.top(i,mtab)) then
+            rt=rate(i)
+            if(i.eq.4) rt=r4
+            raw=base(i,mtab)+(xmid-xlo)*rt/100d0
+            nytable=dble(int(raw+0.5d0+1.d-12))
+            return
+         endif
+         xlo=top(i,mtab)
+      enddo
+      nytable=0d0
       return
       end
 

@@ -283,7 +283,9 @@ c provision actually starts earlier;TAXSIM var does not until 1982
       if(law.ge.1982)bus=d(27)                                               
       bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
-      bded=min(bded,earned+d(14)+d(20)+d(72))
+      bdedlim=earned+d(14)+d(20)+d(72)
+      if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
+      bded=min(bded,bdedlim)
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       

@@ -582,7 +582,7 @@ c From 1984 the care credit uses available federal tax first.
       ecred = 0.
 c Schedule R requires age 65 for filers with wages alone.
       if(law.le.1986.and.d(9).gt.0) then
-        taxleft=c(52)
+        taxleft=max(0.d0,c(52)-c(51))
         if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
         ecred=.15d0*min(taxleft,c(54))
       endif

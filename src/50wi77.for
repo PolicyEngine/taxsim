@@ -1370,7 +1370,7 @@ c the primary amount by subtracting the spouse from a total.
       recalcse = law.ge.1990.and.(i49.eq.11.or.i49.eq.17.or.
      &         i49.eq.85.or.i49.eq.86.or.i49.eq.211.or.
      &         i49.eq.212.or.i49.eq.214.or.i49.eq.215.or.
-     &         i49.eq.216.or.hd(216).ne.0.d0)
+     &         i49.eq.216.or.hd(216).ne.0.d0.or.mtr.eq.216)
       if(recalcse) then
         pay = hd
         pay(11) = 0.d0
@@ -1453,12 +1453,10 @@ c added back from 1983 and 1987 respectively (WTB 33, 52).
       if(law.le.1982.and.hd(29).gt.0.d0) hira = max(0.d0,c(12))
       if(law.le.1986.and.hd(28).gt.0.d0) hkeogh = c(14)
 c CARES Act sec. 2204. In 2020 only, the nonitemizer amount
-c reduces AGI. Restore a marginal gift lost on the standard trial.
+c reduces AGI (capped at $300 / $150 MFS, floored at zero).
       gift = 0.d0
       if(law.eq.2020.and.c(26).eq.0.d0.and.i49.ne.58) then
-        gift = hd(58)
-        if(mtr.eq.58) gift = fdiff
-        gift = min(gift,300.d0/sep)
+        gift = min(max(0.d0,hd(58)),300.d0/sep)
       endif
       hymod = hymod - hd(27) - hd(30) - almpaid - hmove
      &              - hira - hkeogh - gift
@@ -1688,10 +1686,9 @@ c Either spouse can claim. Dependents qualify at 62.
      &   (mst.ne.2.or.d(206).lt.18)) pcred = 0.d0
       if(d(105).gt.0.d0.and.d(205).lt.62) pcred = 0.d0
 c 2017 Schedule H. Assume no disability without that input.
-      if(law.ge.2017.and.d(205).lt.62.and.
-     &   (in(int(d(205)),1,17).or.earnh.le.ptol).and.
-     &   (mst.ne.2.or.(d(206).lt.62.and.
-     &   (d(206).lt.18.or.earns.le.stol)))) pcred = 0.d0
+c Either spouse may satisfy the positive earned-income test.
+      if(law.ge.2017.and.d(205).lt.62.and.earnh.le.ptol.and.
+     &   (mst.ne.2.or.(d(206).lt.62.and.earns.le.stol))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
       return                                                                    

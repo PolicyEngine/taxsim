@@ -336,11 +336,15 @@ c Taxable Income
         reduce = 0.d0                                                           
         call caincome(law,d,c,divadj,fagi,agi,fscale,scale,
      &                exclude,services)
-        xitded=caitem(d,c)
         phaded=caphase(law,mst)
-        if(law.ge.1991.and.fagi.gt.phaded) then
-          reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
-          xitded = xitded-reduce
+        if(law.ge.2003) then
+          call ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
+        else
+          xitded=caitem(d,c)
+          if(law.ge.1991.and.fagi.gt.phaded) then
+            reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
+            xitded = xitded-reduce
+          endif
         endif
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -964,6 +968,40 @@ c Deflate d(211:215), which statax does not scale in projected years.
       return
       end
 
+c Schedule CA (540), Part II. From 2003 the federal default
+c excludes qualified dividends. FTB 3526 still counts them.
+      subroutine ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c FTB 3526 lines 4a-8, no capital gain election or carryover.
+c Item 63 and item 57 cannot both be stepped from CSV.
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(law.eq.2025.and.lawst.gt.2025)
+     &   flate=xndxa(lawf)/xndxa(2025)
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
+      drop=min(divoff,max(0d0,c(4)))
+      portfolio=c(237)+(c(4)-drop)+c(238)
+      caint=min(max(0d0,d(57)),max(0d0,portfolio))
+      i49=int(extnd(49))
+      if(i49.eq.57) caint=0d0
+c FTB 3526 lines 9-10 replace federal investment interest.
+      total=max(0d0,caitem(d,c)-c(236)+caint)
+c Itemized Deductions Worksheet line 2 uses California amounts
+c through 2016, then refers to the federal Schedule A amount.
+      exempt=caint
+      if(law.ge.2017) exempt=c(236)
+      reduce=min(.8d0*max(0d0,total-exempt),
+     &           .06d0*max(0d0,fagi-phaded))
+      xitded=max(0d0,total-reduce)
+      end
+
 c Schedule CA itemized deductions and QSS exemption credits.
 c Single/MFS, HOH, joint/QSS.
 c See doc/ca-schedule-p.md for the annual sources.
@@ -1560,15 +1598,11 @@ c Keep the federal status and filer count unchanged.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
       if(d(105).gt.0d0) stded = cadepstd(d,c,law,1000d0*aif(law))
-      reduce = 0.d0                                                           
+      reduce = 0.d0
       call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
      &                exclude,services)
-      xitded=caitem(d,c)
       phaded=caphase(law,mst)
-      if(fagi.gt.phaded) then
-         reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
-         xitded = xitded-reduce
-      endif
+      call ca3526(d,c,law,.001d0,fagi,phaded,xitded,reduce)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
       tol=cabracktol(d,c,scale,stded,xitded,reduce)

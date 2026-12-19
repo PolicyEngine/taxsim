@@ -94,7 +94,7 @@ c phout is unused
       data zbrmin/4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                     
      1 3*750.d0,2*800.d0,2*850.d0,  900.d0,4*950.d0,2*1000.d0,                  
      & 4*1050.d0, 3*1100,1150,1250,1300/                                                    
-      data pinta    /.65,.40,.20,.10,.00/                                       
+      data pinta    /.65d0,.40d0,.20d0,.10d0,0d0/
       data almspf    /179500.d0,182500.d0,185400.d0,186300.d0,187800.d0,        
      &                191100.d0,194800.d0,197900.d0,199900.d0,                  
      2                206100.d0,220700.d0,232617.d0/              
@@ -522,17 +522,27 @@ c Casuaty or Theft Losses
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
       if(lawyr.eq.2009) casu = max(0.0d0,d(61)-max(500.0d0,.1*agix))         
-c Interest deduction                                                            
-      persin = min(d(57),2000.0d0)                                           
-      if (dyr.ge.1987) persin=d(121)                                      
-      if (lawyr.ge.1987.and.lawyr.lt.1991) then                                 
-         persin = pinta(lawyr)*persin                                           
-      else                                                                      
-         persin = 0.                                                            
-      endif                                                                     
-      busint = max(0.0d0,d(57)-persin)                                       
-      xid = max(0.0d0,divall+d(14)+capgn)                                    
-      dedint = min(xid,busint)                                                  
+c Form 4952. Separate gross personal interest first. The
+c miscellaneous expense above the 2% floor reduces line 6.
+      persin=min(d(57),2000d0)
+      if(dyr.ge.1987) persin=d(121)
+      busint=max(0d0,d(57)-persin)
+      xid=form4952income(d,lawyr,divo,fullcg)
+      dedint=min(busint,max(0d0,xid-misc))
+      if(lawyr.le.1990) then
+c TRA 1986 section 511. Only the first $10,000 ($5,000 MFS)
+c of excess interest qualifies for the transition percentage.
+         dedint=dedint+pinta(lawyr)*
+     &          min(busint-dedint,10000d0/sepret)
+         persin=pinta(lawyr)*persin
+      else
+         persin=0d0
+      endif
+c Section 56(b)(1)(C). Refigure for AMT without miscellaneous
+c expenses or the transition allowance.
+      amtadj=dedint-min(busint,xid)
+      busint=dedint
+      dedint=d(56)+busint+persin
       xmov = d(26)
       sttaxr=0.d0                                                           
       if (lawyr.ge.1994) xmov = 0                                               
@@ -542,13 +552,13 @@ c Interest deduction
          sttax = d(50)       
          salt=sttax                                                
          if(lawyr.ge.2004.and.lawyr.le.2013) sttax = max(sttax,d(52))        
-         deduc1 = char+sttax+d(51)+d(54)+d(56)+                        
-     &   misc+busint+persin+d(66)+xmov
+         deduc1 = char+sttax+d(51)+d(54)+d(56)+
+     &            misc+busint+persin+d(66)+xmov
       else                                                                      
 c 2018+ state and local taxes and Real estate property taxes                    
 c and Personal property taxes are now capped at $10K on Sch A                   
 c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))               
-c         deduc1 = sttax + d(56)+char+busint+persin+d(66)                 
+
          d52=saletx(d,lawyr)
          sttax=d(51)+max(d52,d(50))+d(54)
          salt=sttax 
@@ -565,12 +575,12 @@ c         deduc1 = sttax + d(56)+char+busint+persin+d(66)
          endif 
          if(extnd(8).eq.-1) stxlim=0
          sttax=min(stxlim,sttax)
-         deduc1 = sttax + d(56)+char+busint+persin+d(66)
+         deduc1 = sttax+d(56)+char+busint+d(66)
       endif
 
 c Motor Vehicle tax is a part of itemized deductions                            
       if(lawyr.eq.2009.or.lawyr.eq.2010) deduc1 = deduc1+d(55)               
-      dedint = d(56)+busint+persin                                           
+
       deduc2 = casu+edical+d(53)
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
@@ -599,8 +609,9 @@ c Pease Limitations; no limitations 2018+
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
          dlim1 = .03*max(0.0d0,agi-phase)
-c Deductions subject to the overall limit (UT TC-40 worksheet).
-         exded=max(0d0,deduc1-d(57)-d(168))
+c Section 68(c)(2) protects only the deductible amount.
+c Save the amount subject to limitation for the UT worksheet.
+         exded=max(0d0,deduc1-busint-d(168))
          dlim2 = .8*exded
          if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
             dlim1 = 2*dlim1/3                                                   
@@ -1092,7 +1103,8 @@ c AMT Exclusion Base Phaseout
      & phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
      & *xndx/xndxa(lawend)                                                       
       if(lawyr.lt.2018) then                                                    
-           xitamt = deducp - (d(50)+d(51)+misc+amedadd+d(54))
+           xitamt = deducp - amtadj -
+     &    (d(50)+d(51)+misc+amedadd+d(54))
       else                                                                      
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
@@ -1100,19 +1112,20 @@ c need to be adjusted
       endif         
       if(cded.gt.0) then                                                        
         if(lawyr.lt.1990) then                                                  
-          addprf = d(50) + d(51) + misc + amedadd + d(54)
+          addprf = d(50) + d(51) + misc + amedadd + d(54) + amtadj
      &     - d(22) +  d(81) + amex                                        
           if(lawyr.le.1987) addprf = addprf + .4*d(121)                      
           alminy = max(0.0d0,agi - deduc - amex + d(116) + addprf)           
         else                                                                    
           if(lawyr.le.2017) then                                                
-            addprf = d(50)+d(51)+misc+d(54)-d(22)+d(81)          
+            addprf = d(50)+d(51)+misc+d(54)-d(22)+d(81)+amtadj
           else                                                                  
             addprf = sttax - d(22)+d(81)                                  
           endif                                                                 
           addprf = addprf + amedadd
 c         if(lawyr.gt.2005) addprf = addprf - misc                              
-          if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs          
+c Form 6251 line 3 (1991-92) reverses the Schedule A limit.
+c deducp already contains deductions before that reduction.
           alminy = max(0.0d0,agi - deducp +d(116)+ addprf)
           if(in(lawyr,1983,1986)) alminy=alminy-d(54)                   
           if(d(4).eq.-1.d0.and.deducp.eq.0.d0)                               
@@ -2118,23 +2131,28 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
          if(lawyr.ge.2013) then                                                 
             thres = 200000.d0                                                    
             if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
-            if(agi.gt.thres) then                                                
+            agi8960=agi-min(.001d0,max(0d0,d(12)))
+            if(agi8960.gt.thres) then
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.
-               dinc=max(0.0d0,d(14)+d(12)+capgn)
+               dinc=max(0.0d0,d(14)+max(0d0,d(12)-.001d0)+capgn)
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
-c Form 8960 line 9b excludes general sales taxes.
+c Form 8960 lines 9a-b. Allocate income tax on gross income.
+c The sales tax election excludes only the line 9b deduction.
                expnse=0d0
-               if(cded.eq.1.and.saletax.eq.0d0) then
-                  expnse=d(50)
-                  if(lawyr.ge.2018) expnse=min(expnse,stxlim)
-                  expnse=expnse*min(1d0,dinc/agi)
+               if(cded.eq.1) then
+                  if(saletax.eq.0d0) then
+                     expnse=d(50)
+                     if(lawyr.ge.2018) expnse=min(expnse,stxlim)
+                     expnse=expnse*min(1d0,dinc/agi8960)
+                  endif
+                  expnse=expnse+busint
                endif
                dinc=max(0d0,dinc-expnse)
-               dicare = .038*min(dinc,agi-thres)                                 
-               if(agi-thres.lt.dinc) then                                        
+               dicare = .038d0*min(dinc,agi8960-thres)
+               if(agi8960-thres.lt.dinc) then
                   pmcare = 1.d0                                                 
                   rmcare = 3.8d0                                                
                endif                                                             

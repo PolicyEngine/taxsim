@@ -80,8 +80,6 @@ c Keep the other eiccr exclusions, including investment income.
          if(q(202).lt.0d0.or.q(197).lt.0d0) return
          nkids=min(3,int(q(203)))
          eiclim=amax(iy,nkids,int(q(7)))
-c The 2020 nonjoint 3+ entry in amax transposes two digits.
-         if(iy.eq.2020.and.nkids.eq.3.and.mst.ne.2) eiclim=50954d0
          if(earned.lt.1d0.or.eicy.ge.eiclim) return
 c Count EIC children, independently of eicage's treatment of
 c adult dependents (#128). As in eicage, zero ages mean unknown.
@@ -116,7 +114,8 @@ c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
 
       select case(id)
       case(5)
-         call catax77(q,f,xtax,iy,eicok)
+c The qualifying return has already removed the dividend offset.
+         call catax77(q,f,xtax,iy,eicok,0d0)
 c Golden State Stimulus I and II (WIC 8150 and 8150.2).
 c Assume SSNs. TAXSIM has no ITIN input. Use whole Form 540 dollars.
          gsep=1d0

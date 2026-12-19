@@ -8,7 +8,6 @@ increment, expressed as a percentage.
 
 | ID | Measure | Main | Head | Expected |
 |---|---|---:|---:|---:|
-| 830104 | Federal + NY tax (#254) | 46,908.50 | 46,913.99 | 46,908.50 |
 | 810001 | NY tax | 28,256.46 | 29,968.96 | 29,968.89 |
 | 810002 | NY tax | 30,058.04 | 29,968.96 | 29,968.89 |
 | 830108 | NY investment interest rate | 0.00% | −0.49% | −3.42% |
@@ -35,21 +34,6 @@ takes federal Schedule A line 11. [Line 47](https://www.tax.ny.gov/pdf/2025/inc/
 allows “50% of line 19” here. That leaves $600,000, so the rate is
 [−9.65%](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=33)
 × ($600,000 − $8,000) / $1,200,000.
-
-## Preserve the NY election when projecting 2017 into 2018 (#254)
-
-830104 expects v17 of zero, v35 of $39,000, v36 of $160,000, federal
-tax of $36,780.50, NY tax of $10,128 and a total of $46,908.50.
-[2017 Form 1040 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=39)
-give a $12,700 joint standard deduction. [2018 IT-196-I, page 1](https://www.tax.ny.gov/pdf/2018/inc/it196i_2018.pdf#page=1)
-directs federal nonitemizers to compute deductions “as if you did”.
-[IT-196, lines 6 and 10](https://www.tax.ny.gov/pdf/2018/inc/it196_2018_fill_in.pdf#page=1)
-retain the property and mortgage amounts. Apply the
-[6.33% rate](https://www.tax.ny.gov/pdf/2018/inc/it201i_2018.pdf#page=58).
-Main's $7.62 excess federal tax exactly offsets $7.62 too little NY tax.
-Head corrects NY but still lacks the independent election. Both option slots
-are used. This projection is separate from the
-[18 same-year offsets](ny-federal-standard.md).
 
 ## Retain deductible investment interest omitted under option 49
 

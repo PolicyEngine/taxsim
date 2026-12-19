@@ -177,8 +177,9 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       unearned=d(12)+d(14)
       divadj=0d0
       schr=c(54)/.15d0
+      sscln=c(79)
       if(dependent) call misubbase(d,c,law,flate,pension,unearned,
-     &                             divadj,schr,fedagi,tol)
+     &                             divadj,schr,fedagi,tol,sscln)
       agi=c(2)
       if(.not.dependent) agi=agi+min(d(65),d(7)*50.)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
@@ -300,13 +301,13 @@ c        sded tier 2 calculations
             sdedt2 = 20.d3
 c next line is provisional
             if(mst.eq.2) sdedt2 = 40.d3
-            sdedt2 = max(0d0,max(0.d0,sdedt2-exemp)-c(79))
+            sdedt2 = max(0d0,max(0.d0,sdedt2-exemp)-sscln)
          endif
 c        sded tier 3 calculations
          if(ioage.ge.67.and.iobyr.ge.1953.and.iobyr.le.mxobyr(law)) then
             sdedt3 = 20.d3
             if(mst.eq.2) sdedt3 = 40.d3
-            sdedt3 = max(0.d0,sdedt3-c(79)-exemp)
+            sdedt3 = max(0.d0,sdedt3-sscln-exemp)
          endif
       endif
       stded=sdedt2+sdedt3
@@ -344,7 +345,7 @@ c those missing from the inherited dependent tax calculation.
          remain=agi+sched1add-sched1sub-exemp
          if(law.ge.1987) then
             remain=c(2)-divadj+sched1add-sched1sub-allowance
-     &             -(schr-schrelief)
+            if(law.ge.2007) remain=remain-(schr-schrelief)
 c Qualifying IRA after age 59 1/2, blocked above until age 65.
             if(maxage.ge.60.and.maxage.lt.65) then
                cap=7500d0
@@ -625,8 +626,9 @@ c MI AGI SchR income subtraction for elderly
       pension=d(20)+d(72)
       capinc=d(12)+d(14)+c(6)
       schr=c(54)/.15d0
+      sscln=c(79)
       if(dependent) call misubbase(d,c,law,flate,pension,capinc,
-     &                             divadj,schr,fedagi,tol)
+     &                             divadj,schr,fedagi,tol,sscln)
       agi=agi-schr
 
 c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
@@ -653,7 +655,7 @@ c dependents and double the limits on joint returns only.
          elseif(byr.le.1952) then
             stded = line7                          ! Tier 2: no ssagi here
          elseif(byr.le.law-67) then
-            stded = max(0d0,line7 - c(79) - exemp)  ! Tier 3: lines 8-11
+            stded = max(0d0,line7 - sscln - exemp)  ! Tier 3: lines 8-11
          endif
       else
          stded = 0                              ! under 67: not ssagi
@@ -878,10 +880,10 @@ c Caps are pended() from 23mi77.for (1994-2025).
       end
 
       subroutine misubbase(d,c,law,flate,pension,invest,divadj,schr,
-     &                     fedagi,tol)
+     &                     fedagi,tol,sscln)
 c Income in federal AGI available for Michigan subtractions.
       implicit double precision (a-h,o-z)
-      double precision invest
+      double precision invest,eblf
       common/himaxc/himax(1960:2026)
       common/xcom/x(55)
       logical isexe,agevars,depvars,ispuf
@@ -904,26 +906,45 @@ c already removed the CLI dividend offset federally.
       divadj=.001d0/flate
       if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) divadj=0d0
-c Before 1996 there is no c(179). Use federally included
-c dividends and interest (post-exclusion for pre-1987).
-      if(law.ge.1997.and.iyr.ge.1996) then
-         invest=max(0d0,c(179)-(max(0d0,c(8))+divadj))
+c Use post-offset dividends c(4) and interest dd(14) directly so
+c 2001-02 c(179)'s raw d(12) cannot inject a spurious .001 mill.
+      if(iyr.eq.1981) then
+         invest=c(4)
+      elseif(iyr.lt.1987) then
+         invest=c(4)+dd(14)
       else
-         if(iyr.eq.1981) then
-            invest=c(4)
-         elseif(iyr.lt.1987) then
-            invest=c(4)+dd(14)
-         else
-            invest=max(0d0,c(4)-divadj)+dd(14)
-         endif
-         if(law.ge.1997) invest=invest+max(0d0,c(6))
+         invest=max(0d0,c(4)-divadj)+dd(14)
       endif
-c Remove both the artificial dividend mill and its indirect
-c effect on IRC 86 taxable Social Security (unless option 86).
+      if(law.ge.1997) invest=invest+max(0d0,c(6))
+c Remove the artificial dividend mill and replace single-precision
+c SE deduction before recomputing IRC 86 taxable Social Security.
       fedagi=c(2)-divadj
+      seadj=0d0
+      sescale=0d0
+      if(iyr.ge.1990.and.c(175).gt.0d0.and.extnd(87).eq.0d0) then
+         ficaded=c(175)/2
+         ssrate=.062d0
+         if(iyr.eq.2011.or.iyr.eq.2012) then
+            ficaded=c(214)
+            ssrate=.596d0*.104d0
+         endif
+         seadj=ficaded
+         sescale=ficaded
+         do k=1,2
+            if(c(208+k).le.0d0) cycle
+            se=c(218+k)
+            wages=c(204+k)-se
+            ss=ssrate*min(se,max(0d0,ssmax(iyr)/flate-wages))
+            hi=.0145d0*min(se,max(0d0,himax(iyr)/flate-wages))
+            seadj=seadj-ss-hi
+            sescale=sescale+ss+hi
+         enddo
+         fedagi=fedagi+seadj
+      endif
       taxable=c(79)
       ui=c(78)
-      if(taxable.gt.0d0.and.c(227).eq.0d0.and.divadj.gt.0d0) then
+      if(taxable.gt.0d0.and.c(227).eq.0d0.and.
+     &   (divadj.gt.0d0.or.seadj.ne.0d0)) then
          provisional=fedagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
             ui=dd(82)
@@ -939,21 +960,27 @@ c effect on IRC 86 taxable Social Security (unless option 86).
          endif
          fedagi=fedagi-c(79)+taxable
       endif
+      sscln=taxable
 c For inclusive AGI tests, scale roundoff by the magnitudes of
 c all income and adjustment terms entering AGI, even if they cancel.
       scale=abs(c(4)-divadj)+abs(dd(14))+abs(dd(19))+abs(dd(20))
      &     +abs(dd(21))+abs(dd(22))+abs(dd(23))+abs(dd(24))
      &     +abs(dd(72))+abs(dd(224))+abs(ui)+abs(taxable)+divadj
+     &     +sescale
       if(i49.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
      &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
-      if(c(5).lt.c(6)) then
+      if((iyr.ge.1987.and.c(5).lt.c(6)).or.
+     &   (iyr.lt.1987.and.c(6).le.-3000d0)) then
          scale=scale+abs(c(6))
       else
          scale=scale+abs(dd(68))+abs(dd(70))+abs(dd(18))
       endif
-      if(iyr.le.2023.and.c(226).gt.0d0) then
-         schedc=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
-         scale=scale+abs(schedc+c(8)+c(226))
+      if(iyr.ge.2021.and.c(226).gt.0d0) then
+         allowed=eblf(iyr,d)/flate
+         if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
+         scale=scale+abs(allowed)
+         if(extnd(86).le.0d0.and.i49.ne.73)
+     &      scale=scale+abs(min(0d0,c(151)))
       else
          if(i49.ne.17) scale=scale+abs(d(17)-d(216)/flate)
      &        +abs(d(216)/flate)
@@ -977,30 +1004,10 @@ c all income and adjustment terms entering AGI, even if they cancel.
      &     +abs(c(32))+.5d0*abs(c(175))+abs(dd(26))+abs(dd(27))
      &     +abs(dd(30))+abs(dd(62))
       if(iyr.eq.2020) scale=scale+abs(c(235))
-c Replace SE deduction using Schedule SE rates on federal bases.
-      if(iyr.ge.1990.and.c(175).gt.0d0) then
-         ficaded=c(175)/2
-         ssrate=.062d0
-         if(iyr.eq.2011.or.iyr.eq.2012) then
-            ficaded=c(214)
-            ssrate=.596d0*.104d0
-         endif
-         fedagi=fedagi+ficaded
-         scale=scale+ficaded
-         do k=1,2
-            if(c(208+k).le.0d0) cycle
-            se=c(218+k)
-            wages=c(204+k)-se
-            ss=ssrate*min(se,max(0d0,ssmax(iyr)/flate-wages))
-            hi=.0145d0*min(se,max(0d0,himax(iyr)/flate-wages))
-            fedagi=fedagi-ss-hi
-            scale=scale+ss+hi
-         enddo
-      endif
       tol=64d0*epsilon(1d0)*scale
 c Adjust the federal pre-limit credit for the change in
 c excess AGI on Schedule R, including the extra dividend.
-      schr=c(54)/dble(.15)
+      schr=c(54)/merge(.15d0,dble(.15),iyr.le.1986)
       if(iyr.ge.1987.and.dd(9).eq.1d0) then
          excess=max(0d0,fedagi-7500d0/flate)
          if(schr.gt.0d0) then

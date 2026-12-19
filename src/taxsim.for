@@ -306,7 +306,7 @@ c and marginal probes. Exclude the same input as nlaw.
       if(data(105).gt.0d0) then
          lawmi=lawyr+int(extnd(79))
          call misubbase(data,comnew,lawmi,1d0,pension,unearned,
-     &                  divadj,schr,fedagi,tol)
+     &                  divadj,schr,fedagi,tol,sscln)
          if(pension.gt.0d0.or.unearned.gt.0d0) then
             combined=comnew(78).gt.0d0.or.
      &               (lawmi.ge.2007.and.schr.gt.0d0)

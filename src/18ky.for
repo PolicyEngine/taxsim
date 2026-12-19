@@ -178,11 +178,12 @@ c self-employed health ins deduction is an addition to federal agi
       addit=d(124)                                                           
       subtra=d(22)                                                           
       iyr=int(d(101))
-c taxsim.for adds .001 even at zero. Remove only the portion
-c included in federal AGI. Through 1986 c(4) is net of IRC 116
-c (including interest in 1981). Option 49 can also remove it.
+c taxsim.for adds .001 even at zero. law79 (<=1986) and law87
+c (2001-02) already remove it federally; strip it here only for
+c 1987-2000 and 2003-04. Option 49 can also remove it.
       agi=c(2)
-      if(law.le.2004) agi=agi-min(.001d0,c(4))
+      if(law.le.2004.and.iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &   agi=agi-min(.001d0,c(4))
       if(law.le.1989) agi=agi-fedtax-xif(law.eq.1985,excli)
       if(law.ge.1990) agi=agi+addit-subtra
 c Form 461-K, lines 1-16, before the 2022 Code update.
@@ -197,7 +198,8 @@ c 1986 ch. 459, 1990 ch. 476). Pre-1987 federal AGI already
 c applies IRC 116; subtract it only when federal law is 1987+.
       divexc=0d0
       if(iyr.ge.1987.and.law.le.1989) then
-         div=c(4)-min(.001d0,c(4))
+         div=c(4)
+         if(iyr.ne.2001.and.iyr.ne.2002) div=div-min(.001d0,c(4))
          divexc=twn(div,0d0,100d0*max(1d0,d(7)))
          agi=agi-divexc
       endif
@@ -678,12 +680,10 @@ c dividend unless option 49 has already excluded dividends.
 c law24 adds back the disallowed loss after summing income.
 c Apply that offset inside Form 461 for the credit comparison.
          if(d(101).ge.2024.and.c(226).gt.0) then
-            allowed=c(227)+c(226)+min(0d0,c(151))
+            allowed=c(239)+c(226)+min(0d0,c(151))
             divs=c(4)
             if(i49.ne.12) divs=divs-.001d0
             other=fed(21)
-            if(i49.eq.105)
-     &         other=fed(211)+fed(214)+fed(212)+fed(215)
             agimod=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
      &            +c(6)+other+fed(24)+fed(19)+fed(224)
      &            +allowed-c(17)+fed(22)+c(78)+c(79)
@@ -716,10 +716,7 @@ c into 79 survive there even if 49 clears one on Schedule C.
 c Only the allowed loss and subsequent rent reach this sum.
          separate=fedabs(21)
          if(c(226).gt.0) then
-            business=abs(c(227)+c(226))+max(0d0,-c(151))
-            if(i49.eq.105.and.d(101).ge.2024)
-     &         separate=fedabs(211)+fedabs(212)
-     &                 +fedabs(214)+fedabs(215)
+            business=abs(c(239)+c(226))+max(0d0,-c(151))
          endif
          gains=fedabs(68)+fedabs(70)+fedabs(18)
          if(c(5).lt.c(6)) gains=abs(c(6))

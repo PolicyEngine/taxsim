@@ -2276,7 +2276,9 @@ c Eligibility for the federal EIC causes the eligibility for
 c the Minnesota Working Family Credit
 c 2019+ WFC does not depend of EIC eligiblity
         divadj=0d0
-        if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+        if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+     &     int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
+     &     int(d(101)).ne.2002) divadj=.001d0
         base(1) = c(37)
         base(2) = c(2)-divadj
 c 1998-2001: the credit phases out on modified AGI, in the meaning of
@@ -2517,9 +2519,12 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
 c Discard the .001 dividend added by taxsim before testing brackets.
          divadj=0d0
-         if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+     &      int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
+     &      int(d(101)).ne.2002) divadj=.001d0
          fagi=anint((c(2)-divadj)*100d0)/100d0
-         cdcy=anint((hy-divadj)*100d0)/100d0
+         divhy=merge(0d0,.001d0,ispuf)
+         cdcy=anint((hy-divhy)*100d0)/100d0
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
 c The original 1984-86 table and the 2017+ phaseout use AGI.
          if(law.ge.2017.or.stepped) cdcy=fagi
@@ -3231,7 +3236,9 @@ c to have lived together.
 *********************************************************************************
 c 290.067 and IRC 21(e): d(3) retains separate filing status.
       divadj=0d0
-      if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+     &   int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
+     &   int(d(101)).ne.2002) divadj=.001d0
       nqual=nfedcare(d)
       deps=min(2,nqual)
       cdcy=anint((c(2)-divadj)*100d0)/100d0

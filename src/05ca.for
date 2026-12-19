@@ -336,11 +336,15 @@ c Taxable Income
         reduce = 0.d0                                                           
         call caincome(law,d,c,divadj,fagi,agi,fscale,scale,
      &                exclude,services)
-        xitded=caitem(d,c)
         phaded=caphase(law,mst)
-        if(law.ge.1991.and.fagi.gt.phaded) then
-          reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
-          xitded = xitded-reduce
+        if(law.ge.2003) then
+          call ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
+        else
+          xitded=caitem(d,c)
+          if(law.ge.1991.and.fagi.gt.phaded) then
+            reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
+            xitded = xitded-reduce
+          endif
         endif
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -964,6 +968,40 @@ c Deflate d(211:215), which statax does not scale in projected years.
       return
       end
 
+c Schedule CA (540), Part II. From 2003 the federal default
+c excludes qualified dividends. FTB 3526 still counts them.
+      subroutine ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c FTB 3526 lines 4a-8, no capital gain election or carryover.
+c Item 63 and item 57 cannot both be stepped from CSV.
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(law.eq.2025.and.lawst.gt.2025)
+     &   flate=xndxa(lawf)/xndxa(2025)
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
+      drop=min(divoff,max(0d0,c(4)))
+      portfolio=c(237)+(c(4)-drop)+c(238)
+      caint=min(max(0d0,d(57)),max(0d0,portfolio))
+      i49=int(extnd(49))
+      if(i49.eq.57) caint=0d0
+c FTB 3526 lines 9-10 replace federal investment interest.
+      total=max(0d0,caitem(d,c)-c(236)+caint)
+c Itemized Deductions Worksheet line 2 uses California amounts
+c through 2016, then refers to the federal Schedule A amount.
+      exempt=caint
+      if(law.ge.2017) exempt=c(236)
+      reduce=min(.8d0*max(0d0,total-exempt),
+     &           .06d0*max(0d0,fagi-phaded))
+      xitded=max(0d0,total-reduce)
+      end
+
 c Schedule CA itemized deductions and QSS exemption credits.
 c Single/MFS, HOH, joint/QSS.
 c See doc/ca-schedule-p.md for the annual sources.
@@ -1040,11 +1078,15 @@ c without deflating.
       if(flate.ne.1d0) q(211:216)=q(211:216)/flate
       call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
       if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
-c The qualifying return in priorrebate already removed the offset.
+c The qualifying return in priorrebate already removed the offset,
+c as do law79 (<=1986) and law87 (2001-02).
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       div=c(4)
-      if(div.ne.0d0) div=div-divadj/flate
+      if(div.ne.0d0) div=div-divoff
       fagi=c(2)
-      if(c(4).ne.0d0) fagi=fagi-divadj/flate
+      if(c(4).ne.0d0) fagi=fagi-divoff
 c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
       if(d(101).eq.2020.and.c(26).eq.0d0) then
@@ -1543,9 +1585,6 @@ c     standard deduction, exemptions and tax barackets are indexed
 c                       
 
                                                               
-c nlaw restores the input that option 49 omitted federally.
-      fed(i)=merge(0d0,d(i),i.eq.int(extnd(49)))
-      fedabs(i)=abs(fed(i))
 c Round half up away from zero, preserving sign.
       whole(v,s)=sign(aint(abs(v))+merge(1d0,0d0,
      &   .5d0-mod(abs(v),1d0).le.64d0*epsilon(1d0)*s),v)
@@ -1572,12 +1611,8 @@ c Keep the federal status and filer count unchanged.
       reduce = 0.d0
       call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
      &                exclude,services)
-      xitded=caitem(d,c)
       phaded=caphase(law,mst)
-      if(fagi.gt.phaded) then
-         reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
-         xitded = xitded-reduce
-      endif
+      call ca3526(d,c,law,.001d0,fagi,phaded,xitded,reduce)
       deduc=max(stded,xitded)
       taxinc=max(0.0d0,agi-deduc)
 c Form 540 line 31. The single dependent uses the tax table
@@ -1607,6 +1642,21 @@ c and the printed $100 bands; default mode stays continuous.
          rschc=q(17)+q(211)+q(214)+q(212)+q(215)
          bscal=abs(q(211))+abs(q(214))+abs(q(212))+abs(q(215))
          if(i49.ne.17) bscal=bscal+abs(d(17)-d(216))+abs(d(216))
+c Gross Schedule E scale before offsetting components cancel.
+         buse=abs(c(8))
+         if(extnd(86).le.0d0) then
+            buse=abs(c(151))+abs(q(74))+abs(q(75))+abs(q(76))
+     &          +abs(q(77))+abs(q(78))+abs(q(213))
+            if(i49.ne.79) then
+               rother=d(79)
+               if(extnd(89).gt.0d0) then
+                  rother=rother-(d(211)+d(212))/flate
+                  if(i49.eq.211.or.i49.eq.212)
+     &               buse=buse+abs(d(i49))/flate
+               endif
+               buse=buse+abs(rother)
+            endif
+         endif
 c Dependent worksheet (Form 540 line 18): whole-dollar earned lines.
          rearn=rwage+whole(rschc,bscal)
      &        -whole(.5d0*c(175),abs(.5d0*c(175)))
@@ -1620,7 +1670,7 @@ c Schedule CA income lines rounded individually before summing.
                bus=rschc+c(8)+c(226)
                rbus=whole(bus,abs(bus))
             else
-               rbus=whole(rschc,bscal)+whole(c(8),abs(c(8)))
+               rbus=whole(rschc,bscal)+whole(c(8),buse)
             endif
             rgain=abs(c(6))
             if(c(5).ge.c(6)) then
@@ -1642,13 +1692,19 @@ c Schedule CA income lines rounded individually before summing.
      &          -whole(c(17),abs(c(17)))-rgift
          endif
 c Schedule CA Part II itemized lines rounded individually.
-         rmed=anint(c(20))
+c Use c(230) (schedmed) so medical stays separate when cded == 0.
+         rmed=anint(c(230))
          rprop=anint(d(51))
          rper=anint(d(54))
-         if(abs(c(31)-(d(56)+d(57))).lt.0.005d0) then
-            rdint=anint(d(56))+anint(d(57))
+c FTB 3526 investment interest replaces federal c(236).
+         rdrop=min(divoff,max(0d0,c(4)))
+         rport=c(237)+(c(4)-rdrop)+c(238)
+         rcaint=min(max(0d0,d(57)),max(0d0,rport))
+         if(i49.eq.57) rcaint=0d0
+         if(abs(c(31)-(d(56)+c(236))).lt.0.005d0) then
+            rdint=anint(d(56))+anint(rcaint)
          else
-            rdint=anint(c(31))
+            rdint=anint(max(0d0,c(31)-c(236)+rcaint))
          endif
          if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0) then
             rchar=anint(d(58))+anint(d(59)+d(60))
@@ -1656,18 +1712,22 @@ c Schedule CA Part II itemized lines rounded individually.
             rchar=anint(c(23))
          endif
          if(iyr.ge.2018) then
-            rres=c(30)-c(215)-c(20)-c(31)-c(23)
-            filedit=max(0d0,rmed+rprop+rper+rdint+rchar
-     &                      +anint(rres)+anint(d(27)))
+            rres=c(30)-c(215)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(c(215))+abs(c(230))
+     &           +abs(c(31))+abs(c(23))
          else
-            rres=c(30)-d(50)-c(20)-c(31)-c(23)
-            filedit=max(0d0,rmed+rdint+rchar
-     &                      +anint(rres)+anint(d(27)))
+            rres=c(30)-d(50)-d(51)-d(54)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(d(50))+abs(d(51))+abs(d(54))
+     &           +abs(c(230))+abs(c(31))+abs(c(23))
          endif
+         filedit=max(0d0,rmed+rprop+rper+rdint+rchar
+     &                   +whole(rres,rscal)+anint(d(27)))
          rfagi=ragi+anint(q(22))+anint(c(78))+anint(c(79))
+         rred=0d0
          if(rfagi.gt.phaded) then
-            rred=anint(min(.8d0*filedit,.06d0*(rfagi-phaded)))
-            filedit=filedit-rred
+            rred=anint(min(.8d0*max(0d0,filedit-anint(c(236))),
+     &                     .06d0*(rfagi-phaded)))
+            filedit=max(0d0,filedit-rred)
          endif
          rded=max(rstd,filedit)
          filed=max(0d0,ragi-rded)
@@ -1676,6 +1736,7 @@ c Schedule CA Part II itemized lines rounded individually.
             agi=ragi
             stded=rstd
             xitded=filedit
+            reduce=rred
             deduc=rded
             taxinc=filed
          endif

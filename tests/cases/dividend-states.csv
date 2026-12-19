@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,dividends,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1. NJ homeowner. Preserve the explicit -$20 to -$16 change (4%). The excess property tax credit alone changes by 2%.
+1,1986,31,1,40,3000,0,5000,2,12,52,100,0,0
+# 2. NC credit uses net taxable income. Both returns qualify for $15. The marginal rate stays 7%.
+2,1986,34,1,40,15000,0,0,2,12,52,100,0,0
+# 3. WI single. Law gives $115 and 5.60%. Main's $30 drop in the deduction above $7,500 gives 155.60% here.
+3,1986,50,1,40,7500,100,0,2,12,52,1,0,0
+# 4. PA option 88. Full forgiveness at $3,000 would give $0 to $6.48. Keep main's $6.48 base and 0.22% slope.
+4,1986,39,1,40,3000,0,0,2,12,52,1,88,1

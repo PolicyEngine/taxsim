@@ -1,6 +1,8 @@
       subroutine tntax(data,comnew,statax,law)                                  
 c No income tax 2021+
-      implicit double precision (A-H,O-Z)                                       
+      implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -15,11 +17,20 @@ c This line is in here to avoid unused variable error
       agi = data(12)+data(14)                                                   
 c     Calculating Taxinc                                                        
       if(law.le.1985) then                                                      
-          taxinc=data(12)+data(14)                                              
-          statax=rt*taxinc                                                      
-          if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.              
+c ACIR 1981-82, table 31 note 30.2. Exempt income below $25.
+c Use actual dividend income. Scale the comparison by both
+c terms since negative interest can nearly cancel dividends.
+          divoff=merge(0d0,.001d0,ispuf)
+          agi=(data(12)-divoff)+data(14)
+          taxinc=agi
+          rt=.06d0
+          statax=rt*taxinc
+          tol=64d0*epsilon(agi)*(abs(data(12)-divoff)
+     &                           +abs(data(14)))
+          cutoff=25.d0*data(7)
+          if((mst.ne.2.and.data(9).gt.0.and.data(159).le.6000).or.
      &       (mst.eq.2.and.data(9).gt.0.and.data(159).le.10000).or.             
-     &       (data(10).gt.0).or.(taxinc.le.(25*data(7))))statax=0.              
+     &       data(10).gt.0.or.cutoff-taxinc.gt.tol) statax=0.d0
       else if(law.ge.1986.and.law.le.2020) then                                 
           if(law.ge.2016) rt = rate(law)  
           exemp = 1250*data(7)                                                  

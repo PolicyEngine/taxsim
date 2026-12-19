@@ -638,12 +638,16 @@ c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
 c protects section 163(d) interest after the other limits.
       subroutine dcitemlim(d,c,agi,sep,xitded,i49)
       implicit none
-      integer sep,i49
+      integer sep,i49,iyr
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       double precision d(255),c(255),agi,xitded,testagi,excess
       double precision casu,exempt
-c Option 49 may already have removed the dividend offset.
+c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      iyr=int(d(101))
       testagi=agi
-      if(i49.ne.12) testagi=agi-.001d0
+      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+     &   iyr.ne.2001.and.iyr.ne.2002) testagi=agi-.001d0
       excess=testagi-200000d0/sep
       if(excess.le.0d0) return
       casu=max(0d0,d(61)-100d0-.1d0*max(0d0,testagi))

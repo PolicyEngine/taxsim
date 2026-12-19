@@ -608,7 +608,7 @@ c Pease Limitations; no limitations 2018+
          else if (lawyr.eq.2017) then                                           
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
-         dlim1 = .03*max(0.0d0,agi-phase)                                       
+         dlim1 = .03*max(0.0d0,agi-phase)
 c Section 68(c)(2) protects only the deductible amount.
 c Save the amount subject to limitation for the UT worksheet.
          exded=max(0d0,deduc1-busint-d(168))

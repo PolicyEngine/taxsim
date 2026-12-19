@@ -284,6 +284,8 @@ c and computed adjustments. Option 49 runs after payroll.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/raw(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),x(55)
       double precision nyagi,interest
       i49=int(extnd(49))
@@ -298,10 +300,11 @@ c or the later business slots. Work in the same state dollars.
          d(224)=d(224)/flate
       endif
       x=raw/flate
-c Law79 can exclude part or all of the dividend mill.
+c law60/law79 (<=1986) and law87 (2001-02) already stripped the mill.
+      iyr=int(d(101))
       divoff=.001d0/flate
-      if(i49.eq.12) divoff=0d0
-      if(d(101).lt.1987) divoff=min(.001d0/flate,c(4))
+      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+     &   iyr.eq.2002) divoff=0d0
 c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
 c all refer to IT-201 line 19a, before NY pension exclusions.
       fagi=c(2)-divoff

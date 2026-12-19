@@ -22,6 +22,7 @@ c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -724,7 +725,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
@@ -762,6 +764,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1195,7 +1198,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   

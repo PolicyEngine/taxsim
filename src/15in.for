@@ -5,6 +5,7 @@ c guessed at 2024 eicrate
       integer sep                                                               
       logical in
       double precision modagi                                                   
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -102,8 +103,13 @@ c Rent deduction
       if(sep.eq.2) dedr = dedr/sep                                              
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
-      if(law.ge.1999) dedown = min(d(51),2500.0d0)                           
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 limits the homeowner deduction to $2,500. From 2021
+c the limit is $1,250 on a separate return.
+      if(law.ge.2021) then
+         dedown = min(d51,2500.d0/sep)
+      else if(law.ge.1999) then
+         dedown = min(d51,2500.d0)
+      endif
                                          
 c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
       dedei = 0.                                                                
@@ -152,7 +158,8 @@ c Calculation of Tax
       taxbc=statax
 c Credits                                                                       
 c Credit before 1981                                                            
-      ptax=d(51)+.2*d(160)                                                
+c IT-40P uses property tax paid or the rent equivalent.
+      ptax=d51+.2*d(160)
       pcred=0.                                                                  
       if(law.le.1980.and.d(9).gt.0)pcred=twn(tablki(ptab,9,                  
      &               d(159),d)*ptax,0.0d0,500.0d0)                        
@@ -270,6 +277,7 @@ c Rebate
       integer sep                                                               
       logical in
       double precision modagi                                                   
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -307,8 +315,8 @@ c Rent deduction
       if(sep.eq.2) dedr = dedr/sep                                              
 
 c Homeowner's Residential Property Tax Deduction                    
-      dedown = min(d(51),2500.0d0)                           
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.
+      dedown = min(d51,2500.d0/sep)
                                          
 c Deductions                                                                    
       deduc = dedr+dedown

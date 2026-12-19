@@ -37,7 +37,7 @@ c
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comnadd1(51)                            
+     &comnadd1(25),schedmed,ungift,comnadd2(24)
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./                          
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./                          
       data ebs/2*40200.,3*41500./                                               
@@ -170,8 +170,8 @@ c The earned income credit excludes alimony and passive rents.
       agi = ti-adjust+capgn
 c Section 85 tests unemployment without the section 221
 c deduction or the former section 105(d) exclusion.
-      uxemp = uxemp1(mstat)
-      if (lawyr.ge.1982) uxemp = uxemp2(mstat)
+      uxemp = uxemp1(max(1,mstat))
+      if (lawyr.ge.1982) uxemp = uxemp2(max(1,mstat))
       uibase = d(82)+agi+twoded
       if(lawyr.le.1983) uibase = uibase+disab
       untax = min(.5d0*max(uibase-uxemp,0.d0),d(82))
@@ -208,6 +208,7 @@ c Medical
       if (lawyr.ge.1983) edical = drugs+d(47)+d(49)-.05*agix              
       if (edical.lt.0.) edical = 0.                                             
       if (lawyr.le.1982) edical = edical+hins                                   
+      schedmed = edical
 c Charity                                                                       
       unchar = 0.                                                               
       cash = d(58)                                                           
@@ -263,6 +264,7 @@ c
       if (lawyr.eq.1986) charni = char                                          
 c     if(d(4).eq.-1) zbr = 0.                                                
 c     if(d(4).eq.-2) deduc = 0.                                              
+      ungift = 0d0
       deducp = deduc                                                            
       if (lawyr.le.1981) then                                                   
         if (deduc.gt.zbr.and.d(4).ne.-2) then
@@ -280,6 +282,9 @@ c     if(d(4).eq.-2) deduc = 0.
            excess = deduc - zbr                                                 
            charni = 0.                                                          
         else                                                                    
+c A state itemizer can still deduct these gifts when the
+c 1982-86 federal return takes the nonitemizer allowance.
+          ungift = char
           char = charni                                                         
           deduc = 0.                                                            
         endif                                                                   
@@ -610,21 +615,51 @@ c Child care credit
       chwage = careearn(d)
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2                                                                 
-      if(lawyr.ge.1982) chr =max(.2d0,.3-max((agi-8000.)/200000.,0.0d0))        
-      chcr = child*chr
-      chcrbc=min(chcr,taxbc)                                                          
-c Indicator for Child Care Credit Phaseout                                      
-      pchild = 0.                                                               
-      rchild=0.                                                                 
-      if(child.gt.0) pchild = 1.                                                
-      if(chr.gt..2.and.chr.lt..3.and.pchild.eq.1) rchild=child/2000.            
-      if(chwage.lt.chmax.and.chwage.lt.d(64).and.pchild.eq.1) then           
-       if(chr.lt..3) then                                                       
-         rchild=-(rchild+20.)                                                   
-       else                                                                     
-         rchild=-30.                                                            
-       endif                                                                    
-      endif                                                                     
+      rchild=0d0
+      if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
+c Form 2441 uses AGI including taxable benefits with dividends
+c in cents. Reuse Schedule W (twoded) and its slope (dagi).
+         careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0
+         careui=d(82)+careagi+twoded
+         if(lawyr.le.1983) careui=careui+disab
+         careagi=careagi+min(.5d0*max(careui-uxemp,0d0),d(82))
+         if(lawyr.ge.1984.and.ssa.gt.0d0) then
+            caress=careagi+.5d0*ssa+twoded-ssexcl
+            careagi=careagi+.5d0*min(ssa,max(0d0,caress))
+         endif
+c One point per $2,000 or fraction over $10,000. On the steps
+c use whole cents, bounding the roundoff allowance below the
+c smallest attainable 0.025-cent gap from half-cent ties.
+         cents=careagi*100d0
+         if(int(extnd(88)).eq.1) then
+            caresum=50000d0+abs(d(62))+abs(d(68))+abs(d(70))+abs(d(82))+
+     &         abs(d(85))+abs(d(86))+abs(d(91))+abs(d(176))+
+     &         abs(d(177))+abs(d(224))+sum(abs(d(11:30)))+
+     &         sum(abs(d(72:79)))+sum(abs(d(211:215)))
+            cents=anint(cents+min(.01d0,64*epsilon(cents)*100*caresum))
+         endif
+         steps=ceil(max(0d0,cents-1000000d0)/200000d0)
+         chr=max(20d0,30d0-steps)/100d0
+c Only the continuous percentage falls within a band.
+         if(int(extnd(88)).ne.1.and.careagi.ge.10000d0-1d-9.and.
+     &      careagi.lt.30000d0-1d-9) rchild=child*dagi/2000d0
+      endif
+      chcr=child*chr
+      chcrbc=min(chcr,taxbc)
+      pchild=0d0
+      if(child.gt.0) pchild=1d0
+c A wage increase can raise eligible costs only when the primary
+c earner limits the expense. At a tie the spouse's limit holds.
+      if(chwage.lt.min(chmax,d(64))) then
+         if(d(2).eq.2) then
+            primary=d(85)+d(17)-d(216)+d(211)+d(212)
+            spouse=d(86)+d(216)+d(214)+d(215)
+            if(primary.ge.0d0.and.primary.lt.spouse)
+     &         rchild=rchild-100d0*chr
+         else if(d(11)+d(17)+d(211)+d(212).ge.0d0) then
+            rchild=rchild-100d0*chr
+         endif
+      endif
 c Limits for elderly                                                            
       eldbase = 10000.d0
       if (nfile.ne.2) eldbase = 7500.d0

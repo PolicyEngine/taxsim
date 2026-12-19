@@ -407,6 +407,15 @@ c     computes amount of federal disability exclusion
       end                                                                       
 c                                                                               
 c                                                                               
+c MI-1040CR and NY IT-214 use qualifying homestead taxes
+c even when the federal return takes the standard deduction.
+      double precision function d51()
+      implicit double precision (A-H,O-Z)
+      common/data51/paid
+      d51=paid
+      return
+      end
+
       double precision function renter(data,comnew)                             
       implicit double precision (A-H,O-Z)                                       
 c     determines whether a return with no property tax is likely to             
@@ -414,12 +423,16 @@ c     pay rent
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/data51/d51
       dimension data(255), comnew(255)                                          
       renter=0.                                                                 
 c      agi=max(0.0d0,comnew(2))                                                 
       y=data(11)+data(23)                                                       
       y=y+comnew(84)                                                            
-      if(data(51).lt.1.and.data(160).gt.0.) renter=1.                           
+c CA Form 540 tests the homeowners' exemption separately.
+c The CSV has no exemption flag. Using property tax as a proxy
+c excludes eligible tenants who paid possessory interest tax.
+      if(d51.lt.1.and.data(160).gt.0.) renter=1.
       return                  
       end
 

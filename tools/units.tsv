@@ -1,4 +1,5 @@
 ceil	00util.for
+d51	00util.for
 disab	00util.for
 disap	00util.for
 divexc	00util.for
@@ -31,6 +32,7 @@ atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
 artax77	04ar77.for
+cadepstd	05ca.for
 caeic	05ca.for
 caeic2	05ca.for
 caeic2a	05ca.for
@@ -110,6 +112,8 @@ mitax21	23mi.for
 mitax77	23mi.for
 crmarr1	24mn.for
 mncred	24mn.for
+mndeduc	24mn.for
+mnitems	24mn.for
 mnrate	24mn.for
 mnrate24	24mn.for
 mntax	24mn.for
@@ -144,6 +148,7 @@ nyctc	33ny.for
 nyctc18	33ny.for
 nymakewks	33ny.for
 nyminus	33ny.for
+nytable	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for

@@ -183,12 +183,19 @@ the state's independent deduction election and keeps the federal return
 on the standard deduction through every pass. For Minnesota in 2013–17,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
+In D.C. the standard trial keeps the federal standard deduction through
+every pass and retains actual expenses for Schedule H and for D.C.'s
+independent deduction election through 1988.
 
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all
 match the previous pass exactly. The default marginal rates use a
 one-cent wage increase, so a $0.000001 tax error can shift a rate by
 0.01 percentage points.
+
+For D.C. Schedule H, TAXSIM assumes a filer reporting both rent and
+property tax was renting on December 31. Only the rent share counts
+toward the credit. The input has no year-end housing status.
 
 At 21 passes TAXSIM keeps the last result. The odd limit preserves the
 same side of a two-pass cycle as the original three passes. To allow for

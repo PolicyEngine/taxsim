@@ -80,7 +80,6 @@ c Compulsory standard
          ststd=st
          if(int(extnd(30)).eq.100) write(*,tcalcnml)
       endif
-
 c Compulsory itemization
       if(i51.eq.2) then 
          ds=d
@@ -125,6 +124,10 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
          items=lawst.ge.2013
+      case(9)
+c D.C. uses actual expenses for Schedule H and for its own
+c deduction election through 1988.
+         items=.true.
       case(12)
 c Hawaii N-11 compares state items with the state standard.
          items=lawst.ge.2013

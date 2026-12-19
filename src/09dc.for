@@ -1,6 +1,6 @@
                                                       
       subroutine dctax77(d,c, statax,law)
-c guessed bbrack,prlim,xmp,prop,pagi
+c guessed bbrack,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -11,8 +11,7 @@ c guessed bbrack,prlim,xmp,prop,pagi
       logical in
       common/mrhc/mrh
       common/xcom/xa(55)
-      common/times/zitem,ptax,txrate,h                                          
-      dimension prop1(2,7), prop2(2,5), xmp(1977:last)                          
+      dimension xmp(1977:last)
 c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)          
       dimension ylowj(0:4,1987:2017),xtra(1987:2017)                            
       dimension ylows(0:2,1987:2017), ylowh(0:2,1987:2017)                      
@@ -20,20 +19,10 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
      &,tab15(2,5),tab16(2,6),tab22(2,7)                                                    
-      dimension prop(2014:last),pagi(2014:last),prlim(2014:last)                
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
       dimension reic(2000:last)
       dimension zbrmindep(2018:last)
-      dimension pcreda(5,2019:last)
-      data pcreda/
-     9 24999,51999,55000,75000,1200,
-     & 24999,51999,55000,75000,1200,
-     1 24999,51999,56200,76700,1225,
-     2 24999,51999,57600,78500,1250,
-     3 24999,51999,61300,83700,1325,
-     4 24999,51999,63900,87100,1375,
-     5 24999,51999,66000,90000,1425/
 c Dependent filer worksheet line 2 (D-40 booklets 2018-2024):
 c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
       data zbrmindep/4*350d0,2*400d0,2*450d0/
@@ -56,15 +45,6 @@ c      data astd/65,70,64,64,64,62,65,64/
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
      4            1950.d0,1550.d0,1950.d0, 2000.d0,1600.d0,2000.d0/
       data zbrmin/1050.d0,3*1100.d0,1150.d0,1250d0,1300d0,1350d0/
-c prop, and pagi need correcting for 2022+                                            
-c Schedule H Homeowner and Renter Property Tax Credit          
-c 2025 values guessed                         
-      data prop/2*40000.d0,50000.d0,50500.d0,51000.d0,55000.d0,55700.d0,        
-     1            56200d0,57600d0,57600d0,2*63900d0/                                                     
-      data pagi  /3*60000.d0,61900.d0,62600.d0,75000.d0,75900.d0,               
-     1            76700.d0,78600.d0,78600,2*87100d0/                             
-      data prlim  
-     4 /3*1000.d0,2*1025.d0,2*1200.d0,1225.d0,1250.d0,1325d0,2*1375d0/
       data tab77 /  1000.0d0, 2.0d0,  2000.0d0, 3.0d0,  3000.0d0, 4.0d0,        
      & 4000.0d0,  5.0d0,                                                        
      &  5000.0d0, 6.0d0, 10000.0d0, 7.0d0, 13000.0d0, 8.0d0, 17000.0d0,         
@@ -97,13 +77,6 @@ c 2018+ personal exemptions eliminated
       data xmp/                                                                 
      &   10*750.0d0,  885.0d0, 1025.0d0, 1160.0d0, 1270.0d0,15*1370.0d0,        
      &   2*1500.0d0,6*1675.d0, 1725.0d0, 3*1775.0d0,7*0.d0,las*0.d0/                     
-      data prop1 /                                                              
-     &    3000.0d0, .015d0, 5000.0d0, .02d0 ,  7000.0d0, .025d0,                
-     &   10000.0d0, .030d0,15000.0d0, .035d0, 20000.0d0, .040d0,                
-     &       1.e20,1.0d0/                                                       
-      data prop2 /                                                              
-     &    5000.0d0, .010d0, 10000.0d0, .015d0, 15000.0d0,.020d0,                
-     &   20000.0d0, .025d0,     1.e20,1.0d0/                                    
 c     starting points for low income credit                                     
 c low income credit numbers for 1998 are only guessed                           
 c 2018+ low income credit is eliminated                                         
@@ -254,11 +227,27 @@ c zbrmindep) and line 3 (basic amount); line 4b adds the aged/blind.
       deduc = stded                                                             
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
-      if(c(26).gt.0..and.c(30).gt.0) then                             
-       if(law.le.1981) then                                                     
-        xitded=c(24)-max(c(23)-.15*max(agi,0.0d0),0.0d0)              
-     &   -d(60)-d(65)                                                     
-       else if (law.ge.1982.and.law.le.2017) then                               
+c Law 8-17 requires the federal election starting in 1989.
+c Before then use allowable expenses before the federal election,
+c excluding income tax, if they exceed the local standard amount.
+      if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
+       if(law.lt.1989) then
+        xitded=c(30)
+        if(int(extnd(49)).ne.50) xitded=xitded-d(50)
+        if(law.le.1981) then
+c The 15% limit applies to the full eligible gift, including
+c cash and property on a separate D.C. itemized return.
+c Exclude disallowed d(60) from gift before applying the 15% cap.
+           d60=0d0
+           if(int(extnd(49)).ne.60) d60=d(60)
+           gift=c(23)
+           if(d(101).le.1986) gift=max(c(23),c(231))
+           if(in(int(d(101)),1982,1986)) gift=c(21)+c(22)
+           gift=max(0d0,gift-d60)
+           xitded=xitded-d60-c(25)
+     &        -max(gift-.15d0*max(agi,0d0),0d0)
+        endif
+       else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
        else if (law.ge.2018) then                                               
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
@@ -268,12 +257,21 @@ c  Itemized Deductions
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
        else if(agi.gt.200000.d0/sep) then
           excess = agi-200000.d0/sep
-          casu = max(0.0d0,d(61)-100.)                                       
-          casu = max(0.0d0,casu-.1*agi)                                         
-          xitded = c(20)+casu+
-     &    max(0.d0,xitded-c(20)-casu-.05*excess)
+          d61=d(61)
+          if(int(extnd(49)).eq.61) d61=0d0
+          casu = max(0.0d0,d61-100.)
+          casu = max(0.0d0,casu-.1*max(0d0,agi))
+          exempt = min(max(0d0,xitded),c(20)+casu)
+          xitded = exempt+
+     &    max(0.d0,xitded-exempt-.05*excess)
        endif                                                                    
-       deduc = xitded                                                           
+       tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
+     &    abs(c(25))+abs(agi)+abs(stded))
+       if(law.lt.1989.and.xitded.le.stded+tol) then
+          xitded=0d0
+       else
+          deduc=xitded
+       endif
       endif                                                                     
 c  Taxpayer MUST itemize deductions if he itemized on his Fed Return            
       ided = int(d(4))                                                       
@@ -390,66 +388,7 @@ c  Credit for Keep Child Care Affordable
          chcr=min(taxbc,chcr)+chcrkca
       endif
                         
-c  refund credit  property tax credit                                           
-      pcred = 0.                                                                
-      ptax = 0.                                                                 
-      nqu = 0                                                                   
-      if(d(9)+d(10).gt.0.d0) nqu = 1                                      
-      if(law.le.2013.and.hy.le.20000) then                                      
-           ptax=max(.15*d(160),d(51))                                     
-           if(nqu.gt.0) then                                                    
-c          pcred=max(0.0d0,                                                     
-c     &     (ptax-tablki(prop2,5,hy,d)*hy))                                  
-c to avoid notches we interpolate % of household income                         
-             pcred = max(0.0d0,ptax - hy*(1 + hy/20000)/100)                    
-           else if(nqu.eq.0) then                                               
-             pcred = max(0.0d0,ptax - hy*(1.5 + hy/8000)/100)                   
-             if(hy.lt.3000.d0) then                                             
-               pcred=.95*pcred                                                  
-             else                                                               
-               pcred=.75*pcred                                                  
-             endif                                                              
-           endif                                                                
-           pcred = min(750.0d0,pcred)                                           
-      else if(law.ge.2014) then                                                 
-           nqu = 0
-           if(max(d(205),d(206)).ge.70) nqu = 1
-           ptax=d(51)+0.2*d(160)
-           agix = max(0.0d0,c(2)) - 0.0015d0
-           pagix = pagi(law)
-           if((nqu.eq.1.and.agix.le.pagix).or.
-     &        (nqu.eq.0.and.agix.le.25000.0d0))
-     &          pcred = max(0.0d0,ptax - .03*agix)
-           if(nqu.eq.0) then
-              if(law.le.2018) then
-                 if(agix.le.prop(law))pcred = max(0.0d0,ptax - .04*agix)
-                 pcred = min(prlim(law),pcred)
-              else
-                 if(max(d(205),d(206)).ge.70) then 
-                    if(agi.le.pcreda(4,law)) pcred=ptax-.03*agix
-                 else
-                    if(agi.le.pcreda(1,law)) then 
-                       pcred=ptax-.03*agix
-                    elseif(agi.le.pcreda(2,law)) then 
-                       pcred=ptax-.04*agix
-                    elseif(agi.le.pcreda(3,law)) then
-                       pcred=ptax-.05*agix
-                    else
-                       pcred=0
-                    endif
-                 endif
-              endif
-           endif                                         
-c Schedule H line 5 limit, every age. pcreda starts in 2019.
-           if(law.le.2018) then
-              pcred=max(0d0,min(pcred,prlim(law)))
-           else
-              pcred=max(0d0,min(pcred,pcreda(5,law)))
-           endif
-      endif
-c if you are under 65 and not climed as a dependent on another return,          
-c you are eligible for pcred                                                    
-      if(d(9).lt.1.d0.and.d(105).gt.0.d0) pcred = 0.d0                    
+      call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
 c tapenade - can eq be le?                                                      
@@ -640,20 +579,36 @@ c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
 c protects section 163(d) interest after the other limits.
       subroutine dcitemlim(d,c,agi,sep,xitded,i49)
       implicit none
-      integer sep,i49,iyr
+      integer sep,i49,iyr,iyear,lawf
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
+      double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision d(255),c(255),agi,xitded,testagi,excess
-      double precision casu,exempt
+      double precision d61,fagi,casu,exempt,factor,divoff,xndxa
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      factor=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         factor=xndxa(lawf)/xndxa(2025)
+      endif
       iyr=int(d(101))
-      testagi=agi
+      divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
-     &   iyr.ne.2001.and.iyr.ne.2002) testagi=agi-.001d0
+     &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+      testagi=agi-divoff
+      fagi=c(2)-divoff
       excess=testagi-200000d0/sep
       if(excess.le.0d0) return
-      casu=max(0d0,d(61)-100d0-.1d0*max(0d0,testagi))
-      exempt=c(20)+c(236)+casu
+c Form 4684 applies the 10% floor to federal AGI.
+      d61=d(61)
+      if(i49.eq.61) d61=0d0
+      casu=max(0d0,d61-100d0-.1d0*max(0d0,fagi))
+      exempt=min(max(0d0,xitded),c(20)+c(236)+casu)
       xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
       end
 
@@ -722,7 +677,7 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       return 
       end
       subroutine dctax24(d,c, statax,law)
-c guessed bbrack,prlim,xmp
+c guessed bbrack,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -733,17 +688,13 @@ c guessed bbrack,prlim,xmp
       logical in
       common/mrhc/mrh
       common/xcom/xa(55)
-      common/times/zitem,ptax,txrate,h                                          
-      dimension prop1(2,7), prop2(2,5), xmp(2024:last)                          
       dimension d(255),c(255),tab22(2,7)                                                    
-      dimension prop(5,2024:last),pagi(2024:last),prlim(2024:last)                
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
       dimension reic(2024:last)
       dimension zbrmindep(2024:last)
 
       dimension chcrklim(2,2024:last)
-      namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
       data chcrklim/
      4  1160,174300,1200,180100/
 
@@ -755,25 +706,9 @@ c income plus $450. 2025 has no dependent worksheet.
      4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
       data zbrmin/1300d0,1350d0/
 
-c Schedule H Homeowner and Renter Property Tax Credit          
-
-c Schedule H
-      data prop/ 
-     4 25000,52000,63900,87100,1375,
-     5 25000,52000,66000,90000,1425/
-                                                     
-      data prlim/2*1375d0/
       data tab22/10000.d0,4.d0,  40000.d0,6.d0,  60000.d0,6.5d0,
      &          250000.d0,8.5d0,500000.d0,9.25d0,1.e6, 9.75d0,
      &          1e20,    10.75d0/        
-
-      data prop1 /                                                              
-     &    3000.0d0, .015d0, 5000.0d0, .02d0 ,  7000.0d0, .025d0,                
-     &   10000.0d0, .030d0,15000.0d0, .035d0, 20000.0d0, .040d0,                
-     &       1.e20,1.0d0/                                                       
-      data prop2 /                                                              
-     &    5000.0d0, .010d0, 10000.0d0, .015d0, 15000.0d0,.020d0,                
-     &   20000.0d0, .025d0,     1.e20,1.0d0/                                    
 
       rt=0.                                                                     
       mst = int(d(2))                                                        
@@ -817,7 +752,16 @@ c   stded calculations for dependent returns
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
       if(c(26).gt.0..and.c(30).gt.0) then                             
-         xitded = c(24)+c(201)
+c Calculation F line d takes real estate tax from Schedule A
+c line 5b. Before 2018 it is already outside the income tax line.
+         xitded=c(24)-c(215)
+         if(d(101).ge.2018.and.int(extnd(49)).ne.51)
+     &      xitded=xitded+d(51)
+         if(d(101).lt.1987) then
+            xitded=c(24)
+            if(int(extnd(49)).ne.50) xitded=xitded-d(50)
+         endif
+         xitded=max(0d0,xitded)
          call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
          deduc = xitded                                                           
       endif                                                                     
@@ -873,31 +817,7 @@ c  Credit for child care expenses and Keep Child Care Affordable
       endif
       chcr=min(taxbc,chcrreg)+chcrkca
 
-c  refund credit property tax credit                                           
-      pcred = 0.                                                                
-      nqu = 0              
-      ptax=d(51)+0.2*d(160)
-      maxage=max(d(205),d(206))                                                     
-      if(maxage.ge.70) nqu = 1
-      agix=max(0d0,c(2))
-      if(nqu.eq.1.and.agix.le.prop(4,law)) then
-         pcredu = max(0.0d0,ptax - .03*agix)
-      else
-         if(agix.le.prop(1,law)+.02) then 
-            pcredu=max(0d0,ptax-.03*agix)
-         elseif(agix.le.prop(2,law)+.02) then
-            pcredu = max(0.0d0,ptax - .04*agix)
-         elseif(agix.le.prop(3,law)+.02) then
-            pcredu = max(0.0d0,ptax - .05*agix)
-         else
-            pcredu = 0.d0
-         endif
-      endif
-      pcred = min(prop(5,law),pcredu)
-c if you are under 65 and not claimed as a dependent on another return,          
-c you are eligible for pcred
-                          
-      if(d(9).lt.1.d0.and.d(105).gt.0.d0) pcred = 0.d0                    
+      call dcschedh(d,c,law,hy,pcred)
 c D-40 lines 27d-e. A dependent parent is not an EIC child.
       if(numlt(19,d).gt.0) then
          earncr=reic(law)*c(59)
@@ -907,6 +827,144 @@ c D-40 lines 27d-e. A dependent parent is not an EIC child.
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      
       statax = max(0d0,taxbc-credno)-credref
-      if(int(extnd(30)).eq.109) write(*,dc09)     
       return                                                                    
       end                                                                       
+
+      subroutine dcschedh(d,c,law,hy,pcred)
+c Schedule H, Homeowner and Renter Property Tax Credit
+      implicit double precision (A-H,O-Z)
+      common/times/zitem,ptax,txrate,h
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      integer sep
+      dimension d(255),c(255),prop1(2,6),prop2(2,4)
+      dimension prop(3,2014:2025)
+      namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
+c Household income brackets through 2013, sections A and B.
+      data prop1 /
+     &    3000d0,.015d0,  5000d0,.020d0, 7000d0,.025d0,
+     &   10000d0,.030d0, 15000d0,.035d0,   1d20,.040d0/
+      data prop2 /
+     &    5000d0,.010d0, 10000d0,.015d0, 15000d0,.020d0,
+     &      1d20,.025d0/
+c Federal AGI limits under 70 and at 70 or older, then credit cap.
+      data prop/
+     4 40000,60000,1000,
+     5 40000,60000,1000,
+     6 50000,60000,1000,
+     7 50500,61900,1025,
+     8 51000,62600,1025,
+     9 55000,75000,1200,
+     & 55700,75900,1200,
+     1 56200,76700,1225,
+     2 57600,78600,1250,
+     3 61300,83700,1325,
+     4 63900,87100,1375,
+     5 66000,90000,1425/
+
+c DC Code 47-1806.06(e)(2) uses one housing status on Dec. 31.
+c With no date in TAXSIM, assume a filer reporting rent ended
+c the year renting. Section A alone applies to that residence.
+      maxage=max(d(205),d(206))
+      pcred=0d0
+      ptax=d(51)
+      factor=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         factor=xndxa(lawf)/xndxa(2025)
+      endif
+      if(law.le.2013) then
+c Schedule H lines d, f and g include business losses, the
+c reported capital gain or loss and alimony received. Include
+c the excluded portion of long-term gains in gross income.
+         sep=1
+         if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
+         fullcg=d(68)+d(70)
+         if(d(101).ge.1997) fullcg=fullcg+d(18)
+         if(fullcg.gt.0d0) then
+            hcg=fullcg
+         elseif(d(101).le.1986) then
+            clslim=3000d0/sep
+            if(d(101).le.1977) clslim=2000d0/sep
+            if(d(68).ge.0d0) then
+               hcg=.5d0*fullcg
+            elseif(d(70).ge.0d0) then
+               hcg=fullcg
+            else
+               hcg=d(68)+.5d0*d(70)
+            endif
+            hcg=max(-clslim,hcg)
+         else
+            hcg=max(-3000d0/sep,fullcg)
+         endif
+         divh=d(12)
+         if(.not.ispuf) divh=max(0d0,d(12)-.001d0/factor)
+         hy=d(11)+divh+d(14)+d(17)+d(19)+d(20)+max(0d0,d(21))
+     &      +d(23)+d(41)+d(79)+d(82)+d(91)+sum(d(211:215))+hcg
+         hinc=dnint(max(0d0,hy)*100d0)/100d0
+         if(hinc.gt.20000d0) return
+c Section A disallows a rent share above household income.
+c Keep 15% of rent to hundredths of a cent for the comparison.
+         share=dnint(.15d0*d(160)*1d4)/1d4
+         if(law.ge.2007.and.share.gt.hinc) share=0d0
+         if(d(160).gt.0d0) ptax=share
+         if(maxage.ge.62.or.d(10).gt.0d0) then
+            pcred=ptax-tablk(prop2,4,hinc,d)*hinc
+         elseif(law.eq.1977) then
+c DC Law 2-45, sec. 4 limits section A to the first $400 of tax.
+            base=min(ptax,400d0)
+            if(hinc.lt.3000d0) then
+               pcred=.80d0*(base-.02d0*hinc)
+            elseif(hinc.lt.5000d0) then
+               pcred=.70d0*(base-.03d0*hinc)
+            elseif(hinc.lt.7000d0) then
+               pcred=.60d0*(base-.04d0*hinc)
+            endif
+         else
+            pcred=ptax-tablk(prop1,6,hinc,d)*hinc
+            if(hinc.lt.3000d0) then
+               pcred=.95d0*pcred
+            else
+               pcred=.75d0*pcred
+            endif
+         endif
+c Law 2-130 replaced the 1977 schedule. Law 3-37 section 5(c)
+c reinstated the $750 ceiling effective November 20, 1979.
+         pcred=max(0d0,pcred)
+         if(law.ne.1978) pcred=min(750d0,pcred)
+      else
+         if(d(160).gt.0d0) ptax=.20d0*d(160)
+c Remove the synthetic dividend mill's effect on federal AGI before
+c rounding to cents for the Schedule H brackets and ceilings.
+c Federal law <=1986 and 2001-02 already stripped .001 from c(2).
+         iyr=int(d(101))
+         dmark=0d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &      iyr.ne.2001.and.iyr.ne.2002)
+     &      dmark=min(.001d0/factor,max(0d0,c(4)))
+         slope=1d0
+         if(c(91).gt.0d0) slope=c(91)*factor
+         agix=max(0d0,c(2)-dmark*slope)
+         hinc=dnint(100d0*agix*factor)/100d0/factor
+         nqu=0
+         if(maxage.ge.70) nqu=1
+         rate=.03d0
+         if(nqu.eq.0) then
+            if(law.ge.2019.and.hinc.ge.52000d0) then
+               rate=.05d0
+            elseif(hinc.ge.25000d0) then
+               rate=.04d0
+            endif
+         endif
+         pcredu=0d0
+         if(hinc.le.prop(1+nqu,law)) pcredu=max(0d0,ptax-rate*agix)
+         pcred=min(prop(3,law),pcredu)
+      endif
+c A dependent claimant must be at least 65.
+      if(d(105).gt.0d0.and.d(205).lt.65d0) pcred=0d0
+      if(law.ge.2024.and.int(extnd(30)).eq.109) write(*,dc09)
+      end

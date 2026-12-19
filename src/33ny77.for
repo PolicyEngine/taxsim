@@ -1624,7 +1624,7 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.nfed.gt.0) then
+     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.ndeplt(17,d).gt.0) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

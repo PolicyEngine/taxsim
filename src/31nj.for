@@ -222,7 +222,7 @@ c Child and dependent care credit
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then
-         ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
+         ctc=depage5(d)*tablki(child22(1,1,law),6,taxinc,d)
       else
          ctc=0
       endif

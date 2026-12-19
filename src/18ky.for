@@ -519,7 +519,10 @@ c Form 740 Section B and lines 17-19). CSV has no blindness field.
          statax=max(statax-credit,0d0)
          credit=credit+gcred
       else
-         chcr=min(max(0d0,c(52)+c(63)),c(53)*.2)
+c KRS 141.010 and 141.067 use the December 2006 Code until 2014.
+         fedcare=c(53)
+         if(in(law,2009,2013)) fedcare=c(246)
+         chcr=min(max(0d0,c(52)+c(63)),fedcare*.2)
 c Low Income Credit
          num=min(4,max(1,numlt(24,d)+int(d(7))))  
          if(law.ge.2005) then 

@@ -5,15 +5,15 @@ c 2021 c.24 sec.29 and 2023 c.50 secs.21-22.
 c Disabled dependents can qualify too. TAXSIM has no such input.
       implicit none
       double precision d(255)
-      integer law,numlt
+      integer law,ndeplt
       if(law.ge.2023) then
-         nmadep=numlt(13,d)
+         nmadep=ndeplt(13,d)
       else
-         nmadep=numlt(12,d)
+         nmadep=ndeplt(12,d)
       endif
 c Only count known ages 65-114. With counts alone both terms
 c return depx, so an unknown age is never treated as a senior.
-      if(law.ge.2001) nmadep=nmadep+numlt(115,d)-numlt(65,d)
+      if(law.ge.2001) nmadep=nmadep+ndeplt(115,d)-ndeplt(65,d)
       if(law.le.2022) nmadep=min(2,nmadep)
       end
 
@@ -236,6 +236,7 @@ c Amount paid to Soc. Sec , Medicare
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
 c Form 1 line 13. Line 12 is an alternative, with its own ages.
+      ndep13 = min(2,ndepcare(d))
       ndep = nmadep(d,law)
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
@@ -245,8 +246,8 @@ c Form 1 line 13. Line 12 is an alternative, with its own ages.
       endif
 c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
 c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
-      ncare = numlt(13,d)
-      if(agevars.and.law.le.1997) ncare = numlt(15,d)
+      ncare = ndepcare(d)
+      if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
       if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
 c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           if(law.le.1982) then
@@ -709,8 +710,23 @@ c Child and Family Credit (CFTC) (Replaces dependent care credit)
       chcr=0
       ctc=0
       if(law.ge.2021.and.sep.eq.1) then
-        num=min(2,numlt(13,d))
-        chcr=min(c(204),num*ctca(law))
+c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
+c With no federal care child, c(204) omits eligible MA costs.
+c Apply the earnings limit to those costs, including each
+c spouse's losses on a joint return.
+        num=min(2,ndeplt(13,d))
+        expense=c(204)
+        if(ndep13.gt.0.and.nfedcare(d).eq.0) then
+           earnh = d(85)+d(17)-d(216)+d(211)+d(212)-.5d0*c(209)
+           earnw = d(86)+d(216)+d(214)+d(215)-.5d0*c(210)
+           if(mst.eq.2) then
+              cap=min(earnh,earnw)
+           else
+              cap=earnh+earnw
+           endif
+           expense=max(0d0,min(d(64),cap))
+        endif
+        chcr=min(expense,num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
         if(chcr.gt.ctc) then 

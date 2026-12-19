@@ -35,6 +35,7 @@ c Preserve the actual trial increment separately from the sum.
       common/data51/d51
       common/xcom/x(55)
       double precision csvrow(nx+1)
+      double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -195,21 +196,32 @@ c either joint filer from 2009. Zero denotes an unknown filer age.
       if(agevars) then
 c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
+         childage=x(43:52)
+c IRC 152(c)(3) from 2009: younger than either joint filer.
+c Skip the test if either required age is missing (d(206) may
+c already contain a default for the spouse).
+         if(lawyr.ge.2009.and.x(5).gt.0.and.
+     &      (x(4).ne.2.or.x(6).gt.0)) then
+            filerage=x(5)
+            if(x(4).eq.2) filerage=max(filerage,x(6))
+c Use the first adult age for child counts. Keep older ages for
+c state tests such as Kentucky's under-24 family size.
+            where(childage.ge.filerage) childage=max(19d0,childage)
+         endif
          do 6 ii=43,52
             data(200+ii)=x(ii)
-            if(x(ii).gt.0) then
+            age=childage(ii)
+            if(age.gt.0) then
 c Care and EIC ages include the full year before the next birthday.
-              if(x(ii).lt.6.d0) data(210)=data(210)+1.d0
-              if(x(ii).lt.cccage(iageyr)+1.d0) data(207)=data(207)+1.d0
-              if(x(ii).lt.eicage(iageyr)+1.d0) then
+              if(age.lt.6.d0) data(210)=data(210)+1.d0
+              if(age.lt.cccage(iageyr)+1.d0) data(207)=data(207)+1.d0
+              if(age.lt.eicage(iageyr)+1.d0) then
                  data(203)=data(203)+1.d0
-                 if(lawyr.lt.2009.or.data(205).eq.0d0.or.
-     &              x(ii).lt.data(205).or.(data(2).eq.2d0.and.
-     &              x(ii).lt.data(206))) data(225)=data(225)+1d0
+                 data(225)=data(225)+1.d0
               else
                  data(209)=data(209)+1.d0
               endif
-              if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
+              if(age.lt.ctcage(iageyr)) data(208)=data(208)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -283,6 +295,9 @@ c Each row without mtr gets the default, 85 (wages)
       if(x(34).ne.0) mtr = int(x(34))
       data(159) = hhincome(data)
       call check(lawyr,idtl,mtr,csvrow,nx,data,vars,ifipsoi)
+c Validate and report the original ages first. numlt reads /xcom/
+c directly for EIC eligibility and limits, including mixed ages.
+      if(agevars) x(43:52)=childage
 
 c The preliminary federal result stands when tcalc skips a record.
 c Start without the preceding state or its tax deduction.

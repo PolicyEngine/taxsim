@@ -1030,11 +1030,13 @@ c older child credit is fixed ratio of younger child credit.
          else
             agictc=agi-.01d0
          endif
-         n6=numlt(6,d)
+c CRS 39-22-130 replaces the federal ages for both family
+c affordability bands. Only 39-22-129 keeps the 152(c) test.
+         n6=ndeplt(6,d)
          id7=max(1,int(d(7)))
          if(n6.gt.0) then 
             fatregpc=tablki(ctc24a(1,1,id7,law),4,agi,d)
-            fatreg=n6*fatregpc
+            fatreg=numlt(6,d)*fatregpc
             fat5pc=tablki(fat5pca(1,1,law),16,agictc,d)
             fat5=n6*fat5pc
             ctc=fatreg+fat5
@@ -1042,7 +1044,7 @@ c older child credit is fixed ratio of younger child credit.
             fat5=0
             fatreg=0
          endif
-         n16=numlt(17,d)-n6
+         n16=ndeplt(17,d)-n6
          if(n16.gt.0) then 
             fat616pc=tablki(fat616pca(1,1,law),16,agictc,d)
             fat616=n16*fat616pc

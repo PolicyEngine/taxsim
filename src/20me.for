@@ -1036,7 +1036,7 @@ c Schedule A takes $7.50 per $1,000 or part above the threshold.
          medepcredit=max(0d0,300d0*d(8)-7.5d0*steps)
       else
 c 2025 worksheet lines 1-10. Children under six count twice.
-         depmax=305*(d(8)+numlt(6,d))
+         depmax=305*(d(8)+ndeplt(6,d))
          thres=filing(mst,100000.,150000.,125000.,75000.)
          steps=ceil(min(depmax/20d0,meunits(agi-thres,500d0,tol)))
          medepcredit=max(0d0,depmax-steps*20d0)

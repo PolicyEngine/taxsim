@@ -50,7 +50,8 @@ c Real property taxes paid before the itemized inputs are cleared.
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
      &schedmed,comadd(8),busraw,eldallow,comadd3,propsd,autosd,
-     &baseage,comadd2(11)
+     &baseage,careold,capold,eicold,rawcare,raweic,rawrate,
+     &comadd2(5)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -67,7 +68,7 @@ c
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
       double precision life,hope,newcr                                          
       integer dyr,sepret,amtage(1990:last)                                   
-      logical in,agevars,depvars,isexe,ispuf 
+      logical in,agevars,depvars,isexe,ispuf,oldkids
 c https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references 
       data fpov/
      1  11490.d0,11670.d0,11770.d0,11880.d0,12060.d0,12140.d0,12490.d0,
@@ -1512,6 +1513,7 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
          else
             careinc=d(11)+d17-seded
          endif
+         carelim=careinc
          child=max(0.d0,min(child,careinc))
       else
 c Form 2441 counts each spouse's profit or loss less that spouse's
@@ -1530,7 +1532,8 @@ c 2011-12. Subtract Medicare tax to isolate the capped portion.
             earnh=earnh-.096d0*max(0d0,seficap-.029d0*senett)
             earnw=earnw-.096d0*max(0d0,seficas-.029d0*senets)
          endif
-         child = max(0.0d0,min(child,earnh,earnw))                              
+         carelim=min(earnh,earnw)
+         child = max(0.0d0,min(child,earnh,earnw))
       endif
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
@@ -1632,10 +1635,29 @@ c    EARNED INCOME TAX CREDIT
 c Section 32(c)(2) earned income excludes taxable alimony d(21).
       eicinc = max(0.0d0,d(11)+d17)
       if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
-      call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
+c Iowa 2009 uses the old qualifying-child test. Compute c(247)
+c first so the ordinary call sets the federal rate outputs.
+      lawst=lawyr+int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+      nfedeic=int(d(225))
+      oldkids=.false.
+      if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.
+     &   int(extnd(49)).ne.225.and.int(extnd(49)).ne.203) then
+         nold=int(raweic)
+         oldkids=nold.gt.nfedeic
+         if(oldkids) then
+            nrate=int(rawrate)
+            call eiccount(d,lawyr,eicinc,eicold,rtbs,nold,nrate,
+     &                    .true.)
+         endif
+      endif
+      call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,.false.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
+c Only childless filers need eicage. A larger count above
+c always includes at least one qualifying child.
+      if(.not.oldkids) eicold=earncr
 c An age-ineligible filer gets no credit, so no phase-in or phase-out
 c rate either, as for eiccr's other tests (peic and reic share
 c storage with c(117) and c(118)). eicme keeps the pre-age credit
@@ -1883,6 +1905,27 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
+c Pre-P.L. 110-351 section 21. Reuse the Form 2441 rate,
+c earnings and tax limits. c(245) is before the liability
+c limit, like c(176). c(246) is after it, like c(53).
+      careold=chcrbc
+      if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
+         if(sepret.eq.1.and.int(extnd(49)).ne.207) then
+            nold=min(2,int(rawcare))
+            if(nold.gt.ncccr.and.extnd(73).le.0d0) then
+               carecap=merge(8000d0,3000d0,lawyr.eq.2021)
+               cost=max(0d0,min(d(64),carecap*nold,carelim))
+               careold=max(0d0,1-extnd(57))*(chr*cost)
+            endif
+         endif
+      endif
+      if(lawyr.eq.2021) then
+         capold=careold
+      else if(lawyr.lt.1998) then
+         capold=min(careold,max(0d0,taxbc-tamt))
+      else
+         capold=max(0d0,min(careold,avail))
+      endif
 c Schedule R, separate from the federal credit totals. Before
 c 1998 subtract Form 6251 tentative tax before the AMT foreign
 c credit, even when no AMT is payable. In 1998-99 only care

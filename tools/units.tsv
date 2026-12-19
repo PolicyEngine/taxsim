@@ -66,6 +66,7 @@ detax	08de.for
 detax24	08de.for
 detax77	08de77.for
 dcchildless	09dc.for
+dcelc	09dc.for
 dcitemlim	09dc.for
 dcschedh	09dc.for
 dcstax	09dc.for
@@ -351,6 +352,7 @@ actca	misc.for
 actclim	misc.for
 amax	misc.for
 blocexe	misc.for
+childtol	misc.for
 chmax	misc.for
 crmarr124	misc.for
 crmax	misc.for
@@ -359,6 +361,7 @@ dummy	misc.for
 dy	misc.for
 ealim	misc.for
 eblf	misc.for
+eiccount	misc.for
 eiccr	misc.for
 eicdiv	misc.for
 eicinvest	misc.for
@@ -390,9 +393,14 @@ xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
 nlaw	nlaw.for
+depage5	numlt.for
+ndep18	numlt.for
+ndepcare	numlt.for
+ndeplt	numlt.for
 nfedcare	numlt.for
 nfedctc	numlt.for
 numlt	numlt.for
+oldcounts	numlt.for
 out	out.for
 povertf	povertf.for
 putlin	putlin.for

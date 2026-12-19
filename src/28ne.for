@@ -114,7 +114,7 @@ c Non-Refundable Child Care Tax Credit
 
 c refundable child and dependent care expenses credit
 
-      num6=numlt(6,d)
+      num6=ndeplt(6,d)
 c 2024 Form 1040N line 46, child care tax credit for parent or legal
 c guardian (Neb. Rev. Stat. 77-7203): only for a child 5 or younger
 c in licensed or subsidized child care (childcare expenses here) or
@@ -132,7 +132,8 @@ c $1,000 per child to $150,000. povertf counts additional persons.
       endif
       if(extnd(30).lt.1) chcr46=0
       if(agi.le.29000) then 
-         numelig=num6
+c Line 40 uses federal qualifying individuals, unlike line 46.
+         numelig=numlt(6,d)
          if(mst.eq.2) then 
             earnmin=min(c(205),c(206))
          else

@@ -822,9 +822,10 @@ c Credits
      &      eicref=eicr(law)*c(59)
       endif
 
-c Maryland child tax credit worksheet (21c)
+c Maryland child tax credit worksheet (21c): under-six dependents,
+c including qualifying relatives (TG 10-751).
       if(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
-         ctc=500d0*d(210)
+         ctc=500d0*depage5(d)
       else
          ctc=0d0
       endif
@@ -1182,13 +1183,13 @@ c Senior Tax Credit 2022+
 
 c Refundable Credits
 
-c Worksheet 21C.
+c Worksheet 21C (TG 10-751: under-six dependents, incl. relatives).
       ctc=0d0
       if(law.ge.2025) then
          steps=stepmd(d,c,law,15000d0,1000d0)
-         ctc=d(210)*max(0d0,500d0-50d0*steps)
+         ctc=depage5(d)*max(0d0,500d0-50d0*steps)
       elseif(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
-         ctc=d(210)*500d0
+         ctc=depage5(d)*500d0
       endif
 
 c Refundable part of child care credit

@@ -56,6 +56,11 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
       i = int(extnd(49))
+      lawst = lawyr + int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+c Count the original ages before option 49 can remove one.
+      if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
+     &   call oldcounts(data,comnew,lawst)
 c Like sstax, the ACTC payroll probe needs the original inputs.
 c Count children as law87 does (nfedctc), before option 49; law87
 c ignores the probe when option 49 removes them.
@@ -104,7 +109,12 @@ c State amounts below still need the option 49 omission.
           endif
       else
           call law24(data,lawyr)
-      endif              
+      endif
+      if(lawyr.lt.1987.or.lawyr.gt.2023) then
+         comnew(245) = comnew(176)
+         comnew(246) = comnew(53)
+         comnew(247) = comnew(59)
+      endif
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
 c Preserve federal amounts for states before restoring option 49.
 c c(236) excludes the mortgage interest included in c(31).

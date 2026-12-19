@@ -194,7 +194,7 @@ c  Marital status and sepret
         agesd = bbrack(nfile,lawyr)*blind
 c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
         if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
-     &    propsd=min(d51,max(1d0,d(7))*500d0)
+     &    propsd=min(max(0d0,d51),max(1d0,d(7))*500d0)
 c Schedule L includes qualified new motor vehicle taxes.
         if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
         if(lawyr.ge.1998) hplm = hopelm(lawyr)                                  

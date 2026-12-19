@@ -559,7 +559,7 @@ c Exclude property and vehicle taxes. Federal itemizers may
 c still choose the indexed basic and age or blindness amounts.
             if(in(law,2008,2010)) then
                stded=stded-c(242)-c(243)
-               if(c(26).gt.0) stded=c(244)
+               if(c(26).gt.0.and.c(244).gt.0d0) stded=c(244)
             endif
          else                                                                    
             stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    

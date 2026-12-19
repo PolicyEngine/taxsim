@@ -441,8 +441,7 @@ c     Itemized Deductions for old  people
      &   min(d(47)+d(48)+d(49),.075d0*c(2)))                      
       endif                                                                     
 c      if(ided.eq.-2.and.law.eq.1999) xitded=0.                                 
-       if(ided.eq.-2.and.
-     &   (law.lt.2008.or.law.gt.2009.or.int(extnd(51)).eq.1)) xitded=0.
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0.
 c next line is for dctest                                                       
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               

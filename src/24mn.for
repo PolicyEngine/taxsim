@@ -1866,7 +1866,13 @@ c for the standard deduction for married taxpayers
      &   stded = stded - 1300.d0/sep                                            
 c Minn. Stat. 290.01, subd. 19a(2),(14)-(15) excludes federal
 c real property and motor vehicle standard deduction additions.
-       if(in(law,2008,2010)) stded = c(244)
+       if(in(law,2008,2010)) then
+          if(c(26).eq.0d0) then
+             stded = stded - c(242) - c(243)
+          elseif(c(3).gt.0d0) then
+             stded = c(244)
+          endif
+       endif
 c M1 line 2 uses the Minnesota year's table for Schedule A
 c filers. Dependents use the federal worksheet. Standard filers
 c start with the deduction actually taken on Form 1040.
@@ -2056,7 +2062,7 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
          endif
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
-      if(in(law,1999,2012).and.stded.gt.xitded) then
+      if(in(law,1999,2012).and.c(26).eq.0d0.and.stded.gt.xitded) then
          current = min(c(22),d(59))
          if(int(extnd(49)).eq.59) current = 0d0
          subrac = subrac+.5d0*max(0d0,c(21)+current-500d0)

@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,proptax,idtl
+# See tests/pending/dc/README.md for the form lines and amounts.
+1,2017,9,2,72,72,30000,6000,2
+2,2018,9,1,72,0,20000,6000,2

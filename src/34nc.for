@@ -15,6 +15,8 @@ c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -155,7 +157,7 @@ c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))
 c need to check this see page 8 1991 form??????                                 
 c Inna's answer is that calculations of North Car. taxable income               
 c have nothing to do with agi (06/22/98)                                        
-      if(law.ge.1991) agi=agi-d(56)                                          
+      if(law.ge.1991) agi=agi-d(56)
       ch = 0                                                                    
       if(d(8).gt.0.and.d(8).lt.2) ch = 1                                  
       if(d(8).gt.1) ch = 2                                                   
@@ -308,10 +310,10 @@ c and are subject to certain limitations.
           xitded =                                                              
      &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
-          if(law.ge.2015.and.law.lt.2019) xitded=xitded+c(20)
+          if(law.ge.2015.and.law.lt.2018) xitded=xitded+c(20)
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.
 c S.L. 2020-58 applies the 7.5% floor to 2019 as well.
-          if(law.ge.2019) xitded=xitded+
+          if(law.ge.2018) xitded=xitded+
      &      max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))
           deduc = max(stded,xitded)                                             
         endif                                                                   
@@ -393,14 +395,21 @@ c not to exceed a total of $100,000.
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
            agi = agi + d(82) - ui
-           if(c(26).lt.1.d0) agi = agi + min(300.d0,d(58))              
+           if(c(26).lt.1.d0) agi = agi + c(235)
         endif                                                                   
         if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
         mri=ifile(mst)
-c G.S. 105-153.5(a1): each child with a federal child tax credit
-        nkid=nfedctc(d)
+c G.S. 105-153.5(a1): each child with a federal child tax credit.
+c Under option 79, apply the selected NC year's federal age rule
+c on the age route so age and count routes agree.
+        if(agevars) then
+           nkid=numlt(17,d)
+           if(law.eq.2021) nkid=numlt(18,d)
+        else
+           nkid=nfedctc(d)
+        endif
         if(law.ge.2018.and.law.le.2021) then
           chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
         elseif(law.ge.2022) then
@@ -572,6 +581,8 @@ c  Tax Credit for children 1995-2017 repealed in 2018
              chld=nfedctc(d)*ctc95(law)
           endif
         endif
+c The child tax credit is nonrefundable.
+        chld=min(statax,chld)
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
       endif                                                                     
@@ -604,6 +615,8 @@ c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -666,8 +679,13 @@ c Schedule A lines 7b-7d use federal AGI before NC adjustments.
 c Child Deduction                                                     
       chded = 0.                                                              
       mri=ifile(mst)
-c G.S. 105-153.5(a1): each child with a federal child tax credit
-      nkid=nfedctc(d)
+c G.S. 105-153.5(a1): each child with a federal child tax credit.
+c Under option 79, apply the selected NC year's federal age rule.
+      if(agevars) then
+         nkid=numlt(17,d)
+      else
+         nkid=nfedctc(d)
+      endif
       chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc
@@ -697,6 +715,8 @@ c Keep its ordinary interpolation and option 88 everywhere.
 c Federal AGI with and without taxable Social Security for the
 c KY and NC income tests. Leave the federal return untouched.
       implicit double precision (a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),v(255)
@@ -706,12 +726,12 @@ c KY and NC income tests. Leave the federal return untouched.
       v=d
       i49=int(extnd(49))
       if(i49.gt.0) v(i49)=0d0
-c law79 floors the taxable dividend (including 1981 interest)
-c at zero after the exclusion. The change on removing TAXSIM's
-c dividend is exactly the smaller of c(4) and the added amount.
+c law60/law79 (<=1986), law87 (2001-02), PUF and option 49=12
+c already remove TAXSIM's .001 dividend offset federally.
       extra=0d0
-      if(c(4).ne.0d0) extra=.001d0
-      if(year.le.1986) extra=min(extra,c(4))
+      if(.not.ispuf.and.i49.ne.12.and.c(4).ne.0d0.and.
+     &   year.gt.1986.and.year.ne.2001.and.year.ne.2002)
+     &   extra=.001d0
       ui=c(78)
       gain=c(6)
       fedagi=c(2)-extra
@@ -739,15 +759,17 @@ c against that income and the taxable part of unemployment.
 c In 2020 the federal worksheet precedes the cash deduction
 c for standard filers and uses gross UI even under ARPA.
       gift=0d0
-      if(year.eq.2020.and.c(26).eq.0d0)
-     & gift=min(v(58),300d0/d(3))
+      if(year.eq.2020.and.c(26).eq.0d0) gift=c(235)
 c c(2) includes benefits. When they are large, subtracting
 c c(79) can lose the cents needed for Kentucky's income test.
 c No federal slot retains AGI before benefits. Use the allowed
 c gains, Schedule E, UI and adjustments from this federal pass.
       if(c(79).gt.0d0.and.year.ge.1987) then
-         business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
-         if(year.ge.2021) business=business+c(226)
+         if(year.ge.2021.and.c(226).gt.0d0) then
+            business=eblf(year,d)
+         else
+            business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
+         endif
          exss=v(11)+(c(4)-extra)+v(14)+v(20)+v(22)+v(23)+v(72)
      &       +gain+v(21)+v(24)+v(19)+v(224)+business+ui
      &       -c(17)-gift

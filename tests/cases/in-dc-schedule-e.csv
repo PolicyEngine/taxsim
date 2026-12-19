@@ -1,0 +1,19 @@
+taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,pbusinc,sbusinc,pprofinc,sprofinc,scorp,otherprop,rentpaid,intrec,pensions,idtl,opt1,opt1v
+# D.C. filers without a qualifying child, 2024. 47-1806.04(f)(1)(C)
+# keeps IRC 32(i), so passive rental income counts
+# toward the $11600 investment limit. The first three credits are
+# $631.89, including at the limit. A cent over gives $0.
+1,2024,9,0,1,30,0,0,0,20000,0,0,0,0,0,100,0,0,0,2,0,0
+2,2024,9,0,1,30,0,0,0,20000,0,0,0,0,0,-100,0,0,0,2,0,0
+3,2024,9,0,1,30,0,0,0,10000,0,0,0,0,0,11600,0,0,0,2,0,0
+4,2024,9,0,1,30,0,0,0,10000,0,0,0,0,0,11600.01,0,0,0,2,0,0
+# Indiana 2021, Worksheet 3. An $8000 loss in any business column
+# adds $6000 to $28000 of AGI: $117. The gain from an S corporation
+# doesn't offset a Schedule C loss: $32000 + $6000 gives $59.
+5,2021,15,0,2,30,30,1,18,18000,0,-8000,0,0,0,0,0,0,18000,2,0,0
+6,2021,15,0,2,30,30,1,18,18000,0,0,-8000,0,0,0,0,0,18000,2,0,0
+7,2021,15,0,2,30,30,1,18,18000,0,0,0,-8000,0,0,0,0,18000,2,0,0
+8,2021,15,0,2,30,30,1,18,18000,-8000,0,0,0,4000,0,0,0,18000,2,0,0
+# Option 89 copies zero with statefip=18 and no rentpaid.
+# $3650 of interest qualifies. The 2021 IT-40 table pays $326.
+10,2021,0,18,2,30,30,1,18,11000,0,0,0,0,0,0,0,3650,0,2,89,1

@@ -10,7 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      logical specitem
+      logical specitem,preferstd
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
@@ -21,6 +21,7 @@ c nlaw has refreshed c even when no state calculation runs.
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
       lawst=lawyr+int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still
@@ -50,7 +51,12 @@ c Try the federal standard deduction.
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
-         if(taxstd.le.taxitm) then
+c Keep the itemized trial on a tie when the nominal standard trial
+c itself ended up itemizing on a later pass with fewer expenses (#472).
+         preferstd=taxstd.le.taxitm
+         if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
+     &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
+         if(preferstd) then
            c=cstd
            st=ststd
            if(cstd(1).gt.citm(1)) specitem=.true.
@@ -100,31 +106,31 @@ c State law can allow expenses without a federal Schedule A.
       select case(int(abs(d(6))))
       case(3)
 c Arizona Form 140 Schedule A permits a separate election.
-         items=in(lawst,2000,2025)
+         items=lawst.ge.2000
       case(4)
 c Arkansas AR1000F line 27 compares AR3 with the standard.
-         items=in(lawst,2021,2025)
+         items=lawst.ge.2021
       case(5)
 c California Schedule CA Part II permits a separate election.
-         items=in(lawst,2003,2025)
+         items=lawst.ge.2003
       case(6)
 c Colorado 39-22-104(4)(m) allows gifts over $500.
-         gifts=in(lawst,2011,2025)
+         gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
-         items=in(lawst,2013,2025)
+         items=lawst.ge.2013
       case(12)
 c Hawaii N-11 compares state items with the state standard.
-         items=in(lawst,2013,2025)
+         items=lawst.ge.2013
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.
          items=in(lawst,1992,2022)
       case(17)
 c Kansas SB 50 section 10 allows a separate election.
-         items=in(lawst,2021,2025)
+         items=lawst.ge.2021
       case(18)
 c Kentucky Form 740 Schedule A permits a separate election.
-         items=in(lawst,2018,2025)
+         items=lawst.ge.2018
       case(22)
 c Massachusetts 830 CMR 62.3.2 allows current gifts.
          current=lawst.eq.2001
@@ -132,12 +138,12 @@ c Massachusetts 830 CMR 62.3.2 allows current gifts.
 c Minnesota M1M allows current gifts above $500.
          current=in(lawst,2013,2017)
 c Minnesota M1SA allows a separate election from 2018.
-         items=in(lawst,2018,2025)
+         items=lawst.ge.2018
       case(34)
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
-         items=in(lawst,2018,2025)
+         items=lawst.ge.2018
       end select
 
       if(items) ds=d

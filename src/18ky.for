@@ -169,6 +169,8 @@ c self-employed health ins deduction is an addition to federal agi
       if(law.eq.1990) subtra=subtra+c(1)                                   
       if(law.le.1989) agi=c(2)-fedtax-xif(law.eq.1985,excli)
       if(law.ge.1990) agi=c(2)+addit-subtra
+c Form 461-K, lines 1-16, before the 2022 Code update.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2009 KY has not adopted federal $2400 for unemployment                        
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
       if(law.eq.2020.and.c(26).lt.1.d0)                                    

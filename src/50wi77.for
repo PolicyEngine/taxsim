@@ -9,6 +9,8 @@
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/xa(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision rise94(3),fall94(3)
       dimension d(255),c(255)                                           
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
@@ -1089,15 +1091,19 @@ c one or two. A childless federal credit earns no Wisconsin EIC.
       ieic = nfed
 c Before 1992 the rate used resident dependent children.
 c Approximate adult children by a 15-year gap to the older
-c filer. Use input ages to avoid an imputed spouse age of 40.
-      if(in(law,1989,1991).and.agevars.and.xa(5).gt.0d0.and.
-     &   (mst.ne.2.or.xa(6).gt.0d0)) then
-         older=xa(5)
-         if(mst.eq.2) older=max(older,xa(6))
-         do i=43,52
-            if(xa(i).ge.19d0.and.xa(i).le.older-15d0)
-     &         ieic=min(3,ieic+1)
-         enddo
+c filer. If a filer's age is missing, count them all. Use input
+c ages to avoid an imputed spouse age of 40.
+      if(in(law,1989,1991).and.agevars) then
+         if(xa(5).le.0d0.or.(mst.eq.2.and.xa(6).le.0d0)) then
+            ieic=min(3,int(d(8)))
+         else
+            older=xa(5)
+            if(mst.eq.2) older=max(older,xa(6))
+            do i=43,52
+               if(xa(i).ge.19d0.and.xa(i).le.older-15d0)
+     &            ieic=min(3,ieic+1)
+            enddo
+         endif
       endif
       eicfed = c(59)
 c The federal age test started in 1991. If only adult children
@@ -1125,12 +1131,22 @@ c EIC through its phaseout. Use AGI before the SB subtraction.
 c 1984-1985 Wisconsin EIC - 30% of federal EIC
       if(law.eq.1984.or.law.eq.1985)  then                                      
          earncr=.3*c(59)                                                   
-c Schedule EICW limits both earnings and federal AGI. Compare
-c cents so the .001 added to dividends cannot disqualify a filer.
+c Schedule EICW. Only AGI contains the dividend adjustment.
+c Apply both statutory limits before rounding in either mode.
       elseif(law.eq.1994) then
-         base94=anint(100d0*max(c(37),c(2)))/100d0
+         agi94=c(2)-eicdiv()
+         call dolsum(d,c,law,etol,atol)
          if(ieic.gt.0.and.sep.eq.1.and.d(105).eq.0d0.and.
-     &      base94.le.23740d0) then
+     &      c(37)-23740d0.le.etol.and.agi94-23740d0.le.atol) then
+            base94=max(c(37),agi94)
+c Exact mode only. Resolve a half-cent tie on the larger income.
+            if(int(extnd(88)).eq.1) then
+               cents=100d0*base94
+               whole=aint(cents)
+               tol=100d0*merge(atol,etol,agi94.gt.c(37))
+               if(.5d0-(cents-whole).le.tol) whole=whole+1d0
+               base94=whole/100d0
+            endif
             cap94=7980d0*rise94(ieic)
             cut94=fall94(ieic)*max(0d0,base94-12570d0)
             earncr=max(0d0,min(c(37)*rise94(ieic),cap94-cut94))
@@ -1176,12 +1192,8 @@ c        apply investment income limit that is lower than federal limit
          else
             xlimit = 3650.d0
          endif
-         disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &     max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &     max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &     max(0.0d0,d(79))+max(0.0d0,d(19))
-c Compare cents to ignore the .001 added to dividends.
-         if(anint(100d0*disqy).gt.100d0*xlimit) earncr = 0.d0
+         call eicinvest(d,c,disqy,tol)
+         if(disqy-xlimit.gt.tol) earncr=0d0
       endif
 c Form 1 disallows the EIC on a separate return, including
 c in 2021-22 when federal law allows some separated spouses.

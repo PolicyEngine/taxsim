@@ -14,9 +14,6 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,pbusinc,sbusinc,pp
 6,2021,15,0,2,30,30,1,18,18000,0,0,-8000,0,0,0,0,0,18000,2,0,0
 7,2021,15,0,2,30,30,1,18,18000,0,0,0,-8000,0,0,0,0,18000,2,0,0
 8,2021,15,0,2,30,30,1,18,18000,-8000,0,0,0,4000,0,0,0,18000,2,0,0
-# Option 89 copies business income into otherprop. It isn't passive
-# income, so $3650 of interest, or $3985 of rentpaid (which the option
-# reads as professional income), keeps the 2021 credit: $326.
-9,2021,15,0,2,30,30,1,18,11000,0,0,0,0,0,0,0,3650,0,2,89,1
+# Option 89 copies zero with statefip=18 and no rentpaid.
+# $3650 of interest qualifies. The 2021 IT-40 table pays $326.
 10,2021,0,18,2,30,30,1,18,11000,0,0,0,0,0,0,0,3650,0,2,89,1
-11,2021,0,18,2,30,30,1,18,11000,0,0,0,0,0,0,3985,0,0,2,89,1

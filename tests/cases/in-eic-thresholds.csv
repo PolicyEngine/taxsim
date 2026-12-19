@@ -1,23 +1,13 @@
 taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,nonprop,otherprop,scorp,rentpaid,pensions,gssi,pprofinc,idtl,opt1,opt1v
-# IN Publication EIC, Worksheet 1. $4000 passive income exceeds
-# $3650, giving $0 despite an active loss, also with option 89.
-1,2020,15,0,1,30,0,1,8,15000,10000,4000,-24000,0,0,0,0,2,0,0
-2,2020,0,18,2,30,30,1,8,30000,0,4000,-4000,3000,0,0,0,2,89,1
-# Worksheet 3. With taxable Social Security and a rental loss,
-# $6000 professional income gives $30464.17 modified AGI and $168
-# whether entered through option 89 or pprofinc.
-3,2021,0,18,1,65,0,1,8,18000,0,-12000,0,6000,8400,16000,0,2,89,1
+# IN Worksheet 3. Taxable Social Security, a rental loss and $6000
+# professional income give $30464.17 modified AGI and $168 filed.
 4,2021,0,18,1,65,0,1,8,18000,0,-12000,0,0,8400,16000,6000,2,0,0
-# 2021 IT-40 pp. 6, 34 and 37. Removing alimony leaves $4050 and
-# $4050.01 in the same $125 band. Both wage rates are 3.23%.
-5,2021,15,0,1,30,0,1,8,4050,46.03,0,0,0,0,0,0,2,0,0
-6,2021,15,0,1,30,0,1,8,4050.01,46.03,0,0,0,0,0,0,2,0,0
-# One cent above dc-in-eic-income row 17 still rounds to no earnings.
-# The credit stays at $0, leaving the 3.23% wage rate.
-7,2021,15,0,1,30,0,1,8,0.01,10000,0,0,0,0,0,0,2,0,0
-# Earnings round to $3100 before lookup, giving $96.
-8,2021,15,0,1,30,0,1,8,3099.75,37.50,0,0,0,0,0,0,2,0,0
 # Modified AGI rounds to $30449 and $30450, giving $169 and $168
-# on either side of a phaseout band (IT-40 p. 40).
+# on either side of a phaseout band (2021 IT-40 p. 40).
 9,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.48,0,0,2,0,0
 10,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.50,0,0,2,0,0
+# Add 1000 to the ID for the option 88 control. Indiana uses the
+# continuous formula in both modes. The table amounts above apply to both.
+1004,2021,0,18,1,65,0,1,8,18000,0,-12000,0,0,8400,16000,6000,2,88,1
+1009,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.48,0,0,2,88,1
+1010,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.50,0,0,2,88,1

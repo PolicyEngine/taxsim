@@ -1,16 +1,17 @@
 taxsimid,year,state,statefip,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,otherprop,gssi,rentpaid,pprofinc,idtl,mtr,opt1,opt1v
-# IT-40 2020 p. 37. At the $1 earnings test both childless lookups
-# stay in the $0 band. The wage and business rates stay at 3.23%.
+# IT-40 2020 p. 37. The first $50 band pays $0 without children,
+# even crossing $1 of filed earnings. The table gives a 3.23% rate.
 1,2020,15,0,1,30,0,0,0,0,0.49,0,10000,0,0,0,0,2,85,52,0.01
 2,2020,15,0,1,30,0,0,0,0,0,0.495,10000,0,0,0,0,2,17,52,0.005
 3,2020,15,0,1,30,0,0,0,0,0.499,0,10000,0,0,0,0,2,85,52,0.001
 4,2020,15,0,1,30,0,0,0,0,0.01,0,10000,0,0,0,0,2,85,52,1
-# Rows 5-6 cross the real $0 to $1 boundary at $49.50. Row 6
-# retains the continuous phase-in ($0.34) inside the paying band.
+# The printed credit jumps from $0 to $1 at $49.50.
+# The continuous phase-in gives about $0.34 on both sides.
 5,2020,15,0,1,30,0,0,0,0,49.49,0,10000,0,0,0,0,2,85,52,0.01
 6,2020,15,0,1,30,0,0,0,0,49.50,0,10000,0,0,0,0,2,85,52,0.01
-# 2012 Schedule SE and Social Security worksheet. With or without
-# option 89, $36907.99 exceeds the one-child limit, yielding $0.
+# 2012 Schedule SE and Social Security worksheet. The one-child
+# table gives $0 at $36907.99. The option 89 copy in 7 (#191)
+# also leaves the filer outside the payable range.
 7,2012,0,18,1,30,0,1,8,0,18000,0,5000,0,32000,3000,0,2,85,89,1
 8,2012,0,18,1,30,0,1,8,0,18000,0,5000,0,32000,0,3000,2,85,0,0
 # Schedule SE cent lines put 9 and 10 at the IT-40 cutoffs
@@ -28,3 +29,9 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,age2,pwages,psemp,pension
 # Joint filers stay in the $1 Indiana band at the same income.
 15,2013,15,0,1,30,0,1,8,0,37850,0,0,0,0,0,0,2,85,0,0
 16,2013,15,0,2,30,30,1,8,0,37850,0,0,0,0,0,0,2,85,0,0
+# Add 1000 to the ID for the option 88 control. Indiana uses the
+# continuous formula in both modes. The table amounts above apply to both.
+1013,2011,15,0,1,30,0,1,8,0,10000,0,26000,0,0,0,0,2,85,88,1
+1014,2011,15,0,1,30,0,1,8,0,10000,0,27000,-4000,0,0,0,2,85,88,1
+1015,2013,15,0,1,30,0,1,8,0,37850,0,0,0,0,0,0,2,85,88,1
+1016,2013,15,0,2,30,30,1,8,0,37850,0,0,0,0,0,0,2,85,88,1

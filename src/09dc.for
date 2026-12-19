@@ -529,9 +529,9 @@ c  Property tax credit is a refund
 c D.C. credit for filers without a qualifying child.
       implicit none
       integer law,sep
-      double precision d(255),c(255),earncr,eicf,earned,dyexsc,dy,
-     & eicearned,agimax,rate,maximum,limit,peak(2015:2025),
-     & start(2015:2025),eicagi,eiccopy
+      double precision d(255),c(255),earncr,eicf,earned,dy,
+     & tol,disqy,agimax,rate,maximum,limit,peak(2015:2025),
+     & start(2015:2025)
 c Annual D-40 starts. The statutory ceiling itself reaches zero.
       data start/18111,18292,18622,18862,19239,19489,19743,
      &           20532,21888,22566,23288/
@@ -548,9 +548,10 @@ c Section A. Either spouse may meet the age test.
       if(eicf.eq.0d0) return
 c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
 c Filing Schedule E alone does not bar the credit.
-      if(dyexsc(d,c).gt.dy(law)) return
-      earned=eicearned(d,c)
-      agimax=max(earned,eicagi(d,c,law,eiccopy(d),0d0))
+      call eicinvest(d,c,disqy,tol)
+      if(disqy-dy(law).gt.tol) return
+      earned=c(37)
+      agimax=max(earned,c(2))
 c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
 c Phase out the unrounded maximum, then limit the earnings
 c credit to that amount (#361).

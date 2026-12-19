@@ -187,6 +187,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 # IN IT-40 Schedule 5. At $20000 joint, federal EIC is positive but
 # zero-child state limits are $15200/$15500/$15800 in 2018/19/20.
 # ($20000 - 3 * $1000) * .0323 - $0 = $549.10 before rounding.
+# The age-18 control (402) and mixed family (406) get $313 filed.
 401,2020,15,2,30,30,1,70,0,0,20000,2,0,0,0,0,0,0
 402,2020,15,2,30,30,1,18,0,0,20000,2,0,0,0,0,0,0
 403,2018,15,2,30,30,1,55,0,0,20000,2,0,0,0,0,0,0
@@ -237,6 +238,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 # Two vs one at $10k. 1989 $227.50/$45.50, 1990 $238.25/$47.65,
 # 1991 $298/$59.60 on $1192 basic federal EIC. In 1992 only the
 # federal qualifying child counts, so 5% of $1324 gives $66.20.
+# Rev. Proc. 90-7 sec. 6.02 sets the 1990 maximum at $953.40.
+# Using this before filing gives $238.35/$47.67 in both modes.
 513,1989,50,2,45,45,2,10,20,0,10000,2,0,0,0,0,0,0
 514,1989,50,2,45,45,2,10,70,0,10000,2,0,0,0,0,0,0
 515,1990,50,2,45,45,2,10,20,0,10000,2,0,0,0,0,0,0
@@ -245,7 +248,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 518,1991,50,2,45,45,2,10,70,0,10000,2,0,0,0,0,0,0
 519,1992,50,2,45,45,2,10,20,0,10000,2,0,0,0,0,0,0
 # Age gaps 15 and 14, then unknown spouse and dependent ages.
-# Older spouse second. 25%, then 5% each.
+# The older spouse is second in 520-521. The age gap selects
+# $227.50 then $45.50. Count all dependents for missing spouse
+# age in 522 ($227.50). Only one child is known in 523 ($45.50).
 520,1989,50,2,30,35,2,10,20,0,10000,2,0,0,0,0,0,0
 521,1989,50,2,30,34,2,10,20,0,10000,2,0,0,0,0,0,0
 522,1989,50,2,30,0,2,10,20,0,10000,2,0,0,0,0,0,0
@@ -285,3 +290,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,s
 546,1989,50,2,45,45,1,20,0,0,10000,2,0,0,0,0,0,0
 547,1990,50,2,45,45,1,20,0,0,10000,2,0,0,0,0,0,0
 548,1991,50,2,45,45,1,20,0,0,10000,2,0,0,0,0,0,0
+# Add 1000 to the ID for the option 88 control. Indiana uses the
+# continuous formula in both modes. The table amounts above apply to both.
+1407,2021,15,2,30,30,1,70,0,0,10000,2,88,1,0,0,0,0
+1409,2021,15,2,30,30,3,5,11,12,10000,2,88,1,0,0,0,0
+1410,2021,15,2,30,30,2,18,70,0,10000,2,88,1,0,0,0,0
+1417,2021,15,2,30,30,1,70,0,0,15899,2,88,1,0,0,0,0
+1419,2021,15,2,30,30,2,18,70,0,42099,2,88,1,0,0,0,0
+1421,2021,15,2,30,30,3,11,18,70,47899,2,88,1,0,0,0,0
+# Wisconsin 1990. At the $953 federal table maximum, row 1515
+# gives $238.25 and rows 1516 and 1547 give $47.65 each.
+1515,1990,50,2,45,45,2,10,20,0,10000,2,88,1,0,0,0,0
+1516,1990,50,2,45,45,2,10,70,0,10000,2,88,1,0,0,0,0
+1547,1990,50,2,45,45,1,20,0,0,10000,2,88,1,0,0,0,0

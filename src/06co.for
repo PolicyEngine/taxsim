@@ -269,6 +269,7 @@ c Separate filers have no standard deduction when either itemizes.
                      if(ioage.ge.65) fsded = fsded + 1.7d3
                   endif
                endif
+               if(in(law,2011,2020).and.sep.eq.1) fsded=c(177)
                dxamt = max(0.d0,c(24)-fsded)
                adback = min(axamt,dxamt)
                taxinc = taxinc + adback
@@ -331,7 +332,8 @@ c 2000-2001 interest, dividend and capital gain subtraction
      &         max(0.0d0,taxinc-900*(d(9)+d(10)))                           
          endif
 c 2001+ Qualifying Charitable Contributions                                     
-         if(law.gt.2001.and.c(26).lt.1..and.c(23).gt.0)                
+         if(law.gt.2001.and.c(26).lt.1.and.
+     &      (law.lt.2011.or.d(105).eq.0))
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
          statax = rate(law)*taxinc
          rt = rate(law)
@@ -849,7 +851,7 @@ c Pension/Retirement Exclusion
       taxinc=max(0.0d0,taxinc1+addback-subtr)
 
 c 2001+ Qualifying Charitable Contributions                                     
-      if(c(26).lt.1..and.c(23).gt.0)                
+      if(c(26).lt.1.and.d(105).eq.0)
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
       statax = rate(law)*taxinc
       rt = rate(law)

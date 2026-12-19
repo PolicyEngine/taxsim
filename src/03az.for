@@ -228,7 +228,7 @@ c itemized deduction=federal itemized deduct
      &   max(0.0d0,health -.02*c(2)-c(20))                            
 c Schedule A lines 1-3 allow the costs missing from federal
 c gross items, even on a federal standard deduction return.
-        if(law.ge.2017) then
+        if(law.ge.2000) then
           xitded = xitded+max(0d0,health-c(230))
         else if(law.ge.1994) then
           xitded = xitded+max(0d0,health-c(20))

@@ -655,7 +655,7 @@ c  Itemized Deductions
       zbr = max(0.0d0,zbr+extnd(75))
       cas = 0.d0                                                                
 c 2021 take up to $300 ($600 for joint) cash contributions if stded             
-      if(lawyr.eq.2021) cas = min(300.d0*d(7),d(58))                      
+      if(lawyr.eq.2021) cas = min(300d0*max(1d0,d(7)),d(58))
       if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
          cded = 1.                                                              
          yad = yad-deduc+zbr
@@ -675,10 +675,10 @@ c Always take deductions as max(item,zbr+cas) if d(4)=-3
       endif                                                                     
 c 2020 take up to $300/sepret cash contributions if you take stded              
       if(cded.eq.0.and.lawyr.eq.2020.and.d(58).gt.0.d0) then                 
-c Minnesota reads Form 1040 line 10b in c(235) for M1 and M1MT.
+c States read Form 1040 line 10b in c(235).
          comadd(5) = min(300.d0/sepret,d(58))
-         agi  = agi - min(300.d0/sepret,d(58))                               
-         yad = yad - min(300.d0/sepret,d(58))                                
+         agi  = agi - comadd(5)
+         yad = yad - comadd(5)
       endif
       exemps = d(7)+d(8)                                                  
 c No exemption for dependent returns                                            

@@ -4,7 +4,8 @@ c guessed cred,st,addst,aif14
       implicit double precision (A-H,O-Z)     
       parameter(last=2025,las=1)                                  
       integer sep                                                               
-      logical in,fullss
+      logical in,fullss,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -520,9 +521,16 @@ c Social Security Income in agi for 2021+
          ssaded=0.d0                   
          if(in(law,2022,2023)) then
 c 2023 Schedule I line 28 includes nonjoint AGI of $49,310.
-c Form 1040N reports whole dollars, rounding 50 cents up.
+c Form 1040N whole-dollar rounding stays under option 88; default
+c mode compares continuous AGI after removing taxsim.for's $0.001.
             if(law.eq.2023.and.ms.ne.2) then
-               fullss=anint(c(2)).le.ssax(1,law)
+               divmill=.001d0
+               if(ispuf.or.int(extnd(49)).eq.12) divmill=0.d0
+               if(int(extnd(88)).ne.0) then
+                  fullss=anint(c(2)-divmill).le.ssax(1,law)
+               else
+                  fullss=(c(2)-divmill).le.ssax(1,law)
+               endif
             else
                fullss=c(2).lt.ssax(max(1,ms),law)
             endif

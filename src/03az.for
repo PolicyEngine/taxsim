@@ -189,11 +189,10 @@ c Standard Deduction
       else if(law.ge.1990.and.law.le.2018) then                                 
          stded = txp * std(law)                                                 
       else                                                                      
-         coef = 1.d0                                                            
-         if(mst.eq.4.or.mst.eq.7) coef = 1.5d0                                  
-         if(mst.eq.2) coef=2d0
-         stded=coef*std(law)
-       if(int(extnd(88)).eq.1) stded=ceiling(stded/50d0)*50d0
+c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
+         stded = std(law)
+         if(mst.eq.2) stded = 2.d0*std(law)
+         if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
       endif                                                                     
 
       ag=max(0.0d0,c(2))                                                   
@@ -227,7 +226,13 @@ c itemized deduction=federal itemized deduct
      &   max(0.0d0,health -.04*c(2)-c(20))                            
         if(law.eq.1994)xitded = xitded+                                         
      &   max(0.0d0,health -.02*c(2)-c(20))                            
-        if(law.ge.1994)xitded = xitded+max(0.0d0,-c(20)+health)            
+c Schedule A lines 1-3 allow the costs missing from federal
+c gross items, even on a federal standard deduction return.
+        if(law.ge.2017) then
+          xitded = xitded+max(0d0,health-c(230))
+        else if(law.ge.1994) then
+          xitded = xitded+max(0d0,health-c(20))
+        endif
       endif                                                                     
 c state income tax is an allowable deduction after 1980                         
       aiflk=1.                                                                  
@@ -466,18 +471,16 @@ c AGI (includes exemptions in Arizona)
       agi=c(2)-d(22)-c(79)-cgded-exemp
 
 c Standard Deduction
-      coef = 1.d0                                                            
-      if(mst.eq.4.or.mst.eq.7) coef = 1.5d0                                  
-      if(mst.eq.2) coef=2d0
-      stded=coef*std(law)
-      if(int(extnd(88)).eq.1) stded=ceiling(stded/50d0)*50d0
+c Form 140 gives the federal basic HOH amount, $23,625 in 2025.
+c The published amounts need no further rounding under option 88.
+      stded = std(law)
+      if(mst.eq.2) stded = 2.d0*std(law)
+      if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
 
-      ag=max(0.0d0,c(2))                                                   
-
-c what is the difference here between this & medical expenses--see 1992?        
+c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
+c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
-      xitded=c(30)                                                       
-      xitded = xitded+max(0.0d0,-c(20)+health)            
+      xitded = c(30)+max(0d0,health-c(230))
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

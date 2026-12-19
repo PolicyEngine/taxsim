@@ -162,7 +162,8 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86
+      logical in,hhsep86,childless21
+      double precision modagi
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -432,15 +433,15 @@ c 2006
 c 2009                                                                          
       data tab09m/                                                              
      &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,          
-     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0, 7.860d0,          
+     &     40000.0d0,   5.9d0, 300000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09s/                                                              
      &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,          
-     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     20000.0d0,   5.9d0, 200000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
       data tab09h/                                                              
      &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,          
-     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.86d0,          
+     &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
 c 2012                                                                          
       data tab12m/                                                              
@@ -952,71 +953,65 @@ c
       if(law.ge.2009.and.law.le.2011) then                                      
         if(agi.gt.100000.and.agi.le.150000) then                                
 c tax computation worksheet 1                                                   
-           excess = taxinc * .0685 - statax                                     
-           ratio = min(50000.0d0,agi-100000)/50000                              
-           statax = statax + ratio * excess                                     
+           excess = taxinc * .0685d0 - statax
+           ratio = min(50000.0d0,agi-100000)/50000
+           if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+           statax = statax + ratio * excess
         else if(agi.gt.150000.and.agi.le.500000) then                           
+c Worksheet 3, lines 8-10 are zero for AGI up to $300,000.
+            ratio = twn(agi-300000,0d0,50000d0)/50000
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
             if(mri.eq.3) then                                                   
                if(taxinc.le.300000) then                                        
 c tax computation worksheet 2                                                   
                  statax = taxinc * .0685                                        
                else                                                             
 c tax computation worksheet 3                                                   
-                 excess = taxinc * .0785 - statax - 794                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 794
                  statax = statax + ratio * excess + 794                         
                endif                                                            
             else if (mri.eq.1) then                                             
                if(taxinc.le.200000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 397                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 397
                  statax = statax + ratio * excess + 397                         
                endif                                                            
             else if (mri.eq.2) then                                             
                if(taxinc.le.250000) then                                        
                  statax = taxinc * .0685                                        
                else                                                             
-                 excess = taxinc * .0785 - statax - 563                         
-                 ratio = min(50000.0d0,agi-300000)/50000                        
+                 excess = taxinc * .0785d0 - statax - 563
                  statax = statax + ratio * excess + 563                         
                endif                                                            
             endif                                                               
         else if(agi.gt.500000.and.agi.le.550000) then                           
-            if(mri.eq.3) then                                                   
-               if(taxinc.le.300000) then                                        
-c tax computation worksheet 4                                                   
-                 excess = taxinc * .0897 - statax - 794                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 794                         
-               else                                                             
-c tax computation worksheet 5                                                   
-                 excess = taxinc * .0897 - statax - 3794                        
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 3794                        
-               endif                                                            
-            else if (mri.eq.1) then                                             
-               if(taxinc.le.200000) then                                        
-                 excess = taxinc * .0897 - statax - 397                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 397                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 2397                        
-                 ratio = min(50000.0d0,agi-200000)/50000                        
-                 statax = statax + ratio * excess + 2397                        
-               endif                                                            
-            else if (mri.eq.2) then                                             
-               if(taxinc.le.250000) then                                        
-                 excess = taxinc * .0897 - statax - 563                         
-                 ratio = min(50000.0d0,agi-500000)/50000                        
-                 statax = statax + ratio * excess + 563                         
-               else                                                             
-                 excess = taxinc * .0897 - statax - 3063                        
-                 ratio = min(50000.0d0,agi-250000)/50000                        
-                 statax = statax + ratio * excess + 3063                        
-               endif                                                            
-            endif                                                               
+c Worksheets 4 and 5 use the same AGI fraction for all filers.
+            ratio = min(50000d0,agi-500000)/50000
+            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+            if(mri.eq.3) then
+               cutoff = 300000
+               base4 = 794
+               base5 = 3794
+            else if(mri.eq.1) then
+               cutoff = 200000
+               base4 = 397
+               base5 = 2397
+            else
+               cutoff = 250000
+               base4 = 563
+               base5 = 3063
+            endif
+            taxmax = taxinc * .0897d0
+            if(taxinc.le.cutoff) then
+c Worksheet 4 floors line 7 at zero and limits line 12 to line 3.
+               excess = max(0d0,taxmax - statax - base4)
+               statax = min(taxmax,statax + ratio * excess + base4)
+            else
+c tax computation worksheet 5
+               excess = taxmax - statax - base5
+               statax = statax + ratio * excess + base5
+            endif
         else if(agi.gt.550000) then                                             
 c tax computation worksheet 6                                                   
             statax = taxinc * .0897
@@ -1421,12 +1416,50 @@ c New York State earned income credit - refundable
       if(law.ge.2020) then                                                      
         earny = c(37)
         call eiccr(d,law,agieic,earny,eitc,rtbs)
-c 2021 NYS EIC for individuals with No Qualifying Children                      
-        if(law.eq.2021.and.mst.eq.1.and.d(208).lt.1.d0) then                 
-          agieic = agieic*.99d0                                                 
-          call eiccr(d,2020,agieic,earny,eitc,rtbs)                          
-          eitc = 1.01*eitc
-        endif                                                                   
+c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
+c eligibility checks, but use the pre-ARP age rule and indexed
+c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
+c As in eiccr, use federal MAGI and the published maximum in
+c both modes. The phase-in at $7,100 would otherwise pay $543.15.
+        childless21=law.eq.2021.and.sep.eq.1.and.numlt(19,d).eq.0
+        if(childless21.and.eitc.gt.0d0) then
+          call eicage(2020,d,eicf)
+          modagi=eicmagi(d,law)
+          eicstart=8880d0
+          if(mst.eq.2) eicstart=14820d0
+          excess=max(0d0,max(earny,modagi)-eicstart)
+          eitc=eicf*max(0d0,min(.0765d0*earny,
+     &                          543d0-.0765d0*excess))
+c IT-215-I starts at $1. Allow for cancellation only in this
+c test, leaving c(37) and the credit continuous. Count only the
+c terms in federal earnings after option 49.
+          if(earny.lt.1d0) then
+            i49=int(extnd(49))
+            eicscale=0d0
+c Each trial wage includes its own share of the marginal step.
+            if(i49.ne.11) eicscale=eicscale+abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+            if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
+            if(i49.ne.21) eicscale=eicscale+abs(x(18))
+     &        +abs(d(21)-x(18))
+c Option 79 can shift the state year. Unlike law79, law87 and
+c law24 include business and professional income and deduct
+c the federal SE adjustment (computed separately in 2011-12).
+            if(d(101).ge.1987) then
+              if(i49.ne.211) eicscale=eicscale+abs(d(211))
+              if(i49.ne.212) eicscale=eicscale+abs(d(212))
+              if(i49.ne.214) eicscale=eicscale+abs(d(214))
+              if(i49.ne.215) eicscale=eicscale+abs(d(215))
+              if(in(int(d(101)),2011,2012)) then
+                eicscale=eicscale+abs(c(214))
+              else
+                eicscale=eicscale+.5d0*abs(c(175))
+              endif
+            endif
+            if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
+          endif
+        endif
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
      &         max(0d0,c(6))+max(0d0,c(8))

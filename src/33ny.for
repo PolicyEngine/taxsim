@@ -1,11 +1,15 @@
       subroutine nytax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),statec(255)
       common/data51/d51
       common /psubr/ dummy(13),extnd(0:100)
       propcr=it214()
       if(law.le.2021) then
-         call nytax77(d,c,statax,law,propcr)
+c IT-558 requires federal amounts recomputed under the Code
+c as of March 1, 2020 for tax years beginning before 2022.
+         statec=c
+         if(law.ge.2018) statec(2)=c(2)+(old461(d,law,1d0)-c(226))
+         call nytax77(d,statec,statax,law,propcr)
       else
          call nytax22(d,c,statax,law,propcr)
       endif
@@ -59,19 +63,27 @@ c Assume twelve rental months and no charges for utilities.
       if(d(160).gt.12*450) return
       if(law.lt.1985.and.d(160).gt.12*300) return
 c Household income includes untaxed Social Security and transfers.
-c From 2025 line 8 uses federal AGI. Compare at cent precision.
-      y=c(2)
-      if(law.lt.2025) y=y+d(91)-c(79)+d(41)
-      y=max(0d0,anint(100d0*y)/100d0)
+c From 2025 line 8 uses federal AGI. IT-214 requires whole dollars
+c on every money line from 2012 (and Schedule C in 1985-2005).
+      whole=law.ge.2012.and.int(extnd(88)).eq.1
+      if(whole) then
+         y=anint(anint(100d0*c(2))/100d0)
+         if(law.lt.2025) then
+            y=y+anint(anint(100d0*(d(91)-c(79)))/100d0)
+            y=y+anint(anint(100d0*d(41))/100d0)
+         endif
+         y=max(0d0,y)
+      else
+         y=c(2)
+         if(law.lt.2025) y=y+d(91)-c(79)+d(41)
+         y=max(0d0,anint(100d0*y)/100d0)
+         if(law.ge.1985.and.law.le.2005.and.int(extnd(88)).eq.1)
+     &      y=anint(y)
+      endif
       if(y.gt.18000) return
       if(law.lt.1985.and.y.gt.16000) return
       if(law.lt.1982.and.y.gt.13500) return
       if(law.lt.1981.and.y.gt.12000) return
-c Schedule C rounds household income for 1985-2005. From 2012
-c the form requires whole dollars on every money line.
-      whole=law.ge.2012.and.int(extnd(88)).eq.1
-      if(whole.or.(law.ge.1985.and.law.le.2005.and.
-     &   int(extnd(88)).eq.1)) y=anint(y)
       senior=d(9).gt.0
 c From 2025 IT-214 line 7 also counts dependents age 65 or over.
       if(law.ge.2025) then
@@ -174,10 +186,17 @@ c each person over seven separately (notes 3 and 5).
      & wc1,wc2,wc3,wc4,wc5,wc6,wc7,wc8,wc9,
      & f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,
      & ctc
-      data a2,a3,a4,a5,a6,a7,a8,a9,a10,
-     & wc1,wc2,wc3,wc4,wc5,wc6,wc7,wc8,wc9,
-     & f6,f7,f8,f9,f10,f11,f12,f13,f14,f14,f15,f16
-     & /30*-9/ 
+c Mark skipped worksheet lines on every call for option 30 diagnostics.
+      wc3=-9
+      wc4=-9
+      wc5=-9
+      wc6=-9
+      wc7=-9
+      wc8=-9
+      f9=-9
+      f10=-9
+      f11=-9
+      f12=-9
       numfed=numlt(17,d)
       if(law.le.2022) then 
           numkid=numfed-numlt(4,d)

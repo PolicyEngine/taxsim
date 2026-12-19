@@ -160,8 +160,9 @@ c Social Security Benefit Deduction
          endif
       endif
 
-c AGI 
-      agi=c(2)+d(41)-ff-pended
+c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
+c transfers (d(41)) are not in federal AGI and are not an addition.
+      agi=c(2)-ff-pended
 
 c Personal Exemption Phaseout starts at twice max exemption
      

@@ -2,7 +2,7 @@
 
 ## Separate returns below $100,000
 
-ISSUE: to be filed (nd-separate-tax-table)
+ISSUE: #515
 
 In `nd-separate-table`, odd IDs 1–59 use the default calculation and
 the next even ID repeats that return with option 88. Each expected

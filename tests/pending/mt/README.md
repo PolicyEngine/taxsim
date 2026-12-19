@@ -7,7 +7,7 @@ The 2023 cases also give state tax (`siitax`) in dollars.
 
 ## Interest exemption at age 65
 
-ISSUE: to be filed (mt-interest-age-65)
+ISSUE: #507
 
 IDs 2 and 3 report the filer's own $800 of interest. Federal AGI is
 $50,000 + $800 − $800 = $50,000. The
@@ -23,7 +23,7 @@ loss once exposes the missed $800 subtraction.
 
 ## Negative AGI without pension income
 
-ISSUE: to be filed (mt-negative-agi-retirement)
+ISSUE: #508
 
 IDs 1 and 4 have a $1,000 loss and no other income or adjustments.
 [2023 Form 2, lines 7, 11 and 14](https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2023_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1)

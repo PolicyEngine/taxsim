@@ -183,17 +183,27 @@ c      data(206) = min(x(5),x(6))
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)
+c For EIC, section 152(c)(3) requires a child to be younger than
+c either joint filer from 2009. Zero denotes an unknown filer age.
+      data(225)=0d0
       if(agevars) then
 c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          do 6 ii=43,52
             data(200+ii)=x(ii)
             if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
+c Care and EIC ages include the full year before the next birthday.
+              if(x(ii).lt.6.d0) data(210)=data(210)+1.d0
+              if(x(ii).lt.cccage(iageyr)+1.d0) data(207)=data(207)+1.d0
+              if(x(ii).lt.eicage(iageyr)+1.d0) then
+                 data(203)=data(203)+1.d0
+                 if(lawyr.lt.2009.or.data(205).eq.0d0.or.
+     &              x(ii).lt.data(205).or.(data(2).eq.2d0.and.
+     &              x(ii).lt.data(206))) data(225)=data(225)+1d0
+              else
+                 data(209)=data(209)+1.d0
+              endif
               if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -220,6 +230,7 @@ c Only age1 through age10 have slots, even when depx is larger.
              data(200+ii)=10
           enddo
       endif
+      if(.not.agevars) data(225)=numlt(19,data)
 
 c A married filer considered unmarried (7703(b)) supplies mstat=1.
 c Keep the existing surviving-spouse conversion before check.

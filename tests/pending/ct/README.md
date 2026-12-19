@@ -65,13 +65,13 @@ qualify. Rates use one-cent wage differences before rounding tax.
   use $10,000 intervals after $35,250, twice the separate interval.
   For 3–48 the reduction is 100% above $65,250. Tax is $2,300 plus
   5.5% of wages above $50,000 and the full $200 add-back.
-  ISSUE: to be filed (ct-separate-schedules)
+  ISSUE: #524
 * `ct-single-property` 1–2 get $300 through $49,500. Tax is $1,747.50
   to cents on each. The $45 reduction starts at $49,500.01, so the
   capped rate belongs at $49,500. The extra $0.001 of dividends in AGI
   and strict lookup at `src/07ct77.for:598–604` and
   `src/00util.for:253,270` advance the step.
-  ISSUE: to be filed (ct-band-endpoints)
+  ISSUE: #525
 * `ct-single-property` 3 owes $2,070 less $255. `ct-property-election`
   1–4 owe $6,250 plus $240 less $30. The [2022 federal standard deduction](https://www.irs.gov/pub/irs-prior/f1040--2022.pdf)
   of $25,900 leaves $104,100 taxable jointly. The
@@ -85,4 +85,4 @@ qualify. Rates use one-cent wage differences before rounding tax.
   and $95,249. The separate credit interval in
   `src/07ct77.for:596–604` leaves relief after the last band, even
   when the default calculation interpolates between steps.
-  ISSUE: to be filed (ct-separate-schedules)
+  ISSUE: #524

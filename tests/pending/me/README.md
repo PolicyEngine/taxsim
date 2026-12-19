@@ -76,14 +76,3 @@ six capital losses avoid that add-back.
   $9,900, giving $243.60, $342.20, $475.60 or $574.20.
 
 Tracked in [PolicyEngine/taxsim#287](https://github.com/PolicyEngine/taxsim/issues/287).
-
-## 1978 household income
-
-In `me-1978-nonprop`, a single homeowner has $5,000 of wages and $100
-of taxable alimony. [PL 1971 ch. 503 §6103(5)](https://lldc.mainelegislature.org/Open/Laws/1971/1971_PL_c503.pdf#page=5)
-includes “the sum of Maine adjusted gross income” in household income.
-[PL 1977 ch. 686 §16](https://lldc.mainelegislature.org/Open/Laws/1977/1977_PL_c686.pdf#page=9)
-excludes single-member households with income “in excess of” $5,000.
-The $5,100 household cannot claim the $400 property tax. In
-`src/taxsim.for` lines 169 and 262–268, slot 159 omits slot 21. The
-reader’s extra mill previously put this return just over the limit.

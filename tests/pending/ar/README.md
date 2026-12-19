@@ -2,7 +2,7 @@
 
 ## Regular table for separate returns
 
-ISSUE: to be filed (ar-regular-table-midpoints)
+ISSUE: #513
 
 The AR1000F low-income table requires married couples to file jointly.
 These timely full-year resident returns use Arkansas filing status 5

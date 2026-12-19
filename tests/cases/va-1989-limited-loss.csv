@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,pwages,intrec,stcg,scorp,opt1,opt1v,idtl
 1,1989,47,1,40,20000.01,0,-999999999999,0,0,0,2
 # 2 Same $17,000.01 AGI with a smaller loss. Main (88bc6a5d) / prior PR / law 530 / 497 / 497.
 2,1989,47,1,40,20000.01,0,-10000000,0,0,0,2
-# 3 The 1981 interest and dividend line is floored at zero. Main / head / reference 530 / 495 / 497.
+# 3 The 1981 interest and dividend line is floored at zero. Main (88bc6a5d) / r3 (0a01c709) / law 530 / 495 / 497.
 3,1981,47,1,40,17000.01,-999999999999,0,0,79,8,2
 # 4 Only the allowed $262,000 business loss reaches AGI. Main (88bc6a5d) / prior PR / law 530 / 495 / 497.
 4,2021,47,1,40,279000.01,0,0,-999999999999,79,-32,2

@@ -62,6 +62,7 @@ c option 49 after wages and Schedule C have already been combined.
       u=d
       omit=int(extnd(49))
       if(omit.gt.0) u(omit)=0d0
+      if(omit.eq.12) u(176)=0d0
       wage=abs(d(85))+abs(d(86))
       if(omit.eq.11) wage=0d0
       profit=abs(d(17)-d(216))+abs(d(216))
@@ -302,6 +303,7 @@ c mask for the income calculation and its scale.
         iyear=lawyr
         u=d
         if(i49.gt.0) u(i49)=0d0
+        if(i49.eq.12) u(176)=0d0
         cash=0d0
         if(iyear.eq.2020.and.c(26).eq.0d0)
      &     cash=min(300d0/d(3),max(0d0,u(58)))
@@ -320,7 +322,7 @@ c Recover the allowed loss using the same Form 461 group
 c as law87 and law24. When Form 461 binds, total business
 c income equals eblf(iyear,d) without loss cancellation.
               if(limited) then
-                 business=eblf(iyear,d)
+                 business=eblf(iyear,d)+min(0d0,c(151))
               else
                  business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
               endif
@@ -721,7 +723,7 @@ c deduction in that column. Option 49 restores the input.
             if(i49.ne.215) busw=busw+d(215)
 c Form 461 (2021+): allocate only allowed losses to each column.
 c Single-owner losses are exact via eblf; multi-owner losses
-c prorate c(226) by each bucket's net loss (assumption).
+c prorate allowed loss directly so disallowed amounts never enter splitamt.
             if(limited) then
                blossh=max(0d0,-bush)
                blossw=max(0d0,-busw)
@@ -732,10 +734,14 @@ c prorate c(226) by each bucket's net loss (assumption).
                      bush=eblf(iyear,d)-busw-busj
                   elseif(blossh.eq.0d0.and.blossj.eq.0d0) then
                      busw=eblf(iyear,d)-bush-busj
+                  elseif(blossh.eq.0d0.and.blossw.eq.0d0) then
+                     busj=eblf(iyear,d)-bush-busw
                   else
-                     bush=bush+c(226)*(blossh/totloss)
-                     busw=busw+c(226)*(blossw/totloss)
-                     splitamt=splitamt+abs(c(226))+totloss
+                     allowb=max(0d0,bush)+max(0d0,busw)
+     &                  +max(0d0,busj)-eblf(iyear,d)
+                     if(blossh.gt.0d0) bush=-allowb*(blossh/totloss)
+                     if(blossw.gt.0d0) busw=-allowb*(blossw/totloss)
+                     if(blossj.gt.0d0) busj=-allowb*(blossj/totloss)
                   endif
                endif
                splitamt=splitamt+abs(bush)+abs(busw)+abs(busj)
@@ -747,8 +753,10 @@ c in the same column as their profit.
                sedh=.5d0*c(209)
                sedw=.5d0*c(210)
                if(in(iyear,2011,2012)) then
-                  sedh=sedh+.096d0*max(0d0,c(209)-.029d0*c(219))
-                  sedw=sedw+.096d0*max(0d0,c(210)-.029d0*c(220))
+                  hiseh=min(c(219),max(0d0,9d10-max(0d0,d(85))))
+                  hisew=min(c(220),max(0d0,9d10-max(0d0,d(86))))
+                  sedh=sedh+.096d0*max(0d0,c(209)-.029d0*hiseh)
+                  sedw=sedw+.096d0*max(0d0,c(210)-.029d0*hisew)
                endif
                agiw=agiw+.5d0*(sedh-sedw)
                splitamt=splitamt+abs(sedh)+abs(sedw)
@@ -810,11 +818,12 @@ c Assume the same separate post-reform limit on a joint return.
             if(iages.lt.62) ocred=min(ocred,max(0d0,taxh-hcr))
             baljoint=max(0d0,statax-reform-ocred)
             balcomb=max(0d0,taxh+taxw-(hcr+wcr)-ocred)
-c Count gross Social Security in the method comparison only when
-c the household age credit calculation uses it.
+c Count gross Social Security in the method comparison only up to
+c the age-credit ceiling so floored-zero gssi never inflates baltol.
             baltol=told
             if(d(9).gt.0d0.and.retiry.lt.2000d0)
-     &         baltol=told+64d0*epsilon(1d0)*abs(c(84))
+     &         baltol=told+64d0*epsilon(1d0)
+     &            *min(abs(c(84)),socmax(law)*d(9))
             if(baljoint-balcomb.gt.baltol) then
                statax=taxh+taxw
                reform=hcr+wcr

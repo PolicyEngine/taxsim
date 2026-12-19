@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,ui,idtl
+# 1984 Form 1040 unemployment worksheet line 6 excludes Schedule W.
+# Both couples have $6,250 taxable benefits and a $750 adjustment.
+1,1984,0,2,35,35,15000,5000,2500,8000,2
+2,1984,0,2,35,35,15000,0,7500,8000,2
+# 1982 Schedule W takes 5% of the lower earner's $7,500.
+3,1982,0,2,35,35,15000,5000,2500,8000,2

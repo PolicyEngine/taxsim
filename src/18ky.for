@@ -177,6 +177,7 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
+      iyr=int(d(101))
 c taxsim.for adds .001 even at zero. Remove only the portion
 c included in federal AGI. Through 1986 c(4) is net of IRC 116
 c (including interest in 1981). Option 49 can also remove it.
@@ -184,16 +185,21 @@ c (including interest in 1981). Option 49 can also remove it.
       if(law.le.2004) agi=agi-min(.001d0,c(4))
       if(law.le.1989) agi=agi-fedtax-xif(law.eq.1985,excli)
       if(law.ge.1990) agi=agi+addit-subtra
+c Form 461-K, lines 1-16, before the 2022 Code update.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2009 KY has not adopted federal $2400 for unemployment                        
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + min(300.d0,d(58))
       if(law.ge.1984) agi=agi-c(79)
 c KRS 141.010(3) kept the 1985 Code until 1990 (Ky. Acts
-c 1986 ch. 459, 1990 ch. 476). A dependent is one filer.
-      if(law.ge.1987.and.law.le.1989.and.c(4).gt.0d0) then
-         div=d(12)-.001d0
-         agi=agi-twn(div,0d0,100d0*max(1d0,d(7)))
+c 1986 ch. 459, 1990 ch. 476). Pre-1987 federal AGI already
+c applies IRC 116; subtract it only when federal law is 1987+.
+      divexc=0d0
+      if(iyr.ge.1987.and.law.le.1989) then
+         div=c(4)-min(.001d0,c(4))
+         divexc=twn(div,0d0,100d0*max(1d0,d(7)))
+         agi=agi-divexc
       endif
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
@@ -321,20 +327,14 @@ c Before 1987 capital gain distributions enter separately.
      &       +abs(gross(22))+abs(gross(23))+abs(gross(24))
      &       +abs(gross(72))+abs(gross(224))
 c Form 461. Recover the allowed loss using the disallowed
-c amount in c(226). Law24 limits slot 21 with SE and Schedule E,
-c leaving the four business fields outside the limit.
+c amount in c(226). Both law87 and law24 cap d17 and Schedule E.
         schedc=abs(gross(211))+abs(gross(212))
      &        +abs(gross(214))+abs(gross(215))
-        if(i49.ne.21.and.(iyr.lt.2024.or.c(226).eq.0d0))
+        if(i49.ne.21)
      &       scale=scale+abs(x(18))+abs(d(21)-x(18))
         if(iyr.ge.2021.and.c(226).gt.0d0) then
-           if(iyr.le.2023) then
-              business=gross(17)+gross(211)+gross(214)
-     &                +gross(212)+gross(215)+c(8)
-           else
-              business=gross(17)+gross(21)+c(8)
-              scale=scale+schedc
-           endif
+           business=gross(17)+gross(211)+gross(214)
+     &             +gross(212)+gross(215)+c(8)
            scale=scale+abs(business+c(226))
         else
            if(i49.ne.17) scale=scale+abs(x(53))+abs(x(54))
@@ -367,7 +367,7 @@ c flag after computing AGI (lines 703-706 and 872-877).
 c Count actual federal adjustments, taxable UI and taxable Social
 c Security. Only the latter amount enters and leaves AGI.
         scale=scale+abs(c(17))+abs(c(78))+abs(c(79))
-        if(law.le.1989) scale=scale+fedtax
+        if(law.le.1989) scale=scale+fedtax+divexc
         if(law.eq.1985) scale=scale+abs(excli)
         if(law.ge.1987) scale=scale+max(d(29),0d0)+cgexc
         if(law.ge.1990) scale=scale+abs(addit)+abs(subtra)

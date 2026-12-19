@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,intrec,stcg,ltcg,idtl,opt1,opt1v
-# See tests/pending/mt/README.md for the form lines and amounts.
+# Issues #507/#508 (2007-2022 MT Form 2): age-65+ $800 interest subtraction and signed loss AGI.
 20071,2007,27,6,40,0,0,-1000,0,2,30,1
 20072,2007,27,6,65,50000,800,-800,0,2,30,1
 20073,2007,27,6,65,50000,800,0,-800,2,30,1

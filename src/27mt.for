@@ -198,10 +198,11 @@ c each taxpayer can deduct up to r360 of annuity, pension and so on.
          agi=agi-min(360.0d0,d(72))                                          
          subtr = subtr + min(360.0d0,d(72))                                  
       endif
-c For aged people there is an exclusion up to $800 of interest income           
+c For aged people (65 or older) there is an exclusion up to $800 of interest
       excint = 0.        
       maxage=max(d(205),d(206))                                                       
-      if(law.ge.1981.and.maxage.gt.65) excint=min(d(14),800*d(9))                          
+      if(law.ge.1981.and.(maxage.ge.65.or.d(9).gt.0))
+     &   excint=max(0d0,min(d(14),800d0*d(9)))
       agi = agi - excint
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
@@ -234,7 +235,8 @@ c           retmax=min(retlim(1,law),d(20)+d(72))
 c           excess=max(0.d0,c(2)-d(7)*retlim(2,law))
 c           retexc=max(0.d0,retmax-2.d0*excess)
 c         endif                                                   
-         agi = max(0.0d0,agi - retexc)
+c Form 2 lines 7, 11 and 14 carry signed AGI; only taxable income floors at 0.
+         agi = agi - retexc
          subtr = subtr + retexc   
       endif
 

@@ -251,7 +251,7 @@ c Arkansas has not conformed to certain provisions in TCJA
         agix = max(0.d0,agi)                                                    
         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                  
         tmisc = max(0.0d0,d(63)-.02*agix)                                    
-        xitded = edical+d(51)+d(54)+d(56)+c(23)+tmisc             
+        xitded=edical+d(51)+d(54)+d(56)+argift(d,agi,law)+tmisc
       endif                                                                     
       if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                    
         reduce = min(.8*xitded,.03*(agi-phas92))                                

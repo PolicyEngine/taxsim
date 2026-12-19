@@ -357,6 +357,13 @@ c 2011-2012 -- 5.65% instead of 7.65%
         agi = agi+addit-subtra                                                  
 c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))                          
         xitded=max(0.d0,c(30)-d(50)+d(27))                          
+c Schedule CA Part II lines 11-12 retain 50% of federal AGI.
+        if(law.ge.2018) then
+           giftagi=c(2)
+           if(c(4).ne.0d0) giftagi=giftagi-.001d0
+           xitded=max(0d0,xitded-
+     &      max(0d0,c(23)-.5d0*max(0d0,giftagi)))
+        endif
         if(mst.eq.1.or.sep.eq.2) then                                           
           phaded=100000.                                                        
           if(law.ge.1992) phaded=100000.*aifded(law)                            
@@ -1207,6 +1214,13 @@ c Social Security Benefits are not taxable in California
       subtra = d(22)+c(78)+c(79)                                 
       agi = agi+addit-subtra                                                  
       xitded=max(0.d0,c(30)-d(50)+d(27))                     
+c Schedule CA Part II lines 11-12 retain 50% of federal AGI.
+      if(law.ge.2018) then
+         giftagi=c(2)
+         if(c(4).ne.0d0) giftagi=giftagi-.001d0
+         xitded=max(0d0,xitded-
+     &      max(0d0,c(23)-.5d0*max(0d0,giftagi)))
+      endif
       if(mst.eq.1.or.sep.eq.2) then                                           
          phaded=100000.*aifded(law)                            
       else if(mst.eq.4.or.mst.eq.7) then                                      

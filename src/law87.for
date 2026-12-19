@@ -502,29 +502,52 @@ c Charitable contributions
       pchar2=0.                                                                 
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
+c Remove the CSV dividend increment from the gift base only.
+c Option 49 can have removed the entire dividend already.
+      if(lawyr.ge.2018.and.d(12).ne.0d0)
+     &   agix=max(0d0,agi-.001d0)
+c Share the elected limits with Alabama. The Pub. 526 block
+c below leaves these double-precision amounts unchanged.
+      if(lawyr.eq.2020.or.lawyr.eq.2021)
+     &   call giftelect(agix,cash,asset)
       alim50 = .5*agix                                                          
-c For 2020-21, a temporary suspension of certain limitations that apply to cash 
-      if(lawyr.eq.2020.or.lawyr.eq.2021) alim50 = 1.e20                         
+c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
+c AGI less other deductible contributions.
+      if(lawyr.eq.2020.or.lawyr.eq.2021) then
+         alim50 = agix
+         othergift = min(.3*agix,max(0d0,asset))
+         cash = min(max(0d0,cash),agix-othergift)
+      endif
       unchar = 0.                                                               
-      if (agi.lt.0.) then                                                       
-         cash = 0.                                                              
-         asset = 0.                                                             
-      else                                                                      
-         if (cash.gt.alim50) then                                               
-            cash = alim50                                                       
-            asset = 0.                                                          
-            pchar1=1                                                            
-         else                                                                   
-            unchar = alim50 - cash                                              
-            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1                   
-            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1                   
-c            asset = min(asset,.3*agi,unchar)                                   
-c            asset = max(0.0d0,asset)                                           
-         endif                                                                  
-      endif                                                                     
-      asset = min(.3*agix,asset)                                                
-      char = min(alim50,cash+asset)                                             
-      char = max(0.0d0,char)                                                    
+      if(lawyr.eq.2020.or.lawyr.eq.2021) then
+         asset=othergift
+         if(d(58).gt.cash) then
+            pchar1=1d0
+         else if(d(59)+d(60).gt.asset) then
+            pchar2=1d0
+         endif
+         char=cash+asset
+      else if(lawyr.ge.2018) then
+         call giftlimit(agix,cash,asset,pchar1,pchar2)
+         char=cash+asset
+      else
+c Keep the historical limits and Pease indicators through 2017.
+         if(agi.lt.0.) then
+            cash=0.
+            asset=0.
+         else if(cash.gt.alim50) then
+            cash=alim50
+            asset=0.
+            pchar1=1
+         else
+            unchar=alim50-cash
+            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
+            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+         endif
+         asset=min(.3*agix,asset)
+         char=max(0d0,min(alim50,cash+asset))
+      endif
+      agix=max(0d0,agi)
       pchar=pchar1+pchar2                                                       
 c Miscelleneous deduction                                                       
       misc = d(63)                                                           

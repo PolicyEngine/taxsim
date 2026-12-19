@@ -1512,15 +1512,6 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
-def by_taxsimid(results):
-    """Key validated rows by taxsimid for checks that look rows up by ID."""
-    return {str(integer(row["taxsimid"])): row for row in results.values()}
-
-
-def num(row, field):
-    return number(row[field]) if field in row else float("nan")
-
-
 def check_maximum_tax(exe):
     # law79, 1977-78 Forms 4726 and 4625. Keep the form amounts
     # independent of the snapshots refreshed by --update.
@@ -1606,8 +1597,8 @@ def check_maximum_tax(exe):
     for i, (row, expected) in enumerate(cases, 1):
         actual = tuple(num(result.get(str(i), {}), k) for k in ("v17", "v28", "fiitax"))
         if actual != expected:
-            sys.exit(f"Expected itemized deductions, tax before credits and final tax {expected}, "
-                     f"got {actual} for:\n{header}{row}")
+            raise ValueError(f"Expected itemized deductions, tax before credits and final tax {expected}, "
+                             f"got {actual} for:\n{header}{row}")
 
 
 def check_maximum_tax_limits(exe):
@@ -1735,7 +1726,7 @@ def check_maximum_tax_limits(exe):
     for i, (row, expected) in enumerate(cases, 1):
         actual = {k: num(result.get(str(i), {}), k) for k in expected}
         if actual != expected:
-            sys.exit(f"Expected {expected}, got {actual} for:\n{header}{row}")
+            raise ValueError(f"Expected {expected}, got {actual} for:\n{header}{row}")
 
 
 def check_wage_rate_reports(exe):
@@ -1753,7 +1744,7 @@ def check_wage_rate_reports(exe):
             checks.append((label, -1, gap))
         report = check_report(exe, request, checks)
         if not gap and label in report:
-            sys.exit(f"Unexpected {label} for:\n{request}")
+            raise ValueError(f"Unexpected {label} for:\n{request}")
 
     # General credit grows by 2% while elderly credit phases out (#241 adds rold).
     check(1977, 8000, 26.5, page=70, mtr=11, gap=-2.0)

@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,dividends,intrec,idtl,sage,psemp,ssemp,pensions,otherprop,stcg,opt1,opt1v,mtr,opt2,opt2v,ltcg,mortgage,depx,age1,childcare
-# Main / 0b364e8 / law. The federal dividend correction covers 1978–81 only.
+# Main / 0b364e8 / law. Post-#278 law79 removes the dividend mill across 1977-86.
 # 1977 maximum tax. fiitax 241546.88 / 242646.90 / 242646.89.
 1,1977,0,1,40,500000,117,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 # Interest control. fiitax 241546.88 / 242646.89 / 242646.89.

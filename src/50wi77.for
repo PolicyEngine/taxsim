@@ -1753,7 +1753,11 @@ c bounds. The last finite entry in each 1977-78 table is only
 c the switch to the percentage deduction, not a statutory edge.
       do j=1,n-1
          if(law.le.1978.and.j.lt.n-1) then
-            if(y-tab(1,j).lt.-tol) exit
+            if(tab(1,j+1)-tab(1,j).eq.200d0) then
+               if(y-tab(1,j).le.tol) exit
+            else
+               if(y-tab(1,j).lt.-tol) exit
+            endif
          else
             if(y.le.tab(1,j)) exit
          endif

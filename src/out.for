@@ -276,7 +276,8 @@ c mtr=11 joint returns split it by wages, equally if they sum to zero.
          primary = mtr.eq.85.or.(mtr.eq.11.and.(x(4).ne.2.or.
      &             (x(11).ne.0.and.x(12).eq.0)))
          total = d(72)
-         if (in(lawyr,1977,1986).and.primary) then
+         if (in(lawyr,1977,1986).and.primary.and.int(extnd(54)).gt.0)
+     &      then
             total = frate
             if (abs(frate-d(72)).gt..01d0)
      &         write(*,2) '  Not in the parts above:   ', frate-d(72)

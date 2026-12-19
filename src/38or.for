@@ -592,33 +592,8 @@ c A tie has zero excess. Only positive excess can reach look.
         preftol = 64.d0*epsilon(1.d0)*c(169)
         if (prefs-10000.d0/sep.gt.preftol) qual=1
 c ORS 316.037(2),(4)(a) uses federal AGI before Oregon adjustments.
-c In 1978-81 law79 already removes TAXSIM's dividend mill.
-c Otherwise remove only the part included in federal AGI.
+c law79 already strips TAXSIM's dividend mill in all years 1977-86.
         prefagi = c(2)
-        ifedyr = int(d(103))
-        if (ifedyr.eq.1977.or.in(ifedyr,1982,1986)) then
-           divmill = min(.001d0,c(4))
-c IRC 85 and 86. The mill can also raise taxable unemployment
-c and then taxable Social Security. Each phase-in adds half the
-c change below its cap, limited to the amount actually taxable.
-           if (c(78).gt.0.d0) then
-              ubase = 12000.d0
-              if (mst.eq.2) ubase = 18000.d0
-              if (mst.eq.6) ubase = 0.d0
-              over = max(0.d0,c(2)-c(79)-c(78)-ubase-d(82))
-              divmill = divmill+
-     &           min(c(78),.5d0*max(0.d0,divmill-over))
-           endif
-           if (c(79).gt.0.d0) then
-              sbase = filing(mst,25000.,32000.,25000.,0.)
-              if (extnd(17).ne.0.d0)
-     &           sbase = sbase*xndxa(ifedyr)/xndxa(1984)
-              over = max(0.d0,c(2)-c(79)+c(32)-sbase-.5d0*d(91))
-              divmill = divmill+
-     &           min(c(79),.5d0*max(0.d0,divmill-over))
-           endif
-           prefagi = prefagi-divmill
-        endif
 c law79 retains the magnitudes behind federal AGI in c(166).
         agitol = 64.d0*epsilon(1.d0)*c(166)
         if (prefagi-20000.d0/sep.ge.-agitol.and.

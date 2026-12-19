@@ -13,9 +13,9 @@ taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,proptax,idtl,mtr,opt
 6,2002,0,1,40,80000,0,5000,1000,35000,2,12,52,100,0,0
 # 7. Another $100 of dividends raises explicit federal tax by $26 to $13,031.
 7,2002,0,1,40,80000,0,5100,1000,35000,2,12,52,100,0,0
-# 8. The same ordinary dividend rule applies in 2001. Tax is $13,005 and the rate is 26%.
+# 8. 2001 Form 6251 gives $13,005, 26%. Law after the $300 rate reduction credit is $12,705 (#458).
 8,2001,0,1,40,80000,0,5000,1000,35000,2,12,52,100,0,0
-# 9. The 2001 explicit endpoint also gives $13,031.
+# 9. The 2001 endpoint gives $13,031 before the credit, $12,731 after it.
 9,2001,0,1,40,80000,0,5100,1000,35000,2,12,52,100,0,0
 # 10. Passing the amount of the gain during the step leaves the full $100 taxable at 26%.
 10,2002,0,1,40,80000,0,950,1000,35000,2,12,52,100,0,0

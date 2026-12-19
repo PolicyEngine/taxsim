@@ -24,5 +24,6 @@ require the table here. The $0.47 rounds to zero.
 
 ID 103 repeats the option 30 case at $65,400 taxable. The
 [2024 table, p. 23](https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf#page=25)
-gives $508. The continuous result is $507.08. Issue #212 separately
-covers scaling the 2023 bracket cutoffs in `src/35nd.for:111–119,365–366`.
+gives $508. The continuous result is $507.49 using the
+[2024 separate schedule, p. 8](https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-form-nd-1-tax-tables-and-rates.pdf#page=8)
+and its $39,375 lower limit.

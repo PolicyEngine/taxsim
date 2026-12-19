@@ -4,8 +4,10 @@ c check 3%add-back for filing status through many years and sep
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
       logical in
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,usegross,grossbus
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      dimension fd(255)
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -354,14 +356,96 @@ c Supply the whole dollars to cttab's inclusive upper limits.
 c Preserve fractional cents. Scale roundoff by gross components
 c since offsetting income and losses may dwarf net AGI.
       if(law.le.1988) then
-         err=3*epsilon(agi)
-         cgscale=abs(d(68))+abs(d(70))+abs(d(18))
-         divscale=abs(d(12))+abs(d(14))
-         agiscale=cgscale+divscale+sum(abs(d(85:86)))+
-     &       abs(d(17)-d(216))+sum(abs(d(211:216)))+
-     &       sum(abs(d(19:24)))+abs(d(79))+abs(d(82))+
-     &       abs(d(91))+abs(c(17))
-         band=aint(agi+err*agiscale)
+         err=64d0*epsilon(agi)
+c nlaw restores the suppressed slot before calling the state.
+c Match the federal year even with option 79.
+         iyear=int(d(101))
+         i49=int(extnd(49))
+         fd=d
+         if(i49.gt.0.and.i49.le.255) fd(i49)=0d0
+c Only an uncapped gross-income term in the existing benefit
+c subtraction can bring transfers and restored slots into AGI.
+         usegross=.false.
+         if(ssapo.gt.0d0) then
+            ssbase=gross-.5d0*d(91)-c(17)-ssexcl
+            usegross=ssbase.gt.0d0.and.ssbase.lt.d(91)
+         endif
+         grossbus=usegross.and.(d(211)+d(213)+d(214)+d(215)
+     &                          +d(212).gt.0d0)
+         if(grossbus) fd(211:215)=d(211:215)
+c Keep each spouse's wages, SE income and trial increments
+c separate. Slot 17 has already combined psemp and ssemp.
+         wscale=abs(x(11))+abs(x(12))
+     &          +abs(d(85)-x(11))+abs(d(86)-x(12))
+         sescale=abs(x(53))+abs(x(54))+abs(d(17)-(x(53)+x(54)))
+         agiscale=abs(c(17))+sum(abs(fd(19:24)))+abs(fd(72))
+         if(i49.ne.11.or.usegross) agiscale=agiscale+wscale
+         if(usegross) then
+            agiscale=agiscale+abs(d(41))+abs(d(82))+abs(d(91))
+            if(i49.eq.19.or.i49.eq.20.or.i49.eq.23)
+     &         agiscale=agiscale+abs(d(i49))
+         else
+            if(c(78).gt.0d0) agiscale=agiscale+abs(fd(82))
+            if(c(79).gt.0d0) agiscale=agiscale+abs(fd(91))
+         endif
+c 1981 combines interest and dividends before the exclusion.
+         if(usegross.or.((iyear.ne.1981.or.c(4).gt.0d0)
+     &      .and.i49.ne.14)) agiscale=agiscale+abs(d(14))
+         if(usegross.or.(c(4).gt.0d0.and.i49.ne.12))
+     &      agiscale=agiscale+abs(ctdiv)
+c Count Schedule C and E terms until a limit replaces the sum.
+         buscale=abs(fd(214))+abs(fd(215))
+         if(i49.ne.17.or.usegross) buscale=buscale+sescale
+         if(iyear.ge.1987.and.extnd(86).gt.0d0) then
+            buscale=buscale+abs(fd(142))
+            if(grossbus) buscale=buscale+abs(d(213))
+         else
+            buscale=buscale+abs(fd(213))+sum(abs(fd(74:78)))
+            if(iyear.lt.1987) then
+               buscale=buscale+abs(fd(73))
+            else
+               buscale=buscale+abs(c(151))
+            endif
+         endif
+         if(usegross.or.(i49.ne.79.and.(iyear.lt.1987.or.
+     &      extnd(86).le.0d0))) then
+            buscale=buscale+abs(x(17))
+c Option 89 replaces 211/212 with state/rent and folds both
+c into 79. Count each input once even if 49 drops one copy.
+            if(extnd(89).gt.0d0) then
+               buscale=buscale+abs(d(79)-(x(17)+x(3)+x(23)))
+               fd(211)=d(211)
+               fd(212)=d(212)
+            else
+               buscale=buscale+abs(d(79)-x(17))
+            endif
+         endif
+         buscale=buscale+abs(fd(211))+abs(fd(212))
+         if(iyear.ge.2021.and.c(226).gt.0d0) then
+            buscale=abs(eblf(iyear,fd))
+            if(usegross) then
+               buscale=buscale+sescale+abs(d(79))
+               if(grossbus) buscale=buscale+sum(abs(d(211:215)))
+            endif
+         endif
+         agiscale=agiscale+buscale
+c IRC 1211(b). A capped loss reaches AGI only at the
+c allowed amount. Slot 18 bypasses the cap before 1987.
+         cgscale=abs(fd(68))+abs(fd(70))
+         if(iyear.ge.1997) cgscale=cgscale+abs(fd(18))
+         cglim=3000d0/sep
+         if(iyear.eq.1977) cglim=2000d0/sep
+         if(iyear.lt.1987) cglim=min(cglim,max(0d0,c(65)))
+         if(c(5).lt.0d0.and.c(6).le.-cglim) cgscale=abs(c(6))
+         if(usegross.and.d(68)+d(70).gt.0d0) then
+            if(i49.eq.68.or.i49.eq.70)
+     &         cgscale=abs(d(68))+abs(d(70))
+         endif
+         agiscale=agiscale+cgscale
+         if(iyear.lt.1987) agiscale=agiscale+abs(fd(18))
+c Resolve a tie with the next dollar only in the lookup.
+         band=aint(agi)
+         if(1d0-(agi-band).le.err*agiscale) band=band+1d0
       endif
 c Calculation of Tax
       if(law.lt.1983) then                                                      
@@ -389,9 +473,24 @@ c CT FY 1984 budget, Revenue Changes p. 7 (dividends and interest).
       endif
 c CGS 12-506(b), PA 80-76. The $10 test is on the combined tax.
       if(in(law,1980,1988)) then
-         if(law.lt.1983) divscale=abs(d(12))
-         tol=err*(.07d0*(cgscale+exemp)+rt*divscale)
-         if(statax.lt.10d0-tol) statax=0d0
+         divscale=abs(ctdiv)
+         if(law.ge.1983) divscale=divscale+abs(d(14))
+         cgscale=0d0
+         if(cgtax.gt.0d0) then
+            cgscale=abs(d(18))+exemp
+            if(c(6).gt.0d0) then
+               cgscale=cgscale+abs(fd(68))+abs(fd(70))
+c The state deduction also reads the restored slots directly.
+               if(law.ge.1987) then
+                  if(i49.eq.68.and.d(68).le.0d0)
+     &               cgscale=cgscale+abs(d(68))
+                  if(i49.eq.70.and.(d(68).le.0d0.or.d(70).gt.0d0))
+     &               cgscale=cgscale+abs(d(70))
+               endif
+            endif
+         endif
+         tol=err*(.07d0*cgscale+rt*divscale)
+         if(10d0-statax.gt.tol) statax=0d0
       endif
       if(law.ge.1991) then
          taxinc= max(0.0d0,agi - exemp)

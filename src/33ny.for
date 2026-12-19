@@ -279,6 +279,8 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       dimension tab22(3,9,3),tab24(3,9,3)
 
@@ -391,7 +393,9 @@ c Household Credit
      j 20000d0,60d0,  22000d0,60d0,  25000d0,50d0,
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
-      logical oldt,olds,in
+      logical oldt,olds,in,usetab
+      double precision nytable,rdol
+      rdol(v)=anint(anint(100d0*v)/100d0)
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -410,7 +414,8 @@ c Pension Exclusion
       elseif(oldt.or.olds) then
          penex=min(pension,20000d0)+c(79)
       else
-         penex=0d0
+c IT-201 line 27 subtracts taxable Social Security at any age
+         penex=c(79)
       endif
 
 c AGI
@@ -472,7 +477,54 @@ c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
       mtab=m
       if(m.eq.4) mtab=1
-      if(law.le.2022) then 
+      usetab=.false.
+      if(int(extnd(88)).eq.1) then
+c IT-201-I and IT-196-I require whole-dollar amounts on each income,
+c subtraction, deduction and exemption line, and put qualifying
+c surviving spouses (mstat=5, converted to HOH when depx>0) in the
+c joint column.
+         schc=d(17)+d(211)+d(214)+d(212)+d(215)
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+d(20)+
+     &         d(72)+c(8)+c(78)+c(79))
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
+     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(79))+rdol(frest)-rdol(c(17))
+         if(penex.gt.0d0) then
+            rpen=rdol(penex-c(79))+rdol(c(79))
+         else
+            rpen=0d0
+         endif
+         ragi=rc2-rpen
+         ragix=max(0d0,ragi)
+         redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*ragix))
+         rmisc=max(0d0,rdol(d(63))-rdol(.02d0*ragix))
+         rchar=rdol(c(23))
+         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0)
+     &      rchar=rdol(d(58))+rdol(d(59)+d(60))
+         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)-d(53)
+         rdedphs=0d0
+         if(rc2.gt.dedsop)
+     &      rdedphs=rdol(min(.8d0*rdol(c(24)),.03d0*(rc2-dedsop)))
+         rxit=max(0d0,redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
+     &        rdol(d(53))+rmisc+rdol(xrest)-rdedphs)
+         radj=0d0
+         if(ragi.gt.100000d0.and.ragi.le.475000d0) then
+            rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)
+            if(int(x(4)).eq.5) rphas=200000d0
+            rproc=anint(1d4*max(0d0,min(50000d0,ragi-rphas))/50000d0)
+     &            /1d4
+            radj=rdol(rproc*rdol(.25d0*rxit))
+         endif
+         rxit=max(0d0,rxit-radj)
+         rded=max(stded,rxit)
+         rtaxi=max(0d0,ragi-rded-anint(exemp))
+         usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
+      endif
+      if(usetab) then
+         mtbl=mtab
+         if(int(x(4)).eq.5) mtbl=2
+         taxbc=nytable(law,mtbl,rtaxi)
+      elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
      &        taxbc)
       else
@@ -729,6 +781,56 @@ c the rate of the bracket that holds taxable income
       x9=bai5*x8
       statax=progtax3+rba4+x9
       if(int(extnd(30)).eq.133) write(8,nml)
+      return
+      end
+
+      double precision function nytable(law,mtab,taxinc)
+      implicit double precision(a-h,o-z)
+c NY IT-201-I (2022-2025) line 39 New York State Tax Table for
+c taxable income under $65,000 when NY AGI <= $107,650.
+c Printed entries equal the IT-201-I rate schedule at each band
+c midpoint rounded half-up to whole dollars (using the exact
+c cumulative $976.25 MFJ base at $23,600; verified 15,624/15,624).
+      dimension top(4,3),base(4,3),rate(4)
+      data top/
+     &  8500d0, 11700d0, 13900d0,  80650d0,
+     & 17150d0, 23600d0, 27900d0, 161550d0,
+     & 12800d0, 17650d0, 20900d0, 107650d0/
+      data base/
+     &   0d0, 340d0, 484d0,    600d0,
+     &   0d0, 686d0, 976.25d0, 1202d0,
+     &   0d0, 512d0, 730d0,    901d0/
+      data rate/4.00d0, 4.50d0, 5.25d0, 5.50d0/
+      if(taxinc.le.0d0) then
+         nytable=0d0
+         return
+      endif
+      y=taxinc+1.d-10
+      if(y.lt.13d0) then
+         nytable=0d0
+         return
+      elseif(y.lt.25d0) then
+         nytable=1d0
+         return
+      elseif(y.lt.50d0) then
+         nytable=2d0
+         return
+      endif
+      xmid=50d0*floor(y/50d0)+25d0
+      r4=rate(4)
+      if(law.le.2022) r4=5.85d0
+      xlo=0d0
+      do i=1,4
+         if(xmid.lt.top(i,mtab)) then
+            rt=rate(i)
+            if(i.eq.4) rt=r4
+            raw=base(i,mtab)+(xmid-xlo)*rt/100d0
+            nytable=dble(int(raw+0.5d0+1.d-12))
+            return
+         endif
+         xlo=top(i,mtab)
+      enddo
+      nytable=0d0
       return
       end
 

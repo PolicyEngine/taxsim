@@ -2528,10 +2528,15 @@ c through provisional income (c152). Respect supplied benefits.
       supplied=lawyr.lt.2024.and.extnd(86).gt.0d0.and.
      &         (d(2).eq.3.or.d(2).eq.6)
       if(off.gt.0d0.and.c(79).gt.0d0.and..not.supplied) then
+         ssa=c(84)
          prov=max(0d0,c(152)-off-c(203))
-         span=filing(int(d(2)),9000d0,12000d0,9000d0,0d0)
-         ss=min(.85d0*d(91),.5d0*min(prov,span,d(91))
-     &      +.85d0*max(0d0,prov-span))
+         if(lawyr.le.1993) then
+            ss=.5d0*min(ssa,prov)
+         else
+            span=filing(int(d(2)),9000.,12000.,9000.,0.)
+            ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &         +.85d0*max(0d0,prov-span))
+         endif
          base=base+(ss-c(79))
       endif
       end

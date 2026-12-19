@@ -749,7 +749,7 @@ c removed. nlaw restored option 49's input before calling statax.
       double precision function cleanfagi(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical isexe,agevars,depvars,ispuf,supplied
+      logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -765,21 +765,26 @@ c removed. nlaw restored option 49's input before calling statax.
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
          flate=xndxa(lawf)/xndxa(2025)
       endif
-      off=min(.001d0/flate,max(0d0,c(4)))
-      if(off.le.0d0) return
+      off=.001d0/flate
       cleanfagi=c(2)-off
-      mstat=int(d(2))
-      if(i49.eq.2) mstat=0
-      supplied=iyear.lt.2024.and.extnd(86).gt.0d0.and.
-     &         (mstat.eq.3.or.mstat.eq.6)
-      if(c(79).gt.0d0.and..not.supplied) then
-         ssa=max(0d0,d(91))
-         if(i49.eq.91) ssa=0d0
-         prov=max(0d0,c(152)-off-c(203))
+c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
+c for 1994-2023 and recover provisional income from c(2) in
+c <=1993 and 2024+. c(84) holds post-opt49 ssa; c(227) flags
+c option 86 supplied MFS benefits.
+      if(c(79).gt.0d0.and.c(227).eq.0d0) then
+         ssa=c(84)
          if(iyear.le.1993) then
-            ss=min(ssa,prov)*.5d0
+            prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+            ss=.5d0*min(ssa,prov)
          else
-            span=filing(mstat,9000d0,12000d0,9000d0,0d0)/flate
+            if(iyear.le.2023) then
+               prov=max(0d0,c(218)-off)
+            else
+               prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+            endif
+            mstat=int(d(2))
+            if(i49.eq.2) mstat=0
+            span=filing(mstat,9000.,12000.,9000.,0.)/flate
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif

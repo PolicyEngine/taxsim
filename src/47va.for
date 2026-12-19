@@ -271,6 +271,11 @@ c     AGI
          agi=agi+c(79)
          vscale=vscale+abs(c(79))
       endif
+c 1999 Acts ch. 588 added the unemployment subtraction from 2000.
+      if(law.lt.2000.and.law.ne.1989.and.c(78).ne.0d0) then
+         agi=agi+c(78)
+         vscale=vscale+abs(c(78))
+      endif
 c Former 58.1-322(B)(8). Restore the federal IRC 164(f)
 c deduction included in AGI (law87, including option 87).
       if(in(law,1990,1993).and.lawyr.ge.1990) then
@@ -486,10 +491,17 @@ c The casualty deduction in work(30) has no separate result slot.
      &         trial(61)-max(500d0,.1d0*work(2)))
             scale=scale+casualty
          endif
+c Virginia removes only state and local income taxes, not elected
+c federal general sales taxes (VA Tax Bulletin 05-1; VA Sch A line 18).
+         vinc=d(50)
+         if(c(208).gt.0d0.or.mask.eq.50) vinc=0d0
+         if(law.ge.2018.and.vinc.gt.0d0.and.
+     &      abs(c(217)-(d(50)+d(51)+d(54))).gt.
+     &      1d-6*max(1d0,abs(c(217)))) vinc=0d0
          if(law.le.2017) then
 c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.
-            tx=d(50)
+            tx=vinc
             if(in(law,1991,2009).or.in(law,2013,2017)) then
                base=c(30)-c(20)-d(53)-d(57)-d(168)
                if(base.gt.0d0) then
@@ -520,22 +532,25 @@ c precision constants the multiplier is exactly one.
                endif
             endif
 c Rounding cannot create a deduction for income tax alone.
-            xitded=min(c(24)-tx,c(30)-d(50))
+            xitded=min(c(24)-tx,c(30)-vinc)
          elseif(law.eq.2018) then
 c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
-            tx=min(d(50),max(0d0,c(215)-d(51)-d(54)))
+            tx=min(vinc,max(0d0,c(215)-d(51)-d(54)))
             xitded=c(30)-tx
          else
 c From 2019 restore full property taxes (58.1-322.03(16)).
-c VA Schedule A lines 5a and 18 cancel. Start with federal
-c deductions less capped SALT, then add lines 5b and 5c.
-            xitded=c(30)-c(215)+d(51)+d(54)
+c VA Schedule A lines 5a and 18 cancel for income tax; elected
+c sales tax stays on line 5a up to the Virginia SALT cap.
+            vsales=0d0
+            if(vinc.eq.0d0.and.c(208).gt.0d0)
+     &         vsales=min(c(208),10000d0/sep)
+            xitded=c(30)-c(215)+d(51)+d(54)+vsales
 c Virginia's own limitation (58.1-301 B 5). The worksheet
 c includes capped 5a separately, then removes its reduced share
 c in Part B. Only line 11 rounds to three decimals.
-            other=work(30)-work(215)+d(51)+d(54)
+            other=work(30)-work(215)+d(51)+d(54)+vsales
             other=max(0d0,other-work(20)-d(53)-d(57)-d(168))
-            tx=min(d(50),10000d0/sep)
+            tx=min(vinc,10000d0/sep)
             base=other+tx
             scale=scale+abs(d(51))+abs(d(54))+abs(tx)+agithd
             tol=64d0*epsilon(1d0)*(agiscale+agithd)
@@ -617,6 +632,11 @@ c Share deductions by income. Keep personal and age exemptions
 c with each spouse and assign dependents to the primary filer.
          total=agi+elder
          agiw=d(86)+.5d0*(total-d(11))
+c 23 VAC 10-110-170 B 2: assign taxable UI to each recipient's column.
+         if(c(78).gt.0d0.and.d(82).gt.0d0) then
+            uidiff=(d(180)-x(35))*(c(78)/d(82))
+            agiw=agiw+.5d0*max(-c(78),min(c(78),uidiff))
+         endif
          agih=total-agiw
          dedw=(deduc+elder)*twn(agiw/total,0d0,1d0)
          dedh=deduc+elder-dedw
@@ -872,9 +892,6 @@ c Credit for low income individuals since 2000
            crlow = 300.* (d(8)+d(7))
          endif
        endif
-c Low-Income Individuals: You cannot claim the 65 or older or Blind exemptions  
-c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
-      if(elder.gt.0.d0) crlow = 0.d0
       if(in(law,2006,2021)) then
          eicnot=0.20d0*c(59)
          eicref=0
@@ -888,6 +905,13 @@ c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
          eicref=0
          eicnot=0
          credref=0
+      endif
+c Va. Code 58.1-339.8(D): claiming the age deduction bars both the
+c Credit for Low-Income Individuals and the Virginia EITC.
+      if(elder.gt.0.d0) then
+         crlow = 0.d0
+         eicnot = 0.d0
+         eicref = 0.d0
       endif
 
 c Form 760ADJ  
@@ -906,7 +930,7 @@ c Form 760ADJ
          crednot=crednot+eicnot
          credref=0
       elseif(stax3.le.min(stax1,stax2)) then
-         gcred=o
+         gcred=0d0
          earncr=eicref
          crednot=crednot
          credref=eicref
@@ -1162,8 +1186,14 @@ c Standard Deductions
       endif                      
 
 c Itemized Deductions                                                           
-      if(c(26).gt.0.d0) then                          
+      if(c(26).gt.0.d0) then
+         vinc=d(50)
+         if(c(208).gt.0d0.or.int(extnd(49)).eq.50) vinc=0d0
+         if(vinc.gt.0d0.and.
+     &      abs(c(217)-(d(50)+d(51)+d(54))).gt.
+     &      1d-6*max(1d0,abs(c(217)))) vinc=0d0
          stx = min(d(50),max(0.d0,saltlimf(law)/sep-d(51)))
+         stxinc = min(vinc,stx)
          xlin1 = stx+d(51)+d(54)+d(56)+d(66)+
      &        c(23)+c(97)
          casu = max(0.d0,d(61)-100.d0)
@@ -1180,16 +1210,16 @@ c Itemized Deductions
                xlin9 = min(xlin4,xlin8)
                xlin11 = xlin9/xlin3
                alin17 = xlin1-xlin9
-               alin18 = stx
+               alin18 = stxinc
                if(xlin9.gt.0.d0) then
-                  xlin13 = stx
+                  xlin13 = stxinc
                   xlin14 = xlin13*xlin11
                   alin18 = xlin13-xlin14
                endif
                xitded = max(0.d0,alin17-alin18)
             endif
          else
-            xitded = xitded-d(50)
+            xitded = xitded-vinc
          endif
       endif                                                                     
 
@@ -1267,10 +1297,15 @@ c Credit for low income individuals since 2000
       endif
       x13=min(x13,taxbc-twocrd)
 
-c Low-Income Individuals: You cannot claim the 65 or older or Blind exemptions  
-c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
-      if(elded.gt.0.d0) crlow = 0.d0
-      x14=c(59)
+c Va. Code 58.1-339.8(D): claiming the age deduction bars both the
+c Credit for Low-Income Individuals and the Virginia EITC.
+      if(elded.gt.0.d0) then
+         crlow = 0.d0
+         x13 = 0.d0
+         x14 = 0.d0
+      else
+         x14 = c(59)
+      endif
       x15=.2*x14
       x16a=max(x13,x15)
 c Schedule ADJ line 16b: refundable 15% of federal EIC, 20% for

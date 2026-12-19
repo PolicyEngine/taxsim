@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,idtl
+# Issue #502 (1999 Acts ch. 588; 23 VAC 10-110-170 B 2):
+# Virginia unemployment subtraction begins in 2000; 1979-1999 include taxable UI
+# in Virginia AGI and assign each spouse's UI to that spouse's combined-separate column.
+1,1984,47,2,40,40,20000,0,5000,0,2
+2,1984,47,2,40,40,23500,0,0,0,2
+3,1988,47,2,40,40,20000,0,5000,0,2
+4,1988,47,2,40,40,25000,0,0,0,2
+5,1990,47,2,40,40,20000,0,5000,0,2
+6,1990,47,2,40,40,25000,0,0,0,2
+7,1999,47,2,40,40,20000,0,5000,0,2
+8,1999,47,2,40,40,25000,0,0,0,2
+9,2000,47,2,40,40,20000,0,5000,0,2
+10,2000,47,2,40,40,25000,0,0,0,2
+# 11-12: Spouse-only UI in 1999 belongs in spouse's column (matches swages=5000).
+11,1999,47,2,40,40,20000,0,0,5000,2
+12,1999,47,2,40,40,20000,5000,0,0,2

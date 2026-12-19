@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,gssi,idtl,opt1,opt1v,opt2,opt2v,sage
+# 2022 D-401 and Form 1040 Social Security benefits worksheet.
+# 5. $4,000 taxable benefits give $30,000 AGI. Deduct $3,000. Tax $193.36.
+# 6. Omit the artificial dividend federally. Same AGI and tax.
+# 7. At $44,000 joint provisional income, only the 50% band applies.
+#    Federal AGI is $40,000. Deduct $3,000. Tax $274.45.
+# 8. With the dividend masked, the same $6,000 of benefits are taxable.
+5,2022,34,3,40,1,16,26000,14000,2,88,1,0,0,0
+6,2022,34,3,40,1,16,26000,14000,2,88,1,49,12,0
+7,2022,34,2,40,1,16,34000,20000,2,88,1,0,0,40
+8,2022,34,2,40,1,16,34000,20000,2,88,1,49,12,40

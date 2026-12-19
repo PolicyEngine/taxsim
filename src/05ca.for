@@ -1430,7 +1430,7 @@ c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      dimension d(255),c(255)
+      dimension d(255),c(255),q(255)
       dimension aif(2021:last)                            
       dimension xmpaif(2021:last)            
       dimension xmpdep(2021:last),renta(2021:last)          
@@ -1442,7 +1442,8 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in,caeicfiler,eicok,qss,isexe,agevars,depvars,ispuf
+      logical in,caeicfiler,eicok,qss,useband,isexe,agevars,depvars,
+     &   ispuf
       integer sep,hoh
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
@@ -1455,6 +1456,11 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       namelist/ca05/excrd,nexmp,ndep
       namelist/cape/xa,xb,xc,xd,xe,xf,xg,xh,xi,xj,xk,xl,xm,excrd
 
+c Form 540 line 18 references the federal dependent worksheet,
+c line 2, before the federal cap and age or blindness additions.
+      dimension depmin(2021:last),depadd(2021:last)
+      data depmin/1100,1150,1250,1300,1350/
+      data depadd/350,400,400,450,450/
       dimension tsx12(8),thx12(8)
       dimension yctca(3,2019:last)
       data yctca/
@@ -1579,6 +1585,10 @@ c     standard deduction, exemptions and tax barackets are indexed
 c                       
 
                                                               
+c Round half up away from zero, preserving sign.
+      whole(v,s)=sign(aint(abs(v))+merge(1d0,0d0,
+     &   .5d0-mod(abs(v),1d0).le.64d0*epsilon(1d0)*s),v)
+
       rt=0.                                                                     
       stded=0.
       reduce=0.
@@ -1603,10 +1613,142 @@ c Keep the federal status and filer count unchanged.
      &                exclude,services)
       phaded=caphase(law,mst)
       call ca3526(d,c,law,.001d0,fagi,phaded,xitded,reduce)
-      deduc=max(stded,xitded)                            
-      taxinc=max(0.0d0,agi-deduc)                                           
+      deduc=max(stded,xitded)
+      taxinc=max(0.0d0,agi-deduc)
+c Form 540 line 31. The single dependent uses the tax table
+c through $100,000. Only option 88 uses whole-dollar filed lines
+c and the printed $100 bands; default mode stays continuous.
+      useband=d(105).gt.0d0.and.int(extnd(88)).gt.0
+      if(useband) then
+         i49=int(extnd(49))
+         iyr=int(d(101))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         lawst=iyr+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(law.eq.2025.and.lawst.gt.2025)
+     &      flate=xndxa(lawf)/xndxa(2025)
+         if(flate.ne.1d0) then
+            q(211:216)=q(211:216)/flate
+            q(224)=q(224)/flate
+         endif
+         divoff=.001d0/flate
+         if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
+     &      iyr.eq.2002) divoff=0d0
+         rdiv=c(4)-divoff
+         wages=0d0
+         if(i49.ne.11) wages=abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+         rwage=whole(q(11),wages)
+         rschc=q(17)+q(211)+q(214)+q(212)+q(215)
+         bscal=abs(q(211))+abs(q(214))+abs(q(212))+abs(q(215))
+         if(i49.ne.17) bscal=bscal+abs(d(17)-d(216))+abs(d(216))
+c Gross Schedule E scale before offsetting components cancel.
+         buse=abs(c(8))
+         if(extnd(86).le.0d0) then
+            buse=abs(c(151))+abs(q(74))+abs(q(75))+abs(q(76))
+     &          +abs(q(77))+abs(q(78))+abs(q(213))
+            if(i49.ne.79) then
+               rother=d(79)
+               if(extnd(89).gt.0d0) then
+                  rother=rother-(d(211)+d(212))/flate
+                  if(i49.eq.211.or.i49.eq.212)
+     &               buse=buse+abs(d(i49))/flate
+               endif
+               buse=buse+abs(rother)
+            endif
+         endif
+c Dependent worksheet (Form 540 line 18): whole-dollar earned lines.
+         rearn=rwage+whole(rschc,bscal)
+     &        -whole(.5d0*c(175),abs(.5d0*c(175)))
+         rstd=min(anint(1000d0*aif(law)),
+     &            max(depmin(law),rearn+depadd(law)))
+c Schedule CA income lines rounded individually before summing.
+         if(iyr.lt.1987) then
+            ragi=whole(agi,scale)
+         else
+            if(c(226).gt.0d0) then
+               bus=rschc+c(8)+c(226)
+               rbus=whole(bus,abs(bus))
+            else
+               rbus=whole(rschc,bscal)+whole(c(8),buse)
+            endif
+            rgain=abs(c(6))
+            if(c(5).ge.c(6)) then
+               rgain=0d0
+               if(i49.ne.68) rgain=rgain+abs(x(15))+abs(d(68)-x(15))
+               if(i49.ne.70) rgain=rgain+abs(x(16))+abs(d(70)-x(16))
+               if(iyr.ge.1997) rgain=rgain+abs(q(18))
+            endif
+            rgift=0d0
+            if(iyr.eq.2020.and.c(26).eq.0d0) then
+               rcap=300d0
+               if(q(2).eq.3.or.q(2).eq.6) rcap=150d0
+               rgift=anint(min(rcap,max(0d0,q(58))))
+            endif
+            ragi=rwage+whole(rdiv,abs(rdiv))+anint(q(14))
+     &          +anint(q(20))+anint(q(23))+anint(q(72))
+     &          +whole(c(6),rgain)+anint(q(21))+anint(q(24))
+     &          +anint(q(19))+anint(q(224))+rbus
+     &          -whole(c(17),abs(c(17)))-rgift
+         endif
+c Schedule CA Part II itemized lines rounded individually.
+c Use c(230) (schedmed) so medical stays separate when cded == 0.
+         rmed=anint(c(230))
+         rprop=anint(q(51))
+         rper=anint(q(54))
+c FTB 3526 investment interest replaces federal c(236).
+         rdrop=min(divoff,max(0d0,c(4)))
+         rport=c(237)+(c(4)-rdrop)+c(238)
+         rcaint=min(max(0d0,q(57)),max(0d0,rport))
+         if(abs(c(31)-(q(56)+c(236))).lt.0.005d0) then
+            rdint=anint(q(56))+anint(rcaint)
+         else
+            rdint=anint(max(0d0,c(31)-c(236)+rcaint))
+         endif
+         if(abs(c(23)-(q(58)+q(59)+q(60))).lt.0.005d0) then
+            rchar=anint(q(58))+anint(q(59)+q(60))
+         else
+            rchar=anint(c(23))
+         endif
+         if(iyr.ge.2018) then
+            rres=c(30)-c(215)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(c(215))+abs(c(230))
+     &           +abs(c(31))+abs(c(23))
+         else
+            rres=c(30)-q(50)-q(51)-q(54)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(q(50))+abs(q(51))+abs(q(54))
+     &           +abs(c(230))+abs(c(31))+abs(c(23))
+         endif
+         filedit=max(0d0,rmed+rprop+rper+rdint+rchar
+     &                   +whole(rres,rscal)+anint(q(27)))
+         rfagi=ragi+anint(q(22))+anint(c(78))+anint(c(79))
+         rred=0d0
+         if(rfagi.gt.phaded) then
+            rred=anint(min(.8d0*max(0d0,filedit-anint(c(236))),
+     &                     .06d0*(rfagi-phaded)))
+            filedit=max(0d0,filedit-rred)
+         endif
+         rded=max(rstd,filedit)
+         filed=max(0d0,ragi-rded)
+         useband=filed.le.100000d0
+         if(useband) then
+            agi=ragi
+            stded=rstd
+            xitded=filedit
+            reduce=rred
+            deduc=rded
+            taxinc=filed
+         endif
+      endif
       tol=cabracktol(d,c,scale,stded,xitded,reduce)
-      if(mst.eq.4) then
+      if(useband) then
+         band=min(99975d0,100d0*aint((taxinc+49d0)/100d0))
+         call look(tabs(1,1,law),band,9,n,taxbc,1d0,d(2),rt,d)
+         taxbc=dnint(taxbc)
+      else if(mst.eq.4) then
          call calook(tabh(1,1,law),9,taxinc,mst,taxbc,rt,d,tol)
       else
          call calook(tabs(1,1,law),9,taxinc,mst,taxbc,rt,d,tol)
@@ -1811,6 +1953,13 @@ c and Form 540 line 17 total net loss without capital loss limits.
      &         dnint(-100d0*unragi).le.100d0*yclim(law))
      &         young=yctca(1,law)
          endif
+      endif
+c FTB 3514 steps 3, 4 and 8. A dependent with a child is
+c barred if also a qualifying child, even for zero-income
+c YCTC. Like eiccr, assume no student or disability exception.
+      if(d(105).gt.0.and.(ieic.eq.0.or.d(205).lt.19)) then
+         earncr=0d0
+         young=0d0
       endif
       ctc=young
 

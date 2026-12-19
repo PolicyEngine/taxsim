@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 16. S.L. 2020-58. At $40,000 AGI the floor is $3,000.
+#     $4,500 medical costs take deductions from $15,000 to $15,500.
+#     Base tax $1,312.50, trial $1,286.25, medical rate -0.58%.
+16,2019,34,3,40,1,18,40000,14000,2,47,52,4500,51,3

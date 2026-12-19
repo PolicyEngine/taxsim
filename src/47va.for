@@ -62,6 +62,7 @@ c option 49 after wages and Schedule C have already been combined.
       u=d
       omit=int(extnd(49))
       if(omit.gt.0) u(omit)=0d0
+      if(omit.eq.12) u(176)=0d0
       wage=abs(d(85))+abs(d(86))
       if(omit.eq.11) wage=0d0
       profit=abs(d(17)-d(216))+abs(d(216))
@@ -202,8 +203,9 @@ c zero excess, even if the federal trial forced itemization.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,itemize
-      dimension d(255),c(255)                                           
+      common/xcom/x(55)
+      logical in,limited,itemize
+      dimension d(255),c(255),u(255)
       double precision tab(2,4), most(1977:last), socmax(1977:1994)             
 c most(law) has to be updated every year                                        
       dimension oldded(1977:1987),xmp(1977:last)
@@ -294,12 +296,52 @@ c Qualifying Retirement income sutraction for 1989
       x14=0d0
       iaget=d(205)  
       iages=d(206)            
-      if(law.eq.1989) then                                                    
+      if(law.eq.1989) then
+c nlaw restores the input removed by option 49. Use the same
+c mask for the income calculation and its scale.
+        i49=mask
+        iyear=lawyr
+        u=d
+        if(i49.gt.0) u(i49)=0d0
+        if(i49.eq.12) u(176)=0d0
+        cash=0d0
+        if(iyear.eq.2020.and.c(26).eq.0d0)
+     &     cash=min(300d0/d(3),max(0d0,u(58)))
+c Include unemployment in 1989 VAGI (1999 Acts ch. 588 starts in 2000).
+        if(c(78).ne.0d0) agi=agi+c(78)
+c Avoid adding then removing large amounts near credit limits.
+c law79 saves income before Social Security in c(65). Later
+c years include benefits in c(65), so use the components.
+        limited=.false.
+        if(iyear.ge.2021) limited=c(226).gt.0d0
+        if(c(79).ne.0d0.or.limited) then
+           if(iyear.le.1986) then
+              agi=c(65)-c(17)+c(6)+c(78)-d(22)
+           else
+c Recover the allowed loss using the same Form 461 group
+c as law87 and law24. When Form 461 binds, total business
+c income equals eblf(iyear,d) without loss cancellation.
+              if(limited) then
+                 business=eblf(iyear,d)+min(0d0,c(151))
+              else
+                 business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
+              endif
+              agi=u(11)+c(4)+u(14)+u(20)+u(22)+u(23)+u(72)
+     &           +c(6)+u(21)+u(24)+u(19)+u(224)
+              agi=agi+business+c(78)-c(17)-cash-d(22)
+           endif
+        endif
+c Remove only the synthetic dividend still present in federal AGI.
+        agi=agi-min(divinc,max(0d0,c(4)))
+c 1989 Special Session II ch. 3 requires age 55. Attribute
+c household retirement income to an eligible spouse if present.
+        if(i49.eq.20) retiry=d(72)
+        if(max(iaget,iages).lt.55) retiry=0d0
         prior=agi
-        if(retiry.le.16000.) then                                             
-          agi = agi-twn(d(20)+d(72),0.0d0,16000.0d0)                    
+        if(retiry.le.16000.) then
+          agi=agi-max(0d0,retiry)
         else if(retiry.ge.16001.and.retiry.le.40000) then                     
-          agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)                    
+          agi = agi-twn(((64000-retiry)/6),0.0d0,7992.0d0)
         endif                                                                 
         vscale=vscale+abs(prior-agi)
 c Va. Tax Bulletins 92-3, 93-2 and 94-11. Before 1995,
@@ -375,7 +417,11 @@ c ages 63-64 in 2004 and 64 in 2005 qualify independently.
          endif
       endif
       elder=x14
-      filingagi=agi-divinc
+      if(law.eq.1989) then
+         filingagi=agi
+      else
+         filingagi=agi-divinc
+      endif
       agi=agi-elder
 c Keep the existing pre-age test for dependents from 2004.
       if(law.lt.2004.or.d(105).eq.0d0) then
@@ -541,6 +587,14 @@ c A dependent's own $930 exemption is unverified. Keep d(7)=0.
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - deduc - exemp)
 
+c Old age credit (repealed in 1990), before liability limits.
+      ocred=0d0
+      if(law.le.1989) then
+         resid=max(0d0,agi-12000d0)
+         ocred=.05d0*max(0d0,socmax(law)*d(9)-c(84)-2d0*resid)
+         if(law.eq.1989.and.retiry.ge.2000d0) ocred=0d0
+      endif
+
 c Calculation of State Tax                                                      
       tab(1,3) = most(law)                                                      
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
@@ -556,8 +610,8 @@ c Before 1987 the separate test needs the absent spouse's income.
          thresh=0d0
       endif
       tol=64d0*epsilon(1d0)*(vscale+thresh)
-      if(filingagi-thresh.lt.-tol) statax=0d0
-      if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
+      if(law.ne.1989.and.filingagi-thresh.lt.-tol) statax=0d0
+      if(mst.eq.2.and.law.le.1999.and.law.ne.1989.and.agi.gt.0d0) then
 c Separate computations on one return (58.1-324 C 3-5).
 c Share deductions by income. Keep personal and age exemptions
 c with each spouse and assign dependents to the primary filer.
@@ -574,6 +628,207 @@ c with each spouse and assign dependents to the primary filer.
          call look2(tab,taxyh,4,n,taxh,1d0,0d0,rt,d)
          call look2(tab,taxyw,4,n,taxw,1d0,0d0,rt,d)
          statax=min(statax,taxh+taxw)
+      endif
+c Former 58.1-335 (1989 Acts ch. 590, 1990 Acts ch. 875).
+c Proposed VR 630-2-335, 6 VA.R. 884-886 (later withdrawn).
+c Section 1 excludes extra age/blind exemptions. Section 3 A
+c counts each started $1,000. Section 3 E excludes dependent
+c filers and applies this credit first, up to the tax after
+c the 58.1-321 filing exclusion.
+      reform=0d0
+      if(law.eq.1989) then
+c Count both original wages and both trial increments (mtr 11).
+         wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
+     &      +abs(d(86)-x(12))
+         if(i49.eq.11) wages=0d0
+         profit=abs(d(17)-d(216))+abs(d(216))
+         if(i49.eq.17) profit=0d0
+         bus=abs(u(211))+abs(u(212))+abs(u(214))+abs(u(215))
+         prop=abs(u(79))+abs(u(213))
+c Option 89 also folds the primary's two amounts into otherprop.
+         if(extnd(89).gt.0d0.and.i49.ne.79) prop=abs(u(213))
+     &      +abs(d(79)-d(211)-d(212))+abs(d(211))+abs(d(212))
+         prop=prop+abs(u(73))+abs(u(74))+abs(u(75))
+     &      +abs(u(76))+abs(u(77))+abs(u(78))
+         if(iyear.ge.1987.and.extnd(86).gt.0d0) prop=abs(u(142))
+         otheramt=abs(u(21))
+         splitamt=0d0
+         if(limited) then
+            profit=0d0
+            bus=0d0
+            prop=abs(business)
+         endif
+c law79 includes the four additional business fields twice.
+         if(iyear.le.1986) bus=2d0*bus
+c In 1981 interest and dividends share an exclusion.
+         divscale=abs(c(4))+abs(u(14))
+         if(iyear.eq.1981) then
+            divamt=u(176)+u(177)
+            if(divamt.le.0d0) divamt=u(12)
+            divscale=abs(divamt)+abs(u(14))
+            if(c(4).eq.0d0) divscale=0d0
+         endif
+c Keep offsetting gains separately until the loss limit binds.
+c In law79 only half of a net long-term loss is deductible.
+         gains=abs(u(68))+abs(u(70))
+         if(iyear.ge.1997) gains=gains+abs(u(18))
+         if(c(5).lt.0d0) then
+            uncapped=c(5)
+            if(iyear.le.1986.and.u(70).lt.0d0)
+     &         uncapped=.5d0*(c(5)+min(0d0,u(68)))
+            if(c(6).gt.uncapped) gains=abs(c(6))
+         endif
+         if(iyear.le.1986) gains=gains+abs(u(18))
+c Use actual adjustments, taxable UI and retirement subtraction.
+         agiscale=wages+profit+bus+prop+divscale+gains+otheramt
+     &      +abs(u(19))+abs(u(20))+abs(u(22))+abs(u(23))+abs(u(24))
+     &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
+     &      +cash+abs(d(22))+abs(prior-agi)
+         tol=64d0*epsilon(1d0)*agiscale
+         if(sorm(mst,5000d0,8000d0/sep)-agi.gt.tol) statax=0d0
+         perex=0d0
+         base=merge(34000d0,17000d0,mst.eq.2)
+         step=merge(1d0,2d0,mst.eq.2)
+         if(agi-2d0*base.le.tol.and.d(105).eq.0d0) then
+c Snap only a tie to its lower boundary. TAXSIM's ceil counts
+c started thousands under option 88 and is linear otherwise.
+            bands=min(base,max(0d0,agi-base))/1000d0
+            whole=aint(bands)
+            if(int(extnd(88)).eq.1.and.
+     &         agi-(base+1000d0*whole).le.tol) bands=whole
+            perex=35d0-step*ceil(bands)
+            reform=min(statax,perex*(d(7)+d(8)))
+         endif
+         if(mst.eq.2.and.agi.gt.0d0) then
+c 58.1-324 C 1. Each spouse's tax caps their credit, so
+c put their own wages, allowed business income and SE tax
+c deduction in that column. Option 49 restores the input.
+            agimod=agi-d(11)
+            agiw=.5d0*agimod+d(86)+elder/2d0
+            if(i49.eq.11) agiw=.5d0*agi
+            bush=0d0
+            busw=0d0
+            if(i49.ne.17) then
+               bush=d(17)-d(216)
+               busw=d(216)
+            endif
+            busj=c(8)
+            if(extnd(89).le.0d0) then
+               if(i49.ne.211) bush=bush+d(211)
+               if(i49.ne.212) bush=bush+d(212)
+            else
+               busj=busj+u(211)+u(212)
+            endif
+            if(i49.ne.214) busw=busw+d(214)
+            if(i49.ne.215) busw=busw+d(215)
+c Form 461 (2021+): allocate only allowed losses to each column.
+c Single-owner losses are exact via eblf; multi-owner losses
+c prorate allowed loss directly so disallowed amounts never enter splitamt.
+            if(limited) then
+               blossh=max(0d0,-bush)
+               blossw=max(0d0,-busw)
+               blossj=max(0d0,-busj)
+               totloss=blossh+blossw+blossj
+               if(totloss.gt.0d0) then
+                  if(blossw.eq.0d0.and.blossj.eq.0d0) then
+                     bush=eblf(iyear,d)-busw-busj
+                  elseif(blossh.eq.0d0.and.blossj.eq.0d0) then
+                     busw=eblf(iyear,d)-bush-busj
+                  elseif(blossh.eq.0d0.and.blossw.eq.0d0) then
+                     busj=eblf(iyear,d)-bush-busw
+                  else
+                     allowb=max(0d0,bush)+max(0d0,busw)
+     &                  +max(0d0,busj)-eblf(iyear,d)
+                     if(blossh.gt.0d0) bush=-allowb*(blossh/totloss)
+                     if(blossw.gt.0d0) busw=-allowb*(blossw/totloss)
+                     if(blossj.gt.0d0) busj=-allowb*(blossj/totloss)
+                  endif
+               endif
+               splitamt=splitamt+abs(bush)+abs(busw)+abs(busj)
+            endif
+            agiw=agiw+.5d0*(busw-bush)
+c IRC 164(f) (1990+): put each spouse's deductible SE tax
+c in the same column as their profit.
+            if(iyear.ge.1990.and.extnd(87).le.0d0) then
+               sedh=.5d0*c(209)
+               sedw=.5d0*c(210)
+               if(in(iyear,2011,2012)) then
+                  hiseh=min(c(219),max(0d0,9d10-max(0d0,d(85))))
+                  hisew=min(c(220),max(0d0,9d10-max(0d0,d(86))))
+                  sedh=sedh+.096d0*max(0d0,c(209)-.029d0*hiseh)
+                  sedw=sedw+.096d0*max(0d0,c(210)-.029d0*hisew)
+               endif
+               agiw=agiw+.5d0*(sedh-sedw)
+               splitamt=splitamt+abs(sedh)+abs(sedw)
+            endif
+c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
+c Move half the difference to put it in the recipients' columns.
+c c(78) is zero for fully excluded UI, including option 49=82.
+            if(c(78).gt.0d0.and.d(82).gt.0d0) then
+               uidiff=d(180)-x(35)
+               if(iyear.eq.2009.or.iyear.eq.2020) then
+c Split the unassigned gross benefits before applying IRC 85
+c to each recipient. Limit exclusions to what AGI left out.
+                  extra=.5d0*max(0d0,d(82)-(x(35)+d(180)))
+                  uilim=2400d0
+                  if(iyear.eq.2020) uilim=10200d0
+                  exclp=min(x(35)+extra,uilim)
+                  excls=min(d(180)+extra,uilim)
+                  if(exclp+excls.gt.0d0) then
+                     share=min(1d0,(d(82)-c(78))/(exclp+excls))
+                     uidiff=uidiff+(exclp-excls)*share
+                  endif
+c Federal law87 assigns unnamed UI to the primary. If that
+c excludes more, neither column can get more than the total.
+                  uidiff=max(-c(78),min(c(78),uidiff))
+               else
+c The 1979-86 household exclusion has no per-recipient limit.
+c Allocate the taxable fraction in proportion to gross UI.
+                  uidiff=uidiff*(c(78)/d(82))
+               endif
+               agiw=agiw+.5d0*uidiff
+            endif
+            agih=agi-agiw
+c Proposed VR 630-2-335 section 4 ties each credit to the
+c exemptions claimed. Keep personal exemptions with their
+c owners (58.1-324 C 5). Assume the primary claims dependents.
+c Split the full deduction, including child care, by income.
+            dedw=deduc*twn(agiw/agi,0d0,1d0)
+            dedh=deduc-dedw
+            exempw=xmp(law)
+            if(iages.ge.65) exempw=2d0*xmp(law)
+            exemph=exemp-exempw
+            taxyw=max(0d0,agiw-dedw-exempw)
+            taxyh=max(0d0,agih-dedh-exemph)
+c Only the allowed deduction (including capped care) enters
+c these tests. Gross UI matters here only for the taxable split.
+            if(c(78).gt.0d0)
+     &         splitamt=splitamt+max(0d0,d(82)-c(78))
+            told=tol+64d0*epsilon(1d0)*(splitamt+abs(exemp)
+     &           +abs(deduc))
+            if(taxyw.le.told) taxyw=0d0
+            if(taxyh.le.told) taxyh=0d0
+            call look2(tab,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)
+            call look2(tab,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)
+c VR 630-2-330 B-C limits a sole claimant to their own tax.
+c Assume the same separate post-reform limit on a joint return.
+            hcr=min(taxh,perex*(1d0+d(8)))
+            wcr=min(taxw,perex)
+            if(iaget.lt.62) ocred=min(ocred,max(0d0,taxw-wcr))
+            if(iages.lt.62) ocred=min(ocred,max(0d0,taxh-hcr))
+            baljoint=max(0d0,statax-reform-ocred)
+            balcomb=max(0d0,taxh+taxw-(hcr+wcr)-ocred)
+c Count gross Social Security in the method comparison only up to
+c the age-credit ceiling so floored-zero gssi never inflates baltol.
+            baltol=told
+            if(d(9).gt.0d0.and.retiry.lt.2000d0)
+     &         baltol=told+64d0*epsilon(1d0)
+     &            *min(abs(c(84)),socmax(law)*d(9))
+            if(baljoint-balcomb.gt.baltol) then
+               statax=taxh+taxw
+               reform=hcr+wcr
+            endif
+         endif
       endif
 
 c CREDITS                                                                   
@@ -599,20 +854,11 @@ c excls were never set, so pass zeros as other states do.
          taxybig=max(taxyoth,halftaxy)
          call look(tab,taxyles,4,n,taxles,1.0d00,0.0d0,rt,d)                  
          call look(tab,taxybig,4,n,taxbig,1.0d00,0.0d0,rt,d)
-         sum=taxbig+taxles
-         spa=max(0d0,taxbc-sum)
+         spa=max(0d0,taxbc-(taxbig+taxles))
          twocrd=spa
          twocrd = min(259.d0,twocrd)   
          statax = max(0.d0,taxbc - twocrd) 
       endif        
-c -- Old Age Credit  was repealed in 1990                                       
-      ocred = 0.                                                                
-      if(law.le.1989) then                                                      
-        resid = max(0.0d0,agi-12000)                                            
-        bens = c(84)                                                       
-        ocred = .05*(max(0.0d0,((socmax(law)*d(9))-bens -resid*2.)))         
-        if(law.eq.1989.and.retiry.ge.2000)  ocred = 0.                          
-      endif                                                                     
 c -- Energy credit for 1983-1986                                                
       encred = 0.                                                               
       if(law.ge.1983.and.law.le.1986) then                                      
@@ -645,7 +891,7 @@ c if you also claimed a Credit for Low-Income Individuals on Line 24 of Form 760
       endif
 
 c Form 760ADJ  
-      crednot=min(twocrd+ocred+encred,taxbc)
+      crednot=min(reform+twocrd+ocred+encred,taxbc)
       stax1=max(0d0,taxbc-crednot-crlow)
       stax2=max(0d0,taxbc-crednot-eicnot)
       stax3=taxbc-crednot-eicref

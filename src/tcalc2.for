@@ -25,6 +25,8 @@ c Keep the same side of a two-pass cycle as the original three passes.
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
         call nlaw_salt(d,lawyr,sales)
+        if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
+     &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
         c(74) = 0.
         do 20 ii=1,25
         st(ii) = 0.

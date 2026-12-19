@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl
+# D-401. Age 17 gives no child deduction in either year.
+# 14. $0.09 above the 2018 standard at 5.499% gives $0.00.
+# 15. $0.10 above the 2022 standard at 4.99% gives $0.00.
+14,2018,34,3,40,1,17,14000.09,2
+15,2022,34,3,40,1,17,19125.10,2

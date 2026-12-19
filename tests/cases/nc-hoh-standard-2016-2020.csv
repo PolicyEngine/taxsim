@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl
+# North Carolina head of household standard deduction (v34), from each
+# year's D-401 booklet: 2015 $12,000, 2016 $13,200, 2017-18 $14,000,
+# 2019 $15,000, 2020-21 $16,125, 2022 $19,125. Wages of $25,000 sit
+# away from the child deduction's income steps, which TAXSIM smooths.
+1,2015,34,3,40,1,10,25000,2
+2,2016,34,3,40,1,10,25000,2
+3,2017,34,3,40,1,10,25000,2
+4,2018,34,3,40,1,10,25000,2
+5,2019,34,3,40,1,10,25000,2
+6,2020,34,3,40,1,10,25000,2
+7,2021,34,3,40,1,10,25000,2
+8,2022,34,3,40,1,10,25000,2

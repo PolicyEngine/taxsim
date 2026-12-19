@@ -79,6 +79,8 @@ c offsets all the payroll tax and leaves no ACTC.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
              call actcamtrate(data,lawyr,i)
+c State amounts below still need the option 49 omission.
+             if(i.gt.0) data(i) = 0d0
           endif
       else
           call law24(data,lawyr)

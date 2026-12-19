@@ -720,7 +720,9 @@ c owners have preferences since 2008
          number = 54                                                             
       endif                                                                     
 c                                                                               
-      ptcmax=min(d(51)+.2*d(160),750d0)                                
+c MO-PTS lines 11-13: owners' tax up to $1,100, rent up to $750,
+c total up to $1,100
+      ptcmax=min(min(d(51),1100d0)+min(.2d0*d(160),750d0),1100d0)
 
       if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
          excessy = max(0.d0, hy1 - base)

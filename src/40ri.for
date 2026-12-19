@@ -209,6 +209,9 @@ c DECREASING FEDERAL AGI
            if(agi.lt.tssi(1,law)) agi = agi - c(79)
          endif                                                                  
       endif          
+c No retirement income subtraction before 2017
+      subt=0d0
+      subs=0d0
       if(law.ge.2017) then                                                      
 c 2017 taxable retirement income up to $15k                                     
          if(c(2).le.pen4ann(im1(d(7)),law)) then
@@ -244,6 +247,12 @@ c RI allows EITC in 1986
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54))                                   
         endif      
+c Schedule R reduces this base before the federal general credit.
+c Use its rate from law79 while there is still state tax to pay.
+        if(law.le.1978.and.c(54).gt.0) then
+           rt=0.
+           if(fedtax.gt.0) rt=rate(law)*c(145)/100.d0
+        endif
         statax=rate(law) * fedtax
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
         if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)
@@ -520,7 +529,7 @@ c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,isold
+      logical oldt,olds
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -590,40 +599,62 @@ c 2016+ modification worksheet: Taxable Social Security Income
 c DECREASING FEDERAL AGI                                                        
       agi=c(2)       
       fra=ssfra(d(205),law)
-      if(d(205).gt.0) then 
 c addfactor to compensate for jan v dec assumed birthdate
-         if(extnd(30).gt.0) then 
-            adf=.9999
-         else
-            adf=0
-         endif
-         isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
+      if(extnd(30).gt.0) then
+         adf=.9999
       else
-         isold=d(9).ge.0
+         adf=0
       endif
-      call penalloc(d,c(79),int(fra),ssat,ssas)
+c Schedule M lines 1s and 1t require the recipient to have
+c reached full retirement age. Test each known age separately.
+      oldt=d(205).gt.0.and.d(205)+adf.ge.fra
+      olds=mst.eq.2.and.d(206).gt.0.and.
+     &     d(206)+adf.ge.ssfra(d(206),law)
       sssub=0
-      if(isold.and.c(79).gt.0) then 
-         if(mst.eq.5.and.d(205)+adf.ge.fra) then                                                      
-           if(agi.lt.tssi(1,law)) sssub=ssat
-         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
-           if(d(205)+adf.ge.fra) sssub=ssat
-           if(d(206)+adf.ge.fra) sssub=ssat+ssas
-         elseif(agi.lt.tssi(1,law)) then 
-              if(d(205)+adf.ge.fra) sssub=ssat
-         endif 
+      ssat=0d0
+      ssas=0d0
+      if((oldt.or.olds).and.c(79).gt.0) then
+         if(mst.eq.2) then
+            if(oldt.and..not.olds) then
+               ssat=c(79)
+            elseif(olds.and..not.oldt) then
+               ssas=c(79)
+            else
+               ssat=c(79)/2d0
+               ssas=ssat
+            endif
+            if(agi.lt.tssi(2,law)) then
+               if(oldt) sssub=ssat
+               if(olds) sssub=sssub+ssas
+            endif
+         elseif(oldt) then
+            ssat=c(79)
+            if(agi.lt.tssi(1,law)) sssub=ssat
+         endif
       endif
-c 2017 taxable retirement income up to $15k
+c Apply the pension limit per qualifying recipient.
       penagilim=pen4ann(im1(d(7)),law)
-      if(isold.and.c(2).le.penagilim) then
+      pensubt=0
+      pensubs=0
+      pent=0d0
+      pens=0d0
+      if((oldt.or.olds).and.c(2).le.penagilim) then
          pension=d(20)+d(72)
-         call penalloc(d,pension,int(fra),pent,pens)
-         pensubt=min(pent,retlim(law))
-         pensubs=min(pens,retlim(law))
-      else
-         pensubt=0
-         pensubs=0
-      endif 
+         if(mst.eq.2) then
+            if(oldt.and..not.olds) then
+               pent=pension
+            elseif(olds.and..not.oldt) then
+               pens=pension
+            else
+               pent=pension/2d0
+               pens=pent
+            endif
+         else
+            pent=pension
+         endif
+         if(oldt) pensubt=min(pent,retlim(law))
+         if(olds) pensubs=min(pens,retlim(law))
+      endif
       subtr=sssub+pensubt+pensubs
       agi=agi-subtr
       earncr = 0.                                                               

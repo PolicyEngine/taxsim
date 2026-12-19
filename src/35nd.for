@@ -360,7 +360,8 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
-            if(mst.eq.6.and.d(8).gt.0) m=3
+c ND-1 2023: married filing separately has its own rate schedule
+            if(mst.eq.6) m=3
             call look(tab23(1,1,m),taxinc,3,n,statax,
      &           aif23(law)/aif23(2023),0d0,rt,d)
         endif

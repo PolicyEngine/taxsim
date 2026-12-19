@@ -496,20 +496,100 @@ c (Rev. Proc. 90-7 sec. 6.02): 14% of $6,080 and $6,810.
       return
       end
       double precision function eblf(lawyr,d)
-      parameter(last=2026)
-      dimension ebl(2017:last)
-      dimension d(255)
-      logical in
-      data ebl/
-     7 250000,250000,250000,1d20,262000,270000,289000,
-     4 305000,313000,256000/
-       if(in(law,2017,last)) then 
-          eblf=-ebl(law)*d(7)
-       else
-          eblf=-1d20
-       endif
-       return
-       end
+c Form 461 line 15, expressed as the most negative allowed loss.
+c Only a joint return doubles the amount, even when a dependent
+c has no personal exemption. Option 79 shifts only the state year.
+      implicit none
+      integer lawyr
+      double precision d(255),ebl(2021:2026)
+      data ebl/262000,270000,289000,305000,313000,256000/
+      eblf=-1d20
+      if(lawyr.lt.2021.or.lawyr.gt.2026) return
+      eblf=-ebl(lawyr)
+      if(d(2).eq.2) eblf=2d0*eblf
+      end
+
+      double precision function old461(input,law,flate)
+c Original Form 461, lines 1-16. State law dollars throughout.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255),d(255),early(2018:2020)
+      data early/250000,255000,259000/
+c Statax deflates the earlier fields. Match the federal omission
+c under option 49, without changing any other state calculation.
+      d=input
+      d(211:215)=d(211:215)/flate
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) d(i)=0d0
+c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
+c subject to the separate passive loss rules. Option 86 replaces
+c Schedule E, including S corporations, with a single total.
+      schedc=d(17)+d(211)+d(214)+d(212)+d(215)
+      schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(extnd(86).gt.0d0) schede=d(142)
+c Lines 1 and 7 include employee pay and unemployment benefits.
+      total461=schedc+schede+d(11)+d(82)
+c Only married filing jointly doubles the indexed threshold.
+      if(law.lt.2021) then
+         threshold=early(law)
+c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
+         if(law.eq.2020.and.abs(d(6)).eq.18) threshold=255000d0
+         if(d(2).eq.2) threshold=2d0*threshold
+      else
+         threshold=-eblf(law,d)
+      endif
+      old461=max(0d0,-threshold-total461)
+      end
+
+      subroutine form461(d,lawyr,schede,etotal,d17,busdis,
+     &                   eblnii,ptbus,ptsst)
+      implicit none
+      integer lawyr
+      logical etotal
+      double precision d(255),schede,d17,busdis,eblnii,ptbus,ptsst
+      double precision eblf,eloss,sloss,closs,sstloss,share,scorp
+c Lines 2, 5 and 6. Self-employment includes farm income. Schedule
+c E already includes S corporations. Exclude wages, nonprop and
+c portfolio gains and losses (lines 1 and 10-13).
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+c Form 8995-A includes only S corporation items used in taxable
+c income. Option 86 supplies a total with no separate S corporation.
+      scorp=0d0
+      if(.not.etotal) scorp=d(213)
+      ptbus=d(211)+d(214)+scorp+d(17)
+      ptsst=d(212)+d(215)
+      busdis=0d0
+      eblnii=0d0
+      if(lawyr.lt.2021) return
+c Line 16 goes on Schedule 1 as a positive adjustment.
+      busdis=max(0d0,eblf(lawyr,d)-(d17+schede))
+      if(busdis.eq.0d0) return
+
+c Prorate the disallowed loss over the reported loss activities.
+      sloss=max(0d0,-scorp)
+      if(etotal) then
+         eloss=max(0d0,-schede)
+      else
+         eloss=sum(max(0d0,-d(74:79)))+sloss
+      endif
+      sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+c Reg. 1.199A-3(b)(1)(iv)(B). Only allowed losses enter QBI,
+c before the section 199A(d)(3) percentage applies to SSTBs.
+      closs=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &     +max(0d0,-d(211))+max(0d0,-d(214))
+      share=busdis/(sstloss+closs+eloss)
+      ptsst=ptsst+share*sstloss
+      ptbus=ptbus+share*(closs+sloss)
+
+c Section 1411(c)(1)(B) permits only allowed deductions. Allocate
+c the Schedule E share for Form 8960 under Reg. 1.1411-4(g)(1),
+c combining each filer's non-SSTB self-employment income.
+      closs=max(0d0,-(d(17)-d(216)+d(211)))
+     &     +max(0d0,-(d(216)+d(214)))
+      eblnii=busdis*eloss/(eloss+closs+sstloss)
+      end
+
       subroutine testeic
       implicit double precision(a-h,o-z)
       dimension c(255),d(255)
@@ -941,7 +1021,7 @@ c      55      56      57   58      59
       data fullretage/
      5 66.1666,66.3333,66.5,66.6666,66.8333/
       if(age.gt.0) then 
-         ibirth=int(law-age)
+         ibirth=law-int(age)
          if(ibirth.le.1954) then 
             ssfra=65
          elseif(ibirth.le.1959) then 

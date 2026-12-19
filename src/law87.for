@@ -14,8 +14,6 @@ c
       parameter(last=2024)
       dimension cphas(7)
       data saltlim/10000d0/
-      dimension buslima(2021:2025)
-      data buslima/262000,270000,289000,305000,313000/
 
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
@@ -264,49 +262,12 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-c Schedule C profit is income whatever its size (Schedule 1 line 3)
-c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
-
-c Form 461 Limitation on business losses
-      businc=d17+schede
-c Before 2021 no 461(l) limit: all business income is in income
-c (Form 1040 Schedule 1 lines 3 and 5)
-      busallow=businc
-      busdis=0
-      if(lawyr.ge.2021) then
-         buslim=buslima(lawyr)*d(7)  
-         if(businc.lt.-buslim) then
-            buslos=-businc
-            busallow=-min(buslim,buslos)
-            busdis=max(0d0,buslos-buslim)
-         else
-            busallow=businc
-            busdis=0
-         endif
-      endif
-c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
-c part of the 461(l) excess business loss (Form 461 line 16) that
-c falls on the Schedule E losses in net investment income is not a
-c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
-c the excess in proportion to the Schedule E losses (each item) over
-c all business losses (each Schedule C and Schedule E item).
-      eblnii=0
-c Option 86 supplies only the Schedule E total.
-      eblinv=max(0d0,-schede)
-      if(busdis.gt.0.and.extnd(86).eq.0) then
-         eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
-     &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
-     &         +max(0d0,-d(213))
-         eblbus=eblinv+max(0d0,-(d(17)-d(216)+d(211)))
-     &         +max(0d0,-(d(216)+d(214)))
-     &         +max(0d0,-d(212))+max(0d0,-d(215))
-         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
-      endif
+      call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
+     &             eblnii,ptbus,ptsst)
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
      & d(21)+d(24)+d(19)+d(224)
-      ti=ti+busallow 
+      ti=ti+(d17+schede+busdis)
       if(lawyr.ne.2020) ti = ti + untax
 c  Keoughs & ira                                                                
 c  next 2 c lines is for heritage                                               
@@ -620,7 +581,9 @@ c Pease Limitations; no limitations 2018+
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
          dlim1 = .03*max(0.0d0,agi-phase)                                       
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168)) 
+c Deductions subject to the overall limit (UT TC-40 worksheet).
+         exded=max(0d0,deduc1-d(57)-d(168))
+         dlim2 = .8*exded
          if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
             dlim1 = 2*dlim1/3                                                   
             dlim2 = 2*dlim2/3                                                   
@@ -821,22 +784,6 @@ c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
-        ptbus=d(211)+d(214)+d(213)+d(17)
-c 199A(d)(3) applies the same percentage to SSTB profits and losses.
-        ptsst  =d(212)+d(215)
-c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
-c Split the 461(l) disallowance by loss before netting profits
-c or applying the SSTB percentage. Of the Schedule E losses in
-c eblinv, only the S corporation loss is in ptbus.
-        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
-        if(busdis.gt.0.and.sstloss.gt.0) then
-          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
-     &             +max(0d0,-d(211))+max(0d0,-d(214))
-          disfrac=busdis/(sstloss+otherloss+eblinv)
-          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
-          ptsst=ptsst+disfrac*sstloss
-          ptbus=ptbus+disfrac*otherloss
-        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
 c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
@@ -2120,25 +2067,20 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
             thres = 200000.d0                                                    
             if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
             if(agi.gt.thres) then                                                
-c when d213 is available, schede won't include d213.                            
-c  So leave only 'schede' then(06.18.2019)                                      
+c Form 8960 line 4a uses the Schedule E income on Schedule 1.
                dinc=max(0.0d0,d(14)+d(12)+capgn)
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted  
-               if(cded.eq.1) then                                         
-                  if(lawyr.le.2017) then                                            
-                     expnse=d(50)*min(1.d0,dinc/agi)                          
-                  else                                                              
-                     expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi)                                            
-                  endif
-               else
-                    expnse=0
-               endif                                                             
-               dinc = max(0.0d0,dinc - expnse) 
+c Form 8960 line 9b excludes general sales taxes.
+               expnse=0d0
+               if(cded.eq.1.and.saletax.eq.0d0) then
+                  expnse=d(50)
+                  if(lawyr.ge.2018) expnse=min(expnse,stxlim)
+                  expnse=expnse*min(1d0,dinc/agi)
+               endif
+               dinc=max(0d0,dinc-expnse)
                dicare = .038*min(dinc,agi-thres)                                 
                if(agi-thres.lt.dinc) then                                        
                   pmcare = 1.d0                                                 
@@ -2332,6 +2274,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       call actcprobe(d,lawyr,step,base,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
+      c(208) = base(208)
       call law87(wages,lawyr)
 c With combined wages suppressed, only indirect changes such
 c as the SE tax deduction can move the EIC. Replace its slope

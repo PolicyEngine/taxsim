@@ -23,28 +23,30 @@ c   01/04/2023 improvement for sstax -- c(198) setax for QBI; c(199) setax for S
 c   ****************************************************************************
 c                                                                               
       subroutine nlaw(data,lawyr)
-      implicit double precision (a-h,o-z)
-      dimension data(255)
-      call fedpass(data,lawyr,.false.)
-      end
-
-      subroutine fedpass(data,lawyr,precise)
       parameter(last=2026)          
       implicit double precision (A-H,O-Z)                                       
       common /newshr/ comnew(255)                                               
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      logical in,precise
+      logical in
       integer lawyr                                                             
+c Direct federal calculations start without a sales tax election.
+      sales=0d0
+      go to 2
+c Schedule A line 5a and Form 8960 line 9b use the same election.
+      entry nlaw_salt(data,lawyr,election)
+      sales=election
+2     continue
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
 1     continue                                                                  
+      comnew(208)=sales
       if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                
       endif
-      call payroll(data,comnew,lawyr,precise)
+      call sstax(data,comnew,lawyr)
       mstat = int(data(2))                                                           
       if (mstat.lt.1.or.mstat.gt.7) then                                        
 c        write(*,*) 'Marital Status must be in range [1..7] '                      
@@ -64,7 +66,12 @@ c ignores the probe when option 49 removes them.
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
-      if(lawyr.le.1976) then 
+c Option 49 must also exclude the qualified part of dividends.
+      if(i.eq.12) then
+         divqual = data(176)
+         data(176) = 0d0
+      endif
+      if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
           call law79(data,lawyr)
@@ -76,13 +83,25 @@ c offsets all the payroll tax and leaves no ACTC.
           if((comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
+             if(i.eq.12) data(176) = divqual
              call actcamtrate(data,lawyr,i)
+c State amounts below still need the option 49 omission.
+             if(i.gt.0) data(i) = 0d0
+             if(i.eq.12) data(176) = 0d0
           endif
       else
           call law24(data,lawyr)
       endif              
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
-      if(i.gt.0) data(i) = datai                                                
+c Preserve federal amounts for states before restoring option 49.
+c c(236) excludes the mortgage interest included in c(31).
+c c(237) is portfolio income before dividends and gains.
+c c(238) is net short-term gain. c(179) uses EITC rules.
+      comnew(236)=max(0d0,comnew(31)-data(56))
+      comnew(237)=data(14)+portprop(data,lawyr)
+      comnew(238)=max(0d0,min(data(68),comnew(5)))
+      if(i.gt.0) data(i) = datai
+      if(i.eq.12) data(176) = divqual
       return                                                                    
       end
 

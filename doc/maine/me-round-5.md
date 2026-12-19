@@ -475,9 +475,11 @@ IDs 11 and 12 cover a defect found after the lane's report. Selecting
 the 2013–15 bracket within the allowance could leave income a hair
 below $5,200, so tax came out near −1e-12 and `twn` printed
 `Error in TWN` into the CSV. `meschedule` now counts income within
-the allowance as at the bound. Of 2,880 returns placed exactly on a
-bracket edge from 1977 to 2025, with S corporation losses up to
-$900,000, 22 printed the error before this fix and none do now.
+the allowance as at the bound. The 1977–2025 sweep uses 720 rate
+transitions on a $50 grid on main and four wage and S corporation
+splits per transition. Only 160 of the 1,600 returns for 1989–2025
+show taxable income at a printed cutoff. Across all 2,880 returns,
+22 printed the error before this fix and none do now.
 Tax before credits matches a return with the same interest and total
 income on all but 40, the 2021–25 returns whose loss exceeds the
 [§461(l)](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section461) limit.

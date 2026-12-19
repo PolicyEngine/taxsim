@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,nonprop,pensions,scorp,idtl,opt1,opt1v,mtr,opt2,opt2v
 # Review v4. Exact thresholds with cents and whole-dollar controls.
-# Each pair runs with option 88 off then on. Figures give main / head / law.
+# Each pair runs with option 88 off then on. Tax figures below use 88.
 # IDs 1-4. Alimony paid. Credit $300 all, tax $12,721.49 / $12,721.75 / $12,721.75.
 # IDs 5-8. Active loss and eligible pension. Credit $300 all, tax $26,661.12 / $26,662.55 / $26,662.55.
 # IDs 9-12. Active loss. Credit $285 / $305 / $305, tax $6,610.57 / $6,590.75 / $6,590.75.
@@ -18,7 +18,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,nonprop,pensions,sco
 12,2025,20,2,40,40,1,10,550000,0,0,0,-400000,2,88,1,0,0,0
 # Option 52 cycles through .001, .005, .01 and 1 for wages, dividends and SE.
 # A started $1,000 costs $7.50. Each group runs with option 88 off then on.
-# IDs 13-36. Main 9.04% throughout. Head and law 999% through a cent, then 758.29%.
+# IDs 13-36. Default 9.04%. With 88, head and law 999% through a cent, then 758.29%.
 13,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,0,11,52,.001
 14,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,0,11,52,.005
 15,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,0,11,52,.01
@@ -43,7 +43,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,nonprop,pensions,sco
 34,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,1,17,52,.005
 35,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,1,17,52,.01
 36,2018,20,3,40,0,1,10,550000.04,0.06,-350000.10,0,0,2,88,1,17,52,1
-# IDs 37-60. Main 8.47% throughout. Head and law 999% through a cent, then 757.72%.
+# IDs 37-60. Default 8.47%. With 88, head and law 999% through a cent, then 757.72%.
 37,2024,20,2,66,40,1,10,999500.02,0.06,0,50000,-603636.08,2,88,0,11,52,.001
 38,2024,20,2,66,40,1,10,999500.02,0.06,0,50000,-603636.08,2,88,0,11,52,.005
 39,2024,20,2,66,40,1,10,999500.02,0.06,0,50000,-603636.08,2,88,0,11,52,.01

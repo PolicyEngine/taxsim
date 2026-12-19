@@ -1,10 +1,4 @@
       subroutine sstax(d,c,jlaw)
-      implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
-      call payroll(d,c,jlaw,.false.)
-      end
-
-      subroutine payroll(d,c,jlaw,precise)
 c Don't let anything here depend on calculations in income tax calculator
       implicit double precision(a-h,o-z)
       parameter(last=2026)
@@ -14,7 +8,6 @@ c Don't let anything here depend on calculations in income tax calculator
       dimension wage(2),seg(2),sen(2),seo(2),seh(2),totn(2),
      & empo(2),txpo(2),toto(2),emph(2),toth(2),txph(2),
      & totg(2)
-      logical precise
       integer law,jlaw
       common/himaxc /himax(1960:last)
       common/tratec /trate(1960:last)
@@ -102,16 +95,7 @@ c Schedule SE line 4c: no SE tax if net earnings are under $400
 
 c wage tax rate is taxpayer share only
          wgrto= trate(law)- hrate(law)
-         serth=shrate(law)
-         serto=strate(law)-serth
-c The Schedule R pass needs the exact Schedule SE rates. Single
-c precision in blkfica can move the deduction across a threshold
-c on a sub-cent step. Preserve the regular federal calculation.
-         if(precise.and.law.ge.1990) then
-            serth=.029d0
-            serto=.124d0
-            if(law.eq.2011.or.law.eq.2012) serto=.104d0
-         endif
+         serto=strate(law)-shrate(law)
 
 c OASDI
 c         empo(k)=wgrto*wage(k)
@@ -130,7 +114,7 @@ c earnings are taxed only up to the base less the year's wages
          wagh=min(wage(k),himax(law))
          emph(k)=hrate(law)*wagh
          txph(k)=hrate(law)*wagh
-         seh(k) =serth*min(sent,max(0d0,himax(law)-wage(k)))
+         seh(k) =shrate(law)*min(sent,max(0d0,himax(law)-wage(k)))
          toth(k)=emph(k)+txph(k)+seh(k)
 c ADDMDX
 

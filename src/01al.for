@@ -45,7 +45,8 @@ c AGI
 c no dividend exclusion                                                         
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
-      agi=c(2)+divexc(d,c,law)-c(78)-d(22)
+c Form 40 Part I takes business losses before federal Form 461.
+      agi=c(2)-c(226)+divexc(d,c,law)-c(78)-d(22)
 
 c Private pensions taxable???
       pension=d(20)+d(72)
@@ -113,11 +114,23 @@ c Standard Deduction
 
 c XITDED
       ag=max(0d0,agi)
+c Ala. Code 40-18-15(a)(2), Act 88-954. Section 163 limit
+c from 1988, including its transition amounts through 1990.
+      alint=d(57)
+      if(law.ge.1988) alint=c(236)
+c Form 4952A lines 4 and 6 (forms checked from 2006) count net
+c capital gain and exclude qualified dividends. Item 63 cannot
+c be stepped with item 57 in the CSV interface.
+      if(law.ge.2006) then
+         portinc=c(237)+max(0d0,c(5))
+         alint=min(max(0d0,d(57)),max(0d0,portinc))
+         if(int(extnd(49)).eq.57) alint=0d0
+      endif
       if(law.le.1982) then
-        xitded = d(56)+d(57)+c(23)+d(61)
+        xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       else
-        xitded = d(56)+d(57)+c(23)+max(0.0d0,d(61)-.1*ag)
+        xitded = d(56)+alint+c(23)+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
       if(law.le.1991) then
@@ -212,6 +225,10 @@ c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))
          fedtax=max(part1,part2)
+      else if(law.eq.2025.and.d(105).gt.0.and.c(221).gt.0) then
+c 2025 Form 40 worksheet. The senior deduction changes line
+c 22 of Form 1040, which is net of Schedule R as well.
+         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       else if(law.ge.2022) then 
          fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
       endif

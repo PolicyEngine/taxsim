@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # IDs 1-2, separate. A cent up to $4,450 costs 2%, then 4.5%.
 # The base is $89. The internal dividend increment must not move it.
 1,2005,20,6,40,0,0,0,11449.99,0,0,2,0,0,0,0
@@ -8,6 +9,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,idtl,opt1,o
 4,1991,20,1,40,0,0,0,0,5460,0,2,0,0,0,0
 5,1992,20,1,40,0,0,0,0,5660,0,2,0,0,0,0
 # ID 6. 1992 joint, $75,000 taxable at the printed $5,524 base.
+# Default mode accumulates $5,524.31.
 6,1992,20,2,40,40,0,0,0,85200,0,2,0,0,0,0
 # ID 7. 2015 exemption $4,000, $19,700 taxable, $942.50 due.
 7,2018,20,1,40,0,0,0,30000,0,0,2,79,-3,0,0
@@ -24,13 +26,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,idtl,opt1,o
 12,2012,20,1,40,0,0,0,120000,0,6000,2,51,2,91,1
 # ID 13. Shift to 2014 joint. Two exemptions of $3,950.
 13,2013,20,2,40,40,0,0,50000,0,0,2,79,1,0,0
-# IDs 14-15. The next penny costs $81 more exemption, even in default mode.
-# Main / head / law rates are 7.15 / 999 / 999%.
+# IDs 14-15. Only 88 removes another $81 on the next penny.
+# Default main / head / law rates are 7.15 / 7.38 / 999%.
 # ID 14. 2017 single exemption $4,050, no reduction at $261,500.
 14,2018,20,1,40,0,0,0,261500,0,0,2,79,-1,0,0
 # ID 15. $2,500 above the threshold leaves $3,969 after 2%.
 15,2018,20,1,40,0,0,0,264000,0,0,2,79,-1,0,0
 # IDs 16-17. Reduced from seeds 287 and 346. The printed schedules
-# give $1,049.245 and $273.155, or $1,049.25 and $273.16 to cents.
+# give $1,049.245 and $273.155, or $1,049.25 and $273.16 with 88.
 16,1989,20,1,40,0,0,0,23797,0,0,2,0,0,0,0
 17,2007,20,1,40,0,0,0,16909,0,0,2,0,0,0,0

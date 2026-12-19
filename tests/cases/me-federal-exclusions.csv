@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,intrec,pensions,idtl,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Section 5125(3)(A). No state tax on Schedule A. Maine allows
 # the full $12,550 mortgage, leaving $64,600 taxable and $4,804.25 tax.
 1,2012,20,1,40,80000,12550,0,0,2,49,50

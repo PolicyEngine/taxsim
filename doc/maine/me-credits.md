@@ -98,11 +98,11 @@ refundability only in 1989–2015. Earlier returns retain the existing
 calculation. [PL 2015 c. 267, DD §§25, 34](https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c267.pdf#page=324)
 repealed the credit starting in 2016.
 
-For 1989–2015 Maine takes 20% of `c(227)`, the federal amount after
-the [Schedule R liability limit](https://www.irs.gov/pub/irs-prior/f1040sr--2015.pdf#page=2),
-then applies its own tax limit. The [#380 report](me-elderly-allowed.md)
-explains the federal omission before 1998 and why 1978–88 still use
-the tentative amount in `c(54)`.
+Maine uses TAXSIM's federal `c(54)` as the credit base. In `law87` this
+is the tentative amount. The separate federal liability limit on
+[Schedule R, lines 20–22](https://www.irs.gov/pub/irs-prior/f1040sr--2015.pdf#page=2)
+can make the allowed federal amount smaller. This patch applies the
+Maine liability limit without changing the federal calculation.
 
 In `me-elderly-credit` ID 7, $8,000 − $1,050 − $1,550 = $5,400,
 so 6.5% of $200 leaves just $13 of tax available for the credit.

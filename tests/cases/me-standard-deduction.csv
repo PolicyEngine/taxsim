@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,dividends,pensions,gssi,stcg,ltcg,mortgage,proptax,psemp,nonprop,idtl,opt1,opt1v
+# Printed amounts use option 88. Default mode smooths schedule steps.
 # Issue 287, last comment. See doc/maine/me-rates.md for the calculations.
 # IDs 5-6. $40,400 taxable in 2024 gives $2,479.63 before credits.
 # IDs 188 and 229. A dependent excludes $100 of dividends in 1981
@@ -237,7 +238,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,dividends,pensions,g
 220,2014,20,1,40,0,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
 221,2014,20,6,66,0,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
 222,2004,20,2,66,40,0,0,55000,0,0,0,0,0,0,0,0,0,0,2,0,0
-# Schedule C income and $50 of unearned income taxable in Maine.
+# Schedule C income and $50 of taxable fellowship income.
 # Subtract the SE tax deduction from earnings starting in 1990.
 223,1989,20,8,65,0,0,0,0,20000,0,0,0,0,0,0,0,2000,50,2,0,0
 224,1990,20,8,65,0,0,0,0,20000,0,0,0,0,0,0,0,2000,50,2,0,0

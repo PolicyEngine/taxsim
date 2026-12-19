@@ -1,19 +1,16 @@
 taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,stcg,gssi,mortgage,proptax,idtl
 # 1992 Schedule SE, seed 287 ID 7967. A cent of wages reduces
-# the SE deduction by 0.062 cents. Taxable $59,399.93455125.
-# Maine rate 9.89% x 1.062 = 10.50%.
+# the SE deduction by 0.062 cents. Maine rate 9.89% x 1.062 = 10.50%.
 1,1992,20,8,64,0,0,53769,9465,0,0,0,201,2
 # 2002 seed 287 ID 12856. Taxable Social Security comes back out.
-# The head schedule gives $161.145 on $7,081, displayed as $161.15.
+# The head schedule gives $161.145 on $7,081, $161.15 with 88, $161.14 here.
 2,2002,20,3,66,1,17,42458,0,2546,29203,29651,2572,2
 # 2006. $18,249.9983635 is below $18,250. Main / head / law tax
-# $937 / $936.50 / $936.50. One cent crosses the printed $937 base.
-# Same 7% bracket and 999% marginal as me-pension-controls ID 4.
+# $937 / $936.25 / $936.50. The next cent spans two bands at 8.25%.
+# With 88, me-pension-controls ID 4 crosses the printed base at 999%.
 3,2006,20,6,40,0,0,24465.07,1006,0,0,0,0,2
 # 2015 Schedule SE. With $923.50 of SE earnings, the first wage
 # increment reaches the $118,500 cap. The next displaces a cent
 # of SE earnings. State rates are 7.95% then 8.44%.
 4,2015,20,1,40,0,0,117576.49,1000,0,0,0,0,2
 5,2015,20,1,40,0,0,117576.50,1000,0,0,0,0,2
-# 2006 Schedule SE. One cent above ID 3, now in the $937 bracket at 8.50%.
-6,2006,20,6,40,0,0,24465.08,1006,0,0,0,0,2

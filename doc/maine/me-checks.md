@@ -262,19 +262,19 @@ The 2014 exemption on IDs 220 and 221 is $3,950 on both builds.
 | 217 | 2016 | v37 / siitax | 0 / -136 | 0 / -100 | 36 / -136 |
 | 218 | 2021 | v34 / siitax | 1100 / 400.20 | 2800 / 301.60 | 2800 / 301.60 |
 | 219 | 2021 | v34 / siitax | 14250 / 0 | 2800 / 301.60 | 2800 / 301.60 |
-| 223 | 1989 | v34 | 12550 | 2750 | 2750 |
-| 224 | 1990 | v34 | 12550 | 2658.70 | 2658.70 |
-| 225 | 2011 | v34 | 12550 | 3608.73 | 3608.73 |
-| 226 | 2012 | v34 | 12550 | 3608.73 | 3608.73 |
-| 227 | 2022 | v34 | 14250 | 4008.70 | 4008.70 |
-| 228 | 2024 | v34 | 16550 | 4258.70 | 4258.70 |
+| 223 | 1989 | v34 | 12550 | 2800 | 2800 |
+| 224 | 1990 | v34 | 12550 | 2708.70 | 2708.70 |
+| 225 | 2011 | v34 | 12550 | 3658.73 | 3658.73 |
+| 226 | 2012 | v34 | 12550 | 3658.73 | 3658.73 |
+| 227 | 2022 | v34 | 14250 | 4058.70 | 4058.70 |
+| 228 | 2024 | v34 | 16550 | 4308.70 | 4308.70 |
 
 - ID 214 has $11,000 after the pension subtraction. Tax on
   $10,300 is $268 + 7% × $2,050. ID 215 has $48,500 of Maine
   income. Subtract $5,450 and $2,850. Tax is $998 + 8.5% ×
   ($40,200 − $19,450).
-- IDs 223–228 test net self-employment income. The $50 of unearned
-  income stays taxable in Maine. Use $2,000 in 1989, then subtract the
+- IDs 223–228 test net self-employment income. Include $50 of taxable
+  fellowship income in earnings. Use $2,050 in 1989, then subtract the
   deductible portion of Schedule SE tax. For [1990](https://www.irs.gov/pub/irs-prior/f1040sse--1990.pdf),
   [2022](https://www.irs.gov/pub/irs-prior/f1040sse--2022.pdf)
   and [2024](https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf)

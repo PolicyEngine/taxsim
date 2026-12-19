@@ -286,6 +286,11 @@ c https://digitalcollections.library.oregon.gov/nodes/view/252888
       data stand02/                                                             
      &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
      &     2640.0d0/       
+c Form 40 single standard deduction, the dependent worksheet cap.
+      dimension depcap(2002:2021)
+      data depcap/
+     2 1640,1670,1720,1770,1840,1825,1865,1945,1950,1980,
+     2 2025,2080,2115,2145,2155,2175,2215,2270,2315,2350/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -374,12 +379,12 @@ c Standard Deduction
         stded=stand(mst)+((d(9)+d(10))*old(mst))                          
         if(d(7).lt.1.)stded=500.0d0                                          
       else if(law.ge.2002) then                                                 
-        stded=stand02(mst)*aifst(law)+((d(9)+d(10))*old(mst))             
-        if(law.le.2003.and.d(7).lt.1.) then                                  
-           stded=max(750.0d0,c(37)+250.0d0)                                
-        else if(law.ge.2004.and.d(7).lt.1.) then                             
-           stded=max(800.0d0,c(37)+250.0d0)                                
-        endif                                                                   
+        if(d(105).gt.0) then
+           stded=ordepstd(law,d,c,depcap(law))
+        else
+           stded=stand02(mst)*aifst(law)
+        endif
+        stded=stded+(d(9)+d(10))*old(mst)
       endif                                                                     
 c State Tax Declaration Phaseout                                                
       tx = 0.d0                                                                 
@@ -390,14 +395,25 @@ c State Tax Declaration Phaseout
       endif                                                                     
       if(law.ge.1991) then                                                      
         ag = max(0.0d0,c(2))                                               
-        xlin4=max(0.0d0,d(49)-.075*ag)                                       
+c Schedule OR-A lines 1-4 include premiums and prescriptions,
+c even when the federal return takes the standard deduction.
+        if(law.ge.2018) then
+           xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+        else
+           xlin4=c(230)
+        endif
         if(law.le.2017) then                                                    
           xlin8=tx+d(51)+d(54)                                            
         else                                                                    
           xlin8=min(10000.d0/sep,d(51)+d(54))                             
         endif                                                                   
         xlin11=d(53)                                                         
-        xlin12=d(56)+d(53)+d(57)                                       
+c Through 2017 c(30) already carries the allowed interest.
+c It is outside the section 68 base used to prorate Oregon
+c income tax (OAR 150-316-0557, 2017 Pub. OR-17, page 88).
+c From 2018 Schedule OR-A line 16 uses Form 4952 directly.
+        xlin12=d(56)+d(53)
+        if(law.ge.2018) xlin12=xlin12+c(236)
         xlin16=d(58)+d(59)+d(60)                                       
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
         xlin18=d(26)                                                         
@@ -435,7 +451,7 @@ c     Itemized Deductions for old  people
      &   min(d(47)+d(48)+d(49),.075d0*c(2)))                      
       endif                                                                     
 c      if(ided.eq.-2.and.law.eq.1999) xitded=0.                                 
-       if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0.
 c next line is for dctest                                                       
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
@@ -576,17 +592,24 @@ c For filing jointly, hoh, or qualifying widow with dependent child
       taxbc = statax                  
 
 c Credits
-      txp=d(7)                                                               
-      ecred = 0.                                                                
+c Credit 811 uses the single limits for a dependent taxpayer.
+      txp=max(1d0,d(7))
+c ORS 316.087 allows 15% of the federal elderly credit claimed.
+c From 1984 the care credit uses available federal tax first.
+      ecred = 0.
+c Schedule R requires age 65 for filers with wages alone.
+      if(law.le.1986.and.d(9).gt.0) then
+        taxleft=max(0.d0,c(52)-c(51))
+        if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
+        ecred=.15d0*min(taxleft,c(54))
+      endif
 
 c Child Care
       chcr = 0.                                                                 
       if(law.le.1978) then                                                      
-        ecred=.15*c(32)                                                    
         chcr=.4*c(53)                                                      
       else if(law.ge.1979.and.law.lt.1987) then                                 
         taxmax=max(0.0d0,c(1)-c(58))                                  
-        ecred=min(.15*taxmax,.15*c(32))                                    
         chcr=min(.4*taxmax,.4*c(53))                                       
       else if(law.ge.1987.and.law.le.2015) then                                 
 c child and dependent care credit expired as of January 1, 2016                 
@@ -626,7 +649,7 @@ c Retirement Credit
 
 c Exemption Credit                                                              
       gcred = 0.                                                                
-      ngcred = int(txp)                                                         
+      ngcred = int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
       if((law.ge.1983.and.law.le.2012).or.(law.ge.2013.and.                     
      & c(2).le.100000.1*ngcred)) gcred = xcred(law)*c(68)
@@ -763,6 +786,26 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       
+
+c ORS 316.695(8), Form OR-40 dependent standard deduction.
+c Limit the basic amount before adding amounts for age or blindness.
+      double precision function ordepstd(law,d,c,cap)
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      dimension depmin(2002:2025),addon(2002:2025)
+      data depmin/2*750,2*800,2*850,900,4*950,2*1000,
+     &            4*1050,3*1100,1150,1250,1300,1350/
+      data addon/4*250,7*300,9*350,2*400,2*450/
+c Earned income is pay for work and net self-employment less
+c deductible SE tax. Alimony and IRA adjustments affect AGI only.
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      seded=.5d0*c(175)
+      if(law.eq.2011.or.law.eq.2012) seded=c(214)
+      earned=d(11)+semp-seded
+      ordepstd=min(cap,max(depmin(law),earned+addon(law)))
+      return
+      end
+
       subroutine ortax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -945,19 +988,25 @@ c The subtraction is limited by the AGI phaseouts
 
 c Standard Deduction   
       m123=m123a(int(d(2)))                                                         
-      if(d(105).gt.0) then                             
-          stded=max(800.0d0,c(37)+250.0d0)                                
-      else
-          stded=stdeda(m123,law)+((d(9)+d(10))*old(mst))
-      endif                                                                   
+      stded=stdeda(m123,law)
+      if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+      stded=stded+(d(9)+d(10))*old(mst)
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
       ag = max(0.0d0,c(2))                                               
-      xl4=max(0.0d0,d(49)-.075*ag)                                       
-      xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
       xl11=d(53)                                                         
-      xl12=d(56)+d(53)+d(57)                                       
+c Schedule OR-A line 16, taxable portfolio investments.
+      xl12=d(56)+d(53)+c(236)
       xl16=d(58)+d(59)+d(60)                                       
       xl17=max(0.0d0,d(61)-.1*ag)                                        
       xl18=d(26)                                                         
@@ -965,22 +1014,23 @@ c State Tax Declaration Phaseout
       xl25=d(66)                                                         
       xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
       xitded = xtot                                                           
-      if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2) xitded=0.
       deduc=max(stded,xitded)                                                   
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
       if(d(2).eq.4) then 
         num=2
       else
-        num=d(7)
+        num=max(1d0,d(7))
       endif
-      taxy=taxinc/max(1,num)
+      taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
       statax=statx*num
       taxbc = statax                  
 
 c Credits
-      txp=d(7)                                                               
+c Credit 811 uses the single limits for a dependent taxpayer.
+      txp=max(1d0,d(7))
       ecred = 0.                                                                
 
 c Child Care
@@ -989,13 +1039,19 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-      if(pension.gt.0.and.agi.le.(22500.*txp)) then
+c OR-17, household income. Limit each net loss to $1,000.
+c Add back only losses still included after Form 461.
+      business=d(17)+d(211)+d(214)+d(212)+d(215)
+      excess=max(0d0,-1000d0-business)+max(0d0,-1000d0-c(8))
+      household=c(2)-c(79)+d(41)+max(0d0,-1000d0-c(6))
+     &         +max(0d0,excess-c(226))
+      if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
          if(d(206).lt.62) pens=0
          retinc=maX(0.d0,pent+pens)             !xline3
          base=max(0d0,7500.d0*txp-d(91))        !xline6
-         h=max(0d0,agi+d(41)-(15000.d0*txp))    !xline9                     
+         h=max(0d0,household-15000d0*txp)        !xline9
          rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
       endif
 
@@ -1003,7 +1059,7 @@ c Retirement Credit
       altcr=min(d(38),1000.0d0)                                              
 
 c Exemption Credit                                                              
-      ngcred = int(txp)                                                         
+      ngcred = int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
       if(c(2).le.100000*ngcred) then 
          gcred = xcred(law)*c(68)

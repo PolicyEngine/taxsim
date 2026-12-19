@@ -146,13 +146,15 @@ c North Carolina D-400 Schedule A allows a separate election.
          items=lawst.ge.2018
       end select
 
-      if(.not.items.and.d(105).gt.0d0.and.lawyr.ge.2021.and.
-     &   citm(227).lt.0d0.and.in(lawst,2021,2025).and.
-     &   any(int(abs(d(6))).eq.(/1,33,38/))) then
-         ds=d
-         ds(4)=0
-         call tcalc2(ds,lawyr,paid)
-         return
+      if(i51.eq.0.and..not.items.and.d(105).gt.0d0.and.
+     &   lawyr.ge.2021) then
+         if(citm(227).lt.0d0.and.in(lawst,2021,2025).and.
+     &      any(int(abs(d(6))).eq.(/1,33,38/))) then
+            ds=d
+            ds(4)=0
+            call tcalc2(ds,lawyr,paid)
+            return
+         endif
       endif
 
       if(items) ds=d

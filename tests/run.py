@@ -786,6 +786,9 @@ def check_state_year(exe):
     header = "taxsimid,year,state,mstat,page,pwages,idtl,statefip,opt1,opt1v\n"
     michigan = "1,2021,23,1,40,0,2,0,0,0\n"
     for request in (
+        # Option 79 shifts Maine to 1989. Federal year 1976 still
+        # precludes any state calculation (error 16).
+        "2,1976,20,1,66,13000,2,0,79,13",
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",

@@ -24,7 +24,7 @@ c Tax Recapture
      &          rateh(2011:last),rates(2011:last)                               
       dimension ma(7),br11(4,3),br15(4,2,3)
       dimension xmps(1991:last),                                                
-     & phses(1997:2025),phseh(1997:2025),phsej(1997:2025),prop2(2,8)            
+     & phses(1997:2025),phseh(1997:2025),phsej(1997:2025)
      &,prop(1996:2025),ssblim(1985:last,2)                                      
      &,penlim(2019:2025,2),pded(2019:2025)                                      
       dimension ptc91s(2,6),ptc91h(2,6)                                 
@@ -51,7 +51,7 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
      3 1.1202003d0, -48.306848d0,  1.1608229d0, -83.889885d0, 
      4 1.2011865d0, -114.86385d0,  1.2400204d0, -66.057765d0/
       dimension d(255),c(255)                                           
-      double precision inctax                                                   
+      double precision inctax,mill                                              
       integer sep                                                               
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -64,9 +64,6 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
       data penlim/                                                              
      1  7* 75000.d0,                                                            
      2  7*100000.d0/                                                            
-      data prop2 /                                                              
-     &    0.0d0, .00d0, 0.0d0, .15d0, 0.0d0,.30d0,  0.0d0, .45d0,               
-     &    0.0d0, .60d0, 0.0d0, .75d0, 0.0d0,.90d0,   1.e20,1.00d0/              
                                                                                 
       data phses /3*52500.d0,53500.d0,3*54500.d0,3*55000.d0, 55500.d0,          
      &         5*56500.d0,60500.d0,  62500.d0,  47500.d0,10*49500.0d0/          
@@ -299,6 +296,26 @@ c social security benefit adjustment worksheet
         endif                                                                   
       endif      
 
+c Strip TAXSIM's synthetic $0.001 dividend marker before threshold tests.
+      mill=0d0
+      ifedyr=int(d(101))
+      if(law.ge.1989.and..not.ispuf.and.int(extnd(49)).ne.12.and.
+     &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002) then
+         flate=1d0
+         iyear=ifedyr+int(extnd(79))
+         if(iyear.gt.law) then
+            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+            flate=xndxa(iyear)/xndxa(law)
+         endif
+         mill=min(.001d0/flate,max(0d0,c(4)))
+      endif
+      agim=agi-mill
+      if(int(extnd(88)).gt.0) then
+         recagi=anint(100d0*agim)/100d0
+      else
+         recagi=agim
+      endif
+
 c Exemptions
       if(law.le.1990) then
           exemp=(d(7)+d(9)+d(10))*100.
@@ -316,18 +333,17 @@ c Exemptions
       endif
       if(law.ge.2021) then
 c Table A includes the upper end of each exemption band.
-c The extra $.001 of dividends must not lower the exemption.
          if(mst.eq.1) then
-            steps = rup(agi-.002d0-30.d3,1000.d0)
+            steps = rup(recagi-30.d3,1000.d0)
             exemp = max(0.d0,15.d3-steps)
-         else if(mst.eq.2) then
-            steps = rup(agi-.002d0-48.d3,1000.d0)
+         else if(mst.eq.2.or.mst.eq.5) then
+            steps = rup(recagi-48.d3,1000.d0)
             exemp = max(0.d0,24.d3-steps)
-         else if(sep.eq.2.and.d(8).gt.0) then
-            steps = rup(agi-.002d0-24.d3,1000.d0)
+         else if(sep.eq.2) then
+            steps = rup(recagi-24.d3,1000.d0)
             exemp = max(0.d0,12.d3-steps)
          else
-            steps = rup(agi-.002d0-38.d3,1000.d0)
+            steps = rup(recagi-38.d3,1000.d0)
             exemp = max(0.d0,19.d3-steps)
          endif
       endif
@@ -557,14 +573,14 @@ c              stax2=filing(mstat,200.,400.,320.,200.)
 c              stax = min(stax2,.004*max(0.0d0,agi-stax1))          
               if(mst.eq.1) then
         stax = min(200.0d0,20*max(0.0d0,agi - 51250.d0)/5000.d0)
-        if(law.eq.2021) then
-           steps = rup(taxinc-56500.1d0,5000.d0)/5000.d0
+        if(law.ge.2021) then
+           steps = rup(recagi-56500.d0,5000.d0)/5000.d0
            stax = min(200.d0, 20.d0 * steps)
         endif
               else
         stax = min(200.0d0,.03*1000*max(0.0d0,agi - 56200.d0)/2500.d0)
-        if(sep.eq.2.and.d(8).gt.0.and.law.ge.2021) then
-           steps=rup(agi-staxpo(1,mst),staxpo(2,mst))
+        if(sep.eq.2.and.law.ge.2021) then
+           steps=rup(recagi-staxpo(1,mst),staxpo(2,mst))
            stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
         endif
               endif
@@ -583,13 +599,12 @@ c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax
                 call look(tab15h,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)      
               endif              
 c 2011 3% tax rate phase out add-back - stax                                    
-        stax = min(320.d0,.03*1600*max(0.0d0,agi - 78500.d0)/4000.d0)
-        if(law.eq.2021) then
-           steps = rup(agi-78500.d0,4000.d0)/4000.d0
-           stax = min(320.d0, 32.d0 * steps)
-        endif
         stax=(staxpo(3,mst)/10d0)*(agi-staxpo(1,mst))/staxpo(2,mst)
         stax=twn(stax,0d0,staxpo(3,mst))
+        if(law.ge.2021) then
+           steps = rup(recagi-78500.d0,4000.d0)/4000.d0
+           stax = min(320.d0, 32.d0 * steps)
+        endif
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
         rtax = min(rateh(law)*max(0.d0,agi-ragih(law)),rmaxh(law))
             endif              
@@ -602,7 +617,7 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
 c 2011 3% tax rate phase out add-back - stax                                    
               stax = min(400.0d0,.03*2000*max(0.0d0,agi - 100500)/5000)         
               if(law.ge.2021) then
-                 steps=rup(agi-100500.d0,5000.d0)
+                 steps=rup(recagi-100500.d0,5000.d0)
                  stax=min(400.d0,40*steps/5000.d0)
               endif
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
@@ -614,11 +629,11 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
       m=ma(int(d(2)))
       brtax=0d0
       if(in(law,2011,2014)) then 
-         steps=max(0d0,ceil((agi-br11(1,m))/br11(3,m)))
+         steps=max(0d0,ceil((recagi-br11(1,m))/br11(3,m)))
          brtax=min(br11(4,m),steps*br11(2,m))
       elseif(law.ge.2015) then 
          do i=1,2
-            steps=max(0d0,ceil((agi-br15(1,i,m))/br15(3,i,m)))
+            steps=max(0d0,ceil((recagi-br15(1,i,m))/br15(3,i,m)))
             brtax=brtax+min(br15(4,i,m),steps*br15(2,i,m))
          enddo
       endif
@@ -634,12 +649,12 @@ c credp - fraction rate---
             credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
          endif                 
       elseif(in(law,1995,1999)) then
-         if(mst.eq.1) then
+         if(mst.eq.1.or.sep.eq.2) then
             ptc(1,:) = ptcs(:)                                  
          else if(mst.eq.4.or.mst.eq.7) then                                    
             ptc(1,:) = ptch(:)                                                  
          else                                                                  
-            ptc(1,:) = ptcj(:)/sep                                              
+            ptc(1,:) = ptcj(:)                                                  
          endif     
          credp=tablki(ptc,29,agi-.002d0,d)
       elseif(law.ge.2000) then 
@@ -650,8 +665,11 @@ c credp - fraction rate---
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
             credp=tablki(ptc,29,agi-.002,d)
+         elseif(sep.eq.2) then
+            ptc(1,:)=ptcs(:)
+            credp=tablki(ptc,29,agi-.002,d)
          else 
-            ptc(1,:)=ptcj(:)/sep
+            ptc(1,:)=ptcj(:)
             credp=tablki(ptc,29,agi-.002,d)
          endif
       endif
@@ -731,11 +749,12 @@ c Credit for property taxes paid is subject to limitations since 1997
          else                                                                    
             phse = phsej(law)/sep                                                
          endif                                                                   
-         agix = max(0.0d0,agi)                                                   
-         do i = 1,7                                                         
-            prop2(1,i) = phse + (i-1)*10000                                         
-         enddo
-         pct = tablki(prop2,8,agix,d)                            
+c CGS 12-704c(c): separate returns have half the joint threshold and
+c half the joint $10,000 phase-out band width; upper ends are inclusive.
+         agix = max(0.0d0,recagi)                                                
+         width = 10000.d0/sep
+         steps = ceil(max(0.d0,agix-phse)/width)
+         pct = min(1.d0,.15d0*steps)
 c Property Tax Credit Limitation  
          pcred = pcred - pct*pcred                    
       endif                                                                    

@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v
-# See tests/pending/ct/README.md for the form lines and amounts.
+# Promoted from tests/pending/ct: 2022-2023 CT-1040 MFS Schedule 3 phase-out controls (#524).
 1,2022,7,6,0,79999,3000,0,2,30,1
 2,2022,7,6,40,79999,3000,0,2,30,1
 3,2022,7,6,0,80000,100,0,2,30,1

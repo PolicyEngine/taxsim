@@ -845,7 +845,11 @@ c       if(law.le.1983)xitded=xitded+c(76)
           xitded=max(0.d0,xitded-d(50)-d(51)-d(52)-d(55))           
         endif                                                                   
       else if(law.ge.1986) then                                                 
-        health=c(20)                                                       
+        health=c(20)
+c Schedule I, Part II: Wisconsin retained the 10% floor
+c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
+        if(law.eq.2019.or.law.eq.2020) health =
+     &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst                                               
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      

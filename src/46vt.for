@@ -422,13 +422,27 @@ c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
              if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
              div=d(12)-mill
-             busp=d(17)-d(216)+d(211)+d(212)
-             buss=d(216)+d(214)+d(215)
+c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
+c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
+c and K-1/S-corp/farm gains (line m) floored separately at zero.
+             d17=d(17)+d(211)+d(212)+d(214)+d(215)
+             if(extnd(86).gt.0d0) then
+                sche=max(0.0d0,c(8))
+             else
+                prop79=d(79)
+                if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
+                sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
+     &               max(0.0d0,prop79)+max(0.0d0,d(213))
+             endif
+             if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
+                vtfica=c(190)
+             else
+                vtfica=max(0.0d0,socsec(d,c,law))
+             endif
              vthy=d(41)+d(23)+d(11)+div+d(14)+d(82)+
-     &            max(0.0d0,busp)+max(0.0d0,buss)+
-     &            max(0.0d0,c(6))+d(20)+d(72)+d(91)+
-     &            max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-
-     &            socsec(d,c,law)
+     &            max(0.0d0,d17)+max(0.0d0,c(6))+d(20)+d(72)+d(91)+
+     &            sche+max(0.0d0,d(19))+max(0.0d0,d(24))+
+     &            max(0.0d0,d(21))+d(22)-vtfica
              vthy=max(0.0d0,vthy)
 c 32 V.S.A. 6061(5)(E): asset adjustment for interest and dividends
 c over $10,000 applies only when no claimant/spouse is age 65+.

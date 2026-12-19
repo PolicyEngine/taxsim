@@ -1,5 +1,5 @@
       subroutine intax77(d,c,statax,law)                                  
-c guessed at 2024 eicrate, Need to fix eitc 2011+
+c guessed at 2024 eicrate
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -16,30 +16,34 @@ c guessed at 2024 eicrate, Need to fix eitc 2011+
       dimension ptab(2,9),rate(1977:last),eicrate(2021:last)                                       
       dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
       dimension rtbase(2011:2022,0:2), rtless(2011:2022,0:2)                    
-c EITC parameters 2011-2020                                                         
-      data crmax/                                                               
+c Indiana's own schedule, 2011-21, continuous. 2021 is 9 percent
+c of the pre-expansion federal schedule. Keep its rates and
+c maxima before applying 9% (Rev. Proc. 2020-45 sec. 3.07).
+      double precision cutoff(0:2)
+      data cutoff/15900d0,42100d0,47900d0/
+      data crmax/
      &  42.0d0,  43.0d0,44.0d0,2*45.0d0,2*46.0d0,47.d0,2*48.d0,
-     &  49.d0,las*56.d0,         
-     1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,         
-     1   317.0d0, 323.0d0,311.d0,las*313.d0,                                               
-     2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,         
-     2   525.0d0, 533.0d0,538.d0,las*616.d0/                                               
-      data ymax/                                                                
-     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,              
-     &  8650.0d0, 8900.0d0, 8950.d0,las*9250.d0,                                            
-     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,             
-     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,                                  
-     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,             
-     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/                                  
+     &  543.d0,las*56.d0,
+     1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,
+     1   317.0d0, 323.0d0,3618.d0,las*313.d0,
+     2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,
+     2   525.0d0, 533.0d0,5980.d0,las*616.d0/
+      data ymax/
+     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,
+     &  8650.0d0, 8900.0d0, 8880.d0,las*9250.d0,
+     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,
+     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,
+     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,
+     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/
 
       data rtbase/
-     & 12*.006885d0,
-     1 12*.030600d0,
-     2 12*.036000d0/
+     & 10*.006885d0,.0765d0,.006885d0,
+     1 10*.030600d0,.34d0,.030600d0,
+     2 10*.036000d0,.40d0,.036000d0/
       data rtless/
-     & 12*.006885d0,
-     1 12*.014382d0,
-     2 12*.018954d0/
+     & 10*.006885d0,.0765d0,.006885d0,
+     1 10*.014382d0,.1598d0,.014382d0,
+     2 10*.018954d0,.2106d0,.018954d0/
 
       data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,                   
      & 25.0d0,1.e20,0.0d0/                                                      
@@ -178,7 +182,7 @@ c 60    continue
                                                                
 c Since 1999, Earned Income Credit: Schedule IN-EIC.                            
       earncr = 0.
-      earny=c(37)                         
+      earny=c(37)
       if(law.ge.1999.and.law.le.2002                                            
      &   . and.d(8).gt.0.and.(c(37).ge..8*c(65)                    
      &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
@@ -194,56 +198,32 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
          d(8) = d8
          call nlaw(d,law)
          earncr =  .09*c(59)                                               
-c Earned income credit change 2011 (Is this right???)                                             
-      elseif(in(law,2011,2020)) then
-c        IN EITC decoupled beginning in 2011
-         earncr = 0.d0
-         ieic = int(min(2.0d0,d(8)))
-         elig = 1.d0
-         if(c(59).le.0.d0) elig = 0.d0
-         if(law.eq.2021) then
-            disqy =  d(179)
-         if(mrh.eq.1) disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &    max(0.0d0,d(79))+max(0.0d0,d(19))
-            if(disqy.gt.3650.d0) elig = 0.d0
-         endif
-         if(ieic.eq.0) then
-c           childless adults younger than 25 or older than 64 are ineligible
-c           n205 -- the age of the older taxpayer
-c           n206 -- the age of the younger taxpayer
-            n205 = int(d(205))
-            n206 = int(d(206))
-            if(mst.eq.2) then
-               if((n206.lt.25.and.n205.lt.25).or.
-     &            (n206.gt.64.and.n205.gt.64)) elig = 0.d0
-            else
-               if(n205.lt.25.or.n205.gt.64) elig = 0.d0
-            endif
-         endif
+      elseif(in(law,2011,2021)) then
+c Schedule IN-EIC uses federal qualifying children. Indiana's
+c separate table stops at two (IC 6-3.1-21-6).
+         ieic=min(2,numlt(19,d))
+         elig=1d0
+         if(c(59).le.0d0) elig=0d0
+         if(ieic.eq.0.and..not.in(int(d(205)),25,64).and.
+     &      (mst.ne.2.or..not.in(int(d(206)),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
-         earny = c(37)
-         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
-         earncr = elig * min(rtbs*earny,crm)
-         eicpo=0.d0
-         if (modagi.gt.ym.or.earny.gt.ym) then
-            eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
-            earncr = min(earncr, max(0.0d0,crm-eicpo))
+         modagi=eicagin(d,c)
+c 2021 IT-40 checklist and Worksheets A/B. The investment
+c ceiling is inclusive. Earnings and modified AGI must each
+c be strictly below the applicable limit, before rounding.
+         if(law.eq.2021) then
+            call eicinvest(d,c,disqy,tol)
+            if(disqy-3650d0.gt.tol) elig=0d0
+            call dolsum(d,c,law,etol,atol)
+            if(cutoff(ieic)-earny.le.etol.or.
+     &         cutoff(ieic)-(modagi-eicdiv()).le.atol) elig=0d0
          endif
-      elseif(law.eq.2021) then 
-         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
-         if(d(8)-d(209).ge.2) then
-            eicagimax=47900
-         elseif(d(8)-d(209).ge.1) then
-            eicagimax=42100
-         else
-            eicagimax=15900
-         endif
-         if(modagi.lt.eicagimax) earncr=.09*c(59)
+         eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
+         earncr=elig*max(0d0,min(rtbs*earny,crm-eicpo))
+         if(law.eq.2021) earncr=.09d0*earncr
       elseif(law.gt.2021) then 
          if(c(179).le.3800) then 
             d7=d(7)
@@ -378,3 +358,25 @@ c Rebate
       endif
       return                                                                    
       end                                                                       
+      double precision function eicagin(d,c)
+c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
+c 2011-21. Capital losses count in full (line 3) and business losses
+c at 75% (line 12). Schedule C stands alone (line 5). Rental real
+c estate, partnerships and S corporations combine first (lines
+c 7-10), so otherprop and scorp, both in c(8), offset each other.
+c TAXSIM has no input for the trust, royalty and personal property
+c losses that count in full (lines 13-16).
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),dd(255)
+c Option 49 drops one input from the federal return and restores it
+c after, so c() excludes it but d() has it back (see eicmagi).
+      dd = d
+      i49 = int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
+      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      bloss=max(0d0,-semp)+max(0d0,-c(8))
+      caploss=max(0d0,-c(6))
+      eicagin=max(0d0,c(2)+caploss+.75d0*bloss)
+      end

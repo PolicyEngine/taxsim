@@ -50,6 +50,7 @@ cttax77	07ct77.for
 detax	08de.for
 detax24	08de.for
 detax77	08de77.for
+dcchildless	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -74,6 +75,7 @@ idmustfile	13id.for
 iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
+eicagin	15in.for
 intax	15in.for
 intax23	15in.for
 intax77	15in.for
@@ -103,6 +105,7 @@ mdtax77	21md.for
 matax	22ma.for
 matax22	22ma.for
 matax77	22ma.for
+nmadep	22ma.for
 miretsub	23mi.for
 mitax	23mi.for
 mitax21	23mi.for
@@ -281,12 +284,16 @@ blocexe	misc.for
 chmax	misc.for
 crmarr124	misc.for
 crmax	misc.for
+dolsum	misc.for
 dummy	misc.for
 dy	misc.for
 ealim	misc.for
 eblf	misc.for
 eiccr	misc.for
+eicdiv	misc.for
+eicinvest	misc.for
 eicmagi	misc.for
+eicprop	misc.for
 eicunder25	misc.for
 exem	misc.for
 old461	misc.for

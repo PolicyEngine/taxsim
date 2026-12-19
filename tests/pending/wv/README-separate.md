@@ -2,7 +2,7 @@
 
 ## Stepped Family Tax Credit
 
-ISSUE: to be filed (wv-ftc-inclusive-endpoints)
+ISSUE: #516
 
 `wv-separate-ftc` covers the affected upper limits in each year's
 [FTC-1 Table 2](README.md#family-tax-credit). Subtract one $2,000
@@ -25,7 +25,7 @@ schedules tax the first $5,000 at 3%.
 
 ## Social Security subtraction
 
-ISSUE: to be filed (wv-social-security-agi-cutoff)
+ISSUE: #517
 
 For `wv-separate-ss` assume the spouses lived together.
 [2023 IRS Publication 915, Worksheet 1](https://www.irs.gov/pub/irs-prior/p915--2023.pdf#page=8)

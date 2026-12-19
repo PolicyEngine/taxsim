@@ -22,6 +22,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       equivalence(st,hy)
       dimension st(25),num24st(25)   
       
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -245,13 +246,26 @@ c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
       ptc=taxbc*ptcb(ii)
  
 c Property Tax Credit
-      proptax=min(300d0,d(51))
-      m=mst5a(int(d(2)))
+c CT-1040 Schedule 3, CGS 12-704c(c). Separate returns have
+c half the joint threshold and half the joint band width.
+      proptax=min(300d0,d51)
+      m=mst5
       proppos=propa(m,law)
-      exc=max(0d0,agi-proppos)
-      steps=ceiling(exc/10000d0)
-      pctpt=twn(steps*.15d0,0d0,1d0)
-      pcred=(1d0-pctpt)*proptax
+      width=10000d0
+      if(mst.eq.6) then
+         proppos=propa(2,law)/2
+         width=5000d0
+      endif
+      exc=max(0d0,ptcagi-proppos)
+      steps=ceil(exc/width)
+      pctpt=min(100d0,15*steps)
+c Lines 65-68 subtract the rounded reduction from the capped tax.
+      if(int(extnd(88)).eq.1) then
+         proptax=anint(proptax)
+         pcred=proptax-anint(proptax*pctpt/100)
+      else
+         pcred=proptax-proptax*pctpt/100
+      endif
 
 c Earned Income Credit
       earncr=.4d0*c(59)

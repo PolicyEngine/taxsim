@@ -11,6 +11,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -512,10 +513,11 @@ c           file jointly on same return
 
 c Credits                                                                       
 c Elderly Homeowner/Renter Credit                                               
+c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(law.eq.1981) then                                                      
-          ptax=max(d(51),.15*d(160))                                      
+          ptax=max(d51,.15*d(160))
       else                                                                      
-          ptax=d(51)+.15*d(160)                                           
+          ptax=d51+.15*d(160)
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
@@ -556,8 +558,9 @@ c total non refundable credits
 c Total tax after credits                        
       statax=max(0.0d0,statax-credit)
 c 2007 Homeowner Income Tax credit for Property Taxes (refundable)              
+c 2007 special session HB 9 requires tax on a primary residence.
       howcrd = 0.                                                               
-      if(law.eq.2007.and.d(51).gt.0) howcrd = 140.                           
+      if(law.eq.2007.and.d51.gt.0) howcrd = 140.
 c 2019+ Montana EITC 3% of the federal EIC (refundable)                         
       earncr = 0.d0                                                             
       if(law.ge.2019) earncr = eicr(law)*c(59)                             

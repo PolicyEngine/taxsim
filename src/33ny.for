@@ -281,7 +281,7 @@ c 2025 propterty tax credit - Table 1, table A, table B
      & 1d20,1d20/   
 
 
-      logical oldt,olds,in
+      logical oldt,olds,in,usetab
       double precision nytable
       dimension ptaba(2,8)
       data ptaba/
@@ -367,13 +367,24 @@ c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
       mtab=m
       if(m.eq.4) mtab=1
-      ragi=anint(agi)
-      rtaxi=anint(taxinc)
-      if(int(extnd(88)).eq.1.and.ragi.le.107650d0.and.
-     &   rtaxi.lt.65000d0) then
-c IT-201-I requires whole-dollar amounts and puts qualifying surviving
-c spouses (mstat=5, converted to HOH by taxsim.for when depx>0) in the
-c married-filing-jointly column of the NY State Tax Table.
+      usetab=.false.
+      if(int(extnd(88)).eq.1) then
+c IT-201-I requires whole-dollar amounts on lines 19, 27, 29, 33, 34,
+c 36 and 38 and puts qualifying surviving spouses (mstat=5, converted
+c to HOH by taxsim.for when depx>0) in the joint column.
+         rc2=anint(anint(100d0*c(2))/100d0)
+         if(penex.gt.0d0) then
+            rpen=anint(anint(100d0*(penex-c(79)))/100d0)
+     &           +anint(anint(100d0*c(79))/100d0)
+         else
+            rpen=0d0
+         endif
+         ragi=rc2-rpen
+         rded=anint(anint(100d0*deduc)/100d0)
+         rtaxi=max(0d0,ragi-rded-anint(exemp))
+         usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
+      endif
+      if(usetab) then
          mtbl=mtab
          if(int(x(4)).eq.5) mtbl=2
          taxbc=nytable(law,mtbl,rtaxi)

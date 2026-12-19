@@ -145,13 +145,20 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
 c Sum of magnitudes entering AGI, before pension exclusions.
 c Keep offsetting earnings separate, but count only allowed losses
 c and computed adjustments. Option 49 runs after payroll.
-      double precision function nyagiscale(d,c,law,divoff)
+      subroutine nyagibasis(d,c,law,divoff,agi,recomp,
+     &                       fagi,nyagi,fscale)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       dimension d(255),c(255)
+      double precision nyagi
       i49=int(extnd(49))
+c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
+c all refer to IT-201 line 19a, before NY pension exclusions.
+      fagi=c(2)-divoff
+      if(law.eq.2020) fagi=recomp-divoff
+      nyagi=agi-divoff
 c Option 49 on 85 or 86 does not clear combined wages d(11).
 c Count the two shares of a joint marginal increment separately.
       wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
@@ -171,19 +178,31 @@ c Schedule E. Use the rental loss after its own passive loss limit.
      &     +abs(d(77))+abs(d(78))+prop+abs(d(213))
       if(extnd(86).gt.0d0.and.d(101).ge.1987) sched=abs(d(142))
       business=business+sched
-c The original Form 461 also limits wages and unemployment.
+c Form 461. In law24 the gross loss and its disallowed part
+c are added on opposite sides of other income. A large loss can
+c erase a real fraction of a cent from c(2). Only in this case
+c regroup those terms before testing IT-196 rounding points.
       if(c(226).gt.0d0) then
-         allowed=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)+c(226)
+         allowed=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
+         payui=d(11)+c(78)
+c Through 2021 NY uses the original limit including pay and UI.
          if(law.le.2021) then
             allowed=allowed+d(11)+d(82)
+            payui=0d0
             wages=0d0
             ui=0d0
          endif
+         allowed=allowed+c(226)
          business=abs(allowed)
+         fagi=payui+allowed+(c(4)-divoff)+c(6)+d(14)
+     &        +d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+d(72)
+     &        +d(224)-c(17)+c(79)
+         nyagi=fagi+(agi-recomp)
+         if(law.eq.2021) nyagi=nyagi+(recomp-c(2))
       endif
       gains=abs(d(68))+abs(d(70))+abs(d(18))
       if(c(5).lt.c(6)) gains=abs(c(6))
-      nyagiscale=wages+ui+business+gains+abs(c(4)-divoff)
+      fscale=wages+ui+business+gains+abs(c(4)-divoff)
      &    +abs(d(14))+abs(d(19))+abs(d(20))+abs(d(21))
      &    +abs(d(22))+abs(d(23))+abs(d(24))+abs(d(72))
      &    +abs(d(224))+abs(c(17))+abs(c(79))
@@ -212,7 +231,7 @@ c deduction. Use potential deductions c(30), not claimed c(24).
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255)
       dimension d(255),c(255),threshold(4,2018:2025)
-      double precision nyagi,medical,nyagiscale,nyratio,nytol
+      double precision nyagi,medical,nyratio,nytol
 c IT-196-I Table 1 in each year, single, joint, head, separate.
       data threshold/
      8 266700,320000,293350,160000,  273150,327750,300450,163850,
@@ -230,12 +249,8 @@ c components when combined wages have already reached AGI.
      &   .and.i49.ne.101) d(i49)=0d0
       divoff=.001d0
       if(i49.eq.12) divoff=0d0
-c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
-c all refer to IT-201 line 19a, before NY pension exclusions.
-      fagi=c(2)-divoff
-      if(law.eq.2020) fagi=recomp-divoff
-      nyagi=agi-divoff
-      fscale=nyagiscale(d,c,law,divoff)
+      call nyagibasis(d,c,law,divoff,agi,recomp,
+     &                fagi,nyagi,fscale)
       if(law.eq.2020) fscale=fscale+
      &    abs(recomp-c(2)-(d(82)-c(78)))
       agiscale=fscale+abs(recomp-agi)

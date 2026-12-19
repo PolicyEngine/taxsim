@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# NC 2025 Schedule A, SL 2026-31 sec. 12 and federal line 5e.
+# 9. With 2012 federal law, $18,000 of NC deductions gives $3,485.
+# 10. Masking federal property tax leaves $20,000 in NC. Tax $3,400.
+# 11. Separate at $280,000. Halve the $31,000 limit. Tax $11,241.25.
+9,2012,34,1,40,100000,10000,8000,2,79,13,51,3
+10,2025,34,1,40,100000,10000,10000,2,49,51,51,3
+11,2025,34,6,40,280000,25000,0,2,0,0,51,3

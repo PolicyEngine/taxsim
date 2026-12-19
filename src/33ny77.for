@@ -1358,6 +1358,8 @@ c 1979 property tax deduction cannot also claim IT-214.
       hy=max(0d0,c(2)+d(91)-c(79)+d(41))
       pcred=propcr
       if(law.eq.1979.and.reald.gt.0d0) pcred=0d0
+c 2021 IT-214. Claimable dependents remain ineligible.
+      if(law.eq.2021.and.d(105).gt.0) pcred=0d0
 
       if(hhsep86) then
 c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend

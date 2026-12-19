@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,psemp,proptax,idtl,mtr,opt1,opt1v
+# NC Schedule A and the 2025 federal line 5e worksheet.
+# 11. After Schedule SE, both AGIs stay below $570,000. Rate 4.25%.
+# 12. A $0.001 step stays below $575,000 after SE. Rate 4.25%.
+# 13. Wages reach exactly $575,000, retaining $17,500. Rate 4.25%.
+11,2025,34,1,40,569482.02,525,19000,2,85,52,.01
+12,2025,34,1,40,574490.77,516.14,17500,2,85,52,.001
+13,2025,34,1,40,574999.99,0,17500,2,85,52,.01

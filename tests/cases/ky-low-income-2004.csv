@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,pensions,psemp,idtl
+# 2004 Form 740 line 19 uses combined Kentucky AGI after Schedule M.
+# 1. UI halves without sui. AGI $10,000. The 50% credit leaves $35.80.
+# 2. Excluding the pension leaves the same AGI and $102 tax.
+# 3. At exactly $20,000 the 15% credit leaves $681.53.
+# 4. One cent above $10,000 the 25% credit leaves $53.70.
+# 5. The components sum to $10,000 after the exclusion. Tax $35.81.
+# 6. Schedule SE puts AGI $0.000125 below $25,000. Tax $1,038.16.
+# 7. The same distance above $25,000 leaves no credit. Tax $1,092.80.
+1,2004,18,2,40,65,3070,1250,5680,0,0,2
+2,2004,18,2,40,65,8750,1250,0,5680,0,2
+3,2004,18,2,40,65,18900,1100,0,4450,0,2
+4,2004,18,2,40,65,3070.01,1250,5680,0,0,2
+5,2004,18,2,40,65,3070.63,1250,5679.37,121.63,0,2
+6,2004,18,2,40,65,9345.04,1250,0,0,15500,2
+7,2004,18,2,40,65,980.87,1250,0,0,24500,2

@@ -278,6 +278,10 @@ c     if(d(4).eq.-2) deduc = 0.
            excess = deduc - zbr                                                 
            charni = 0.                                                          
         else                                                                    
+c D.C. can claim full allowable gifts on an independent
+c Schedule A even when federal nonitemizers get only a share.
+          if(int(abs(d(6))).eq.9.and.lawyr+int(extnd(79)).lt.1989)
+     &       deducp=deduc+char
 c A state itemizer can still deduct these gifts when the
 c 1982-86 federal return takes the nonitemizer allowance.
           ungift = char
@@ -304,6 +308,7 @@ c Don't itemize unless this is a benefit...
       if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr-charni.le.0) then           
          cded = 0                                                               
          deduc= 0                                                               
+         ungift = char
          char = charni                                                          
          excess=0.                                                              
       endif                                                                     

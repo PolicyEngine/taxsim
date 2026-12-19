@@ -6,7 +6,7 @@ compilation date 2026120313
       implicit double precision(a-h,o-z)
       parameter(nx=58)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
-      logical lastrec,isexe,agevars,depvars,iend
+      logical lastrec,isexe,agevars,depvars,iend,dchouse
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -30,6 +30,7 @@ c Preserve the actual trial increment separately from the sum.
       common/newshr/comnew(255)
       common/comold/d(255)
       common/dindiv/data(255)
+      common/data51/d51
       common/xcom/x(55)
       double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -180,6 +181,7 @@ c      data(206) = min(x(5),x(6))
       data(41)  = x(22)
       data(160) = x(23)
       data(51)  = x(24)
+      d51=data(51)
       data(66)  = x(25)
       data(58:60) = csvrow(56:58)
       data(64)  = x(26)
@@ -349,7 +351,10 @@ c Option 30 leaves only the base pass.
          do 8 i=1,255
             d(i) = comnew(i)
 8        continue
-         s(1) = dat159
+c Through 2013 D.C. reports Schedule H household gross income.
+         dchouse=istate.eq.9.and.lawyr+int(extnd(79)).le.2013
+     &           .and.data(2).ne.0
+         if(.not.dchouse) s(1) = dat159
          do 9 i=1,25
             t(i) = s(i)
 9        continue
@@ -393,7 +398,7 @@ c Only joint returns split the increase between two earners.
                write(*,'(6f11.3)') s
             endif
             tinew=comnew(29)
-            s(1) = data(159)
+            if(.not.dchouse) s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)

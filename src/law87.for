@@ -21,6 +21,8 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
+c Real property taxes paid before the itemized inputs are cleared.
+      common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -47,7 +49,8 @@ c
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(8),busraw,comadd2(16)
+     &schedmed,comadd(8),busraw,comadd3(2),propsd,autosd,baseage,
+     &comadd2(11)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -185,13 +188,18 @@ c  Marital status and sepret
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
+      propsd=0d0
+      autosd=0d0
       if(lawyr.le.lawend) then                                                  
         exema  = exem(lawyr)                                                    
         zbrmia = zbrmin(lawyr)                                                  
-        zbr= zbrack(nfile,lawyr)/sepret+bbrack(nfile,lawyr)*blind               
-c 2009 and 2010 additional Motor Vehicle Tax paid                               
-       if((lawyr.ge.2009.and.lawyr.le.2010).and.d(55).gt.0)                  
-     &  zbr = zbr + d(55)   
+        zbr = zbrack(nfile,lawyr)/sepret
+        agesd = bbrack(nfile,lawyr)*blind
+c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
+        if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
+     &    propsd=min(max(0d0,d51),max(1d0,d(7))*500d0)
+c Schedule L includes qualified new motor vehicle taxes.
+        if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
         if(lawyr.ge.1998) hplm = hopelm(lawyr)                                  
         if(lawyr.ge.1991.and.lawyr.le.2012) phasa  = phas(lawyr)                
         dstdea = dstded(lawyr)                                                  
@@ -201,8 +209,8 @@ c 2009 and 2010 additional Motor Vehicle Tax paid
       else                                                                      
         exema  = exem(lawend)*xndx/xndxa(lawend)                                
         zbrmia = zbrmin(lawend)*xndx/xndxa(lawend)                              
-        zbr=(zbrack(nfile,lawend)/sepret+bbrack(nfile,lawend)*blind)*           
-     &     xndx/(lawend) 
+        zbr = zbrack(nfile,lawend)/sepret*xndx/lawend
+        agesd = bbrack(nfile,lawend)*blind*xndx/lawend
         dstdea = dstded(lawend)*xndx/xndxa(lawend)                              
         hplm = hopelm(lawend)*xndx/xndxa(lawend)                                
         exds = exclds(lawend)*xndx/xndxa(lawend)                                
@@ -648,42 +656,38 @@ c MSF wants a limit for itemized deductions
       if(lawyr.le.lawend) then                                                  
        c141 = zbrack(1,lawyr)                                                   
        if(gjtrra.ne.0.0d0.and.(mstat.eq.2.or.sepret.eq.2)) then                 
-        if(lawyr.eq.2003) zbr= 7950.d0/sepret+bbrack(nfile,lawyr)*blind         
-        if(lawyr.eq.2004) zbr= 8100.d0/sepret+bbrack(nfile,lawyr)*blind         
+        if(lawyr.eq.2003) zbr=7950.d0/sepret
+        if(lawyr.eq.2004) zbr=8100.d0/sepret
        endif              
       else                                                                      
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
       endif   
-c   Zero bracket amount, includes calculations for dependent returns            
-      earnkd = d(11)+max(0.0d0,d17-d(124))
-      depinc=0d0
-      if(in(lawyr,1998,2005)) depinc=250d0
-      if(in(lawyr,2006,2012)) depinc=300d0
-      if(in(lawyr,2013,2021)) depinc=350d0
-      if(lawyr.ge.2022) depinc=400d0
-      depwork=d(105).gt.0.and.(lawyr.ge.2021.or.
-     &                         in(lawyr,2008,2009))
-      if(depwork) then
-c The separate wage and business ceiling excludes nonprop.
-c Net losses against earnings including taxable fellowships.
-         earnkd=min(earnkd,max(earned,d(11)+d17-seded))
-         zbr=min(zbrack(nfile,lawyr),max(zbrmia,earnkd+depinc))
+c IRC 63(c)(5) limits only the basic standard deduction.
+c Earned income includes wages and net self-employment income,
+c minus deductible SE tax from 1990 (Form 1040 dependent worksheet).
+      depwork=.false.
+      if(d(105).gt.0.) then
+         depadd=0d0
+         if(in(lawyr,1998,2005)) depadd=250d0
+         if(in(lawyr,2006,2012)) depadd=300d0
+         if(in(lawyr,2013,2021)) depadd=350d0
+         if(lawyr.ge.2022) depadd=400d0
+         depwork=lawyr.ge.2021.or.in(lawyr,2008,2009)
+         earnkd=d(11)+d17
+         if(lawyr.ge.1990) earnkd=earnkd-seded
+         if(depwork) then
+            earnkd=min(d(11)+max(0d0,d17-d(124)),
+     &                 max(earned,earnkd))
+         endif
+         earnkd=max(0d0,earnkd)
+         zbr=min(zbr,max(zbrmia,earnkd+depadd))
          depbasic=zbr
-         zbr=zbr+bbrack(nfile,lawyr)*blind
-c 2009 Schedule L also adds qualified vehicle tax after the cap.
-         if(lawyr.eq.2009) zbr=zbr+max(0d0,d(55))
-      else if(d(105).gt.0.) then
-         zbr=min(zbr,max(zbrmia,earnkd+depinc))
       endif
-c 2008 Form 1040 worksheet and 2009 Schedule L, lines 7-9.
-c Add real estate tax after limiting the basic standard deduction.
-      if(lawyr.eq.2008.or.lawyr.eq.2009) then
-         realtax = min(d(51),500d0*max(1d0,d(7)))
-         zbr = zbr + realtax
-      endif
-c For tax the second ceiling uses signed earnings and dstdea.
-c Age, blindness and Schedule L additions are outside that cap.
-      if(depwork) depcap=max(dstdea,earned+depinc)+(zbr-depbasic)
+c States may allow the basic and age or blindness amounts
+c even when the taxpayer itemizes on the federal return.
+      baseage=zbr+agesd
+      zbr=baseage+propsd+autosd
+      if(depwork) depcap=max(dstdea,earned+depadd)+(zbr-depbasic)
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          
        if(mstat.eq.2.or.mstat.eq.5) zbr = zbr + 2*extnd(39)                     
@@ -834,19 +838,7 @@ c deduction. Do not cap the additional amounts a second time.
         taxin1=agi-deduc
         if(cded.eq.0) taxin1=agi-min(zbr,depcap)-cas
       else                                                                      
-        if (lawyr.le.1997) then                                                 
-           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned)))                  
-        elseif (in(lawyr,1998,2000)) then                                       
-         taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+250.)))               
-        elseif (in(lawyr,2001,2005)) then                                       
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+250.)))             
-        elseif (in(lawyr,2006,2012)) then                                       
-           depstd = dstdea                                                      
-           taxin1 = agi-max(deduc,min(zbr,max(depstd,earned+300.)))
-        else
-           taxin1 = agi-max(deduc,min(zbr,max(dstdea,earned+350.)))
-        endif                                                                   
+        taxin1 = agi-max(deduc,zbr)
       endif
       taxinc = taxin1
       ptded = 0.d0                                                             
@@ -891,6 +883,12 @@ c Don't itemize unless this is a benefit
          deduc= 0.                                                              
          edical = 0.                                                            
       endif                                
+c Only standard filers claim the property and vehicle additions
+c in c(242) and c(243). The amount in c(244) is pre-election.
+      if(cded.gt.0.or.zbr.le.0d0) then
+         propsd=0d0
+         autosd=0d0
+      endif
 c  surtax on 15% rate savings, only for 1988-90                                 
 c  difference4                                                                  
       rsave = 0.                                                                
@@ -1187,6 +1185,8 @@ c          alminy = max(0.0d0,agi -deducp -d(153)+d(116) +addprf)
             addprf = zbr - d(22)+d(81)                                    
           endif                                                                 
           alminy = max(0.0d0,agi + d(116)+ addprf)                           
+          if(cded.eq.0.and.autosd.gt.0d0)
+     &       alminy = max(0.0d0,alminy - autosd)
           if (d(4).eq.1.and.taxinc.eq.0.and.xitamt.gt.0)                     
      &    alm iny = max(0.0d0,agi-xitamt-d(22)+d(81)+d(116))            
          endif                                                                  
@@ -2379,6 +2379,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       call actcprobe(d,lawyr,step,base,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
+      if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)
       call law87(wages,lawyr)
 c With combined wages suppressed, only indirect changes such

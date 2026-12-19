@@ -63,30 +63,23 @@ c  Marital status and sepret
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
 c                                                                               
       ints = d(14)                                                           
-      if (lawyr.eq.1981) then                                                   
-         divexc = 200.                                                          
-         if (mstat.eq.2.) divexc = 400.                                         
-      else if(lawyr.eq.1979.and.ispuf) then                                               
-         divexc = d(13)                                                      
-      else                                                                      
-         divexc = 100.                                                          
-         if (mstat.eq.2.) divexc = 200.                                         
-      endif                                                                     
-      if(lawyr.eq.1981) then                                                    
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) + ints - divexc)             
-        else                                                                    
-           divall = max(0.0d0,d(12) + ints - divexc)                         
-        endif                                                                   
-        ints = 0.                                                               
-      else                                                                      
-        if(d(176) + d(177).gt.0) then                                     
-           divall = max(0.d0,d(176) + d(177) - divexc)                    
-        else                                                                    
-           divall = max(0.0d0,d(12) - divexc)                                
-        endif                                                                   
-      endif                                                                     
-c                                                                               
+      div = d(176)+d(177)
+      if(div.le.0.d0) div = d(12)
+c Remove the CLI offset before the exclusion on every pass.
+c Option 49 can already have removed dividends entirely.
+      if(.not.ispuf.and.div.gt.0.d0) div = div-.001d0
+      if(lawyr.eq.1981) then
+         divexc = 200.d0
+         if(mstat.eq.2) divexc = 400.d0
+         div = div+ints
+         ints = 0.d0
+      else if(lawyr.eq.1979.and.ispuf) then
+         divexc = d(13)
+      else
+         divexc = 100.d0
+         if(mstat.eq.2) divexc = 200.d0
+      endif
+      divall = max(0.d0,div-divexc)
 c     Capital gains                                                             
 c                                                                               
       caprat = .6d0                                                             

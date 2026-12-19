@@ -1040,11 +1040,15 @@ c without deflating.
       if(flate.ne.1d0) q(211:216)=q(211:216)/flate
       call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
       if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
-c The qualifying return in priorrebate already removed the offset.
+c The qualifying return in priorrebate already removed the offset,
+c as do law79 (<=1986) and law87 (2001-02).
+      iyr=int(d(101))
+      divoff=divadj/flate
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       div=c(4)
-      if(div.ne.0d0) div=div-divadj/flate
+      if(div.ne.0d0) div=div-divoff
       fagi=c(2)
-      if(c(4).ne.0d0) fagi=fagi-divadj/flate
+      if(c(4).ne.0d0) fagi=fagi-divoff
 c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
       if(d(101).eq.2020.and.c(26).eq.0d0) then

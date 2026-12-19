@@ -65,7 +65,8 @@ c   Taxable income
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
       if(lawyr.ge.1964) divexc = 2*divexc
-      divall = max(0.d0,div-divexc)
+c Exclude the CLI offset once, before AGI and the credit limits.
+      divall = max(0.d0,div-merge(0.d0,.001d0,ispuf)-divexc)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
@@ -765,11 +766,7 @@ c Limit by taxable income and tax after the foreign credit.
       if(lawyr.le.1964) then
          divpct = .04d0
          if(lawyr.eq.1964) divpct = .02d0
-c Keep taxsim.for's $0.001 in AGI but out of eligible dividends
-c and, when those are positive, out of the taxable-income limit.
-         divbase = max(0.d0,div-.001d0-divexc)
-         divtin = max(0.d0,taxinc-.001d0)
-         divcr = min(divpct*min(divbase,divtin),
+         divcr = min(divpct*min(divall,max(0.d0,taxinc)),
      &               max(0.d0,taxbc-forgn))
       endif
       credit = chcr+candid+elder+gencr+win+energy+invest+divcr+

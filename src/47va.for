@@ -692,14 +692,11 @@ c when option 49 suppresses combined wages in federal income.
       if(law.le.2021) then
          iyear=int(d(101))
          mask=int(extnd(49))
-c Pass zero on replays where we already removed the increment.
-c law79 takes dividends from 176 with 12 as a fallback.
+c law79 (<=1986) and law87 (2001-02) already remove the .001
+c dividend offset federally.
          divinc=.001d0
-         if(iyear.le.1986) then
-            divinc=min(divinc,c(4))
-         elseif(mask.eq.12) then
-            divinc=0d0
-         endif
+         if(iyear.le.1986.or.iyear.eq.2001.or.iyear.eq.2002.or.
+     &      mask.eq.12) divinc=0d0
          itemize=c(26).gt.0d0
          call vatax77(d,c,statax,law,itemize,tscale,divinc)
 c In 1977-78 only itemizers deduct care. Lower Virginia tax
@@ -711,13 +708,6 @@ c Option 91 requests the original fixed sequence of passes.
      &      .and.statax.lt.d(50).and.extnd(91).le.0d0) then
             trial=d
             paid=statax
-c Taxable dividends also affect the candidate state tax.
-            if(c(4).gt.0d0) then
-               trial(12)=d(12)-.001d0
-               trial(176)=d(176)-.001d0
-               call nlaw(trial,iyear)
-               call vatax77(trial,fed,paid,law,.true.,tscale,0d0)
-            endif
             trial(50)=paid
             call nlaw(trial,iyear)
 c law79 saves the total before testing the election in c(30).
@@ -753,16 +743,6 @@ c Separate filers and dependents can be deemed itemizers.
             paid=statax
             work=c
             trial=d
-c At an exhausted dividend exclusion the increment affects the
-c candidate payment. Isolate this trial from both live blocks.
-            if(c(4).gt.0d0) then
-               trial(12)=d(12)-.001d0
-               trial(176)=d(176)-.001d0
-               call vaprobe(trial,iyear,work)
-               saved=state
-               call vatax77(trial,work,paid,law,.true.,tscale,0d0)
-               state=saved
-            endif
             change=paid-d(50)
             if(mask.eq.50) change=0d0
             total=work(24)+max(0d0,change)

@@ -159,7 +159,8 @@ c     AGI
 c Basically federal agi definition                                              
       agi=c(2)                 
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12) then
+      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
+     &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
      &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
@@ -516,7 +517,8 @@ c     AGI
 c Basically federal agi definition                                              
       agi=c(2)      
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12) then
+      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12
+     &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
      &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))

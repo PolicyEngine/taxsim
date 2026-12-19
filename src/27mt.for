@@ -247,12 +247,10 @@ c Additions to Income
 c Filing separately returns can't claim the marriage deduction.                 
 c So this federal deduction becomes an addition to the Montana AGI              
       if(law.ge.1983.and.law.le.1986.and.sep.eq.2) agi = agi+c(32)         
-c Capital Loss for filing separately                                            
-c Federal AGI includes the allowable loss (2007 Form 2, line 13).
-      if(law.ge.1984.and.law.le.2006.and.sep.eq.2.and.c(5).lt.0.) then
-        caplss = max(-1500.d0,c(5))                                        
-        agi = agi + caplss
-      endif                             
+c Capital Loss for filing separately: federal AGI c(2) already
+c includes the IRC 1211(b) separate loss limit (-$1,500 since 1978),
+c and MCA 15-30-111(1) starts from federal AGI with no extra state
+c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
       ssagi=0.                                                                  
       ssb = d(91)                                                            

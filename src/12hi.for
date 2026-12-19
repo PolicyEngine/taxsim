@@ -273,6 +273,7 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
+      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
       if(law.ge.2018) then
 c        state income tax deduction is NOT capped as under federal TCJA
          overcap = max(0.d0, d(50)+d(51)-10.d3/sep)
@@ -332,13 +333,11 @@ c For years before 1987 std(law,mst) is the zero bracket amount
       ided = int(d(4))                                                       
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
-c N-11 line 23. The dependent worksheet's cash gift addition
-c (lines F-G in 2021) expires after 2021.
-      if(stded.gt.xitded.and.law.ge.2020.and.
-     &   (law.le.2021.or.d(105).eq.0)) then
-         casmax = 300.d0                                                        
-         if(law.ge.2021) casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
+c N-11 allows an extra cash deduction only for 2021.
+      if(stded.gt.xitded.and.law.eq.2021) then
+         casmax=300d0
+         if(mst.eq.2) casmax=600d0
+         agi=agi-min(casmax,d(58))
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if (mst.eq.4.or.mst.eq.7) then                                            
@@ -767,13 +766,7 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
          reduce = min(.8*xitded,.03*(agi-hiphas/sep))                           
          xitded = xitded-reduce
       endif       
-      deduc=max(xitded,stded)  
-c N-11 line 23 no longer adds cash gifts for a dependent.
-c A gift may still increase itemized deductions on line 22.
-      if(stded.gt.xitded.and.d(105).eq.0) then
-         casmax = 600.d0                                        
-         agi  = agi - min(casmax/sep,d(58))                                  
-      endif
+      deduc=max(xitded,stded)
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mst.eq.4.or.mst.eq.7) then
          if(law.le.2024) then  

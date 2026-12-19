@@ -575,10 +575,7 @@ c SOI variable post-84, when
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       agi = c(2)                                                           
       if(law.eq.2020) agi = agi + d(82) - c(78)                         
-      if(c(26).le.0.d0.and.d(58).gt.0.d0) then                          
-        if(law.eq.2020) agi = agi + min(300.d0/sep,d(58))                    
-        if(law.eq.2021) agi = agi + min(300.d0*d(7),d(58))                
-      endif                         
+      if(law.eq.2020) agi=agi+c(235)
 c recomputed federal AGI for NYS EIC                                            
       agieic = agi                                                              
 

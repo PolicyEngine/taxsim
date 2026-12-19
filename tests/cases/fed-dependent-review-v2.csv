@@ -4,7 +4,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,idtl,mtr,opt1,opt1v,o
 # OR 2. As a taxable fellowship, $4,750 federal and $3,950 state standard, no taxable income.
 2,2025,38,8,70,0,0,2300,1000,2,0,0,0,0,0,0,0,0,0,0,0,0
 # Federal 2. At zero loss, age and property tax still apply. $250 taxable at both ends, 0%.
-2,2008,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,500,6000,0,0,0,0,0
+12040,2008,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,500,6000,0,0,0,0,0
 # Federal 17. The age addition survives at zero loss. $150 taxable at both ends, 0%.
 17,2023,0,8,70,1000,-1,0,2400,2,17,52,1,51,3,0,6000,0,0,0,0,0
 # MD 31. Itemize $3,000 before and after the Keogh. State rate -4.75%.
@@ -20,17 +20,17 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,idtl,mtr,opt1,opt1v,o
 # AR 8. Half the gain offsets the $2,470 standard deduction. Taxable $30,000.
 8,2025,4,8,19,30000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,4940,0
 # AR 4. Offset gains net to zero. Bracket rate above $100,000 is 3.90%.
-4,2025,4,8,19,150000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,10000,-10000
+12041,2025,4,8,19,150000,0,0,0,2,0,0,0,0,0,0,0,0,0,0,10000,-10000
 # HI 17. Standard filer gets no extra deduction for a $300 gift. State rate 0%.
-17,2025,12,8,18,20000,-1,0,0,2,58,52,300,51,0,0,0,0,0,0,0,0
+12042,2025,12,8,18,20000,-1,0,0,2,58,52,300,51,0,0,0,0,0,0,0,0
 # MN 33. A dependent gets no M1PR refund with or without a loss. State rate 0%.
 33,2024,24,8,19,10000,-1000,0,0,2,17,52,1000,51,3,1000,0,9500,0,0,0,0
 # NY 45. No IT-214 credit for a dependent at either endpoint. State rate 0%.
 45,2025,33,8,19,10000,-1000,0,0,2,17,52,1000,51,3,1000,0,9500,0,0,0,0
 # MN 11. M1SA excludes state income tax. $20,000 at both ends, 6.80% by table.
-11,2024,24,8,19,100000,-1000,0,0,2,17,52,1000,51,3,0,0,20000,0,0,0,0
+12043,2024,24,8,19,100000,-1000,0,0,2,17,52,1000,51,3,0,0,20000,0,0,0,0
 # NY 11. IT-196 prorates the tax subtraction. $13,429 items and $39,228 filed tax.
-11,2025,33,8,19,586100,-1,0,0,2,0,51,3,0,0,0,0,30050,0,0,0,0
+12044,2025,33,8,19,586100,-1,0,0,2,0,51,3,0,0,0,0,30050,0,0,0,0
 # KY 12037. Both $13,589 and $13,590 qualify for the full family credit. Filed rate 0%. Default tablki jumps at the endpoint.
 12037,2022,18,8,19,23589,-10000,0,0,2,17,52,1,51,3,0,0,0,0,0,0,0
 # MD 14. Standard $2,000 at zero and positive property tax. State rate 0%.

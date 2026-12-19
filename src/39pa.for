@@ -5,6 +5,7 @@ c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
+      common/xcom/xa(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -19,8 +20,23 @@ c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0
       parnd(x) = anint(anint(x*1d6)/1d6)
 
       rt=rate(law)        
-      mst = int(d(2))                                                        
-      nkid = int(d(8)-d(209))
+      mst = int(d(2))
+c Schedule SP counts dependent children of the claimant; with explicit
+c ages, a dependent not younger than the claimant cannot be their child.
+      if(agevars) then
+         if(ispuf) then
+            older=d(205)
+            if(mst.eq.2) older=max(older,d(206))
+         else
+            older=xa(5)
+            if(mst.eq.2) older=max(older,xa(6))
+         endif
+         cap=19d0
+         if(older.gt.0d0) cap=min(cap,older)
+         nkid=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
+      else
+         nkid = int(d(8)-d(209))
+      endif
 c AGI                                                                           
 c no capital losses allowed                                                     
 c PA allows a full pension income exclusion                                     

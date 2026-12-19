@@ -1,0 +1,63 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,otherprop,pui,gssi,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl
+# 2021 IT-215-I, Rev. Proc. 2020-45 sec. 3.07. Use the continuous credit in both modes.
+# Each pair runs default then option 88. IDs 1-20 use a cent, IDs 21-40 a dollar.
+# 1-2 $0.49 is below $1. No credit until the dollar step, then $0.0342.
+1,2021,33,1,30,0,.49,0,0,0,0,0,85,0,0,52,.01,2
+2,2021,33,1,30,0,.49,0,0,0,0,0,85,88,1,52,.01,2
+# 3-4 $549.49 of wages. The state credit grows at 2.295%.
+3,2021,33,1,30,0,549.49,0,0,0,0,0,85,0,0,52,.01,2
+4,2021,33,1,30,0,549.49,0,0,0,0,0,85,88,1,52,.01,2
+# 5-6 Net business earnings. The credit grows at 2.133% after half of SE tax.
+5,2021,33,1,30,0,49,538.54,0,0,0,0,17,0,0,52,.01,2
+6,2021,33,1,30,0,49,538.54,0,0,0,0,17,88,1,52,.01,2
+# 7-8 UI raises AGI into phase-out. The credit falls at 2.133% of profit.
+7,2021,33,1,30,0,0,8613.05,0,7945,0,40000,17,0,0,52,.01,2
+8,2021,33,1,30,0,0,8613.05,0,7945,0,40000,17,88,1,52,.01,2
+# 9-10 The excess business loss limit binds through the cent step and releases halfway through the dollar.
+9,2021,33,1,30,0,277950,-262000.74,.24,0,0,40000,17,0,0,52,.01,2
+10,2021,33,1,30,0,277950,-262000.74,.24,0,0,40000,17,88,1,52,.01,2
+# 11-12 Half of additional earnings also becomes taxable Social Security. The phase-out costs 3.4425%.
+11,2021,33,1,64,0,12500,0,0,0,38797.96,40000,85,0,0,52,.01,2
+12,2021,33,1,64,0,12500,0,0,0,38797.96,40000,85,88,1,52,.01,2
+# 13-14 UI raises AGI alone. The credit falls at 2.295%.
+13,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,0,0,52,.01,2
+14,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,88,1,52,.01,2
+# 15-16 IT-201 Table 1. The $20 band gives 5.90% under option 88 and interpolation gives 5.23%.
+15,2021,33,1,30,0,25000.49,0,0,0,0,0,85,0,0,52,.01,2
+16,2021,33,1,30,0,25000.49,0,0,0,0,0,85,88,1,52,.01,2
+# 17-18 IT-201 Table 2. The $70 credit exceeds the gross EIC, leaving a 4% rate.
+17,2021,33,2,30,30,20000.49,0,0,0,0,0,85,0,0,52,.01,2
+18,2021,33,2,30,30,20000.49,0,0,0,0,0,85,88,1,52,.01,2
+# 19-20 Above the single start. The credit falls at 2.295%.
+19,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,0,0,52,.01,2
+20,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,88,1,52,.01,2
+# 21-22 $0.49 is below $1. No credit until the dollar step, then $0.0342.
+21,2021,33,1,30,0,.49,0,0,0,0,0,85,0,0,52,1,2
+22,2021,33,1,30,0,.49,0,0,0,0,0,85,88,1,52,1,2
+# 23-24 $549.49 of wages. The state credit grows at 2.295%.
+23,2021,33,1,30,0,549.49,0,0,0,0,0,85,0,0,52,1,2
+24,2021,33,1,30,0,549.49,0,0,0,0,0,85,88,1,52,1,2
+# 25-26 Net business earnings. The credit grows at 2.133% after half of SE tax.
+25,2021,33,1,30,0,49,538.54,0,0,0,0,17,0,0,52,1,2
+26,2021,33,1,30,0,49,538.54,0,0,0,0,17,88,1,52,1,2
+# 27-28 UI raises AGI into phase-out. The credit falls at 2.133% of profit.
+27,2021,33,1,30,0,0,8613.05,0,7945,0,40000,17,0,0,52,1,2
+28,2021,33,1,30,0,0,8613.05,0,7945,0,40000,17,88,1,52,1,2
+# 29-30 The excess business loss limit binds through the cent step and releases halfway through the dollar.
+29,2021,33,1,30,0,277950,-262000.74,.24,0,0,40000,17,0,0,52,1,2
+30,2021,33,1,30,0,277950,-262000.74,.24,0,0,40000,17,88,1,52,1,2
+# 31-32 Half of additional earnings also becomes taxable Social Security. The phase-out costs 3.4425%.
+31,2021,33,1,64,0,12500,0,0,0,38797.96,40000,85,0,0,52,1,2
+32,2021,33,1,64,0,12500,0,0,0,38797.96,40000,85,88,1,52,1,2
+# 33-34 UI raises AGI alone. The credit falls at 2.295%.
+33,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,0,0,52,1,2
+34,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,88,1,52,1,2
+# 35-36 IT-201 Table 1. The $20 band gives 5.90% under option 88 and interpolation gives 5.23%.
+35,2021,33,1,30,0,25000.49,0,0,0,0,0,85,0,0,52,1,2
+36,2021,33,1,30,0,25000.49,0,0,0,0,0,85,88,1,52,1,2
+# 37-38 IT-201 Table 2. The $70 credit exceeds the gross EIC, leaving a 4% rate.
+37,2021,33,2,30,30,20000.49,0,0,0,0,0,85,0,0,52,1,2
+38,2021,33,2,30,30,20000.49,0,0,0,0,0,85,88,1,52,1,2
+# 39-40 Above the single start. The credit falls at 2.295%.
+39,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,0,0,52,1,2
+40,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,88,1,52,1,2

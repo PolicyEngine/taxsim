@@ -12,6 +12,7 @@ c
      & ebsep(1971:1979)                                                         
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
+      logical hasbiz
       integer sepret, lawyr                                                     
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
       double precision invest                                                   
@@ -57,15 +58,12 @@ c  Marital status and sepret
         nfile=3                                                                 
       endif                                                                     
 c   Taxable income                                                              
-      div = d(12)                                                            
+      div = d(12)
+      if(d(176)+d(177).gt.0.d0) div = d(176)+d(177)
       divexc = 50.                                                              
       if(mstat.eq.2) divexc = 2*divexc                                          
-      if(lawyr.gt.1964) divexc = 2*divexc                                       
-      if(d(176)+d(177).gt.0.0d0) then                                     
-        divall = max(0.0d0,d(176)+d(177)-divexc)                          
-      else                                                                      
-        divall = max(0.0d0,d(12)-divexc)                                     
-      endif                                                                     
+      if(lawyr.ge.1964) divexc = 2*divexc
+      divall = max(0.d0,div-divexc)
       ints=d(14)                                                             
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
@@ -98,16 +96,20 @@ c  capgn- taxable capital gains and losses  Schedule D
 c schedule e income                                                             
       schede=d(72)+d(73)+d(74)+d(75)+d(77)+d(79)              
 c  ti - total income after exclusions    
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)                                       
+c Schedule C profits and losses are already in d17 below.
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      hasbiz = d(211).ne.0.or.d(212).ne.0.or.
+     &         d(214).ne.0.or.d(215).ne.0
       ti=divall+capgn+schede+d(11)+ints+d17+                            
      &(1.-caprat)*d(18)+                                                     
      &d(19)+d(20)+d(21)+d(22)+d(23)+d(24)+                     
-     &d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned = d(11)+
-     & max(0.0d0,d(17)+d(211)+d(212)+d(214)+d(215))                                     
+     &d(213)+d(224)
+      earned = d(11)+max(0.d0,d17)
+c Net Schedule C losses against wages (1976 Form 1040, line 23c).
+      if (lawyr.ge.1975.or.hasbiz) earned = max(0.d0,d(11)+d17)
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
-      bus=d(17)+d(75)+d(79)+d(21)                                   
+      bus=d17+d(75)+d(79)+d(21)
       retlim=max(0.0d0,.15*bus)                                                 
 c     kghlim=min(retlim,7500.0d0)*d(7)                                       
       kghlim=7500*d(7)                                                       
@@ -122,9 +124,9 @@ c     kghlim=min(retlim,7500.0d0)*d(7)
         iralim=min(d(11)+busnet,iramax)                                      
         ira=min(d(29),iralim)                                                
       endif                                                                     
-      preagi = divall+capgn+schede+d(11)+ints+d(17)+(1.-caprat)*          
-     & d(18)+ d(19)+d(20)+d(21)+d(22)+d(23)+d(24)-         
-     &           (ira+d(26)+d(27)+keogh+d(30)-d(62))                
+c Income before the disability exclusion. The section 105(d)
+c phaseout did not generally take effect until 1977 (PL 95-30).
+      preagi = ti-(ira+d(26)+d(27)+keogh+d(30)-d(62))
       exagi  = max(0.0d0,preagi - 15000.)                                       
       untax = 0.                                                                
       dislim = max(0.0d0,5200. - exagi)                                         
@@ -683,7 +685,20 @@ c Retirement income credit or Jobs Credit
 c Residential Energy Credit                                                     
       energy = 0.                                                               
       if (lawyr.gt.1974) energy =d(38)                                       
-      credit = chcr+candid+elder+gencr+win+energy+invest+                       
+c Dividends received credit, 1954 Code sec. 34, repealed for 1965.
+c Limit by taxable income and tax after the foreign credit.
+      divcr = 0.d0
+      if(lawyr.le.1964) then
+         divpct = .04d0
+         if(lawyr.eq.1964) divpct = .02d0
+c Keep taxsim.for's $0.001 in AGI but out of eligible dividends
+c and, when those are positive, out of the taxable-income limit.
+         divbase = max(0.d0,div-.001d0-divexc)
+         divtin = max(0.d0,taxinc-.001d0)
+         divcr = min(divpct*min(divbase,divtin),
+     &               max(0.d0,taxbc-forgn))
+      endif
+      credit = chcr+candid+elder+gencr+win+energy+invest+divcr+
      &         forgn+jobs+d(40)                                              
       if(credit.ge.tax) rate=0.                                                 
       crdnoa = credit                                                           

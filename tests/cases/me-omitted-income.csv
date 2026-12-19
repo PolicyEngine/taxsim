@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,scorp,rentpaid,idtl,opt1,opt1v,opt2,opt2v
-# Main / reviewed head / law. Option 49 removes the S corporation income.
+# Main / commit 02196093 / law. Option 49 removes the S corporation income.
 # 1. Sales credit one cent above the threshold, 130 / 140 / 130.
 1,2023,20,1,40,23300.01,999999999999,0,2,88,1,49,213
 # 2. Relief payment one cent below the limit, 300 / 0 / 300.

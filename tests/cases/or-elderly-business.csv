@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,idtl
+# ORS 316.087 requires eligibility for the federal elderly credit.
+1,1986,38,1,35,0,10000,2
+2,1977,38,1,35,0,10000,2
+3,1986,38,1,65,0,10000,2
+4,1986,38,2,35,65,15000,2
+# 1977-1978: federal General Tax Credit (c(51)) reduces tax before
+# the Credit for the Elderly limit (1977 Form 1040 Schedule TC/R).
+5,1977,38,1,65,0,4000,2
+6,1977,38,1,65,0,5000,2
+7,1978,38,1,65,0,4000,2

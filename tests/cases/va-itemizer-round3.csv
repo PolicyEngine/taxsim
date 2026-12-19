@@ -1,0 +1,128 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonprop,intrec,childcare,proptax,mortgage,otheritem,idtl,opt1,opt1v,opt2,opt2v
+# 6 Former IRC 63(g). Below the 1982 zero bracket. Virginia tax $780.50.
+6,1982,47,1,40,0,0,0,0,0,20000,0,0,0,0,0,0,0,0,2,51,2,0,0
+# 25 #379 Virginia item covered. 2004 standard filer deducts $6,000. Tax $2,054.
+25,2004,47,1,64,0,0,0,0,0,50000,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 27 2018 joint below $23,900. Tax and rebate both zero.
+27,2018,47,2,40,40,0,0,0,0,22000,0,0,0,0,0,0,0,0,2,27,1,0,0
+# 103 Restore the 1993 half-SE deduction before age relief. Tax $2,601.86.
+103,1993,47,1,63,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
+# 104 Virginia income $5,050 exceeds $5,000 after the addition. Tax $25.
+104,1993,47,1,40,0,0,0,0,0,0,0,5050,0,0,0,0,0,0,2,0,0,0,0
+# 105 #379 Virginia itemizer born in 1940. Deduct $6,000. Tax $5,101.50.
+105,2004,47,1,64,0,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 106 Born in 1941. Last $6,000 transitional deduction. Tax $6,245.75.
+106,2005,47,1,64,0,0,0,0,0,120000,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 107 1989 itemizer: $10,700 taxable and $405 before credits, the law's. Law's $300 also needs the $105 tax reform credit TAXSIM omits (#433).
+107,1989,47,1,40,0,2,5,8,0,14000,0,0,0,0,0,0,900,0,2,51,2,0,0
+# 108 General credit exhausts tax. No care deduction. Tax $12, srate 2%.
+108,1978,47,1,40,0,1,5,0,0,4200,0,0,0,0,2000,0,2400,0,2,0,0,0,0
+# 109 2017 separate below $11,950. Tax and srate zero.
+109,2017,47,6,40,0,0,0,0,0,11000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 110 2019 joint below $23,900. Tax and srate zero.
+110,2019,47,2,40,40,0,0,0,0,22000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 111 Worksheet rule. Schedule A line 11 rounds to .027. Deduct $22,120. Tax $16,153.
+# 111 Default tax 16152.72, srate 5.87%.
+111,2021,47,1,40,0,0,0,0,0,308450,0,0,0,0,0,250,22500,0,2,27,2,0,0
+# 1111 option 88 for 111. Tax 16153.00, srate 5.92%.
+1111,2021,47,1,40,0,0,0,0,0,308450,0,0,0,0,0,250,22500,0,2,27,2,88,1
+# 119 #267. Only $1,000 wages count for care. Tax $2,280.55, srate zero.
+119,2017,47,1,40,0,1,5,0,0,1000,0,0,49000,0,3000,0,0,0,2,0,0,0,0
+# 125 Option 49 removes alimony once. Care remains $1,000, taxable $44,140.
+125,2017,47,1,40,0,1,5,0,0,1000,0,0,49000,49000,3000,0,0,0,2,49,21,0,0
+# 126 2004 ages 63 and 64 both qualify. Deduct $12,000, taxable $81,400.
+126,2004,47,2,63,64,0,0,0,0,50000,50000,0,0,0,0,0,0,0,2,51,1,0,0
+# 127 2005 spouse age 64 qualifies, age 63 does not. Taxable $86,200.
+127,2005,47,2,63,64,0,0,0,0,50000,50000,0,0,0,0,0,0,0,2,51,1,0,0
+# 128 Joint income after the $12,000 age deduction is $20,000. No tax.
+128,2017,47,2,70,40,0,0,0,0,32000,0,0,0,0,0,0,0,0,2,0,0,0,0
+# 130 Half-SE addition. Virginia income $60,000.
+130,1990,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
+# 131 Half-SE addition. Virginia income $60,000.
+131,1991,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
+# 132 Half-SE addition. Virginia income $60,000.
+132,1992,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
+# 134 Addition expired. Virginia income equals federal AGI.
+134,1994,47,1,40,0,0,0,0,0,0,0,60000,0,0,0,0,0,0,2,0,0,0,0
+# 135 Worksheet rule. Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 135 Default tax 15764.60, srate 5.87%.
+135,2019,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,0,0
+# 1135 option 88 for 135. Tax 15764.88, srate 5.92%.
+1135,2019,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,88,1
+# 136 Worksheet rule. Schedule A rounds $900 / $32,750 to .027. Deduct $22,120.
+# 136 Default tax 15764.60, srate 5.87%.
+136,2020,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,0,0
+# 1136 option 88 for 136. Tax 15764.88, srate 5.92%.
+1136,2020,47,1,40,0,0,0,0,0,301700,0,0,0,0,0,250,22500,0,2,27,2,88,1
+# 140 Joint, zero tax before credits below $3,000.
+140,1979,47,2,40,40,0,0,0,0,2999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 141 Joint, positive tax before credits at $3,000.
+141,1979,47,2,40,40,0,0,0,0,3000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 142 Other spouse earns at least $1. Combined threshold met, tax $34.98.
+142,1979,47,6,40,0,0,0,0,0,2999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 143 Separate filer alone meets the combined threshold. Tax $35.
+143,1979,47,6,40,0,0,0,0,0,3000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 144 Joint, zero tax before credits below $8,000.
+144,1987,47,2,40,40,0,0,0,0,7999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 145 Joint, positive tax before credits at $8,000.
+145,1987,47,2,40,40,0,0,0,0,8000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 146 Separate (spouse has no income), zero tax before credits below $4,000.
+146,1987,47,6,40,0,0,0,0,0,3999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 147 Separate (spouse has no income), positive tax before credits at $4,000.
+147,1987,47,6,40,0,0,0,0,0,4000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 148 Joint, zero tax before credits below $14,000.
+148,2005,47,2,40,40,0,0,0,0,13999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 149 Joint, positive tax before credits at $14,000.
+149,2005,47,2,40,40,0,0,0,0,14000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 150 Separate (spouse has no income), zero tax before credits below $7,000.
+150,2005,47,6,40,0,0,0,0,0,6999,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 151 Separate (spouse has no income), positive tax before credits at $7,000.
+151,2005,47,6,40,0,0,0,0,0,7000,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 152 Joint, zero tax before credits below $22,500.
+152,2008,47,2,40,40,0,0,0,0,22499,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 153 Joint, positive tax before credits at $22,500.
+153,2008,47,2,40,40,0,0,0,0,22500,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 154 Separate (spouse has no income), zero tax before credits below $11,250.
+154,2008,47,6,40,0,0,0,0,0,11249,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 155 Separate (spouse has no income), positive tax before credits at $11,250.
+155,2008,47,6,40,0,0,0,0,0,11250,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 156 Joint, zero tax before credits below $23,300.
+156,2010,47,2,40,40,0,0,0,0,23299,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 157 Joint, positive tax before credits at $23,300.
+157,2010,47,2,40,40,0,0,0,0,23300,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 158 Separate (spouse has no income), zero tax before credits below $11,650.
+158,2010,47,6,40,0,0,0,0,0,11649,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 159 Separate (spouse has no income), positive tax before credits at $11,650.
+159,2010,47,6,40,0,0,0,0,0,11650,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 160 Joint, zero tax before credits below $23,900.
+160,2012,47,2,40,40,0,0,0,0,23899,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 161 Joint, positive tax before credits at $23,900.
+161,2012,47,2,40,40,0,0,0,0,23900,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 162 Separate (spouse has no income), zero tax before credits below $11,950.
+162,2012,47,6,40,0,0,0,0,0,11949,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 163 Separate (spouse has no income), positive tax before credits at $11,950.
+163,2012,47,6,40,0,0,0,0,0,11950,0,0,0,0,0,0,0,0,2,51,2,27,2
+# 37979 After the age deduction, income is below the filing threshold. Tax and srate zero.
+37979,2008,47,1,65,0,0,0,0,0,16977,0,0,0,0,0,0,0,1500,2,51,2,27,2
+# 38531 After the age deduction, income is below the filing threshold. Tax and srate zero.
+38531,2009,47,1,68,0,0,0,0,0,0,0,20475,0,0,0,250,750,1500,2,51,2,27,2
+# 39983 After the age deduction, income is below the filing threshold. Tax and srate zero.
+39983,2010,47,1,65,0,0,0,0,0,0,0,23263,0,0,0,0,0,0,2,51,2,27,2
+# 42115 After the age deduction, income is below the filing threshold. Tax and srate zero.
+42115,2012,47,1,74,0,0,0,0,0,23569,0,0,0,0,0,250,750,0,2,51,2,27,2
+# 45719 After the age deduction, income is below the filing threshold. Tax and srate zero.
+45719,2015,47,1,68,0,0,0,0,0,20563,0,0,0,0,0,250,750,0,2,51,2,27,2
+# 46767 After the age deduction, income is below the filing threshold. Tax and srate zero.
+46767,2015,47,1,65,0,0,0,0,0,17500,0,0,0,0,0,0,750,0,2,51,2,27,2
+# 47531 After the age deduction, income is below the filing threshold. Tax and srate zero.
+47531,2016,47,1,74,0,0,0,0,0,19096,0,0,0,0,0,0,750,0,2,51,2,27,2
+# 48231 After the age deduction, income is below the filing threshold. Tax and srate zero.
+48231,2017,47,1,68,0,0,0,0,0,14596,0,0,0,0,0,250,0,0,2,51,2,27,2
+# 50927 After the age deduction, income is below the filing threshold. Tax and srate zero.
+50927,2019,47,1,74,0,0,0,0,0,19396,0,0,0,0,0,0,0,1500,2,51,2,27,2
+# 7303 No election below the zero bracket. Care and the standard deduction leave $0 taxable.
+7303,1983,47,1,61,0,3,8,12,17,5160,0,0,0,0,1500,250,0,0,2,51,2,27,2
+# 7627 The age credit wipes out tax with $2,400 of care and the standard deduction. Tax $0.
+7627,1983,47,1,68,0,2,14,13,0,14359,0,0,0,0,2400,0,750,0,2,51,2,27,2
+# 7805 Zero age-adjusted liability. Even the first trial stays below the zero bracket.
+7805,1983,47,1,74,0,0,0,0,0,12742,0,0,0,0,0,250,0,0,2,51,0,27,2

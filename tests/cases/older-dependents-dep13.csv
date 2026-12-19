@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,dep13,pwages,idtl
+# The entire header must omit dep18. WI pays 4% of the one-child
+# federal maxima $3995/$4213/$4328 = $159.80/$168.52/$173.12.
+1,2023,50,2,30,30,1,1,20000,2
+2,2024,50,2,30,30,1,1,20000,2
+3,2025,50,2,30,30,1,1,20000,2

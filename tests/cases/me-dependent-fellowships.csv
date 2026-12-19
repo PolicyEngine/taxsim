@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,intrec,nonprop,idtl
 # Taxable fellowship grants count for the dependent standard deduction.
-# Maine tax on main / reviewed head / law. Wage controls keep earnings fixed.
+# Maine tax on main / commit 02196093 / law. Wage controls keep earnings fixed.
 # 1-3. $14,600 deduction. 23.20 / 794.60, 23.20, 611.90 / 23.20.
 1,2024,20,8,19,0,0,15000,2
 2,2024,20,8,19,15000,0,0,2

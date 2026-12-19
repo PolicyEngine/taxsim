@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,gssi,transfers,idtl
 # One cent below the 2025 deduction phase-out. Maine excludes benefits
 # and transfers. $8,057 + 7.15% of $32,849.99 = $10,405.774285.
-# Historical tax before credits on main / reviewed head / law.
+# Historical tax before credits on main / commit 02196093 / law.
 # The continuous schedule gives $10,405.32 on all three returns.
 # 1. Wages only, 10405.68 / 10405.77 / 10405.77.
 1,2025,20,2,40,40,200049.99,0,0,2

@@ -5,6 +5,7 @@ c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-f
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
       parameter (last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -248,8 +249,8 @@ c Keep federal exemptions and AGI, including option adjustments.
      &            filing(mst,259400.,311300.,285350.,155650.)
                if(law.eq.2017) threshold=
      &            filing(mst,261500.,313800.,287650.,156900.)
-               steps=ceil(meunits(c(2)-threshold,2500d0/sep,
-     &                               tol))
+               steps=ceil(min(50d0,meunits(c(2)-threshold,2500d0/sep,
+     &                               tol)))
                exemp=exemp*max(0d0,1d0-steps*.02d0)
             endif
          endif
@@ -384,11 +385,21 @@ c non-refundable part
 
 c Property tax credit                                                           
       pcred=0.                                                                  
-      ptax=max(d(51),.25*d(160))                                          
+c 36 MRSA chs. 901 and 907 use tax on the homestead.
+      ptax=max(d51,.25*d(160))
       qual=0.                                                                   
       if(d(25).gt.0)qual=1.                                                  
       if(law.le.1987) then
         hy=max(0d0,d(159))                                                      
+c PL 1977 ch. 686, sec. 16. The limit includes its last cent.
+c Household members include dependents (36 MRSA sec. 6103).
+c Include taxable alimony (PL 1971 ch. 503, sec. 6103(5)) and
+c use taxable dividends matching Maine AGI (c(4)).
+        if(law.eq.1978) then
+          hy=max(0d0,d(159)-d(12)+c(4)+max(0d0,d(21)))
+          hy=anint(hy*100d0)/100d0
+          if(d(8).gt.0) txp=2
+        endif
         if(hy.le.hylim(law,txp)) then                                    
           if(law.eq.1977) then                                                  
             pcred=twn(ptax-.1*max(0.0d0,d(159)-3000.),0.0d0,400.0d0)         
@@ -432,16 +443,18 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
       agix = max(0.d0,agi)                                                   
       if(law.eq.2013.and.nexem.gt.0) then                                       
          bagix = .1*agix                                                        
-         base = d(51) + .25*.85*d(160)                                    
-         if(law.ge.2021)base = d(51) + .15d0*d(160)
-         ptol=agitol+err*(abs(d(51))+abs(d(160)))
+c 36 MRSA 5219-II includes property tax paid on the home.
+         base = d51 + .25*.85*d(160)
+         if(law.ge.2021)base = d51 + .15d0*d(160)
+         ptol=agitol+err*(abs(d51)+abs(d(160)))
          if(agix-40000d0.le.agitol.and.base-bagix.gt.ptol) then
            ptfc = min(300.d0/sep,.4*(base - bagix))                             
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
       else if(law.ge.2014) then                
          base=ptfcb(law)
-         ptax=d(51)+.15d0*d(160)
+c 36 MRSA 5219-KK includes homestead tax in the benefit base.
+         ptax=d51+.15d0*d(160)
          if(law.ge.2017) then 
            if(mst.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
            if(mst.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
@@ -495,8 +508,9 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       xmpcrd=0d0
       if(law.eq.1987)xmpcrd=(d(7)+d(8)+d(9)+d(10))*9.        
       if(law.eq.1978) then                                                      
+c 36 MRSA 6148-6149 (1978) cap owner relief at tax or $64.
         xmpcrd=max(0.0d0,min(d(160),32.0d0),                          
-     &   min(64.0d0,d(51)))   
+     &   min(64.0d0,d51))
       endif   
  
 c standard deduction credit for 1988 
@@ -580,7 +594,8 @@ c dollars, keeping all real fractional excess.
       integer, parameter :: trades(*)=(/211,212,214,215/)
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
-      logical capped,replaceE
+      logical capped,replaceE,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c Federal Form 461. law87 and law24 save the disallowed loss
@@ -596,11 +611,15 @@ c statax passes private copies. Remove taxsim's dividend increment
 c once, before any Maine worksheet. c(4) reflects the federal
 c dividend exclusion and option 49. In 1981 divexc reverses the
 c federal exclusion before applying Maine's own.
+c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
+c already removed the dividend offset federally.
+      iomit=int(extnd(49))
       offset=min(.001d0/flate,max(0d0,c(4)))
+      if(ispuf.or.iomit.eq.12.or.iyear.le.1986.or.iyear.eq.2001
+     &   .or.iyear.eq.2002) offset=0d0
       c(2)=c(2)-offset
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.
-      iomit=int(extnd(49))
       select case(iomit)
       case(20,50,56,66,72)
          d(iomit)=0d0
@@ -659,7 +678,8 @@ c Count operands actually summed. For a binding Schedule D
 c limit or income floor, only the allowed loss reaches AGI.
       scale=sum(abs(d(direct(2:))),mask=direct(2:).ne.iomit)
      &     +abs(c(4)-offset)+abs(c(17))+abs(c(78))
-      if(iomit.ne.11) scale=scale+abs(d(85))+abs(d(86))
+      if(iomit.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
+     &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
       glimit=c(5)
       if(iyear.lt.1987.and.c(5).lt.0d0.and.iomit.ne.70
      &   .and.d(70).lt.0d0) then
@@ -717,7 +737,7 @@ c The 2020 nonitemizer deduction comes after the benefit test.
       endif
       if(law.eq.1981) then
          c(4)=c(4)-offset
-         d(12)=d(12)-.001d0/flate
+         if(.not.ispuf) d(12)=max(0d0,d(12)-.001d0/flate)
       endif
       basetol=64d0*epsilon(1d0)*scale
 c The sales worksheet reads gross benefits and adds back losses.
@@ -747,6 +767,7 @@ c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-f
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
       parameter (last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -874,7 +895,7 @@ c    Extra Tax
 
 c  Credits                                                                      
 c 36 M.R.S. 5219-S extends the childless credit to ages 18-24.
-      if(numlt(19,d).gt.0) then
+      if(d(225).gt.0) then
          earncr=.25d0*c(59)
       elseif(eicunder25(d,18)) then
          earncr=.5d0*c(188)
@@ -900,10 +921,13 @@ c Assume renter pays own utilities.
          x5c=0
          x5d=x5a-x5c
          x5e=.15*x5d
-         x6=d(51)+x5e
+c Schedule PTFC lines 4-6 count property tax and rent equivalent.
+         x6=d51+x5e
          is65=min(int(d(9)),1)
-         if(law.ge.2024.and.is65.ge.1) then 
-            x8=4100
+         if(law.ge.2024.and.is65.ge.1) then
+c Schedule PTFC line 8 indexes the senior base after 2024.
+            x8=4000
+            if(law.ge.2025) x8=4100
          else
             x8=ptbase(numd,m124,law)
          endif
@@ -911,7 +935,7 @@ c Assume renter pays own utilities.
          agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
      & +max(0d0,-(sum(d(211:215))+d(17)))
          x3=max(0d0,c(2)+d(91)-c(79)+c(17))
-         x10=.04*x3
+         x10=.04d0*x3
          x11=max(0d0,x9-x10)
          x12=ptfca(is65,law)
          pcred=min(x11,x12)
@@ -1006,18 +1030,18 @@ c A dependent cannot claim another dependent (IRC 152(b)(1)).
       dimension d(255)
       double precision meunits
       medepcredit=0d0
-      if(law.lt.2018.or.d(105).gt.0d0) return
+      if(law.lt.2018.or.d(105).gt.0d0.or.d(8).le.0d0) return
       if(law.le.2024) then
 c Schedule A takes $7.50 per $1,000 or part above the threshold.
          thres=200000d0
          if(mst.eq.2) thres=400000d0
-         steps=ceil(meunits(agi-thres,1000d0,tol))
+         steps=ceil(min(40d0*d(8),meunits(agi-thres,1000d0,tol)))
          medepcredit=max(0d0,300d0*d(8)-7.5d0*steps)
       else
 c 2025 worksheet lines 1-10. Children under six count twice.
          depmax=305*(d(8)+numlt(6,d))
          thres=filing(mst,100000.,150000.,125000.,75000.)
-         steps=ceil(meunits(agi-thres,500d0,tol))
+         steps=ceil(min(depmax/20d0,meunits(agi-thres,500d0,tol)))
          medepcredit=max(0d0,depmax-steps*20d0)
       endif
       end

@@ -955,7 +955,12 @@ c State Tax Declaration Phaseout
       tx = 0                                                                 
       ag = max(0.0d0,c(2))                                               
       xl4=max(0.0d0,d(49)-.075*ag)                                       
-      xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
       xl11=d(53)                                                         
       xl12=d(56)+d(53)+d(57)                                       
       xl16=d(58)+d(59)+d(60)                                       

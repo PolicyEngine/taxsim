@@ -636,8 +636,8 @@ c No nonrefundable credits on this path
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
 c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. The federal c(37)
-c also includes nonprop, which can be a deductible IRA contribution.
+c signed business income less half the SE tax. Before 2021 c(37)
+c includes nonprop, which can be a deductible IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       earned=d(11)+semp-.5d0*c(175)
       hidepstd=min(full,max(500d0,earned))
@@ -766,7 +766,7 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
          reduce = min(.8*xitded,.03*(agi-hiphas/sep))                           
          xitded = xitded-reduce
       endif       
-      deduc=max(xitded,stded)  
+      deduc=max(xitded,stded)
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mst.eq.4.or.mst.eq.7) then
          if(law.le.2024) then  

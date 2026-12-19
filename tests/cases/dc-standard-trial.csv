@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pwages,proptax,idtl,opt1,opt1v,opt2,opt2v
+# #254. The 2017 standard deduction has no Schedule A phaseout.
+1,2017,9,1,40,300000,5000,2,91,1,0,0
+# #254. Masking input 4 must leave both deduction choices available.
+2,2025,9,1,60,225000,0,2,49,4,0,0
+3,2025,9,1,60,225000,0,2,49,4,51,1
+4,2025,9,1,60,225000,0,2,49,4,51,2

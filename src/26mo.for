@@ -1,4 +1,3 @@
-c property tax/renters credit needs examination.does it do renters right?
       subroutine motax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -16,8 +15,7 @@ c property tax/renters credit needs examination.does it do renters right?
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
       dimension aif92(1991:2012),aif13(2013:2017),aift(2017:2021)               
-      dimension ymax(1977:last),pmax(1977:last),                  
-     & addm (1977:last),perc(2007:last),ssmax(2007:last)                        
+      dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
      & motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
@@ -85,14 +83,6 @@ c This value is not used in code.
      3           7049.d0, 7254.d0, 2*7347.d0, 7886.d0,7961.d0,                  
      9           8240.d0, 8537.d0,   8614.d0, 9114.d0,9933d0,
      4          las*10469d0 /                                   
-      data addm/ 12*500.d0,   36*2000.d0,las*2000.d0/
-c ymax,pmax from form MO-PTS                                       
-      data ymax/   5*8500.d0, 2*10000.d0,  11000.d0,   11500.d0,                
-     &              12000.d0,   12500.d0,  13000.d0,   13500.d0,                
-     &              14000.d0,   14500.d0,6*15000.d0,10*25000.d0,                
-     &           11*27500.d0,   20000.d0,2*27200.d0,   27200.d0,
-     3         2* 30000d0,las*30000d0/                           
-      data pmax/  8*500.d0,  40*750.d0,las*750.d0/                                         
 c aift from dividing top threshold by 8000.
       data aift /1.008d0,1.028d0,1.053d0,1.073d0,1.088d0/
       mst = int(d(2))                                                        
@@ -398,54 +388,6 @@ c        calculate MO income tax for each spouse
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax
-c Property tax credit                                                           
-      pcred=0.                                                                  
-      ded = 0.                                                                  
-      hy1=d(159)-.0015d0                                                             
-c married people have preferences                                               
-      if(mst.eq.2) then                                                         
-       if(law.le.2007) hy1 = max(0.0d0,hy1-addm(law))                           
-       if(law.ge.2008.and.d(51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
-       if(law.ge.2008.and.d(160).gt.0.)hy1 = max(0.0d0,hy1-addm(law))        
-      endif                                                                     
-      if(law.le.1997) then                                                      
-        base = 4300.                                                            
-      elseif(law.ge.1998.and.law.le.2007) then                                  
-        base = 13000.                                                           
-      else if(law.ge.2008) then                                                 
-        base = 14300.                                                           
-      endif                                                                     
-      ymax1 = ymax(law)                                                         
-      pmax1 = pmax(law)                                                         
-      if(law.ge.2008.and.d(51).gt.0.) then                                   
-c owners have preferences since 2008                                            
-        ymax1 = 30000.                                                          
-        pmax1 = 1100.                                                           
-        number = 54                                                             
-      endif                                                                     
-c                                                                               
-      ptcmax=min(d(51)+.2*d(160),pmax(law))                                
-
-      if(law.eq.2021) then
-         cap = 1100.d0
-         ptcmaxo = min(cap, d(51))
-         ptcmaxr = min(0.2d0*d(160), pmax(law))
-         ptcmax = min(cap, ptcmaxo+ptcmaxr)
-      endif
-
-      if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
-         excessy = max(0.d0, hy1 - base)
-         step = 200.d0
-         if(law.ge.1998) step = 300.d0
-         if(extnd(88).eq.1.) then 
-            steps = ceiling(excessy / step)
-            poamt = 0.0625d-2 * steps * hy1
-         else
-            poamt=.0625d-2*hy1
-         endif
-         pcred = max(0.d0, ptcmax - poamt)
-      endif
-      if(law.le.1978) pcred=min(pcred,statax)
 
       if(law.ge.2024) then 
          earncr=min(statax,.2*c(59))
@@ -462,6 +404,79 @@ c  changed for new accounting of prop tax
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/data51/d51
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxyt,taxys,taxt,taxs
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision upper(1977:1997),lower(1977:1997)
+      data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
+     &           12500,13000,13500,14000,14500,6*15000/
+      data lower/3*2400,2600,3*2800,3400,3700,3900,4100,4300,
+     &           5000,5300,5600,6*5900/
+
+c MO-PTC, RSMo 135.010, 135.025 and 135.030. Rent and property
+c tax together indicate part-year ownership with prorated tax.
+      spouse=2000d0
+      paid=d51+min(750d0,.2d0*d(160))
+      if(law.ge.2008) then
+         paid=min(1100d0,paid)
+         base=14300d0
+         if(d51.gt.0d0.and.d(160).eq.0d0) then
+            spouse=4000d0
+            ymax=30000d0
+         else
+            ymax=27500d0
+            if(law.ge.2020) ymax=27200d0
+         endif
+      else if(law.ge.1998) then
+         paid=min(750d0,paid)
+         base=13000d0
+         ymax=25000d0
+      else
+         paid=min(750d0,paid)
+         if(law.le.1984) paid=min(500d0,paid)
+         if(law.le.1988) spouse=500d0
+         base=lower(law)
+         ymax=upper(law)
+      endif
+c Compare cents so the .001 dividend cannot move an income band.
+      hy1=dnint(100d0*d(159))/100d0
+      if(d(2).eq.2) hy1=hy1-spouse
+      pcred=0d0
+      if(d(9).gt.0d0.and.paid.gt.0d0.and.hy1.le.ymax) then
+         if(hy1.le.base) then
+            pcred=paid
+         else
+c RSMo 135.030 raises the rate at each income step. By default
+c the steps are smoothed. Option 88 uses the claim chart, with the
+c midpoints of the income and $25 tax bands, including a short
+c final band at the income ceiling.
+            step=300d0
+            if(law.lt.1998) step=200d0
+            steps=ceil((hy1-base)/step)
+            yred=hy1
+            taxpd=paid
+            if(int(extnd(88)).eq.1) then
+               bottom=base+(steps-1)*step
+               yred=(bottom+min(ymax,bottom+step))/2
+               taxpd=25d0*ceiling(paid/25d0)-12.5d0
+            endif
+c The 1/8 point steps double at 1% through 1978 and at 2%
+c through 1997, up to 4%. From 1998 use 1/16 point per band.
+            if(law.lt.1998) then
+               knee=16
+               if(law.le.1978) knee=8
+               eighth=min(32d0,steps+max(0d0,steps-knee))
+               pcred=max(0d0,taxpd-yred*eighth/800d0)
+            else
+               pcred=max(0d0,taxpd-yred*steps/1600d0)
+            endif
+            if(int(extnd(88)).eq.1) pcred=anint(pcred)
+         endif
+      endif
+
       if(law.le.2021) then
          call motax77(d,c,statax,law)
       else
@@ -488,7 +503,7 @@ c  changed for new accounting of prop tax
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
-      dimension ymax(2022:last),perc(2022:last),ssmax(2022:last)                        
+      dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
       logical in
@@ -519,9 +534,6 @@ c at least $112, 1.5% of all MO taxable income, so no 0% band.
      5 1313d0,    0d0,2626d0,2d0,3939d0,2.5d0,5252d0, 3.00d0,
      & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0/
 
-c ymax,pmax from form MO-PTS                                       
-      data ymax/27200.d0,2*30000d0,las*30000d0/
-                           
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -707,40 +719,6 @@ c        calculate MO income tax for each spouse
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax
-c Property tax credit                                                           
-      pcred=0.                                                                  
-      ded = 0.                                                                  
-      hy1=d(159)-.0015d0                                                             
-c married people have preferences                                               
-      if(mst.eq.2) then                                                         
-         if(d( 51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
-         if(d(160).gt.0.) hy1 = max(0.0d0,hy1-2000)        
-      endif                                                                     
-      base = 14300.                                                           
-      ymax1 = ymax(law)                                                         
-      pmax1 = 750                                                         
-      if(d(51).gt.0.) then                                   
-c owners have preferences since 2008                                            
-         ymax1 = 30000.                                                          
-         pmax1 = 1100.                                                           
-         number = 54                                                             
-      endif                                                                     
-c                                                                               
-c MO-PTS lines 11-13: owners' tax up to $1,100, rent up to $750,
-c total up to $1,100
-      ptcmax=min(min(d(51),1100d0)+min(.2d0*d(160),750d0),1100d0)
-
-      if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
-         excessy = max(0.d0, hy1 - base)
-         step = 300.d0
-         if(extnd(88).eq.1.) then 
-            steps = ceiling(excessy / step)
-            poamt = 0.0625d-2 * steps * hy1
-         else
-            poamt=.0625d-2*hy1
-         endif
-         pcred = max(0.d0, ptcmax - poamt)
-      endif
       earncr=0
 
       if(law.ge.2023) then

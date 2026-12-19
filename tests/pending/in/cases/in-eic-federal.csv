@@ -1,0 +1,41 @@
+taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,scorp,otherprop,nonprop,rentpaid,intrec,pensions,gssi,idtl,opt1,opt1v,opt2,opt2v
+# Legal state EIC (v39). Comments give original case IDs and issues.
+# dc-in-eic-income 9. #191. $33576.11 plus 75% of the $8000 loss gives $39576.11. Credit $37.
+9,2021,0,18,1,30,0,1,8,18000,0,-8000,0,6000,0,18000,0,2,89,1,0,0
+# dc-in-eic-income 12. #191. Negative option 86 leaves a $15 duplicate. Interest of $3650 qualifies. Credit $326.
+12,2021,15,0,2,30,30,1,18,11000,0,0,0,0,3650,0,0,2,89,1,86,-1
+# dc-in-eic-income 14. #191. Count the $15 once. MAGI is $28645 at the $3650 interest ceiling. Credit $195.
+14,2021,15,0,2,30,30,1,18,24980,0,0,0,0,3650,0,0,2,89,1,0,0
+# dc-in-eic-income 15. #191. $3985 of professional income gives MAGI of $28703.47. Credit $193.
+15,2021,0,18,2,30,30,1,18,25000,0,0,0,3985,0,0,0,2,89,1,0,0
+# dc-in-eic-income 16. #267. Alimony alone earns no credit in 2020. Credit $0.
+16,2020,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
+# dc-in-eic-income 17. #267. The same rule applies in 2021. Credit $0.
+17,2021,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
+# dc-in-eic-income 18. #267. Only $3000 of wages count as earnings. Credit $93.
+18,2021,15,0,1,30,0,1,8,3000,4000,0,7000,0,0,0,0,2,0,0,0,0
+# in-dc-schedule-e 9. #191. The $15 copy cannot disqualify a filer with exactly $3650 of interest. Credit $326.
+109,2021,15,0,2,30,30,1,18,11000,0,0,0,0,3650,0,0,2,89,1,0,0
+# in-dc-schedule-e 11. #191. The $3985 of professional income is active. Credit $326.
+111,2021,0,18,2,30,30,1,18,11000,0,0,0,3985,0,0,0,2,89,1,0,0
+# in-eic-thresholds 1. #161. An active loss cannot offset $4000 passive income. Credit $0.
+201,2020,15,0,1,30,0,1,8,15000,-24000,4000,10000,0,0,0,0,2,0,0,0,0
+# in-eic-thresholds 2. #161 and #191. $4000 passive still exceeds $3650 with option 89. Credit $0.
+202,2020,0,18,2,30,30,1,8,30000,-4000,4000,0,3000,0,0,0,2,89,1,0,0
+# in-eic-thresholds 3. #191. MAGI of $30464.17 includes taxable benefits and the rental loss addback. Credit $168.
+203,2021,0,18,1,65,0,1,8,18000,0,-12000,0,6000,0,8400,16000,2,89,1,0,0
+# in-eic-thresholds 5. #267. Excluding alimony leaves wages in the $4050 band. Credit $125.
+205,2021,15,0,1,30,0,1,8,4050,0,0,46.03,0,0,0,0,2,0,0,0,0
+# in-eic-thresholds 6. #267. Excluding alimony leaves wages in the $4050 band. Credit $125.
+206,2021,15,0,1,30,0,1,8,4050.01,0,0,46.03,0,0,0,0,2,0,0,0,0
+# in-eic-thresholds 7. #267. One cent of wages rounds to zero. Credit $0.
+207,2021,15,0,1,30,0,1,8,0.01,0,0,10000,0,0,0,0,2,0,0,0,0
+# in-eic-thresholds 8. #267. Excluding alimony leaves $3099.75 of earnings, filed as $3100.
+# The table pays $96 and the rate on the next cent of wages is 0%.
+208,2021,15,0,1,30,0,1,8,3099.75,0,0,37.50,0,0,0,0,2,0,0,0,0
+# older-dependents-review-v7 101. #191. With the rental loss and taxable benefits, MAGI is $32964.17. Credit $132.
+1101,2021,0,18,2,65,65,1,8,18000,0,-4000,0,6000,0,8400,16000,2,89,1,0,0
+# older-dependents-review-v7 103. #191. Without a rental loss, MAGI is $29864.17. Credit $177.
+1103,2021,0,18,2,65,65,1,8,20000,0,0,0,6000,0,2000,18000,2,89,1,0,0
+# older-dependents-review-v7 802. #191. AGI of $41576.11 preserves a federal credit. Credit $8.
+1802,2021,0,18,1,30,0,1,8,18000,0,0,0,6000,0,18000,0,2,89,1,0,0

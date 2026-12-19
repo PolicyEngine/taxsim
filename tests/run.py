@@ -697,6 +697,63 @@ def check_options(exe):
         rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
 
 
+def check_property_tax_options(exe):
+    # 2008 Form 1040, line 40 worksheet. The preliminary calculation
+    # stands for a skipped return, zero iterations or no matching trial.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,mortgage,intrec,idtl,opt1,opt1v\n"
+    owner = "1,2008,0,1,40,30000,2500,0,0,2,0,0\n"
+    for second in (
+        "2,2008,0,0,40,30000,0,0,0,2,0,0\n",
+        "2,2008,0,1,40,30000,0,0,0,2,91,0.5\n",
+        "2,2008,0,1,40,30000,0,0,0,2,51,4\n",
+        "2,2008,0,1,40,30000,2500,0,0,2,49,51\n",
+    ):
+        for pair in (owner + second, second + owner):
+            batch = header + pair
+            result = by_taxsimid(run_csv(exe, batch))
+            for key, expected in (("1", 5950), ("2", 5450)):
+                actual = number(result[key]["v13"])
+                if actual != expected:
+                    raise ValueError(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
+
+
+def check_dependent_additions(exe):
+    # IRC 63(c)(5) limits the basic amount. Add age and any eligible
+    # property tax afterwards (2008 Form 1040, line 40 worksheet).
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr\n"
+    for year, basic, age, prop in (
+        (1987, 1000, 750, 0),
+        (1998, 1250, 1050, 0),
+        (2008, 1300, 1350, 500),
+        (2013, 1350, 1500, 0),
+        (2023, 1400, 1850, 0),
+    ):
+        batch = header + f"1,{year},0,8,66,1000,1000,2300,2,85\n"
+        row = by_taxsimid(run_csv(exe, batch))["1"]
+        deduction = basic + age + prop
+        actual = number(row["v13"]), number(row["v18"])
+        if actual != (deduction, 3300 - deduction):
+            raise ValueError(f"Expected v13={deduction}, v18={3300-deduction}, got {actual} for:\n{batch}")
+
+
+def check_vehicle_addition(exe):
+    # The verbose marginal pass adds $1 to d(55). Schedule L adds
+    # this after the dependent limit. Idaho uses the full amount,
+    # Minnesota and Nebraska exclude both taxes, DC accepts property.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,intrec,idtl,mtr,opt1,opt1v\n"
+    for year, prop in ((2009, 100), (2010, 0)):
+        federal = 1300 + 1400 + prop
+        for state, standard in ((13, federal + 1), (24, 2700), (28, 2700), (9, 4000 + prop)):
+            for option in (0, 1, 3):
+                batch = header + f"1,{year},{state},8,66,1000,100,5000,5,55,51,{option}\n"
+                check_report(exe, batch, [
+                    ("13. Zero Bracket Amount", -2, federal),
+                    ("13. Zero Bracket Amount", -1, federal + 1),
+                    ("18. Federal Taxable Income", -1, 6000 - federal - 1),
+                    ("34. Standard Deduction", -1, standard),
+                ])
+
+
 def check_get(exe):
     # Ten encoded equals signs let the decoder reach byte 1024. Keep
     # &idtl= literal for GET detection and put the wages at the very end.
@@ -1610,6 +1667,24 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_dc_schedule_h_limits(exe):
+    # Schedule H p. 3 includes the last cent of the under-70 band.
+    # At $24,000 rent, 20% of rent less 5% of AGI exceeds both caps.
+    for year, limit, cap in ((2024, 63900, 1375), (2025, 66000, 1425)):
+        lines = ["taxsimid,year,state,mstat,page,pwages,pensions,gssi,rentpaid,idtl"]
+        for cents in range(100):
+            wages = 32000 + cents / 100
+            lines.append(f"{cents + 1},{year},9,1,68,{wages:.2f},{limit - wages:.2f},0,24000,2")
+        # The federal taxable benefit reaches 85% throughout this range.
+        for n in range(1, 101):
+            lines.append(f"{100 + n},{year},9,1,68,{limit - 85*n},0,{100*n},24000,2")
+        rows = run_csv(exe, "\n".join(lines) + "\n")
+        for (pos, _), row in rows.items():
+            if number(row["v10"]) != limit or number(row["v37"]) != cap:
+                raise ValueError(f"Expected AGI {limit} and Schedule H credit {cap} "
+                                 f"for {lines[pos]}, got {row['v10']} and {row['v37']}")
+
+
 def check_cash_gift_ceiling(exe):
     # The marginal return already owes zero federal tax. Use the -2
     # trace from tcalc2 to check the actual gift and Schedule A total.
@@ -1876,7 +1951,9 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,
-              check_care_credit_limit, check_actc_amt, check_actc_payroll)
+              check_care_credit_limit, check_actc_amt, check_actc_payroll,
+              check_dc_schedule_h_limits, check_property_tax_options,
+              check_dependent_additions, check_vehicle_addition)
 
 
 def main():

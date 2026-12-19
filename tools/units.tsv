@@ -67,6 +67,7 @@ detax24	08de.for
 detax77	08de77.for
 dcchildless	09dc.for
 dcitemlim	09dc.for
+dcschedh	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
 dctax24	09dc.for
@@ -188,6 +189,8 @@ nytax21	33ny77.for
 nytax22x	33ny77.for
 nytax23	33ny77.for
 nytax77	33ny77.for
+childnc	34nc.for
+kyncagi	34nc.for
 nctax	34nc.for
 nctax22	34nc.for
 nctax77	34nc.for

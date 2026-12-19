@@ -13,7 +13,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 105,2004,47,1,64,0,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,0,0,0,0
 # 106 Born in 1941. Last $6,000 transitional deduction. Tax $6,245.75.
 106,2005,47,1,64,0,0,0,0,0,120000,0,0,0,0,0,0,0,0,2,0,0,0,0
-# 107 1989 itemizer: $10,700 taxable and $405 before credits, the law's. Law's $300 also needs the $105 tax reform credit TAXSIM omits (#433).
+# 107 1989 itemizer: $10,700 taxable, $405 before credits, $105 tax reform credit, $300 net tax.
 107,1989,47,1,40,0,2,5,8,0,14000,0,0,0,0,0,0,900,0,2,51,2,0,0
 # 108 General credit exhausts tax. No care deduction. Tax $12, srate 2%.
 108,1978,47,1,40,0,1,5,0,0,4200,0,0,0,0,2000,0,2400,0,2,0,0,0,0

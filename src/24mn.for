@@ -1232,12 +1232,15 @@ c block /fed/ with these names, never filled, used to hide them)
       dimension exem18(2018:lamn)                                           
       dimension dedlima(2018:lamn),dedrnga(2023:last),dedb(2023:last)
       dimension stdpo23(2,2023:last)
+      dimension depmin(2018:2023)
       namelist/mnm1r/sspos,ssmaxex,ssexcess,ssz,okssexc,agi,penex,
      & x5,x8,x10,x11,x12,x13
       namelist/xnml/x1,x2,x3,x4,x5,x6,x7,x8,x9,x10,x11,
      & x12,x13,x14,x15,x19,x20,x21,x22,x23,
      & x24,x25,x26,x27,x28,x29,x30,agi,taxinc
       data stdpo23/220650d0,304970d0,232500d0,321350d0/
+c M1 line 4 dependent minimum, Minn. Stat. 290.0123 subds. 3, 6
+      data depmin/1050d0,3*1100d0,1150d0,1200d0/
       data dedlima/190050d0,194650d0,197850d0,199850d0,
      2 206050d0,220650d0,232500d0/
       data dedrnga/84320d0,88850d0/
@@ -1864,8 +1867,15 @@ c MN doesn't adopt the federal increase (only for 2005)
 c for the standard deduction for married taxpayers                              
        if(law.eq.2005.and.(mst.eq.2.or.mst.eq.3.or.mst.eq.6))                   
      &   stded = stded - 1300.d0/sep                                            
-       if((law.eq.2008.or.law.eq.2009).and.d(51).gt.0) stded =               
-     &  stded - min(d(51),500.d0*txp)                                        
+c Minn. Stat. 290.01, subd. 19a(2),(14)-(15) excludes federal
+c real property and motor vehicle standard deduction additions.
+       if(in(law,2008,2010)) then
+          if(c(26).eq.0d0) then
+             stded = stded - c(242) - c(243)
+          elseif(c(3).gt.0d0) then
+             stded = c(244)
+          endif
+       endif
 c M1 line 2 uses the Minnesota year's table for Schedule A
 c filers. Dependents use the federal worksheet. Standard filers
 c start with the deduction actually taken on Form 1040.
@@ -1899,17 +1909,16 @@ c and $1,300 for each age or blindness box.
             stded = 9550.d0 + 1600.d0*num                                       
          endif                           
 
-         if(d(105).gt.0.d0)                                                  
-     &   stded = min(stded,max(1050.d0,c(37) + 350.d0))                    
        elseif(law.ge.2019) then                                                                  
           if(nfile.eq.2.or.sepx.eq.2d0) then
             stded = stnd(law,2)/sepx+stnd(law,5)*num
           else
             stded = stnd(law,nfile)+stnd(law,4)*num
           endif
-          if(d(105).gt.0.d0)                                                 
-     &   stded = min(stded,max(1050.d0,c(37)+350.d0))                    
        endif                                                                    
+       if(law.ge.2018.and.d(105).gt.0) then
+          stded=min(stded,max(depmin(law),c(37)+350d0))
+       endif
       endif
 c 290.0123 subd. 5: halve the AGI bands for separate returns.
       if(law.ge.2019.and.law.le.2022) then
@@ -2055,7 +2064,7 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
          endif
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
-      if(in(law,1999,2012).and.stded.gt.xitded) then
+      if(in(law,1999,2012).and.c(26).eq.0d0.and.stded.gt.xitded) then
          current = min(c(22),d(59))
          if(int(extnd(49)).eq.59) current = 0d0
          subrac = subrac+.5d0*max(0d0,c(21)+current-500d0)
@@ -3304,6 +3313,9 @@ c Renter's Tax Credit
          rntcr=0
       endif 
       pcred=max(rntcr,homcr)
+c Minn. Stat. 290A.03 subd. 8 and 290.0693 subd. 5 exclude
+c dependent homeowners and renters respectively.
+      if(d(105).gt.0) pcred=0d0
 
 c MN has a new refundable credit - an Education credit since 1999.              
       edcred = 0.                                                               

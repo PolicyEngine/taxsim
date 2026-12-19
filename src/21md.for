@@ -63,7 +63,7 @@ c no source for 2024 stdm,pex just guessed
 c ,refmax(2020:last)                   
       integer sep                                                               
       common/uisplitc/uisplit
-      logical in,uisplit
+      logical in,uisplit,waived,dep502
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -194,6 +194,13 @@ c     AGI
 
 c Taxable refunds                                                               
       fagi = c(2)-mrh*16d-4
+      dep502=d(105).gt.0d0.and.in(law,2007,2009)
+      if(dep502) then
+c Remove TAXSIM's dividend before applying the Maryland limits.
+c Option 49 can already have excluded the dividend federally.
+         fagi=c(2)
+         if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+      endif
       agi  = fagi-d(22)
 c Child and dependent care expenses                                             
 c  subtraction from agi -- child care expenses                                  
@@ -308,6 +315,10 @@ c Standard Deduction
       else if(law.ge.1987.and.law.le.1989) then                                 
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
+c Form 502, instruction 16. Filing status 6 uses the single
+c limits even when the dependent has no personal exemption.
+      else if(dep502) then
+         stded=twn(.15d0*agi,1500d0,2000d0)
       else if(law.ge.1990.and.law.le.2017) then                                 
         stded = twn(.15*agi,txpded*1500.d0,txpded*2000.d0)                      
       else if(law.eq.2018) then                                                 
@@ -323,6 +334,18 @@ c Itemized Deductions
       xitded = 0.           
       if(law.le.1990) then                                                 
          xitded = max(c(30)-d(50),c(3))                             
+c Form 502 lines 19a-b. Only federal itemizers can use items.
+c Back out the income tax included on Schedule A after its
+c proportional share of the federal reduction, even at zero
+c Keogh contributions or zero real estate tax.
+      elseif(dep502) then
+         if(c(26).gt.0d0.and.c(30).gt.0d0) then
+c Keep estimated sales tax (c(208)) or explicit sales tax.
+c law87 copies c(217) to c(215) unless d(52) wins instead.
+            xitded=c(24)
+            if(c(208).eq.0d0.and.c(215).eq.c(217))
+     &         xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
+         endif
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
          if(agi.gt.phas92.and.c(30).gt.0)                                  

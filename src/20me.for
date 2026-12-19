@@ -438,8 +438,9 @@ c 2013+ Refundable Property Tax Fairness Credit (PTFC)
 c      tix = max(0.d0,c(65)+d(91)-c(79)+d(41)                   
 c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))          
       ti = max(0.d0,c(65)+d(91))                                        
-      nexem = int(c(68))                                                   
-      ptfc = 0.                                                                 
+      nexem = int(c(68))
+      base = 0d0
+      ptfc = 0.
       agix = max(0.d0,agi)                                                   
       if(law.eq.2013.and.nexem.gt.0) then                                       
          bagix = .1*agix                                                        
@@ -498,8 +499,9 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
          exc=max(0d0,tis-sft(nmst,law))           
         if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
-            pout=nmsta(2,nmst)         
-            steps=ceil(meunits(exc,step,stol))
+            pout=nmsta(2,nmst)
+            steps=ceil(min(sfcr(nexem,law)/pout,
+     &         meunits(exc,step,stol)))
             poamt=steps*pout
          endif
          stfc=max(0d0,sfcr(nexem,law)-poamt)
@@ -587,7 +589,7 @@ c dollars, keeping all real fractional excess.
       subroutine metax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision metrade
+      double precision metrade,eblf
       common/xcom/x(55)
       integer, parameter :: direct(*)=(/11,14,19,20,22,23,24,
      &                                  72,224/)
@@ -598,10 +600,6 @@ c dollars, keeping all real fractional excess.
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c Federal Form 461. law87 and law24 save the disallowed loss
-c in c(226), but do not save the limit or allowed subtotal.
-      dimension buslimit(2021:2026)
-      data buslimit/262000,270000,289000,305000,313000,313000/
 c statax deflated d(11:99), d(111:199) and the federal results.
 c Put the remaining income slots in the same law-year dollars.
       d(211:216)=d(211:216)/flate
@@ -624,9 +622,9 @@ c included in AGI and the expenses included on Schedule A.
       case(20,50,56,66,72)
          d(iomit)=0d0
       end select
-c From 2021 law87 caps Schedule C plus E. From 2024 law24
-c caps d(17), d(21) and E, then adds the four trades separately.
-c Use the allowed loss directly, even with taxable benefits.
+c From 2021 law87 and law24 call form461, capping Schedule C plus
+c Schedule E at eblf(iyear,d) while keeping nonprop d(21) outside
+c the cap. Use the allowed loss directly, even with taxable benefits.
 c Adding a huge loss and c(226) later would lose cents of AGI.
       capped=iyear.ge.2021.and.c(226).gt.0d0
       replaceE=iyear.ge.1987.and.extnd(86).gt.0d0
@@ -639,25 +637,18 @@ c law79 saves the subtotal before gains and unemployment.
             beforeSS=c(65)/flate+c(6)+c(78)-c(17)-offset
          else
             if(capped) then
-               allowed=-buslimit(iyear)*d(7)/flate
-               if(iomit.eq.7) allowed=0d0
-               business=allowed
-               if(iyear.ge.2024) then
-                  business=business+
-     &               sum(d(trades),mask=trades.ne.iomit)
-               else
-                  business=business+other
-               endif
+               allowed=eblf(iyear,d)/flate
+               if(iomit.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
 c Passive rent losses are allowed after the Form 461 test.
-               business=business+min(0d0,c(151))
+               business=allowed+other+min(0d0,c(151))
             else
                business=metrade(d,iomit)+c(8)+other
             endif
             beforeSS=sum(d(direct),mask=direct.ne.iomit)
      &           +business+(c(4)-offset)+c(6)+c(78)-c(17)
-c law24 adds back the disallowed amount last. Keep its rounding
-c error out of federal AGI comparisons in the Maine copy too.
-            if(capped.and.iyear.ge.2024) c(2)=beforeSS+c(79)
+c Keep rounding error from huge disallowed losses out of federal
+c AGI comparisons in the Maine copy too.
+            if(capped) c(2)=beforeSS+c(79)
          endif
       endif
 c The federal charity amounts already reflect option 49 and
@@ -699,8 +690,8 @@ c four business slots in both d17 and the final subtotal.
       sescale=abs(d(17)-d(216))+abs(d(216))
       gross=sum(abs(d(trades)),mask=trades.ne.iomit)
       if(iyear.lt.1987) scale=scale+gross
-      if(.not.capped.or.iyear.ge.2024) scale=scale+gross
-      if(.not.capped.or.iyear.lt.2024) scale=scale+abs(other)
+      if(.not.capped) scale=scale+gross
+      scale=scale+abs(other)
       if(capped) then
          scale=scale+abs(allowed)+abs(min(0d0,c(151)))
       else
@@ -728,12 +719,9 @@ c d(211) or d(212). Include a marginal trial on d(79) too.
          endif
       endif
 c The 2020 nonitemizer deduction comes after the benefit test.
-      if(d(101).eq.2020d0.and.c(26).eq.0d0.and.iomit.ne.58) then
-         limit=300
-         if(d(2).eq.3.or.d(2).eq.6) limit=150
-         above=min(dble(limit),max(0d0,d(58)))
-         scale=scale+above
-         if(c(79).ne.0d0) beforeSS=beforeSS-above
+      if(iyear.eq.2020.and.c(235).gt.0d0) then
+         scale=scale+c(235)
+         if(c(79).ne.0d0) beforeSS=beforeSS-c(235)
       endif
       if(law.eq.1981) then
          c(4)=c(4)-offset
@@ -749,7 +737,7 @@ c Count restored inputs only if they enter those adjustments.
       if(law.eq.2020) scale=scale+abs(d(82))
       if(bloss.lt.0d0) then
          if(capped.or.iomit.eq.17) scale=scale+sescale
-         if(capped.and.iyear.lt.2024) scale=scale+gross
+         if(capped) scale=scale+gross
          if(any(iomit.eq.trades)) scale=scale+abs(d(iomit))
          if(capped.or.iomit.eq.213.or.replaceE)
      &      scale=scale+abs(d(213))
@@ -965,24 +953,23 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       else
          nexem=1
       endif     
-      if(nexem.gt.0.and.nmst.gt.0) then                                                                     
-         exc=max(0d0,tis-sft(nmst,law))           
-         if(exc.gt.0d0) then 
-            step=nmsta(1,nmst)
-            pout=nmsta(2,nmst)         
-            steps=ceil(meunits(exc,step,stol))
-            poamt=steps*pout
-         endif
-
+      if(nexem.gt.0.and.nmst.gt.0) then
          ichild=max(0d0,c(68)-d(7))
          if(mst.eq.4) then
             stfcmax=sfcr(min(3,max(ichild,1)),law)
-         elseif(mst.eq.2) then 
+         elseif(mst.eq.2) then
             stfcmax=sfcr(min(3,ichild+1),law)
          else
             stfcmax=sfcr(0,law)
          endif
-         stfc=max(0d0,stfcmax-poamt)         
+         exc=max(0d0,tis-sft(nmst,law))
+         if(exc.gt.0d0) then
+            step=nmsta(1,nmst)
+            pout=nmsta(2,nmst)
+            steps=ceil(min(stfcmax/pout,meunits(exc,step,stol)))
+            poamt=steps*pout
+         endif
+         stfc=max(0d0,stfcmax-poamt)
       endif
 
       if(d(105).gt.0.d0) stfc=0                       
@@ -1055,8 +1042,8 @@ c Use the state law year in both federal deduction trials.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision metrade
-      dimension d(255),c(255),joint(2003:2013),depmin(1989:2024)
-      dimension unmarried(1989:2025),married(1989:2025)
+      double precision joint(2003:2013),married(1989:2025)
+      dimension d(255),c(255),depmin(1989:2024),unmarried(1989:2025)
 c Maine did not adopt marriage penalty relief in 2003-11 or 2013.
       data joint/7950,8150,8300,8600,8900,9100,9500,9550,9650,
      &           11900,10150/

@@ -1514,6 +1514,27 @@ def check_ptc(exe, case):
                          f"(base {base}, transfers {transfers})")
 
 
+def check_maximum_tax_rates(exe):
+    # Form 4726. In 1977 and default mode the service share varies with
+    # wages; from 1978 under option 88 the rounded share stays at 80%.
+    # In 1981 only the schedule portion receives the 1.25% rate credit.
+    header = "taxsimid,year,state,mstat,page,pwages,intrec,opt1,opt1v,idtl\n"
+    for year, wage, interest, opt1, opt1v, tax, rate in (
+        (1977, 42560, 10640, 0, 0, 20077, 57.01),
+        (1978, 42560, 10640, 0, 0, 20077, 57.01),
+        (1978, 42560, 10640, 88, 1, 20077, 58),
+        (1980, 50000, 12500, 0, 0, 24503, 58.02),
+        (1980, 50000, 12500, 88, 1, 24503, 59),
+        (1981, 50000, 12700, 0, 0, 24244.84, 57.91),
+        (1981, 50000, 12700, 88, 1, 24244.84, 58.76),
+    ):
+        row = f"1,{year},0,1,35,{wage},{interest},{opt1},{opt1v},5\n"
+        check_report(exe, header + row, [
+            ("4. Federal IIT Liability:", -1, tax),
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Max Tax on Earned Income:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
 def check_maximum_tax(exe):
     # law79, 1977-78 Forms 4726 and 4625. Keep the form amounts
     # independent of the snapshots refreshed by --update.
@@ -2226,7 +2247,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
-              check_wage_rate_reports,
+              check_maximum_tax_rates, check_wage_rate_reports,
               check_deduction_passes, check_deduction_limit,
               check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,

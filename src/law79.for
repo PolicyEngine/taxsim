@@ -698,8 +698,16 @@ c Marginal Tax Rate on Maximum Tax on Earned Income
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-         retax=100*(regrat-z+.5+(z-.5)*(agi-psinc)*(agi-taxinc)/
-     &(agi*agi))
+c Form 4726 uses the full taxable income, including the zero
+c bracket. From 1978 under option 88 the rounded service share is
+c fixed within each step; in 1977 and default mode it varies.
+         dservice=eratio
+         if(lawyr.eq.1977.or.int(extnd(88)).le.0)
+     &      dservice=1d0-(agi-psinc)*(agi-taxy)/(agi*agi)
+c In 1981 lines 17-20 reduce only the schedule portion.
+         schedrate=regrat-z*dservice
+         if(lawyr.eq.1981) schedrate=.9875d0*schedrate
+         retax=100d0*(schedrate+.5d0*dservice)
          if(int(calt).eq.3)
      &  retax=retax-100*max(0.0d0,regrat-garb1)
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  

@@ -377,6 +377,10 @@ c Standard Deduction
         stded=stand02(mst)*aifst(law)+((d(9)+d(10))*old(mst))             
         if(law.le.2003.and.d(7).lt.1.) then                                  
            stded=max(750.0d0,c(37)+250.0d0)                                
+        else if(law.eq.2021.and.d(105).gt.0.and.c(239).lt.0) then
+c OR-40 line 17 worksheet. Net earnings come from law87.
+           stded=min(2350d0,max(1100d0,c(37)+350d0))
+     &          +1200d0*(d(9)+d(10))
         else if(law.ge.2004.and.d(7).lt.1.) then                             
            stded=max(800.0d0,c(37)+250.0d0)                                
         endif                                                                   
@@ -390,14 +394,25 @@ c State Tax Declaration Phaseout
       endif                                                                     
       if(law.ge.1991) then                                                      
         ag = max(0.0d0,c(2))                                               
-        xlin4=max(0.0d0,d(49)-.075*ag)                                       
+c Schedule OR-A lines 1-4 include premiums and prescriptions,
+c even when the federal return takes the standard deduction.
+        if(law.ge.2018) then
+           xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+        else
+           xlin4=c(230)
+        endif
         if(law.le.2017) then                                                    
           xlin8=tx+d(51)+d(54)                                            
         else                                                                    
           xlin8=min(10000.d0/sep,d(51)+d(54))                             
         endif                                                                   
         xlin11=d(53)                                                         
-        xlin12=d(56)+d(53)+d(57)                                       
+c Through 2017 c(30) already carries the allowed interest.
+c It is outside the section 68 base used to prorate Oregon
+c income tax (OAR 150-316-0557, 2017 Pub. OR-17, page 88).
+c From 2018 Schedule OR-A line 16 uses Form 4952 directly.
+        xlin12=d(56)+d(53)
+        if(law.ge.2018) xlin12=xlin12+c(236)
         xlin16=d(58)+d(59)+d(60)                                       
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
         xlin18=d(26)                                                         
@@ -435,7 +450,7 @@ c     Itemized Deductions for old  people
      &   min(d(47)+d(48)+d(49),.075d0*c(2)))                      
       endif                                                                     
 c      if(ided.eq.-2.and.law.eq.1999) xitded=0.                                 
-       if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0.
 c next line is for dctest                                                       
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
@@ -577,16 +592,22 @@ c For filing jointly, hoh, or qualifying widow with dependent child
 
 c Credits
       txp=d(7)                                                               
-      ecred = 0.                                                                
+c ORS 316.087 allows 15% of the federal elderly credit claimed.
+c From 1984 the care credit uses available federal tax first.
+      ecred = 0.
+c Schedule R requires age 65 for filers with wages alone.
+      if(law.le.1986.and.d(9).gt.0) then
+        taxleft=max(0.d0,c(52)-c(51))
+        if(law.ge.1984) taxleft=max(0.d0,taxleft-c(53))
+        ecred=.15d0*min(taxleft,c(54))
+      endif
 
 c Child Care
       chcr = 0.                                                                 
       if(law.le.1978) then                                                      
-        ecred=.15*c(32)                                                    
         chcr=.4*c(53)                                                      
       else if(law.ge.1979.and.law.lt.1987) then                                 
         taxmax=max(0.0d0,c(1)-c(58))                                  
-        ecred=min(.15*taxmax,.15*c(32))                                    
         chcr=min(.4*taxmax,.4*c(53))                                       
       else if(law.ge.1987.and.law.le.2015) then                                 
 c child and dependent care credit expired as of January 1, 2016                 
@@ -801,6 +822,9 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
 
+      dimension depmin(2022:last),depadd(2022:last)
+      data depmin/1150,1250,1300,1350/
+      data depadd/400,400,450,450/
       dimension stdeda(3,2022:last)
       data stdeda/
      2 2420,4840,3895,  2605,5210,4195, 2745,5495,4420,
@@ -946,7 +970,15 @@ c The subtraction is limited by the AGI phaseouts
 c Standard Deduction   
       m123=m123a(int(d(2)))                                                         
       if(d(105).gt.0) then                             
-          stded=max(800.0d0,c(37)+250.0d0)                                
+c OR-40 line 17. When a business loss or senior deduction
+c changes federal tax, limit the basic amount before adding age.
+          if(c(239).lt.0.or.(law.eq.2025.and.d(9).gt.0)) then
+             stded=min(stdeda(m123,law),
+     &                 max(depmin(law),c(37)+depadd(law)))
+     &             +(d(9)+d(10))*old(mst)
+          else
+             stded=max(800d0,c(37)+250d0)
+          endif
       else
           stded=stdeda(m123,law)+((d(9)+d(10))*old(mst))
       endif                                                                   
@@ -954,10 +986,18 @@ c Standard Deduction
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
       ag = max(0.0d0,c(2))                                               
-      xl4=max(0.0d0,d(49)-.075*ag)                                       
-      xl8=min(saltlimf(law)/sep,d(51)+d(54))                             
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
       xl11=d(53)                                                         
-      xl12=d(56)+d(53)+d(57)                                       
+c Schedule OR-A line 16, taxable portfolio investments.
+      xl12=d(56)+d(53)+c(236)
       xl16=d(58)+d(59)+d(60)                                       
       xl17=max(0.0d0,d(61)-.1*ag)                                        
       xl18=d(26)                                                         
@@ -965,7 +1005,7 @@ c State Tax Declaration Phaseout
       xl25=d(66)                                                         
       xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
       xitded = xtot                                                           
-      if(ided.eq.-2) xitded=0.                                                 
+      if(ided.eq.-2) xitded=0.
       deduc=max(stded,xitded)                                                   
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  

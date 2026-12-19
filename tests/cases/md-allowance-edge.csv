@@ -23,7 +23,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,dividends,intrec,pensions,o
 9200,2023,21,1,35,2,7,8,103650.00499999992,0,0,0,0,0,0,0,0,0,0,6000,2,88,1
 # 9210. Option 88. Inside allowance, split wages. Same AGI as 9200. siitax main 3643.33, head 3885.25, law 3644.08.
 9210,2023,21,1,35,2,7,8,103649.98499999992,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,88,1
-# 9505. Option 88. Inside allowance with an $80 million loss. Control 9506 has the same capped loss. siitax main 3643.33, head 3885.25, law 3644.08.
+# 9505. Option 88. Outside allowance with an $80 million Form 461 capped loss. Control 9506 has the same capped loss. siitax main 3643.33, head 3643.33, law 3644.08.
 9505,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-80000000,0,6000,2,88,1
 # 9506. Option 88. Outside allowance control for 9505. The loss equals the $289,000 cap. siitax main 3643.33, head 3643.33, law 3644.08.
 9506,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-289000,0,6000,2,88,1
@@ -77,7 +77,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,dividends,intrec,pensions,o
 19200,2023,21,1,35,2,7,8,103650.00499999992,0,0,0,0,0,0,0,0,0,0,6000,2,0,0
 # 19210. Default. Inside allowance, split wages. Same AGI as 19200. siitax main 3642.66, head 3885.25, law 3644.08.
 19210,2023,21,1,35,2,7,8,103649.98499999992,0.01,0.01,0,0,0,0,0,0,0,0,6000,2,0,0
-# 19505. Default. Inside allowance with an $80 million loss. Control 19506 has the same capped loss. siitax main 3642.66, head 3885.25, law 3644.08.
+# 19505. Default. Outside allowance with an $80 million Form 461 capped loss. Control 19506 has the same capped loss. siitax main 3642.66, head 3642.66, law 3644.08.
 19505,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-80000000,0,6000,2,0,0
 # 19506. Default. Outside allowance control for 19505. The loss equals the $289,000 cap. siitax main 3642.66, head 3642.66, law 3644.08.
 19506,2023,21,1,35,2,7,8,392650.004999966,0,0,0,0,0,0,0,0,-289000,0,6000,2,0,0

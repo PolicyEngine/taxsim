@@ -4,7 +4,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,psemp,intrec,gssi,mort
 540,2015,21,1,45,1,7,0,0,284070,0,0,0,25000,0,2,91,1,0,0
 # 551. State decoupling (#466). siitax main 8635.00, head 8635.00, law 8671.05.
 551,2013,21,1,45,0,0,0,0,200000,0,0,0,25000,0,2,91,1,0,0
-# 554. Filing test still counts dividend bump. siitax main 354.69, head 354.69, law 0.00.
+# 554. Filing test removes dividend bump. siitax main 354.69, head 0.00, law 0.00.
 554,2023,21,1,45,0,0,0,0,0,0,13849.9949,0,0,0,2,0,0,0,0
 # 555. Override missing (#369). With #457, AGI still rounds to the exemption limit. v33 main 2600.00, head 4200.00, law 4200.00.
 555,2025,21,6,67,0,0,0,0,79599.86,0,0,24000.17,0,0,2,86,1,88,1

@@ -1,0 +1,25 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v,opt2,opt2v,ltcg
+# 1. Option 49 removes dividends from federal income and the ND-1 line 13 exclusion. The state rate is 0%.
+1,2021,35,1,40,90000,0,2,12,52,100,49,12,0
+# 2. Explicit endpoint for row 1. Suppressing $100 leaves the same $77,450 taxable income and 0% rate.
+2,2021,35,1,40,90000,100,2,12,52,100,49,12,0
+# 3. The separate schedule taxes 60% of the increase at 1.95%, giving 1.17% with no dependents.
+3,2023,35,6,40,57940.81,1000,2,12,52,85.47,0,0,0
+# 4. Explicit endpoint for row 3. The continuous schedule gives $143.66 and a 1.17% rate.
+4,2023,35,6,40,57940.81,1085.47,2,12,52,85.47,0,0,0
+# 5. The last cent brings single taxable income to $44,725 exactly. No tax is due, so 0%.
+5,2023,35,1,40,57975,999.99,2,12,0,0,0,0,0
+# 6. The first cent above the single zero-rate bracket is taxable at 1.17% after exclusion.
+6,2023,35,1,40,57975,1000,2,12,52,0.01,0,0,0
+# 7. The separate zero-rate bracket ends at $39,375 in 2024. The next dollar costs 1.17%.
+7,2024,35,6,40,53375,1000,2,12,52,1,0,0,0
+# 8. In 2025 the separate $149,025 limit puts the next dollar in the 2.50% bracket, giving 1.50%.
+8,2025,35,6,40,164175,1000,2,12,52,1,0,0,0
+# 9. The 40% exclusion on both gains and dividends puts taxable income exactly at $44,725. Wages face 1.95%.
+9,2023,35,1,40,27975,1000,2,85,52,0.01,0,0,50000
+# 10. The same first taxable cent of dividends faces 1.17%.
+10,2023,35,1,40,27975,1000,2,12,52,0.01,0,0,50000
+# 11. The same first taxable cent of long-term gain also faces 1.17%.
+11,2023,35,1,40,27975,1000,2,70,52,0.01,0,0,50000
+# 12. Option 79 applies 2023 ND rates to 2002 federal taxable income of $45,125. After the 40% exclusion the next cent faces 1.17%.
+12,2002,35,1,40,51825,1000,2,12,52,0.01,79,21,0

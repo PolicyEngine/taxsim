@@ -46,7 +46,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ltcg,divi
 9803,2023,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,0,0,0,0,15000,0,2,88,1
 # 9804. Option 30, printed table difference. siitax main 3909.00, head 3833.00, law 3834.00.
 9804,2023,21,1,45,0,0,0,0,100000,0,0,0,0,0,0,0,0,0,0,0,0,15000,0,2,30,1
-# 9505. Large capped business loss. siitax main 3643.33, head 3885.25, law 3644.08.
+# 9505. Large capped business loss (Form 461 cap excludes disallowed loss from AGI scale). siitax main 3643.33, head 3643.33, law 3644.08.
 9505,2023,21,1,35,0,2,7,8,392650.004999966,0,0,0,0,0,0,0,-80000000,0,0,0,0,0,6000,2,88,1
 # 9506. Same AGI at smaller scale. siitax main 3643.33, head 3643.33, law 3644.08.
 9506,2023,21,1,35,0,2,7,8,392650.004999966,0,0,0,0,0,0,0,-289000,0,0,0,0,0,6000,2,88,1

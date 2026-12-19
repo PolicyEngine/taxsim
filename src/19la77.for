@@ -121,9 +121,9 @@ c Excess federal Itemized deductions
         else if(law.eq.2007) then                                               
               deduc = .575*max(0.0d0,c(24) - fedbas)                       
         else if(law.eq.2008) then                                               
-              pded = 0.d0                                                       
-              if(d(51).gt.0) pded = min(500.*d(7),d(51))               
-              deduc = .65 *max(0.0d0,c(24) - (fedbas+pded))                
+c IT-540 lines 8A-D, R.S. 47:293(2). The threshold is the
+c basic amount for the filing status.
+              deduc = .65d0*max(0.0d0,c(24)-fedbas)
         else if(in(law,2009,2021)) then
               deduc = max(0.0d0,c(24)-fedbas)                              
         else if(law.ge.2022) then

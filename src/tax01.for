@@ -434,8 +434,9 @@ c taxng calculation
          bpng = toptab(itab-1)                                                  
          if(taxin9.le.0) rate = 0.                                              
          if(taxng.le.0) taxng = 0.                                              
-c  if rate eq .15, then taxin9 is below the 15% bracket                         
-         xl16 = max(0.0d0,brac15-xl12)                                          
+c 2001-02 Schedule D lines 26-28. The lower bracket ends at
+c taxable income even when the net gain exceeds that income.
+         xl16 = max(0d0,min(brac15,taxinc)-xl12)
          sch10 = cgrat1*xl16                                                    
          xl22 = min(taxinc,xl9)                                                 
          xl24 = max(0.0d0,xl22 - xl16)                                          

@@ -31,6 +31,7 @@ c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
       integer sep                                                               
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -202,7 +203,11 @@ c
           if(in(law,2002,2007)) then 
               taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
           elseif(in(law,2008,2009)) then                     
-             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),c(29)))             
+c 2009 Special Session Act 1 sec. H.47b(a) adds back the federal
+c motor vehicle tax standard deduction in 2009 only.
+             if(law.eq.2009.and.c(243).gt.0d0)
+     &          taxinc=max(0.0d0,c(222)+c(243))
+             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),taxinc))
           elseif(law.eq.2010) then
              taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
           elseif(in(law,2011,2017)) then                                                     
@@ -358,7 +363,8 @@ c This credit looks like repealed in 1989
 c Refundable Credits                                                            
 c Homeowner or Renter Refund claim                                              
       frac = 0.                                                                 
-      ptax = .2*d(160)+d(51)                                              
+c 32 V.S.A. sec. 6066 bases the refund on homestead taxes paid.
+      ptax = .2*d(160)+d51
       pcred = 0.                                                                
       if(law.le.1984.and.d(9).gt.0.) then                                    
           frac = tablki(tab77,ntab(law),d(159),d)                         
@@ -371,7 +377,8 @@ c Homeowner or Renter Refund claim
           pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
       else if((law.ge.1987.and.law.le.1990).and.d(9).gt.0.) then             
           frac = tablki(tab87,ntab(law),d(159),d)                         
-          ptax = d(51) + .24*d(160)                                       
+c Sec. 6066 counts taxes paid and 24% of rent from 1987.
+          ptax = d51 + .24*d(160)
           if(law.le.1989) then                                                  
             pcred = max(ptax-frac*d(159),0.0d0)                              
           else if(law.eq.1990)then                                              
@@ -380,7 +387,8 @@ c Homeowner or Renter Refund claim
           endif                                                                 
       else if((law.ge.1991.and.law.le.1994).and.d(9).gt.0.) then             
           frac = tablki(tab87,ntab(law),d(159),d)                         
-          ptax = d(51) + .20*d(160)                                       
+c Sec. 6066 counts taxes paid and 20% of rent from 1991.
+          ptax = d51 + .20*d(160)
           pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
           if(d(159).gt.45000.)  pcred = 0.                                   
       else if(law.ge.1995) then                                                 
@@ -669,7 +677,7 @@ c 2018+ non-refundable crd 5% of the first $20k of char contr
       contr = .05*min(20000.d0,c(23))
 
 c earned income credit
-      if(law.ge.2025.and.numlt(19,d).eq.0) then
+      if(law.ge.2025.and.d(225).eq.0) then
          earncr=c(59)
       else
          earncr=.38*c(59)

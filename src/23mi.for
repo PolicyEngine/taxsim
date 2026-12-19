@@ -308,10 +308,10 @@ c Non-negative total household resources
       all = pallow(law)                                                         
       if(hhy.le.all+9000.d0) then                                               
         if(law.le.2017) then                                                    
-           ptax=d(51)+xif(law.le.1993,.17*d(160))                         
+           ptax=d51()+xif(law.le.1993,.17*d(160))
      &          +xif(law.ge.1994,.2*d(160))                                  
         else                                                                    
-           ptax=d(51)+.23d0*d(160)                                       
+           ptax=d51()+.23d0*d(160)
         endif    
         if(old.lt.1.) then                                                      
           if(law.le.2017) then                                                  
@@ -637,7 +637,7 @@ c alternative pcred for senior renters
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
       x34=.032d0*hy
-      ptax=d(51)+.23*d(160)  
+      ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0
       x38=0

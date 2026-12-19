@@ -4,6 +4,8 @@ c year-by-year sources and scope notes in doc/md-worksheets.md.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       integer limits(4,2017:2025)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c Single (including dependent), head, age additions for single
@@ -37,7 +39,9 @@ c separately, including each gain before Schedule D netting.
 c d(17) includes both spouses' SE income, d(216) the second's.
       profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
-      gross=max(0d0,d(11))+max(0d0,d(12))+max(0d0,d(14))
+      divinc=d(12)
+      if(.not.ispuf) divinc=divinc-.001d0
+      gross=max(0d0,d(11))+max(0d0,divinc)+max(0d0,d(14))
      &     +sum(max(0d0,d(18:24)))+max(0d0,c(78))+profit
      &     +max(0d0,d(68))+max(0d0,d(70))+max(0d0,d(72))
      &     +max(0d0,d(224))
@@ -66,9 +70,9 @@ c minimum age for workers without a qualifying child.
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
-      prop=centmd(c(179)-mdbump(),propscale(d,c,.true.))
+      prop=centmd(c(179)-mdbump(d),propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
-      nkids=min(3,numlt(19,d))
+      nkids=min(3,int(d(225)))
       if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
@@ -78,12 +82,6 @@ c Use the federal investment total, net of the dividend bump.
       m=max(1,int(d(7)))
 c Pub. 596: test both limits (strictly) before the continuous rates.
       ceiling=amax(law,nkids,m)
-c The nonjoint three-child limits differ from amax in two
-c years. Pub. 596 (2020 p. 2, 2022 p. 2), Table 1.
-      if(nkids.eq.3.and.m.eq.1) then
-         if(law.eq.2020) ceiling=50954d0
-         if(law.eq.2022) ceiling=53057d0
-      endif
       if(ecents.lt.1d0.or.ecents.ge.ceiling) return
       if(fagimd(d,c,law).ge.ceiling) return
 c At the investment limit the federal test can zero c(59) due
@@ -99,14 +97,27 @@ c too, as for the age waiver and alimony.
      &                    crmax(law,nkids,m)-phaseout))
       end
 
-c Option 49 can remove the dividend increment from both federal
-c AGI and EIC investment income. Excluding its copy (176) cannot.
-      double precision function mdbump()
+c Option 49, PUF, <=1986 and 2001-02 already omit the dividend
+c increment from federal AGI and EIC investment income.
+      double precision function mdbump(d)
       implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      mdbump=.001d0
-      if(int(extnd(49)).eq.12) mdbump=0d0
+      iyr=int(d(101))
+      mdbump=0d0
+      if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986
+     &   .or.iyr.eq.2001.or.iyr.eq.2002) return
+      lawst=iyr+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
+      mdbump=.001d0/flate
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
@@ -117,7 +128,7 @@ c Federal AGI without the .001 that taxsim.for adds to dividends.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision mdbump
       i49=int(extnd(49))
-      bump=mdbump()
+      bump=mdbump(d)
       agimd=c(2)-bump
       ssa=c(84)
       if(ssa.eq.0d0) return
@@ -125,7 +136,8 @@ c Federal AGI without the .001 that taxsim.for adds to dividends.
       if(i49.eq.2) mst=0
 c Option 86 supplies c(79) only for separate filers in law87.
 c Keep the federal value for those filers (also see issue 369).
-      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) return
+      if(c(227).ne.0d0.or.(extnd(86).gt.0d0.and.
+     &   (mst.eq.3.or.mst.eq.6))) return
 c Apply IRC 86(a) in double precision. Remove the dividend
 c from provisional income before applying either rate or the cap.
 c law87 saves the excess over the (possibly indexed) base in
@@ -199,8 +211,19 @@ c Wages and self-employment combine two filers before nlaw.
       double precision function earnscale(d,iomit)
       implicit double precision(a-h,o-z)
       dimension d(255)
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      lawst=int(d(101))+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
       earnscale=0d0
-      if(iomit.ne.11) earnscale=abs(d(85))+abs(d(86))
+      if(iomit.ne.11) earnscale=(abs(x(11))+abs(x(12)))/flate
+     &   +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
       if(iomit.ne.17) earnscale=earnscale+abs(d(17)-d(216))
      &                         +abs(d(216))
       do i=211,215
@@ -213,28 +236,59 @@ c operands. No amount for the return is computed from this sum.
       double precision function agiscale(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      double precision eblf
+      logical capped
+      common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer, parameter :: gains(*)=(/18,68,70/)
       integer, parameter :: fields(*)=(/19,20,21,22,23,24,72,82,224/)
       iomit=int(extnd(49))
-      agiscale=propscale(d,c,.false.)+earnscale(d,iomit)+abs(c(17))
+      iyr=int(d(101))
+      lawst=iyr+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+      endif
+c From 2021 Form 461 caps Schedule C plus E at eblf(iyr,d). Count
+c only the allowed loss and any passive rent loss c(151) in AGI.
+      capped=iyr.ge.2021.and.c(226).gt.0d0
+      if(capped) then
+         agiscale=0d0
+         if(iomit.ne.12) agiscale=abs(d(12))
+         if(iomit.ne.14) agiscale=agiscale+abs(d(14))
+         if(c(5).lt.c(6)) then
+            agiscale=agiscale+abs(c(6))
+         else
+            do j=1,size(gains)
+               i=gains(j)
+               if(i.ne.iomit) agiscale=agiscale+abs(d(i))
+            enddo
+         endif
+         if(iomit.ne.11) agiscale=agiscale
+     &      +(abs(x(11))+abs(x(12)))/flate
+     &      +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
+         allowed=eblf(iyr,d)/flate
+         if(iomit.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
+         agiscale=agiscale+abs(allowed)+abs(c(17))
+         if(extnd(86).le.0d0.and.iomit.ne.73)
+     &      agiscale=agiscale+abs(min(0d0,c(151)))
+      else
+         agiscale=propscale(d,c,.false.)+earnscale(d,iomit)+abs(c(17))
+      endif
       do j=1,size(fields)
          i=fields(j)
          if(i.ne.iomit) agiscale=agiscale+abs(d(i))
       enddo
       mst=int(d(2))
       if(iomit.eq.2) mst=0
-c law24 adds disallowed losses separately. In 2020 only,
-c law87 subtracts a capped cash gift after computing c(17).
-      if(d(101).ge.2024d0) agiscale=agiscale+abs(c(226))
-      if(d(101).eq.2020d0.and.c(26).eq.0d0.and.iomit.ne.58
-     &   .and.d(58).gt.0d0) then
-         cap=300d0
-         if(mst.eq.3.or.mst.eq.6) cap=150d0
-         agiscale=agiscale+min(cap,d(58))
-      endif
+c In 2020 only, law87 subtracts Form 1040 line 10b cash gift c(235).
+      if(iyr.eq.2020.and.c(235).gt.0d0) agiscale=agiscale+abs(c(235))
 c Skip the section 86 calculation when agimd takes the override.
-      if(extnd(86).gt.0d0.and.(mst.eq.3.or.mst.eq.6)) then
+      if(c(227).ne.0d0.or.(extnd(86).gt.0d0.and.
+     &   (mst.eq.3.or.mst.eq.6))) then
          agiscale=agiscale+abs(c(79))
          return
       endif
@@ -327,7 +381,7 @@ c Neither federal routine saves the signed amount before flooring.
       base=eicmd19(d,c,law,earned,ecents)
 c 2021 Ch. 40 restricts 18A.1 to individuals without a qualifying
 c child. Joint filers use 18A and 21A even in 2020.
-      if(law.ge.2020.and.d(2).ne.2d0.and.numlt(19,d).eq.0) then
+      if(law.ge.2020.and.d(2).ne.2d0.and.int(d(225)).eq.0) then
          if(law.le.2022) base=min(base,530d0)
          eicno=min(taxbc,base)
          eicref=max(0d0,base-taxbc)
@@ -371,7 +425,7 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(1977:last),xmp(1977:last),eicr(1998:2016)
       integer sep                                                               
       common/uisplitc/uisplit
-      logical in,uisplit
+      logical in,uisplit,dep502
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
 
@@ -483,6 +537,13 @@ c     AGI
 
 c Taxable refunds                                                               
       fagi = c(2)-mrh*16d-4
+      dep502=d(105).gt.0d0.and.in(law,2007,2009)
+      if(dep502) then
+c Remove TAXSIM's dividend before applying the Maryland limits.
+c Option 49 can already have excluded the dividend federally.
+         fagi=c(2)
+         if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+      endif
       agi  = fagi-d(22)
 c Child and dependent care expenses                                             
 c  subtraction from agi -- child care expenses                                  
@@ -600,6 +661,10 @@ c A dependent taxpayer also gets a single standard deduction.
       else if(law.ge.1987.and.law.le.1989) then                                 
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
+c Form 502, instruction 16. Filing status 6 uses the single
+c limits even when the dependent has no personal exemption.
+      else if(dep502) then
+         stded=twn(.15d0*agi,1500d0,2000d0)
       else if(law.ge.1990.and.law.le.2017) then                                 
         stded = twn(.15*agi,txpded*1500.d0,txpded*2000.d0)                      
       else if(law.eq.2018) then                                                 
@@ -615,6 +680,18 @@ c Itemized Deductions
       xitded = 0.           
       if(law.le.1990) then                                                 
          xitded = max(c(30)-d(50),c(3))                             
+c Form 502 lines 19a-b. Only federal itemizers can use items.
+c Back out the income tax included on Schedule A after its
+c proportional share of the federal reduction, even at zero
+c Keogh contributions or zero real estate tax.
+      elseif(dep502) then
+         if(c(26).gt.0d0.and.c(30).gt.0d0) then
+c Keep estimated sales tax (c(208)) or explicit sales tax.
+c law87 copies c(217) to c(215) unless d(52) wins instead.
+            xitded=c(24)
+            if(c(208).eq.0d0.and.c(215).eq.c(217))
+     &         xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
+         endif
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
 c Worksheet 14A starts from the limited federal deduction.
@@ -820,6 +897,16 @@ c here would pay it twice on a return exempt under 10-809.
       subroutine mdtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      lawst=int(d(101))+int(extnd(79))
+      if(lawst.gt.2025) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(2025)
+         d(211:216)=d(211:216)/flate
+         d(224)=d(224)/flate
+      endif
       if(law.le.2021) then
          call mdtax77(d,c,statax,law)
       else

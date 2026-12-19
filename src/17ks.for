@@ -497,7 +497,7 @@ c partial refundability of eic is gotten wrong.
 
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
-      if(earncr.gt.0) then 	
+      if(earncr.gt.0) then 
          x4=earncr-(taxbc-min(taxbc,chcr))
          if(x4.ge.0) then 
             eicno=taxbc-chcr

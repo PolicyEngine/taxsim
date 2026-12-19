@@ -404,8 +404,8 @@ c guessed at fcp* pbase,ssperc,xmp
       namelist/wv49/ssbent,ssbens,agit,agis,ssdedt,ssdeds,ssexmp
      &, ssded,sendedt,sendeds,sended,subtr,x49t,x49s,ssagit,ssagis
      & ,x46t,x46s,ssfrac
-      data ssdeds,ssexmp,ssdedt,ssdeds,ssexmp,ssded,sendedt,
-     & sendeds,sended,subtr/10*0d0/
+      data ssexmp,ssdedt,ssdeds,ssded,sendedt,
+     & sendeds,sended,subtr/8*0d0/
 c Social Security Benefits (IT140 line32 in 2022)
 c Homestead Excess Property Tax Credit 1 person
 c "determine if your income falls" in instructions

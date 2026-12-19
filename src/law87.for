@@ -49,8 +49,8 @@ c Real property taxes paid before the itemized inputs are cleared.
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(8),busraw,comadd3(2),propsd,autosd,baseage,
-     &comadd2(11)
+     &schedmed,comadd(8),busraw,eldallow,comadd3,propsd,autosd,
+     &baseage,comadd2(11)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -1883,6 +1883,39 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
+c Schedule R, separate from the federal credit totals. Before
+c 1998 subtract Form 6251 tentative tax before the AMT foreign
+c credit, even when no AMT is payable. In 1998-99 only care
+c precedes Schedule R. From 2000 include AMT and subtract FTC.
+      eldroom=taxbca
+      if(lawyr.lt.1998) eldroom=taxbc-tamt
+c 1997 Form 6251 Part IV uses 10% on gain within the regular
+c lower bracket. Reuse taxng in double precision so tax97's
+c single-precision .10 cannot move the zero-credit boundary.
+      if(lawyr.eq.1997.and.ltg.gt.0d0.and.d(9).gt.0d0) then
+         amgain=min(alminc,ltg)
+         amlow=min(amgain,taxinc)
+         eldtmt=.26d0*(alminc-amgain)+.10d0*amlow+
+     &          .20d0*(amgain-amlow)
+         eldroom=taxng+.10d0*min(taxinc,ltg)-eldtmt
+      endif
+      if(lawyr.ge.2000) eldroom=eldroom-d(34)
+      if(lawyr.eq.2001.and.d(9).gt.0d0) then
+c Form 1040 line 42 precedes the line 47 rate reduction.
+c All Schedule R incomes are in the 15% bracket. Schedule D
+c taxes the eligible gain at 10%. Dependents retain the 10%
+c initial bracket. Use the same AMT floor as Form 6251.
+         ordinc=max(0d0,taxinc-ltg)
+         eldtax=.15d0*ordinc+.10d0*(taxinc-ordinc)
+         if(d(105).gt.0d0)
+     &      eldtax=eldtax-.05d0*min(6000d0,ordinc)
+         eldroom=eldtax+d(46)-d(34)
+         if(extnd(50).le.0d0) eldroom=max(eldroom,tamt-amtftc)
+      endif
+c Use the care amount before clipping it to taxbc. Care is
+c refundable in 2021. Education follows Schedule R.
+      if(lawyr.ne.2021) eldroom=eldroom-chcrbc
+      eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
 c Section 26(a), Form 2441 and Schedule R. Subtract tentative
 c minimum tax before the AMT foreign tax credit, even if no AMT
 c is due. Care comes first, then Schedule R, then other credits.

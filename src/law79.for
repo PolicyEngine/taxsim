@@ -38,7 +38,7 @@ c
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comnadd1(25),schedmed,ungift,comnadd2(24)
+     &comnadd1(25),schedmed,ungift,comnadd2(8),eldallow,tail(15)
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./                          
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./                          
       data ebs/2*40200.,3*41500./                                               
@@ -785,6 +785,14 @@ c together at any time, as assumed for both benefit tests.
 c CSV cannot identify qualifying public pensions or disability.
          elder = 0.
       endif 
+
+c Schedule R (option 79). Through 1983 use tax after the
+c general credit. From 1984 care comes first. The CSV has ages
+c but no claim for an under-65 disability.
+      eldroom=taxbc-gencr
+      if(lawyr.ge.1984) eldroom=taxbc-chcr
+      if(ispuf) eldroom=min(eldroom,d(32))
+      eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
 
 c     Polical campaign credit                                                   
       canlim = 25.                                                              

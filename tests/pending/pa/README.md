@@ -17,7 +17,7 @@ The ten cases per year cover each successive $250 limit starting at
 $6,500. Each grant moves the claimant one column. The 2025 claimant
 is 65 and has no childless earned income credit.
 
-`src/39pa.for:47,107–125` omits countable grants from both eligibility
+`src/39pa.for:50,131,133` omits countable grants from both eligibility
 calculations. The extra mill in dividends had accidentally moved these
 claims to the correct column. Related PR #281 addresses income inputs.
 ISSUE: #510

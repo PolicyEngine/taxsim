@@ -16,6 +16,7 @@ c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0
       data rate/                                                                
      &    .02d0,5*.022d0 ,   .0245d0,  .024d0,.0235d0, .0216d0,4*.021d0,        
      &   .026d0,  .0295d0,11*.0280d0,21*.0307d0,las*.0307/                                
+      parnd(x) = anint(anint(x*1d6)/1d6)
 
       rt=rate(law)        
       mst = int(d(2))                                                        
@@ -109,21 +110,27 @@ c Joint claim for tax forgiveness
 c PA-40 line 9 adds whole-dollar income entries. Schedule SP
 c uses that sum for its inclusive limits, before rounding tax.
       if(law.ge.2008) then
-         divmill=.001d0
-         if(ispuf.or.int(extnd(49)).eq.12) divmill=0d0
+         lawst=int(d(101))+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+         divmill=.001d0/flate
+         if(ispuf) divmill=0d0
+         spextra=eligy-(taxinc+d(23))
          if(int(extnd(88)).ne.0) then
             comp=d(11)
             if(d(205).lt.60) comp=comp+pent
             if(d(206).lt.60) comp=comp+pens
 c Dividends exclude the artificial mill in taxsim.for.
-            spinc=anint(comp)+anint(d(12)-divmill)+anint(d(14))
-     &           +anint(max(0d0,d17))+anint(max(0d0,d(18)))
-     &           +anint(max(0d0,d(19)))+anint(max(0d0,c(5)))
-     &           +anint(max(0d0,c(8)))+anint(max(0d0,d(21)))
-     &           +anint(max(0d0,d(24)))
-            eligy=max(0d0,spinc)+anint(d(23))
+            spinc=parnd(comp)+parnd(d(12)-divmill)+parnd(d(14))
+     &           +parnd(max(0d0,d17))+parnd(max(0d0,d(18)))
+     &           +parnd(max(0d0,d(19)))+parnd(max(0d0,c(5)))
+     &           +parnd(max(0d0,c(8)))+parnd(max(0d0,d(21)))
+     &           +parnd(max(0d0,d(24)))
+            eligy=max(0d0,spinc)+parnd(d(23))+parnd(spextra)
          else
-            eligy=max(0d0,agi-divmill)+d(23)
+            eligy=max(0d0,agi-divmill)+d(23)+spextra
          endif
       endif
       remain=max(0d0,eligy-allow)

@@ -1015,13 +1015,23 @@ c for Dependents. The cap is the single amount even when the
 c filer cannot claim a personal exemption (lines 6 and 7).
       double precision function cadepstd(d,c,law,single)
       implicit double precision (a-h,o-z)
+      parameter(last=2025)
       dimension d(255),c(255),flooramt(2015:2025),extra(2015:2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data flooramt/4*1050d0,3*1100d0,1150d0,1250d0,1300d0,1350d0/
       data extra/7*350d0,2*400d0,2*450d0/
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
 c Federal dependent worksheet: wages plus net business earnings
 c less deductible SE tax. Exclude nonprop before the zero floor
 c in c(37) so it cannot offset wages or count as earnings.
-      earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-.5d0*c(175)
+c Deflate d(211:215), which statax does not scale in projected years.
+      earned = d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &         -.5d0*c(175)
       cadepstd = min(single,max(flooramt(law),earned+extra(law)))
       return
       end

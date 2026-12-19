@@ -5,6 +5,7 @@ c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-f
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
       parameter (last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -443,7 +444,8 @@ c non-refundable part
 
 c Property tax credit                                                           
       pcred=0.                                                                  
-      ptax=max(d(51),.25*d(160))                                          
+c 36 MRSA chs. 901 and 907 use tax on the homestead.
+      ptax=max(d51,.25*d(160))
       qual=0.                                                                   
       if(d(25).gt.0)qual=1.                                                  
       if(law.le.1987) then
@@ -500,15 +502,17 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
       agix = max(0.d0,agi)                                                   
       if(law.eq.2013.and.nexem.gt.0) then                                       
          bagix = .1*agix                                                        
-         base = d(51) + .25*.85*d(160)                                    
-         if(law.ge.2021)base = d(51) + .15d0*d(160)
+c 36 MRSA 5219-II includes property tax paid on the home.
+         base = d51 + .25*.85*d(160)
+         if(law.ge.2021)base = d51 + .15d0*d(160)
          if(agix.le.40000.and.base.gt.bagix) then                               
            ptfc = min(300.d0/sep,.4*(base - bagix))                             
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
       else if(law.ge.2014) then                
          base=ptfcb(law)
-         ptax=d(51)+.15d0*d(160)
+c 36 MRSA 5219-KK includes homestead tax in the benefit base.
+         ptax=d51+.15d0*d(160)
          if(law.ge.2017) then 
            if(mst.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
            if(mst.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
@@ -567,8 +571,9 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       xmpcrd=0d0
       if(law.eq.1987)xmpcrd=(d(7)+d(8)+d(9)+d(10))*9.        
       if(law.eq.1978) then                                                      
+c 36 MRSA 6148-6149 (1978) cap owner relief at tax or $64.
         xmpcrd=max(0.0d0,min(d(160),32.0d0),                          
-     &   min(64.0d0,d(51)))   
+     &   min(64.0d0,d51))
       endif   
  
 c standard deduction credit for 1988 
@@ -643,6 +648,7 @@ c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-f
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
       parameter (last=2025,las=1)                               
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -876,10 +882,13 @@ c Assume renter pays own utilities.
          x5c=0
          x5d=x5a-x5c
          x5e=.15*x5d
-         x6=d(51)+x5e
+c Schedule PTFC lines 4-6 count property tax and rent equivalent.
+         x6=d51+x5e
          is65=min(int(d(9)),1)
-         if(law.ge.2024.and.is65.ge.1) then 
-            x8=4100
+         if(law.ge.2024.and.is65.ge.1) then
+c Schedule PTFC line 8 indexes the senior base after 2024.
+            x8=4000
+            if(law.ge.2025) x8=4100
          else
             x8=ptbase(numd,m124,law)
          endif
@@ -887,7 +896,7 @@ c Assume renter pays own utilities.
          agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
      & +max(0d0,-(sum(d(211:215))+d(17)))
          x3=max(0d0,c(2)+d(91)-c(79)+c(17))
-         x10=.04*x3
+         x10=.04d0*x3
          x11=max(0d0,x9-x10)
          x12=ptfca(is65,law)
          pcred=min(x11,x12)

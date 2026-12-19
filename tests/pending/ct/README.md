@@ -48,7 +48,7 @@ transfers. Apply Tables A–E (pp. 19–23) to wages and round final tax to cent
   applies from 2024. Table D charges $25 for the first $5,000 or
   fraction over $105,000, so the wage rate inside the band is 6%.
   `src/07ct.for:221–222,229` prorates the charge to $5.50.
-  ISSUE: to be filed (ct-2024-table-d-steps)
+  ISSUE: #526
 * IDs 1005–1006 owe zero with option 88 and in default mode.
   The [2024 joint property credit](https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=26)
   allows up to $300 through $70,500. It covers the $120 before
@@ -64,7 +64,7 @@ have the same statutory liability.
 
 * The single returns at $106,099 and $106,100 require the full $25
   step, which `src/07ct.for:221–222,229` prorates.
-  ISSUE: to be filed (ct-2024-table-d-steps)
+  ISSUE: #526
 * Joint returns lose the property payment on the standard trial at
   `src/tcalc.for:38–45` before `src/07ct.for:248–254` uses it (#254).
   The [2024](https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=24)

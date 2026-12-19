@@ -14,7 +14,7 @@ State tax is zero.
 subtractions. [2025 Schedule SB, lines 16–17](https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf#page=7)
 uses 67 for the new election and retains 65 for the income-restricted one.
 
-ISSUE: to be filed (wi-retirement-age)
+ISSUE: #514
 
 ## Mortgage interest under the federal standard deduction
 

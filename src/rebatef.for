@@ -78,13 +78,13 @@ c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
 c Keep the other eiccr exclusions, including investment income.
          if(separate.or.f(179).gt.dy(iy)) return
          if(q(202).lt.0d0.or.q(197).lt.0d0) return
-         nkids=min(3,int(q(203)))
+         nkids=min(3,int(q(225)))
          eiclim=amax(iy,nkids,int(q(7)))
          if(earned.lt.1d0.or.eicy.ge.eiclim) return
-c Count EIC children, independently of eicage's treatment of
-c adult dependents (#128). As in eicage, zero ages mean unknown.
+c Without EIC children the age test applies to either spouse.
+c Zero ages mean unknown.
 c Maryland waives the minimum age only (2018 Ch. 611).
-         if(q(203).eq.0d0.and.q(205)+q(206).gt.0d0) then
+         if(q(225).eq.0d0.and.q(205)+q(206).gt.0d0) then
             minage=25
             if(id.eq.21) minage=0
             if(.not.in(int(q(205)),minage,64).and.
@@ -153,7 +153,7 @@ c Form 502 Worksheet 18A, line 2.
       case(31)
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
-         if(q(203).le.0d0) return
+         if(q(225).le.0d0) return
          call njtax77(q,f,xtax,iy)
          gross=dnint(100d0*s(3))/100d0
          rlim=75000d0

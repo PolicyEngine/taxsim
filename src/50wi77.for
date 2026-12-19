@@ -9,10 +9,15 @@
       logical in
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common/xcom/xa(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/xcom/x(55)
+      common/mtrstep/fdiff,mtr
       double precision rise94(3),fall94(3)
+      double precision hc(255),pay(255)
+      logical recalcse,dup89,roundh
+      double precision hd(255),htol,ptol,stol,seded(2)
+      parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
 c       and the /year/                                                          
@@ -515,6 +520,7 @@ c     Retirement Income subtraction (introduced in 2009)
          endif
       endif
 c new in 1998 Tuition Expenses subtraction                                      
+      tuided = 0.d0
       if(law.ge.1998.and.(d(143).gt.0.or.d(144).gt.0)) then               
          tuided = min(tuiexp(law)*d(110),d(143) + d(144))              
          tuiph = 50000.*aiftui(law)                                             
@@ -845,7 +851,8 @@ c  low income allowance only before 1986
       stded=max(stded,lowinc)                                                   
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
-      inrst=int(d(56)+d(57))                                              
+c Truncate interest without overflowing a default integer.
+      inrst=aint(d(56)+d(57))
       contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
         xitded=c(30)                                                       
@@ -1089,20 +1096,20 @@ c 6.  Earned Income Credit
 c Wis. Stat. 71.07(9e), Form 1. Count children as in eiccr,
 c retaining a third child even when the federal table stops at
 c one or two. A childless federal credit earns no Wisconsin EIC.
-      nfed = max(0,min(3,numlt(19,d)))
+      nfed = max(0,min(3,int(d(225))))
       ieic = nfed
 c Before 1992 the rate used resident dependent children.
 c Approximate adult children by a 15-year gap to the older
 c filer. If a filer's age is missing, count them all. Use input
 c ages to avoid an imputed spouse age of 40.
       if(in(law,1989,1991).and.agevars) then
-         if(xa(5).le.0d0.or.(mst.eq.2.and.xa(6).le.0d0)) then
+         if(x(5).le.0d0.or.(mst.eq.2.and.x(6).le.0d0)) then
             ieic=min(3,int(d(8)))
          else
-            older=xa(5)
-            if(mst.eq.2) older=max(older,xa(6))
+            older=x(5)
+            if(mst.eq.2) older=max(older,x(6))
             do i=43,52
-               if(xa(i).ge.19d0.and.xa(i).le.older-15d0)
+               if(x(i).ge.19d0.and.x(i).le.older-15d0)
      &            ieic=min(3,ieic+1)
             enddo
          endif
@@ -1291,108 +1298,400 @@ c       return
 c     endif                                                                     
 c     Refundable Credits                          
 c  9.  Wisconsin Homestead Credit                                               
-      pcred=0.                                                                  
-c Schedule H uses net property tax on the homestead.
-      tablea = 0.                                                               
-      if(law.eq.1977.or.law.eq.1978) then                                       
-       if(d(159).le.9300.0d0) then                                           
-c for year 1977,1978                                                            
-        ptax = min(800.0d0,d51 + d(160)/4)
-        if(d(159).gt.4000)tablea = (d(159)-4000)*.15                      
-        tableb = max(0.0d0,ptax - tablea)                                       
-        if(tableb.gt.0.and.tableb.le.15) then                                   
-           pcred = tableb*.667                                                  
-        else if(tableb.gt.15) then                                              
-           pcred = tableb *0.8                                                  
-        endif                                                                   
-       endif                                                                    
-      else if(law.ge.1979.and.law.le.1982) then                                 
-       if(d(159).le.14000.0d0) then                                          
-c for year 1979-1982                                                            
-        ptax = min(1000.0d0,d51 + d(160)/4)
-        if(d(159).gt.5000.) tablea = (d(159)-5000)*.111                   
-        tableb = max(0.0d0,ptax - tablea)                                       
-        if(tableb.gt.0.and.tableb.le.15) then                                   
-           pcred = tableb*.667                                                  
-        else if(tableb.gt.15) then                                              
-           pcred = tableb *0.8                                                  
-        endif                                                                   
-       endif                                                                    
-      else if(law.eq.1983.and.d(159).le.15500.0d0) then                      
-c for year 1983                                                                 
-        ptax = min(1100.0d0,d51 + d(160)/5)
-        if(d(159).gt.7000) tablea = (d(159)-7000)*.1294                   
-        tableb = max(0.0d0,ptax - tablea)                                       
-        if(tableb.gt.0..and.tableb.le.10.) then                                 
-           pcred = tableb*1.1                                                   
-        elseif (tableb.le.10.) then                                             
-           pcred = tableb *0.8                                                  
-        endif                                                                   
-      elseif(law.ge.1984.and.law.le.1988.and.d(159).le.16500.0d0)then        
-c for years 1984-1988                                                           
-        ptax = min(1200.0d0,d51 + d(160)/4)
-        if(d(159).gt.7400.) tablea = (d(159)-7400)*.13167                 
-        tableb = max(0.0d0,ptax - tablea)                                       
-        if(tableb.gt.0..and.tableb.le.10.) then                                 
-           pcred = tableb*1.1                                                   
-        elseif(tableb.gt.10.) then                                              
-           pcred = tableb *0.8                                                  
-        endif                                                                   
-      else if(law.ge.1989.and.law.le.1990) then                                 
-c for year 1989-1990                                                            
-        hymod = max(0.0d0,d(159) - 250*d(8))                              
-        if(hymod.le.18000.0d0) then                                             
-          ptax = min(1350.0d0,d51 + d(160)/4)
-          if(hymod.gt.8000.) tablea = (hy-8000.)*.135                           
-          tableb = max(0.0d0,ptax - tablea)                                     
-          if(tableb.gt.0..and.tableb.le.10.0d0) then                            
-             pcred = tableb*1.1                                                 
-          elseif (tableb.gt.10.) then                                           
-             pcred = tableb *0.8                                                
-          endif                                                                 
-        endif                                                                   
-      else if(law.ge.1991) then                                                 
-c for years 1991+                                                               
-        if(law.le.2009) then  
-          hymod = max(0.0d0,hy - 250.*d(8))                                  
-        else                                                                    
-c .5 factor is from mrh - not sure it is right
-          hyadj=hy-c(175)*.5                                                  
-          hymod = max(0.0d0,hyadj - 500.*d(8))
-        endif                                                                   
-        if((law.le.1998.and.hymod.le.19154.d0).or.                              
-     &     (law.eq.1999.and.hymod.le.20290.d0).or.                              
-     &     ((law.ge.2000.and.law.le.2009).and.hymod.le.24500.d0).or.            
-     &     (law.ge.2010.and.hymod.le.24680.d0)) then                            
-          ptax = d51 + d(160)/5
-          pmax = 1450.                                                          
-          if(law.ge.2010) pmax = 1460.                                          
-          ptax = min(pmax,ptax) 
-          if(law.le.1998) tablea = max(0.0d0,hymod-8000.)*.13                   
-          if(law.eq.1999) tablea = max(0.0d0,hymod-8000.)*.1177                 
-          if(law.eq.2000) tablea = max(0.0d0,hymod-8000.)*.0877                 
-          if(law.eq.2001) tablea = max(0.0d0,hymod-8000.)*.08855 
-          if(law.eq.2002) tablea = max(0.0d0,hymod-8000.)*.08565                
-          if(law.ge.2003.and.law.le.2009)                                       
-     &    tablea = max(0.0d0,hymod-8000.)*.08788                                
-          if(law.ge.2010) tablea = max(0.0d0,hymod-8060.)*.0878459              
-          tableb = max(0.0d0,ptax - tablea)                                     
-          if(tableb.gt.0.0d0.and.tableb.le.10.0d0) then                         
-            pcred = tableb*1.1                                                  
-          elseif(tableb.gt.10.) then                                            
-            pcred = tableb *0.8                                                 
-          endif                                                                 
-        endif                                                                   
+c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Use the d(159)
+c base on this pass. taxsim bumps d(159) even for deductions
+c such as mtr=66. Remove its dividend increment exactly and
+c honor option 49, whose input nlaw has already restored.
+      hd = d
+      hd(51) = d51
+      hd(12) = hd(12) - .001d0
+      i49 = int(extnd(49))
+      if(in(i49,1,255)) hd(i49) = 0.d0
+c Federal AGI contains the dividend increment unless suppressed.
+      bump = .001d0
+      if(i49.eq.12) bump = 0.d0
+c Option 86 replaces Schedule E. Option 89 includes business
+c income in both otherprop and the active business fields.
+      dup89 = extnd(89).gt.0.d0.and.i49.ne.79
+      if(law.ge.1987.and.extnd(86).gt.0.d0) then
+        dup89 = .false.
+        hd(73:78) = 0.d0
+        hd(79) = c(8)
+        hd(213) = 0.d0
+      else if(dup89) then
+c Use the original property income even when option 49 removed
+c the repurposed rent. Subtracting it from d(79) loses cents.
+        hd(79) = x(17)
+        if(mtr.eq.79) hd(79) = hd(79) + fdiff
       endif
-c big notch on earned income at 0.                                                       
-      if(law.ge.2020) then 
-         if(in(int(d(205)),1,18)) pcred = 0.d0
-         earns = d(85)+d(86)+
-     &        d(211)+d(212)+d(213)+d(214)+d(215)
-         if(earns.le.0.d0.and.int(d(205)).lt.62) then
-            pcred=0.d0
-         endif
+c The standard trial clears 50:63, including paid alimony.
+c Restore the qualifying payment on H and in the pre-loss base.
+c Slot 62 has no CSV input, only the marginal increment.
+      hc = c
+      almpaid = hd(62)
+      if(mtr.eq.62.and.i49.ne.62) almpaid = fdiff
+      almdiff = almpaid - hd(62)
+      hc(17) = hc(17) + almdiff
+c Schedule H question 1d tests each spouse separately. Use
+c primary psemp directly. Only the marginal increment at 17
+c belongs to the primary beyond the original CSV amounts.
+      seincr = 0.d0
+      if(mtr.eq.17) seincr = fdiff
+      pse = x(53) + seincr
+      pscale = abs(x(53)) + abs(seincr)
+      if(i49.eq.17) then
+        pse = 0.d0
+        pscale = 0.d0
+        hd(216) = 0.d0
       endif
+      hd(17) = pse + hd(216)
+      sescale = pscale + abs(hd(216))
+c Apply Schedule D before removing S corporation amounts from
+c Wisconsin income under 71.05(1)(f) for 1977-78.
+      wiloss = 0.d0
+      gainscale = abs(hd(68)) + abs(hd(70)) + abs(hd(18))
+      if(law.le.1986) wiloss = wihloss(hd,hc,law,extnd(17),
+     &                                gainscale)
+      if(law.le.1978) hd(213) = 0.d0
+c Count the two wage increments at their destinations. The combined
+c slot still includes both wages when only 85 or 86 is suppressed.
+      pwscale = abs(x(11)) + abs(d(85)-x(11))
+      swscale = abs(x(12)) + abs(d(86)-x(12))
+      wagescale = pwscale + swscale
+      if(i49.eq.11) then
+        wagescale = 0.d0
+        hd(85:86) = 0.d0
+      endif
+      if(i49.eq.11.or.i49.eq.85) pwscale = 0.d0
+      if(i49.eq.11.or.i49.eq.86) swscale = 0.d0
+      earnh = hd(85) + pse + hd(211) + hd(212)
+      earns = hd(86) + hd(216) + hd(214) + hd(215)
+c Federal payroll runs before option 49. Preserve each signed
+c business sum for Schedule SE before applying the loss floors.
+c Use separate business slots so sstax never needs to recover
+c the primary amount by subtracting the spouse from a total.
+      recalcse = law.ge.1990.and.(i49.eq.11.or.i49.eq.17.or.
+     &         i49.eq.85.or.i49.eq.86.or.i49.eq.211.or.
+     &         i49.eq.212.or.i49.eq.214.or.i49.eq.215.or.
+     &         i49.eq.216.or.hd(216).ne.0.d0.or.mtr.eq.216)
+      if(recalcse) then
+        pay = hd
+        pay(11) = 0.d0
+        pay(17) = 0.d0
+        pay(216) = 0.d0
+        pay(211) = pse + hd(211)
+        pay(214) = hd(216) + hd(214)
+        call sstax(pay,hc,law)
+      endif
+c 71.05(6)(b)43, Schedule SB. Form 2441 lines 4-5 use signed
+c earnings less each spouse's deductible SE tax. In 2011-12
+c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
+      seded = .5d0*hc(209:210)
+      if(in(law,2011,2012)) seded = seded + .096d0*
+     &  max(0.d0,hc(209:210)-.029d0*hc(219:220))
+      hcare = 0.d0
+      if(in(law,2011,2021).and.hd(3).ne.2.d0) then
+        hcare = min(hd(64),chexp(law)*min(2,nfedcare(hd)),
+     &              earnh-seded(1))
+        if(mst.eq.2) hcare = min(hcare,earns-seded(2))
+        hcare = max(0.d0,hcare)
+      endif
+c 2021 Act 1, ss. 89 and 133(1). From 2021 the earnings test
+c includes each spouse's own IRC 164(f) deduction.
+      if(law.lt.2021) seded = 0.d0
+      earnh = earnh - seded(1)
+      earns = earns - seded(2)
+      ptol = errfac*(pwscale + pscale + abs(hd(211))
+     &              + abs(hd(212)) + abs(seded(1)))
+      stol = errfac*(swscale + abs(hd(216)) + abs(hd(214))
+     &              + abs(hd(215)) + abs(seded(2)))
+c 2017 Act 59. Schedule H adds back disqualified losses for
+c nonfarmers from 2018. Do not net losses against profits.
+      if(law.ge.2018) then
+        hd(17) = max(0.d0,pse) + max(0.d0,hd(216))
+        sescale = max(0.d0,hd(216))
+        if(pse.gt.0.d0) sescale = sescale + pscale
+        hd(79) = max(0.d0,hd(79))
+        hd(211:215) = max(0.d0,hd(211:215))
+      endif
+c Terms common to hhincome and the 2009-17 federal AGI test.
+c Use the effective Schedule E and keep signed offsets separate.
+      shared = wagescale + sescale + abs(hd(12)) + abs(hd(14))
+     &       + abs(hd(19)) + abs(hd(20)) + abs(hd(23))
+     &       + abs(hd(72)) + abs(hd(74)) + abs(hd(75))
+     &       + abs(hd(76)) + abs(hd(77)) + abs(hd(78))
+     &       + abs(hd(79)) + abs(hd(211)) + abs(hd(212))
+     &       + abs(hd(213)) + abs(hd(214)) + abs(hd(215))
+c Marginal passes can add taxable pensions (72), Schedule E
+c income (73-78) or capital gain distributions (18). Net the
+c distribution as long-term gain before flooring total gains.
+      hd(70) = hd(70) + hd(18)
+      roundh = law.ge.2002.and.extnd(88).gt.0.d0
+c Cash support and, from 2008, all Social Security are separate
+c nontaxable entries on Schedule H line 9. Keep their whole
+c dollars out of the rounding decision on the other income.
+      extra9 = 0.d0
+      grossss = hd(91)
+      if(roundh) then
+        extra9 = wihdollar(hd(41),errfac*abs(hd(41)))
+        hd(41) = 0.d0
+        if(law.ge.2008) then
+          extra9 = extra9 + wihdollar(grossss,errfac*abs(grossss))
+          hd(91) = 0.d0
+        endif
+      endif
+      hymod = hhincome(hd) + sum(hd(72:78)) - hcare
+c Form 1 includes ordinary income at 24. Taxable recoveries
+c at 22 drop out in 1980. Keep these local to Wisconsin.
+      refund = 0.d0
+      if(law.lt.1980) refund = hd(22)
+      hymod = hymod + refund + hd(24)
+c Deduct qualifying adjustments to income. Moving expenses
+c were itemized in 1987-93. IRA and Keogh contributions are
+c added back from 1983 and 1987 respectively (WTB 33, 52).
+      hmove = hd(26)
+      if(in(law,1987,1993)) hmove = 0.d0
+      hira = 0.d0
+      hkeogh = 0.d0
+      if(law.le.1982.and.hd(29).gt.0.d0) hira = max(0.d0,c(12))
+      if(law.le.1986.and.hd(28).gt.0.d0) hkeogh = c(14)
+c CARES Act sec. 2204. In 2020 only, the nonitemizer amount
+c reduces AGI (capped at $300 / $150 MFS, floored at zero).
+      gift = 0.d0
+      if(law.eq.2020.and.c(26).eq.0.d0.and.i49.ne.58) then
+        gift = min(max(0.d0,hd(58)),300.d0/sep)
+      endif
+      hymod = hymod - hd(27) - hd(30) - almpaid - hmove
+     &              - hira - hkeogh - gift
+c d(159) floors the combined business amount. Allow current
+c losses through 2017. Retain the Schedule SE deduction.
+      hymod = hymod + min(0.d0,sum(hd(211:215)))
+      hse = 0.d0
+      if(in(law,2011,2012)) then
+        hse = hc(214)
+      else if(law.ge.1990) then
+        hse = .5d0*hc(175)
+      endif
+      hymod = hymod - hse
+c Treat positive nonprop as maintenance, negative as an IRA
+c deduction. The IRA and investment addbacks start in 1983
+c (DOR Bulletins 24 and 33). d(159) already counts full gains.
+      hother = hd(21)
+      hexcl = 0.d0
+      hlt = 0.d0
+      if(law.ge.1983) then
+        hother = max(0.d0,hother)
+      else
+        filers = max(1.d0,txp)
+        if(law.eq.1981) then
+          hexcl = min(hd(12)+hd(14),200.d0*filers)
+        else
+          hexcl = min(hd(12),100.d0*filers)
+        endif
+c Wisconsin taxed full gains through 1981 and 80% of net
+c long-term gain in 1982. c(7) omits distributions at 18.
+        if(law.eq.1982) hlt =
+     &    .2d0*max(0.d0,min(hd(70),hd(68)+hd(70)))
+      endif
+      hymod = hymod + hother - hexcl - hlt
+c 71.05(10)(c), Schedule WD. Limit current losses to Wisconsin
+c ordinary income. Remove the dividend increment before limiting
+c the loss and use Schedule H's own Form 2441 calculation.
+      if(in(law,1987,2017).and.c(6).lt.0.d0) then
+c Start before the state adjustments. Do not cancel restored UI
+c against itself. Federal AGI already honors option 49.
+        before = c(2) - bump - c(6) - c(79) - almdiff
+        hadj = hc(17)
+        if(dup89.or.recalcse) then
+c No federal slot excludes the option 89 duplicate or the SE
+c deduction on suppressed pay. Use law87's allowed rent, UI
+c and adjustments with the original property income.
+          if(recalcse) then
+            fedse = .5d0*c(175)
+            if(in(law,2011,2012)) fedse = c(214)
+            hadj = hadj - fedse + hse
+          endif
+          before = hd(11)+hd(12)+hd(14)+hd(17)+sum(hd(19:24))
+     &           + hd(72)+c(151)+sum(hd(74:79))+sum(hd(211:215))
+     &           + hd(224)+c(78)-hadj
+        endif
+c Schedule WD line 28 omits capital transactions. Refigure the
+c Form 1 unemployment worksheet and the taxable benefits using
+c that base. Wisconsin retained IRC 86 as of December 1992 until
+c it excluded all benefits in 2008 (71.05(6)(b)21).
+        wiord = before - hd(22) - hcare - tuided
+        if(hd(82).gt.0.d0) wiord = wiord - hd(82) +
+     &    min(hd(82),.5d0*max(0.d0,before-hd(22)-phas))
+        if(law.lt.2008.and.grossss.gt.0.d0) then
+c c(203) is law87's filing threshold, including option 17.
+          hss = .5d0*min(grossss,max(0.d0,
+     &          before+.5d0*grossss-c(203)))
+          if(extnd(86).gt.0.d0.and.sep.eq.2) hss = hd(92)
+          wiord = wiord + hss
+        endif
+c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
+c split equally on joint returns. Gross pensions remain in H.
+        filers = max(1.d0,txp)
+        if(law.ge.2009) then
+c law87: use taxable UI and Social Security, allowed rental
+c income, adjustments and the capital loss after its limit.
+c The pension limit uses actual federal AGI including capital
+c transactions. Even the artificial dividend can change c(79).
+c Refigure the taxable share on the corrected federal base
+c (IRC 86). Under option 86 retain supplied separate benefits.
+          fagi = before + c(6)
+          fedss = c(79)
+          if(grossss.gt.0.d0.and.
+     &       (extnd(86).le.0.d0.or.sep.ne.2)) then
+            excess = max(0.d0,fagi+.5d0*grossss-c(203))
+            band = filing(mst,9000.,12000.,9000.,0.)
+            fedss = min(.85d0*grossss,.5d0*min(grossss,excess,band)
+     &            + .85d0*max(0.d0,excess-band))
+          endif
+          fagi = fagi + fedss
+          capscale = gainscale
+          if(c(6).gt.c(5)) capscale = abs(c(6))
+          atol = errfac*(shared + capscale + abs(hd(21))
+     &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
+     &         + abs(c(151)) + abs(c(78)) + abs(fedss)
+     &         + abs(hadj))
+c Separate returns use the couple's combined federal AGI.
+c Assume the unreported spouse has zero income. Only joint
+c filers split the pension.
+          agimax = 15000.d0
+          if(mst.eq.2.or.sep.eq.2) agimax = 30000.d0
+          if(fagi.lt.agimax-atol) then
+            rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
+            if(hd(205).ge.65.d0) wiord = wiord - rshare
+            if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
+          endif
+        endif
+c law87 includes distributions in c(5) and c(6) from 1997.
+        caplss = -c(6)
+        if(law.lt.1997) caplss = max(0.d0,-c(5)-hd(18))
+        wiloss = min(caplss,500.d0,max(0.d0,wiord))
+c Keep the original trades when a net loss passes through.
+c Only the allowed loss reaches H when either limit binds.
+        if(wiloss.lt.caplss) gainscale = wiloss
+      endif
+c From 2018 Schedule H adds back the nonfarmer's current loss.
+      hymod = hymod - wiloss
+      hallow = 0.d0
+      if(law.le.1978.and.(d(9).gt.0.d0.or.
+     &   maxval(d(243:252)).ge.65.d0)) hallow = 600.d0
+      if(in(law,1989,2009)) hallow = 250.d0*d(8)
+      if(law.ge.2010) hallow = 500.d0*d(8)
+c From 2018 a net loss contributes nothing, even to the scale.
+      if(law.ge.2018.and.hd(68)+hd(70).lt.0.d0) gainscale = 0.d0
+      hscale = shared + gainscale + abs(hd(73)) + abs(hd(82))
+     &       + abs(hd(91)) + abs(hd(41)) + abs(hother)
+     &       + abs(hcare) + abs(hse) + abs(hexcl) + abs(hlt)
+     &       + abs(refund) + abs(hd(24))
+     &       + abs(hd(27)) + abs(hd(30)) + abs(almpaid)
+     &       + abs(hmove) + abs(hira) + abs(hkeogh) + abs(gift)
+      if(roundh) then
+        hymod = wihdollar(hymod,errfac*hscale) + extra9
+        htol = 0.d0
+      else
+        hscale = hscale + abs(hallow)
+        htol = errfac*hscale
+      endif
+      hymod = hymod - hallow
+
+      pcred = 0.d0
+      abase = 0.d0
+      arate = 0.d0
+      pmax = 0.d0
+c DOR Bulletins 37 and 52. Flat 20% in 1983, 25% again in
+c 1984. With heat unspecified, retain TAXSIM's shares from 1987.
+      renttax = hd(160)/4
+      if(law.eq.1983.or.law.ge.1991) renttax = hd(160)/5
+      ptax = hd(51) + renttax
+      if(law.le.1978.and.hymod.le.9300.d0+htol) then
+        pmax = 800.d0
+        abase = 4000.d0
+        arate = .15d0
+      else if(in(law,1979,1982).and.hymod.le.14000.d0+htol) then
+c 1985 Wis. Stat. 71.09(7)(gp), (gq).
+        pmax = 1000.d0
+        if(law.le.1980) then
+          abase = 5000.d0
+          arate = 1.d0/9.d0
+        else
+          abase = 6000.d0
+          arate = .125d0
+        endif
+      else if(law.eq.1983.and.hymod.le.15500.d0+htol) then
+c 71.09(7)(gr). The (gs) increase was paid separately
+c (DOR Bulletin 37, p. 29).
+        pmax = 1100.d0
+        abase = 7000.d0
+        arate = .1294d0
+      else if(in(law,1984,1988).and.hymod.le.16500.d0+htol) then
+c 71.09(7)(grm), (grn).
+        pmax = 1200.d0
+        if(law.le.1985) then
+          abase = 7400.d0
+          arate = .13187d0
+        else
+          abase = 7600.d0
+          arate = .13483d0
+        endif
+      else if(law.eq.1989.and.hymod.le.18000.d0+htol) then
+c 1989 Wis. Stat. 71.54(1)(c)-(d), (2)(b).
+        pmax = 1350.d0
+        abase = 8000.d0
+        arate = .135d0
+      else if(in(law,1990,1998).and.hymod.le.19154.d0+htol) then
+        pmax = 1450.d0
+        abase = 8000.d0
+        arate = .13d0
+      else if(law.eq.1999.and.hymod.le.20290.d0+htol) then
+c 1999 Wis. Stat. 71.54(1)(e)-(f).
+        pmax = 1450.d0
+        abase = 8000.d0
+        arate = .118d0
+      else if(in(law,2000,2009).and.hymod.le.24500.d0+htol) then
+        pmax = 1450.d0
+        abase = 8000.d0
+        arate = .08788d0
+      else if(law.ge.2010.and.hymod.le.24680.d0+htol) then
+c Schedule H line 12c (2010), 71.54(1)(g)2.
+        pmax = 1460.d0
+        abase = 8060.d0
+        arate = .08785d0
+      endif
+      if(extnd(88).gt.0.d0.and.law.ge.1995) then
+c Wis. Stat. 71.55(9). Published Schedule H tables verified
+c from 1995. Use the continuous formula for earlier years.
+        if(pmax.gt.0.d0) pcred = wihtable(law,hymod,htol,
+     &    hd(51),hd(160),abase,arate,pmax,errfac)
+      else
+c Decide the floor in income dollars, before choosing the scale
+c for the property comparison. A tie contributes no reduction.
+        tablea = 0.d0
+        if(hymod.gt.abase+htol)
+     &    tablea = max(0.d0,hymod-abase)*arate
+c Wis. Stat. 71.09(7)(hm), then 71.54(3). Keep continuous
+c amounts through the minimum and allow for roundoff at zero.
+        tableb = min(pmax,ptax) - tablea
+c Only the capped property amount reaches Table B. Keep both
+c components below the cap. A floored Table A contributes zero.
+        bscale = abs(hd(51)) + abs(renttax)
+        if(ptax.gt.pmax) bscale = pmax
+        if(tablea.gt.0.d0) bscale = bscale + hscale
+        btol = errfac*bscale
+        if(tableb.gt.btol) pcred = max(10.d0,.8d0*tableb)
+      endif
+c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
+c Either spouse can claim. Dependents qualify at 62.
+      if(in(int(d(205)),1,17).and.
+     &   (mst.ne.2.or.d(206).lt.18)) pcred = 0.d0
+      if(d(105).gt.0.d0.and.d(205).lt.62) pcred = 0.d0
+c 2017 Schedule H. Assume no disability without that input.
+c Either spouse may satisfy the positive earned-income test.
+      if(law.ge.2017.and.d(205).lt.62.and.earnh.le.ptol.and.
+     &   (mst.ne.2.or.(d(206).lt.62.and.earns.le.stol))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
       return                                                                    
@@ -1424,3 +1723,146 @@ c
 40     witab=tab2(2,num)+(plus*depadd)                                          
        return                                                                   
        end                                                                      
+
+      double precision function wihtable(law,hh,htol,prop,rent,
+     &                                   base,rate,cap,eps)
+c Schedule H, credit computation tables A and B (option 88).
+c Price the midpoint of each half-open band, including the
+c shortened last band. The 2010 indexed table uses the full
+c cap / span ratio, not the statutory rate rounded to .08785.
+      implicit none
+      integer law
+      double precision hh,htol,prop,rent,base,rate,cap,eps
+      double precision width,top,slope,h,tol,p,btol,lo,mid,a,b
+      double precision wihdollar
+      width = 115.d0
+      slope = rate
+      if(law.le.1998) then
+        width = 80.d0
+        top = 19154.d0
+      else if(law.eq.1999) then
+        width = 85.d0
+        top = 20290.d0
+      else if(law.le.2009) then
+        top = 24500.d0
+      else
+        top = 24680.d0
+        slope = cap/(top-base)
+      endif
+c From 2002 the form requires whole-dollar entries. Round
+c the rent before multiplying, then round the share separately.
+      h = hh
+      tol = htol
+      p = prop + rent/5.d0
+      btol = eps*(abs(prop)+abs(rent/5.d0))
+      if(law.ge.2002) then
+        p = wihdollar(prop,eps*abs(prop)) +
+     &      wihdollar(wihdollar(rent,eps*abs(rent))/5.d0,0.d0)
+        btol = 0.d0
+      endif
+      wihtable = 0.d0
+      if(h.ge.top-tol) return
+      a = 0.d0
+      if(h.ge.base-tol) then
+        lo = base + width*aint(max(0.d0,h-base)/width)
+        if(h.ge.lo+width-tol) lo = lo + width
+        mid = (lo+min(top,lo+width))/2.d0
+        a = aint((mid-base)*slope+.5d0)
+      endif
+c Table A is now a printed integer. Only uncapped property
+c inputs can carry an error into B. Its first paid band
+c starts at one cent. The cap has a row of its own.
+      if(p.ge.cap-btol) then
+        p = cap
+        btol = 0.d0
+      endif
+      b = p-a
+      if(b.lt..01d0-btol) return
+      lo = 10.d0*aint(max(0.d0,b)/10.d0)
+      if(b.ge.lo+10.d0-btol) lo = lo + 10.d0
+      wihtable = max(10.d0,.8d0*min(cap,lo+5.d0))
+      end
+
+      double precision function wihdollar(x,tol)
+c Schedule H lines with preprinted cents. Half dollars round up.
+      implicit none
+      double precision x,tol,whole
+      whole = aint(abs(x))
+      if(abs(x)-whole.ge..5d0-tol) whole = whole + 1.d0
+      wihdollar = sign(whole,x)
+      end
+
+      double precision function wihloss(d,c,law,indexss,gainscale)
+c 1977-86 Schedule D and Form 1040. Reg. 1.1211-1(b)(2),(4)-(7).
+c law79 limits c(6) to gross income. The loss actually used is
+c limited by ordinary taxable income before personal exemptions.
+      implicit none
+      integer law,mst
+      double precision d(255),c(255),filing,filers,net,short,half
+      double precision cap,oldlim,invest,earned,ordinary,zba,ex
+      double precision base,indexss,xndxa,gainscale
+      wihloss = 0.d0
+      net = -c(5) - d(18)
+      if(net.le.0.d0) return
+      mst = int(d(2))
+      filers = max(1.d0,d(7))
+c The federal base before capital transactions is not stored.
+c Count each business once with federal adjustments. IRC 116
+c excludes dividends (also interest in 1981), even after the 1983 change
+c to Wisconsin's household income definition.
+      invest = d(14) + max(0.d0,d(12)-100.d0*filers)
+      if(law.eq.1981) invest = max(0.d0,d(12)+d(14)-200.d0*filers)
+      earned = d(11)+d(17)+d(211)+d(212)+d(214)+d(215)
+      ordinary = earned + invest + sum(d(19:24)) + sum(d(72:79))
+     &         + d(213) + d(224) - c(17)
+c Refigure Form 1040 without capital transactions. c(78) and
+c c(79) already reflect the loss. IRC 85 and 86 measure income
+c before the two-earner deduction, c(32).
+      if(law.ge.1979.and.d(82).gt.0.d0) then
+        base = filing(mst,20000.,25000.,20000.,0.)
+        if(law.ge.1982) base = filing(mst,12000.,18000.,12000.,0.)
+        ordinary = ordinary + min(d(82),.5d0*
+     &             max(0.d0,ordinary+c(32)+d(82)-base))
+      endif
+      if(law.ge.1984.and.d(91).gt.0.d0) then
+        base = filing(mst,25000.,32000.,25000.,0.)
+        if(indexss.ne.0.d0) base = base*xndxa(law)/xndxa(1984)
+        ordinary = ordinary + .5d0*min(d(91),
+     &             max(0.d0,ordinary+c(32)+.5d0*d(91)-base))
+      endif
+c IRC 63. c(3) uses approximate inflation factors in 1985-86.
+      zba = c(3)
+      if(law.eq.1985) zba = filing(mst,2390.,3540.,2390.,1770.)
+      if(law.eq.1986) zba = filing(mst,2480.,3670.,2480.,1835.)
+      if(d(105).gt.0.d0) then
+c Dependent's unused zero bracket amount, Form 1040 worksheet.
+        ex = 1000.d0
+        if(law.le.1978) ex = 750.d0
+        if(law.eq.1985) ex = 1040.d0
+        if(law.eq.1986) ex = 1080.d0
+        if(ordinary-earned.ge.ex) zba = min(zba,max(0.d0,earned))
+      endif
+      if(c(26).gt.0.d0) then
+c Forced itemization can select less than the zero bracket.
+c Only excess itemized deductions reduce the ordinary base.
+        zba = max(zba,c(24))
+      else if(law.ge.1982) then
+        zba = zba + c(23)
+      endif
+c Apply short-term losses first, then half the net long loss.
+      short = max(0.d0,min(net,-d(68)))
+      half = .5d0*(net-short)
+      cap = 3000.d0
+      if(law.eq.1977) cap = 2000.d0
+      if(mst.eq.3.or.mst.eq.6) cap = cap/2.d0
+      if(law.le.1981) then
+c Wis. Stat. 71.05(1)(j). Only the unused part of the old
+c allowance can improve on the federal long-term deduction.
+        oldlim = max(0.d0,1000.d0*filers-short)
+        if(half.lt.oldlim.and.net-short.gt.oldlim)
+     &     gainscale = short + oldlim
+        half = max(half,min(net-short,oldlim))
+      endif
+      wihloss = min(short+half,cap,max(0.d0,ordinary-zba))
+      if(wihloss.lt.short+half) gainscale = wihloss
+      end

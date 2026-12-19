@@ -58,3 +58,27 @@ The same rules apply to the wage and interest cases.
 * Wisconsin [2024 Schedule I §7(b)](https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleI-Inst.pdf#page=7)
   and [2025 §6(b)](https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf#page=6)
   state “The excess business loss limitation does not apply for Wisconsin.”
+
+## Child age cases awaiting separate fixes
+
+[child-ages.csv](child-ages.csv) contains synthetic inputs. Run the columns through `idtl` as a TAXSIM CSV. Compare the named output with `expected`. The last five columns describe the check and are omitted from the input. `observed` records the branch result. Each check isolates one rule and retains the model's continuous rates and other assumptions. A return can have two independent checks. These cases are separate from the passing snapshots in `tests/expected`.
+
+For the sibling cases, assume a 17-year-old supports the 18½-year-old sibling, who has no income. They share a home. The filer neither raises that sibling as their own child nor has legal guardianship. Younger children satisfy the applicable relationship and residence tests. No one qualifies through student status or disability. TAXSIM lacks these relationship details. For separate returns assume no qualifying separation.
+
+### IN · Indiana grants its additional child exemption to a sibling without guardianship
+
+[Indiana Bulletin 117, page 4](https://secure.in.gov/dor/files/ib117.pdf#page=4) says “Absent a guardianship or meeting the criteria for a foster child above, siblings, stepsiblings, nephews, nieces, etc., do not qualify for this exemption”. The [1998 instructions](https://forms.in.gov/download.aspx?id=2959#page=13) list “a son, stepson, daughter, stepdaughter, and/or foster child”. See the [state exemption history](https://www.in.gov/sba/files/Individual_Income_Tax_Deductions_and_Exemptions_-_June_2010.pdf#page=5). Keep $1,000 per exemption, plus $500 in 1997–98 or $1,500 thereafter for each qualifying younger child. ID 2 comes from the Indiana regression fixture. ID 2062000 isolates the sibling.
+
+### SIBLING · Federal EIC omits the pre-2005 test for raising a sibling as one's own child
+
+The [1987 instructions](https://www.irs.gov/pub/irs-prior/i1040eza--1987.pdf#page=27) require a child “whom you cared for as your own child for the whole year” for the foster route. The [1993 instructions](https://www.irs.gov/pub/irs-prior/i1040--1993.pdf#page=72) say “A foster child is any child you cared for as your own child.” See also [1994](https://www.irs.gov/pub/irs-prior/p596--1994.pdf#page=5) and [2001 Pub. 596](https://www.irs.gov/pub/irs-prior/p596--2001.pdf#page=14). The [2004 relationship test](https://www.irs.gov/pub/irs-prior/p596--2004.pdf#page=15) still requires “whom you cared for as you would your own child”. [2005 Pub. 596](https://www.irs.gov/pub/irs-prior/p596--2005.pdf#page=5) removes this condition.
+
+Exclude only the 18½-year-old from the EIC calculation. Under these assumptions a 17-year-old with no remaining child gets zero. With a younger qualifying child use the one-child rate. Expected amounts were checked against a control with the sibling outside the age range, leaving other inputs fixed. No such control enters production.
+
+### FILING · #166
+
+These dependent returns retain single status. The [1987 instructions](https://www.irs.gov/pub/irs-prior/i1040eza--1987.pdf#page=27) require “married filing joint or head of household”. The [1990 IRS report](https://www.irs.gov/pub/irs-soi/90inar.pdf#page=66) says “Taxpayers could not take the credit if their filing status was single or married filing separately”. Federal EIC is zero.
+
+### SEPARATE and SEPARATE21 · #145, legacy status 66
+
+The separate flag survives the head-of-household recode of 66. [1991 Schedule EIC](https://www.irs.gov/pub/irs-prior/f1040sei--1991.pdf) excludes “married filing a separate return”. The [modern exception](https://www.irs.gov/pub/irs-prior/p596--2024.pdf#page=14) requires separation facts. [Maryland §10-704](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&enactments=false&section=10-704) uses the federal credit, subject to state adjustments. With neither a joint return nor qualifying separation, expected federal EIC (SEPARATE) and Maryland refundable EIC (SEPARATE21) are zero. These probes use the legacy parser path, distinct from ordinary input 6.

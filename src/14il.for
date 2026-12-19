@@ -194,7 +194,7 @@ c EIC
       if(d(105).eq.0) then 
 c 35 ILCS 5/212(b-5) covers ages 18-24 and (b-10) covers 65+.
          earncr=eirt(law)*c(59)
-         if(law.ge.2023.and.numlt(19,d).eq.0.and.
+         if(law.ge.2023.and.d(225).eq.0.and.
      &      max(d(205),d(206)).ge.18) then
             earncr=eirt(law)*c(188)
          endif

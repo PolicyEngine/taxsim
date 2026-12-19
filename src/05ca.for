@@ -24,7 +24,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok,qss
+      logical in,overlim,eicok,caeicfiler,qss
       integer sep,hoh                                                           
       common/xcom/x(55)
       common/mrhc/mrh
@@ -37,7 +37,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -718,13 +718,12 @@ c California does not allow the credit for self-employment income 2015-2016
           if(law.le.2016) then
             earned = d(11)
           else
-            earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+            earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &               -.5d0*c(175)
           endif
           earned=max(0d0,earned)
-          ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-          if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-          ieic=min(ieic,3)
+          ieic=min(3,int(d(225)))
           disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -759,13 +758,7 @@ c added to dividends when testing the limit for both credits.
      &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
-          eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
-          if(law.eq.2020) then
-             if(d(3).eq.2d0) eicok=.false.
-             age=max(d(205),d(206))
-             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0)
-     &          eicok=.false.
-          endif
+          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,law)
           if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
@@ -775,8 +768,8 @@ c The 2020 table still pays $1 where the formula reaches zero.
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(law.ge.2019.and.((earncr.gt.0).or.(law.ge.2022))) then                     
-         if(d(210).gt.0.d0) then                     
+      if(law.ge.2019.and.earncr.gt.0d0) then
+         if(ieic.gt.0.and.d(210).gt.0d0) then
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
             if(overlim) young=0d0
@@ -791,6 +784,31 @@ c Mental Health Services Tax
       return                                                                    
       end                                                                       
 
+      logical function caeicfiler(d,law)
+c FTB 3514 Steps 3 and 4. A child under 19 must be younger
+c than either joint filer. Without a qualifying child the
+c filer age range is 25-64 through 2017 and 18+ thereafter.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+c Step 3 excludes a filer who is another person's qualifying
+c child. Step 4 excludes all dependent filers. The separate
+c return exception requires evidence of living apart.
+      caeicfiler=.false.
+      if(d(3).eq.2d0) return
+      if(d(225).gt.0d0) then
+         caeicfiler=d(105).eq.0d0.or.d(205).ge.19d0
+      elseif(d(105).gt.0d0) then
+         return
+      elseif(law.le.2017) then
+         call eicage(law,d,eicf)
+         caeicfiler=eicf.gt.0d0
+      else
+         age=d(205)
+         if(d(2).eq.2d0) age=max(age,d(206))
+         caeicfiler=age.eq.0d0.or.age.ge.18d0
+      endif
+      end
+
       subroutine caeic(d,c,law,earncr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),dylim(2015:2022)
@@ -798,18 +816,16 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       data dylim /3400.d0,3471.d0,3561.d0,3699.d0,3828.d0,3882.d0,
      1 4053.d0,4389.d0/
 
-      ieic=int(max(0.0d0, min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))            
+      logical caeicfiler
       earncr=0.d0
       if(law.le.2016) then
          earned = d(11)
       else
-         earned = c(37)
+         earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &            -.5d0*c(175)
       endif
       earned=max(0d0,earned)
-c no CA eitc for separate returns
-      if(int(d(3)).eq.2) return
-c no CA eitc for dependent returns
-      if(d(105).gt.0.d0) return
+      if(.not.caeicfiler(d,law)) return
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -820,13 +836,9 @@ c no CA eitc for dependent returns
       if(d(17).lt.0.d0) posagi=posagi-d(17)
       call caeic2(d,earned,law,earncr2)
       earncr=earncr2
-      if(posagi.lt.earned) goto 99
+      if(posagi.lt.earned) return
       call caeic2(d,posagi,law,earncr1)
       earncr=min(earncr1,earncr2)
-c age restriction on EITC
-99    continue
-      call eicage(law,d,eicf)
-      earncr=earncr*eicf
       return
       end
 
@@ -890,9 +902,7 @@ c wage_global_max  - earnings at max_credit
 c wage_alt_pc      - income at inflection point
 c alt_po_pc        - 2nd phaseout ratio
 
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))
@@ -1394,9 +1404,10 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in,qss
-      integer sep,hoh                                                           
+      logical in,caeicfiler,eicok,qss,isexe,agevars,depvars,ispuf
+      integer sep,hoh
       common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1412,7 +1423,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
 c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
       dimension yclim(2022:last)
       data yclim/32490d0,33497d0,34602d0,35640d0/
@@ -1458,14 +1469,10 @@ c 2021 values of amax from mrh
      4 9275, 13807, 19500, 19500,
      5 9553, 14221, 20085, 20085/
 
-c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)            
-      data amax17/                                                              
-     1  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     2  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     3  30000.d0,30000.d0,30000.d0,30000.d0,
-     4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
-                                                                                
+c FTB 3514 earned income and federal AGI limits by year.
+      data amax17/4*30000d0,4*30000d0,4*30950d0,4*31950d0,
+     &            4*32900d0/
+
 c Form 540 Instructions for Renters Credit divide by 25000.
       data renta/             
      & 90896,98440,101492,104842,107988/
@@ -1704,13 +1711,16 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base=0d0
       base2=0d0
 
-c California does not allow the credit for self-employment income 2015-2016
-      earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+      earned=d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &       -.5d0*c(175)
       earned=max(0d0,earned)
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-      ieic=min(ieic,3)
+      ieic=min(3,int(d(225)))
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -1747,30 +1757,27 @@ c leave line 5 blank and take the earned income credit (line 2)
       endif
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
-      if(sep.eq.2) earncr=0d0
-c FTB 3514, Step 4. A filer without a qualifying child cannot
-c claim the credit if someone else can claim the filer.
-      if(ieic.eq.0.and.d(105).gt.0d0) earncr=0d0
-      if(in(law,2021,2022).and.ieic.eq.0) then
-         if(d(3).eq.2d0) earncr=0d0
-         age=max(d(205),d(206))
-         if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
+      eicok=sep.ne.2.and.caeicfiler(d,law)
+      if(.not.eicok) earncr=0d0
+c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
+      if(eicok.and.ieic.gt.0.and.d(210).gt.0d0.and.
+     &   dnint(100d0*disqy).le.100d0*dylim(law).and.
+     &   dnint(100d0*c(2)).le.100d0*amax17(ieic,law).and.
+     &   earned.le.amax17(ieic,law)) then
+         if(earned.gt.0d0) then
+            excess=max(0d0,earned-yctca(2,law))
+            young=max(0d0,yctca(1,law)-yctca(3,law)*excess/100)
+         elseif(law.ge.2022) then
+c With nonpositive earnings, lines 23a and 23b also limit wages
+c and Form 540 line 17 total net loss without capital loss limits.
+            divadj=0d0
+            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+            unragi=agi-divadj-c(6)+d(68)+d(70)
+            if(d(11).le.yclim(law).and.
+     &         dnint(-100d0*unragi).le.100d0*yclim(law))
+     &         young=yctca(1,law)
+         endif
       endif
-c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
-         if(d(210).gt.0.d0) then                     
-            excess=max(0d0,earned-yctca(2,law)) 
-            young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
-            if(disqy.ge.dylim(law)) young = 0.
-c FTB 3514 Step 8: CA earned income zero or less, no YCTC if wages
-c (line 23a) or the total net loss, Form 540 line 17 (line 23b),
-c exceed the limit
-            if(c(37).le.0d0.and.law.ge.2022) then
-               if(d(11).gt.yclim(law)) young=0
-               if(-c(2).gt.yclim(law)) young=0
-            endif
-         endif                                                                
-      endif                               
       ctc=young
 
 c Mental Health Services Tax 
@@ -1847,9 +1854,7 @@ c alt_po_pc        - 2nd phaseout ratio
       else
          law=lawmrh
       endif
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))

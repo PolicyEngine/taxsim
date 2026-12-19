@@ -664,7 +664,7 @@ c  Itemized Deductions
       zbr = max(0.0d0,zbr+extnd(75))
       cas = 0.d0                                                                
 c 2021 take up to $300 ($600 for joint) cash contributions if stded             
-      if(lawyr.eq.2021) cas = min(300.d0*d(7),d(58))                      
+      if(lawyr.eq.2021) cas = min(300d0*max(1d0,d(7)),d(58))
       if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
          cded = 1.                                                              
          yad = yad-deduc+zbr
@@ -684,10 +684,10 @@ c Always take deductions as max(item,zbr+cas) if d(4)=-3
       endif                                                                     
 c 2020 take up to $300/sepret cash contributions if you take stded              
       if(cded.eq.0.and.lawyr.eq.2020.and.d(58).gt.0.d0) then                 
-c Minnesota reads Form 1040 line 10b in c(235) for M1 and M1MT.
+c States read Form 1040 line 10b in c(235).
          comadd(5) = min(300.d0/sepret,d(58))
-         agi  = agi - min(300.d0/sepret,d(58))                               
-         yad = yad - min(300.d0/sepret,d(58))                                
+         agi  = agi - comadd(5)
+         yad = yad - comadd(5)
       endif
       exemps = d(7)+d(8)                                                  
 c No exemption for dependent returns                                            
@@ -1458,18 +1458,32 @@ c Section 21(e)(2) requires a joint return for married filers.
       else if(lawyr.ge.2022) then
         child = min(d(64),3000.0d0*ncccr)                                    
       endif
-c Split signed business income for Form 2441.
-c d(17) is psemp + ssemp and d(216) is ssemp.
-      seh=d(17)-d(216)+d(211)+d(212)
-      sew=d(216)+d(214)+d(215)
-      if(mstat.ne.2) then                                                       
-         child = max(0.0d0,min(child,earny))                                    
-      else                                                                      
-         earnh=d(85)+senett
-         earnw=d(86)+senets
-c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-         if(seh.lt.0d0) earnh=d(85)+seh
-         if(sew.lt.0d0) earnw=d(86)+sew
+      if(mstat.ne.2) then
+c The deduction for SE tax begins in 1990 (section 164(f)).
+c Form 2441 includes wages and business earnings; alimony is unearned.
+         if(lawyr.lt.1990) then
+            careinc=d(11)+d17
+         else
+            careinc=d(11)+d17-seded
+         endif
+         child=max(0.d0,min(child,careinc))
+      else
+c Form 2441 counts each spouse's profit or loss less that spouse's
+c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
+         seh=d(17)-d(216)+d(211)+d(212)
+         sew=d(216)+d(214)+d(215)
+         earnh=d(85)+seh
+         earnw=d(86)+sew
+         if(lawyr.ge.1990) then
+            earnh=earnh-.5d0*seficap
+            earnw=earnw-.5d0*seficas
+         endif
+c Schedule SE line 13 allows 59.6% of Social Security tax in
+c 2011-12. Subtract Medicare tax to isolate the capped portion.
+         if(in(lawyr,2011,2012)) then
+            earnh=earnh-.096d0*max(0d0,seficap-.029d0*senett)
+            earnw=earnw-.096d0*max(0d0,seficas-.029d0*senets)
+         endif
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
 c Form 2441 uses the smaller earned income on a joint return.
@@ -1479,7 +1493,7 @@ c For the rate, only the primary earner's wages increase.
          if(mstat.eq.2) then
             careup=max(0d0,min(careup,earnh+1d0,earnw))
          else
-            careup=max(0d0,min(careup,d(11)+d17+d(21)-seded+1d0))
+            careup=max(0d0,min(careup,careinc+1d0))
          endif
       endif
       chr = 0.                                                                  
@@ -1568,9 +1582,11 @@ c applies even when only one spouse is 65 or older.
        if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
        elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-ssagi))                  
       endif                                                                     
-c    EARNED INCOME TAX CREDIT  
-                                                       
-      call eiccr(d,lawyr,agi,earny,earncr,rtbs)
+c    EARNED INCOME TAX CREDIT
+c Section 32(c)(2) earned income excludes taxable alimony d(21).
+      eicinc = max(0.0d0,d(11)+d17)
+      if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
+      call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf

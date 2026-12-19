@@ -69,7 +69,7 @@ c 2020 unemployment compensation
       if(law.eq.2020) agi = agi + d(82) - c(78)                         
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
-     & agi = agi + min(300.d0,d(58)) 
+     & agi = agi + c(235)
       if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
      & d(7))                                                                 
 c 2009 you must add back the unemployment compensation                          
@@ -184,28 +184,23 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
       earncr = 0.
       earny=c(37)
       if(law.ge.1999.and.law.le.2002                                            
-     &   . and.d(8).gt.0.and.(c(37).ge..8*c(65)                    
+     &   .and.d(225).gt.0.and.(c(37).ge..8*c(65)
      &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
          if(c(59).gt.0) earncr = .034*(12000.-max(0.0d0,c(65)))                       
       else if(law.ge.2003.and.law.le.2008) then           
          earncr =  .06*c(59)                                                 
       else if(law.ge.2009.and.law.le.2010) then                              
-         d8 = d(8)                                                         
-         if(d8.gt.2) then                                                     
-           d(8) = 2                                                        
-           call nlaw(d,law)                                                
-         endif                                                                
-         d(8) = d8
-         call nlaw(d,law)
          earncr =  .09*c(59)                                               
       elseif(in(law,2011,2021)) then
 c Schedule IN-EIC uses federal qualifying children. Indiana's
 c separate table stops at two (IC 6-3.1-21-6).
-         ieic=min(2,numlt(19,d))
+         ieic=min(2,int(d(225)))
          elig=1d0
          if(c(59).le.0d0) elig=0d0
-         if(ieic.eq.0.and..not.in(int(d(205)),25,64).and.
-     &      (mst.ne.2.or..not.in(int(d(206)),25,64))) elig=0d0
+         if(ieic.eq.0.and.d(205)+d(206).gt.0d0.and.
+     &      .not.in(int(d(205)+1d0/365d0+1d-5),25,64).and.
+     &      (mst.ne.2.or.
+     &       .not.in(int(d(206)+1d0/365d0+1d-5),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
@@ -228,15 +223,17 @@ c be strictly below the applicable limit, before rounding.
          earncr=elig*max(0d0,min(rtbs*earny,crm-eicpo))
          if(law.eq.2021) earncr=.09d0*earncr
       elseif(law.gt.2021) then 
-         if(c(179).le.3800) then 
+c 2022 Schedule IN-EIC requires a federal EIC and applies
+c the same table to all families with two or more children.
+         if(c(59).gt.0d0.and.c(179).le.3800) then
             d7=d(7)
-            d8=d(8)
+            children=d(225)
             d(7)=1
-            d(8)=min(d(8),2d0)
+            d(225)=min(children,2d0)
             call eiccr(d,law,agi,earny,earncr,rtbs)
             earncr=eicrate(law)*earncr
             d(7)=d7
-            d(8)=d8
+            d(225)=children
             call eiccr(d,law,agi,earny,dummy,rtbs)
          endif
       endif

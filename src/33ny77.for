@@ -162,7 +162,7 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86,childless21
+      logical in,hhsep86,childless21,oldt,olds
       double precision modagi
 
 c Empire State Child Credit (worksheet A)
@@ -562,16 +562,23 @@ c SOI variable post-84, when
 c recomputed federal AGI for NYS EIC                                            
       agieic = agi                                                              
 
-c New York State AGI ----------------  
-      pension=d(20)+d(72)
-      call penalloc(d,pension,59,pent,pens)
-      if(d(205).lt.59.5) then 
-         pent=0
+c New York State AGI ----------------
+c NY Tax Law 612(c)(3-a), IT-201 line 29: age 59.5+, up to $20,000
+c per qualifying spouse from pensions included in federal AGI.
+      i49=int(extnd(49))
+      pension=0d0
+      if(i49.ne.20) pension=pension+d(20)
+      if(i49.ne.72) pension=pension+d(72)
+      pension=max(0d0,pension)
+      oldt=d(205).ge.59.5d0
+      olds=mst.eq.2.and.d(206).ge.59.5d0
+      pensub=0d0
+      if(oldt.and.olds) then
+         pensub=min(pension,40000d0)
+      elseif(oldt.or.olds) then
+         pensub=min(pension,20000d0)
       endif
-      if(d(206).lt.59.5) then 
-         pens=0
-      endif
-      agi=agi-d(22)-min(pent,20000d0)-min(pens,20000d0)
+      agi=agi-d(22)-pensub
       if(law.eq.1977)  agi=agi+(.2*max(0.0d0,c(5)))                        
       if(law.ge.1978.and.law.le.1982)agi=agi+(.1*max(0.0d0,c(5)))          
       if(law.ge.1984)agi=agi-c(79) 

@@ -741,10 +741,21 @@ c input lines. Subsequent fractions use whole-dollar operands.
       m=int(filing(mst,1.,2.,3.,4.))
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
-c Pension Exclusion
-      oldt=d(205).gt.59
-      olds=d(206).gt.59
-      pension=d(20)+d(72)
+c Pension Exclusion (NY Tax Law 612(c)(3-a), IT-201 line 29:
+c age 59.5+, up to $20,000 per qualifying spouse from pensions
+c included in federal AGI. TAXSIM has one combined pension input
+c and year-end ages only: if one spouse is >=59.5 all pension is
+c attributed to that spouse (up to $20k); if both on a joint return
+c are >=59.5 the couple gets up to $40k. Ages >=59.5 qualify fully;
+c ages <59.5 receive $0.)
+      i49=int(extnd(49))
+      p20=d(20)
+      if(i49.eq.20) p20=0d0
+      p72=d(72)
+      if(i49.eq.72) p72=0d0
+      oldt=d(205).ge.59.5d0
+      olds=mst.eq.2.and.d(206).ge.59.5d0
+      pension=max(0d0,p20+p72)
       pensub=0d0
       if(oldt.and.olds) then
          pensub=min(pension,40000d0)
@@ -964,10 +975,10 @@ c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+d(20)+
-     &         d(72)+c(8)+c(78)+c(79))
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+p20+
+     &         p72+c(8)+c(78)+c(79))
          rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
-     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))

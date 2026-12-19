@@ -239,16 +239,23 @@ c Itemized Deductions
       if(c(26).gt.0.) then                                                 
 c         ided = int(d(4))+2
          if(law.ge.2018) then
-            asalt = d(50) + d(51)
-            cap = saltlimf(law) / sep
-            if(asalt.gt.cap) then
-c           MO-A worksheet logic
-               ratio = d(50) / asalt
-               xnet = ratio * cap
-         else
-c           MO-A line 9 logic
-               xnet = d(50)
-         endif
+            asalt = c(217)
+            cap = c(215)
+            ratio = 0.d0
+            xnet = 0.d0
+            if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+     &         int(extnd(49)).ne.50.and.
+     &         abs(asalt-(d(50)+d(51)+d(54))).le.
+     &         1d-6*max(1d0,abs(asalt))) then
+               if(asalt.gt.cap.and.asalt.gt.0.d0) then
+c              MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
+                  ratio = d(50) / asalt
+                  xnet = ratio * cap
+               else
+c              MO-A line 9 logic
+                  xnet = d(50)
+               endif
+            endif
 c MO-A Part 2 lines 2-7 (2018-2021 instructions): employee payroll
 c tax with the additional Medicare tax once (c(190) includes it);
 c self-employment tax less the federal deduction for half of it
@@ -302,14 +309,15 @@ c credits) minus the earned income credit (line 27/27a)
       if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(law.ge.2019) then      
-        if(extnd(88).eq.1.or.extnd(30).eq.1.or.extnd(30).eq.126) then
-           if(agi.le.25000.d0) then                                                
+        if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
+           hagi = anint(100.d0*agi)/100.d0
+           if(hagi.le.25000.d0) then                                                
              rtf = .35d0                                                           
-           else if(agi.le.50000.d0) then                                           
+           else if(hagi.le.50000.d0) then                                           
              rtf = .25d0                                                           
-           else if(agi.le.100000.d0) then                                          
+           else if(hagi.le.100000.d0) then                                          
              rtf = .15d0     
-           else if(agi.le.125000.d0) then                                          
+           else if(hagi.le.125000.d0) then                                          
              rtf = .05d0                                                           
            else                                                                    
              rtf = 0.d0                                                            
@@ -621,14 +629,21 @@ c      endif
       stded=c(3)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
-         asalt = d(50) + d(51)
-         cap = saltlimf(law) / sep
-         if(asalt.gt.cap) then
-c           MO-A worksheet logic
-            ratio = d(50) / asalt
-            xnet = ratio * cap
-         else
-            xnet=d(50)
+         asalt = c(217)
+         cap = c(215)
+         ratio = 0.d0
+         xnet = 0.d0
+         if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+     &      int(extnd(49)).ne.50.and.
+     &      abs(asalt-(d(50)+d(51)+d(54))).le.
+     &      1d-6*max(1d0,abs(asalt))) then
+            if(asalt.gt.cap.and.asalt.gt.0.d0) then
+c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
+               ratio = d(50) / asalt
+               xnet = ratio * cap
+            else
+               xnet = d(50)
+            endif
          endif
 c MO-A Part 2 lines 2-7: employee payroll tax with the additional
 c Medicare tax once (c(190) includes it); self-employment tax less
@@ -654,19 +669,36 @@ c MO-1040 line 9: Form 1040 line 22 (after nonrefundable credits)
 c minus the earned income credit (line 27/27a)
       fedtax = max(0.d0,c(52)+c(70)-c(58)-c(59))
 
-c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
-      if(extnd(88).eq.1.or.extnd(30).eq.1) then
-         if(agi.le.25000.d0) then                                                
-            rtf = .35d0                                                           
-          else if(agi.le.50000.d0) then                                           
-             rtf = .25d0                                                           
-          else if(agi.le.100000.d0) then                                          
-             rtf = .15d0     
-          else if(agi.le.125000.d0) then                                          
-             rtf = .05d0                                                           
-          else                                                                    
-             rtf = 0.d0                                                            
-          endif               
+c RSMo 143.171 federal tax deduction percentage (2019+):
+c Option 88/30 uses the statutory AGI tiers; default mode smooths
+c linearly between band midpoints so marginal rates stay continuous.
+      if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
+         hagi = anint(100.d0*agi)/100.d0
+         if(hagi.le.25000.d0) then
+            rtf = .35d0
+         else if(hagi.le.50000.d0) then
+            rtf = .25d0
+         else if(hagi.le.100000.d0) then
+            rtf = .15d0
+         else if(hagi.le.125000.d0) then
+            rtf = .05d0
+         else
+            rtf = 0.d0
+         endif
+      else
+         if(agi.le.12500.d0) then
+            rtf = .35d0
+         else if(agi.le.37500.d0) then
+            rtf = .35d0 - .10d0*(agi-12500.d0)/25000.d0
+         else if(agi.le.75000.d0) then
+            rtf = .25d0 - .10d0*(agi-37500.d0)/37500.d0
+         else if(agi.le.112500.d0) then
+            rtf = .15d0 - .10d0*(agi-75000.d0)/37500.d0
+         else if(agi.le.137500.d0) then
+            rtf = .05d0 - .05d0*(agi-112500.d0)/25000.d0
+         else
+            rtf = 0.d0
+         endif
       endif
       fedded = max(0d0,rtf*fedtax)
       fedded=min(fedded,5000*d(7))

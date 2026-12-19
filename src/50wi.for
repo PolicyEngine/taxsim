@@ -37,7 +37,8 @@ c child care needs a look at for 2024
          statax=taxf
          cf=c
          sf=statev
-         if(law.ge.2025.and.(d(205).ge.67.or.d(206).ge.67)) then 
+         if(law.ge.2025.and.(d(205).ge.67.or.
+     &      (int(d(2)).eq.2.and.d(206).ge.67))) then 
             spec67=.true.
             call witax23(d,c,taxt,law,spec67)
             statax=taxt
@@ -152,24 +153,28 @@ c recode before computing Wisconsin subtractions.
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
 
+c Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae)-(af)):
+c age 65+ income-restricted $5,000 subtraction (FAGI < $15k, or
+c < $30k combined for married); age 67+ $24,000 election from 2025.
       retinc=d(20)+d(72)
-      numold=0
-      if(d(205).ge.67) then 
-         numold=1
+      num65=0
+      num67=0
+      if(d(205).ge.65) num65=1
+      if(d(205).ge.67) num67=1
+      if(int(d(2)).eq.2) then
+         if(d(206).ge.65) num65=num65+1
+         if(d(206).ge.67) num67=num67+1
       endif
-      if(d(206).ge.67) then 
-         numold=numold+1
+      numold=num65
+      if(law.ge.2025.and.spec67) numold=num67
+      agimax=15000d0
+      if(int(d(2)).eq.2.or.sep.eq.2) agimax=30000d0
+      retded=0d0
+      if(law.ge.2025.and.spec67.and.num67.gt.0) then
+         retded=min(24000d0*num67,retinc)
       endif
-      if(numold.gt.0) then
-         if(law.ge.2025.and.spec67) then 
-            retded=min(24000d0*numold,retinc)
-         elseif(fagi.lt.15000*numold) then
-            retded=min(5000d0*numold,retinc)
-         else
-            retded=0
-         endif
-      else
-         retded=0
+      if(num65.gt.0.and.fagi.lt.agimax) then
+         retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
       if(int(d(2)).eq.2) then 

@@ -715,7 +715,7 @@ c law87 and law24 total income, then actual federal adjustments.
          scale=scale+a(11)+business
      &        +a(19)+a(20)+a(21)+a(23)+a(24)+a(72)+a(224)
      &        +abs(c(17))+extra
-         select case(int(d(6)))
+         select case(int(abs(d(6))))
          case(5)
             scale=scale+a(22)+a(82)+a(91)
          case(16)
@@ -732,6 +732,10 @@ c Their cancellation still loses precision at the ELC limit.
             else
                scale=scale+a(82)
             endif
+            if(iyear.eq.2020.and.c(235).gt.0d0)
+     &         scale=scale+abs(c(235))
+         case default
+            scale=scale+a(22)+a(82)+max(a(91),abs(c(79)))
             if(iyear.eq.2020.and.c(235).gt.0d0)
      &         scale=scale+abs(c(235))
          end select

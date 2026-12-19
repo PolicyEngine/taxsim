@@ -472,15 +472,17 @@ c Flag the supplied c(79) for state calculations.
       dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab                               
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
-      if(lawyr.eq.2020.and.untax.gt.0.d0) then                                  
-        if(agi.lt.150000.d0) then                                               
-           exclw = min(d(180),uithrs(lawyr))                                 
-           exclh = max(0.d0,min(untax - d(180),uithrs(lawyr)))               
-           excl = exclw + exclh                                                 
-           untax = untax - excl                                                 
-        endif                                                                   
-        agi = agi + untax                                                       
-        ti = ti + untax                                                         
+      if(lawyr.eq.2020.and.untax.gt.0.d0) then
+        call phasescale(d,lawyr,0d0,.false.,uiscale)
+        uitol=64d0*epsilon(1d0)*uiscale
+        if(agi-150000.d0.lt.-uitol) then
+           exclw = min(d(180),uithrs(lawyr))
+           exclh = max(0.d0,min(untax - d(180),uithrs(lawyr)))
+           excl = exclw + exclh
+           untax = untax - excl
+        endif
+        agi = agi + untax
+        ti = ti + untax
       endif  
       agix = max(0.0d0,agi)               
       if(lawyr.ge.1998) call phasebase(d,lawyr,phagi,agitol)
@@ -2521,13 +2523,32 @@ c through provisional income (c152). Respect supplied benefits.
 
       tol=0d0
       if(int(extnd(88)).ne.1) return
+      call phasescale(d,lawyr,off,.true.,scale)
+      tol=64d0*epsilon(base)*scale
+      end
+
+c Gross dollar scale of inputs reaching federal AGI in law87/law24.
+c nlaw has already cleared option 49's input on this pass.
+      subroutine phasescale(d,lawyr,off,incui,scale)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical incui,supplied
+      i49=int(extnd(49))
+      supplied=lawyr.lt.2024.and.extnd(86).gt.0d0.and.
+     &         (d(2).eq.3.or.d(2).eq.6)
 c TI plus allowed adjustments, taxable UI and taxable benefits.
       scale=abs(c(4)-off)+abs(d(14))+sum(abs(d(19:24)))
-     &     +abs(d(72))+abs(d(224))+abs(c(17))+abs(c(78))
+     &     +abs(d(72))+abs(d(224))+abs(c(17))
+      if(incui) scale=scale+abs(c(78))
       if(supplied) then
          scale=scale+abs(c(79))
       else if(c(79).gt.0d0) then
          scale=scale+abs(d(91))
+         if(lawyr.eq.2020.and..not.incui) scale=scale+abs(d(82))
       endif
 c Joint wage trials split the increment before recombining it.
 c Clearing slot 85 or 86 leaves the previously summed 11 intact.
@@ -2569,5 +2590,4 @@ c Count their inputs once, even if one copy was cleared.
             endif
          endif
       endif
-      tol=64d0*epsilon(base)*scale
       end

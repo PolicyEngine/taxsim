@@ -198,16 +198,17 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
 c change to penalloc with age 66                                          
 c 2016+ modification worksheet: Taxable Social Security Income                  
 c DECREASING FEDERAL AGI                                                        
-      agi=c(2)       
+      agi=c(2)
+      agitol=childtol(d,c,law,.false.,0d0)
       if(law.ge.2016.and.c(79).gt.0.d0.and.d(9).gt.0.d0) then 
          if(mst.eq.5) then                                                      
-           if(agi.lt.tssi(1,law))agi = agi - c(79)
-         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
+           if(agi-tssi(1,law).lt.-agitol) agi = agi - c(79)
+         else if(mst.eq.2.and.agi-tssi(2,law).lt.-agitol) then
            if(int(d(9)).ge.1) then                                           
               agi = agi - c(79)
            endif                                                                
          else if(mst.eq.1.or.mst.eq.4.or.mst.eq.4.or.sep.eq.2) then             
-           if(agi.lt.tssi(1,law)) agi = agi - c(79)
+           if(agi-tssi(1,law).lt.-agitol) agi = agi - c(79)
          endif                                                                  
       endif          
 c No retirement income subtraction before 2017
@@ -616,6 +617,7 @@ c reached full retirement age. Test each known age separately.
       sssub=0
       ssat=0d0
       ssas=0d0
+      agitol=childtol(d,c,law,.false.,0d0)
       if((oldt.or.olds).and.c(79).gt.0) then
          if(mst.eq.2) then
             if(oldt.and..not.olds) then
@@ -626,13 +628,13 @@ c reached full retirement age. Test each known age separately.
                ssat=c(79)/2d0
                ssas=ssat
             endif
-            if(agi.lt.tssi(2,law)) then
+            if(agi-tssi(2,law).lt.-agitol) then
                if(oldt) sssub=ssat
                if(olds) sssub=sssub+ssas
             endif
          elseif(oldt) then
             ssat=c(79)
-            if(agi.lt.tssi(1,law)) sssub=ssat
+            if(agi-tssi(1,law).lt.-agitol) sssub=ssat
          endif
       endif
 c Apply the pension limit per qualifying recipient.

@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,pwages,proptax,idtl
+# See tests/pending/or/README.md for the form lines and amounts.
+6,2025,38,1,40,590000,14000,2

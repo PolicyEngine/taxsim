@@ -259,7 +259,10 @@ c           MO-A worksheet logic
 c           MO-A line 9 logic
                xnet = d(50)
          endif
-         ficaded=c(190)+c(180)
+c MO-A Part 2 lines 2-7 (2018-2021 instructions): employee payroll
+c tax with the additional Medicare tax once (c(190) includes it);
+c self-employment tax less the federal deduction for half of it
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
       endif
 
@@ -552,7 +555,16 @@ c 2007+  Social Security Exemption
             xc2=85000
          endif
          xc3=max(0d0,xc1-xc2)
-         xc7=c(79)
+c MO-A Part 3 Section C requires age 62 by December 31.
+c An aged exemption establishes age 65 when both ages are absent.
+         if(d(205).eq.0.and.d(206).eq.0.and.d(9).gt.0) then
+            xc7=c(79)
+         else
+            call penalloc(d,c(79),62,pent,pens)
+            xc7=0d0
+            if(d(205).ge.62) xc7=xc7+pent
+            if(d(206).ge.62) xc7=xc7+pens
+         endif
          ssaxmp=max(0d0,xc7-xc3)
       elseif(law.ge.2024) then
 c         if(d(205).ge.62.or.d(9).ge.1) then
@@ -606,7 +618,10 @@ c           MO-A worksheet logic
          else
             xnet=d(50)
          endif
-         ficaded=c(190)+c(180)
+c MO-A Part 2 lines 2-7: employee payroll tax with the additional
+c Medicare tax once (c(190) includes it); self-employment tax less
+c the federal deduction for half of it (Schedule 1, line 15)
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    
@@ -711,7 +726,9 @@ c owners have preferences since 2008
          number = 54                                                             
       endif                                                                     
 c                                                                               
-      ptcmax=min(d(51)+.2*d(160),750d0)                                
+c MO-PTS lines 11-13: owners' tax up to $1,100, rent up to $750,
+c total up to $1,100
+      ptcmax=min(min(d(51),1100d0)+min(.2d0*d(160),750d0),1100d0)
 
       if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
          excessy = max(0.d0, hy1 - base)

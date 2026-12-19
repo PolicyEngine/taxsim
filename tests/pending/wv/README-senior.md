@@ -11,7 +11,7 @@ give $945 on $26,000, or $900 plus 4.5% of $1,000.
 
 ## Primary unemployment
 
-ISSUE: to be filed (wv-primary-ui-allocation)
+ISSUE: #518
 
 `wv-senior-primary-ui` deliberately omits `sui`. The primary received
 all benefits. [2021 federal Schedule 1, lines 3 and 7](https://www.irs.gov/pub/irs-prior/f1040s1--2021.pdf#page=1)
@@ -23,7 +23,7 @@ to the younger spouse, leaving the senior $0 and $4,000 respectively.
 
 ## Excluded unemployment
 
-ISSUE: to be filed (wv-ui-exclusion-allocation)
+ISSUE: #519
 
 In `wv-senior-ui-exclusion`, the younger spouse received all $10,200.
 [ARPA §9042](https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=120)
@@ -38,7 +38,7 @@ and splits the exclusion, leaving $2,900 for the senior.
 
 ## Stepped Family Tax Credit
 
-ISSUE: to be filed (wv-ftc-inclusive-endpoints)
+ISSUE: #516
 
 `wv-senior-ftc` has $17,420 − $8,000 − $4,000 = $5,420 taxable.
 [FTC-1 Table 1](https://tax.wv.gov/Documents/TaxForms/2021/it140.pdf#page=28)
@@ -48,7 +48,7 @@ covers all $162.60 of the 3% tax. The extra $0.001 from
 
 ## Pension before 1980
 
-ISSUE: to be filed (wv-pension-base-1977-79)
+ISSUE: #520
 
 For `wv-senior-pension`, the senior received the entire taxable private
 pension. [1976 HB 904 §11-21-12(c)(6)](https://code.wvlegislature.gov/signed_bills/1976/1976-RS-HB904-SUB%20ENR_signed.pdf#page=4)

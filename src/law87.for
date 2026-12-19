@@ -429,7 +429,11 @@ c           else if(ymod.gt.ssexcl1) then
 c        ssagi2 = min(.85*(ymod-ssexcl1)+.5*min(ssexcl1-ssexcl,.85*ssa))         
 c           endif        
          endif                                                                  
-         if(extnd(86).gt.0.0d0.and.sepret.eq.2) ssagi = d(92)                
+         if(extnd(86).gt.0.0d0.and.sepret.eq.2) then
+            ssagi = d(92)
+c Flag the supplied c(79) for state calculations.
+            c227 = 1d0
+         endif
          agi = agi + ssagi                                                      
          ti = ti + ssagi                                                        
          if(lawyr.ge.1994) then                                                 

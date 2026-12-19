@@ -941,7 +941,7 @@ c      55      56      57   58      59
       data fullretage/
      5 66.1666,66.3333,66.5,66.6666,66.8333/
       if(age.gt.0) then 
-         ibirth=int(law-age)
+         ibirth=law-int(age)
          if(ibirth.le.1954) then 
             ssfra=65
          elseif(ibirth.le.1959) then 

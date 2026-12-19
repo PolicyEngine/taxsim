@@ -602,22 +602,47 @@ c reached full retirement age. Test each known age separately.
       olds=mst.eq.2.and.d(206).gt.0.and.
      &     d(206)+adf.ge.ssfra(d(206),law)
       sssub=0
+      ssat=0d0
+      ssas=0d0
       if((oldt.or.olds).and.c(79).gt.0) then
-         call penalloc(d,c(79),int(fra),ssat,ssas)
-         if(mst.eq.2.and.agi.lt.tssi(2,law)) then
-            if(oldt) sssub=ssat
-            if(olds) sssub=sssub+ssas
-         elseif(oldt.and.agi.lt.tssi(1,law)) then
-            sssub=ssat
+         if(mst.eq.2) then
+            if(oldt.and..not.olds) then
+               ssat=c(79)
+            elseif(olds.and..not.oldt) then
+               ssas=c(79)
+            else
+               ssat=c(79)/2d0
+               ssas=ssat
+            endif
+            if(agi.lt.tssi(2,law)) then
+               if(oldt) sssub=ssat
+               if(olds) sssub=sssub+ssas
+            endif
+         elseif(oldt) then
+            ssat=c(79)
+            if(agi.lt.tssi(1,law)) sssub=ssat
          endif
       endif
 c Apply the pension limit per qualifying recipient.
       penagilim=pen4ann(im1(d(7)),law)
       pensubt=0
       pensubs=0
+      pent=0d0
+      pens=0d0
       if((oldt.or.olds).and.c(2).le.penagilim) then
          pension=d(20)+d(72)
-         call penalloc(d,pension,int(fra),pent,pens)
+         if(mst.eq.2) then
+            if(oldt.and..not.olds) then
+               pent=pension
+            elseif(olds.and..not.oldt) then
+               pens=pension
+            else
+               pent=pension/2d0
+               pens=pent
+            endif
+         else
+            pent=pension
+         endif
          if(oldt) pensubt=min(pent,retlim(law))
          if(olds) pensubs=min(pens,retlim(law))
       endif

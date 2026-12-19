@@ -19,4 +19,4 @@ In `src/40ri.for:574–575,582,653`, the factor 1.4532 scales $55,000
 to $79,926. This gives $3,570.79 on both rows. The pension exclusion
 previously reduced the first row's tax to zero, masking the discrepancy.
 
-ISSUE: to be filed (ri-2025-rate-threshold)
+ISSUE: #465

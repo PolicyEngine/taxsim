@@ -247,6 +247,12 @@ c RI allows EITC in 1986
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54))                                   
         endif      
+c Schedule R reduces this base before the federal general credit.
+c Use its rate from law79 while there is still state tax to pay.
+        if(law.le.1978.and.c(54).gt.0) then
+           rt=0.
+           if(fedtax.gt.0) rt=rate(law)*c(145)/100.d0
+        endif
         statax=rate(law) * fedtax
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
         if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)

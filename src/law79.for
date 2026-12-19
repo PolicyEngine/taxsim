@@ -33,7 +33,7 @@ c
      &pchar,rchar,c113,c114,pchild,rchild,peic,reic,palm,ralm,                  
      &c121,c122,c123,c124,pcasu,rcasu,pdisab,rdisab,c129,c130,                  
      &c131,c132,punemp,runemp,pold,rold,c137,c138,petax,retax,                  
-     &c141,c142,c143,c144,c145,c146,c147,c148,c149,c150,                        
+     &c141,c142,c143,c144,reldri,c146,c147,c148,c149,c150,
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
@@ -141,13 +141,20 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-      twoded = 0.                                                               
-      if (lawyr.ge.1982.and.mstat.eq.2) then                                    
 c Schedule W takes up to $30,000 of the lower earner's wages
-c and net self-employment income, as on Form 2441.
-         twoded = .1d0*min(30000.d0,careearn(d))
-         if (lawyr.eq.1982) twoded = .5d0*twoded
-      endif                                                                     
+c and net self-employment income, as on Form 2441. At a tie
+c another dollar of primary wages leaves the deduction unchanged.
+      twoded = 0.
+      dtwo = 0.
+      if (lawyr.ge.1982.and.mstat.eq.2) then
+         twopct = .1d0
+         if(lawyr.eq.1982) twopct = .05d0
+         primary = d(85)+d(17)-d(216)+d(211)+d(212)
+         spouse = d(86)+d(216)+d(214)+d(215)
+         twoded = twopct*min(30000.d0,careearn(d))
+         if(primary.ge.0.d0.and.primary.lt.min(spouse,30000.d0))
+     &      dtwo = twopct
+      endif
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
      &      twoded                                                              
 c                                                                               
@@ -160,28 +167,33 @@ c The earned income credit excludes alimony and passive rents.
       earned = max(0.d0,d(11)+d17)
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
-      agi = ti-adjust+capgn                                                     
-c                                                                               
-c     Unemployment compensation                                                 
-c                                                                               
-      uxemp = uxemp1(mstat)                                                     
-      if (lawyr.ge.1982) uxemp = uxemp2(mstat)                                  
-c Section 85 measures income before the Schedule W deduction.
-      untax = min(.5d0*max(d(82)+agi+twoded-uxemp,0.d0),d(82))
-      if (lawyr.le.1978) untax = 0.                                             
-      agi = agi+untax                                                           
-c                                                                               
+      agi = ti-adjust+capgn
+c Section 85 tests unemployment without the section 221
+c deduction or the former section 105(d) exclusion.
+      uxemp = uxemp1(mstat)
+      if (lawyr.ge.1982) uxemp = uxemp2(mstat)
+      uibase = d(82)+agi+twoded
+      if(lawyr.le.1983) uibase = uibase+disab
+      untax = min(.5d0*max(uibase-uxemp,0.d0),d(82))
+      if (lawyr.le.1978) untax = 0.
+      punemp = 0.
+      if(lawyr.ge.1979.and.uibase.ge.uxemp.and.
+     &   untax.lt.d(82)) punemp = 1.
+      agi = agi+untax
+c
 c     Ssa in agi                                                                
 c                                                                               
       ssagi = 0.                                                                
       ssa = max(0.0d0,d(91))                                                 
-      ssbase = 0.                                                               
+      ssbase = 0.
+      dss = 0.
       if (lawyr.ge.1984.and.ssa.gt.0.) then                                     
          ssbase = agi+.5*ssa+twoded                                             
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
          if(extnd(17).ne.0.0d0) ssexcl =                                        
      &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)        
-         ssbase = max(0.0d0,ssbase-ssexcl)                                      
+         if(ssbase.ge.ssexcl.and.ssbase.lt.ssexcl+ssa) dss=.5d0
+         ssbase = max(0.0d0,ssbase-ssexcl)
          ssagi = min(.5*ssa,.5*ssbase)                                          
          agi = agi+ssagi                                                        
       endif                                                                     
@@ -301,14 +313,14 @@ c     Regular tax
       if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)            
       if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)            
       if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)            
-c Rate Reduction Credit for 1981                                                
-      if (lawyr.eq.1981) then                                                   
-         regtx1 = regtax                                                        
-         regtax = .9875*regtax                                                  
-         rgrate = .9875*regrat                                                  
-      endif                                                                     
-      tax = regtax                                                              
-      rgrate = regrat*100                                                       
+      rgrate = regrat*100
+c The 1981 rate reduction credit is 1.25% of regular tax.
+      if (lawyr.eq.1981) then
+         regtx1 = regtax
+         regtax = .9875*regtax
+         rgrate = .9875d0*rgrate
+      endif
+      tax = regtax
 c SS benefits marginal rate                                                     
       pssa=0.                                                                   
       rssa=0.                                                                   
@@ -317,18 +329,10 @@ c SS benefits marginal rate
         pssa=1.                                                                 
         rssa=.5*rgrate                                                          
       endif                                                                     
-c Unemployment compensation marginal rate                                       
-      runemp=0.                                                                 
-      punemp=0.                                                                 
-      if(untax.gt.0.and.untax.lt.d(82))then                                  
-       punemp=1.                                                                
-       runemp=.5*rgrate                                                         
-      endif                                                                     
 c IRA marginal rate                                                             
       rira=0.                                                                   
       pira=0.                                                                   
-      if(ira.gt.0.and.d(11)+busnet.lt.iramax.and.                            
-     &d(29).ge.iralim) then                                                  
+      if(d(11)+busnet.lt.iramax.and.d(29).gt.iralim) then
          pira=1.                                                                
          rira = -rgrate                                                         
       endif    
@@ -389,7 +393,7 @@ c Charitable contributions marginal rate
 c Disability marginal rate                                                      
       pdisab=0.                                                                 
       rdisab=0.                                                                 
-      if(disab.gt.0.and.disab.lt.d(25).and.exagi.gt.0)then                   
+      if(dislim.gt.0.and.d(25).ge.dislim.and.preagi.ge.15000)then
          pdisab=1.                                                              
          rdisab=rgrate                                                          
       endif                                                                     
@@ -398,7 +402,17 @@ c Casualty marginal rate
       rcasu = 0.                                                                
       if(lawyr.ge.1983.and.d(61)-100.gt..1*agix) pcasu = 1.                  
       if(pcasu.eq.1.) rcasu = .1*rgrate                                         
-      rate = rgrate+rira+runemp+rssa+rdical-rchar-rcasu+rdisab                  
+c Both benefit tests precede Schedule W. A dollar earned by
+c the lower earner can add 50 cents of taxable unemployment
+c while increasing the two-earner deduction by 5 or 10 cents.
+      dagi = 1.d0-pira
+      dui = .5d0*punemp*dagi
+      runemp = rgrate*dui
+      dagi = dagi*(1.d0+pdisab)+dui
+      dss = dss*dagi
+      rssa = rgrate*dss
+      dagi = dagi+dss-dtwo
+      rate = dagi*rgrate+rdical-rchar-rcasu
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
@@ -612,22 +626,28 @@ c Indicator for Child Care Credit Phaseout
        endif                                                                    
       endif                                                                     
 c Limits for elderly                                                            
-      exagi = agi-10000./sepret                                                 
-      if (nfile.ne.2) exagi = agi-7500.                                         
-      if (exagi.lt.0.) exagi = 0.                                               
+      eldbase = 10000.d0
+      if (nfile.ne.2) eldbase = 7500.d0
+      exagi = max(0.d0,agi-eldbase)
       eldlim = 2500.                                                            
       if (nfile.eq.2) then                                                      
          eldlim = 3750.                                                         
          if (int(d(9)).eq.1) eldlim = 2500.                                  
-         if (sepret.eq.2) eldlim = 1875.                                        
       endif                                                                     
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
-      eldlim = .15*(eldlim-(.5*exagi+d(91)-ssagi))                           
-      if (eldlim.lt.0.) eldlim = 0.                                             
-      if(ispuf) then 
+      eldlim = .15d0*(eldlim-(.5*exagi+d(91)-ssagi))
+      if (eldlim.lt.0.) eldlim = 0.
+c Schedule R requires a joint return for spouses who lived
+c together at any time, as assumed for both benefit tests.
+      if(sepret.eq.2) then
+         elder = 0.
+      else if(ispuf) then
          elder = min(eldlim,d(32))                                              
+      else if(d(9).gt.0) then
+         elder = eldlim
       else
-         elder=eldlim
+c CSV cannot identify qualifying public pensions or disability.
+         elder = 0.
       endif 
 
 c     Polical campaign credit                                                   
@@ -650,14 +670,22 @@ c     Polical campaign credit
 c  Marginal rate for elderly credit                                             
       pold=0.                                                                   
       rold=0.                                                                   
-      if(taxbc.gt.credit.and.eldlim.gt.0.and.eldlim.lt.d(32).                
-     & and.rate.gt.0) then                                                      
-        pold=1.                                                                 
-        rold=.15*.5*100                                                         
-        if(pdisab.gt.0) rold=2*.15*.5*100                                       
-      endif                                                                     
+c The next dollar starts the withdrawal at the threshold.
+c Only the untaxed part of Social Security reduces the base.
+      if(elder.gt.0.and.(.not.ispuf.or.eldlim.lt.d(32))) then
+        if(agi.ge.eldbase) rold=7.5d0*dagi
+        rold=rold-15.d0*dss
+      endif
+c Rhode Island allows Schedule R even when the 1977-78 general
+c credit absorbs the remaining federal tax. Keep its slope first.
+      reldri = rate+rold+rchild
+      if(taxbc.le.credit) rold=0.
+      if(rold.ne.0) pold=1.
       rate=rate+rold+rchild                                                     
-      if(taxbc.le.credit) rate=0.                                               
+c At the zero bracket boundary with no credits, the next
+c cent is taxable under the 1983-86 schedules.
+      if(taxbc.le.credit.and.(credit.gt.0.or.lawyr.lt.1983))
+     &   rate=0.
       credit = min(credit,taxbc)                                                
       tax = taxbc-credit                                                        
       taxaft = tax                                                              
@@ -727,11 +755,7 @@ c From 1979 only the binding limit determines the marginal rate.
           endif
         endif
         reic=reic*100                                                           
-        if(credit.lt.taxbc) then                                                
-         rate=rate+reic                                                         
-        else                                                                    
-         rate=reic                                                              
-        endif                                                                   
+        rate=rate+reic
       endif                                                                     
 c     Alternative Minimum tax                                                   
       almtax = 0.                                                               

@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,intrec,idtl
+# Section 5219-N. IDs 1-2 have $1,900 and $1,200 taxable.
+# Both owe $0 and face a 0% marginal rate through 2012.
+1,2009,20,1,40,0,10450,2
+2,2012,20,1,40,0,10000,2
+# IDs 3-4 qualify at exactly $2,000. $40 of credit, $0 due.
+# One cent more loses the credit, so TAXSIM clips the rate to 999%.
+3,2000,20,1,40,0,9250,2
+4,2002,20,1,40,0,9550,2
+# ID 5 joint, same limit. $1,900 taxable and $0 due.
+5,2009,20,2,40,40,17100,2
+# IDs 6-7 straddle enactment. $1,900 taxable, $38 then $0 due.
+6,1996,20,1,40,0,8000,2
+7,1997,20,1,40,0,8200,2
+# ID 8 is one cent above the joint cutoff. $40 due at 2%.
+8,2009,20,2,40,40,17200.01,2
+# ID 9 is a dependent with $1,900 taxable. No credit, $38 due.
+9,2012,20,8,19,0,2850,2

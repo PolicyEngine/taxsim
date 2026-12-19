@@ -274,7 +274,8 @@ c Itemized Deductions
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
 c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.
-        xitded = c(20)+d(51)+d(54)+d(56)
+        xitded = max(0d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
+     &         + d(51)+d(54)+d(56)
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       

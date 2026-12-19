@@ -390,8 +390,13 @@ c State Tax Declaration Phaseout
       endif                                                                     
       if(law.ge.1991) then                                                      
         ag = max(0.0d0,c(2))                                               
-c Schedule OR-A lines 1-4 include premiums and prescriptions.
-        xlin4=c(20)
+c Schedule OR-A lines 1-4 include premiums and prescriptions,
+c even when the federal return takes the standard deduction.
+        if(law.ge.2018) then
+           xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+        else
+           xlin4=c(230)
+        endif
         if(law.le.2017) then                                                    
           xlin8=tx+d(51)+d(54)                                            
         else                                                                    

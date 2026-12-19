@@ -296,10 +296,9 @@ c or less than $200,000 (married filing jointly or a qualifying widow(er).)
       endif                
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
-      if(law.ge.2017.and.agi.ne.c(2)) then
+      if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
          edical = d(47)+d(48)+d(49)
-         fedmed = max(0d0,edical-.075d0*max(0d0,c(2)))
-         xitded = max(0d0,xitded-fedmed
+         xitded = max(0d0,xitded-c(230)
      &      +max(0d0,edical-.075d0*max(0d0,agi)))
       endif
       if(agi.gt.100000.d0/sep.and.law.ge.1991.and.law.le.2010) then             
@@ -754,12 +753,11 @@ c DEDUCTIONS
       endif                                                                   
       sttax = d(50)                                                        
       if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
-c N-11 Worksheet A-1 uses Hawaii AGI. The Schedule A amount
-c in c(30) is based on federal AGI even on a standard return.
-      if(agi.ne.c(2)) then
+c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
+c Schedule A medical amount in c(30) before adding Hawaii's.
+      if(int(d(4)).ne.2.or.sep.ne.2) then
          edical = d(47)+d(48)+d(49)
-         fedmed = max(0d0,edical-.075d0*max(0d0,c(2)))
-         xitded = max(0d0,xitded-fedmed
+         xitded = max(0d0,xitded-c(230)
      &      +max(0d0,edical-.075d0*max(0d0,agi)))
       endif
 

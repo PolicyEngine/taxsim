@@ -3,7 +3,7 @@
       subroutine tcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),ds(255)
-      logical azitems,in
+      logical azitems
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
       common/newshr/c(255)
@@ -19,8 +19,9 @@ c nlaw has refreshed c even when no state calculation runs.
       if(d(2).eq.0.) return
 
 c Arizona Schedule A permits an independent state election.
-      azitems = int(abs(d(6))).eq.3.and.
-     &          in(lawyr+int(extnd(79)),2017,2025)
+      lawst = lawyr + int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+      azitems = int(abs(d(6))).eq.3.and.lawst.ge.2017
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.

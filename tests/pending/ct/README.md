@@ -4,6 +4,40 @@ Each expected CSV gives the statutory state tax in dollars for the matching
 `taxsimid`. For paired default and option 88 cases the same legal amount
 applies to both. The default calculation interpolates between steps.
 
+## Separate exemptions and the federal election, 2021–23
+
+Use Tables A–E in the [2021 CT-1040 booklet, pp. 47–51](https://portal.ct.gov/-/media/drs/forms/2021/income/ct-1040-online-booklet_1221.pdf#page=47),
+[2022 instructions, pp. 19–23](https://portal.ct.gov/-/media/drs/forms/2022/income/2022-ct-1040-instructions_1222.pdf#page=19)
+and [2023 instructions, pp. 19–23](https://portal.ct.gov/-/media/drs/forms/2023/income/2023-ct-1040-instructions_1223.pdf#page=19).
+The property credit schedules are on p. 26 of the
+[2022](https://portal.ct.gov/-/media/drs/forms/2022/income/2022-ct-1040-instructions_1222.pdf#page=26)
+and [2023](https://portal.ct.gov/-/media/drs/forms/2023/income/2023-ct-1040-instructions_1223.pdf#page=26)
+instructions. Rates are one-cent wage differences before rounding to cents.
+
+* `ct-exemption-rates` 1–3 file separately. Above $35,000 the exemption
+  is zero. At $40,000 the 10% personal credit leaves $1,620 of $1,800
+  and a 4.50% wage rate. In `src/07ct77.for:310–315` the dependent test
+  gives the head-of-household exemption instead.
+* `ct-separate-exemption` 1–2 owe $2,630. The $60 Table C add-back
+  cancels the credit of 25% of $240. The same dependent test gives a
+  $1,000 exemption and bypasses the separate add-back at
+  `src/07ct77.for:432–436`. Lines 610–612 still deny the credit
+  after 2021 (PR #296). IDs 3–114 complete the $38,000–56,000
+  sweep at $1,000 intervals with $0 or $240 paid. The separate
+  exemption is zero throughout. Add $20 for every $2,500 or fraction
+  above $50,250 before the personal credit. Its 10% rate drops by
+  one point for each $500 over $48,000 until zero. In 2022–23 reduce
+  the property credit by 15 points per $5,000 or fraction over
+  $35,250. [2021 Schedule 3](https://portal.ct.gov/-/media/drs/forms/2021/income/ct-1040_1221.pdf#page=4)
+  disallows it for these under-65 filers without dependents.
+  ISSUE: #524
+* `ct-exemption-rates` 4 retains $1,000 of joint exemption at $71,000.
+  Tax is 90% of $3,100 less 85% of $300, or $2,535. One more cent
+  removes the exemption, driving the reported rate to the 999% cap.
+  The federal standard trial at `src/tcalc.for:38–45` clears the
+  qualifying payment read at `src/07ct77.for:592`. See
+  [#254](https://github.com/PolicyEngine/taxsim/issues/254).
+
 ## Personal exemption, credit and recapture
 
 * `ct-dependent-schedule` 3–13 and 25–35 pair the same incomes.

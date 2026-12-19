@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,pbusinc,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Review v5 regression: federal 2024 Form 461 ($305,000 single cap) paired with VA 2021 ($11,950 threshold).
+# Both rows have VA AGI $11,949.99 < $11,950 -> VA tax $0.00.
+9501,2024,47,1,40,316949.99,-1000000000000,1000,2,79,-3,51,2
+9502,2024,47,1,40,316949.99,-10000000,1000,2,79,-3,51,2

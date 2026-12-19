@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,nonprop,pensions,otherprop,idtl,mtr,opt1,opt1v
+# DC Code 47-1806.04(f)(1)(C) and 47-1804.07(c). The $631.89
+# maximum less 8.48% of $5 leaves $631.47 ($631 filed). A cent
+# below $8260 the same limit controls, giving a 12.48% wage rate.
+1,2024,9,1,30,8260,0,14311,0,2,0,0,0
+2,2024,9,1,30,8259.99,0,14311,0,2,0,0,0
+# Wages earn $306. The reduced maximum binds instead, $255.89.
+# The rate on the next $100 of wages is 14.48%.
+4,2024,9,1,30,4000,23000,0,0,2,85,52,100
+# Pension and rent leave the limit above $306 of credit (#361).
+5,2024,9,1,30,4000,0,20000,100,2,0,0,0
+# Wages alone reach the 2016 maximum of $505.665 at $6610.
+# An extra cent of wages faces only the 4% tax.
+6,2016,9,1,30,6610,1582.05,0,0,2,0,0,0
+# Seed 47, return 22. $529.38 less 8.48% of $4737 gives $127.68.
+22,2019,9,1,25,23976,0,0,0,2,0,0,0
+# Seed 47, return 10371. The Code allows $629.85 despite Schedule E.
+# The D-40 worksheet excludes this filer without a federal credit.
+10371,2024,9,1,25,21090,0,0,1500,2,0,0,0

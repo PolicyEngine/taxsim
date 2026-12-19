@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,idtl
+# TC-40. In 2008, $400 less 6% of $5,450 gives $73.
+# At $13,000 the credit falls by $13. Compare the later thresholds.
+1,2008,45,8,19,8000,0,2
+2,2008,45,8,19,13000,0,2
+5,2018,45,8,19,20000,0,2
+6,2024,45,8,19,20000,0,2
+# Mortgage interest alone gives a $360 or $390 credit.
+3,2008,45,8,19,8000,6000,2
+4,2017,45,8,19,8000,6500,2

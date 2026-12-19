@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,intrec,idtl,opt1,opt1v
+# TC-40 line 17. The $15,548 threshold exhausts the $69 credit.
+1,2022,45,8,19,20856,2,88,1

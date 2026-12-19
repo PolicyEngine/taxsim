@@ -13,6 +13,7 @@ c income limit. Why is pmax(2,*) not used?
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -268,6 +269,7 @@ c Separate filers have no standard deduction when either itemizes.
                      if(ioage.ge.65) fsded = fsded + 1.7d3
                   endif
                endif
+               if(in(law,2011,2020).and.sep.eq.1) fsded=c(177)
                dxamt = max(0.d0,c(24)-fsded)
                adback = min(axamt,dxamt)
                taxinc = taxinc + adback
@@ -279,6 +281,8 @@ c CO subractions from federal taxable income: pension subtraction
         if(law.ge.2021) then
 c Pension/Retirement Exclusion
            pension=d(20)+d(72)+c(79)
+c Taxable social security is in pension, under the same cap
+           ssat=0d0
            eldt55=d(205).ge.55
            elds55=d(206).ge.55
            eldt65=d(205).ge.65
@@ -328,7 +332,8 @@ c 2000-2001 interest, dividend and capital gain subtraction
      &         max(0.0d0,taxinc-900*(d(9)+d(10)))                           
          endif
 c 2001+ Qualifying Charitable Contributions                                     
-         if(law.gt.2001.and.c(26).lt.1..and.c(23).gt.0)                
+         if(law.gt.2001.and.c(26).lt.1.and.
+     &      (law.lt.2011.or.d(105).eq.0))
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
          statax = rate(law)*taxinc
          rt = rate(law)
@@ -386,13 +391,14 @@ c     Credits
         endif                                                                   
 c  income for property credit purposes is larger than agi                       
         if(d(9).gt.0.or.d(10).gt.0.or.mst.eq.5) then                      
-          hhy = d(159)                                                       
+          hhy = d(159)
+          if(law.eq.1977) hhy=anint(100d0*hhy)/100d0
           if(mst.eq.3.or.mst.eq.6) hhy=hhy*2.                                   
           if(hhy.le.ylim(law,ym)) then                                          
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
-            propcr=min(propcr,(d(51)+.2*d(160)))                          
-            if(law.eq.1977)propcr=propcr+.1*(d(51)+.15*d(160))            
+c HB 77-1197 and 80-1264 base the credit on property tax paid.
+            propcr=min(propcr,(d51+.2*d(160)))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        
@@ -401,6 +407,12 @@ c           rent used as proxy for heat expense.
             endif                                                               
          endif                                                                  
         endif                                                                   
+      endif
+c HB 77-1726 gives homeowners 10% of tax paid, at least $25.
+c Only tax still uncovered by the elderly or disabled rebate
+c qualifies for additional relief. Dependents cannot claim it.
+      if(law.eq.1977.and.d(105).eq.0.and.d51.gt.propcr) then
+         propcr=min(d51,propcr+max(25d0,.1d0*d51))
       endif
 c Senior Housing Credit
 c most elderly will not be eligible according to this:. 
@@ -581,6 +593,11 @@ c      endif
       statax=max(0.0d0,statax-credit)
       gcred=strbt
       credref=(earncr+chcr+ctc+shcred+gcred)
+c 1977 Form 104 lines 17 and 18 are refundable.
+      if(law.eq.1977) then
+         credno=min(taxbc,foodcr)
+         credref=credref+propcr
+      endif
       credit=credno+credref
       statax=statax-credit
       if(d(105).eq.0d0.and.d(205).ge.18) then 
@@ -645,23 +662,25 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
+      logical coadd
       logical in,age55t,age55s,age65t,age65s,ss55all,eicunder25,exact
+      logical isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)
       external tablki
+      common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/t(55)
       common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc
-      namelist/co06/ssagit,ssagis,iaget,iages,agimod,
-     & subtrt,subtrs,subtr,fedtax
-     & ,addback,taxinc1,taxinc,exc,shcmax,shcpo
+      namelist/co06/agimod,subtrt,subtrs,subtr,fedtax,
+     & addback,taxinc1,taxinc,exc,shcmax,shcpo
 c     & ,earncr,chcr,ctc,strbt,propcr,fuelcr,foodcr,itc,encr
 c     & ,taborcr
 c     & ,shcred
       integer ym,dm,sep                                                         
-      dimension ctca(2,4)
+      dimension ctca(2,4),fd(255)
       dimension d(255), c(255), coctc(2022:2023)                              
       dimension pnsion(2022:last),rate(2022:last),reic(2022:last)                                                        
       dimension tab77(2,11),tab79(2,11),tab84(2,11)              
@@ -722,33 +741,59 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       fedded=0.d0
       strbt=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      txp = d(7)                                                             
-      agi = c(2)                                                       
-      taxinc1 = c(222)-c(221)      
+      agi=c(2)
       taxinc1=c(29)
-
-c Addback to taxable income
-      if(c(2).gt.500000*txp) then 
-         qbid=c(181)
+      qbid=0d0
+      stadd=0d0
+      dedadd=0d0
+c The coordinated additions require the combined Schedule A
+c tax deduction and Form 6251 adjustments available from 2018.
+      coadd=law.eq.2022.and.int(d(101)).ge.2018
+      if(coadd) then
+c DR 0104 line 1 includes negative federal taxable income.
+         taxinc1=c(222)-c(181)-c(194)-c(221)
+c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
+c threshold. Remove the dividend increment unless option 49 or PUF
+c omitted it; round to cents under option 88 only.
+         fedagi=agi
+         if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-.001d0
+         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         qbcut=500000d0
+         if(mst.eq.2) qbcut=1000000d0
+         if(fedagi.gt.qbcut) qbid=c(181)
+         if(c(26).gt.0d0) then
+c Line 2 excludes sales and property taxes. State income tax is
+c limited to the remaining SALT deduction and the excess over the
+c available standard deduction (zero if filing separately).
+c Schedule A contains only taxes included in the federal trial.
+            fd=d
+            i49=int(extnd(49))
+            if(i49.ge.1.and.i49.le.255) fd(i49)=0d0
+            fsded=c(177)
+            if(sep.eq.2) fsded=0d0
+            salt=c(215)
+            salt=salt-fd(51)-fd(54)
+            if(fd(50).gt.saletx(fd,int(d(101))))
+     &         stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
+c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
+c Separate and head of household returns use the single limit.
+c Reduce the excess by the individual income tax on line 2.
+            if(fedagi.ge.400000d0) then
+               dedlim=30000d0
+               if(mst.eq.2) dedlim=60000d0
+               dedadd=max(0d0,c(24)-dedlim-stadd)
+            endif
+         endif
       else
-         qbid=0
-      endif
-      if(law.ge.2023.and.agi.gt.300000d0) then 
-         sttaxr=c(201)
-         deduc=max(c(3),c(24))
-         dedadd=max(0d0,deduc-12000)
-         if(mst.eq.2) dedadd=max(0d0,deduc-16000)
-      else
-         dedadd=0
-      endif
-    
-      if(c(26).gt.0.) then
-          stadd=min(c(215),d(50))
-      else 
-          stadd=0
+         if(agi.gt.500000d0*d(7)) qbid=c(181)
+         if(c(26).gt.0d0) stadd=min(c(215),d(50))
+         if(law.ge.2023.and.agi.gt.300000d0) then
+            deduc=max(c(3),c(24))
+            dedadd=max(0d0,deduc-12000)
+            if(mst.eq.2) dedadd=max(0d0,deduc-16000)
+         endif
       endif
       addback=stadd+dedadd+qbid
- 
 
 c Subraction from Taxable Income
 c Social Security Exclusion
@@ -806,12 +851,39 @@ c Pension/Retirement Exclusion
       taxinc=max(0.0d0,taxinc1+addback-subtr)
 
 c 2001+ Qualifying Charitable Contributions                                     
-      if(c(26).lt.1..and.c(23).gt.0)                
+      if(c(26).lt.1.and.d(105).eq.0)
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
       statax = rate(law)*taxinc
       rt = rate(law)
-      altax=.0347*max(0.0d0,c(69)-c(40))                          
-      statax=statax + max(altax-statax,0.0d0)                                 
+      if(coadd) then
+c DR 0104AMT line 1 uses signed Form 6251 income less exemption.
+c Form 6251 lines 1-4 retain losses before the AMT adjustments.
+         amti=c(69)
+         amtex=c(40)
+         if(dedadd.gt.0d0) then
+            base=agi-c(30)+fd(116)+c(71)
+            if(base.lt.0d0.or.amti.eq.0d0) then
+               amti=base+extnd(68)-c(181)
+c 2022 Form 6251 line 5 phases out the exemption on line 4.
+               if(int(d(101)).eq.2022) then
+                  phase=539900d0
+                  if(mst.eq.2) phase=1079800d0
+                  amtex=max(0d0,c(49)-.25d0*max(0d0,amti-phase))
+               endif
+            endif
+         endif
+c DR 0104AMT line 2 includes DR 0104 lines 3 and 4. Form 6251
+c line 2a already disallows SALT, including any part of line 4
+c attributable to taxes other than the line 2 income tax.
+         amtadd=qbid+max(0d0,dedadd-(c(215)-stadd))
+c Line 4 includes the pension and social security subtractions.
+         altax=.0347d0*max(0d0,amti-amtex+amtadd-subtr)
+         amt=max(0d0,altax-statax)
+         statax=statax+amt
+      else
+         altax=.0347*max(0d0,c(69)-c(40))
+         statax=statax+max(altax-statax,0d0)
+      endif
       taxbc=statax
 c     Credits                                                                   
       credit=0.                                                                 
@@ -859,6 +931,8 @@ c DR 0104 uses completed $500 bands. Smooth by default.
             shcpo=0
          endif   
       else
+         exc=0
+         shcmax=0
          shcred=0
          shcpo=0
       endif
@@ -895,6 +969,10 @@ c Colorado Child Care Credit 1996+ refundable
             x8=c(53)
             x9=.5*x8
             chcr=x9
+            if(extnd(30).eq.106) then
+               write(*,*)'x8',x8
+               write(*,*)'x9',x9
+            endif
          endif
          if(x4.le.25000.1.and.x6.le.0) then
             x10=.25
@@ -902,8 +980,6 @@ c Colorado Child Care Credit 1996+ refundable
             x12=min(x11,500d0*min(2,numlt(13,d)))
             chcr=x12
             if(extnd(30).eq.106) then
-               write(*,*)'x8',x8
-               write(*,*)'x9',x9 
                write(*,*)'x11',x11
                write(*,*)'x12',x12  
             endif
@@ -973,10 +1049,12 @@ c older child credit is fixed ratio of younger child credit.
             ctc=fatreg+fat5+fat616
             if(extnd(30).eq.106) then 
                write(0,*)'x2',n6
-               write(0,*)'x3',int(fatregpc),int(agi),int(agictc)
-               write(0,*)'x4',int(fatreg)
-               write(0,*)'x6',int(fat5pc),int(agix)
-               write(0,*)'x7',int(fat5)
+               if(n6.gt.0) then
+                  write(0,*)'x3',int(fatregpc),int(agi),int(agictc)
+                  write(0,*)'x4',int(fatreg)
+                  write(0,*)'x6',int(fat5pc),int(agictc)
+                  write(0,*)'x7',int(fat5)
+               endif
                write(0,*)'x8',n16
                write(0,*)'x9',int(fat616pc)
                write(0,*)'x10',int(fat616)
@@ -1019,7 +1097,12 @@ c smoothing, tablki jumps to tier 6 at the upper limit of tier 5.
       statax=statax-(earncr+chcr+ctc+shcred+taborcr)
       statax=statax-strbt
       credit = credit + earncr + chcr + ctc + shcred + gcred
-      rebate=rebatef(750d0*d(7),law,2021,2022)
+c SB 22-233 sec. 2 includes dependent filers age 18 by the
+c end of 2021. Assume timely filing and full-year residence.
+      payees=d(7)
+      if(law.eq.2022.and.d(105).eq.1d0.and.d(205).ge.19d0)
+     &   payees=1d0
+      rebate=rebatef(750d0*payees,law,2021,2022)
       statax=statax-rebate
       if(int(extnd(30)).eq.106) write(*,co06)
       return                                                                    

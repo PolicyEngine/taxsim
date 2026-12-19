@@ -1,6 +1,6 @@
                                                       
       subroutine dctax77(d,c, statax,law)
-c guessed bbrack,crmaxd,xmp,amaxd
+c guessed bbrack,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -19,8 +19,6 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
      &,tab15(2,5),tab16(2,6),tab22(2,7)                                                    
-      dimension crmaxd(2015:last),amaxd(2015:last),ymaxd(2015:last), 
-     & dyd(2015:last)                                                           
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
       dimension reic(2000:last)
@@ -42,17 +40,6 @@ c      data astd/65,70,64,64,64,62,65,64/
       data reic/
      & .1d0,4*.25d0,3*.35d0,7*.4d0,7*.4d0,2*.7d0,.85d0,
      5 1.00d0/
-      data crmaxd 
-     & /503.d0,506.d0,510.d0,519.d0,529.d0,538.d0,1502.d0,560.d0,
-     3 600,632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
-      data amaxd/24040.d0,24254.d0, 24630.d0,24982.d0,25477.d0,25833.d0,        
-     & 37455.d0,27136.d0,28963,2*30019d0/                                                                
-      data ymaxd/18111.d0,18292.d0, 18622.d0,18862.d0,19239.d0,19489.d0,        
-     & 19743.d0,20532.d0,21888,2*22566d0/                                                                
-      data dyd /
-     & 2*3400.d0,3450.d0,3500.d0,3600.d0,3650.d0,10000.d0,10300.d0,
-     3 11000d0,11600d0,11950d0/             
       data bbrack/1600.d0,1300.d0,1600.d0, 1650.d0,1300.d0,1650.d0,             
      &            1650.d0,1300.d0,1650.d0, 1700.d0,1350.d0,1700.d0,
      2            1750.d0,1400.d0,1750.d0, 1850.d0,1500.d0,1850.d0,
@@ -251,13 +238,15 @@ c Before then use allowable expenses before the federal election,
 c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
-        xitded=c(30)-d(50)
+        xitded=c(30)
+        if(int(extnd(49)).ne.50) xitded=xitded-d(50)
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
 c cash and property on a separate D.C. itemized return.
            gift=c(23)
+           if(d(101).le.1986) gift=max(c(23),c(231))
            if(in(int(d(101)),1982,1986)) gift=c(21)+c(22)
-           xitded=xitded-d(60)-d(65)
+           xitded=xitded-d(60)-c(25)
      &        -max(gift-.15d0*max(agi,0d0),0d0)
         endif
        else if (law.le.2017) then
@@ -274,8 +263,9 @@ c allowable itemized deductions for agi>200k/sep
           xitded = c(20)+casu+                                             
      &    max(0.d0,xitded-c(20)-casu-.05*excess)                           
        endif                                                                    
-       if(law.lt.1989.and.
-     &    dnint(100d0*xitded).le.dnint(100d0*stded)) then
+       tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
+     &    abs(c(25))+abs(agi)+abs(stded))
+       if(law.lt.1989.and.xitded.le.stded+tol) then
           xitded=0d0
        else
           deduc=xitded
@@ -454,51 +444,14 @@ c the federal minimum income requirements
       stat1 =max(0.0d0,statax-ycr)
 c New in 2000 + earned income credit                                            
       earncr = 0                                                                
-      earned = c(37)
-      agimax = max(earned,c(2))                                            
-
-      if(in(law,2000,2014)) then
+c D.C. Code 47-1806.04(f). The separate worksheet starts in
+c 2015 and uses the qualifying child count even if EIC is zero.
+      if(in(law,2000,2014).or.
+     &   (law.ge.2015.and.numlt(19,d).gt.0)) then
          earncr=reic(law)*c(59)
       elseif(law.ge.2015) then
-         if(d(8).gt.0d0) earncr=reic(law)*c(59)
-      endif 
-c 2015+ special rule for childless people 
-      if(law.ge.2015.and.d(8).eq.0.d0) then                                  
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then 
-            if(in(law,2015,2020)) then
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)         
-            else if(law.eq.2021) then                                               
-               earncr=min(cr,.1530*earned)-.0848*max(0.0d0,agimax-ym)          
-            elseif(law.ge.2022) then 
-               earncr=min(cr,.0765*earned)-.0848*max(0.0d0,agimax-ym)        
-            endif
-         endif
-
-c disqy is c(179) from fed18c.for but dc is different according to TA                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)-d(20)-d(72)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-c         if(law.ne.2021.and.d(9).ge.d(7)) earncr = 0.                     
-c Childless people younger than 25 y.o. are not eligible for the EITC           
-c n205 -- the age of the older taxpayer                                         
-c n206 -- the age of the younger taxpayer                                       
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-        if(law.ne.2021) then 
-           if(n205.lt.25.and.n205.gt.0) earncr=0
-           if(n205.ge.65.and.n206.lt.25.and.n206.gt.0) earncr = 0 
-           if(int(d(7)).eq.1.and.n205.ge.65) earncr=0
-           if(int(d(7)).eq.2.and.n206.ge.65) earncr=0
-        else
-           if(n205.lt.19.and.n205.gt.0) earncr=0
-           if(n206.lt.19.and.n206.gt.0) earncr=0
-        endif
-      endif     
+         call dcchildless(d,c,law,sep,earncr)
+      endif
       stat2 = statax - earncr
 c Taxpayer may not claim both the Low Income Credit and the EITC.               
       if(stat1.le.stat2) then                                                  
@@ -512,6 +465,43 @@ c  Property tax credit is a refund
       statax = statax - pcred   
       return                                                                    
       end                                                                       
+      subroutine dcchildless(d,c,law,sep,earncr)
+c D.C. credit for filers without a qualifying child.
+      implicit none
+      integer law,sep
+      double precision d(255),c(255),earncr,eicf,earned,dy,
+     & tol,disqy,agimax,rate,maximum,limit,peak(2015:2025),
+     & start(2015:2025)
+c Annual D-40 starts. The statutory ceiling itself reaches zero.
+      data start/18111,18292,18622,18862,19239,19489,19743,
+     &           20532,21888,22566,23288/
+c DC Code 47-1806.04(f)(4) uses the federal earned income amount.
+c No qualifying child, 2015-25. Rev. Procs. 2014-61, 2015-53,
+c 2016-55, 2018-18, 2018-57, 2019-44, 2021-23, 2021-45,
+c 2022-38, 2023-34 and 2024-40, respectively.
+      data peak/6580,6610,6670,6780,6920,7030,9820,7320,
+     &          7840,8260,8490/
+      earncr=0d0
+c Section A. Either spouse may meet the age test.
+      if(d(105).gt.0.or.sep.eq.2) return
+      call eicage(law,d,eicf)
+      if(eicf.eq.0d0) return
+c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
+c Filing Schedule E alone does not bar the credit.
+      call eicinvest(d,c,disqy,tol)
+      if(disqy-dy(law).gt.tol) return
+      earned=c(37)
+      agimax=max(earned,c(2))
+c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
+c Phase out the unrounded maximum, then limit the earnings
+c credit to that amount (#361).
+      rate=.0765d0
+      if(law.eq.2021) rate=.153d0
+      maximum=rate*peak(law)
+      limit=maximum-.0848d0*max(0d0,agimax-start(law))
+      earncr=max(0d0,min(rate*min(earned,peak(law)),limit))
+      end
+
       subroutine dcstax(law,taxyh,taxyw,tax,d)         
       implicit double precision (A-H,O-Z)
       logical in
@@ -648,7 +638,7 @@ c  Property tax credit is a refund
       return 
       end
       subroutine dctax24(d,c, statax,law)
-c guessed bbrack,crmaxd,amaxd
+c guessed bbrack,xmp
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -660,8 +650,6 @@ c guessed bbrack,crmaxd,amaxd
       common/mrhc/mrh
       common/xcom/xa(55)
       dimension d(255),c(255),tab22(2,7)                                                    
-      dimension crmaxd(2024:last),amaxd(2024:last),ymaxd(2024:last), 
-     & dyd(2024:last)                                                           
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
       dimension reic(2024:last)
@@ -675,11 +663,6 @@ c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
 c income plus $450. 2025 has no dependent worksheet.
       data zbrmindep/450d0,450d0/
       data reic/ .7d0,1.00d0/
-      data crmaxd/ 632d0,649d0/         
-c amaxd,ymaxd guessed for 2025
-      data amaxd/30019d0,30941/                                                                
-      data ymaxd/22566,23288d0/                                                                
-      data dyd /11600d0,11950d0/             
       data bbrack/
      4            1950.d0,1550.d0,1950.d0, 2000.d0,2000.d0,2000.d0/
       data zbrmin/1300d0,1350d0/
@@ -735,17 +718,27 @@ c line 5b. Before 2018 it is already outside the income tax line.
          xitded=c(24)-c(215)
          if(d(101).ge.2018.and.int(extnd(49)).ne.51)
      &      xitded=xitded+d(51)
-         if(d(101).lt.1987) xitded=c(24)-d(50)
-c allowable itemized deductions for agi>200k/sep                                
-         if(agi.gt.200000.d0/sep) then                                            
-            exc = agi-200000.d0/sep                                            
+         if(d(101).lt.1987) then
+            xitded=c(24)
+            if(int(extnd(49)).ne.50) xitded=xitded-d(50)
+         endif
+c allowable itemized deductions for agi>200k/sep
+         if(agi.gt.200000.d0/sep) then
+            exc = agi-200000.d0/sep
 c Line g protects federal Schedule A lines 4, 9 and 15.
 c Form 4684 applies the 10% floor to federal AGI.
-            casu=max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
+            d61=d(61)
+            if(int(extnd(49)).eq.61) d61=0d0
+            d57=d(57)
+            if(int(extnd(49)).eq.57) d57=0d0
+            d14=d(14)
+            if(int(extnd(49)).eq.14) d14=0d0
+            casu=max(0d0,d61-100d0-.1d0*max(0d0,c(2)))
 c Form 4952 line 4 includes only positive net gains and excludes
 c qualified dividends and net capital gain absent an election.
-            xinv=max(0d0,d(14)+c(4)+max(0d0,c(6))-c(15))
-            exempt=c(20)+casu+min(max(0d0,d(57)),xinv)
+            xinv=max(0d0,d14+c(4)+max(0d0,c(6))-c(15))
+            exempt=min(max(0d0,xitded),
+     &         c(20)+casu+min(max(0d0,d57),xinv))
             xitded=exempt+max(0d0,xitded-exempt-.05d0*exc)
          endif                                                                    
          deduc = xitded                                                           
@@ -803,35 +796,12 @@ c  Credit for child care expenses and Keep Child Care Affordable
       chcr=min(taxbc,chcrreg)+chcrkca
 
       call dcschedh(d,c,law,hy,pcred)
-      earned = c(37)
-      agimax = max(earned,c(2))                                            
-
-      if(d(8).gt.0d0) earncr=reic(law)*c(59)
-c 2015+ special rule for childless people 
-      if(d(8).eq.0.d0) then                                  
-         am = amaxd(law)                                                        
-         cr = crmaxd(law)                                                       
-         ym = ymaxd(law)
-         if(agimax.le.am) then
-           earnpo=.0848*max(0.0d0,agimax-ym) 
-           earncr=max(0d0,min(cr,.0765*earned)-earnpo)   
-         endif
-c disqy is c(179) from fed18c.for                                          
-         dylim = dyd(law)                                                       
-         disqy=c(179)
-         if(disqy.ge.dylim) earncr = 0.
-         if(d(105).gt.0) earncr = 0.
-         if(sep.eq.2) earncr = 0.   
-         n205 = int(d(205))                                                  
-         n206 = int(d(206))                                                  
-         if(int(d(7)).eq.1) then
-            if(n205.ge.65) earncr=0
-            if(n205.lt.25) earncr=0
-         else
-            if(n206.ge.65.and.n205.ge.65) earncr=0
-            if(n206.lt.25.and.n205.lt.25) earncr=0
-         endif
-      endif     
+c D-40 lines 27d-e. A dependent parent is not an EIC child.
+      if(numlt(19,d).gt.0) then
+         earncr=reic(law)*c(59)
+      else
+         call dcchildless(d,c,law,sep,earncr)
+      endif
       credno=chcrreg
       credref = chcrkca+earncr+pcred                                      
       statax = max(0d0,taxbc-credno)-credref
@@ -844,6 +814,9 @@ c Schedule H, Homeowner and Renter Property Tax Credit
       common/times/zitem,ptax,txrate,h
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      integer sep
       dimension d(255),c(255),prop1(2,6),prop2(2,4)
       dimension prop(3,2014:2025)
       namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
@@ -875,13 +848,37 @@ c the year renting. Section A alone applies to that residence.
       maxage=max(d(205),d(206))
       pcred=0d0
       ptax=d(51)
+      factor=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) factor=xndxa(iyear)/xndxa(2025)
       if(law.le.2013) then
 c Schedule H lines d, f and g include business losses, the
 c reported capital gain or loss and alimony received. Include
 c the excluded portion of long-term gains in gross income.
-         hy=d(11)+d(12)+d(14)+d(17)+d(19)+d(20)+max(0d0,d(21))
-     &      +d(23)+d(41)+d(79)+d(82)+d(91)+sum(d(211:215))
-     &      +c(6)+c(7)
+         sep=1
+         if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
+         fullcg=d(68)+d(70)
+         if(d(101).ge.1997) fullcg=fullcg+d(18)
+         if(fullcg.gt.0d0) then
+            hcg=fullcg
+         elseif(d(101).le.1986) then
+            clslim=3000d0/sep
+            if(d(101).le.1977) clslim=2000d0/sep
+            if(d(68).ge.0d0) then
+               hcg=.5d0*fullcg
+            elseif(d(70).ge.0d0) then
+               hcg=fullcg
+            else
+               hcg=d(68)+.5d0*d(70)
+            endif
+            hcg=max(-clslim,hcg)
+         else
+            hcg=max(-3000d0/sep,fullcg)
+         endif
+         divh=d(12)
+         if(.not.ispuf) divh=max(0d0,d(12)-.001d0/factor)
+         hy=d(11)+divh+d(14)+d(17)+d(19)+d(20)+max(0d0,d(21))
+     &      +d(23)+d(41)+d(79)+d(82)+d(91)+sum(d(211:215))+hcg
          hinc=dnint(max(0d0,hy)*100d0)/100d0
          if(hinc.gt.20000d0) return
 c Section A disallows a rent share above household income.
@@ -915,12 +912,18 @@ c reinstated the $750 ceiling effective November 20, 1979.
          if(law.ne.1978) pcred=min(750d0,pcred)
       else
          if(d(160).gt.0d0) ptax=.20d0*d(160)
-c Compare federal AGI in cents before projecting the thresholds.
-c Use unrounded AGI for the percentage of income on Schedule H.
-         agix=max(0d0,c(2))
-         factor=1d0
-         iyear=int(d(101))+int(extnd(79))
-         if(iyear.gt.2025) factor=xndxa(iyear)/xndxa(2025)
+c Remove the synthetic dividend mill's effect on federal AGI before
+c rounding to cents for the Schedule H brackets and ceilings.
+         dmark=0d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12)
+     &      dmark=min(.001d0/factor,max(0d0,c(4)))
+         slope=1d0
+         if(d(101).ge.1987) then
+            if(c(91).gt.0d0) slope=c(91)*factor
+         elseif(d(101).ge.1977) then
+            slope=1d0+(.5d0*c(105)+.5d0*c(133)+c(127))*factor
+         endif
+         agix=max(0d0,c(2)-dmark*slope)
          hinc=dnint(100d0*agix*factor)/100d0/factor
          nqu=0
          if(maxage.ge.70) nqu=1
@@ -932,10 +935,6 @@ c Use unrounded AGI for the percentage of income on Schedule H.
                rate=.04d0
             endif
          endif
-c The percentage applies to actual income. From 1987 federal
-c AGI includes the dividend input's extra mill unless omitted.
-         if(d(101).ge.1987.and.int(extnd(49)).ne.12)
-     &      agix=max(0d0,agix-.001d0/factor)
          pcredu=0d0
          if(hinc.le.prop(1+nqu,law)) pcredu=max(0d0,ptax-rate*agix)
          pcred=min(prop(3,law),pcredu)

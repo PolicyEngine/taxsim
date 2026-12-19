@@ -333,10 +333,10 @@ c each person over seven separately (notes 3 and 5).
 
       double precision function hhcredny(d,c,law,agiin,mst,isep,ih,hhca)
       implicit double precision(a-h,o-z)
-c NY Tax Law 606(b)(2), effective taxable years after 1986 (1986
-c retains its table in nytax77). Single uses Table 1; joint,
-c surviving spouse and head of household use Table 2 (other
-c separate returns divide Table 2 by isep).
+c NY Tax Law 606(b)(2), effective taxable years from 1986 (1986
+c passes c(68) as household size; 1986 mstat=6 uses IT-220).
+c Single uses Table 1; joint, surviving spouse and head of household
+c use Table 2 (legacy mstat=66 retains its base/isep + add-on rule).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf
@@ -376,7 +376,7 @@ c dollar from 2012. Each statutory band runs "over ... not over".
          else
             do i=1,8
                if(hagi.le.hhca(1,i,2)) then
-                  hhcredny=(hhca(2,i,2)+nadd*extra(i))/isep
+                  hhcredny=hhca(2,i,2)/isep+nadd*extra(i)
                   return
                endif
             enddo

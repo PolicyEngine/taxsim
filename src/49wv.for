@@ -205,8 +205,14 @@ c         agi=agi-ssexmp
             ssexmp=ssexmp*.65
          endif
          ssded=ssdedt+ssdeds
-         sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
-         sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
+c Schedule M line 45: only the income of a spouse aged 65 or
+c older qualifies for the senior citizen deduction.
+         sendedt=0d0
+         sendeds=0d0
+         if(d(205).ge.65d0)
+     &      sendedt=max(twn(agit,0d0,8000d0)-ssdedt,0d0)
+         if(d(206).ge.65d0)
+     &      sendeds=max(twn(agis,0d0,8000d0)-ssdeds,0d0)
          sended=sendedt+sendeds
          subtr=ssexmp+sended
       else

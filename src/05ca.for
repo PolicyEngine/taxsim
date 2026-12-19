@@ -1630,7 +1630,10 @@ c and the printed $100 bands; default mode stays continuous.
          flate=1d0
          if(law.eq.2025.and.lawst.gt.2025)
      &      flate=xndxa(lawf)/xndxa(2025)
-         if(flate.ne.1d0) q(211:216)=q(211:216)/flate
+         if(flate.ne.1d0) then
+            q(211:216)=q(211:216)/flate
+            q(224)=q(224)/flate
+         endif
          divoff=.001d0/flate
          if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
      &      iyr.eq.2002) divoff=0d0
@@ -1694,20 +1697,19 @@ c Schedule CA income lines rounded individually before summing.
 c Schedule CA Part II itemized lines rounded individually.
 c Use c(230) (schedmed) so medical stays separate when cded == 0.
          rmed=anint(c(230))
-         rprop=anint(d(51))
-         rper=anint(d(54))
+         rprop=anint(q(51))
+         rper=anint(q(54))
 c FTB 3526 investment interest replaces federal c(236).
          rdrop=min(divoff,max(0d0,c(4)))
          rport=c(237)+(c(4)-rdrop)+c(238)
-         rcaint=min(max(0d0,d(57)),max(0d0,rport))
-         if(i49.eq.57) rcaint=0d0
-         if(abs(c(31)-(d(56)+c(236))).lt.0.005d0) then
-            rdint=anint(d(56))+anint(rcaint)
+         rcaint=min(max(0d0,q(57)),max(0d0,rport))
+         if(abs(c(31)-(q(56)+c(236))).lt.0.005d0) then
+            rdint=anint(q(56))+anint(rcaint)
          else
             rdint=anint(max(0d0,c(31)-c(236)+rcaint))
          endif
-         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0) then
-            rchar=anint(d(58))+anint(d(59)+d(60))
+         if(abs(c(23)-(q(58)+q(59)+q(60))).lt.0.005d0) then
+            rchar=anint(q(58))+anint(q(59)+q(60))
          else
             rchar=anint(c(23))
          endif
@@ -1716,12 +1718,12 @@ c FTB 3526 investment interest replaces federal c(236).
             rscal=abs(c(30))+abs(c(215))+abs(c(230))
      &           +abs(c(31))+abs(c(23))
          else
-            rres=c(30)-d(50)-d(51)-d(54)-c(230)-c(31)-c(23)
-            rscal=abs(c(30))+abs(d(50))+abs(d(51))+abs(d(54))
+            rres=c(30)-q(50)-q(51)-q(54)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(q(50))+abs(q(51))+abs(q(54))
      &           +abs(c(230))+abs(c(31))+abs(c(23))
          endif
          filedit=max(0d0,rmed+rprop+rper+rdint+rchar
-     &                   +whole(rres,rscal)+anint(d(27)))
+     &                   +whole(rres,rscal)+anint(q(27)))
          rfagi=ragi+anint(q(22))+anint(c(78))+anint(c(79))
          rred=0d0
          if(rfagi.gt.phaded) then

@@ -2,7 +2,7 @@
 
 ## State income tax after the federal SALT phaseout
 
-ISSUE: to be filed (mo-2025-salt-phaseout)
+ISSUE: #522
 
 In `mo-itemized-salt`, IDs 3063 and 3064 are the same single filer
 with defaults and option 88. The [2025 MO-1040 instructions, p. 16](https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=16)
@@ -20,7 +20,7 @@ duplicate $3,285 offset the excess $23,785 − $20,500 exactly.
 
 ## Missouri business income
 
-ISSUE: to be filed (mo-business-income-deduction)
+ISSUE: #523
 
 In `mo-business-income`, assume all $150,000 of `psemp` is qualifying
 Missouri Schedule C profit. The CSV cannot specify source. Option 30

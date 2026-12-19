@@ -14,7 +14,7 @@ up to $750. Cap property tax and the combined amount at $1,100.
 
 ## Net income, joint allowance and chart
 
-ISSUE: to be filed (mo-property-credit-chart-and-eligibility)
+ISSUE: #521
 
 PR #269 also addresses these calculations. References below use the
 owner-cap branch of `src/26mo.for`. IDs 2201–2508 start with the

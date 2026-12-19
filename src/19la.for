@@ -649,12 +649,10 @@ c Casuaty or Theft Losses
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
 
-c Interest deduction                                                            
-      persin = 0.                                                            
-
-      busint = max(0.0d0,d(57)-persin)                                       
-      xid = max(0.0d0,divall+d(14)+capgn)                                    
-      dedint = min(xid,busint)                                                  
+c Form 4952. Miscellaneous investment expenses are suspended.
+      xid=form4952income(d,lawyr,divo,fullcg)
+      allowed=min(max(0d0,d(57)),xid)
+      dedint=d(56)+allowed
       sttaxr=0.d0                                                           
       xmov = 0                                               
       sttax=d(51)+d(50)+d(54)                                       
@@ -688,8 +686,7 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
          endif
       if(extnd(8).eq.-1) stxlim=0
       sttax=min(stxlim,sttax)
-      deduc1 = sttax + d(56)+char+busint+persin+d(66)
-      dedint = d(56)+busint+persin                                           
+      deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
@@ -1446,21 +1443,24 @@ c Credit if no AMT
 c 2013+ Additional Medicare tax on "unearned" Investment Income                 
       thres = 200000.d0                                                    
       if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
-      if(agi.gt.thres) then                                                
+      agi8960=agi-min(.001d0,max(0d0,d(12)))
+      if(agi8960.gt.thres) then
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.
 c Option 86 replaces both passive components with one total.
-          if(extnd(86).gt.0d0) then
-             dinc=max(0d0,d(14)+d(12)+capgn+schede+eblnii)
-          else
-             dinc=max(0d0,d(14)+d(12)+capgn+d(213)+d(79)+eblnii)
+          passive=d(213)+d(79)
+          if(extnd(86).gt.0d0) passive=schede
+          dinc=max(0d0,d(14)+max(0d0,d(12)-.001d0)+capgn
+     &             +passive+eblnii)
+c Form 8960 lines 9a-b. Allocate income tax on gross income.
+c The sales tax election excludes only the line 9b deduction.
+          if(cded.gt.0) then
+             expnse=0d0
+             if(saletax.eq.0d0)
+     &          expnse=min(d(50),stxlim)*min(1d0,dinc/agi8960)
+             dinc=max(0d0,dinc-(expnse+allowed))
           endif
-c Form 8960 line 9b excludes general sales taxes.
-          if(cded.gt.0.and.saletax.eq.0d0) then
-             expnse = min(d(50),stxlim)*min(1.d0,dinc/agi)
-             dinc = max(0.0d0,dinc - expnse)
-          endif
-          dicare = .038*max(0d0,min(dinc,agi-thres))                                 
-          if(agi-thres.lt.dinc.and.dicare.gt.0) then                                        
+          dicare = .038d0*max(0d0,min(dinc,agi8960-thres))
+          if(agi8960-thres.lt.dinc.and.dicare.gt.0) then
              pmcare = 1.d0                                                 
              rmcare = 3.8d0                                                
           endif                                                             

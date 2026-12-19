@@ -68,6 +68,21 @@ c   Taxable income
 c Exclude the CLI offset once, before AGI and the credit limits.
       divall = max(0.d0,div-merge(0.d0,.001d0,ispuf)-divexc)
       ints=d(14)                                                             
+      dedint=d(56)+d(57)
+      ordinary=0d0
+      if(lawyr.ge.1972.and.d(57).gt.0d0) then
+         portfolio=pre87income(d,divall,ints,lawyr)
+         if(lawyr.ge.1976) then
+            dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
+         else
+c 1969 Act section 221. Interest above the allowance first
+c uses net long-term gain (then taxed as ordinary income).
+c Half of any remaining excess is deductible.
+            extra=max(0d0,d(57)-25000d0/sepret-portfolio)
+            ordinary=min(extra,max(0d0,d(70)+min(0d0,d(68))))
+            dedint=dedint-.5d0*(extra-ordinary)
+         endif
+      endif
 c  capgn- taxable capital gains and losses  Schedule D                          
       capded = 0.                                                               
       caprat = .6                                                               
@@ -84,7 +99,10 @@ c  capgn- taxable capital gains and losses  Schedule D
           capded=caprat*d(70)                                                
           if(d(68).lt.0.)                                                    
      &       capded= max(0.0d0,fullcg*caprat)                                   
-          capgn=fullcg-capded                                                   
+c 1972-75 section 163(d)(5) removes the gain used for interest
+c from the section 1202 exclusion and alternative gains tax.
+          capded=capded-.5d0*ordinary
+          capgn=fullcg-capded
         endif                                                                   
       else                                                                      
         if(lawyr.le.1976) then                                                  
@@ -182,7 +200,7 @@ c  political contributions
           polcon = min(100.0d0,d(65))                                        
           if(mstat.eq.2) polcon =  min(200.0d0,d(65))                        
       endif                                                                     
-      dedint = d(56)+d(57)                                                
+
       deduc=edical+polcon+char+d(50)+d(51)+d(52)+                      
      &d(53)+d(54)+d(55)+dedint+                                        
      &cas+d(63)+d(66)                                                     
@@ -331,7 +349,7 @@ c   Alternative computation of tax (for capital gains)
         endif                                                                   
         cgtx2 = .5*capded                                                       
         cgtx3 = 0.                                                              
-        if(min(d(70),d(68)+d(70)).gt.50000.d0/sepret) then             
+        if(min(d(70),fullcg)-ordinary.gt.50000d0/sepret) then
          if(lawyr.eq.1970) then                                                 
 c year 1970                                                                     
           call tax70(xl32,garb,nfile1,max(taxinc,capded))                       
@@ -506,7 +524,21 @@ c             = 4 average tax
             altax = etax                                                        
             calt  = 2.                                                          
         endif                                                                   
-        if (etax.lt.regtax.and.acgsav.gt.0) then                                
+        if(lawyr.eq.1974.and.capded.gt.0d0) then
+c Form 4726 lines 19-34. Line 20 is cg1 after the Schedule D
+c adjustment. Lines 28 and 32 together are cgtx2 + cgtx3.
+c Line 29 taxes the overlap with earned income at 50 percent.
+            if(cg1.le.ebot) then
+               tax33=acgtax
+            else
+               tax29=cgtx1
+               if(eti.gt.cg1) tax29=partax-.5d0*(eti-cg1)
+               tax33=etax-(regtax-tax29)+cgtx2+cgtx3
+            endif
+            altax=min(etax,tax33)
+            calt=2
+            if(tax33.lt.etax) calt=3
+        else if (etax.lt.regtax.and.acgsav.gt.0) then
             altax = etax - acgsav                                               
             calt  = 3.                                                          
         endif                                                                   
@@ -858,7 +890,13 @@ c  Minimum tax 1970-79
        credm = max(0.d0,chcr+candid+elder-taxbc)
        offset = 30000.d0/sepret+                                                
      &      tax+d(39)+d(40)+d(42)+d(80)-credit                      
-       addmin = max(0.0d0,(d(81)+ capgn - offset)*.10-credm-gencr)           
+c Form 4625 line 1j. In 1972-75 the excluded half of net
+c long-term gain omits any gain reclassified by section 163(d).
+       if(lawyr.ge.1972) then
+         addmin=max(0d0,(d(81)+capded-offset)*.10d0-credm-gencr)
+       else
+         addmin=max(0d0,(d(81)+capgn-offset)*.10-credm-gencr)
+       endif
       endif                                                                     
       ralm=0.                                                                   
       palm=0.                                                                   

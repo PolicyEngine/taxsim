@@ -867,7 +867,11 @@ c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
      &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
-        xitded=health+contr+inrst                                               
+        xitded=health+contr+inrst
+c 1986 Wisconsin 71.09(6r). Portfolio interest is subject
+c to the other-interest ceiling (no employee stock loan).
+        if(law.eq.1986) xitded=health+contr+d(56)
+     &                         +min(1200d0/sep,c(236))
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
       endif                                                                     

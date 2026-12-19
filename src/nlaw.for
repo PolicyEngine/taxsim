@@ -83,12 +83,23 @@ c offsets all the payroll tax and leaves no ACTC.
           if((comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
+             if(i.eq.12) data(176) = divqual
              call actcamtrate(data,lawyr,i)
+c State amounts below still need the option 49 omission.
+             if(i.gt.0) data(i) = 0d0
+             if(i.eq.12) data(176) = 0d0
           endif
       else
           call law24(data,lawyr)
       endif              
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
+c Preserve federal amounts for states before restoring option 49.
+c c(236) excludes the mortgage interest included in c(31).
+c c(237) is portfolio income before dividends and gains.
+c c(238) is net short-term gain. c(179) uses EITC rules.
+      comnew(236)=max(0d0,comnew(31)-data(56))
+      comnew(237)=data(14)+portprop(data,lawyr)
+      comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176) = divqual
       return                                                                    

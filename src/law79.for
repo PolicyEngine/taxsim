@@ -113,8 +113,10 @@ c
       kghmax = 7500.                                                            
       if (in(lawyr,1982,1983)) kghmax = 15000.                                  
       if (lawyr.ge.1984) kghmax = 30000.                                        
-c     bus = d(17)+d(75)+d(79)                                          
-      bus = d(17)+max(0.0d0,d(75))+max(0.0d0,d(79))+                   
+c Schedule C profits and losses enter both retirement limits and
+c total income through d17. S corporation income stays separate.
+      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
+      bus = d17+max(0.0d0,d(75))+max(0.0d0,d(79))+
      &max(0.d0,d(21))                                                        
       retlim = max(0.0d0,.15*bus)                                               
       kghlim = min(retlim,kghmax)*d(7)                                       
@@ -128,11 +130,10 @@ c     bus = d(17)+d(75)+d(79)
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             
      &         d(77)+d(78)+d(79)              
-       d17 = d(17)+d(211)+d(214)+d(212)+d(215)                         
-      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+             
+      preagi = divall+capgn+schede+d(11)+ints+d17+d(18)+
      &            d(19)+d(20)+d(21)+d(22)+d(23)+                 
      &            d(24)-(ira+d(26)+d(27)+keogh+d(30)-               
-     &            d(62))+d(72)                                            
+     &            d(62))+d(72)+d(213)+d(224)
       disab = d(25)                                                          
       exagi = preagi-15000.                                                     
       if (exagi.lt.0.) exagi = 0.                                               
@@ -140,15 +141,18 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-c Schedule W uses the smaller earnings, up to $30,000. At a tie
+c Schedule W takes up to $30,000 of the lower earner's wages
+c and net self-employment income, as on Form 2441. At a tie
 c another dollar of primary wages leaves the deduction unchanged.
       twoded = 0.
       dtwo = 0.
       if (lawyr.ge.1982.and.mstat.eq.2) then
          twopct = .1d0
          if(lawyr.eq.1982) twopct = .05d0
-         twoded = twopct*max(0.d0,min(d(85),d(86),30000.d0))
-         if(d(85).ge.0.and.d(85).lt.min(d(86),30000.d0))
+         primary = d(85)+d(17)-d(216)+d(211)+d(212)
+         spouse = d(86)+d(216)+d(214)+d(215)
+         twoded = twopct*min(30000.d0,careearn(d))
+         if(primary.ge.0.d0.and.primary.lt.min(spouse,30000.d0))
      &      dtwo = twopct
       endif
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
@@ -156,9 +160,11 @@ c another dollar of primary wages leaves the deduction unchanged.
 c                                                                               
       ti = divall+schede+d(11)+ints+d17+((1.-caprat)*                   
      &     d(18))+d(19)+d(20)+d(21)+d(22)+                
-     &     d(23)+d(24)+d(72)+                                    
-     &  d(211)+d(212)+d(213)+d(214)+d(215)+d(224)
-      earned =  max(0.0d0,d(11)+d(17)+d(21))                           
+     &     d(23)+d(24)+d(72)+d(213)+d(224)
+c Treat active businesses as services unless separately identified
+c as S corporation income. No capital share is supplied.
+c The earned income credit excludes alimony and passive rents.
+      earned = max(0.d0,d(11)+d17)
       if (capgn.lt.0.) capgn = -min(-capgn,max(ti,0.0d0))                       
       unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn
@@ -709,26 +715,30 @@ c     Earned income credit
         endif                                                                   
         if(max(agi,earned).le.amax) then                                        
            earncr =  min(crmax,rtbase*earned)                                   
-           if(max(agi,earned).gt.ymax)                                          
-     &       earncr = max(0.0d0,earncr - rtless*(max(agi,earned)-ymax))         
-        endif                                                                   
-        ncr=0                                                                   
-        if(earncr.lt.crmax) ncr=1                                               
+c Through 1978 the reduction applies to the earned credit.
+c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
+           phase = rtless*max(0.d0,max(agi,earned)-ymax)
+           if(lawyr.le.1978) then
+              earncr = earncr-phase
+           else
+              earncr = min(earncr,crmax-phase)
+           endif
+        endif
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          reic=-rtbase                                                          
-          peic=1.                                                               
-          if((agi.gt.ymax.or.earned.gt.ymax).and.earncr.gt.0) then              
-           if(ncr.eq.1)reic=-rtbase+rtless                                      
-           if(ncr.eq.0)reic=rtless                                              
-           if(agi.gt.earned) then                                               
-            if(ncr.eq.1)reic=(-rtbase+rtless)*(1+.5*pssa+.5*punemp)             
-            if(ncr.eq.0)reic=rtless*(1+.5*pssa+.5*punemp)                       
-           endif                                                                
-          endif                                                                 
-        endif                                                                   
+          peic=1.
+c From 1979 only the binding limit determines the marginal rate.
+          if(rtbase*earned.lt.crmax) reic=-rtbase
+          if(phase.gt.0.and.
+     &       (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
+             if(lawyr.ge.1979) reic=0.d0
+             slope=rtless
+             if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
+             reic=reic+slope
+          endif
+        endif
         reic=reic*100                                                           
         rate=rate+reic
       endif                                                                     

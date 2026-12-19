@@ -3,6 +3,7 @@ d51	00util.for
 disab	00util.for
 disap	00util.for
 divexc	00util.for
+hhincome	00util.for
 irales	00util.for
 itwn	00util.for
 keoles	00util.for
@@ -225,6 +226,9 @@ wvtax77	49wv.for
 witax	50wi.for
 witax23	50wi.for
 witest	50wi.for
+wihdollar	50wi77.for
+wihloss	50wi77.for
+wihtable	50wi77.for
 witab	50wi77.for
 witax77	50wi77.for
 almdat	almdat.for

@@ -12,7 +12,9 @@
 c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision mill
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
       double precision lowcr                                                    
       dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
@@ -413,13 +415,57 @@ c does not have to be over 62 y.o. (?) 1998+
              if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
              pcred = max(ptax-frac*vthy,0.0d0)
           else if(law.eq.2020) then
-             if(vthy.lt.(32800.d0+(d(68)-1.d0))*4142.d0) then
-                pcred = .1d0*min(2500.d0,d(160))
-             endif      
+c Act 160 of 2020 sec. 9 applies the new renter credit starting in 2021.
+c 2020 keeps 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
+c (Form PR-141 / Schedule HI-144): 21% of rent less 2%/4.5%/5% of
+c household income up to $47,000, capped at $3,000; dependents barred.
+             mill=0d0
+             if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
+             div=d(12)-mill
+c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
+c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
+c and K-1/S-corp/farm gains (line m) floored separately at zero.
+             d17=d(17)+d(211)+d(212)+d(214)+d(215)
+             if(extnd(86).gt.0d0) then
+                sche=max(0.0d0,c(8))
+             else
+                prop79=d(79)
+                if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
+                sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
+     &               max(0.0d0,prop79)+max(0.0d0,d(213))
+             endif
+             if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
+                vtfica=c(190)
+             else
+                vtfica=max(0.0d0,socsec(d,c,law))
+             endif
+             vthy=d(41)+d(23)+d(11)+div+d(14)+d(82)+
+     &            max(0.0d0,d17)+max(0.0d0,c(6))+d(20)+d(72)+d(91)+
+     &            sche+max(0.0d0,d(19))+max(0.0d0,d(24))+
+     &            max(0.0d0,d(21))+d(22)-vtfica
+             vthy=max(0.0d0,vthy)
+c 32 V.S.A. 6061(5)(E): asset adjustment for interest and dividends
+c over $10,000 applies only when no claimant/spouse is age 65+.
+             if(d(9).eq.0d0) vthy=vthy+max(0.0d0,div+d(14)-10000.0d0)
+             if(d(105).eq.0d0.and.d(160).gt.0d0) then
+                if(int(extnd(88)).gt.0) then
+                   tol=0d0
+                   if(mill.gt.0d0)
+     &                tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
+                   vthyr=anint(vthy+tol)
+                   if(vthyr.le.47000.d0) then
+                      frac=tablki(tab06,3,vthyr,d)
+                      pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                   endif
+                elseif(vthy.le.47000.d0) then
+                   frac=tablki(tab06,3,vthy,d)
+                   pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                endif
+             endif
           else if (law.ge.2021) then 
              pcred=0d0                            
           endif                                                                 
-          if(vthy.gt.47000.) pcred = 0.                                         
+          if(law.ne.2020.and.vthy.gt.47000.) pcred = 0.
 
       endif
 c property tax credit is applied to on income tax forms, but 

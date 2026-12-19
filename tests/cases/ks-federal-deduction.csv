@@ -1,0 +1,155 @@
+taxsimid,year,state,mstat,pwages,mortgage,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v,page,swages,intrec,pensions,otherprop,pbusinc,pprofinc,scorp
+# 1987 control, federal tax still deductible. $450 + 7.5% of $4338 gives siitax 775.35, srate 6.37 (7.5% x .85).
+19871,1987,17,1,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single, no federal deduction. 4.8% of $15050 gives siitax 722.40, srate 4.80.
+19881,1988,17,1,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single, upper bracket. $1320 + 6.1% of $17550 gives siitax 2390.55, srate 6.10.
+19882,1988,17,1,50000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# High wages, no federal deduction. $1320 + 6.1% of $117550 gives siitax 8490.55, srate 6.10.
+19883,1988,17,1,150000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint, no federal deduction. 4.05% of $11100 gives siitax 449.55, srate 4.05.
+19884,1988,17,2,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint, upper bracket. $1418 + 5.3% of $6100 gives siitax 1741.30, srate 5.30. Continuous base gives 1740.80.
+19885,1988,17,2,50000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single itemizer, repeal also applies. 4.8% of $3050 gives siitax 146.40, srate 4.80.
+19887,1988,17,1,20000,15000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single, ordinary wins at the new rate. 4.5% of $15000 gives siitax 675.00, srate 4.50.
+19891,1989,17,1,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single, ordinary wins. $1238 + 5.95% of $17500 gives siitax 2279.25, srate 5.95. Continuous base gives 2278.75.
+19892,1989,17,1,50000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint, ordinary wins at the new rate. 3.65% of $11000 gives siitax 401.50, srate 3.65.
+19894,1989,17,2,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, federal tax F = 15% of ($3000 - KS). $95 + 5.6% of ($1000 - F) gives siitax 126.87, srate 4.80.
+19897,1989,17,1,20000,15000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election with 21% AMT. 4.75% of ($6000 - $2100) gives siitax 185.25, srate 3.75.
+19898,1989,17,2,50000,0,40000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single control, ordinary wins. 4.5% of $15000 gives siitax 675.00, srate 4.50.
+19901,1990,17,1,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, F = 15% of ($2950 - KS). $95 + 5.6% of ($1000 - F) gives siitax 127.29, srate 4.80.
+19907,1990,17,1,20000,15000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election, AMT included in liability. 4.75% of ($6000 - $2100) gives siitax 185.25, srate 3.75.
+19908,1990,17,2,50000,0,40000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, F = 15% of ($2850 - KS). $95 + 5.6% of ($1000 - F) gives siitax 128.14, srate 4.80.
+19917,1991,17,1,20000,15000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election with 24% AMT. 4.75% of ($6000 - $2400) gives siitax 171.00, srate 3.61.
+19918,1991,17,2,50000,0,40000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# 1992 control, election repealed. 4.4% of $15000 gives siitax 660.00, srate 4.40.
+19921,1992,17,1,20000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# 1992 itemizer control, no election. 4.4% of $3000 gives siitax 132.00, srate 4.40.
+19927,1992,17,1,20000,15000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Option 88, joint upper bracket. $1418 + 5.3% of $6100 gives siitax 1741.30, srate 5.30. Continuous base gives 1740.80.
+198850,1988,17,2,50000,0,0,2,85,88,1,0,0,0,0,0,0,0,0,0,0
+# Option 88, single ordinary. $1238 + 5.95% of $17500 gives siitax 2279.25, srate 5.95. Continuous base gives 2278.75.
+198920,1989,17,1,50000,0,0,2,85,88,1,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for single. 4.5% of $22000 gives siitax 990.00, srate 4.50.
+198901,1989,17,1,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for joint. 3.65% of $18000 gives siitax 657.00, srate 3.65.
+198902,1989,17,2,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election in first band. 4.75% of ($2000 - $287.80) gives siitax 81.33, srate 4.07 with federal feedback.
+198903,1989,17,1,26000,22000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election with AMT. 4.75% of ($11000 - $4200) gives siitax 323.00, srate 3.75.
+198904,1989,17,2,60000,0,45000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for single. 4.5% of $22000 gives siitax 990.00, srate 4.50.
+199001,1990,17,1,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for joint. 3.65% of $18000 gives siitax 657.00, srate 3.65.
+199002,1990,17,2,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election in first band. 4.75% of ($2000 - $280.25) gives siitax 81.69, srate 4.07 with federal feedback.
+199003,1990,17,1,26000,22000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election with AMT. 4.75% of ($11000 - $4200) gives siitax 323.00, srate 3.75.
+199004,1990,17,2,60000,0,45000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for single. 4.5% of $22000 gives siitax 990.00, srate 4.50.
+199101,1991,17,1,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Ordinary beats election for joint. 3.65% of $18000 gives siitax 657.00, srate 3.65.
+199102,1991,17,2,27000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election in first band. 4.75% of ($2000 - $265.14) gives siitax 82.41, srate 4.07 with federal feedback.
+199103,1991,17,1,26000,22000,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election with AMT. 4.75% of ($11000 - $4800) gives siitax 294.50, srate 3.61.
+199104,1991,17,2,60000,0,45000,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Zero federal liability, positive ordinary tax. 4.5% of $30 gives siitax 1.35, srate 4.50.
+199005,1990,17,1,20500,18470,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Zero AGI, tied schedules retain ordinary rate. 4.5% of $0 gives siitax 0.00, srate 0.00.
+199006,1990,17,1,0,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# State refund increases only federal AGI. 4.75% of $3900 gives siitax 185.25, srate 0.20 from 4.75% x 2100/50000.
+199022,1990,17,2,50000,0,40000,2,22,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, $32418.75 AMT at 26.25% marginal. 4.75% of $1000 gives siitax 47.50, srate 3.50.
+199011,1990,17,1,170000,0,134581.25,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, AMT. $95 + 5.6% of $3000 gives siitax 263.00, srate 4.13.
+199012,1990,17,1,170000,0,130581.25,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, AMT. $543 + 5.75% of $5000 gives siitax 830.50, srate 4.24.
+199013,1990,17,1,170000,0,120581.25,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, AMT. $1118 + 8.5% of $5000 gives siitax 1543.00, srate 6.27.
+199014,1990,17,1,170000,0,110581.25,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Single election, AMT. $1968 + 8.75% of $5000 gives siitax 2405.50, srate 6.45.
+199015,1990,17,1,170000,0,100581.25,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election, $28350 AMT at 26.25% marginal. 4.75% of $10000 gives siitax 475.00, srate 3.50.
+199031,1990,17,2,170000,0,127650,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election, AMT. $950 + 5% of $5000 gives siitax 1200.00, srate 3.69.
+199032,1990,17,2,170000,0,112650,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election, AMT. $1700 + 8.5% of $5000 gives siitax 2125.00, srate 6.27.
+199033,1990,17,2,170000,0,97650,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint election, AMT. $2550 + 8.75% of $5000 gives siitax 2987.50, srate 6.45.
+199034,1990,17,2,170000,0,87650,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Joint ordinary control. $1278 + 5.15% of $6000 gives siitax 1587.00, srate 5.15. Continuous base gives 1586.50.
+199035,1990,17,2,50000,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Option 88, joint ordinary. $1278 + 5.15% of $6000 gives siitax 1587.00, srate 5.15. Continuous base gives 1586.50.
+199036,1990,17,2,50000,0,0,2,85,88,1,0,0,0,0,0,0,0,0,0,0
+# AMT, $1 crosses from election to ordinary at $50000. $984.60 - .5 x 5.75% x .79 gives siitax 984.58, srate 4.52.
+199037,1990,17,1,49999.50,0,26120,2,85,52,1,0,0,0,0,0,0,0,0,0,0
+# Single at the ordinary breakpoint. 4.8% of $27500 gives siitax 1320.00, srate 6.10 on the next dollar.
+198880,1988,17,1,32450,0,0,2,85,0,0,0,0,0,0,0,0,0,0,0,0
+# Review 1, exact tie, ordinary. Law gives siitax 411.12, v36 9136.00, v41 4.50.
+50310,1989,17,1,37100,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 1, wages -$0.01, ordinary. Law gives siitax 411.12, v36 9135.99, v41 4.50.
+50311,1989,17,1,37099.99,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 1, wages +$0.01, election. Law gives siitax 411.12, v36 7645.01, v41 5.60.
+50312,1989,17,1,37100.01,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 1, exact tie with option 88, ordinary. Law gives siitax 411.12, v36 9136.00, v41 4.50.
+50313,1989,17,1,37100,0,25964,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Review 2, exact tie, ordinary. Law gives siitax 411.12, v36 9136.00, v41 4.50.
+50320,1990,17,1,37100,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 2, wages -$0.01, ordinary. Law gives siitax 411.12, v36 9135.99, v41 4.50.
+50321,1990,17,1,37099.99,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 2, wages +$0.01, election. Law gives siitax 411.12, v36 7645.01, v41 5.60.
+50322,1990,17,1,37100.01,0,25964,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 2, exact tie with option 88, ordinary. Law gives siitax 411.12, v36 9136.00, v41 4.50.
+50323,1990,17,1,37100,0,25964,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Review 3, exact tie, ordinary. Law gives siitax 403.56, v36 8968.00, v41 4.50.
+50330,1991,17,1,36075,0,25107,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 3, wages -$0.01, ordinary. Law gives siitax 403.56, v36 8967.99, v41 4.50.
+50331,1991,17,1,36074.99,0,25107,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 3, wages +$0.01, election. Law gives siitax 403.56, v36 7510.01, v41 5.60.
+50332,1991,17,1,36075.01,0,25107,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 3, exact tie with option 88, ordinary. Law gives siitax 403.56, v36 8968.00, v41 4.50.
+50333,1991,17,1,36075,0,25107,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Review 4, exact tie, ordinary. Law gives siitax 146.36, v36 4009.95, v41 3.65.
+50340,1989,17,2,44422,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 4, wages -$0.01, election. Law gives siitax 146.36, v36 3081.32, v41 4.75.
+50341,1989,17,2,44421.99,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 4, wages +$0.01, ordinary. Law gives siitax 146.36, v36 4009.96, v41 3.65.
+50342,1989,17,2,44422.01,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 4, exact tie with option 88, ordinary. Law gives siitax 146.36, v36 4009.95, v41 3.65.
+50343,1989,17,2,44422,0,36412.05,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Review 5, exact tie, ordinary. Law gives siitax 146.36, v36 4009.95, v41 3.65.
+50350,1990,17,2,44422,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 5, wages -$0.01, election. Law gives siitax 146.36, v36 3081.32, v41 4.75.
+50351,1990,17,2,44421.99,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 5, wages +$0.01, ordinary. Law gives siitax 146.36, v36 4009.96, v41 3.65.
+50352,1990,17,2,44422.01,0,36412.05,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 5, exact tie with option 88, ordinary. Law gives siitax 146.36, v36 4009.95, v41 3.65.
+50353,1990,17,2,44422,0,36412.05,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Review 6, exact tie, ordinary. Law gives siitax 47.02, v36 1288.20, v41 3.65.
+50360,1991,17,2,41243,0,35954.80,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 6, wages -$0.01, ordinary. Law gives siitax 47.02, v36 1288.19, v41 3.65.
+50361,1991,17,2,41242.99,0,35954.80,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 6, wages +$0.01, election. Law gives siitax 47.02, v36 989.89, v41 4.75.
+50362,1991,17,2,41243.01,0,35954.80,2,85,49,12,88,0,0,0,0,0,0,0,0,0
+# Review 6, exact tie with option 88, ordinary. Law gives siitax 47.02, v36 1288.20, v41 3.65.
+50363,1991,17,2,41243,0,35954.80,2,85,49,12,88,1,0,0,0,0,0,0,0,0
+# Six income and deduction inputs tie at AGI $44422, ordinary. Law gives siitax 146.36, v36 4009.95, v41 3.65.
+50371,1990,17,2,40000,0,36412.05,2,85,49,12,88,0,0,3000,400,500,522,0,0,0
+# Offsetting business losses and S corporation income tie at AGI $37100, ordinary. Law gives siitax 411.12, v36 9136.00, v41 4.50.
+50372,1989,17,1,35100,0,25964,2,85,49,12,88,0,0,0,500,1500,0,-10000000000.05,-10000000000.01,20000000000.06
+# cancel_ties.py cent inputs, tie at AGI $40825, ordinary. Law gives siitax 31.21, v36 855.00, v41 3.65.
+50381,1991,17,2,138523.20,0,35970,2,85,49,12,88,0,40,0,0,0,-97698.20,0,0,0
+# cancel_ties.py whole-dollar control, tie at AGI $40825, ordinary. Law gives siitax 31.21, v36 855.00, v41 3.65.
+50382,1991,17,2,138523,0,35970,2,85,49,12,88,0,40,0,0,0,-97698,0,0,0

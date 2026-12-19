@@ -10,12 +10,13 @@ c 2024 sale,ymax guessed
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/z,p,txrate,h                                                 
+      common/comexe/isexe,agevars,depvars,ispuf
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),ded(2,2007:last)                          
-      double precision fedtax, five                                             
+      double precision fedtax, five, mill
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
       dimension                                                                 
      & tabs79(2,18),tabm79(2,18),                                               
      & tabs77(2,7) ,tabh77(2,7) ,tabm77(2,7),                                   
@@ -524,18 +525,32 @@ c https://www.freetaxusa.com/answers?faq=10660 for 2022+
 c  Sales tax relief credit for those who have agi<120000.
 c Form 538-S
       scred = 0.
-      adjadd=max(0d0,c(17)-c(12)-c(14))
+      mill=0d0
+      ifedyr=int(d(101))
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
+         flate=1d0
+         iyear=ifedyr+int(extnd(79))
+         if(iyear.gt.law) then
+            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+            flate=xndxa(iyear)/xndxa(law)
+         endif
+         mill=min(.001d0/flate,max(0d0,c(4)))
+      endif
+c hy is pre-adjustment gross income (d(159)); only exclude deferred
+c IRA/Keogh contributions and TAXSIM's synthetic $0.001 dividend.
       if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)
-     & .and.anint(100d0*(hy+adjadd))/100d0.lt.12000)
+     & .and.anint(100d0*(hy-mill-c(12)-c(14)))/100d0.lt.12000)
      &   scred = 40.*(d(7)+d(8))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
       bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
-      if(in(law,1999,2002).or.law.ge.2004) then
 c Form 538-S tests gross household income before non-deferred
-c adjustments (such as the SE tax deduction); deferred IRA/Keogh
-c contributions stay excluded per Form 538-S instructions.
-         hhy=c(2)+bloss+adjadd+(c(84)-c(79))
+c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
+c etc.); deferred IRA/Keogh contributions stay excluded.
+      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      if(in(law,1999,2002).or.law.ge.2004) then
+         hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))
      & +d(41)+c(59)+earncr
          hhy=anint(100d0*hhy)/100d0
          if(num.eq.1) then
@@ -581,12 +596,14 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/times/z,p,txrate,h                                                 
+      common/comexe/isexe,agevars,depvars,ispuf
       namelist/ok37/agi,taxbc,statax,bloss,hhy,chcr,pcred,
      & ctc,taxbref,crednon,gcred,
      & earncr,credref
       dimension d(255),c(255),ded(2,2022:last)                          
+      double precision mill
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
       dimension tss(2,6),tmm(2,6)
 
 c "oklahoma standard deduction"  from schedule 511-e                                                       
@@ -734,11 +751,23 @@ c restore federal values in common block
 c Sales tax relief credit for those who have agi<120000.
 c Form 538-S
       gcred = 0.
+      mill=0d0
+      ifedyr=int(d(101))
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
+         flate=1d0
+         iyear=ifedyr+int(extnd(79))
+         if(iyear.gt.law) then
+            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+            flate=xndxa(iyear)/xndxa(law)
+         endif
+         mill=min(.001d0/flate,max(0d0,c(4)))
+      endif
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
       bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
-      adjadd=max(0d0,c(17)-c(12)-c(14))
-      hhy=c(2)+bloss+adjadd+(c(84)-c(79))+d(41)
+      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
 c cash bases for EIC addition to match PE issue #867
       hhy=anint(100d0*(hhy+c(59)+earncr))/100d0
       if(num.eq.1) then

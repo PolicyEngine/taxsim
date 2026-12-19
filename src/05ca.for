@@ -36,7 +36,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
@@ -273,14 +273,16 @@ c
         stded=1000.*txp                                                         
       else                                                                      
         stded=1000.*aif(law)*txp
-        if(law.ge.1988.and.d(105).gt.0.)                                     
-     &    stded = min(stded, max(c(37),500.                                
+        if(d(105).gt.0d0.and.law.ge.2015) then
+          stded = cadepstd(d,c,law,1000d0*aif(law))
+        else if(law.ge.1988.and.d(105).gt.0d0) then
+          stded = min(stded, max(c(37),500.
      & +xif(law.ge.1991,50.0d0)+xif(law.ge.1992,50.0d0)                         
      & +xif(law.ge.1995,50.0d0)+xif(law.ge.1998,50.0d0)                         
      & +xif(law.ge.2001,50.0d0)+xif(law.ge.2004,50.0d0)                         
      & +xif(law.ge.2006,50.0d0)+xif(law.ge.2008,50.0d0)                         
-     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)                         
-     & +xif(law.ge.2015,50.0d0)+xif(law.ge.2019,50.0d0)))                       
+     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)))
+        endif
       endif         
       if(law.le.1986) then                                                      
 c AGI                                                                           
@@ -809,7 +811,9 @@ c California does not allow the credit for self-employment income 2015-2016
           if(law.le.2016) then
             earned = d(11)
           else
-            earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+            earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &               -.5d0*c(175)
           endif
           earned=max(0d0,earned)
           ieic=min(3,int(d(225)))
@@ -911,7 +915,8 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       if(law.le.2016) then
          earned = d(11)
       else
-         earned = c(37)
+         earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &            -.5d0*c(175)
       endif
       earned=max(0d0,earned)
       if(.not.caeicfiler(d,law)) return
@@ -1015,6 +1020,32 @@ c alt_po_pc        - 2nd phaseout ratio
       end
 
        
+c Form 540, line 18, California Standard Deduction Worksheet
+c for Dependents. The cap is the single amount even when the
+c filer cannot claim a personal exemption (lines 6 and 7).
+      double precision function cadepstd(d,c,law,single)
+      implicit double precision (a-h,o-z)
+      parameter(last=2025)
+      dimension d(255),c(255),flooramt(2015:2025),extra(2015:2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data flooramt/4*1050d0,3*1100d0,1150d0,1250d0,1300d0,1350d0/
+      data extra/7*350d0,2*400d0,2*450d0/
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+c Federal dependent worksheet: wages plus net business earnings
+c less deductible SE tax. Exclude nonprop before the zero floor
+c in c(37) so it cannot offset wages or count as earnings.
+c Deflate d(211:215), which statax does not scale in projected years.
+      earned = d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &         -.5d0*c(175)
+      cadepstd = min(single,max(flooramt(law),earned+extra(law)))
+      return
+      end
+
       subroutine catax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -1046,8 +1077,9 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in,caeicfiler,eicok
-      integer sep,hoh                                                           
+      logical in,caeicfiler,eicok,isexe,agevars,depvars,ispuf
+      integer sep,hoh
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1063,7 +1095,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
 c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
       dimension yclim(2022:last)
       data yclim/32490d0,33497d0,34602d0,35640d0/
@@ -1200,9 +1232,7 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      if(d(105).gt.0.) then                     
-         stded = min(stded, max(c(37),800.))                                
-      endif         
+      if(d(105).gt.0d0) stded = cadepstd(d,c,law,1000d0*aif(law))
       reduce = 0.d0                                                           
       agi = c(2)                                                         
       addit = 0.d0                                                            
@@ -1377,8 +1407,14 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base=0d0
       base2=0d0
 
-c California does not allow the credit for self-employment income 2015-2016
-      earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+      earned=d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &       -.5d0*c(175)
       earned=max(0d0,earned)
       ieic=min(3,int(d(225)))
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
@@ -1429,9 +1465,12 @@ c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
             young=max(0d0,yctca(1,law)-yctca(3,law)*excess/100)
          elseif(law.ge.2022) then
 c With nonpositive earnings, lines 23a and 23b also limit wages
-c and the net loss on Form 540 line 17.
+c and Form 540 line 17 total net loss without capital loss limits.
+            divadj=0d0
+            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+            unragi=agi-divadj-c(6)+d(68)+d(70)
             if(d(11).le.yclim(law).and.
-     &         dnint(-100d0*agi).le.100d0*yclim(law))
+     &         dnint(-100d0*unragi).le.100d0*yclim(law))
      &         young=yctca(1,law)
          endif
       endif

@@ -14,8 +14,6 @@ c
       parameter(last=2024)
       dimension cphas(7)
       data saltlim/10000d0/
-      dimension buslima(2021:2025)
-      data buslima/262000,270000,289000,305000,313000/
 
       data cphas /
      &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
@@ -48,7 +46,7 @@ c
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     & comadd(26)  
+     &schedmed,comadd(25)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -264,49 +262,12 @@ c extnd(86) : use d(142) instead of schede
 c Unemployment compensation exclusion -- ARRA 2009                              
       if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
      & untax = max(0.0d0,untax -uithrs(lawyr))                                  
-c Schedule C profit is income whatever its size (Schedule 1 line 3)
-c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
-      d17 = d(17)+d(211)+d(214)+d(212)+d(215)
-
-c Form 461 Limitation on business losses
-      businc=d17+schede
-c Before 2021 no 461(l) limit: all business income is in income
-c (Form 1040 Schedule 1 lines 3 and 5)
-      busallow=businc
-      busdis=0
-      if(lawyr.ge.2021) then
-         buslim=buslima(lawyr)*d(7)  
-         if(businc.lt.-buslim) then
-            buslos=-businc
-            busallow=-min(buslim,buslos)
-            busdis=max(0d0,buslos-buslim)
-         else
-            busallow=businc
-            busdis=0
-         endif
-      endif
-c 1411(c)(1)(B) counts only deductions allowed by chapter 1, so the
-c part of the 461(l) excess business loss (Form 461 line 16) that
-c falls on the Schedule E losses in net investment income is not a
-c Form 8960 deduction. Reg. 1.1411-4(g)(1) reasonable method: share
-c the excess in proportion to the Schedule E losses (each item) over
-c all business losses (each Schedule C and Schedule E item).
-      eblnii=0
-c Option 86 supplies only the Schedule E total.
-      eblinv=max(0d0,-schede)
-      if(busdis.gt.0.and.extnd(86).eq.0) then
-         eblinv=max(0d0,-d(74))+max(0d0,-d(75))+max(0d0,-d(76))
-     &         +max(0d0,-d(77))+max(0d0,-d(78))+max(0d0,-d(79))
-     &         +max(0d0,-d(213))
-         eblbus=eblinv+max(0d0,-(d(17)-d(216)+d(211)))
-     &         +max(0d0,-(d(216)+d(214)))
-     &         +max(0d0,-d(212))+max(0d0,-d(215))
-         if(eblbus.gt.0) eblnii=busdis*eblinv/eblbus
-      endif
+      call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
+     &             eblnii,ptbus,ptsst)
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
      & d(21)+d(24)+d(19)+d(224)
-      ti=ti+busallow 
+      ti=ti+(d17+schede+busdis)
       if(lawyr.ne.2020) ti = ti + untax
 c  Keoughs & ira                                                                
 c  next 2 c lines is for heritage                                               
@@ -503,8 +464,13 @@ c Charitable contributions
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
       alim50 = .5*agix                                                          
-c For 2020-21, a temporary suspension of certain limitations that apply to cash 
-      if(lawyr.eq.2020.or.lawyr.eq.2021) alim50 = 1.e20                         
+c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
+c AGI less other deductible contributions.
+      if(lawyr.eq.2020.or.lawyr.eq.2021) then
+         alim50 = agix
+         othergift = min(.3*agix,max(0d0,asset))
+         cash = min(max(0d0,cash),agix-othergift)
+      endif
       unchar = 0.                                                               
       if (agi.lt.0.) then                                                       
          cash = 0.                                                              
@@ -533,15 +499,16 @@ c TCJA eliminates misc ded subject to 2% floor
       if(lawyr.ge.2018.and.lawyr.le.2025) misc = 0.d0                           
       pmisc=0                                                                   
       if(misc.gt.0) pmisc=1                                                     
-c Medical Deduction                                                             
-      edical = d(47)+d(48)+d(49)                                       
-      if((lawyr.ge.2013.and.lawyr.le.2016).and.d(9).lt.1) then               
-         edical = max(0.0d0,edical-.1*agix)                                     
-      else if(lawyr.le.2018) then                                               
-         edical = max(0.0d0,edical-.075*agix)                                   
-      else                                                                      
-         edical = max(0.0d0,edical-.1*agix)                                     
-      endif                                                                     
+c Schedule A lines 1-4. In 2013-16 the 7.5% floor applies only
+c if the taxpayer or spouse was at least 65 (IRC 213).
+      efloor = .075d0
+      if(in(lawyr,2013,2016).and.d(9).lt.1) efloor = .1d0
+      edical = max(0d0,d(47)+d(48)+d(49)-efloor*agix)
+c Form 6251 uses 10% for all ages through 2016, then the same
+c floor as Schedule A (IRC 56(b)(1)(B)).
+      amedadd = 0d0
+      if(lawyr.le.2016.and.efloor.eq..075d0)
+     &   amedadd = min(.025d0*agix,edical)
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
@@ -599,6 +566,9 @@ c Motor Vehicle tax is a part of itemized deductions
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
       deducp = deduc1+deduc2
+c Schedule A medical deduction in gross items, even when the
+c federal return takes the standard deduction.
+      schedmed = edical
 c Deductions phase-out indicator                                                
       pded = 0.                                                                 
       dedphs = 0.                                                               
@@ -620,7 +590,9 @@ c Pease Limitations; no limitations 2018+
             phase = filing(mstat,261500.,313800.,287650.,156900.)               
          endif            
          dlim1 = .03*max(0.0d0,agi-phase)                                       
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168)) 
+c Deductions subject to the overall limit (UT TC-40 worksheet).
+         exded=max(0d0,deduc1-d(57)-d(168))
+         dlim2 = .8*exded
          if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
             dlim1 = 2*dlim1/3                                                   
             dlim2 = 2*dlim2/3                                                   
@@ -678,6 +650,7 @@ c  Itemized Deductions
       if(d(4).eq.2.and.sepret.eq.2) then                                     
          deduc = 0.                                                             
          deducp = 0
+         schedmed = 0d0
       endif                                                                     
       zbr = max(0.0d0,zbr+extnd(75))
       cas = 0.d0                                                                
@@ -685,7 +658,7 @@ c 2021 take up to $300 ($600 for joint) cash contributions if stded
       if(lawyr.eq.2021) cas = min(300.d0*d(7),d(58))                      
       if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
          cded = 1.                                                              
-         yad = yad-deduc+zbr+cas                                                
+         yad = yad-deduc+zbr
          excess = deduc-zbr-cas 
       else if(d(4).eq.-3) then                                               
 c Always take deductions as max(item,zbr+cas) if d(4)=-3                     
@@ -702,6 +675,8 @@ c Always take deductions as max(item,zbr+cas) if d(4)=-3
       endif                                                                     
 c 2020 take up to $300/sepret cash contributions if you take stded              
       if(cded.eq.0.and.lawyr.eq.2020.and.d(58).gt.0.d0) then                 
+c Minnesota reads Form 1040 line 10b in c(235) for M1 and M1MT.
+         comadd(5) = min(300.d0/sepret,d(58))
          agi  = agi - min(300.d0/sepret,d(58))                               
          yad = yad - min(300.d0/sepret,d(58))                                
       endif
@@ -821,22 +796,6 @@ c IRS Pub. 501, Standard Deduction Worksheet for Dependents (2022-23)
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
-        ptbus=d(211)+d(214)+d(213)+d(17)
-c 199A(d)(3) applies the same percentage to SSTB profits and losses.
-        ptsst  =d(212)+d(215)
-c Reg. 1.199A-3(b)(1)(iv)(B): only allowed losses enter QBI.
-c Split the 461(l) disallowance by loss before netting profits
-c or applying the SSTB percentage. Of the Schedule E losses in
-c eblinv, only the S corporation loss is in ptbus.
-        sstloss=max(0d0,-d(212))+max(0d0,-d(215))
-        if(busdis.gt.0.and.sstloss.gt.0) then
-          otherloss=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
-     &             +max(0d0,-d(211))+max(0d0,-d(214))
-          disfrac=busdis/(sstloss+otherloss+eblinv)
-          if(extnd(86).eq.0) otherloss=otherloss+max(0d0,-d(213))
-          ptsst=ptsst+disfrac*sstloss
-          ptbus=ptbus+disfrac*otherloss
-        endif
         ptstrt =phin(lawyr,max(1,int(d(7))))
 c Rev. Procs. 2018-57 and 2020-45, section 3.27.
         if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
@@ -1004,9 +963,9 @@ c rcasu -additional rate because of casualty and theft losses
 c rdical -additional rate because of medical expenses amount                    
       rdical = 0.                                                               
       pdical = 0.                                                               
-      if(d(47)+d(48)+d(49).gt.0.075*agix.and.cded.gt.0) then           
-        pdical = 1                                                              
-        rdical = .075*rgrate*dagidw                                             
+      if(edical.gt.0.and.cded.gt.0) then
+        pdical = 1
+        rdical = efloor*rgrate*dagidw
       endif                                                                     
 c rchar - additional rate because of charitable contributions                   
       rchar = 0.                                                                
@@ -1025,7 +984,7 @@ c Marginal rate for disability
       if(pdisab.eq.1)  rdisab=rgrate                                            
       ddeddw=0                                                                  
       if(cded.gt.0)                                                             
-     &ddeddw=(pdical*.075+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+               
+     &ddeddw=(pdical*efloor+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw                                  
 c                                                                               
 c Alternative Minimum Tax                                                       
@@ -1119,8 +1078,7 @@ c AMT Exclusion Base Phaseout
      & phase = filing(mstat,609350.,1218700.,609350.,609350.)                  
      & *xndx/xndxa(lawend)                                                       
       if(lawyr.lt.2018) then                                                    
-           xitamt = deducp -                                                    
-     &    (d(50)+d(51)+misc+min(.025*agix,edical)+d(54))               
+           xitamt = deducp - (d(50)+d(51)+misc+amedadd+d(54))
       else                                                                      
 c 2018+ for itemizers, only state and local taxes and foreign income taxes      
 c need to be adjusted                                                           
@@ -1128,7 +1086,7 @@ c need to be adjusted
       endif         
       if(cded.gt.0) then                                                        
         if(lawyr.lt.1990) then                                                  
-          addprf = d(50) + d(51) + misc + edical + d(54)               
+          addprf = d(50) + d(51) + misc + amedadd + d(54)
      &     - d(22) +  d(81) + amex                                        
           if(lawyr.le.1987) addprf = addprf + .4*d(121)                      
           alminy = max(0.0d0,agi - deduc - amex + d(116) + addprf)           
@@ -1138,9 +1096,7 @@ c need to be adjusted
           else                                                                  
             addprf = sttax - d(22)+d(81)                                  
           endif                                                                 
-          if(lawyr.le.2012.or.                                                  
-     &    (lawyr.ge.2013.and.lawyr.le.2016.and.d(9).gt.0))                   
-     &     addprf = addprf+min(.025*agix,edical)                                
+          addprf = addprf + amedadd
 c         if(lawyr.gt.2005) addprf = addprf - misc                              
           if(lawyr.ge.1991.and.lawyr.le.1992) addprf = addprf + dedphs          
           alminy = max(0.0d0,agi - deducp +d(116)+ addprf)
@@ -1264,7 +1220,8 @@ c
       if (lawyr.le.1996) then                                                   
          tamt = almrat*alminc-almbak                                            
       elseif (lawyr.ge.1997) then                                               
-        if(ltg.gt.1) then                                                       
+c 1997 Form 6251 Part IV covers the first dollar of gain too.
+        if(ltg.gt.1.or.(lawyr.eq.1997.and.ltg.gt.0)) then
          xl37 = max(0.0d0,d(176)-d(138))+ ltg - d(176) -               
      &          min(d(115)+d(117),ltg - d(176))                        
          xl38 = d(115)                                                       
@@ -1480,10 +1437,12 @@ c Section 21(e)(2) requires a joint return for married filers.
       endif
       if(mstat.ne.2) then
 c The deduction for SE tax begins in 1990 (section 164(f)).
-         careinc=earny
-c Form 2441 includes wages and business earnings before 1990.
-c Taxable alimony is unearned income.
-         if(lawyr.lt.1990) careinc=d(11)+d17
+c Form 2441 includes wages and business earnings; alimony is unearned.
+         if(lawyr.lt.1990) then
+            careinc=d(11)+d17
+         else
+            careinc=d(11)+d17-seded
+         endif
          child=max(0.d0,min(child,careinc))
       else
 c Form 2441 counts each spouse's profit or loss less that spouse's
@@ -1504,8 +1463,37 @@ c 2011-12. Subtract Medicare tax to isolate the capped portion.
          endif
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
+c Form 2441 uses the smaller earned income on a joint return.
+c For the rate, only the primary earner's wages increase.
+      if(lawyr.lt.1998) then
+         careup=min(d(64),2400d0*ncccr)
+         if(mstat.eq.2) then
+            careup=max(0d0,min(careup,earnh+1d0,earnw))
+         else
+            careup=max(0d0,min(careup,careinc+1d0))
+         endif
+      endif
       chr = 0.                                                                  
-      if(lawyr.le.2002) then                                                    
+      if(lawyr.lt.1998) then
+c Form 2441 takes one point per $2,000 or fraction above $10,000.
+c Exclude the CSV dividend adjustment from the table comparison.
+         careagi=agi
+         if(.not.ispuf.and.int(extnd(49)).ne.12)
+     &      careagi=agi-.001d0
+         if(int(extnd(88)).eq.1) then
+            careagi=dnint(100d0*careagi)/100d0
+            careu=dnint(100d0*(careagi+dagidw))/100d0
+            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+            stepup=min(10d0,max(0d0,(careu-10000d0)/2000d0))
+            step=ceiling(step)
+            stepup=ceiling(stepup)
+         else
+            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+            stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
+         endif
+         chr=(30d0-step)/100d0
+         careup=careup*(30d0-stepup)/100d0
+      else if(lawyr.le.2002) then
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
       else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
@@ -1522,7 +1510,9 @@ c 2011-12. Subtract Medicare tax to isolate the capped portion.
       else if(lawyr.ge.2022) then
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
       endif
-      if(int(extnd(88)).eq.1) chr=real(int((chr+.00001)*100))/100d0                                                                     
+      if(lawyr.ge.1998.and.int(extnd(88)).eq.1) then
+         chr=real(int((chr+.00001)*100))/100d0
+      endif
 c 2021 chcr is refundable       
       chcr = chr*child
       chcrst = chcr
@@ -1549,23 +1539,31 @@ c Indicator for Child Care Credit Phaseout!
          rchild = 0                                                             
         endif                                                                   
       endif
+      if(lawyr.lt.1998) then
+         rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup)
+         pchild=0d0
+         if(rchild.ne.0d0) pchild=1d0
+      endif
 c Elder credit                                                                  
 c      elder = d(32)                                                         
       elder = 0.                                                                
       pold=0.                                                                   
       rold=0.                                                                   
-      if(d(9).gt.0) then                                                     
-       exagi = max(0.0d0,agi-10000/sepret)                                      
-       eldlim = 7500/sepret                                                     
-       if(d(9).eq.1.0d0.and.sepret.ne.2) then                                
-         exagi = max(0.0d0,agi-7500)                                            
-         eldlim = 5000.                                                         
-       endif                                                                    
+c Schedule R, lines 10 and 15. Section 22(e) requires spouses
+c living together to file jointly. The joint AGI threshold
+c applies even when only one spouse is 65 or older.
+      if(d(9).gt.0.and.sepret.eq.1) then
+       eldlim = 5000d0
+       if(d(9).gt.1) eldlim = 7500d0
+       exagi = max(0d0,agi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
        elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-ssagi))                  
       endif                                                                     
-c    EARNED INCOME TAX CREDIT  
-                                                       
-      call eiccr(d,lawyr,agi,earny,earncr,rtbs)
+c    EARNED INCOME TAX CREDIT
+c Section 32(c)(2) earned income excludes taxable alimony d(21).
+      eicinc = max(0.0d0,d(11)+d17)
+      if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
+      call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
@@ -1649,15 +1647,19 @@ c marginal tax rate for 2021 additional part of CTC
 c                write(0,*) '0 precrd ',precrd                                  
          endif
          if(lawyr.le.2017) then 
-            cphase = cphas(mstat)                                                  
+            cphase = cphas(max(1,mstat))
 c 2018+ new phaseout CTC starts with agi > $400,000 for joints                  
 c and $200,000 for all other taxpayers, 440k and 240k for 2021                  
          else                                                 
             cphase = phctch(lawyr)                                                
             if(mstat.eq.2) cphase = phctcm(lawyr)                                 
          endif                                                                  
-         excess = max(0d0,1000*ceil((agix-cphase-.01)/1000))                                                  
-         reduc = .05*excess
+         if(int(extnd(88)).eq.1) then
+            excess = max(0d0,1000d0*ceil((agix-cphase-.01d0)/1000d0))
+         else
+            excess = max(0d0,agix-cphase)
+         endif
+         reduc = .05d0*excess
          if(lawyr.eq.2021) then 
             chcr1 = max(0.0d0,precrd-reduc)
             if(precrd.ge.reduc) then 
@@ -1809,7 +1811,19 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc                                                             
       if(lawyr.ge.2000) avail = avail + almtax
-      if(lawyr.ne.2021) then
+c Section 26(a), Form 2441 and Schedule R. Subtract tentative
+c minimum tax before the AMT foreign tax credit, even if no AMT
+c is due. Care comes first, then Schedule R, then other credits.
+c Keep the tentative Schedule R amount for state calculations.
+      if(lawyr.lt.1998) then
+         avail=max(0d0,taxbc-tamt)
+         chcr=min(chcrbc,avail)
+         eldok=min(elder,avail-chcr)
+         othercr=d(35)+d(37)+d(38)+d(40)
+         oldcr=chcr+eldok+
+     &         min(othercr,avail-chcr-eldok)
+         crdlst=max(0d0,chcrbc+elder+othercr-avail)
+      else if(lawyr.ne.2021) then
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
@@ -1833,7 +1847,7 @@ c total non-refundable credits
 c                                   
       if(lawyr.ge.2000) then                                                    
         crdlst = max(0.0d0,credit - taxbc - almtax)                             
-      else                                                                      
+      else if(lawyr.ge.1998) then
         crdlst = max(0.0d0,chcr + elder + ctcred - taxbc)
 c In 1998-99 oldcr includes care before the Form 2441 limit.
 c Form 1040 line 49 caps credits at regular tax even with no CTC.
@@ -1897,7 +1911,9 @@ c
 c Phase-out indicator for Almtax                                                
       palm = 0.                                                                 
       ralm = 0.                                                                 
-      if(almtax.gt.0.and.d(105).ne.1) then                                   
+c The credit limit can put tax on the AMT schedule without AMT.
+      if((almtax.gt.0.or.(lawyr.lt.1998.and.crdlst.gt.0.and.
+     &    tamt.gt.0)).and.d(105).ne.1) then
          coeff=1.                                                               
          if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.                        
@@ -1907,17 +1923,18 @@ c Phase-out indicator for Almtax
           if(lawyr.gt.1993.or.lawyr.lt.1989)                                    
      & ralm=coeff*100*almrat*(dagidw+ddeddw-.02*pmisc*dagidw-                   
      & (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)                               
-          if(pdical.eq.1) then                                                  
-            if(.025*agix.lt.edical) then                                        
-             ralm=ralm+coeff*.025*dagidw*100*almrat                             
-            else                                                                
-             ralm=ralm-coeff*.075*dagidw*100*almrat                             
+          if(amedadd.gt.0d0) then
+            if(.025d0*agix.lt.edical) then
+             ralm=ralm+coeff*.025d0*dagidw*100*almrat
+            else
+             ralm=ralm-coeff*efloor*dagidw*100*almrat
             endif                                                               
           endif                                                                 
          endif                                                                  
          if(taxbca.lt.credit) ralm=ralm-                                        
      & rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem                     
-        if(lawyr.ge.1997.and.ltg.gt.alminc+100.) then                          
+        if((lawyr.eq.1997.and.ltg.gt.alminc).or.
+     &     (lawyr.ge.1998.and.ltg.gt.alminc+100.)) then
             if(amtr25.gt.0) then                                                
                ralm = .25*coeff*100*dagidw                                      
             else if(amtr15.gt.0.and.amtr25.eq.0) then                           
@@ -1937,9 +1954,8 @@ c  of 10 percent of earned income in excess of $10,000
       earnch = max(0.0d0,earned)
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
-         xline8 = max(0.0d0,precrd-ctcred)                                 
-c Form 8812: only unused credit after the separate phaseout.
-         if(sepret.eq.2) xline8=max(0d0,ctcred-chcred)
+c Form 8812 line 8: unused credit after the CTC phaseout.
+         xline8 = max(0d0,ctcred-chcred)
          chcr1 = min(xline5,xline8)
          if(chcr1.eq.xline8) raddcr = rgrate                                  
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
@@ -2018,7 +2034,7 @@ c        if(d(91).gt.0.and.earnch.eq.0.)
          if(d(91).gt.0)                                                      
      & wpaycr = max(0.0d0,wpaycr - min(d(91),d(7)*250))                   
       endif                                                                     
-      credit = credit+d(34)                                                  
+      credit = credit+d(34)
 c            write(0,*) '3 credit', int(credit) 
 c 2014+ Premium Tax Credit (form 8962)
       ptcr = 0
@@ -2079,25 +2095,20 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
             thres = 200000.d0                                                    
             if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
             if(agi.gt.thres) then                                                
-c when d213 is available, schede won't include d213.                            
-c  So leave only 'schede' then(06.18.2019)                                      
+c Form 8960 line 4a uses the Schedule E income on Schedule 1.
                dinc=max(0.0d0,d(14)+d(12)+capgn)
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
               
-c The NIIT allows state and local income taxes attributable to                  
-c the investment income to be deducted  
-               if(cded.eq.1) then                                         
-                  if(lawyr.le.2017) then                                            
-                     expnse=d(50)*min(1.d0,dinc/agi)                          
-                  else                                                              
-                     expnse=min(d(50),10000d0/sepret)*min(1d0,dinc/agi)                                            
-                  endif
-               else
-                    expnse=0
-               endif                                                             
-               dinc = max(0.0d0,dinc - expnse) 
+c Form 8960 line 9b excludes general sales taxes.
+               expnse=0d0
+               if(cded.eq.1.and.saletax.eq.0d0) then
+                  expnse=d(50)
+                  if(lawyr.ge.2018) expnse=min(expnse,stxlim)
+                  expnse=expnse*min(1d0,dinc/agi)
+               endif
+               dinc=max(0d0,dinc-expnse)
                dicare = .038*min(dinc,agi-thres)                                 
                if(agi-thres.lt.dinc) then                                        
                   pmcare = 1.d0                                                 
@@ -2111,9 +2122,18 @@ c the investment income to be deducted
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
-c Only the phased-down credit can exhaust tax. taxbca includes
-c AMT starting in 2000.
-      if(crdlst.gt.0.or.
+      if(lawyr.lt.1998) then
+c While regular tax less credits is below tentative minimum tax,
+c the next dollar bears the minimum tax rate plus any EIC slope.
+c A care percentage step can cross the limit in that dollar.
+         if(crdlst.gt.0.and.almtax.eq.0) then
+            floorate=0d0
+            if(tamt.gt.0) floorate=rrate+ralm
+            rate=reic+max(floorate,rrate-100d0*crdlst)
+         endif
+c From 1998 only the phased-down credit can exhaust tax.
+c taxbca includes AMT starting in 2000.
+      else if(crdlst.gt.0.or.
      & (lawyr.ne.2021.and.ctcred.gt.0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
@@ -2282,6 +2302,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       call actcprobe(d,lawyr,step,base,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
+      c(208) = base(208)
       call law87(wages,lawyr)
 c With combined wages suppressed, only indirect changes such
 c as the SE tax deduction can move the EIC. Replace its slope

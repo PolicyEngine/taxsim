@@ -446,10 +446,12 @@ c Keep the original 18B filers and federal credit comparison.
               x3=abs(taxbc-eicno)
               if(x3.gt.0.and.mst.eq.1.and.d(8).eq.0.and.
      &           d(105).lt.1.) then
+                  earnp=max(0d0,d(11)+d(17)+d(211)+d(214)+
+     &               d(212)+d(215)-.5d0*c(175))
                   xlin3=pov1(law)+pov2(law)*(c(68)-1)
-                  xlin4=max(fagi,c(37))
+                  xlin4=max(fagi,earnp)
                   if(xlin4.lt.xlin3.and.taxbc.gt.c(59)/2) then
-                      ptcr=.05*c(37)
+                      ptcr=.05d0*earnp
                   endif
               endif
 c Refundable earned income credit (21A)
@@ -861,8 +863,9 @@ c qualify for poverty credit; else excess EIC is refundable (issue 1497)
             if(x3.ge.0) then
                eicno=x2
                eicref=0
-c The age waiver does not expand worksheet 18B.
-               povelig=d(8).eq.0
+c 2025 MD Booklet Worksheet 18A.1 p. 14: line 3 >= 0 qualifies
+c for Worksheet 18B (Poverty Level Credit) even with dependents.
+               povelig=.true.
             else
                eicno=x1
                eicref=-x3
@@ -884,11 +887,18 @@ c worksheet 21A
 c worksheet 18b Poverty Level credit since 1997 - nonrefundable
       ptcr = 0.
       if(povelig) then
+         lawst=int(d(101))+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+         earnp=max(0d0,d(11)+d(17)+
+     &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175))
          x1=c(2)
-         x2=c(205)+c(206)
+         x2=earnp
          x3 = pov1(law)+pov2(law)*(c(68)-1)
          x4 = max(x1,x2)
-         if (x4.lt.x3) ptcr = .05*c(37)
+         if (x4.lt.x3) ptcr = .05d0*earnp
       endif
 c poverty credit applies to tax remaining after nonrefundable EIC
       gcred=min(ptcr,max(0d0,taxbc-eicno))

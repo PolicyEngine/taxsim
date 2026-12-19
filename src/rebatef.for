@@ -80,8 +80,6 @@ c Keep the other eiccr exclusions, including investment income.
          if(q(202).lt.0d0.or.q(197).lt.0d0) return
          nkids=min(3,int(q(225)))
          eiclim=amax(iy,nkids,int(q(7)))
-c The 2020 nonjoint 3+ entry in amax transposes two digits.
-         if(iy.eq.2020.and.nkids.eq.3.and.mst.ne.2) eiclim=50954d0
          if(earned.lt.1d0.or.eicy.ge.eiclim) return
 c Without EIC children the age test applies to either spouse.
 c Zero ages mean unknown.

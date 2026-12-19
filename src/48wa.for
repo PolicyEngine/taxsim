@@ -58,8 +58,15 @@ c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
       endif
       if(eicok) then
 c Either spouse can satisfy the age test on a joint return.
+c Signed joint earned income determines federal EITC eligibility.
          call eicage(law,d,eicf)
-         earned=c(205)+c(206)
+         lawst=int(d(101))+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+         earned=d(11)+d(17)+
+     &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175)
          if(earned*eicf.gt.0d0.and.d(105).eq.0) then
             pob=5000
             eicmax=wftcm(ndep,law)

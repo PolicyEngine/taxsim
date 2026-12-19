@@ -1500,7 +1500,7 @@ c For the rate, only the primary earner's wages increase.
          if(mstat.eq.2) then
             careup=max(0d0,min(careup,earnh+1d0,earnw))
          else
-            careup=max(0d0,min(careup,earny+1d0))
+            careup=max(0d0,min(careup,d(11)+d17+d(21)-seded+1d0))
          endif
       endif
       chr = 0.                                                                  
@@ -1510,11 +1510,16 @@ c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi
          if(.not.ispuf.and.int(extnd(49)).ne.12)
      &      careagi=agi-.001d0
-         step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
-         stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
          if(int(extnd(88)).eq.1) then
+            careagi=dnint(100d0*careagi)/100d0
+            careu=dnint(100d0*(careagi+dagidw))/100d0
+            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+            stepup=min(10d0,max(0d0,(careu-10000d0)/2000d0))
             step=ceiling(step)
             stepup=ceiling(stepup)
+         else
+            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+            stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
          endif
          chr=(30d0-step)/100d0
          careup=careup*(30d0-stepup)/100d0

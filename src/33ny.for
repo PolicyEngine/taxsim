@@ -1,7 +1,10 @@
       subroutine nytax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),statec(255)
-      if(law.le.2021) then 
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      propcr=it214()
+      if(law.le.2021) then
 c IT-558 requires federal amounts recomputed under the Code
 c as of March 1, 2020 for tax years beginning before 2022.
          statec=c
@@ -9,12 +12,142 @@ c as of March 1, 2020 for tax years beginning before 2022.
             statec(226)=old461(d,law,1d0)
             statec(2)=c(2)+(statec(226)-c(226))
          endif
-         call nytax77(d,statec,statax,law)
+         call nytax77(d,statec,statax,law,propcr)
       else
-         call nytax22(d,c,statax,law)
+         call nytax22(d,c,statax,law,propcr)
       endif
       c(74)=statax
-      return 
+      return
+
+      contains
+c IT-214 tables give inclusive upper bounds. Interpolate between
+c them unless option 88 requests the printed value for the band.
+      double precision function band(tab,n,y)
+      implicit double precision(a-h,o-z)
+      dimension tab(2,n)
+      band=tab(2,1)
+      if(y.le.tab(1,1)) return
+      do i=2,n
+         if(y.le.tab(1,i)) then
+            w=ceil((y-tab(1,i-1))/(tab(1,i)-tab(1,i-1)))
+            band=tab(2,i-1)+w*(tab(2,i)-tab(2,i-1))
+            return
+         endif
+      enddo
+      band=tab(2,n)
+      end function band
+
+      double precision function it214()
+      implicit double precision(a-h,o-z)
+      logical senior,whole
+      dimension rate78(2,5),young78(2,5),rate82(2,5)
+      dimension young81(2,5)
+      dimension cap78(2,3),ycap78(2,4),cap81(2,2)
+      dimension rate85(2,7),cap25(2,7),ycap25(2,4)
+c TSB-M-78(5)I, 80(12)I and 81(9)I. Rates per $1,000.
+      data rate78/3600,40,5400,50,7200,60,10000,70,13500,70/
+      data young78/3600,50,5400,50,7200,60,10000,60,12000,70/
+      data young81/3600,50,5400,50,7200,60,10000,60,13500,70/
+      data rate82/3600,40,5400,45,7200,55,10000,55,16000,65/
+      data cap78/7200,200,10000,40,12000,15/
+      data ycap78/5400,20,7200,15,10000,12.5d0,12000,10/
+      data cap81/7200,250,10000,100/
+c Tax Law 606(e), IT-214 Table 1 and 2025 Tables A and B.
+      data rate85/3000,35,5000,40,7000,45,9000,50,11000,55,
+     &            14000,60,18000,65/
+      data cap25/3000,375,5000,330,7000,300,9000,260,11000,230,
+     &           14000,200,18000,150/
+      data ycap25/5000,75,9000,70,14000,60,18000,50/
+
+      it214=0d0
+      if(law.lt.1978.or.d(105).ne.0) return
+c The monthly adjusted rent limit applies to the entire claim.
+c Assume twelve rental months and no charges for utilities.
+      if(d(160).gt.12*450) return
+      if(law.lt.1985.and.d(160).gt.12*300) return
+c Household income includes untaxed Social Security and transfers.
+c From 2025 line 8 uses federal AGI. IT-214 requires whole dollars
+c on every money line from 2012 (and Schedule C in 1985-2005).
+      whole=law.ge.2012.and.int(extnd(88)).eq.1
+      if(whole) then
+         y=anint(anint(100d0*c(2))/100d0)
+         if(law.lt.2025) then
+            y=y+anint(anint(100d0*(d(91)-c(79)))/100d0)
+            y=y+anint(anint(100d0*d(41))/100d0)
+         endif
+         y=max(0d0,y)
+      else
+         y=c(2)
+         if(law.lt.2025) y=y+d(91)-c(79)+d(41)
+         y=max(0d0,anint(100d0*y)/100d0)
+         if(law.ge.1985.and.law.le.2005.and.int(extnd(88)).eq.1)
+     &      y=anint(y)
+      endif
+      if(y.gt.18000) return
+      if(law.lt.1985.and.y.gt.16000) return
+      if(law.lt.1982.and.y.gt.13500) return
+      if(law.lt.1981.and.y.gt.12000) return
+      senior=d(9).gt.0
+c From 2025 IT-214 line 7 also counts dependents age 65 or over.
+      if(law.ge.2025) then
+         do i=1,min(10,int(d(8)))
+            if(d(242+i).ge.65) senior=.true.
+         enddo
+      endif
+      frac=.5d0
+      if(law.lt.1985) then
+         if(law.ge.1982) then
+            rate=band(rate82,5,y)
+         elseif(senior) then
+            rate=band(rate78,5,y)
+         elseif(law.eq.1981) then
+            rate=band(young81,5,y)
+         else
+            rate=band(young78,5,y)
+         endif
+c Through 1984 senior homeowners at or below $7,200 use 25%
+c of the excess. All other claimants use 50%.
+         if(senior) then
+            if(d51.gt.0) frac=.25d0+.25d0*
+     &         ceil(twn((y-7200)/2800,0d0,1d0))
+            if(law.lt.1981) then
+               cap=band(cap78,3,y)
+            else
+               cap=band(cap81,2,y)
+            endif
+         else
+            cap=45d0
+            if(law.lt.1981) cap=band(ycap78,4,y)
+         endif
+      else
+         rate=band(rate85,7,y)
+         if(law.ge.2025) then
+            if(senior) then
+               cap=band(cap25,7,y)
+            else
+               cap=band(ycap25,4,y)
+            endif
+         else
+c Tables A and B reduce the maximum for each $1,000 over $1,000.
+            steps=ceil(max(0d0,y-1000)/1000)
+            cap=75-2*steps
+            if(senior) cap=375-17*steps
+         endif
+      endif
+c Combine owner tax and the rent equivalent before subtracting
+c the income floor. No optional exempt taxes are reported.
+      paid=d51+.25d0*d(160)
+      flooramt=y*rate/1000
+      if(whole) then
+         paid=anint(d51)+anint(.25d0*anint(d(160)))
+         flooramt=anint(flooramt)
+      endif
+      if(paid.le.flooramt) return
+c From 2025 a positive excess qualifies for the entire table amount.
+      it214=cap
+      if(law.lt.2025) it214=min(cap,frac*(paid-flooramt))
+      if(whole) it214=anint(it214)
+      end function it214
       end
 
       double precision function hhsepny(law,agi,ih,hhca)
@@ -340,13 +473,15 @@ c 5-6 through 2024, line 47 in 2025).
       if(nyagi-1d7.gt.nytol) nyitemized=min(subtotal,.25d0*c(23))
       end
 
-      subroutine nytax22(d,c,statax,law)
+      subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
 
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       dimension tab22(3,9,3),tab24(3,9,3)
 
@@ -434,6 +569,11 @@ c worksheet 14 line 6 starts at $1,616,450 (IT-201-I 2022-2025).
 
       dimension stda(4)
       data stda/8000,16050,11200,8000/
+      dimension dedsopa(4,2021:2025)
+      data dedsopa/
+     1 282400,338850,310600,169400,  290850,349000,319950,174500,
+     3 313200,375850,344500,187900,  330200,396250,363250,198100,
+     5 340700,408850,374800,204400/
 
       double precision nyitemized
 
@@ -447,32 +587,9 @@ c Household Credit
      j 20000d0,60d0,  22000d0,60d0,  25000d0,50d0,
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
-      dimension ptaxa(2,19,2)
-      data ptaxa/ 
-     y  1001, 75,  2001, 73,  3001, 71,  4001, 69,  5001, 67, 
-     6  6001, 65,  7001, 63,  8001, 61,  9001, 59, 10001, 57, 
-     1 11001, 55, 12001, 53, 13001, 51, 14001, 49, 15001, 47,
-     6 16001, 45, 17001, 43, 18001, 41,  1d20,  0,
-     e  1001,375,  2001,358,  3001,341,  4001,324,  5001,307, 
-     6  6001,290,  7001,273,  8001,256,  9001,239, 10001,222,
-     1 11001,205, 12001,188, 13001,171, 14001,154, 15001,137,
-     6 16001,120, 17001,103, 18001, 86,  1d20,0/
-
-c 2025 propterty tax credit - Table 1, table A, table B
-      dimension pratea(2,8),pmaxeld(2,8),pmaxyng(2,5)
-      data pratea/3000,.035, 5000,.04, 7000,.045, 9000,.05,
-     & 11000,.055, 14000,.06, 18000,.065, 1d20,1d20/
-      data pmaxeld/3000,375, 5000,330, 7000,300, 9000,260,
-     & 11000,230, 14000,200, 18000,150, 1d20,1d20/
-      data pmaxyng/5000,75, 9000,70, 14000,60, 18000,50,
-     & 1d20,1d20/   
-
-
-      logical oldt,olds,in
-      dimension ptaba(2,8)
-      data ptaba/
-     & 3000,.035d0,  5000,.04d0,  7000,.045,  9000,.05d0,
-     &11000,.055d0, 14000,.06d0, 18000,.065, 1.e20,  0d0/
+      logical oldt,olds,in,usetab
+      double precision nytable,rdol
+      rdol(v)=anint(anint(100d0*v)/100d0)
 
       mst=d(2)
       m=int(filing(mst,1.,2.,3.,4.))
@@ -491,7 +608,8 @@ c Pension Exclusion
       elseif(oldt.or.olds) then
          penex=min(pension,20000d0)+c(79)
       else
-         penex=0d0
+c IT-201 line 27 subtracts taxable Social Security at any age
+         penex=c(79)
       endif
 
 c AGI
@@ -520,7 +638,56 @@ c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
       mtab=m
       if(m.eq.4) mtab=1
-      if(law.le.2022) then 
+      usetab=.false.
+      if(int(extnd(88)).eq.1) then
+c IT-201-I and IT-196-I require whole-dollar amounts on each income,
+c subtraction, deduction and exemption line, and put qualifying
+c surviving spouses (mstat=5, converted to HOH when depx>0) in the
+c joint column.
+         schc=d(17)+d(211)+d(214)+d(212)+d(215)
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+d(20)+
+     &         d(72)+c(8)+c(78)+c(79))
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
+     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(79))+rdol(frest)-rdol(c(17))
+         if(penex.gt.0d0) then
+            rpen=rdol(penex-c(79))+rdol(c(79))
+         else
+            rpen=0d0
+         endif
+         ragi=rc2-rpen
+         ragix=max(0d0,ragi)
+         redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*ragix))
+         rmisc=max(0d0,rdol(d(63))-rdol(.02d0*ragix))
+         rchar=rdol(c(23))
+         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0)
+     &      rchar=rdol(d(58))+rdol(d(59)+d(60))
+         sttax=min(10000.d0/sep,d(51)+d(50)+d(54))
+         dedsop=dedsopa(m,law)
+         xrest=(c(30)-c(20)-sttax)-d(56)-c(23)-d(53)
+         rdedphs=0d0
+         if(rc2.gt.dedsop)
+     &      rdedphs=rdol(min(.8d0*rdol(c(24)),.03d0*(rc2-dedsop)))
+         rxit=max(0d0,redic+rdol(d(51))+rdol(d(54))+rdol(d(56))+rchar+
+     &        rdol(d(53))+rmisc+rdol(xrest)-rdedphs)
+         radj=0d0
+         if(ragi.gt.100000d0.and.ragi.le.475000d0) then
+            rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)
+            if(int(x(4)).eq.5) rphas=200000d0
+            rproc=anint(1d4*max(0d0,min(50000d0,ragi-rphas))/50000d0)
+     &            /1d4
+            radj=rdol(rproc*rdol(.25d0*rxit))
+         endif
+         rxit=max(0d0,rxit-radj)
+         rded=max(stded,rxit)
+         rtaxi=max(0d0,ragi-rded-anint(exemp))
+         usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
+      endif
+      if(usetab) then
+         mtbl=mtab
+         if(int(x(4)).eq.5) mtbl=2
+         taxbc=nytable(law,mtbl,rtaxi)
+      elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
      &        taxbc)
       else
@@ -561,47 +728,7 @@ c Status 66 retains its existing treatment.
       gcred=min(hcred,taxbc)      
 
 c Real Property Tax Credit IT-214
-      fagi=c(2)
-      pcred=0
-      if(law.le.2024) then 
-         if(fagi.le.18000.d0) then
-            loc=1+min(1,int(d(9)))
-            hy=max(0d0,c(2)+d(91)-c(79)+d(41))
-            pmax=tablki(ptaxa(1,1,loc),19,fagi,d)
-            if(law.ge.2022.and.d(160).lt.12*450) then 
-               ptaxrnt=.25*d(160)
-            else
-               ptaxrnt=0
-            endif
-            ptax=d(51)+ptaxrnt
-            x29=max(0d0,hy*tablki(ptaba,8,fagi,d)) 
-            pcred = .5*max(0.0d0,ptax-x29)
-            pcred=min(pcred,pmax)
-         else
-            pcred=0
-         endif
-      elseif(law.ge.2025) then 
-c 2025 IT-214 line 8: "If line 8 is more than $18,000, stop"
-         if(fagi.le.18000) then 
-            prate=tablki(pratea,8,fagi,d)
-            po=prate*max(0d0,fagi)
-c Line 13: "If line 13 [average monthly adjusted rent] is more
-c than $450, stop; you do not qualify for this credit."
-            if(d(160).le.12*450) then 
-               ptax=d(51)+.25*d(160)
-            else
-               ptax=d(51)
-            endif
-            if(d(9).gt.0) then 
-               pmax=tablki(pmaxeld,8,fagi,d)
-            else
-               pmax=tablki(pmaxyng,5,fagi,d)
-            endif
-c Line 19: "If line 19 is equal to or more than line 18, stop";
-c otherwise line 20 is the whole amount from table A or B
-            if(ptax.gt.po) pcred=pmax
-         endif
-      endif
+      pcred=propcr
 
 c College Tuition Credit
       ctuit = d(143)+d(144)
@@ -817,6 +944,56 @@ c the rate of the bracket that holds taxable income
       x9=bai5*x8
       statax=progtax3+rba4+x9
       if(int(extnd(30)).eq.133) write(8,nml)
+      return
+      end
+
+      double precision function nytable(law,mtab,taxinc)
+      implicit double precision(a-h,o-z)
+c NY IT-201-I (2022-2025) line 39 New York State Tax Table for
+c taxable income under $65,000 when NY AGI <= $107,650.
+c Printed entries equal the IT-201-I rate schedule at each band
+c midpoint rounded half-up to whole dollars (using the exact
+c cumulative $976.25 MFJ base at $23,600; verified 15,624/15,624).
+      dimension top(4,3),base(4,3),rate(4)
+      data top/
+     &  8500d0, 11700d0, 13900d0,  80650d0,
+     & 17150d0, 23600d0, 27900d0, 161550d0,
+     & 12800d0, 17650d0, 20900d0, 107650d0/
+      data base/
+     &   0d0, 340d0, 484d0,    600d0,
+     &   0d0, 686d0, 976.25d0, 1202d0,
+     &   0d0, 512d0, 730d0,    901d0/
+      data rate/4.00d0, 4.50d0, 5.25d0, 5.50d0/
+      if(taxinc.le.0d0) then
+         nytable=0d0
+         return
+      endif
+      y=taxinc+1.d-10
+      if(y.lt.13d0) then
+         nytable=0d0
+         return
+      elseif(y.lt.25d0) then
+         nytable=1d0
+         return
+      elseif(y.lt.50d0) then
+         nytable=2d0
+         return
+      endif
+      xmid=50d0*floor(y/50d0)+25d0
+      r4=rate(4)
+      if(law.le.2022) r4=5.85d0
+      xlo=0d0
+      do i=1,4
+         if(xmid.lt.top(i,mtab)) then
+            rt=rate(i)
+            if(i.eq.4) rt=r4
+            raw=base(i,mtab)+(xmid-xlo)*rt/100d0
+            nytable=dble(int(raw+0.5d0+1.d-12))
+            return
+         endif
+         xlo=top(i,mtab)
+      enddo
+      nytable=0d0
       return
       end
 

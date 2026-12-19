@@ -1,10 +1,10 @@
-      subroutine catax77(d,c,statax,law,eicok)
+      subroutine catax77(d,c,statax,law,eicok,divadj)
 
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
-c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
+c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2025)
       dimension d(255),c(255),aif(1977:last)                            
       dimension tab77s(2,11),tab77h(2,11),tab87s(2,6),tab87h(2,6)               
       dimension tab82s(2,12),tab82h(2,12),tab3s(2,12),tab3h(2,12)               
@@ -13,19 +13,20 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension xmpdep(1998:last),aiftab(1977:2012),aifrent(1998:last)          
       double precision lowtab(2,6),ltab2(2,6)                                  
       dimension  amtaxh(2,12), amtaxs(2,12), aiflow(1977:1994),                 
-     & aifren(1991:1992),aif1(1994:1998),amtrt(1987:last),                      
-     & aif2(1991:1998),ak(1994:1998),aifded(1991:last),aif12(2012:last)         
+     & aifren(1991:1992),
+     & aif2(1991:1998),aif12(2012:last)
       dimension tab91h(2,8), tab91s(2,8), tab4h(2,8), tab4s(2,8)                
       dimension tab96h(2,6), tab96s(2,6), tab5h(2,6), tab5s(2,6),               
      &tab9h(2,6), tab9s(2,6),tab11h(2,6), tab11s(2,6),                          
      &tab12(2,9),ts12(8),th12(8)                                                
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
-     &lowcr,noncr,line5da,line5ea
+     &lowcr,noncr
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok
+      logical in,overlim,eicok,caeicfiler,qss
       integer sep,hoh                                                           
+      common/xcom/x(55)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -36,12 +37,11 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
       data tsx12/  9.325d3, 22.107d3, 34.892d3, 48.435d3, 61.214d3,
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
      &           425.251d3,510.303d3,850.503d3/
-      data amtrt/9*.085d0,12*.07d0,3*.0725d0,14*.07d0,las*.07d0/                          
       data ym/                                                                  
      7  5320.d0, 9434.d0,13723.d0,13805.d0,                                      
      8  5601.d0, 9875.d0,14375.d0,14375.d0,                                      
@@ -114,15 +114,6 @@ c Form 540 Instructions for Renters Credit divide by 25000.
      &1.478200d0,     1.510720d0,  1.53036d0,  1.562480d0,  1.60312d0,          
      8 1.665640d0,     1.717280d0,  1.74132d0,  1.817920d0, 1.96800d0,     
      3 2.029800d0,     2.096400d0,  2.09640d0/                                 
-c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
-      data aifded/  1.0d0    ,  1.0360d0 ,  1.06190d0,  1.07464d0,              
-     5 1.09936d0,    1.11695d0,  1.14152d0,  1.16777d0,  1.19813d0,              
-     & 1.24246d0,    1.30831d0,  1.32793d0,  1.35714d0,  1.39921d0,              
-     5 1.43839d0,    1.50743d0,  1.55416d0,  1.63187d0,  1.60739d0,              
-     & 1.62185d0,    1.66565d0,  1.69730d0,  1.72615d0,  1.76413d0,              
-     5 1.78706d0,    1.82459d0,  1.87203d0,  1.94504d0,  2.00534d0,              
-     & 2.03341d0,    2.12288d0,  2.299d0,    2.29910d0,  2.44857d0,
-     5 2.52202d0/                                                 
 c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c need to multiply tax brackets by infl. adj. factor                            
       data tab77s/2000.0d0,  1.0d0,  3500.0d0,  2.0d0,5000.0d0,3.0d0,           
@@ -238,8 +229,6 @@ c From tax brackets
      &1.39120d0,1.460470d0,1.4390d0,1.45150d0,1.4910d0,1.520d0/                 
       data aiflow/8*0.0d0, 1.0d0, 1.0350d0, 1.0720d0, 1.120d0,                  
      & 6*1.180d0/                                                               
-      data aif1/3*1.0d0, 1.1250d0,1.43150d0/                                    
-      data ak/2*.0850d0,3*.070d0/                                               
       data aif2/0.90d0,5*1.0d0, 1.14520d0,1.16780d0/                            
       data amtaxh/8000.0d0, 0.0d0, 10000.0d0,                                   
      & 0.50d0, 11500.0d0, 1.00d0, 13000.0d0, 1.50d0,                            
@@ -257,11 +246,14 @@ c
       rt=0.                                                                     
       stded=0.
       reduce=0.
-      subtra=0.
-      addit=0.
       amt=0.
       alminy=0.
       mst = int(d(2))                                                        
+c Original status 5 uses Schedule Y in verified Form 540 years.
+c Keep the federal status and filer count unchanged.
+      qss=x(4).eq.5d0.and.(law.ge.1998.or.law.eq.1992.or.
+     &                     law.eq.1994)
+      if(qss) mst=5
       dep = d(8)                                                             
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       txp = d(7)                                                             
@@ -273,14 +265,16 @@ c
         stded=1000.*txp                                                         
       else                                                                      
         stded=1000.*aif(law)*txp
-        if(law.ge.1988.and.d(105).gt.0.)                                     
-     &    stded = min(stded, max(c(37),500.                                
+        if(d(105).gt.0d0.and.law.ge.2015) then
+          stded = cadepstd(d,c,law,1000d0*aif(law))
+        else if(law.ge.1988.and.d(105).gt.0d0) then
+          stded = min(stded, max(c(37),500.
      & +xif(law.ge.1991,50.0d0)+xif(law.ge.1992,50.0d0)                         
      & +xif(law.ge.1995,50.0d0)+xif(law.ge.1998,50.0d0)                         
      & +xif(law.ge.2001,50.0d0)+xif(law.ge.2004,50.0d0)                         
      & +xif(law.ge.2006,50.0d0)+xif(law.ge.2008,50.0d0)                         
-     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)                         
-     & +xif(law.ge.2015,50.0d0)+xif(law.ge.2019,50.0d0)))                       
+     & +xif(law.ge.2009,50.0d0)+xif(law.ge.2013,50.0d0)))
+        endif
       endif         
       if(law.le.1986) then                                                      
 c AGI                                                                           
@@ -340,51 +334,17 @@ c Taxable Income
         taxinc = max(agi - deduc,0.0d0)
       else                                                                      
         reduce = 0.d0                                                           
-        agi = c(2)                                                         
-        addit = 0.d0                                                            
-c Social Security Benefits are not taxable in California                        
-        subtra = d(22)+c(78)+c(79)                                 
-        if(law.eq.2011.or.law.eq.2012) then                                     
-c Effective Jan 1,2011, federal law increased the amount of adj.                
-c CA does not confirm.                                                          
-c 2011-2012 -- 5.65% instead of 7.65%                                           
-          if(c(175).le.14204) then                                         
-            subtra = subtra - (.5751-.5)*c(175)                            
-          else                                                                  
-            subtra = subtra - 1067                                              
-          endif                                                                 
-        endif                                                                   
-        agi = agi+addit-subtra                                                  
-c        xitded=max(0.d0,c(30)-d(50)+d(27)+c(198))                          
-        if(law.lt.2003) xitded=max(0d0,c(30)-d(50)+d(27))
-        if(mst.eq.1.or.sep.eq.2) then                                           
-          phaded=100000.                                                        
-          if(law.ge.1992) phaded=100000.*aifded(law)                            
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          phaded=100000.*1.5                                                    
-          if(law.ge.1992) phaded=100000.*aifded(law)*1.5                        
-        else if(mst.eq.2.or.mst.eq.5) then                                      
-          phaded=100000.*2.                                                     
-          if(law.ge.1992) phaded=100000.*aifded(law)*2.                         
-        endif
-        if(mrh.eq.1.and.law.eq.2021) then
-           if(mst.eq.1.or.mst.eq.2) phaded=212288.d0
-           if(mst.eq.4.or.mst.eq.7) phaded=318437.d0
-           if(mst.eq.2.or.mst.eq.5) phaded=424581.d0
-           xitded = d(51) + d(56)
-        endif                                   
+        call caincome(law,d,c,divadj,fagi,agi,fscale,scale,
+     &                exclude,services)
+        phaded=caphase(law,mst)
         if(law.ge.2003) then
-           call ca3526(d,c,law,phaded,xitded,reduce)
-        else if(law.ge.1991.and.c(2).gt.phaded) then
-          reduce = min(.8*xitded,.06d0*(c(2)-phaded))
-          xitded = xitded-reduce
-        endif
-c Schedule CA (540), Part II, line 5e, column C. Keep cents
-c as the state tax feeds back into the next deduction pass.
-        if(c(201).gt.0d0) then
-           line5da=d(50)+d(51)+d(54)
-           line5ea=min(10000d0,line5da)
-           xitded=xitded+max(0d0,line5da-line5ea)
+          call ca3526(d,c,law,fagi,phaded,xitded,reduce)
+        else
+          xitded=caitem(d,c)
+          if(law.ge.1991.and.fagi.gt.phaded) then
+            reduce = min(.8d0*xitded,.06d0*(fagi-phaded))
+            xitded = xitded-reduce
+          endif
         endif
         if(ided.eq.-2.and.law.eq.1999) xitded=0                                 
         deduc=max(stded,xitded)                                                 
@@ -451,7 +411,10 @@ c             use indexed tax bracket values in other years
            endif
 55      continue                                                                
       endif                                                                     
-      if(law.le.1981) then                                                      
+      if(qss) then
+        tol=cabracktol(d,c,scale,stded,xitded,reduce)
+        call cascheduley(law,taxinc,statax,rt,d,tol)
+      else if(law.le.1981) then
         if(hoh.ne.1)                                                            
      &  call look(tab1s,taxinc,11,n,statax,1.0d0,0.0d0,rt,d)                 
         if(hoh.eq.1)                                                            
@@ -496,10 +459,8 @@ c             use indexed tax bracket values in other years
       taxbc = statax
       credit=0d0
 c Tax Credits            
-c since 1994 there are two limitations on exemption credits :                   
-c a federal AGI limitation and  a California limitation computed                
-c on Schedule P(540)in 1994 or California tentative min tax later.              
       nexmp=d(7)+d(9)+d(10)
+      if(qss) nexmp=2+d(9)+d(10)
       ndep=d(8) 
       if(law.le.1986) then                                                      
          if(mst.eq.4.or.mst.eq.7.or.mst.eq.5)dep=max(0.0d0,dep-1.)               
@@ -514,16 +475,26 @@ c on Schedule P(540)in 1994 or California tentative min tax later.
       endif
       if(law.ge.1991) then                                                      
 c limiting the exemption credit by federal AGI                                  
-         if(c(2).gt.phaded) then                                            
+         if(.not.qss) phaded=caexstart(law,mst)
+         if(fagi.gt.phaded) then
             if(law.lt.1998) then                                                   
-               excess=c(2)-phaded                                                       
-               if(excess.gt.25000.*aif2(law)/sep) then                  
-                  excrd = 0.                                                        
+               excess=fagi-phaded
+               if(qss) then
+                  cnt=caexsteps(fagi,phaded,fscale)
+                  cut=6d0*cnt
+                  excrd=max(0d0,excrd-(nexmp+dep)*cut)
+                  if(cnt-10d0.gt.catol(fscale)/2500d0) excrd=0d0
+               else if(excess.gt.25000.*aif2(law)/sep) then
+                  excrd = 0.
                else          
                   excrd=max(0d0,excrd-nexmp*6d0*excess/2500d0/sep)                       
                endif
             else                                                                   
-               cnt = ceil((c(2)-phaded)/(2500.d0/sep))
+               if(qss) then
+                  cnt=caexsteps(fagi,phaded,fscale)
+               else
+                  cnt=ceil((fagi-phaded)/(2500.d0/sep))
+               endif
                xe = cnt * 6.d0
                ntxp = 1
                if(mst.eq.2.or.mst.eq.5) ntxp = 2
@@ -537,31 +508,6 @@ c limiting the exemption credit by federal AGI
                xm = max(0.d0, xl-xk)
                excrd = xi + xm
             endif                                                                  
-         else                                                                    
-            if(law.ge.1994.and.law.le.1998) then                                   
-               if(mst.eq.4.or.mst.eq.7.or.mst.eq.1) then                          
-                  exc=30000.*aif1(law)                                       
-               else                                                               
-                  exc=20000.*aif1(law)*sep                                   
-               endif                                                              
-               if(mst.eq.4.or.mst.eq.7) then                                      
-                  excess=150000.*aif2(law)                                     
-               else                                                               
-                  excess=100000.*aif2(law)*sep                                 
-               endif                                                              
-               if(agi.gt.phaded) then                                             
-                  if(agi.lt.excess) then
-                     akl=ak(law)                                           
-                     if(stded.gt.xitded.and.ided.ne.-1) then                        
-                     excrd=min(statax-akl*min(0.0d0,agi-exc),excrd)           
-                     else
-                        taxincm=d(49)+d(54)+d(56)+d(66)+taxinc-exc
-                        epo=min(.025d0*c(2),taxincm)
-                       excrd=min(statax-akl*min(epo,excrd),excrd)
-                     endif
-                  endif                                                          
-               endif             
-            endif                
          endif                     
       endif
       if(d(105).gt.0.d0) excrd = 0.d0
@@ -583,8 +529,6 @@ c since 1992
 450      continue                                                               
         lowcr=statax*tablki(ltab2,6,agi,d)                                   
       endif                                                                     
-      gcred=excrd+lowcr
-      if(d(105).gt.0.d0) lowcr = 0.d0    
 c     child care credit                                                         
 c the credit for child and dependent care expenses has expired                  
 c and may no longer be claimed for 1993 - 1999                                  
@@ -655,111 +599,68 @@ c     credit for elderly
 c     energy credit; not related to federal credit, but d38 was best            
 c       estimate                                                                
       encred=d(38)
-      noncr=excrd+lowcr+eld+polcr+encred
-      noncr=min(noncr,statax)
-c     none of these credits are refundable
-      statax=statax-noncr
-      iratax = d(42)/4          
-c alternative minimum tax(87+),minimum tax on preference income(1979-86)        
-      amt=0.                                                                    
-      alminy=0.
-      totprf=0.
-c      reduce=0.
-      subtra=0.
-      addit=0.
-      if(law.ge.1979.and.law.le.1986) then                                      
-       prefs=max(0.0d0,d(81)+min(d(17),0.0d0)+d(80)+d(116))         
-       pref2=prefs/ajnt                                                         
-       if(hoh.eq.1)call look(amtaxh,prefs,12,n,amt,1.0d0,0.0d0,art,             
-     & d)                                                                    
-       if(hoh.eq.0)call look(amtaxs,pref2,12,n,amt,1.0d0,0.0d0,art,             
-     & d)                                                                    
-       amt=amt*ajnt                                                             
-       amt=max(0.0d0,amt-statax)                                                
-      endif                  
-      if(law.ge.1987) then                                                      
-c  alminy = c(69) - d(50) + d(22)(commented out 05.31.2019           
-c  after testing testact18_10.for)                                              
+c Schedule P Part II compares tentative minimum tax to regular
+c tax before credits. Keep TMT for the separate credit limits.
+      tmt=0d0
+      amt=0d0
+      if(law.ge.1987) then
         if(xitded.gt.stded) then                                                
            agix = max(0.d0,agi)                                                 
-           addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)        
+c Schedule P lines 3 and 18. Add back taxes and reverse the
+c R&TC 17077 limitation only if regular tax used itemized
+c deductions (R&TC 17062, former IRC 56(b)(1)(F)).
+           addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)-reduce
         else                
 c change to conform to mrh                                                    
 c           addprf = stded-unused                                                       
            addprf = stded                                                       
         endif            
         totprf = addprf + d(81) - d(116)                                  
-        alminy = totprf + taxinc + (max(0.0d0,-d(17)) +                       
-     &  max(0.0d0,-d(21)) + max(0.0d0,-c(8)) + reduce)                    
-c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
-        if(law.le.1997) excl = c(49)                                       
-        if(law.eq.1998) excl = filing(mst,42945.,57260.,42945.,28630.)          
-        if(law.eq.1999) excl = filing(mst,44062.,58749.,44062.,29374.)          
-        if(law.eq.2000) excl = filing(mst,45692.,60923.,45692.,30461.)          
-        if(law.eq.2001) excl = filing(mst,48114.,64152.,45692.,30461.)          
-        if(law.eq.2002) excl = filing(mst,48836.,65114.,48836.,32556.)          
-        if(law.eq.2003) excl = filing(mst,49910.,66547.,49910.,33272.)          
-        if(law.eq.2004) excl = filing(mst,51457.,68610.,51457.,34303.)          
-        if(law.eq.2005) excl = filing(mst,52898.,70531.,52898.,35263.)          
-        if(law.eq.2006) excl = filing(mst,55437.,73916.,55437.,36956.)          
-        if(law.eq.2007) excl = filing(mst,57156.,76207.,57156.,38102.)          
-        if(law.eq.2008) excl = filing(mst,60014.,80017.,60014.,40007.)          
-        if(law.eq.2009) excl = filing(mst,59114.,78817.,59114.,39407.)          
-        if(law.eq.2010) excl = filing(mst,59646.,79526.,59646.,39672.)          
-        if(law.eq.2011) excl = filing(mst,61256.,81673.,61256.,40836.)          
-        if(law.eq.2012) excl = filing(mst,62420.,83225.,62420.,41612.)          
-        if(law.eq.2013) excl = filing(mst,63481.,84640.,63481.,42319.)          
-        if(law.eq.2014) excl = filing(mst,64878.,86502.,64878.,43250.)          
-        if(law.eq.2015) excl = filing(mst,65721.,87627.,65721.,43812.)          
-        if(law.eq.2016) excl = filing(mst,67101.,89467.,67101.,44732.)          
-        if(law.eq.2017) excl = filing(mst,68846.,91793.,68846.,45895.)          
-        if(law.eq.2018) excl = filing(mst,71531.,95373.,71531.,44685.)          
-        if(law.eq.2019) excl = filing(mst,73748.,98330.,73748.,49163.)          
-        if(law.eq.2020) excl = filing(mst,74777.,99702.,74777.,49851.)          
-        if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         
-        if(law.eq.2022) excl = filing(mst,84550.,112734.,84550.,56364.)                                                                              
-        if(law.eq.2023) excl = filing(mst,87171.,116229.,87171.,58111.)
-        if(law.ge.2024) excl = filing(mst,90048.,120065.,90048.,60029.)
-
-c Phase-out                                                                     
-        phase = filing(mst,112500.,150000.,112500.,75000.)                      
-        if(law.eq.1998)phase=filing(mst,161044.,214725.,161044.,107362.)        
-        if(law.eq.1999)phase=filing(mst,165231.,220308.,165231.,110153.)        
-        if(law.eq.2000)phase=filing(mst,171345.,228459.,171345.,114229.)        
-        if(law.eq.2001)phase=filing(mst,180426.,240567.,180426.,120283.)        
-        if(law.eq.2002)phase=filing(mst,183132.,244176.,183132.,122087.)        
-        if(law.eq.2003)phase=filing(mst,187161.,249548.,187161.,124773.)        
-        if(law.eq.2004)phase=filing(mst,192963.,257284.,192963.,128641.)        
-        if(law.eq.2005)phase=filing(mst,198366.,264488.,198366.,132243.)        
-        if(law.eq.2006)phase=filing(mst,207888.,277183.,207888.,138591.)        
-        if(law.eq.2007)phase=filing(mst,214333.,285776.,214333.,142887.)        
-        if(law.eq.2008)phase=filing(mst,225050.,300065.,225050.,150031.)        
-        if(law.eq.2009)phase=filing(mst,221674.,295564.,221674.,147781.)        
-        if(law.eq.2010)phase=filing(mst,223669.,298224.,223669.,149111.)        
-        if(law.eq.2011)phase=filing(mst,229708.,306276.,229708.,153137.)        
-        if(law.eq.2012)phase=filing(mst,234072.,312095.,234072.,156047.)        
-        if(law.eq.2013)phase=filing(mst,238051.,317401.,238051.,158700.)        
-        if(law.eq.2014)phase=filing(mst,243288.,324384.,243288.,162191.)        
-        if(law.eq.2015)phase=filing(mst,246451.,328601.,246451.,164299.)        
-        if(law.eq.2016)phase=filing(mst,251626.,335502.,251626.,167749.)        
-        if(law.eq.2017)phase=filing(mst,258168.,344225.,258168.,172110.)        
-        if(law.eq.2018)phase=filing(mst,268237.,357650.,268237.,178822.)        
-        if(law.eq.2019)phase=filing(mst,276552.,368737.,276552.,184365.)        
-        if(law.eq.2020)phase=filing(mst,280419.,373892.,280419.,186946.)        
-        if(law.eq.2021)phase=filing(mst,292763.,390351.,292763.,195172.)
-        if(law.eq.2022)phase=filing(mst,317062.,422750.,317062.,211371.)
-c str17sep2024 gives different values for 2023        
-        if(law.eq.2023)phase=filing(mst,326891.,435855.,326891.,217924.)        
-        if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
-                                                                                
-c Exclusion Phase-out                                                           
-        phaout = .25*max(0.0d0,alminy-phase)                                    
-        exclnt = max(0.0d0,excl-phaout)                                         
-        alminc = max(0.0d0,alminy-exclnt)                                       
-        amt = alminc*amtrt(law)                                                 
-        amt=max(0.0d0,amt-taxbc)                                               
-      endif          
-      statax=statax+iratax+amt
+c Schedule P line 15 keeps AGI less deductions even if negative.
+c Signed nonprop is already in AGI.
+c A deductible loss alone is no preference. TAXSIM has no
+c separate IRC 469(m) transitional passive loss deduction.
+        alminy=agi+(totprf-deduc)
+        if(law.ge.1996) alminy=alminy-exclude
+c Restore surviving spouse status lost in the HOH conversion.
+        tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
+     &            cachildex(law,d,services))
+        amt=max(0d0,tmt-taxbc)
+      endif
+c R&TC 17039(c), 17054. 1989 ch. 1352 removed the exception
+c for exemptions. 1999 ch. 930 restored it. Limit after AGI
+c phaseout (1998 Form 540 line 21, Worksheet III, P and T).
+      if(in(law,1989,1998).and.tmt.gt.0d0)
+     &   excrd=min(excrd,max(0d0,taxbc-tmt))
+      gcred=excrd+lowcr
+      if(d(105).gt.0.d0) lowcr = 0.d0
+      noncr=excrd+lowcr+eld+polcr+encred
+      noncr=min(noncr,statax)
+c     none of these credits are refundable
+      statax=statax-noncr
+      iratax = d(42)/4
+c Minimum tax on preference income (1979-86).
+      if(law.ge.1979.and.law.le.1986) then
+       prefs=max(0.0d0,d(81)+min(d(17),0.0d0)+d(80)+d(116))
+       pref2=prefs/ajnt
+       if(hoh.eq.1)call look(amtaxh,prefs,12,n,amt,1.0d0,0.0d0,art,
+     & d)
+       if(hoh.eq.0)call look(amtaxs,pref2,12,n,amt,1.0d0,0.0d0,art,
+     & d)
+       amt=amt*ajnt
+       amt=max(0.0d0,amt-statax)
+      endif
+c 1992 Form 540 Step 6 line 26 and Schedule P Part III A1
+c (2011+). Care follows exemptions and precedes rent. R&TC
+c 17039 limits care even without payable AMT. Refundable 2000-10.
+      if(in(law,1987,1992).or.law.ge.2011)
+     &   chcr=min(chcr,max(0d0,statax-tmt))
+c Avoid cancellation at half cents when TMT exceeds tax.
+      if(amt.gt.0d0.and.law.ge.1987) then
+         statax=tmt-noncr+iratax
+      else
+         statax=statax+iratax+amt
+      endif
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              
 c 1998 -- a credit is back                                                      
@@ -789,7 +690,7 @@ c 1998 -- a credit is back
       else if(law.ge.1998) then                                                 
           jrent = 2                                                             
           if(int(d(2)).eq.1.or.sep.eq.2) jrent = 1                                
-          if(agi.le.25000.d0*jrent*aifrent(law))                                
+          if(agi-25000.d0*jrent*aifrent(law).le.catol(scale))
      &          rcred = jrent*60.*renter(d,c)                              
       endif       
       statax = max(0.0d0,statax-rcred)
@@ -799,7 +700,17 @@ c 2011+ the child and dependent care expense credit is nonrefundable.
       else if (law.ge.2011) then                                                
          statax = max(0.d0,statax - chcr)                                       
       endif
-      credit = noncr + rcred + chcr
+c Form 540 lines 31-33 and 47-48. Limit reported nonrefundable
+c credits to tax before credits. Care was refundable in 2000-10.
+c Through 1992 rent was refundable (former R&TC 17053.5,
+c 1992 Form 540 line 40). Keep it outside the reporting cap.
+      if(law.le.1992) then
+         credit=min(taxbc,noncr+chcr)+rcred
+      else if(in(law,2000,2010)) then
+         credit=min(taxbc,noncr+rcred)+chcr
+      else
+         credit=min(taxbc,noncr+rcred+chcr)
+      endif
 c 2015+ refundable California Earned Income Tax Credit(EITC)
       eicok=.false.
       earncr = 0.d0
@@ -811,13 +722,12 @@ c California does not allow the credit for self-employment income 2015-2016
           if(law.le.2016) then
             earned = d(11)
           else
-            earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+            earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &               -.5d0*c(175)
           endif
           earned=max(0d0,earned)
-          ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-          if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-          ieic=min(ieic,3)
+          ieic=min(3,int(d(225)))
           disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -852,13 +762,7 @@ c added to dividends when testing the limit for both credits.
      &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
-          eicok=.not.overlim.and.sep.ne.2.and.d(105).le.0d0
-          if(law.eq.2020) then
-             if(d(3).eq.2d0) eicok=.false.
-             age=max(d(205),d(206))
-             if(ieic.eq.0.and.age.gt.0d0.and.age.lt.18d0)
-     &          eicok=.false.
-          endif
+          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,law)
           if(.not.eicok) earncr=0d0
       endif
       if(law.ge.2022) then 
@@ -868,8 +772,8 @@ c The 2020 table still pays $1 where the formula reaches zero.
          if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(law.ge.2019.and.((earncr.gt.0).or.(law.ge.2022))) then                     
-         if(d(210).gt.0.d0) then                     
+      if(law.ge.2019.and.earncr.gt.0d0) then
+         if(ieic.gt.0.and.d(210).gt.0d0) then
             excess=max(0d0,earned-yctca(2,law)) 
             young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
             if(overlim) young=0d0
@@ -879,11 +783,35 @@ c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.
 c Mental Health Services Tax 
       amhs=0d0
       if(law.ge.2005) amhs=max(0d0,taxinc-1d6)*.01
-      credit=min(statax,credit)
       statax = statax - earncr - young+amhs 
       credit = credit + earncr + young
       return                                                                    
       end                                                                       
+
+      logical function caeicfiler(d,law)
+c FTB 3514 Steps 3 and 4. A child under 19 must be younger
+c than either joint filer. Without a qualifying child the
+c filer age range is 25-64 through 2017 and 18+ thereafter.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+c Step 3 excludes a filer who is another person's qualifying
+c child. Step 4 excludes all dependent filers. The separate
+c return exception requires evidence of living apart.
+      caeicfiler=.false.
+      if(d(3).eq.2d0) return
+      if(d(225).gt.0d0) then
+         caeicfiler=d(105).eq.0d0.or.d(205).ge.19d0
+      elseif(d(105).gt.0d0) then
+         return
+      elseif(law.le.2017) then
+         call eicage(law,d,eicf)
+         caeicfiler=eicf.gt.0d0
+      else
+         age=d(205)
+         if(d(2).eq.2d0) age=max(age,d(206))
+         caeicfiler=age.eq.0d0.or.age.ge.18d0
+      endif
+      end
 
       subroutine caeic(d,c,law,earncr)
       implicit double precision(a-h,o-z)
@@ -892,18 +820,16 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       data dylim /3400.d0,3471.d0,3561.d0,3699.d0,3828.d0,3882.d0,
      1 4053.d0,4389.d0/
 
-      ieic=int(max(0.0d0, min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))            
+      logical caeicfiler
       earncr=0.d0
       if(law.le.2016) then
          earned = d(11)
       else
-         earned = c(37)
+         earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
+     &            -.5d0*c(175)
       endif
       earned=max(0d0,earned)
-c no CA eitc for separate returns
-      if(int(d(3)).eq.2) return
-c no CA eitc for dependent returns
-      if(d(105).gt.0.d0) return
+      if(.not.caeicfiler(d,law)) return
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -914,13 +840,9 @@ c no CA eitc for dependent returns
       if(d(17).lt.0.d0) posagi=posagi-d(17)
       call caeic2(d,earned,law,earncr2)
       earncr=earncr2
-      if(posagi.lt.earned) goto 99
+      if(posagi.lt.earned) return
       call caeic2(d,posagi,law,earncr1)
       earncr=min(earncr1,earncr2)
-c age restriction on EITC
-99    continue
-      call eicage(law,d,eicf)
-      earncr=earncr*eicf
       return
       end
 
@@ -984,9 +906,7 @@ c wage_global_max  - earnings at max_credit
 c wage_alt_pc      - income at inflection point
 c alt_po_pc        - 2nd phaseout ratio
 
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))
@@ -1010,12 +930,38 @@ c alt_po_pc        - 2nd phaseout ratio
       end
 
        
+c Form 540, line 18, California Standard Deduction Worksheet
+c for Dependents. The cap is the single amount even when the
+c filer cannot claim a personal exemption (lines 6 and 7).
+      double precision function cadepstd(d,c,law,single)
+      implicit double precision (a-h,o-z)
+      parameter(last=2025)
+      dimension d(255),c(255),flooramt(2015:2025),extra(2015:2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data flooramt/4*1050d0,3*1100d0,1150d0,1250d0,1300d0,1350d0/
+      data extra/7*350d0,2*400d0,2*450d0/
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+c Federal dependent worksheet: wages plus net business earnings
+c less deductible SE tax. Exclude nonprop before the zero floor
+c in c(37) so it cannot offset wages or count as earnings.
+c Deflate d(211:215), which statax does not scale in projected years.
+      earned = d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &         -.5d0*c(175)
+      cadepstd = min(single,max(flooramt(law),earned+extra(law)))
+      return
+      end
+
       subroutine catax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical eicok
       if(law.le.2020) then
-         call catax77(d,c,statax,law,eicok)
+         call catax77(d,c,statax,law,eicok,.001d0)
       else
          call catax21(d,c,statax,law)
       endif
@@ -1024,7 +970,7 @@ c alt_po_pc        - 2nd phaseout ratio
 
 c Schedule CA (540), Part II. From 2003 the federal default
 c excludes qualified dividends. FTB 3526 still counts them.
-      subroutine ca3526(d,c,law,phaded,xitded,reduce)
+      subroutine ca3526(d,c,law,fagi,phaded,xitded,reduce)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1037,25 +983,437 @@ c Item 63 and item 57 cannot both be stepped from CSV.
       i49=int(extnd(49))
       if(i49.eq.57) caint=0d0
 c FTB 3526 lines 9-10 replace federal investment interest.
-      total=max(0d0,c(30)-d(50)+d(27)-c(236)+caint)
+      total=max(0d0,caitem(d,c)-c(236)+caint)
 c Itemized Deductions Worksheet line 2 uses California amounts
 c through 2016, then refers to the federal Schedule A amount.
       exempt=caint
       if(law.ge.2017) exempt=c(236)
-c 2025 Schedule CA line 29, Worksheet line 6. These are
-c separately indexed amounts for the itemized deduction.
-      threshold=phaded
-      if(law.eq.2025)
-     &   threshold=filing(int(d(2)),252203.,504411.,378310.,252203.)
       reduce=min(.8d0*max(0d0,total-exempt),
-     &           .06d0*max(0d0,c(2)-drop-threshold))
+     &           .06d0*max(0d0,fagi-phaded))
       xitded=max(0d0,total-reduce)
+      end
+
+c Schedule CA itemized deductions and QSS exemption credits.
+c Single/MFS, HOH, joint/QSS.
+c See doc/ca-schedule-p.md for the annual sources.
+      double precision function caphase(law,mst)
+      implicit double precision(a-h,o-z)
+      integer limits(3,1998:2025)
+      data limits /
+     & 116777,175166,233556, 119813,179720,239628, ! 1998-99
+     & 124246,186370,248494, 130831,196248,261664, ! 2000-01
+     & 132793,199192,265589, 135714,203574,271432, ! 2002-03
+     & 139921,209885,279846, 143839,215762,287682, ! 2004-05
+     & 150743,226119,301491, 155416,233129,310837, ! 2006-07
+     & 163187,244785,326379, 160739,241113,321483, ! 2008-09
+     & 162186,243283,324376, 166565,249852,333134, ! 2010-11
+     & 169730,254599,339464, 172615,258927,345235, ! 2012-13
+     & 176413,264623,352830, 178706,268063,357417, ! 2014-15
+     & 182459,273692,364923, 187203,280808,374411, ! 2016-17
+     & 194504,291760,389013, 200534,300805,401072, ! 2018-19
+     & 203341,305016,406687, 212288,318437,424581, ! 2020-21
+     & 229908,344867,459821, 237035,355558,474075, ! 2022-23
+     & 244857,367291,489719, 252203,378310,504411/ ! 2024-25
+      if(law.ge.1998) then
+         i=int(filing(mst,1.,3.,2.,1.))
+         caphase=limits(i,law)
+      else if(law.eq.1994) then
+         caphase=filing(mst,107464.,214929.,161196.,107464.)
+      else
+c 1991 ch. 117 ss. 13,17 and 1992 Schedule CA line 29.
+c Retain the prior index in unverified years.
+         caphase=filing(mst,100000.,200000.,150000.,100000.)
+         if(law.eq.1992)
+     &      caphase=filing(mst,103600.,207200.,155400.,103600.)
+         if(law.eq.1993) caphase=caphase*1.06190d0
+         if(law.eq.1995) caphase=caphase*1.09936d0
+         if(law.eq.1996) caphase=caphase*1.11695d0
+         if(law.eq.1997) caphase=caphase*1.14152d0
+      endif
+      end
+
+c Form 540 line 32 for other filers is outside the Schedule CA
+c change. Retain its indexed start, including the original
+c 2010 and 2025 factors, and option 88 treatment of $6 steps.
+      double precision function caexstart(law,mst)
+      implicit double precision(a-h,o-z)
+      caexstart=caphase(law,1)
+      if(law.eq.2010) caexstart=1.62185d0*100000d0
+      if(law.eq.2025) caexstart=2.52202d0*100000d0
+      caexstart=caexstart*filing(mst,1.,2.,1.5,1.)
+      end
+
+c Federal AGI drives the credit and itemized limits. California
+c AGI excludes taxable Social Security, unemployment and refunds.
+c Keep the scale of the amounts reaching each comparison separate.
+      subroutine caincome(law,d,c,divadj,fagi,agi,fscale,scale,
+     &                    exclude,services)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),q(255)
+      common /xcom/ x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c nlaw restores the field omitted by option 49.
+      q=d
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) q(i)=0d0
+c Deflate d(211:216) when statax deflated the rest of d and c
+c in projected years. priorrebate calls catax77 with law=2020
+c without deflating.
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(law.eq.2025.and.lawst.gt.2025)
+     &   flate=xndxa(lawf)/xndxa(2025)
+      if(flate.ne.1d0) q(211:216)=q(211:216)/flate
+      call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
+      if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
+c The qualifying return in priorrebate already removed the offset.
+      div=c(4)
+      if(div.ne.0d0) div=div-divadj/flate
+      fagi=c(2)
+      if(c(4).ne.0d0) fagi=fagi-divadj/flate
+c Federal 2020 nonitemizer cash deduction is outside c(17).
+      gift=0d0
+      if(d(101).eq.2020.and.c(26).eq.0d0) then
+         cap=300d0
+         if(q(2).eq.3.or.q(2).eq.6) cap=150d0
+         gift=min(cap,max(0d0,q(58)))
+      endif
+c Signed income and each spouse's marginal wage increment.
+      gross=abs(div)+abs(c(17))+gift+abs(q(19))+abs(q(20))
+     &     +abs(q(23))+abs(q(24))+abs(q(72))+abs(q(224))
+      if(i.ne.11) gross=gross+abs(x(11))+abs(x(12))
+     &     +abs(d(85)-x(11))+abs(d(86)-x(12))
+      if(i.ne.14) gross=gross+abs(x(14))+abs(d(14)-x(14))
+      if(i.ne.21) gross=gross+abs(x(18))+abs(d(21)-x(18))
+      if(c(5).lt.c(6)) then
+         gross=gross+abs(c(6))
+      else
+         if(i.ne.68) gross=gross+abs(x(15))+abs(d(68)-x(15))
+         if(i.ne.70) gross=gross+abs(x(16))+abs(d(70)-x(16))
+         if(d(101).ge.1997) gross=gross+abs(q(18))
+      endif
+c Group the federal allowed loss before combining it with wages.
+c Schedule E in federal AGI includes option 89's duplicate.
+      bus=q(17)+q(211)+q(214)+q(212)+q(215)+c(8)+c(226)
+      gbscale=bscale
+      if(c(226).gt.0d0) bscale=abs(bus)
+      fscale=gross+bscale+abs(q(22))+abs(c(78))+abs(c(79))
+c No federal slot stores AGI before UI and Social Security. Use
+c the allowed components when subtracting large excluded amounts
+c or a capped loss would lose precision in the rest of income.
+      agi=fagi
+      if(d(101).lt.1987) then
+c Option 79 can pair newer state law with law79. Its c(8)
+c omits S corporations and 1981 c(4) includes interest.
+         agi=fagi-(q(22)+c(78)+c(79))
+         biznet=biznet+q(213)
+      else if(law.eq.2025.and.lawst.gt.2025) then
+c statax deflates the federal totals, but leaves business
+c fields above slot 199 in current dollars.
+         agi=fagi-(q(22)+c(78)+c(79))
+      else if(c(78).ne.0d0.or.c(79).ne.0d0.or.q(22).ne.0d0.or.
+     &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
+         other=q(11)+div+q(14)+q(20)+q(23)+q(72)+c(6)
+     &        +q(21)+q(24)+q(19)+q(224)-c(17)-gift
+         if(c(226).gt.0d0)
+     &      fagi=other+bus+q(22)+c(78)+c(79)
+         agi=other+bus
+      endif
+c R&TC 17560.5. Schedule CA 8f, Form 461 (2019) and FTB 3461
+c (2020), lines 10-16. Exclude employee pay and UI. Apply the
+c state limit once even when option 79 shifts the federal base.
+      if(law.eq.2019.or.law.eq.2020) then
+         allowance=merge(255000d0,259000d0,law.eq.2019)
+         if(q(2).eq.2) allowance=2d0*allowance
+         addback=max(0d0,-biznet-allowance)
+         if(d(101).lt.1987) then
+            agi=agi+addback
+         else
+            bus=bus-c(226)+addback
+            agi=other+bus
+         endif
+         if(biznet.lt.-allowance) then
+            bscale=abs(bus)
+         else
+            bscale=gbscale
+         endif
+      endif
+      scale=gross+bscale
+c California did not conform to the 2011-12 payroll tax holiday.
+      if(law.eq.2011.or.law.eq.2012) then
+         adj=1067d0
+         if(c(175).le.14204d0) adj=(.5751d0-.5d0)*c(175)
+         agi=agi+adj
+         scale=scale+abs(adj)
+      endif
+      end
+
+      double precision function catol(scale)
+      implicit double precision(a-h,o-z)
+      catol=64d0*epsilon(1d0)*scale
+      end
+
+c Count only the deduction taken. Separate signed otheritem
+c from nonnegative deductions before replacing the tax line.
+      double precision function cabracktol(d,c,scale,stded,
+     &                                    xitded,reduce)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      extra=stded
+      if(xitded.gt.stded) then
+         other=d(66)
+         if(int(extnd(49)).eq.66) other=0d0
+         extra=abs(c(30)-other)+abs(other)+abs(d(27))+reduce
+         if(d(101).ge.2018) then
+            extra=extra+abs(c(215))+abs(d(51))+abs(d(54))
+         else
+            extra=extra+abs(d(50))
+         endif
+      endif
+      cabracktol=catol(scale+extra)
+      end
+
+c Form 540 line 32. Only option 88 uses whole dollars (half
+c up) and started $2,500 steps. Keep the default continuous.
+      double precision function caexsteps(agi,start,scale)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      base=agi
+      if(int(extnd(88)).eq.1) then
+         base=aint(agi)
+         if(.5d0-(agi-base).le.catol(scale)) base=base+1d0
+      endif
+      caexsteps=ceil(max(0d0,base-start)/2500d0)
+      end
+
+c Keep look's continuous tax. At a printed bracket boundary v41
+c reports the rate on the next dollar. A sum of cent inputs can
+c land just below the exact boundary when terms cancel.
+      subroutine calook(tab,nb,income,mst,tax,rt,d,tol)
+      implicit double precision(a-h,o-z)
+      double precision tab(2,nb),income,d(255)
+      call look(tab,income,nb,n,tax,1d0,dble(mst),rt,d)
+      scale=filing(mst,1.,2.,1.,1.)
+      do i=1,nb-1
+         edge=scale*tab(1,i)
+         if(abs(income-edge).le.tol) then
+            rt=tab(2,i+1)/100d0
+            return
+         endif
+      enddo
+      end
+
+c R&TC 17045. Use printed Schedule Y for surviving spouses
+c through 2020. From 2021 look already doubles the exact X edges.
+      subroutine cascheduley(law,income,tax,rt,d,tol)
+      implicit double precision(a-h,o-z)
+      double precision income,tab(2,9),d(255)
+      integer edges(5,1998:2020),upper(3,2012:2020)
+      data edges /
+     & 10262,24322,38386,53288,67346, ! 1998
+     & 10528,24954,39384,54674,69096,
+     & 10918,25878,40842,56696,71652,
+     & 11496,27250,43006,59700,75450,
+     & 11668,27658,43652,60596,76582,
+     & 11924,28266,44612,61930,78266,
+     & 12294,29142,45994,63850,80692,
+     & 12638,29958,47282,65638,82952, ! 2005
+     & 13244,31396,49552,68788,86934,
+     & 13654,32370,51088,70920,89628,
+     & 14336,33988,53642,74466,94110,
+     & 14120,33478,52838,73350,92698,
+     & 14248,33780,53314,74010,93532,
+     & 14632,34692,54754,76008,96058,
+     & 14910,35352,55794,77452,97884, ! 2012
+     & 15164,35952,56742,78768,99548,
+     & 15498,36742,57990,80500,101738,
+     & 15700,37220,58744,81546,103060,
+     & 16030,38002,59978,83258,105224,
+     & 16446,38990,61538,85422,107960,
+     & 17088,40510,63938,88754,112170,
+     & 17618,41766,65920,91506,115648,
+     & 17864,42350,66842,92788,117268/ ! 2020
+      data upper /
+     & 500000,600000,1000000, 508500,610200,1017000,
+     & 519688,623624,1039374, 526444,631732,1052886,
+     & 537500,644998,1074996, 551476,661768,1102946,
+     & 572984,687576,1145960, 590746,708890,1181484,
+     & 599016,718814,1198024/
+      tab(2,1:6)=(/1d0,2d0,4d0,6d0,8d0,9.3d0/)
+      if(law.lt.1998) then
+         if(law.eq.1992) tab(1,1:7)=(/9104,21578,34054,47274,
+     &                                59746,207200,414400/)
+         if(law.eq.1994) tab(1,1:7)=(/9444,22384,35324,49038,
+     &                                61974,214928,429858/)
+         tab(2,7:8)=(/10d0,11d0/)
+         nb=8
+      else
+         tab(1,1:5)=edges(:,law)
+         nb=6
+         if(law.eq.2009.or.law.eq.2010)
+     &      tab(2,1:6)=tab(2,1:6)+.25d0
+         if(law.ge.2012) then
+            tab(1,6:8)=upper(:,law)
+            tab(2,7:9)=(/10.3d0,11.3d0,12.3d0/)
+            nb=9
+         endif
+      endif
+      tab(1,nb)=1d20
+      call calook(tab,nb,income,0,tax,rt,d,tol)
+      end
+
+c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
+c Treat each Schedule C field as a separate service business.
+c Count profits before losses for the child and receipts tests.
+      subroutine cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),q(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xcom/ x(55)
+      i=int(extnd(49))
+      bscale=abs(q(211))+abs(q(212))+abs(q(214))+abs(q(215))
+      if(i.ne.17) bscale=bscale+abs(x(53))+abs(x(54))
+     &            +abs(d(17)-(x(53)+x(54)))
+      services=max(0d0,q(211))+max(0d0,q(212))
+     &        +max(0d0,q(214))+max(0d0,q(215))
+c d(17) combines both spouses. d(216) is the spouse's share.
+      s216=d(216)/flate
+      if(i.ne.17) services=services+max(0d0,d(17)-s216)
+     &                             +max(0d0,s216)
+      sche=c(8)
+      receipts=services
+      if(extnd(86).gt.0d0) then
+c Option 86 supplies only a Schedule E total.
+         receipts=receipts+max(0d0,sche)
+         bscale=bscale+abs(sche)
+      else
+c Use otherprop as business income. Under option 89 it also
+c contains the primary business and professional amounts.
+         bscale=bscale+abs(q(213))+abs(q(74))+abs(q(75))
+     &         +abs(q(76))+abs(q(77))+abs(q(78))+max(0d0,q(73))
+         prop=q(79)
+         if(extnd(89).gt.0d0.and.i.ne.79) then
+            bscale=bscale+abs(x(3))+abs(x(23))
+            prop=prop-(d(211)+d(212))/flate
+            sche=sche-(d(211)+d(212))/flate
+         endif
+         if(i.ne.79) bscale=bscale+abs(x(17))+abs(prop-x(17))
+         receipts=receipts+max(0d0,prop)+max(0d0,q(213))
+      endif
+      biznet=q(17)+q(211)+q(214)+q(212)+q(215)+sche
+c Positive profits are a lower bound on aggregate receipts.
+c Assume eligibility only if that bound is below $1 million.
+      exclude=0d0
+      if(1d6-receipts.gt.catol(receipts))
+     &   exclude=max(0d0,biznet-.5d0*c(175)-c(14))
+      end
+
+c IRC 59(j), Schedule P line 22 worksheet, lines 7-10.
+c Use dependent status as a proxy for the parent, support and
+c student tests. Before 1998 the calculation needed parent data.
+      double precision function cachildex(law,d,services)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      integer extra(1998:2025)
+      data extra /
+     & 5000,5100,5200,5350,5500,5500,5750,5850, ! 1998-2005
+     & 6050,6300,6400,6700,6700,6800,6950,7150, ! 2006-2013
+     & 7250,7400,7400,7500,7600,7750,7950,7850, ! 2014-2021
+     & 8300,8950,9450,9750/                     ! 2022-2025
+      cachildex=huge(0d0)
+      if(law.lt.1998.or.d(105).eq.0d0) return
+      if(d(205).ge.merge(14,24,law.lt.2010)) return
+c IRC 911(d)(2). Wages and service income before SE tax.
+c Schedule SE nets losses across businesses for payroll only.
+      cachildex=services+extra(law)
+      end
+
+c Schedule P lines 21-24. See doc/ca-schedule-p.md for sources.
+      double precision function catmt(law,mst,amti,childcap)
+      implicit double precision(a-h,o-z)
+      integer p(8,1987:2025)
+c Exemptions and phase-out starts in single/HOH, joint/surviving
+c spouse, separate order. Then separate-return worksheet threshold
+c (0 if inapplicable) and tax rate in basis points.
+      data p /
+     &  30000, 40000,20000,112500,150000, 75000,     0,700, ! 1987
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1988
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1989
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1990
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1991
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1992
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1993
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1994
+     &  30000, 40000,20000,112500,150000, 75000,155000,850, ! 1995
+     &  30000, 40000,20000,112500,150000, 75000,155000,700, ! 1996
+     &  33750, 45000,22500,112500,150000, 75000,165000,700, ! 1997
+     &  42945, 57260,28630,161044,214725,107362,221882,700, ! 1998
+     &  44062, 58749,29374,165231,220308,110153,227649,700, ! 1999
+     &  45692, 60923,30461,171345,228459,114229,236073,700, ! 2000
+     &  48114, 64152,32075,180426,240567,120283,248583,700, ! 2001
+     &  48836, 65114,32556,183132,244176,122087,252311,700, ! 2002
+     &  49910, 66547,33272,187161,249548,124773,257861,700, ! 2003
+     &  51457, 68610,34303,192963,257284,128641,265853,700, ! 2004
+     &  52898, 70531,35263,198366,264488,132243,273295,700, ! 2005
+     &  55437, 73916,36956,207888,277183,138591,286415,700, ! 2006
+     &  57156, 76207,38102,214333,285776,142887,295295,700, ! 2007
+     &  60014, 80017,40007,225050,300065,150031,310060,700, ! 2008
+     &  59114, 78817,39407,221674,295564,147781,305409,725, ! 2009
+     &  59646, 79526,39762,223669,298224,149111,308159,725, ! 2010
+     &  61256, 81673,40836,229708,306276,153137,316481,700, ! 2011
+     &  62420, 83225,41612,234072,312095,156047,322495,700, ! 2012
+     &  63481, 84640,42319,238051,317401,158700,327976,700, ! 2013
+     &  64878, 86502,43250,243288,324384,162191,335191,700, ! 2014
+     &  65721, 87627,43812,246451,328601,164299,339547,700, ! 2015
+     &  67101, 89467,44732,251626,335502,167749,346677,700, ! 2016
+     &  68846, 91793,45895,258168,344225,172110,355690,700, ! 2017
+     &  71531, 95373,47685,268237,357650,178822,369562,700, ! 2018
+     &  73748, 98330,49163,276552,368737,184365,381017,700, ! 2019
+     &  74780, 99707,49851,280424,373899,186946,386350,700, ! 2020
+     &  78070,104094,52044,292763,390351,195172,403348,700, ! 2021
+     &  84550,112734,56364,317062,422750,211371,436827,700, ! 2022
+     &  87171,116229,58111,326891,435855,217924,450368,700, ! 2023
+     &  90048,120065,60029,337678,450238,225115,465231,700, ! 2024
+     &  92749,123667,61830,347808,463745,231868,479188,700/ ! 2025
+      i=int(filing(mst,1.,2.,1.,3.))
+      excl=p(i,law)
+      phase=p(i+3,law)
+      base=amti
+      if(i.eq.3.and.p(7,law).gt.0)
+     &   base=base+min(excl,.25d0*max(0d0,amti-p(7,law)))
+      allowed=max(0d0,excl-.25d0*max(0d0,base-phase))
+      allowed=min(allowed,childcap)
+c Apply the basis points before division to keep half cents.
+      catmt=p(8,law)*max(0d0,base-allowed)/10000d0
+      end
+
+      double precision function caitem(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+c R&TC 17201, 17220. Schedule CA (540) Part II, 2018 onward.
+c Combine 5a B and 5e C before the line 29 worksheet. Replace
+c federal Schedule A line 5e in c(30) with both property taxes.
+c c(215) reflects the separate-return cap and the 2025 limits.
+c Option 79 shifts only state law. Before federal 2018, Schedule
+c A lines 6-7 are already separate from line 5 in c(30).
+      if(d(101).ge.2018) then
+         caitem=max(0d0,c(30)-c(215)+d(51)+d(54)+d(27))
+      else
+         caitem=max(0d0,c(30)-d(50)+d(27))
+      endif
       end
 
       subroutine catax21(d,c,statax,law)                                 
 
 c Need to look at eic calculation for 2022 - at 10000 wages 1 dep seems a bit off - drf Jan2024
-c guessed 2024 values for aifded,amax,amax17,crmax,em,ym,apc others from
+c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -1065,14 +1423,16 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension xmpdep(2021:last),renta(2021:last)          
       double precision lowtab(2,6),ltab2(2,6)                                  
       dimension  amtaxh(2,12), amtaxs(2,12),                      
-     & aifded(2021:last),tabs(2,9,2021:last),tabh(2,9,2021:last)                                                
+     & tabs(2,9,2021:last),tabh(2,9,2021:last)
       double precision ira,iralim,iramax,iratax,keogh,kghlim,kghmax,            
      &lowcr,noncr                                                               
       dimension dylim(2021:last),crmax(0:3,2021:last),                          
      & amax(0:3,2021:last),ym(0:3,2021:last),em(0:3,2021:last),                 
      & amax17(0:3,2021:last)                                                    
-      logical in
-      integer sep,hoh                                                           
+      logical in,caeicfiler,eicok,qss,isexe,agevars,depvars,ispuf
+      integer sep,hoh
+      common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1088,7 +1448,7 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
      9   1000d0,25000d0,20.00d0, 1000d0,25000d0,20.00d0,
      1   1000d0,25000d0,20.00d0, 1083d0,25000d0,21.66d0,
      3   1117d0,25775d0,21.66d0, 1154d0,26626d0,21.67d0,
-     5   1189d0,27425d0,21.67d0/      
+     5   1189d0,27425d0,21.71d0/      
 c YCTC wage and total net loss limit, FTB 3514 Step 8 lines 23a/23b
       dimension yclim(2022:last)
       data yclim/32490d0,33497d0,34602d0,35640d0/
@@ -1101,7 +1461,6 @@ c CalEITC worksheet line 5 thresholds (0, 1, 2+ children), FTB 3514
      &           312.686d3,375.221d3,625.369d3/
       data thx12/ 18.663d3, 44.217d3, 56.999d3, 70.542d3, 83.324d3,
      &           425.251d3,510.303d3,850.503d3/
-      data amtrt/.07d0/
       data ym/                                                                  
      1  4600.d0,10800.d0,14950.d0,15150.d0,
      2  4950.d0,10800.d0,16300.d0,16400.d0,
@@ -1135,21 +1494,13 @@ c 2021 values of amax from mrh
      4 9275, 13807, 19500, 19500,
      5 9553, 14221, 20085, 20085/
 
-c 2020 amax,em,ym actual amounts are not found yet (02.23.2021 inna)            
-      data amax17/                                                              
-     1  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     2  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     3  30000.d0,30000.d0,30000.d0,30000.d0,
-     4  30000.d0,30000.d0,30000.d0,30000.d0,                                    
-     5  30000.d0,30000.d0,30000.d0,30000.d0/                                    
-                                                                                
+c FTB 3514 earned income and federal AGI limits by year.
+      data amax17/4*30000d0,4*30000d0,4*30950d0,4*31950d0,
+     &            4*32900d0/
+
 c Form 540 Instructions for Renters Credit divide by 25000.
       data renta/             
      & 90896,98440,101492,104842,107988/
-c Itemized deduction phaseout Form 540 Schedule CA divide by 100000
-c 2022: single $229,908 (540 booklet line 32, Schedule CA line 29)
-      data aifded/                
-     1 2.12288d0,  2.29908d0,    2.37035d0,  2.44857d0,    2.52202d0/                                                 
 c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c need to multiply tax brackets by infl. adj. factor                            
 
@@ -1168,8 +1519,9 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4  10756, 1.0d0,  25499, 2.0d0,  40245, 4.0d0,  
      4  55866, 6.0d0,  70606, 8.0d0, 360659, 9.3d0,
      4 432787,10.3d0, 721314,11.3d0,   1d20,12.3d0,                               
+c 2025 Form 540 Schedule X. look doubles the brackets for Y.
      5  11079, 1.0d0,  26264, 2.0d0,  41452, 4.0d0,  
-     5  57542, 6.0d0,  72724, 8.0d0, 371749, 9.3d0,
+     5  57542, 6.0d0,  72724, 8.0d0, 371479, 9.3d0,
      5 445771,10.3d0, 742953,11.3d0,   1d20,12.3d0/                               
  
       data tabh/    
@@ -1185,8 +1537,9 @@ c 2012 CA tax rate schedule -- 9 bracket rates
      4  21527, 1.0d0,  51000, 2.0d0,  65744, 4.0d0,
      4  81364, 6.0d0,  96107, 8.0d0, 490493, 9.3d0,
      4 588593,10.3d0, 980987,11.3d0,   1d20,12.3d0,                               
+c 2025 Form 540 Schedule Z.
      5  22173, 1.0d0,  52530, 2.0d0,  67716, 4.0d0,
-     5  83805, 6.0d0,  98990, 8.0d0, 505209, 9.3d0,
+     5  83805, 6.0d0,  98990, 8.0d0, 505208, 9.3d0,
      5 606251,10.3d0,1010417,11.3d0,   1d20,12.3d0/
 
                                                                            
@@ -1216,11 +1569,13 @@ c
       rt=0.                                                                     
       stded=0.
       reduce=0.
-      subtra=0.
-      addit=0.
       amt=0.
       alminy=0.
       mst = int(d(2))                                                        
+c Original status 5 uses Schedule Y in verified Form 540 years.
+c Keep the federal status and filer count unchanged.
+      qss=x(4).eq.5d0
+      if(qss) mst=5
       dep = d(8)                                                             
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       txp = d(7)                                                             
@@ -1229,47 +1584,39 @@ c
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       stded=1000.*aif(law)*txp
-      if(d(105).gt.0.) then
-         stded = min(stded, max(c(37),800.))
-      endif         
-      reduce = 0.d0                                                           
-      agi = c(2)                                                         
-      addit = 0.d0                                                            
-c Social Security Benefits are not taxable in California                        
-      subtra = d(22)+c(78)+c(79)                                 
-      agi = agi+addit-subtra                                                  
-      if(mst.eq.1.or.sep.eq.2) then                                           
-         phaded=100000.*aifded(law)                            
-      else if(mst.eq.4.or.mst.eq.7) then                                      
-         phaded=100000.*aifded(law)*1.5                        
-      else if(mst.eq.2.or.mst.eq.5) then                                      
-         phaded=100000.*aifded(law)*2. 
-      endif
-      call ca3526(d,c,law,phaded,xitded,reduce)
+      if(d(105).gt.0d0) stded = cadepstd(d,c,law,1000d0*aif(law))
+      reduce = 0.d0
+      call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
+     &                exclude,services)
+      phaded=caphase(law,mst)
+      call ca3526(d,c,law,fagi,phaded,xitded,reduce)
       deduc=max(stded,xitded)                            
       taxinc=max(0.0d0,agi-deduc)                                           
-      if(mst.eq.4) then                                           
-         call look(tabh(1,1,law),taxinc,9,n,taxbc,1d0,.0d0,rt,d)
+      tol=cabracktol(d,c,scale,stded,xitded,reduce)
+      if(mst.eq.4) then
+         call calook(tabh(1,1,law),9,taxinc,mst,taxbc,rt,d,tol)
       else
-         call look(tabs(1,1,law),taxinc,9,n,taxbc,1d0,d(2),rt,d)
+         call calook(tabs(1,1,law),9,taxinc,mst,taxbc,rt,d,tol)
       endif
       statax=taxbc
       credit=0d0
 
 c Tax Credits            
-c since 1994 there are two limitations on exemption credits :                   
-c a federal AGI limitation and  a California limitation computed                
-c on Schedule P(540)in 1994 or California tentative min tax later.              
       nexmp=d(7)+d(9)+d(10)
+      if(qss) nexmp=2+d(9)+d(10)
       ndep=d(8) 
       excrd=nexmp*50d0*xmpaif(law)+ndep*xmpdep(law)
-c limiting the exemption credit by federal AGI
-      if(c(2).gt.phaded) then                                            
-         cnt = ceil((c(2)-phaded)/(2500.d0/sep))
-         xa=c(2)
+c Only surviving spouses change exemption treatment here.
+      if(.not.qss) phaded=caexstart(law,mst)
+      if(fagi.gt.phaded) then
+         xa=fagi
          xb=phaded
          xc=max(0d0,xa-xb)
-         xd=ceil(xc/(2500/sep))
+         if(qss) then
+            xd=caexsteps(fagi,phaded,fscale)
+         else
+            xd=ceil(xc/(2500/sep))
+         endif
          xe = xd*6.d0
          ntxp = 1
          if(mst.eq.2.or.mst.eq.5) ntxp = 2
@@ -1341,41 +1688,24 @@ c alternative minimum tax(87+),minimum tax on preference income(1979-86)
       amt=0.                                                                    
       alminy=0.
       totprf=0.
-      subtra=0.
-      addit=0.
       if(xitded.gt.stded) then                                                
          agix = max(0.d0,agi)                                                 
-         addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)        
+         addprf = min(.025*agix,c(20))+d(51)+d(52)+d(54)-reduce
       else                
           addprf = stded                                                       
       endif            
       totprf = addprf + d(81) - d(116)                                  
-c Schedule P (540) Part I line 17 AMTI exclusion (trade or business
-c income, Sch C d(17) and Sch E c(8)) and line 18 itemized deductions
-c limitation (reduce) are subtracted from AMTI, not added
-      alminy = totprf + taxinc + max(0.0d0,-d(21)) - (max(0.0d0,d(17))
-     &  + max(0.0d0,c(8)) + reduce)
-
-c Form 540 Schedule P Alternative Minimum Tax Exemption Amount (Part II)                                                     
-      if(law.eq.2021) excl = filing(mst,78070.,104094.,78070.,52044.)         
-      if(law.eq.2022) excl = filing(mst,84550.,112734.,84550.,56364.)                                                                              
-      if(law.eq.2023) excl = filing(mst,87171.,116229.,87171.,58111.)
-      if(law.ge.2024) excl = filing(mst,90048.,120065.,90048.,60029.)
-
-c Phase-out                                                                     
-      if(law.eq.2021)phase=filing(mst,292763.,390351.,292763.,195172.)
-      if(law.eq.2022)phase=filing(mst,317062.,422750.,317062.,211371.)
-c str17sep2024 gives different values for 2023        
-      if(law.eq.2023)phase=filing(mst,326891.,435855.,326891.,217924.)        
-      if(law.ge.2024)phase=filing(mst,337678.,450238.,337678.,225115.)        
-                                                                                
-c Exclusion Phase-out                                                           
-      phaout = .25*max(0.0d0,alminy-phase)                                    
-      exclnt = max(0.0d0,excl-phaout)                                         
-      alminc = max(0.0d0,alminy-exclnt)                                       
-      amt = alminc*amtrt                                                 
-      amt=max(0.0d0,amt-taxbc)                                               
-      statax=statax+iratax+amt
+c Schedule P lines 15, 17 and 18. Keep negative income, exclude
+c business income and reverse the itemized deduction limitation.
+      alminy=agi+(totprf-deduc)-exclude
+c Restore surviving spouse status lost in the HOH conversion.
+      tmt=catmt(law,merge(5,mst,x(4).eq.5d0),alminy,
+     &          cachildex(law,d,services))
+      amt=max(0d0,tmt-taxbc)
+c Schedule P Part III lines 1-3 and A1 line 5, before Section B
+c rent. TMT limits care even if no AMT is due (R&TC 17039).
+      chcr=min(chcr,max(0d0,statax-tmt))
+      statax=max(taxbc,tmt)-noncr+iratax
 c rent cred independent of income or rent paid                                  
 c Due to a tax law change, renter's credit was eliminated in 1993.              
 c 1998 -- a credit is back                                                      
@@ -1383,29 +1713,35 @@ c 1998 -- a credit is back
 
       if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
          renty=renta(law)
-         if(int(agi).le.renty) rcred = 120*renter(d,c)
+c Preserve the existing whole-dollar gate. The first ineligible
+c dollar must stay ineligible after summing cent amounts.
+         if(renty+1d0-agi.gt.catol(scale)) rcred=120*renter(d,c)
       else
          renty=renta(law)/2
-         if(int(agi).le.renty) rcred = 60.*renter(d,c)
+         if(renty+1d0-agi.gt.catol(scale)) rcred=60*renter(d,c)
       endif
       statax = max(0.0d0,statax-rcred)
 
 c 2011+ the child and dependent care expense credit is nonrefundable.           
       statax = max(0.d0,statax - chcr)     
-      credit = noncr + rcred + chcr
+c Form 540 lines 31-33 and 47-48, before refundable credits.
+      credit=min(taxbc,noncr+rcred+chcr)
 c 2015+ refundable California Earned Income Tax Credit(EITC)
       earncr = 0.d0
       young = 0.d0
       base=0d0
       base2=0d0
 
-c California does not allow the credit for self-employment income 2015-2016
-      earned = c(37)
+c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+      earned=d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+     &       -.5d0*c(175)
       earned=max(0d0,earned)
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic = int(min(3.0d0,d(203)))
-      ieic=min(ieic,3)
+      ieic=min(3,int(d(225)))
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -1442,35 +1778,34 @@ c leave line 5 blank and take the earned income credit (line 2)
       endif
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
-      if(sep.eq.2) earncr=0d0
-c Apply the 2021-22 childless restrictions after the worksheet.
-      if(in(law,2021,2022).and.ieic.eq.0) then
-         if(d(105).gt.0d0.or.d(3).eq.2d0) earncr=0d0
-         age=max(d(205),d(206))
-         if(age.gt.0d0.and.age.lt.18d0) earncr=0d0
+      eicok=sep.ne.2.and.caeicfiler(d,law)
+      if(.not.eicok) earncr=0d0
+c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
+      if(eicok.and.ieic.gt.0.and.d(210).gt.0d0.and.
+     &   dnint(100d0*disqy).le.100d0*dylim(law).and.
+     &   dnint(100d0*c(2)).le.100d0*amax17(ieic,law).and.
+     &   earned.le.amax17(ieic,law)) then
+         if(earned.gt.0d0) then
+            excess=max(0d0,earned-yctca(2,law))
+            young=max(0d0,yctca(1,law)-yctca(3,law)*excess/100)
+         elseif(law.ge.2022) then
+c With nonpositive earnings, lines 23a and 23b also limit wages
+c and Form 540 line 17 total net loss without capital loss limits.
+            divadj=0d0
+            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+            unragi=agi-divadj-c(6)+d(68)+d(70)
+            if(d(11).le.yclim(law).and.
+     &         dnint(-100d0*unragi).le.100d0*yclim(law))
+     &         young=yctca(1,law)
+         endif
       endif
-c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
-      if(sep.eq.1.and.(earncr.gt.0.or.law.ge.2022)) then
-         if(d(210).gt.0.d0) then                     
-            excess=max(0d0,earned-yctca(2,law)) 
-            young = max(0.d0,yctca(1,law)-yctca(3,law)*excess/100)
-            if(disqy.ge.dylim(law)) young = 0.
-c FTB 3514 Step 8: CA earned income zero or less, no YCTC if wages
-c (line 23a) or the total net loss, Form 540 line 17 (line 23b),
-c exceed the limit
-            if(c(37).le.0d0.and.law.ge.2022) then
-               if(d(11).gt.yclim(law)) young=0
-               if(-c(2).gt.yclim(law)) young=0
-            endif
-         endif                                                                
-      endif                               
       ctc=young
 
 c Mental Health Services Tax 
       amhs=max(0d0,taxinc-1d6)*.01
-      credit=min(statax,credit)
       statax = statax - earncr - young+amhs
-      credit = credit + earncr + young+amhs
+c R&TC 17043, Form 540 line 62. The surcharge is tax.
+      credit = credit + earncr + young
       if(int(extnd(30)).eq.105) write(*,ca05)
       return                                                                    
       end                                                                       
@@ -1540,9 +1875,7 @@ c alt_po_pc        - 2nd phaseout ratio
       else
          law=lawmrh
       endif
-      ieic = int(max(0.0d0,
-     &    min(d(8)-d(209),d(8)-d(107)-d(108),3.0d0)))
-      if(d(203).gt.0) ieic=int(d(203))  
+      ieic=min(3,int(d(225)))
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))

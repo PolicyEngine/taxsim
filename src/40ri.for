@@ -5,6 +5,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
       logical in
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -431,7 +432,8 @@ c RI non-refundable credit for child and dependent care expenses
 c property tax relief credit  
       hy=max(0d0,d(159))
       if(d(9).gt.0.) then                                                    
-        ptax = d(51)+d(160)*.2                                            
+c RI-1040H uses real estate tax on the homestead.
+        ptax = d51+d(160)*.2
         if(c(68).gt.1) then           
            if(law.le.1983.and.hy.lt.8000.) then                                 
              frac = tablki(tabm77,5,hy,d)                                    
@@ -529,7 +531,8 @@ c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical oldt,olds
+      logical in,isold,oldt,olds
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -703,7 +706,8 @@ c RI non-refundable credit for child and dependent care expenses
 c property tax relief credit  
       hy=max(0d0,d(159))
       if(d(9).gt.0.) then                                                    
-         ptax = d(51)+d(160)*.2                                            
+c RI-1040H uses real estate tax on the homestead.
+         ptax = d51+d(160)*.2
          pcredy=sngl(hy*tablim(2022)/tablim(law))
          if(c(68).gt.1) then           
             frac=tablki(tabm22,5,pcredy,d)

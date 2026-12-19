@@ -156,8 +156,7 @@ c IA allows fraction of qbid
         seihfrac=1
       endif
 
-c 2020 up to $300 cash contribution is added back                               
-      if(law.eq.2020.and.c(26).lt.1.d0)agi=agi+min(300.d0,d(58))        
+c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
       agi = agi - d(22)
 c Iowa doesn't tax Social Security benefits in the same manner as IRS           
@@ -271,7 +270,9 @@ c IA 1040 Schedule A line 12 uses federal allowed interest.
          deduc1 = deduc1 - dedphs                                               
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
-        xitded=d(51)+d(54)+d(56)+c(236)
+c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.
+        xitded = max(0d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
+     &         + d(51)+d(54)+d(56)+c(236)
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       
@@ -399,7 +400,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf = d(51)+c(20)+c(97)+d(81)-c(34)
+c IA 6251 has no medical adjustment to the 2020 deduction.
+         addprf = d(51)+c(97)+d(81)-c(34)
+         if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
          if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
          exclnt = alt1(mst)
@@ -481,7 +484,8 @@ c for years 1985+ min tax is calculated using Form 6251
 c rat(law) is only a guess for 1986-1995 because of the absence                 
 c of the form  6251 for these years                                             
       else if(law.ge.1985) then                                                 
-       addprf = d(51)+c(20)+c(97)+d(81)-c(34)              
+       addprf = d(51)+c(97)+d(81)-c(34)
+       if(law.lt.2020) addprf = addprf+c(20)
        alminy = taxinc + addprf     
        if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
        exclnt = alt1(mst)                                                       

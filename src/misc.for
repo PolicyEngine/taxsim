@@ -613,7 +613,7 @@ c Either spouse can qualify. Age zero means no age was supplied.
       implicit double precision (a-h,o-z)
       dimension d(255)
       logical in
-      eicunder25=numlt(19,d).eq.0.and.
+      eicunder25=d(225).eq.0d0.and.
      &    (in(int(d(205)),minage,24).or.in(int(d(206)),minage,24))
       return
       end
@@ -652,9 +652,7 @@ c Indicator for EIC Phase-out
       peic = 0.                                                                 
       reic = 0                                                                  
 
-      ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
-      ieic=max(0,ieic)
-      ieic=numlt(19,d)
+      ieic=int(d(225))
       if(law.le.1990) then 
          ieic=min(ieic,1)
       elseif(law.le.2008) then 
@@ -672,7 +670,7 @@ c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
-      nelig=min(3d0,d(203))
+      nelig=min(3d0,d(225))
       if(depvars) nelig=ieic
       rtbs = rtbase(law,nelig)
       rtlw = rtless(law,nelig)
@@ -748,6 +746,110 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
+      double precision function eicdiv()
+c taxsim.for adds a mill to d(12) unless option 49 removes
+c that input from the federal calculation in nlaw.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      eicdiv=.001d0
+      if(int(extnd(49)).eq.12) eicdiv=0d0
+      end
+
+      double precision function eicprop(v)
+c Magnitudes before option 89 combined otherprop with two
+c business inputs. Preserve a marginal increment on item 79.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xcom/ xa(55)
+      dimension v(255)
+      eicprop=abs(v(79))
+      if(extnd(89).gt.0d0.and.int(extnd(49)).ne.79)
+     &   eicprop=abs(xa(3))+abs(xa(23))+abs(v(79)-xa(3)-xa(23))
+      end
+
+      subroutine eicinvest(d,c,disqy,tol)
+c Investment ceilings for DC, Indiana 2021 and Wisconsin 2021-22.
+c Mirror nlaw's option 49 mask. The state routines see restored d.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      id=int(abs(d(6)))
+      disqy=c(179)-eicdiv()
+c Count gross inputs only for positive terms in eiccr.
+      gross=abs(c(4)-eicdiv())+abs(v(14))
+      if(c(6).gt.0d0) gross=gross+abs(v(68))+abs(v(70))
+     &                           +abs(v(18))
+      if(id.eq.50) then
+c Wisconsin keeps its separate floors on the property items.
+         prop=sum(max(0d0,v(73:79)))+max(0d0,v(19))
+         disqy=c(4)-eicdiv()+v(14)+max(0d0,c(6))+prop
+         gross=gross+prop
+         if(v(79).gt.0d0) gross=gross-v(79)+eicprop(v)
+      elseif(extnd(86).gt.0d0) then
+c Option 86 supplies the whole Schedule E amount.
+         gross=gross+max(0d0,c(8))
+      else
+         passive=c(8)
+         if(id.eq.15) then
+c IN Worksheet 1 excludes active S corporation gains AND losses.
+c Replace just the positive Schedule E term of c(179) (#161).
+            passive=sum(v(74:79))+c(151)
+            disqy=disqy-max(0d0,c(8))+max(0d0,passive)
+         endif
+         if(passive.gt.0d0) then
+            gross=gross+sum(abs(v(74:78)))+eicprop(v)+abs(c(151))
+            if(id.eq.9) gross=gross+abs(v(213))
+         endif
+      endif
+      tol=64d0*epsilon(1d0)*gross
+      end
+
+      subroutine dolsum(d,c,law,etol,atol)
+c Gross dollar scales for the separate earnings and AGI limits
+c in WI 1994 and IN 2021. Use the amounts that reach law87.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      i49=int(extnd(49))
+      v=d
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+c nlaw masks combined wages and SE income after the spouse split.
+      wages=0d0
+      if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+      schc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
+      if(i49.ne.17) schc=schc+abs(d(17)-d(216))+abs(d(216))
+      both=wages+abs(v(21))+.5d0*abs(c(175))
+      etol=64d0*epsilon(1d0)*(both+schc)
+c Count the allowed rent, taxable benefits and deductions once.
+      sche=abs(c(151))+sum(abs(v(74:78)))+eicprop(v)+abs(v(213))
+      if(extnd(86).gt.0d0) sche=abs(c(8))
+      business=schc+sche
+      if(law.eq.2021.and.c(226).gt.0d0) then
+c Form 461 caps the combined loss in AGI, but Indiana Worksheet 3
+c adds back 75% of uncapped negative Schedule C and E totals.
+         semp=v(17)+v(211)+v(214)+v(212)+v(215)
+         business=abs(semp+c(8)+c(226))
+         if(semp.lt.0d0) business=business+.75d0*schc
+         if(c(8).lt.0d0) business=business+.75d0*sche
+      endif
+      gains=abs(v(68))+abs(v(70))
+      if(law.eq.2021) gains=gains+abs(v(18))
+      if(c(6).gt.c(5)) gains=abs(c(6))
+      gross=both+business+gains+abs(c(4)-eicdiv())+abs(v(14))
+     &     +abs(v(19))+abs(v(20))+sum(abs(v(22:24)))+abs(v(72))
+     &     +abs(v(224))+abs(c(78))+abs(c(79))+abs(c(12))
+     &     +abs(c(14))+abs(c(32))+abs(c(82))+abs(v(26))
+     &     +abs(v(27))+abs(v(30))+abs(v(62))+abs(v(124))
+      atol=64d0*epsilon(1d0)*gross
+      end
+
       double precision function exem(law)
       implicit double precision(a-h,o-z)
       parameter(last=2026)

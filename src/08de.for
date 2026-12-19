@@ -98,7 +98,7 @@ c the resulting limit in both years.
       if(law.ge.2025) saltlm=max(10000d0,40000d0-.3d0*max(0d0,
      &   c(2)-500000d0/sep))
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
-      xitded = c(20)+sttax
+      xitded = c(230)+sttax
      & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)

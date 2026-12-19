@@ -307,7 +307,7 @@ c
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &comadd(26) 
+     &schedmed,comadd(25)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -633,9 +633,9 @@ c Miscelleneous deduction
       misc = 0d0                                       
       pmisc=0                                                                   
 
-c Medical Deduction                                                             
-      edical = d(47)+d(48)+d(49)                                       
-      edical = max(0.0d0,edical-.1*agix)                                     
+c Schedule A lines 1-4. IRC 213(a) allows expenses above 7.5%
+c of AGI for both regular tax and AMT.
+      edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
 
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           
@@ -683,6 +683,9 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
 c deducp - total amount of item. deductions before phaseout.                    
 c Needed for state tax calculator                                               
       deducp = deduc1+deduc2
+c Schedule A medical deduction in gross items, even when the
+c federal return takes the standard deduction.
+      schedmed = edical
 c Deductions phase-out indicator                                                
       pded = 0.                                                                 
       dedphs = 0.                                                               
@@ -788,9 +791,9 @@ c rcasu -additional rate because of casualty and theft losses
 c rdical -additional rate because of medical expenses amount                    
       rdical = 0.                                                               
       pdical = 0.                                                               
-      if(d(47)+d(48)+d(49).gt.0.075*agix.and.cded.gt.0) then           
-        pdical = 1                                                              
-        rdical = .075*rgrate*dagidw                                             
+      if(edical.gt.0.and.cded.gt.0) then
+        pdical = 1
+        rdical = .075d0*rgrate*dagidw
       endif                                                                     
 c rchar - additional rate because of charitable contributions                   
       rchar = 0.                                                                
@@ -809,7 +812,7 @@ c Marginal rate for disability
       if(pdisab.eq.1)  rdisab=rgrate                                            
       ddeddw=0                                                                  
       if(cded.gt.0)                                                             
-     &ddeddw=(pdical*.075+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+               
+     &ddeddw=(pdical*.075d0+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw                                  
 c                                                                               
 c Alternative Minimum Tax                                                       
@@ -1003,17 +1006,17 @@ c Child care credit
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    
-      if(mstat.ne.2) then                                                       
-         child = max(0.0d0,min(child,earny))    
+      if(mstat.ne.2) then
+c Form 2441 excludes taxable alimony d(21) from earned income.
+         careinc = d(11)+d17-.5d0*setax
+         child = max(0.0d0,min(child,careinc))
       else                                                                      
-         earnh=d(85)+senett
-         earnw=d(86)+senets
-c Form 2441 lines 4-5 count each spouse's own self-employment loss.
-c d(17) is psemp + ssemp and d(216) is ssemp.
+c Form 2441 counts each spouse's profit or loss less that spouse's
+c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
          seh=d(17)-d(216)+d(211)+d(212)
          sew=d(216)+d(214)+d(215)
-         if(seh.lt.0d0) earnh=d(85)+seh
-         if(sew.lt.0d0) earnw=d(86)+sew
+         earnh=d(85)+seh-.5d0*seficap
+         earnw=d(86)+sew-.5d0*seficas
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
@@ -1059,8 +1062,10 @@ c applies even when only one spouse is 65 or older.
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     
 
-c    EARNED INCOME TAX CREDIT  
-      call eiccr(d,lawyr,agi,earny,earncr,rtbs)
+c    EARNED INCOME TAX CREDIT
+c Section 32(c)(2) earned income excludes taxable alimony d(21).
+      eicinc = max(0.0d0,d(11)+d17-.5d0*setax)
+      call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
@@ -1305,13 +1310,6 @@ c Phase-out indicator for Almtax
             ralm=coeff*100*almrat*
      &        (dagidw+ddeddw-.02*pmisc*dagidw-                   
      &        (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)                               
-            if(pdical.eq.1) then                                                  
-               if(.025*agix.lt.edical) then                                        
-                  ralm=ralm+coeff*.025*dagidw*100*almrat                             
-               else                                                                
-                  ralm=ralm-coeff*.075*dagidw*100*almrat                             
-               endif                                                               
-            endif
          endif                                                                 
       endif                                                                  
       if(taxbca.lt.credit) ralm=ralm-                                        

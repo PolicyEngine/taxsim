@@ -20,6 +20,8 @@ cftp  character(len=64) arg
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
+c Preserve the actual trial increment separately from the sum.
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -183,17 +185,27 @@ c      data(206) = min(x(5),x(6))
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)
+c For EIC, section 152(c)(3) requires a child to be younger than
+c either joint filer from 2009. Zero denotes an unknown filer age.
+      data(225)=0d0
       if(agevars) then
 c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          do 6 ii=43,52
             data(200+ii)=x(ii)
             if(x(ii).gt.0) then
-              if(x(ii).le.5.d0)           data(210)=data(210)+1.d0
-              if(x(ii).le.cccage(iageyr)) data(207)=data(207)+1.d0
-              if(x(ii).le.eicage(iageyr)) data(203)=data(203)+1.d0
+c Care and EIC ages include the full year before the next birthday.
+              if(x(ii).lt.6.d0) data(210)=data(210)+1.d0
+              if(x(ii).lt.cccage(iageyr)+1.d0) data(207)=data(207)+1.d0
+              if(x(ii).lt.eicage(iageyr)+1.d0) then
+                 data(203)=data(203)+1.d0
+                 if(lawyr.lt.2009.or.data(205).eq.0d0.or.
+     &              x(ii).lt.data(205).or.(data(2).eq.2d0.and.
+     &              x(ii).lt.data(206))) data(225)=data(225)+1d0
+              else
+                 data(209)=data(209)+1.d0
+              endif
               if(x(ii).lt.ctcage(iageyr)) data(208)=data(208)+1.d0
-              if(x(ii).gt.eicage(iageyr)) data(209)=data(209)+1.d0
             endif
 6        continue
       elseif(depvars) then
@@ -220,6 +232,7 @@ c Only age1 through age10 have slots, even when depx is larger.
              data(200+ii)=10
           enddo
       endif
+      if(.not.agevars) data(225)=numlt(19,data)
 
 c A married filer considered unmarried (7703(b)) supplies mstat=1.
 c Keep the existing surviving-spouse conversion before check.
@@ -264,13 +277,7 @@ c      if(extnd(51).eq.3) data(4)=-3d0
 c Each row without mtr gets the default, 85 (wages)
       mtr = 85
       if(x(34).ne.0) mtr = int(x(34))
-      data(159) = data(11) + data(12)  + data(19)  + data(20)
-     &          + data(82)  + data(91)  + data(41)
-     &          + data(14) + data(23)
-     &          + max(0d0,
-     &            data(211) + data(213)  + data(214)
-     &          + data(215) + data(212)) + data( 17) + data(79) 
-     &          + max(data(68)+data(70),0.d0)
+      data(159) = hhincome(data)
       call check(lawyr,idtl,mtr,csvrow,nx,data,vars,ifipsoi)
 
 c The preliminary federal result stands when tcalc skips a record.
@@ -326,6 +333,7 @@ c Option 30 leaves only the base pass.
          data(86) = data86      
          data(159) = dat159
          data(6) = istate
+         fdiff = 0.d0
          call tcalc (data,lawyr)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),

@@ -522,24 +522,30 @@ c https://www.freetaxusa.com/answers?faq=10660 for 2022+
          earncr=.05*fedeic*agi/c(2)                                      
       endif   
 c  Sales tax relief credit for those who have agi<120000.
-c Form 538-S                               
-      scred = 0.                                                                
-      if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)                         
-     & .and.hy.lt.12000) scred = 40.* (d(7)+d(8))
-      num = 1                                                                   
+c Form 538-S
+      scred = 0.
+      adjadd=max(0d0,c(17)-c(12)-c(14))
+      if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)
+     & .and.anint(100d0*(hy+adjadd))/100d0.lt.12000)
+     &   scred = 40.*(d(7)+d(8))
+      num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
-      if(in(law,1999,2002).or.law.ge.2004) then                     
-         hhy=c(2)+bloss+(c(84)-c(79))
-     & +d(41)+c(59)+earncr                                              
-         if(num.eq.1) then                                                       
-            if(hhy.le.sale(law,num)) scred = 40.* d(7)                        
-         elseif(num.eq.2) then                                                                    
+      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
+      if(in(law,1999,2002).or.law.ge.2004) then
+c Form 538-S tests gross household income before non-deferred
+c adjustments (such as the SE tax deduction); deferred IRA/Keogh
+c contributions stay excluded per Form 538-S instructions.
+         hhy=c(2)+bloss+adjadd+(c(84)-c(79))
+     & +d(41)+c(59)+earncr
+         hhy=anint(100d0*hhy)/100d0
+         if(num.eq.1) then
+            if(hhy.le.sale(law,num)) scred = 40.* d(7)
+         elseif(num.eq.2) then
             if(hhy.le.sale(law,num)) scred = 40.*(d(7)+d(8))
          else
-            stop 322               
-         endif   
-      endif    
+            stop 322
+         endif
+      endif
       if(d(105).gt.0.d0) scred = 0.d0                                        
       credit = chcr + ecred + pcred + scred +earncr                             
       if(law.le.2015.or.law.ge.2022) then                                                      
@@ -726,21 +732,22 @@ c restore federal values in common block
       call eiccr(d,law,c(2),c(37),dummy,rtbs)
 
 c Sales tax relief credit for those who have agi<120000.
-c Form 538-S                               
-      gcred = 0.                                                                
-      num = 1                                                                   
+c Form 538-S
+      gcred = 0.
+      num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
-      hhy=c(2)+bloss+(c(84)-c(79))+d(41)
+      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
+      adjadd=max(0d0,c(17)-c(12)-c(14))
+      hhy=c(2)+bloss+adjadd+(c(84)-c(79))+d(41)
 c cash bases for EIC addition to match PE issue #867
-      hhy=hhy+c(59)+earncr
-      if(num.eq.1) then                                                       
-         if(hhy.le.20000) gcred = 40.* d(7)                        
-      elseif(num.eq.2) then                                                                    
+      hhy=anint(100d0*(hhy+c(59)+earncr))/100d0
+      if(num.eq.1) then
+         if(hhy.le.20000) gcred = 40.* d(7)
+      elseif(num.eq.2) then
          if(hhy.le.50000) gcred = 40.*(d(7)+d(8))
       else
-         stop 322               
-      endif   
+         stop 322
+      endif
       if(d(105).gt.0.d0) gcred = 0.d0                                        
 c Credits        
       credref=pcred+gcred+earncr

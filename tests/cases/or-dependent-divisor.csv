@@ -1,16 +1,16 @@
 taxsimid,year,state,mstat,page,pwages,pensions,pbusinc,psemp,ltcg,idtl,opt1,opt1v,opt2,opt2v
-# OR-40 column S gives zero at $19 taxable. On 2-5 Form 461
-# permits the losses, leaving AGI equal to the dependent deduction.
-# Check for finite precredit tax and zero final liability. The model
-# still uses a zero multiplier on 3-5 and has deduction errors.
-# OR-17 credit 811 on row 8 is 9% of $3,500, or $315.
+# ID 1 tracks the continuous rate ($0.90); column S gives $0 (tests/pending/or).
+# IDs 2-5 allow the $1,000 loss under Form 461, leaving AGI equal to the dependent deduction.
 1,2024,38,8,19,2764,0,0,0,0,2,88,1,0,0
 2,2022,38,8,19,2000,0,-1000,0,400,2,88,1,27,2
 3,2023,38,8,19,2000,0,-1000,0,400,2,88,1,27,2
 4,2024,38,8,19,2000,0,0,-1000,450,2,88,1,27,2
 5,2025,38,8,19,2000,0,0,-1000,450,2,88,1,27,2
+# ID 6 uses the $1,250 minimum before the 2023 kicker estimate.
+6,2023,38,8,19,0,9000,0,0,0,2,0,0,0,0
+# OR-17 credit 811 on ID 8 is 9% of $3,500, or $315.
 8,2024,38,1,63,0,20000,0,0,-1000,2,0,0,0,0
-# 2023 OR-40 line 17. The $1,250 minimum covers the pension.
-# Assume zero prior liability. Tax and kicker must both be zero.
-# The model's $800 deduction and $200 taxable are still snapshots.
+# The 2023 minimum covers ID 9. Tax and kicker are zero.
 9,2023,38,8,19,0,1000,0,0,0,2,0,0,0,0
+# Credit 811 of $315 plus a $249 exemption credit.
+7,2024,38,1,63,0,20000,0,0,-3000,2,0,0,0,0

@@ -848,12 +848,7 @@ c IT-201 filing depends on federal AGI before NY subtractions.
 
 c Standard Deduction
       stded=stda(m)
-      if(d(105).gt.0) then
-         stded=stded+3100
-c IT-201 line 34, single, item C Yes. For a dependent
-c deducting a Form 461 loss, $3,100 is the entire amount.
-         if(c(239).lt.0) stded=3100d0
-      endif
+      if(d(105).gt.0) stded=3100d0
 
 c Real Property Tax Credit IT-214 (computed in nytax via it214())
 c IT-214 line 4 excludes anyone claimable as a dependent.

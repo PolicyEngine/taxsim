@@ -170,9 +170,16 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)
-c+d(211)+d(213)+d(214)+d(212)+d(215) 
-      d17=max(d17,-250000*d(7))                   
+c Form 1 line 6 takes Schedule C losses without the section
+c 461(l) limitation until 2022 (TIR 23-5). Line 7 includes any
+c primary business amounts folded into Schedule E by option 89.
+      if(law.eq.2021) then
+         d17=d(17)+d(214)+d(215)
+         if(extnd(89).eq.0.or.extnd(86).gt.0)
+     &      d17=d17+d(211)+d(212)
+      else
+         d17=max(d(17),-250000*d(7))
+      endif
       b1inc=d(11)+d17+d(21)                                               
 c Part B includes net Schedule C income (DOR Directive 86-28).
 c With option 89, Schedule E in c(8) already includes the
@@ -618,14 +625,16 @@ c can receive credits: No Tax Status or Limited Income Credit
         endif                                                                   
       endif                                                                     
 
-c Massachusetts AGI                                                             
-c 2021 Form 1 Line 27 AGI worksheet line 5 takes Schedule B line 35:
-c interest and dividends after the capital loss offsets (xl33)
+c Massachusetts AGI
       if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
       else if(law.ge.2021) then
-        agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
-     &      +min(d(14),100*d(7))
+c 2021 Form 1 line 27 worksheet, lines 4-6. Combine a Part B loss
+c with exempt bank interest before adding unrelated Schedule B
+c and D income (G.L. c. 62, section 2). Schedule B line 35 and
+c Schedule D line 19 include only the remaining gain after losses.
+        agi = max(0d0,binc+min(d(14),100*d(7)))
+     &      +max(0d0,xl35)+dxl19
       else
         agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
       endif

@@ -626,9 +626,8 @@ c Federal itemized deductions worksheet, line 3. Medical costs,
 c investment interest, casualty and gambling losses are protected.
             if(c(34).gt.0d0.and.(law.le.2009.or.law.ge.2013)) then
                iomit=int(extnd(49))
-               subject=c(30)-c(20)
+               subject=c(30)-c(20)-c(236)
                if(iomit.ne.53) subject=subject-d(53)
-               if(iomit.ne.57) subject=subject-d(57)
                if(iomit.ne.168) subject=subject-d(168)
                if(iomit.ne.61) then
                   floor=.1*max(0d0,c(2))

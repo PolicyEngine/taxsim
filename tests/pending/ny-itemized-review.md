@@ -10,7 +10,7 @@ increment, expressed as a percentage.
 |---|---|---:|---:|---:|
 | 810001 | NY tax | 28,256.46 | 29,968.96 | 29,968.89 |
 | 810002 | NY tax | 30,058.04 | 29,968.96 | 29,968.89 |
-| 830108 | NY investment interest rate | 0.00% | −0.49% | −3.42% |
+| 830108 | NY investment interest rate | 0.00% | 0.00% | −3.42% |
 | 830110 | NY gift rate | 0.00% | −3.96% | −4.76% |
 
 ## Round Worksheet 4 when requested
@@ -42,5 +42,5 @@ For **830108**, $40,000 taxable interest covers the $30,000 probe.
 takes the smaller of expense and net investment income.
 [IT-196-I, line 14](https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=3)
 requires calculation “as if you had” claimed the deduction. With 49=57
-the model omits it but removes it from the limitation base. The correct
-NY tax change is $60,508.56 to $59,483.42, or −3.42%.
+the model omits it from federal deductions and does not restore it for
+New York. The correct NY tax change is $60,508.56 to $59,483.42, or −3.42%.

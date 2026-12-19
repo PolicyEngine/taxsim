@@ -145,7 +145,6 @@ c tax rates for NY State Tax
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
       dimension xded(7),xmp(1977:last),rbt22(2,4)
-      double precision nyitemized
       dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)                     
       integer sep                                                               
       dimension add12(7,2012:2022),rtmax(0:3,2012:last),ss(2018:2025)           
@@ -611,45 +610,75 @@ c Standard deductions for dependents
       if(law.ge.1987.and.d(105).gt.0.0d0) stded = stdd(law)                  
 c Itemized Deductions                                                           
       xitded = 0.                                                               
-      if(c(26).gt.0.and.c(30).gt.0.and.law.le.2017) then              
-        if(law.le.1990) then                                                    
-           xitded = max(0.d0,c(24) - d(50))                             
-        else                                                                    
-           xitded = max(0.d0,                                                   
-     &     (c(30) - d(50))*c(24)/c(30))                       
-        endif                                                                   
-      endif                                                                     
+      if(c(26).gt.0.and.law.le.2017) then
+c IT-201 subtracts only income tax included on Schedule A.
+c Through 2009 the subtraction excludes elected sales tax.
+         sttax=d(50)
+         if(law.ge.1985.and.int(extnd(49)).eq.50) sttax=0d0
+         if(law.ge.2004.and.law.le.2009.and.d(101).lt.2018
+     &      .and.c(215).gt.c(217)) sttax=0d0
+         if(law.le.1990) then
+            xitded=max(0d0,c(24)-sttax)
+         else
+            base=c(30)-sttax
+            if(law.ge.2010) call nysalt(d,c,base,sttax)
+c Federal itemized deductions worksheet, line 3. Medical costs,
+c investment interest, casualty and gambling losses are protected.
+            if(c(34).gt.0d0.and.(law.le.2009.or.law.ge.2013)) then
+               iomit=int(extnd(49))
+               subject=c(30)-c(20)-c(236)
+               if(iomit.ne.53) subject=subject-d(53)
+               if(iomit.ne.168) subject=subject-d(168)
+               if(iomit.ne.61) then
+                  floor=.1*max(0d0,c(2))
+                  casu=max(0d0,d(61)-100d0-floor)
+                  if(d(101).eq.2009)
+     &               casu=max(0d0,d(61)-max(500d0,floor))
+                  subject=subject-casu
+               endif
+c In 1991-96 the subtraction adjustment limitation worksheet
+c applies the federal reduction to other subject expenses first.
+               if(law.le.1996) then
+                  adj=max(0d0,c(34)-.8d0*(subject-sttax))
+               else
+c Worksheet 2 allocates the federal reduction to the taxes in
+c proportion to their share of line 3.
+                  share=0d0
+                  if(subject.gt.0d0) share=c(34)/subject
+c Line 3 carries four decimal places from 1999 and specifies
+c rounding to the fourth place from 2003.
+                  if(int(extnd(88)).eq.1) then
+                     if(law.ge.1999.and.law.le.2002)
+     &                  share=aint(10000d0*share)/10000d0
+                     if(law.ge.2003)
+     &                  share=anint(10000d0*share)/10000d0
+                  endif
+                  adj=sttax*share
+               endif
+               base=c(24)-sttax+min(sttax,adj)
+            else if(c(30).gt.0d0.and.c(24).ne.c(30)) then
+c A separate cap on federal deductions can apply without Pease.
+               base=base*c(24)/c(30)
+            endif
+            xitded=max(0d0,base)
+         endif
+      endif
 c reduced itemized deducs for high income taxpayers                             
       if(law.ge.1988.and.law.le.1990)then                                       
         reduce = 0.                                                             
         xover = 0.                                                              
         if(agi.gt.100000..and.agi.le.475000)                                    
      &    xover=(twn(agi-xded(mst),0.0d0,50000.0d0))/50000.                     
-        if(agi.gt.475000.and.agi.le.525000)xover=(agi-475000.)/50000.           
-        if(agi.gt.525000)xover=2.                                               
-        if(law.eq.1988)reduce=xover*.1                                          
-        if(law.ge.1989)reduce=xover*.25                                         
-        xitded=max(0.0d0,xitded-(xitded*reduce))                                
-      endif                                                                     
-c Itemized deduction adjustment                                                 
-      adjust = 0.                                                               
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) phasit=100000.                       
-      if(mst.eq.4.or.mst.eq.7) phasit=150000.                                   
-      if(mst.eq.2.or.mst.eq.5) phasit=200000.                                   
-      if(law.ge.2018) then
-         xitded=nyitemized(d,c,law,agi,agieic)
-      else if(agi.gt.100000.and.agi.le.475000) then
-         procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)                     
-         adjust = .25*xitded*procen                                             
-         xitded = max(0.d0,xitded-adjust)                                      
-      else if(agi.gt.475000.and.agi.le.525000) then                             
-         procen = (agi-475000.)/50000.                                          
-         adjust = .25*xitded*procen                                             
-         xitded = max(0.d0,xitded-adjust)                                       
-      else if(agi.gt.525000) then                                               
-         adjust = .5*xitded                                                     
-         xitded = max(0.d0,xitded-adjust)                                       
-      endif                                                                     
+c Worksheet B adds both reductions on the same net amount.
+        if(agi.gt.475000.and.agi.le.525000)
+     &    xover=1d0+(agi-475000d0)/50000d0
+        if(agi.gt.525000)xover=2.
+        if(law.eq.1988)reduce=xover*.10d0
+        if(law.ge.1989)reduce=xover*.25d0
+        xitded=max(0d0,xitded-xitded*reduce)
+      else if(law.ge.1991) then
+        call nyitem(d,c,law,agi,agieic,0d0,xitded)
+      endif
       deduc=max(stded,xitded)
                                                    
 c Exemptions for Dependents ONLY                                                

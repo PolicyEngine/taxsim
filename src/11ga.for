@@ -88,7 +88,7 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,1d0,4000d0,
+         call ga_retirement(d,c,agi,law,1d0,4000d0,
      &                      x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
@@ -239,7 +239,7 @@ c Low-Income Credit does not exist 1987-1991
       return                                                                    
       end                                                                       
 
-      subroutine ga_retirement(input,c,flate,rtmxern,
+      subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
      &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
@@ -275,8 +275,15 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
 c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
-      if(c(226).gt.0d0) then
-c Prorate the federal Form 461 line 16 adjustment over gross
+c IT-511 Schedule 1 retains section 461(l) before CARES.
+c The low-income credit still uses federal AGI.
+      excess=c(226)
+      if(law.ge.2018) then
+         excess=old461(input,law,flate)
+         agi=agi+(excess-c(226))
+      endif
+      if(excess.gt.0d0) then
+c Prorate the Georgia Form 461 line 16 adjustment over gross
 c losses from each activity. Nonbusiness income is excluded.
 c Rental losses enter Schedule E after the limit. Option 86
 c supplies only a Schedule E total.
@@ -286,7 +293,7 @@ c supplies only a Schedule E total.
          losss=max(0d0,-selfs)+max(0d0,-d(214))+max(0d0,-d(215))
          total=losst+losss+losse
          if(total.gt.0d0) then
-            share=min(1d0,c(226)/total)
+            share=min(1d0,excess/total)
             earnedt=earnedt+share*losst
             earneds=earneds+share*losss
             shared=shared+share*losse
@@ -353,7 +360,7 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,flate,rtmxern,
+      call ga_retirement(d,c,agi,law,flate,rtmxern,
      &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s

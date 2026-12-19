@@ -509,6 +509,39 @@ c has no personal exemption. Option 79 shifts only the state year.
       if(d(2).eq.2) eblf=2d0*eblf
       end
 
+      double precision function old461(input,law,flate)
+c Original Form 461, lines 1-16. State law dollars throughout.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255),d(255),early(2018:2020)
+      data early/250000,255000,259000/
+c Statax deflates the earlier fields. Match the federal omission
+c under option 49, without changing any other state calculation.
+      d=input
+      d(211:215)=d(211:215)/flate
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) d(i)=0d0
+c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
+c subject to the separate passive loss rules. Option 86 replaces
+c Schedule E, including S corporations, with a single total.
+      schedc=d(17)+d(211)+d(214)+d(212)+d(215)
+      schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(extnd(86).gt.0d0) schede=d(142)
+c Lines 1 and 7 include employee pay and unemployment benefits.
+      total461=schedc+schede+d(11)+d(82)
+c Only married filing jointly doubles the indexed threshold.
+      if(law.lt.2021) then
+         threshold=early(law)
+c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
+         if(law.eq.2020.and.abs(d(6)).eq.18) threshold=255000d0
+         if(d(2).eq.2) threshold=2d0*threshold
+      else
+         threshold=-eblf(law,d)
+      endif
+      old461=max(0d0,-threshold-total461)
+      end
+
       subroutine form461(d,lawyr,schede,etotal,d17,busdis,
      &                   eblnii,ptbus,ptsst)
       implicit none

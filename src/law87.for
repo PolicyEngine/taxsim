@@ -464,8 +464,13 @@ c Charitable contributions
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
       alim50 = .5*agix                                                          
-c For 2020-21, a temporary suspension of certain limitations that apply to cash 
-      if(lawyr.eq.2020.or.lawyr.eq.2021) alim50 = 1.e20                         
+c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
+c AGI less other deductible contributions.
+      if(lawyr.eq.2020.or.lawyr.eq.2021) then
+         alim50 = agix
+         othergift = min(.3*agix,max(0d0,asset))
+         cash = min(max(0d0,cash),agix-othergift)
+      endif
       unchar = 0.                                                               
       if (agi.lt.0.) then                                                       
          cash = 0.                                                              
@@ -653,7 +658,7 @@ c 2021 take up to $300 ($600 for joint) cash contributions if stded
       if(lawyr.eq.2021) cas = min(300.d0*d(7),d(58))                      
       if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
          cded = 1.                                                              
-         yad = yad-deduc+zbr+cas                                                
+         yad = yad-deduc+zbr
          excess = deduc-zbr-cas 
       else if(d(4).eq.-3) then                                               
 c Always take deductions as max(item,zbr+cas) if d(4)=-3                     
@@ -670,6 +675,8 @@ c Always take deductions as max(item,zbr+cas) if d(4)=-3
       endif                                                                     
 c 2020 take up to $300/sepret cash contributions if you take stded              
       if(cded.eq.0.and.lawyr.eq.2020.and.d(58).gt.0.d0) then                 
+c Minnesota reads Form 1040 line 10b in c(235) for M1 and M1MT.
+         comadd(5) = min(300.d0/sepret,d(58))
          agi  = agi - min(300.d0/sepret,d(58))                               
          yad = yad - min(300.d0/sepret,d(58))                                
       endif

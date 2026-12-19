@@ -3,7 +3,7 @@
       subroutine tcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),ds(255)
-      logical azitems
+      logical azitems,mnitems,mngifts
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
       common/newshr/c(255)
@@ -18,13 +18,21 @@ c nlaw has refreshed c even when no state calculation runs.
       specitem=.false.
       if(d(2).eq.0.) return
 
-c Arizona Schedule A permits an independent state election.
+c Arizona Schedule A and Minnesota M1SA/M1M keep expenses on the
+c federal standard trial.
       lawst = lawyr + int(extnd(79))
       if(int(extnd(21)).gt.1) lawst = int(extnd(21))
       azitems = int(abs(d(6))).eq.3.and.lawst.ge.2017
+      mnitems = int(abs(d(6))).eq.24.and.lawst.ge.2018
+      mngifts = int(abs(d(6))).eq.24.and.lawst.ge.2013.and.lawst.le.2017
       i51=int(extnd(51))
       d51=d(51)
-c Use the same qualifying return for both itemization trials.
+c Option 49 can omit a federal input, but slot 4 must keep the forced
+c federal standard election intact for Minnesota standard trials.
+      saved49=extnd(49)
+      if((mnitems.or.mngifts).and.int(saved49).eq.4.and.i51.ne.3)
+     &   extnd(49)=0d0
+c Use the same qualifying return for all itemization trials.
 c The standard-deduction trial clears property tax and interest.
       call priorrebate(d,lawyr+int(extnd(79)),paid)
 
@@ -43,8 +51,11 @@ c itemization worthwhile on a later pass.
          ds=d
          ds(50:63)=0
          ds(65:66)=0
-         if(azitems) then
+         if(azitems.or.mnitems) then
             ds=d
+            ds(4)=-2
+         else if(mngifts) then
+            ds(58:60)=d(58:60)
             ds(4)=-2
          endif
          if(lawyr.le.1975) ds(64)=0
@@ -63,6 +74,7 @@ c         write(*,100) (int(citm(i)),i=1,200)
            c=citm
            st=stitm
          endif
+         extnd(49)=saved49
          return
       endif
 
@@ -71,8 +83,11 @@ c Compulsory standard
          ds=d
          ds(50:63)=0
          ds(65:66)=0
-         if(azitems) then
+         if(azitems.or.mnitems) then
             ds=d
+            ds(4)=-2
+         else if(mngifts) then
+            ds(58:60)=d(58:60)
             ds(4)=-2
          endif
          if(lawyr.le.1975) ds(64)=0
@@ -86,6 +101,7 @@ c Compulsory itemization
          ds=d
          ds(4)=-1
          call tcalc2(ds,lawyr,paid)
+         extnd(49)=saved49
          return
       endif
 
@@ -93,10 +109,12 @@ c Naive itemization
       if(i51.eq.3) then 
          call tcalc2(d,lawyr,paid)
          tax=c(1)+c(74)
+         extnd(49)=saved49
          return
       endif
 
 
       if(int(extnd(30)).eq.100) write(*,tcalcnml)
+      extnd(49)=saved49
       return
       end

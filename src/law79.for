@@ -37,7 +37,7 @@ c
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comnadd1(51)                            
+     &comnadd1(25),schedmed,ungift,comnadd2(24)
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./                          
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./                          
       data ebs/2*40200.,3*41500./                                               
@@ -208,6 +208,7 @@ c Medical
       if (lawyr.ge.1983) edical = drugs+d(47)+d(49)-.05*agix              
       if (edical.lt.0.) edical = 0.                                             
       if (lawyr.le.1982) edical = edical+hins                                   
+      schedmed = edical
 c Charity                                                                       
       unchar = 0.                                                               
       cash = d(58)                                                           
@@ -263,6 +264,7 @@ c
       if (lawyr.eq.1986) charni = char                                          
 c     if(d(4).eq.-1) zbr = 0.                                                
 c     if(d(4).eq.-2) deduc = 0.                                              
+      ungift = 0d0
       deducp = deduc                                                            
       if (lawyr.le.1981) then                                                   
         if (deduc.gt.zbr.and.d(4).ne.-2) then
@@ -280,6 +282,9 @@ c     if(d(4).eq.-2) deduc = 0.
            excess = deduc - zbr                                                 
            charni = 0.                                                          
         else                                                                    
+c A state itemizer can still deduct these gifts when the
+c 1982-86 federal return takes the nonitemizer allowance.
+          ungift = char
           char = charni                                                         
           deduc = 0.                                                            
         endif                                                                   

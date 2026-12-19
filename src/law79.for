@@ -16,7 +16,7 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in                                                                
+      logical in,eok2,eok3
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /newshr/                                                           
@@ -670,16 +670,17 @@ c
       altax = regtax                                                            
       calt = 0.                                                                 
       acgsav = 0.                                                               
+      acgraw = -1.d0
       if(acgtax.gt.0) then                                                      
 c Form 4726 line 27 (1977) or 28 (1978) combines both savings.
 c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
          if (lawyr.le.1978.and.etax.gt.0.) then
-            acgsav = regtax-acgtax
+            acgraw = regtax-acgtax
             if (lawyr.eq.1978.and.eti.gt.cg1+zbr) then
-               acgsav = regtax-partax+.5d0*(eti-cg1-zbr)
+               acgraw = regtax-partax+.5d0*(eti-cg1-zbr)
      &                  -cgtx2-cgtx3
             endif
-            acgsav = max(0.d0,acgsav)
+            acgsav = max(0.d0,acgraw)
          endif
          altax = min(acgtax,altax)                                              
          calt = 1                                                               
@@ -734,12 +735,16 @@ c Line 24 cap: altax = eacc + .5*(cg1+zbr-ebot) + cgtx2 + cgtx3.
          if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
-c Pre-credit wage bracket for state percentage taxes (c(141)).
-c Hold the state deduction fixed. Keep the unreduced 1981 rate.
-c Evaluate schedule rates on the upper side of exact bracket ties
-c using the full AGI/deduction magnitude scale (c166).
+c Pre-credit wage bracket for state percentage taxes (c(141)) and
+c IRC 6428 1981 reduction (c(143)). Hold the state deduction fixed.
+c Among all federal computations tied within ttol of altax (including
+c Form 4726 / combined Form 4726 entering at etop == 0), pick the one
+c with the lowest right-hand federal wage slope so v41 and red81 match
+c the next wage dollar without boundary cliffs.
       tscale = max(c166+abs(deduc)+abs(exemps)+abs(zbr),1.d0)
       ttol = 64.d0*epsilon(1.d0)*tscale
+      r81fac = 1.d0
+      if (lawyr.eq.1981.and.regtx1.gt.0.d0) r81fac = regtax/regtx1
       if (lawyr.le.1978) then
          call tax77(taxy-zbr+ttol,sepret,nfile,regup,tdum)
       else if (in(lawyr,1979,1981)) then
@@ -751,29 +756,42 @@ c using the full AGI/deduction magnitude scale (c166).
       else
          call tax84(taxy+ttol,sepret,nfile,regup,tdum)
       endif
+      bfedrt = 1.d9
       electrt = regup
-      if (calt.eq.4) then
-c IRC 1301. Five times the tax on one fifth of the increment.
-         if (lawyr.le.1978) then
-            call tax77(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 electrt,tdum)
-         else if (in(lawyr,1979,1981)) then
-            call tax79(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 electrt,tdum)
-         else if (lawyr.eq.1982) then
-            call tax82(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 electrt,tdum)
-         else if (lawyr.eq.1983) then
-            call tax83(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 electrt,tdum)
+      flat = 0.d0
+c Candidate 0: regular schedule.
+      if (regtax.le.altax+ttol) then
+         bfedrt = r81fac*regup
+         electrt = regup
+         flat = 0.d0
+      endif
+c Candidate 1: Schedule D alternative tax on gains (1977-78, 1981).
+      schdrt = regup
+      g1up = regup
+      g2up = regup
+      if (lawyr.le.1981.and.acgtax.gt.0.d0) then
+         if (lawyr.eq.1981) then
+            call tax79(cg1+ttol,sepret,nfile,schdrt,tdum)
          else
-            call tax84(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 electrt,tdum)
+            call tax77(max(0.d0,cg1)+ttol,sepret,nfile,g1up,tdum)
+            if (cg1.lt.-ttol) g1up = 0.d0
+            schdrt = g1up
+            if (cgtx3.gt.0.d0) then
+               call tax77(cg3+ttol,sepret,nfile,g2up,tdum)
+               if (cg1+cgfirst*(1.d0-caprat).lt.-ttol) g2up = 0.d0
+               schdrt = schdrt+regup-g2up
+            endif
          endif
-      else if (petax.gt.0) then
-c IRC 1348. Form 4726 applies eratio to taxy (including zbr).
-c Under option 88 in 1978-81 eratio is rounded (locally constant);
-c otherwise differentiate continuous psinc/agi using d(psinc)/dW.
+         if (acgtax.le.altax+ttol.and.r81fac*schdrt.lt.bfedrt) then
+            bfedrt = r81fac*schdrt
+            electrt = schdrt
+            flat = 0.d0
+            if (lawyr.eq.1981) flat = cgtx2
+         endif
+      endif
+c Candidates 2 and 3: Form 4726 max tax and 1977-78 combined Form 4726.
+      if (lawyr.le.1981.and.sepret.ne.2.and.agi.gt.0.d0.and.
+     &    psinc.gt.0.d0.and.(etax.gt.0.d0.or.abs(etop).le.ttol)) then
          if (lawyr.le.1978) then
             call tax77(eti-zbr+ttol,sepret,nfile,zup,tdum)
          else
@@ -794,75 +812,72 @@ c otherwise differentiate continuous psinc/agi using d(psinc)/dW.
                deti = deti+.6d0
             endif
          endif
-         electrt = regup-(zup-.5d0)*deti
-c Combined Form 4726. In 1978 line 24 can replace the tax
-c on ordinary income by the maximum-tax calculation.
-         if (calt.eq.3) then
-            call tax77(cg1+ttol,sepret,nfile,g1up,tdum)
-            electrt = electrt-max(0.d0,regup-g1up)
-            if (lawyr.eq.1978.and.(eti.gt.cg1+zbr+ttol.or.
-     &          (abs(eti-cg1-zbr).le.ttol.and.deti.gt.1.d0)))
-     &         electrt = .5d0
-            if (cgtx3.gt.0) then
-               call tax77(cg3+ttol,sepret,nfile,g2up,tdum)
-               electrt = electrt+regup-g2up
-            endif
+         etaxrt = regup-(zup-.5d0)*deti
+         efedrt = r81fac*(regup-zup*deti)+.5d0*deti
+         eok2 = (etax.gt.0.d0.and.etax.le.altax+ttol).or.
+     &          (etax.le.0.d0.and.deti.gt.0.d0.and.
+     &           regtax.le.altax+ttol)
+         if (eok2.and.efedrt.lt.bfedrt) then
+            bfedrt = efedrt
+            electrt = etaxrt
+            flat = 0.d0
+            if (lawyr.eq.1981) flat = .5d0*max(0.d0,etop)
          endif
-      else if (calt.eq.1.and.acgtax.le.regtax+ttol) then
-         if (lawyr.eq.1981) then
-            call tax79(cg1+ttol,sepret,nfile,schdrt,tdum)
-         else
-c Schedule D. The flat gain slice has no wage slope. Above
-c the ceiling, retain the difference of the two schedule rates.
-            call tax77(cg1+ttol,sepret,nfile,schdrt,tdum)
-            if (cgtx3.gt.0.and.cg1.gt.0) then
-               call tax77(cg3+ttol,sepret,nfile,g2up,tdum)
-               schdrt = schdrt+regup-g2up
-            endif
-         endif
-         if (acgtax.lt.regtax-ttol) then
-            electrt = schdrt
-         else
-            electrt = min(regup,schdrt)
-         endif
-      endif
-c At an exact Form 4726 50%-cap threshold tie (etop == 0), the next
-c wage dollar enters Form 4726 if deti > 0 and lowers the marginal rate.
-      if (petax.eq.0.and.calt.ne.4.and.lawyr.le.1981.and.
-     &    sepret.ne.2.and.agi.gt.0.d0.and.psinc.gt.0.d0.and.
-     &    abs(etop).le.ttol) then
-         if (calt.eq.0.or.(calt.eq.1.and.acgtax.ge.regtax-ttol)) then
-            if (lawyr.le.1978) then
-               call tax77(eti-zbr+ttol,sepret,nfile,zup,tdum)
+         if (lawyr.le.1978.and.acgtax.gt.0.d0) then
+            if (etax.gt.0.d0) then
+               eok3 = acgraw.ge.-ttol.and.etax-acgsav.le.altax+ttol
             else
-               call tax79(eti+ttol,sepret,nfile,zup,tdum)
+               acgraw = regtax-acgtax
+               if (lawyr.eq.1978.and.eti.gt.cg1+zbr) then
+                  acgraw = regtax-eacc+.5d0*(eti-cg1-zbr)
+     &                     -cgtx2-cgtx3
+               endif
+               alt3v = regtax-max(0.d0,acgraw)
+               eok3 = deti.gt.0.d0.and.acgraw.ge.-ttol.and.
+     &                alt3v.le.altax+ttol
             endif
-            dpsinc = 0.d0
-            if (d(11)+d17-max(0.d0,d(21)).ge.-ttol) dpsinc = 1.d0
-            deti = eratio
-            if (lawyr.eq.1977.or.int(extnd(88)).le.0) then
-               if (rawps.le.agi+ttol)
-     &            deti = deti+taxy*(dpsinc*agi-psinc)/(agi*agi)
-            endif
-            if (exded.gt.0.d0) then
-               if (lawyr.le.1978.and.d(81).le.0.d0) then
-                  deti = deti+.6d0
-               else if (lawyr.ge.1979.and.d(164).le.0.d0.and.
-     &                  prfddy.gt.0.d0) then
-                  deti = deti+.6d0
+            if (eok3) then
+               alt3rt = etaxrt-max(0.d0,regup-g1up)
+               if (lawyr.eq.1978.and.(eti.gt.cg1+zbr+ttol.or.
+     &             (abs(eti-cg1-zbr).le.ttol.and.deti.gt.1.d0)))
+     &            alt3rt = .5d0
+               if (cgtx3.gt.0.d0) alt3rt = alt3rt+regup-g2up
+               if (alt3rt.lt.bfedrt) then
+                  bfedrt = alt3rt
+                  electrt = alt3rt
+                  flat = 0.d0
                endif
             endif
-            if (deti.gt.0.d0)
-     &         electrt = min(electrt,regup-(zup-.5d0)*deti)
+         endif
+      endif
+c Candidate 4: income averaging (IRC 1301).
+      if (avrtax.gt.-1.d0.and.avrtax.le.altax+ttol) then
+         if (lawyr.le.1978) then
+            call tax77(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
+     &                 avrrt,tdum)
+         else if (in(lawyr,1979,1981)) then
+            call tax79(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
+     &                 avrrt,tdum)
+         else if (lawyr.eq.1982) then
+            call tax82(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
+     &                 avrrt,tdum)
+         else if (lawyr.eq.1983) then
+            call tax83(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
+     &                 avrrt,tdum)
+         else
+            call tax84(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
+     &                 avrrt,tdum)
+         endif
+         if (r81fac*avrrt.lt.bfedrt) then
+            bfedrt = r81fac*avrrt
+            electrt = avrrt
+            flat = 0.d0
          endif
       endif
 c IRC 6428. Save the 1981 reduction on the elected computation
 c for states using pre-credit tax (c(143)). Exclude flat taxes.
       red81 = 0.d0
       if (lawyr.eq.1981.and.regtax.gt.0.d0) then
-         flat = 0.d0
-         if (calt.eq.2) flat=.5d0*etop
-         if (calt.eq.1.and.acgtax.le.regtax+ttol) flat=cgtx2
          red81 = (taxbc-flat)*(regtx1-regtax)/regtax
       endif
 c Child care credit                                                             

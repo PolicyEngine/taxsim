@@ -177,11 +177,18 @@ $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. Each calculation runs
-at least two passes and stops early only when federal income tax, state
-income tax and the state tax deduction all match the previous pass
-exactly. The default marginal rates use a one-cent wage increase, so a
-$0.000001 tax error can shift a rate by 0.01 percentage points.
+as state tax feeds back into federal deductions. For Arizona from 2017
+and Minnesota from 2018, the federal standard trial retains expenses for
+the state's independent deduction election and keeps the federal return
+on the standard deduction through every pass. For Minnesota in 2013–17,
+the federal standard trial retains current charitable gifts and stays
+standard so nonitemizers can claim the Minnesota charitable subtraction.
+
+Each calculation runs at least two passes and stops early only when
+federal income tax, state income tax and the state tax deduction all
+match the previous pass exactly. The default marginal rates use a
+one-cent wage increase, so a $0.000001 tax error can shift a rate by
+0.01 percentage points.
 
 At 21 passes TAXSIM keeps the last result. The odd limit preserves the
 same side of a two-pass cycle as the original three passes. To allow for

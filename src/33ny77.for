@@ -145,7 +145,8 @@ c tax rates for NY State Tax
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
       dimension xded(7),xmp(1977:last),rbt22(2,4)
-      dimension htab1(2,5),htabs(2,7),htabm(2,9),htabd(2,4)                     
+      dimension htab1(2,5)
+      double precision hhcredny
       integer sep                                                               
       dimension add12(7,2012:2022),rtmax(0:3,2012:last),ss(2018:2025)           
       data rebate23/10000d0,1d0,25000d0,.75d0,50000d0,.5d0,1d20,0d0/
@@ -504,17 +505,6 @@ c 2022
       data htab1/                                                               
      &      5000.0d0,  65.0d0 ,   6000.0d0,50.0d0,   7000.0d0, 40.0d0,          
      &     25000.0d0,  35.0d0 ,      1.e20,  .0d0/                              
-      data htabs/                                                               
-     &      5000.0d0,  75.0d0 ,   6000.0d0,60.0d0,   7000.0d0, 50.0d0,          
-     &     20000.0d0,  45.0d0 ,  25000.0d0,40.0d0,  28000.0d0, 20.0d0,          
-     &         1.e20,    .0d0/                                                  
-      data htabm/                                                               
-     &      5000.0d0,  90.0d0 ,   6000.0d0,75.0d0,   7000.0d0, 65.0d0,          
-     &     20000.0d0,  60.0d0 ,  22000.0d0,60.0d0,  25000.0d0, 50.0d0,          
-     &     28000.0d0,  40.0d0 ,  32000.0d0,20.0d0,      1.e20,   .0d0/          
-      data htabd/                                                               
-     &     20000.0d0,  15.0d0 ,  25000.0d0,10.0d0,  32000.0d0,  5.0d0,          
-     &         1.e20,    .0d0/                                                  
 c  not                                                                          
       data max78/                                                               
      &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,      1.e20,  2.0d0/          
@@ -1257,37 +1247,13 @@ c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
                if(law.eq.2020) hhagi=agieic
                hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
             endif
-         else if(law.ge.1986.and.law.le.1989) then
-            if(mst.eq.1) then                                                     
-               hcred = tablki(htabs,7,fedagi,d)                                 
-            else                                                                  
-               hcred = (tablki(htabm,9,fedagi,d)                               
-     &        +(c(68)-1)*tablki(htabd,4,fedagi,d))/sep
-            endif                       
-         else if(in(law,1990,2016)) then 
-            if(mst.eq.1) then
-              ex=max(0.d0,fedagi-10000.d0)
-              hcred=max(0.d0,15.d0-ex/500.d0)
-            else
-              ex=max(0.d0,fedagi-15000.d0)
-              hcred=(max(0.d0,30.d0-ex/500.d0)*c(68)/sep)
-            endif
-         else if(law.ge.2017) then
-            if(mst.eq.1) then
-              hcred=tablki(hhca(1,1,1),9,c(2),d)
-            else
-              hcred=tablki(hhca(1,1,2),9,c(2),d)/sep
-              numex=int(d(7)+d(8))-1
-c IT-201 household credit table 2: each extra person adds $15 up to
-c $20,000, $10 up to $25,000 and $5 up to $32,000 ("but not over")
-              if(fedagi.le.20000d0) then
-                 hcred=hcred+15*numex/sep
-              elseif(fedagi.le.25000d0) then
-                 hcred=hcred+10*numex/sep
-              elseif(fedagi.le.32000d0) then
-                 hcred=hcred+5*numex/sep
-              endif
-            endif
+         else if(law.ge.1986) then
+            hhagi=fedagi
+c 2020 IT-201-I uses recomputed federal AGI (including A-011 UI).
+            if(law.eq.2020) hhagi=agieic
+            ih=int(d(7)+d(8))
+            if(law.eq.1986) ih=int(c(68))
+            hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
          endif                                                                 
       endif
       hcred=min(hcred,statax)

@@ -7,6 +7,12 @@
       real inrst                                                                
       integer sep                                                               
       logical in
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/xa(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision rise94(3),fall94(3)
       dimension d(255),c(255)                                           
 c     tab names denote /S ingle or M arried/,/# of people over 65/,             
 c       and the /year/                                                          
@@ -42,6 +48,9 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension reach(1979:2022), teach(1979:2022), rmax(1979:2022)             
       dimension aifst(2000:2022),alms(1987:2018),almm(1987:2018),               
      &almphs(1987:2018),almphm(1987:2018)             
+c Wisconsin Schedule EICW, 1993 Act 16, sec. 71.07(9e).
+      data rise94/.0115d0,.0625d0,.1875d0/
+      data fall94/.0082d0,.0447d0,.134d0/
 c Child Care Credit
       data chcrd/2*.3d0,36*0.d0,.5d0/                          
 c Tuiexp,aiftui from Tuition Expense Worksheet (Form SB)
@@ -1077,19 +1086,41 @@ c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.
       endif
 c 6.  Earned Income Credit                                                      
       earncr = 0.d0                                                             
-c Wisconsin Tax Bulletin 94 (1995) and Form 1 (2019-22).
-c Match eiccr's count for the federal maximum and thresholds,
-c retaining a third child for Wisconsin even in 1995. numlt
-c uses ages under 19 (no student input for ages 19-23), or
-c dep18, else depx. The federal rate count d(203) misses 18.5.
-      if(law.eq.1995.or.(law.ge.2019.and.law.le.2022)) then
-         ieic = max(0,min(3,numlt(19,d)))
-      else
-         ieic = min(3,int(d(8)))
+c Wis. Stat. 71.07(9e), Form 1. Count children as in eiccr,
+c retaining a third child even when the federal table stops at
+c one or two. A childless federal credit earns no Wisconsin EIC.
+      nfed = max(0,min(3,numlt(19,d)))
+      ieic = nfed
+c Before 1992 the rate used resident dependent children.
+c Approximate adult children by a 15-year gap to the older
+c filer. If a filer's age is missing, count them all. Use input
+c ages to avoid an imputed spouse age of 40.
+      if(in(law,1989,1991).and.agevars) then
+         if(xa(5).le.0d0.or.(mst.eq.2.and.xa(6).le.0d0)) then
+            ieic=min(3,int(d(8)))
+         else
+            older=xa(5)
+            if(mst.eq.2) older=max(older,xa(6))
+            do i=43,52
+               if(xa(i).ge.19d0.and.xa(i).le.older-15d0)
+     &            ieic=min(3,ieic+1)
+            enddo
+         endif
+      endif
+      eicfed = c(59)
+c The federal age test started in 1991. If only adult children
+c qualify in 1989-90, compute the one federal schedule locally
+c for the Wisconsin percentage. Leave the federal return alone.
+      if(in(law,1989,1990).and.nfed.eq.0.and.ieic.gt.0.and.
+     &   (mst.eq.2.or.mst.eq.4).and.d(105).eq.0d0) then
+         eicmax=crmax(law,1,mar)
+         eicstart=ymaxf(law,1,mar)
+         eicpo=rtless(law,1)*max(0d0,max(c(2),c(37))-eicstart)
+         eicfed=max(0d0,min(rtbase(law,1)*c(37),eicmax-eicpo)
+     &                  -c(70))
       endif
 c For 2020, the Schedule I add-back can only reduce the federal
 c EIC through its phaseout. Use AGI before the SB subtraction.
-      eicfed = c(59)
       if(law.eq.2020.and.d(82).gt.c(78).and.
      &   eicfed.gt.0.d0.and.ieic.gt.0) then
          mwi = int(d(7))
@@ -1102,31 +1133,39 @@ c EIC through its phaseout. Use AGI before the SB subtraction.
 c 1984-1985 Wisconsin EIC - 30% of federal EIC
       if(law.eq.1984.or.law.eq.1985)  then                                      
          earncr=.3*c(59)                                                   
+c Schedule EICW. Only AGI contains the dividend adjustment.
+c Apply both statutory limits before rounding in either mode.
+      elseif(law.eq.1994) then
+         agi94=c(2)-eicdiv()
+         call dolsum(d,c,law,etol,atol)
+         if(ieic.gt.0.and.sep.eq.1.and.d(105).eq.0d0.and.
+     &      c(37)-23740d0.le.etol.and.agi94-23740d0.le.atol) then
+            base94=max(c(37),agi94)
+c Exact mode only. Resolve a half-cent tie on the larger income.
+            if(int(extnd(88)).eq.1) then
+               cents=100d0*base94
+               whole=aint(cents)
+               tol=100d0*merge(atol,etol,agi94.gt.c(37))
+               if(.5d0-(cents-whole).le.tol) whole=whole+1d0
+               base94=whole/100d0
+            endif
+            cap94=7980d0*rise94(ieic)
+            cut94=fall94(ieic)*max(0d0,base94-12570d0)
+            earncr=max(0d0,min(c(37)*rise94(ieic),cap94-cut94))
+         endif
 c for 1989-1993 % depends on number of children                                 
       elseif(law.ge.1989) then                                                  
 c the number of qualifying children = 1                                         
-         earned=c(37)                                                      
          if(ieic.eq.1) then                                                     
             if(law.ge.1989.and.law.le.1993) then                                
-                    earncr=.05*c(59)                                       
-c Only in 1994 Schedule EICW exists.                                            
-            else if(law.eq.1994) then                                           
-               earncr = max(0.0d0,min(.012*earned,92.0d0))                      
-               if (agi.gt.12570.or.earned.gt.12570)                             
-     &          earncr= max(0.0d0,earncr-.008*(max(agi,earned)-12570))          
-                if (mst.eq.3.or.mst.eq.6.or.d(105).gt.0.0d0)earncr=0.        
+                    earncr=.05*eicfed
             elseif(law.ge.1995) then                                            
                     earncr=.04*eicfed
             endif                                                               
          elseif(ieic.eq.2) then                                                 
 c the number of qualifying children = 2                                         
             if(law.ge.1989.and.law.le.1993) then                                
-                    earncr=.25*c(59)                                       
-            elseif(law.eq.1994) then                                            
-               earncr = max(0.0d0,min(.063*earned,499.0d0))                     
-               if (agi.gt.12570.or.earned.gt.12570)                             
-     &          earncr= max(0.0d0,earncr-.045*(max(agi,earned)-12570))          
-                if(mst.eq.3.or.mst.eq.6.or.d(105).gt.0.0d0)earncr=0.         
+                    earncr=.25*eicfed
             elseif(law.eq.1995) then                                            
                     earncr=.16*c(59)                                       
             elseif(law.ge.1996.and.law.le.2010) then                            
@@ -1137,12 +1176,7 @@ c the number of qualifying children = 2
          elseif(ieic.ge.3) then                                                 
 c the number of qualifying children = 3 and more                                
             if(law.ge.1989.and.law.le.1993) then                                
-                    earncr=.75*c(59)                                       
-            elseif(law.eq.1994) then                                            
-               earncr = max(0.0d0,min(.188*earned,1496.0d0))                    
-               if (agi.gt.12570.or.earned.gt.12570)                             
-     &          earncr= max(0.0d0,earncr-.134*(max(agi,earned)-12570))          
-                if (mst.eq.3.or.mst.eq.6.or.d(105).gt.0.0d0)earncr=0.        
+                    earncr=.75*eicfed
             elseif(law.eq.1995) then                                            
                     earncr=.50*c(59)                                       
             elseif(law.ge.1996.and.law.le.2010) then                            
@@ -1160,11 +1194,8 @@ c        apply investment income limit that is lower than federal limit
          else
             xlimit = 3650.d0
          endif
-         disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &     max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &     max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &     max(0.0d0,d(79))+max(0.0d0,d(19))
-         if(disqy.gt.xlimit) earncr = 0.d0
+         call eicinvest(d,c,disqy,tol)
+         if(disqy-xlimit.gt.tol) earncr=0d0
       endif
 c Form 1 disallows the EIC on a separate return, including
 c in 2021-22 when federal law allows some separated spouses.

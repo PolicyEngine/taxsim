@@ -19,6 +19,10 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       dimension socmax(1977:1997),selfmx(1977:1997)                             
       dimension d(255),c(255),xmp(1977:last),child(2,11)                
       dimension ftabm(2,4), ftabs(2,5)                                          
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/xcom/x(55)
+      double precision dd(255)
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
       dimension aifstd(2021:last)            
       dimension prc(2008:last),hyprc(2008:last),prop(1997:last),                
@@ -125,7 +129,13 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      fagi = c(2) -.002d0
+      if(in(law,1988,1991)) then
+c Remove TAXSIM's dividend offset unless option 49 excluded it.
+        fagi=c(2)
+        if(c(4).ne.0d0) fagi=fagi-.001d0
+      else
+        fagi = c(2) -.002d0
+      endif
       agi=fagi-d(22)  
       if(law.le.1987)agi=agi-xjobs(d,law)                                    
 
@@ -188,7 +198,7 @@ c the $5000/$10000 special tax limitation on the federal tax income deduction
 c expired on December 31,1984.                                                  
 c in 1987 all taxpayers are allowed to deduct their federal income tax          
       fedtax=max(0.0d0,c(1))                                               
-      if(law.le.1982.or.(law.ge.1987.and.law.le.1988)) then                     
+      if(law.le.1982.or.law.eq.1987) then
         fedded=fedtax                                                           
       else if(law.eq.1983.or.law.eq.1984) then                                  
         if(fedtax.le.5000.*d(7)) then                                        
@@ -200,8 +210,8 @@ c in 1987 all taxpayers are allowed to deduct their federal income tax
         endif                                                                   
       else if(law.ge.1985.and.law.le.1986) then                                 
         fedded=fedtax*max(agi,0.0d0)/max(c(2),1.0d0)                       
-      else if(law.ge.1989) then                                                 
-        fedded=0.                                                               
+      else
+        fedded=0d0
       endif                                                                     
 c Itemized Deductions                                                           
 c if you did not itemize your deductions on your federal return,                
@@ -268,24 +278,103 @@ c Taxable Income
 c Calculation of Tax                                                            
       if (law.le.1987) then                                                     
        call look(tab,taxinc,8,n,statax,1.0d00,-d(2),rt,d)                 
-      else if(law.eq.1988.or.law.eq.1989)then                                   
+      else if(law.eq.1988) then
+       fedtax=0d0
        if(mst.ne.2)                                                             
      &  call look(tabs88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
        if(mst.eq.2)                                                             
      &  call look(tabj88,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.eq.1990.or.law.eq.1991) then                                  
+      else if(in(law,1989,1991)) then
        if(mst.ne.2)                                                             
      &  call look(tabs90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
        if(mst.eq.2)                                                             
      &  call look(tabj90,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.ge.1989.and.law.le.1991) then                                 
-c if claiming a deduct for fed inc tax....only lasts through 1991               
-        taxy=max(0.0d0,taxinc-fedtax)                                           
-        if(mst.ne.2)                                                            
-     &   call look(ftabs,taxy,5,n,ftax,1.0d00,0.0d0,rt,d)                    
-        if(mst.eq.2)                                                            
-     &   call look(ftabm,taxy,4,n,ftax,1.0d00,0.0d0,rt,d)                    
-        statax=min(statax,ftax)                                                 
+c K.S.A. 79-32,110(a)(3)-(4) and 79-32,120(c)(3).
+c K-40FD deducts the Kansas share of federal liability, capped
+c at the full liability. Keep the ordinary schedule on a tie.
+       if(fagi.gt.0d0) fedded=fedtax*(min(ag,fagi)/fagi)
+       taxy=max(0d0,taxinc-fedded)
+       if(mst.eq.2) then
+         call look(ftabm,taxy,4,n,ftax,1d0,0d0,frt,d)
+       else
+         call look(ftabs,taxy,5,n,ftax,1d0,0d0,frt,d)
+       endif
+c Scale the tie allowance by the terms of AGI and the amounts
+c actually deducted. nlaw restored the slot omitted by option 49.
+       dd=d
+       i49=int(extnd(49))
+       if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
+       iyr=int(d(101))
+       div=c(4)
+       if(div.ne.0d0) div=div-.001d0
+       scale=abs(div)+abs(dd(14))+abs(dd(19))+abs(dd(20))
+     &      +abs(dd(21))+abs(d(22))+abs(dd(23))+abs(dd(24))
+     &      +abs(dd(72))+abs(dd(224))+abs(c(78))+abs(c(79))
+     &      +abs(c(17))+abs(exemp)+abs(fedded)
+c Include gross itemized deduction inputs when itemizing so
+c offsetting mortgage and otheritem do not under-scale ties.
+       if(c(26).gt.0d0.and.xitded.ge.stded) then
+         scale=scale+abs(dd(56))+abs(dd(66))+abs(c(20))+abs(c(23))
+     &        +abs(dd(57))+abs(dd(61))+abs(dd(63))
+     &        +abs(dd(53))+abs(dd(26))
+         if(iyr.le.2017) then
+           scale=scale+abs(dd(51))+abs(dd(54))+abs(d(50))
+         else
+           scale=scale+abs(deduc)
+         endif
+       else
+         scale=scale+abs(deduc)
+       endif
+c Joint wage trials split the step between spouses before summing.
+c Count each spouse's base wage and increment separately.
+       if(i49.ne.11) scale=scale+abs(x(11))+abs(x(12))
+     &      +abs(d(85)-x(11))+abs(d(86)-x(12))
+c A binding capital loss limit replaces the entire net loss.
+c Law79 halves a net long-term loss before applying the limit.
+       capnet=c(5)
+       if(in(iyr,1977,1986).and.capnet.lt.0d0
+     &      .and.dd(70).lt.0d0)
+     &      capnet=capnet-.5d0*max(capnet,dd(70))
+       if(capnet.lt.c(6)) then
+         scale=scale+abs(c(6))
+       else
+         scale=scale+abs(dd(68))+abs(dd(70))
+       endif
+c Form 461 (2021+ under option 79): count the allowed loss at
+c full weight and raw capped magnitudes at 1/32 weight so cents
+c rounding is covered without over-scaling past one cent.
+       schedc=abs(dd(211))+abs(dd(212))
+     &       +abs(dd(214))+abs(dd(215))
+       if(iyr.ge.2021.and.c(226).gt.0d0) then
+         business=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)+c(8)
+         scale=scale+abs(business+c(226))
+     &        +(abs(dd(17))+schedc+abs(c(226)))/32d0
+       else
+         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         if(extnd(86).gt.0d0) then
+           scale=scale+abs(c(8))
+         else
+           other=dd(79)
+           if(extnd(89).gt.0d0.and.i49.ne.79) then
+             other=other-d(211)-d(212)
+             dd(211:212)=d(211:212)
+           endif
+           scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
+     &          +abs(dd(76))+abs(dd(77))+abs(dd(78))
+     &          +abs(other)+abs(dd(213))
+         endif
+         scale=scale+abs(dd(211))+abs(dd(212))
+     &        +abs(dd(214))+abs(dd(215))
+       endif
+c Only the reported schedule gets the allowance. Keep the
+c continuous minimum for tax, including in marginal trials.
+       fedtax=0d0
+       if(statax-ftax.gt.64d0*epsilon(1d0)*scale) then
+         taxinc=taxy
+         rt=frt
+         fedtax=fedded
+       endif
+       statax=min(statax,ftax)
       else if(law.ge.1992.and.law.le.2012) then                                 
         if(mst.ne.2) then                                                       
            if(law.le.1996) then                                                 

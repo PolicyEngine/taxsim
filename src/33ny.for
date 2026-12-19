@@ -367,10 +367,16 @@ c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
 c married filing separately - filing status 1 and 3").
       mtab=m
       if(m.eq.4) mtab=1
-      if(int(extnd(88)).eq.1.and.
-     &   anint(100d0*agi)/100d0.le.107650d0.and.
-     &   anint(100d0*taxinc)/100d0.lt.65000d0) then
-         taxbc=nytable(law,mtab,anint(100d0*taxinc)/100d0)
+      ragi=anint(agi)
+      rtaxi=anint(taxinc)
+      if(int(extnd(88)).eq.1.and.ragi.le.107650d0.and.
+     &   rtaxi.lt.65000d0) then
+c IT-201-I requires whole-dollar amounts and puts qualifying surviving
+c spouses (mstat=5, converted to HOH by taxsim.for when depx>0) in the
+c married-filing-jointly column of the NY State Tax Table.
+         mtbl=mtab
+         if(int(x(4)).eq.5) mtbl=2
+         taxbc=nytable(law,mtbl,rtaxi)
       elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
      &        taxbc)

@@ -1050,13 +1050,14 @@ c Elder credit
       elder = 0.                                                                
       pold=0.                                                                   
       rold=0.                                                                   
-      if(d(9).gt.0) then                                                     
-       exagi = max(0.0d0,agi-10000/sepret)                                      
-       eldlim = 7500/sepret                                                     
-       if(d(9).eq.1.0d0.and.sepret.ne.2) then                                
-         exagi = max(0.0d0,agi-7500)                                            
-         eldlim = 5000.                                                         
-       endif                                                                    
+c Schedule R, lines 10 and 15. Section 22(e) requires spouses
+c living together to file jointly. The joint AGI threshold
+c applies even when only one spouse is 65 or older.
+      if(d(9).gt.0.and.sepret.eq.1) then
+       eldlim = 5000d0
+       if(d(9).gt.1) eldlim = 7500d0
+       exagi = max(0d0,agi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
        a13=d(91)-ssagi
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     

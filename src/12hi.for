@@ -3,7 +3,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in, rentok
+      logical in,hirentok
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -334,10 +334,12 @@ c For years before 1987 std(law,mst) is the zero bracket amount
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
 c N-11 allows an extra cash deduction only for 2021.
+      cashded=0d0
       if(stded.gt.xitded.and.law.eq.2021) then
          casmax=300d0
          if(mst.eq.2) casmax=600d0
-         agi=agi-min(casmax,d(58))
+         cashded=min(casmax,d(58))
+         agi=agi-cashded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
       if (mst.eq.4.or.mst.eq.7) then                                            
@@ -526,9 +528,7 @@ c   credits which can be included in a refund
 c   actual law treats surviving spouse as joint return                          
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
-      rentok=d(160).ge.1000d0
-      if(law.ge.2018) rentok=d(105).eq.0d0.and.d(160).gt.1000d0
+      if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
 c HRS 235-55.5(b), 235-55.7(c). The excise tables have the
 c same exclusive upper bounds, ending at the renter cutoff.
 c Use the exact edge as the lookup key only on a numerical tie.
@@ -545,9 +545,6 @@ c Option 30 subtracts pensions even if masked federally.
             if(abs(agi-ex77(1,i)).le.crtol) cragi=ex77(1,i)
          enddo
       endif
-      if(rentok.and.
-     &   ((law.le.1988.and.cragi.lt.20000).or.
-     &    (law.ge.1989.and.agi.lt.30000)))rcred= rtab(law)*xnum                 
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            
 c The Excise Credit  is repealed in 1995                                        
@@ -655,12 +652,62 @@ c includes nonprop, which can be a deductible IRA contribution.
       return
       end
 
+      logical function hirentok(d,c,law,agi,flate,cashded)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c HRS 235-55.7(b)-(c) excludes dependents and requires rent
+c over $1,000. Keep the earlier inclusive rent test.
+      hirentok=.false.
+      if(law.ge.2018) then
+         if(d(105).ne.0d0.or.d(160).le.1000d0) return
+      else
+         if(d(160).lt.1000d0) return
+      endif
+
+c Subtracting c(79) already cancels the SS phase-in shift.
+c Only the dividend marker remains, in state-year dollars.
+c eicdiv returns zero for PUF data and option 49 = 12.
+c Use the federal year even when option 79 shifts Hawaii law.
+      iyear=int(d(101))
+      hagi=agi
+      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002)
+     &   hagi=agi-eicdiv()/flate
+
+c Include the 2021 cash deduction. For Hawaii's Form 461, add
+c the disallowed loss to the allowed loss counted by childtol.
+      extra=abs(cashded)
+      if(law.ge.2018) extra=extra+abs(c(226))
+c Option 49 masks federal inputs that Hawaii uses after nlaw
+c restores them. Unmasked pensions and UI are already counted.
+      i49=int(extnd(49))
+      if(extnd(30).eq.1d0.and.(i49.eq.20.or.i49.eq.72))
+     &   extra=extra+abs(d(i49))
+      if((law.eq.2020.or.law.eq.2021).and.i49.eq.82)
+     &   extra=extra+abs(d(82))
+      if(iyear.le.1986) then
+c The law79 scale omits UI before 1979. A shifted state year
+c can still use it on Form 461 or directly in Hawaii AGI.
+         if(iyear.lt.1979.and.law.ge.2018.and.i49.ne.82)
+     &      extra=extra+abs(d(82))
+         agitol=64d0*epsilon(1d0)*(c(166)+extra)
+      else
+         agitol=childtol(d,c,law,.false.,extra)
+      endif
+      if(law.le.1988) then
+         hirentok=hagi-20000.d0.lt.-agitol
+      else
+         hirentok=hagi-30000.d0.lt.-agitol
+      endif
+      end
+
       subroutine hitax23(d,c, statax,law) 
 c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in
+      logical in,hirentok
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -848,9 +895,7 @@ c Child care credit
       if(sep.eq.2) chcr=0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-c HRS 235-55.7(b)-(c) excludes dependents and requires rent over $1,000.
-      if(d(105).eq.0d0.and.d(160).gt.1000d0.and.agi.lt.30000)
-     &   rcred=50*xnum
+      if(hirentok(d,c,law,agi,flate,0d0)) rcred=50*xnum
 
       fedagi = max(0.0d0,c(2)) 
       if(law.ge.2023) then 

@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v
+# No increase under option 30. Both passes give $5,506.22 after #457. Exact 1.08 indexing gives $5,506.215 before display. The 1986 schedule gives $5,509.02 (#458).
+1,1986,0,1,40,30000,100.05,2,12,30,1

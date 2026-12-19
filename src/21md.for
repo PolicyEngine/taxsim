@@ -12,7 +12,7 @@ c d(3) retains separate status after the HOH recode.
       if(d(105).ne.0d0.or.d(3).eq.2d0) return
 c Preserve the existing 2019-20 base outside the age correction.
       if(in(law,2019,2020)) then
-         if(d(203).eq.0d0.and.d(205).ge.65d0.and.
+         if(d(225).eq.0d0.and.d(205).ge.65d0.and.
      &      (d(2).ne.2d0.or.d(206).ge.65d0)) return
          eicmd19=c(188)
       endif
@@ -63,7 +63,7 @@ c no source for 2024 stdm,pex just guessed
 c ,refmax(2020:last)                   
       integer sep                                                               
       common/uisplitc/uisplit
-      logical in,uisplit,waived
+      logical in,uisplit,waived,dep502
       namelist/md21/xlin3,xlin4,credno,eldcr,ptcr,earncr,
      & credref,refcr,chref,credit,chcr,rebate,x3,x4
 
@@ -194,6 +194,13 @@ c     AGI
 
 c Taxable refunds                                                               
       fagi = c(2)-mrh*16d-4
+      dep502=d(105).gt.0d0.and.in(law,2007,2009)
+      if(dep502) then
+c Remove TAXSIM's dividend before applying the Maryland limits.
+c Option 49 can already have excluded the dividend federally.
+         fagi=c(2)
+         if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+      endif
       agi  = fagi-d(22)
 c Child and dependent care expenses                                             
 c  subtraction from agi -- child care expenses                                  
@@ -308,6 +315,10 @@ c Standard Deduction
       else if(law.ge.1987.and.law.le.1989) then                                 
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
+c Form 502, instruction 16. Filing status 6 uses the single
+c limits even when the dependent has no personal exemption.
+      else if(dep502) then
+         stded=twn(.15d0*agi,1500d0,2000d0)
       else if(law.ge.1990.and.law.le.2017) then                                 
         stded = twn(.15*agi,txpded*1500.d0,txpded*2000.d0)                      
       else if(law.eq.2018) then                                                 
@@ -323,6 +334,18 @@ c Itemized Deductions
       xitded = 0.           
       if(law.le.1990) then                                                 
          xitded = max(c(30)-d(50),c(3))                             
+c Form 502 lines 19a-b. Only federal itemizers can use items.
+c Back out the income tax included on Schedule A after its
+c proportional share of the federal reduction, even at zero
+c Keogh contributions or zero real estate tax.
+      elseif(dep502) then
+         if(c(26).gt.0d0.and.c(30).gt.0d0) then
+c Keep estimated sales tax (c(208)) or explicit sales tax.
+c law87 copies c(217) to c(215) unless d(52) wins instead.
+            xitded=c(24)
+            if(c(208).eq.0d0.and.c(215).eq.c(217))
+     &         xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
+         endif
       elseif(in(law,1991,2017)) then
          xitded = max(c(30)-d(50),c(3))                             
          if(agi.gt.phas92.and.c(30).gt.0)                                  
@@ -434,14 +457,11 @@ c Credits
       x3=0d0
       if(law.ge.1987) then
           eicbase=eicmd19(d,c,law)
-          waived=c(59).eq.0d0.and.eicbase.gt.0d0
           eicno=0.5d0*eicbase
-c Worksheet 18A.1: extend to age-waived adult-dependent returns.
-c In 2021 married filers use 18A/21A. Keep the existing worksheets
-c for 2020 joint returns without dependents.
-          if(in(law,2020,2021).and.((d(8).eq.0.and.mst.eq.1)
-     &       .or.(waived.and.d(8).gt.0.and.
-     &            (law.eq.2020.or.d(7).eq.1)))) then
+c Worksheet 18A.1 applies without a qualifying child. In 2021
+c married couples use worksheets 18A and 21A instead.
+          if(in(law,2020,2021).and.d(225).eq.0d0.and.
+     &       d(3).ne.2d0.and.(law.eq.2020.or.d(7).eq.1)) then
               eicno=min(530d0,eicbase)
               eicref=max(0d0,eicno-taxbc)
 
@@ -449,10 +469,12 @@ c Keep the original 18B filers and federal credit comparison.
               x3=abs(taxbc-eicno)
               if(x3.gt.0.and.mst.eq.1.and.d(8).eq.0.and.
      &           d(105).lt.1.) then
+                  earnp=max(0d0,d(11)+d(17)+d(211)+d(214)+
+     &               d(212)+d(215)-.5d0*c(175))
                   xlin3=pov1(law)+pov2(law)*(c(68)-1)
-                  xlin4=max(fagi,c(37))
+                  xlin4=max(fagi,earnp)
                   if(xlin4.lt.xlin3.and.taxbc.gt.c(59)/2) then
-                      ptcr=.05*c(37)
+                      ptcr=.05d0*earnp
                   endif
               endif
 c Refundable earned income credit (21A)
@@ -582,7 +604,7 @@ c no source for 2024 stdm,pex just guessed
       dimension pex(2022:last),eicr(2022:last),
      & eicnr(2022:last)
       integer sep                                                               
-      logical in,povelig,waived
+      logical in,povelig
       dimension chra(2,2022:last)
       namelist/md21/xitdedpo,stded,deduc,c30,d50,cgtax
      & ,earncr,disqy,pretax,refcr,tanreic,subt,subs,penexc
@@ -836,11 +858,8 @@ c Earned Income Credit
       eicme=eicmd19(d,c,law)
       eicref=0
       if(d(105).lt.1.and.c(179).lt.dy(law)) then
-         waived=c(59).eq.0d0.and.eicme.gt.0d0
-c Keep the existing worksheet selection outside the age test.
-         neic=int(d(8)-d(209))
-         if(waived.or.(c(59).eq.0d0.and.c(188).gt.0d0))
-     &      neic=numlt(19,d)
+c Form 502 worksheets 18A, 18A.1 and 21A use EIC children.
+         neic=int(d(225))
          x1=0
          x2=0
          x3=0
@@ -854,10 +873,7 @@ c worksheet 18A
          endif
 
 c worksheet 18A.1
-c Keep the existing no-dependent refund outside the waiver.
-c Extend 18A.1 to adult dependents only for the age waiver.
-         if(d(8).eq.0.and..not.waived) eicme=c(188)
-         if(d(7).eq.1.and.(d(8).eq.0.or.waived)) then
+         if(d(7).eq.1.and.d(3).ne.2d0.and.neic.eq.0) then
             x1=taxbc
             if(law.le.2022) then
                x2=min(530d0,eicme)
@@ -870,8 +886,9 @@ c qualify for poverty credit; else excess EIC is refundable (issue 1497)
             if(x3.ge.0) then
                eicno=x2
                eicref=0
-c The age waiver does not expand worksheet 18B.
-               povelig=d(8).eq.0
+c 2025 MD Booklet Worksheet 18A.1 p. 14: line 3 >= 0 qualifies
+c for Worksheet 18B (Poverty Level Credit) even with dependents.
+               povelig=.true.
             else
                eicno=x1
                eicref=-x3
@@ -893,11 +910,18 @@ c worksheet 21A
 c worksheet 18b Poverty Level credit since 1997 - nonrefundable
       ptcr = 0.
       if(povelig) then
+         lawst=int(d(101))+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+         earnp=max(0d0,d(11)+d(17)+
+     &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175))
          x1=c(2)
-         x2=c(205)+c(206)
+         x2=earnp
          x3 = pov1(law)+pov2(law)*(c(68)-1)
          x4 = max(x1,x2)
-         if (x4.lt.x3) ptcr = .05*c(37)
+         if (x4.lt.x3) ptcr = .05d0*earnp
       endif
 c poverty credit applies to tax remaining after nonrefundable EIC
       gcred=min(ptcr,max(0d0,taxbc-eicno))
@@ -908,7 +932,14 @@ c Maryland child tax credit worksheet (21c)
       if(in(law,2023,2024)) then 
          if(c(2).le.15000) ctc=d(210)*500
       elseif(law.ge.2025) then 
-         ctc=max(0d0,d(210)*(500-(ceil((c(2)-15000)/1000))*50))
+c Worksheet 21C allows $500 per child through $15,000 of
+c federal AGI and no credit above $24,000.
+         fagi=dnint(100d0*c(2))/100d0
+         ctc=0d0
+         if(fagi.le.24000d0) then
+            excess=max(0d0,fagi-15000d0)
+            ctc=d(210)*(500d0-50d0*ceil(excess/1000d0))
+         endif
       else
          ctc=0
       endif

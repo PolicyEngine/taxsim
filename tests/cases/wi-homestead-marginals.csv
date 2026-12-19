@@ -1,0 +1,92 @@
+taxsimid,year,state,mstat,page,gssi,transfers,rentpaid,mtr,idtl,opt1,opt1v,pwages,stcg,opt2,opt2v,psemp
+# Wis. Stat. 71.09(7), 71.52(5)-(6), Schedule WD and Schedule H.
+# Pairs show continuous srate and the printed-table srate at +$0.01.
+# Slot 62 is deductible paid alimony. Its loss limit uses the same adjustment.
+# 1. Fully taxable recovery. Rate 8.89%.
+1,1979,50,1,70,8000,0,4000,22,2,0,0,0,0,0,0,0
+# 2. Fully taxable recovery. Rate 8.89%.
+2,1979,50,1,70,8000,0,4000,22,2,88,1,0,0,0,0,0
+# 3. Ordinary income. Rate 7.03%.
+3,2003,50,1,70,0,10000,7300,24,2,0,0,0,0,0,0,0
+# 4. Ordinary income. Rate 0%.
+4,2003,50,1,70,0,10000,7300,24,2,88,1,0,0,0,0,0
+# 5. Ordinary control. Rate 7.03%.
+5,2003,50,1,70,0,10000,7300,23,2,0,0,0,0,0,0,0
+# 6. Ordinary control. Rate 0%.
+6,2003,50,1,70,0,10000,7300,23,2,88,1,0,0,0,0,0
+# 7. 1979 control. Rate 8.89%.
+7,1979,50,1,70,8000,0,4000,23,2,0,0,0,0,0,0,0
+# 8. 1979 control. Rate 8.89%.
+8,1979,50,1,70,8000,0,4000,23,2,88,1,0,0,0,0,0
+# 9. Payment reduces income and usable loss. Rate 0%.
+9,2014,50,1,40,0,16060,7300,62,2,51,3,100,-500,0,0,0
+# 10. Payment reduces income and usable loss. Rate 0%.
+10,2014,50,1,40,0,16060,7300,62,2,51,3,100,-500,88,1,0
+# 11. Income increases usable loss equally. Rate 0%.
+11,2014,50,1,40,0,16060,7300,23,2,51,3,100,-500,0,0,0
+# 12. Income increases usable loss equally. Rate 0%.
+12,2014,50,1,40,0,16060,7300,23,2,51,3,100,-500,88,1,0
+# 13. Payment with no capital loss. Rate -7.03%.
+13,2014,50,1,40,0,15060,7300,62,2,51,3,1000,0,0,0,0
+# 14. Payment with no capital loss. Rate 0%.
+14,2014,50,1,40,0,15060,7300,62,2,51,3,1000,0,88,1,0
+# 15. Taxable recovery. Rate 12%.
+15,1978,50,1,70,0,6500,7300,22,2,0,0,0,0,0,0,0
+# 16. Taxable recovery. Rate 12%.
+16,1978,50,1,70,0,6500,7300,22,2,88,1,0,0,0,0,0
+# 17. State refund excluded. Rate 0%.
+17,1980,50,1,70,0,8000,7300,22,2,0,0,0,0,0,0,0
+# 18. State refund excluded. Rate 0%.
+18,1980,50,1,70,0,8000,7300,22,2,88,1,0,0,0,0,0
+# 19. Ordinary income. Rate 8.89%.
+19,1979,50,1,70,0,8000,7300,24,2,0,0,0,0,0,0,0
+# 20. Ordinary income. Rate 8.89%.
+20,1979,50,1,70,0,8000,7300,24,2,88,1,0,0,0,0,0
+# 21. Deductible IRA. Rate -10%.
+21,1982,50,1,70,0,7800,7300,29,2,0,0,200,0,0,0,0
+# 22. Deductible IRA. Rate -10%.
+22,1982,50,1,70,0,7800,7300,29,2,88,1,200,0,0,0,0
+# 23. IRA added back. Rate 0%.
+23,1983,50,1,70,0,7800,7300,29,2,0,0,200,0,0,0,0
+# 24. IRA added back. Rate 0%.
+24,1983,50,1,70,0,7800,7300,29,2,88,1,200,0,0,0,0
+# 25. Deductible Keogh. Rate -10.79%.
+25,1986,50,1,70,0,9800,7300,28,2,0,0,0,0,0,0,200
+# 26. Deductible Keogh. Rate -10.79%.
+26,1986,50,1,70,0,9800,7300,28,2,88,1,0,0,0,0,200
+# 27. Keogh added back. Rate 0%.
+27,1987,50,1,70,0,9800,7300,28,2,0,0,0,0,0,0,200
+# 28. Keogh added back. Rate 0%.
+28,1987,50,1,70,0,9800,7300,28,2,88,1,0,0,0,0,200
+# 29. Itemized moving expense. Rate 0%.
+29,1993,50,1,70,0,10000,7300,26,2,0,0,0,0,0,0,0
+# 30. Itemized moving expense. Rate 0%.
+30,1993,50,1,70,0,10000,7300,26,2,88,1,0,0,0,0,0
+# 31. Moving expense above the line. Rate -10.40%.
+31,1994,50,1,70,0,10000,7300,26,2,0,0,0,0,0,0,0
+# 32. Moving expense above the line. Rate -10.40%.
+32,1994,50,1,70,0,10000,7300,26,2,88,1,0,0,0,0,0
+# 33. Qualifying employee expense. Rate -7.03%.
+33,2003,50,1,70,0,10000,7300,27,2,0,0,0,0,0,0,0
+# 34. Qualifying employee expense. Rate 0%.
+34,2003,50,1,70,0,10000,7300,27,2,88,1,0,0,0,0,0
+# 35. Other qualifying adjustment. Rate -7.03%.
+35,2014,50,1,70,0,10000,7300,30,2,0,0,0,0,0,0,0
+# 36. Other qualifying adjustment. Rate 0%.
+36,2014,50,1,70,0,10000,7300,30,2,88,1,0,0,0,0,0
+# 37. Standard trial preserves the payment for H. Rate -7.03%.
+37,2014,50,1,70,0,10000,7300,62,2,0,0,0,0,0,0,0
+# 38. Standard trial preserves the payment for H. Rate 0%.
+38,2014,50,1,70,0,10000,7300,62,2,88,1,0,0,0,0,0
+# 39. Eligible nonitemizer gift. Rate -7.03%.
+39,2020,50,1,70,0,10000,7300,58,2,0,0,0,0,0,0,0
+# 40. Eligible nonitemizer gift. Rate 0%.
+40,2020,50,1,70,0,10000,7300,58,2,88,1,0,0,0,0,0
+# 41. Gift now below AGI. Rate 0%.
+41,2021,50,1,70,0,10000,7300,58,2,0,0,0,0,0,0,0
+# 42. Gift now below AGI. Rate 0%.
+42,2021,50,1,70,0,10000,7300,58,2,88,1,0,0,0,0,0
+# 43. Pre-2019 qualifying alimony agreement. Rate -7.03%.
+43,2022,50,1,70,0,10000,7300,62,2,0,0,0,0,0,0,0
+# 44. Pre-2019 qualifying alimony agreement. Rate 0%.
+44,2022,50,1,70,0,10000,7300,62,2,88,1,0,0,0,0,0

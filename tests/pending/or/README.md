@@ -13,31 +13,12 @@ $2,745 is $19. [Column S](https://www.oregon.gov/dor/programs/individuals/Docume
 gives $0 from $0 to under $20. Applying 4.75% continuously gives $0.90.
 The remaining wage pairs in `or-dependent-deduction` cover $2,746–$2,763
 with and without option 88. IDs 7–9 enter the next three bands at $20,
-$50 and $100, so column S gives $2, $4 and $7. The active snapshots
-also track continuous-rate results. These table differences are #288.
-
-## Earnings and AGI
-
-* `or-dependent-divisor` 2–5 and `or-dependent-earnings` 1 and 4 need
-  the single business loss limit (#353, PR #384). Form 461 line 15
-  says “Enter $270,000 (or $540,000 if married filing jointly)” in
-  [2022](https://www.irs.gov/pub/irs-prior/f461--2022.pdf). Single limits
-  rise to [$289,000](https://www.irs.gov/pub/irs-prior/f461--2023.pdf),
-  [$305,000](https://www.irs.gov/pub/irs-prior/f461--2024.pdf) and
-  [$313,000](https://www.irs.gov/pub/irs-prior/f461--2025.pdf). A $1,000
-  loss is allowable. With $1,000 net wages and business income, the
-  [2022](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=15)
-  and [2023](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=15)
-  deductions are $1,400. In [2024](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=16)
-  and [2025](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=16)
-  they are $1,450. These cover AGI exactly on the divisor rows.
-  The $1,050 gains in the earnings file leave $650 taxable in Oregon.
-  [2022 p. 23](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=23)
-  and [2023 p. 28](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=28)
-  give $31 in the $600–$700 band ($30.88 at continuous rates).
-* On earnings ID 16 the [2021 single limit](https://www.irs.gov/pub/irs-prior/f461--2021.pdf)
-  allows the $1,000 loss. [2021 OR-40 pp. 15 and 27](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2021.pdf#page=15)
-  give a $2,350 cap and $36 tax on $757.89.
+$50 and $100, so column S gives $2, $4 and $7. On `or-dependent-earnings`
+IDs 1 and 4, $650 taxable gives $31 in the $600–$700 band ([2022 p. 23](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=23),
+[2023 p. 28](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=28))
+versus $30.88 at continuous rates. The active snapshots
+also track continuous-rate results. These table differences are tracked
+in [PolicyEngine/taxsim#288](https://github.com/PolicyEngine/taxsim/issues/288).
 
 ## Retirement credit 811
 
@@ -64,3 +45,27 @@ someone else can claim the taxpayer.
   `or-dependent-divisor` 10 this leaves $15,933 of household income.
   The $591.03 credit plus the [$249 exemption credit](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=17)
   cover the $840 column S tax. Continuous rates give $840.66 (#288).
+
+## Property tax under the federal standard deduction
+
+`or-standard-trial` and `or-standard-trial-rate` cover #254.
+`src/tcalc.for` lines 38–49 clear property tax in the federal standard
+trial. This leaves `src/38or.for` lines 960–974 with no property tax to
+deduct. [2025 OR-40, lines 16–18](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=16)
+allows the larger Oregon deduction. [Schedule OR-A, line 9](https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf#page=2)
+applies the [federal Schedule A limit](https://www.irs.gov/pub/irs-pdf/i1040sca.pdf#page=7)
+even when the filer takes the [$15,750 federal standard deduction](https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=6).
+
+* ID 6 can deduct $40,000 − 30% × $90,000 = $13,000 of the $14,000
+  paid. This leaves $577,000 taxable.
+  [Chart S](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=32)
+  gives $10,627 + 9.9% × $452,000 = $55,375. The CSV uses TAXSIM's
+  unrounded brackets ($55,375.50) and its estimate of the kicker
+  ($55,375.50 × 9.863%), giving $49,913.81 net. The
+  [actual credit](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18)
+  depends on 2024 liability, absent here.
+* IDs 4 and 5 disable the kicker and use a $1 forward step. The cap
+  falls from $12,902.50 to $12,902.20, so taxable income rises by $1.30.
+  The continuous tax rises from $55,417.3275 to $55,417.4562. The rate
+  is 9.9% × 1.30 = 12.87%. Losing the deduction at ID 5 instead makes
+  the rate at ID 4 hit the 999% cap in `src/taxsim.for` line 396.

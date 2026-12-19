@@ -284,64 +284,83 @@ c In phaseout
 
       return
       end
+c Federal EITC parameters (IRC 32). For amaxa, crmaxa and ymaxa
+c the year runs fastest: 40 years for each of 0,1,2,3+ children,
+c first nonjoint, then joint. Repeat the top tier before 2009.
+c 1987 PL 99-514 sec. 111. 1991-93 rates PL 101-508 sec. 11111.
+c 1994-95 rates and 1994 amounts PL 103-66 sec. 13131.
+c 1996 limits PL 104-193 sec. 909. 2021 PL 117-2 secs. 9621,9624.
+c Inflation adjustments by tax year (IRS Rev. Proc.):
+c 1988 Form 1040 instructions, 1989 88-56, 1990 90-7, 1991 90-64,
+c 1992 91-65, 1993 92-102, 1995 94-72, 1996 95-53, 1997 96-59,
+c 1998 97-57, 1999 98-61, 2000 99-42, 2001 2001-13, 2002 2001-59,
+c 2003 2002-70, 2004 2003-85, 2005 2004-71, 2006 2005-70,
+c 2007 2006-53, 2008 2007-66, 2009 2008-66 as revised by 2009-21,
+c 2010 2009-50, 2011 2011-12, 2012 2011-52, 2013 2013-15,
+c 2014 2013-35, 2015 2014-61, 2016 2015-53, 2017 2016-55,
+c 2018 2018-18, 2019 2018-57, 2020 2019-44, 2021 2021-23,
+c 2022 2021-45, 2023 2022-38, 2024 2023-34, 2025 2024-40,
+c 2026 2025-32.
+c Rev. Proc. 91-46 sec. 2 revised 90-64 sec. 5. The 1991
+c tables phase out completely at $21,250. See doc/federal-eitc.md.
       double precision function amax(law,ndep,m)
       implicit double precision(a-h,o-z)
       parameter(last=2026)
       dimension amaxa(1987:last,0:3,1:2)
       data amaxa/
      7     0.d0,    0.d0,    0.d0,    0.d0,     0.d0,    0.d0,    0.d0,
-     4  9000.d0, 9234.d0, 9677.d0, 9770.d0, 10030.d0,10195.d0,10300.d0,
-     1 10710.d0,11060.d0,11233.d0,11490.d0, 11750.d0,12120.d0,12590.d0,
-     8 12880.d0,13440.d0,13460.d0,13740.d0, 13980.d0,14340.d0,14590.d0,
+     4  9000.d0, 9230.d0, 9500.d0, 9770.d0, 10030.d0,10200.d0,10380.d0,
+     1 10710.d0,11060.d0,11230.d0,11490.d0, 11750.d0,12120.d0,12590.d0,
+     8 12880.d0,13440.d0,13460.d0,13660.d0, 13980.d0,14340.d0,14590.d0,
      5 14820.d0,14880.d0,15010.d0,15270.d0, 15570.d0,15820.d0,21430.d0,
      2 16480.d0, 17640d0,18591d0,19104d0,  19540d0,
 
      1 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     1 23755.d0,24396.d0,25078.d0,25750.d0,26473.d0,26928.d0,27413.d0,
+     1 23755.d0,24396.d0,25078.d0,25760.d0,26473.d0,26928.d0,27413.d0,
      1 28281.d0,29201.d0,29666.d0,30338.d0,31030.d0,32001.d0,33241.d0,
-     1 33995.d0,35463.d0,35535.d0,36132.d0,36920.d0,37870.d0,38511.d0,
+     1 33995.d0,35463.d0,35535.d0,36052.d0,36920.d0,37870.d0,38511.d0,
      1 39131.d0,39296.d0,39617.d0,40320.d0,41094.d0,41756.d0,42158.d0,
      1 43492.d0,46560d0,49084d0,   50434d0,51593d0,                            
 
      2 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30580.d0,31152.d0,
      2 32121.d0,33178.d0,33692.d0,34458.d0,35263.d0,36348.d0,37783.d0,
-     2 38646.d0,40295.d0,40363.d0,41044.d0,41952.d0,43038.d0,43756.d0,
+     2 38646.d0,40295.d0,40363.d0,40964.d0,41952.d0,43038.d0,43756.d0,
      2 44454.d0,44648.d0,45007.d0,45802.d0,46703.d0,47440.d0,47915.d0,
      2 49399.d0,52918d0, 55768d0,57310d0,58629d0,                              
 
      3 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30580.d0,31152.d0,
      3 32121.d0,33178.d0,33692.d0,34458.d0,35263.d0,36348.d0,37783.d0,
      3 38646.d0,43279.d0,43352.d0,43998.d0,45060.d0,46227.d0,46997.d0,
-     3 47747.d0,47955.d0,48340.d0,49194.d0,50162.d0,50594.d0,51464.d0,
-     3 53059.d0,56838d0,59899d0,61555d0,62974d0,                               
+     3 47747.d0,47955.d0,48340.d0,49194.d0,50162.d0,50954.d0,51464.d0,
+     3 53057.d0,56838d0,59899d0,61555d0,62974d0,
 
      &     0.d0,    0.d0,      0.d0,    0.d0,    0.d0,    0.d0,    0.d0,
-     &  9000.d0, 9234.d0,   9677.d0, 9770.d0,10030.d0,10195.d0,10300.d0,
-     & 10710.d0,12060.d0,  12233.d0,12490.d0,13750.d0,14120.d0,14590.d0,
-     & 15880.d0,18440.d0,2*18470.d0,19190.d0,19680.d0,20020.d0,20330.d0,
-     & 20430.d0,20600.d0,  20950.d0,21370.d0,21710.d0,27380.d0,
+     &  9000.d0, 9230.d0,   9500.d0, 9770.d0,10030.d0,10200.d0,10380.d0,
+     & 10710.d0,12060.d0,  12230.d0,12490.d0,13750.d0,14120.d0,14590.d0,
+     & 15880.d0,18440.d0,18470.d0,18740.d0,19190.d0,19680.d0,20020.d0,
+     & 20330.d0,20430.d0,20600.d0,20950.d0,21370.d0,21710.d0,27380.d0,
      & 22610.d0,24210d0,25511d0,26214d0,26820d0,                               
 
      1 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     1 23755.d0,24396.d0,25078.d0,25760.d0,26473.d0,26910.d0,27450.d0,
+     1 23755.d0,24396.d0,25078.d0,25760.d0,26473.d0,26928.d0,27413.d0,
      1 28281.d0,30201.d0,30666.d0,31338.d0,33030.d0,34001.d0,35241.d0,
      1 36995.d0,40463.d0,40545.d0,41132.d0,42130.d0,43210.d0,43941.d0,
      1 44651.d0,44846.d0,45207.d0,46010.d0,46884.d0,47646.d0,48108.d0,
      1 49622.d0,53120d0,56004d0,57554d0,  58863d0,                             
 
      2 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     2 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30580.d0,31152.d0,
      2 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
      2 41646.d0,45295.d0,45373.d0,46044.d0,47162.d0,48378.d0,49186.d0,
      2 49974.d0,50198.d0,50597.d0,51492.d0,52493.d0,53330.d0,53865.d0,
      2 55529.d0,59478d0,62688d0,64430d0,   65899d0,                            
 
      3 15432.d0,18576.d0,19340.d0,20264.d0,21250.d0,22370.d0,23050.d0,
-     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30590.d0,31152.d0,
+     3 25296.d0,26673.d0,28495.d0,29290.d0,30095.d0,30580.d0,31152.d0,
      3 32121.d0,34178.d0,34692.d0,35458.d0,37263.d0,38348.d0,39783.d0,
-     3 41646.d0,48279.d0,48352.d0,48998.d0,50270.d0,51567.d0,52427.d0,
+     3 41646.d0,48279.d0,48362.d0,49078.d0,50270.d0,51567.d0,52427.d0,
      3 53267.d0,53505.d0,53930.d0,54884.d0,55952.d0,56844.d0,57414.d0,
      3 59187.d0,63398d0,66819d0,68675d0,70244d0/
 
@@ -382,7 +401,8 @@ c In phaseout
       implicit double precision(a-h,o-z)
       parameter(last=2026)
       dimension crmaxa(1987:last,0:3,2)
-c eitc maximum credit
+c Keep cents for 1987 (IRS Doc. 6209, code 292) and 1990
+c (Rev. Proc. 90-7 sec. 6.02): 14% of $6,080 and $6,810.
       data crmaxa/
      &     0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0,   0.d0, 306.d0,
      &   314.d0, 323.d0, 332.d0, 341.d0, 347.d0, 353.d0, 364.d0, 376.d0,
@@ -390,19 +410,19 @@ c eitc maximum credit
      &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,
      &   529.d0, 538.d0,1502.d0,560.d0,600.d0,632.d0,    649.d0, 664.d0,       
 
-     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  851.2d0, 874.d0, 910.d0,953.4d0,1192.d0,1324.d0,1434.d0,2038.d0,
      1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
      1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
      1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,
      1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,4213.d0,4328.d0,4427.d0,       
 
-     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  851.2d0, 874.d0, 910.d0,953.4d0,1235.d0,1384.d0,1511.d0,2528.d0,
      2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
      2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
      2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,
      2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,6960.d0,7152.d0,7316.d0,       
 
-     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  851.2d0, 874.d0, 910.d0,953.4d0,1235.d0,1384.d0,1511.d0,2528.d0,
      3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
      3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
      3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,
@@ -414,19 +434,19 @@ c eitc maximum credit
      &   464.d0, 475.d0, 487.d0, 496.d0, 503.d0, 506.d0, 510.d0, 519.d0,
      &   529.d0, 538.d0,1502.d0,560.d0,  600.d0, 632.d0, 649.d0, 664.d0,       
 
-     1   851.d0, 874.d0, 910.d0, 953.d0,1192.d0,1324.d0,1434.d0,2038.d0,
+     1  851.2d0, 874.d0, 910.d0,953.4d0,1192.d0,1324.d0,1434.d0,2038.d0,
      1  2094.d0,2152.d0,2210.d0,2271.d0,2312.d0,2353.d0,2428.d0,2506.d0,
      1  2547.d0,2604.d0,2662.d0,2747.d0,2853.d0,2917.d0,3043.d0,3050.d0,
      1  3094.d0,3169.d0,3250.d0,3305.d0,3359.d0,3373.d0,3400.d0,3461.d0,
      1  3526.d0,3584.d0,3618.d0,3733.d0,3995.d0,4213.d0,4328.d0,4427.d0,       
 
-     2   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     2  851.2d0, 874.d0, 910.d0,953.4d0,1235.d0,1384.d0,1511.d0,2528.d0,
      2  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
      2  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5028.d0,5036.d0,
      2  5112.d0,5236.d0,5372.d0,5460.d0,5548.d0,5572.d0,5616.d0,5716.d0,
      2  5828.d0,5920.d0,5980.d0,6164.d0,6604.d0,6960.d0,7152.d0,7316.d0,       
 
-     3   851.d0, 874.d0, 910.d0, 953.d0,1235.d0,1384.d0,1511.d0,2528.d0,
+     3  851.2d0, 874.d0, 910.d0,953.4d0,1235.d0,1384.d0,1511.d0,2528.d0,
      3  3110.d0,3556.d0,3656.d0,3756.d0,3816.d0,3888.d0,4008.d0,4140.d0,
      3  4204.d0,4300.d0,4400.d0,4536.d0,4716.d0,4824.d0,5657.d0,5666.d0,
      3  5751.d0,5891.d0,6044.d0,6143.d0,6242.d0,6269.d0,6318.d0,6431.d0,
@@ -476,20 +496,100 @@ c eitc maximum credit
       return
       end
       double precision function eblf(lawyr,d)
-      parameter(last=2026)
-      dimension ebl(2017:last)
-      dimension d(255)
-      logical in
-      data ebl/
-     7 250000,250000,250000,1d20,262000,270000,289000,
-     4 305000,313000,256000/
-       if(in(law,2017,last)) then 
-          eblf=-ebl(law)*d(7)
-       else
-          eblf=-1d20
-       endif
-       return
-       end
+c Form 461 line 15, expressed as the most negative allowed loss.
+c Only a joint return doubles the amount, even when a dependent
+c has no personal exemption. Option 79 shifts only the state year.
+      implicit none
+      integer lawyr
+      double precision d(255),ebl(2021:2026)
+      data ebl/262000,270000,289000,305000,313000,256000/
+      eblf=-1d20
+      if(lawyr.lt.2021.or.lawyr.gt.2026) return
+      eblf=-ebl(lawyr)
+      if(d(2).eq.2) eblf=2d0*eblf
+      end
+
+      double precision function old461(input,law,flate)
+c Original Form 461, lines 1-16. State law dollars throughout.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision input(255),d(255),early(2018:2020)
+      data early/250000,255000,259000/
+c Statax deflates the earlier fields. Match the federal omission
+c under option 49, without changing any other state calculation.
+      d=input
+      d(211:215)=d(211:215)/flate
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) d(i)=0d0
+c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
+c subject to the separate passive loss rules. Option 86 replaces
+c Schedule E, including S corporations, with a single total.
+      schedc=d(17)+d(211)+d(214)+d(212)+d(215)
+      schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(extnd(86).gt.0d0) schede=d(142)
+c Lines 1 and 7 include employee pay and unemployment benefits.
+      total461=schedc+schede+d(11)+d(82)
+c Only married filing jointly doubles the indexed threshold.
+      if(law.lt.2021) then
+         threshold=early(law)
+c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
+         if(law.eq.2020.and.abs(d(6)).eq.18) threshold=255000d0
+         if(d(2).eq.2) threshold=2d0*threshold
+      else
+         threshold=-eblf(law,d)
+      endif
+      old461=max(0d0,-threshold-total461)
+      end
+
+      subroutine form461(d,lawyr,schede,etotal,d17,busdis,
+     &                   eblnii,ptbus,ptsst)
+      implicit none
+      integer lawyr
+      logical etotal
+      double precision d(255),schede,d17,busdis,eblnii,ptbus,ptsst
+      double precision eblf,eloss,sloss,closs,sstloss,share,scorp
+c Lines 2, 5 and 6. Self-employment includes farm income. Schedule
+c E already includes S corporations. Exclude wages, nonprop and
+c portfolio gains and losses (lines 1 and 10-13).
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+c Form 8995-A includes only S corporation items used in taxable
+c income. Option 86 supplies a total with no separate S corporation.
+      scorp=0d0
+      if(.not.etotal) scorp=d(213)
+      ptbus=d(211)+d(214)+scorp+d(17)
+      ptsst=d(212)+d(215)
+      busdis=0d0
+      eblnii=0d0
+      if(lawyr.lt.2021) return
+c Line 16 goes on Schedule 1 as a positive adjustment.
+      busdis=max(0d0,eblf(lawyr,d)-(d17+schede))
+      if(busdis.eq.0d0) return
+
+c Prorate the disallowed loss over the reported loss activities.
+      sloss=max(0d0,-scorp)
+      if(etotal) then
+         eloss=max(0d0,-schede)
+      else
+         eloss=sum(max(0d0,-d(74:79)))+sloss
+      endif
+      sstloss=max(0d0,-d(212))+max(0d0,-d(215))
+c Reg. 1.199A-3(b)(1)(iv)(B). Only allowed losses enter QBI,
+c before the section 199A(d)(3) percentage applies to SSTBs.
+      closs=max(0d0,-(d(17)-d(216)))+max(0d0,-d(216))
+     &     +max(0d0,-d(211))+max(0d0,-d(214))
+      share=busdis/(sstloss+closs+eloss)
+      ptsst=ptsst+share*sstloss
+      ptbus=ptbus+share*(closs+sloss)
+
+c Section 1411(c)(1)(B) permits only allowed deductions. Allocate
+c the Schedule E share for Form 8960 under Reg. 1.1411-4(g)(1),
+c combining each filer's non-SSTB self-employment income.
+      closs=max(0d0,-(d(17)-d(216)+d(211)))
+     &     +max(0d0,-(d(216)+d(214)))
+      eblnii=busdis*eloss/(eloss+closs+sstloss)
+      end
+
       subroutine testeic
       implicit double precision(a-h,o-z)
       dimension c(255),d(255)
@@ -513,7 +613,7 @@ c Either spouse can qualify. Age zero means no age was supplied.
       implicit double precision (a-h,o-z)
       dimension d(255)
       logical in
-      eicunder25=numlt(19,d).eq.0.and.
+      eicunder25=d(225).eq.0d0.and.
      &    (in(int(d(205)),minage,24).or.in(int(d(206)),minage,24))
       return
       end
@@ -533,17 +633,11 @@ c remove code before eicage, move eligibility to top, return if not elig
       double precision modagi
       namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
      &  disqy,modagi,earny,peic,reic,earncr
-c                                                                               
-c    ***************************************************************************
-c       EITC   Earned Income Tax Credit Parameters                              
-c       crmax :  maximum eitc (adjusted for inflation)                          
-c       ymax  :  beginning of eitc phaseout   (2001 levels are 2000 levels      
-c       rtbase:  phasein rate = rtbase         adjusted by assumed inflation    
-c       rtless:  phaseout rate = rtless        of 2 percent)                    
-c    ***************************************************************************
-c     (&=zero dependents,  1=one dependent,  2=two plus dependents)             
-                                                                               
-
+c IRC 32 rates and indexed amounts are sourced above amax.
+c TAXSIM uses continuous slopes and the published maximum.
+c No separate earned income amount: the plateau starts when the
+c phase-in reaches crmax. The credit can reach zero a few dollars
+c either side of amax, which is reported for diagnostics only here.
       disqy=0d0
 
 c  Marital status and sepret                                                    
@@ -553,21 +647,12 @@ c  Marital status and sepret
       
       dylim = dy(law)
 
-c    EARNED INCOME TAX CREDIT                                                   
-c    crmaxa = credit max      ymaxa = beginning of phaseout range               
-c    rtbase = credit rate    rtless = phaseout rate                             
-c    ieic = 0, 1, or 2 dependents.                                              
-c    after 1999, income limits are indexed by 3% but rates are left unchanged   
-c    data106 is children at home, data107 is children away from home            
-c    AGI and EARNED are limited by amax for eligibility of EIC                  
       earncr = 0.                                                               
 c Indicator for EIC Phase-out                                                   
       peic = 0.                                                                 
       reic = 0                                                                  
 
-      ieic=min(d(8)-d(209),d(8)-d(107)-d(108))                 
-      ieic=max(0,ieic)
-      ieic=numlt(19,d)
+      ieic=int(d(225))
       if(law.le.1990) then 
          ieic=min(ieic,1)
       elseif(law.le.2008) then 
@@ -585,7 +670,7 @@ c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
 c For count inputs use the same estimate for rates and limits.
 c With individual ages keep the EIC age test in taxsim.for.
-      nelig=min(3d0,d(203))
+      nelig=min(3d0,d(225))
       if(depvars) nelig=ieic
       rtbs = rtbase(law,nelig)
       rtlw = rtless(law,nelig)
@@ -661,6 +746,118 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
+      double precision function eicdiv()
+c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
+c that input from the federal calculation in nlaw.
+      implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      eicdiv=.001d0
+      if(ispuf.or.int(extnd(49)).eq.12) eicdiv=0d0
+      end
+
+      double precision function eicprop(v)
+c Magnitudes before option 89 combined otherprop with two
+c business inputs. Preserve a marginal increment on item 79.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common /xcom/ xa(55)
+      dimension v(255)
+      eicprop=abs(v(79))
+      if(extnd(89).gt.0d0.and.int(extnd(49)).ne.79)
+     &   eicprop=abs(xa(3))+abs(xa(23))+abs(v(79)-xa(3)-xa(23))
+      end
+
+      subroutine eicinvest(d,c,disqy,tol)
+c Investment ceilings for DC, Indiana 2021 and Wisconsin 2021-22.
+c Mirror nlaw's option 49 mask. The state routines see restored d.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      id=int(abs(d(6)))
+      iyr=int(d(101))
+      fdiv=eicdiv()
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
+      disqy=c(179)-eicdiv()
+c Count gross inputs only for positive terms in eiccr.
+      gross=abs(c(4)-fdiv)+abs(v(14))
+      if(c(6).gt.0d0) gross=gross+abs(v(68))+abs(v(70))
+     &                           +abs(v(18))
+      if(id.eq.50) then
+c Wisconsin keeps its separate floors on the property items.
+         prop=sum(max(0d0,v(73:79)))+max(0d0,v(19))
+         disqy=c(4)-fdiv+v(14)+max(0d0,c(6))+prop
+         gross=gross+prop
+         if(v(79).gt.0d0) gross=gross-v(79)+eicprop(v)
+      elseif(extnd(86).gt.0d0) then
+c Option 86 supplies the whole Schedule E amount.
+         gross=gross+max(0d0,c(8))
+      else
+         passive=c(8)
+         if(id.eq.15) then
+c IN Worksheet 1 excludes active S corporation gains AND losses.
+c Replace just the positive Schedule E term of c(179) (#161).
+            passive=sum(v(74:79))+c(151)
+            disqy=disqy-max(0d0,c(8))+max(0d0,passive)
+         endif
+         if(passive.gt.0d0) then
+            gross=gross+sum(abs(v(74:78)))+eicprop(v)+abs(c(151))
+            if(id.eq.9) gross=gross+abs(v(213))
+         endif
+      endif
+      tol=64d0*epsilon(1d0)*gross
+      end
+
+      subroutine dolsum(d,c,law,etol,atol)
+c Gross dollar scales for the separate earnings and AGI limits
+c in WI 1994 and IN 2021. Use the amounts that reach law87.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      i49=int(extnd(49))
+      v=d
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+c nlaw masks combined wages and SE income after the spouse split.
+      wages=0d0
+      if(i49.ne.11) wages=abs(d(85))+abs(d(86))
+      schc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
+      if(i49.ne.17) schc=schc+abs(d(17)-d(216))+abs(d(216))
+      both=wages+abs(v(21))+.5d0*abs(c(175))
+      etol=64d0*epsilon(1d0)*(both+schc)
+c Count the allowed rent, taxable benefits and deductions once.
+      sche=abs(c(151))+sum(abs(v(74:78)))+eicprop(v)+abs(v(213))
+      if(extnd(86).gt.0d0) sche=abs(c(8))
+      business=schc+sche
+      if(law.eq.2021.and.c(226).gt.0d0) then
+c Form 461 caps the combined loss in AGI, but Indiana Worksheet 3
+c adds back 75% of uncapped negative Schedule C and E totals.
+         semp=v(17)+v(211)+v(214)+v(212)+v(215)
+         business=abs(semp+c(8)+c(226))
+         if(semp.lt.0d0) business=business+.75d0*schc
+         if(c(8).lt.0d0) business=business+.75d0*sche
+      endif
+      gains=abs(v(68))+abs(v(70))
+      if(law.eq.2021) gains=gains+abs(v(18))
+      if(c(6).gt.c(5)) gains=abs(c(6))
+      iyr=int(d(101))
+      fdiv=eicdiv()
+      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
+      gross=both+business+gains+abs(c(4)-fdiv)+abs(v(14))
+     &     +abs(v(19))+abs(v(20))+sum(abs(v(22:24)))+abs(v(72))
+     &     +abs(v(224))+abs(c(78))+abs(c(79))+abs(c(12))
+     &     +abs(c(14))+abs(c(32))+abs(c(82))+abs(v(26))
+     &     +abs(v(27))+abs(v(30))+abs(v(62))+abs(v(124))
+      atol=64d0*epsilon(1d0)*gross
+      end
+
       double precision function exem(law)
       implicit double precision(a-h,o-z)
       parameter(last=2026)
@@ -859,20 +1056,20 @@ c      write(*,penallocnml)
 c          1     2     3     4     5     6     7     8     9    10
 c 0 dependents
      & .0d0,.00d0,.00d0,.00d0,.00d0,.00d0,.00d0,.0765d0,.0765d0,.0765d0,
-     7 .0765d0,.0765d0,.0765d0,.0765d0,20*.0765d0,.153d0,4*.0765,
+     7 .0765d0,.0765d0,.0765d0,.0765d0,20*.0765d0,.153d0,4*.0765d0,
      4 las*.0765d0,
 c 1 dependent
-     1 .14d0,.14d0,.14d0,.14d0,.167d0,.176d0,.185d0,.26d0,.34d0,.34d0,         
+     1 .14d0,.14d0,.14d0,.14d0,.167d0,.176d0,.185d0,.263d0,.34d0,.34d0,
 
      1 .34d0,.34d0,.34d0,.34d0,25*.34d0,las*.34d0,                             
 
 c 2 dependents
-     2 .14d0,.14d0,.14d0,.14d0,.1703d0,.184d0,.195d0,.3d0,.36d0,.4d0,          
+     2 .14d0,.14d0,.14d0,.14d0,.173d0,.184d0,.195d0,.3d0,.36d0,.4d0,
 
      2 .4d0,.4d0,.4d0,.4d0,25*.4d0,las*.4d0,                                   
 
 c 3+ dependents
-     3 .14d0,.14d0,.14d0,.14d0,.1703d0,.184d0,.195d0,.3d0,.36d0,.4d0,          
+     3 .14d0,.14d0,.14d0,.14d0,.173d0,.184d0,.195d0,.3d0,.36d0,.4d0,
 
      3 .4d0,.4d0,.4d0,.4d0,8*.4d0,17*.45d0,las*.45d0 /
 
@@ -934,7 +1131,7 @@ c      55      56      57   58      59
       data fullretage/
      5 66.1666,66.3333,66.5,66.6666,66.8333/
       if(age.gt.0) then 
-         ibirth=int(law-age)
+         ibirth=law-int(age)
          if(ibirth.le.1954) then 
             ssfra=65
          elseif(ibirth.le.1959) then 
@@ -1058,58 +1255,58 @@ c inflation rate to 2025,2026 =1.03/year
       dimension ymaxa(1987:last,0:3,1:2)
 c     Phaseout begins (year,#children)
 
-      data ymaxa/ 7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0,
-     &  5700.d0, 5800.d0, 5950.d0, 6050.d0, 6240.d0, 6390.d0, 6550.d0,
-     &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0, 7590.d0, 7750.d0,
-     &  7970.d0,  8110.d0, 8250.d0,8270.d0,8340.d0,8490.d0,8650.d0,
+      data ymaxa/ 7*0.d0, 5000.d0, 5130.d0, 5280.d0, 5430.d0, 5570.d0,
+     &  5670.d0, 5770.d0, 5950.d0, 6150.d0, 6240.d0, 6390.d0, 6530.d0,
+     &  6740.d0, 7000.d0, 7160.d0, 7470.d0, 7480.d0, 7590.d0, 7770.d0,
+     &  7970.d0,  8110.d0, 8240.d0,8270.d0,8340.d0,8490.d0,8650.d0,
      &  8790.d0,11610.d0,9160.d0,9800.d0,10330d0,10620.d0,10860.d0,            
 
      1   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      1  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      1  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
-     1  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     1  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     1  15740.d0,16420.d0,16450.d0,16690.d0,17090.d0,
+     1  17530.d0,17830.d0,18110.d0,18190.d0,18340.d0,18660.d0,19030.d0,
      1  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
 
      2   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      2  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      2  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
-     2  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     2  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     2  15740.d0,16420.d0,16450.d0,16690.d0,17090.d0,
+     2  17530.d0,17830.d0,18110.d0,18190.d0,18340.d0,18660.d0,19030.d0,
      2  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
 
      3   6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
      3  11000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      3  13090.d0,13520.d0,13730.d0,14040.d0,14370.d0,14810.d0,15390.d0,
-     3  15740.d0,16420.d0,16460.d0,16690.d0,17100.d0,
-     3  17530.d0,17830.d0,18150.d0,18190.d0,18340.d0,18660.d0,19030.d0,
+     3  15740.d0,16420.d0,16450.d0,16690.d0,17090.d0,
+     3  17530.d0,17830.d0,18110.d0,18190.d0,18340.d0,18660.d0,19030.d0,
      3  19330.d0,19520.d0,20130.d0,21560.d0,22720d0,23350.d0,23890.d0,         
 
-     &  7*0.d0, 5000.d0, 5150.d0, 5300.d0, 5450.d0, 5600.d0, 5700.d0,
-     & 5800.d0, 5950.d0, 7050.d0, 7240.d0, 7390.d0, 8550.d0, 8750.d0,
-     & 9000.d0,10160.d0,12470.d0,12490.d0,12590.d0,13000.d0,13310.d0,
+     &  7*0.d0, 5000.d0, 5130.d0, 5280.d0, 5430.d0, 5570.d0, 5670.d0,
+     & 5770.d0, 5950.d0, 7150.d0, 7240.d0, 7390.d0, 8530.d0, 8740.d0,
+     & 9000.d0,10160.d0,12470.d0,12490.d0,12670.d0,12980.d0,13310.d0,
      &13540.d0,13750.d0,13820.d0,13930.d0,14170.d0,14450.d0,14680.d0,
      &17560.d0,15290.d0,16370.d0,17250d0,17730.d0,18140.d0,
 
      1 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
-     111000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
-     113090.d0,14520.d0,14730.d0,15040.d0,16400.d0,16850.d0,17390.d0,
-     118740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
-     123650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     111000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
+     113090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
+     118740.d0,21420.d0,21460.d0,21770.d0,22300.d0,22870.d0,23260.d0,
+     123630.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
      126260.d0,28120.d0,29640d0,30470.d0,31160.d0,                             
 
      2 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
-     211000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     211000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      213090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
-     218740.d0,21420.d0,21460.d0,21690.d0,22300.d0,22870.d0,23260.d0,
-     223650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     218740.d0,21420.d0,21460.d0,21770.d0,22300.d0,22870.d0,23260.d0,
+     223630.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
      226260.d0,28120.d0,29640d0,30470.d0,31160.d0,                             
 
      3 6920.d0, 9840.d0,10240.d0,10730.d0,11250.d0,11840.d0,12200.d0,
-     311000.d0,11300.d0,11650.d0,11950.d0,12300.d0,12500.d0,12700.d0,
+     311000.d0,11290.d0,11610.d0,11930.d0,12260.d0,12460.d0,12690.d0,
      313090.d0,14520.d0,14730.d0,15040.d0,16370.d0,16810.d0,17390.d0,
-     318740.d0,21420.d0,21460.d0,21790.d0,22300.d0,22870.d0,23260.d0,
-     323650.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
+     318740.d0,21420.d0,21460.d0,21770.d0,22300.d0,22870.d0,23260.d0,
+     323630.d0,23740.d0,23930.d0,24350.d0,24820.d0,25220.d0,25470.d0,
      326260.d0,28120.d0,29640d0,30470.d0,31160.d0/
 
       if(ndep.gt.3) then 

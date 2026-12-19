@@ -42,6 +42,8 @@ c try compulsory itemize
 c Try the federal standard deduction.
          ds=d
          ds(50:63)=0
+c Schedule L allows qualified vehicle taxes without itemizing.
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
          call standardtrial
@@ -70,6 +72,7 @@ c Compulsory standard
       if(i51.eq.1) then
          ds=d
          ds(50:63)=0
+         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
          ds(65:66)=0
          if(lawyr.le.1975) ds(64)=0
          call standardtrial
@@ -103,12 +106,15 @@ c Schedule A limits apply only to the itemized deduction taken.
       current=.false.
 c State law can allow expenses without a federal Schedule A.
       select case(int(abs(d(6))))
+      case(1)
+c Alabama Form 40 allows the larger of standard or itemized deductions.
+         items=in(lawst,2008,2009)
       case(3)
 c Arizona Form 140 Schedule A permits a separate election.
          items=lawst.ge.2000
       case(4)
-c Arkansas AR1000F line 27 compares AR3 with the standard.
-         items=lawst.ge.2021
+c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
+         items=lawst.ge.2021.or.in(lawst,2008,2009)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003
@@ -133,7 +139,7 @@ c Kansas SB 50 section 10 allows a separate election.
          items=lawst.ge.2021
       case(18)
 c Kentucky Form 740 Schedule A permits a separate election.
-         items=lawst.ge.2018
+         items=lawst.ge.2018.or.in(lawst,2008,2009)
       case(22)
 c Massachusetts 830 CMR 62.3.2 allows current gifts.
          current=lawst.eq.2001
@@ -142,6 +148,9 @@ c Minnesota M1M allows current gifts above $500.
          current=in(lawst,2013,2017)
 c Minnesota M1SA allows a separate election from 2018.
          items=lawst.ge.2018
+      case(27)
+c Montana 15-30-2131 allows independent state itemized deductions.
+         items=in(lawst,2008,2009)
       case(33)
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
@@ -150,6 +159,15 @@ c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
          items=lawst.ge.2018
+      case(38)
+c Oregon ORS 316.695 allows the larger of standard or itemized.
+         items=in(lawst,2008,2009)
+      case(40)
+c Rhode Island RI-1040 allows the larger of standard or Schedule A.
+         items=in(lawst,2008,2009)
+      case(50)
+c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
+         items=in(lawst,2008,2009)
       end select
 
       if(items) ds=d

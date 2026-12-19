@@ -183,15 +183,9 @@ c  Standard Deduction
       else if(law.eq.2006.or.law.eq.2007) then                                  
         stded = 2500.d0/sep                                                     
       else if(law.eq.2008.or.law.eq.2009) then                                  
-c D-40 line 17 requires the federal real estate tax increase.
-c Only 2008 and 2009 allow it, including for dependent filers.
-        stded=4000d0/sep
-        if(in(int(d(101)),2008,2009).and.int(extnd(49)).ne.51)
-     &     then
-           proplim=500d0
-           if(mst.eq.2) proplim=1000d0
-           stded=stded+min(d(51),proplim)
-        endif
+c D-40 line 17 includes real estate taxes claimed as part of
+c the federal standard deduction.
+        stded = 4000.d0/sep + c(242)
       else if(law.ge.2010.and.law.le.2012) then                                 
         stded = 4000.d0/sep                                                     
       else if(law.eq.2013) then                                                 

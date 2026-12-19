@@ -203,7 +203,11 @@ c
           if(in(law,2002,2007)) then 
               taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
           elseif(in(law,2008,2009)) then                     
-             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),c(29)))             
+c 2009 Special Session Act 1 sec. H.47b(a) adds back the federal
+c motor vehicle tax standard deduction in 2009 only.
+             if(law.eq.2009.and.c(243).gt.0d0)
+     &          taxinc=max(0.0d0,c(222)+c(243))
+             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),taxinc))
           elseif(law.eq.2010) then
              taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
           elseif(in(law,2011,2017)) then                                                     

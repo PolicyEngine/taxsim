@@ -256,9 +256,11 @@ c Standard deduction
          else                                                                    
             stded=dedw(law)/sep                                                  
          endif                                                                   
-      elseif(in(law,2008,2009)) then 
-            stded = stded + min(500.*d(7),d(51)) 
-      elseif(in(law,2010,2024)) then
+      elseif(in(law,2008,2010)) then
+c Idaho Form 40 allows the federal standard deduction including
+c Schedule L even when federal itemized deductions are taken.
+         stded=c(177)
+      elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
          if(mst.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
@@ -279,7 +281,7 @@ c nblage- number of age and blind exemptions
            else                                                                 
               stded=5100.+800.*(nblage-1)                                       
            endif                                                                
-      elseif(nblage.ge.1.and.in(law,1993,2009)) then                                  
+      elseif(nblage.ge.1.and.in(law,1993,2007)) then
            if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                            
               nmst=1                                                            
            else                                                                 
@@ -287,7 +289,7 @@ c nblage- number of age and blind exemptions
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(d(105).gt.0.and.in(law,1987,2009)) then 
+      if(d(105).gt.0.and.in(law,1987,2007)) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 

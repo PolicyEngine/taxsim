@@ -30,6 +30,7 @@ c Preserve the actual trial increment separately from the sum.
       common/newshr/comnew(255)
       common/comold/d(255)
       common/dindiv/data(255)
+      common/data51/d51
       common/xcom/x(55)
       double precision csvrow(nx+1)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -180,6 +181,7 @@ c      data(206) = min(x(5),x(6))
       data(41)  = x(22)
       data(160) = x(23)
       data(51)  = x(24)
+      d51=data(51)
       data(66)  = x(25)
       data(58:60) = csvrow(56:58)
       data(64)  = x(26)

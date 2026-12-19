@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,charcash,idtl,mtr,opt1,opt1v,opt2,opt2v
+# Review r2 P1: MN 2008-10 federal itemizers must not get MN standard deduction or M1M non-itemizer charity subtraction
+201,2009,24,1,40,30000,0,0,4500,2,0,51,0,0,0
+202,2009,24,1,40,30000,0,1000,0,2,0,51,2,0,0
+# Review r2 P2 #1: propsd floored at 0 under negative opt 52 on mtr=51
+203,2008,0,1,40,30000,0,0,0,2,51,52,-1,0,0
+# Review r2 P2 #2: AR and OR 2008-09 independent state itemizers retain expenses under opt 51=1
+204,2009,4,1,40,30000,500,3500,0,2,0,51,1,0,0
+205,2009,38,1,40,30000,500,3500,0,2,0,51,1,0,0

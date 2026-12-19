@@ -148,8 +148,8 @@ c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))
 c need to check this see page 8 1991 form??????                                 
 c Inna's answer is that calculations of North Car. taxable income               
 c have nothing to do with agi (06/22/98)                                        
-      if(law.ge.1991) agi=agi-d(56)                                          
-      agix = max(0.d0,agi)                                                      
+      if(law.ge.1991) agi=agi-d(56)
+      agix = max(0d0,c(2))
       ch = 0                                                                    
       if(d(8).gt.0.and.d(8).lt.2) ch = 1                                  
       if(d(8).gt.1) ch = 2                                                   
@@ -302,9 +302,9 @@ c and are subject to certain limitations.
           xitded =                                                              
      &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
-          if(law.ge.2015.and.law.lt.2020) xitded = xitded + c(20)          
-          if(law.ge.2020)                                                       
-     & xitded = xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
+          if(law.ge.2015.and.law.lt.2018) xitded = xitded + c(20)
+          if(law.ge.2018)
+     & xitded = xitded + max(0.d0,d(47)+d(48)+d(49)-.075d0*agix)
           deduc = max(stded,xitded)                                             
         endif                                                                   
 c no exemptions until 1990 and 2014+                                            
@@ -385,14 +385,15 @@ c not to exceed a total of $100,000.
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
            agi = agi + d(82) - c(78)                                    
-           if(c(26).lt.1.d0) agi = agi + min(300.d0,d(58))              
+           if(c(26).lt.1.d0) agi = agi + c(235)
         endif                                                                   
         if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
         mri=ifile(mst)
         fedagi=max(0.d0,c(2)-.0015)
-        nkid=numlt(18,d)
+        nkid=numlt(17,d)
+        if(law.eq.2021) nkid=numlt(18,d)
         if(law.ge.2018.and.law.le.2021) then
           chded=tablki(chd18(1,1,mri),6,fedagi,d)*nkid
         elseif(law.ge.2022) then
@@ -562,6 +563,8 @@ c  Tax Credit for children 1995-2017 repealed in 2018
           if(c(2).gt.chlow(ind).and.c(2).le.chhigh(ind))              
      &    chld = nfedctc(d)*ctc95(law)
         endif
+c The child tax credit is nonrefundable.
+        chld=min(statax,chld)
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
       endif                                                                     
@@ -623,8 +626,9 @@ c "income tax rate of" in D-401 instructions
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c     AGI                                                                       
-      agi=c(2)-c(79)-d(22)-d(56)                                         
-      agix = max(0.d0,agi)                                                      
+c Schedule A line 7b uses federal AGI before state deductions.
+      agi=c(2)-c(79)-d(22)
+      agix = max(0d0,c(2))
       ch = min(int(d(8)),2)                                                                    
 
 c standard deduction chart in D-401 instructions                                                  
@@ -641,7 +645,7 @@ c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
 c and are subject to certain limitations.                                       
       retax =min(10.d3/sep,d(51))
       xitded=min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
-      xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075*agix)         
+      xitded=xitded + max(0.d0,d(47)+d(48)+d(49)-.075d0*agix)
       deduc=max(stded,xitded)                                             
 
       taxinc = max(0.0d0,c(2)-deduc-d(22)-c(79))                  
@@ -650,7 +654,7 @@ c Child Deduction
       chded = 0.                                                              
       mri=ifile(mst)
       fedagi=max(0.d0,c(2)-.0015)
-      nkid=numlt(18,d)
+      nkid=numlt(17,d)
       chded=tablki(chd22(1,1,mri),7,fedagi,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       taxbc = rt14(law)*taxinc

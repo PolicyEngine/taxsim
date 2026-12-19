@@ -142,7 +142,7 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
 c NY Tax Law 615(a),(c),(f),(g). IT-196 for residents, 2018+.
 c NY can itemize even when the federal return takes the standard
 c deduction. Use potential deductions c(30), not claimed c(24).
-      double precision function nyitemized(d,c,law,agi)
+      double precision function nyitemized(d,c,law,agi,recomp)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -160,19 +160,33 @@ c IT-196-I Table 1 in each year, single, joint, head, separate.
       i49=int(extnd(49))
       divoff=.001d0
       if(i49.eq.12) divoff=0d0
+c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
+c all refer to IT-201 line 19a, before NY pension exclusions.
       fagi=c(2)-divoff
+      if(law.eq.2020) fagi=recomp-divoff
       nyagi=agi-divoff
-c Line 40 worksheet. Replace Schedule A capped taxes with the
-c full amount, including the income or sales tax on line 5.
-      prop=d(51)+d(54)
-      if(i49.eq.51.or.i49.eq.54) prop=prop-d(i49)
-      tax5=max(0d0,c(217)-prop)
       agix=max(0d0,fagi)
       medical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       stmisc=max(0d0,d(63)-.02d0*agix)
-      total=c(30)-c(215)+c(217)-c(20)+medical+stmisc
-c Line 2 protects line 14 investment interest and lines 4 and 20.
-      casu=max(0d0,d(61)-100d0-.1d0*agix)
+      total=c(30)-c(20)+medical+stmisc
+c Option 79 shifts only the state year. Before 2018 property
+c tax is already in c(30) separately from the income tax.
+      if(d(101).ge.2018) then
+         prop=d(51)+d(54)
+         if(i49.eq.51.or.i49.eq.54) prop=prop-d(i49)
+         tax5=max(0d0,c(217)-prop)
+         total=total-c(215)+c(217)
+      else if(d(101).ge.1987) then
+         tax5=c(217)
+         total=total-c(97)
+      else
+c Law60 and law79 include taxes and item 63 directly.
+         tax5=d(50)
+         if(i49.eq.50) tax5=0d0
+         if(i49.ne.63) total=total-d(63)
+      endif
+c Protect the federal casualty amount already included in c(30).
+      casu=max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)-divoff))
       subject=max(0d0,total-medical-casu-c(236))
       excess=max(0d0,fagi-threshold(m,law))
       disallow=min(.8d0*subject,.03d0*excess)
@@ -191,6 +205,7 @@ c Round each excess / $50,000 to four places before taking 25%.
       nyitemized=subtotal*(1d0-adj)
 c Above $1 million only the charitable amount survives (worksheets
 c 5-6 through 2024, line 47 in 2025).
+      if(law.eq.2025) subtotal=c(23)
       if(nyagi.gt.1d6) nyitemized=min(subtotal,.5d0*c(23))
       if(nyagi.gt.1d7) nyitemized=min(subtotal,.25d0*c(23))
       end
@@ -357,7 +372,7 @@ c Standard Deduction
       if(d(105).gt.0) stded=stded+3100
 
 c Itemized Deductions 
-      xitded=nyitemized(d,c,law,agi)
+      xitded=nyitemized(d,c,law,agi,c(2))
 
 c College Tuition Deduction not implemented
       tuit=sum(d(143:144))

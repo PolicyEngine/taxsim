@@ -676,7 +676,7 @@ c Itemized deduction adjustment
       if(mst.eq.4.or.mst.eq.7) phasit=150000.                                   
       if(mst.eq.2.or.mst.eq.5) phasit=200000.                                   
       if(law.ge.2018) then
-         xitded=nyitemized(d,c,law,agi)
+         xitded=nyitemized(d,c,law,agi,agieic)
       else if(agi.gt.100000.and.agi.le.475000) then
          procen=max(0.0d0,min(50000.0d0,agi-phasit)/50000.)                     
          adjust = .25*xitded*procen                                             

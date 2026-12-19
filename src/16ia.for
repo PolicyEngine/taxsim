@@ -22,6 +22,8 @@
       common/trate/trate(1960:last)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -515,7 +517,21 @@ c Iowa Code 422.3(5), 422.12B-C. 2011 Acts ch. 41 section 6
 c updates the January 2008 Code only from tax year 2010.
 c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
-           if(int(extnd(49)).ne.12) posagi=max(0d0,agi-.001d0)
+           iyr=int(d(101))
+           bump=0d0
+           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
+           if(bump.gt.0d0) then
+              ssadj=0d0
+              if(d(91).gt.0d0) then
+                 exc0=max(0d0,c(2)-bump-d(22)-c(79))
+                 ssb0=min(.5d0*max(0d0,.5d0*d(91)+exc0-pha),
+     &                    .5d0*d(91))
+                 ssb0=ssb0-ssbp(law)*ssb0
+                 ssadj=ssb-ssb0
+              endif
+              posagi=max(0d0,agi-bump-ssadj)
+           endif
 c Section 422.12C uses fixed percentages, including the
 c lower endpoint. Count the six boundaries reached.
            cuterr=childtol(d,c,law,.false.,

@@ -1636,14 +1636,16 @@ c Section 32(c)(2) earned income excludes taxable alimony d(21).
       if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
 c Iowa 2009 uses the old qualifying-child test. Compute c(247)
 c first so the ordinary call sets the federal rate outputs.
+      lawst=lawyr+int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
       nfedeic=int(d(225))
       oldkids=.false.
-      if(lawyr.eq.2009.and.agevars) then
+      if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.
+     &   int(extnd(49)).ne.225.and.int(extnd(49)).ne.203) then
          nold=int(raweic)
          oldkids=nold.gt.nfedeic
          if(oldkids) then
             nrate=int(rawrate)
-            if(int(extnd(49)).eq.203) nrate=0
             call eiccount(d,lawyr,eicinc,eicold,rtbs,nold,nrate,
      &                    .true.)
          endif
@@ -1905,15 +1907,22 @@ c total non-refundable credits
 c Pre-P.L. 110-351 section 21. Reuse the Form 2441 rate,
 c earnings and tax limits. c(245) is before the liability
 c limit, like c(176). c(246) is after it, like c(53).
-      if(in(lawyr,2009,2013)) then
-         careold=chcrbc
+      careold=chcrbc
+      if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
          if(sepret.eq.1.and.int(extnd(49)).ne.207) then
             nold=min(2,int(rawcare))
             if(nold.gt.ncccr.and.extnd(73).le.0d0) then
-               cost=max(0d0,min(d(64),3000d0*nold,carelim))
+               carecap=merge(8000d0,3000d0,lawyr.eq.2021)
+               cost=max(0d0,min(d(64),carecap*nold,carelim))
                careold=max(0d0,1-extnd(57))*(chr*cost)
             endif
          endif
+      endif
+      if(lawyr.eq.2021) then
+         capold=careold
+      else if(lawyr.lt.1998) then
+         capold=min(careold,max(0d0,taxbc-tamt))
+      else
          capold=max(0d0,min(careold,avail))
       endif
 c Section 26(a), Form 2441 and Schedule R. Subtract tentative

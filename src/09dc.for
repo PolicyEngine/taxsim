@@ -581,12 +581,28 @@ c DC Code 47-1806.15(d)(5) excludes income above the limit.
 c The full limit does not apply to separate filers. Preserve
 c their existing test until the separate threshold is modeled.
       implicit none
+      integer law,i49,iyr,iyear,lawf
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
+      double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision taxinc,limit,income,d(255),c(255),childtol
-      double precision extra
-      integer law,i49
-      income=taxinc
-c Option 49 can already have removed taxsim.for's dividend.
-      if(i49.ne.12) income=income-.001d0
+      double precision extra,factor,divoff,xndxa
+c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      factor=1d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.gt.2025) then
+         lawf=iyear
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         factor=xndxa(lawf)/xndxa(2025)
+      endif
+      iyr=int(d(101))
+      divoff=0d0
+      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+     &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+      income=taxinc-divoff
       dcelc=income.le.limit+childtol(d,c,law,.false.,extra)
       if(int(d(3)).eq.2) dcelc=taxinc.lt.limit
       end

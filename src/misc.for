@@ -631,38 +631,52 @@ c for the state care bands. Extra holds computed state amounts.
       implicit double precision (a-h,o-z)
       dimension d(255),c(255),a(255)
       double precision eblf
-      logical invest
+      logical invest,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
+      iyear=int(d(101))
+      flate=1d0
+      if(.not.invest) then
+         lawst=iyear+int(extnd(79))
+         if(lawst.gt.2025) then
+            lawf=lawst
+            if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+            flate=xndxa(lawf)/xndxa(2025)
+         endif
+      endif
 c Recover the trial increment separately from each original input.
 c Slots with no CSV amount (e.g. 18, 73:78) hold just the step.
       a=abs(d)
-      a(12)=abs(x(13))+abs(d(12)-(x(13)+.001d0))
-      a(14)=abs(x(14))+abs(d(14)-x(14))
-      a(68)=abs(x(15))+abs(d(68)-x(15))
-      a(70)=abs(x(16))+abs(d(70)-x(16))
-      prop=x(17)
-      a(79)=abs(prop)
-      if(extnd(89).gt.0d0) then
+      if(.not.ispuf) then
+         a(12)=abs(x(13))/flate+abs(d(12)-(x(13)+.001d0)/flate)
+         a(14)=abs(x(14))/flate+abs(d(14)-x(14)/flate)
+         a(68)=abs(x(15))/flate+abs(d(68)-x(15)/flate)
+         a(70)=abs(x(16))/flate+abs(d(70)-x(16)/flate)
+         prop=x(17)
+         a(79)=abs(prop)/flate
+         if(extnd(89).gt.0d0) then
 c Option 89 copies state and rent into 211 and 212 as well.
 c Count both once, even if 49 clears just one of the two paths.
-         prop=prop+x(3)+x(23)
-         a(79)=a(79)+abs(x(3))+abs(x(23))
-      endif
-      a(79)=a(79)+abs(d(79)-prop)
-      if(.not.invest) then
+            prop=prop+x(3)+x(23)
+            a(79)=a(79)+(abs(x(3))+abs(x(23)))/flate
+         endif
+         a(79)=a(79)+abs(d(79)-prop/flate)
+         if(.not.invest) then
 c Joint mtr 11 splits the step before recomputing combined wages.
 c Option 49 can clear 85 or 86 after forming 11 without undoing it.
-         a(11)=abs(x(11))+abs(d(85)-x(11))
-     &        +abs(x(12))+abs(d(86)-x(12))
-         a(17)=abs(x(53))+abs(x(54))+abs(d(17)-(x(53)+x(54)))
-         a(20)=abs(x(19))+abs(d(20)-x(19))
-         a(21)=abs(x(18))+abs(d(21)-x(18))
-         ui=max(x(21),x(35)+x(36))
-         a(82)=abs(ui)+abs(d(82)-ui)
-         a(91)=abs(x(20))+abs(d(91)-x(20))
+            a(11)=(abs(x(11))+abs(x(12)))/flate
+     &           +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
+            a(17)=(abs(x(53))+abs(x(54)))/flate
+     &           +abs(d(17)-(x(53)+x(54))/flate)
+            a(20)=abs(x(19))/flate+abs(d(20)-x(19)/flate)
+            a(21)=abs(x(18))/flate+abs(d(21)-x(18)/flate)
+            ui=max(x(21),x(35)+x(36))
+            a(82)=abs(ui)/flate+abs(d(82)-ui/flate)
+            a(91)=abs(x(20))/flate+abs(d(91)-x(20)/flate)
+         endif
       endif
 
 c nlaw restores the omitted input before calling the states.
@@ -691,10 +705,9 @@ c Disqualified income floors Schedule E independently of gains.
 c law87 adds only busallow, then any allowed rental loss. law24
 c sums gross terms with the add-back. Option 79 shifts state law
 c only, so select the federal calculation by the original year.
-         business=a(17)+a(211)+a(212)+a(214)+a(215)+sched
-         iyear=int(x(2))
+         business=a(17)+(a(211)+a(212)+a(214)+a(215))/flate+sched
          if(iyear.ge.2021.and.c(226).gt.0d0) then
-            allowed=eblf(iyear,d)
+            allowed=eblf(iyear,d)/flate
             if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
             business=abs(allowed)+abs(min(0d0,c(151)))
          endif
@@ -718,9 +731,9 @@ c Their cancellation still loses precision at the ELC limit.
                scale=scale+abs(c(78))
             else
                scale=scale+a(82)
-               if(law.eq.2020.and.c(26).eq.0.and.i49.ne.58)
-     &            scale=scale+max(0d0,min(300d0,d(58)))
             endif
+            if(iyear.eq.2020.and.c(235).gt.0d0)
+     &         scale=scale+abs(c(235))
          end select
       endif
       childtol=64d0*epsilon(1d0)*scale

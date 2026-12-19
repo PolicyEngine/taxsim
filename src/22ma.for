@@ -246,8 +246,8 @@ c Form 1 line 13. Line 12 is an alternative, with its own ages.
       endif
 c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
 c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
-      ncare = numlt(13,d)
-      if(agevars.and.law.le.1997) ncare = numlt(15,d)
+      ncare = ndepcare(d)
+      if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
       if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
 c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           if(law.le.1982) then
@@ -717,9 +717,13 @@ c spouse's losses on a joint return.
         num=min(2,ndeplt(13,d))
         expense=c(204)
         if(ndep13.gt.0.and.nfedcare(d).eq.0) then
-           cap=c(37)
-           if(mst.eq.2) cap=min(d(85)+c(219),d(86)+c(220),
-     &                          careearn(d))
+           earnh = d(85)+d(17)-d(216)+d(211)+d(212)-.5d0*c(209)
+           earnw = d(86)+d(216)+d(214)+d(215)-.5d0*c(210)
+           if(mst.eq.2) then
+              cap=min(earnh,earnw)
+           else
+              cap=earnh+earnw
+           endif
            expense=max(0d0,min(d(64),cap))
         endif
         chcr=min(expense,num*ctca(law))
@@ -1195,7 +1199,7 @@ c 2016+ State Earned Income Credit 23% of federal
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.
-         chcr=min(min(2,ndeplt(13,d))*ctca(law),c(204))
+         chcr=min(min(2,numlt(13,d))*ctca(law),c(204))
          ctc=numctc*180.d0
          if(ctc.gt.chcr) then
             chcr=0

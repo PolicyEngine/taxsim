@@ -26,7 +26,9 @@ c str 11sep2024 Note eic params 2021+ are in subroutine
       dimension dylim(2015:last),crmax(2015:last,0:3),                          
      & amax(2015:last,0:3),ym(0:3,2017:last),em(0:3,2017:last),                 
      & amax17(0:3,2017:last)                                                    
-      logical in,overlim,eicok,caeicfiler,qss
+      logical in,overlim,eicok,caeicfiler,qss,isexe,agevars,depvars,
+     &        ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       integer sep,hoh                                                           
       common/xcom/x(55)
       common/mrhc/mrh
@@ -563,7 +565,9 @@ c R&TC 17024.5, 17052.6. January 2005 Code through 2009.
 c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
            fedcare=c(245)
-           if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+           iyr=int(d(101))
+           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &        iyr.ne.2001.and.iyr.ne.2002) fagi=fagi-.001d0
            cuterr=childtol(d,c,law,.false.,0d0)
         endif
         if(fagi.le.40000d0+cuterr) then

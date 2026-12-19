@@ -1,0 +1,14 @@
+taxsimid,year,state,statefip,mstat,page,pwages,scorp,otherprop,nonprop,rentpaid,intrec,pensions,idtl,mtr,opt1,opt1v
+# Legal state EIC (v39). Comments give original case IDs and issues.
+# dc-in-eic-income 1. #161. A $400 active loss leaves $12000 passive, over $11600. Credit $0.
+1,2024,9,0,1,30,10000,-400,12000,0,0,0,0,2,0,0,0
+# dc-in-eic-income 2. #161. The $4000 S corporation gain is active. $8000 wages reach the maximum. Credit $537.795.
+2,2020,9,0,1,30,8000,4000,0,0,0,0,2000,2,0,0,0
+# dc-in-eic-income 2423. #161. Interest and passive income total $10100, above $10000. Credit $0.
+2423,2021,9,0,1,70,15318,-1500,100,0,0,10000,0,2,0,0,0
+# dc-in-eic-income 3. #267. Alimony alone earns no credit. Credit $0.
+3,2024,9,0,1,30,0,0,11600,10000,0,0,0,2,0,0,0
+# dc-eic-phaseout 3. #267. Alimony raises AGI only. $4000 wages earn $306 and the alimony rate is 4%. Credit $306.
+103,2024,9,0,1,30,4000,0,0,1700,0,0,18400,2,21,52,100
+# older-dependents-review-v7 701. #191. Count $6000 once. AGI of $16583.11 is below the phaseout. Credit $631.89.
+701,2024,0,11,1,30,11007,0,0,0,6000,0,0,2,0,89,1

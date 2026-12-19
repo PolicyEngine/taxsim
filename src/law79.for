@@ -697,31 +697,43 @@ c     Earned income credit
         if (lawyr.le.1978) then                                                 
          crmax = 400.                                                           
          ymax = 4000.                                                           
-         rtbase = .1                                                            
-         rtless = .1                                                            
+         rtbase = .1d0
+         rtless = .1d0
          amax = 8000.                                                           
         else if (lawyr.ge.1979.and.lawyr.le.1984) then                          
          crmax = 500.                                                           
          ymax = 6000.                                                           
-         rtbase = .1                                                            
+         rtbase = .1d0
          rtless = .125                                                          
          amax = 10000.                                                          
         else if (lawyr.ge.1985) then                                            
          crmax = 550.                                                           
          ymax = 6500.                                                           
-         rtbase = .11                                                           
-         rtless = .1222                                                         
+         rtbase = .11d0
+c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
+         rtless = 11d0/90d0
          amax = 11000.                                                          
         endif                                                                   
-        if(max(agi,earned).le.amax) then                                        
-           earncr =  min(crmax,rtbase*earned)                                   
+c Both earned income and AGI must be below the EIC limit.
+        highinc=max(agi,earned)
+c The 1985-86 worksheet compares income in dollars and cents.
+        if(lawyr.ge.1985) highinc=anint(highinc*100d0)/100d0
+        if(anint(highinc*100d0).lt.amax*100d0) then
+           earncr=min(crmax,rtbase*earned)
 c Through 1978 the reduction applies to the earned credit.
 c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
-           phase = rtless*max(0.d0,max(agi,earned)-ymax)
+           phase=rtless*max(0d0,highinc-ymax)
            if(lawyr.le.1978) then
-              earncr = earncr-phase
+              earncr=earncr-phase
+           else if(lawyr.ge.1985.and.int(extnd(88)).eq.1) then
+c The 1985-86 table uses $50 bands, upper endpoint included, and
+c whole dollars of credit at the midpoint of each band.
+              emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
+              hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
+              earncr=anint(min(rtbase*emid,crmax,
+     &                         (amax-hmid)*11d0/90d0))
            else
-              earncr = min(earncr,crmax-phase)
+              earncr=min(earncr,crmax-phase)
            endif
         endif
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
@@ -729,14 +741,17 @@ c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
         if(earncr.le.0) earncr = 0.                                             
         if(earncr.gt.0..and.earncr.lt.crmax)then                                
           peic=1.
+c Within a 1985-86 table band the credit is constant.
+          if(.not.(lawyr.ge.1985.and.int(extnd(88)).eq.1)) then
 c From 1979 only the binding limit determines the marginal rate.
-          if(rtbase*earned.lt.crmax) reic=-rtbase
-          if(phase.gt.0.and.
-     &       (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
-             if(lawyr.ge.1979) reic=0.d0
-             slope=rtless
-             if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
-             reic=reic+slope
+            if(rtbase*earned.lt.crmax) reic=-rtbase
+            if(phase.gt.0.and.
+     &         (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
+               if(lawyr.ge.1979) reic=0.d0
+               slope=rtless
+               if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
+               reic=reic+slope
+            endif
           endif
         endif
         reic=reic*100                                                           
@@ -847,6 +862,14 @@ c         credm = chcr+candid+elder+d(38)
          endif                                                                  
       endif                                                                     
       if(lawyr.ge.1983) almtax = max(0.0d0,tax-taxaft)                          
+c IRC 32(h), 1985-86 (PL 98-369 sec. 1042(c)): reduce EIC by AMT.
+      if(lawyr.ge.1985.and.almtax.gt.0d0) then
+         earncr=max(0d0,earncr-almtax)
+         if(earncr.le.0d0) then
+            peic=0.
+            reic=0.
+         endif
+      endif
       palm=0                                                                    
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   

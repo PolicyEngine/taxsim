@@ -452,8 +452,6 @@ c   Alternative computation of tax (for capital gains)
       garb=0.                                                                   
       garb1=0.                                                                  
       garb2=0.
-      cg3=0.
-      cgfirst=0.
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
 c comes off taxable income.  The 25% rate applies to the first
 c $50,000 of net long-term gain, before the section 1202 deduction.
@@ -811,7 +809,7 @@ c Candidates 2 and 3: Form 4726 max tax and 1977-78 combined Form 4726.
             if (rawps.le.agi+ttol)
      &         deti = deti+taxy*(dpsinc*agi-psinc)/(agi*agi)
          endif
-         if (exded.gt.0.d0) then
+         if (exded.gt.ttol) then
             if (lawyr.le.1978.and.d(81).le.0.d0) then
                deti = deti+.6d0
             else if (lawyr.ge.1979.and.d(164).le.0.d0.and.
@@ -1269,7 +1267,7 @@ c Form 6251 lines 22-27. At equality take the lower slope.
             endif
 c IRC 55, 57. Above the adjusted itemized deduction threshold
 c each extra dollar cuts the preference by sixty cents.
-            if (lawyr.le.1982.and.exded.gt.0) then
+            if (lawyr.le.1982.and.exded.gt.amtol) then
 c With a positive preference, prfddy floors adjusted AGI at zero.
                if (c168+amtol.ge.0.d0) amtrt=.4d0*amtrt
             endif

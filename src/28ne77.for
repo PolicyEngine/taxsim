@@ -516,11 +516,12 @@ c the saved law79 slots for different amounts.
          if(uses79) then
             bracket=c(141)
 c Preserve the full federal input scale when large inputs cancel.
-            tol=64d0*epsilon(1d0)*max(c(166)+abs(c(24))+abs(c(80))
-     &          +abs(c(83))+abs(c(3))+abs(c(7))+abs(c(35))
+            tol=64d0*epsilon(1d0)*max(c(166)+abs(c(169))+abs(c(24))
+     &          +abs(c(80))+abs(c(83))+abs(c(3))+abs(c(7))+abs(c(35))
      &          +abs(c(69)),1d0)
          else
-            tol=4d0*epsilon(1d0)*(abs(c(2))+abs(c(24)))
+            tol=64d0*epsilon(1d0)*max(abs(c(2))+abs(c(24))+abs(c(52))
+     &          +abs(c(70)),1d0)
          endif
 c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
          if(uses79.and.fedyr.eq.1981) fedtax=fedtax+c(143)
@@ -538,7 +539,7 @@ c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
                slope=0d0
                if(base.lt.-tol) slope=1d0
 c Sec. 57. The deduction preference is capped at 40% of AGI.
-               if(c(35).gt.0d0) then
+               if(c(35).gt.tol) then
                   slope=slope-.6d0
                   if(c(24)-c(20)-max(0d0,d(61)-100d0).gt.agi77+tol)
      &               slope=slope+1d0
@@ -580,12 +581,12 @@ c at a tie, holding the state deduction fixed.
                      endif
                   endif
 c With positive adjusted deductions, c(168) is adjusted AGI.
-                  if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
+                  if(c(35).gt.tol.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
                else if(fedyr.eq.1982.and.amtrate.gt.0d0) then
                   amti=c(69)
                   amtrate=merge(.2d0,.1d0,amti+tol.ge.60000d0/sep)
-                  if(c(35).gt.0d0.and.c(168)+tol.ge.0d0)
+                  if(c(35).gt.tol.and.c(168)+tol.ge.0d0)
      &               amtrate=.4d0*amtrate
                endif
                if(tentative.gt.fedtax+tol) then
@@ -600,6 +601,9 @@ c With positive adjusted deductions, c(168) is adjusted AGI.
                if(c(70).gt.0d0.and.tentative.gt.fedtax+tol) then
                   fedtax=tentative
                   bracket=c(99)
+               else if(c(70).gt.0d0.and.
+     &                 abs(tentative-fedtax).le.tol) then
+                  bracket=max(bracket,c(99))
                endif
             endif
          endif
@@ -995,9 +999,9 @@ c at higher incomes
 c elderly credit                                                                
       ocred=0.                                                                  
       if(in(law,1981,1986)) then
-c LB197 sec. 1. law79 computes a Schedule R amount even for
-c younger filers. CSV has age but no qualifying disability.
-        if(d(9).gt.0) ocred=.5d0*min(c(54),c(52))
+c LB197 sec. 1, LB372 sec. 15. Fifty percent of the federal credit
+c allowed under IRC 37/22 (Schedule R after Form 1040 care credit).
+        ocred=.5d0*c(240)
       elseif(in(law,1987,1988)) then
         ocred=c(54)*.5                                                     
       else if(law.ge.1989) then                                                 

@@ -16,14 +16,12 @@ c guessed at gr,dstdadd,dstded
      & ageded(1993:last,2), dedj(1993:last),deds(1993:last),                    
      & dedh(1993:last),dedw(1999:last),grsup(1977:last),
      & dstdadd(1987:last) 
-      dimension chcrmax(2003:last),rate23(2023:last)
+      dimension rate23(2023:last)
       double precision itc                                                  
       dimension suba(2023:last)
       integer sep                                                               
       dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
       data suba/4489d0,4673d0,las*4811d0/
-c Max expenditure for child care per child
-      data chcrmax/19*3000d0,2*6000d0,12000d0,las*12000d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
@@ -168,31 +166,18 @@ c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       endif
 c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
+c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
+c dollar limits to Form 2441 earnings, even under option 79.
+      if(sep.eq.1) then
+         cap=2000d0
+         if(law.ge.1982) cap=2400d0
+         if(law.ge.2003) cap=3000d0
+         if(law.eq.2021) cap=8000d0
+         agi=agi-min(c(254),cap*min(2,nfedcare(d)))
+      endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
         agi = agi-d(22)-d(38)                                             
-c Child and dependent care expenses                                             
-        if(law.le.2002.and.sep.eq.1) then
-           agi=agi-min(d(64),c(37),2400.*min(2.0d0,d(8)))             
-        elseif(law.ge.2003.and.sep.eq.1) then
-           seinc=d(17)
-           if(mst.eq.2) then 
-              earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
-              earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
-           else
-              earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
-              earnw=earnh
-           endif
-           if(law.le.2022) then 
-              expense=min(d(64),3000.d0*min(2,numlt(13,d)))
-              chcrded=min(earnh,earnw,expense)
-           elseif(law.ge.2023) then
-              nkid=numlt(14,d)
-              expense=min(d(64),earnh,earnw)
-              chcrded=min(earnh,earnw,expense,chcrmax(law))
-           endif
-           agi=agi-chcrded
-        endif
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
         if(law.ge.1984)agi=agi-c(79)                                       
@@ -454,7 +439,7 @@ c guessed at gr,dstdadd,dstded
      & ageded(2022:last,2), dedj(2022:last),deds(2022:last),                    
      & dedh(2022:last),dedw(2022:last),
      & dstdadd(1987:last) 
-      dimension chcrmax(2003:last),rate23(2023:last)
+      dimension rate23(2023:last)
       double precision itc                                                  
       dimension suba(2023:last)
       integer sep                                                               
@@ -471,8 +456,6 @@ c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
      5 15000,17000,22500,24500,30000,33200/
 
       data suba/4489d0,4673d0,las*4811d0/
-c Max expenditure for child care per child
-      data chcrmax/19*3000d0,6000d0,2*12000d0,las*12000d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
@@ -528,24 +511,9 @@ c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       endif
 c state tax refunds,alt energy costs                                            
       agi = agi-d(22)-d(38)  
-c Child and dependent care expenses                                             
-      seinc=d(17)
-      if(mst.eq.2) then 
-         earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
-         earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
-      else
-         earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
-         earnw=earnh
-      endif
-      if(law.eq.2022) then 
-         expense=min(d(64),3000.d0*min(2,numlt(13,d)))
-         chcrded=min(earnh,earnw,expense)
-      elseif(law.ge.2023) then
-         nkid=numlt(14,d)
-         expense=min(d(64),earnh,earnw)
-         chcrded=min(earnh,earnw,expense,chcrmax(law))
-      endif
-      if(sep.eq.1) agi=agi-chcrded
+c Form 39R Part B uses Form 2441 earnings with Idaho's own
+c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
+      if(sep.eq.1.and.nfedcare(d).gt.0) agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       

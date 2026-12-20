@@ -1108,11 +1108,8 @@ c factors, so no further multiplier is applied)
       elseif(num.gt.4) then 
          chcrlim=9000
       endif
-      if(mst.eq.2) then 
-         expense=min(chcrlim,c(205),c(206),d(64))
-      else
-         expense=min(chcrlim,c(205),d(64))
-      endif
+c IT-216 lines 6-8 allow more than the federal two-person cap.
+      expense=min(chcrlim,c(254))
       chcr = c(73)*expense*percen
       if(mst.eq.6) chcr=0
 

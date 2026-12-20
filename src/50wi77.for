@@ -23,7 +23,7 @@ c     tab names denote /S ingle or M arried/,/# of people over 65/,
 c       and the /year/                                                          
       double precision s077(8,11),s177(5,14)                                    
       double precision m077(9,17),m177(5,21),m277(9,25)
-      dimension s079(3,10),s179(3,14),chcrd(1984:2022) 
+      dimension s079(3,10),s179(3,14)
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc                  
       dimension dept77(2,7), dept79(2,9), aif(1979:1985),                       
      &chexp(2011:2021),tuiexp(1998:2022),aiftui(1998:2022)                      
@@ -56,8 +56,6 @@ c     real farmreg(2,9), farmsep(2,9)
 c Wisconsin Schedule EICW, 1993 Act 16, sec. 71.07(9e).
       data rise94/.0115d0,.0625d0,.1875d0/
       data fall94/.0082d0,.0447d0,.134d0/
-c Child Care Credit
-      data chcrd/2*.3d0,36*0.d0,.5d0/                          
 c Tuiexp,aiftui from Tuition Expense Worksheet (Form SB)
       data tuiexp/7*3000.0d0,4244.0d0,4536.0d0,4843.0d0,5114.0d0,               
      & 2*6000.0d0,6185.0d0,6543.0d0,6943.0d0,6940.0d0,2*6943.0d0,               
@@ -544,19 +542,11 @@ c new in 1998 Tuition Expenses subtraction
      &   tuided - tuided*(c(2)-tuiph)/(10000*aiftui(law)*d(7))          
          agi = agi - tuided                                                     
       endif     
-c new in 2011 Child Care Expenses subtraction  
-      if(law.ge.2011.and.law.le.2021.and.c(204).gt.0) then                                  
-         ncccr = min(2,numlt(13,d))
-         child = min(d(64),chexp(law)*ncccr)                                 
-         earnh = d(85)+d(211)+d(212)
-         earns = d(86)+d(214)+d(215)
-         if(mst.eq.2) then
-            child = max(0.0d0,min(child,earnh,earns))
-         else
-            child = max(0.0d0,min(child,earnh))
-         endif
-         agi = agi - child                                                      
-      endif   
+c Form 1, later Schedule SB. Cap federal Form 2441 line 6.
+      if(in(law,2011,2021)) then
+         ncccr=min(2,nfedcare(d))
+         agi=agi-max(0d0,min(c(204),chexp(law)*ncccr))
+      endif
 c Schedule WD line 28 uses Wisconsin ordinary income. Restore
 c the federal loss after the other Wisconsin adjustments. The
 c $500 limit through 2022 also applies to separate returns.
@@ -1122,9 +1112,11 @@ c separate returns have half the combined limit (Act 261).
           spcred = min(rcrd + tcrd, schoolmax)
       endif
 
-c 4. Child and Dependent Care Credit only for 1984 - 1985,2022+                       
-      chcr = 0.                                                                 
-      if(law.ge.1984) chcr=chcrd(law)*c(197)
+c Wis. Stat. 71.09(12c). The earnings-limited federal credit
+c before the tax limit is c(53) in law79 and c(197) in law87.
+      chcr=0d0
+      if(in(law,1984,1985)) chcr=.3d0*max(0d0,c(53))
+      if(law.eq.2022) chcr=.5d0*c(197)
 c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.                  
       wcred = 0.                                                                
       if(law.ge.1998.and.d(105).lt.1.0d0) then                               

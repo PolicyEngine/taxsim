@@ -287,12 +287,8 @@ c Credit for Child and Dependent Care Expenses
         chcr=.5*c(176)
       elseif(law.ge.2024.and.d(2).ne.6) then
          chcrexpmax=10000d0*min(2,numlt(13,d))
-         if(d(7).gt.1) then
-            earn=min(c(205),c(206))
-         else
-            earn=c(205)
-         endif
-         child=min(max(0d0,earn),chcrexpmax,d(64))
+c Schedule WI-2441 lines 7-9 use the federal earnings test.
+         child=min(c(254),chcrexpmax)
          chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
          chr=.01*max(20.0d0,35d0-chcrsub)
          chcr=chr*child

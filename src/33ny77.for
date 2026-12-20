@@ -1465,8 +1465,8 @@ c IT-216 line 5: 9,000 if five or more qualifying persons
             ndep=min(5,numlt(13,d))
          endif        
          chcrmax=chcrm(ndep)
-         chcrmin=min(c(205),d(64))
-         if(d(7).gt.1) chcrmin=min(chcrmin,c(206))
+c IT-216 lines 6-8 apply the earnings test with New York's cap.
+         chcrmin=c(254)
          frac=twn(1.1d0-.000005*twn(agi-25000d0,0d0,40000d0),0d0,.9d0)
          excess=twn(agi-25000d0,0d0,40000d0)
          if(law.le.2017) then 

@@ -378,7 +378,8 @@ c CREDITS !!!
 c Child and dependent care Credit                                               
         chcr = 0.                                                               
         nccp = min(2,nfedcare(d))
-        expense=min(d(64),earnmin(d,c))          
+c SC Code 12-6-3380. Keep the state caps even in 2021.
+        expense=max(0d0,c(204))
         if(sep.eq.1) then               
           if (law.le.1986) then                                                 
             chcr = .07*min(2000.d0*nccp,expense)                               
@@ -575,7 +576,8 @@ c Credits
 c Child and dependent care Credit                                               
       chcr = 0.                                                               
       nccp = min(2,numlt(13,d))
-      expense=min(d(64),earnmin(d,c))          
+c SC1040 line 11 starts with Form 2441 line 6.
+      expense=max(0d0,c(204))
       if(sep.eq.1) then               
          chcr = min(210.d0*nccp,.07*min(3000.d0*nccp,expense))              
       endif

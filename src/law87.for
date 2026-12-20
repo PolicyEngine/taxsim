@@ -1540,6 +1540,7 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
          call carejoint(d,lawyr,earnh,earnw)
          carelim=min(earnh,earnw)
       endif
+      call savecare(d(64),carelim)
       child=max(0d0,min(child,carelim))
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.

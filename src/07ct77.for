@@ -317,8 +317,16 @@ c Strip TAXSIM's synthetic $0.001 dividend marker before threshold tests.
       endif
 
 c Exemptions
+c CGS 12-506c (as amended in 1975) gives each resident filer $100,
+c including dependents, plus $100 each for age 65+ and blindness.
+c https://www.cga.ct.gov/current/pub/chap_224.htm#sec_12-506c
+c 1991 CT-1040, Schedule 394, lines 19-22 (PDF page 10).
+c https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf
+      if(law.le.1991) then
+         cgexemp=100d0*(max(1d0,d(7))+d(9)+d(10))
+      endif
       if(law.le.1990) then
-          exemp=(d(7)+d(9)+d(10))*100.
+         exemp=cgexemp
       elseif(law.ge.1991) then
          if(mst.eq.2) then
             exemp=twn(24000d0-max(0d0,(agi-47000d0)),0d0,24000d0)
@@ -365,7 +373,7 @@ c a 60% deduction is allowed at CT tax returns
         cgtax=max(0.0d0,(gain-exemp)*.07)                                       
       else if(law.eq.1991) then                                                 
         cgtax=max(0.0d0,min(.034*agi,                                           
-     &               (gain-100.*(d(7)+d(9)+d(10)))*.0475))             
+     &               (gain-cgexemp)*.0475d0))
       endif                                                                     
       divint=ctdiv+d(14)
 c CGS 12-506 uses lower-inclusive, upper-exclusive AGI bands.

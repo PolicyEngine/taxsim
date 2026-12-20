@@ -17,7 +17,7 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3
+      logical in,eok2,eok3,eicok,eictab
       common/xcom/x(55)
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
@@ -1039,6 +1039,7 @@ c cent is taxable under the 1983-86 schedules.
       tax = taxbc-credit                                                        
       taxaft = tax                                                              
 c     Earned income credit                                                      
+      regmarg=rate
       earncr = 0.                                                               
       peic=0                                                                    
       reic=0.                                                                   
@@ -1063,48 +1064,55 @@ c IRC 32(b)(2), 1985-86. Phase out $550 over $4,500 at 12 2/9%.
          rtless = 11d0/90d0
          amax = 11000.                                                          
         endif                                                                   
-c Both earned income and AGI must be below the EIC limit.
+c IRC 43(c)(1), later 32(c)(1), requires a child. Test eligibility
+c before taking the right-hand slope at zero net earnings.
+        eicok=sepret.ne.2.and.d(8).ne.0.and.d(105).le.0.and.
+     &        d(202).ge.0.and.d(197).ge.0
+        if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
         highinc=max(agi,earned)
-c The 1985-86 worksheet compares income in dollars and cents.
-        if(lawyr.ge.1985) highinc=anint(highinc*100d0)/100d0
-        if(anint(highinc*100d0).lt.amax*100d0) then
-           earncr=min(crmax,rtbase*earned)
-c Through 1978 the reduction applies to the earned credit.
-c From 1979 it limits the maximum credit (PL 95-600, sec. 104).
-           phase=rtless*max(0d0,highinc-ymax)
+        eictab=lawyr.ge.1985.and.int(extnd(88)).eq.1
+c Compare cents for the worksheet, retaining the full income
+c change (including Schedule W) in the continuous calculation.
+        if(lawyr.le.1978.or.eictab)
+     &     eicok=eicok.and.anint(highinc*100d0).lt.amax*100d0
+        if(eicok) then
            if(lawyr.le.1978) then
-              earncr=earncr-phase
-           else if(lawyr.ge.1985.and.int(extnd(88)).eq.1) then
+c Through 1978 the reduction applies to the earned credit.
+              phase=rtless*max(0d0,highinc-ymax)
+              earncr=max(0d0,min(crmax,rtbase*earned)-phase)
+              if(earncr.gt.0.and.earncr.lt.crmax) then
+                 peic=1d0
+                 if(rtbase*earned.lt.crmax) reic=-rtbase
+                 if(phase.gt.0) reic=reic+rtless
+              endif
+           else if(eictab) then
 c The 1985-86 table uses $50 bands, upper endpoint included, and
-c whole dollars of credit at the midpoint of each band.
+c whole dollars of credit at the midpoint. No slope within a band.
               emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
               hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
-              earncr=anint(min(rtbase*emid,crmax,
-     &                         (amax-hmid)*11d0/90d0))
+              earncr=max(0d0,anint(min(rtbase*emid,crmax,
+     &                         (amax-hmid)*rtless)))
            else
-              earncr=min(earncr,crmax-phase)
+c PL 95-600 sec. 104 and PL 98-369 sec. 1042. Phase out the
+c maximum, even when the earned credit is still rising.
+              eiccap=max(0d0,crmax-rtless*max(0d0,highinc-ymax))
+              earncr=min(rtbase*earned,eiccap)
+c At a tie follow the limit on the next dollar. Allow for
+c roundoff in comparisons only, never in the amount of credit.
+              eictol=8d0*epsilon(amax)*amax
+              if(earncr.lt.eiccap-eictol) then
+                 if(d(11)+d17.ge.0d0.and.int(extnd(49)).ne.11)
+     &              reic=-rtbase
+              else if(earncr.gt.eictol.and.
+     &                highinc.ge.ymax-eictol) then
+c The larger income controls. At equality use the larger slope.
+                 slope=1d0
+                 if(agi.gt.earned+eictol) slope=dagi
+                 if(abs(agi-earned).le.eictol) slope=max(1d0,dagi)
+                 reic=rtless*slope
+              endif
+              if(reic.ne.0d0) peic=1d0
            endif
-        endif
-c IRC 43(c)(1), later 32(c)(1), requires a child. As in law60,
-c use the federal under-19 count when ages or counts are supplied.
-        if((agevars.or.depvars).and.d(225).eq.0d0) earncr=0d0
-        if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
-        if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
-        if(earncr.le.0) earncr = 0.                                             
-        if(earncr.gt.0..and.earncr.lt.crmax)then                                
-          peic=1.
-c Within a 1985-86 table band the credit is constant.
-          if(.not.(lawyr.ge.1985.and.int(extnd(88)).eq.1)) then
-c From 1979 only the binding limit determines the marginal rate.
-            if(rtbase*earned.lt.crmax) reic=-rtbase
-            if(phase.gt.0.and.
-     &         (lawyr.le.1978.or.earncr.eq.crmax-phase)) then
-               if(lawyr.ge.1979) reic=0.d0
-               slope=rtless
-               if(agi.gt.earned) slope=rtless*(1+.5*pssa+.5*punemp)
-               reic=reic+slope
-            endif
-          endif
         endif
         reic=reic*100                                                           
         rate=rate+reic
@@ -1202,11 +1210,17 @@ c         credm = chcr+candid+elder+d(38)
          else                                                                   
           offset = 40000./sepret                                                
          endif                                                                  
-         if(cded.gt.0) then                                                     
-           prfded = max(0.0d0,edical-.05*agix)+char+d(61)+d(116)          
-         else                                                                   
-           prfded = d(116)                                                   
-           if(lawyr.eq.1986) prfded = charni+d(116)                          
+c Form 6251 line 2d applies even without regular itemization.
+c Treat CSV mortgage interest as qualified. The standard trial
+c in tcalc moves it to slot 253. Keep the PUF amount separate.
+         prfded = d(56)
+         if(isexe.and.d(56).eq.0d0) prfded = d(253)
+         if(ispuf) prfded = d(116)
+         if(int(extnd(49)).eq.56) prfded = 0d0
+         if(cded.gt.0) then
+           prfded = prfded+max(0d0,edical-.05*agix)+char+d(61)
+         else if(lawyr.eq.1986) then
+           prfded = prfded+charni
          endif                                                                  
          c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
@@ -1297,7 +1311,8 @@ c includes the corresponding reduction for adjusted AGI.
            if(lawyr.ge.1983.or.exded.le.amtol) rach=giftpct
         endif
         ralm=almrat*dagi*100
-        rate=ralm+reic                                                          
+        rate=ralm
+        if(lawyr.lt.1985) rate=rate+reic
       endif                                                                     
       if(palm.gt.0.and.cded.gt.0..and.pdical.gt.0.and.agi.gt.0.) then           
           if(lawyr.ge.1983) then                                                
@@ -1310,6 +1325,13 @@ c includes the corresponding reduction for adjusted AGI.
       endif                                                                     
 c dagi already includes the IRA and unemployment adjustments.
       if(palm.gt.0) rate=rate-ralm*rach
+c IRC 32(h). If AMT absorbs only part of the credit, each new
+c dollar of AMT also reduces the remaining credit by a dollar.
+      if(lawyr.ge.1985.and.palm.gt.0.and.earncr.gt.0d0) then
+         reic=reic+(rate-regmarg)
+         peic=merge(1d0,0d0,reic.ne.0d0)
+         rate=rate+reic
+      endif
 c  taxsoi is the SOI definition of Total Tax, it does not include the           
 c  refundable portion of the EITC                                               
       eitc = earncr                                                             

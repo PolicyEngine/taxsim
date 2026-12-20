@@ -253,7 +253,15 @@ c care expenses, credit for elderly, earned income credit
 c RI allows EITC in 1986                                                        
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54)-c(59))                        
+c In 1986 the EIC can exhaust the state base. At a zero balance
+c only a positive change in federal tax can raise state tax.
+              if(law.eq.1986.and.fedtax.eq.0d0) then
+                 rt=max(0d0,rt)
+                 if(c(52)-d(34)-c(53)-c(54).lt.c(59)) rt=0d0
+              endif
         else                                                                    
+c The 1979-85 base omits EIC, so remove its wage slope as well.
+              if(law.ge.1979) rt=rate(law)*(c(72)-c(118))/100d0
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54))                                   
         endif      

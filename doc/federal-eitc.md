@@ -9,7 +9,7 @@ min(wages × phase-in rate,
 
 The annual tables give the source amounts. S means single or head of household, J means joint and 3 means three or more qualifying children. Dollars are nominal. Each year’s investment limit applies to both statuses and every child count.
 
-* Through 1986, `law60.for` and `law79.for` set the parameters directly. The early rows below show statutory rates. Some rates are unsuffixed literals, which builds before #457 stored in single precision; `tools/build.sh` now compiles them in double precision. The implementation approximates the 1985–86 phase-out rate as 12.22%.
+* Through 1986, `law60.for` and `law79.for` set the parameters directly. Through 1978 the phase-out reduces the earned credit. From 1979 it limits the maximum. For 1985–86 the continuous calculation uses the exact rate of 11/90. Option 88 uses the 1985–86 table with $50 bands and whole-dollar credits.
 * From 1987, `eiccr` in [misc.for](../src/misc.for) reads the rates from `rtbase` and `rtless`, the phase-out start from `ymaxf` and the investment limit from `dy`. The maximum (`crmax`) caps the phase-in and is the starting credit for the phase-out. There is no separate earned income amount parameter.
 * The published end (`amax`) appears in federal diagnostics. Rounding the maximum can shift the continuous formula’s zero by a few dollars from this end. Some state calculations use the end directly, including the New Mexico rebate for qualifying year 2020.
 * The correction tables compare the federal parameters with main at `e220dcd`. The rates come from the statutes where the procedures give only dollar amounts. Quoted table entries preserve the source order with whitespace collapsed.

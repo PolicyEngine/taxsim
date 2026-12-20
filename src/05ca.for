@@ -542,8 +542,8 @@ c New in 2000 : Child and dependent care expenses credit
 c c(176) = total amount of the federal cccr before avail                   
       if(law.le.1984) then                                                      
         chmax=min(2000.*d(8),4000.0d0)                                       
-        chwage=max(0.0d0,d(11)+d(17))                                     
-        chcr=.03*min(chmax,chwage,d(64))                                     
+c Former R&TC 17052.6 uses the lower earner and a $2,000 cap.
+        chcr=.03d0*max(0d0,min(chmax,c(204)))
       else if(law.eq.1985.or.law.eq.1986) then                                  
         chcr=.1*c(53)                                                      
         if(agi.ge.20000)chcr=.05*c(53)                                     

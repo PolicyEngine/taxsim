@@ -928,6 +928,7 @@ c Child care credit
         chmax=2400.*ncccr                                                       
       endif                                                                     
       chwage = careearn(d)
+      call savecare(d(64),chwage)
       child = min(chmax,chwage,d(64))                                        
       chr = 0.2
       rchild=0d0

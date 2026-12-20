@@ -1036,11 +1036,12 @@ c Section 21(e)(2) requires a joint return for married filers.
       if(mstat.ne.2) then
 c Form 2441 excludes taxable alimony d(21) from earned income.
          careinc = d(11)+d17-.5d0*setax
-         child = max(0.0d0,min(child,careinc))
-      else                                                                      
+      else
          call carejoint(d,lawyr,earnh,earnw)
-         child = max(0.0d0,min(child,earnh,earnw))                              
+         careinc=min(earnh,earnw)
       endif
+      call savecare(d(64),careinc)
+      child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,phagi,agitol)
       else

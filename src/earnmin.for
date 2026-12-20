@@ -1,13 +1,12 @@
-      function earnmin(d,c)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      mst=d(2)
-      if(mst.eq.2) then 
-         earnmin=min(c(205),c(206))
-      else
-         earnmin=c(205)
-      endif
-      return
+      subroutine savecare(paid,earned)
+c Form 2441 lines 4-5 can support higher state expense limits.
+c Save the cost after the earnings test, before federal caps and
+c age tests (c(204) includes both). Capture option 49 omissions
+c here so states need not reconstruct the federal earnings.
+      implicit none
+      double precision paid,earned,c(255)
+      common/newshr/c
+      c(254)=max(0d0,min(paid,earned))
       end
 
       double precision function careearn(d)

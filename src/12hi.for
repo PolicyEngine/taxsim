@@ -472,14 +472,8 @@ c The Hawaii capital gains tax on real estate is 7.25%
       endif                                                                     
       taxbc = statax
 c   CREDITS                                                                     
-c Child care credit                                                             
-      if(law.le.2023) then 
-         cexp = min(d(64),2400.d0*min(2,ndepcare(d)))
-      else
-         cexp=min(d(64),10000d0*ndeplt(13,d))
-      endif
-      if(mst.eq.2) cexp = min(cexp,c(205),c(206))
-      if(mst.ne.2) cexp = min(cexp,c(205))
+c HRS 235-55.6(d). Apply the earned income test to each spouse.
+      cexp=min(c(254),2400d0*min(2,ndepcare(d)))
       if(law.le.1989) then
          crate=.01*max(10.0d0,15.-max((agi-21000.)/2000.,0.0d0))
       else if(law.ge.1990.and.law.le.2015) then
@@ -878,14 +872,8 @@ c The Hawaii capital gains tax on real estate is 7.25%
       taxbc = statax
 
 c CREDITS                                                                     
-c Child care credit                                                             
-      if(law.le.2022) then 
-         cexp = min(d(64),2400.d0*ndeplt(13,d))
-      else
-         cexp=min(d(64),10000d0*min(2,ndeplt(13,d)))
-      endif
-      if(mst.eq.2) cexp = min(cexp,c(205),c(206))
-      if(mst.ne.2) cexp = min(cexp,c(205))
+c Schedule X lines 22-25 use Hawaii's higher expense limit.
+      cexp=min(c(254),10000d0*min(2,ndeplt(13,d)))
       if(agi.le.25.d3+.1) then
          crate = 0.25d0
       else if(agi.le.50.d3) then

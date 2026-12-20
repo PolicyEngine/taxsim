@@ -947,10 +947,10 @@ def check_household_income_rates(exe):
 
     for year, state in ((1985, 50), (2021, 50), (2021, 23), (2005, 9)):
         check(year, state, 66, "otheritem", 0)
-        # A 14-year-old keeps the care expense outside the care credit.
-        check(year, state, 64, "childcare", 0, age=14)
+        # A 15-year-old keeps the care expense outside the care credit in all years.
+        check(year, state, 64, "childcare", 0, age=15)
     # With an eight-year-old, qualifying care can still reduce state tax.
-    check(1985, 50, 64, "childcare", 0)
+    check(1985, 50, 64, "childcare", -8.25)
     check(2021, 50, 64, "childcare", -7.03, start=100)
     check(2021, 23, 64, "childcare", 0)
     check(2005, 9, 64, "childcare", -11.20)

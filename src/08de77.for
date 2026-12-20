@@ -13,11 +13,8 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-c      dimension tab98(6,2),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)         
-c tapenade noticed the subscripts were backwards - doesn't affect statax!       
-      dimension tab98(2,6),tab99(2,7),tab00(2,7),tab10(2,7),tab12(2,7)          
-      dimension tab(2,17),tab77(17),tab79(17),tab80(17),tab14(3,7)              
-      dimension tab24(2,7)
+      dimension tab98(2,6),tab99(2,7)
+      dimension tab(2,17),tab77(17),tab79(17),tab80(17)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
      & xcoef(1991:1997),aif92(1992:2012),chlim(1999:last),pns(1977:last)        
@@ -78,31 +75,6 @@ c 1999
       data tab99 /   1000.0d0, 2.50d0,  3000.0d0, 2.60d0, 8000.0d0,             
      & 4.30d0, 18000.0d0, 5.20d0, 23000.0d0, 5.60d0, 58000.0d0,                 
      & 5.950d0,1.e20, 6.40d0/                                                   
-c 2000-2009                                                                     
-      data tab00 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,              
-     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
-     & 5.550d0,1.e20, 5.950d0/                                                  
-c 2010-2011                                                                     
-      data tab10 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,              
-     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
-     & 5.550d0,1.e20, 6.950d0/                                                  
-c 2012-2013                                                                     
-       data tab12 /   2000.0d0, 0.0d0,  5000.0d0, 2.20d0,10000.0d0,             
-     & 3.90d0, 20000.0d0, 4.80d0, 25000.0d0, 5.20d0,60000.0d0,                  
-     & 5.550d0,1.e20, 6.750d0/                                                  
-c 2014-2023
-c 30 Del.C. 1102(a)(14) rates; subtraction = rate x bracket bottom less
-c tax below it: 5.55% x 25,000 - 1,001 = 386.50 (was 386)
-       data tab14/
-     &  2000d0,   0d0,   0.0d0,    5000d0, 2.20d0,   44d0, 
-     & 10000d0, 3.9d0, 129.0d0,   20000d0, 4.80d0,  219d0, 
-     & 25000d0, 5.2d0, 299.0d0,   60000d0, 5.55d0,386.5d0,
-     &    1d20, 6.6d0,1016.5d0/
-c 2024+
-       data tab24/
-     &  2000d0,  0d0,  5000d0,2.2d0, 10000d0,3.9d0,
-     & 20000d0,4.8d0, 25000d0,5.2d0, 60000d0,5.55d0, 
-     &    1d20,6.6d0/
       data xmp/
      &  8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,27*0.0d0,las*0.d0,                
      &  11*1.0d0,35*0.0d0,las*0.d0,                                     
@@ -158,7 +130,9 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       eldexc = 0.d0
       pension=d(20)+d(72)
       call penalloc(d,pension,60,pent,pens)
-      cret=d(12)+d(14)+c(6)
+c Line 6 includes positive net gains only. Keep capital losses
+c in AGI without reducing the exclusion for pensions or interest.
+      cret=d(12)+d(14)+max(0d0,c(6))
 c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
 c dividends, capital gains) counts only for a person age 60 or older;
 c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
@@ -193,10 +167,11 @@ c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
 c Married Filing Combined Return
       if(mst.eq.2) then
 c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
-c column before line 12 Delaware AGI (filing status 4), so split the
-c AGI net of the exclusion; splitagi then takes retdedt/retdeds from
-c the right spouse.
-         call splitagi(agi-retded,retdedt,retdeds,d,c,agit,agis)
+c column before line 12 Delaware AGI (filing status 4). Remove
+c taxable Social Security from the same column as splitagi.
+         call penalloc(d,c(79),55,ssbent,ssbens)
+         call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
+     &                 d,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0
@@ -318,15 +293,13 @@ c since 1996 only personal exemption credit exists, no exemptions
 
       taxinc = max(0.0d0,agi-deduc-exemp) 
       if(mst.eq.2.and.agi.gt.0) then
-         if(xitded.gt.stded) then
-            if(mst.eq.2) then
-               if(agi.gt.0.d0) then
-                  deduch = xitded*agit/agi
-                  deducw = xitded*agis/agi
-               endif
-            else
-               deduc = xitded
-            endif
+c Prorate itemized expenses on the same positive income basis
+c in both columns. A spouse with a loss gets no deduction.
+         if(xitded.gt.stded+stdadd) then
+            agih=max(0d0,agit)
+            agiw=max(0d0,agis)
+            deduch=xitded*agih/(agih+agiw)
+            deducw=xitded*agiw/(agih+agiw)
          else
             deduch=stdedh
             deducw=stdedw
@@ -354,38 +327,13 @@ c since 1996 only personal exemption credit exists, no exemptions
              call look(tab99,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)              
              call look(tab99,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)              
            endif                                                                
-      else if(law.ge.2000.and.law.le.2009) then                                 
-          call look(tab00,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-c	  write(0,*) 'taxinc statax',taxinc,statax                                    
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab00,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)               
-            call look(tab00,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)               
-          endif                                                                 
-      else if(law.ge.2010.and.law.le.2011) then                                 
-          call look(tab10,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab10,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)               
-            call look(tab10,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)               
-          endif                                                                 
-      else if(law.ge.2012.and.law.le.2013) then                                 
-          call look(tab12,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab12,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)               
-            call look(tab12,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)               
-          endif                                                                 
-      else if(in(law,2014,2023)) then 
-          call tminus(tab14,7,taxinc,statax,rt)
-          if(mst.eq.2.and.agi.gt.0) then                                        
-             call tminus(tab14,7,taxinh,stath,rt)                                                
-             call tminus(tab14,7,taxinw,statw,rt) 
-          endif      
-      elseif(law.ge.2024) then 
-          call look(tab24,taxinc,7,n,statax,1d0,0d0,rt,d)
-          if(mst.eq.2.and.agi.gt.0) then
-            call look(tab24,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)
-            call look(tab24,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)
-          endif                                                 
-      endif  
+      else
+         call delook(d,law,taxinc,statax,rt)
+         if(mst.eq.2.and.agi.gt.0) then
+            call delook(d,law,taxinh,stath,rth)
+            call delook(d,law,taxinw,statw,rtw)
+         endif
+      endif
 c combined separate (status 4) is chosen below, after the personal
 c and child care credits, which status 4 limits
       taxbc=statax
@@ -403,46 +351,30 @@ c allocate person exemption credit
       gcred=pcrd*(d(7)+d(8))
       gcredt=pcrd
       gcreds=pcrd
-      if(d(205).ge.60.or.d(9).ge.1) then 
+      if(tage.ge.60d0) then
          gcred=gcred+pcrd
          gcredt=gcredt+pcrd
       endif
-      if(d(206).ge.60.or.d(9).ge.2) then
+      if(sage.ge.60d0) then
          gcred=gcred+pcrd 
          gcreds=gcreds+pcrd
       endif
-      if(sepbc.lt.1d19) then 
-         depmaxst=int((stath-gcredt)/110)
-         depmaxss=int((statw-gcreds)/110)
-         depst=min(d(8),depmaxst)
-         depss=d(8)-depst
-         gcredt=gcredt+depst*110
-         gcreds=gcreds+depss*110
-         stath=max(0d0,stath-gcredt)
-         statw=max(0d0,statw-gcreds)
-      endif
-      statax=max(0d0,statax-gcred)
-
-      pecred=taxbc-statax
-      statax=max(0.0d0,statax)
-
-c Child Care Credit since 1987                                                  
-         chcr=c(53)*xmp(law,3)                                                
-         if(law.ge.1999) chcr = min(chcr,chlim(law))                               
-         statax=max(0d0,statax-chcr)
-
-c Line 30: on a combined separate return the child care credit is
-c applied only against the tax of the spouse with the lower taxable
-c income. Choose joint or combined separate by the tax after the
-c personal and child care credits.
-      if(sepbc.lt.1d19) then 
-         chcrs=min(chcr,stath,statw)
-         stats=stath+statw-chcrs
-         if(stats.lt.statax) then 
+c Limit nonrefundable credits before comparing filing statuses.
+      care=c(53)*xmp(law,3)
+      if(law.ge.1999) care=min(care,chlim(law))
+      gcred=min(gcred,taxbc)
+      chcr=min(care,taxbc-gcred)
+      statax=taxbc-gcred-chcr
+      if(sepbc.lt.1d19) then
+         call desep(taxinh,taxinw,stath,statw,gcredt,gcreds,
+     &              int(d(8)),pcrd,care,stats,chcrs)
+         if(stats.lt.statax) then
             sepcmb=.true.
             taxbc=sepbc
             statax=stats
             chcr=chcrs
+            gcred=taxbc-statax-chcr
+            if(law.ge.2000) rt=max(rth,rtw)
          endif
       endif
 

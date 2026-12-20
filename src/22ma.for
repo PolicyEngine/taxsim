@@ -227,7 +227,15 @@ c if modified AGI<2*poverty level*household sizelmtax
            endif                            
            binc = binc + d(82) - c(78) - unded                          
         endif                                                                   
-        if(law.ge.1999) binc = binc + max(0.0d0,d(14)-100*d(7))
+      endif
+c Form 1 bank interest and its AGI addback use the same limit.
+c https://malegislature.gov/Bills/192/HD4526.pdf#page=38
+      if(law.ge.1999) then
+        bnkintded=100d0*max(1d0,d(7))
+        binc=binc+max(0d0,d(14)-bnkintded)
+      else
+c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
+        bnkintded=100d0*d(7)
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -627,17 +635,18 @@ c can receive credits: No Tax Status or Limited Income Credit
       endif                                                                     
 
 c Massachusetts AGI
+      bankadd=min(d(14),bnkintded)
       if(netbiz) then
-        agi = bagi+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+        agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
 c 2021 Form 1 line 27 worksheet, lines 4-6. Combine a Part B loss
 c with exempt bank interest before adding unrelated Schedule B
 c and D income (G.L. c. 62, section 2). Schedule B line 35 and
 c Schedule D line 19 include only the remaining gain after losses.
-        agi = max(0d0,binc+min(d(14),100*d(7)))
+        agi = max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19
       else
-        agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))
+        agi = binc+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
@@ -891,8 +900,11 @@ c and they are counted here already, so take them out of Schedule E.
       d17=d17+c(226)
       b1inc=d(11)+d17+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)
+c Form 1 line 5b. A dependent gets the same $100 as other singles.
+c https://www.mass.gov/doc/2023-form-1-massachusetts-resident-
+c income-tax-return/download#page=2
       if(law.le.2023) then    
-        bnkintded=100d0*d(7)                   
+        bnkintded=100d0*max(1d0,d(7))
       else
         bnkintded=0
       endif

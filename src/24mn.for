@@ -2217,16 +2217,21 @@ c Through 2017 M1MA also uses the regular tax before M1MT.
       taxbc=statax
 
 c Non-Refundable Credits                                                        
+c Minn. Stat. 290.06 subd. 3c(1),(4)-(5). A dependent counts
+c as one filer for the personal credit and the 1978 bonus.
+c https://www.revisor.mn.gov/statutes/1976/cite/290/pdf#page=16
+c https://www.revisor.mn.gov/statutes/1978/cite/290/pdf#page=15
+      filers=max(1d0,d(7))
       if(law.eq.1977) then                                                      
-        gcred=(d(7)+d(8)+d(9))*cred(law)                               
+        gcred=(filers+d(8)+d(9))*cred(law)
         gcred=gcred + (d(10)*25.)                                            
       else if(law.eq.1978) then                                                 
 c taxpayer exemption is r40; additional taxpayer exemptions for                 
 c age and blindness are r20 for the first exemption for each                    
 c taxpayer, and r30 for the next exemption for each taxpayer.                   
 c Dependent exemptions are r40 each.                                            
-        gcred=(40.*d(7))+(20.*d(9))+(20*d(10))                         
-        gcred=gcred+(10.*max(0.0d0,d(10)+d(9)-d(7)))                   
+        gcred=(40.*filers)+(20.*d(9))+(20*d(10))
+        gcred=gcred+(10.*max(0.0d0,d(10)+d(9)-filers))
         gcred=gcred+(40.*d(8))                                               
       else if(law.ge.1979.and.law.le.1986) then                                 
         gcred=c(68)*cred(law)                                              

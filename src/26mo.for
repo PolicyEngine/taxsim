@@ -101,6 +101,8 @@ c almost exactly federal definition of agi
       if(law.ge.2025) then 
          agi=agi-c(6)
       endif
+c A dependent files a single return even when d(7) is zero.
+      filers=max(1d0,d(7))
 c Exemptions                                                                    
       ns=1                                                                      
       if(mst.eq.2.or.mst.eq.3.or.mst.eq.6)ns=2                                  
@@ -109,7 +111,7 @@ c Exemptions
       exemp=0.                                                                  
       if(ns.eq.1.or.ns.eq.2) then                                               
        if(law.le.1997) then
-          exemp=d(7)*1200.d0 + d(8)*400.d0                                
+          exemp=filers*1200.d0 + d(8)*400.d0
        else if(law.eq.1998) then                                                
           exemp=d(7)*1200.d0 + d(8)*1200.d0                               
        else if(law.ge.1999.and.law.le.2017) then                                
@@ -211,18 +213,23 @@ c          endif
 c        endif                                                                   
 c        exemp=exemp+scred    
 c      endif      
-c Private Pensions from schedule MO-A 
+c Private pensions, 2021 MO-A Part 3 B, line 7 per filer.
+c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
         pencon=filing(mst,25000.,32000.,25000.,15000.)
-        pension=min(6000.d0*d(7),d(20)+d(72))
+        pension=min(6000.d0*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
         pended=0.d0
       endif
 c      exemp=exemp+pended
-      if(d(105).gt.0.d0) exemp = 0.d0                                        
+c Missouri follows federal eligibility for the self exemption.
+c Dependents could claim it through 1986.
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.151
+c https://www.irs.gov/pub/irs-soi/87inar.pdf#page=9
+      if(law.ge.1987.and.d(105).gt.0d0) exemp=0d0
 
 c Standard Deduction                                                            
 c      if(law.le.2020) then 
@@ -327,9 +334,10 @@ c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
            rtf=max(0.d0,min(.35d0,.35d0-excess/250000.d0))
         endif
         fedtax = max(0d0,rtf*fedtax)
-        if(law.ge.1994)fedtax=min(fedtax,5000*d(7))
       endif                                                                     
-      fedtax=min(fedtax,d(7)*5000d0)
+c RSMo 143.171 (1994+), $5,000 single or $10,000 combined.
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
+      fedtax=min(fedtax,5000d0*filers)
       deduc=max(xitded,deduc)+max(0d0,fedtax)
 
       taxinc=max(0.0d0,agi-deduc-exemp-pended-ssaxmp)
@@ -701,7 +709,8 @@ c linearly between band midpoints so marginal rates stay continuous.
          endif
       endif
       fedded = max(0d0,rtf*fedtax)
-      fedded=min(fedded,5000*d(7))
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
+      fedded=min(fedded,5000d0*max(1d0,d(7)))
       deduc=max(xitded,deduc)+max(0d0,fedded)
 
       dedtot=deduc+exemp+pended+ssaxmp

@@ -29,6 +29,8 @@ c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c(183) = 0.d0
       c(184) = 0.d0
       c(190) = 0.d0
+      c(214) = 0.d0
+      c(251:252) = 0.d0
       emtx   = 0.d0
 c preserve d17 (temporarily make it taxpayer se, d216 is spouse)
 
@@ -139,10 +141,13 @@ c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(211)=totg(1)
       c(212)=totg(2)
       c(213)=seo(1)+seo(2)+seh(1)+seh(2)
-c c(214): 2011-2012 SE deduction, after each spouse's OASDI cap
-c (P.L. 111-312 sec. 601(b)(2), extended through 2012)
-      if(law.eq.2011.or.law.eq.2012)
-     &   c(214)=sum(.596d0*seo+.5d0*seh)
+c Schedule SE line 13 after each spouse's OASDI cap
+c (P.L. 111-312 sec. 601(b)(2) and P.L. 112-96 sec. 1001).
+c Keep both deductions for splitagi and their sum for federal AGI.
+      if(law.eq.2011.or.law.eq.2012) then
+         c(251:252)=.596d0*seo+.5d0*seh
+         c(214)=sum(c(251:252))
+      endif
       c(219)=sen(1)
       c(220)=sen(2)
       c(228)=wage(1)+seg(1)

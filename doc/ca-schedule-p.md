@@ -308,9 +308,8 @@ transition would need reversal. TAXSIM supplies neither the vintage
 nor such a deduction. Assume the model's allowed loss is also
 deductible for AMT.
 
-Cases 8–13 now have $0 regular tax, $0 AMT and a $60 credit. The
-remaining $0 net liability instead of a $60 refund comes from the
-existing liability floor in [#270](https://github.com/PolicyEngine/taxsim/issues/270).
+Cases 8–13 have $0 regular tax and $0 AMT. The $60 payment gives
+`siitax` of −$60. See the [historical credit order](ca-270-credits-thresholds.md#credit-order).
 
 ## Regular tax and itemized deductions
 
@@ -335,18 +334,18 @@ govern the joint rates, exemption credits, standard deduction and
 itemized deduction limit. See [1991 ch. 117 §§13 and 17](https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/archive/Statutes/1991/91Vol1.PDF#page=716),
 [1998 ch. 322 §§13 and 16][h] and [2016 ch. 50 §97](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_1001-1050/sb_1005_bill_20160701_chaptered.htm).
 
-When the input status is 5, use Schedule Y and two personal
+From 1991, when the input status is 5, use Schedule Y and two personal
 exemptions even if the federal routine selects head of household.
 The annual booklets below give the standard deduction, the personal
 credit per exemption and the Schedule Y brackets. TAXSIM integrates
-the rates continuously, including below the tax table cutoff. For surviving spouses the
+the rates continuously, including below the tax table cutoff. The
 [Form 540 line 32 worksheet](https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html)
 reduces each credit by $6 for every started $2,500 of excess federal
-AGI. Under option 88 round AGI to whole dollars, half up, before
-subtracting the threshold. Default mode reduces credits continuously.
-In 1992 and 1994 all exemptions end above $25,000 of excess. From
-1998 floor the personal and dependent amounts separately. Other
-filers retain TAXSIM's existing credit reductions.
+AGI ($1,250 if filing separately). Under option 88 round AGI to whole
+dollars, half up, before subtracting the threshold. Default mode
+reduces credits continuously.
+In 1991–97 the worksheet stops after the last band with a positive
+credit. From 1998 floor the personal and dependent amounts separately.
 
 For example, $141,623.29 + $362,497.95 + $289.76 is $504,411.
 The 2025 survivor threshold is exactly that sum. Under option 88
@@ -365,19 +364,20 @@ The comparison does not change continuous AGI or tax.
 The three limits are the federal AGI thresholds on Schedule CA,
 in dollars. Reduce affected itemized deductions by the lesser of
 80% of those deductions and 6% of excess AGI. The form uses these
-thresholds for exemption credits too. For filers other than surviving
-spouses, TAXSIM retains the indexed approximation for these credits
-and the continuous reduction in the default mode. Exclude the artificial
-$0.001 dividend from the AGI comparisons. For 1977–91, 1993 and
-1995–97 the original regular status is retained because a complete
-annual booklet was unavailable. The 1991 statute supplies
-$100,000 / $150,000 / $200,000. Indexing is retained for 1993 and
-1995–97.
+thresholds for exemption credits too. Exclude the artificial $0.001
+dividend from the AGI comparisons. See the [annual source notes](ca-270-credits-thresholds.md#annual-thresholds)
+for the worksheet lines and statutory cross-check. A dash indicates
+that the archived form omits the standard deduction or credit amount.
 
 | Form 540 | Single or separate | HOH | Joint or survivor | Joint standard | Personal unit | Schedule CA |
 |---|---:|---:|---:|---:|---:|---|
-| [1992](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf) | 103,600 | 155,400 | 207,200 | 4,686 | 62 | [worksheet](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf#page=26) |
-| [1994](https://cdn.cocodoc.com/cocodoc-form-pdf/pdf/7578924-fillable-1994-540a-form-ftb-ca.pdf) | 107,464 | 161,196 | 214,929 | 4,862 | 65 | [worksheet](https://cdn.cocodoc.com/cocodoc-form-pdf/pdf/7578924-fillable-1994-540a-form-ftb-ca.pdf#page=41) |
+| [1991](https://web.archive.org/web/20101124012602/http://www.ftb.ca.gov/forms/91_forms/91_540.pdf) | 100,000 | 150,000 | 200,000 | — | — | [line 29](https://web.archive.org/web/20101124012623/http://www.ftb.ca.gov/forms/91_forms/91_540ca.pdf) |
+| [1992](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf#page=26) | 103,600 | 155,400 | 207,200 | 4,686 | 62 | [worksheet](https://taxsim.nber.org/historical_state_tax_forms/CA/1992/1992CA.pdf#page=41) |
+| [1993](https://web.archive.org/web/20101124011747/http://www.ftb.ca.gov/forms/93_forms/93_540.pdf) | 106,190 | 159,285 | 212,380 | — | — | [line 38](https://web.archive.org/web/20101124011813/http://www.ftb.ca.gov/forms/93_forms/93_540ca.pdf) |
+| [1994](https://web.archive.org/web/20101124010215/http://www.ftb.ca.gov/forms/94_forms/94_res.pdf#page=27) | 107,464 | 161,196 | 214,929 | 4,862 | 65 | [worksheet](https://web.archive.org/web/20101124010215/http://www.ftb.ca.gov/forms/94_forms/94_res.pdf#page=41) |
+| [1995](https://web.archive.org/web/20101124004506/http://www.ftb.ca.gov/forms/95_forms/95_res.pdf#page=27) | 109,936 | 164,904 | 219,872 | 4,974 | 66 | [worksheet](https://web.archive.org/web/20101124004506/http://www.ftb.ca.gov/forms/95_forms/95_res.pdf#page=41) |
+| [1996](https://web.archive.org/web/20101124002559/http://www.ftb.ca.gov/forms/96_forms/96_resbk.pdf#page=27) | 111,695 | 167,542 | 223,390 | 5,054 | 67 | [worksheet](https://web.archive.org/web/20101124002559/http://www.ftb.ca.gov/forms/96_forms/96_resbk.pdf#page=41) |
+| [1997](https://web.archive.org/web/20101124000355/http://www.ftb.ca.gov/forms/97_forms/97_resbk.pdf#page=29) | 114,152 | 171,228 | 228,305 | 5,166 | 68 | [worksheet](https://web.archive.org/web/20101124000355/http://www.ftb.ca.gov/forms/97_forms/97_resbk.pdf#page=41) |
 | [1998](https://eformrs.com/Forms98/States98/CA/CA540.PDF) | 116,777 | 175,166 | 233,556 | 5,284 | 70 | [worksheet](https://eformrs.com/Forms98/States98/CA/CA540CA.PDF) |
 | [1999](https://eformrs.com/Forms99/States99/CA/CA540.PDF) | 119,813 | 179,720 | 239,628 | 5,422 | 72 | [worksheet](https://eformrs.com/Forms99/States99/CA/CA540CA.PDF) |
 | [2000](https://eformrs.com/Forms00/States00/CA/CA540.PDF) | 124,246 | 186,370 | 248,494 | 5,622 | 75 | [worksheet](https://eformrs.com/Forms00/States00/CA/CA540CA.PDF) |

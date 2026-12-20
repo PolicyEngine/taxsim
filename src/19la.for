@@ -1037,9 +1037,13 @@ c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
          earnw=d(86)+sew-.5d0*seficas
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
-      chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
-      chr = .01*max(20.0d0,35d0-chcrsub) 
-      if(int(extnd(88)).eq.1) chr=real(int((chr+.0001)*100))/100d0 
+      if(int(extnd(88)).eq.1) then
+         chr=cdccrate(lawyr,phagi,agitol)
+      else
+c Keep law24's default ceiling on unadjusted AGI.
+         chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
+         chr = .01*max(20.0d0,35d0-chcrsub)
+      endif
       chcr = chr*child
       chcrst = chcr
 

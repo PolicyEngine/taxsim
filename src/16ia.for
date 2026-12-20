@@ -281,10 +281,28 @@ c sums deductions without the high-income reduction.
             deduc1=deduc1-min(dlim1,dlim2)
          endif
          xitded = max(0.0d0,deduc1+deduc2)                                      
-      elseif(law.ge.2020) then 
-c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.
-        xitded = max(0d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
-     &         + d(51)+d(54)+d(56)+c(236)
+      elseif(law.ge.2020) then
+c IA 1040 Schedule A (2020-22). Iowa Code 422.9(2)(a),(i),(l).
+c Lines 1-8 exclude Iowa income tax and ignore the federal SALT
+c cap. Line 4b requires a federal itemizer electing sales tax.
+         agix = max(0d0,c(2))
+         edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
+         taxes = d(51)+d(54)
+         if(c(26).gt.0d0) taxes = taxes+c(208)
+c Lines 9-13 use mortgage and allowed Form 4952 interest.
+         dedint = d(56)+c(236)
+c Lines 14-17. c(23) includes elected 2020-21 cash gifts.
+c IA 1040 line 24 already accounts for federal line 10b in 2020.
+         char = c(23)
+         if(law.eq.2020) char = max(0d0,char-c(235))
+c In 2022 law87 limits combined gifts to 50% and property to
+c 30%. Cash alone can reach 60% (IRS Pub. 526, Worksheet 2).
+         if(law.eq.2022) char = max(char,min(d(58),.6d0*agix))
+c Line 18 follows Form 4684. As in law87, count d(53) once
+c and keep allowed gambling losses within d(66) on line 19.
+         casu = max(0d0,d(61)-100d0-.1d0*agix)
+         xitded = max(0d0,edical+taxes+dedint+char+casu
+     &                   +d(53)+d(66))
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       
@@ -306,10 +324,23 @@ c Tax Calculation
          if(agiw.gt.0) then
             stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
             stdedw = stdedh 
-            xitdh = xitded*agih/agi
-            xitdw = xitded-xitdh
-            dedh = max(stdedh,xitdh)
-            dedw = max(stdedw,xitdw)
+            if(law.lt.2020) then
+               xitdh = xitded*agih/agi
+               xitdw = xitded-xitdh
+               dedh = max(stdedh,xitdh)
+               dedw = max(stdedw,xitdw)
+c IA Schedule A lines 22-26 and Iowa Code 422.9(4). Both
+c spouses use the same method. Round line 24 under option 88.
+            elseif(xitded.gt.stdedh+stdedw) then
+               share = max(0d0,agih/agi)
+               if(int(extnd(88)).eq.1)
+     &            share = anint(1000d0*share)/1000d0
+               dedh = xitded*share
+               dedw = xitded-dedh
+            else
+               dedh = stdedh
+               dedw = stdedw
+            endif
             feddh = fedded*agih/agi
             feddw = fedded - feddh
             taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
@@ -431,12 +462,14 @@ c IA 6251 has no medical adjustment to the 2020 deduction.
             altyj = amt_ia(xitded,stded,taxinc,d(51),statj,
      &                     alt1(2),alt2(2),rat(law))
             statj = statj + altyj
+c Apply the same combined election to both AMT calculations.
+            stdsep = stdedh+stdedw
             ptaxh = d(51) * agih / agi
-            altyh = amt_ia(xitdh,stdedh,taxinh,ptaxh,stath,
+            altyh = amt_ia(xitded,stdsep,taxinh,ptaxh,stath,
      &                    alt1(3),alt2(3),rat(law))
             stath = stath + altyh
             ptaxw = d(51) - ptaxh
-            altyw = amt_ia(xitdw,stdedw,taxinw,ptaxw,statw,
+            altyw = amt_ia(xitded,stdsep,taxinw,ptaxw,statw,
      &                     alt1(3),alt2(3),rat(law))
             statw = statw + altyw
             statax = min(statj,stath+statw)

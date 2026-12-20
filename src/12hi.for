@@ -22,7 +22,6 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       dimension htab25(2,12),stab25(2,12)
       dimension food(1977:1998)
       dimension food08(2,8),fd16(2,8),fds16(2,6)
-      dimension fds23(2,6),fdj23(2,8)
       double precision lowcr                                                    
 c    all are Ok,  except hh(pre 1987) -I kept the old value in                  
       dimension d(255), c(255), std(1977:   last,7),                       
@@ -182,11 +181,6 @@ c arrays for changing excise tax exemption amounts
        data fds16/  5000.0d0, 110.0d0,  10000.0d0, 100.0d0,                     
      &             15000.0d0,  85.0d0,  20000.0d0,  70.0d0,                     
      &             30000.0d0,  55.0d0,      1.e20,   0.0d0/
-       data fds23/ 15000d0,220d0,20000d0,200d0,25000d0, 170d0,
-     &             30000d0,140d0,40000d0,110d0,    1d20,  0d0/
-       data fdj23/ 15000d0,220d0,20000d0,200d0,25000d0, 170d0,
-     &             30000d0,140d0,40000d0,110d0,50000d0,  90d0,
-     &             60000d0, 70d0,   1d20,  0d0/
 c Standard deduction for each marital status                                    
 c each line is for each marital status and all years                            
       data std/                                                                 
@@ -273,28 +267,13 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
-      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
-      if(law.ge.2018) then
-c        state income tax deduction is NOT capped as under federal TCJA
-         overcap = max(0.d0, d(50)+d(51)-10.d3/sep)
-         xitded = xitded + overcap
+      if(law.ge.2008) fedagi=hifagi(d,c,law)
+c Act 97 (2011), parts II and III, use the same federal AGI test.
+      if(law.ge.2011) then
+         phfagi=filing(mst,100000.,200000.,150000.,100000.)
+         xitded=hiitems(d,c,fedagi.ge.phfagi)
       endif
-c 2011+ you can claim State (and Local General Sales Taxes) deduction           
-c if your Federal AGI is less than $100,000(single or separately;               
-c or less than $150,000 (head of household);                                    
-c or less than $200,000 (married filing jointly or a qualifying widow(er).)     
-      if(law.ge.2013) then                                                      
-        if(mst.eq.4.or.mst.eq.7) then                                           
-           phfagi = 150000.                                                     
-        else if(mst.eq.1.or.sep.eq.2) then                                      
-           phfagi = 100000.                                                     
-        else                                                                    
-           phfagi = 200000.                                                     
-        endif                                                                   
-        sttax = d(50)                                                        
-        if(law.le.2013) sttax = max(sttax,d(52))                             
-        if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
-      endif                
+      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
       if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
@@ -320,12 +299,8 @@ c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
 c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
-c Dependents file as single even with no personal exemption.
-         phas92=filing(mst,100000.,200000.,150000.,100000.)
          cap=filing(mst,25000.,50000.,37500.,25000.)
-c Test inclusive federal AGI limits without the dividend marker.
-         agitol=childtol(d,c,law,.false.,0d0)
-         if(cleanfagi(d,c)-phas92.ge.-agitol) xitded=min(cap,xitded)
+         if(fedagi.ge.phfagi) xitded=min(cap,xitded)
       endif
       if(law.le.1986.and.law.ge.1982) then                                      
            xitded=max(0.0d0,max(0.0d0,c(30)-std(law,mst)))                 
@@ -400,13 +375,15 @@ c N-11 allows an extra cash deduction only for 2021.
              endif                                                              
              if(mst.eq.2)statax=statax*2.                                    
       endif     
-      altcg=min(d(70),d(68)+d(70))                     
-      if(altcg.gt.0) then                                        
-           if (mst.eq.4.or.mst.eq.7) then                                       
-              brack = 36000.                                                    
-           else                                                                 
-              brack = 24000. * d(7)                                          
-           endif                                                                
+c Net the gains included in AGI before nlaw restored option 49.
+      altcg=d(70)
+      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
+      if(int(extnd(49)).eq.70) altcg=0d0
+c N-11 capital gains worksheet uses status even with no exemption.
+      brack=filing(mst,24000.,48000.,36000.,24000.)
+      if(altcg.gt.0d0.and.taxinc.gt.brack) then
+c Keep the bracket on actual taxable income for v41.
+           regrt=rt
 c non-gain taxable income                                                       
            taxyng=max(brack,max(0d0,taxinc-altcg))
            taxycg=max(0d0,taxinc-taxyng)
@@ -469,6 +446,7 @@ c The Hawaii capital gains tax on real estate is 7.25%
            endif                                                                
            statcg = taxycg * .0725                                              
            statax = min(statax,statng + statcg) 
+           rt=regrt
       endif                                                                     
       taxbc = statax
 c   CREDITS                                                                     
@@ -565,29 +543,19 @@ c taxpayers with AGI=< $20k  in 1999
          if(agi.ge.10000.and.agi.lt.15000) lowcr = (d(7)+d(8))*25         
          if(agi.ge.15000.and.agi.le.20000) lowcr = (d(7)+d(8))*10         
       endif                                                                     
-      fedagi = max(0.0d0,c(2))
-      if(law.ge.2008.and.law.le.2015) then                                      
-c Refundable Food/Excise Credit in 2008
-        exc = (d(8)+d(7))*tablki(food08,8,fedagi,d)                    
-      elseif(in(law,2016,2022)) then                                                  
-c N-311 lines 4-7 use the married table and combined federal AGI.
-c Assume the other spouse files separately with zero AGI.
-        if(mst.eq.6.and.d(8).gt.0) then
-            exc = (d(8)+d(7))*tablk(fd16,8,fedagi,d)
-        elseif(mst.ne.1) then
-            exc = (d(8)+d(7))*tablki(fd16,8,fedagi,d)
-        else                                                                    
-            exc = (d(8)+d(7))*tablki(fds16,6,fedagi,d)                 
-        endif 
-      elseif(law.ge.2023) then 
-        if(mst.eq.6.and.d(8).gt.0) then
-            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
-        elseif(mst.ne.1) then
-            exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
-        else        
-            exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
-        endif 
-      endif     
+c N-311. Interpolate down the schedule unless option 88 steps it.
+c Separate filers use the married steps with zero spouse AGI.
+      if(in(law,2008,2015)) then
+         exc=(d(7)+d(8))*tablk3(food08,8,fedagi,d)
+      elseif(in(law,2016,2022)) then
+         if(sep.eq.2) then
+            exc=(d(7)+d(8))*tablk(fd16,8,fedagi,d)
+         elseif(mst.eq.1) then
+            exc=(d(7)+d(8))*tablk3(fds16,6,fedagi,d)
+         else
+            exc=(d(7)+d(8))*tablk3(fd16,8,fedagi,d)
+         endif
+      endif
 c A dependent cannot claim the N-311 credit.
       if(d(105).gt.0.d0) then                                                
         exc = 0.d0                                                              
@@ -613,9 +581,7 @@ c No nonrefundable credits on this path
       credit = credref + credno             
       if(law.ge.2021.and.d(105).eq.0d0) then
          rebate=0d0
-         agitol=childtol(d,c,law,.false.,0d0)
-         fagi=cleanfagi(d,c)
-         if(fagi-d(7)*100000.d0.lt.-agitol) then
+         if(fedagi.lt.d(7)*100000.d0) then
            rebate=300.d0
          else
            rebate=100.d0
@@ -647,6 +613,51 @@ c includes nonprop, which can be a deductible IRA contribution.
       earned=d(11)+semp-.5d0*c(175)
       hidepstd=min(full,max(500d0,earned))
       return
+      end
+
+      double precision function hifagi(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+c Clean the federal dividend marker and its Social Security effect
+c in state-year dollars. Snap only roundoff at whole-dollar edges.
+      fagi=cleanfagi(d,c)
+      if(d(101).le.1986) then
+         tol=64d0*epsilon(1d0)*c(166)
+      else
+         tol=childtol(d,c,law,.false.,0d0)
+      endif
+      if(abs(fagi-anint(fagi)).le.tol) fagi=anint(fagi)
+      hifagi=fagi
+      end
+
+      double precision function hiitems(d,c,disallow)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical disallow
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c N-11 Worksheet A-2. Remove only income or sales tax included
+c on Schedule A. Option 79 leaves the federal year in d(101).
+      i49=int(extnd(49))
+      amount=c(30)
+      if(d(101).ge.2018) then
+c Replace capped SALT with uncapped taxes or just property taxes.
+         allowed=c(217)
+         if(disallow) then
+            allowed=0d0
+            if(i49.ne.51) allowed=allowed+d(51)
+            if(i49.ne.54) allowed=allowed+d(54)
+         endif
+         amount=amount-c(215)+allowed
+      elseif(disallow) then
+         if(d(101).ge.1987) then
+            amount=amount-c(215)
+         else
+            if(i49.ne.50) amount=amount-d(50)
+            if(i49.ne.52) amount=amount-d(52)
+         endif
+      endif
+      hiitems=max(0d0,amount)
       end
 
       logical function hirentok(d,c,law,agi,flate,cashded)
@@ -798,16 +809,9 @@ c DEDUCTIONS
       stded=std(mst,law)
       if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
-      xitded = c(30)+c(201)
-      if(mst.eq.4.or.mst.eq.7) then                                           
-         phfagi = 150000.                                                     
-      else if(mst.eq.1.or.sep.eq.2) then                                      
-         phfagi = 100000.                                                     
-      else                                                                    
-         phfagi = 200000.                                                     
-      endif                                                                   
-      sttax = d(50)                                                        
-      if(c(2).gt.phfagi) xitded = max(0.d0,xitded - sttax)               
+      fedagi=hifagi(d,c,law)
+      phfagi=filing(mst,100000.,200000.,150000.,100000.)
+      xitded=hiitems(d,c,fedagi.ge.phfagi)
 c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
 c Schedule A medical amount in c(30) before adding Hawaii's.
       if(int(d(4)).ne.2.or.sep.ne.2) then
@@ -839,13 +843,15 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
          endif                                                              
          if(mst.eq.2)statax=statax*2.                                    
       endif     
-      altcg=min(d(70),d(68)+d(70))                     
-      if(altcg.gt.0) then                                        
-           if (mst.eq.4.or.mst.eq.7) then                                       
-              brack = 36000.                                                    
-           else                                                                 
-              brack = 24000. * d(7)                                          
-           endif                                                                
+c Net the gains included in AGI before nlaw restored option 49.
+      altcg=d(70)
+      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
+      if(int(extnd(49)).eq.70) altcg=0d0
+c N-11 capital gains worksheet uses status even with no exemption.
+      brack=filing(mst,24000.,48000.,36000.,24000.)
+      if(altcg.gt.0d0.and.taxinc.gt.brack) then
+c Keep the bracket on actual taxable income for v41.
+           regrt=rt
 c non-gain taxable income                                                       
            taxyng=max(brack,max(0d0,taxinc-altcg))
            taxycg=max(0d0,taxinc-taxyng)
@@ -868,6 +874,7 @@ c The Hawaii capital gains tax on real estate is 7.25%
            endif                                                                
            statcg = taxycg * .0725                                              
            statax = min(statax,statng + statcg) 
+           rt=regrt
       endif                                                                     
       taxbc = statax
 
@@ -889,23 +896,16 @@ c HRS 235-55.6(a)(1), Form N-11 line 30.
       xnum=d(7)+d(8)+d(9)                                              
       if(hirentok(d,c,law,agi,flate,0d0)) rcred=50*xnum
 
-      fedagi = max(0.0d0,c(2)) 
-      if(law.ge.2023) then 
-c N-311 lines 4-7. The other spouse files separately with zero AGI.
-        if(mst.eq.6.and.d(8).gt.0) then
-            exc = (d(8)+d(7))*tablk(fdj23,8,fedagi,d)
-        elseif(mst.ne.1) then
-            exc = (d(8)+d(7))*tablki(fdj23,8,fedagi,d)                  
-        else        
-            exc = (d(8)+d(7))*tablki(fds23,6,fedagi,d)                 
-        endif 
+c N-311 lines 4-9. Separate filers use the married steps even
+c without children. Assume the other spouse files with zero AGI.
+      if(d(105).gt.0d0) then
+         exc=0d0
+      elseif(sep.eq.2) then
+         exc=(d(7)+d(8))*tablk(fdj23,8,fedagi,d)
+      elseif(mst.eq.1) then
+         exc=(d(7)+d(8))*tablk3(fds23,6,fedagi,d)
       else
-        exc=0
-      endif     
-c A dependent cannot claim the N-311 credit.
-      if(d(105).gt.0.d0) then                                                
-        exc = 0.d0                                                              
-        foodcr = 0.d0                                                           
+         exc=(d(7)+d(8))*tablk3(fdj23,8,fedagi,d)
       endif
                
       earncr = 0.d0                                                            

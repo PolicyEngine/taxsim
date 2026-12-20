@@ -679,7 +679,7 @@ c Marriage credit
       dimension tab77(2,13),tb77(2,13),aif(1977:1998)                           
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)              
       integer filer,sep                                                         
-      dimension tabms(2,4),brkms(3,2018:2023)
+      dimension tabms(2,4),sep01(2,2001:2012),brkms(3,2013:2023)
       dimension tab85s(2,11),sep91(2,1991:1998)
 c 290.06 subds. 2c-2d. In 1991 take half the joint brackets.
 c From 1992 use the separate brackets from the DOR Minnesota
@@ -687,9 +687,16 @@ c Tax Handbooks (1993, 1995, 1997, 1999), rounded separately.
       data sep91/
      1  9955,39560, 10480,41650, 10800,42920, 11130,44230,
      5 11420,45380, 11750,46670, 12070,47960, 12400,49270/
-c M1 rate schedules. From 2019 halve the rounded joint brackets.
-c The inflation factors for the other tables are approximate.
+c 1999 and 2000 use half the statutory joint amounts. Indexing
+c resumes in 2001. Use the DOR separate schedules through 2018
+c and half of the published joint brackets from 2019.
+      data sep01/
+     1 13240,52600, 13680,54330, 13890,55200, 14210,56460,
+     5 14540,57760, 14990,59550, 15580,61880, 15930,63290,
+     9 16610,65990, 16640,66110, 16890,67090, 17300,68720/
       data brkms/
+     3 17740,70480,125000, 18040,71680,127120, 18330,72810,129130,
+     6 18410,73140,129710, 18560,73730,130760,
      8 18930,75190,133350, 19385,77010,134505, 19705,78285,136735,
      1 19905,79070,138100, 20525,81530,142405, 21975,87305,152485/
       data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/                                  
@@ -908,7 +915,11 @@ c xyz table for years 1991-1998
         endif                                                                   
         rate=rt                                                                 
       else if(law.ge.2000.and.law.le.2012) then                                 
-        if(mst.eq.1) then                                                       
+        if(sep.eq.2.and.law.ge.2001) then
+          tabms(:,1:3)=tab00j
+          tabms(1,1:2)=sep01(:,law)
+          call look(tabms,taxinc,3,n,statax,1d0,0d0,rt,d)
+        else if(mst.eq.1) then
           call look(tab00s,taxinc,3,n,statax,aif00(law),0.0d0,rt,d)          
         else if(mst.eq.4.or.mst.eq.7) then                                      
           call look(tab00h,taxinc,3,n,statax,aif00(law),0.0d0,rt,d)          
@@ -918,9 +929,9 @@ c xyz table for years 1991-1998
           statax = statax/sep                                                   
         endif                                                                   
         rate=rt                                                                 
-      else if(sep.eq.2.and.law.ge.2018) then
+      else if(sep.eq.2) then
         tabms=tab19j
-        if(law.eq.2018) tabms=tab13j
+        if(law.le.2018) tabms=tab13j
         tabms(1,1:3)=brkms(:,law)
         call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
         rate=rt

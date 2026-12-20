@@ -527,10 +527,12 @@ c 2015 refundable
         endif                                                                   
       endif                                                                     
       credit = pcred + ecred + crinv + earncr + chcr  
-c R.I. 44-30-103 counts claimed dependents through age 18.
+c R.I. 44-30-103. Inclusive federal AGI limit, doubled only
+c for joint returns. Count claimed dependents through age 18.
       rebate=0.d0
       if(law.ge.2021.and.d(105).eq.0.d0) then
-         if(agi.lt.100000.d0*d(7)) then
+         reblim=100000d0*d(7)
+         if(fagi.le.reblim+64d0*spacing(reblim)) then
             rebate=250.d0*min(3,ndep18(d))
          endif
       endif
@@ -753,10 +755,12 @@ c Refundable Credits
       earncr = eicpr(law)*c(59)                                        
       statax = statax - earncr - pcred
       credit = pcred + ecred + crinv + earncr + chcr  
-c R.I. 44-30-103 counts claimed dependents through age 18.
+c Apply the same federal AGI test before RI subtractions when
+c reporting the 2021 rebate in its payment year (2022).
       rebate=0.d0
       if(law.eq.2022.and.d(105).eq.0.d0) then
-         if(agi.lt.100000.d0*d(7)) then
+         reblim=100000d0*d(7)
+         if(fagi.le.reblim+64d0*spacing(reblim)) then
             rebate=250.d0*min(3,ndep18(d))
          endif
       endif

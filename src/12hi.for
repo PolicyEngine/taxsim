@@ -495,7 +495,8 @@ c Child care credit
          endif
       endif
       chcr = crate*cexp
-      if(sep.eq.2) chcr=0
+c HRS 235-55.6(a)(1) excludes dependent filers since 1977.
+      if(sep.eq.2.or.d(105).gt.0d0) chcr=0d0
 
 c The General Income Tax Credit is not available in 1996+                       
       gencr = 0.                                                                
@@ -894,7 +895,8 @@ c Child care credit
          crate = 0.15d0
       endif
       chcr = crate*cexp
-      if(sep.eq.2) chcr=0
+c HRS 235-55.6(a)(1), Form N-11 line 30.
+      if(sep.eq.2.or.d(105).gt.0d0) chcr=0d0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
       if(hirentok(d,c,law,agi,flate,0d0)) rcred=50*xnum

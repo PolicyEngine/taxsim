@@ -11,7 +11,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age10,pwages,swages,ssem
 5,2025,3,1,16,0,1,16,0,0,0,60000,0,0,0,0,0,2,0,0
 # 6 CT pays $250 for a claimed dependent aged 18.
 6,2022,7,1,17,0,1,18,0,0,0,60000,0,0,0,0,0,2,0,0
-# 7 DC age 3. $1,045 ELC limit (TAXSIM caps it at $1,020), $0 federal care.
+# 7 DC age 3. $1,045 ELC limit, $0 federal care.
 7,2022,9,1,3,0,1,3,0,0,0,60000,0,0,0,0,1200,2,0,0
 # 8 DC age 3. $1,200 ELC, $0 federal care.
 8,2025,9,1,3,0,1,3,0,0,0,60000,0,0,0,0,1200,2,0,0

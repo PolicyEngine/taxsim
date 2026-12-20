@@ -453,7 +453,7 @@ c Form 740 switched to the limited credit (line 11) in 2019.
             chcr=min(max(0d0,c(52)+c(63)),c(53)*.2d0)
          endif
 c Low Income Credit
-         num=min(4,numlt(24,d)+max(1,int(d(7))))
+         num=kyfsize(d,law)
          agimod=max(fagi+d(41),agi)
          if(law.ge.1990.and.law.le.2004) then                                    
 c KRS 141.066(2)(c) includes the upper end of each band.
@@ -689,6 +689,38 @@ c just below the next bracket, including the $75,000 break.
       end subroutine bracket
       end
 
+      integer function kyfsize(d,law)
+c KRS 141.066(1)(b). Keep the under-24 student estimate.
+c Kentucky adopted the IRC 152(c)(3) relative-age test in 2014.
+      implicit none
+      integer law,nkids,ndeplt
+      double precision d(255),x(55),primary,spouse,cap
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars.and.law.ge.2014) then
+         if(ispuf) then
+            primary=d(205)
+            spouse=d(206)
+         else
+c Use supplied ages before taxsim.for defaults the spouse to 40.
+            primary=x(5)
+            spouse=x(6)
+         endif
+         cap=24d0
+         if(d(2).ne.2) spouse=primary
+         if(primary.gt.0d0.and.spouse.gt.0d0)
+     &      cap=min(cap,max(primary,spouse))
+c The federal age array raises excluded children to at least 19,
+c which would still pass the student test. Use original ages.
+         nkids=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
+      else
+         nkids=ndeplt(24,d)
+      endif
+c Schedule ITC, section C. A dependent still counts as a filer.
+      kyfsize=min(4,nkids+max(1,int(d(7))))
+      end
+
       subroutine kytax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
@@ -718,7 +750,7 @@ c str 8nov2024 provided 2024 stded and rate. aif* generated from fed
      2  2770.d0,  2980d0,   3160d0,   3270/                                                      
 
 c 2025 Schedule ITC p.2 table: single 80% row ends at 16,902
-c (108% of 15,650, KRS 141.066(2)(c)2)
+c (108% of 15,650, KRS 141.066(3)(c))
       data fam22/
      2 13590, 18310, 23030, 27750, 100,
      & 14134, 19042, 23951, 28860,  90,
@@ -818,7 +850,7 @@ c Itemized Deduction
 c Child Care Credit
       chcr = min(max(0d0,c(52)+c(63)),c(53)*.2)
 c Schedule ITC, section C. A dependent still counts as a filer.
-      num=min(4,numlt(24,d)+max(1,int(d(7))))
+      num=kyfsize(d,law)
 c Family Size Credit
       do ii=1,11
          fam(1,ii)=fam22(num,ii,law)

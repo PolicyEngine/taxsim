@@ -852,8 +852,8 @@ c Since 2007 -- Working families tax credit
       else
          earncr=0
       endif
-c Since 2023 Child Tax Credit
-      if(law.ge.2023) then
+c NMSA 7-2-18.34(A) excludes dependent filers.
+      if(law.ge.2023.and.d(105).eq.0d0) then
          nkid=numlt(17,d)
          ctc=aint(tablki(ctca,7,c(2),d)*aif23(law))*nkid
       else
@@ -892,17 +892,16 @@ c ages 15 and 16, so count only children known to be younger
 c from dep13 or dep6. With ages, use the actual cutoff.
       implicit none
       double precision d(255)
-      integer ndeplt,numlt
+      integer ndeplt
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      if(depvars) then
+c NMSA 7-2-18.1(B) excludes dependent filers in both paths.
+      if(d(105).gt.0d0) then
+         nmcare=0
+      elseif(depvars) then
          nmcare=int(max(d(207),d(210)))
-      elseif(d(105).eq.0d0) then
-         nmcare=ndeplt(15,d)
       else
-c Section 7-2-18.1(B) excludes dependent filers. Do not
-c extend the age-based credit to them. Keep the prior count.
-         nmcare=numlt(15,d)
+         nmcare=ndeplt(15,d)
       endif
       end
 
@@ -1296,8 +1295,8 @@ c Since 2007 -- Working families tax credit
       else
          earncr=eicr(law)*c(59)
       endif
-c Since 2023 Child Tax Credit
-      if(law.ge.2023) then
+c NMSA 7-2-18.34(A) excludes dependent filers.
+      if(law.ge.2023.and.d(105).eq.0d0) then
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid

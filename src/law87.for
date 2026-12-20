@@ -12,7 +12,11 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
-      logical depwork,amt0102
+      logical depwork,amt0102,pepsteps
+      common/xcom/x(55)
+      integer mpep
+      double precision pepmin(2006:2009)
+      data pepmin /1100d0,1133d0,2333d0,2433d0/
       dimension cphas(7)
       data saltlim/10000d0/
 
@@ -763,74 +767,100 @@ c      xmp = d(07)+d(08)
          exemps = exemps - d(7)                                              
       endif                                                                     
       if(lawyr.ge.2018) amex = 0.                                               
-c Exemption phaseout                                                            
+c IRC 151(d)(3), Form 1040 Deduction for Exemptions Worksheet.
+      pepsteps=int(extnd(88)).eq.1.and.in(lawyr,1991,2017)
       ratio = 0.                                                                
       exmphl = 0.                                                               
-      if (in(lawyr,1991,1996)) then                                             
+c Preserve the indexed thresholds and arithmetic in smooth mode.
+      if(in(lawyr,1991,1996).and..not.pepsteps) then
          exmphl =                                                               
      &     filing(mstat,100000.,150000.,125000.,75000.)*xndx/1.143              
          if (agi.gt.exmphl) then                                                
            ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))                  
            amex = max(amex*(1.-ratio),0.0d0)                                    
          endif                                                                  
-      elseif (lawyr.ge.1997.and.lawyr.le.2017)then                              
-         if (lawyr.le.1998)                                                     
-     &exmphl = filing(mstat,124500.,186800.,155650.,93400.)                     
-         if (lawyr.eq.1999)                                                     
-     &exmphl = filing(mstat,126600.,189950.,158300.,94975.)                     
-         if (lawyr.eq.2000)                                                     
-     &exmphl = filing(mstat,128950.,193400.,161150.,96700.)                     
-         if (lawyr.eq.2001)                                                     
-     &exmphl = filing(mstat,132950.,199450.,166200.,99725.)                     
-         if (lawyr.eq.2002)                                                     
-     &exmphl = filing(mstat,137300.,206000.,171650.,103000.)                    
-         if (lawyr.eq.2003)                                                     
-     &exmphl = filing(mstat,139500.,209250.,174400.,104625.)                    
-         if (lawyr.eq.2004)                                                     
-     &exmphl = filing(mstat,142700.,214050.,178350.,107025.)                    
-         if (lawyr.eq.2005)                                                     
-     &exmphl = filing(mstat,145950.,218950.,182450.,109475.)                    
-         if (lawyr.eq.2006)                                                     
-     &exmphl = filing(mstat,150500.,225750.,188150.,112875.)                    
-         if(lawyr.eq.2007)                                                      
-     &exmphl = filing(mstat,156400.,234600.,195500.,117300.)                    
-         if(lawyr.eq.2008)                                                      
-     &exmphl = filing(mstat,159950.,239950.,199950.,119975.)                    
-         if(lawyr.eq.2009.or.lawyr.eq.2010)                                     
-     &exmphl = filing(mstat,166800.,250200.,208500.,125000.)                    
-         if(lawyr.eq.2011.or.lawyr.eq.2012)                                     
-     &exmphl = filing(mstat,169550.,254350.,211950.,127300.)                    
-         if(lawyr.eq.2013)                                                      
-     &exmphl = filing(mstat,250000.,300000.,275000.,150000.)                    
-         if(lawyr.eq.2014)                                                      
-     &exmphl = filing(mstat,254200.,305050.,279650.,152525.)                    
-          if(lawyr.eq.2015)                                                     
-     &exmphl = filing(mstat,258250.,309900.,284050.,154950.)                    
-          if(lawyr.eq.2016)                                                     
-     &exmphl = filing(mstat,259400.,311300.,285350.,155650.)                    
-          if(lawyr.eq.2017)                                                     
-     &exmphl = filing(mstat,261500.,313800.,287650.,156900.)                    
-         if (agi.gt.exmphl) then                                                
-          if(amt0102) then
-c IRC 151(d)(3), Form 1040 exemption worksheet, 2001-02.
-             ratio=min(1d0,.02d0*phaseunits(phagi,exmphl,
-     &                                      2500d0/sepret,agitol))
-          elseif(lawyr.ge.2010.and.lawyr.le.2012) then
-             ratio=0.                                                           
-          else                                                                  
-             ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500/sepret))         
-          endif                                                                 
-          amphs =  ratio * amex                                                 
-          if(lawyr.le.2005.or.lawyr.ge.2011) then                               
-            amphs =  ratio * amex                                               
-          else if(lawyr.eq.2006.or.lawyr.eq.2007) then                          
-            amphs =  ratio * amex * 2/3                                         
-          else if(lawyr.eq.2008.or.lawyr.eq.2009) then                          
-            amphs =  ratio * amex * 1/3                                         
-          endif                                                                 
-c a flag to turn off the personal exemptions phaseout                           
-          if(extnd(14).eq.2.0d0) amphs = 0.                                     
-          amex = amex - amphs                                                   
+      elseif(in(lawyr,1991,2017)) then
+c A qualifying surviving spouse uses the joint threshold even
+c when the CSV reader converted a filer with dependents to HOH.
+         mpep=mstat
+         if(pepsteps.and.mstat.eq.4.and.isexe) then
+            if(x(4).eq.5d0) mpep=5
+         endif
+c A step must start at the published threshold for that year.
+         if(pepsteps.and.lawyr.le.1997) then
+            if(lawyr.eq.1991)
+     &         exmphl=filing(mpep,100000.,150000.,125000.,75000.)
+            if(lawyr.eq.1992)
+     &         exmphl=filing(mpep,105250.,157900.,131550.,78950.)
+            if(lawyr.eq.1993)
+     &         exmphl=filing(mpep,108450.,162700.,135600.,81350.)
+            if(lawyr.eq.1994)
+     &         exmphl=filing(mpep,111800.,167700.,139750.,83850.)
+            if(lawyr.eq.1995)
+     &         exmphl=filing(mpep,114700.,172050.,143350.,86025.)
+            if(lawyr.eq.1996)
+     &         exmphl=filing(mpep,117950.,176950.,147450.,88475.)
+            if(lawyr.eq.1997)
+     &         exmphl=filing(mpep,121200.,181800.,151500.,90900.)
+         elseif(lawyr.le.1998) then
+            exmphl=filing(mpep,124500.,186800.,155650.,93400.)
+         endif
+         if(lawyr.eq.1999)
+     &      exmphl=filing(mpep,126600.,189950.,158300.,94975.)
+         if(lawyr.eq.2000)
+     &      exmphl=filing(mpep,128950.,193400.,161150.,96700.)
+         if(lawyr.eq.2001)
+     &      exmphl=filing(mpep,132950.,199450.,166200.,99725.)
+         if(lawyr.eq.2002)
+     &      exmphl=filing(mpep,137300.,206000.,171650.,103000.)
+         if(lawyr.eq.2003)
+     &      exmphl=filing(mpep,139500.,209250.,174400.,104625.)
+         if(lawyr.eq.2004)
+     &      exmphl=filing(mpep,142700.,214050.,178350.,107025.)
+         if(lawyr.eq.2005)
+     &      exmphl=filing(mpep,145950.,218950.,182450.,109475.)
+         if(lawyr.eq.2006)
+     &      exmphl=filing(mpep,150500.,225750.,188150.,112875.)
+         if(lawyr.eq.2007)
+     &      exmphl=filing(mpep,156400.,234600.,195500.,117300.)
+         if(lawyr.eq.2008)
+     &      exmphl=filing(mpep,159950.,239950.,199950.,119975.)
+         if(lawyr.eq.2009.or.lawyr.eq.2010)
+     &      exmphl=filing(mpep,166800.,250200.,208500.,125000.)
+         if(pepsteps.and.lawyr.eq.2009.and.sepret.eq.2)
+     &      exmphl=125100d0
+         if(lawyr.eq.2011.or.lawyr.eq.2012)
+     &      exmphl=filing(mpep,169550.,254350.,211950.,127300.)
+         if(lawyr.eq.2013)
+     &      exmphl=filing(mpep,250000.,300000.,275000.,150000.)
+         if(lawyr.eq.2014)
+     &      exmphl=filing(mpep,254200.,305050.,279650.,152525.)
+         if(lawyr.eq.2015)
+     &      exmphl=filing(mpep,258250.,309900.,284050.,154950.)
+         if(lawyr.eq.2016)
+     &      exmphl=filing(mpep,259400.,311300.,285350.,155650.)
+         if(lawyr.eq.2017)
+     &      exmphl=filing(mpep,261500.,313800.,287650.,156900.)
+         if(agi.gt.exmphl.and.extnd(14).ne.2d0) then
+            if(in(lawyr,2010,2012)) then
+               ratio=0d0
+            elseif(pepsteps.or.amt0102) then
+c Count each started interval on clean AGI. In smooth mode
+c phaseunits retains the continuous 2001-02 calculation.
+               ratio=min(1d0,.02d0*phaseunits(phagi,exmphl,
+     &                                        2500d0/sepret,agitol))
+            else
+               ratio=min(1d0,.02*max(0d0,agi-exmphl)/(2500/sepret))
+            endif
+            if(pepsteps.and.ratio.eq.1d0.and.in(lawyr,2006,2009)) then
+c Line 6 gives a whole-dollar amount per exemption at step 50.
+               amex=pepmin(lawyr)*(amex/exema)
+            else
+               amphs=ratio*amex
+               if(in(lawyr,2006,2007)) amphs=amphs*2/3
+               if(in(lawyr,2008,2009)) amphs=amphs/3
+               amex=amex-amphs
+            endif
          endif                                                                  
       endif                                                                     
       if (d(105).gt.0.) then                                                 
@@ -840,9 +870,11 @@ c a flag to turn off the personal exemptions phaseout
       exphs=exema*xmp-amex                                                      
 c a flag to turn off the personal exemption                                     
       if(extnd(14).eq.1.0d0) amex = 0.                                          
-      pexem = 0.                                                                
-      if(amex.gt.0.and.exphs.gt.0.and.agi-exmphl.le.122500/sepret)              
-     & pexem=1.                            
+c Neither rexem nor the capped exemption surtax (rxmp) has
+c a continuous slope from PEP between worksheet steps.
+      pexem=0d0
+      if(.not.pepsteps.and.amex.gt.0.and.exphs.gt.0.and.
+     &   agi-exmphl.le.122500/sepret) pexem=1d0
 c taxable income                                                                
       if (d(105).eq.0.) then                                                 
         taxin1 = yad-amex-zbr
@@ -997,9 +1029,8 @@ c      write(0,*) 'taxinc taxbc',taxinc,taxbc
       rgrate = regrat*100                                                       
 c rexem- additional rate because of exemptions phaseout                         
       rexem= 0.                                                                 
-      if(pexem.eq.1.and..not.(amt0102.and.int(extnd(88)).eq.1))
-     & rexem =
-     &  dagidw*rgrate*.02*exema*xmp/(2500./sepret)                              
+      if(pexem.eq.1)
+     &   rexem=dagidw*rgrate*.02*exema*xmp/(2500./sepret)
 c rded- additional rate because of itemized deduction phaseout                  
       rded = 0.                                                                 
       pded1=0                                                                   

@@ -189,12 +189,22 @@ c  Marital status and sepret
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
       nfile = int(filing(mstat,1.,2.,3.,2.))                                    
+c The CSV reader maps a surviving spouse with a child to HOH.
+c Use the joint column for the 1987-88 deduction and rates.
+      if(in(lawyr,1987,1988).and.mstat.eq.4.and.isexe) then
+         if(x(4).eq.5d0) nfile=2
+      endif
       propsd=0d0
       autosd=0d0
       if(lawyr.le.lawend) then                                                  
         exema  = exem(lawyr)                                                    
         zbrmia = zbrmin(lawyr)                                                  
         zbr = zbrack(nfile,lawyr)/sepret
+c IRC 63(h) (TRA 1986, sec. 102) exempts aged or blind filers
+c from the 1987 phase-in. Use the full basic amount before
+c the dependent limit (1987 Form 1040 instructions, p. 16).
+        if(lawyr.eq.1987.and.blind.gt.0d0)
+     &     zbr = zbrack(nfile,1988)/sepret
         agesd = bbrack(nfile,lawyr)*blind
 c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
         if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)

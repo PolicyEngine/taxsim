@@ -329,7 +329,7 @@ c
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,             
      2cash,asset,char,deduc,polcon, cded,taxy,regtax,taxinc,deducp,             
-     3dedint,twoded,almpay,dedphs,exded, pref,earny,psinc,exphs,exclnt,         
+     3dedint,twoded,almpay,dedphs,exded,pref,stearn,psinc,exphs,exclnt,
      4eacc,eti,etax,avrinc,acgtax, acgsav,avrtax,calt,excl,altax,               
      5gencr,taxbc,chcr,elder,exagi, edcred,candid,credit,earncr,taxsoi,         
      6eitc,offset,addmin,addtax,ti, rgrate,yad,exemps,alminy,almtax,            
@@ -351,7 +351,7 @@ c
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
      &schedmed,comadd(8),busraw,eldallow,amtphase,comadd2(11),
-     &ssmtax,tail(2)
+     &ssmtax,c254,eicinc
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -530,11 +530,15 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = d(26)                                         
 
-c Earned income                                                                 
-c TAXSIM nonprop includes taxable nonwage fellowships.
-      earny=max(0d0,d(11)+d17+d(21)-.5d0*setax)
-      earned = earny
-
+c Keep the signed state input c(37). Some states reverse d(21).
+c For dependent filers, positive nonprop is a taxable fellowship.
+c Negative adjustments reduce AGI only. The SE deduction began
+c in 1990. The EIC earnings in c(255) exclude both signs.
+      seded=.5d0*setax
+      stearn=max(0d0,d(11)+d17+d(21)-seded)
+      earny=stearn
+      if(d(105).gt.0d0)
+     &   earny=max(0d0,d(11)+d17+max(0d0,d(21))-seded)
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
       adjust = adjust+.5*setax
@@ -592,43 +596,25 @@ c Phaseout of ira
 c SSB in agi                                                                    
       ssa = max(0.0d0,d(91))                                                 
       ssagi = 0.                                                                
-      pssa=0.                                                                   
+      ssrate=0d0
       if (ssa.gt.0.) then                                                       
 c d(41) holds nontaxable transfers. They do not count as income
 c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
          ssexcl = filing(mstat,25000.,32000.,25000.,0.)
-         xlin9 = max(0.0d0,ymod-ssexcl)
-         xlin11 = max(0.0d0,xlin9 -                                         
-     &       filing(mstat,9000.,12000.,9000.,0.))
-         xlin13 = .5 *                                                      
-     &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
-         xlin14 = min(xlin13, .5*ssa)
-         ssagi = min(.85d0*ssa, xlin14 + .85d0*xlin11)
-c As in law87, option 86 supplies taxable benefits only on
-c separate returns. A fixed amount has no wage phase-in.
+         call ssbenefits(lawyr,mstat,ssa,ymod,ssexcl,xlin9,
+     &                   ssagi,ssrate)
+c Option 86 supplies fixed benefits on separate returns.
          if(extnd(86).gt.0d0.and.sepret.eq.2) then
             ssagi = d(92)
+            ssrate=0d0
             c227 = 1d0
-         else
-            if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11)
-     &         pssa=1
-            if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1
          endif
          agi = agi + ssagi
          ti = ti + ssagi
       endif        
-      pssa1=0.                                                                  
-      pssa2=0.                        
-      if(pssa.eq.1.) then                                      
-       if(xlin9.gt.filing(mstat,9000.,12000.,9000.,0.))then                     
-          pssa1=1                                                               
-       else if(xlin9.lt.filing(mstat,9000.,12000.,9000.,0.).and.                
-     &   xlin13.lt..5*ssa) then                                                 
-          pssa2=1.                                                              
-        endif                                                                   
-      endif                                                                     
-      dagidw = 1. + pssa1*.85 + pssa2*.5 + pdisab                               
+      pssa=merge(1d0,0d0,ssrate.gt.0d0)
+      dagidw=1d0+ssrate+pdisab
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
       call phasebase(d,lawyr,phagi,agitol)
@@ -740,7 +726,7 @@ c Deductions phase-out indicator
 c IRC 63(c)(5) limits only the basic standard deduction.
 c Age and blindness amounts under 63(f) are additional.
       if(d(105).gt.0) then
-         zbr=min(zbr,max(zbrmina(lawyr),earned+450d0))
+         zbr=min(zbr,max(zbrmina(lawyr),earny+450d0))
       endif
       zbr=zbr+bbrack(nfile,lawyr)*blind
       zbrst=zbr
@@ -925,7 +911,7 @@ c Preserve the Form 6251 phase-out start in c(241) for states.
 c 59(j) limit for a child: 55(d)(4)(A)(iii) says 59(j) does not
 c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
       if(d(105).gt.0.0d0.and.nagep.gt.0) then
-          exclnt = max(0.0d0,min(exclnt,exds+earned))                          
+          exclnt = max(0.0d0,min(exclnt,exds+earny))
       endif                                                                   
 c Form 6251 uses the same qualified dividends as Schedule D.
       alminc = max(0d0,alminy-exclnt-divoff)
@@ -1104,7 +1090,7 @@ c applies even when only one spouse is 65 or older.
       endif                                                                     
 
 c    EARNED INCOME TAX CREDIT
-c Section 32(c)(2) earned income excludes taxable alimony d(21).
+c Section 32(c)(2). Save earnings before eligibility in c(255).
       eicinc = max(0.0d0,d(11)+d17-.5d0*setax)
       call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
       eicme=earncr
@@ -1296,27 +1282,8 @@ c       write(*,*)'d2',int(chcred),int(avail)
       credit = credit + chcred                                               
       crdlst = max(0.0d0,credit - taxbc - almtax)                             
 
-c Phase-out Indicator for SS Benefits                                           
-      rssa=0.                                                                   
-      if(pssa.eq.1) then                                                        
-         if(peic.gt.0.d0) then                                
-            if(reic.ne.rtbs) then                                               
-               if(pssa1.eq.1)  then                                             
-                  rssa= .85*rgrate                                              
-               else if(pssa2.eq.1) then                                         
-                  rssa=.5*rgrate                                                
-               endif                                                            
-            else                                                                
-               if(pssa1.eq.1) then                                              
-                  rssa= .85*(rgrate-reic)+reic                                  
-               else if(pssa2.eq.1) then                                         
-                  rssa=.5*(rgrate-reic)+reic                                    
-               endif                                                            
-            endif                                                               
-         else                                                                   
-           rssa=.5*rgrate                                                       
-         endif                                                                  
-      endif                                                                     
+c Section 86 is independent of EIC eligibility.
+      rssa=ssrate*rgrate
 c Phase out indicator for elderly credit                                        
       if(exagi.gt.0.and.elder.gt.0) then                                        
         pold=1.                                                                 
@@ -1379,7 +1346,7 @@ c Phase-out indicator for Almtax
       endif
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earned)                                                
+      earnch = max(0.0d0,earny)
       earlim = ealim(lawyr)                                                   
       tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
 c max for aditional child tax credit -- refch	
@@ -1428,12 +1395,16 @@ c Schedule 8812 line 20 starts rising at exactly $2,500.
       if(chcr1.gt.0.or.(earnch.ge.earlim.and.ideps.gt.0.and.
      &   chcr1.lt.x17.and.extnd(15).lt.1d0.and.
      &   (mtr.eq.85.or.mtr.eq.86.or.mtr.eq.11.or.mtr.eq.17))) then
-         if(chcr1.eq.x16a.and.chcred.gt.0) then
-            raddcr = rgrate                                                       
-            if(almtax.gt.0.and.ralm.gt.0) raddcr = ralm         
-            if(chcred.eq.xlin10)  raddcr = raddcr + rchild                        
-            if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))           
-     &         raddcr = raddcr + 5.                                                  
+         if(chcr1.eq.x16a) then
+c Line 16a falls with any increase in the allowed line 14
+c amount and any reduction on line 11 in continuous mode.
+            if(chcred.gt.0d0) then
+               raddcr=rgrate+rssa
+               if(almtax.gt.0.and.ralm.gt.0) raddcr=ralm
+               if(chcred.eq.xlin10) raddcr=raddcr+rchild
+            endif
+            if(phagi.ge.cphase.and.int(extnd(88)).ne.1)
+     &         raddcr=raddcr+5d0*dagidw
 c Below the cap, line 25 can exceed the earned income amount.
          else if(x4.ge.3.and.chcr1.lt.x17.and.chcr1.gt.x20) then
             raddcr = rpay - reic
@@ -1484,7 +1455,6 @@ c Line 12 includes the other dependent credit and the phaseout.
       if(crdlst.gt.0.or.(x12.gt.0.and.
      &   x12+chcr+elder+edcred+d(34).gt.taxbca)) then
          credit = taxbca                                      
-         if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw                       
          rate = reic + raddcr + rdical                        
       endif                                                                     
 c The refundable PTC still applies when credits exhaust tax.

@@ -153,8 +153,6 @@ c tax calculation
      &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2022)
      &  call look(tab22s,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
          else if(mst.eq.2.or.mst.eq.5) then                                     
           if(law.le.2002)                                                       
      &  call look(tab83m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
@@ -162,12 +160,8 @@ c tax calculation
      &  call look(tab03m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
            if(law.ge.2009.and.law.le.2021)                                                      
      &  call look(tab09m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
           if(law.ge.2022)
      &  call look(tab22m,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))      
          else                                                                   
 c 1983-2002 ,hoh                                                                
           if(law.le.2002) then                                                  
@@ -192,6 +186,14 @@ c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
           endif                                                                 
          endif                                                                  
       endif                                                                     
+c R.S. 47:79 and 47:294. Apply the allowance once in the
+c lowest bracket. From 1983 the HOH tables price it above.
+      if(law.le.1982.or.mst.eq.1.or.sep.eq.2.or.
+     &   mst.eq.2.or.mst.eq.5) then
+         units=d(8)
+         if(law.ge.1980) units=units+d(9)+d(10)
+         statax=max(0d0,statax-.02d0*xmpd(law)*units)
+      endif
       if(la_nonfiler(d,c,law)) statax=0d0
       if(law.ge.1999.and.(statax.eq.0d0.or.
      &   anint(100d0*taxinc).eq.0d0)) rt=0d0

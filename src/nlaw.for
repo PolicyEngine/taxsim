@@ -67,7 +67,7 @@ c Count the original ages before option 49 can remove one.
 c Like sstax, the ACTC payroll probe needs the original inputs.
 c Count children before option 49. Both federal routines ignore
 c the probe when option 49 removes them.
-      if(in(lawyr,2001,2025).and.lawyr.ne.2021.and.
+      if(in(lawyr,1998,2025).and.lawyr.ne.2021.and.
      &   nfedctc(data).ge.3)
      &   comnew(207) = -actcpayrate(data,lawyr,comnew)
 c For law79, preserve the magnitudes behind totals already made

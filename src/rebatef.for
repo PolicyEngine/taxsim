@@ -68,7 +68,7 @@ c d(3) preserves separate status even with dependents.
       s(2)=q(160)
 
 c Use law87 wages and net self-employment less half the SE tax.
-c Alimony (nonprop) belongs in AGI only, pending the EIC fix #189.
+c Nonwage nonprop affects AGI but is excluded from EIC earnings.
       semp=q(17)+q(211)+q(214)+q(212)+q(215)
       earned=dollars(max(0d0,q(11)+semp-.5d0*f(175)))
       fagi=dollars(f(2))

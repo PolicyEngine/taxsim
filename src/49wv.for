@@ -385,8 +385,13 @@ c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c For dependents, round away the $0.001 added to dividends in taxsim.
       exclagi = fagi
       if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
-      if(law.ge.1997.and.exclagi.le.10000.d0/sep)
-     &  taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
+c Section 11-21-10(c) counts compensation and net SE earnings.
+c Use federal EIC earnings before eligibility, excluding nonprop.
+      if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         taxinc=max(0d0,taxinc-min(10000d0/sep,earned))
+      endif
 c State Tax Calculation                                                         
       taxy = taxinc                                                             
       if(mst.eq.2.or.mst.eq.5)taxy=taxinc/2.                                    
@@ -955,8 +960,12 @@ c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c For dependents, round away the $0.001 added to dividends in taxsim.
       exclagi = fagi
       if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+c Section 11-21-10(c) counts compensation and net SE earnings.
+c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then
-         taxinc = max(0.0d0,taxinc - min(10000.d0/sep,c(37)))               
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         taxinc=max(0d0,taxinc-min(10000d0/sep,earned))
       endif
 
 c State Tax Calculation (tab() is for married-separate)

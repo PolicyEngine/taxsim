@@ -40,7 +40,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,otherprop,gssi,opt
 538,2009,47,2,40,40,7890,7890,400,440,0,0,79,-20,88,1,85,2
 539,2009,47,2,40,40,8290,8298.91499,0,0,0,0,79,-20,0,0,85,2
 540,2009,47,2,40,40,8290,8298.91499,0,0,0,0,79,-20,88,1,85,2
-# Review v5 2.1 (gross SS c(84) capped at socmax*d(9) in age-credit method comparison scale).
+# Review v5 2.1. Each $36 separate tax leaves $1 after reform.
+# The $1 per-person age cap makes combined filing cheaper in all four rows.
 541,1989,47,2,65,65,5900,5900,0,0,0,21416,0,0,0,0,85,2
 542,1989,47,2,65,65,5900,5900,0,0,0,21416.000000008,0,0,0,0,85,2
 543,1989,47,2,65,65,5900,5900,0,0,0,21416.000000008,88,1,0,0,85,2

@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,mortgage,idtl,opt1,
 4,2022,3,3,40,0,1,10,60000,0,0,2,0,0
 5,2023,3,3,40,0,1,10,60000,0,0,2,0,0
 6,2024,3,3,40,0,1,10,60000,0,0,2,0,0
-# Preserve the 2018 calculation ($10,624). Form 140 printed $10,613.
+# 2018 Form 140 line 44 gives joint filers and heads of household $10,613.
 7,2018,3,3,40,0,1,10,60000,0,0,2,0,0
 8,2025,3,3,40,0,1,10,60000,0,0,2,0,0
 9,2020,3,1,40,0,0,0,60000,0,0,2,0,0

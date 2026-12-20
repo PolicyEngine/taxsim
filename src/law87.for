@@ -272,9 +272,14 @@ c extnd(86) : use d(142) instead of schede
          rent = 0.                                                              
       endif                                                                     
       untax = d(82)                                                          
-c Unemployment compensation exclusion -- ARRA 2009                              
-      if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
-     & untax = max(0.0d0,untax -uithrs(lawyr))                                  
+c ARRA section 1007. Form 1040 line 19 excludes $2,400 per recipient.
+c The primary gets the balance of d(82), including any mtr=82 step.
+      if(lawyr.eq.2009.and.extnd(44).eq.0d0.and.untax.gt.0d0) then
+         sui=0d0
+         if(mstat.eq.2) sui=d(180)
+         untax=max(0d0,untax-sui-uithrs(lawyr))
+     &        +max(0d0,sui-uithrs(lawyr))
+      endif
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
      &             eblnii,ptbus,ptsst)
       busraw = d17+schede

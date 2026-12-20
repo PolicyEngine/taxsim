@@ -125,8 +125,8 @@ taxsimid,year,state,mstat,page,pwages,pui,pensions,dividends,intrec,proptax,mort
 # Kansas (#414). K.S.A. 79-32,120(c)(i)-(ii) and K-40 lines 48-49.
 # https://www.kslegislature.gov/historical_data/minutes/1986/1985_H_Min_ATX_0204.pdf#page=10
 # https://www.kslegislature.gov/historical_data/minutes/1988/1987_H_Min_TAX_0128.pdf#page=32
-# Option 91 runs one pass. Deduct all $2,763 on 17012, $5,000 of $7,235
-# on 17014 and half of $13,175 on 17015. Wages add $1,340 to $4,000 of items.
+# Option 91 runs one pass. Deduct all $2,530 on 17012, $5,000 of $6,895
+# on 17014 and half of $12,755 on 17015. Wages add $1,340 to $4,000 of items.
 # https://www.irs.gov/pub/irs-prior/fw2--1984.pdf#page=8
 # SE tax adds $2,260 once on 17013. 17016 combines wage and SE tax.
 # https://www.irs.gov/pub/irs-prior/i1040--1984.pdf#page=30

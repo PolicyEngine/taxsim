@@ -34,13 +34,11 @@ corresponding inputs for nonresident aliens or former §931 status.
 unearned-income cutoff. The IRS filing instructions use amounts that
 vary with the personal exemption, e.g. [$750 in 1977](https://www.irs.gov/pub/irs-prior/i1040--1977.pdf#page=11)
 and [$1,080 in 1986](https://www.irs.gov/pub/irs-prior/i1040--1986.pdf#page=13).
-This change applies the statutory calculation, as in West Virginia's
-existing election test. It leaves the CSV driver's separate convention
-of zero self exemptions for status 8 unchanged. The [historical denial
-of that exemption](https://www.irs.gov/pub/irs-prior/f1040x--1989.pdf#page=2)
-began after 1986. Consequently dependent tax can be overstated, including
-the Connecticut examples below. The snapshots test the ZBA adjustment
-under the existing exemption count.
+The dependent retains one personal exemption in both federal routines.
+The [denial of that exemption](https://www.irs.gov/pub/irs-prior/f1040x--1989.pdf#page=2)
+began after 1986. The snapshot audit below records the earlier itemization
+change before [#370](https://github.com/PolicyEngine/taxsim/issues/370)
+restored the exemption.
 
 The [amendment and effective-date notes for §63](https://uscode.house.gov/us/usc/119-124/t26/s63/)
 show that the 1978 Act changed the amounts from 1979. ERTA 1981

@@ -189,6 +189,14 @@ c Save mortgage interest for Form 6251 line 2d only. Restoring
 c slot 56 here would also change regular and state deductions.
          if(in(lawyr,1983,1986)) ds(253)=d(56)
          ds(63)=0
+c Form 6251 line 2(e) also uses the Schedule A investment
+c interest limit on a nonitemizer's return. Preserve both
+c inputs for section 163(d) without electing Schedule A.
+         if(in(lawyr,1983,1986).and.d(57).gt.0d0) then
+            ds(57)=d(57)
+            ds(63)=d(63)
+            ds(4)=-2
+         endif
          ds(66)=0
          if(lawyr.le.1975) ds(64)=0
 c Political contributions can earn a credit without Schedule A.

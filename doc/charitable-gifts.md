@@ -27,11 +27,12 @@ After the $1,080 exemption and $30,000 gift, the schedule gives
 1.08 × $16,115 + 48% × ($68,920 − 1.08 × $55,300) = **$21,818.28**.
 [Issue 528](https://github.com/PolicyEngine/taxsim/issues/528) covers the brackets.
 
-Two controls retain existing TAXSIM conventions. Row 24 preserves the
-pre-1970 aggregate limit even though [historical limits varied by recipient](https://www.irs.gov/pub/irs-soi/7478pfar.pdf#page=7).
-Row 26 checks the 1971 gift and 60% maximum rate. TAXSIM's existing
-1971 single-filer threshold and base tax differ from
-[Table B](https://www.law.cornell.edu/cfr/text/26/1.1348-2#b).
+Row 24 applies the [pre-1970 limit for gifts to public charities](https://www.irs.gov/pub/irs-prior/i1040--1964.pdf#page=8).
+The recipient is unknown. Assume gifts qualify for the extra 10% of AGI
+on top of the 20% general allowance. The deduction is $30,000.
+Row 26 checks the 1971 gift and 60% maximum rate.
+[Table B](https://www.law.cornell.edu/cfr/text/26/1.1348-2#b) gives
+$20,190 + 60% × ($69,325 − $50,000) = **$31,785**.
 
 ## Existing snapshots reviewed
 

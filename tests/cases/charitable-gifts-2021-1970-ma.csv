@@ -33,7 +33,7 @@ taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,charother,idtl,intr
 21,2021,45,1,40,0,40000,800,0,0,2,0,0,0,0,0,0,0,0
 22,2021,45,1,40,0,40000,16000,0,0,2,0,0,0,0,0,0,0,0
 23,2021,1,1,40,0,100000,300,0,0,2,0,0,0,0,51,1,68,100000
-# 1969 preserves TAXSIM's earlier aggregate rule as a compatibility control.
+# In 1969 the 30% public-charity limit covers cash and property combined.
 # From 1970 the two property slots share the 30% limit (Reg. 1.170A-8).
 24,1969,0,1,40,0,100000,0,40000,0,2,0,0,0,0,0,0,0,0
 25,1970,0,1,40,0,100000,0,40000,0,2,0,0,0,0,0,0,0,0

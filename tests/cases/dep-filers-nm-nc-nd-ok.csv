@@ -57,7 +57,7 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,psemp,intrec,gssi,mortgage,i
 3410,2014,34,8,60,0,20000,4000,60000,0,0,0,2
 3411,2011,34,8,20,0,20000,0,10000,0,0,0,2
 # ND #424. Interest from ND financial institutions. Check long-form
-# AGI (v32) even when the short form wins. The dependent's v33 stays zero.
+# AGI (v32) even when the short form wins. The dependent has one federal exemption.
 # 1981 ch. 589 sections 1-2, $200 single. 1983 ch. 627 section 1, $300.
 # https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
 # https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186

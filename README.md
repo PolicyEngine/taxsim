@@ -273,10 +273,16 @@ There is no CSV column for the expense itself, for expenses of earning
 investment income, or for unused interest carried forward from another
 year. You can step investment expenses separately with `mtr=63`.
 
-The regular federal deduction is unrestricted through 1971. From 1972
-through 1990, allowances or transition rules can permit a deduction above
-investment income. From 1991, the deduction is limited to net investment
-income. Beginning in 1993 only short-term gain remaining after long-term
+The regular federal deduction is unrestricted through 1971.
+In 1970–71 [Form 4625](https://www.irs.gov/pub/irs-prior/f4625--1971.pdf)
+counts deducted interest above net investment income as a preference.
+In 1983–86 [Form 6251, line 2(e)](https://www.irs.gov/pub/irs-prior/f6251--1984.pdf)
+allows Schedule A investment interest up to qualified net investment
+income even when the regular return takes the zero bracket amount.
+
+From 1972 through 1990, allowances or transition rules can permit a
+deduction above investment income. From 1991, the deduction is limited
+to net investment income. Beginning in 1993 only short-term gain remaining after long-term
 losses counts. From 2003 TAXSIM treats dividends in the `dividends` column
 as qualified and excludes them. It assumes no election to include net
 capital gain or qualified dividends on Form 4952.

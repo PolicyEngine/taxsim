@@ -23,14 +23,14 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,nonprop,intrec,stcg,ltcg,mortga
 714,1990,7,1,20,0,20000,0,0,0,1000,0,0,2,0,0,0,0
 # Issue #407. Former 30 Del. C. 1107(b), 1108 and 1110. TAXSIM uses federal
 # liability as tax paid. v33 includes both the federal tax deduction and
-# personal exemptions. It is $300 on 803 and $1,300 on 804.
+# personal exemptions. It is $1,300 on both 803 and 804.
 # https://www.legis.delaware.gov/SessionLaws/Chapter?id=27138
 # https://www.legis.delaware.gov/SessionLaws/Chapter?id=28246
 801,1977,8,8,20,0,30000,0,0,0,0,0,0,2,0,0,0,0
 802,1977,8,1,20,0,30000,0,0,0,0,0,0,2,0,0,0,0
 803,1986,8,8,20,0,30000,0,0,0,0,0,0,2,0,0,0,0
 804,1986,8,1,20,0,30000,0,0,0,0,0,0,2,0,0,0,0
-# On 805 deduct all $170.04 of federal tax and 10% of $4,000.
+# On 805 deduct all $48.40 of federal tax and 10% of $4,000.
 # The standard deduction stops growing at $10,000 AGI.
 805,1986,8,8,20,0,4000,0,0,0,0,0,0,2,0,0,0,0
 806,1986,8,1,20,0,4000,0,0,0,0,0,0,2,0,0,0,0

@@ -2,9 +2,9 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,scorp,otherprop,no
 # Legal state EIC (v39). Comments give original case IDs and issues.
 # dc-in-eic-income 9. #191. $33576.11 plus 75% of the $8000 loss gives $39576.11. Credit $37.
 9,2021,0,18,1,30,0,1,8,18000,0,-8000,0,6000,0,18000,0,2,89,1,0,0
-# dc-in-eic-income 12. #191. Negative option 86 leaves a $15 duplicate. Interest of $3650 qualifies. Credit $326.
+# dc-in-eic-income 12. #191. State 15 adds no business income with negative option 86. Interest of $3650 qualifies. Credit $326.
 12,2021,15,0,2,30,30,1,18,11000,0,0,0,0,3650,0,0,2,89,1,86,-1
-# dc-in-eic-income 14. #191. Count the $15 once. MAGI is $28645 at the $3650 interest ceiling. Credit $195.
+# dc-in-eic-income 14. #191. State 15 adds no income. MAGI is $28630 at the $3650 interest ceiling. Credit $195.
 14,2021,15,0,2,30,30,1,18,24980,0,0,0,0,3650,0,0,2,89,1,0,0
 # dc-in-eic-income 15. #191. $3985 of professional income gives MAGI of $28703.47. Credit $193.
 15,2021,0,18,2,30,30,1,18,25000,0,0,0,3985,0,0,0,2,89,1,0,0
@@ -14,7 +14,7 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,scorp,otherprop,no
 17,2021,15,0,1,30,0,1,8,0,0,0,10000,0,0,0,0,2,0,0,0,0
 # dc-in-eic-income 18. #267. Only $3000 of wages count as earnings. Credit $93.
 18,2021,15,0,1,30,0,1,8,3000,4000,0,7000,0,0,0,0,2,0,0,0,0
-# in-dc-schedule-e 9. #191. The $15 copy cannot disqualify a filer with exactly $3650 of interest. Credit $326.
+# in-dc-schedule-e 9. #191. State 15 cannot disqualify a filer with exactly $3650 of interest. Credit $326.
 109,2021,15,0,2,30,30,1,18,11000,0,0,0,0,3650,0,0,2,89,1,0,0
 # in-dc-schedule-e 11. #191. The $3985 of professional income is active. Credit $326.
 111,2021,0,18,2,30,30,1,18,11000,0,0,0,3985,0,0,0,2,89,1,0,0

@@ -27,11 +27,7 @@ c and losses separately from Schedule E (DOR Directive 86-28).
       logical etotal
       schedc=d(17)+d(211)+d(214)+d(212)+d(215)
       schede=c(8)
-c Option 89 copies primary Schedule C into otherprop. Remove the
-c copy only if option 49 kept it and 86 did not replace Schedule E.
       etotal=d(101).ge.1987.and.extnd(86).gt.0
-      if(extnd(89).gt.0.and.int(extnd(49)).ne.79.and..not.etotal)
-     &   schede=schede-d(211)-d(212)
 c MA recognizes S corporations from 1986 (830 CMR 62.17A.2).
 c Federal c(8) includes them from 1987. Option 79 can shift
 c the state year independently of the federal year d(101).

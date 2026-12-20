@@ -108,6 +108,13 @@ bond interest. Exclude that amount from `intrec`. The option defaults to
 zero and affects only the Nebraska calculation. Enter additions before
 subtracting any Nebraska deductions.
 
+With option 89 positive, enter primary professional income in `rentpaid`
+in place of `pprofinc`. The return then has zero rent expense. Keep
+primary business income in `pbusinc` and property income in `otherprop`.
+Option 89 reports the federal qualified business income deduction in
+`siitax` and its marginal change in `srate`. Use `v32` and `staxbc` to
+compare state AGI and tax before credits with a regular return.
+
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
 cash gifts and the 2020–21 qualified contribution election. For federal
 tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated

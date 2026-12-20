@@ -7,6 +7,7 @@ compilation date 2026120313
       parameter(nx=58)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
+      logical qbiout
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -172,7 +173,10 @@ c      data(206) = min(x(5),x(6))
         data(200) = x(7)/data(11)
       endif
       data(12)  = x(13) + .001d0
+c Keep the offset in gross dividends. From 2003 slot 176 holds
+c only the qualified dividends supplied by the filer.
       data(176) = data(12)
+      if(lawyr.ge.2003) data(176) = x(13)
       data(14)  = x(14)
       data(68)  = x(15)
       data(70)  = x(16)
@@ -285,11 +289,15 @@ c set up for comparison to PSL or TaxAct
          extnd(54)=1
       endif
 c      if(extnd(51).eq.3) data(4)=-3d0
-      if(extnd(89).gt.0) then 
-        data(211) = x(3)
+c Option 89 uses rentpaid for professional income. Keep pbusinc
+c in x(29) and otherprop in x(17). Consume the option here so
+c tax routines see ordinary inputs and skip legacy adjustments
+c for business income once duplicated in Schedule E.
+      qbiout = extnd(89).gt.0d0
+      if(qbiout) then
         data(212) = x(23)
         data(160) = 0.d0
-        data(79)  = x(17) + data(211) + data(212)
+        extnd(89) = 0.d0
       endif
       idtl = int(x(33))
 c Each row without mtr gets the default, 85 (wages)
@@ -341,6 +349,7 @@ c Option 30 leaves only the base pass.
       npass = int(extnd(54))
       if(idtl.eq.5.and.npass.eq.1.and.diff.ne.1.d0) npass=2
       datmtr = data(mtr)
+      dat176 = data(176)
       data85 = data(85)
       data86 = data(86)
       dat159 = data(159)
@@ -381,7 +390,7 @@ c Through 2013 D.C. reports Schedule H household gross income.
          agiold = comnew(2)
          tiold=comnew(29)
          sold = comnew(74)
-         if(extnd(89).gt.0) sold=comnew(181)
+         if(qbiout) sold=comnew(181)
          boasdi = foasdi
          bemtx  = femtx
          frate = 0.
@@ -392,8 +401,8 @@ c Through 2013 D.C. reports Schedule H household gross income.
             fdiff = isgn*diff
             if(isgn.eq.2) fdiff = 1.d0
             data(mtr) = datmtr + fdiff
-c State routines still see the gross input in both slots.
-            if(mtr.eq.12) data(176) = data(12)
+c Apply the same dividend increment to each slot's own base.
+            if(mtr.eq.12) data(176) = dat176 + fdiff
             if(mtr.eq.11) then
 c Only joint returns split the increase between two earners.
                if(x(4).ne.2.d0) then
@@ -424,7 +433,7 @@ c updating wages. Expenses do not raise household income.
             if(.not.dchouse) s(1) = data(159)
             fnew  = comnew(1)
             snew  = comnew(74)
-            if(extnd(89).gt.0) snew=comnew(181)
+            if(qbiout) snew=comnew(181)
 c d holds the base pass. Compare unrounded payroll components.
             if(isgn.eq.1) then
                ficar=100d0*ficachange(boasdi,bemtx,d,comnew,lawyr)
@@ -446,7 +455,7 @@ c d holds the base pass. Compare unrounded payroll components.
 c           return
          endif
          data(mtr) = datmtr
-         if(mtr.eq.12) data(176) = datmtr
+         if(mtr.eq.12) data(176) = dat176
 11    continue
       if(idtl.eq.6) then 
          write(*,1000) (data(i),i=1,220),(comnew(i),i=1,220)

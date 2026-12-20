@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,pwages,otherprop,rentpaid,idtl,opt1,opt1v,opt2,opt2v,pbusinc,gssi,intrec,psemp,mtr,scorp
 # Review 6 section 2. Main / head / law. Both option slots are needed
 # for 1-2. In the remaining pairs, the second row enables option 88.
-# 1-2. Option 89 combines otherprop, state and rent before 49 omits
-# the trade. The 1988 bracket at 6000 is 4 / 4 / 4 percent.
+# 1-2. Option 49 omits the option 89 trade. The $2,200,000 property
+# loss remains in row 1. Both returns fall below the $6,000 bracket.
 1,1988,20,1,40,5959.99,-2200000,2200000.01,2,49,212,89,1,0,0,0,0,0,0
 2,1988,20,1,40,5959.99,0,.01,2,49,212,89,1,0,0,0,0,0,0
 # 3-6. 2026 projection. Federal AGI 75500. Maine excludes taxable

@@ -20,9 +20,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ltcg,divi
 9212,2023,21,1,45,0,0,0,0,10000,0,0,0,0,14000,0,0,0,0,0,0,0,0,0,2,49,11
 # 9213. Zero wages, printed tax table. siitax main 360.75, head 360.75, law 362.00.
 9213,2023,21,1,45,0,0,0,0,0,0,0,0,0,14000,0,0,0,0,0,0,0,0,0,2,0,0
-# 9400. Option 89, investment limit. v39 main 0.00, head 0.00, law 0.00.
+# 9400. Option 89 keeps $10,979.005 of property income below the $11,000 limit.
 9400,2023,21,2,45,45,1,7,0,12000,0,-21,0,0,0,0,10979.005,0,0,0,0,0,0,0,2,89,1
-# 9404. Option 89, large cancellation. v39 main 0.00, head 0.00, law 0.00.
+# 9404. Option 89 leaves a $21 net trade loss and a separate property loss.
 9404,2023,21,2,45,45,1,7,0,12000,0,-80000021,0,0,0,0,-79989020.995,0,0,0,0,80000000,0,0,2,89,1
 # 501. Taxable benefits above federal deduction threshold. siitax main 11990.55, head 11990.55, law 11990.55.
 501,2017,21,1,67,0,0,0,0,261500,0,0,0,0,0,0,0,0,0,0,20000,0,25000,0,2,91,1

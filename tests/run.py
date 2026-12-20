@@ -647,9 +647,14 @@ def check_verbose_rate_decomposition(exe):
                            ("Refundable Part of CTC:", -1, 10 if year == 2024 else 0)])
         check_report(exe, header + f"{year},0,3,40,1,4,{wages},{interest},1500,5\n", checks)
 
-    # A $15 drop in the credit adds 1,500 points. Only line 7
-    # clips the resulting $1 wage difference to 999.
+    # The 27% band includes $31,000. The next dollar drops the
+    # credit by $15. Only line 7 clips the difference to 999.
     check_report(exe, header + "2024,0,3,40,1,4,30999,0,1500,5\n", [
+        ("24. Child Care Credit", -2, 405),
+        ("24. Child Care Credit", -1, 405),
+        ("Child Care Credit:", -1, 0),
+    ])
+    check_report(exe, header + "2024,0,3,40,1,4,31000,0,1500,5\n", [
         ("24. Child Care Credit", -2, 405),
         ("24. Child Care Credit", -1, 390),
         ("Child Care Credit:", -1, 1500),
@@ -660,7 +665,7 @@ def check_verbose_rate_decomposition(exe):
     # Crossing the step costs 15 cents on $15 of care. Option 73
     # makes the credit refundable and removes it from line 24.
     check_report(exe, "year,state,mstat,page,depx,age1,pwages,childcare,opt1,opt1v,idtl\n"
-                 "2024,0,3,40,1,4,30999,15,73,1,5\n", [
+                 "2024,0,3,40,1,4,31000,15,73,1,5\n", [
         ("24. Child Care Credit", -2, 0),
         ("Child Care Credit:", -1, 15),
         ("Total Marginal Rate:", -1, 40.98),
@@ -899,12 +904,15 @@ def check_actc_rates(exe):
               eic=21.06, credit=71.64, refund=119.61)
         # The EIC runs out within $1 but survives the first cent.
         # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
-        check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
-              eic=21.06, credit=0.03, refund=191.22, amt=43000)
-        # #253. Here only $0.0001994 of EIC survives. The first cent
-        # loses that amount and adds it to the payroll alternative.
-        check(f"2023,0,1,45,0,2500,54340.15,0,3,{three}", -9.64, -7.65,
-              eic=1.99, refund=191.25, amt=43000)
+        check(f"2023,0,1,45,0,2500,54337.85,0,3,{three}", -29.62, -7.65,
+              eic=21.97, credit=0.03, refund=191.22, amt=43000)
+        # #253. At $0.001 below the $56,838 cutoff, the first cent
+        # moves the entire remaining EIC to the payroll alternative.
+        check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -9.85, -7.65,
+              eic=2.20, refund=191.25, amt=43000)
+        for pension in (54338, 54340, 54340.15):
+            check(f"2023,0,1,45,0,2500,{pension},0,3,{three}", -7.65, -7.65,
+                  refund=191.25, amt=43000)
 
         # Option 49 removes combined wages after payroll. Neither the
         # phase-out nor the phase-in changes the EIC on the wage probe.
@@ -2725,8 +2733,7 @@ def check_eitc_limits(exe):
     # builds before #457, which compiled unsuffixed literals as REAL.
     # 155-204: at the published end and $1 more, the rounded maximum
     # can leave a residual. E.g. 1996: 323 - .0765 * (9500 - 5280)
-    # = .17. Check the table limit itself via eiccr's option 30 dump
-    # because the continuous federal calculation does not use it.
+    # = .17. Check both the option 30 limit and the zero credit.
     # 205-216: keep the 1991 zero-credit probes at $21,242 and $21,243.
     # Rev. Proc. 91-46 §2 sets the table cutoff at $21,250.
     # 217: 2002 single, 376 - .0765 * (9001 - 6150) = 157.8985.
@@ -2784,7 +2791,10 @@ def check_eitc_limits(exe):
         reported.clear()
     if reported:
         raise ValueError("Unexpected trailing EITC diagnostics")
-    validated("\n".join(output), columns, keys)
+    for record in validated("\n".join(output), columns, keys).values():
+        row = integer(record["taxsimid"])
+        if row <= 204 and number(record["v25"]) != 0:
+            raise ValueError(f"EITC row {row} has credit at or above amax")
 
 
 def check_pre87_rates(exe, case, results):

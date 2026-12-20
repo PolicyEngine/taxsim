@@ -92,7 +92,7 @@ c EITC parameters
 c Earned Income for EITC purposes is earny                                      
          if(extnd(89).gt.0) earny = data(98)                                    
          call eiclimits(earny,modagi,comnew(91),ym,crm,rtbs,rtlw,
-     &                  eicpo,earncr,peic,reic)
+     &                  am,modagi,eicpo,earncr,peic,reic)
          if (lawyr.le.1993.and.ieic.eq.0) then                                  
           earncr = 0.                                                           
          else                                                                   

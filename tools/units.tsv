@@ -255,6 +255,7 @@ ohtax	36oh.for
 ohtax21	36oh.for
 ohtax77	36oh.for
 okitems	37ok.for
+okloss	37ok.for
 oktax	37ok.for
 oktax22	37ok.for
 oktax77	37ok.for
@@ -410,6 +411,7 @@ look	look.for
 look2	look.for
 actca	misc.for
 actclim	misc.for
+agimill	misc.for
 amax	misc.for
 blocexe	misc.for
 childtol	misc.for
@@ -422,6 +424,7 @@ dummy	misc.for
 dy	misc.for
 ealim	misc.for
 eblf	misc.for
+eiccalc	misc.for
 eiccount	misc.for
 eiccr	misc.for
 eicdiv	misc.for
@@ -432,6 +435,7 @@ eicprop	misc.for
 eictab98	misc.for
 eicunder25	misc.for
 exem	misc.for
+fagibase	misc.for
 old461	misc.for
 form461	misc.for
 logline	misc.for

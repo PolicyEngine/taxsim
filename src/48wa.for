@@ -52,22 +52,24 @@ c The WFTC table starts in 2022 and has no dependent column (mst=0).
       eicok=.false.
       agitol=childtol(d,c,law,.false.,0d0)
       fagi=cleanfagi(d,c)
+      lawst=int(d(101))+int(extnd(79))
+      lawf=lawst
+      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+      flate=1d0
+      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
 c In 2022 a separate filer needs a qualifying child and proof of
 c separation, which TAXSIM lacks. WAC 458-20-285, answer 1A.
       if(law.ge.2022.and.in(mst,1,2).and.
      &   .not.(law.eq.2022.and.d(2).eq.6)) then
-         eicok=c(179).lt.dy(law).and.
+c Like the federal test, allow investment income at the limit.
+         prop=c(179)-eicdiv()/flate
+         eicok=anint(100d0*prop).le.100d0*dy(law).and.
      &         fagi-wftca(ndep,mst,law).lt.-agitol
       endif
       if(eicok) then
 c Either spouse can satisfy the age test on a joint return.
 c Signed joint earned income determines federal EITC eligibility.
          call eicage(law,d,eicf)
-         lawst=int(d(101))+int(extnd(79))
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=1d0
-         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
          earned=d(11)+d(17)+
      &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175)
 c The federal EIC table starts at $1. Allow for cancellation in

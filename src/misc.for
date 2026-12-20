@@ -628,7 +628,8 @@ c Either spouse can qualify. Age zero means no age was supplied.
 
       double precision function childtol(d,c,law,invest,extra)
 c Gross dollars entering the earlier EIC investment test, or AGI
-c for the state care bands. Extra holds computed state amounts.
+c for the state care bands. Extra holds net passive income for
+c the investment test or computed state amounts for care.
       implicit double precision (a-h,o-z)
       dimension d(255),c(255),a(255)
       double precision eblf
@@ -693,15 +694,16 @@ c c(151) is the rent left after the passive loss limitation.
       if(extnd(86).gt.0d0) then
          sched=a(142)
       else
-         sched=abs(c(151))+sum(a(74:79))+a(213)
+         sched=abs(c(151))+sum(a(74:79))
+         if(.not.invest) sched=sched+a(213)
          if(extnd(89).gt.0d0.and.i49.ne.79) then
             a(211)=0d0
             a(212)=0d0
          endif
       endif
       if(invest) then
-c Disqualified income floors Schedule E independently of gains.
-         if(c(8).ge.0d0) scale=scale+sched
+c A net passive loss is floored away before the comparison.
+         if(extra.ge.0d0) scale=scale+sched
       else
 c law87 adds only busallow, then any allowed rental loss. law24
 c sums gross terms with the add-back. Option 79 shifts state law
@@ -750,24 +752,30 @@ c removed. nlaw restored option 49's input before calling statax.
       double precision function cleanfagi(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      cleanfagi=c(2)
-      iyear=int(d(101))
-      i49=int(extnd(49))
-      if(ispuf.or.i49.eq.12.or.iyear.le.1986.or.
-     &   iyear.eq.2001.or.iyear.eq.2002) return
-      lawst=iyear+int(extnd(79))
+      lawst=int(d(101))+int(extnd(79))
       flate=1d0
       if(lawst.gt.2025) then
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
          flate=xndxa(lawf)/xndxa(2025)
       endif
-      off=.001d0/flate
-      cleanfagi=c(2)-off
+      cleanfagi=fagibase(d,c,flate)
+      end
+
+c The federal pass always uses nominal dollars, even if option
+c 79 requests a projected state return.
+      double precision function fagibase(d,c,flate)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      iyear=int(d(101))
+      i49=int(extnd(49))
+      off=agimill(iyear)/flate
+      fagibase=c(2)-off
+      if(off.eq.0d0) return
 c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
 c for 1994-2023 and recover provisional income from c(2) in
 c <=1993 and 2024+. c(84) holds post-opt49 ssa; c(227) flags
@@ -775,13 +783,13 @@ c option 86 supplied MFS benefits.
       if(c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
          if(iyear.le.1993) then
-            prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+            prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
             ss=.5d0*min(ssa,prov)
          else
             if(iyear.le.2023) then
                prov=max(0d0,c(218)-off)
             else
-               prov=max(0d0,cleanfagi-c(79)+.5d0*ssa-c(203))
+               prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
             endif
             mstat=int(d(2))
             if(i49.eq.2) mstat=0
@@ -789,19 +797,34 @@ c option 86 supplied MFS benefits.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
-         cleanfagi=cleanfagi+(ss-c(79))
+         fagibase=fagibase+(ss-c(79))
       endif
       end
 
 c IRC 32(a). Earnings set the rising limit. Only the declining
 c limit can depend on the change in AGI (including taxable SS).
       subroutine eiclimits(earny,modagi,dagidw,ym,crm,rtbs,rtlw,
-     &                     eicpo,earncr,peic,reic)
+     &                     am,cutagi,eicpo,earncr,peic,reic)
       implicit none
       double precision earny,modagi,dagidw,ym,crm,rtbs,rtlw
-      double precision eicpo,earncr,peic,reic,eiccap
+      double precision eicpo,earncr,peic,reic,eiccap,am
+      double precision phaseagi,slope,residue,cutagi,tail,tailcap
+      phaseagi=modagi
+      slope=rtlw
       eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
       eiccap=max(0d0,crm-eicpo)
+c Rounding the published maximum can leave a positive balance
+c at the completed phase-out. Taper just that excess over the
+c final $50 (one table interval) to avoid a jump at the limit.
+      residue=crm-rtlw*(am-ym)
+      tail=rtlw+max(0d0,residue)/50d0
+      tailcap=tail*max(0d0,am-max(earny,cutagi))
+      if(tailcap.le.eiccap) then
+         slope=tail
+         eiccap=tailcap
+         eicpo=crm-eiccap
+         phaseagi=cutagi
+      endif
       earncr=min(rtbs*earny,eiccap)
 c At a positive tie the next dollar follows the declining cap.
 c Allow for roundoff in the rate comparison only. At zero wages
@@ -811,7 +834,7 @@ c the phase-in still applies unless the cap is exhausted.
       if(eicpo.gt.0d0.and.earncr.gt.0d0.and.
      &   eiccap-earncr.le.8d0*epsilon(crm)*crm) then
          peic=1d0
-         reic=rtlw*merge(dagidw,1d0,modagi.ge.earny)
+         reic=slope*merge(dagidw,1d0,phaseagi.ge.earny)
       else if(earncr.lt.eiccap) then
          peic=1d0
          reic=-rtbs
@@ -853,12 +876,24 @@ c end of the plateau. The last band stops at the cutoff.
 
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old,
      &                    checkinv)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      logical old,checkinv
+      common /newshr/ c(255)
+      call eiccalc(d,c,law,earny,earncr,rtbs,nkids,nrate,old,
+     &             checkinv,1d0)
+      end
+
+c Use the same year's dollars for earnings, AGI and investment
+c income when a state reruns the federal calculation.
+      subroutine eiccalc(d,c,law,earny,earncr,rtbs,nkids,nrate,old,
+     &                   checkinv,flate)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
-      logical in,old,overlim,checkinv
+      logical in,old,overlim,checkinv,table
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common /newshr/ c(255)                                               
+      dimension c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension d(255)                                         
@@ -869,8 +904,7 @@ c end of the plateau. The last band stops at the cutoff.
 c IRC 32 rates and indexed amounts are sourced above amax.
 c The continuous calculation uses the published maximum.
 c No separate earned income amount: the plateau starts when the
-c phase-in reaches crmax. The credit can reach zero a few dollars
-c either side of amax, the cutoff for the printed table.
+c phase-in reaches crmax. Both modes end by amax.
       disqy=0d0
 
 c  Marital status and sepret                                                    
@@ -891,13 +925,8 @@ c  Marital status and sepret
 
 c Modified AGI for the phase-out (32(c)(5)); Minnesota's working
 c family credit uses the same measure for 1998-2001.
-      modagi = eicmagi(d,law)
-c The alternate 2009 calculation uses actual dollars at both
-c thresholds. Option 49 can already have removed the dividend.
-      offset=0d0
-      if(old.and..not.ispuf.and.int(extnd(49)).ne.12) offset=.001d0
-      modagi=modagi-offset
-
+      modagi=c(2)
+      if(in(law,1996,2001)) modagi=eicmagi(d,law)
 c EITC parameters     
 c A dependent has d(7)=0 but uses the single-filer column.
       m=max(1,int(d(7)))
@@ -910,11 +939,21 @@ c With individual ages keep the EIC age test in taxsim.for.
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 
-      if(int(extnd(88)).eq.1.and.in(law,1998,2000).and.
-     &   ieic.eq.2) then
+c Keep the continuous phase-out base. Remove the marker and
+c its effect on benefits for the cutoff and table comparisons.
+      table=int(extnd(88)).eq.1.and.in(law,1998,2000).and.ieic.eq.2
+      cutagi=modagi+(fagibase(d,c,flate)-c(2))
+c At a tie, even a floating-point residual can trigger a state
+c credit. Check for cancellation within the last half cent.
+      gap=am-max(earny,cutagi)
+      if(gap.gt.0d0.and.gap.lt..005d0) then
+         call dolsum(d,c,law,etol,atol)
+         if(am-earny.le.etol.or.am-cutagi.le.atol) cutagi=am
+      endif
+      if(old.or.table) modagi=cutagi
+      if(table) then
 c Form 8812 line 4 takes the EIC after the AMT subtraction.
 c The table itself is flat within each band.
-         modagi=modagi+(cleanfagi(d,c)-c(2))
          call eictab98(earny,modagi,ym,crm,am,rtbs,rtlw,
      &                 eicpo,earncr)
          earncr=max(0d0,earncr-c(70))
@@ -922,12 +961,16 @@ c The table itself is flat within each band.
          reic=0d0
       else
          call eiclimits(earny,modagi,c(91),ym,crm,rtbs,rtlw,
-     &                  eicpo,earncr,peic,reic)
+     &                  am,cutagi,eicpo,earncr,peic,reic)
       endif
       if(earncr.lt.0) stop 144                          
 c An ineligible filer gets no credit and so no phase-in or phase-out
 c rate (peic, reic feed the marginal rates and some states' credits).
       inelig=0
+c Through 1990 only joint, surviving spouse and head of
+c household returns qualified. Dependent returns remain single.
+      if(law.le.1990.and.mstat.ne.2.and.mstat.ne.5.and.
+     &   mstat.ne.4.and.mstat.ne.7) inelig=1
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
 c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
@@ -939,21 +982,33 @@ c student or disability exception without those inputs.
 c The 32(d)(2) exception requires a qualifying child and proof
 c of separation, which TAXSIM cannot establish.
       if(sepret.eq.2) inelig=1
-c Like pprofinc and sprofinc, pbusinc and sbusinc are active
-c earnings excluded from disqualified income under 26 USC 32(i)(2).
-c Schedule E income c(8) already includes scorp (d(213)), so it isn't
-c added again (whether active S corporation income counts at all is
-c #161). NY's 2021 IT-215 applies its own investment test and
-c leaves the federal amount in c(179) alone.
+c IRC 32(i)(2). Neither gains nor losses from active S
+c corporations enter the passive total. Sum the passive inputs
+c directly to avoid cancellation against d(213). Option 86
+c supplies an undivided Schedule E total. NY 2021 tests its own.
       overlim=.false.
       if(checkinv) then
-         if(law.ge.1996)
-     &      disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+         passive=0d0
+         if(law.ge.1996) then
+c A state recalculation may see the input restored by nlaw.
+            i49=int(extnd(49))
+            passive=c(8)
+            if(extnd(86).le.0d0) then
+               passive=c(151)
+               do i=74,79
+                  if(i.ne.i49) passive=passive+d(i)
+               enddo
+            endif
+            disqy=max(0d0,c(6))+max(0d0,passive)
+            if(i49.ne.12) disqy=disqy+d(12)
+            if(i49.ne.14) disqy=disqy+d(14)
+         endif
+c State worksheets expect the raw dividend in c(179). Remove
+c its marker only for the inclusive federal limit comparison.
          c(179)=disqy
-c Preserve the regular federal calculation's cents convention.
+         if(law.ge.1996) disqy=disqy-eicdiv()/flate
          if(old) then
-            overlim=disqy-offset.gt.dylim+
-     &              childtol(d,c,law,.true.,0d0)
+            overlim=disqy.gt.dylim+childtol(d,c,law,.true.,passive)
          else
             overlim=anint(disqy*100d0).gt.dylim*100d0
          endif
@@ -989,6 +1044,17 @@ c that input from the federal calculation in nlaw.
       if(ispuf.or.int(extnd(49)).eq.12) eicdiv=0d0
       end
 
+      double precision function agimill(iyr)
+c Federal income totals already omit the marker in these years.
+c Use the federal year even when option 79 shifts state law.
+      implicit none
+      integer iyr
+      double precision eicdiv
+      agimill=0d0
+      if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &   agimill=eicdiv()
+      end
+
       double precision function eicprop(v)
 c Magnitudes before option 89 combined otherprop with two
 c business inputs. Preserve a marginal increment on item 79.
@@ -1014,8 +1080,7 @@ c Mirror nlaw's option 49 mask. The state routines see restored d.
       if(i49.ge.1.and.i49.le.255) v(i49)=0d0
       id=int(abs(d(6)))
       iyr=int(d(101))
-      fdiv=eicdiv()
-      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
+      fdiv=agimill(iyr)
       disqy=c(179)-eicdiv()
 c Count gross inputs only for positive terms in eiccr.
       gross=abs(c(4)-fdiv)+abs(v(14))
@@ -1031,16 +1096,10 @@ c Wisconsin keeps its separate floors on the property items.
 c Option 86 supplies the whole Schedule E amount.
          gross=gross+max(0d0,c(8))
       else
-         passive=c(8)
-         if(id.eq.15) then
-c IN Worksheet 1 excludes active S corporation gains AND losses.
-c Replace just the positive Schedule E term of c(179) (#161).
-            passive=sum(v(74:79))+c(151)
-            disqy=disqy-max(0d0,c(8))+max(0d0,passive)
-         endif
+c The federal total already excludes active S corporations.
+         passive=sum(v(74:79))+c(151)
          if(passive.gt.0d0) then
             gross=gross+sum(abs(v(74:78)))+eicprop(v)+abs(c(151))
-            if(id.eq.9) gross=gross+abs(v(213))
          endif
       endif
       tol=64d0*epsilon(1d0)*gross
@@ -1048,7 +1107,7 @@ c Replace just the positive Schedule E term of c(179) (#161).
 
       subroutine dolsum(d,c,law,etol,atol)
 c Gross dollar scales for the separate earnings and AGI limits
-c in WI 1994 and IN 2021-22. Use the amounts that reach law87.
+c in WI and IN. Use the amounts that reach law87.
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1079,8 +1138,7 @@ c adds back 75% of uncapped negative Schedule C and E totals.
       if(law.ge.2021) gains=gains+abs(v(18))
       if(c(6).gt.c(5)) gains=abs(c(6))
       iyr=int(d(101))
-      fdiv=eicdiv()
-      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) fdiv=0d0
+      fdiv=agimill(iyr)
       gross=both+business+gains+abs(c(4)-fdiv)+abs(v(14))
      &     +abs(v(19))+abs(v(20))+sum(abs(v(22:24)))+abs(v(72))
      &     +abs(v(224))+abs(c(78))+abs(c(79))+abs(c(12))
@@ -1129,15 +1187,9 @@ c copy with that input zeroed, matching c(2), c(6) and c(8).
          if(c(6).lt.0.) then
             eicmagi = eicmagi - c(6)
          endif
-c Schedule E losses from estates, trusts and nonbusiness rents and
-c royalties count in full (32(c)(5)(B)(ii)-(iii)). S corporation
-c losses (scorp, d(213), part of c(8) unless option 86 replaces it)
-c are business losses, at the percentage below.
-         if(extnd(86).gt.0d0) dd(213) = 0d0
-         sche = c(8) - dd(213)
-         if(sche.lt.0.) then
-            eicmagi = eicmagi - sche
-         endif
+c Pub. 596 (1998), p. 10. Net Schedule E lines 26, 31 and 39
+c before testing for a loss. c(8) combines otherprop and scorp
+c after options 49 and 86. There is no separate trust loss input.
 c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
 c computed separately for sole proprietorships (signed SE income, as
 c in law87; sstax drops losses from c(219) and c(220)) and for other
@@ -1146,7 +1198,7 @@ c businesses (32(c)(5)(B)(iv)).
          if(law.le.1997) blpct = .5d0
          semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
          if(semp.lt.0) eicmagi = eicmagi - blpct*semp
-         if(dd(213).lt.0) eicmagi = eicmagi - blpct*dd(213)
+         if(c(8).lt.0) eicmagi = eicmagi - blpct*c(8)
       endif
       return
       end

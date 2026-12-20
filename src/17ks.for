@@ -764,7 +764,10 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
       agi=c(2)-d(22)
-      if(law.le.2023.and.c(2).le.75000d0) then 
+c K-40 line 7. Exclude the dividend marker before rounding
+c fractional cents from Schedule SE. Line 2 removes taxable SS.
+      if(law.eq.2023) agi=agi-agimill(int(d(101)))
+      if(law.eq.2023.and.cleanfagi(d,c).le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then
          agi=agi-c(79) 
@@ -801,7 +804,7 @@ c Calculation of Tax
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
 c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint). Compare
-c cents to keep the .001 dividend from crossing the cutoff.
+c cents after the federal adjustments.
          if(dnint(100d0*taxinc).le.250000d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))

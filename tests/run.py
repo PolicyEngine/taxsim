@@ -19,7 +19,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict, deque
+from collections import defaultdict
+from decimal import Decimal
 from itertools import zip_longest
 from pathlib import Path
 
@@ -32,7 +33,8 @@ CONVERGENCE_WARNING = re.compile(
 )
 
 sys.path.insert(0, str(TESTS.parent / "tools"))
-from taxsim_csv import duplicate_columns, identity, integer, layout, number, rows
+from taxsim_csv import (decimal_number, duplicate_columns, identity, integer, layout,
+                        number, rows, wrong_width)
 sys.path.pop(0)
 
 
@@ -155,6 +157,17 @@ def validate_report(out, tid, year, state):
     for index, line in enumerate(lines[3:], 3):
         if line == "Decomposition of Federal Marginal Rate":
             break
+        # Unnumbered subtotals like Total Credits also have two F12.2
+        # amounts. Overflow fills the field right up against its label.
+        if "****" in line:
+            raise ValueError(f"Overflow in verbose calculation: {line}")
+        for token in line.split():
+            try:
+                value = float(token)
+            except ValueError:
+                continue  # Heading or label
+            if not math.isfinite(value):
+                raise ValueError(f"Nonfinite verbose calculation: {line}")
         match = re.match(r"([0-9]{1,2})\.? ", line)
         if match:
             field = int(match[1])
@@ -3000,32 +3013,43 @@ def differences(path, new):
             yield name + ": " + ", ".join(diff)
 
 
-def score(path, new):
-    # A PE row can score only one occurrence, even if the inputs repeat an ID.
-    pe = defaultdict(deque)
-    with path.open() as source:
-        reader = csv.DictReader(source)
-        if duplicate_columns(reader.fieldnames):
-            return 0, 0
-        for row in reader:
-            try:
-                pe[identity(row)].append(row)
-            except (KeyError, ValueError):
-                continue  # An unidentifiable reference cannot score an input.
-    agree = scored = 0
-    for row in new.values():
-        matches = pe[identity(row)]
-        if not matches:
-            continue
-        ref = matches.popleft()
+def by_identity(records):
+    groups = defaultdict(list)
+    for row in records:
         try:
-            errors = [abs(number(row[k]) - number(ref[k])) for k in ("fiitax", "siitax")]
-        except (KeyError, TypeError, ValueError):
+            groups[identity(row)].append(row)
+        except (KeyError, ValueError):
+            continue  # An unidentifiable reference cannot score a validated input.
+    return groups
+
+
+def score(path, new):
+    with path.open(newline="") as source:
+        reader = csv.DictReader(source, strict=True)
+        try:
+            if duplicate_columns(reader.fieldnames):
+                return 0, 0
+            pe = by_identity(reader)
+        except csv.Error:
+            return 0, 0
+
+    agree = scored = 0
+    for key, actual in by_identity(new.values()).items():
+        # Pair repeated identities in input order only when every occurrence
+        # has a reference. A malformed row still occupies its position.
+        refs = pe[key]
+        if len(refs) != len(actual):
             continue
-        if not all(map(math.isfinite, errors)):
-            continue
-        scored += 1
-        agree += max(errors) < 1
+        for row, ref in zip(actual, refs):
+            if wrong_width(ref):
+                continue
+            try:
+                errors = [abs(Decimal(row[k]) - decimal_number(ref[k]))
+                          for k in ("fiitax", "siitax")]
+            except (KeyError, ValueError):
+                continue
+            scored += 1
+            agree += max(errors) < 1
     return agree, scored
 
 
@@ -3113,6 +3137,18 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_dependent_additions, check_vehicle_addition)
 
 
+def check_snapshot_links():
+    # A directory swap replaces links instead of updating their targets.
+    expected = TESTS / "expected"
+    if expected.is_symlink():
+        sys.exit(f"Cannot update symlinked snapshot directory: {expected}")
+    for path in expected.rglob("*"):
+        if path.is_symlink():
+            sys.exit(f"Cannot update symlinked snapshot: {path}")
+        if path.is_file() and path.stat().st_nlink > 1:
+            sys.exit(f"Cannot update hard-linked snapshot: {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", nargs="?", type=Path, default=TESTS.parent / "build/taxsim")
@@ -3120,26 +3156,29 @@ def main():
     mode.add_argument("--update", action="store_true")
     mode.add_argument("--inputs-only", action="store_true")
     args = parser.parse_args()
-    if not args.update:
+    if args.inputs_only:
         return check_cases(args)
+    # On Windows and other platforms without atomic updates there is no
+    # writer to exclude. Comparisons need neither fcntl nor a directory fd.
     if sys.platform != "darwin" and not sys.platform.startswith("linux"):
-        sys.exit("Atomic snapshot updates require renameat2 or renamex_np")
+        if args.update:
+            sys.exit("Atomic snapshot updates require renameat2 or renamex_np")
+        return check_cases(args)
     import fcntl
 
-    # Lock the stable parent. Publishing replaces the expected directory itself.
+    # Hold one lock for the entire set. Publication swaps out expected itself,
+    # so readers and writers must lock its stable parent.
     lock = os.open(TESTS, os.O_RDONLY)
     try:
+        lock_mode = fcntl.LOCK_EX if args.update else fcntl.LOCK_SH
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lock, lock_mode | fcntl.LOCK_NB)
         except BlockingIOError:
-            sys.exit("Cannot refresh snapshots while another update is in progress")
-        # A directory swap replaces links instead of updating their targets.
-        expected = TESTS / "expected"
-        if expected.is_symlink():
-            sys.exit(f"Cannot update symlinked snapshot directory: {expected}")
-        for path in expected.rglob("*"):
-            if path.is_symlink():
-                sys.exit(f"Cannot update symlinked snapshot: {path}")
+            if args.update:
+                sys.exit("Cannot refresh snapshots during another update or comparison")
+            sys.exit("Cannot compare snapshots while an update is in progress")
+        if args.update:
+            check_snapshot_links()
         check_cases(args)
     finally:
         os.close(lock)

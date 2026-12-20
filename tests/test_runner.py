@@ -252,10 +252,30 @@ Only Regular Tax Relevant
 """
         report = ("Basic Output:\n1. Record ID: 1.\n2. Year: 2025\nState not specified\n"
                   + "".join(f"{i}. Amount 0.00 0.00\n" for i in fields)
+                  + "Inflation adjustment 0.00 0.00\n"
+                  + "Total Credits 0.00 0.00\n"
                   + "Decomposition of Federal Marginal Rate\n" + components
                   + "Total Marginal Rate: 0.00\n"
                     "FICA (selected mtr): 0.00")
+
+        def script(output):
+            return f"""
+if data.startswith({INPUT!r}):
+    sys.stdout.write({(HEADER + row(tax=20))!r})
+else:
+    print({output!r})
+"""
+
+        result = self.invoke(self.runner, self.executable(script(report)), "--inputs-only")
+        self.assertEqual(result.returncode, 0, result)
+        for line in ("Total Credits NaN 0.00", "Total Credits 0.00 -Inf",
+                     "QBI deduction +Infinity 0.00", "Rebate 0.00 1e999",
+                     "Additional CTC************ 0.00", "Total Credits 0.00 ****"):
+            with self.subTest(line=line):
+                bad = report.replace("Total Credits 0.00 0.00", line)
+                self.reject(script(bad), line)
         for bad in (report.replace("ID: 1.", "ID: 2."), report.replace("2025", "2024"),
+                    report.replace("10. Amount 0.00", "10. Amount NaN"),
                     report.replace("10. Amount 0.00 0.00\n", ""), report[:-1],
                     report.replace(components, ""),
                     report.replace("Total Marginal Rate:",
@@ -268,19 +288,9 @@ Only Regular Tax Relevant
                     report.replace("Rate 26.00", "Rate 1e999"),
                     report.replace("FICA (selected mtr)", "extra line\nFICA (selected mtr)")):
             with self.subTest(report=bad):
-                self.reject(f"""
-if data.startswith({INPUT!r}):
-    sys.stdout.write({(HEADER + row(tax=20))!r})
-else:
-    print({bad!r})
-""", "verbose")
-        self.reject(f"""
-if data.startswith({INPUT!r}):
-    sys.stdout.write({(HEADER + row(tax=20))!r})
-else:
-    print({report!r})
-    print("Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG")
-""", "IEEE_INVALID_FLAG")
+                self.reject(script(bad), "verbose")
+        note = "Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG"
+        self.reject(script(report + "\n" + note), "IEEE_INVALID_FLAG")
 
     def test_timeout(self):
         self.configure(setup="run.TIMEOUT = 0.2")
@@ -295,22 +305,38 @@ else:
         self.case.write_text("taxsimid,year,state,mstat,idtl,pwages\n7,2024,5,1,0,1_0\n")
         self.reject(f"sys.stdout.write({(HEADER + row(tax=20))!r})", "invalid pwages")
 
-    def test_duplicate_reference_columns_are_unscored(self):
-        output = HEADER.replace("fiitax,", "fiitax,fiitax,") + row().replace(",10,", ",999,10,")
-        self.pe.write_text(output)
-        exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})")
+    def check_score(self, output, reference, *, agree, scored, unscored):
+        self.snapshot.write_text(output)
+        self.pe.write_text(reference)
+        exe = self.executable(f"sys.stdout.write({output!r})")
         result = self.invoke(self.runner, exe)
         self.assertEqual(result.returncode, 0, result)
-        self.assertIn("0/0 rows agree with PolicyEngine, 0 disagree, 1 unscored", result.stdout)
+        self.assertIn(f"TOTAL: {agree}/{scored} rows agree with PolicyEngine, "
+                      f"{scored - agree} disagree, {unscored} unscored", result.stdout)
+
+    def test_duplicate_reference_columns_are_unscored(self):
+        for repeated in ("fiitax", " fiitax", "fiitax\t"):
+            with self.subTest(repeated=repeated):
+                header = HEADER.replace("fiitax,", f"{repeated},fiitax,")
+                reference = header + row().replace(",10,", ",999,10,")
+                self.check_score(HEADER + row(), reference, agree=0, scored=0, unscored=1)
 
     def test_duplicate_output_columns_block_updates(self):
         duplicate = HEADER.replace("fica,", "fica,fica,", 1) + row().rstrip() + ",0\n"
         self.reject(f"sys.stdout.write({duplicate!r})", "duplicate")
 
     def test_duplicate_case_columns_block_updates(self):
-        self.case.write_text("taxsimid,year,state,mstat,idtl,statefip,statefip\n"
-                             "7,2024,0,1,0,87,0\n")
-        self.reject(f"sys.stdout.write({(HEADER + row(state=0, tax=20))!r})", "duplicate")
+        for repeated in ("statefip", " statefip", "statefip "):
+            with self.subTest(repeated=repeated):
+                self.case.write_text(f"taxsimid,year,state,mstat,idtl,{repeated},statefip\n"
+                                     "7,2024,0,1,0,87,0\n")
+                self.reject(f"sys.stdout.write({(HEADER + row(state=0, tax=20))!r})", "duplicate")
+
+    def test_unique_padded_input_column_retains_its_meaning(self):
+        self.case.write_text("taxsimid,year,state,mstat,idtl, statefip\t\n7,2024,0,1,0,6\n")
+        exe = self.executable(f"sys.stdout.write({(HEADER + row())!r})")
+        result = self.invoke(self.runner, exe)
+        self.assertEqual(result.returncode, 0, result)
 
     def test_last_field_is_data_only_the_header_date_can_change(self):
         changed = HEADER.replace("2026120313", "2026120414")
@@ -332,18 +358,20 @@ else:
                 output = HEADER + "".join(row(state=s, tax=20) for s in states)
                 self.reject(f"sys.stdout.write({output!r})", "statefip")
 
+    def pair_executable(self, a, b):
+        return self.executable(f"""
+if '8,2024' in data:
+    sys.stdout.write({(HEADER + row(tid=8, tax=b))!r})
+else:
+    sys.stdout.write({(HEADER + row(tax=a))!r})
+""", f"taxsim-{a}-{b}")
+
     def update_pair(self, setup=""):
         self.configure(setup=setup)
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
         self.snapshot.with_name("b.csv").write_text(HEADER + row(tid=8))
         self.snapshot.with_name("unchanged").write_text("keep")
-        exe = self.executable(f"""
-if '8,2024' in data:
-    sys.stdout.write({(HEADER + row(tid=8, tax=20))!r})
-else:
-    sys.stdout.write({(HEADER + row(tax=20))!r})
-""")
-        return self.invoke(self.runner, exe, "--update")
+        return self.invoke(self.runner, self.pair_executable(20, 20), "--update")
 
     def check_pair(self, tax):
         tests = self.snapshot.parent.parent
@@ -384,6 +412,71 @@ else:
                 path.unlink()
                 target.rename(path)
 
+    def test_update_refuses_linked_siblings_when_only_target_changes(self):
+        self.case.with_name("b.csv").write_text(INPUT + "7,2024,5,2,0\n")
+        target = self.snapshot.rename(self.snapshot.with_name("b.csv"))
+        script = (f"sys.stdout.write({(HEADER + row(tax=20))!r} if '5,2,0' in data "
+                  f"else {(HEADER + row())!r})")
+        for link in ("symlink", "hard-link"):
+            with self.subTest(link=link):
+                if link == "symlink":
+                    self.snapshot.symlink_to(target.name)
+                else:
+                    os.link(target, self.snapshot)
+                self.reject(script, link)
+                self.assertTrue(self.snapshot.samefile(target))
+                self.assertEqual(target.read_text(), HEADER + row())
+                self.snapshot.unlink()
+
+    def test_comparison_works_without_fcntl_on_windows(self):
+        # Stub the executable so this test also runs without POSIX shebangs.
+        self.configure(setup=f"""
+sys.platform = "win32"
+sys.modules["fcntl"] = None
+def execute(*args, **kwargs):
+    return run.subprocess.CompletedProcess(args, 0, {(HEADER + row())!r}, "")
+run.execute = execute
+""")
+        result = self.invoke(self.runner)
+        self.assertEqual(result.returncode, 0, result)
+        self.assertIn("Output matches", result.stdout)
+        update = self.invoke(self.runner, "--update")
+        self.assertEqual(update.returncode, 1, update)
+        self.assertIn("Atomic snapshot updates require", update.stderr)
+
+    def test_comparison_cannot_span_an_update(self):
+        self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
+        second = self.snapshot.with_name("b.csv")
+        second.write_text(HEADER + row(tid=8))
+        self.configure(setup="""
+original = run.differences
+def pause_after_first(path, new):
+    yield from original(path, new)
+    if path.name == "a.csv":
+        print("ready", flush=True)
+        sys.stdin.readline()
+if "pause" in sys.argv:
+    sys.argv.remove("pause")
+    run.differences = pause_after_first
+""")
+        # The paused reader would match (10, 20) only if it saw the first
+        # file before publication of (20, 20) and the second file after it.
+        with subprocess.Popen(
+            [sys.executable, self.runner, self.pair_executable(10, 20), "pause"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+        ) as reader:
+            self.assertEqual(reader.stdout.readline().strip(), "ready")
+            other = self.invoke(self.runner, self.pair_executable(10, 10))
+            writer = self.invoke(self.runner, self.pair_executable(20, 20), "--update")
+            output, _ = reader.communicate("\n", timeout=30)
+        self.assertEqual(other.returncode, 0, other)
+        self.assertEqual(writer.returncode, 1, writer)
+        self.assertIn("comparison", writer.stderr)
+        self.assertEqual(reader.returncode, 1, output)
+        self.assertIn("b.csv", output)
+        self.assertEqual(self.snapshot.read_text(), HEADER + row())
+        self.assertEqual(second.read_text(), HEADER + row(tid=8))
+
     def test_concurrent_updates_cannot_mix_snapshots(self):
         self.case.with_name("b.csv").write_text(INPUT + "8,2024,5,1,0\n")
         second = self.snapshot.with_name("b.csv")
@@ -395,30 +488,26 @@ if "pause" in sys.argv:
     sys.argv.remove("pause")
     run.INPUT_CHECKS = (pause_after_comparison,)
 """)
-        def writer(a, b):
-            return self.executable(f"""
-if '8,2024' in data:
-    sys.stdout.write({(HEADER + row(tid=8, tax=b))!r})
-else:
-    sys.stdout.write({(HEADER + row(tax=a))!r})
-""", f"writer-{a}-{b}")
-
         for first, other in [((20, 10), (10, 30)), ((10, 30), (20, 10))]:
             with self.subTest(first=first):
                 self.snapshot.write_text(HEADER + row())
                 second.write_text(HEADER + row(tid=8))
+                writer = self.pair_executable(*first)
                 with subprocess.Popen(
-                    [sys.executable, self.runner, writer(*first), "--update", "pause"],
+                    [sys.executable, self.runner, writer, "--update", "pause"],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                 ) as active:
                     self.assertEqual(active.stdout.readline().strip(), "ready")
-                    result = self.invoke(self.runner, writer(*other), "--update")
+                    result = self.invoke(self.runner, self.pair_executable(*other), "--update")
+                    reader = self.invoke(self.runner, self.pair_executable(10, 10))
                     active.communicate("\n", timeout=30)
                 self.assertEqual(active.returncode, 0)
                 self.assertEqual(self.snapshot.read_text(), HEADER + row(tax=first[0]))
                 self.assertEqual(second.read_text(), HEADER + row(tid=8, tax=first[1]))
                 self.assertEqual(result.returncode, 1, result)
                 self.assertIn("another update", result.stderr)
+                self.assertEqual(reader.returncode, 1, reader)
+                self.assertIn("update is in progress", reader.stderr)
 
     def test_second_write_or_replacement_fails(self):
         for method in ("write_text", "replace"):
@@ -535,12 +624,36 @@ Path.replace = interrupt
     def test_policyengine_scores_only_matched_rows(self):
         self.case.write_text(INPUT + "".join(f"{i},2024,5,1,0\n" for i in range(1, 6)))
         output = HEADER + "".join(row(tid=i) for i in range(1, 6))
-        self.snapshot.write_text(output)
-        self.pe.write_text(HEADER + row(tid=1) + row(tid=2, tax=12) + row(tid=4, tax="")
-                           + row(tid=5, tax="1_0"))
-        result = self.invoke(self.runner, self.executable(f"sys.stdout.write({output!r})"))
-        self.assertEqual(result.returncode, 0, result)
-        self.assertIn("1/2 rows agree with PolicyEngine, 1 disagree, 3 unscored", result.stdout)
+        reference = (HEADER + row(tid=1) + row(tid=2, tax=12) + row(tid=4, tax="")
+                     + row(tid=5, tax="1_0"))
+        self.check_score(output, reference, agree=1, scored=2, unscored=3)
+
+    def test_malformed_or_conflicting_references_leave_other_ids_scorable(self):
+        self.case.write_text(INPUT + "7,2024,5,1,0\n8,2024,5,1,0\n")
+        output = HEADER + row() + row(tid=8)
+        extra = row().rstrip() + ",extra\n"
+        short = row().rsplit(",", 1)[0] + "\n"
+        for bad in (extra, short, row(tax="1e-99999999999999999999"), row() * 2,
+                    row() + row(tax=20), row(tax=20) + row(), row() + extra):
+            with self.subTest(bad=bad):
+                self.check_score(output, HEADER + bad + row(tid=8), agree=1, scored=1, unscored=1)
+
+    def test_malformed_reference_quoting_is_unscored(self):
+        reference = HEADER + row() + '8.,2024,5,"unclosed\n'
+        self.check_score(HEADER + row(), reference, agree=0, scored=0, unscored=1)
+
+    def test_repeated_inputs_need_one_reference_per_occurrence(self):
+        self.case.write_text(INPUT + "7,2024,5,1,0\n7,2024,5,2,0\n")
+        output = HEADER + row() + row(tax=20)
+        self.check_score(output, HEADER + row(), agree=0, scored=0, unscored=2)
+        self.check_score(output, output, agree=2, scored=2, unscored=0)
+        self.check_score(output, HEADER + row(tax=20) + row(), agree=0, scored=2, unscored=0)
+
+    def test_policyengine_agreement_is_strictly_less_than_one_dollar(self):
+        self.case.write_text(INPUT + "7,2024,5,1,0\n8,2024,5,1,0\n")
+        output = HEADER + row(tax="1.14") + row(tid=8, tax="1.13")
+        reference = HEADER + row(tax="0.14") + row(tid=8, tax="0.14")
+        self.check_score(output, reference, agree=1, scored=2, unscored=0)
 
 
 class CensusTest(CommandTest):
@@ -574,6 +687,77 @@ class CensusTest(CommandTest):
         result = self.compare(self.good, self.good)
         self.assertEqual(result.returncode, 1)
         self.assertIn("No records compared", result.stderr)
+
+    def test_json_ids_are_validated_before_csv_conversion(self):
+        inputs = json.loads(self.inputs.read_text())
+        partial = HEADER + row()
+        self.reference.write_text(partial)
+        one = self.executable(f"sys.stdout.write({partial!r})")
+        for tid in ("#8", "8,9", "\n8", "8\r", "8x", "8.5", None):
+            with self.subTest(taxsimid=tid):
+                inputs[1]["input"]["taxsimid"] = tid
+                self.inputs.write_text(json.dumps(inputs))
+                result = self.compare(one, one)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("input: invalid taxsimid", result.stderr)
+                self.assertNotIn("records:", result.stdout)
+
+    def test_every_json_record_must_have_a_unique_identity(self):
+        for bad, reason in ((None, "input row 2"), ({}, "invalid taxsimid"),
+                            ({"taxsimid": "7."}, "duplicate taxsimid")):
+            with self.subTest(bad=bad):
+                inputs = json.loads(self.inputs.read_text())
+                inputs[1]["input"] = bad
+                self.inputs.write_text(json.dumps(inputs))
+                result = self.compare(self.good, self.good)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn(reason, result.stderr)
+                self.assertNotIn("records:", result.stdout)
+
+    def test_reference_width_and_padded_duplicate_columns(self):
+        for reference, reason in (
+            (HEADER + row().rstrip() + ",extra\n" + row(tid=8), "wrong column count"),
+            (HEADER.replace("fiitax,", " fiitax,fiitax,") + row() + row(tid=8),
+             "duplicate CSV columns"),
+        ):
+            with self.subTest(reason=reason):
+                self.reference.write_text(reference)
+                result = self.compare(self.good, self.good)
+                self.assertEqual(result.returncode, 1, result)
+                self.assertIn("PolicyEngine: " + reason, result.stderr)
+
+    def test_csv_comment_cannot_hide_an_input_with_a_valid_id(self):
+        # The first column can be something other than taxsimid.
+        self.inputs.write_text(json.dumps([
+            {"input": dict(mstat=1, taxsimid=7, year=2024, state=5)},
+            {"input": dict(mstat="#1", taxsimid=8, year=2024, state=5)},
+        ]))
+        partial = HEADER + row()
+        self.reference.write_text(partial)
+        one = self.executable(f"sys.stdout.write({partial!r})")
+        result = self.compare(one, one)
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("input identities", result.stderr)
+        self.assertNotIn("records:", result.stdout)
+
+    def test_decimal_agreement_and_movement_boundaries(self):
+        self.reference.write_text(HEADER + row(tax="0.14") + row(tid=8, tax="0.10"))
+        # In binary floats, these two nickel changes round in opposite directions.
+        for start, end, moved in (("0.10", "0.15", False), ("0.15", "0.20", False),
+                                  ("0.15", "0.21", True)):
+            with self.subTest(start=start, end=end):
+                before = HEADER + row(tax="1.13") + row(tid=8, tax=start)
+                after = HEADER + row(tax="1.14") + row(tid=8, tax=end)
+                old = self.executable(f"sys.stdout.write({before!r})", "old")
+                new = self.executable(f"sys.stdout.write({after!r})", "new")
+                result = self.compare(old, new)
+                self.assertEqual(result.returncode, int(moved), result)
+                self.assertIn("fiitax agree before: 2", result.stdout)
+                self.assertIn("fiitax agree after: 1", result.stdout)
+                if moved:
+                    self.assertIn("fiitax away: 1", result.stdout)
+                else:
+                    self.assertNotIn("fiitax changed:", result.stdout)
 
     def test_reference_directory_is_pinned_across_batches(self):
         original = self.root / "original"

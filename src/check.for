@@ -220,8 +220,9 @@ c Option 79 shifts the year that tcalc2 passes to statax.
       endif
 
       if(x(4).ne.2d0) then 
-c        if(x(11)*x(12).ne.0) then
-        if(x(12)+abs(x(31))+abs(x(32))+x(36)+abs(x(54)).ne.0d0) then
+c Test each amount so a wage or business loss cannot offset income.
+        if(x(12).ne.0d0.or.x(54).ne.0d0.or.x(31).ne.0d0.or.
+     &     x(32).ne.0d0.or.x(36).ne.0d0) then
            write(*,*) 'TAXSIM: Secondary wage ',x(12)
            write(*,*) 'TAXSIM: Secondary SE '  ,x(54)
            write(*,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x(32)

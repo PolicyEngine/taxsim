@@ -130,12 +130,12 @@ c      return
 c      end
 
       double precision function atcqif(taxinc,law)
-c Additional Tax Credit for Qualified Indiviuals (Timely filing)
+c Additional credit for timely filers (AR1000F worksheets).
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       dimension atca(2,2022:last)
       data atca/
-     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26900,60/
+     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26500,60/
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
@@ -338,11 +338,11 @@ c nlaw restores the input that option 49 omitted federally.
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
-      mst=d(7)
+      mst=m
       if(int(d(2)).eq.4) mst=3
       agih=0
       agiw=0
-      relief=in(law,2022,2023).and.d(7).gt.0
+      relief=in(law,2022,2023)
       usetab=extnd(88).ge.1d0
       
 c Pension exclusion can't be taken with pension credit
@@ -392,7 +392,7 @@ c exemption, goes in that spouse's column (status 4)
       if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
       call arnet21(d,c,agi,agih,agiw,stded,xitded,
      &             taxinc,taxinh,taxinw)
-      atcqi=atcqif(taxinc,law)*d(7)
+      atcqi=atcqif(taxinc,law)*m
 
 c Tax
 c The low table uses AGI. Only the regular table uses the
@@ -505,8 +505,9 @@ c Child and Dependent Care Credit
          chcr=.2*c(197)
       endif
 
-c Personal Tax Credit
-      pecrd=pcra(law)*(d(7)+d(8)+d(9))
+c AR1000F line 7A grants each filer a personal credit, including
+c a dependent filing their own return (sec. 26-51-501(a)(1)).
+      pecrd=pcra(law)*(m+d(8)+d(9))
       if(mst.eq.3) pecrd=pecrd+pcra(law)
 
 c AR1000F line 28. The status 4 relief worksheet adds the two

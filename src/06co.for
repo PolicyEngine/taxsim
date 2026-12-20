@@ -218,9 +218,16 @@ c  surtax
          else if(law.ge.1987) then                                                 
             agi = c(2)                                                       
             taxinc = max(0.0d0,c(29)-d(22))
-            if(agi.gt.500000*d(7)) then 
-               taxinc=taxinc+c(181)
-            endif      
+c CRS 39-22-104(3)(o) first applies in 2021. Remove TAXSIM's
+c dividend marker before comparing with the filing status limit.
+            if(law.eq.2021) then
+               fedagi=cleanfagi(d,c)
+               if(int(extnd(88)).gt.0)
+     &            fedagi=anint(100d0*fedagi)/100d0
+               qbcut=500000d0
+               if(mst.eq.2) qbcut=1000000d0
+               if(fedagi.gt.qbcut) taxinc=taxinc+c(181)
+            endif
 c unemployment compensation if fully taxable in 2020                            
             if(law.eq.2020) then                                                   
                taxinc = max(0.0d0,c(29)-d(22)+d(82)-c(78))         
@@ -255,8 +262,16 @@ c Separate filers have no standard deduction when either itemizes.
                fsded = 0.d0
                if(law.le.2020) then
                   pens=d(20)+d(72)+c(79)
-                  pens=twn(pens,0.0d0,pnsion(law)*txp)
-                  if(d(9).gt.0) taxinc=max(0.0d0,taxinc-pens)
+c CRS 39-22-104(4)(f) gives a single filer, including a dependent,
+c $20,000 from age 55. HB 99-1151 raises the age 65 cap from 2000.
+                  if(mst.eq.1.and.d(205).ge.55d0) then
+                     penlim=20000d0
+                     if(d(205).ge.65d0) penlim=pnsion(law)
+                     penexc=twn(pens,0d0,penlim)
+                  elseif(d(9).gt.0) then
+                     pens=twn(pens,0d0,pnsion(law)*txp)
+                     taxinc=max(0d0,taxinc-pens)
+                  endif
                elseif(law.ge.2021) then 
                   ioage = int(d(205))
                   if(mst.eq.1) then
@@ -277,8 +292,7 @@ c Separate filers have no standard deduction when either itemizes.
                adback = min(axamt,dxamt)
                taxinc = taxinc + adback
             endif
-c CO subractions from federal taxable income: pension subtraction
-        penexc=0d0
+c Apply the single filer's subtraction after the state tax addback.
         capt=0
         caps=0
         if(law.ge.2021) then
@@ -632,8 +646,9 @@ c 1977 Form 104 lines 17 and 18 are refundable.
       endif
       credit=credno+credref
       statax=statax-credit
-      if(d(105).eq.0d0.and.d(205).ge.18) then 
-         rebate=rebatef(750d0*d(7),law,2021,2022)
+c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
+      if(d(205).ge.18d0) then
+         rebate=rebatef(750d0*max(1d0,d(7)),law,2021,2022)
       endif
       statax=statax-rebate
       return                                                                    

@@ -135,7 +135,9 @@ c indexing is contingent on a general fund surplus.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013)                                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
-c     AGI                                                                       
+c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
+c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
+c https://revenue.iowa.gov/media/2888/download?inline=#page=18
       agi=c(2)
 c IA allows fraction of qbid
       if(mst.eq.2) then
@@ -187,8 +189,6 @@ c Replace federal combined interest and dividends less the exclusion.
         if(.not.ispuf) div = div-.001d0
         agi = agi-c(4)+d(14)+max(0d0,div-100d0*txp)
       endif                                                                     
-c Iowa SECA ALD income adjustment
-c      agi = agi - 0.5 * c(175)
 c Iowa pension exclusion (assuming spouses are same age)
       penexc = 0.d0
       pension=d(20)+d(72)
@@ -220,11 +220,6 @@ c nonrefundable credits c(58) reduce the deduction.
          fedded=max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
           
-c Add! self employment tax
-c 2021-2022 IA 1040 line 17 subtracts the deductible part of SE tax,
-c as in federal AGI (2021, 2022 Expanded Instr. p.24): no add-back.
-      if(law.le.2020) agi=agi+.5*c(175)
-
 c Standard Deduction                                                            
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
         stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
@@ -580,8 +575,7 @@ c Select by eligible people even below the expense limit.
            endif
 c Section 422.12C uses fixed percentages, including the
 c lower endpoint. Count the six boundaries reached.
-           cuterr=childtol(d,c,law,.false.,
-     &                     abs(penexc)+.5d0*abs(c(175)))
+           cuterr=childtol(d,c,law,.false.,abs(penexc))
            iband=1+count(posagi.ge.chcr06(1,1:6)-cuterr)
            chcr=c(245)*chcr06(2,iband)
         else

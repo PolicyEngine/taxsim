@@ -15,7 +15,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,childcare,nonprop,opt1
 101,2009,16,2,12,1,12,0,0,3400,1000,0,0,0,2,12,0,3400,0,3000,0,0,0
 # 102 v3 f102, v38 main / head / law. IA 2009 wages at the same $9800 net income. 262.50 / 262.50 / 262.50.
 102,2009,16,2,12,1,12,0,0,6400,1000,0,0,0,2,12,0,3400,0,0,0,0,0
-# 103 v3 f103, v38 main / head / law. IA 2009 §§422.7, 422.12C, SE tax add-back. 227.85 / 227.50 / 262.50.
+# 103. IA 2009 §§422.7, 422.12C. Retaining the SE deduction gives $9,888.05675 and a $262.50 care credit, as in row 104.
 103,2009,16,1,12,1,12,0,0,7100,1000,0,0,0,2,0,0,0,0,0,3000,0,0
 # 104 v3 f104, v38 main / head / law. IA 2009 wages at the same $9888.05675 net income. 262.50 / 262.50 / 262.50.
 104,2009,16,1,12,1,12,0,0,9888.05675,1000,0,0,0,2,0,0,0,0,0,0,0,0

@@ -57,15 +57,10 @@ c Schedule of Tax Computation in form 80-100
       if(law.ge.2013)                                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
-      halfse =.5*c(175)                                                    
-      if(law.eq.2011.or.law.eq.2012) then                                       
-c 2011 and 2012 have 5.65% instead of 7.65%                                     
-          if(c(175).le.14204.) then                                        
-           halfse = .5751*c(175)                                           
-          else                                                                  
-           halfse = .5*c(175) + 1067                                       
-          endif                                                                 
-      endif                                                                     
+c Form 80-105 first allows SE tax in 2017. Reverse the deduction
+c taken in the federal year before applying the state percentage.
+      halfse=.5d0*c(175)
+      if(in(int(d(101)),2011,2012)) halfse=c(214)
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
       if(law.eq.2017) agi = agi - .17*c(175)                               
@@ -261,6 +256,8 @@ c Schedule of Tax Computation in form 80-100
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+c Option 79 can pair a 2011-12 federal return with the 50% limit.
+      if(in(int(d(101)),2011,2012)) agi=agi+c(214)-.5d0*c(175)
       d20=d(20)
       d72=d(72)
       d(20)=0

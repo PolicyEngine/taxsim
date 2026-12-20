@@ -1,3 +1,21 @@
+c IT-540 Schedule E, option 2 (1999 line 4J, 2021 line 4I).
+c Truncate the percentage to two places in form mode only.
+      double precision function exempt_share_la(d,c,law,subtr)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      exempt_share_la=min(1d0,subtr/c(2))
+      if(law.lt.1999.or.int(extnd(88)).ne.1) return
+c Strip the dividend mill from AGI and only its effect on taxable
+c Social Security from exempt income. Allow roundoff at exact ties.
+      base=cleanfagi(d,c)
+      if(base.le.0d0) return
+      exempt=subtr-max(0d0,(c(2)-base)-.001d0)
+      tol=childtol(d,c,law,.false.,subtr)
+      exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -89,7 +107,7 @@ c included before subtracting nonrefundable credits.
          else                                                                   
            ftadd1 = 8750.d0 + .4*(subtr - 50000.d0)                             
          endif                                                                  
-         perc = min(1.d0,subtr/c(2))                                       
+         perc = exempt_share_la(d,c,law,subtr)
          ftadd2 = fedtax*perc                                                   
          ftadd = min(ftadd1,ftadd2)                                             
       endif                                                                     

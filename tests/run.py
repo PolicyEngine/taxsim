@@ -766,6 +766,97 @@ def check_care_credit_limit(exe):
             raise ValueError(f"Expected {expected}, got {actual} for:\n{batch}")
 
 
+def check_la_or_actc_ia(exe, case, results):
+    # Some worksheet amounts and internal rates have no CSV column.
+    with case.open() as stream:
+        records = {int(row["taxsimid"]): row for row in csv.DictReader(
+            line for line in stream if not line.startswith("#"))}
+
+    def report(tid, checks, **overrides):
+        row = dict(records[tid], idtl=5, **overrides)
+        batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+        return check_report(exe, batch, checks)
+
+    # OR takes tax including AMT, subject to the cap. IA stops in
+    # 2023, even if option 79 moves only the state across that date.
+    for tid, deduction, taxable in (
+        (20, 1100, 27400), (21, 3000, 25500), (22, 1100, 27400),
+        (23, 1100, 27400), (24, 1300, 10700), (26, 1260, 8040),
+        (28, 1200, 43960), (30, 1200, 43305), (31, 800, 43530),
+        (100, 1950, 6300), (101, 1950, 6150), (102, 49155, 69845),
+        (103, 9936, 104614), (104, 0, 92300), (105, 0, 94100), (106, 8921, 105629),
+    ):
+        report(tid, [("Federal tax deduction", -2, deduction),
+                     ("36. Taxable Income", -2, taxable)])
+
+    # law24 prints the $1 difference on primary-wage reports. Inspect
+    # c(144) and c(72) separately to catch a wrong local rate (#247).
+    for tid, rate in (
+        (40, 26), (41, 26), (42, -7.65), (43, -7.65), (44, 31), (45, 31),
+        (46, 26), (47, 26), (48, -7.65), (49, -7.65), (50, 31), (51, 31),
+        (52, 20.80), (53, 1), (54, 26), (55, -7.65), (56, -7.65),
+        (57, 26), (58, 15), (80, -1.90), (81, -1.90), (82, -1.90), (97, -7.65),
+    ):
+        dollar = 25.89 if tid == 58 else rate
+        out = report(tid, [("7. Federal Marginal Rate:", -1, dollar),
+                           ("Refundable Part of CTC:", -1, dollar),
+                           ("Total Marginal Rate:", -1, dollar)], taxsimid=-1.5)
+        base = out.split("comnew=", 1)[1].split()
+        rates = number(base[143]), number(base[71]), num(results[str(tid)], "frate")
+        if rates != (rate, rate, rate):
+            raise ValueError(f"ID {tid} expected {rate}% ACTC, total and frate, got {rates}")
+
+    # The historical table is flat inside the band, but AMT can
+    # still reduce the EIC. In 2023-25 only the declining AGI limit
+    # sees the extra 85% or 50% from taxable Social Security.
+    for tid, eic, actc, total in (
+        (64, 0, -7.65, -7.65), (67, 21.06, -28.71, -7.65),
+        (75, 11, -18.65, 3.35), (79, 11, -7, 15),
+        (90, 38.96, -46.61, -7.65), (91, 38.96, -15, 23.96), (92, 38.96, -15, 23.96),
+        (93, 31.59, -15, 16.59), (94, 31.59, -15, 16.59), (95, 31.59, -15, 16.59),
+        (96, -45, 0, -45), (97, 0, -7.65, -7.65),
+    ):
+        report(tid, [("Earned Income Credit:", -1, eic),
+                     ("Refundable Part of CTC:", -1, actc),
+                     ("Total Marginal Rate:", -1, total)])
+
+    # The original count-only input omits dep17. All $750 is used.
+    check_report(exe, "year,mstat,page,depx,dep6,dep18,pwages,idtl\n"
+                 "1999,1,40,3,3,3,90000,5\n",
+                 [("22. Child Tax Credit", -2, 750), ("Additional CTC", -2, 0)])
+
+    # Pub. 596's two-or-more column starts at $1, includes both
+    # partial plateau bands and ends with a short final band.
+    for year, start, peak, end, next_credit, cutoff, last in (
+        (1998, 9350, 3756, 12300, 3742, 30095, 5),
+        (1999, 9500, 3816, 12500, 3802, 30580, 3),
+        (2000, 9700, 3888, 12700, 3881, 31152, 1),
+    ):
+        checks = ((.99, 0), (1, 10), (start, peak), (end - .01, peak),
+                  (end, next_credit), (cutoff - .01, last), (cutoff, 0))
+        batch = "taxsimid,year,mstat,page,depx,dep18,pwages,opt1,opt1v,idtl\n"
+        batch += "".join(f"{i},{year},1,40,3,3,{wages},88,1,2\n"
+                         for i, (wages, _) in enumerate(checks, 1))
+        for row, (wages, amount) in zip(run_csv(exe, batch).values(), checks):
+            if num(row, "v25") != amount:
+                raise ValueError(f"{year} EIC at {wages} expected {amount}, got {row['v25']}")
+
+    for tid, fields in {
+        1: dict(v32=103602.07), 2: dict(v32=103602.10, srate=1.65),
+        3: dict(v32=103602.07), 5: dict(v32=103720.80), 6: dict(v32=103727.58),
+        15: dict(srate=1.65), 16: dict(srate=-2.76),
+        60: dict(v22=450, actc=0), 61: dict(v22=750, actc=0), 62: dict(v22=750, actc=0),
+        63: dict(v25=1068, actc=921), 64: dict(v25=1170, actc=819),
+        65: dict(v25=1290, actc=699), 67: dict(v25=1175.08, actc=813.92),
+        76: dict(actc=125), 77: dict(actc=150),
+        80: dict(actc=13632.18), 81: dict(actc=14152.98), 82: dict(actc=14617.98),
+    }.items():
+        for field, expected in fields.items():
+            actual = num(results[str(tid)], field)
+            if actual != expected:
+                raise ValueError(f"ID {tid} expected {field} {expected}, got {actual}")
+
+
 def check_actc_rates(exe):
     # idtl=5 prints both the local rates and the $1 wage difference.
     for columns, three, one in (
@@ -3484,6 +3575,8 @@ def check_cases(args):
                 check_eitc_rate_components(exe, case, by_taxsimid(new))
             if case.name == "child-eitc-dep-229-189.csv":
                 check_child_eitc_dependents(exe, case, by_taxsimid(new))
+            if case.name == "la-or-actc-ia-247.csv":
+                check_la_or_actc_ia(exe, case, by_taxsimid(new))
             if case.name == "ca-deduction-order.csv":
                 check_ca_deductions(by_taxsimid(new))
             if case.name == "ca-270-credits-thresholds.csv":

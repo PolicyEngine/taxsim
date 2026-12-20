@@ -218,6 +218,7 @@ c refundable credits (2021 CTC, ACTC, EITC, ...), so only the
 c nonrefundable credits c(58) reduce the deduction.
       if(law.le.2022) then 
          fedded=max(0d0,c(52)+c(70)-c(58))+c(173)
+         fedtax=fedded
       endif
           
 c Standard Deduction                                                            

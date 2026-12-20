@@ -819,6 +819,38 @@ c the phase-in still applies unless the cap is exhausted.
       reic=reic*100d0
       end
 
+c Pub. 596, 1998-2000: the two-or-more-child column used by
+c Form 8812. Compare earnings and modified AGI in cents. The
+c bands include the lower endpoint, starting at one dollar.
+      subroutine eictab98(earn,agi,ym,crm,am,rtbs,rtlw,
+     &                    eicpo,earncr)
+      implicit none
+      double precision earn,agi,ym,crm,am,rtbs,rtlw,eicpo,earncr
+      double precision low,high,mid,rise,fall
+      low=anint(100d0*earn)
+      high=max(low,anint(100d0*agi))
+      earncr=0d0
+      eicpo=0d0
+      if(high.ge.100d0*am) then
+         eicpo=crm
+         return
+      endif
+      if(low.lt.100d0) return
+      low=50d0*aint(low/5000d0)
+      high=50d0*aint(high/5000d0)
+c Use the maximum throughout the bands containing either
+c end of the plateau. The last band stops at the cutoff.
+      rise=crm
+      if(rtbs*(low+50d0).lt.crm) rise=rtbs*(low+25d0)
+      fall=crm
+      if(high.ge.ym) then
+         mid=(high+min(high+50d0,am))/2d0
+         fall=max(1d0,anint(crm-rtlw*(mid-ym)))
+      endif
+      eicpo=crm-fall
+      earncr=min(rise,fall)
+      end
+
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old,
      &                    checkinv)
       implicit double precision (A-H,O-Z)                                       
@@ -835,10 +867,10 @@ c the phase-in still applies unless the cap is exhausted.
       namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
      &  disqy,modagi,earny,peic,reic,earncr
 c IRC 32 rates and indexed amounts are sourced above amax.
-c TAXSIM uses continuous slopes and the published maximum.
+c The continuous calculation uses the published maximum.
 c No separate earned income amount: the plateau starts when the
 c phase-in reaches crmax. The credit can reach zero a few dollars
-c either side of amax, which is reported for diagnostics only here.
+c either side of amax, the cutoff for the printed table.
       disqy=0d0
 
 c  Marital status and sepret                                                    
@@ -878,8 +910,20 @@ c With individual ages keep the EIC age test in taxsim.for.
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 
-      call eiclimits(earny,modagi,c(91),ym,crm,rtbs,rtlw,
-     &               eicpo,earncr,peic,reic)
+      if(int(extnd(88)).eq.1.and.in(law,1998,2000).and.
+     &   ieic.eq.2) then
+c Form 8812 line 4 takes the EIC after the AMT subtraction.
+c The table itself is flat within each band.
+         modagi=modagi+(cleanfagi(d,c)-c(2))
+         call eictab98(earny,modagi,ym,crm,am,rtbs,rtlw,
+     &                 eicpo,earncr)
+         earncr=max(0d0,earncr-c(70))
+         peic=0d0
+         reic=0d0
+      else
+         call eiclimits(earny,modagi,c(91),ym,crm,rtbs,rtlw,
+     &                  eicpo,earncr,peic,reic)
+      endif
       if(earncr.lt.0) stop 144                          
 c An ineligible filer gets no credit and so no phase-in or phase-out
 c rate (peic, reic feed the marginal rates and some states' credits).

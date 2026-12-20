@@ -140,7 +140,7 @@ c Minnesota M1SA allows a separate election from 2018.
          items=lawst.ge.2018
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
-         items=in(lawst,2008,2009)
+         items=in(lawst,2008,2009).or.in(lawst,2018,2023)
       case(33)
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018

@@ -304,7 +304,33 @@ c https://courts.mt.gov/external/mars/1981/1981%20Issue%20No.%2022.pdf
       if(law.ge.1981) stded = min(st(law)*txp,.2*max(.0d0,agi))
       if(law.ge.1996) stded = max(minst(law)*txp,stded)
 c Itemized Deduction                                                            
-      xitded=max(0.d0,c(30)-d(50))
+c Form 2, Itemized Deductions Schedule, line 5 (2018-23).
+c Replace Schedule A line 5e with Montana's own capped taxes.
+c Montana has no general sales tax. Use any actual sales tax
+c in slot 52 instead of the federal estimate.
+      salt=0d0
+      if(law.ge.2018.or.d(101).ge.2018d0) then
+         xitemp=c(30)-c(215)
+c Option 79 can pair this schedule with an older federal return.
+c Before 2018 property was separate. Before 1987 there was no
+c slot 215. Remove only amounts included after option 49.
+         if(d(101).lt.2018d0) then
+            i49=int(extnd(49))
+            if(d(101).lt.1987d0) then
+               xitemp=c(30)
+               if(i49.ne.50) xitemp=xitemp-d(50)
+               if(i49.ne.52) xitemp=xitemp-d(52)
+            endif
+            if(i49.ne.51) xitemp=xitemp-d(51)
+            if(i49.ne.54) xitemp=xitemp-d(54)
+         endif
+         salt=d(51)+d(52)+d(54)
+         if(law.ge.2018) salt=min(salt,10000d0/sep)
+         xitemp=xitemp+salt
+      else
+         xitemp=c(30)-d(50)
+      endif
+      xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
 c Use federal tax after nonrefundable credits (taxaft in law87)
 c before EITC, refundable child credits and recovery rebates.
@@ -323,7 +349,6 @@ c (t08crd) and subtract it once from federal tax paid.
          xitded=xitded+fitaxc
       endif
       if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017)) then                  
-          xitemp = c(30)-d(50)                                          
           reduce = max(0d0,min(.8*xitemp,.03*(agi-phas92)))                              
           if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                    
           if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                      
@@ -467,7 +492,13 @@ c        : allocate remaining itemized deductions in optimal way
          viw = 0.d0
 c drf ???
          if(mrh.eq.1) then
-           call mtalloc(vic,pagih,pagiw,vih,viw)
+c On two separate returns each column can take at most $5,000
+c of line 5. Reserve any excess for the other spouse first.
+           reserve=0d0
+           if(law.ge.2018) reserve=max(0d0,salt-5000d0)
+           call mtalloc(vic-2d0*reserve,pagih,pagiw,vih,viw)
+           vih=vih+reserve
+           viw=viw+reserve
            xitdh = zih+vih
            xitdw = ziw+viw
          else
@@ -727,13 +758,28 @@ c Credit Multiplier Table (Form 2 instructions)
       agi=c(2)
       
  
-c Deductions
-      stded=c(3)
-      wks5=max(0d0,c(215)-(d(51)+d(54)))
+c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
+c separate filer has no allowable federal standard deduction.
+      stded=c(177)
+      if(c(26).gt.0d0.and.(d(2).eq.3d0.or.d(2).eq.6d0))
+     &   stded=0d0
+c Subtract only property included on Schedule A. A sales tax
+c election or a masked income tax leaves no addition.
+      i49=int(extnd(49))
+      wks5=c(215)
+      if(d(101).ge.2018d0) then
+         if(i49.ne.51) wks5=wks5-d(51)
+         if(i49.ne.54) wks5=wks5-d(54)
+      endif
+      wks5=max(0d0,min(d(50),wks5))
+      if(c(208).gt.0d0.or.i49.eq.50) wks5=0d0
       wks8=max(0d0,c(24)-stded)
       sitadd=min(wks5,wks8)
       xitded=c(24)
       deduc=max(stded,xitded)
+c From 2025 line 2 reports the deduction actually claimed.
+c Worksheet B limits the addition separately on Schedule I.
+      if(law.ge.2025.and.c(26).gt.0d0) deduc=xitded
 
 c Exemptions
       exemp=d(9)*xmp(law)

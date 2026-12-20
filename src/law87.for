@@ -254,16 +254,7 @@ c
          if(glong+d(18).gt.0..and.gshort.ge.0.) ltg = glong+d(18)         
          if(glong+d(18).gt.0..and.gshort.lt.0.) ltg = fullcg                 
       endif                                                                     
-c HDP                                                                           
-      if(d(176)+d(177).gt.0) then                                         
-        divall = d(12)                                                       
-        divq = d(12) - d(177)                                             
-        divo = d(177)                                                        
-      else                                                                      
-        divall = d(12)                                                       
-        divq = .67*d(12)                                                     
-        divo = .33*d(12)                                                     
-      endif                                                                     
+      call divsplit(d,lawyr,divall,divq,divo,divoff)
 c For the 2001-02 exemption worksheet and the regular income
 c limit in AMT, remove TAXSIM's input offset before computing AGI.
 c Option 49 may already have zeroed the entire dividend.
@@ -956,7 +947,9 @@ c during tax table calculations.
 c                                                                               
       brac15=0.                                                                 
       surtax = 0.                                                               
-      taxin3 = taxinc                                                           
+c Remove the same mill from worksheet income and qualified
+c dividends so it cannot move into the ordinary tax brackets.
+      taxin3 = max(0d0,taxinc-divoff)
       tax11=0.                                                                  
       if (lawyr.eq.1987) then                                                   
          call tax87(taxin3,sepret,nfile,regrat,tax11,d)                      
@@ -1254,7 +1247,8 @@ c (no 59(j) limit after 2017, 55(d)(4)(A)(iii): amtage is 0)
      &     exclnt = max(0.0d0,min(exclnt,exds+earned))                          
         endif                                                                   
       endif                                                                     
-      alminc = max(0.0d0,alminy-exclnt)                                         
+c Form 6251 uses the same qualified dividends as Schedule D.
+      alminc = max(0d0,alminy-exclnt-divoff)
       almsp = 175000.0d0                                                        
       if(lawyr.ge.2013.and.lawyr.le.lawend) then                                
          almsp = almspf(lawyr)                                                  
@@ -1392,7 +1386,7 @@ c     &   max(0.0d0,min(d(70),d(70)+d(68))-d(185))
           xl11d = max(0.0d0,d(115))                                          
           xl12d = min(xl11d,xl9d)                                               
           xl13d = xl10d - xl12d                                                 
-          xl14d = max(0.0d0,taxinc - xl13d)                                     
+          xl14d = max(0d0,taxin3 - xl13d)
          xl44 =  xl14d                                                          
          xl45 = max(0.0d0,xl43 - xl44)                                          
          xl46 = min(xl37,alminc)                                                
@@ -1463,7 +1457,7 @@ c (Rev. Proc. 2022-38 sec. 3.03), not half the joint amount
      &      topbrk = 276900.d0*xndx/xndxa(2023)
           endif                                                                 
 c amt income calculation (form 6251)                                            
-          schd7 = max(0.0d0, taxinc - ltg)                                      
+          schd7 = max(0d0,taxin3 - ltg)
           almcg = min(alminc,ltg)                                               
           part15 = max(0.d0,brac15 - schd7)                                     
           alm0 = min(almcg,part15)                                              
@@ -2345,9 +2339,9 @@ c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
           if(agi.gt.phcare) then                                                
-            eip1 = max(0.0d0,eip1 - .05*(agi - phcare))                         
-            eip2 = max(0.0d0,eip2 - .05*(agi - phcare))                         
-            if(eip1+eip2.gt.0.d0) rcare = .05                                   
+            eip1 = max(0.0d0,eip1 - .05d0*(agi - phcare))
+            eip2 = max(0.0d0,eip2 - .05d0*(agi - phcare))
+            if(eip1+eip2.gt.0.d0) rcare = .05d0
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
@@ -2396,12 +2390,8 @@ c part of each separately reported amount.
 c Option 86 supplies only the Schedule E total.
           grosse08=max(0d0,schede)
         else
-c Option 89 folds d(211) and d(212) into otherprop. Count them
-c only in grossc08.
-          prop08=d(79)
-          if(extnd(89).gt.0d0) prop08=prop08-d(211)-d(212)
-          grosse08=max(0d0,rent)+sum(max(0d0,d(74:78)))
-     &            +max(0d0,prop08)+max(0d0,d(213))
+          grosse08=max(0d0,rent)+sum(max(0d0,d(74:79)))
+     &            +max(0d0,d(213))
         endif
 c Subtract the final Schedule E total including any rental loss
 c allowed into ti. Other losses cannot offset positive amounts.
@@ -2689,16 +2679,30 @@ c capped, otherwise count offsetting components separately.
             scale=scale+abs(d(142))
          else
             scale=scale+abs(c(151))+sum(abs(d(74:78)))+abs(d(213))
-            if(.not.ispuf.and.extnd(89).gt.0d0.and.i49.ne.79) then
-c Option 89 copies 211 and 212 into 79 before option 49.
-c Count their inputs once, even if one copy was cleared.
-               scale=scale+abs(x(17))
-     &            +abs(d(79)-(x(17)+x(3)+x(23)))
-               if(i49.eq.211) scale=scale+abs(x(3))
-               if(i49.eq.212) scale=scale+abs(x(23))
-            else
-               scale=scale+a79
-            endif
+            scale=scale+a79
          endif
+      endif
+      end
+
+      subroutine divsplit(d,lawyr,divall,divq,divo,divoff)
+c Preserve gross dividends in AGI. From 2003 the CSV reader puts
+c the actual dividend in 176, including on a marginal pass.
+c Option 49=12 and state probes can already have removed the mill.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      divall=d(12)
+      divoff=0d0
+      if(lawyr.ge.2003.and.d(12).ne.d(176)) divoff=eicdiv()
+      if(d(176)+d(177).gt.0) then
+         divq=d(12)-d(177)
+         if(lawyr.ge.2003.and..not.ispuf) divq=d(176)
+         divo=d(177)
+      else
+c No split supplied. Keep the historical imputation for PUF
+c inputs and option 49=176, excluding the CSV offset.
+         divq=.67d0*(d(12)-divoff)
+         divo=.33d0*(d(12)-divoff)
       endif
       end

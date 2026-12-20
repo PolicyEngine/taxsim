@@ -78,8 +78,6 @@ c From 2024 reconstruct it from AGI before taxable benefits.
       if(extnd(86).gt.0d0) then
          gross=gross+max(0d0,c(8))
       else
-c Option 89 also puts two Schedule C amounts in otherprop.
-         if(extnd(89).gt.0d0) v(79)=v(79)-d(211)-d(212)
          gross=gross+sum(max(0d0,v(73:79)))+max(0d0,v(213))
       endif
 
@@ -485,16 +483,7 @@ c
          if(glong+d(18).gt.0..and.gshort.lt.0.) ltg = fullcg                 
       endif          
                                                            
-c Qualified Dividends                                                                           
-      if(d(176)+d(177).gt.0) then                                         
-        divall = d(12)                                                       
-        divq = d(12) - d(177)                                             
-        divo = d(177)                                                        
-      else                                                                      
-        divall = d(12)                                                       
-        divq = .67*d(12)                                                     
-        divo = .33*d(12)                                                     
-      endif                                                                     
+      call divsplit(d,lawyr,divall,divq,divo,divoff)
       if(ltg.ge.0.0d0) then                                                   
          ltg = ltg + divq                                                      
       else                                                                    
@@ -827,8 +816,10 @@ c Zero intermediate itemizations if taking standard deduction
 c                                                                               
 c Regular tax
 c                                                                               
-       call tax01                                                             
-     &   (lawyr,taxinc,sepret,nfile,regrat,tax11,d,brac15,                   
+c Use the same dividend basis on both sides of Schedule D.
+       taxin3 = max(0d0,taxinc-divoff)
+       call tax01
+     &   (lawyr,taxin3,sepret,nfile,regrat,tax11,d,brac15,
      &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)                  
                                                                                
       taxbc = max(0.0d0,tax11)+d(46)                                        
@@ -952,7 +943,8 @@ c apply after 2017 (amtage 0); Form 6251 Exemption Worksheet line 5
       if(d(105).gt.0.0d0.and.nagep.gt.0) then
           exclnt = max(0.0d0,min(exclnt,exds+earned))                          
       endif                                                                   
-      alminc = max(0.0d0,alminy-exclnt)                                         
+c Form 6251 uses the same qualified dividends as Schedule D.
+      alminc = max(0d0,alminy-exclnt-divoff)
       almsp = almspf(lawyr)                                                  
       cglong =                                                               
      &   max(0.0d0,ltg-d(138)-d(115)-max(0.0d0,d(117)))                
@@ -1005,7 +997,7 @@ c line14 from sch D worksheet
          xl11d = max(0.0d0,d(115))                                          
          xl12d = min(xl11d,xl9d)                                               
          xl13d = xl10d - xl12d                                                 
-         xl14d = max(0.0d0,taxinc - xl13d)                                     
+         xl14d = max(0d0,taxin3 - xl13d)
          xl44 =  xl14d                                                          
          xl45 = max(0.0d0,xl43 - xl44)                                          
          xl46 = min(xl37,alminc)                                                
@@ -1028,7 +1020,7 @@ c Form 6251 Part III, same separate 15% limits as tax01.
             topbrk=topbrka(1,lawyr)
          endif
 c amt income calculation (form 6251)                                            
-         schd7 = max(0.0d0, taxinc - ltg)                                      
+         schd7 = max(0d0,taxin3 - ltg)
          almcg = min(alminc,ltg)                                               
          part15 = max(0.d0,brac15 - schd7)                                     
          alm0 = min(almcg,part15)                                              

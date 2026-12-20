@@ -25,6 +25,6 @@ and the original case names in the comments identify the calculations.
 * [#267](https://github.com/PolicyEngine/taxsim/issues/267) affects rows 3
   and 103. Taxable alimony in `nonprop` increases AGI but contributes
   [no earnings](https://www.irs.gov/pub/irs-prior/p596--2024.pdf#page=8).
-* [#191](https://github.com/PolicyEngine/taxsim/issues/191) affects row 701.
-  Option 89 duplicates professional income in Schedule E. The ordinary
-  income control is row 702 in `older-dependents-review-v7.csv`.
+* After [#191](https://github.com/PolicyEngine/taxsim/issues/191),
+  row 701 matches the direct professional income control in
+  `older-dependents-review-v7.csv` row 702.

@@ -11,11 +11,10 @@ with the printed award before moving a row to the active suite.
 * [#161](https://github.com/PolicyEngine/taxsim/issues/161) affects the
   investment test. An active S corporation loss cannot offset passive
   rent. See [2020 Publication 596, Worksheet 1](https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=6).
-* [#191](https://github.com/PolicyEngine/taxsim/issues/191) duplicates
-  professional income under option 89. The SOI state number and
-  `rentpaid` become professional income. Count those amounts once.
-  Compute taxable benefits and the [Worksheet 3 loss addback](https://forms.in.gov/Download.aspx?id=15174#page=12)
-  at the correct AGI.
+* After [#191](https://github.com/PolicyEngine/taxsim/issues/191),
+  option 89 and direct professional income give the same AGI and
+  continuous credit. The expected amounts here use the printed
+  table. Row 202 still depends on #161.
 * [#267](https://github.com/PolicyEngine/taxsim/issues/267) treats taxable
   alimony as earnings. Use wages alone on these rows, keeping alimony
   in AGI. In row 208, including alimony happens to give the printed

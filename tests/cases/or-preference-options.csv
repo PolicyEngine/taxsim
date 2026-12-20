@@ -4,7 +4,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,intrec,dividends,ltcg,mt
 1,1983,38,2,40,40,13000,0,2900,200,0,10000,85,2,91,1,0,0,0
 # Wage control. staxbc 1417.69 / 1417.69 / regular.
 2,1983,38,2,40,40,13000,2900,0,200,0,10000,85,2,91,1,0,0,0
-# Option 89 adds state code. staxbc 1497.89 / 1532.89 / regular.
+# Option 89 gives the same $1489.02 regular tax as row 4.
 3,1983,38,1,40,0,15886,0,0,0,0,10000,85,2,91,1,89,1,0
 # Without option. staxbc 1489.02 / 1489.02 / regular.
 4,1983,38,1,40,0,15886,0,0,0,0,10000,85,2,91,1,0,0,0

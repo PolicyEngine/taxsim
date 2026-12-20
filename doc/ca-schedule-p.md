@@ -241,9 +241,9 @@ half the actual self-employment tax.
 See the [NBER inputs](https://taxsim.nber.org/taxsimtest/),
 [`blocvars.for`](../src/blocvars.for), [CSV mapping](../src/taxsim.for),
 [`law87`](../src/law87.for) and [`law24`](../src/19la.for).
-Option 89 also includes the primary business and professional amounts
-in `otherprop`. Remove that duplication unless option 86 replaces
-Schedule E. Only trade or business items qualify under the form.
+Option 89 takes professional income from `rentpaid` and leaves
+`otherprop` unchanged. Option 86 replaces Schedule E.
+Only trade or business items qualify under the form.
 The proxy may overstate the exclusion for unrelated property or trust
 income. TAXSIM cannot identify business sales in general capital gains.
 

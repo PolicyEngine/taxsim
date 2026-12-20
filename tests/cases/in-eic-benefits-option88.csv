@@ -1,12 +1,12 @@
 taxsimid,year,state,mstat,page,pwages,statefip,depx,age1,otherprop,rentpaid,pensions,gssi,idtl,opt1,opt1v,opt2,opt2v
 # 268E. Option 89 displays QBI in siitax. Compare v39 or v40.
-# Main / head / law credit $168.43 / $103.71 / $169. Main omits
-# the loss addback. The $6000 duplicate remains in federal AGI (#191).
+# The $6000 profit enters AGI once. Adding back 75% of the $12000
+# rental loss gives $30449.49. Continuous credit $168.43, table $169.
 1,2021,0,1,65,17990.21,18,1,8,-12000,6000,8400,16000,2,89,1,52,.01
 2,2021,0,1,65,17990.21,18,1,8,-12000,6000,8400,16000,2,88,1,89,1
-# Plus one cent. Main / head / law $168.43 / $103.71 / $168.
+# Plus one cent. Continuous credit $168.43, table $168.
 3,2021,0,1,65,17990.22,18,1,8,-12000,6000,8400,16000,2,89,1,52,.01
 4,2021,0,1,65,17990.22,18,1,8,-12000,6000,8400,16000,2,88,1,89,1
-# Plus one dollar. Main / head / law $168.41 / $103.69 / $168.
+# Plus one dollar. Continuous credit $168.41, table $168.
 5,2021,0,1,65,17991.21,18,1,8,-12000,6000,8400,16000,2,89,1,52,.01
 6,2021,0,1,65,17991.21,18,1,8,-12000,6000,8400,16000,2,88,1,89,1

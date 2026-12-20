@@ -33,12 +33,11 @@ two law years so that option 79 can shift the state year independently.
 Rows 45–48 show the transition. In 1986 and 1987, adding $20,000 to
 $40,000 of wages gives $55,800 taxable and $2,790 tax in both years.
 
-Option 86 supplies a replacement Schedule E from 1987. Option 89 copies
-primary business and professional income into `otherprop`. Remove that
-copy once if it survives options 49 and 86. For option 89 compare
-`staxbc` and `v32` because `siitax` reports QBI. The separate federal
-[option 89 issue #191](https://github.com/PolicyEngine/taxsim/issues/191)
-can still affect the federal Form 461 amount when the loss limit binds.
+Option 86 supplies a replacement Schedule E from 1987. Option 89 takes
+professional income from `rentpaid` and keeps it on Schedule C. Both
+state routines use the federal Schedule E total without subtracting
+business income. Compare `staxbc` and `v32` because `siitax` reports the
+federal QBI deduction under option 89.
 
 **Losses.** [Directive 86-28][partb] permits trade losses against other
 Part B income. [TIR 23-5][tir23] dates Massachusetts conformity to

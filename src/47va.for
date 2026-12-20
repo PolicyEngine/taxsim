@@ -662,7 +662,7 @@ c amounts, including any AGI-limited gifts and taxable benefits.
      &         (law.ge.2019.and.c(2).gt.agithd))) then
                trial=d
                trial(12)=trial(12)-.001d0
-               trial(176)=trial(176)-.001d0
+               trial(176)=trial(12)
                call vaprobe(trial,lawyr,work)
             endif
             trial=d

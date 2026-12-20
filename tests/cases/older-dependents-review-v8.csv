@@ -47,7 +47,7 @@ taxsimid,year,state,statefip,mstat,page,sage,depx,age1,age2,pwages,psemp,pbusinc
 1405,2024,9,0,1,62,0,1,70,0,23000,0,0,0,0,0,0,0,0,3999.99,2,91,49,12,88,1
 1406,2021,15,0,1,61,0,1,8,0,26633,0,0,0,0,0,0,0,0,12000,2,85,0,0,88,1
 # Identical $434.86 profit. DC law $458.81 on both. Option 89
-# duplicates $0.86 in federal AGI on 501 (#191).
+# in 501 treats $0.86 of rentpaid as professional income (#191).
 501,2024,0,11,1,62,0,0,0,0,23000.59,434,0,0,0,0,0,0,.86,8000,2,0,89,1,0,0
 502,2024,0,11,1,62,0,0,0,0,23000.59,434,0,.86,0,0,0,0,0,8000,2,0,0,0,0,0
 # Option 88 controls for the same legal amounts.

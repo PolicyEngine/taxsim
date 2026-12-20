@@ -938,6 +938,36 @@ def check_options(exe):
         rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
 
 
+def check_option89(exe):
+    # #191. Option 89 reports QBI and its slope in siitax and srate.
+    # All other fields, including the state calculation, must match
+    # direct inputs even when the SOI and FIPS codes differ.
+    header = ("taxsimid,year,state,statefip,mstat,page,pwages,pbusinc,"
+              "pprofinc,rentpaid,otherprop,idtl,opt1,opt1v\n")
+    for business, profession, prop in (
+        (0, 0, 0), (0, 20000, 0), (20000, 0, 0), (8000, 12000, 750)
+    ):
+        fields = f"1,45,50000,{business}"
+        option = f"{fields},0,{profession},{prop},2,89,1\n"
+        direct = f"{fields},{profession},0,{prop},2,0,0\n"
+        batch = (header + "1,2024,22,0," + option + "2,2024,0,25," + option
+                 + "3,2024,22,0," + direct + "4,2024,0,0," + option
+                 + "5,2024,50,0," + option)
+        soi, fips, control, federal, wi = run_csv(exe, batch).values()
+        for field in soi.keys() - {"taxsimid", "siitax", "srate"}:
+            if soi[field] != control[field] or fips[field] != control[field]:
+                raise ValueError(f"Option 89 changed {field} for:\n{batch}")
+        # Half the SE tax is $1,412.95 on $20,000. Schedule E stays
+        # separate from that profit and the 20% QBI deduction.
+        agi, qbi = (68587.05, 3717.41) if business or profession else (50000, 0)
+        for row in (soi, fips, federal, wi):
+            if (number(row["v10"]) != agi + prop or number(row["qbid"]) != qbi
+                    or row["siitax"] != row["qbid"] or number(row["srate"]) != 0):
+                raise ValueError(f"Unexpected Option 89 result for:\n{batch}{row}")
+        if number(soi["v32"]) != 50000 + business + profession + prop:
+            raise ValueError(f"Unexpected Massachusetts AGI for:\n{batch}{soi}")
+
+
 def check_spouse_income(exe):
     # #245. Separate filers report only their own income, even if the
     # spouse's wages cancel another amount. The control earns $1,000.
@@ -1323,11 +1353,11 @@ def check_credit_counts(exe):
         check_rebate(amount, **boundary, otherprop=300, scorp=-300,
                      opt2=option, opt2v=1)
 
-    # Option 89 puts rentpaid into both d(212) and otherprop. Counting
-    # that $1 once puts gross income exactly at the limit. A loss in
-    # otherprop cannot erase it when interest is $1 higher.
+    # Option 89's $1 of professional income puts gross income exactly
+    # at the limit. A property loss cannot erase that dollar when
+    # interest is $1 higher. Use the same mortgage as the controls.
     for interest, otherprop, amount in ((8499, 0, 104), (8500, -1, 600)):
-        check_rebate(amount, intrec=interest, nonprop=3000, mortgage=3461,
+        check_rebate(amount, intrec=interest, nonprop=3000, mortgage=3460,
                      rentpaid=1, otherprop=otherprop, opt1=51, opt1v=2, opt2=89, opt2v=1)
 
     # CSV has no rental income field. Probe d(73) with a signed step
@@ -1477,6 +1507,37 @@ def verbose_rates(report):
               "9. FICA Marginal Rate", "FICA (selected mtr)")
     return [line.split()[-1] for line in report.splitlines()
             if line.strip().startswith(labels)]
+
+
+def check_dividend_marker(exe):
+    # #456. The first two returns differ only in whether option 49
+    # suppresses the dividend offset. The third has AGI 87500.099934745
+    # and a rebate of 574.995003263 before rounding.
+    header = ("taxsimid,year,state,mstat,page,pwages,psemp,otheritem,dividends,"
+              "mtr,opt1,opt1v,opt2,opt2v,idtl\n")
+    batch = (header
+             + "1,2020,0,1,40,100000,0,60000,0,56,52,.001,0,0,2\n"
+             + "2,2020,0,1,40,100000,0,60000,0,56,52,.001,49,12,2\n"
+             + "3,2020,0,1,40,87034.29,501.22,0,0,0,49,12,0,0,2\n")
+    base, omitted, rebate = run_csv(exe, batch).values()
+    if (number(base["frate"]), number(omitted["frate"]), number(rebate["cares"])) != (
+            -12, -12, 575):
+        raise ValueError(f"Unexpected dividend rates or rebate for:\n{batch}")
+
+    # At the zero-rate ceiling a real mill of dividends doubles the
+    # benefit of a mortgage step. Immediately below it the first mill
+    # of dividends is tax-free. At $50,000 ordinary income it pays 15%.
+    for year, ceiling in ((2020, 40000), (2024, 47025)):
+        wages = ceiling + 60000
+        batch = (header
+                 + f"1,{year},0,1,40,{wages},0,60000,0,56,52,.01,0,0,2\n"
+                 + f"2,{year},0,1,40,{wages},0,60000,.001,56,52,.001,0,0,2\n"
+                 + f"3,{year},0,1,40,{wages-1}.999,0,60000,0,12,52,.001,0,0,2\n"
+                 + f"4,{year},0,1,40,110000,0,60000,3000,12,52,.001,0,0,2\n"
+                 + f"5,{year},0,1,40,110000,0,60000,3000,12,52,.001,49,12,2\n")
+        rates = [number(row["frate"]) for row in run_csv(exe, batch).values()]
+        if rates != [-12, -24, 0, 15, 0]:
+            raise ValueError(f"Unexpected dividend rates {rates} for:\n{batch}")
 
 
 def check_dividend_rates(exe):
@@ -3116,10 +3177,10 @@ def update_snapshots(pending):
         raise OSError("Snapshots updated but could not clean up staging directory")
 
 
-INPUT_CHECKS = (check_federal_year, check_options, check_spouse_income,
+INPUT_CHECKS = (check_federal_year, check_options, check_option89, check_spouse_income,
                 check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
-                check_verbose, check_combined_wages)
+                check_verbose, check_combined_wages, check_dividend_marker)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,

@@ -1,12 +1,12 @@
 taxsimid,year,state,mstat,page,pwages,rentpaid,otherprop,intrec,opt1,opt1v,idtl,opt2,opt2v,mortgage,ltcg,proptax
 # Main / 0b364e8 / law. Form 4726 on effective income and ORS 316.037. Dollar targets below.
-# 89 folds rent into property, 50.005%. fiitax 292037.01 / 292032.02 / 292032.02.
+# Option 89 gives $4000 of profit offset by the $4000 property loss. AGI $492000.
 1,1979,0,1,40,250025,4000,-4000,241975,89,1,2,0,0,0,0,0
-# 49 masks the rent slot. fiitax 292037.01 / 292032.02 / 292032.02.
+# Option 49 removes the profit and leaves the property loss. AGI $496000.
 2,1979,0,1,40,250025,4000,-4000,249975,89,1,2,49,212,0,0,0
-# 89 also folds state code 38 into property. staxbc .00 / 115.00 / 0.
+# Option 89 gives $4000 of profit and a $4038 property loss. AGI $6886.10.
 3,1979,38,1,40,6924.10,4000,-4038,0,89,1,2,91,1,19000.06,0,0
-# One cent above. staxbc .00 / 115.00 / 115.
+# One cent more mortgage interest. The same $251.05 Oregon tax applies.
 4,1979,38,1,40,6924.10,4000,-4038,0,89,1,2,91,1,19000.07,0,0
 # Capped 1977 deductions, real $0.004 excess. staxbc 465.00 / 115.00 / 115.
 5,1977,38,1,40,11000.01,0,0,0,91,1,2,0,0,1000000000000,8000,0

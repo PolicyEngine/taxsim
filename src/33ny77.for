@@ -935,7 +935,15 @@ c separate NY forms (status 4), with no family adjustment.
 c Only a joint return pays the line 52 tax on the adjustment.
       famded = 0.                                                               
       if(mst.eq.2.and.in(law,1985,1986)) then
-        if(law.eq.1985) then                                                    
+c IT-201 line 49, Tables A and B. At each $1,000 boundary
+c the joint return still gets the higher adjustment.
+        if(int(extnd(88)).eq.1) then
+          famcap=3000d0
+          if(law.eq.1986) famcap=4000d0
+          excess=max(0d0,anint(100d0*agi)/100d0-31000d0)
+          steps=ceiling(min(8d0,excess/1000d0))
+          famded=max(0d0,min(.5d0*taxy,famcap)-500d0*steps)
+        else if(law.eq.1985) then
           lowfam(2,7)=1.e20                                                     
           lowfam(2,8)=1.e20                                                     
           if(taxy.le.6000) then                                                 
@@ -1259,16 +1267,24 @@ c IT-201 line 52 tax on the joint family adjustment
 c Maximum Tax on personal service income  ONLY for 1978-1986                    
       save = 0.                                                                 
       if(law.ge.1978.and.law.le.1986) then                                      
-c     psinc - personal service income                                           
-        psinc = max(d(94),d(11)+d(17)+d(20)+d(72)+               
-     &  .3*(d(75)+d(79)-d(80)),0.0d0)                                  
-        psinc = max(0.0d0,psinc-d(26)-c(12)-c(14))                 
+c 1985-86 IT-250 lines 1-3. Restore the option 49 omission and
+c include pensions only after the New York exclusion.
+        dbasis=d
+        if(law.ge.1985) then
+           if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
+           dbasis(20)=pension-pensub
+           dbasis(72)=0d0
+        endif
+        psinc=max(dbasis(94),dbasis(11)+dbasis(17)+dbasis(20)
+     &     +dbasis(72)+.3d0*(dbasis(75)+dbasis(79)-dbasis(80)),0d0)
+        psinc=max(0d0,psinc-dbasis(26)-c(12)-c(14))
 c                                                                               
         percen = 0.                                                             
         if(agi.gt.0) percen = min(1.d0,psinc/agi)                               
-c     pstinc - Personal Service Taxable income                                  
-        pstinc=percen*taxy   
-        prefny=max(d(81),c(36))
+c IT-250 lines 6 and 8 use IT-201 line 50 after the 1985-86
+c family adjustment. The separate tax on line 52 is unchanged.
+        pstinc=percen*(taxy-famded)
+        prefny=max(dbasis(81),c(36))
 c Tax Law 622(b)(5), TSB-M-80(11)I. Restore disallowed income
 c tax to AGI before applying the 60% limit, keeping both bases
 c nonnegative. In 1982 Form 6251 still supplies the adjusted
@@ -1358,6 +1374,7 @@ c when the earned income credit itself has phased out.
 c Section 606(b) uses exclusive upper bounds. Treat a numerical
 c tie as the exact threshold for the lookup, including $25,000.
             hhagi=fedagi
+            if(law.eq.1985) hhagi=agi
             if(law.le.1981) then
                hhtol=64d0*epsilon(1d0)*c(166)
                do i=1,4
@@ -1367,6 +1384,9 @@ c tie as the exact threshold for the lookup, including $25,000.
             endif
             hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
+c 1985 IT-201 line 54. The $5 increase applies only to the
+c four positive bands. The $25,000 cutoff is exclusive.
+            if(law.eq.1985.and.hhagi.ge.25000d0) hcred=0d0
 c Defer 1986 until IT-220 below. Federal AGI replaced New York
 c household gross income in 1987 (TSB-M-87(9)I).
          else if(law.ge.1987.and.mst.eq.6.and.x(4).eq.6) then

@@ -771,7 +771,11 @@ c PIT-RC, Section III uses tax billed on the principal residence.
 c Since 2007 -- Working families tax credit                                     
 
       in1825=in(int(d(205)),18,24).or.in(int(d(206)),18,24) 
-      if(in(law,2007,2020)) then 
+c NMSA 7-2-18.15 retains the federal filing status test even
+c for the 2021 age waiver. No evidence of separation is supplied.
+      if(d(3).eq.2d0) then
+         earncr=0d0
+      elseif(in(law,2007,2020)) then
          earncr = eicr(law)*c(59)
       elseif(law.ge.2021.and.in1825) then
          earncr=eicr(law)*c(188)
@@ -1243,7 +1247,10 @@ c PIT-RC, Section III uses tax billed on the principal residence.
 c Since 2007 -- Working families tax credit                                     
       earncr = 0.
       in1825=in(int(d(205)),18,24).or.in(int(d(206)),18,24) 
-      if(in1825) then
+c As in nmtax77, d(3) includes legacy separate returns.
+      if(d(3).eq.2d0) then
+         earncr=0d0
+      elseif(in1825) then
          earncr=eicr(law)*c(188)
       else
          earncr=eicr(law)*c(59)

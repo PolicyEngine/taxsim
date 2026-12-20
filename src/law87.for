@@ -49,7 +49,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(8),busraw,eldallow,comadd3,propsd,autosd,
+     &schedmed,comadd(8),busraw,eldallow,amtphase,propsd,autosd,
      &baseage,careold,capold,eicold,rawcare,raweic,rawrate,
      &comadd2(5)
 c 09.07.2016 please do not change the name c150 in law87                        
@@ -1214,7 +1214,8 @@ c Separate return: additional income 1990 +
 c QBI deduction starts in 2018                                                  
       if(lawyr.ge.2018) alminy=max(0.0d0,alminy-ptded)                         
       pref = max(0.0d0,addprf-zbr)                                              
-c Exclusion Phase-out                                                           
+c Preserve the Form 6251 phase-out start in c(241) for states.
+      amtphase=phase
       phaout = .25*max(0.0d0,alminy-phase)                                      
       exclnt = max(0.0d0,excl-phaout)                                           
       if(lawyr.ge.1990) then                                                    

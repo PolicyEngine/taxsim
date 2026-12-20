@@ -775,16 +775,25 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       strbt=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       agi=c(2)
+      ifedyr=int(d(101))
       taxinc1=c(29)
       qbid=0d0
       stadd=0d0
       dedadd=0d0
 c The coordinated additions require the combined Schedule A
 c tax deduction and Form 6251 adjustments available from 2018.
-      coadd=law.eq.2022.and.int(d(101)).ge.2018
-      if(coadd) then
+      coadd=law.ge.2022.and.ifedyr.ge.2018
 c DR 0104 line 1 includes negative federal taxable income.
-         taxinc1=c(222)-c(181)-c(194)-c(221)
+      if(coadd) taxinc1=c(222)-c(181)-c(194)-c(221)
+c Convert option 68 to state law dollars even if the federal
+c trial omits the dividend increment.
+      flate=1d0
+      iyear=ifedyr+int(extnd(79))
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+      endif
+      if(coadd.and.law.eq.2022) then
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Remove the dividend increment unless option 49 or PUF
 c omitted it; round to cents under option 88 only.
@@ -806,7 +815,7 @@ c Schedule A contains only taxes included in the federal trial.
             if(sep.eq.2) fsded=0d0
             salt=c(215)
             salt=salt-fd(51)-fd(54)
-            if(fd(50).gt.saletx(fd,int(d(101))))
+            if(fd(50).gt.saletx(fd,ifedyr))
      &         stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
 c Separate and head of household returns use the single limit.
@@ -819,17 +828,8 @@ c Reduce the excess by the individual income tax on line 2.
          endif
       else
          mill=0d0
-         ifedyr=int(d(101))
-         if(ifedyr.ge.2018)
-     &      taxinc1=c(222)-c(181)-c(194)-c(221)
-         flate=1d0
          if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
      &      ifedyr.ne.2001.and.ifedyr.ne.2002) then
-            iyear=ifedyr+int(extnd(79))
-            if(iyear.gt.law) then
-               if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-               flate=xndxa(iyear)/xndxa(law)
-            endif
             mill=min(.001d0/flate,max(0d0,c(4)))
          endif
          slope=1d0
@@ -841,7 +841,7 @@ c Reduce the excess by the individual income tax on line 2.
          if(mst.eq.2) qbcut=1000000d0
          if(fedagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
-            if(ifedyr.ge.2018) then
+            if(coadd) then
                fd=d
                i49=int(extnd(49))
                if(i49.ge.1.and.i49.le.255) fd(i49)=0d0
@@ -937,25 +937,22 @@ c 2001+ Qualifying Charitable Contributions
       rt = rate(law)
       if(coadd) then
 c DR 0104AMT line 1 uses signed Form 6251 income less exemption.
-c Form 6251 lines 1-4 retain losses before the AMT adjustments.
          amti=c(69)
          amtex=c(40)
-         if(dedadd.gt.0d0) then
+c Line 2 adds back QBI. Form 6251 already disallows the entire
+c standard deduction or, for itemizers, all Schedule A taxes.
+         amtadd=qbid
+         if(c(26).gt.0d0.and.dedadd.gt.0d0) then
+            amtadd=amtadd+max(0d0,dedadd-(c(215)-stadd))
+c Restore losses floored before option 68 or after QBI in c(69).
+c For Form 6251 line 5, statax scales the federal year's
+c exemption c(49) and phase-out threshold c(241) together.
             base=agi-c(30)+fd(116)+c(71)
             if(base.lt.0d0.or.amti.eq.0d0) then
-               amti=base+extnd(68)-c(181)
-c 2022 Form 6251 line 5 phases out the exemption on line 4.
-               if(int(d(101)).eq.2022) then
-                  phase=539900d0
-                  if(mst.eq.2) phase=1079800d0
-                  amtex=max(0d0,c(49)-.25d0*max(0d0,amti-phase))
-               endif
+               amti=base+extnd(68)/flate-c(181)
+               amtex=max(0d0,c(49)-.25d0*max(0d0,amti-c(241)))
             endif
          endif
-c DR 0104AMT line 2 includes DR 0104 lines 3 and 4. Form 6251
-c line 2a already disallows SALT, including any part of line 4
-c attributable to taxes other than the line 2 income tax.
-         amtadd=qbid+max(0d0,dedadd-(c(215)-stadd))
 c Line 4 includes the pension and social security subtractions.
          altax=.0347d0*max(0d0,amti-amtex+amtadd-subtr)
          amt=max(0d0,altax-statax)

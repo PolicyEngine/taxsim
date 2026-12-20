@@ -6,8 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,dividends,intrec,otheritem,mtr,o
 # After #457, bl62 uses a double-precision 90% rate (#370).
 # 5 earns $0.0004 credit on the next cent, also leaving $294,605.04.
 # 6-7 owe $20 less a $4 dividend credit. An $18 foreign credit should leave
-# zero tax (-88.89%). In 1962 TAXSIM ignores it, so the rate stays at 0%.
-# The 1963 control applies it first and gives -88.89%.
+# zero tax (-88.89%) in both 1962 and 1963.
 # 8-9 have $100,000 of taxable income, $50,000.035 of alternative tax
 # and a $4,000 credit: $46,000.04. TAXSIM's $0.001 dividend must not
 # raise the taxable-income limit on 9's credit to $4,000.00004.

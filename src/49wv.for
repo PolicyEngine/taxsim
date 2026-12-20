@@ -357,8 +357,6 @@ c In 1981 negative interest can offset dividends inside c(4).
 c WV 11-21-16(a). The selected federal year determines entitlement.
 c WV sets its value, including the substitute in 1988 HB 4472.
       exemp=c(68)*xmp(law)
-      if(law.ge.1983.and.fedyr.lt.1987.and.d(105).gt.0d0)
-     &   exemp=exemp+xmp(law)
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)                     
       if(law.ge.1987.and.fedyr.ge.1987.and.d(105).gt.0d0)
      &   exemp=500d0
@@ -947,13 +945,8 @@ c The standard deduction as well as all itemized deductions gone
 c Exemptions                                                                    
       exemp = c(68)*2000                                               
       if(mst.eq.5) exemp = exemp + 2000                    
-      if(d(105).gt.0d0) then
-        if(int(d(101)).lt.1987) then
-          exemp=exemp+2000d0
-        else
-          exemp=500d0
-        endif
-      endif
+c Only federal years from 1987 need the substitute exemption.
+      if(d(105).gt.0d0.and.d(101).ge.1987d0) exemp=500d0
 
 c Taxable Income         
       taxinc = max(0.0d0,agi-exemp) 

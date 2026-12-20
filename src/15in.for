@@ -124,16 +124,17 @@ c Deductions
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    
       exemp=0.                                                                  
-c Both d(7) and c(68) omit a dependent filer. Before 1987 the
-c federal exemption included self. Indiana still allows it.
+c Indiana counts the dependent filer. Federal exemptions in
+c c(68) already include that filer through 1986.
 c https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=7
 c https://forms.in.gov/download.aspx?id=2407 (IT-40P, line 9)
 c https://www.in.gov/dor/files/ib117.pdf#page=2
       filers=d(7)+d(105)
+      countin=c(68)+xif(d(101).ge.1987d0,d(105))
       if(law.le.1979) then                                                      
         exemp=(filers+d(9))*1000d0+(d(8)+d(10))*500d0
       else if(law.ge.1980.and.law.le.1984) then                                 
-        exemp=(d(105)+c(68)+d(9))*500d0
+        exemp=(countin+d(9))*500d0
         if(mst.eq.2) then                                                       
           xtra1=twn((agi/3)-500.d0,0.0d0,500.0d0)                               
           xtra2=twn(((agi*2)/3)-500.d0,0.0d0,500.0d0)                           
@@ -143,9 +144,9 @@ c https://www.in.gov/dor/files/ib117.pdf#page=2
         endif                                                                   
         exemp=exemp+xtra                                                        
       else if(law.eq.1985.or.law.eq.1986) then                                  
-        exemp=(d(105)+c(68))*1000d0
+        exemp=countin*1000d0
       else if(law.ge.1987) then                                                 
-        exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+        exemp=(countin+d(9)+d(10))*1000d0
 c Beginning in 1997 , an additional exemption of $500 is allowed for            
 c For 1999,an additional exemption of $500 for elder with fedagi < $40k         
         if(law.ge.1999) exemp = exemp+                                          
@@ -326,7 +327,8 @@ c Deductions
       deduc = dedr+dedown
                   
 c Exemptions                                                                    
-      exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+      countin=c(68)+xif(d(101).ge.1987d0,d(105))
+      exemp=(countin+d(9)+d(10))*1000d0
       exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
 
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999

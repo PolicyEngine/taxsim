@@ -64,7 +64,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,dividends,opt1
 2410,1979,24,8,17,0,8000,0,0,0,0,0,0,2
 # #419 Missouri. Federal self-exemption eligibility determines v33.
 # A dependent gets $1,200 through 1986, then zero. For 2605 subtract
-# $1,200, $2,300 standard and $422 federal tax to leave $1,078.
+# $1,200, $2,300 standard and $250 federal tax to leave $1,250.
 # https://revisor.mo.gov/main/OneSection.aspx?section=143.151
 # https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=7
 # https://www.irs.gov/pub/irs-soi/87inar.pdf#page=9

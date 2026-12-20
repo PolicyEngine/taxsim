@@ -269,7 +269,8 @@ c Casualty or Theft Losses
       if(lawyr.ge.1983) casu = max(0.0d0,casu-.1*agix)                          
 c Section 163(d) as amended by the Tax Reform Act of 1976.
       portfolio=pre87income(d,divall,ints,lawyr)
-      dedint=d(56)+min(d(57),10000d0/sepret+portfolio)
+      allowedinv=min(d(57),10000d0/sepret+portfolio)
+      dedint=d(56)+allowedinv
       deduc = edical+polcon+d(50)+d(51)+d(52)+
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
@@ -351,7 +352,9 @@ c Retain full gifts for the D.C., Kentucky and Virginia trials.
          deduc=0d0
       endif
       dedphs=0d0
-      exemps = d(7)+d(8)+d(9)+d(10)                                 
+c Section 151(b) through 1986. Leave the unused ZBA untouched.
+      exemps=d(7)+d(8)+d(9)+d(10)
+      if(d(105).gt.0d0.and.d(7).eq.0d0) exemps=exemps+1d0
       amex = 750.*exemps                                                        
 c Form 1040 line 36, 1985 and 1986.
       if (lawyr.ge.1979) amex = 1000.d0*exemps
@@ -1277,6 +1280,15 @@ c in tcalc moves it to slot 253. Keep the PUF amount separate.
          if(isexe.and.d(56).eq.0d0) prfded = d(253)
          if(ispuf) prfded = d(116)
          if(int(extnd(49)).eq.56) prfded = 0d0
+c Form 6251 line 2(e), former section 55(e)(3),(5). Limit
+c Schedule A nonhousing interest to qualified investment
+c income. Include excluded dividends and net portfolio gains.
+c Above-the-line expenses are already netted in income.
+         if(allowedinv.gt.0d0) then
+            qualified=max(0d0,ints+max(0d0,div)+portprop(d,lawyr)
+     &                +max(0d0,fullcg+d(18)))
+            prfded=prfded+min(allowedinv,qualified)
+         endif
          if(cded.gt.0) then
            prfded = prfded+max(0d0,edical-.05*agix)+char+d(61)
          else if(lawyr.eq.1986) then

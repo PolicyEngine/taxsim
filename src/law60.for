@@ -13,6 +13,7 @@ c
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
       logical hasbiz
+      double precision medpct,medlim
       integer sepret, lawyr                                                     
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -40,14 +41,15 @@ c
      &comadd2(10),sttax,c216,salt,c218to239(22),eldallow,tail(15)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
-      data ebs/6*38000.,2*40200.,41500./                                        
-      data ebm/6*52000.,2*55200.,60000./                                        
-      data ebh/6*38000.,2*40200.,44700./                                        
-      data ebsep/8*26000.,28300./                                               
-      data eas/8*13290.,13392./                                                 
-      data eam/8*18060.,19678./                                                 
-      data eah/8*12240.,13961./                                                 
-      data easep/8*9030.,9839./                                                 
+c Reg. 1.1348-2, tables B (1971, 60%) and A (1972 on, 50%).
+      data ebs/50000.,5*38000.,2*40200.,41500./
+      data ebm/100000.,5*52000.,2*55200.,60000./
+      data ebh/70000.,5*38000.,2*40200.,44700./
+      data ebsep/8*26000.,28300./
+      data eas/20190.,7*13290.,13392./
+      data eam/45180.,7*18060.,19678./
+      data eah/30260.,7*12240.,13961./
+      data easep/8*9030.,9839./
 c  Marital status and sepret                                                    
       mstat = int(d(2))                                                             
       sepret=1                                                                  
@@ -164,17 +166,38 @@ c   AGI
       agi = ti-adjust                                                           
       agix = max(0.0d0,agi)                                                     
 c   Schedule A                                                                  
-c medical deductions                                                            
-      drugs = max(0.0d0,d(48)-.01*agix)                                      
-      hins = min(150.0d0,.5*d(47))                                           
-      edical = max(0.0d0,drugs+d(49)-.03*agix)                               
-      if (lawyr.ge.1977)                                                        
-     &edical = max(0.0d0,drugs+d(49)-.03*agix+d(47)-hins)                 
-      edical=edical+hins                                                        
+c Former section 151(b). A dependent still claims one personal
+c exemption. Keep the original filer count for state calculations.
+      basic=d(7)+d(8)
+      if(d(105).gt.0d0.and.d(7).eq.0d0) basic=basic+1d0
+c Reg. 1.213-1(a)-(c). Attribute pooled expenses to the
+c taxpayer and spouse. Only the drug floor survives for
+c seniors in 1960-63. Premium relief starts in 1967.
+      medpct=.03d0
+      drugpct=.01d0
+      if(lawyr.lt.1967.and.d(9).gt.0d0) then
+         medpct=0d0
+         if(lawyr.ge.1964) drugpct=0d0
+      endif
+      drugs=max(0d0,d(48)-drugpct*agix)
+      hins=0d0
+      if(lawyr.ge.1967) hins=min(150d0,.5d0*d(47))
+      edical=hins+max(0d0,drugs+d(49)+d(47)-hins-medpct*agix)
+c Change in deductible expenses as AGI rises, before the cap.
+      if(drugs.gt.0d0) medpct=medpct+drugpct
+      if(edical.le.hins) medpct=0d0
+      if(lawyr.le.1966) then
+         medlim=merge(2500d0,5000d0,lawyr.lt.1962)
+         medlim=medlim*min(basic,merge(2d0,4d0,
+     &                         nfile.eq.1.or.sepret.eq.2))
+         if(edical.gt.medlim) medpct=0d0
+         edical=min(edical,medlim)
+      endif
       call pre87gifts(d,lawyr,agix,cash,asset,giftpct)
       char = cash + asset                                                       
-c  casualty or theft loss                                                       
-      cas = d(61)                                                            
+c Reg. 1.165-7(b)(4). Treat the loss as a single casualty.
+      cas=d(61)
+      if(lawyr.ge.1964) cas=max(0d0,cas-100d0)
 c  political contributions                                                      
       if (lawyr.lt.1972) then
           polcon = 0d0
@@ -191,7 +214,30 @@ c  political contributions
      &cas+d(63)+d(66)                                                     
 c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+d(62)                
       if(lawyr.le.1976) deduc = deduc+d(62)                                  
-      if(lawyr.le.1975) deduc = deduc+d(64)                                  
+c Section 214 and Form 2441. Assume qualifying work-related
+c expenses, with no disability or living-apart exception.
+      ncccr=nfedcare(d)
+      if(lawyr.lt.1964) ncccr=numlt(12,d)
+      if(sepret.eq.2) ncccr=0
+      carepct=0d0
+      if(lawyr.le.1975.and.ncccr.gt.0.and.d(64).gt.0d0) then
+         if(lawyr.le.1971) then
+            carecap=600d0
+            if(lawyr.ge.1964.and.ncccr.gt.1) carecap=900d0
+            carelim=merge(4500d0,6000d0,lawyr.lt.1964)
+            if(mstat.eq.2) carepct=1d0
+         else
+c No monthly or location breakdown. Spread costs evenly,
+c assuming any outside-the-home limits were applied by the
+c caller. The $35,000 threshold excludes calendar 1975.
+            carecap=12*400d0
+            carelim=18000d0
+            carepct=.5d0
+         endif
+         careamt=min(carecap,d(64))-carepct*max(0d0,agi-carelim)
+         deduc=deduc+max(0d0,careamt)
+         if(agi.lt.carelim.or.careamt.le.0d0) carepct=0d0
+      endif
 c zbr for [1977,1979]                                                           
       if(lawyr.eq.1978.or.lawyr.eq.1977) then                                   
         zbr = 2200.d0                                                           
@@ -202,9 +248,7 @@ c zbr for [1977,1979]
         if(nfile.eq.2) zbr = 3400.d0/sepret                                     
       endif                                                                     
 c Exemptions for 1960-1976                                                      
-      exemps=d(7)+d(8)+d(9)+d(10)                                   
-c      if(mstat.eq.6.and.(lawyr.ge.1969.and.lawyr.le.1971))                      
-c     & exemps = exemps + 1                                                      
+      exemps=basic+d(9)+d(10)
       if((lawyr.le.1978).and.(lawyr.ge.1972)) then                              
         amex=750.*exemps                                                        
       else if(lawyr.eq.1971) then                                               
@@ -216,20 +260,32 @@ c     & exemps = exemps + 1
       else                                                                      
         amex=1000.*exemps                                                       
       endif                                                                     
-      if (lawyr.eq.1976) then                                                   
-        if(nfile.eq.2) then                                                     
-          zbr=max(min(2800.0d0/sepret,.16d0*agix),2100.0d0/sepret)              
-        else                                                                    
-          zbr=max(min(2400.0d0,.16d0*agix),1700.0d0)
-        endif                                                                   
-      elseif (lawyr.eq.1975) then                                               
-        if(nfile.eq.2)then                                                      
-          zbr=max(min(2600.0d0/sepret,.16*agix),1900.0d0/sepret)                
-        else                                                                    
-          zbr=max(min(2300.0d0,.16*agix),1600.0d0)                              
-        endif                                                                   
-      elseif((lawyr.le.1974).and.(lawyr.ge.1972)) then                          
-        zbr=max(min(2000.0d0/sepret,.15*agix),1300.0d0/sepret)                  
+c Section 141(e), PL 92-178 sec. 301. From 1972 a dependent
+c bases the percentage on earned income and cannot take a
+c low-income allowance above earnings.
+      stdslope=0d0
+      if(lawyr.ge.1972.and.lawyr.le.1976) then
+         stdmin=1300d0/sepret
+         stdmax=2000d0/sepret
+         stdpct=.15d0
+         if(lawyr.eq.1975) then
+            stdmin=merge(1900d0/sepret,1600d0,nfile.eq.2)
+            stdmax=merge(2600d0/sepret,2300d0,nfile.eq.2)
+            stdpct=.16d0
+         else if(lawyr.eq.1976) then
+            stdmin=merge(2100d0/sepret,1700d0,nfile.eq.2)
+            stdmax=merge(2800d0/sepret,2400d0,nfile.eq.2)
+            stdpct=.16d0
+         endif
+         stdbase=agix
+         if(d(105).gt.0d0) then
+            stdbase=min(agix,max(0d0,earned))
+            if(earned.lt.stdmin.and.earned.ge.0d0) stdslope=1d0
+            stdmin=min(stdmin,max(0d0,earned))
+         endif
+         zbr=max(stdmin,min(stdmax,stdpct*stdbase))
+         if(stdmin.gt.0d0.and.stdpct*stdbase.ge.stdmin.and.
+     &      stdpct*stdbase.lt.stdmax) stdslope=stdpct
       elseif (lawyr.eq.1971) then                                               
         zbr=max(min(1500.0d0/sepret,.13*agix),1050.0d0/sepret)                  
       elseif (lawyr.le.1970.and.lawyr.ge.1964) then                             
@@ -251,7 +307,8 @@ c  d(4) fixes the itemizer status of the individual for marginal
 c  tax rate calculations if the value is -1 or -2                               
       cded = 0.                                                                 
       excess = 0.                                                               
-c      if(d(4).eq.-1.) zbr = 0.                                              
+c Use actual Schedule A expenses on the itemized trial, even
+c when a separate filer has less than the standard deduction.
 c Alimony through 1976 belongs on Schedule A only.
       if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
@@ -276,7 +333,7 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
         taxinc = max(0.0d0, agi - excess - zbr - amex)                          
       else                                                                      
         yad = agi - deduc                                                       
-        if (deduc.gt.zbr) then                                                  
+        if (d(4).eq.-1d0.or.deduc.gt.zbr) then
           cded = 1.                                                             
           taxinc = max(0.0d0,agi-deduc-amex)                                    
         else                                                                    
@@ -294,7 +351,8 @@ c
          nfile1 = nfile                                                         
       endif                                                                     
 c Don't itemize unless this is a benefit                                        
-      if(cded.gt.0.and.taxinc.le.0.and.agi-amex-zbr.le.0) then                  
+      if(d(4).ne.-1d0.and.cded.gt.0.and.taxinc.le.0.and.
+     &   agi-amex-zbr.le.0) then
          cded = 0.                                                              
          deduc= 0.                                                              
          excess =0.                                                             
@@ -317,15 +375,23 @@ c  Tax table calls
      &    call rtax77(regtax,regrat,nfile1,sepret,taxy)                         
       if(lawyr.eq.1979)                                                         
      &    call rtax79(regtax,regrat,nfile1,sepret,taxy)                         
+c Reg. 1.1-2(a). Only the 1960-63 schedules can reach 87%.
+      if(lawyr.le.1970.and.regtax.ge..87d0*taxinc) then
+         regtax=.87d0*taxinc
+         regrat=.87d0
+      endif
       if(taxinc.eq.0) regrat=0.                                                 
       rgrate   =  regrat*100                                                    
 c   Alternative computation of tax (for capital gains)                          
       acgtax = -1.                                                              
-      garb=0.                                                                   
-      garb1=0.                                                                  
-      garb2=0.                                                                  
-      if (fullcg.gt.0..and.lawyr.le.1978) then                                  
-        cg1 = max(taxinc - capded,0.0d0)                                        
+      garb1=0d0
+      cgrate=0d0
+      cg1=0d0
+c Include capital gain distributions reported outside Schedule D.
+c The section 163(d) adjustment is already reflected in capded.
+      cgded=capded+caprat*max(0d0,d(18))
+      if(cgded.gt.0d0.and.lawyr.le.1978) then
+        cg1=max(taxinc-cgded,0d0)
         if (lawyr.eq.1977.or.lawyr.eq.1978) then                                
             cg1 = max(taxy - capded,0.0d0)                                      
             call rtax77(cgtx1,garb1,nfile1,sepret,cg1)                          
@@ -336,81 +402,59 @@ c   Alternative computation of tax (for capital gains)
         else if(lawyr.eq.1964) then                                             
             call tax64   (cgtx1,garb1,nfile1,cg1)                               
         else                                                                    
-            call tax62   (cgtx1,garb1,nfile1,cg1)                               
+            call tax62(cgtx1,garb1,nfile1,cg1)
+c The ceiling also applies to the partial tax on ordinary income.
+            if(cg1.gt.0d0.and.cgtx1.ge..87d0*cg1) then
+               cgtx1=.87d0*cg1
+               garb1=.87d0
+            endif
         endif                                                                   
-        cgtx2 = .5*capded                                                       
-        cgtx3 = 0.                                                              
-        if(min(d(70),fullcg)-ordinary.gt.50000d0/sepret) then
-         if(lawyr.eq.1970) then                                                 
-c year 1970                                                                     
-          call tax70(xl32,garb,nfile1,max(taxinc,capded))                       
-          call tax70(xl33,garb,nfile1,                                          
-     &         max(taxinc - capded + 25000.d0/sepret,0.0d0))                    
-          cgtx2 = min(max(0.0d0,xl32 - xl33),                                   
-     &               .295*max(0.0d0,                                            
-     &           min(d(70),d(68)+d(70))-50000.d0/sepret))              
-          call tax70(cgtx1,garb1,nfile1,cg1)                                    
-          cgtx3 =  .25*50000.d0/sepret                                          
-         else if (lawyr.eq.1971) then                                           
-c year 1971                                                                     
-          call tax74(xl32,garb,nfile1,sepret,max(taxinc,capded))                
-          call tax74(xl33,garb,nfile1,sepret,                                   
-     &         max(taxinc - capded + 25000.d0/sepret,0.0d0))                    
-          cgtx2 = min(max(0.0d0,xl32 - xl33),                                   
-     &               .325*max(0.0d0,                                            
-     &       min(d(70),d(68)+d(70))-50000.d0/sepret))                  
-          call tax74(cgtx1,garb1,nfile1,sepret,cg1)                             
-          cgtx3 =  .25*50000.d0/sepret                                          
-         else if (lawyr.ge.1972.and.lawyr.le.1975) then                         
-c year 1972-1975                                                                
-          call tax74(xl32,garb,nfile1,sepret,max(taxinc,capded))                
-          call tax74(xl33,garb,nfile1,sepret,                                   
-     &         max(taxinc - capded + 25000.d0/sepret,0.0d0))                    
-          cgtx2 = max(0.0d0,xl32 - xl33)                                        
-          call tax74(cgtx1,garb1,nfile1,sepret,cg1)                             
-          cgtx3 =  .25*50000.d0/sepret                                          
-         endif                                                                  
-        endif                                                                   
-        if(lawyr.ge.1976.and.lawyr.le.1978) then                                
-c years 1976-1978                                                               
-         if(lawyr.ge.1977) then                                                 
-c years 1977-1978                                                               
-           if (capded * 2..le.50000.d0/sepret) go to 424                        
-           call rtax77(cgtx31,garb,nfile1,sepret,taxinc)                        
-           call rtax77(cgtx32,garb2,nfile1,sepret,cg1+25000.d0/sepret)          
-c  Computation of cgtx3 in Alternative Tax  1975 (Sch.D)                        
-         else                                                                   
-c years 1976                                                                    
-c Refund half tax on sale of principal residence                                
-           subd = d(71)                                                      
-           cg3  = max(taxinc,capded)                                            
-           if (subd.le.50000.d0/sepret) go to 424                               
-           subd = 50000.d0/sepret                                               
-           call tax74   (cgtx31,garb,nfile1,sepret,cg3)                         
-           call tax74   (cgtx32,garb2,nfile1,sepret,cg1+subd*0.5)               
-         endif                                                                  
-         cgtx2 = max(12500.0d0/sepret,cgtx2)                                    
-         cgtx3  = max(0.0d0,cgtx31 - cgtx32)                                    
-        endif                                                                   
- 424    acgtax = cgtx1 + cgtx2 + cgtx3                                          
-      endif                                                                     
-c  Preference Income                                                            
-      pref = 0.                                                                 
-      if (lawyr.le.1978) then                                                   
-        if(lawyr.eq.1976) then
-c Form 4625 line 1(a) excludes medical and casualty deductions.
-          adjded = deduc-edical-cas
-          exded = max(0.d0,min(agix,adjded)-.6d0*agix)
-        else
-          exded = deduc-edical-d(62)-.6*agi
-          if (exded.gt.agi*.4) exded = agi*.4
-          if (exded.lt.0..or.cded.lt.1.) exded = 0.
+c Reg. 1.1201-1(b),(e),(f). From 1970 the 25% rate applies
+c to the first $50,000 ($25,000 MFS). No grandfathered sales.
+c Tax the remaining half-gain at the top of the schedule,
+c subject to transitional maximum rates in 1970 and 1971.
+        cgtx2=.5d0*cgded
+        cgtx3=0d0
+        firstcg=25000d0/sepret
+        if(lawyr.ge.1970.and.cgded.gt.firstcg) then
+           cgtx2=.5d0*firstcg
+           cgbase=max(0d0,taxinc-cgded+firstcg)
+           if(lawyr.eq.1970) then
+              call tax70(basetax,basert,nfile1,cgbase)
+           else
+              call tax74(basetax,basert,nfile1,sepret,cgbase)
+           endif
+           cgtx3=max(0d0,regtax-basetax)
+           cgrate=regrat-basert
+           if(lawyr.le.1971) then
+              cgmax=merge(.295d0,.325d0,lawyr.eq.1970)
+     &              *2d0*(cgded-firstcg)
+              if(cgtx3.ge.cgmax) cgrate=0d0
+              cgtx3=min(cgtx3,cgmax)
+           endif
         endif
-        pref = capded + d(18)+d(81)+d(82)-d(83)+                    
-     &         d(84)-d(87)+exded+d(95)                                 
-      endif                                                                     
-      pref = max(0.0d0,pref)                                                    
-      if (lawyr.eq.1979) then                                                   
+        acgtax=cgtx1+cgtx2+cgtx3
+      endif
+c Current-year preferences for Forms 4625 and 4726. There is
+c no input history for the multi-year average on Form 4726.
+      exded=0d0
+      pref=0d0
+      if(lawyr.ge.1970) then
+         pref=cgded+d(81)
+         if(lawyr.le.1971.and.cded.gt.0d0.and.d(57).gt.0d0) then
+c Former section 57(a)(1) before the section 163(d) limit.
+            portfolio=pre87income(d,divall,ints,lawyr)
+            pref=pref+max(0d0,d(57)-portfolio)
+         endif
+         if(lawyr.eq.1976.and.cded.gt.0d0) then
+c PL 94-455 sec. 301. Exclude medical and casualty deductions.
+            adjded=deduc-edical-cas
+            exded=max(0d0,min(agix,adjded)-.6d0*agix)
+            pref=pref+exded
+         endif
+         pref=max(0d0,pref)
+      endif
+      if (lawyr.eq.1979) then
         prfded = 0.                                                             
         prfddy = 0.                                                             
         prfded = deduc - edical - d(61) - d(50)                           
@@ -516,25 +560,18 @@ c             = 4 average tax
             altax = etax                                                        
             calt  = 2.                                                          
         endif                                                                   
-        if(lawyr.eq.1974.and.capded.gt.0d0) then
-c Form 4726 lines 19-34. Line 20 is cg1 after the Schedule D
-c adjustment. Lines 28 and 32 together are cgtx2 + cgtx3.
-c Line 29 taxes the overlap with earned income at 50 percent.
-            if(cg1.le.ebot) then
-               tax33=acgtax
-            else
-               tax29=cgtx1
-               if(eti.gt.cg1) tax29=partax-.5d0*(eti-cg1)
-               tax33=etax-(regtax-tax29)+cgtx2+cgtx3
-            endif
-            altax=min(etax,tax33)
-            calt=2
-            if(tax33.lt.etax) calt=3
-        else if (etax.lt.regtax.and.acgsav.gt.0) then
-            altax = etax - acgsav                                               
-            calt  = 3.                                                          
-        endif                                                                   
-      endif                                                                     
+c Reg. 1.1348-2(d)(1), Form 4726. For the alternative tax,
+c cap earned taxable income at ordinary taxable income. Only
+c the ordinary income above that amount pays schedule rates.
+        if(cgded.gt.0d0.and.cg1.gt.ebot) then
+           combined=eacc+earnedrt*(min(eti,cg1)-ebot)
+     &              +max(0d0,cgtx1-partax)+cgtx2+cgtx3
+           if(combined.lt.altax) then
+              altax=combined
+              calt=3
+           endif
+        endif
+      endif
       if (avrtax.gt.-1.and.avrtax.lt.altax) then                                
           altax = avrtax                                                        
           calt  = 4.                                                            
@@ -558,23 +595,9 @@ c standard deduction. Its percentage starts at the floor and
 c stops at the ceiling on the next dollar of income.
       rzbr=0
       if(cded.lt.1.and.int(calt).ne.2.and.pira.eq.0) then
-       if (lawyr.eq.1976.and.
-     &    ((nfile.eq.2.and..16d0*agix.ge.2100.d0/sepret.and.
-     &      .16d0*agix.lt.2800.d0/sepret).or.(nfile.ne.2.and.
-     &      .16d0*agix.ge.1700.d0.and..16d0*agix.lt.2400.d0))) then
-            pzbr=1
-            rzbr=rgrate*.16d0
-       elseif (lawyr.eq.1975.and.                                               
-     &     ((nfile.eq.2.and.2600./sepret.gt..16*agix.and.                       
-     &   .16*agix.gt.1900./sepret).or.(nfile.ne.2.and.                          
-     &   2300.gt..16*agix.and..16*agix.gt.1600))) then                          
-            pzbr=1                                                              
-            rzbr=rgrate*.16                                                     
-       elseif(lawyr.le.1974.and.lawyr.ge.1972.and.                              
-     &         2000./sepret.gt..15*agix.and.                                    
-     &   .15*agix.gt.1300./sepret) then                                         
-            pzbr=1                                                              
-            rzbr=rgrate*.15                                                     
+       if(lawyr.ge.1972.and.lawyr.le.1976) then
+            if(stdslope.gt.0d0) pzbr=1
+            rzbr=rgrate*stdslope
        elseif (lawyr.eq.1971.and.                                               
      &         1500./sepret.gt..13*agix.and.                                    
      &   .13*agix.gt.1050./sepret) then                                         
@@ -590,47 +613,42 @@ c stops at the ceiling on the next dollar of income.
             rzbr=rgrate*.1                                                      
        endif                                                                    
       endif                                                                     
-c Medical deduction marginal rate                                               
-      pdical=0.                                                                 
-      rdical=0.                                                                 
-      if(cded.gt.0.) then                                                       
-       if(edical-hins.gt.0) then                                                
-        pdical=1.                                                               
-        if(rate.gt.0.) then                                                     
-         rdical=.03*rgrate                                                      
-         if(d(48).gt..01*agix) rdical=.04*rgrate                             
-        endif                                                                   
-       endif                                                                    
-      endif                                                                     
-      rate=rgrate+rira+rdical-rchar-rzbr                                        
+c Medical deduction marginal rate
+      if(cded.eq.0d0) medpct=0d0
+      pdical=merge(1d0,0d0,medpct.gt.0d0)
+      rdical=medpct*(rgrate+rira)
+      if(cded.eq.0d0) carepct=0d0
+      rate=(rgrate+rira)*(1d0+carepct)+rdical-rchar-rzbr
       if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
      & and.pira.eq.0) then                                                      
-         rate=garb1*100*(1+pdical*.03-giftpct)
-         if(lawyr.ge.1977)                                                      
-     &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-giftpct)
-      endif                                                                     
+         rate=(garb1+cgrate)*100*(1+medpct-giftpct+carepct)
+      endif
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
          rpref=0.                                                               
-         if(lawyr.le.1978.and.exded.gt.0) then                                  
-           rpref=-.6                                                            
-           if(edical.gt.0) rpref=-.57                                           
-           if(exded.gt..4*agi) rpref=.4                                         
-         endif                                                                  
+         if(exded.gt.0d0.and.pref.gt.30000d0) then
+            rpref=giftpct-.6d0
+            if(adjded.gt.agi) rpref=.4d0
+         endif
          retax=100*(regrat-z+earnedrt+(z-earnedrt)*
      &         ((agi-psinc)*(agi-taxinc)/(agi*agi)+rpref))
 c The extra deduction reduces taxable income at a fixed
 c earned-income share. Only the wage changes that share.
          giftrt=100d0*(regrat+(earnedrt-z)*eratio)
          if(int(calt).eq.3) then
-            savingrt=100d0*max(0d0,regrat-garb1)
-            retax=retax-savingrt
-            giftrt=giftrt-savingrt
+            if(eti.gt.cg1) then
+               retax=100d0*(earnedrt+cgrate)
+               giftrt=retax
+            else
+               savingrt=100d0*(regrat-garb1-cgrate)
+               retax=retax-savingrt
+               giftrt=giftrt-savingrt
+            endif
          endif
-         if(pira.eq.0) rate=retax*(1+pdical*.03)-giftpct*giftrt
+         if(pira.eq.0) rate=retax*(1+medpct)-giftpct*giftrt
          if(pira.eq.1) rate=retax+rira                                          
       endif                                                                     
 c Tax Surcharge                                                                 
@@ -655,7 +673,7 @@ c General tax credit
 c Form 1040 line 6d excludes age and blindness exemptions.
 c Assume separate filers take the larger credit and their
 c spouses also choose line 17b whenever they do.
-        flat = 35.d0*(d(7)+d(8))
+        flat = 35.d0*basic
         pct = .02d0*taxinc
         gencr = max(flat,min(180.d0/sepret,pct))
         if(pct.ge.flat.and.pct.lt.180.d0/sepret.and.
@@ -669,8 +687,7 @@ c  Child care credit   chr = 20% for 1976-1979
       chcr = 0.                                                                 
       chwage = 0.                                                               
       chmax = 0.                                                                
-      ncccr = min(2,nfedcare(d))
-      if(sepret.eq.2) ncccr=0
+      ncccr=min(2,ncccr)
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
@@ -772,8 +789,8 @@ c Political gifts can be credited only if not deducted.
 c Investment Credit                                                             
       invest =d(33)                                                          
 c Foreign Tax Credit                                                            
-      forgn = 0.                                                                
-      if (lawyr.gt.1962) forgn = d(34)                                       
+c 1954 Code sections 33 and 34(b). Apply this credit first.
+      forgn=d(34)
 c Win Credit                                                                    
       win = 0.                                                                  
       if (lawyr.gt.1971)  win =d(36)                                         
@@ -810,9 +827,7 @@ c and child care credits, in that order, against minimum tax.
         offset = max(10000.d0/sepret,
      &               .5d0*(tax+d(39)+d(40)+d(42)))
         credm = max(0.d0,gencr+elder+candid+energy+chcr-taxbc)
-c Line 1(k) includes only the gain excluded on Schedule D.
-        addmin = max(0.d0,.15d0*(d(81)+capded+exded-offset)
-     &               -credm)
+        addmin=max(0d0,.15d0*(pref-offset)-credm)
       endif
 c While unused credits offset minimum tax, the regular tax
 c and credit slopes still affect total liability.
@@ -883,18 +898,13 @@ c when ages or counts are supplied. Legacy records have only d(8).
       rate=rate+reic                                                            
 c  Minimum tax 1970-79                                                          
       almtax = 0.                                                               
-      if(lawyr.le.1975) then
-       credm = max(0.d0,chcr+candid+elder-taxbc)
-       offset = 30000.d0/sepret+                                                
-     &      tax+d(39)+d(40)+d(42)+d(80)-credit                      
-c Form 4625 line 1j. In 1972-75 the excluded half of net
-c long-term gain omits any gain reclassified by section 163(d).
-       if(lawyr.ge.1972) then
-         addmin=max(0d0,(d(81)+capded-offset)*.10d0-credm-gencr)
-       else
-         addmin=max(0d0,(d(81)+capgn-offset)*.10-credm-gencr)
-       endif
-      endif                                                                     
+      if(lawyr.ge.1970.and.lawyr.le.1975) then
+c Form 4625 uses tax after credits once. Only credits left
+c over after regular tax can offset minimum tax (1975 line 20).
+         credm=max(0d0,gencr+elder+candid+energy-taxbc)
+         offset=30000d0/sepret+tax+d(39)+d(40)+d(42)+d(80)
+         addmin=max(0d0,.10d0*(pref-offset)-credm)
+      endif
       ralm=0.                                                                   
       palm=0.                                                                   
       if (lawyr.ge.1979) then                                                   
@@ -925,10 +935,13 @@ c long-term gain omits any gain reclassified by section 163(d).
            if(palm.gt.0.and.pchar.gt.0) rate=(1-giftpct)*ralm
            if(pzbr.gt.0.and.palm.gt.0) rate=reic                                
       endif                                                                     
-      if (lawyr.ge.1969.and.lawyr.le.1978) tax = tax + addmin                   
-      if (lawyr.ge.1969.and.lawyr.le.1979.and.addmin.gt.0.                      
-     & and.almtax.lt.1) then                                                    
-        if(offset.gt.10000/sepret) rate=rate-rate*.5*.15                        
+      if(lawyr.ge.1970.and.lawyr.le.1978) tax=tax+addmin
+      if(lawyr.ge.1970.and.addmin.gt.0.and.almtax.lt.1) then
+         if(lawyr.le.1975) then
+            rate=rate-.10d0*(rate-reic)
+         else if(offset.gt.10000d0/sepret) then
+            rate=rate-rate*.5d0*.15d0
+         endif
         if(chcr.gt.0) rate=rate-rchild
 c The preference falls by 60% of additional AGI unless the
 c adjusted deductions grow or are limited to AGI.
@@ -963,7 +976,11 @@ c then allow only the room left after cash under the total cap.
       implicit none
       integer lawyr
       double precision d(255),agix,cash,asset,giftpct,limit,tol
-      limit=.5d0*agix
+      double precision totalpct
+c Treat gifts as made to public charities. Through 1969
+c section 170(b)(1) allows 20% plus another 10% for them.
+      totalpct=merge(.3d0,.5d0,lawyr.lt.1970)
+      limit=totalpct*agix
       cash=min(d(58),limit)
       asset=max(0d0,d(59)+d(60))
 c giftpct is the increase in allowable gifts per extra AGI
@@ -975,7 +992,7 @@ c roundoff in the comparison without rounding the deduction.
          if(asset.gt..3d0*agix+tol) giftpct=.3d0
          asset=min(asset,.3d0*agix)
       endif
-      if(d(58)+asset.gt.limit+tol) giftpct=.5d0
+      if(d(58)+asset.gt.limit+tol) giftpct=totalpct
       asset=min(asset,limit-cash)
       if(agix.le.0d0) giftpct=0d0
       end

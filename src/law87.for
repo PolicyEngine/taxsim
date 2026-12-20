@@ -491,7 +491,8 @@ c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
         ti = ti + untax
       endif  
       agix = max(0.0d0,agi)               
-      if(lawyr.ge.1998) call phasebase(d,lawyr,phagi,agitol)
+      if(lawyr.ge.1998.or.int(extnd(88)).eq.1)
+     &   call phasebase(d,lawyr,phagi,agitol)
 c Itemized Deductions                                                           
 c Charitable contributions                                                      
       pchar=0.                                                                  
@@ -1555,23 +1556,20 @@ c For the rate, only the primary earner's wages increase.
          endif
       endif
       chr = 0.                                                                  
-      if(lawyr.lt.1998) then
-c Form 2441 takes one point per $2,000 or fraction above $10,000.
+      if(int(extnd(88)).eq.1) then
+         careagi=phagi
+c The 2020 cash gift deduction reduces AGI after phasebase.
+         if(lawyr.eq.2020) careagi=careagi-comadd(5)
+         chr=cdccrate(lawyr,careagi,agitol)
+         if(lawyr.lt.1998)
+     &      careup=careup*cdccrate(lawyr,careagi+dagidw,agitol)
+      else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi
          if(.not.ispuf.and.int(extnd(49)).ne.12)
      &      careagi=agi-.001d0
-         if(int(extnd(88)).eq.1) then
-            careagi=dnint(100d0*careagi)/100d0
-            careu=dnint(100d0*(careagi+dagidw))/100d0
-            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
-            stepup=min(10d0,max(0d0,(careu-10000d0)/2000d0))
-            step=ceiling(step)
-            stepup=ceiling(stepup)
-         else
-            step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
-            stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
-         endif
+         step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
+         stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
          chr=(30d0-step)/100d0
          careup=careup*(30d0-stepup)/100d0
       else if(lawyr.le.2002) then
@@ -1590,9 +1588,6 @@ c Exclude the CSV dividend adjustment from the table comparison.
         endif                                                                   
       else if(lawyr.ge.2022) then
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
-      endif
-      if(lawyr.ge.1998.and.int(extnd(88)).eq.1) then
-         chr=real(int((chr+.00001)*100))/100d0
       endif
 c 2021 chcr is refundable       
       chcr = chr*child
@@ -2487,7 +2482,25 @@ c Without AMT, the total already includes an analytical ACTC rate.
       c = base
       end
 
-c IRC 24(b) and 151(d)(3). Count a started interval only under
+c Form 2441, IRC 21(a)(2) and (g). Under option 88 subtract
+c one percentage point per $2,000 or fraction of excess AGI.
+      double precision function cdccrate(lawyr,base,tol)
+      implicit none
+      integer lawyr
+      double precision base,tol,pct,phaseunits
+      if(lawyr.le.2002) then
+         pct=max(20d0,30d0-phaseunits(base,10000d0,2000d0,tol))
+      else if(lawyr.eq.2021) then
+c The 20% floor itself phases out above $400,000.
+         pct=max(20d0,50d0-phaseunits(base,125000d0,2000d0,tol))
+         pct=max(0d0,pct-phaseunits(base,400000d0,2000d0,tol))
+      else
+         pct=max(20d0,35d0-phaseunits(base,15000d0,2000d0,tol))
+      endif
+      cdccrate=pct/100d0
+      end
+
+c IRC 21, 24(b) and 151(d)(3). Count a started interval only under
 c option 88. A tiny positive remainder at a tie costs no step.
       double precision function phaseunits(base,limit,width,tol)
       implicit none

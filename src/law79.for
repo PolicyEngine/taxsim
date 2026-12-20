@@ -898,32 +898,27 @@ c Child care credit
       chr = 0.2
       rchild=0d0
       if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
-c Form 2441 uses AGI including taxable benefits with dividends
-c in cents. Reuse Schedule W (twoded) and its slope (dagi).
-         careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0
-         careui=d(82)+careagi+twoded
-         if(lawyr.le.1983) careui=careui+disab
-         careagi=careagi+min(.5d0*max(careui-uxemp,0d0),d(82))
-         if(lawyr.ge.1984.and.ssa.gt.0d0) then
-            caress=careagi+.5d0*ssa+twoded-ssexcl
-            careagi=careagi+.5d0*min(ssa,max(0d0,caress))
-         endif
-c One point per $2,000 or fraction over $10,000. On the steps
-c use whole cents, bounding the roundoff allowance below the
-c smallest attainable 0.025-cent gap from half-cent ties.
-         cents=careagi*100d0
          if(int(extnd(88)).eq.1) then
-            caresum=50000d0+abs(d(62))+abs(d(68))+abs(d(70))+abs(d(82))+
-     &         abs(d(85))+abs(d(86))+abs(d(91))+abs(d(176))+
-     &         abs(d(177))+abs(d(224))+sum(abs(d(11:30)))+
-     &         sum(abs(d(72:79)))+sum(abs(d(211:215)))
-            cents=anint(cents+min(.01d0,64*epsilon(cents)*100*caresum))
+c AGI already excludes the CLI dividend marker. Use its input
+c scale to distinguish roundoff from a real fraction of a cent.
+            agitol=64d0*epsilon(agi)*c166
+            chr=cdccrate(lawyr,agi,agitol)
+         else
+c Keep dividends in cents for the continuous calculation.
+            careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0
+            careui=d(82)+careagi+twoded
+            if(lawyr.le.1983) careui=careui+disab
+            careagi=careagi+min(.5d0*max(careui-uxemp,0d0),d(82))
+            if(lawyr.ge.1984.and.ssa.gt.0d0) then
+               caress=careagi+.5d0*ssa+twoded-ssexcl
+               careagi=careagi+.5d0*min(ssa,max(0d0,caress))
+            endif
+            cents=careagi*100d0
+            steps=max(0d0,cents-1000000d0)/200000d0
+            chr=max(20d0,30d0-steps)/100d0
+            if(careagi.ge.10000d0-1d-9.and.careagi.lt.30000d0-1d-9)
+     &         rchild=child*dagi/2000d0
          endif
-         steps=ceil(max(0d0,cents-1000000d0)/200000d0)
-         chr=max(20d0,30d0-steps)/100d0
-c Only the continuous percentage falls within a band.
-         if(int(extnd(88)).ne.1.and.careagi.ge.10000d0-1d-9.and.
-     &      careagi.lt.30000d0-1d-9) rchild=child*dagi/2000d0
       endif
       chcr=child*chr
       chcrbc=min(chcr,taxbc)

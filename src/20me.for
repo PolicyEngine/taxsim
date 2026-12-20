@@ -185,15 +185,14 @@ c tax after option 49. Earlier federal routines lack that line.
 c  since everyone takes the standard credit, must subtract                      
 c  standard deduc from itemized deducs in 1988                                  
             if(law.eq.1988) xitded=max(0.0d0,xitded- c(3))                    
-         elseif(law.ge.2021.or.
-     &          (law.ge.2018.and.d(105).gt.0d0)) then
+         elseif(law.ge.2018) then
             xitded=meitem(d,c,xitmax(law),int(extnd(49)))
          else
 c Schedule 2 line 2a. Federal law87 lines 565-570,623 use
 c deduc1 less d(57) and d(168). In 2013-17 busint cancels
 c d(57), persin and xmov are zero. Keep otheritem, charity
 c and miscellaneous deductions. Skip restored option 49 inputs.
-            if(law.le.2017.and.c(34).gt.0d0) then
+            if(c(34).gt.0d0) then
                iomit=int(extnd(49))
                expense=(/c(23),statit,d(56),c(97),d(66),
      &                   d(51),d(54),-d(168)/)
@@ -214,9 +213,6 @@ c Only the exact worksheet rounds the share to four decimals.
                   endif
                   statit=max(0d0,statit-share*c(34))
                endif
-            elseif(law.ge.2018) then
-c Retain the 2018-20 nondependent SALT calculation (#399).
-               statit=statit-statit*(c(30)-c(24))/c(30)
             endif
             xitded=min(xitmax(law),max(0d0,c(24)-statit))
          endif
@@ -1162,15 +1158,24 @@ c by AGI and dependent earnings cancels before any rounding.
       endif
       end
 
-c Section 5125(3). Schedule 2 replaces Schedule A line 5e with
-c lines 5b and 5c before the SALT cap. Option 49 zeros the
-c omitted federal line even though nlaw restores its input.
-c Before 2018 c(215) excludes property already in c(24).
+c Section 5125(3)(A) and (A-1). From 2018 Schedule 2 removes
+c Schedule A line 5e (including income or sales tax) and restores
+c lines 5b and 5c in full, even above the federal SALT cap.
       double precision function meitem(d,c,cap,iomit)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      amount=c(24)-c(215)
+c Option 79 can pair Maine with an earlier federal return.
+c Before 1987 law60 and law79 include both taxes without c(215).
+      if(d(101).lt.1987) then
+         amount=c(24)
+         if(iomit.ne.50) amount=amount-d(50)
+         if(iomit.ne.52) amount=amount-d(52)
+      else
+         amount=c(24)-c(215)
+      endif
+c Before 2018 property is already separate from c(215).
       if(d(101).ge.2018) then
+c Do not restore property omitted federally by option 49.
          if(iomit.ne.51) amount=amount+d(51)
          if(iomit.ne.54) amount=amount+d(54)
       endif

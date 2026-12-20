@@ -848,8 +848,14 @@ c Only dependents beyond the width of a table use depadd.
       stded=max(stded,lowinc)                                                   
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
-c Truncate interest without overflowing a default integer.
-      inrst=aint(d(56)+d(57))
+c Schedule 1 uses federal Schedule A interest. Ordinary loans
+c also face the Wisconsin 71.09(6r), later 71.07(5)(a)7,
+c ceiling through 1992 (repealed by 1991 Act 39).
+      wiinv=c(236)
+      if(in(law,1986,1992)) wiinv=min(1200d0/sep,wiinv)
+      inrst=d(56)+wiinv
+c Preserve 1986 cents and avoid integer overflow in other years.
+      if(law.ne.1986) inrst=aint(inrst)
       contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
         xitded=c(30)                                                       
@@ -865,10 +871,6 @@ c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
      &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst
-c 1986 Wisconsin 71.09(6r). Portfolio interest is subject
-c to the other-interest ceiling (no employee stock loan).
-        if(law.eq.1986) xitded=health+contr+d(56)
-     &                         +min(1200d0/sep,c(236))
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
       endif                                                                     

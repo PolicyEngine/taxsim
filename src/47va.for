@@ -735,7 +735,7 @@ c Virginia's own limitation (58.1-301 B 5). The worksheet
 c includes capped 5a separately, then removes its reduced share
 c in Part B. Only line 11 rounds to three decimals.
             other=work(30)-work(215)+d(51)+d(54)+vsales
-            other=max(0d0,other-work(20)-d(53)-d(57)-d(168))
+            other=max(0d0,other-work(20)-d(53)-work(236)-d(168))
             tx=min(vinc,10000d0/sep)
             base=other+tx
 c The casualty deduction in work(30) has no separate result slot.
@@ -1306,7 +1306,8 @@ c the federal limit before halving it for separate filers.
          casu = max(0.d0,d(61)-100.d0)
          agix = max(0.d0,agi)
          casu = max(0.d0,casu-0.1d0*agix)
-         xlin2 = casu+c(20)+d(53)
+c Schedule A line 9 is exempt from the overall limitation.
+         xlin2 = casu+c(20)+d(53)+c(236)
 c Lines 17-18. Income tax cancels except for its share of the
 c overall reduction. Exempt expenses stay outside that ratio.
          xitded = xlin1+xlin2-stxinc

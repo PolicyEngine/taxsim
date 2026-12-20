@@ -1075,10 +1075,10 @@ c the federal standard deduction clears c(20).
 c Exclude medical expenses, investment interest and casualty
 c or gambling losses from the 80% limit (290.0122 subd. 2(d)).
       casu = max(0d0,d(61)-100d0-.1d0*max(0d0,c(2)))
-      excluded = medical+d(53)+casu+d(57)+d(168)
+      excluded = medical+d(53)+casu+c(236)+d(168)
 c M1MT lines 9-12 take the deductions on Schedule A through
 c 2017 and on M1SA thereafter, before the general limitation.
-      amtitems = medical+d(53)+gifts+casu
+      amtitems = medical+d(53)+c(236)+gifts+casu
       end
 
 c Revenue Notice 18-01 and 290.0132 subd. 7. From 2018 the
@@ -2073,7 +2073,7 @@ c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, effective 2013).
 c Line 2. Limit the combined additions to the amount by which
 c federal Schedule A exceeds the Minnesota standard deduction.
          if(c(26).eq.1.and.c(2).gt.ph(law)/sep) then
-            xl2=c(20)+max(0d0,d(61)-.1d0*c(2))
+            xl2=c(20)+c(236)+max(0d0,d(61)-.1d0*c(2))
             xl4=.8d0*max(0d0,c(24)-xl2)
             xl8=.03d0*(c(2)-ph(law)/sep)
             room=max(0d0,c(24)-stdmn-add)
@@ -2129,6 +2129,8 @@ c M1MT line 4 includes M1NC line 6.
         if(law.le.2012) then
            amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
      &            +c(20)-min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
+c Minn. Stat. 290.091 subd. 2(a), investment interest.
+           if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
         alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             

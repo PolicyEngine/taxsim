@@ -148,8 +148,8 @@ c Code for 1985. The $3,000/$6,000 limit applies before the 15%.
       i49=int(extnd(49))
       excli=0d0
       if(law.eq.1985) then
-         qualint=merge(0d0,d(14),i49.eq.14)
-     &          -merge(0d0,d(57),i49.eq.57)
+c Former section 128(c)(2) nets deductible interest only.
+         qualint=merge(0d0,d(14),i49.eq.14)-c(236)
          excli=.15d0*twn(qualint,0d0,merge(6000d0,3000d0,
      &                                    d(2).eq.2d0))
       endif
@@ -308,6 +308,8 @@ c Keep the Kentucky amount for ky740's protected items too.
         endif                                                                   
       else if(law.ge.2018) then                                                 
         xitded = d(56) + c(23)+d(66)                                 
+c Form 740 Schedule A restored Form 4952 interest in 2019.
+        if(law.ge.2019) xitded=xitded+c(236)
       endif                                                                     
       agih=0d0
       agiw=0d0
@@ -855,7 +857,7 @@ c Deductions
       stded = ded(law)
 
 c Itemized Deduction                                                            
-      xitded = d(56) + c(23)+d(66)                                 
+      xitded = d(56)+c(236)+c(23)+d(66)
       agih=0d0
       agiw=0d0
       if(mst.eq.2.and.agi.gt.0d0) then

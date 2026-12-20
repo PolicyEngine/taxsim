@@ -21,6 +21,8 @@ c other values unchanged
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)                                           
+      common /psubr/ xndxf,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension tab77(2,5), tabs89(2,2), tabh89(2,2), tabm89(2,2)               
       dimension tabs91(2,3), tabh91(2,3), tabm91(2,3)                           
       dimension tabs01(2,4), tabh01(2,4), tabm01(2,4)                           
@@ -169,7 +171,9 @@ c no carryover contributions allowed
         health=d(47)+d(48)+d(49)                                       
         casu = d(61)                                                         
         if(law.ge.1983) casu = max(0.0d0,d(61)-.1*ag)                        
-        xitded=char+proper+d(57)+casu+                                       
+c Former G.S. 105-147(5) allows all interest on taxable assets.
+        paidint=merge(0d0,d(57),int(extnd(49)).eq.57)
+        xitded=char+proper+paidint+casu+
      &          d(62)+d(63)+max(health-.05*ag,0.0d0)                      
        if(law.le.1978) then                                                     
         xitded=xitded+min(d(64),4800.0d0)                                    

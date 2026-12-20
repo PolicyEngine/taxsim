@@ -295,7 +295,9 @@ c State Tax Declaration Phaseout
                xlin4=max(0.0d0,d(49)-.075*ag)                                
                xlin8=d(50)+d(51)+d(46)                                 
                xlin11=d(53)                                                  
-               xlin12=d(56)+d(53)+d(57)                                
+c Section 68(c)(2) excludes investment interest from the
+c deductions used to prorate the state income tax reduction.
+               xlin12=d(56)+d(53)
                xlin16=d(58)+d(59)+d(60)                                
                xlin17=max(0.0d0,d(61)-.1*ag)                                 
                xlin18=d(26)                                                  

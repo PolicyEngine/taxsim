@@ -86,7 +86,7 @@ c the resulting limit in both years.
      &   c(2)-500000d0/sep))
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
       xitded = c(230)+sttax
-     & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
+     & +d(56)+c(236)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)
 

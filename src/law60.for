@@ -876,6 +876,9 @@ c        amax = 10000.
          if(earncr.lt.crmax) ncr=1                                              
          if (agi.gt.ymax.or.earned.gt.ymax)                                     
      &  earncr = max(0.0d0,earncr-rtless*(max(earned,agi)-ymax))                
+c IRC 43(c)(1) requires a child. Use the federal under-19 count
+c when ages or counts are supplied. Legacy records have only d(8).
+         if((agevars.or.depvars).and.d(225).eq.0d0) earncr=0d0
          if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.           
          if(d(202).lt.0) earncr = 0.                                         
          if(earncr.le.0) earncr = 0.                                            

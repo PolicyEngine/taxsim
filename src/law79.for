@@ -1063,6 +1063,9 @@ c whole dollars of credit at the midpoint of each band.
               earncr=min(earncr,crmax-phase)
            endif
         endif
+c IRC 43(c)(1), later 32(c)(1), requires a child. As in law60,
+c use the federal under-19 count when ages or counts are supplied.
+        if((agevars.or.depvars).and.d(225).eq.0d0) earncr=0d0
         if (sepret.eq.2.or.d(8).eq.0.or.d(105).gt.0) earncr=0.            
         if(d(202).lt.0.or.d(197).lt.0.) earncr = 0.                       
         if(earncr.le.0) earncr = 0.                                             

@@ -46,6 +46,15 @@ Amounts in dollars. A single range applies to single, head-of-household and join
 | 1994 | 1 | 7,750 | 2,038 | 26.3 | 15.98 | 11,000 | 23,755 | [Pub. L. 103-66 §13131(a)](https://www.govinfo.gov/content/pkg/STATUTE-107/pdf/STATUTE-107-Pg312.pdf#page=123), [1994 IRS Pub. 596, p. 1](https://www.irs.gov/pub/irs-prior/p596--1994.pdf#page=1) |
 | 1994 | 2+ | 8,425 | 2,528 | 30 | 17.68 | 11,000 | 25,296 | [Pub. L. 103-66 §13131(a)](https://www.govinfo.gov/content/pkg/STATUTE-107/pdf/STATUTE-107-Pg312.pdf#page=123), [1994 IRS Pub. 596, p. 1](https://www.irs.gov/pub/irs-prior/p596--1994.pdf#page=1) |
 
+### Which dependents count in 1975–1986?
+
+A dependent parent could establish head of household status. Both heads of household and joint filers still needed a child for the EIC.
+
+* **1975–78.** The taxpayer had to pay more than half the cost of a shared U.S. home. In [1975](https://www.irs.gov/pub/irs-prior/i1040--1975.pdf#page=8), the child had to qualify as a dependent and be under 19 or a student. [P.L. 94-455 §401(c)(2)](https://www.govinfo.gov/content/pkg/STATUTE-90/pdf/STATUTE-90-Pg1520.pdf#page=38) broadened the rule. From [1976](https://www.irs.gov/pub/irs-prior/i1040--1976.pdf#page=2) through [1978](https://www.irs.gov/pub/irs-prior/i1040--1978.pdf#page=2), a child under 19, a full-time student, or a disabled dependent child could qualify.
+* **1979–86.** [P.L. 95-600 §104(e)](https://www.govinfo.gov/content/pkg/STATUTE-92/pdf/STATUTE-92-Pg2763.pdf#page=10) expressly excluded parent-based head of household status from the EIC test. Joint filers and qualifying surviving spouses generally had to claim a resident child as a dependent. For heads of household, an unmarried child or descendant could qualify at any age. A married child generally had to be a dependent. See the [1979](https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=2) and [1983](https://www.irs.gov/pub/irs-prior/i1040--1983.pdf#page=16) instructions. In [1985](https://www.irs.gov/pub/irs-prior/i1040--1985.pdf#page=16) and [1986](https://www.irs.gov/pub/irs-prior/i1040--1986.pdf#page=16), the shared U.S. residence requirement fell from a full year to more than half the year, except for surviving spouses.
+
+TAXSIM lacks relationship, residence, student and disability inputs. For [1975–86](../tests/cases/fed-eic-1975-86-child.csv) it uses the same estimate as in `law87`. With individual ages, any positive age below 19 counts. Zero leaves a slot unused. This estimate can miss eligible adult children. With [counts](../tests/cases/fed-eic-1975-86-child-counts.csv), `numlt(19,d)` uses `dep18` (including an explicit zero) subject to the [lower bounds from narrower counts](../README.md#csv-options). If the header omits both individual ages and `dep18`, the estimate falls back to [all dependents](../tests/cases/fed-eic-1975-86-child-legacy.csv).
+
 ### Corrections for 1987–1994
 
 | Year and applicable returns | Main | Corrected and expected | Authority |

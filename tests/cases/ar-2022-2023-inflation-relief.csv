@@ -63,7 +63,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,proptax,dividends,depx,o
 82,2022,4,1,40,0,2270.50,0,0,0,0,0,0,0,2,0,0
 83,2022,4,1,40,0,2271,0,0,0,0,0,0,0,2,0,0
 84,2023,4,2,40,40,0,0,0,10000,0,0,51,2,2,0,0
-# Preserve the dependent and the low-income table calculations.
+# The dependent gets $29 plus $150. Row 86 uses the low-income table.
 85,2023,4,8,19,0,40000,0,0,0,0,0,0,0,2,0,0
 86,2022,4,1,40,0,16000,0,0,0,0,0,0,0,2,0,0
 # Last positive step and the first cent above it.

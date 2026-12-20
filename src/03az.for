@@ -137,7 +137,9 @@ c AGI
       stcloss=-9
       cgded=0d0
       if(law.ge.2021) then
-c         stcloss = max(0.d0,-d(68))
+c Form 140 line 24 uses only net long-term gains. The legacy -9
+c would lower a dependent's family credit income by $2.25.
+         if(d(105).gt.0d0) stcloss=0d0
          cgded=0.25d0*max(0.d0,d(70)-stcloss)
       endif
 c     federal tax deduction is only for withholding and estimated               
@@ -146,7 +148,15 @@ c     fedtax=max(0.,c(1)-c(64)+c(59)+c(58))
       fedtax=max(0.0d0,c(1)+c(59)+c(58))                         
       if(law.le.1989)agi=agi-fedtax
 c EXEMP                       
-      txp = d(7)                                                             
+c A dependent files as one single taxpayer for the deduction and
+c personal exemption (2018 Form 140, lines 44-45). Only the latter
+c ended in 2019. The extra HOH unit does not count on Worksheet II.
+      filers=max(1d0,d(7))
+      txp=filers
+c A.R.S. 43-1023 (1992 ch. 290) excludes claimed taxpayers
+c from the separate age exemption. Keep d(9) for property tax.
+      senior=d(9)
+      if(law.ge.1992.and.d(105).gt.0d0) senior=0d0
       if(mst.eq.4.or.mst.eq.7)txp = txp+1                                       
       nchild = int(d(8))                                                     
 c 2019+ repeal of dependent exemptions                                          
@@ -159,18 +169,18 @@ c 2019+ repeal of dependent exemptions
       else if(law.eq.1990.or.law.eq.1991) then                                  
          exemp=(txp+nchild)*2000.d0+(d(9)+d(10))*1500                     
       else if(law.eq.1992) then                                                 
-         exemp=(txp+nchild)*2100.+d(9)*1750.+d(10)*1500                   
+         exemp=(txp+nchild)*2100.+senior*1750.+d(10)*1500
       else if(law.ge.1993.and.law.le.1996) then                                 
-         exemp=(txp+d(9))*2100+nchild*2300.d0+d(10)*1500                  
+         exemp=(txp+senior)*2100+nchild*2300.d0+d(10)*1500
       else if(law.ge.1997.and.law.le.2019) then                                 
 c 2019+ repeal of dependent exemptions                                          
         exemp = txp*xmps(law)                                                   
         if((mst.eq.2.or.sep.eq.2).and.nchild.gt.0)                              
      &          exemp = txp*xmph(law)                                           
-        exemp = exemp+d(9)*2100+d(10)*1500+nchild*2300.d0                 
+        exemp = exemp+senior*2100+d(10)*1500+nchild*2300.d0
       else if(law.ge.2020) then                                                 
 c 2020+                                                                         
-        exemp = d(9)*2100+d(10)*1500+nchild*2300.d0                       
+        exemp = senior*2100+d(10)*1500+nchild*2300.d0
       endif                              
       if(law.ge.1984)agi=agi-c(79)
       agi=agi-exemp-cgded
@@ -365,8 +375,16 @@ c Family income Credit since 1995 --  non-refundable
       else if((mst.eq.4.or.mst.eq.7).and.law.ge.1998) then                      
         fagi = fag98h(itwn(nchild,1,5))
       endif
-      if(law.ge.1995.and.agi.le.fagi)                                           
-     &   famcr=min(famlim,(d(8)+d(7))*ex(law))                            
+c A.R.S. 43-1073 tests gross income through 1997 and adjusted
+c income before exemptions thereafter. For a dependent's return,
+c exclude the dividend marker at the inclusive $10,000 limit.
+      famagi=agi
+      if(d(105).gt.0d0) then
+         famagi=cleanfagi(d,c)
+         if(law.ge.1998) famagi=famagi-d(22)-c(79)-cgded
+      endif
+      if(law.ge.1995.and.famagi.le.fagi)
+     &   famcr=min(famlim,(nchild+filers)*ex(law))
 c 2019+ Dependent Tax Credit --  non-refundable                                 
 c Form 140 Instructions table 1.
       ctc   = 0d0                                                                
@@ -462,10 +480,13 @@ c Capital Gains Deduction
 
 
 c Exemptions
-      txp = d(7)                                                             
-      if(mst.eq.4.or.mst.eq.7)txp = txp+1                                       
+c Form 140 Worksheet II counts the filer even if claimed elsewhere.
+      filers=max(1d0,d(7))
       nchild = int(d(8))                                                
-      exemp = 2100*d(9)+1500*d(1)                                                              
+c Form 140 box 8 excludes seniors claimed on another return.
+      senior=d(9)
+      if(d(105).gt.0d0) senior=0d0
+      exemp=2100*senior+1500*d(1)
 
 c AGI (includes exemptions in Arizona)                                                                          
       agi=c(2)-d(22)-c(79)-cgded-exemp
@@ -531,7 +552,10 @@ c Family income Credit since 1995 --  non-refundable
         fagi = fagh(itwn(nchild,1,5))
         famlim=240                                         
       endif                                                                     
-      if(agi.lt.fagi) famcr=min(famlim,(nchild+d(7))*40)  
+      famagi=agi
+      if(d(105).gt.0d0)
+     &   famagi=cleanfagi(d,c)-d(22)-c(79)-cgded
+      if(famagi.le.fagi) famcr=min(famlim,(nchild+filers)*40)
 
 c 2019+ Dependent Tax Credit --  non-refundable                                 
 c Form 140 Instructions table 1.

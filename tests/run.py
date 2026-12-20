@@ -455,6 +455,26 @@ def check_eic_age_rates(exe):
 
 
 def check_verbose_rate_decomposition(exe):
+    # A dependent filer has no CTC or ACTC slope, even on the old
+    # three-child payroll worksheet. Care still has its own slope.
+    # In 2021 the ODC appears only in the nonrefundable credit total.
+    header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
+    for year, wages, counts, expenses, credits, care, total in (
+        (1998, 20000, "3,3,3,3,1", 0, 0, 0, 36.06),
+        (2018, 30000, "1,1,1,1,1", 1500, 412.50, .75, 28.73),
+        (2021, 90000, "3,1,2,3,1", 0, 0, 0, 22),
+    ):
+        check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [
+            ("22. Child Tax Credit", -2, 0),
+            ("Additional CTC", -2, 0),
+            ("Total Credits", -2, credits),
+            ("Child Tax Credit:", -1, 0),
+            ("Refundable Part of CTC:", -1, 0),
+            ("Child Care Credit:", -1, care),
+            ("7. Federal Marginal Rate:", -1, total),
+            ("Total Marginal Rate:", -1, total),
+        ])
+
     # Schedule R loses 15% of half the extra dollar. The general
     # credit grows by two cents, so the total is 21 + 7.5 - 2.
     header = "year,state,mstat,page,pwages,idtl\n"

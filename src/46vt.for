@@ -495,25 +495,17 @@ c removed per suggestion mrh 2022
 c earned income credit                                                          
       earncr = 0.                                                               
       if(law.ge.1988) earncr = erate(law)*c(59)                            
-      chcr = 0.                                                                 
-      chcref = 0.                                                               
-c chcr -- non-refundable credit                                                 
-c      base = min(c(53),max(0.0d0,c(52)-d(34)))                    
-      base = c(53)                                                         
-      chcr = .24* base                                                          
-      if(law.ge.2003.and.law.le.2021) then                                                      
-c 2003+ Low-Income Child and dependent care credit (refundable)                 
-        if((mst.eq.2.and.c(2).le.39999.d0).or.                             
-     &     (mst.ne.2.and.c(2).le.29999.d0)) then 
-           chcref = .5 * base
-        else
-           chcref=0d0
-        endif            
-        if(chcref.gt.0.d0) chcr = 0.
-      else
-        chcref=.72d0*base                                            
-        chcr=0.d0
-      endif                   
+c Through 2000 adj already subtracts care from federal tax.
+c From 2001 apply the nonrefundable credit under 32 VSA 5822(d).
+c The refundable alternative under 5828c starts in 2003.
+      chcr=0d0
+      chcref=0d0
+      if(law.ge.2003.and.((mst.eq.2.and.c(2).le.39999.d0).or.
+     &     (mst.ne.2.and.c(2).le.29999.d0))) then
+         chcref=.5d0*c(53)
+      else if(law.ge.2001) then
+         chcr=.24d0*c(53)
+      endif
 
 c 2018+ non-refundable crd 5% of the first $20k of char contr                   
       contr = 0.d0                                                              

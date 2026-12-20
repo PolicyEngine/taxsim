@@ -762,7 +762,7 @@ c Refundable Credits
       earncr=.15*c(59)
       crdref=chcr+earncr
       statax=max(0d0,taxbc)-crdref
-      credit=exemp+crdref+chcr
+      credit=exemp+crdref
       gcred=exemp
       return
       end

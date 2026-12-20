@@ -173,7 +173,6 @@ c   tax based on withholding; don't count for credits
          fedtax =max(0d0,c(52)+c(70)-c(58))
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
-         chcr=c(53)
 c Form 40 worksheet. Form 1040 line 22 is net of nonrefundable
 c credits. In 2022-25 subtract the ACTC on line 4b as well.
          base=max(0d0,c(52)+c(70)-c(58))
@@ -187,7 +186,7 @@ c Child Tax credit, eic recomputed for 2020
          d(101) = 2020                                                        
          d(103) = 2020                                                        
          call nlaw(d,2020)                                                    
-         fedtax=max(0d0,c(52)+c(63)-(c(81)+c(59)+chcr))
+         fedtax=max(0d0,c(52)+c(63)-(c(81)+c(59)+c(53)))
          d(101) = d101                                                        
          d(103) = d103                                                        
          call nlaw(d,2021)                                                    
@@ -279,6 +278,8 @@ c         exemp=exemp+500*d(8)
         statax = stat
         if(mst.eq.2) statax =stat*2
       endif                                                                     
+c Schedule OC has no individual child and dependent care credit.
+      chcr=0d0
 c deduction for solar energy credit; non-refundable                             
       solcrd=0.                                                                 
       if(law.ge.1981.and.law.le.1986)solcrd=d(38)                            

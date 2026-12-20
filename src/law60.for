@@ -294,7 +294,8 @@ c low-income allowance above earnings.
      &                              200d0/sepret+100d0*exemps)
         zbr=max(min(1000d0/sepret,.1d0*agix),stdmin)
       endif                                                                     
-      if(lawyr.eq.1970) then
+c Section 141(c)(4). Separate filers get only the basic allowance.
+      if(lawyr.eq.1970.and.sepret.eq.1) then
         zbradd=900.d0-100d0*exemps
         zbrpo=max(0.d0,.5d0*(agi-(1100.d0+625d0*exemps)))
         zbr=zbr+max(0.d0,zbradd-zbrpo)

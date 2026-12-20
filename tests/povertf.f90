@@ -1,4 +1,4 @@
-! Neither 2016 nor 2026 reaches povertf through an active CSV calculation.
+! Kentucky uses 2016 under option 88. Test 2026 directly as well.
 ! gfortran -fdefault-real-8 -fdefault-double-8 -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
 program test_povertf
   implicit none

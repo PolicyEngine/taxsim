@@ -245,12 +245,13 @@ c        if(x(11)*x(12).ne.0) then
       endif
 c Match the subscript guard in taxsim before truncating to an integer.
       do ii=39,41,2
-         if(x(ii).ge.ubound(extnd,1)+1) then
+         if(x(ii).gt.ubound(extnd,1).or.x(ii).ne.dnint(x(ii))) then
             write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
      &                 ' = ',x(ii)
             ierr=25
          endif
       enddo
+      if(ierr.eq.25) goto 17
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1

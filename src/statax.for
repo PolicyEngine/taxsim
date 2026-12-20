@@ -48,8 +48,25 @@ c income and rent, even on the federal standard deduction trial.
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
          enddo
-         coms = c/flate                      
-         coms([26,65,72,73])=c([26,65,72,73])  
+         coms = c/flate
+c Keep the itemizer flag, exemption count (68), child counts,
+c and supplied-benefits flag intact. Maine scales 65 itself.
+         coms([26,65,68,227])=c([26,65,68,227])
+         coms(248:250)=c(248:250)
+c Federal rates and phaseout flags in /newshr/. State routines
+c already undo the scaling of the AGI slope in 91.
+         coms([9,66,72,73])=c([9,66,72,73])
+         coms(99:136)=c(99:136)
+c The federal routines reuse some of these slots for dollars.
+         if(d(101).lt.1987d0) then
+            coms(137:142)=c(137:142)
+            coms(145)=c(145)
+         else
+            coms(143:146)=c(143:146)
+            coms(160)=c(160)
+            coms(164:167)=c(164:167)
+            coms([185,187,192,193,207])=c([185,187,192,193,207])
+         endif
       endif
 
 c change law to lawyr for updated states

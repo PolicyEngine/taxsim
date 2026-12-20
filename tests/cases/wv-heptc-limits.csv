@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,gssi,proptax,idtl
-# Inherited HEPTC errors. Each owner lives alone and has no other credit.
+# Each dependent filer lives alone and has no other credit.
 # Statute 11-21-23(h)(2) includes equality. Dollar taxes use the WV table.
 # 2020 HEPTC-1 Part I (IT-140 PDF p. 40). Law credit $1,000, WV tax $449, rate 999%.
 820,2020,49,8,20,36580,2000,4000,2

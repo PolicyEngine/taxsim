@@ -30,7 +30,7 @@ c income limit. Why is pmax(2,*) not used?
       dimension pmax(1977:1997,4),ylim(1977:1997,2),fmax(1977:1997,4),          
      & pnsion(1977:last),rate(1977:last),reic(1999:last)                                                        
       dimension tab77(2,11),aif(1977:1986),tab79(2,11),tab84(2,11)              
-      dimension surtax(1977:1986),xmar(2000:2002)              
+      dimension surtax(1977:1986)
 c child care credit                                                             
       dimension ch96(2,4),ch99(2,2),ch00(2,2)                                   
 c sales tax refund                                                              
@@ -92,7 +92,6 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
      &          193000.d0, 68.d0,246000.d0, 74.d0,   1.e20,117.d0/              
       data ref22/48000.d0,153.d0,95000.d0,208.d0,151000.d0,234.d0,
      &          209000.d0,285.d0,268000.d0,300.d0,   1.e20,486.d0/  
-      data xmar/ 8800.0d0,9100.0d0,9400.0d0/                                    
       data tab77/  1000.0d0, 2.50d0, 2000.0d0, 3.0d0,                           
      & 3000.0d0, 3.50d0, 4000.0d0, 4.00d0, 5000.0d0, 4.50d0,                    
      & 6000.0d0, 5.0d0, 7000.0d0, 5.50d0, 8000.0d0, 6.0d0,                      
@@ -239,27 +238,25 @@ c unemployment compensation if fully taxable in 2020
                if(mst.eq.2) addback=max(0d0,deduc-16000-sttaxr)
                taxinc=taxinc+addback
             endif
-c additions to federal taxable income: state income tax claimed as
-c a deduction on Schedule A , federal form 1040
-c (if a person did itemized deductions on his federal  return, he must add back
-c to income on your Colorado return any state income tax included in his total
-c federal itemized deduction.)
-c CO state income tax addback
-            if(c(26).gt.0.and.law.ge.1992) then
-               if(law.ge.2018) then
-c                 handle federal $10K SALT cap
-                  x5d = d(50)+d(51)
-                  x5e = c(36)
-                  if(x5d.gt.x5e) then
-                     axamt = max(0.d0,x5e-d(51))
-                  else
-                     axamt = d(50)
-                  endif
-               else
-                  axamt = d(50)
+c DR 0104 line 2, CRS 39-22-104(3)(d). c(177) is saved before
+c the itemized trial can zero c(3). Use zero for separate filers.
+c TAXSIM lacks the other return for FYI Income 4's two-spouse test.
+            fsded=c(177)
+            if(sep.eq.2) fsded=0d0
+c HB 01-1364 sec. 2. From 2000 use twice the single basic amount
+c plus joint age and blindness additions. From 2003 the federal
+c joint amount already does this. Apply the same threshold to
+c the marriage penalty subtraction under (4)(j) and (k).
+            if(mst.eq.2.and.in(law,2000,2002)) then
+               extra=2d0*zbrack(1,law)-zbrack(2,law)
+               fsded=fsded+extra
+               if(c(26).eq.0d0) then
+                  taxinc=max(0d0,taxinc-extra)
+               elseif(c(24).gt.c(177)) then
+                  taxinc=max(0d0,taxinc-max(0d0,fsded-c(24)))
                endif
-c Separate filers have no standard deduction when either itemizes.
-               fsded = 0.d0
+            endif
+            if(c(26).gt.0.and.law.ge.1992) then
                if(law.le.2020) then
                   pens=d(20)+d(72)+c(79)
 c CRS 39-22-104(4)(f) gives a single filer, including a dependent,
@@ -272,25 +269,29 @@ c $20,000 from age 55. HB 99-1151 raises the age 65 cap from 2000.
                      pens=twn(pens,0d0,pnsion(law)*txp)
                      taxinc=max(0d0,taxinc-pens)
                   endif
-               elseif(law.ge.2021) then 
-                  ioage = int(d(205))
-                  if(mst.eq.1) then
-                     fsded = 12.55d3
-                     if(ioage.ge.65) fsded = fsded + 1.7d3
-                  else if (mst.eq.2) then
-                     fsded = 25.1d3
-                     if(ioage.ge.65) fsded = fsded + 1.35d3
-                     iyage = int(d(206))
-                     if(iyage.ge.65) fsded = fsded + 1.35d3
-                  else if(mst.eq.4) then
-                     fsded = 18.8d3
-                     if(ioage.ge.65) fsded = fsded + 1.7d3
-                  endif
                endif
-               if(in(law,2011,2020).and.sep.eq.1) fsded=c(177)
-               dxamt = max(0.d0,c(24)-fsded)
-               adback = min(axamt,dxamt)
-               taxinc = taxinc + adback
+c Schedule A line 5 (5a from 2018). d(50) can contain sales tax.
+c Use the federal year and omit any input excluded by option 49.
+               axamt=0d0
+               if(d(101).ge.2018d0) then
+                  i49=int(extnd(49))
+                  realty=d(51)
+                  personal=d(54)
+                  if(i49.eq.51) realty=0d0
+                  if(i49.eq.54) personal=0d0
+c Check uncapped line 5d for a federal sales tax election under
+c option 79. Property taxes take priority under the line 5e cap.
+                  if(c(208).eq.0d0.and.i49.ne.50
+     &               .and.c(217).eq.realty+d(50)+personal)
+     &               axamt=min(d(50),c(215)-realty-personal)
+               elseif(c(208).eq.0d0.and.c(215).eq.c(217)) then
+                  axamt=c(215)
+c FYI Income 4 (12/13), C1-C6. Allocate the Pease reduction
+c among the deductions subject to it. c(24) is already net.
+                  if(c(35).gt.0d0) axamt=axamt*(1d0-c(34)/c(35))
+               endif
+               adback=max(0d0,min(axamt,c(24)-fsded))
+               taxinc=taxinc+adback
             endif
 c Apply the single filer's subtraction after the state tax addback.
         capt=0
@@ -339,15 +340,6 @@ c Taxable social security is in pension, under the same cap
            penexc=subtrt+subtrs
          endif
          taxinc=max(0.0d0,taxinc-penexc)
-c 2000-2001 interest, dividend and capital gain subtraction                     
-         if(mst.eq.2.and.law.ge.2000.and.law.le.2002) then                       
-            if(c(26).lt.1.) taxinc =                                         
-     &                max(0.0d0,taxinc-(xmar(law)-c(3)))                   
-            if(c(26).gt.0..and.c(24).gt.c(3)) taxinc =             
-     &         max(0.0d0,taxinc-max(0.0d0,(xmar(law)-c(24))))                
-            if(law.ge.2001.and.d(9)+d(10).gt.0)  taxinc =                   
-     &         max(0.0d0,taxinc-900*(d(9)+d(10)))                           
-         endif
 c 2001+ Qualifying Charitable Contributions                                     
          if(law.gt.2001.and.c(26).lt.1.and.
      &      (law.lt.2011.or.d(105).eq.0))

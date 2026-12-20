@@ -12,7 +12,7 @@ c guessed cred,st,addst,aif14
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
-      logical uses79
+      logical uses79,refund
       integer fedyr
       dimension d(255),c(255)                                           
       dimension rate(1977:1986),cred(1977:last)                                 
@@ -701,9 +701,10 @@ c still choose the indexed basic and age or blindness amounts.
             endif
          else                                                                    
             stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
-         endif
-         if(law.ge.2025) then  
-           stded=stded-d(9)*6000
+c 1040N line 6 compares both amounts including age and blindness.
+c Use the federal pre-election amount for Schedule A filers.
+            if(d(105).gt.0d0) stded=min(stded,
+     &         merge(c(177),c(3),c(26).gt.0d0))
          endif
 c  std deduction phaseout see instructions p.10,1993                            
 c  state inc tax refunds                                                        
@@ -1026,42 +1027,26 @@ c child care credit nonrefundable until 1998
       chcref = 0.                                                               
       if(law.ge.1989) chcr=.25*c(53)                                       
 
-c refundable child care expenses credit after 1998                              
-      if(in(law,1998,2020).and.c(2).le.29000) then 
+c Form 2441N lines 7-11. Test the same federal AGI for the
+c refundable credit and the switch to the nonrefundable credit.
+      refund=law.ge.1998.and.c(2).le.29000d0
+      if(in(law,2021,2023)) then
+         careagi=cleanfagi(d,c)
+         tol=childtol(d,c,law,.false.,0d0)
+         refund=careagi-29000d0.le.tol
+         if(refund.and.sep.eq.1) then
+c c(254) already limits paid expenses to the lower earnings.
+            cap=merge(8000d0,3000d0,law.eq.2021)
+            care=min(c(254),cap*min(2,nfedcare(d)))
+c Option 88 steps both percentages. Otherwise interpolate.
+            frac1=cdccrate(law,careagi,tol)
+            units=phaseunits(careagi,22000d0,1000d0,tol)
+            frac2=(100d0-10d0*units)/100d0
+            chcref=frac1*frac2*care
+         endif
+      elseif(refund.and.law.le.2020) then
          chr=c(73)*twn(1d0-.01d0*((fagi-22000d0)/1000d0),0d0,1d0)
          chcref = max(0d0,chr*c(204))                                                
-      elseif(law.eq.2021) then
-         if(fagi.le.29000) then  
-            if(mst.eq.2) then 
-               earnmin=min(c(205),c(206))
-            else
-               earnmin=c(205)
-            endif
-            x6=min(d(64),earnmin,8000d0*min(2,numlt(13,d)))
-            if(sep.eq.2) x6=0
-            if(law.eq.2021) then 
-               x8=.5
-            else
-               x8=twn(.35d0-.01d0*((fagi-15000d0)/2000d0),.28d0,.35d0)
-            endif
-            x9=twn(1.00d0-.10d0*((fagi-22000d0)/1000d0),.00d0,1.00d0)
-            if(extnd(30).gt.0) then 
-               x8=int(100*x8)/100d0
-               x9=int( 10*x9)/ 10d0
-            endif
-            chcref=x6*x8*x9
-         else
-            chcref=0
-         endif                                                
-      elseif(in(law,2022,2023)) then 
-         if(fagi.lt.29000) then 
-            delta=.1d0*ceil((fagi-22000)/1000)
-            chr1=twn(1d0-delta,0d0,1d0)
-            chr=chr1*c(73)
-            chcref = max(0d0,chr*c(204))
-         else
-            chcref=0
-         endif                                                
       elseif(law.ge.2024) then
          numelig=ndeplt(6,d)
          if(mst.eq.2) then 
@@ -1084,7 +1069,7 @@ c cdcc should not be limited by the credit limit worksheet
          frac2=frac1*max(.3d0,1d0-.1*exc2/1000d0)
          chcref=frac2*chcref
       endif                                                                     
-      if(law.lt.1998.or.c(2).gt.29000) credit=credit+chcr
+      if(.not.refund) credit=credit+chcr
 
 
 

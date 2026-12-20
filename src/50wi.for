@@ -320,8 +320,12 @@ c Credit for Child and Dependent Care Expenses
          chcrexpmax=10000d0*min(2,numlt(13,d))
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)
-         chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
-         chr=.01*max(20.0d0,35d0-chcrsub)
+c WI-2441 lines 10-11 use federal AGI and inclusive upper bounds.
+c Keep the statutory steps in both modes and stop at the 20% floor.
+         careagi=cleanfagi(d,c)
+         tol=childtol(d,c,law,.false.,0d0)
+         careex=twn(careagi-15000d0-tol,0d0,30000d0)
+         chr=.01d0*(35-ceiling(careex/2000d0))
          chcr=chr*child
       else
         chcr=0d0

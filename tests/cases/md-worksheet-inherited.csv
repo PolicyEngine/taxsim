@@ -18,7 +18,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,psemp,intrec,gssi,mort
 559,2024,21,1,35,2,7,8,0,43000,0,0,0,0,6000,2,88,1,0,0
 # 560. Care subtraction on SE earnings (#443). siitax main -1179.54, head -248.34, law -774.15.
 560,2021,21,1,35,2,7,8,0,0,38000,0,0,0,6000,2,88,1,27,2
-# 561. Care credit ceiling (#317). The care step gives 999% at +$0.01 and 388.75% at +$1. v38 main 257.28, head 261.12, law 0.00.
+# 561. Above the 2019 individual care credit ceiling of $92,000 (#317). v38 and v40 are zero.
 561,2019,21,1,35,2,7,8,0,94000,0,0,0,0,6000,2,88,1,27,2
 # 562. Only income tax on Schedule A. Maryland allows its $2,000 standard deduction. State tax is $5,676.
 562,2008,21,1,40,0,0,0,0,125000.004999995,0,0,0,0,0,2,88,1,0,0

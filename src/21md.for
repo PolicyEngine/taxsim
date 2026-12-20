@@ -445,6 +445,7 @@ c no source for 2024 stdm,pex just guessed
      &,stds(2,2019:last),stdm(2,2019:last)                                      
       dimension tab25(2,10,2)
       dimension pex(1977:last),xmp(1977:last),eicr(1998:2016)
+      dimension chra(2,2019:2021),chcra(2,2019:2021)
       double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
@@ -459,6 +460,10 @@ c guessed at std[sm] for 2025
       data stdm/                                                                
      9 3050d0,4550d0, 3100d0,4650d0, 3100.d0,4700.d0, 3200.d0,4850.d0,
      3 3450d0,5150d0, 3650d0,5450d0,2*6700d0/                                        
+c Form 502CR Part B and Worksheet 21B. Individual, then joint.
+c https://mgaleg.maryland.gov/2020RS/Statute_Web/gtg/gtg.pdf#page=254
+      data chra/92000,143000, 92950,144450, 95900,149050/
+      data chcra/50000,75000, 50500,75750, 52100,78150/
       data eicr/2*.1d0,.15d0,2*.16d0,.18d0,4*.2d0,7*.25d0,
      &          .255d0,.26d0/
 c tables for 1992-94                                                            
@@ -649,22 +654,20 @@ c capital gains stuff:discontinued in 1992
         agi = agi-capded                                                        
       endif                    
 c Standard Deduction                                                            
-      txpded = txp                                                              
-c A dependent taxpayer also gets a single standard deduction.
-      if(law.ge.2017) txpded=max(1d0,txp)
+c A dependent has no personal exemption but uses the single limits.
+c https://mgaleg.maryland.gov/2019RS/Statute_Web/gtg/gtg.pdf#page=222
+      txpded=max(1d0,txp)
       if(mst.eq.4.or.mst.eq.7) txpded = txpded+1                                
       if(law.le.1978) then                                                      
         stded = min(txpded*500.,.1*max(0.0d0,agi))                              
       else if(law.ge.1979.and.law.le.1986) then                                 
         stded = min(txpded*1500.,.13*max(0.0d0,agi))                            
-      else if(law.ge.1987.and.law.le.1989) then                                 
+c 1989 Ch. 9 sections 2 and 8 raised the minimum to $1,500.
+c Keep the old age and blindness calculation for other 1989 filers.
+      else if(law.le.1988.or.(law.eq.1989.and.d(105).eq.0d0)) then
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
-c Form 502, instruction 16. Filing status 6 uses the single
-c limits even when the dependent has no personal exemption.
-      else if(dep502) then
-         stded=twn(.15d0*agi,1500d0,2000d0)
-      else if(law.ge.1990.and.law.le.2017) then                                 
+      else if(law.le.2017) then
         stded = twn(.15*agi,txpded*1500.d0,txpded*2000.d0)                      
       else if(law.eq.2018) then                                                 
           stded = twn(.15*agi,txpded*1500.d0,txpded*2250.d0)                    
@@ -845,25 +848,23 @@ c Non-refundable Credit for Child and Dependent Care Expenses
        chr =.001*max(0.0d0,                                                    
      &(3250.-max((c(2)-41000.d0/sep)/(1000.d0/(325*sep)),0.0d0)))          
       elseif(law.ge.2019) then                                                  
-         if(mst.eq.2) then                                                       
-            steps=stepmd(d,c,law,50000d0,3000d0)
-            chr=. 32d0*max(0.d0,1.d0-.01*steps)
-            fagim=75000.d0
-            if(law.eq.2021) then
-               if(fagimd(d,c,law).gt.149050d0) chr=0.d0
-               fagim=78150.d0
+         m=max(1,int(d(7)))
+         if(fagimd(d,c,law).le.chra(m,law)) then
+            if(mst.eq.2) then
+               steps=stepmd(d,c,law,50000d0,3000d0)
+            else
+               steps=stepmd(d,c,law,30000d0,2000d0)
             endif
-         else
-            steps=stepmd(d,c,law,30000d0,2000d0)
-            chr=.32d0*max(0.d0,1.d0-.01*steps)    
-            fagim=50000.d0
-            if(law.eq.2021) then
-               if(fagimd(d,c,law).gt.95900d0) chr=0.d0
-               fagim=52100.d0 
+c The 2019 chart subtracts a percentage point per step.
+c The revised 2020 chart subtracts 1% of the initial credit.
+c https://mgaleg.maryland.gov/2019RS/fnotes/bil_0000/sb0870.pdf#page=2
+            if(law.eq.2019) then
+               chr=.32d0-.01d0*steps
+            else
+               chr=.32d0*(1d0-.01d0*steps)
             endif
          endif                                                                   
       endif
-      chcr = chr*min(c(53),max(0.0d0,c(52)-d(34)))
       if(law.eq.2021) then
 c        US CDCC is fully refundable only in 2021
          chcr = chr*c(53)
@@ -892,7 +893,8 @@ c Senior Tax Credit 2022+
 c Refundable part of child care credit
       chref = 0.d0                                                              
       if(law.ge.2019) then                                                      
-        if(fagimd(d,c,law).le.fagim) chref = max(0.d0,chcr - taxbc)
+         if(fagimd(d,c,law).le.chcra(m,law))
+     &      chref=max(0d0,chcr-taxbc)
       endif               
 
 c The 2019-return RELIEF payment is calculated in priorrebate.
@@ -1086,19 +1088,24 @@ c Standard Deduction
       endif                                                                   
 
 c Itemized deduction phaseout
-      if(law.le.2024) then
-         xitdedpo=0d0
-      else
-         xitdedpo=.075d0*max(0d0,c(2)-200000d0/sep)
-      endif                                                                     
+      xitdedpo=0d0
+      if(law.ge.2025)
+     &   xitdedpo=.075d0*max(0d0,agimd(d,c)-200000d0/sep)
 
-c Itemized Deductions
+c Form 502 lines 17a-c, Instructions 14 and 16. Tax-General 10-218.
+c https://mgaleg.maryland.gov/2026RS/Statute_Web/gtg/gtg.pdf#page=296
       c30=c(30)
       d50=d(50)                                                           
-      if(c(26).gt.0) then 
-         xitded = max(0d0,c30-c(201)-xitdedpo)    
-      else
-         xitded=0
+      xitded=0d0
+      if(c(26).gt.0d0) then
+c Give real and personal property taxes (d(51), d(54)) priority
+c by reducing income tax by disallowed SALT (Schedule A 5d - 5e).
+c Line 5e includes option 8. Skip elected sales tax in d(50).
+c On the first pass d(50) is zero even if 5a includes sales tax.
+         taxpaid=0d0
+         if(c(208).eq.0d0.and.int(extnd(49)).ne.50)
+     &      taxpaid=max(0d0,d50-(c(217)-c(215)))
+         xitded=max(0d0,c30-taxpaid-xitdedpo)
       endif
       deduc = max(xitded,stded)                                                 
 
@@ -1107,7 +1114,9 @@ c Exemptions amount
       nexmp=int(d(7)+d(8))                            
       blage = (d(9)+d(10))*1000                                         
       i=ixmp(mst)
-      do ii=243,245
+c Tax-General 10-211(b)(2) covers each dependent age 65 or older.
+c https://mgaleg.maryland.gov/2025RS/Statute_Web/gtg/gtg.pdf#page=287
+      do ii=243,242+min(10,int(d(8)))
           if(d(ii).ge.65.d0) nexmp=nexmp+1
       enddo
       exemp=nexmp*exmd(xmp12(1,1,i),d,c,law)+blage

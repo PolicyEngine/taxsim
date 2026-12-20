@@ -455,7 +455,6 @@ c tax rates for NY State Tax
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
       dimension ed(2001:last),perc(2001:last)
-      dimension rebate23(2,4)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),             
      & max86(2,6)
       dimension stdr(1977:1984),stdmax(1977:1984)                               
@@ -466,7 +465,6 @@ c tax rates for NY State Tax
       double precision hhcredny
       integer sep                                                               
       dimension ss(2018:2025)
-      data rebate23/10000d0,1d0,25000d0,.75d0,50000d0,.5d0,1d20,0d0/
 
       dimension chcrm(0:6)
       data chcrm/0,3000,6000,7500,8500,9000,9500/
@@ -1648,50 +1646,13 @@ c        to a multiple of $1,000 before applying the 5% reduction.
 c           Part 2 of Worksheet A
             alin7 = c(52)
             alin8 = d(34)+c(53)+c(54)
-           if(alin8.ge.alin7) then
-               iyes9 = 1
-               alin9 = 0.d0
-            else
-               iyes9 = 0
-               alin9 = alin7-alin8
-            endif
-            if(alin6.gt.alin9) then
-               iyes10 = 1
-               alin10 = alin9
-               flin6 = alin9
-            else
-               iyes10 = 0
-               alin10 = alin6
-               flin6 = alin6
-            endif
-c           Worksheet C
-            if(iyes9.eq.1.or.iyes10.eq.1) then
-               clin1 = alin6
-               clin2 = flin6
-               if(clin2.lt.clin1) then
-                  clin3 = clin1-clin2
-                  earn = d(85)+d(211)+d(212)+d(213)+
-     &                 d(86)+d(214)+d(215)+d(17)
-                  clin4a = earn
-                  clin6 = 0.15d0*max(0.d0,clin4a-3.d3)
-                  if(nfed.ge.3) then
-c                    handle case with 3+ CTC-eligible children
-                     if(clin6.ge.clin3) then
-                        flin7 = clin3
-                     else
-c     ????????????????????? TODO add clin7 formula ?????????????????
-c     If clin6 is less than clin3,
-c     enter the amount from your federal Schedule 8812, line 25, on clin7
-                        clin7 = 0.d0
-                        clin8 = max(clin6,clin7)
-                        clin9 = min(clin3,clin8)
-                        flin7 = clin9
-                     endif
-                  else
-                     flin7 = min(clin3,clin6)
-                  endif
-               endif
-            endif
+            alin9 = max(0d0,alin7-alin8)
+            flin6 = min(alin6,alin9)
+c IT-213 Worksheet C caps the larger alternative at unused credit.
+            clin3 = alin6-flin6
+            call ny213c(d,c,nfed,clin4a,clin7)
+            clin6 = .15d0*max(0d0,clin4a-3000d0)
+            flin7 = min(clin3,max(clin6,clin7))
          endif
          flin8 = flin6+flin7
       endif
@@ -1771,11 +1732,14 @@ c     xtinc- Total New York tax preference items.
 c there is a difference between 1994 code and 1997 code for 'xtinc' place       
 c this diff gives diff in the results for minimum income tax                    
 c    ded - specific deduction                                                   
-      ded=5000.d0/sep                                                           
-      xtinc=max(0.0d0,d(81)+d(83)                                         
-     & +d(88)+d(89)+d(116)-ded-statax)
-      amt=.06*xtinc                                 
-      statax=statax+amt
+c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
+      amt=0d0
+      if(law.le.2013) then
+         ded=5000.d0/sep
+         xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-statax)
+         amt=.06d0*xtinc
+         statax=statax+amt
+      endif
 c NY Tax Law 606(d)(8). A timely resident's supplement is 25%
 c of IT-215 line 16 after the household credit. Use the allowed
 c credit in cents so a subcent tax offset cannot break a tie.
@@ -1785,9 +1749,20 @@ c Test the $25 minimum before rounding the payment itself.
          eiccents=ny215round(100d0*earncr,100d0*earncr)
          rebat1=0d0
          if(eiccents.ge.10000d0) rebat1=anint(.25d0*eiccents)/100d0
-c Retain the separate Empire State child payment calculation.
+c Tax Law 606(c-1)(4). Remove the dividend marker and keep exact
+c thresholds in the higher income band. Option 88 uses whole
+c return dollars (IT-201-I, p. 3).
+         rbagi=cleanfagi(d,c)+childtol(d,c,law,.false.,0d0)
+         if(int(extnd(88)).eq.1) rbagi=anint(rbagi)
+         pct=1d0
+         if(rbagi.ge.10000d0) pct=.75d0
+         if(rbagi.ge.25000d0) pct=.50d0
+         if(rbagi.ge.50000d0) pct=.25d0
+c Test the child payment's own $25 minimum before rounding.
+         ctccents=ny215round(100d0*ctc,100d0*ctc)
          rebat2=0d0
-         if(ctc.ge.100d0) rebat2=tablki(rebate23,4,ctc,d)*ctc
+         if(pct*ctccents.ge.2500d0)
+     &      rebat2=anint(pct*ctccents)/100d0
          rebate=rebatef(rebat1+rebat2,law,2021,2022)
       endif
       statax=statax-rebate

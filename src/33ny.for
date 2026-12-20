@@ -407,6 +407,28 @@ c add-ons so multi-person households do not drift upward inside bands.
       endif
       end
 
+      subroutine ny213c(d,c,nfed,earned,payroll)
+c IT-213 Worksheet C lines 4a and 7 (Worksheet B from 2023).
+      implicit none
+      integer nfed,i49
+      double precision d(255),c(255),earned,payroll,v(255),seded
+      double precision dummy(13),extnd(0:100)
+      common /psubr/ dummy,extnd
+c Schedule 8812 uses wages and net self-employment. Exclude
+c Schedule E (including S corporations) and nonprop, which
+c c(37) includes. Restore option 49's federal omission.
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      seded=.5d0*c(175)
+      if(int(d(103)).eq.2011.or.int(d(103)).eq.2012) seded=c(214)
+      earned=max(0d0,v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-seded)
+c Line 7 uses IT-213 line 4 and Schedule 8812 (2018 line 13,
+c 2021 line 25). sstax saves employee tax plus half SE tax.
+      payroll=0d0
+      if(nfed.ge.3) payroll=max(0d0,c(253)-c(59))
+      end
+
       subroutine nyctc18(d,c,law,ctc)
       implicit double precision(a-h,o-z)
 
@@ -437,6 +459,9 @@ c Mark skipped worksheet lines on every call for option 30 diagnostics.
       else
           numkid=numlt(17,d)
       endif
+c IT-213 (2021) counts age 17 on federal line 4 only. Keep
+c New York line 5 at ages 4-16 in the option 30 calculation.
+      if(law.eq.2021) numfed=nfedctc(d)
 c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
@@ -466,19 +491,16 @@ c IT-213 Worksheet A line 4: increase the excess to the next multiple of $1,000
              goto 99    
          endif
          wc3=wc1-wc2
-         wc4=c(37)
+         if(law.ge.2018) then
+            call ny213c(d,c,numfed,wc4,wc7)
+         else
+c Retain the pre-2018 option 30 comparison.
+            wc4=c(37)
+            wc7=0d0
+            if(numkid.ge.3) wc7=c(175)-c(59)
+         endif
          wc5=wc4-3000
          wc6=.15*max(0d0,wc5)
-         if(numkid.ge.3) then 
-             if(wc6.ge.wc3) then 
-                 f7=wc3
-                 goto 99
-             else
-                 wc7=c(175)-c(59)
-             endif 
-         else
-             wc7=min(wc3,wc6)
-         endif
          wc8=max(wc6,wc7)
          wc9=min(wc3,wc8)
          f7=wc9

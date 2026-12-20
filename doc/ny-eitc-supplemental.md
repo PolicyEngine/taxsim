@@ -25,6 +25,8 @@ Only 2021 needs a separate NY ceiling. [nytax77](../src/33ny77.for) uses the fed
 
 ## Snapshot audit
 
+The table records the earlier EIC change. See the [child payment audit](ga-ny-248-193.md#existing-snapshot-changes) for the revised totals on IDs 2 and 3.
+
 The full run against the existing snapshots at `06bdb6e` changed only the following three rows in [ny-2021-rebate-v40.csv](../tests/expected/ny-2021-rebate-v40.csv) ([inputs](../tests/cases/ny-2021-rebate-v40.csv)). All amounts are dollars except `srate` (percent). The state EIC itself was unchanged. The total rebate includes the existing child payment, whose percentage calculation is tracked separately in [#193](https://github.com/PolicyEngine/taxsim/issues/193).
 
 | ID | State EIC × 25% | Child payment | srebate before → after | v40 before → after | siitax before → after | srate before → after |

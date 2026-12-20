@@ -269,7 +269,8 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
       buss=selfs+d(214)+d(215)
       earnedt=d(85)+bust
       earneds=d(86)+buss
-c Schedule D line 21 limits c(6). Schedule E c(8) already reflects
+c Line 9 includes Schedule D losses up to the line 21 limit.
+c Floor the sum only on line 14. Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
 c IT-511 Schedule 1 retains section 461(l) before CARES.
@@ -296,13 +297,16 @@ c supplies only a Schedule E total.
             shared=shared+share*losse
          endif
       endif
-c Treat unallocated investments as jointly held.
+c Split unallocated investments only on joint returns. A dependent
+c filing a return owns the full amount even though d(7) is zero.
       if(d(2).eq.2) shared=shared/2d0
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
       x5s=0d0
       x14t=0d0
       x14s=0d0
+c IT-511 also allows permanent and total disability at any age.
+c TAXSIM has no disability input, so only age can qualify a filer.
       if(d(205).ge.62) then
          x5t=max(0d0,min(earnedt,rtmxern))
          x14t=max(0d0,pent+shared)

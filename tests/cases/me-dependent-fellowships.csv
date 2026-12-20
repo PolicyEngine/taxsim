@@ -8,10 +8,10 @@ taxsimid,year,state,mstat,page,pwages,intrec,nonprop,idtl
 # 4-5. $12,450 deduction. 0 / 620.60, 0 / 0.
 4,2024,20,8,19,0,0,12000,2
 5,2024,20,8,19,12000,0,0,2
-# 6-7. $6,300 even when federal v13 is $1,050. 0 / 373.75, 32.50 / 32.50.
+# 6-7. Both Maine and federal deductions reach $6,300. Maine tax $32.50.
 6,2015,20,8,19,0,0,12000,2
 7,2015,20,8,19,12000,0,0,2
-# 8-9. $5,950 even when federal v13 is $950. 0 / 392, 144.75 / 144.75.
+# 8-9. Both Maine and federal deductions reach $5,950. Maine tax $144.75.
 8,2012,20,8,19,0,0,12000,2
 9,2012,20,8,19,12000,0,0,2
 # 10-11. Exactly at the cap. 1133.90 / 1136.80, 1133.90 / 1133.90.

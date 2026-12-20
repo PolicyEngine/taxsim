@@ -3,15 +3,12 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,ltcg,proptax,mortgage
 1,2024,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
 # Taxable fellowship. Federal standard $5,450 and $0 taxable, no payroll tax.
 1022,2025,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# No wages. The separate cap still gives $900. A fellowship would allow $5,300.
+# Taxable fellowship with no wages. Add $300 in 2008 and 2009.
 1023,2008,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# No wages. The separate cap still gives $950. A fellowship would allow $5,300.
 1024,2009,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# No wages. The separate cap still gives $1,100. A fellowship would allow $5,350.
+# The $5,000 fellowship gives $5,350 in 2021 and $5,400 in 2022 and 2023.
 1025,2021,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# No wages. The separate cap still gives $1,150. A fellowship would allow $5,400.
 1026,2022,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# No wages. The separate cap still gives $1,250. A fellowship would allow $5,400.
 1027,2023,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
 # M1 and federal taxable $4,600 and $4,550 with a $5,000 prize entered as interest.
 125,2024,24,8,19,13000,-10000,0,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0

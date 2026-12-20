@@ -61,6 +61,12 @@ jobs:
         run: |
           gfortran $REAL8 -fcheck=bounds tests/socsec.f90 src/{00util,blkfica}.for -o build/test-socsec
           build/test-socsec
+      - name: Test Minnesota worksheets with inputs unavailable in CSV
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sed '/^        program taxsim$/,/^      end *$/d' build/taxsim.f > build/lib.f
+          gfortran $REAL8 -O0 -w -fcheck=bounds build/lib.f tests/mn-worksheets.f90 -o build/test-mn
+          build/test-mn
       - name: Test dividend credits before cent rounding
         if: matrix.os == 'ubuntu-latest'
         run: |

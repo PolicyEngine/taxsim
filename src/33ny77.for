@@ -1533,20 +1533,22 @@ c count active S corporation income and restored option 49 inputs.
           nkids=int(d(225))
           call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
      &                  .false.,law.ne.2021)
-        endif
-c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccount's
-c eligibility checks, but use the pre-ARP age rule and indexed
-c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
-        if(childless21.and..not.filed215.and.eitc.gt.0d0) then
+c IT-215 line 1, Tax Law 606(d) and 607(a). Both years require
+c a filer aged 25-64 only when there is no qualifying child.
+c As in law87, eiccount returns the credit before the age test.
           call eicage(2020,d,eicf)
+          eitc=eitc*eicf
+        endif
+c 2021 IT-215-I uses the pre-ARP indexed amounts without an
+c EIC child (Rev. Proc. 2020-45, sec. 3.07).
+        if(childless21.and..not.filed215.and.eitc.gt.0d0) then
           modagi=eicmagi(d,law)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
 c The continuous calculation uses federal MAGI and the published
 c $543 maximum. The phase-in at $7,100 would otherwise pay $543.15.
           excess=max(0d0,max(earny,modagi)-eicstart)
-          eitc=eicf*max(0d0,min(.0765d0*earny,
-     &                          543d0-.0765d0*excess))
+          eitc=max(0d0,min(.0765d0*earny,543d0-.0765d0*excess))
 c IT-215-I starts at $1. Allow for cancellation only in this
 c test, leaving c(37) and the credit continuous. Count only the
 c terms in federal earnings after option 49.

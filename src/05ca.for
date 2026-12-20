@@ -784,13 +784,19 @@ c return exception requires evidence of living apart.
          caeicfiler=d(105).eq.0d0.or.d(205).ge.19d0
       elseif(d(105).gt.0d0) then
          return
-      elseif(law.le.2017) then
-         call eicage(law,d,eicf)
-         caeicfiler=eicf.gt.0d0
       else
+c Step 4(b) includes those turning 18 (formerly 25) on Jan 1.
+c Through 2017 it also includes those turning 65 on Jan 1.
+c Use eicage's one-day tolerance only at the lower bound.
+         agemin=18d0
+         if(law.le.2017) agemin=25d0
+         agemin=agemin-1d0/365d0-1d-5
          age=d(205)
-         if(d(2).eq.2d0) age=max(age,d(206))
-         caeicfiler=age.eq.0d0.or.age.ge.18d0
+         spouse=0d0
+         if(d(2).eq.2d0) spouse=d(206)
+         caeicfiler=age+spouse.eq.0d0.or.
+     &      (age.ge.agemin.and.(law.ge.2018.or.age.lt.65d0)).or.
+     &      (spouse.ge.agemin.and.(law.ge.2018.or.spouse.lt.65d0))
       endif
       end
 

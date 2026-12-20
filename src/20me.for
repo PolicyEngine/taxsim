@@ -330,14 +330,17 @@ c The Maine minimum tax on individuals is eliminated for tax years beginning aft
       taxbc = statax
 c  Credits                                                                      
 c The Maine EITC is nonrefundable 2000-2015 and 2016+ refundable                
-c 2020 Maine eic eligibility includes childless people 18-24 y.o.               
-      earncr = 0d0                                                               
-      if(law.ge.2000.) then
-         earncr = eicr(law)*c(59)
+c 36 M.R.S. 5219-S(1). In 2020 the childless rate is 25%.
+c In 2021 all filers use 20%. Either spouse aged 18-24 can use
+c the federal amount before the age test in both years.
+      earncr=0d0
+      if(law.ge.2000) then
+         eicrate=eicr(law)
+         if(law.eq.2020.and.d(225).eq.0d0) eicrate=.25d0
+         fedeic=c(59)
+         if(law.ge.2020.and.eicunder25(d,18)) fedeic=c(188)
+         earncr=eicrate*fedeic
       endif
-      if(in(law,2020,2021).and.eicunder25(d,18)) then
-         earncr=eicr(law)*c(188)
-      endif                                     
       depcrd=medepcredit(d,law,mst,agi,agitol)
       ctc=depcrd
 c PL 1977 c. 686, sec. 11 and PL 1987 c. 504, sec. 32.

@@ -704,19 +704,13 @@ c  Itemized Deductions
       cas = 0.d0                                                                
 c 2021 Form 1040 line 12b, IRC 170(p), $300 ($600 joint).
       if(lawyr.eq.2021) cas = min(300d0*max(1d0,d(7)),d(58))
-      if ((deduc.gt.zbr+cas.and.d(4).ge.0).or.d(4).eq.-1) then            
+c Automatic and -3 elections compare Schedule A with lines
+c 12a plus 12b. Only standard filers subtract line 12b.
+      if(d(4).eq.-1.or.((d(4).ge.0.or.d(4).eq.-3).and.
+     &   deduc.gt.zbr+cas)) then
          cded = 1.                                                              
          yad = yad-deduc+zbr
          excess = deduc-zbr-cas 
-      else if(d(4).eq.-3) then                                               
-c Always take deductions as max(item,zbr+cas) if d(4)=-3                     
-         ded = max(deduc,zbr+cas)                                               
-         if(ded.ne.zbr+cas) then                                                
-           cded = 1.                                                            
-         else                                                                   
-           cded = 0.                                                            
-         endif                                                                  
-         yad = agi-ded+zbr
       else                                                                      
          deduc = 0.                                                             
          yad = yad-cas                                                          
@@ -1206,7 +1200,9 @@ c          alminy = max(0.0d0,agi -deducp -d(153)+d(116) +addprf)
           else                                                                  
             addprf = zbr - d(22)+d(81)                                    
           endif                                                                 
-          alminy = max(0.0d0,agi + d(116)+ addprf)                           
+c 2021 Form 6251 line 2a adds back only Form 1040 line 12a.
+c Standard filers keep the cash deduction on line 12b.
+          alminy = max(0d0,agi-cas+d(116)+addprf)
           if(cded.eq.0.and.autosd.gt.0d0)
      &       alminy = max(0.0d0,alminy - autosd)
           if (d(4).eq.1.and.taxinc.eq.0.and.xitamt.gt.0)                     

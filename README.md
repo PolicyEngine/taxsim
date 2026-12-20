@@ -318,6 +318,11 @@ dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
 
+For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
+the CSV has no field for a separately filing spouse's income. TAXSIM
+assumes the spouse files separately with zero income. A spouse's income
+can change the credit or make the household ineligible.
+
 ## Exchanging a single taxsim.f
 
 Follow the [export and import steps](doc/GITHUB.md#working-in-one-taxsimf)

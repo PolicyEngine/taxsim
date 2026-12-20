@@ -1198,6 +1198,86 @@ c Allocate all to >iage if other is >=iage
 c      write(*,penallocnml)
       return
       end       
+c Form 8962. TAXSIM has one annual premium and no advance payments.
+      subroutine ptcredit(d,law,sepret,agi,ssagi,hagi,ptcr,pptcr,
+     &                    rptcr)
+      implicit none
+      integer law,sepret,extra,i
+      double precision d(255),agi,ssagi,hagi,ptcr,pptcr,rptcr
+      double precision povertf,fpl,perc,figure,slope
+      double precision alaska(2,2014:2026),hawaii(2,2014:2026)
+      double precision cutoff(6),pct(0:6),regular(0:6,2014:2026)
+c Form 8962 tables 1-2 and 1-3, indexed by coverage year.
+      data alaska/
+     & 14350,5030, 14580,5080, 14720,5200, 14840,5200,
+     & 15060,5230, 15180,5400, 15600,5530, 15950,5600,
+     & 16090,5680, 16990,5900, 18210,6430, 18810,6730, 19550,6880/
+      data hawaii/
+     & 13230,4620, 13420,4670, 13550,4780, 13670,4780,
+     & 13860,4810, 13960,4970, 14380,5080, 14680,5150,
+     & 14820,5220, 15630,5430, 16770,5910, 17310,6190, 17990,6330/
+c IRC 36B(b)(3)(A). Flat below 133% of FPL, then interpolate
+c between the listed percentages. Rev. Procs. 2014-37, 2014-62,
+c 2016-24, 2017-36, 2018-34, 2019-29 and 2025-25.
+      data cutoff/133,150,200,250,300,400/
+      data regular(:,2014:2020)/
+     & 2.00,3.00,4.00,6.30,8.05,9.50,9.50,
+     & 2.01,3.02,4.02,6.34,8.10,9.56,9.56,
+     & 2.03,3.05,4.07,6.41,8.18,9.66,9.66,
+     & 2.04,3.06,4.08,6.43,8.21,9.69,9.69,
+     & 2.01,3.02,4.03,6.34,8.10,9.56,9.56,
+     & 2.08,3.11,4.15,6.54,8.36,9.86,9.86,
+     & 2.06,3.09,4.12,6.49,8.29,9.78,9.78/
+      data regular(:,2026)/2.10,3.14,4.19,6.60,8.44,9.96,9.96/
+
+      ptcr=0d0
+      pptcr=0d0
+      rptcr=0d0
+      hagi=0d0
+      if(law.lt.2014.or.d(105).ge.1d0) return
+c IRC 36B(d)(2)(B) includes untaxed Social Security, not transfers.
+      hagi=agi+d(91)-ssagi+d(221)
+c No input for the exception to the joint filing requirement.
+      if(d(222).le.0d0.or.sepret.eq.2) return
+      extra=max(0,int(d(7)+d(8))-1)
+      fpl=povertf(law-1,extra)
+      if(d(6).eq.2) fpl=alaska(1,law)+extra*alaska(2,law)
+      if(d(6).eq.12) fpl=hawaii(1,law)+extra*hawaii(2,law)
+c In 2017 both tables use a smaller increment through person 7.
+      if(law.eq.2017.and.(d(6).eq.2.or.d(6).eq.12))
+     &   fpl=fpl-20d0*min(extra,6)
+      perc=100d0*hagi/fpl
+c 2021 Form 8962 line 5 for unemployment compensation recipients.
+      if(law.eq.2021.and.d(82).gt.0d0) perc=133d0
+      if(perc.lt.100d0) return
+      if(law.ge.2021.and.law.le.2025) then
+c ARPA and IRA remove the cliff. Rev. Procs. 2023-29 and 2024-35.
+         pct=(/0d0,0d0,0d0,2d0,4d0,6d0,8.5d0/)
+      else
+         if(perc.gt.400d0) return
+         pct=regular(:,law)
+      endif
+      slope=0d0
+      figure=pct(0)
+      if(perc.ge.400d0) then
+         figure=pct(6)
+      else if(perc.ge.133d0) then
+         do i=1,5
+            if(perc.lt.cutoff(i+1)) then
+               slope=(pct(i+1)-pct(i))/(cutoff(i+1)-cutoff(i))
+               figure=pct(i)+slope*(perc-cutoff(i))
+               exit
+            endif
+         enddo
+      endif
+      ptcr=max(0d0,d(222)-hagi*figure/100d0)
+      if(ptcr.gt.0d0) then
+         pptcr=1d0
+c The contribution changes with both income and its percentage.
+         rptcr=figure+perc*slope
+      endif
+      end
+
       double precision function refcha(law)
       implicit double precision(a-h,o-z)
       parameter(last=2026)

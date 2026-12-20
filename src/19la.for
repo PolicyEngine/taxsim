@@ -320,6 +320,7 @@ c
       subroutine law24(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
+      common/mtrstep/fdiff,mtr
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -361,8 +362,6 @@ c 09.07.2016 please do not change the name c150 in law87
 c pass-through income deduction threshold                                       
       dimension phin(2024:last,2),phout(2018:2023,2)
       dimension cphas(7)
-c Premium Tax Credit -- form 8962 for yours 2014+
-      dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
       double precision  iramaxa(2024:last)
       data iramaxa/6500d0,7000d0,7500d0/                                                             
 
@@ -387,21 +386,6 @@ c Premium Tax Credit -- form 8962 for yours 2014+
 c x16a,x16b,x17,x18a,x19,x20
 c      namelist/ctc2/x21,x22,x23,x24,x25,x26,chcr1
 
-c https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references 
-      data fpov/
-     1  11490.d0,11670.d0,11770.d0,11880.d0,12060.d0,12140.d0,12490.d0,
-     1  12880.d0,13590.d0,14580.d0,15060.d0,15426d0,15833d0,
-     2  4020.d0,4060.d0,2*4160.d0,4180.d0,4320.d0,4420.d0,4540.d0,
-     2  4720.d0,5140.d0,5380.d0,5510d0,5656d0/
-c apov alaska, hpov hawaii
-      data apov/
-     1  14350.d0,14580.d0,14720.d0,14840.d0,15060.d0,15180.d0,15600.d0,
-     1  6*15950.d0,
-     2  5030.d0,5080.d0,2*5200.d0,5230.d0,5400.d0,5530.d0,6*5600.d0/
-      data hpov/
-     1  13230.d0,13420.d0,13550.d0,13670.d0,13860.d0,13960.d0,14380.d0,
-     1  6*14860.d0,
-     2  4620.d0,4670.d0,2*4780.d0,4810.d0,4970.d0,5080.d0,6*5150.d0/
       data eapct/3*.10d0,23*.150d0/                                             
       data phctch/9*200000.d0/                                                  
       data phctcm/9*400000.d0/                                                  
@@ -1077,36 +1061,30 @@ c Form 2441 excludes taxable alimony d(21) from earned income.
          careinc=min(earnh,earnw)
       endif
       call savecare(d(64),careinc)
+c Form 2441 lines 4-8. Step the primary wage and AGI together.
+      careup=max(0d0,min(child,careinc+1d0))
+      if(mstat.eq.2) careup=max(0d0,min(child,earnh+1d0,earnw))
       child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,phagi,agitol)
+         chrup=cdccrate(lawyr,phagi+dagidw,agitol)
       else
 c Keep law24's default ceiling on unadjusted AGI.
          chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
          chr = .01*max(20.0d0,35d0-chcrsub)
+         stepup=ceiling(max(0d0,agi+dagidw-15000d0)/2000d0)
+         chrup=.01d0*max(20d0,35d0-stepup)
       endif
       chcr = chr*child
       chcrst = chcr
-
-c Indicator for Child Care Credit Phaseout!                                     
-      pchild = 0.                                                               
-      rchild=0.                                                                 
-      if(chr.gt..2.and.chr.lt..3.and.chcr.gt.0d0) pchild = 1.                            
-      if(pchild.eq.1) rchild = 100*.01*dagidw*child/2000.                       
+      rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup*chrup)
+      pchild=0d0
+      if(rchild.ne.0d0) pchild=1d0
       chcr = max(0.0d0,1 - extnd(57))*chcr  
       rfchcr = 0                                                                
       if(extnd(73).gt.0) then                                                   
         rfchcr = chcr                                                           
         chcr = 0                                                                
-      endif
-      if(child.gt.0.and.chcr.gt.0) then 
-        if(extnd(57).gt.0.and.extnd(57).lt.1) then                              
-         pchild = 1                                                             
-         rchild = 100*(1 - extnd(57))*dagidw                                    
-        else if(extnd(57).eq.1) then                                            
-         pchild = 0                                                             
-         rchild = 0                                                             
-        endif                                                                   
       endif
 
 c Elder credit                                                                  
@@ -1382,23 +1360,23 @@ c Phase-out indicator for Almtax
      &        (dagidw+ddeddw-.02*pmisc*dagidw-                   
      &        (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)                               
          endif                                                                 
-      endif                                                                  
-      if(taxbca.lt.credit) ralm=ralm-                                        
-     &   rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem                     
-      if(ltg.gt.alminc+100.) then                          
-         if(amtr25.gt.0) then                                                
-            ralm = .25*coeff*100*dagidw                                      
-         else if(amtr15.gt.0.and.amtr25.eq.0) then                           
-            ralm = cgrate*coeff*100*dagidw                                   
-         else if(amtr5.gt.0.and.amtr15.eq.0.and.amtr25.eq.0) then            
-               ralm = cgrat1*coeff*100*dagidw                                   
-         endif                                                               
-      endif                                                                  
-      if(tamt.eq.0) ralm= rcht + rchild + rold             
-      if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)                
-      ralm = ralm - rrate                                                    
-      if(ralm.gt.0) palm = 1.                                                
-      rate = ralm + reic + rcht + rrate                                      
+         if(taxbca.lt.credit) ralm=ralm-
+     &      rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
+         if(ltg.gt.alminc+100.) then
+            if(amtr25.gt.0) then
+               ralm = .25*coeff*100*dagidw
+            else if(amtr15.gt.0.and.amtr25.eq.0) then
+               ralm = cgrate*coeff*100*dagidw
+            else if(amtr5.gt.0.and.amtr15.eq.0.and.amtr25.eq.0) then
+               ralm = cgrat1*coeff*100*dagidw
+            endif
+         endif
+         if(tamt.eq.0) ralm= rcht + rchild + rold
+         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
+         ralm = ralm - rrate
+         if(ralm.gt.0) palm = 1.
+         rate = ralm + reic + rcht + rrate
+      endif
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
       earnch = max(0.0d0,earned)                                                
@@ -1446,8 +1424,11 @@ c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
       endif
       raddcr = 0.                                                             
       chcr1 = (1 - extnd(15))*chcr1
-      if(chcr1.gt.0) then 
-         if(chcr1.eq.precrd-chcred.and.chcred.gt.0) then                        
+c Schedule 8812 line 20 starts rising at exactly $2,500.
+      if(chcr1.gt.0.or.(earnch.ge.earlim.and.ideps.gt.0.and.
+     &   chcr1.lt.x17.and.extnd(15).lt.1d0.and.
+     &   (mtr.eq.85.or.mtr.eq.86.or.mtr.eq.11.or.mtr.eq.17))) then
+         if(chcr1.eq.x16a.and.chcred.gt.0) then
             raddcr = rgrate                                                       
             if(almtax.gt.0.and.ralm.gt.0) raddcr = ralm         
             if(chcred.eq.xlin10)  raddcr = raddcr + rchild                        
@@ -1456,45 +1437,14 @@ c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
 c Below the cap, line 25 can exceed the earned income amount.
          else if(x4.ge.3.and.chcr1.lt.x17.and.chcr1.gt.x20) then
             raddcr = rpay - reic
-         else if(chcr1.lt.precrd-chcred) then                                   
+         else if(chcr1.lt.x17) then
             raddcr = - eapct(lawyr)*100                                           
          endif                                                                  
          paddcr = 1                                                             
          rate=rate+raddcr                                                       
       endif                                                                   
       credit = credit+d(34)                                                  
-      ptcr = 0
-      pptcr = 0
-      rptcr = 0
-      if(d(105).lt.1.d0) then
-        family = d(7)+d(8)
-        fedpov = fpov(lawyr,1)+fpov(lawyr,2)*(family-1)
-        if(d(6).eq.2.d0) 
-     &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
-        if(d(6).eq.12.d0) 
-     &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
-c generic transfers (d(41)).
-        hagi = agi+d(91)-ssagi+d(221)
-        perc = 100*hagi/fedpov
-        if(perc.gt.300.d0.and.perc.lt.400) then
-          figure = .095d0
-          rptcr = figure*100
-        else if(perc.le.300.d0.and.perc.ge.133) then
-          figure = .03d0+(perc-133.d0)*.065d0/167.d0
-          rptcr = -.0218 + (.07784/fedpov)*hagi
-        else if(perc.lt.133) then
-          figure = .02d0
-          rptcr = figure*100
-        endif
-        if(perc.lt.400.d0) then
-           premium = d(222)
-           hiphase = figure*hagi
-           ptcr = d(222) - hiphase 
-           pptcr = 1
-        endif
-      endif
-      rate = rate + rptcr                                                                           
+      call ptcredit(d,lawyr,sepret,agi,ssagi,hagi,ptcr,pptcr,rptcr)
 c Credit if no AMT                                                              
       crdnoa =credit                                                            
       if(taxbc.le.crdnoa) crdnoa = taxbc                                        
@@ -1530,15 +1480,18 @@ c The sales tax election excludes only the line 9b deduction.
       rate = rate + rmcare + rmear                                      
       taxnoa = taxnoa + dicare                                             
       taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
-      if(crdlst.gt.0.or.(precrd.gt.0.and.                    
-     &   precrd+chcr+elder+edcred+d(34).ge.taxbca)) then                       
+c Line 12 includes the other dependent credit and the phaseout.
+      if(crdlst.gt.0.or.(x12.gt.0.and.
+     &   x12+chcr+elder+edcred+d(34).gt.taxbca)) then
          credit = taxbca                                      
          if(dagidw.ne.0.and.reic.gt.0) reic = reic/dagidw                       
          rate = reic + raddcr + rdical                        
       endif                                                                     
+c The refundable PTC still applies when credits exhaust tax.
+      rate = rate + rptcr
 c d(182)  - first time home buyer credit                                     
       tax = taxaft - earncr - chcr1 - hoperf - wpaycr - rfchcr                  
-     &      - d(182)
+     &      - d(182) - ptcr
       cares = 0.d0                                                              
       rcare = 0.d0                                                              
       eip1 = 0.d0                                                               

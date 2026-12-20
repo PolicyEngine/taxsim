@@ -707,6 +707,10 @@ def check_actc_rates(exe):
         # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
         check(f"2023,0,1,45,0,2500,54340,0,3,{three}", -28.71, -7.65,
               eic=21.06, credit=0.03, refund=191.22, amt=43000)
+        # #253. Here only $0.0001994 of EIC survives. The first cent
+        # loses that amount and adds it to the payroll alternative.
+        check(f"2023,0,1,45,0,2500,54340.15,0,3,{three}", -9.64, -7.65,
+              eic=1.99, refund=191.25, amt=43000)
 
         # Option 49 removes combined wages after payroll. Neither the
         # phase-out nor the phase-in changes the EIC on the wage probe.
@@ -723,11 +727,10 @@ def check_actc_rates(exe):
                   eic=-2.79, credit=438.39, refund=4800)
 
         # Restoring wages exhausts the first EIC. The second control
-        # starts with zero ACTC at the $2,500 threshold, so only the
-        # verbose +$1 calculation currently includes its 15% phase-in.
+        # starts earning ACTC on the next cent, even under AMT.
         check(high, -7.65, -7.65, se=1000, option="0,0", amt=43000, refund=261.90)
-        check(low, 0, -45, eic=-45, credit=1125, option="0,0", amt=70000,
-              refund=0, difference=-60)
+        for amt in (0, 70000):
+            check(low, -15, -60, eic=-45, credit=1125, option="0,0", amt=amt, refund=0)
 
         # Exercise both active slopes away from the boundaries. Removing
         # primary wages alone (49=85) still leaves combined wages in AGI.
@@ -754,9 +757,60 @@ def check_actc_rates(exe):
                   amt=adjustment, refund=204)
 
 
+def check_actc_start(exe):
+    # #253. Law24 prints the actual $1 wage difference. Inspect the
+    # internal ACTC and total as well to check both federal routines.
+    header = ("taxsimid,year,mstat,page,depx,age1,age2,age3,pwages,pensions,"
+              "mtr,idtl,opt1,opt1v\n")
+    for year in (2023, 2024, 2025):
+        for wages, ages, mtr, option, actc in (
+            (2499, "5,8,12", 85, 0, 0),
+            (2500, "5,8,12", 85, 0, -15),
+            (2500, "5,8,12", 11, 0, -15),
+            (2500, "5,8,12", 14, 0, 0),   # Interest is unearned.
+            (2500, "5,8,12", 85, 15, 0),  # ACTC disabled.
+            (2500, "18,18,18", 85, 0, 0),  # EIC only.
+        ):
+            batch = header + (f"-1.5,{year},1,45,3,{ages},{wages},12000,"
+                              f"{mtr},5,{option},{int(option != 0)}\n")
+            report = check_report(exe, batch, [
+                ("Additional CTC", -2, 0),
+                ("Refundable Part of CTC:", -1, actc),
+                ("Earned Income Credit:", -1, -45),
+            ])
+            base = report.split("comnew=", 1)[1].split()
+            rates = tuple(number(base[i - 1]) for i in (144, 72))
+            if rates != (actc, actc - 45):
+                raise ValueError(f"Unexpected ACTC and total rates {rates} for:\n{batch}")
+
+
 def check_actc_amt(exe):
     header = ("taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,scorp,otheritem,"
               "intrec,childcare,depx,age1,age2,age3,idtl,opt1,opt1v,opt2,opt2v\n")
+    # #253. Form 2441 line 8 is 28% at both $27,001.99 and $27,002.
+    # The one-cent ACTC probe must see the same $840 as the $1 trial.
+    batch = header + "1,2023,0,2,45,45,7500,7501.99,0,0,0,12000,3000,3,5,8,12,5,88,1,68,121500\n"
+    check_report(exe, batch, [
+        ("24. Child Care Credit", -2, 840),
+        ("24. Child Care Credit", -1, 840),
+        ("Child Care Credit:", -1, 0),
+        ("Refundable Part of CTC:", -1, 26),
+        ("Total Marginal Rate:", -1, 26),
+        ("7. Federal Marginal Rate:", -1, 26),
+    ])
+    # The 22% to 21% step costs $15 at $41,000. Midway through
+    # the new band, the care credit stays fixed. The ACTC absorbs
+    # the 12% bracket and any change in the allowed care credit.
+    for year in (2023, 2024, 2025):
+        for wages, care in ((41000, 1500), (42000, 0)):
+            batch = ("taxsimid,year,mstat,page,depx,age1,pwages,childcare,opt1,opt1v,idtl\n"
+                     f"-1.5,{year},1,40,1,4,{wages},1500,88,1,5\n")
+            report = report_for(exe, batch)
+            base = report.split("comnew=", 1)[1].split()
+            rates = tuple(number(base[i - 1]) for i in (116, 144, 72))
+            if rates != (care, 12 + care, 27.98 + care):
+                raise ValueError(f"Unexpected care, ACTC and total rates {rates} for:\n{batch}")
+
     # Form 6251 Part III: only the first cent faces 15%. The next
     # 99 cents face 26%, so the verbose $1 difference is 25.89%.
     batch = header + "1,2023,0,2,45,45,26749.99,0,93000,0,0,0,0,1,5,0,0,5,88,1,68,99750\n"
@@ -2043,18 +2097,40 @@ def check_ptc(exe, case):
         expected = magi + 0.001
         if hagi != expected:
             raise ValueError(f"PTC row {record['taxsimid']} hagi: expected {expected}, got {hagi}")
+        # #206. No premium in CSV, even for the $61,950 joint return
+        # just below 400% of the poverty line (row 5).
+        ptc = tuple(map(number, result[190:193]))
+        if ptc != (0, 0, 0):
+            raise ValueError(f"PTC row {record['taxsimid']} unexpected ptcr, pptcr, rptcr {ptc}")
 
-    # Transfers must leave all four values unchanged. With a zero premium
-    # the credit can stay zero even when Social Security raises MAGI.
-    slots = [(hagi_slot, "hagi"), (191, "ptcr"), (193, "rptcr"),
-             (72, "total marginal rate")]
     for i in range(0, len(records), 3):
-        for slot, label in slots:
-            base, transfers = (number(r[slot - 1]) for r in results[i:i + 2])
-            if transfers != base:
-                ids = ", ".join(r["taxsimid"] for r in records[i:i + 2])
-                raise ValueError(f"PTC rows {ids} {label} changed with transfers "
-                         f"(base {base}, transfers {transfers})")
+        base, transfers = (number(r[72 - 1]) for r in results[i:i + 2])
+        if transfers != base:
+            raise ValueError(f"PTC rows {i+1}, {i+2} total rate changed with transfers "
+                             f"(base {base}, transfers {transfers})")
+    for tid, rate in ((5, 15), (20, 12)):
+        # Neither return owes AMT. The internal total keeps the bracket.
+        rates = tuple(number(results[tid - 1][i - 1]) for i in (66, 72, 120))
+        if rates != (rate, rate, 0):
+            raise ValueError(f"PTC row {tid} unexpected bracket, total, AMT rates {rates}")
+
+    batch = "taxsimid,year,state,mstat,page,pwages,transfers,idtl\n-1.5,2014,44,6,40,12000,40000,5\n"
+    report = check_report(exe, batch, [
+        ("7. Federal Marginal Rate:", -1, 10),
+        ("Total Marginal Rate:", -1, 10),
+    ])
+    ptc = tuple(map(number, report.split("comnew=", 1)[1].split()[190:193]))
+    if ptc != (0, 0, 0):
+        raise ValueError(f"Unexpected separate filer ptcr, pptcr, rptcr {ptc}")
+
+    # Option 79 applies Rhode Island's 2000 piggyback rate to the
+    # federal return for 2014. Both rates are 26% of the federal 15%.
+    batch = ("year,state,mstat,page,pwages,transfers,idtl,opt1,opt1v\n"
+             "2014,40,1,40,35000,15000,2,79,-14\n")
+    row = next(iter(run_csv(exe, batch).values()))
+    rates = tuple(num(row, field) for field in ("frate", "srate", "v41"))
+    if rates != (15, 3.90, 3.90):
+        raise ValueError(f"Unexpected RI frate, srate, v41 {rates} for:\n{batch}")
 
 
 def check_maximum_tax_rates(exe):
@@ -2586,9 +2662,9 @@ def check_eitc_rate_components(exe, case, results):
         if (peic, reic) != (int(rate != 0), rate):
             raise ValueError(f"EITC row {tid} expected rate {rate}, "
                              f"got peic={peic}, reic={reic}")
-        # The analytical total includes the premium credit rate from
-        # 2014 on. These returns claim no premium credit in fiitax.
-        federal = round(total - ptc, 2)
+        if ptc != 0:
+            raise ValueError(f"EITC row {tid} unexpected PTC rate {ptc}")
+        federal = round(total, 2)
         if federal != num(row, "frate"):
             raise ValueError(f"EITC row {tid} expected {federal}, "
                              f"got frate={row['frate']}")
@@ -3217,7 +3293,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_verbose_rate_decomposition, check_dividend_rates,
-              check_care_credit_limit, check_actc_amt, check_actc_payroll,
+              check_care_credit_limit, check_actc_start, check_actc_amt, check_actc_payroll,
               check_additional_medicare, check_al_mfs_standard,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,

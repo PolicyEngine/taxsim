@@ -14,6 +14,7 @@ c
       parameter(last=2024)
       logical depwork,amt0102,pepsteps
       common/xcom/x(55)
+      common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
       data pepmin /1100d0,1133d0,2333d0,2433d0/
@@ -66,27 +67,11 @@ c 09.07.2016 please do not change the name c150 in law87
       dimension edphlm(1998:last),edphhm(1998:last),uithrs(1987:last)           
 c pass-through income deduction threshold                                       
       dimension phin(2018:last,2),phout(2018:2023,2)
-c Premium Tax Credit -- form 8962 for yours 2014+
-      dimension fpov(2014:last,2),apov(2014:last,2),hpov(2014:last,2)
 c
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
       double precision life,hope,newcr                                          
       integer dyr,sepret,amtage(1990:last)                                   
       logical in,agevars,depvars,isexe,ispuf,oldkids
-c https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references 
-      data fpov/
-     1  11490.d0,11670.d0,11770.d0,11880.d0,12060.d0,12140.d0,12490.d0,
-     1  12880.d0,13590.d0,14580.d0,15060.d0,
-     2  4020.d0,4060.d0,2*4160.d0,4180.d0,4320.d0,4420.d0,4540.d0,
-     2  4720.d0,5140.d0,5380.d0/
-      data apov/
-     1  14350.d0,14580.d0,14720.d0,14840.d0,15060.d0,15180.d0,15600.d0,
-     1  4*15950.d0,
-     2  5030.d0,5080.d0,2*5200.d0,5230.d0,5400.d0,5530.d0,4*5600.d0/
-      data hpov/
-     1  13230.d0,13420.d0,13550.d0,13670.d0,13860.d0,13960.d0,14380.d0,
-     1  4*14860.d0,
-     2  4620.d0,4670.d0,2*4780.d0,4810.d0,4970.d0,5080.d0,4*5150.d0/
       data eapct/3*.10d0,21*.150d0/                                             
       data phctch/7*200000.d0/                                                  
       data phctcm/7*400000.d0/                                                  
@@ -1535,11 +1520,11 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
          carelim=min(earnh,earnw)
       endif
       call savecare(d(64),carelim)
+      careup=child
       child=max(0d0,min(child,carelim))
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
-      if(lawyr.lt.1998) then
-         careup=min(d(64),2400d0*ncccr)
+      if(lawyr.lt.1998.or.int(extnd(88)).eq.1) then
          if(mstat.eq.2) then
             careup=max(0d0,min(careup,earnh+1d0,earnw))
          else
@@ -1549,8 +1534,7 @@ c For the rate, only the primary earner's wages increase.
       chr = 0.                                                                  
       if(int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,phagi,agitol)
-         if(lawyr.lt.1998)
-     &      careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
+         careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi
@@ -1603,7 +1587,8 @@ c Indicator for Child Care Credit Phaseout!
          rchild = 0                                                             
         endif                                                                   
       endif
-      if(lawyr.lt.1998) then
+c Option 88 uses the change in stepped credit, not a smooth slope.
+      if(lawyr.lt.1998.or.int(extnd(88)).eq.1) then
          rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup)
          pchild=0d0
          if(rchild.ne.0d0) pchild=1d0
@@ -2153,6 +2138,11 @@ c (2022-2023 lines 16a-17, starting with line 12 minus line 14).
          raddcr = 0.                                                             
          chcr1 = (1 - extnd(15))*chcr1
          if(chcr1.gt.0) paddcr = 1
+c At the earnings threshold the refund starts on the next cent.
+         if(chcr1.eq.0d0.and.earnch.ge.earlim.and.ideps.gt.0
+     &      .and.chcr1.lt.xl5.and.extnd(15).lt.1d0.and.
+     &      (mtr.eq.85.or.mtr.eq.86.or.mtr.eq.11.or.mtr.eq.17))
+     &      paddcr=1
 c Under AMT, nlaw measures the refund change directly.
          if(paddcr.eq.1.and.(almtax.eq.0.or.d(105).eq.1)) then
 c If the refund uses the entire phased-down balance, another
@@ -2197,45 +2187,7 @@ c        if(d(91).gt.0.and.earnch.eq.0.)
       credit = credit+d(34)
 c            write(0,*) '3 credit', int(credit) 
 c 2014+ Premium Tax Credit (form 8962)
-      ptcr = 0
-      pptcr = 0
-      rptcr = 0
-      if(lawyr.ge.2014.and.d(105).lt.1.d0) then
-        family = d(7)+d(8)
-        fedpov = fpov(lawyr,1)+fpov(lawyr,2)*(family-1)
-        if(d(6).eq.2.d0) 
-     &    fedpov = apov(lawyr,1)+apov(lawyr,2)*(family-1)
-        if(d(6).eq.12.d0) 
-     &    fedpov = hpov(lawyr,1)+hpov(lawyr,2)*(family-1)
-c IRC 36B(d)(2)(B) adds untaxed Social Security and excludes
-c generic transfers (d(41)).
-        hagi = agi+d(91)-ssagi+d(221)
-        perc = 100*hagi/fedpov
-        if(perc.gt.300.d0.and.perc.lt.400) then
-          figure = .095d0
-          rptcr = figure*100
-        else if(perc.le.300.d0.and.perc.ge.133) then
-          figure = .03d0+(perc-133.d0)*.065d0/167.d0
-c         rptcr = figure*perc*.065d0/167.d0
-          rptcr = -.0218 + (.07784/fedpov)*hagi
-        else if(perc.lt.133) then
-          figure = .02d0
-          rptcr = figure*100
-        endif
-c       write(0,*) 'perc hagi figure',perc,hagi,figure
-        if(perc.lt.400.d0) then
-           premium = d(222)
-           hiphase = figure*hagi
-           ptcr = d(222) - hiphase 
-c          write(0,*) 'hiphase',hiphase
-c          write(0,*) 'premium',premium
-c          write(0,*) 'ptcr',ptcr
-           pptcr = 1
-        endif
-c       write(0,*) 'premium tax credit',ptcr
-c       write(0,*) 'marginal rate for premium tax credit',rptcr
-      endif
-      rate = rate + rptcr                                                                           
+      call ptcredit(d,lawyr,sepret,agi,ssagi,hagi,ptcr,pptcr,rptcr)
 c Credit if no AMT                                                              
       crdnoa =credit                                                            
       if(taxbc.le.crdnoa) crdnoa = taxbc                                        
@@ -2311,9 +2263,11 @@ c cannot unlock any more credit.
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          
       endif                                                                     
+c The refundable PTC still applies when credits exhaust tax.
+      rate = rate + rptcr
 c d(182)  - first time home buyer credit                                     
       tax = taxaft - earncr - chcr1 - hoperf - wpaycr - rfchcr                  
-     &      - d(182)
+     &      - d(182) - ptcr
 c 2021 Child and Dependent care credit is refundable                            
       if(lawyr.eq.2021) tax = tax - chcr
 c 2006 Refundable Credit for Federal Telephone Excise Tax Paid                  
@@ -2499,10 +2453,10 @@ c Apply option 49 after payroll, as on the base return.
       if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)
       call law87(wages,lawyr)
-c With combined wages suppressed, only indirect changes such
-c as the SE tax deduction can move the EIC. Replace its slope
-c in both total tax and the Part II-B payroll alternative.
-      if(i.eq.11) then
+c Measure the EIC over the same cent as the ACTC if it runs out
+c within that cent or option 49 removes combined wages. Use the
+c change in both total tax and the Part II-B payroll alternative.
+      if(i.eq.11.or.(base(118).gt.0d0.and.c(59).eq.0d0)) then
          reic = 100d0*(base(59)-c(59))/step
          change = reic - base(118)
          base(118) = reic

@@ -857,6 +857,49 @@ def check_property_tax_options(exe):
                     raise ValueError(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
 
 
+def check_ks_homestead(exe):
+    # K-40H lines 10 and 13-15, annual sources in doc/ks-homestead.md.
+    # Pensions avoid the federal EIC. Age 60 avoids the SAFESR election.
+    limits = (29100, 29700, 31300, 30800, 31200, 32400, 32900, 33400,
+              34000, 34100, 34450, 35000, 35700, 36300, 36600, 37750,
+              40500, 42600, 43389)
+    rates = (100, 96, 92, 88, 84, 80, 76, 72, 68, 64, 60, 55,
+             50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
+    header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
+    cases = []
+
+    def add(year, income, option, refund, tax=900, rent=0):
+        row = f"{len(cases)+1},{year},17,1,60,{income},{tax},{rent},88,{option},2\n"
+        cases.append((row, refund))
+
+    for year, limit in enumerate(limits, 2007):
+        for option in (0, 1):
+            add(year, 6000, option, 700)
+            add(year, 6000, option, 450 if year <= 2012 else 0, tax=0, rent=3000)
+            add(year, limit, option, 35)
+            add(year, limit + 1, option, 0)
+        add(year, limit - .01, 0, 35)
+        add(year, limit + .01, 0, 0)
+        # Option 88 rounds the entries on the form to whole dollars.
+        add(year, limit + .49, 1, 35)
+        add(year, limit + .50, 1, 0)
+        for i, (left, right) in enumerate(zip(rates, rates[1:])):
+            edge = 6000 + 1000 * i
+            add(year, edge, 1, 7 * left)
+            add(year, edge + 1, 1, 7 * right)
+            add(year, edge + 500, 0, 7 * (left + right) / 2)
+
+    batch = header + "".join(row for row, _ in cases)
+    for result, (row, refund) in zip(run_csv(exe, batch).values(), cases):
+        if num(result, "v37") != refund or num(result, "sptcr") != 0:
+            raise ValueError(f"Expected K-40H {refund} in v37 only for {row}{result}")
+        if refund and abs(num(result, "staxbc") - num(result, "v40")
+                          - num(result, "siitax")) > .011:
+            raise ValueError(f"Kansas credits do not reconcile for {row}{result}")
+        if num(result, "v30") == 6000 and num(result, "siitax") != -refund:
+            raise ValueError(f"Expected Kansas tax of {-refund} for {row}{result}")
+
+
 def check_dependent_additions(exe):
     # IRC 63(c)(5) limits the basic amount. Add age and any eligible
     # property tax afterwards (2008 Form 1040, line 40 worksheet).
@@ -2723,7 +2766,8 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
-              check_property_tax_options, check_dependent_additions, check_vehicle_addition)
+              check_property_tax_options, check_ks_homestead,
+              check_dependent_additions, check_vehicle_addition)
 
 
 def main():

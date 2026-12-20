@@ -88,7 +88,7 @@ trials. The $2,500 business loss already reduced federal AGI to $8,500.
 Removing $3,000 of interest leaves $5,500 of Delaware AGI. There was
 no need to change Form 461.
 
-| Batch | IDs already passing | IDs promoted after the fix | Still pending |
+| Batch | IDs already passing | IDs promoted after the fix | Deferred in #286 |
 |---|---|---|---|
 | de-exclusion-table | 3–4, 6–7, 9–10, 12–13, 15–16, 18–22 | 1, 8, 11, 14, 17 plus corrected controls 2 and 5 | — |
 | de-salt-standard-trial | 1–2 | — | — |
@@ -101,11 +101,59 @@ no need to change Form 461.
 Of the 48 promoted inputs, 46 match the original targets exactly.
 `de-exclusion-table` 2 and 5 had table targets with option 88 off.
 Their active expectations retain the smooth $5.50 on $2,250. IDs 8 and
-11 check $6 with the option on. All four owe zero. The seven remaining
-[Line 11 cases](../tests/pending/de/README.md) concern [#202](https://github.com/PolicyEngine/taxsim/issues/202).
-That separate age exclusion also affects some low-income 2023 couples.
-In 3,000 swapped pairs for 2023–25, final tax agreed throughout. Two
-2023 pairs differed in AGI under the existing Line 11 calculation.
+11 check $6 with the option on. All four owe zero. In 3,000 swapped
+pairs for 2023–25, final tax agreed throughout. Two 2023 pairs
+differed in AGI under the line 11 calculation at the time of #286.
+
+## Age exclusion and dependent deductions in [#202](https://github.com/PolicyEngine/taxsim/issues/202)
+
+All seven deferred cases are now active with their original IDs and
+line 12 AGI targets. The dependent divisor guard from #225 was already
+in place after #610. On `de-age-exclusion` 1 the baseline and updated
+builds both exclude $11,541.67 and return $235 of tax.
+
+The [1972 act](https://www.legis.delaware.gov/SessionLaws/Chapter?id=27344)
+and [§1106(b)(2)](https://delcode.delaware.gov/title30/c011/sc02/#1106)
+apply throughout the modeled period. The [PIT-RES line 11 worksheet](https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=7)
+allows $2,000 at age 60 with earnings below $2,500 and line 10 at most
+$10,000. Joint returns double all three amounts and require both spouses
+to qualify by age. Combined separate returns test each column independently
+before allocating itemized deductions. TAXSIM has no disability input.
+
+Earnings include wages and signed business profits. The federal deduction
+for self-employment tax already reduces line 10. In `de-age-earnings` 4,
+earnings of $4,999.99 qualify and $4,943.50 on line 10 becomes $943.50.
+In 5, earnings of exactly $5,000 disqualify the couple. The exclusion
+can leave negative AGI even when the pension has been fully excluded.
+
+The [1998 act](https://legis.delaware.gov/SessionLaws/Chapter?id=20188)
+raised the single deduction from $1,300 to $3,250 in 1999.
+[HB 411 §§2–3](https://legis.delaware.gov/SessionLaws/Chapter?id=19626)
+retained it from 2000, including for a dependent filing a single return.
+For 2000–08 the [historical deduction tables](https://taxsim.nber.org/historical_state_tax_forms/other/state_individualincome_rates-2000-2011-20110302.pdf)
+corroborate the statute. The available Form 200-01 instructions agree
+from [2009](https://taxsim.nber.org/historical_state_tax_forms/DE/2009/TY09_booklet_res.pdf#page=6)
+through [2017](https://revenuefiles.delaware.gov/docs/TY17_instructions_res.pdf#page=5).
+
+### Credit fields
+
+[out.for](../src/out.for#L204) reports property tax credits in `v37`
+(`pcred`, `t(8)`). The general credit field `sptcr` (`gcred`, `t(17)`)
+includes personal exemption credits in Delaware, California and Iowa.
+On `de-dependents` 39, `sptcr` is $110 and `v37` is zero.
+The separate `v40` total (`credit`, slot 11) remains inconsistent.
+Through 2023 it records only the computed EITC, which can exceed the amount
+used. From 2024 it stays zero. Neither routine includes the personal
+credit in `v40`. This reporting difference is unchanged.
+
+### Six existing rows changed by #202
+
+| Batch and ID | Verified change |
+|---|---|
+| de-business-loss-rate 924 | The $4,000 joint exclusion reduces AGI to $4,300. The $430 deduction plus $4,000 of exemptions eliminates $68.45 of tax. The marginal rate falls to zero and the first bracket applies. |
+| state-threshold-controls 7 | At $10,000 the exclusion leaves $8,000. Deduct $800 and $900 of exemptions. Tax on $6,300 falls from $385.40 to $250.35 at a 7.45% bracket rate. The one-cent trial loses the exclusion and hits the 999% rate cap. |
+| de-combined-separate-pension-exclusion 2 and 4 | One and two age additions respectively raise only `v34` from $6,500 to $9,000 and $11,500. |
+| de-retirement-income 14 and standard-trial-r2 9915 | One age addition raises only `v34` from $3,250 to $5,750. |
 
 ## Audit of all 29 changed existing snapshots
 

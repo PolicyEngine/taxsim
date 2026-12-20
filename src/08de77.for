@@ -5,7 +5,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
       integer sep                                                               
-      logical in,mfs,agilow,sepcmb
+      logical in,mfs,sepcmb
       common/mrhc/mrh
       common/xcom/xa(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -116,11 +116,12 @@ c unemployment compensation is not taxable in 2021
       penexc = 0.                                                               
       eri=0.d0
 
-c guess at ages if not specified
+c A known spouse can already account for the age count.
       tage=d(205)
       sage=d(206)
       if(d(205).eq.0) then
-         if(d(9).ge.1d0) tage=65d0
+         if(d(9).eq.2d0.or.(d(9).eq.1d0.and.sage.lt.65d0))
+     &      tage=65d0
          if(d(9).eq.2d0) sage=65d0
       endif
 
@@ -144,19 +145,14 @@ c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
       endif
       if(tage.ge.60d0) pent=pent+crett
       if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
-      agilow=agi.lt.10000*d(7)
       if(tage.ge.60d0) then 
          retdedt=min(pent,12500.d0)
-         if(c(205).lt.2500.and.agilow)retdedt=retdedt+2000
       else
          retdedt=min(pent,2000d0)
       endif
       if(mst.eq.2) then 
          if(sage.ge.60d0) then 
             retdeds=min(pens,12500.d0)
-            if(c(206).lt.2500.and.agilow) then
-               retdedt=retdeds+min(pens,2000d0)
-            endif
          else
             retdeds=min(pens,2000d0)
          endif
@@ -177,7 +173,8 @@ c taxable Social Security from the same column as splitagi.
          agit=0
          agis=0
       endif
-      agi=max(0d0,agi-retded)
+      agi=agi-retded
+      call deage(d,tage,sage,agi,agit,agis)
 
 c     DEDUCTIONS                                                                
 c     when 1987 data is in use; after 1988 separate filers are allowed          
@@ -211,36 +208,24 @@ c https://www.legis.delaware.gov/SessionLaws/Chapter?id=27138
           stdmfc=stded/2                                                       
         endif                                                                   
       else if(law.ge.2000) then 
-        stded=3250d0*d(7)
+c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
+        stded=3250d0*max(1d0,d(7))
         stdedh=3250d0
         stdedw=3250d0                                                         
-c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
-c Keep the historical calculation before the years reviewed.
-        if(law.ge.2018.and.d(105).gt.0d0) stded=stdedh
       endif         
 
 c additional standard deduction for old people or blind                         
       stdaddh = 0.d0
       stdaddw = 0.d0
-      stdadd  =0d0
       stdx=0d0
       if(law.ge.1987.and.law.le.1998) then                                      
          stdx=1000.                                               
       elseif (law.ge.1999) then                                                 
          stdx=2500.                                               
       endif           
-      if(mst.eq.2) then
-         if(d(205).le.0) then 
-            if(int(d(9)).eq.1) stdaddh = stdx
-            if(int(d(9)).eq.2) stdaddw = stdx
-         else
-            if(d(205).ge.65) stdaddh=stdx
-            if(d(206).ge.65) stdaddw=stdx
-         endif
-         stdadd=stdaddh+stdaddw
-      else
-         if(d(9).ge.1) stdadd=stdx
-      endif  
+      stded=stded+stdx*bexp
+      if(tage.ge.65d0) stdaddh=stdx
+      if(sage.ge.65d0) stdaddw=stdx
       stdedh=min(agit,stdedh+stdaddh)
       deduch=stdedh
       stdedw=min(agis,stdedw+stdaddw)
@@ -277,7 +262,7 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
       endif     
       ided = int(d(4))                                                       
       if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
-      deduc = max(stded+stdadd,xitded)             
+      deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       
 c EXEMPTIONS                                                                    
@@ -295,9 +280,9 @@ c since 1996 only personal exemption credit exists, no exemptions
       if(mst.eq.2.and.agi.gt.0) then
 c Prorate itemized expenses on the same positive income basis
 c in both columns. A spouse with a loss gets no deduction.
-         if(xitded.gt.stded+stdadd) then
-            agih=max(0d0,agit)
-            agiw=max(0d0,agis)
+         agih=max(0d0,agit)
+         agiw=max(0d0,agis)
+         if(xitded.gt.stded.and.agih+agiw.gt.0d0) then
             deduch=xitded*agih/(agih+agiw)
             deducw=xitded*agiw/(agih+agiw)
          else
@@ -370,6 +355,9 @@ c Limit nonrefundable credits before comparing filing statuses.
      &              int(d(8)),pcrd,care,stats,chcrs)
          if(stats.lt.statax) then
             sepcmb=.true.
+            agi=agit+agis
+c Only from 2000 do both columns include the base deduction.
+            if(law.ge.2000) taxinc=taxinh+taxinw
             taxbc=sepbc
             statax=stats
             chcr=chcrs

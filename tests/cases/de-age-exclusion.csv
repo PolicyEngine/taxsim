@@ -1,0 +1,38 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,mortgage,idtl
+# Issue #202. Keep the corrected line 6 divisor on 1. On 2 and 3
+# interest exceeds the line 6 cap. Line 11 reduces $9,800 to $7,800.
+1,2025,8,8,61,0,15000,0,11541.67,0,0,2
+2,2023,8,8,61,0,2000,0,20300,0,0,2
+3,2025,8,8,61,0,2000,0,20300,0,0,2
+# Single deductions are $1,300 in 1998, then $3,250 including
+# dependents. Age 65 adds $2,500 to v34. Compare 8 with 9.
+4,1998,8,8,19,0,6000,0,0,0,0,2
+5,1999,8,8,19,0,6000,0,0,0,0,2
+6,2000,8,8,19,0,6000,0,0,0,0,2
+7,2017,8,8,19,0,6000,0,0,0,0,2
+8,2023,8,8,65,0,20000,0,0,0,0,2
+9,2025,8,8,65,0,20000,0,0,0,0,2
+# Separate and joint returns at the line 10 limits and a cent above.
+10,2023,8,6,60,0,2000,0,0,20500,0,2
+11,2023,8,6,60,0,2000,0,0,20500.01,0,2
+12,2023,8,2,60,60,0,0,0,45000,0,2
+13,2023,8,2,60,60,0,0,0,45000.01,0,2
+# Combined separate. Only the older spouse qualifies. Prorate
+# $16,000 in deductions against $8,000 and $70,000 after line 11.
+14,2023,8,2,64,40,1000,70000,0,21500,16000,2
+15,2023,8,2,40,64,70000,1000,0,21500,16000,2
+16,2025,8,2,64,40,1000,70000,0,21500,16000,2
+17,2025,8,2,40,64,70000,1000,0,21500,16000,2
+# At $9,000 use each spouse's standard deduction. Above it
+# prorate the itemized deduction. Count the age addition once.
+18,2023,8,2,65,40,70000,30000,0,0,9000,2
+19,2023,8,2,65,40,70000,30000,0,0,9100,2
+# Preserve negative AGI in the older routine as well.
+20,2023,8,8,66,0,0,0,0,9000,0,2
+# Joint eligibility requires two qualifying ages and uses total
+# earnings even when one spouse earns more than $2,500.
+21,2023,8,2,60,59,1000,0,0,0,0,2
+22,2023,8,2,60,60,3000,1999.99,0,0,0,2
+23,2023,8,2,60,60,2000,3000,0,0,0,2
+# A missing primary age must not reuse the spouse's age count.
+24,2023,8,2,0,65,1000,1000,0,0,0,2

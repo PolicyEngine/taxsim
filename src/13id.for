@@ -370,7 +370,7 @@ c Investment credit
       polc=0.                                                                   
       if(law.ge.1979)polc=min(.5*d(65),5.*d(7))                           
 
-c Permanent Building Fund 
+c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+c(79)
       xlim=1d20
@@ -393,20 +393,14 @@ c Permanent Building Fund
 
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
-c Idaho Code 63-3024B. Approximate prior Form 40 line 20 with
-c current income tax before credits and the building fund charge.
+c Idaho Code 63-3024B(2)-(4). Eligibility uses the later of
+c the two required returns. Approximate the earlier Form 40
+c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
-      rebate=0.d0
-      if(in(law,2020,2021)) then
-         rebate=max(50d0*people,.09d0*taxbc)
-         rebate=rebatef(rebate,law,2020,2021)
-      elseif(law.eq.2022) then
-c The special session minimum is $300 per return, $600 joint.
-         rebate=max(75d0*people,.12d0*taxbc)
-     &         +max(300d0*filers,.10d0*taxbc)
-         rebate=rebatef(rebate,law,2020,2022)
-      endif
+      rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
+     &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
+     &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
 
       statax=statax-rebate
       return                                                                    
@@ -591,7 +585,7 @@ c Investment credit
       itc=min(d(33),.5*statax)                                               
       polc=min(.5*d(65),5.*d(7))                           
 
-c Permanent Building Fund 
+c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=int(d(159))-d(91)+c(79)
       if(d(10).eq.0) then 
@@ -614,7 +608,10 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(idmustfile(d,c,law,basic,gy.gt.xlim)) bfund=10d0
+c Include age and blindness even if federal itemization or the
+c extra 2025 senior deduction changes taxable income.
+         cutoff=basic+stda(7,law)*nblage
+         if(idmustfile(d,c,law,cutoff,gy.gt.xlim)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -654,31 +651,45 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
       return
       end
 
-      logical function idmustfile(d,c,law,basic,fallback)
-c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
-c for singles under 65 with only wages, taxable interest and
-c taxable dividends.
+      logical function idmustfile(d,c,law,threshold,fallback)
+c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
       logical fallback
       idmustfile=fallback
-      if(law.lt.2018.or.law.gt.2025) return
-      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
-c Choose the chart from the original row, then test this pass's income.
-      if(min(x(11)+x(12),x(14)).lt.0d0) return
-      if(any(x(15:20).ne.0d0)) return
-      if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
-      if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
+      if(law.gt.2025.or.d(2).ne.1d0.or.d(8).ne.0d0) return
+      cutoff=threshold
+      if(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
+c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
+c state worksheet starts, use the federal basic plus age/blind
+c amount before itemization and Schedule L additions.
+         if(law.lt.1996) return
+         if(law.lt.2011) then
+            if(law.ne.int(d(101))) return
+            cutoff=c(244)
+         endif
+      else
+c Other singles use the chart for wages, interest and dividends.
+c Select it on the original row before any marginal income step.
+         if(law.lt.2018.or.d(9)+d(10).gt.0d0) return
+         if(min(x(11)+x(12),x(14)).lt.0d0) return
+         if(any(x(15:20).ne.0d0)) return
+         if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
+         if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
+      endif
 
 c The dependent tests reduce to gross income above the worksheet
-c deduction. Other singles must file at the threshold itself.
+c deduction including age and blindness after the single cap.
+c Other singles must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
+c Use positive business income where receipts are unavailable.
 c Remove the .001 dividend offset added by taxsim.for.
       gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-.001d0)
      &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
      &     +sum(max(0d0,d(72:79)))+max(0d0,d(82))
+     &     +sum(max(0d0,d(211:215)))
 c Count only the taxable part of Social Security. On a benefits
 c probe the single filer's Form 1040 worksheet uses gross income
 c before benefits, without the dividend offset.
@@ -694,13 +705,14 @@ c (including half-cent totals and large cancellations) stay tied
 c while genuine fractional-cent steps remain distinct.
       scale=abs(d(11))+abs(d(14))+abs(d(12))+sum(abs(d(17:24)))
      &     +abs(d(68))+abs(d(70))+sum(abs(d(72:79)))+abs(d(82))
-     &     +abs(taxable)+abs(basic)+abs(x(11))+abs(x(12))
+     &     +sum(abs(d(211:215)))
+     &     +abs(taxable)+abs(cutoff)+abs(x(11))+abs(x(12))
      &     +abs(x(13))+abs(x(14))+1d0
       tol=64d0*epsilon(1d0)*scale
       if(d(105).gt.0d0) then
-         idmustfile=gross-basic.gt.tol
+         idmustfile=gross-cutoff.gt.tol
       else
-         idmustfile=gross-basic.ge.-tol
+         idmustfile=gross-cutoff.ge.-tol
       endif
       return
       end

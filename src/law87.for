@@ -1731,10 +1731,13 @@ c dependents other than qualifying children
             odcred=0
          endif
          precrd=precrd+odcred
-c For the 2022-23 Schedule 8812 calculation below, a dependent
-c cannot claim dependents for either credit (IRC 152(b)(1), 24).
-         if(lawyr.ge.2022.and.d(105).gt.0) precrd=0d0
-         if(lawyr.eq.2021) then                                               
+c Apply the dependent bar (IRC 152(b)(1)) to all section 24 years.
+c Clear the three-child ACTC count and skip the 2021 age split.
+         if(d(105).gt.0) then
+            ideps=0
+            precrd=0d0
+            odcred=0d0
+         else if(lawyr.eq.2021) then
 c 2021 Biden's American Rescue Plan Act                                         
 c d(210) - number of children under 6 y.o.                                   
 c ideps-d(210) - number of children between 6 y.o. and 17 y.o.               

@@ -28,7 +28,8 @@ has household expenses, so it uses one schedule.
   both columns standard or both itemized after personal credits.
   [103 KAR 17:070 §4](https://apps.legislature.ky.gov/law/kar/titles/103/017/070/)
   permits assigning dependents. Joint wins numerical ties. `v34` remains
-  the standard per filer and `v41` retains the joint bracket convention.
+  the standard per filer. When the two columns win, `v41` reports the
+  higher of their two schedule rates.
   `v35` reports the winning status's available items, `v36` its taxable
   income and `staxbc` its gross tax. The marginal pass repeats the election.
 * The columns exclude each recipient's nontaxable pension and taxable

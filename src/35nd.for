@@ -161,7 +161,10 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
-      txp = d(7)                                                             
+c A dependent counts once for interest, Social Security and the
+c resident credit. Long-form personal exemptions still use c(68).
+c https://www.tax.nd.gov/income-tax-update-special-session-2021
+      txp = max(1d0,d(7))
       usetab=law.ge.2001.and.int(extnd(88)).ge.1
       mst = int(d(2))                                                        
       if(mst.eq.5) mst=1
@@ -201,10 +204,12 @@ c  AGI
           agi = agi - d(22)                                                  
 c  interest exclusion is in addition to federal int/div excl                    
 c  can't exclude the same interest twice                                        
-          agi = agi - min(d(14),200.0d0*d(7))                             
+c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
+          agi = agi - min(d(14),200.0d0*txp)
           if(law.eq.1982) agi = agi + divexc(d,c,law)                   
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
+c https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186
           agi=agi-d(22)-min(d(14),300.*txp)                               
         endif                                                                   
 c  Itemized Deductions                                                          
@@ -290,8 +295,12 @@ c removed the offset. Deflate in projected years and skip PUF.
         endif
         taxinc = max(0d0,taxinc)
 c 2019-20 taxable ssb deductible if fed agi le 50k or 100k for married          
-        exemptss=law.ge.2021.or.(law.ge.2019.and.
-     &           c(2).le.50000d0*txp)
+c Remove TAXSIM's dividend marker at the inclusive AGI limit.
+        exemptss=law.ge.2021
+        if(in(law,2019,2020)) then
+           tol=childtol(d,c,law,.false.,0d0)
+           exemptss=cleanfagi(d,c)-50000d0*txp.le.tol
+        endif
         if(exemptss) taxinc=max(0d0,taxinc-c(79))
 c ND-1 lines 19-20. Keep cents when choosing the row. Remove
 c the dividend marker only once, including its effect on taxable

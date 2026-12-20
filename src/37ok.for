@@ -228,8 +228,26 @@ c Private Pension/Retirement exclusion
          elseif(law.ge.2010) then 
             penmax=10000
          endif
-         penlim=penlim*d(7)
-         if(agi.lt.penlim) then 
+c Schedule 511-A line 6. A dependent uses the single ceiling.
+c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
+         if(d(105).gt.0d0) then
+c OAC 710:50-15-49(d). Check the early limits before allowing
+c a dependent's private pension. penalloc only assigns income.
+            if(law.le.2004) then
+               penlim=25000d0
+               if(d(9).eq.0d0) penmax=0d0
+            else if(law.le.2006) then
+               penlim=37500d0
+            endif
+         else
+            penlim=penlim*d(7)
+         endif
+c The income limits are inclusive. divexc restores the CSV
+c dividend marker even if the federal calculation excluded it.
+         penagi=agi
+         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-.001d0
+         tol=childtol(d,c,law,.false.,abs(agi-c(2)))
+         if(penmax.gt.0d0.and.penagi-penlim.le.tol) then
 c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
 c "individual sixty-five (65) years of age or older"; from 2005 for
 c any "individual", no age test. Who owns the household pension is a

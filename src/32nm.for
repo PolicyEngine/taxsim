@@ -512,14 +512,20 @@ c 7-2-34(D): net capital gain as in IRC 1222(11), LTCG over net STCL
 c cgded moved to taxinc
 c NM itemized deductions
       xitded = 0.
-      nold = int(min(d(10)+d(9),d(7)))
+c A dependent is one filer for the age or blindness test.
+      nold = int(min(d(10)+d(9),max(1d0,d(7))))
       if(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
          if(law.eq.2021) then
             m = int(d(2))
-            nold = int(min(d(10)+d(9),d(7)))
-            if(m.eq.2) then
+c PIT-1 line 10 uses the standard deduction before itemizing.
+c https://realfile.tax.newmexico.gov/2021pit-1-ins.pdf#page=23
+c https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
+            if(d(105).gt.0d0.and.d(101).eq.2021) then
+c The federal worksheet caps the basic amount before adding age.
+               fsded = c(244)
+            else if(m.eq.2) then
                fsded = 25100.d0 + nold * 1350.d0
             else if(m.eq.4) then
                fsded = 18800.d0 + nold * 1700.d0
@@ -576,9 +582,8 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
         if(mstat.eq.1)elded=tablki(elds85,7,fagi,d)*d(9)                   
         if(mstat.eq.3)elded=tablki(eldm85,7,fagi,d)*d(9)                   
        else if(law.ge.1987) then                                                
-        nold=int(min(d(10)+d(9),d(7)))
         if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
-        if(mstat.eq.1)elded=tablki(elds87,9,fagi,d)*nold                      
+        if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
         if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
        endif                                                                    
       endif                                                                     
@@ -596,7 +601,9 @@ c Form PIT-1 instructions page 25 in 2022
      &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,c(2)-phase))          
         endif                                                                   
       endif
-      if(d(105).gt.0.d0) exemp = 0.d0 
+c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
+c https://realfile.tax.newmexico.gov/2019pit-adj-ins.pdf#page=4
+      if(d(105).gt.0d0) exemp = xif(law.ge.1987,elded)
 c Medical Care Expenses - New in 2000                                           
       med = 0.                                                                  
       if(law.ge.2000) then                                                      
@@ -866,6 +873,23 @@ c One-time payments are applied after federal itemization.
       return                                                                    
       end                                                                       
 
+      double precision function eldsnm(table,fagi,d,c,law)
+c PIT-ADJ Table 1 includes the top of each single AGI band.
+c At a tie use the printed amount, ignoring the dividend marker.
+c Between cutoffs retain TAXSIM's interpolation and option 88.
+      implicit double precision (a-h,o-z)
+      dimension table(2,9),d(255),c(255)
+      agi=cleanfagi(d,c)
+      tol=childtol(d,c,law,.false.,0d0)
+      do i=1,8
+         if(abs(agi-table(1,i)).le.tol) then
+            eldsnm=table(2,i)
+            return
+         endif
+      enddo
+      eldsnm=tablki(table,9,fagi,d)
+      end
+
       integer function nmcare(d)
 c PIT-RC counts children under 15. The dep17 band also covers
 c ages 15 and 16, so count only children known to be younger
@@ -1088,7 +1112,6 @@ c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
 
 c NM itemized deductions
       xitded = 0.
-      nold = int(min(d(10)+d(9),d(7)))
       if(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
@@ -1122,9 +1145,11 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
       if(mst.eq.3.or.mst.eq.6)mstat=2                                           
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7)mstat=3                   
       if(d(9)+d(10).gt.0.) then         
-         nold=int(min(d(10)+d(9),d(7)))
+c 2024 PIT-ADJ line 13 and Table 1 count each qualifying filer.
+c https://www.tax.newmexico.gov/forms-publications/
+         nold=int(min(d(10)+d(9),max(1d0,d(7))))
          if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
-         if(mstat.eq.1)elded=tablki(elds87,9,fagi,d)*nold                      
+         if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
          if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
       endif                                                                     
       exemp=elded
@@ -1132,12 +1157,11 @@ c since 2006 low- and middle-income tax exemption (additional)
 c Form PIT-1 instructions page 25 in 2022
       if(mst.eq.1) agilow =36667d0                                      
       if(mst.ne.1) agilow = 55000d0/sep                                  
-      if(c(2).le.agilow) then                                            
+      if(c(2).le.agilow.and.d(105).eq.0d0) then
          phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp+c(68)*max(0d0,2500.d0-perc*max(0d0,c(2)-phase))          
       endif                                                                   
-      if(d(105).gt.0.d0) exemp = 0.d0 
 
 c Medical Care Expenses - New in 2000                                           
       med = 0.                                                                  

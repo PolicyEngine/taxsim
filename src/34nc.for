@@ -371,10 +371,15 @@ c  is required to enter negative amount
 c         if(law.eq.2008.and.d(51).gt.0)                                     
 c    &fedinc=c(2)-(c(3)-min(d(51),500*d(7)))-c(83)         
         endif                                                                   
+c G.S. 105-134.6(b)(6) and (22) apply per taxpayer, including
+c a dependent filing a single return. Keep exemptions separate.
+c https://www.ncleg.gov/Sessions/1989/Bills/House/PDF/H2138v3.pdf#page=3
+c https://www.ncleg.gov/Sessions/2011/Bills/Senate/PDF/S267v5.pdf#page=4
+        filers = max(1d0,d(7))
         pens = 0.                                                               
 c There are no longer deductions for retirement benefits in 2014+               
         if(d(20)+d(72).gt.0.and.law.le.2013) then                         
-          pens = d(7)                                                        
+          pens = filers
           if(d(9).gt.0) pens = d(9)                                       
         endif                                                                   
         taxinc = max(0.0d0,fedinc + deduc - d(22)-c(79)                 
@@ -389,7 +394,7 @@ c the maximum dollar amount applies separately to each spouse's net business inc
 c not to exceed a total of $100,000.                                            
         adjbus = 0                                                              
         if (law.eq.2012.or.law.eq.2013) adjbus =                                
-     &  min(d(7)*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))              
+     &  min(filers*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))
         agi = exss-d(22)-
      &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                

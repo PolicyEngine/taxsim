@@ -3,7 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,senior,eicunder25,njsepnotax
+      logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -477,7 +477,8 @@ c Child and dependent care credit
       chcrnref=0.d0
       chcrref=0.d0
 c NJ-1040 line 45. Assume spouses filing separately live together.
-      if(law.eq.2020.and.sep.eq.1) then
+      separate=sep.eq.2.or.d(3).eq.2d0
+      if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
          y=dnint(100d0*taxinc)/100d0
@@ -487,9 +488,9 @@ c strictly below the bracket end, so include its final cent.
      &        max(0d0,yf-15000d0)/2000d0))
          fcare=min(c(53),fpct*c(204))
          chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
-      elseif(in(law,2018,2019)) then
+      elseif(in(law,2018,2019).and..not.separate) then
          chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
-      elseif(law.ge.2021) then
+      elseif(law.ge.2021.and..not.separate) then
          chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
       endif
       chcr=chcrref+chcrnref
@@ -507,23 +508,12 @@ c Child tax credit
 
 c NJEITC Earned Income Credit since 2000
       earncr=0d0
-      if(agi.le.20000.and.d(225).gt.0.and.in(law,2000,2006))then
-         earncr = eicrt(law)*c(59)
-      elseif(law.ge.2007) then 
+      if(.not.separate.and.law.ge.2000.and.(law.ge.2007.or.
+     &   (agi.le.20000d0.and.d(225).gt.0d0))) then
          earncr = eicrt(law)*c(59)
          if(law.eq.2020) then
 c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.
-c Pub. 596 requires at least $1 of earned income.
-c d(3) retains separate status even if d(2) became head of household.
-            eiclim=amax(law,0,max(1,int(d(7))))
-c Exclude alimony in c(37) from wages and net SE earnings.
-            earned=max(0d0,d(11)+d17-.5d0*c(175))
-            if(d(3).eq.2.and.d(225).eq.0) then
-               earncr=0d0
-            elseif(c(188).gt.0.and.c(59).eq.0.and.eicunder25(d,21)
-     &        .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
-               earncr=215d0
-            endif
+            if(njeicwaiver(d,c,law)) earncr=215d0
          endif
       endif
       statax = statax - earncr-ctc

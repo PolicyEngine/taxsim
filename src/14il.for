@@ -9,6 +9,95 @@
       return
       end
 
+      double precision function ileic(d,c,law)
+c 35 ILCS 5/212. Return the federal base for the Illinois share.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      logical waiver
+c IRS earned income amounts for 0, 1 and 2+ children, by year.
+c See doc/federal-eitc.md for the annual revenue procedures.
+      integer caps(0:2,2000:2025)
+      data caps/
+     & 4610, 6920, 9720, 4760, 7140,10020, 4910, 7370,10350,
+     & 4990, 7490,10510, 5100, 7660,10750, 5220, 7830,11000,
+     & 5380, 8080,11340, 5590, 8390,11790, 5720, 8580,12060,
+     & 5970, 8950,12570, 5980, 8970,12590, 6070, 9100,12780,
+     & 6210, 9320,13090, 6370, 9560,13430, 6480, 9720,13650,
+     & 6580, 9880,13870, 6610, 9920,13930, 6670,10000,14040,
+     & 6780,10180,14290, 6920,10370,14570, 7030,10540,14800,
+     & 9820,10640,14950, 7320,10980,15410, 7840,11750,16510,
+     & 8260,12390,17400, 8490,12730,17880/
+
+c d(3) retains separate status even for legacy input 66.
+      ileic=0d0
+      if(d(3).eq.2d0) return
+      if(law.ge.2021.and.d(105).ne.0d0) return
+c Paragraphs (b-5) and (b-10) waive the federal age limits.
+      waiver=law.ge.2023.and.d(225).eq.0d0.and.
+     &       max(d(205),d(206)).ge.18d0
+      iy=int(d(101))
+      if(extnd(88).ne.1d0.or.iy.lt.2000.or.iy.gt.2025) then
+         ileic=merge(c(188),c(59),waiver)
+         return
+      endif
+
+c Option 79 shifts only the state share and waiver. Look up the
+c federal table in original dollars, then undo the scaling.
+      flate=1d0
+      iyr=iy+int(extnd(79))
+      if(iyr.gt.2025) then
+         if(int(extnd(21)).gt.1) iyr=int(extnd(21))
+         flate=xndxa(iyr)/xndxa(2025)
+      endif
+c Mirror the federal exclusions even where the continuous
+c phaseout reaches zero before the last published band.
+      v=d
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) v(i49)=0d0
+      n=min(3,int(v(225)))
+      if(iy.lt.2009) n=min(n,2)
+      m=max(1,int(v(7)))
+      if(v(202).lt.0d0.or.v(197).lt.0d0) return
+      if(v(105).gt.0d0.and.(n.eq.0.or.v(205).lt.19d0)) return
+      if(dnint(c(179)*flate*100d0).gt.dy(iy)*100d0) return
+      call eicage(iy,v,eicf)
+      if(eicf.eq.0d0.and..not.waiver) return
+
+c Pub. 596, Worksheet A/B. Use post-option-49 earnings excluding
+c nonprop. Through 2001 the second lookup uses modified AGI.
+      call dolsum(d,c,iy,etol,atol)
+      earn=(c(255)+etol)*flate
+      agi=(cleanfagi(d,c)+atol)*flate
+      if(iy.le.2001) then
+         v(17)=v(17)*flate
+         agi=agi+(eicmagi(v,iy)-c(2)*flate)
+      endif
+      high=max(earn,agi)
+      cutoff=amax(iy,n,m)
+      if(earn.lt.1d0.or.high.ge.cutoff) return
+
+c IRC 32(f). Bands crossing the plateau pay the peak. Use the
+c unrounded peak for phaseout through 2023, then the rounded
+c maximum. Shorten the last band at the strict income cutoff.
+      cap=caps(min(n,2),iy)
+      rate=rtbase(iy,n)
+      peak=rate*cap
+      if(iy.ge.2024) peak=crmax(iy,n,m)
+      band=50d0*aint(earn/50d0)
+      base=peak
+      if(band+50d0.le.cap) base=rate*(band+25d0)
+      band=50d0*aint(high/50d0)
+      start=ymaxf(iy,n,m)
+      if(band.ge.start) then
+         eicmid=(band+min(band+50d0,cutoff))/2d0
+         base=min(base,peak-rtless(iy,n)*(eicmid-start))
+      endif
+c The 2000-02 tables have a $1 minimum in short final bands.
+      if(iy.le.2002) base=max(1d0,base)
+      ileic=dnint(max(0d0,base))/flate
+      end
+
       subroutine iltax77(d,c,statax,law)         
 c rate,xmp,ctc for 2024 from 
 c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-2024-for-Illinois                        
@@ -16,6 +105,7 @@ c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
       logical eligible
+      double precision ileic
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -88,15 +178,11 @@ c Since 2000 Education Expense Credit - non-refundable
 c grant for elderly property taxes allowed?                                   
 c Taxpayers who claimed EITC in federal return may claim 5% since 2000          
       earncr = 0                                                                
-      if(law.ge.2000.and.law.le.2002) then                                           
+      if(law.ge.2000) then
+         earncr=eirt(law)*ileic(d,c,law)
 c IL-1040 EIC worksheet limits the credit to remaining tax
 c after the property and education credits.
-         earncr = min(eirt(law)*c(59),statax)
-      elseif(law.ge.2003) then 
-         earncr = eirt(law)*c(59)                             
-         if(law.eq.2021) then 
-            call eiccr(d,law,agi,c(37),earncr,rtbs)
-         endif
+         if(law.le.2002) earncr=min(earncr,statax)
       endif
       if(numlt(12,d).gt.0) then 
          if(law.eq.2024) then  
@@ -119,6 +205,7 @@ c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
       logical eligible
+      double precision ileic
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -182,14 +269,7 @@ c Since 2000 Education Expense Credit - non-refundable
       statax = max(0.0d0,statax-edcred)               
 
 c EIC
-      if(d(105).eq.0) then 
-c 35 ILCS 5/212(b-5) covers ages 18-24 and (b-10) covers 65+.
-         earncr=eirt(law)*c(59)
-         if(law.ge.2023.and.d(225).eq.0.and.
-     &      max(d(205),d(206)).ge.18) then
-            earncr=eirt(law)*c(188)
-         endif
-      endif      
+      earncr=eirt(law)*ileic(d,c,law)
 
 c Child Tax Credit
       if(numlt(12,d).gt.0) then 

@@ -47,7 +47,9 @@ cadepstd	05ca.for
 caeic	05ca.for
 caeic2	05ca.for
 caeic2a	05ca.for
+caeicbase	05ca.for
 caeicfiler	05ca.for
+caeictab	05ca.for
 caexsteps	05ca.for
 caincome	05ca.for
 caitem	05ca.for
@@ -104,6 +106,7 @@ idtax22	13id.for
 idtax77	13id.for
 idbasic	13id.for
 idmustfile	13id.for
+ileic	14il.for
 iltax	14il.for
 iltax21	14il.for
 iltax77	14il.for
@@ -204,6 +207,7 @@ netax	28ne.for
 netax24	28ne.for
 netax77	28ne77.for
 nhtax	30nh.for
+njeicwaiver	31nj.for
 njsepnotax	31nj.for
 njtax	31nj.for
 njtax21	31nj.for

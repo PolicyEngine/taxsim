@@ -699,20 +699,8 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base=0d0
       base2=0d0
       if(law.ge.2015) then
-c California does not allow the credit for self-employment income 2015-2016
-          if(law.le.2016) then
-            earned = d(11)
-          else
-c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
-            earned = d(11)+d(17)+d(211)+d(214)+d(212)+d(215)
-     &               -.5d0*c(175)
-          endif
-          earned=max(0d0,earned)
+          call caeicbase(d,c,law,earned,disqy)
           ieic=min(3,int(d(225)))
-          disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &    max(0.0d0,d(79))+max(0.0d0,d(19))
           am = amax(law,ieic)
           cr = crmax(law,ieic)
           posagi = max(0.0d0,c(2))
@@ -736,21 +724,13 @@ c em1 - amount of EIC based on ym1 earned income
               if(earned.gt.0.d0) earncr = base2 * tgbeta
             endif
           endif
-          overlim=disqy.ge.dylim(law)
-c 2020 FTB 3514 step 2 allows exactly $3,882. Ignore the .001
-c added to dividends when testing the limit for both credits.
-          if(law.eq.2020)
-     &       overlim=dnint(100d0*disqy)/100d0.gt.dylim(law)
+          if(int(extnd(88)).eq.1)
+     &       call caeictab(law,ieic,earned,c(2),earncr)
+          overlim=disqy.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
           eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,law)
           if(.not.eicok) earncr=0d0
-      endif
-      if(law.ge.2022) then 
-         call caeic2(d,agi,law,eicagi)
-         call caeic2(d,earned,law,eicearn)
-         earncr=min(eicagi,eicearn)
-         if(disqy.ge.dylim(law)) earncr = 0.
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
       if(law.ge.2019.and.earncr.gt.0d0) then
@@ -798,6 +778,115 @@ c Use eicage's one-day tolerance only at the lower bound.
      &      (age.ge.agemin.and.(law.ge.2018.or.age.lt.65d0)).or.
      &      (spouse.ge.agemin.and.(law.ge.2018.or.spouse.lt.65d0))
       endif
+      end
+
+      subroutine caeicbase(d,c,law,earned,disqy)
+c FTB 3514 Steps 2 and 5. Use the same inputs in both state
+c routines. nlaw has restored the field omitted by option 49.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),q(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      q=d
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) q(i)=0d0
+c Line 19 excludes nonwage nonprop. California first included
+c net self-employment in 2017. statax scales only slots 11-199.
+      earned=q(11)
+      if(law.ge.2017) then
+         lawst=int(d(101))+int(extnd(79))
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=1d0
+         if(law.eq.2025.and.lawst.gt.2025)
+     &      flate=xndxa(lawf)/xndxa(2025)
+         earned=earned+q(17)+(q(211)+q(214)+q(212)+q(215))/flate
+     &          -.5d0*c(175)
+      endif
+      earned=max(0d0,earned)
+c Compare the inclusive investment limit in cents so the .001
+c CSV dividend cannot move a filer past the limit.
+      disqy=max(0d0,c(6))+c(4)+q(14)
+     &     +sum(max(0d0,q(73:79)))+max(0d0,q(19))
+      disqy=dnint(100d0*disqy)/100d0
+      end
+
+      subroutine caeictab(law,k,earned,fagi,earncr)
+c Option 88. FTB 3514 worksheet lines 1-6, R&TC 17052(b),(m)-(o).
+c Reconstruct the annual $50 tables from their band midpoints.
+      implicit double precision(a-h,o-z)
+      double precision mid,low
+      integer peak(0:2,2015:2025),last(0:3,2015:2025)
+      integer start(0:3,2017:2025),rate(0:3)
+      integer alt(0:3,2018:2022),fade(0:3,2017:2022)
+c Line 5 AGI thresholds and final eligible dollars by child count.
+      data peak/
+     & 3290,4940,6935, 3359,5044,7081, 3446,5175,7265,
+     & 3580,5376,7547, 3705,5564,7811, 3757,5642,7920,
+     & 3922,5890,8268, 4248,6379,8954, 4380,6577,9232,
+     & 4525,6794,9537, 4661,6998,9823/
+      data last/
+     & 6579,9879,2*13869, 6717,10087,2*14161,
+     & 15008,22322,22309,22302, 16750,3*24950,
+     & 16*30000,4*30950,4*31950,4*32900/
+c Alternate phaseout thresholds. Rates below are in basis points
+c before the 85% adjustment. 2017-18 share the alternate rate.
+      data start/
+     & 5354,9484,13794,13875, 5520,9778,14222,14305,
+     & 4334,9381,14137,14302, 4395,9512,14335,14502,
+     & 4588,9931,14966,15140, 4969,10755,16208,16397,
+     & 5123,11088,16710,16905, 5292,11454,17261,17463,
+     & 5451,11798,17779,17987/
+      data rate/765,3400,4000,4500/
+      data alt/220,310,213,212, 543,633,420,415,
+     & 543,633,420,415, 544,634,421,416, 545,633,420,415/
+      data fade/122,229,345,349, 108,200,282,285,
+     & 92,288,375,378, 93,294,385,389,
+     & 98,314,419,424, 108,354,494,501/
+
+      earncr=0d0
+      top=peak(min(k,2),law)
+      cap=last(k,law)
+      wages=dnint(dnint(100d0*earned)/100d0)
+      agi=dnint(dnint(100d0*fagi)/100d0)
+      if(wages.lt.1d0.or.max(wages,agi).gt.cap) return
+c Look up earnings, then take the lesser credit if AGI requires
+c a second lookup. A band includes its upper dollar ($1-$50).
+      do i=1,2
+         y=wages
+         if(i.eq.2) then
+            if(agi.lt.top.or.agi.eq.wages) return
+            y=agi
+         endif
+         low=50d0*aint((y-1d0)/50d0)
+         mid=(low+1d0+min(low+50d0,cap))/2d0
+c The 2015 peak band pays the full peak. The later tables use
+c the midpoint even for a band straddling the peak.
+         if(law.eq.2015.and.low.lt.top.and.low+50d0.ge.top)
+     &      mid=top
+c The 2018 printed table repeats adjacent cells in four rows.
+         if(law.eq.2018) then
+            if(low.eq.7300.and.k.eq.3) mid=mid-50d0
+            if(low.eq.8100.and.k.gt.0) mid=mid+50d0
+            if(low.eq.16100.and.k.eq.1) mid=mid-50d0
+            if(low.eq.17400.and.k.ge.2) mid=mid-50d0
+         endif
+         value=.000085d0*rate(k)*min(mid,2d0*top-mid)
+         if(law.ge.2017) then
+            base=start(k,law)
+c In 2018 the primary amount can still exceed the statutory
+c $103/$258 threshold even after reaching the alternate start.
+            if(mid.ge.base.and.(law.ne.2018.or.
+     &         value.le.merge(103d0,258d0,k.eq.0))) then
+               j=min(law,2022)
+               value=.000085d0*(alt(k,max(j,2018))*base
+     &               -fade(k,j)*(mid-base))
+            endif
+         endif
+         value=max(1d0,dnint(value))
+         if(i.eq.1) earncr=value
+         earncr=min(earncr,value)
+      enddo
       end
 
       subroutine caeic(d,c,law,earncr)
@@ -1850,20 +1939,8 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base=0d0
       base2=0d0
 
-c FTB 3514 line 19 excludes taxable alimony d(21) included in c(37).
-      lawst=int(d(101))+int(extnd(79))
-      lawf=lawst
-      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-      flate=1d0
-      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
-      earned=d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
-     &       -.5d0*c(175)
-      earned=max(0d0,earned)
+      call caeicbase(d,c,law,earned,disqy)
       ieic=min(3,int(d(225)))
-      disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &    max(0.0d0,d(79))+max(0.0d0,d(19))
       am = amax(ieic,law)
       cr = crmax(ieic,law)
       posagi = max(0.0d0,c(2))
@@ -1885,15 +1962,17 @@ c em1 - amount of EIC based on ym1 earned income
          base2 = max(0.0d0,amax17(ieic,law) - max(posagi,earned))
          if(earned.gt.0.d0) earncr = base2 * tgbeta
       endif
-      if(law.ge.2021) then 
+      if(int(extnd(88)).eq.1) then
+         call caeictab(law,ieic,earned,c(2),earncr)
+      else
          call caeic2(d,c(2),law,eicagi)
          call caeic2(d,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
 c CalEITC worksheet Part II: federal AGI (line 3) below the threshold,
 c leave line 5 blank and take the earned income credit (line 2)
          if(c(2).lt.eiclow(min(ieic,2),law)) earncr=eicearn
-         if(disqy.ge.dylim(law)) earncr = 0.
       endif
+      if(disqy.gt.dylim(law)) earncr=0d0
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
       eicok=sep.ne.2.and.caeicfiler(d,law)

@@ -598,7 +598,7 @@ c older child credit is fixed ratio of younger child credit.
 
 c Earned Income Credit 1999-2001 and 2015+                                      
       earncr = 0.                                                               
-      if(law.ge.1999) earncr = reic(law)*c(59)
+      if(law.ge.1999.and.d(3).ne.2d0) earncr=reic(law)*c(59)
 
 c TABOR (Sales Tax) Credit (see stref)
 c      if(law.le.2020) then
@@ -1152,7 +1152,9 @@ c affordability bands. Only 39-22-129 keeps the 152(c) test.
       endif
 
 c Earned Income Credit 1999-2001 and 2015+                                      
-      if(d(105).eq.0) then
+c The age exception does not waive IRC 32(d). The separate
+c flag survives the head-of-household conversion of input 66.
+      if(d(105).eq.0.and.d(3).ne.2d0) then
 c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
 c former foster youth or homeless youth status.
          if(eicunder25(d,19)) then

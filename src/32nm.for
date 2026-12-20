@@ -2,7 +2,7 @@
 
 
 
-      subroutine nmtax77(d,c,statax,law)                                  
+      subroutine nmtax77(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
 c guessed at 2024 lflate (for working family credit)
@@ -743,11 +743,6 @@ c  all working family credit is refundable
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
       ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
-      modagi = d(11)+d(91)+d(82)+max(0.0d0,d(17))                   
-     &+max(0.0d0,d(70))+max(0.0d0,d(68))+d(12)+d(14)                
-     &+max(0.0d0,d(24))+d(23)+d(20)+d(72)+d(19)                  
-     &+max(0.0d0,d(211))+max(0.0d0,d(212))+max(0.0d0,d(213))           
-     &+max(0.0d0,d(214))+max(0.0d0,d(215))+d(79)
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
        if(law.le.1980) then                                                     
@@ -815,7 +810,7 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(modagi.le.chlim(law)) then
+         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
             iselig = 0
             earnh = c(205)
             if(mst.eq.2) then
@@ -838,7 +833,8 @@ c NM cdcc: child day care credit only since 1981
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0..and.modagi.le.16000.) then                               
+      if(d(9).gt.0d0.and.
+     &   total.le.16000d0+64d0*spacing(16000d0)) then
        pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
@@ -913,15 +909,33 @@ c extend the age-based credit to them. Keep the prior count.
       subroutine nmtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      double precision modagi
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c PIT-RC modified gross income, NMSA 7-2-2(L). Include alimony
+c received, ignoring negative adjustments. The federal calculation
+c restores d(21) after applying option 49.
+      modagi=d(11)+d(91)+d(82)+max(0d0,d(17))
+     &+max(0d0,d(70))+max(0d0,d(68))+d(12)+d(14)
+     &+max(0d0,d(24))+d(23)+d(20)+d(72)+d(19)
+     &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
+     &+max(0d0,d(214))+max(0d0,d(215))+d(79)
+      if(int(extnd(49)).ne.21) modagi=modagi+max(0d0,d(21))
+c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
+c CSV dividend marker for these comparisons. Keep the existing
+c offsets for the interpolated rebate tables.
+      total=modagi-merge(0d0,.001d0,ispuf)
       if(law.le.2021) then
-         call nmtax77(d,c,statax,law)
+         call nmtax77(d,c,statax,law,modagi,total)
       else
-         call nmtax22(d,c,statax,law)
+         call nmtax22(d,c,statax,law,modagi,total)
       endif
       return
       end
 
-      subroutine nmtax22(d,c,statax,law)                                  
+      subroutine nmtax22(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
@@ -1218,11 +1232,6 @@ c  all working family credit is refundable
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
       ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
-      modagi = d(11)+d(91)+d(82)+max(0.0d0,d(17))                   
-     &+max(0.0d0,d(70))+max(0.0d0,d(68))+d(12)+d(14)                
-     &+max(0.0d0,d(24))+d(23)+d(20)+d(72)+d(19)                  
-     &+max(0.0d0,d(211))+max(0.0d0,d(212))+max(0.0d0,d(213))           
-     &+max(0.0d0,d(214))+max(0.0d0,d(215))+d(79)
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
          if(in(law,2022,2023)) then     
@@ -1249,7 +1258,7 @@ c cdcc: child day care credit
       child=0.
       exp=0.
       chcr=0.
-      if(modagi.le.chlim(law)) then
+      if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
          iselig = 0
          earnh = c(205)
          if(mst.eq.2) then
@@ -1271,7 +1280,8 @@ c            if(child.gt.0) avgexp = d(64) / child
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0..and.modagi.le.16000.) then                               
+      if(d(9).gt.0d0.and.
+     &   total.le.16000d0+64d0*spacing(16000d0)) then
          pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)

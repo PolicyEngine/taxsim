@@ -2147,6 +2147,31 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_ga_personal_exemptions(exe):
+    # Georgia counts a claimed filer on their own return through 2023.
+    # Keep the three #408 IDs for the $30,000 wage examples.
+    examples = {1980: 1107, 1990: 1105, 1996: 1104}
+    taxable = {1107: 26500, 1105: 26200, 1104: 26200}
+    lines = ["taxsimid,year,state,mstat,page,sage,pwages,idtl"]
+    exemptions = {}
+    for year in range(1977, 2026):
+        single = 1500 if year < 1998 else 2700 if year < 2024 else 0
+        joint = 7400 if 2013 <= year <= 2023 else 2 * single
+        for status, spouse, amount in ((8, 0, single), (1, 0, single), (2, 18, joint)):
+            tid = year * 10 + status
+            if status == 8:
+                tid = examples.get(year, tid)
+            lines.append(f"{tid},{year},11,{status},18,{spouse},30000,2")
+            exemptions[tid] = amount
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        tid = integer(row["taxsimid"])
+        if number(row["v33"]) != exemptions[tid]:
+            raise ValueError(f"Expected exemption {exemptions[tid]} for {lines[pos]}, "
+                             f"got {row['v33']}")
+        if tid in taxable and number(row["v36"]) != taxable[tid]:
+            raise ValueError(f"Unexpected Georgia taxable income {row['v36']} for {lines[pos]}")
+
+
 def check_dc_schedule_h_limits(exe):
     # Schedule H p. 3 includes the last cent of the under-70 band.
     # At $24,000 rent, 20% of rent less 5% of AGI exceeds both caps.
@@ -2446,8 +2471,8 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
-              check_dc_schedule_h_limits, check_property_tax_options,
-              check_dependent_additions, check_vehicle_addition)
+              check_ga_personal_exemptions, check_dc_schedule_h_limits,
+              check_property_tax_options, check_dependent_additions, check_vehicle_addition)
 
 
 def main():

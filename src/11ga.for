@@ -100,16 +100,17 @@ c  Social Security Benefits (taxable portion)
       
 c  EXEMPTIONS                                                                   
 c A federal dependent (d(105)=1) claims a Georgia personal
-c exemption even though d(7)=0. See 2022 IT-511, page 13.
+c exemption through 2023 even though d(7)=0. Ga. Code 92-3106,
+c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
       filers=d(7)+d(105)
       if(law.le.1986) then                                                      
-       exemp=d(7)*1500.d0+(d(8)+old)*xmp(law)                             
+       exemp=filers*1500.d0+(d(8)+old)*xmp(law)
        if(law.le.1986.and.nfile.eq.3.and.d(8).gt.0)                          
      &  exemp = exemp + 800.d0                                                  
       else if(law.ge.1987.and.law.le.1993.) then                                
-       exemp=xmp(law)*(d(7)+d(8))                                         
+       exemp=xmp(law)*(filers+d(8))
       else if(law.ge.1994.and.law.le.1997) then                                 
-       exemp=d(7)*1500.d0 + d(8)*xmp(law)                                 
+       exemp=filers*1500.d0 + d(8)*xmp(law)
       else if(law.ge.1998.and.law.le.2002) then                                 
        exemp=xmp(law)*(filers + d(8))
       else if(law.ge.2003.and.law.le.2012) then                                 

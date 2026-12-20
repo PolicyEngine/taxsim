@@ -93,6 +93,13 @@ number leaves that pair unused. To use an option on several rows, repeat it
 on each one. Settings selected by option 30 also apply only to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 
+For Nebraska from 1987, option 36 supplies the total additions to federal
+adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
+and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal
+bond interest. Exclude that amount from `intrec`. The option defaults to
+zero and affects only the Nebraska calculation. Enter additions before
+subtracting any Nebraska deductions.
+
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
 cash gifts and the 2020–21 qualified contribution election. For federal
 tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated

@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,depx,dep13,pwages,swages,psemp,ltcg,childcar
 # Continuous tax crosses the $2 cutoff between these wages.
 # 49. NE 77-2715. With feedback off, itemizing still gives both $20 credits.
 # 18. LB773 (1987) sec. 5. Positive federal tax, $18.20 due by law.
-# Control for the inherited $11 cap in issue 366.
+# Issue 366. The $11 federal liability does not limit Nebraska tax.
 10,1980,28,1,40,0,0,0,4520.83,0,0,0,0,0,0,2,0,0
 11,1980,28,1,40,0,0,0,4520.84,0,0,0,0,0,0,2,0,0
 49,1977,28,2,72,71,0,0,3369,0,2835,0,0,3271,1775,2,91,1

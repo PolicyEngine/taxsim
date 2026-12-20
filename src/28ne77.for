@@ -6,6 +6,7 @@ c guessed cred,st,addst,aif14
       integer sep                                                               
       logical in,fullss,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -612,7 +613,17 @@ c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
          statax=rate(law)*fedtax
          rt=rate(law)*bracket
       else                                                                      
+c Option 36 supplies Nebraska additions to federal AGI (77-2716).
+         agiadd=max(0d0,extnd(36))
          agi=c(2)         
+c Exclude the CSV dividend marker at the 1987 bracket breaks
+c and at zero federal taxable income through 1992.
+         if(law.le.1992) then
+            agi=cleanfagi(d,c)
+            divinc=c(2)-agi
+            tol=childtol(d,c,law,.false.,c(24)+c(3))
+         endif
+         agi=agi+agiadd
          if(law.ge.1988) agidec=agidec+d(22)                                        
 c Social Security Income in agi for 2015-2020                                   
          if(law.ge.2015.and.law.le.2020) then                                    
@@ -658,7 +669,12 @@ c mode compares continuous AGI after removing taxsim.for's $0.001.
             ssaded=c(79)
          endif
          agi=agi-ssaded
-         if(law.le.2017) then                                                    
+         if(law.eq.1987) then
+c LB773 sec. 10. Only federal itemizers can claim Schedule A
+c less the state and local income taxes actually deducted.
+            xitded=c(24)
+            if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
+         elseif(law.le.2017) then
             xitded = abs(c(24)-d(50))*c(26)                          
          else                                                                    
             salt = d(50) + d(51)
@@ -667,7 +683,14 @@ c mode compares continuous AGI after removing taxsim.for's $0.001.
          endif                                                                   
          nfile = int(filing(mst,1.,2.,3.,2.))                                    
          nblind = int(d(09)+d(10))                                         
-         if(law.le.2017) then                                                    
+         if(law.eq.1987) then
+c LB773 sec. 10(2) uses filing status alone, including for
+c aged and dependent filers. Follow law87 for surviving spouses.
+            if(isexe.and.mst.eq.4) then
+               if(x(4).eq.5d0) mst=2
+            endif
+            stded=filing(mst,2530.,3740.,2530.,1870.)
+         elseif(law.le.2017) then
             stded = c(3)
 c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N lines 6-10.
 c Exclude property and vehicle taxes. Federal itemizers may
@@ -700,26 +723,12 @@ c 2003-2006 diff in fed std and NE std
             if(mst.eq.1.and.law.eq.2005)stded=max(0.0d0,4980-.1*diff)            
             if(mst.eq.1.and.law.eq.2006)stded=max(0.0d0,5130-.1*diff)            
          endif                                                                   
-c        if(law.eq.1987)stded=stded-10.                                         
-c  exemps                                                                       
-         if(law.gt.1987) then 
-            deduc=stded
-            if(int(c(26)).eq.1) deduc=max(xitded,stded)
-         endif
-         if(law.eq.1987) deduc = max(0.0d0,c(24)-d(50)-stded)            
+         deduc=stded
+         if(int(c(26)).eq.1) deduc=max(xitded,stded)
          exemp = 0.                                                              
          if(law.ge.1987.and.law.le.1992) exemp = c(68)*xmp(law)
          taxinc=max(0.0d0,agi - exemp - deduc)
          if(law.le.1992) then                                                    
-            if(law.eq.1987) then                                                 
-               if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                           
-                  taxy = max(0.0d0,taxinc-2600.)                                   
-               else if(mst.eq.2) then                                              
-                  taxy = max(0.0d0,taxinc-3800.)                                   
-               else                                                                
-                  taxy = max(0.0d0,taxinc-1900.)                                   
-            endif                                                               
-         endif                                                                 
          if(law.eq.1987.or.law.eq.1988) then                                  
              do 2987 i=1,4                                                      
              do 1987 j=1,2                                                      
@@ -760,26 +769,26 @@ c  exemps
  1991        continue                                                           
  2991        continue                                                           
          endif                                                                 
-         if(law.gt.1987) then                                                  
-            if(mst.eq.1) then                                                    
-               call look(tabs,taxinc,4,n,statax,1d0,0d0,rt,d)               
-            else if(mst.eq.2) then                                               
-                call look(tabj,taxinc,4,n,statax,1d0,0d0,rt,d)              
-            else if(mst.eq.3.or.mst.eq.6) then                                   
-                call look(tabm,taxinc,4,n,statax,1d0,0d0,rt,d)               
-            else if(mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                       
-                call look(tabh,taxinc,4,n,statax,1d0,0d0,rt,d)              
-            endif                                                                
-         elseif(law.eq.1987) then                                             
-            if(mst.eq.1) then                                                    
-               call look(tabs,taxy,4,n,statax,1d0,0d0,rt,d)                 
-            else if(mst.eq.2) then                                               
-               call look(tabj,taxy,4,n,statax,1d0,0d0,rt,d)                
-            else if(mst.eq.3.or.mst.eq.6) then                                   
-               call look(tabm,taxy,4,n,statax,1d0,0d0,rt,d)                 
-            else if(mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                       
-               call look(tabh,taxy,4,n,statax,1d0,0d0,rt,d)                
-            endif                                                                
+         if(mst.eq.1) then
+            call look(tabs,taxinc,4,n,statax,1d0,0d0,rt,d)
+         else if(mst.eq.2) then
+            call look(tabj,taxinc,4,n,statax,1d0,0d0,rt,d)
+         else if(mst.eq.3.or.mst.eq.6) then
+            call look(tabm,taxinc,4,n,statax,1d0,0d0,rt,d)
+         else if(mst.eq.4.or.mst.eq.5.or.mst.eq.7) then
+            call look(tabh,taxinc,4,n,statax,1d0,0d0,rt,d)
+         endif
+c LB773 sec. 8(2)(e). Round the base in column C, not the tax
+c on the excess. Only the 3.15% band adds fractional dollars.
+         if(law.eq.1987) then
+            brk2=filing(mst,tabs(1,2),tabj(1,2),tabh(1,2),
+     &                  tabm(1,2))
+            if(taxinc.gt.brk2+tol) then
+               brk1=filing(mst,tabs(1,1),tabj(1,1),tabh(1,1),
+     &                     tabm(1,1))
+               base=(brk2-brk1)*tabs(2,2)/100d0
+               statax=statax+(anint(base)-base)
+            endif
          endif                                                                 
       else                                                                    
 c 1993+	                                                                        
@@ -939,7 +948,6 @@ c hoh
           endif                                                                 
         endif                                                                   
       endif      
-      taxbc1=statax
       taxbc=statax
 c Nebraska Personal Exemption Credit                                                      
       stxcr = 0.                                                                
@@ -1087,21 +1095,21 @@ c Alternative Minimum Tax Eliminated 2014+
       if(law.le.2013) amt=arate(law)*(c(70)+d(42))                      
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
-c Federal tax liability worksheet (statax after non-ref credits)                
-       if(agidec.gt.5000d0)statax=max(0d0,min(c(52)+c(70),statax))     
-c       taxbc=min(taxbc1,statax) 
 c 2006 a Nebraska Earned Income Credit - refundable                             
       earncr = 0.                                                               
       if(law.eq.2006) earncr = .08*c(59)                                   
       if(law.ge.2007) earncr = .1*c(59)
-c LB773 (1987) sec. 5, LB240 (1993) sec. 2. Federal liability
-c limits belong to the AGI system. law79 never sets c(137).
-      if(law.ge.1987) then
-         statax=max(0d0,min(statax,c(137)))
-      else
+      if(law.le.1986) then
          statax=statax-gcred
          if(statax.lt.0d0.and.statax.gt.-2d0+rate(law)*tol) statax=0d0
          credit=taxbc-statax
+      elseif(law.le.1992) then
+c LB773 sec. 5. Exempt only at zero federal liability. The
+c dividend marker alone can put c(29) and c(137) above zero.
+         if(agiadd.lt.5000d0.and.(c(137).le.0d0.or.
+     &      (c(137).eq.c(28).and.c(29).le.divinc+tol))) statax=0d0
+      else
+         call nefedcap(d,c,law,agiadd,agidec+ssaded,statax)
       endif
       statax=statax - chcref 
       credit = credit + earncr + chcref  

@@ -1,3 +1,32 @@
+      subroutine nefedcap(d,c,law,agiadd,agidec,statax)
+c LB240 secs. 2, 7 (1993). Form 1040N Federal Tax Liability
+c Worksheet. Apply after nonrefundable credits, before refunds.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      adj=agiadd
+      tol=0d0
+c Line 27 instructions first use net adjustments in 2012.
+      if(law.ge.2012) then
+         adj=agiadd-agidec
+         ssdec=agidec-d(22)
+         if(ssdec.gt.0d0.and.c(79).gt.0d0) then
+c Remove only the marker's effect on taxable Social Security
+c from the share deducted, including partial exemptions.
+            offset=c(2)-cleanfagi(d,c)
+            if(offset.gt.0d0)
+     &         adj=adj+(offset-.001d0)*(ssdec/c(79))
+            tol=childtol(d,c,law,.false.,agiadd+agidec)
+         endif
+      endif
+      if(adj.ge.5000d0-tol) return
+c 1996 Form 1040N line 25 includes federal AMT and IRA tax.
+c c(137) includes AMT starting in federal tax year 2000.
+      fedlim=c(137)+d(42)
+      if(int(d(101)).lt.2000) fedlim=fedlim+c(70)
+      statax=max(0d0,min(statax,fedlim))
+      return
+      end
+
       subroutine netax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -84,7 +113,9 @@ c Social Security Income in agi for 2015-2020
       stded=stded
       deduc=stded
       if(int(c(26)).eq.1) deduc=max(xitded,stded)
-      taxinc=max(0.0d0,agi-deduc-ssbded)
+c Keep Schedule I additions out of the federal AGI care tests.
+      agiadd=max(0d0,extnd(36))
+      taxinc=max(0d0,agi+agiadd-deduc-ssbded)
       if(mst.eq.1) then                                                     
          call look(tabs(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)
       elseif(mst.eq.2) then
@@ -159,15 +190,13 @@ c line 40 (AGI $29,000 or less) and line 46 are separate credits
 
       statax1=max(taxbc-credno,0.0d0)
 
-c Federal tax liability worksheet (statax after non-ref credits)                
-      if(agi.gt.5000d0)statax1=max(0d0,min(c(52)+c(70),statax1))     
-
 c 2006 a Nebraska Earned Income Credit - refundable                             
       earncr = .1d0*c(59)                                                               
-c NE tax limited by US tax
       credref=chcrref+earncr
       chcr=chcrref+chcrno
-      statax2=max(0d0,min(statax1,c(137)))
+      agi=agi+agiadd
+      statax2=statax1
+      call nefedcap(d,c,law,agiadd,d(22)+ssbded,statax2)
       statax=statax2 - credref
       credit=credref+credno
       if(int(extnd(30)).eq.128) write(*,ne28)

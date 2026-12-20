@@ -666,8 +666,9 @@ c chosen above).
             rebate=rebatet+rebates
             statax=statax-rebate
          else
-            rebate=rebatef(1250*d(7),law,2021,2023)
-            rebate=min(rebate,taxbc-crdnon)
+c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
+            rebate=min(1250d0*d(7),max(0d0,taxbc-crdnon))
+            rebate=rebatef(rebate,law,2021,2023)
             statax=statax-rebate
          endif
       endif

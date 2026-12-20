@@ -101,6 +101,12 @@ By default (option 27 = 0), it estimates the refund from 2022 liability
 on the 2022 return. Use option 27 = 1 to calculate and report the refund
 on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
+For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
+TAXSIM uses income tax before credits on the supplied return as an estimate
+of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
+current deductions can therefore change the estimate. Both rebates appear
+in 2022 by default or in 2021 with option 27 = 1.
+
 For Nebraska from 1987, option 36 supplies the total additions to federal
 adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
 and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal

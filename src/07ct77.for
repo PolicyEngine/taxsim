@@ -795,10 +795,16 @@ c New in 2011 - Connecticut EITC - disq same as federal
       ctc = 0.d0
       rebate=0.d0
       if(law.ge.2021) then
-         rebmax=100000.d0*filing(mst,1.,2.,1.60,1.)
+c PA 22-118 sec. 411 uses federal AGI and filing status.
+c The reader maps a surviving spouse with children to head.
+         irb=mst
+         if(isexe.and.mst.eq.4.and.x(4).eq.5d0) irb=5
+         rebmax=filing(irb,100000.,200000.,160000.,100000.)
 c DRS TSSB 2022-5, Q14 includes dependents through age 18.
          rebate=min(3,ndeplt(19,d))*250d0
-         excess=max(0d0,agi-rebmax)
+         rbagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) rbagi=anint(100d0*rbagi)/100d0
+         excess=max(0d0,rbagi-rebmax)
          frac=max(0d0,1-ceil(excess/1000d0)/10d0)
          rebate=frac*rebate
          rebate=rebatef(rebate,law,2021,2022)

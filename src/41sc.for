@@ -425,13 +425,9 @@ c Total non-refundable credits
         statax = max(0.0d0,statax-credit)
       endif                              
       credit=credit+earncr+chcr                                       
-c https://dor.sc.gov/rebate-2022
-      if(law.eq.2021.and.d(105).eq.0.d0) then 
-         rebate=max(0.d0,min(800.d0,statax))
-      else 
-         rebate=0d0
-      endif
-      rebate=rebatef(rebate,law,2021,2022)
+c SC Act 228 sec. 6. Each return with tax after credits qualifies,
+c including a dependent's return. DOR raised the cap to $800.
+      rebate=rebatef(min(800d0,max(0d0,statax)),law,2021,2022)
       statax=statax-rebate
       return                             
       end                                                                       
@@ -608,9 +604,8 @@ c SC1040 lines 11-15. Report the nonrefundable credits used
 c against line 10 tax, including TC-60 via SC1040TC (code 060).
       credit=min(taxbc,chcr+twocrd+earncr)
       statax=statax-credit
-c https://dor.sc.gov/rebate-2022
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+c priorrebate applies the 2021 refund after the 2022 SALT passes.
+      rebate=0d0
       if(int(extnd(30)).eq.141) write(0,sc41)
       return                             
       end                                                                       
